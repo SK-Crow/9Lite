@@ -1,0 +1,28 @@
+# Agent / assistant files
+AGENTS.md
+CLAUDE.md
+.freebuff/
+
+# Reference and vendored sources (not part of this repo)
+runelite-master/
+Runelite Plugins/
+
+# Branding source art; the scaled copies that ship live in
+# rt4-client-master/shell/src/main/resources
+9lite.png
+
+# Build output
+*.AppImage
+build/
+.gradle/
+
+# Local run artefacts
+logs/
+hs_err_pid*.log
+client/9lite-config.json
+
+# Downloaded toolchain (JDK 11, appimagetool) - not project files
+.tools/
+
+# Archive of the old nested rt4-client-master git history
+.git-archives/
