@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=9Lite
+GenericName=Game client
+Comment=2009scape client with a 9Lite sidebar and settings
+Exec=9lite
+Icon=9lite
+Terminal=false
+Categories=Game;RolePlaying;
+Keywords=2009scape;mmorpg;game;
+StartupNotify=true

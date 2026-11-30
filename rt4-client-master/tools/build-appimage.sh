@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Builds a self-contained 9Lite AppImage: the shell, the RT4 client, every
+# runtime dependency and a jlink'd Java 11 runtime.
+#
+# Usage:
+#   tools/build-appimage.sh [output.AppImage]
+#
+# Default output: ../9Lite-<version>-x86_64.AppImage (the repo's parent folder).
+#
+# Requires a JDK 11 at $JAVA_HOME or .tools/jdk-11. appimagetool is downloaded
+# into .tools/appimagetool (not committed) and run extracted, so no FUSE
+# support is needed on the build host.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="${NINE_LITE_VERSION:-1.0.0}"
+OUT="${1:-$(dirname "$ROOT")/9Lite-${VERSION}-x86_64.AppImage}"
+# Prefer the project-local JDK 11: Gradle 7.4.2 and Kotlin 1.4.10 cannot run
+# on the system JDK 25 that may be in JAVA_HOME.
+if [ -n "${NINE_LITE_JDK:-}" ]; then
+	JDK="$NINE_LITE_JDK"
+elif [ -x "$ROOT/.tools/jdk-11/bin/jlink" ]; then
+	JDK="$ROOT/.tools/jdk-11"
+else
+	JDK="${JAVA_HOME:-}"
+fi
+
+if [ "$(uname -m)" != "x86_64" ]; then
+	echo "build-appimage: only x86_64 is supported (got $(uname -m))." >&2
+	exit 1
+fi
+
+if [ ! -x "$JDK/bin/jlink" ] || [ ! -x "$JDK/bin/java" ]; then
+	echo "build-appimage: no JDK at $JDK" >&2
+	echo "Put a JDK 11 in .tools/jdk-11 or point NINE_LITE_JDK at one." >&2
+	exit 1
+fi
+
+JAVA_MAJOR="$("$JDK/bin/java" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1)"
+if [ "$JAVA_MAJOR" != "11" ]; then
+	echo "build-appimage: JDK 11 is required, $JDK reports Java $JAVA_MAJOR." >&2
+	exit 1
+fi
+
+cd "$ROOT"
+
+echo "==> staging the shell runtime"
+JAVA_HOME="$JDK" ./gradlew --no-daemon :shell:stageAppImageRuntime
+
+BUILD="$ROOT/build/appimage"
+APPDIR="$BUILD/9Lite.AppDir"
+rm -rf "$APPDIR"
+install -d \
+	"$APPDIR/usr/bin" \
+	"$APPDIR/usr/lib/9lite/lib" \
+	"$APPDIR/usr/share/applications" \
+	"$APPDIR/usr/share/metainfo" \
+	"$APPDIR/usr/share/9lite" \
+	"$APPDIR/usr/share/doc/9lite"
+
+cp "$ROOT"/shell/build/appimage/lib/*.jar "$APPDIR/usr/lib/9lite/lib/"
+
+echo "==> bundling the Java 11 runtime"
+"$JDK/bin/jlink" \
+	--add-modules java.se,jdk.unsupported \
+	--strip-debug --no-header-files --no-man-pages --compress=2 \
+	--output "$APPDIR/usr/lib/9lite/jre"
+
+install -m755 "$ROOT/tools/appimage/9lite" "$APPDIR/usr/bin/9lite"
+install -m755 "$ROOT/tools/appimage/AppRun" "$APPDIR/AppRun"
+
+for size in 16 24 32 48 64 128; do
+	install -Dm644 \
+		"$ROOT/shell/src/main/resources/net/runelite/client/ui/icons/9lite_${size}.png" \
+		"$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps/9lite.png"
+done
+install -m644 "$ROOT/shell/src/main/resources/net/runelite/client/ui/icons/9lite_128.png" \
+	"$APPDIR/9lite.png"
+ln -sfn 9lite.png "$APPDIR/.DirIcon"
+
+install -m644 "$ROOT/tools/appimage/9lite.desktop" "$APPDIR/9lite.desktop"
+install -m644 "$ROOT/tools/appimage/9lite.desktop" \
+	"$APPDIR/usr/share/applications/9lite.desktop"
+install -m644 "$ROOT/tools/appimage/org.ninelite.NineLite.appdata.xml" \
+	"$APPDIR/usr/share/metainfo/org.ninelite.NineLite.appdata.xml"
+
+# Default client config for the first run, plus the license material a
+# redistributed binary has to carry.
+install -m644 "$ROOT/client/config.json" "$APPDIR/usr/share/9lite/config.json"
+install -m644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/9lite/LICENSE"
+install -m644 "$ROOT/docs/THIRD_PARTY.md" "$APPDIR/usr/share/doc/9lite/THIRD_PARTY.md"
+
+TOOL_CACHE="$ROOT/.tools/appimagetool"
+TOOL="$TOOL_CACHE/squashfs-root/AppRun"
+if [ ! -x "$TOOL" ]; then
+	echo "==> fetching appimagetool"
+	mkdir -p "$TOOL_CACHE"
+	curl -fL --retry 3 \
+		-o "$TOOL_CACHE/appimagetool-x86_64.AppImage" \
+		"https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+	chmod +x "$TOOL_CACHE/appimagetool-x86_64.AppImage"
+	(cd "$TOOL_CACHE" && ./appimagetool-x86_64.AppImage --appimage-extract >/dev/null)
+fi
+
+echo "==> packaging $OUT"
+mkdir -p "$(dirname "$OUT")"
+rm -f "$OUT"
+env ARCH=x86_64 "$TOOL" "$APPDIR" "$OUT"
+chmod +x "$OUT"
+
+echo "==> built $OUT ($(du -h "$OUT" | cut -f1))"

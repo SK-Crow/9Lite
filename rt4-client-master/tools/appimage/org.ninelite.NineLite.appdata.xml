@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.ninelite.NineLite</id>
+  <name>9Lite</name>
+  <summary>Play 2009scape in a desktop client</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <description>
+    <p>9Lite is a 2009scape client with a desktop sidebar, plugin list and settings panels for its camera and graphics options.</p>
+  </description>
+  <launchable type="desktop-id">9lite.desktop</launchable>
+  <url type="homepage">https://2009scape.org/</url>
+  <developer id="org.ninelite">
+    <name>9Lite</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>9lite</binary>
+  </provides>
+  <categories>
+    <category>Game</category>
+  </categories>
+</component>

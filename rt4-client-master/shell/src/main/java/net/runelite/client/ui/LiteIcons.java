@@ -1,0 +1,329 @@
+/*
+ * 9Lite window and sidebar icons (not RuneLite code).
+ *
+ * The logo is the project's own artwork (repo root 9lite.png), pre-scaled at
+ * build time into net/runelite/client/ui/icons/9lite_<size>.png so the window
+ * manager and tray get a correctly filtered image at every size.
+ *
+ * The sidebar icons follow what RuneLite does: a button carries the small image
+ * its plugin supplies. Two of them are RuneLite's own drawings and are copied
+ * with the rest of its assets (see docs/THIRD_PARTY.md): the Configuration gear
+ * and the XP tracker's overall bar chart. The colour for every other button is
+ * drawn here, because RuneLite has no image for plugins this build has that
+ * RuneLite does not, and Jagex artwork is not ours to copy: the skill sprites
+ * still come out of the game cache (plugins/xptracker/SkillIcons).
+ *
+ * A plugin names its icon in {@code @PluginDescriptor(icon = "...")}; when that
+ * is empty, or the resource is missing, {@link #forPlugin} falls back to the
+ * drawn icon so a stripped classpath still shows something.
+ */
+package net.runelite.client.ui;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import javax.imageio.ImageIO;
+
+public final class LiteIcons {
+	public static final int[] ICON_SIZES = {16, 24, 32, 48, 64, 128};
+
+	/** Loaded plugin icons, keyed by resource path. */
+	private static final Map<String, BufferedImage> RESOURCE_CACHE = new ConcurrentHashMap<>();
+
+	public static final BufferedImage ICON_128 = load(128);
+	public static final BufferedImage ICON_16 = load(16);
+	/** Everything the frame hands to the window manager, smallest first. */
+	public static final List<BufferedImage> WINDOW_ICONS = windowIcons();
+
+	public static final BufferedImage SIDEBAR_OPEN = chevron(false);
+	public static final BufferedImage SIDEBAR_CLOSE = chevron(true);
+
+	/** RuneLite's configuration gear (net/runelite/client/plugins/config/config_icon.png). */
+	public static final BufferedImage CONFIG = resource("/net/runelite/client/plugins/config/config_icon.png", LiteIcons::gear);
+	/** RuneLite's XP tracker overall icon (skill_icons/overall.png): a bar chart, not game art. */
+	public static final BufferedImage SKILLS = resource("/skill_icons/overall.png", LiteIcons::skills);
+	public static final BufferedImage PLUGIN = plug();
+
+	private static final Color BACKGROUND = new Color(30, 30, 30);
+	private static final Color ACCENT = new Color(255, 187, 0);
+	private static final Color METAL = new Color(190, 190, 190);
+	private static final Color METAL_DARK = new Color(90, 96, 104);
+
+	private LiteIcons() {
+	}
+
+	/**
+	 * The icon for a plugin's sidebar button and its row in the plugin list.
+	 *
+	 * @param configName the plugin's {@code configName}, which is what its
+	 *                   {@code @PluginDescriptor} is keyed by
+	 * @param iconPath   the resource the descriptor names, or empty
+	 */
+	public static BufferedImage forPlugin(String configName, String iconPath) {
+		if (iconPath != null && !iconPath.isEmpty()) {
+			return resource(iconPath, () -> drawn(configName));
+		}
+		return drawn(configName);
+	}
+
+	/** The drawn icon for a plugin, by config name. */
+	private static BufferedImage drawn(String configName) {
+		if (configName == null) {
+			return PLUGIN;
+		}
+		switch (configName) {
+			case "camera":
+				return camera();
+			case "graphics":
+				return graphics();
+			case "grounditems":
+				return groundItems();
+			case "tileindicators":
+				return tileIndicators();
+			case "keyremapping":
+				return key();
+			case "xptracker":
+				return skills();
+			default:
+				return PLUGIN;
+		}
+	}
+
+	private static List<BufferedImage> windowIcons() {
+		List<BufferedImage> icons = new ArrayList<>();
+		for (int size : ICON_SIZES) {
+			icons.add(load(size));
+		}
+		return Collections.unmodifiableList(icons);
+	}
+
+	/**
+	 * Reads the pre-scaled logo. Falls back to drawn placeholder art if the
+	 * resource is missing, so a stripped classpath still shows an icon.
+	 */
+	private static BufferedImage load(int size) {
+		String path = "/net/runelite/client/ui/icons/9lite_" + size + ".png";
+		try (InputStream in = LiteIcons.class.getResourceAsStream(path)) {
+			if (in != null) {
+				BufferedImage image = ImageIO.read(in);
+				if (image != null) {
+					return image;
+				}
+			}
+		} catch (IOException ignored) {
+			// fall through to the placeholder
+		}
+		System.err.println("9Lite icon missing: " + path);
+		return placeholder(size);
+	}
+
+	/** Loads a classpath image once, or draws the fallback when it is absent. */
+	private static BufferedImage resource(String path, Supplier<BufferedImage> fallback) {
+		BufferedImage cached = RESOURCE_CACHE.get(path);
+		if (cached != null) {
+			return cached;
+		}
+		BufferedImage image = null;
+		try (InputStream in = LiteIcons.class.getResourceAsStream(path)) {
+			if (in != null) {
+				image = ImageIO.read(in);
+			}
+		} catch (IOException ex) {
+			System.err.println("9Lite icon could not be read: " + path + ": " + ex);
+		}
+		if (image == null) {
+			System.err.println("9Lite icon missing, drawing it instead: " + path);
+			image = fallback.get();
+		}
+		RESOURCE_CACHE.putIfAbsent(path, image);
+		return RESOURCE_CACHE.get(path);
+	}
+
+	private static BufferedImage blank() {
+		return new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+	}
+
+	private static Graphics2D begin(BufferedImage image) {
+		Graphics2D graphics = image.createGraphics();
+		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		graphics.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+		return graphics;
+	}
+
+	/** A blue lens in a grey camera body: the camera plugin. */
+	private static BufferedImage camera() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(METAL_DARK);
+		graphics.fillRoundRect(1, 4, 14, 10, 3, 3);
+		graphics.setColor(METAL);
+		graphics.fillRoundRect(2, 5, 12, 8, 2, 2);
+		graphics.setColor(new Color(40, 120, 230));
+		graphics.fillOval(5, 5, 7, 7);
+		graphics.setColor(new Color(140, 200, 255));
+		graphics.fillOval(6, 6, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A monitor with a lit screen: the graphics plugin. */
+	private static BufferedImage graphics() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(METAL_DARK);
+		graphics.fillRoundRect(1, 2, 14, 10, 2, 2);
+		graphics.setColor(new Color(30, 70, 130));
+		graphics.fillRect(2, 3, 12, 8);
+		graphics.setColor(new Color(120, 220, 120));
+		graphics.fillRect(3, 8, 3, 2);
+		graphics.setColor(new Color(250, 210, 90));
+		graphics.fillRect(7, 6, 3, 4);
+		graphics.setColor(new Color(240, 120, 120));
+		graphics.fillRect(11, 4, 2, 6);
+		graphics.setColor(METAL);
+		graphics.fillRect(6, 12, 4, 1);
+		graphics.fillRect(4, 13, 8, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A gold coin with a sparkle: ground items. */
+	private static BufferedImage groundItems() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(150, 100, 0));
+		graphics.fillOval(2, 4, 11, 11);
+		graphics.setColor(new Color(250, 205, 60));
+		graphics.fillOval(3, 5, 9, 9);
+		graphics.setColor(new Color(255, 240, 160));
+		graphics.fillOval(5, 7, 3, 3);
+		graphics.setColor(Color.WHITE);
+		graphics.fillRect(11, 1, 1, 4);
+		graphics.fillRect(9, 3, 5, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** An isometric tile in cyan: tile indicators. */
+	private static BufferedImage tileIndicators() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Path2D diamond = new Path2D.Float();
+		diamond.moveTo(8, 2);
+		diamond.lineTo(14, 6);
+		diamond.lineTo(8, 10);
+		diamond.lineTo(2, 6);
+		diamond.closePath();
+		graphics.setColor(new Color(40, 90, 120));
+		graphics.fill(diamond);
+		graphics.setColor(new Color(0, 230, 255));
+		graphics.setStroke(new BasicStroke(1.4f));
+		graphics.draw(diamond);
+		graphics.setColor(new Color(0, 160, 200));
+		graphics.drawLine(8, 10, 8, 15);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A gold key: key remapping. */
+	private static BufferedImage key() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(205, 150, 20));
+		graphics.setStroke(new BasicStroke(2.0f));
+		graphics.drawOval(2, 3, 7, 7);
+		graphics.drawLine(8, 9, 14, 15);
+		graphics.drawLine(12, 13, 14, 11);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A plug with red body and metal prongs: a plugin. */
+	private static BufferedImage plug() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(METAL);
+		graphics.fillRoundRect(6, 1, 2, 4, 1, 1);
+		graphics.fillRoundRect(9, 1, 2, 4, 1, 1);
+		graphics.setColor(new Color(200, 60, 60));
+		graphics.fillRoundRect(4, 5, 9, 7, 2, 2);
+		graphics.setColor(new Color(240, 120, 120));
+		graphics.fillRect(5, 6, 3, 2);
+		graphics.setColor(new Color(120, 40, 40));
+		graphics.fillRect(7, 12, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** The fallback for RuneLite's bar chart, drawn if its PNG is absent. */
+	private static BufferedImage skills() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(220, 60, 60));
+		graphics.fillRect(2, 9, 3, 6);
+		graphics.setColor(new Color(70, 200, 90));
+		graphics.fillRect(6, 5, 3, 10);
+		graphics.setColor(new Color(80, 140, 240));
+		graphics.fillRect(10, 1, 3, 14);
+		graphics.dispose();
+		return image;
+	}
+
+	/** The fallback for RuneLite's configuration gear, drawn if its PNG is absent. */
+	private static BufferedImage gear() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(225, 225, 225));
+		graphics.setStroke(new BasicStroke(2.0f));
+		graphics.drawOval(2, 2, 12, 12);
+		graphics.fillOval(6, 6, 4, 4);
+		for (int i = 0; i < 8; i++) {
+			double angle = Math.PI * i / 4.0;
+			int x1 = (int) Math.round(8 + Math.cos(angle) * 6);
+			int y1 = (int) Math.round(8 + Math.sin(angle) * 6);
+			int x2 = (int) Math.round(8 + Math.cos(angle) * 7);
+			int y2 = (int) Math.round(8 + Math.sin(angle) * 7);
+			graphics.drawLine(x1, y1, x2, y2);
+		}
+		graphics.dispose();
+		return image;
+	}
+
+	private static BufferedImage chevron(boolean flip) {
+		BufferedImage image = new BufferedImage(10, 20, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = image.createGraphics();
+		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		graphics.setColor(new Color(190, 190, 190));
+		int x1 = flip ? 2 : 8;
+		int x2 = flip ? 8 : 2;
+		graphics.drawLine(x1, 4, x2, 10);
+		graphics.drawLine(x2, 10, x1, 16);
+		graphics.dispose();
+		return image;
+	}
+
+	private static BufferedImage placeholder(int size) {
+		BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = image.createGraphics();
+		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		graphics.setColor(BACKGROUND);
+		graphics.fillRect(0, 0, size, size);
+		graphics.setColor(ACCENT);
+		int border = Math.max(1, size / 16);
+		graphics.fillRect(0, 0, size, border);
+		graphics.fillRect(0, size - border, size, border);
+		graphics.dispose();
+		return image;
+	}
+}

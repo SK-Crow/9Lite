@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Run a command against the headless Xvfb display inside the `xvfb` distrobox
+# container. The container shares the home directory and the host network, so
+# the project-local JDK, Gradle caches and 127.0.0.1 server work unchanged.
+#
+# Usage: tools/vx <command> [args...]
+#   tools/vx xdotool getmouselocation
+#   tools/vx import -window root shot.png
+#
+# Never run the client, xdotool or import on the real display from this repo.
+set -euo pipefail
+
+CONTAINER=xvfb
+DISPLAY_NUM=:99
+SCREEN=1280x800x24
+
+if ! podman container exists "$CONTAINER"; then
+	echo "tools/vx: distrobox container '$CONTAINER' is missing." >&2
+	echo "Create it with:" >&2
+	echo "  distrobox create -n $CONTAINER -i fedora:latest --yes" >&2
+	exit 1
+fi
+
+if [ "$(podman inspect -f '{{.State.Running}}' "$CONTAINER")" != "true" ]; then
+	podman start "$CONTAINER" >/dev/null 2>&1
+fi
+
+# Start Xvfb on first use, inside the container. -ac disables host access
+# control on that private display only; it is a virtual screen with no input
+# devices attached to the real desktop.
+if ! podman exec "$CONTAINER" test -S "/tmp/.X11-unix/X${DISPLAY_NUM#:}"; then
+	podman exec -d "$CONTAINER" Xvfb "$DISPLAY_NUM" -screen 0 "$SCREEN" \
+		+extension GLX -ac -nolisten tcp >/dev/null 2>&1
+	for _ in $(seq 1 50); do
+		podman exec "$CONTAINER" test -S "/tmp/.X11-unix/X${DISPLAY_NUM#:}" && break
+		sleep 0.1
+	done
+fi
+
+# Run as the host user, not container root: root is mapped to a subuid on the
+# host, so a Gradle build or a screenshot written through it lands in the tree
+# owned by that subuid and the host user's next build cannot clean it up
+# ("Failed to clean up stale outputs"). Xvfb above still starts as root, which
+# is what the container's /tmp socket needs.
+exec podman exec -w "$PWD" --user "$(id -u):$(id -g)" "$CONTAINER" \
+	env -u WAYLAND_DISPLAY DISPLAY="$DISPLAY_NUM" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+	"$@"

@@ -1,0 +1,65 @@
+plugins {
+	id 'java-library'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_11
+	targetCompatibility = JavaVersion.VERSION_11
+}
+
+// The vendored RuneLite sources are UTF-8: their comments and identifiers carry
+// non-ASCII characters, and without this javac falls back to the platform
+// charset (US-ASCII under a C locale) and a full rebuild fails on them.
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+dependencies {
+	implementation project(':client')
+
+	compileOnly 'org.projectlombok:lombok:1.18.30'
+	annotationProcessor 'org.projectlombok:lombok:1.18.30'
+	compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+	compileOnly 'org.jetbrains:annotations:23.0.0'
+
+	api 'com.google.guava:guava:23.2-jre'
+	api 'com.google.inject:guice:4.1.0:no_aop'
+	api 'com.google.code.gson:gson:2.8.5'
+	api 'javax.inject:javax.inject:1'
+	api 'org.slf4j:slf4j-api:1.7.25'
+	api 'org.apache.commons:commons-text:1.2'
+
+	implementation 'com.formdev:flatlaf:3.4'
+	runtimeOnly 'org.slf4j:slf4j-simple:1.7.25'
+	api 'net.java.dev.jna:jna:5.9.0'
+	api 'net.java.dev.jna:jna-platform:5.9.0'
+}
+
+// Stages everything the AppImage launcher needs on one classpath: the shell jar
+// (classes and resources) plus every runtime dependency.
+tasks.register('stageAppImageRuntime', Sync) {
+	group = 'application'
+	description = 'Copies the shell runtime into build/appimage/lib for AppImage packaging.'
+	dependsOn tasks.named('jar')
+	from tasks.named('jar')
+	from configurations.runtimeClasspath
+	into layout.buildDirectory.dir('appimage/lib')
+}
+
+tasks.register('runShell', JavaExec) {
+	group = 'application'
+	description = 'Runs the 9Lite shell. Add -PsmokeMs=<ms> to exit automatically.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'net.runelite.client.LiteUI'
+	workingDir = rootProject.file('client')
+	// A plain runShell stays open until the window is closed. Only an explicit
+	// -PsmokeMs=<millis> hands the client its auto-exit argument, which is what
+	// unattended/headless runs want.
+	if (project.hasProperty('smokeMs')) {
+		args '--smoke-test', project.property('smokeMs').toString()
+	}
+	systemProperty '9lite.debugLayout', (project.findProperty('debugLayout') ?: 'false')
+	systemProperty '9lite.debugChat', (project.findProperty('debugChat') ?: 'false')
+	systemProperty '9lite.debugXp', (project.findProperty('debugXp') ?: 'false')
+	systemProperty '9lite.debugGroundItems', (project.findProperty('debugGroundItems') ?: 'false')
+}

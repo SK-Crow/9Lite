@@ -1,0 +1,21 @@
+#!/bin/sh
+# 9Lite launcher (AppImage payload). Runs the shell with the bundled JDK.
+set -eu
+
+HERE="$(dirname "$(readlink -f "$0")")"
+APPDIR="$(dirname "$(dirname "$HERE")")"
+
+# The game client reads config.json and writes 9lite-config.json relative to its
+# working directory, so it must run from a writable directory. NINE_LITE_DATA_DIR
+# is an override used by tests; normally everything lives in ~/.9lite, next to
+# the plugin data that LitePaths already uses.
+DATA_DIR="${NINE_LITE_DATA_DIR:-$HOME/.9lite}"
+mkdir -p "$DATA_DIR"
+if [ ! -f "$DATA_DIR/config.json" ]; then
+	cp "$APPDIR/usr/share/9lite/config.json" "$DATA_DIR/config.json"
+fi
+cd "$DATA_DIR"
+
+exec "$APPDIR/usr/lib/9lite/jre/bin/java" \
+	-cp "$APPDIR/usr/lib/9lite/lib/*" \
+	net.runelite.client.LiteUI "$@"

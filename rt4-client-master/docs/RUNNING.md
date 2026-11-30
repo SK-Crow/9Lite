@@ -1,0 +1,238 @@
+# Running the RT4 client (9lite)
+
+Phase 0 baseline, 2026-11-29.
+
+## JDK choice
+
+**Use JDK 11 (Temurin 11.0.33.1).**
+
+The machine had only JDK 25 (SDKMAN `25-tem`, `JAVA_HOME`) and JDK 27 (Homebrew)
+installed. Gradle 7.4.2 does not support running on JDK 25/27 (Gradle 7.x tops out
+around JDK 17/18), so neither can drive this build. JDK 17 was not installed.
+JDK 11 is fully supported by Gradle 7.4.2 and by the project's Kotlin 1.4.10
+compiler, and the README says HD on Linux needs "Java 8+".
+
+A project-local JDK was downloaded from Adoptium into `.tools/jdk-11/` (not
+committed; `.tools/` is listed in `.git/info/exclude`). Nothing system-wide was
+changed.
+
+```
+cd rt4-client-master
+mkdir -p .tools
+curl -fL -o /tmp/jdk11.tar.gz \
+  "https://api.adoptium.net/v3/binary/latest/11/ga/linux/x64/jdk/hotspot/normal/eclipse"
+tar -xzf /tmp/jdk11.tar.gz -C .tools
+mv .tools/jdk-11* .tools/jdk-11
+.tools/jdk-11/bin/java -version     # openjdk 11.0.33.1
+```
+
+If JDK 11 is installed system-wide, just set `JAVA_HOME` to it.
+
+## Build
+
+```
+cd rt4-client-master
+JAVA_HOME="$PWD/.tools/jdk-11" ./gradlew --no-daemon :client:build -x test
+```
+
+Result on 2026-11-29: `BUILD SUCCESSFUL in 32s` (11 tasks). Only javac
+deprecation/unchecked notes; no errors.
+
+`./gradlew build` also builds `plugin-playground`; that module is not needed to
+run the client. `client/plugins/` is a generated, untracked directory: it holds
+`plugin.properties` files but no `plugin.class` files, so `run` loads no plugins
+(see `docs/RECON.md`).
+
+## Run
+
+```
+cd rt4-client-master
+JAVA_HOME="$PWD/.tools/jdk-11" ./gradlew --no-daemon run
+```
+
+Notes:
+
+* Gradle's `run` task uses `client/` as its working directory, so the client
+  reads `client/config.json` and looks for plugins in `client/plugins/`.
+* The window is titled `2009Scape [Test]` with the checked-in config
+  (`test.2009scape.org`, world 1, port 43594).
+* Override the config with `--args='--config /path/to/config.json'` if needed.
+* `-DclientFps=N` (JVM property) or the in-game `::fps N` cheat overrides the
+  render-rate target. See `docs/RECON.md`.
+
+## Local test server (Phase 0b)
+
+The public test server is still offline, so runtime testing uses the server in
+`2009scape-master/`. It needs Java 11 and no database; its defaults are
+`use_auth = false`, `persist_accounts = false`, `noauth_default_admin = true`,
+`preload_map = false` in `Server/worldprops/default.conf`. Its source was not
+modified.
+
+Build (reusing the project-local JDK 11):
+
+```
+cd 2009scape-master
+JAVA_HOME="$PWD/../rt4-client-master/.tools/jdk-11" ./build -qg
+```
+
+`./build -qg` drives the Maven wrapper and finishes with `BUILD SUCCESS`
+(about 3:53 here). The runnable jar is `builddir/server.jar` (~43 MB).
+
+Start it:
+
+```
+cd 2009scape-master/Server
+JAVA_HOME="$PWD/../../rt4-client-master/.tools/jdk-11" \
+  ../../rt4-client-master/.tools/jdk-11/bin/java \
+  -Dnashorn.args=--no-deprecation-warning \
+  -jar ../builddir/server.jar
+```
+
+* World 1 listens on **43595** for both game and JS5 (`43594 + worldId`), so the
+  client keeps `server_port` 43594 and `wl_port`/`js5_port` 43595.
+* First cold start took 163 s (cache load); a warm start about 6 s.
+* `use_auth=false` accepts any username; the client logs in without a real
+  password.
+
+### Client config
+
+`client/config.json` on this branch points at the 2009scape server running on
+another machine on the LAN, with the default ports:
+
+```
+"ip_management": "192.168.0.16",
+"ip_address": "192.168.0.16",
+"world": 1,
+"server_port": 43594,
+"wl_port": 43595,
+"js5_port": 43595
+```
+
+Set both addresses back to `127.0.0.1` to use the local server described above;
+this is a testing change, not a new default for other users.
+
+### Public test server
+
+`test.2009scape.org` still refuses 43594/43595 from this machine (Phase 0). Use
+the local server above for any runtime work.
+
+## Git
+
+`rt4-client-master/` was not a git repository. It was initialised, the untouched
+tree committed as `Baseline: untouched client before 9lite work`, and work
+continues on branch `2009lite-phase0`.
+
+Local-only files (`.tools/`, `logs/`) are excluded through `.git/info/exclude`
+rather than editing the project's `.gitignore`.
+
+## Headless testing (Phase 1c)
+
+The client must never run on the real display. Everything goes through
+`tools/vx`, which executes inside the `xvfb` distrobox container:
+
+```sh
+distrobox create -n xvfb -i fedora:latest --yes
+distrobox enter xvfb -- sudo -n dnf install -y \
+  xorg-x11-server-Xvfb mesa-dri-drivers mesa-libGL xdotool ImageMagick xwininfo xrandr
+```
+
+`tools/vx <command>` starts the container and `Xvfb :99 -screen 0 1280x800x24
++extension GLX -ac -nolisten tcp` if they are not up, then runs the command with
+`DISPLAY=:99`, `WAYLAND_DISPLAY` unset, `LIBGL_ALWAYS_SOFTWARE=1` and
+`GALLIUM_DRIVER=llvmpipe`. The container shares the home directory and host
+network, so the project JDK, Gradle caches and `127.0.0.1:43595` all work.
+
+Launch the client headless (BACKGROUND, from the repo root):
+
+```sh
+tools/vx env JAVA_HOME="$PWD/.tools/jdk-11" \
+  ./gradlew --no-daemon run > logs/phase1c-client.log 2>&1
+```
+
+Screenshots: `tools/vx import -window root shot.png` (root is 1280x800). The SD
+canvas is 765x503 at window offset +129+28; the window has no WM decorations in
+Xvfb. There is no audio device, so `SourceDataLine` warnings on login are
+expected.
+
+Files written inside the container (`client/build`, `client/plugins`, screenshots)
+end up owned by the container's mapped root (uid 524288), which makes later
+host-side Gradle builds fail with `Permission denied`. Fix them with
+`podman unshare chown -R 0:0 client/build client/plugins docs/screenshots`.
+
+Isolation check (Phase 1c): before launching the client, the real display
+pointer was `(2778,1088)` on both sides of a headless `mousemove 640 400` +
+click, the headless pointer was `(640,400)` on `:99`, and `xdotool search
+--name 2009Scape` on `DISPLAY=:0` returned 0 windows.
+
+HD does **not** start under Xvfb on this machine. Selecting HD gives a native
+SIGSEGV at `pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` via
+`X11GLXContext.setSwapIntervalImpl2` during context creation
+(`client/hs_err_pid*.log`). Use SD headless; HD behaviour needs the real GPU.
+
+## Getting past the tutorial
+
+`persist_accounts=false`, so the tutorial stage lives only in server memory and
+cannot be edited on disk. Use the in-game skip instead:
+
+1. Finish character design: `1 Button` -> `Next`, pick a gender -> `Next`, cycle
+   heads -> `Next` until the accept scroll, `Yes`.
+2. In the starting room, right-click **Skippy** (the second NPC, to the right of
+   the RuneScape guide) -> `Talk-to Skippy` -> `Click here to continue` ->
+   `Yes, I'd like to skip the tutorial.`
+3. You land at the Magic instructor at 100%. Talk to him, click through
+   `Click here to continue`, answer `Yes, I'm ready`, then click
+   `I'm ready to go now`.
+4. The tutorial closes, you are teleported to Lumbridge, Quick Chat is gone and
+   `::tele x y plane` works in the public chat box.
+
+Note: the Lumbridge Swamp Caves kill an unlit player ("tiny biting insects"),
+so use Varrock Sewers `::tele 3237 9858 0` for a safe cave test.
+
+## Build directory ownership (headless container runs)
+
+`tools/vx` used to run its command as container root. Rootless podman maps that
+to a subuid on the host (524288 here), so every Gradle build or screenshot made
+through it left files you do not own, and the next host-side build failed:
+
+```
+Execution failed for task ':shell:processResources'.
+> Failed to clean up stale outputs
+Caused by: java.io.IOException: Couldn't delete .../shell/build/resources/main/net/runelite/client/ui/laf/RuneLiteLAF.properties
+```
+
+`tools/vx` now runs the command with `--user "$(id -u):$(id -g)"`, which maps to
+the real host user, so builds and screenshots stay yours. Xvfb itself still
+starts as root, which is what the container's display socket needs.
+
+To repair a tree that already contains subuid-owned files:
+
+```
+podman exec xvfb chown -R 1000:1000 \
+  /path/to/rt4-client-master/build \
+  /path/to/rt4-client-master/shell/build \
+  /path/to/rt4-client-master/client/build \
+  /path/to/rt4-client-master/signlink/build
+```
+
+`podman unshare chown -R ...` uses a different uid mapping (container 1000 maps
+to host 525287 there) and will not fix it - chown through `podman exec` instead.
+
+## AppImage
+
+```
+cd rt4-client-master
+./tools/build-appimage.sh
+```
+
+Writes `../9Lite-1.0.0-x86_64.AppImage` (about 60 MB) with a bundled Java 11
+runtime and every runtime jar. It uses `.tools/jdk-11` (or `NINE_LITE_JDK`) and
+downloads appimagetool into `.tools/appimagetool` once.
+
+On first start it copies the bundled `client/config.json` to
+`~/.9lite/config.json` and runs from there, so settings and plugin data persist
+and the AppImage mount stays read-only. `NINE_LITE_DATA_DIR` overrides the
+directory. `APPIMAGE_EXTRACT_AND_RUN=1` runs the AppImage without FUSE.
+
+HD under Xvfb software GL crashes in Mesa's `glXQueryDrawable` (JOGL context
+creation); the crash reproduces with the plain AppDir payload too, so check HD
+on the real GPU.

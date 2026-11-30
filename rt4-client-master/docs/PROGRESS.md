@@ -1,0 +1,2984 @@
+# Progress log
+
+## Phase 0: baseline (2026-11-29) — partially verified, runtime blocked
+
+### Done
+
+* Initialised git in `rt4-client-master/`, committed the untouched tree as
+  `Baseline: untouched client before 9lite work`, branched `2009lite-phase0`.
+* Chose Temurin JDK 11, installed project-local at `.tools/jdk-11` (git-excluded).
+  JDK 25/27 cannot run Gradle 7.4.2; JDK 17 was not installed.
+* Built the client: `:client:build -x test` → `BUILD SUCCESSFUL`.
+* Launched `rt4.client`; window `2009Scape [Test]` opens.
+* Static recon of camera, MSAA, FPS pacing, anisotropy, draw distance and fog.
+* Wrote `docs/RUNNING.md` and `docs/RECON.md`.
+
+### Tested and how
+
+* Build: Gradle 7.4.2 with JAVA_HOME set to JDK 11, exit 0.
+* Launch: `./gradlew run`; window enumerated by `xdotool getwindowname`.
+* Network: TCP connect probes to game/JS5 ports on `test.2009scape.org` and
+  `play.2009scape.org`; client log captured to `logs/phase0-run2.log`.
+* GPU/driver/extensions: `glxinfo -B`, `glxinfo`, `lspci`, `kscreen-doctor`.
+* Display refresh: small Java program printing `GraphicsDevice` modes (144 Hz).
+* Camera/MSAA/FPS/anisotropy/draw distance: source reading (exact files and line
+  numbers in `docs/RECON.md`).
+
+### Broken / unverified
+
+* **The configured test server is offline.** `test.2009scape.org` refuses ports
+  43594 and 43595. The client retries JS5 and ends on `error_game_js5connect`.
+  No cache load, no login, no HD or SD gameplay.
+* Therefore: no baseline FPS numbers, no in-game camera test, no HD visual
+  check, no MSAA run. All of these are marked unverified in `docs/RECON.md`.
+* No client code was changed in Phase 0.
+
+### Next step
+
+Resolve the test-server access question in `docs/QUESTIONS.md`, then repeat the
+Phase 0 runtime checks (login, HD/SD FPS, MSAA reachability, camera feel) before
+starting Phase 1.
+
+## Phase 0b: local server baseline (2026-11-29) — verified
+
+### Done
+
+* Built the server from `2009scape-master/` with JDK 11 and the Maven wrapper
+  (`./build -qg`): `BUILD SUCCESS`, `builddir/server.jar` (~43 MB). Server
+  source was not modified.
+* Started it with JDK 11; world 1 listens on 43595 for game and JS5, no
+  database, `use_auth=false`.
+* Pointed `client/config.json` at `127.0.0.1` (local-testing change).
+* Logged in as `Testertest12` and `Aatest`, spawned in the tutorial house.
+* Captured SD and HD baselines with screenshots; HD selected from the
+  login-screen Graphics Options panel.
+* Exercised the HD anti-aliasing dropdown and measured the GL context.
+
+### Tested and how
+
+* Server build/run: commands recorded in `docs/RUNNING.md`; startup log
+  `logs/server2.log` shows the cache/config load and no errors; login produced
+  `[Player] ... initialising...` and `[LoginConfiguration]` lines.
+* FPS/GPU: client overlay (`::fpson`) in SD and HD. Both 144 FPS (HD 137-143
+  while moving), GPU `4090`, RAM ~396 MB in SD.
+* Screenshots: `docs/screenshots/sd_gameplay.png`, `hd_gameplay.png`,
+  `hd_with_chat.png`, `hd_aa_4x_setting.png`, `hd_aa_gameplay.png`; described in
+  `docs/RECON.md` §12.
+* MSAA: launched with JOGL debug flags, selected `4x` in HD Graphics Options.
+  JOGL log shows requested `dp/st/ms 16/0/16` and chosen `dp/st/ms 24/0/2`, i.e.
+  16 samples requested, **2 granted**. Details in `docs/RECON.md` §12.
+
+### Broken / unverified
+
+* Effective MSAA is 2x on this XWayland/NVIDIA setup even when the UI says 4x;
+  the labels and the granted sample count disagree. Phase 2 must clamp to the
+  chosen config.
+* The AA/mode confirmation is a 15-second modal; letting it expire reverts the
+  change and shows a "change cancelled" scroll.
+* `::fpson` did not execute on the second login because chat opened in Quick
+  Chat mode; the FPS numbers above are from the first session's overlay.
+* No camera behaviour was tested (Phase 1). No visual AA comparison beyond the
+  GL config evidence.
+* 25 `plugin.class is absent` launch warnings remain (expected; plugins are not
+  built).
+
+### Next step
+
+Phase 1 (camera): middle-drag, wheel zoom, wider pitch, per AGENTS.md. Not
+started.
+
+## Phase 1: OSRS-style camera (2026-11-29) — HD verified, SD blocked
+
+### Done
+
+* **Middle-mouse drag in core** (`Mouse.java`). Press starts a drag only when the
+  pointer is over the last rendered 3D viewport; motion while button 2 is held
+  queues yaw/pitch deltas that `GameShell.mainInputLoop` applies on the render
+  thread before `Camera.clampCameraAngle()`. Horizontal movement changes yaw,
+  vertical changes pitch. Sensitivity (`MIDDLE_MOUSE_SENSITIVITY`, default 2.0
+  camera units per pixel) and both inversion flags are in `GlobalConfig` and
+  `config.json`. A drag event with `BUTTON2_DOWN_MASK` is used because AWT drag
+  events often report `NOBUTTON`.
+* **Scroll-wheel zoom**. `mouseWheelZoom` from `config.json` is now copied into
+  `GlobalConfig.MOUSEWHEEL_ZOOM` (it was parsed but never read). Interfaces mark
+  `MouseWheel.wheelConsumed` when they scroll (both `onScroll` hooks and
+  scrollbars); `Camera.handleWheelZoom()` runs at the end of `mainRedraw`, after
+  interfaces have drawn, and only zooms a notch that no interface took and that
+  is over the 3D viewport. Zoom is a smoothed distance multiplier
+  (`CAMERA_ZOOM_MIN` 0.5, `CAMERA_ZOOM_MAX` 1.75, `CAMERA_ZOOM_STEP` 1.15,
+  `CAMERA_ZOOM_SMOOTHING` 0.35) applied in `Camera.calculateRenderPosition`, so
+  it affects both HD and SD; distance is floored at 128. Wheel over chat or the
+  inventory still goes to the interface.
+* **Pitch range** widened from 128..383 to `CAMERA_MIN_PITCH` 128 ..
+  `CAMERA_MAX_PITCH` 512. The constants are used in all four places that
+  repeated the numbers: `clampCameraAngle`, `updateLockedCamera`,
+  `setLockedLookAt`, and the camera-shake clamp in `ScriptRunner`.
+* **Arrow keys**: `SMOOTH_KEYBOARD_CAMERA` (default true) makes the frame-time
+  path in `GameShell.mainInputLoop` the only arrow rotation; the queued
+  per-event path in `Camera.updatePlayerCamera` (behind
+  `keyboardCameraEnabled`) can no longer double-apply. The smooth path itself is
+  unchanged.
+* `config.json` gains `middleMouseCamera`, `middleMouseSensitivity`,
+  `middleMouseInvertYaw`, `middleMouseInvertPitch`, `cameraMaxPitch`,
+  `cameraZoomMin`, `cameraZoomMax`.
+
+### Tested and how
+
+Local server on 43595, client built with `:client:compileJava` (BUILD
+SUCCESSFUL) and run with `./gradlew run`. Logged in as `Camtest2`; HD at
+1024x740. Synthetic X input (xdotool) was used for the clicks, drags and wheel,
+window-relative to the AWT canvas child.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Middle-drag | 144 px right / 72 px up drag rotated the room roughly 40 degrees and raised the pitch; view stayed coherent | `phase1_hd_baseline.png` vs `phase1_hd_drag.png` |
+| Pitch max (Up 3 s) | Camera reached the top-down limit over the house: roof hidden, ground, path, water and trees rendered, no black bands or stretched geometry | `phase1_hd_pitch_max.png` |
+| Pitch min (Down 4 s) | Camera returned to the ground-level clamp, room viewed from just above the floor, no clipping through walls | `phase1_hd_pitch_min.png` |
+| Zoom in (6 wheel-up notches) | Rug and player roughly twice the size; camera visibly closer to the player | `phase1_hd_zoom_in.png` |
+| Zoom out (12 wheel-down notches) | Camera moved outside/above the house, whole building and surrounding path in view; no holes or fog artefacts | `phase1_hd_zoom_out.png` |
+| Right-click | Context menu with `Walk here` / `Cancel` opened on the clicked tile | `phase1_hd_rightclick.png` |
+| Wheel over chat | Camera did not move: whole-image diff was 1700 px (0.2%, hover highlight only), so the chat interface consumed the notch instead of zooming | before/after captures in `logs/` session, diff 1700 px |
+| Click-walk | Left clicks on floor tiles at three yaw/pitch combinations were accepted (the right-click menu and dialog clicks prove click delivery), but I could not confirm tile-to-tile movement because the camera follows the player and the tutorial keeps a modal open | `phase1_hd_prewalk.png`, `phase1_hd_walk1..3.png` |
+| Arrow keys | Holding Left for 1.2 s rotated the view smoothly; no jump or double speed observed | `phase1_hd_prewalk/walk2` sequence |
+
+### Broken / unverified
+
+* **SD gameplay is blocked by a pre-existing login crash.** Selecting SD on the
+  login screen and logging in terminates the client. The first run produced
+  `java.lang.RuntimeException` in `rt4.Js5Compression.uncompress` via
+  `LoginManager.rebuildMap` (`logs/phase1-client-sd.log`); later attempts exited
+  with no Java trace. The same click on the untouched Phase 0b baseline also
+  exits (`logs/phase1-baseline-sd.log`), so this is not caused by Phase 1. It
+  means **SD camera behaviour (drag, zoom, pitch) is unverified**.
+* Camera **feel** cannot be judged from screenshots: drag direction/sensitivity,
+  zoom range and speed, and pitch extremes need a user check. See the list
+  below.
+* Wheel-over-interface was proven not to zoom, but visible interface scrolling
+  was not demonstrated: the tutorial chat had no scrollback and the tutorial
+  disables most tabs.
+* Camera collision was only exercised inside/around the tutorial house and its
+  outside; not in caves, cities or the wilderness.
+* SD rendering code was not touched, and the zoom multiply is shared, but that
+  is reasoning, not a runtime result.
+
+### Needs user check
+
+1. Middle-drag: drag right and up; does the view follow the mouse (current
+   default), or should either axis be inverted (`middleMouseInvertYaw` /
+   `middleMouseInvertPitch`)?
+2. Sensitivity 2.0 units/px: too fast/slow?
+3. Wheel: six notches from default should reach the closest zoom (0.5x). Is the
+   1.15 step and the 0.5–1.75 range right?
+4. Pitch 512: is the top-down view usable, and is 512 far enough/too far?
+5. Arrow-key speed (unchanged core path) with the second path disabled.
+
+### Next step
+
+Phase 2 item 1 (configurable MSAA). SD camera testing remains blocked by the
+pre-existing SD-login crash; log it as a separate bug if SD login matters.
+
+## Phase 1b: SD login, tutorial exit, config knobs (2026-11-29)
+
+### Done
+
+* **SD login is not broken by itself.** `/tmp/jagex_runescape_preferences.dat`
+  was backed up (`/tmp/jagex_runescape_preferences.dat.bak`) and deleted, then
+  the client was launched with no saved preferences. It booted in SD
+  (765x503 canvas, SD button selected) and `Sdtester1x` logged in, made a
+  character and spawned in the tutorial house with no exception.
+  `grep -iE 'exception|Js5|RuntimeException' logs/phase1b-sd-fresh.log` is
+  empty.
+* **HD→SD switch at login is the crash.** Selecting SD on a login screen that
+  booted in HD, confirming the display change and then logging in terminates
+  the client in `rt4.Js5Compression.uncompress` via
+  `LoginManager.rebuildMap` (`logs/phase1-client-sd.log`). Reproduced on the
+  untouched Phase 0b baseline (`logs/phase1-baseline-sd.log`), so it is
+  pre-existing. Exact trigger and workaround are in `RECON.md` §14. Not fixed
+  (no small/obvious cause was found).
+* **SD camera verified** with synthetic X input against the SD canvas:
+  middle-drag, wheel zoom in/out, pitch max/min and arrow keys all behave like
+  the HD results.
+* **Out of the tutorial.** The server's `::tele`/`::to` commands are ADMIN
+  (`TeleportCommandSet.kt`), and `Skippy` (NPC 2796, spawn 3096,3108) sets
+  tutorial stage 71 and teleports to 3141,3089. The NPC could not be clicked
+  through the tutorial UI, so the client's built-in admin shortcut was used
+  instead: Ctrl+Shift+click on the world map calls `Cheat.teleport`
+  (`InterfaceList.java`), which is only active for staff (`noauth_default_admin`
+  makes the account admin). Searching "Lumbridge" and Ctrl+Shift-clicking sent
+  `::tele 0,50,50,21,9` (tile 3221,3209); the map's "You are here" moved.
+  The world map has no reachable close control in the SD viewport, so the
+  client was restarted; the character persisted at Lumbridge (church graveyard)
+  and the tutorial progress overlay stayed at stage 1.
+* **Click-walk** was confirmed at several camera settings in Lumbridge: spawn to
+  a north-west tile, then after a yaw change, then at minimum pitch, then at
+  zoom 1.15^4. Each click moved the player; the last one walked through the
+  church doorway.
+* **Collision** was exercised in the town and inside the church at both pitch
+  limits: max pitch lifts the camera above the church roof (roof visible from
+  above), min pitch pulls the camera in at the church wall/stairs instead of
+  clipping through them.
+* **`cameraZoomStep` and `cameraZoomSmoothing` are now config keys**
+  (`GlobalJsonConfig` fields, copied to `GlobalConfig.CAMERA_ZOOM_STEP` /
+  `CAMERA_ZOOM_SMOOTHING` in `client.mainLoad`, present in `client/config.json`
+  at 1.15 / 0.35). `:client:compileJava` is BUILD SUCCESSFUL.
+
+### Tested and how
+
+Local server on 43595 (`server.jar`, PID 390603). Client run with
+`./gradlew --no-daemon run`; SD canvas 765x503 at window offset +129,+28, clicks
+computed from `xwininfo` absolute geometry because the window is on DP-3 at
+2688,350 under Xwayland.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Fresh SD login | SD login screen, character design, tutorial house; no exception | `phase1b_sd_tutorial.png` |
+| SD middle-drag | 144x72 px middle-drag rotated yaw and raised pitch; view coherent | `phase1b_sd_drag.png` |
+| SD zoom in | 6 wheel-up notches drove the camera into the house wall (closest zoom) | `phase1b_sd_zoom_in.png` |
+| SD zoom out | 12 wheel-down notches pulled back to an exterior view of the house | `phase1b_sd_zoom_out.png` |
+| SD pitch max | Up 4 s reached the top-down clamp; 3 s more changed only NPC/chat animation (AE 8630 px of 385k) | `phase1b_sd_pitch_max.png`, `phase1b_sd_pitch_max_held.png` |
+| SD pitch min | Down 6 s reached the ground-level clamp | `phase1b_sd_pitch_min.png` |
+| SD arrow yaw | Left 2 s rotated the view | `phase1b_sd_arrows.png` |
+| Admin teleport | World-map Ctrl+Shift-click logged `::tele 0,50,50,21,9`; map marker moved to Lumbridge | `phase1b_sd_lumbridge.png` |
+| Click-walk, yaw 0 | Click north-west of the player moved him to the church wall | `phase1b_sd_walk_1.png` |
+| Click-walk, yaw changed | Left 1.5 s then click moved him again | `phase1b_sd_walk_yaw.png` |
+| Click-walk, min pitch | Down 4 s then click moved him | `phase1b_sd_walk_pitchmin.png` |
+| Click-walk, zoomed | 4 wheel-up notches then click walked him through the church door | `phase1b_sd_walk_zoomin.png` |
+| Town collision | Max pitch over the graveyard; min pitch against the church wall | `phase1b_sd_town_pitchmax.png`, `phase1b_sd_town_pitchmin.png` |
+| Inside-building collision | Max pitch above the church roof; min pitch stopped at the staircase/wall | `phase1b_sd_inside_pitchmax.png`, `phase1b_sd_inside_pitchmin.png` |
+
+### Unverified
+
+* **Cave collision**: no cave was reached. The world map could not be closed in
+  SD (no close control in the 765-wide viewport; Escape does nothing while it is
+  open), and chat commands could not be typed because the tutorial overlay keeps
+  Quick Chat on. Needs a character past the tutorial or a working close path.
+* **Interface scrolling**: the tutorial progress overlay covers the chat box, so
+  there was no scrollable list to wheel over. Wheel notches over that overlay
+  reached the 3D view and nudged the camera, which is the documented design
+  (only scrollable interfaces consume a notch), so it is not evidence of a bug.
+* **Tutorial completion via Skippy**: the skip dialogue was read in the server
+  source but never reached in the client.
+* **Config values**: the two new keys compile and load, but only the defaults
+  were exercised; changed values were not tested at runtime.
+
+### Next step
+
+Phase 2 is not started. Phase 1b leftovers are the cave and interface-scroll
+tests; both need a character outside the tutorial (Skippy skip or a finished
+tutorial).
+
+## Phase 1c: headless testing, cave collision, interface scroll (2026-11-29)
+
+### Done
+
+* **Headless rig.** `tools/vx` (committed) runs every client launch, `xdotool`
+  call and screenshot inside the `xvfb` distrobox Fedora container, on
+  `DISPLAY=:99` (`Xvfb 1280x800x24 +extension GLX`), with `WAYLAND_DISPLAY`
+  unset and `LIBGL_ALWAYS_SOFTWARE=1` / `GALLIUM_DRIVER=llvmpipe`. It starts the
+  container and Xvfb on first use. Setup commands are in `docs/RUNNING.md`.
+* **Isolation proved before any client work.** Real display pointer was
+  `(2778,1088)` before and after a headless `mousemove 640 400` + click; the
+  headless pointer reported `(640,400)` on `:99`; `xdotool search --name
+  2009Scape` on `DISPLAY=:0` returned 0 windows before the headless launch.
+  `Xvfb :99` was running as a container process, not on the desktop, and every
+  later capture came from that root window.
+* **Old client and server stopped** (client PID 433117, server PID 390603) before
+  the headless work started. The server was restarted only for the tests below.
+* **Out of the tutorial without touching server source.** `persist_accounts`
+  is false, so a save-file edit is impossible; Quick Chat could not be switched
+  off from the tutorial chat. The in-game skip was used instead (Skippy ->
+  "Yes, I'd like to skip the tutorial.", then the Magic instructor dialogue ->
+  "Yes, I'm ready" -> "I'm ready to go now"). Result: 100%, teleported to
+  Lumbridge, normal chat, `::tele` accepted. Steps are in `docs/RUNNING.md`.
+* **Cave collision verified** in the Varrock Sewers (`::tele 3237 9858 0`, the
+  server's `SEWER_LOCATION`). At max pitch the camera rises to a top-down floor
+  plan with the sewer walls intact and no ceiling clipping; at min pitch it
+  stops against the sewer wall instead of passing through it.
+* **Wheel scrolling over a real list verified.** The Quest List tab was opened
+  and 5 wheel-down notches over the list scrolled it from the top of the Free
+  Quests list down to Romeo & Juliet and the Members' Quests heading. The 3D
+  view was unchanged apart from 212 px of hover/animation noise (0.13% of the
+  compared 520x320 region), so the wheel scrolled the interface and did not zoom.
+
+### Tested and how
+
+All input and captures through `tools/vx`. Screenshots are root captures at
+1280x800; SD canvas 765x503 at +257+44 on screen.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Isolation | Real pointer unchanged at (2778,1088); no client window on `:0`; headless pointer moved on `:99` | terminal output recorded above, and in `docs/RUNNING.md` |
+| Tutorial skip | Skippy skip + Magic instructor hand-off -> 100%, Lumbridge, normal chat | client title `2009Scape [Local] - Cavetest1xca`; `::tele` worked after |
+| Cave: spawn | Varrock Sewers rendered with water channel, pipes and cave minimap; player alive | `phase1c_cave_sewer.png` |
+| Cave: max pitch | Top-down floor plan, walls and corridors intact, no ceiling/void clipping | `phase1c_cave_pitchmax.png` |
+| Cave: min pitch | Camera stops at the sewer wall, no clipping through it | `phase1c_cave_pitchmin.png` |
+| Scroll list | Quest List scrolled from Free Quests to Members' Quests with 5 wheel-down notches | `phase1c_scroll_list_before.png`, `phase1c_scroll_list_after.png` |
+| Scroll does not zoom | 3D region diff 212 px of 166,400 (0.13%), no zoom change | `phase1c_scroll_before.png`, `phase1c_scroll_after.png` |
+
+### Broken / unverified
+
+* **HD under Xvfb crashes.** Selecting HD on the login screen gives a native
+  `SIGSEGV (0xb) at pc=0x0` in
+  `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0`, called from
+  `X11GLXContext.setSwapIntervalImpl2` during `X11GLXContext.createImpl`
+  (hs_err summary at the end of `logs/phase1c-hd.log`). The client then exits. No HD behaviour was tested headless; it remains verified only from the
+  earlier real-GPU sessions (Phase 1/1b).
+* No FPS, MSAA sample count or driver-limit number from this phase is a real-GPU
+  result: Xvfb would be llvmpipe. None are reported.
+* The Lumbridge Swamp Caves were tried first but killed the unlit character
+  ("tiny biting insects swarm all over you"), so the sewer was used for the cave
+  test instead. That is game behaviour, not a camera bug.
+* Click-walk in the cave was not re-tested headless; Phase 1b already covered
+  click-walk in Lumbridge.
+
+### Next step
+
+Phase 2 is not started. Every future runtime test uses `tools/vx`; the real
+display is not used for client launches or input.
+
+## Phase 2, item 1: configurable MSAA (2026-11-29)
+
+### Done
+
+* `GlRenderer.init` now takes a sample count, not a multiplier. The old path was
+  `Preferences.antiAliasingMode * 2` passed into `init`, which then did
+  `setNumSamples(numSamples * 4)` — the in-game "2x"/"4x" options asked for 16x
+  and 32x. The request is now passed straight to `GLCapabilities.setNumSamples`.
+* New `GlobalConfig.MSAA_SAMPLES` (default 4) is read from `config.json` key
+  `msaaSamples` in `client.java`. Accepted values are `0` (off), `2`, `4`, `8`
+  and `16`; anything else is clamped to the nearest step below it by
+  `GlRenderer.clampSamples` (0 and negatives -> off, 3 -> 2, 32 -> 16).
+* The granted count is read back after the context is current:
+  `GL_MAX_SAMPLES` (0x8D57) and `GL_SAMPLES` (0x80A9). If the driver granted
+  fewer samples than requested, the client prints
+  `MSAA: driver max Nx, requested Nx, using Nx`; after a successful start it
+  prints `MSAA: requested Nx, granted Nx`. This is the driver-side clamp: the
+  request is always the config value, the context carries whatever the driver
+  actually gives.
+* Safe fallback: if a multisampled context cannot be created, `init` retries
+  once with no multisampling and logs
+  `MSAA: Nx context failed (code), retrying without multisampling`. SD mode is
+  untouched.
+* `Preferences.decode` no longer does `antiAliasingMode = windowMode`. The
+  in-game display options now set `GlobalConfig.MSAA_SAMPLES` to 0/2/4 alongside
+  `Preferences.antiAliasingMode` (0/1/2), so the existing 2x/4x buttons still
+  work without the double multiplication. Safe mode also forces samples to 0.
+  Because the preferences file has no AA byte, the in-game option is seeded from
+  the config at startup (8x/16x display as the 4x button).
+
+### Tested
+
+| Check | Result |
+|---|---|
+| `./gradlew --no-daemon compileJava` | BUILD SUCCESSFUL |
+| `msaaSamples` read from `config.json` | client log line `Config: MSAA samples = 4` on start |
+| Clamp mapping (offline harness calling `GlRenderer.clampSamples`) | -8,0,1 -> 0; 2,3 -> 2; 4,7 -> 4; 8,12 -> 8; 16,32 -> 16 |
+| SD startup unchanged, headless | login screen rendered on Xvfb `:99`, no new errors (only the known `SourceDataLine`/audio NPEs) — `phase2_msaa_login.png` |
+
+### Real-GPU check (RTX 4090, NVIDIA 620.73.04, run 2026-11-29)
+
+Run once on the real display at the user's explicit request, login screen only;
+everything else in this project stays on Xvfb. HD was selected from the login
+screen and the client log gave:
+
+| `msaaSamples` | log |
+|---|---|
+| 4 | `MSAA: requested 4x, granted 4x` |
+| 8 | `MSAA: requested 8x, granted 8x` |
+| 16 | `MSAA: driver max 32x, requested 16x, using 2x` / `MSAA: requested 16x, granted 2x` |
+
+So 4x and 8x are honoured. The same run exposed the 16x problem: requesting 16x
+produced `GL_SAMPLES = 2`, which is worse than 8x, because JOGL answers an
+unavailable 16x request with a 2-sample fbconfig instead of failing.
+
+`GlRenderer.clampToAvailableSamples` now asks `GLDrawableFactory.getAvailableCapabilities`
+which multisample configs the driver actually offers and moves an oversized
+request down to the highest offered step (0 if it offers none), before any
+context is created. This driver offers 2, 4 and 8 samples, so `msaaSamples: 16`
+now logs:
+
+```
+MSAA: driver offers 2,4,8 samples
+MSAA: 16x is not offered by this driver, using 8x instead
+MSAA: requested 8x, granted 8x
+```
+
+No config value can therefore land below the next lower step. `msaaSamples: 16`
+stays in the accepted values and means "request 16x, take the highest offered".
+`phase2_msaa_hd_4x.png` is the HD login screen from the earlier 4x run.
+
+Two problems found and fixed during this check:
+
+* The safe-mode block in `client.mainLoad` forced `MSAA_SAMPLES = 0`, and safe
+  mode is sticky, so every start after the first session logged
+  `MSAA: requested 0x` even with `msaaSamples: 4`. The line was removed; safe
+  mode still forces the window to SD, which is its actual purpose.
+* A "re-create the context at the granted count" attempt made HD fail to
+  re-initialise on the same canvas and dropped the client to SD, so it was
+  reverted. The granted count is logged and used as-is.
+
+Still unverified: the no-multisampling fallback (no such failure on this
+driver) and the in-game 2x/4x buttons, which were not clicked during this run.
+The 16x clamp was re-checked on the real GPU after the fix and logged the three
+lines above; 4x was not re-run afterwards because the clamp only narrows
+requests above the offered maximum (the driver's list contains 4).
+
+## Phase 2, item 2: anisotropic filtering (2026-11-29)
+
+### Done
+
+* New `GlobalConfig.ANISOTROPIC_FILTERING`, default `0` (off), read from
+  `config.json` key `anisotropicFiltering` in `client.java`. Accepted values are
+  `0` (off), `2`, `4`, `8` and `16`; the startup log prints
+  `Config: MSAA samples = Nx, anisotropic filtering = Nx`.
+* `GlRenderer` queries `GL_EXT_texture_filter_anisotropic` when the HD context
+  is created, reads `GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT` (0x84FF) and resolves
+  the request with `resolveAnisotropy`: off when the extension is missing or the
+  driver maximum is below 2, otherwise the requested step clamped to the
+  driver's maximum (16x on an 8x driver becomes 8x; 12x maximum yields 8x).
+  It logs either
+  `Anisotropy: requested 16x, using 16x (driver max 16x)` or
+  `Anisotropy: GL_EXT_texture_filter_anisotropic unavailable, using off`.
+* `GlTexture.bind` now sets `GL_TEXTURE_MAX_ANISOTROPY_EXT` (0x84FE) on terrain
+  and model textures, but only in the mipmapped branches (`mipmapMode` 1 and 2).
+  The `mipmapMode == 0` branch keeps `GL_LINEAR` without mipmaps, where
+  anisotropic filtering has no effect, so it is left alone. This covers the
+  ground, wall and object textures that come through `Js5GlTextureProvider`.
+* Off is the default, so nothing changes unless the config asks for it; SD mode
+  never reaches this code.
+
+### Tested
+
+| Check | Result |
+|---|---|
+| `./gradlew --no-daemon --offline compileJava` | BUILD SUCCESSFUL |
+| `resolveAnisotropy` mapping (throwaway harness, no display) | 0→0, 1→0, 2→2, 3→2, 4→4, 8 (max 32)→8, 16 (max 16)→16, 16 (max 8)→8, 16 (max 12)→8, 16 unsupported→0, -4→0 |
+| SD startup under Xvfb with `anisotropicFiltering: 0` | login screen renders, log line `Config: MSAA samples = 4, anisotropic filtering = 0x`, no exceptions — `phase2_aniso_sd_login.png` |
+
+### Unverified — needs a check on the 4090
+
+* HD cannot start on Xvfb (Phase 1c `glXQueryDrawable` SIGSEGV), so the
+  extension query, the parameter application and any visual difference were not
+  observed here.
+* To check: set `"anisotropicFiltering": 16`, start HD, and read
+  `Anisotropy: requested 16x, using 16x (driver max 16x)` (or the lower maximum
+  the driver reports). Then look at ground and walls stretching away at a
+  grazing angle and compare with `0`; textures here are 64 or 128 px with four
+  mip levels, so the gain may be subtle rather than dramatic.
+* In-game switching is not wired: the value is read at startup only, like the
+  other `config.json` tunables.
+
+## Phase 2, item 3: frame rate cap and vsync (2026-11-29)
+
+### Done
+
+* New `GlobalConfig.FPS_LIMIT`: `0` follows the monitor refresh rate, `-1` is
+  uncapped, any other value is an explicit frame cap. New
+  `GlobalConfig.VSYNC` (default false) sets swap interval 1 instead of 0.
+  Both are read from `config.json` keys `fpsLimit` and `vsync`.
+* `GameShell.applyFpsConfig()` is the single place that applies them. It is
+  called when the frame is created and again from `client` right after
+  `config.json` is read, so the config wins over the monitor default. The
+  `-DclientFps` system property still takes precedence over both.
+  It logs `FPS: 30 fps target, monitor 60 Hz, vsync off`.
+* `setFpsTarget` now treats any value `<= 0` as uncapped (render interval 0)
+  instead of dividing by zero, and the render loop only sleeps when the
+  computed interval is positive — `Thread.sleep` rejects negatives, which is
+  what uncapped mode produces.
+* `GlRenderer.setSwapInterval` is the only swap-interval writer; `initGlState`
+  uses it with `GlobalConfig.VSYNC`, so HD contexts get interval 1 when vsync is
+  on, and switching HD mode re-applies it. SD never had a swap interval.
+* The decoupled loop itself is untouched: game logic still runs on the fixed
+  20 ms update rate; only the render interval and the swap interval change.
+
+### Tested
+
+| Check | Result |
+|---|---|
+| `./gradlew --no-daemon --offline compileJava` | BUILD SUCCESSFUL |
+| `setFpsTarget` interval math (reflection harness, no display) | 30→33,333,333 ns, 60→16,666,666, 144→6,944,444, 240→4,166,666, 0→0, -1→0 |
+| SD + `fpsLimit: 30`, Xvfb | log `FPS: 30 fps target, monitor 60 Hz, vsync off` after the initial 60 default; login screen renders — `phase2_fps30_sd_login.png` |
+| SD + `fpsLimit: -1` (uncapped), Xvfb | log `FPS: uncapped, monitor 60 Hz, vsync off`; client runs, no `IllegalArgumentException` from the sleep path — `phase2_fps_uncapped_sd_login.png` |
+| Default (`0`) | falls back to the monitor rate (logged 60 on the 60 Hz Xvfb screen) |
+
+### Unverified — needs a check on the 4090
+
+* Actual measured frame rate. Headless SD has no reliable FPS number (the
+  `::fpson` overlay needs a logged-in character and a tutorial-free account),
+  so only the applied target was verified, not the achieved rate.
+* Vsync: HD-only, cannot start on Xvfb. To check: `"vsync": true`, HD, and
+  confirm the frame rate sits at the monitor refresh with no tearing.
+* Uncapped in HD: check `"fpsLimit": -1` gives more frames than the monitor rate
+  (and that it does not peg a CPU core needlessly). `::fpson` shows the rate.
+
+## Phase 2, item 4: draw distance — documented skip (2026-11-29)
+
+No code change. The loaded world is a fixed 104x104 tile region, so raising the
+draw distance cannot reveal more geometry:
+
+* `client.java` creates `new CollisionMap(104, 104)` for all four planes.
+* `LightingManager.initLightGrid` allocates `[4][104][104]`.
+* `ScriptRunner.tileEntityCounts` is `new int[104][104]`.
+* `MiniMap` and `SceneGraph` iterate 104x104 tile arrays.
+* `LoginManager` calls `SceneGraph.init(GlRenderer.enabled ? GlobalConfig.TILE_DISTANCE : 25, ...)`.
+
+`GlobalConfig.TILE_DISTANCE` is 56 (the original was 28), so `VIEW_DISTANCE` is
+7168 units = 56 tiles, which is already past the 52-tile half-width of the
+loaded region. Raising it only moves the far clip and fog beyond geometry that
+does not exist. Lowering it would bring fog in sooner, which is a taste
+setting, not a quality one, and it also feeds `SceneGraph.init`, so it is not
+a free knob.
+
+Decision: not exposed in `config.json`. The constant stays at 56 and this note
+records why. Phase 2, item 4 is closed as "no action needed/counterproductive".
+
+## Phase 2, item 5: visual parity audit (2026-11-29) — comparison pending
+
+This item asks for a visual comparison of fog, lighting, shadows and water
+between HD and SD. HD cannot start on Xvfb (Phase 1c SIGSEGV), so no comparison
+was run and no visual claim is made. What follows is a source-level audit of the
+parts that decide those effects, plus the exact things to look at in one real
+HD session.
+
+Reviewed and found consistent:
+
+* **Fog** (`FogManager.setFogParams`): linear fog from
+  `VIEW_DISTANCE - 2 * VIEW_FADE_DISTANCE` (6144 units, 48 tiles) to
+  `VIEW_DISTANCE - VIEW_FADE_DISTANCE` (6656 units, 52 tiles). The far clip is
+  7168 (56 tiles), so everything past the scene edge is fully fogged before it
+  can pop; nothing is drawn un-fogged out to the clip plane.
+* **Underwater fog** (`UnderwaterMaterialRenderer`): pushes the fog start to
+  6144 and disables depth writes for the water pass, matching the surface
+  approach rather than hardcoding an old 28-tile distance.
+* **Lighting** (`FogManager.setLightParams`, `LightingManager`): GL lighting uses
+  the same ambient/diffuse values that `FogManager.init` sets from the
+  brightness preference; `LightingManager.updateLightsForWallPiece` is gated on
+  `Preferences.highDetailLighting`, so turning that option off removes dynamic
+  lights in both paths instead of leaving HD lit.
+* **Water fade** (`WaterMaterialRenderer`): near/far are derived from
+  `VIEW_DISTANCE`/`VIEW_FADE_DISTANCE` and clamped below the fog end, so it
+  cannot outlive the fog band.
+
+Recorded as "look at this in HD" rather than bugs:
+
+* Water's fade start is `2662.4 + (pitch - 128) * 0.5` units, roughly 21 tiles
+  at a mid pitch. It is not scaled by wheel zoom, so when zoomed far out the
+  water detail boundary may look closer than expected. Aesthetic, not proven
+  wrong.
+* `GlRenderer.checkContext` deliberately returns failure for Mesa software
+  renderers (`vendor.contains("mesa") -> result |= 1`), which is why HD stays
+  SD on llvmpipe even before the GLX crash. Intentional, not a bug.
+
+To close this item, one HD session on the 4090 needs to check: the fog band at
+the scene edge (no visible pop or sharp line), lighting continuity when walking
+across chunk boundaries at night, shadow edges on ground tiles and character
+shadows, water surface seams and the fade boundary at default and maximum zoom,
+and underwater fog compared with SD.
+
+## Phase 3, step 1: shell plan (2026-11-29)
+
+Wrote `docs/SHELL_PLAN.md` from the RuneLite source (no code copied yet):
+
+* measured the packages (`ui` 96 files/16.5k lines, `ui/components` 23/3.5k,
+  `ui/laf` 8/813, `ui/overlay` 46/8.4k, `plugins/config` 15/4.8k, `config`
+  34/5.4k, all plugins 921/171.5k, `runelite-api` 299 files, 679 binary assets);
+* walked the dependencies of `ClientUI`, `ClientToolbar`, `ClientPanel`,
+  `ConfigPlugin`, `PluginManager` and `ConfigManager`, grouped as copy as-is /
+  copy and modify / stub / drop, with the specific edits needed for RT4
+  hosting, canvas sizing and branding;
+* listed the libraries actually needed (Guice 4.1, Guava 23.2, Gson, Lombok,
+  FlatLaf — stock, not the `net.runelite` fork — slf4j/logback, commons-text,
+  javax.inject) and those to drop (LWJGL, protobuf, HTTP/rlawt/discord/jagexauth);
+* audited the assets: RuneLite logo/splash must be replaced, `runescape*.ttf`
+  must not ship (Jagex-derived), `notification.wav` origin unclear;
+* inventoried every phone-home component (Updater, RuntimeConfigLoader,
+  SessionClient/account sync, PluginHub, Discord/party/telemetry, three files
+  with hardcoded `runelite.net`/`runelite.com`) and the `~/.runelite` directory;
+* recorded the risks (ClientUI size, FlatLaf fork, ConfigManager profiles,
+  PluginManager scanning 921 plugins, applet hosting) and the go/no-go
+  criterion for step 3 unchanged.
+
+No files were copied into the project, so `docs/THIRD_PARTY.md` is untouched
+until step 2.
+
+## Phase 3, step 2: shell module skeleton (2026-11-29)
+
+Added a `shell` subproject on Java 11 (`settings.gradle`, `shell/build.gradle`)
+containing the vendored RuneLite packages and a compiling stub layer. No
+behaviour yet: nothing launches, nothing is wired to the client.
+
+Copied, headers untouched (318 files total):
+
+* `runelite-api` wholesale, including `com/jagex/oldscape/pub/OAuthApi.java`
+  which lives in that tree (299 files).
+* `net/runelite/client/ui/laf/*` (8), `ColorScheme`, `NavigationButton`,
+  `PluginPanel`, `Activatable`, `DynamicGridLayout`.
+* `net/runelite/client/util/`: `ImageUtil`, `SwingUtil`, `ColorUtil`, `Text`,
+  `JagexPrintableCharMatcher`.
+
+Replaced, not copied: `net/runelite/client/ui/FontManager` now returns platform
+sans-serif fonts instead of loading `runescape*.ttf` (Jagex-derived). Recorded in
+`docs/THIRD_PARTY.md`, which lists every copied file and includes the RuneLite
+BSD-2-Clause text. No images, fonts or sounds were copied.
+
+Libraries added to `shell/build.gradle`: Guice 4.1 (`no_aop`), Guava 23.2,
+Gson 2.8.5, javax.inject 1, slf4j-api 1.7.25, commons-text 1.2, FlatLaf 3.4
+(stock, not the RuneLite fork), Lombok 1.18.30, jsr305, JetBrains annotations.
+
+Tested:
+
+| Check | Result |
+|---|---|
+| `./gradlew :shell:compileJava` | BUILD SUCCESSFUL |
+| `./gradlew :client:compileJava` after the settings change | BUILD SUCCESSFUL |
+| License headers | 301 of 318 files carry the original BSD header; the 17 others are the generated ID tables (no header upstream) plus the replacement FontManager |
+
+Still not present (deliberately): `ClientUI`, `ClientToolbar`, `ClientPanel`,
+components, `config`, `plugins/config`, `PluginManager`, the RT4 adapter. Those
+arrive in steps 2b-3, each added to `THIRD_PARTY.md` as it lands.
+
+## Phase 3, step 2b: ClientUI and shell support packages (2026-11-29)
+
+Vendored the real shell window and the packages it needs, then filled the gaps
+with small replacements so the module compiles as a unit. Still no launch: the
+shell has no entry point and the RT4 adapter does not exist yet.
+
+Copied (headers untouched):
+
+* `ui/ClientUI`, `ClientToolbar`, `ClientToolbarPanel`, `ClientPanel`,
+  `ContainableFrame`, `MultiplexingPluginPanel`, `UnitFormatterFactory`.
+* `events/*` (20 of 26; see omissions), `eventbus/*`, `input/*`.
+* `config/*` except the account/sync files; `util/HotkeyListener`,
+  `LinkBrowser`, `OSType`, `WinUtil`, `ReflectUtil`, `RunnableExceptionLogger`.
+* `ui/overlay/components/ComponentConstants` (needed by `RuneLiteConfig`).
+
+Written for 9Lite (not RuneLite code):
+
+* `ConfigManager` - in-memory `getConfiguration`/`setConfiguration`/
+  `unsetConfiguration` with typed getters, replacing the file/profile/HTTP
+  implementation.
+* `ClientThread` - interface with `invokeLater(BooleanSupplier)`/`invoke`/
+  `isClientThread`, ready for the adapter to implement on the RT4 thread.
+* `OSXFullScreenAdapter` - no-op; RuneLite's needs Apple's JDK-only
+  `com.apple.eawt`.
+* `FlatNativeWindowsLibrary` - shim reporting itself unloaded so the vendored
+  `ContainableFrame` skips RuneLite's FlatLaf-fork native call.
+
+Modified RuneLite file: `ClientUI` low-memory dialog no longer links RuneLite's
+Discord; it tells the user to raise `-Xmx`. `RuneLiteProperties` is gone with it.
+
+Not copied: `config/ConfigClient`, `ProfileManager`, `Profiles`,
+`ConfigInvocationHandler` (account sync/profiles - no account service), and the
+six events that depend on the overlay/game packages. All recorded in
+`docs/THIRD_PARTY.md`.
+
+Dependencies added: JNA 5.9.0 and jna-platform 5.9.0 (`WinUtil`).
+
+Tested:
+
+| Check | Result |
+|---|---|
+| `./gradlew :shell:compileJava` | BUILD SUCCESSFUL (389 source files) |
+| RuneLite URLs/phone-home strings in `shell/src/main/java` | 0 matches for `runelite.net`, `runelite.com` or `http(s)://*runelite` |
+| `:client:compileJava` | unaffected, settings unchanged since `e781a39` |
+
+Next: step 3, the go/no-go adapter spike - a `LiteUI` that constructs the frame,
+a `Client` stub or RT4 adapter, and one headless Xvfb launch to prove the shell
+window appears before wiring plugins.
+
+## Phase 3, step 3a: shell window smoke test (2026-11-29)
+
+First launch of the vendored shell. Status: **partial** - the window is proven,
+the RT4 game is not attached yet.
+
+Added:
+
+* `LiteUI` (shell entry point). Builds a Guice injector with the placeholder
+  `Rt4ClientAdapter`, `ConfigManager`, `RuneLiteConfig` defaults, `ClientThread`
+  and the `safeMode`/`runelite.title` constants, registers `ClientUI` on the
+  event bus, then calls `ClientUI.init()` and `show()`. `--smoke-test <ms>` exits
+  after that many milliseconds.
+* `Rt4ClientAdapter` - generated implementation of all 314 `Client`/`GameEngine`
+  methods; real bodies only for `getCanvas`, `getRealDimensions`,
+  `getMouseCanvasPosition`, viewport offsets, `getGameState` (LOGIN_SCREEN) and
+  thread queries. Everything else returns a default, as the plan allows.
+* `LiteIcons` - generated window icons and sidebar chevrons. `ClientUI` no longer
+  loads `runelite_*.png` or `open*.png`.
+* RuneLite's `RuneLiteLAF.properties`, which was the missing piece for the dark
+  look and the custom tabbed pane. Without it the sidebar style threw
+  `UnknownStyleException: variableSize` and the stock FlatLaf UI was used.
+* `:shell:runShell` Gradle task (`JavaExec`, 20-second smoke test).
+
+Tested (headless, `tools/vx` -> Xvfb `:99`, Mesa llvmpipe, no real display):
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL, 393 source files |
+| `tools/vx ... :shell:runShell` | BUILD SUCCESSFUL in 38s; no exception or FlatLaf SEVERE in the log |
+| window exists | `xdotool search --name 9Lite` returned window id 2097156 |
+| screenshot | `docs/screenshots/phase3_shell_smoke.png` (root) and `phase3_shell_window.png` (window) |
+
+What the screenshots show: a 765x503-class dark frame on black, a faint
+vertical divider at about three quarters width (the sidebar boundary) and a thin
+toolbar line at the top. No navigation buttons, no title text, no game image -
+correct for this stage, because no plugins/navigation are registered and the
+adapter is a blank canvas. This is **not** the RuneLite sidebar with icons yet,
+and it is not visual evidence of parity.
+
+What this proves: the vendored `ClientUI`, `ClientPanel`, toolbar panel and
+RuneLite LAF construct and display inside this project on Java 11, and the
+`Client` interface can be satisfied by a generated adapter.
+
+What it does **not** prove: RT4 rendering or input inside the frame, HD or SD,
+sidebar navigation, config or plugins, tray icon behaviour, or real-GPU output.
+Those are step 3b.
+
+Step 3b plan (the rest of the spike):
+
+1. Host the RT4 applet/canvas in `ClientPanel` instead of the blank adapter.
+   `GameShell.addCanvas()` adds the game canvas to `GameShell.frame` (or
+   `signLink.applet` when `frame == null`), so either point `signLink.applet` at
+   an applet mounted in `ClientPanel`, or reparent `GameShell.canvas` after
+   `startApplication` and neutralise RT4's later `replaceCanvas` re-adds.
+2. Map `getGameState` to RT4's login state and fire `GameStateChanged`; fill
+   `getRealDimensions`, `getMouseCanvasPosition` and the viewport offsets from
+   `GameShell.canvas`.
+3. Launch twice headless (SD and HD) against the local server, screenshot each,
+   and record the go/no-go verdict with the specific blockers if any.
+
+## Phase 3, step 3b: RT4 attached to the shell (2026-11-29)
+
+**Verdict: go.** The vendored `ClientUI` hosts the running RT4 client, renders
+its login screen, and forwards mouse input to it. The remaining shell features
+(config, plugins, navigation) are step 4 work, not blockers.
+
+How the game was attached:
+
+* `Rt4ClientAdapter` is now a `JPanel` container instead of a bare `Canvas`.
+  `startGame()` runs `rt4.client.main` on a helper thread, waits for
+  `GameShell.canvas` (60 s cap), then on the EDT disposes RT4's own frame,
+  clears `GameShell.frame`, points `GameShell.signLink.applet` at an `Applet`
+  hosted in the panel, and moves the canvas into it.
+* `getGameState()` returns LOGGED_IN when `PlayerList.self` exists, otherwise
+  LOGIN_SCREEN; `getRealDimensions()` returns the canvas size;
+  `getMouseCanvasPosition()` reads RT4's `Mouse.currentMouseX/Y`;
+  `getCanvas()` returns `GameShell.canvas`.
+* `LiteNavigation` adds one placeholder sidebar entry (9Lite icon, dark
+  `PluginPanel`) so the sidebar and its toolbar strip have content. It is
+  package-local to `net.runelite.client.ui` so `ClientUI.addNavigation` stays
+  untouched.
+* One core-client change: `GameShell.getCurrentDevice()` falls back to `canvas`
+  when `frame` is null. Without it RT4 crashed with an NPE in
+  `mainRedrawWrapper` after the frame was detached (the shell always detaches
+  it). No `@OriginalMember` annotations were on the method; the change is two
+  lines plus a comment.
+* `shell` now depends on `:client`; `:shell:runShell` runs with `client/` as the
+  working directory so `config.json` and the cache resolve, and takes
+  `-PsmokeMs=` for the auto-exit. `slf4j-simple` added at runtime so ClientUI's
+  log lines are visible.
+
+Tested (headless, `tools/vx` -> Xvfb `:99`, Mesa llvmpipe, local server on
+43595, no real display):
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| launch against local server | RT4 loaded cache/plugins, connected to `127.0.0.1:43595`, login screen rendered |
+| window | `9Lite` frame, 766x503 without sidebar, 796x503 with the sidebar strip, canvas at 765x503 |
+| input | `xdotool` click on "Log In" switched the RT4 login screen to the username/password form |
+| sidebar | clicking the tab strip expanded the 242 px dark RuneLite sidebar showing the placeholder panel |
+| screenshots | `docs/screenshots/phase3_shell_rt4.png` (login in shell), `phase3_shell_rt4_loginclick.png` (after click), `phase3_shell_rt4_sidebar3.png` (sidebar open) |
+
+Known issues / unverified:
+
+* Audio: headless has no sound device, so RT4 logs
+  `IllegalArgumentException: No line matching interface SourceDataLine` twice and
+  a following NPE from the music path. It does not stop the client; real-display
+  audio is unaffected as far as this run can tell.
+* HD inside the shell is **unverified**. This run used RT4's default (SD).
+  HD under Xvfb previously crashed in `setSwapIntervalImpl2`, and the reparented
+  canvas has not been tried in HD yet.
+* No login into the world was attempted through the shell; only the login
+  screen and the click that opens the credential form were verified.
+* The canvas is reparented after RT4 creates it. It survives normal redraws
+  (screenshots are stable over ~2 minutes), but `replaceCanvas`/display-mode
+  changes and window resize have not been exercised beyond the panel resize
+  path.
+* ClientUI's tray icon, custom chrome, config persistence and `GameStateChanged`
+  title updates are not exercised.
+* Everything here is llvmpipe; no GPU claim is made.
+
+Next: step 4 - configuration button, plugin list and config panels backed by a
+local-file `ConfigManager`, and a real `PluginManager` that turns this
+placeholder navigation into plugin-driven entries.
+
+## Phase 3, step 4a: file-backed config and Configuration panel (2026-11-29)
+
+Status: **partial**. The configuration foundation and a working settings panel
+are in; RuneLite's own `ConfigPlugin`/`PluginListPanel`/`PluginManager` are not
+vendored yet.
+
+Done:
+
+* `ConfigManager` replaced the in-memory placeholder. It now:
+  * stores values in `9lite-config.json` (override with
+    `-D9lite.config=<path>`), reloaded at startup and saved on every change;
+  * implements config interfaces with `java.lang.reflect.Proxy`, taking defaults
+    from the interface's `default` methods (`MethodHandles.privateLookupIn`), so
+    `RuneLiteConfig` and future plugin configs need no hand-written defaults;
+  * converts booleans, ints, longs, floats, doubles, strings, enums,
+    `Dimension` (`WxH`) and `Color` (ARGB hex);
+  * posts `ConfigChanged` on the event bus when a value actually changes.
+* `LiteConfigPanel` (9Lite code) renders every non-hidden `@ConfigItem` of
+  `RuneLiteConfig` with the vendored `PluginPanel`/`ColorScheme`:
+  checkboxes, combo boxes, spinners, text fields and dimension fields, sorted by
+  `position`, with descriptions as tooltips.
+* `LiteNavigation` now adds a **Configuration** sidebar button (generated gear
+  icon) instead of the placeholder panel.
+
+Tested:
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| `:shell:runShell --args=--config-self-test` | file written; `lockWindowSize=true`, `uiWindowOpacity=90` after reloading a fresh manager; `rememberScreenBounds` default `true` resolved from the interface |
+| `:shell:runShell --args=--config-panel-test` | finds the "Lock window size" checkbox, clicks it, file exists, fresh manager reads `true` |
+| live headless run + `xdotool` click on the gear | sidebar opens with the Configuration panel (screenshot `docs/screenshots/phase4_config_panel.png`) |
+| `xdotool` clicks on individual controls | **did not register** under Xvfb; persistence was therefore verified through `--config-panel-test`, not through a real click |
+
+What the screenshot shows: 242 px dark sidebar titled "Configuration", rows
+"Game size 765x503", "Resize type Keep game size", "Lock window size",
+"Contain in screen RESIZING", "Remember client position", "Enable custom window
+chrome", "Window opacity 100", "Always on top", "Exit warning Logged in",
+"Show display name in title", tray options, request focus, notification sound
+and volume. Several labels are ellipsised because the label column is narrow.
+
+Known gaps, deliberately deferred to 4b:
+
+* No plugin list, no `PluginManager`, no per-plugin config panels, no
+  `@ConfigGroup` sections/`@Range`/`@Units` rendering.
+* RuneLite's real `ConfigPlugin`, `PluginListPanel`, `PluginListItem`,
+  `ConfigPanel`, `TopLevelConfigPanel` and `ProfilePanel` are not vendored: they
+  depend on `ExternalPluginManager`, `SessionManager`, profiles, the plugin hub
+  and `ScreenMarkerPlugin`. Vendoring them means cutting those dependencies,
+  which is a separate change.
+* `Keybind`, `FontType` and icon-based controls are not rendered.
+* Config group names are still `runelite` (RuneLite's constant); the branding
+  step changes user-visible strings, not the file keys.
+
+Next: 4b - vendor `PluginManager` and the config UI with profiles/hub removed,
+then register the shell's own plugins so the Configuration entry becomes a real
+plugin list.
+
+## Phase 3, step 5: Camera and Graphics settings (2026-11-29)
+
+Status: **implemented as 9Lite plugins**. RuneLite's `PluginManager` is still
+not vendored, so the settings live in a small registry of our own.
+
+Done:
+
+* `LitePluginManager`: two plugin entries (Camera, Graphics), enable state
+  persisted under the `liteplugins` config group, `ConfigChanged` subscription
+  that re-applies the plugin's settings, and `applyEnabled()` at startup.
+* `LitePluginListPanel`: a second sidebar page listing each plugin with a toggle,
+  name and description; clicking a row opens its settings with a `< Back` link.
+* `LiteConfigPanel` generalized to any `Config` interface, so the same renderer
+  draws client settings, Camera settings and Graphics settings.
+* `CameraConfig` (`@ConfigGroup("camera")`): middle-mouse camera, drag
+  sensitivity, invert yaw/pitch, wheel zoom, closest/furthest zoom %, zoom step
+  %, zoom smoothing %, min/max pitch.
+* `GraphicsConfig` (`@ConfigGroup("graphics")`): MSAA sample count, anisotropic
+  filtering, FPS limit, VSync.
+* Application to the game: `LitePluginManager.applyCamera()` writes
+  `GlobalConfig.MIDDLE_MOUSE_*`, `MOUSEWHEEL_ZOOM`, `CAMERA_ZOOM_*` and
+  `CAMERA_MIN/MAX_PITCH`, all of which `Camera` reads per event, so changes take
+  effect immediately. `applyGraphics()` writes `GlobalConfig.MSAA_SAMPLES`,
+  `ANISOTROPIC_FILTERING`, `FPS_LIMIT`, `VSYNC`, then calls
+  `GameShell.applyFpsConfig()` for the frame-rate change.
+
+Tested with `:shell:runShell --args=--plugin-test` (no window needed):
+
+| Check | Result |
+|---|---|
+| defaults applied | drag sensitivity 2.0 |
+| camera config change | setting `dragSensitivity=5` -> `GlobalConfig.MIDDLE_MOUSE_SENSITIVITY=5.0` |
+| graphics config change | `fpsLimit=30` -> `FPS_LIMIT=30`; `vsync=true` -> `VSYNC=true` |
+| disable plugin | with Camera disabled, `dragSensitivity=7` leaves the value at 5.0 |
+| re-enable plugin | enabling Camera re-applies and sets 7.0; enabled state persisted |
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+
+Headless UI run against the local server:
+
+* `docs/screenshots/phase4b_plugin_list.png` - Plugins page: Camera and Graphics
+  rows, both toggled on, with descriptions and `>` links.
+* `docs/screenshots/phase4b_camera_settings.png` - Camera settings: Middle mouse
+  camera, Drag sensitivity 2, Invert drag yaw/pitch, Mouse wheel zoom, zoom
+  50/175/15/35 and pitch 128/512.
+
+Known issues / unverified:
+
+* MSAA is **not live**: `DisplayMode` creates the GL context once with
+  `GlobalConfig.MSAA_SAMPLES`, so a change needs a graphics restart. The option
+  description says so.
+* Anisotropic filtering and FPS/VSync were applied to `GlobalConfig` in the test,
+  but no live GL run was made, so the visual/frame-rate effect is unverified
+  (and would be llvmpipe-only headless anyway).
+* The plugin toggles were not clicked through `xdotool` (clicks on individual
+  controls did not register under Xvfb in step 4a); enable/disable was verified
+  through `--plugin-test`.
+* Settings labels are ellipsised in the 242 px sidebar ("Drag...", "Clos...").
+* Disabling a plugin does not revert settings it already applied; it only stops
+  future changes until re-enabled.
+* Camera and Graphics are 9Lite plugin entries, not RuneLite plugin classes;
+  the list does not use `@PluginDescriptor`/`PluginManager` yet.
+* Config groups `camera` and `graphics` are new keys; the `runelite` group still
+  holds the client settings.
+
+Next: vendor `PluginManager`, `Plugin`, `PluginDescriptor` and the config UI
+(profiles/hub removed) so these two settings panels and their toggles run through
+RuneLite's real plugin machinery.
+
+## Phase 3, step 4b: RuneLite Plugin base (2026-11-29)
+
+Status: **partial**. The plugin base class and descriptor are vendored and the
+two 9Lite settings plugins now run through them; RuneLite's `PluginManager`
+and config UI are still not vendored.
+
+Done:
+
+* Copied `plugins/PluginDescriptor.java` unchanged and `plugins/Plugin.java`
+  with two changes: plugin data lives in `.9lite/plugin-data` (via new
+  `LitePaths`), and `getPluginDirectory()` returns a `Path` instead of RuneLite's
+  `Filepath`, dropping legacy directory migration.
+* `CameraPlugin` and `GraphicsPlugin` are now `Plugin` subclasses annotated with
+  `@PluginDescriptor(name, description, configName)`. Their previous apply logic
+  moved into `startUp()`; `shutDown()` is a no-op for now.
+* `LitePluginManager` entries wrap a `Plugin` instance, take the name,
+  description, config name and default-enabled flag from `@PluginDescriptor`,
+  and call `startUp`/`shutDown` on toggle. Config changes still re-run `startUp`
+  for enabled plugins, which is idempotent.
+
+Tested:
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| `:shell:runShell --args=--plugin-test` | all seven checks pass unchanged: defaults 2.0, camera 5.0, fps 30, vsync true, disabled stays 5.0, re-enabled 7.0, enabled persisted |
+
+Not done (4c):
+
+* RuneLite's `PluginManager` (672 lines) itself: it depends on `Scheduler`,
+  `SplashScreen`, `GameEventManager`, `ProfileChanged` and the `RuneLite` class,
+  so vendoring it means cutting those hooks and wiring plugin discovery.
+* RuneLite's `ConfigPlugin`/`PluginListPanel`/`ConfigPanel`: still blocked on
+  `ExternalPluginManager`, `SessionManager`, profiles and `ScreenMarkerPlugin`.
+* `Plugin.startUp/shutDown` are protected upstream; the 9Lite plugins widen
+  them to public so the manager in another package can call them. A vendored
+  `PluginManager` would not need that.
+
+Next: vendor `PluginManager` with the scheduler/splash/profile hooks removed and
+drive the plugin list from it, or move to Phase 4 hardening if the
+plugin-manager vendoring is judged low value.
+
+## Phase 4, step 1: login through the shell (2026-11-29)
+
+Status: **partial**. Login and world rendering through the shell work; resize is
+improved but not finished; HD/SD switching and settings-across-restart are not
+tested.
+
+Tested headless (Xvfb, llvmpipe, local server on 43595):
+
+| Check | Result |
+|---|---|
+| log in through the shell | clicked "Log In", typed username, Tab to password, Enter; character-creation screen ("Mouse", 2 Button / 1 Button) rendered inside the shell |
+| input | keyboard reached RT4 once the canvas had focus; `xdotool type --window` (XSendEvent) did **not** work, plain `xdotool type` after focusing did |
+| sidebar over live game | Configuration panel opened over the running game; `docs/screenshots/phase4_config_over_game.png` |
+| screenshots | `phase4_login_screen.png`, `phase4_login_creds.png`, `phase4_world.png` (tutorial), `phase4_config_over_game.png` |
+
+Resize: the first attempt exposed a real bug. After `xdotool windowsize` to
+1150x640 the game stayed 765x503 with dead black space, because RT4 resets the
+canvas to its static `canvasWidth`/`canvasHeight` every redraw. Fixed in
+`Rt4ClientAdapter.sizeGame()` by writing the panel size into
+`GameShell.canvasWidth/canvasHeight/frameWidth/frameHeight` before resizing the
+canvas. After the fix the game fills the window width
+(`docs/screenshots/phase4_resized_fixed.png`), but:
+
+* a black band remains at the bottom (height not fully propagated);
+* with the sidebar open, resizing still clips the sidebar at the window edge;
+* no re-test of the sidebar-open resize was made after the fix.
+
+Not tested:
+
+* HD or SD switching inside the shell (the tutorial blocks the settings tab;
+  HD under Xvfb previously crashed in `setSwapIntervalImpl2`).
+* Walking around: the character-creation modal blocks movement.
+* Settings surviving a restart through the UI (file persistence is already
+  covered by `--config-self-test`/`--config-panel-test`).
+* Tray icon, custom chrome, fullscreen.
+
+Next: finish the resize layout (height propagation and sidebar recalculation),
+complete tutorial-creation clicks to reach walking, then try the in-game HD
+button and record whether it works or crashes.
+
+## Phase 4, step 2: resize height and HD attempt (2026-11-29)
+
+No code change in this step; both checks were inconclusive and are recorded so
+the next attempt starts from facts.
+
+Resize height: after the step 1 fix the game fills the window width, but a black
+band remains at the bottom. Reading `ClientUI.Layout` shows it sets the client
+component to `innerHeight` (window height minus insets), and `ClientPanel` lays
+the adapter out with `BorderLayout.CENTER`, so the adapter *should* receive the
+full height. The band therefore comes from somewhere else - most likely
+`frame.revalidateMinimumSize()`/`containedSetSize()` shrinking the frame back to
+the client's preferred 765x503 height during the resize, or the canvas being
+re-sized by RT4 between listener calls. Not diagnosed further; a focused debug
+should print frame/content/clientPanel/adapter/canvas sizes in
+`Rt4ClientAdapter.sizeGame()` and `ClientUI.Layout.layout()`.
+
+HD in the shell: attempted on a clean run against the local server. Clicking at
+(330,247) on the login screen opened the **world select** screen instead of HD,
+so HD was never engaged. No SIGSEGV or GL exception appeared; the earlier
+standalone-client HD crash in `setSwapIntervalImpl2` is neither confirmed nor
+refuted for the shell. HD in the shell remains **unverified** and needs either
+correct HD-button coordinates (the button sits next to SD, around x=345,y=247 in
+the 765x503 login screen) or a real-display session.
+
+Also observed: a second client instance left running from a failed run caused a
+blank window and made screenshots misleading; always kill the previous
+`net.runelite.client.LiteUI` process before a new run.
+
+## Phase 4, step 3: fixed-mode resize explained, HD crash confirmed (2026-11-29)
+
+Instrumentation added behind `-PdebugLayout=true` (`9lite.debugLayout`) prints
+adapter/parent/canvas/window sizes from `Rt4ClientAdapter.sizeGame()`. One
+resize run gave the answer:
+
+```
+layout adapter=1169x680 parent=1169x680 canvas=765x503 window=1200x680
+```
+
+The adapter receives the full window; RT4's `DisplayMode.setWindowMode` pins the
+canvas to **765x503** whenever `newMode < 2` and `resizableSD` is false. So the
+black surround after resizing is RT4's classic SD fixed mode, not a layout bug -
+it is what RuneLite shows in fixed mode too. The step 1 canvas stretch was
+therefore wrong: it fought `DisplayMode` and produced the inconsistent
+"width fills, height does not" screenshot. It has been reverted; the canvas now
+stays 765x503 centred in a larger window
+(`docs/screenshots/phase4_fixed_mode_resize.png`).
+
+HD in the shell: clicked the HD button on the login screen at the correct
+canvas-offset position (640,295 in the resized window). The client switched and
+the JVM crashed:
+
+```
+SIGSEGV at pc=0
+jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0
+jogamp.opengl.x11.glx.X11GLXContext.setSwapIntervalImpl2
+jogamp.opengl.GLContextImpl.setDefaultSwapInterval
+```
+
+This is the same failure seen earlier from the standalone client: Mesa/llvmpipe
+under Xvfb returns a null `glXQueryDrawable` entry point. So **HD in the shell is
+not a shell regression** - it is the headless GL driver. HD needs a real display;
+in the shell it is still **unverified** on real hardware. `hs_err`/core files
+from the crash were removed after reading the frames.
+
+Sidebar clipping was a **capture artifact**, not a layout bug. The first
+screenshot was taken with the window at x=242; a 1200px window then extends past
+the 1280px Xvfb screen and `import -window` only captured the on-screen part, so
+the sidebar looked cut. With the window moved to 0,0 and resized to 1200x680 the
+sidebar is fully visible at its preferred width next to the 765x503 canvas
+(`docs/screenshots/phase4_sidebar_resized2.png`), and the debug line confirms
+`adapter=927x680`. Rule for future screenshots: move the window to 0,0 before
+capturing anything wider than ~1038px.
+
+## Phase 4, step 4: Resizable SD graphics option (2026-11-29)
+
+Added a fourth Graphics option, **Resizable SD**, which makes standard detail use
+a window-filling canvas instead of the classic fixed 765x503 frame. This is
+RT4's own `DisplayMode.resizableSD` mechanism (its `ToggleResizableSD`
+playground plugin uses the same calls), wired the RuneLite way:
+
+* `GlobalConfig.RESIZABLE_SD` holds the request; the `Graphics` plugin sets it
+  from config (default **off**).
+* `DisplayMode.applyResizableSd()` applies it, called from
+  `GameShell.mainInputLoop` so the canvas swap happens on the client thread and
+  never on Swing's. It is gated on being logged in with the game viewport
+  present - applying earlier crashed with a `NullPointerException` in
+  `setWindowMode` because the texture provider does not exist yet. That guard now
+  matches RT4's own plugin.
+* `GraphicsConfig` gains `resizableSd` (position 4); the frame-rate and other
+  options are untouched.
+
+Tested headless: with the option **off** (the default) the client still starts
+and renders the login screen with no errors. With the option **on**, RT4
+re-initialises GL during the mode switch and the JVM dies in the same
+llvmpipe/llvmpipe `glXQueryDrawable` path as HD (`setSwapIntervalImpl2`), so the
+filled-SD behaviour is **unverified** and needs a real-GPU check:
+
+1. Set Graphics → Resizable SD on, log in.
+2. Resize the window and confirm the SD canvas fills it and stays centred
+   without letterboxing.
+3. Turn it off and confirm the canvas returns to 765x503.
+
+Note: pressing Tab on the login screen also raised a `TabReply` plugin NPE
+(`Packet.p1isaac` before login) in the log; it is an existing playground-plugin
+bug unrelated to this change, and logging in with mouse clicks avoids it.
+
+## Phase 4, step 5: into the world, camera verified in the shell (2026-11-29)
+
+Full path exercised headless: login form -> character creation (2-button mouse,
+Male, default head, Confirm, Yes) -> Tutorial Island room, all rendering inside
+the 9Lite shell. Smoke run ended by its own timeout with no `error_game` and
+no SIGSEGV.
+
+Camera, tested live in the shell on the rendered world:
+
+| Input | Result | Screenshot |
+|---|---|---|
+| wheel up x6 | zooms in, characters fill the view | `phase4_zoom_in.png` |
+| wheel down x8 | zooms back out past the original distance | `phase4_zoom_out.png` |
+| middle-drag right ~180 px | yaw rotates smoothly with the drag | `phase4_middle_drag.png` |
+| Left arrow held 1.5 s | view rotates a long way, frame-paced, no stutter | `phase4_arrow_rotate.png` |
+| game start | tutorial room, sidebar and minimap correct | `phase4_tutorial_start.png` |
+
+So the Phase 1 camera work is confirmed working through the vendored shell, not
+just in the standalone client.
+
+Tutorial skip: the guide shows "You can skip the tutorial by talking to me!".
+Clicking his body only offered "Walk here", so the skip needs a right-click on
+the guide *model* (not the floor in front of him) to pick "Talk-to", or the chat
+option when the dialog opens. That is the quickest way to a free-walking
+character for the extended walking/HD-soak tests.
+
+## Phase 4, step 6: tutorial skip and the walking soak (2026-11-29)
+
+Headless again (`tools/vx`, Xvfb :99), local server on 43595, shell window at 0,0 with
+the **Configuration sidebar open** for the whole run.
+
+### Skipping the tutorial
+
+Skippy (NPC 2796) stands at the fountain north of the start room. Right-click him ->
+**Talk-to Skippy** -> "Click here to continue" -> **"Yes, I'd like to skip the
+tutorial."** The server sets `/save:tutorial:stage` to 71 and reloads the stage, and the
+progress jumps from 1% to **100%** ("You have almost completed the tutorial!"). The
+Magic Instructor (Terrova) then offers the exit: Talk-to -> continue -> "Yes, I'm
+ready." -> teleported to **Lumbridge 3141,3089** with the starting inventory, tutorial
+finished. Screenshots `soak_21` to `soak_23`, `soak_27`, `soak_28`.
+
+Picking note for future automation: NPC picking is correct, but a right-click 10-20 px
+off the model yields "Walk here" only, and the camera zoom moves every screen position.
+The reliable method is to hover a coarse grid and read the top-left tooltip, which shows
+"Talk-to Skippy" when it hits; a 5x5 grid at 6 px spacing found him in one pass
+(`soak_19`). Do this after any zoom change rather than reusing old coordinates.
+
+### Soak: ~18 minutes in the world with the sidebar open
+
+| Area | What was done | Result | Shots |
+|---|---|---|---|
+| interior | walked across the Lumbridge castle dining hall, camera rotated 90 deg inside | no missing geometry or z-fighting, furniture and NPCs correct | 32, 33 |
+| water | walked to the river, over the bridge, along the bank | water surface, bridge and reflections render correctly | 34, 35 |
+| open ground | fields, fences, cow pen, ~40 separate walk clicks | no holes, no texture loss, no pop-in stalls | 31, 37, 42 |
+| camera | middle-drag and held Left-arrow rotation while walking, wheel zoom in and out | smooth, frame-paced, no stutter | 42 |
+| sidebar | collapse and re-open with the Configuration button | collapses to the 31 px toolbar, canvas re-centres, re-opens correctly | 39, 41 |
+| logout | in-game Log Out tab ("Click here to logout") | returns to the login screen inside the shell, no exception | 47, 48 |
+
+No SIGSEGV, no `error_game`, no GL warnings and no stack traces for the whole soak. The
+log holds only the four audio-init errors at startup (no `SourceDataLine` in the
+container: `IllegalArgumentException` plus two NPEs in `SignLinkAudioChannel.init`), which
+is the headless environment, not the client.
+
+### Findings
+
+1. **The Configuration sidebar opens off-window after a resize (real bug).** Resize the
+   window programmatically (`xdotool windowsize`) and then open Configuration: the panel
+   is laid out past the right edge of the frame and is clipped (`soak_29`). A second
+   resize re-runs the layout and it becomes correct (`soak_30`). ClientUI is not
+   re-laid-out when the panel opens after a size change.
+2. **KondoKit paints "KondoKit Loading Sprites..." over the game permanently**
+   (`plugin-playground/.../KondoKit/plugin.kt:456`). It sits across "Login / Create
+   Account" on the login screen and in the middle of the world view (`soak_01`, `soak_41`,
+   `soak_48`); the loading flag never clears, so the text never goes away.
+3. **GroundItems price labels stack over the hover tooltip** at the top-left of the game
+   view ("Bones (GE: 250 gp) (HA: 1gp)" drawn over "Walk here"), `soak_37`, `soak_42`.
+4. **Interface packet debug dumps land in the chatbox**: `[DF ACTION]`, `RCMindex`,
+   `Slot: -1, ItemID: -1` after most clicks. Those strings appear in no source file in
+   this tree, so they come from a compiled plugin under `client/plugins/`.
+5. **Bare Xvfb has no window manager**, so Alt+F4 does nothing and fullscreen cannot be
+   tested headless; the client's own X button (top-right of the game view) opens the Log
+   Out tab rather than closing the frame.
+
+### Next
+
+* Fix finding 1 in `ClientUI` layout - it is the one genuine shell bug here.
+* Still open from step 5: HD, MSAA/anisotropy values, FPS/vsync and Resizable SD need a
+  real-GPU check on the user's display.
+
+## Phase 4, step 7: real-GPU run on the user's display (2026-11-29)
+
+The user authorised one non-headless session so the GPU items that llvmpipe
+could not answer could be checked on the real hardware. No code was changed for
+this step; the test config was removed afterwards and no processes were left
+running.
+
+Hardware: **NVIDIA GeForce RTX 4090**, driver 620.73.04, `glxinfo` reports direct
+rendering on `:0` (XWayland, 6400x1440 desktop, primary output 1920x1080 at
+143.88 Hz).
+
+### Results from the client's own log
+
+| Item | Result |
+|---|---|
+| HD (small) on the login screen | renders with lighting, shadows, fog and water, **no crash** - the llvmpipe `setSwapIntervalImpl2` crash did not reproduce on the real driver |
+| MSAA, default 4x | `MSAA: driver offers 2,4,8 samples` then `MSAA: requested 4x, granted 4x` |
+| MSAA, 8x | `MSAA: requested 8x, granted 8x` - 16x is not offered by this driver, so the clamp path is the one that runs |
+| Anisotropic filtering 8x | `Anisotropy: requested 8x, using 8x (driver max 16x)` - extension present, value accepted |
+| VSync on | `FPS: 60 fps target, monitor 60 Hz, vsync on` - `glXSwapInterval` path reached |
+| FPS limit 0 (monitor rate) | resolves to **60**, not 144 (see below) |
+
+### Bugs found
+
+1. **Frame-rate default is 60 fps on a 144 Hz panel.** `GameShell.applyFpsConfig`
+   reads `getCurrentDevice().getDisplayMode().getRefreshRate()`; AWT reports the
+   XWayland screen mode as 60 Hz even though `xrandr` says 143.88 Hz for the
+   primary output, so `FPS_LIMIT=0` (monitor rate) becomes 60. Fix options: read
+   the rate from XRandR, or default to uncapped on Wayland, or document that the
+   FPS limit must be set explicitly.
+2. **Misleading startup log.** `Config: MSAA samples = 4, anisotropic filtering =
+   0x` is printed before the config file is read, so it shows the defaults even
+   when 8x/8x are applied. It should print after `GraphicsPlugin.startUp`.
+3. **Config file format is JSON, and a properties file breaks it.** Writing
+   `graphics.msaaSamples=8` produced `Could not read 9lite-config.json:
+   JsonSyntaxException ... Expected BEGIN_OBJECT but was STRING`. The correct
+   form is `{"graphics":{"msaaSamples":"8"}}`. `config/ConfigData.java` (a
+   Java-Properties loader, vendored from RuneLite) is dead code and should be
+   deleted to avoid this trap.
+
+### Could not be verified, and why
+
+Driving the login UI on this machine is not possible from automation:
+
+* `xdotool mousemove` has **no effect** under KWin/Wayland - `getmouselocation`
+  keeps returning the same point, so every click lands wherever the real cursor
+  happens to be. (This is what made the first clicks look "off by 166 px": the
+  title bar and a stationary pointer, not a client bug.)
+* Synthetic `ButtonPress`/`ButtonRelease` sent straight to the window with
+  XSendEvent are ignored by AWT.
+* `ydotool` is installed but `ydotoold` is not running and needs root/uinput,
+  which was not requested.
+
+So **in-world HD, the visual AA/anisotropy comparison, and Resizable SD remain
+unverified** and are handed to the user with the steps in
+`docs/README_9LITE.md`.
+
+### Next
+
+Plugin work (the user's next milestone). See the report: `LitePluginManager` is
+still a hardcoded two-entry registry, so a plugin API, discovery and an overlay
+path are the real work items.
+
+## Phase 4, step 8: runShell no longer exits by itself (2026-11-29)
+
+`runShell` always passed `--smoke-test`, defaulting to 20000 ms, so a plain
+`./gradlew :shell:runShell` opened the window and closed it again after 20
+seconds - indistinguishable from a crash for anyone who had just built the
+client. The auto-exit argument is now only added when `-PsmokeMs=<millis>` is
+given; unattended runs are unchanged.
+
+Verified headless against the local server:
+
+* plain `:shell:runShell` - window still open 55 s after launch, no
+  `smoke-test` argument in the process, plugins loaded normally.
+* `:shell:runShell -PsmokeMs=8000` - `BUILD SUCCESSFUL` after 13 s and the window
+  is gone, so the smoke path still exits by itself.
+
+`docs/README_9LITE.md` now says the window stays up until closed, that
+`-PsmokeMs` is only for unattended runs, and that `./gradlew :client:run` starts
+the plain RT4 client without the shell.
+
+## Phase 4, step 9: build outputs left owned by the container (2026-11-29)
+
+A plain host-side build failed with:
+
+```
+Execution failed for task ':shell:processResources'.
+> Failed to clean up stale outputs
+Caused by: java.io.IOException: Couldn't delete .../shell/build/resources/main/net/runelite/client/ui/laf/RuneLiteLAF.properties
+```
+
+Cause: `tools/vx` ran its command as container root. Rootless podman maps
+container root to host uid 524288, so files written by headless runs (build
+outputs, screenshots - 2913 files here) are owned by that subid and the host user
+cannot delete or overwrite them.
+
+Fixes:
+
+* `tools/vx` now execs with `--user "$(id -u):$(id -g)"`; a headless smoke run
+  afterwards wrote 0 files that are not owned by the host user. Xvfb still starts
+  as root (the display socket needs it).
+* Repaired the existing tree with `podman exec xvfb chown -R 1000:1000` on the
+  build directories, `docs/screenshots` and `.gradle`. `podman unshare chown` is
+  the wrong tool here: inside that namespace container 1000 maps to host 525287.
+
+Verified as the host user afterwards: `:shell:processResources`,
+`:shell:compileJava` and `:client:compileJava` are `BUILD SUCCESSFUL`, and a
+headless `:shell:runShell -PsmokeMs=15000` starts the client (46 plugins loaded)
+and exits cleanly. Recorded in `docs/RUNNING.md`.
+
+## Phase 5, step 10: rename to 9Lite, real logo, first plugin (2026-11-29)
+
+The project is now **9Lite**. Every string, path and property that named the old
+brand was renamed: window title, tray tooltip, config file
+`client/9lite-config.json`, `-D9lite.config` / `-D9lite.debugLayout`, the plugin
+data directory `~/.9lite/plugin-data`, and `docs/README_2009LITE.md` is now
+`docs/README_9LITE.md`. The git branch `2009lite-phase0` keeps its name because
+the logs reference it as history; nothing was rewritten.
+
+There is no migration code: the client reads `9lite-config.json` and `~/.9lite`
+only. The one local test config in this checkout was renamed by hand so its few
+UI settings carry over; anything left under the old names is ignored.
+
+The logo (`9lite.png` in the repo root, 128x128) is committed at 16, 24, 32, 48,
+64 and 128 px in
+`shell/src/main/resources/net/runelite/client/ui/icons/`, scaled with Lanczos
+from the single source. `LiteIcons` loads them from the classpath, hands the whole
+list to `frame.setIconImages`, and keeps drawn placeholder art for the small
+sidebar glyphs (config, plugins, skills, chevrons) that have no artwork yet. A
+missing resource logs `9Lite icon missing: <path>` instead of failing.
+
+### Plugin host
+
+`LitePluginManager` now
+* registers every enabled plugin with the `EventBus` and unregisters it on
+  disable, so plugins get events through `@Subscribe` like they do in RuneLite;
+* carries an optional `PluginPanel` per entry, and notifies listeners when a
+  plugin is toggled so the sidebar can add or remove that plugin's entry;
+* exposes a `reset()`/config per plugin as before.
+
+`Rt4EventBridge` publishes `GameTick`, `GameStateChanged` and `StatChanged`
+from the client's own game loop (`rt4.LiteHooks`), so plugins see the game's
+tick and its state rather than a wall clock. See step 14.
+
+### XP Tracker (first plugin from the requested set)
+
+`net.runelite.client.plugins.xptracker` is written from scratch, not ported:
+`XpSource` abstracts the stat table (`Rt4XpSource` reads
+`PlayerSkillXpTable.experience/baseLevels`), `XpTrackerPlugin` keeps session
+gains, xp/hr and level ups, and `XpTrackerPanel` renders one row per skill in the
+sidebar. Settings: `showRates`, `hideUntouched`, `levelUpLog`. RT4 keeps 25 stat
+slots but only attack..construction are named skills here, so the source stops at
+23 rather than mislabelling the extra slots with RuneLite's `Sailing` name.
+
+Verified headless:
+
+```
+$ .tools/jdk-11/bin/java -Djava.awt.headless=true -cp <shell runtime cp> \
+    net.runelite.client.LiteUI --xp-tracker-test
+XP Tracker: Woodcutting is now level 11
+xp-tracker-test tracking=true
+xp-tracker-test gained=500        # 1000 -> 1150 -> 1400 -> 1500
+xp-tracker-test levelUps=1
+xp-tracker-test level=11
+xp-tracker-test untouched=0
+xp-tracker-test rate=0            # session shorter than one second
+```
+
+And a headless shell run (`tools/vx`, `-PsmokeMs=15000`): `BUILD SUCCESSFUL`,
+`xdotool search --name 9Lite` returned window 2097200, no `9Lite icon missing`
+line, plugins loaded. The pre-existing `NullPointerException` at
+`rt4.client.main:314` (`GameShell.frame.setLocationRelativeTo` after the adapter
+disposes the frame) is unchanged and appears in the phase 3 and 4 logs too.
+
+`docs/PLUGINS.md` records the full requested set, which RuneLite plugin directory
+each one can be read from locally, which need source from elsewhere (WASD, Quest
+helper, a full farming tracker), and the build order.
+
+## Step 11: XP tracker panel matched to RuneLite's visuals (2026-11-29)
+
+The first XP tracker panel was a flat list of `Skill level +xp` rows. RuneLite's
+XpPanel is different: an overall box with the total-level icon and
+`Gained / Per hour`, one info box per trained skill (35x35 skill icon, 2x2 stats
+grid, skill-coloured progress bar), and a "You have not gained experience yet."
+error panel while nothing has been gained. The panel now follows that layout.
+
+### Copied from RuneLite (BSD-2, headers kept, listed in `docs/THIRD_PARTY.md`)
+
+`ui/SkillColor`, `ui/components/DimmableJPanel`, `ui/components/ProgressBar`,
+`ui/components/PluginErrorPanel`, `ui/components/shadowlabel/JShadowedLabel(+UI)`,
+`util/QuantityFormatter`. Written from scratch instead: `XpInfoBox`,
+`SkillIcons`, and the rewritten `XpTrackerPanel`; the plugin gained start-level,
+xp-left and per-level progress tracking so the bars have real values.
+
+RuneLite's `skill_icons/*.png` are Jagex artwork, so they were **not** copied.
+`SkillIcons` reads the same icons out of the running client's sprite cache
+(`SpriteLoader.loadSoftwareSprite` + `InterfaceList.spriteProvider`) using the
+sprite ids RuneLite's `SpriteID` uses for skills (197-221, total 222). They
+appear once the client has loaded the cache, so the icon is attached lazily from
+`update()` rather than in the constructor. The cache's `SoftwareSprite` pixel
+buffer is `width x height` (22x23 for these icons); `innerWidth/innerHeight` are
+the trimmed extents and using them yields a blank icon, which cost one debugging
+round.
+
+Config: `showRates` and `hideUntouched` were removed. The RuneLite panel always
+shows xp/hr and only lists skills that gained experience, so both switches had
+nothing left to control; `levelUpLog` remains.
+
+### Verified headless (`tools/vx`, Xvfb :99, SD, local server)
+
+Logged in, chopped oak trees, and captured the panel:
+`docs/screenshots/xp_tracker_in_use.png` (whole window) and
+`docs/screenshots/xp_tracker_panel.png` (panel crop). Empty state shows
+"Exp trackers / You have not gained experience yet."; after the first log the
+overall box reads `Gained: 37 / Per hour: 1720` and the woodcutting box reads
+`XP Gained: 37  XP Left: 3560`, `XP/hr: 1720  Actions: N/A`, with the progress bar
+at `Lvl. 40 9.80% Lvl. 41` and the skill icon drawn from the cache.
+
+Not verified: the panel has not been seen on the user's real display or at other
+window heights. Fonts are still the platform sans-serif (`FontManager` stands in
+for the Jagex RuneScape fonts, which are not redistributable), so text metrics
+will not match RuneLite pixel-for-pixel. Actions are not counted by 9Lite, so
+RuneLite's actions label renders `N/A`. Right-click menus, pause and
+drag-to-reorder from RuneLite's info box are not implemented.
+
+## Step 12: XP tracker finished against RuneLite's own session state (2026-11-29)
+
+Step 11 matched the panel's shape but not its numbers: 9Lite had no action
+counter, no time-to-level, no pause or reset menus, and the overall box used a
+sprite from the cache that turned out to be an unrelated icon. This step reads
+RuneLite's `xptracker` package again and uses its session state directly.
+
+### Copied from RuneLite (BSD-2, headers kept, listed in `docs/THIRD_PARTY.md`)
+
+`XpStateSingle`, `XpSnapshotSingle`, `XpPanelLabel`, `XpProgressBarLabel`,
+`XpGoalTimeType`, and `XpSaveSingle` (extracted unchanged from `XpSave.java`).
+`XpStateSingle` now owns the per-skill counters: actions in session, the last ten
+xp deltas for actions remaining, skill time, xp/hr, time to level in days/hours/
+short form, and progress through the current level. `XpPanelLabel` and
+`XpProgressBarLabel` are the label enums RuneLite's config exposes, so the strings
+and formatting are its own.
+
+### Panel changes
+
+* The four info-box labels, the progress-bar label and the tooltip label are now
+  config options (`xpPanelLabel1..4`, `progressBarLabel`,
+  `progressBarTooltipLabel`), defaulting to RuneLite's XP Gained / XP Left /
+  XP per hour / Actions, percentage in the bar and time-to-level in the tooltip.
+* The bar tooltip reports actions done, actions/hr and the goal label; combat
+  skills drop the action lines, as RuneLite does.
+* Intermediate level markers (`intermediateLevelMarkers`) and most-recent-skill
+  ordering (`prioritizeRecentXpSkills`) are wired to the plugin's skill order.
+* Right-click menus: Reset, Reset others, Reset/hr, Pause/Unpause per info box;
+  Reset All, Reset All/hr, Pause All, Unpause All on the overall box. Pausing dims
+  the bar and its centre label reads "Paused".
+* Left-clicking an info box collapses it to a compact bar (25x16 icon + bar).
+* The overall icon is no longer sprite 222 (a bird from an unrelated interface).
+  RuneLite ships its own 23x22 red/green/blue bar chart as `overall.png`; no
+  RuneLite art is copied, so `SkillIcons.getOverall()` draws the same three bars.
+* The small font is 12px instead of 14px (11 px since step 31) and the stats grid has a 6px column gap.
+  RuneLite's pixel font is narrower than the platform sans-serif stand-in, so
+  without the gap the two columns ran into each other ("XP Gained: 400XP Left: ...").
+
+### Verified headless (`tools/vx`, Xvfb :99, SD, local server)
+
+Logged in, cleared the starter inventory with `::empty`, spawned a bronze axe
+(`::item 1351`) and chopped an oak. Captured `docs/screenshots/xp_tracker_in_use.png`
+(whole window) and `docs/screenshots/xp_tracker_panel.png` (panel crop). The
+panel reads: overall `Gained: 150 / Per hour: 9000` with the bar-chart icon;
+woodcutting box `XP Gained: 150  XP Left: 3010`, `XP/hr: 9000  Actions: 80`, bar
+`Lvl. 40 23.73% Lvl. 41` in the woodcutting colour. Labels render light grey with
+white values, matching RuneLite's HTML label template.
+
+Actions count every experience change, which is RuneLite's rule; 2009scape grants
+woodcutting experience in small per-tick increments, so four oak logs produce
+eighty counted actions while the last-ten-delta average (37.5 per log) drives
+"actions remaining".
+
+Not verified: tooltip popups (moving the pointer over the bar did not show one in
+the headless capture), the menus and compact view were compiled but not clicked,
+and the panel has not been seen on the real display. Fonts remain the platform
+sans-serif, there is no drag-to-reorder or Wise Old Man menu entry, and there are
+no canvas overlays yet.
+
+## Step 13: XP tracker review - simpler tick, trimmed vendored state (2026-11-29)
+
+Fresh-eyes pass over `42742ba`. The behaviour was right but the plumbing carried
+leftovers from RuneLite's full plugin: a second `XpStateSingle` for the overall
+box, two level-up maps, a save/restore half nothing called, and a tick loop that
+treated logout and login as just another xp delta.
+
+### Plugin
+
+* **One baseline per login.** The tick now first reads whether any tracked skill
+  has experience. Nothing -> logged out: freeze the session and set
+  `loggedIn = false`. Then `!loggedIn` -> clear everything and record every
+  skill's current experience as its baseline. That replaces the per-skill
+  "first sighting" and "xp went backwards" checks as the normal path, and fixes
+  relogging onto a character with *more* experience, which used to be counted as
+  one huge gain. The "went backwards" check stays as a guard for a stat restore
+  or negative lamp.
+* **The overall box is the sum of the skills.** `overallGained()` adds the
+  states; the overall rate uses its own window (`rateBaseGained`,
+  `rateStartMillis`, 60s floor) so "Reset All/hr" can restart it without
+  resetting session totals. No second `XpStateSingle`, and resetting one skill
+  can no longer leave the overall total disagreeing with the boxes.
+* **Level ups are derived, not stored.** The old `levelUps`/`lastLevel` maps and
+  `checkLevelUp` are gone; the tick compares the level before the update with
+  `baseLevel` after it, clamped to 99 for the log line. The maps only existed to
+  feed a test-hook getter that is also gone.
+* **Paused skills stop their clock.** They are skipped in the update loop (as
+  before) and now also skipped by `tick`, so time spent paused is not counted as
+  training time and the dimmed bar's xp/hr does not decay. RuneLite keeps
+  ticking paused skills; this is a deliberate small difference.
+* **`pauseAll` is one refresh** instead of one per skill.
+* **`resetSkill`/`resetOtherSkills` clamp the overall rate window** so a stale
+  baseline cannot make the overall rate climb after its skills were reset.
+* `isTracking()` and `getLevelUps()` removed (the `--xp-tracker-test` hook prints
+  gained/level/untouched/rate only).
+
+### Vendored code
+
+* `XpStateSingle` trimmed: save/restore, `XpSaveSingle`, `lastChangeMillis`, the
+  logger and the accessors the tracker never calls are gone. `startXp` is final.
+  `updateGoals` is now a plain setter for the start and goal experience; the
+  plugin decides the goal (next level, or the 200M cap at 99).
+* `XpSaveSingle.java` deleted. `docs/THIRD_PARTY.md` records the modification.
+* `XpInfoBox.getSkill()` removed (unused once the panel tracks its own order).
+
+### Level 99
+
+`setGoals` caps the level at `MAX_REAL_LEVEL` (99) and uses the 2009 threshold as
+the bar's start, with `MAX_SKILL_XP` as the goal. A maxed skill therefore reads
+`Lvl. 99 ... 200M` growing toward the 200M cap, the same terminal state RuneLite
+shows for a 126 skill, instead of inventing a virtual `Lvl. 100` from the
+vendored 126-level table.
+
+### Verified
+
+* `:shell:compileJava` - BUILD SUCCESSFUL.
+* `tools/vx ./gradlew :shell:runShell --args="--xp-tracker-test"` (synthetic):
+  `gained=500`, `level=11`, `untouched=0`, `rate=30000`.
+* In-world (Xvfb :99, SD, local server): cleared the inventory, spawned an axe,
+  chopped oaks. Panel read `Gained: 113 / Per hour: 6780` overall and
+  `XP Gained: 113  XP Left: 2897`, `XP/hr: 6780  Actions: 77`, bar
+  `Lvl. 40 26.60% Lvl. 41`.
+* Relog: killed the server to force a disconnect (panel froze at the session
+  values, as intended), restarted it and logged in as a fresh character. The
+  panel showed "Exp trackers / You have not gained experience yet." - no phantom
+  gain from the previous character's 113 xp.
+
+Not verified: the Reset/Reset others/Reset/hr/Pause menu items and compact view
+were not clicked in this pass, and a same-character relog is impossible against
+this server (`persist_accounts = false`).
+
+## Step 14: the game's own tick, and live stat events (2026-11-29)
+
+The shell used to invent its own events: `LiteTicker` posted `GameTick` from a
+600 ms `ScheduledExecutorService`. It ran on the login screen, kept running
+after a disconnect, and nothing else was published at all. Plugins now see the
+client's own loop instead.
+
+### Client side
+
+`rt4.LiteHooks` is the new seam: a listener interface with `gameTick()`,
+`gameStateChanged(int)` and `statChanged(skill, xp, baseLevel, boostedLevel)`,
+plus the static slot the shell installs into. Three call sites:
+
+* `client.mainLoop()` fires `gameTick()` when `gameState == 30` and
+  `loop % 30 == 1`. `mainLoop` is the 20 ms logic cycle, so 30 of them are one
+  600 ms tick. Counting logic cycles rather than wall time means a stalled or
+  caught-up loop still produces the number of ticks the server elapsed.
+* `client.setGameState(int)` fires `gameStateChanged()` after assigning the new
+  state, so login, logout, disconnect and hopping all come from one place.
+* `Protocol`'s `UPDATE_STAT` handler fires `statChanged()` with the values it
+  just wrote - the same point where RT4's `PluginRepository.OnXPUpdate` runs.
+
+### Shell side
+
+`Rt4EventBridge` implements the listener and posts `GameTick`,
+`GameStateChanged` (mapped from the raw state id, repeats skipped) and
+`StatChanged` (skill ids 0-22 map to `Skill` ordinals) on the RuneLite bus.
+`LiteTicker` and its daemon thread are deleted.
+
+The vendored `EventBus` already catches an exception per subscriber, so a
+throwing plugin cannot take the tick down; only plugin discovery is left of the
+planned "subscriber isolation" item.
+
+### XP tracker
+
+The polling loop is gone. `onGameStateChanged` starts a session on `LOGGED_IN`
+and freezes it on any other state; `onStatChanged` applies one packet per
+update; `onGameTick` only advances the skills' clocks. A skill whose baseline
+was still empty at login (the stat packets arrive after the state change)
+baselines itself on its first packet rather than counting it as a gain, and the
+level-up log now reads the packet's own level instead of re-reading the table.
+
+### Verified
+
+* `:shell:compileJava` - BUILD SUCCESSFUL.
+* `--xp-tracker-test` (synthetic events): `gained=500 level=11 untouched=0
+  rate=30000`.
+* In-world (Xvfb :99, SD, local server): the panel showed "You have not gained
+  experience yet." straight after login, then chopping oaks gave
+  `Gained: 225 / Per hour: 13.5K`, `XP Gained: 225  XP Left: 2672`,
+  `XP/hr: 13.5K  Actions: 72`, bar `Lvl. 40 32.30% Lvl. 41`.
+* Killed the server and took two screenshots 25 s apart on the login screen:
+  the numbers were identical, so the tick and the session clock now stop with
+  the game instead of decaying for as long as the shell stays open.
+
+`Actions` counts stat packets, and 2009scape sends experience in many small
+updates, so it reads well above one per log (72 for 6 logs here). RuneLite
+counts whole actions because its server sends one update per action.
+
+Not verified: the level-up log through a real level (the account is level 40
+and needs ~3k more xp), and hopping.
+
+## Step 15: menu, chat and world events (2026-11-29)
+
+Step 14 gave plugins the tick, the game state and stat packets. This adds the
+other three the requested plugin set needs: right-click menus, chat and what
+appears or disappears in the world.
+
+### Where the client calls out
+
+RT4 already had hooks for some of this, but they are shaped for its own plugin
+format (a `Plugin` subclass with void methods, no menu entry objects), so
+`rt4.LiteHooks` grew four callbacks and the client calls them where the things
+actually happen:
+
+* `menuChanged()` at the end of `LoginManager.processInterface`, after
+  `MiniMenu.sort()`. The mini menu is rebuilt every 20 ms cycle, so the bridge
+  deduplicates by comparing a signature of option/target/action/id/params.
+* `menuOptionClicked(index)` at the top of `MiniMenu.doAction`, the single place
+  both a left-click default action and a chosen right-click entry funnel into.
+* `chatMessage(type, name, message, sender)` at the end of `Chat.add`, the one
+  method every chat line goes through (it also stores the history arrays).
+* `npcSpawned(index)` after `npc.teleport(...)` in `Protocol.loadAreaNPCs` - the
+  first point where a new NPC has a position, not just a type - and
+  `npcDespawned(index)` before `readNpcPacket` clears the slot.
+* `itemSpawned` / `itemDespawned` in `SceneGraph.setObjStack`/`removeObjStack`,
+  reading the `ObjStack` (item id and amount) the tile is showing.
+
+### What the shell publishes
+
+`Rt4EventBridge` turns those into `MenuEntryAdded`, `MenuOpened`,
+`MenuOptionClicked`, `ChatMessage`, `NpcSpawned`, `NpcDespawned`, `ItemSpawned`
+and `ItemDespawned`, with small adapters:
+
+* `Rt4MenuEntry` - RT4 has parallel arrays, not entries; the bridge copies one
+  row. NPC actions carry the targeted `NPC` (`Rt4Npc`) in `getNpc()`.
+* `Rt4MessageNode` - the message, type, name, sender and a timestamp.
+* `Rt4Npc` - a snapshot: id, name, combat level, index, world/local location,
+  animation and orientation. Everything else (health, composition, hulls) is
+  empty for now.
+* `Rt4Tile` / `Rt4TileItem` - plane, scene and world location and the visible
+  ground item. `Rt4World` does scene to world (`Camera.origin` + scene tile).
+
+`MenuOpened` waits for the first frame that has real entries: RT4 flips the
+"menu is open" flag one cycle before it appends the options, so firing on the
+edge alone reported a menu containing only "Cancel". A menu action table maps
+RT4's named action constants onto RuneLite's `MenuAction` (walk, NPC 1-5,
+object 1-5, ground item 1-2, item in component, CC_OP, widget close, the three
+examine kinds and cancel); player actions and the remaining legacy codes are
+`UNKNOWN` until something needs them.
+
+`--event-log` registers a subscriber that prints every bridged event with its
+data, which is how this step was checked.
+
+### Verified
+
+* `:shell:compileJava` - BUILD SUCCESSFUL.
+* In-world (Xvfb :99, local server, `--args="--event-log"`):
+  * `event game-state LOGIN_SCREEN` / `LOADING` / `LOGGED_IN`, then
+    `event chat GAMEMESSAGE message=Welcome to 2009Scape.`
+  * Right-clicking an oak produced `Walk here` (`type=23`, WALK), `Chop down
+    Oak` (`type=3`, GAME_OBJECT_FIRST_OPTION), and the two `Examine` entries
+    (`type=1002`, EXAMINE_OBJECT); `MenuOpened entries=2..5` fired once the menu
+    had options.
+  * Right-clicking a goblin produced `Attack Goblin (level: 2)` (`type=10`,
+    NPC_FIRST_OPTION) and `Examine` (`type=1003`, EXAMINE_NPC), with the NPC's
+    index as the identifier.
+  * Left-clicking the tree produced `menu-click option=Chop down target=<col=
+    00ffff>Dead tree action=GAME_OBJECT_FIRST_OPTION`, and the client's own
+    scenery debug line agreed (`Loc: [3261, 3246, 0]`).
+  * 133 `npc-spawn` and 114 `npc-despawn` lines in one session as goblins, cows
+    and spiders entered and left the update radius, each spawn with a distinct
+    world location (for example `Goblin index=6237 at=WorldPoint(x=3247,
+    y=3234, plane=0)`); before the hook moved after `teleport` every new NPC
+    read `(0, 0)`.
+  * `::loc` reported the player at `Absolute: [3260, 3249, 0]`, next to those
+    NPCs and the tree, so the scene-to-world conversion agrees with the client's
+    own.
+  * `item-spawn` lines fired for every visible ground item at login, for example
+    `id=1923 qty=1 at=WorldPoint(x=3208, y=3214, plane=0)`.
+
+### Not verified / known gaps
+
+* `ItemDespawned` was never seen: reaching a ground item to "Take" it needs the
+  one menu path that did not cooperate (right-clicking the inventory produced
+  "Cancel" or a tab option, never "Drop"/"Take"), so both the despawn edge and
+  item ops on the inventory are unexercised. The hook itself runs in
+  `removeObjStack`, which is also how OBJ_DEL clears a tile.
+* Player menu entries report `UNKNOWN` type and no `Player` (there is no player
+  adapter yet).
+* NPC size for multi-tile NPCs and NPC composition data are not bridged.
+* `Rt4Npc` is a snapshot: it never updates while the NPC lives.
+
+## Step 16: black screen at startup - the canvas has no device yet (2026-11-29)
+
+### Problem
+
+Launching the shell left the window up but the game never drew: no login screen,
+no error, just black. The client log showed
+
+    Error: rt4.GameShell.getCurrentDevice:515 ... | java.lang.NullPointerException
+    error_game_crash
+    Shutdown complete - clean:true
+
+so the game thread was already dead and only the shell window remained.
+
+### Cause
+
+`Rt4ClientAdapter.startGame` takes RT4's canvas out of its own frame and reparents
+it into the shell panel, and the shell window is shown only after that. Between
+leaving the frame and the window becoming displayable the canvas has no peer, so
+`getGraphicsConfiguration()` returns null. `getCurrentDevice()` - 9Lite's version,
+which falls back from the disposed frame to the canvas - dereferenced that null.
+`mainRedrawWrapper` calls it every 51st frame to refresh `canvasScale`, so the
+first second of rendering crashed the loop and `error("crash")` shut the game
+down. It is a startup race: how far the window gets before the 51st redraw decides
+whether it fires, which is why earlier runs survived it.
+
+### Fix
+
+`getCurrentDevice()` returns null when neither the frame nor the canvas has a
+graphics configuration, and `mainRedrawWrapper` only updates `canvasScale` when a
+device is available (the canvas size and position work still runs). Nothing else
+changed.
+
+### Verified
+
+* `:client:compileJava :shell:compileJava` - BUILD SUCCESSFUL.
+* Headless (Xvfb :99, local server, `--event-log`): the login screen renders with
+  no `Error:` lines and no `error_game_crash`; logging in reached
+  `event game-state LOADING` / `LOGGED_IN`, the world rendered, and the bridged
+  events still fired (6 chat, 4 menu entries, 1 menu click, 30 npc-spawn,
+  14 npc-despawn, 56 item-spawn, 10 item-despawn).
+* Not checked: HD mode and HiDPI (the same call supplies `canvasScale` there);
+  the guard only skips that refresh while no device exists.
+
+## Step 17: XP tracker border and icon size matched to RuneLite (2026-11-29)
+
+### Problem
+
+The XP tracker panel (and every other plugin panel) was outlined by a 1px light
+line, and the skill icons were stretched to fill the 35x35 header label instead
+of being drawn at their own size.
+
+### Cause
+
+`LiteUI` built the `Rt4ClientAdapter` and the plugin manager - which creates
+`XpTrackerPanel` and, through `PluginPanel`, its `JScrollPane` - before
+`ClientUI.init()` called `RuneLiteLAF.setup()`. A component keeps the UI delegate
+it was given when it was constructed, so those panels kept the platform (Metal)
+scroll-pane border and were never updated to the FlatLaf/RuneLite one. RuneLite
+installs its look and feel before it creates the client and any plugin panel.
+
+The icons were ours: `SkillIcons.icon()` called
+`getScaledInstance(width, height, SCALE_SMOOTH)` with the label size (35x35), so
+an 18x23 cache sprite was stretched and blurred. RuneLite's `XpInfoBox` gives the
+label a 35x35 preferred size and puts the skill PNG in it unchanged; its PNGs are
+18-25 px.
+
+### Fix
+
+* `LiteUI.main` calls `RuneLiteLAF.setup()` before the adapter and plugin
+  manager, the order RuneLite uses.
+* `SkillIcons.icon()` keeps the sprite's own size and only scales down when it
+  would not fit the label (aspect ratio preserved), so the header icon is 18x23
+  in its 35x35 label and the compact icon 13x16 in its 25x16 one.
+
+### Verified
+
+* `:shell:compileJava` - BUILD SUCCESSFUL.
+* In-world (Xvfb :99, local server): the panel's light outline is gone; with
+  woodcutting XP the skill box shows the cache sprite at 18x23 (its own size)
+  inside the 35x35 header area, next to the 2x2 stat grid and the progress bar,
+  and the overall box shows its 23x22 chart icon.
+* Not checked: HiDPI or Windows display scaling.
+
+## Step 18: 2009scape's plugin folder off, 9Lite's own plugins are the set (2026-11-29)
+
+### What was enabled
+
+* 25 plugins from `client/plugins/`, the stock 2009scape set: BasicInputQOL,
+  BetterShiftDrop, ChatboxHelmets, Craftify, EscClose, GroundItems,
+  HolidayLoginMusic, IdentifyClueScrolls, InterfaceDebugPlugin, KondoKit,
+  LoginTimer, MiniMenuQOL, OverheadDebugPlugin, RememberMyLogin, SDChatForHD,
+  SlayerTrackerPlugin, SmartRoofs, TabReply, TakeScreenshot, ToggleResizableSD,
+  ValUAdd, VarpLogPlugin, XPDropPlugin and XPGlobesPlugin. `PluginRepository.Init`
+  loaded every folder in `GlobalJsonConfig.pluginsFolder` unconditionally, so all
+  of them ran alongside 9Lite's own plugins.
+* 9Lite's shell plugins, all on: Camera, Graphics and XP Tracker. Their
+  `@PluginDescriptor` defaults say enabled, and `client/9lite-config.json` holds
+  no `liteplugins` overrides.
+
+### Change
+
+`GlobalJsonConfig.loadPlugins` (default true, so the plain RT4 client is
+unaffected) gates `PluginRepository.Init`, and `client/config.json` sets it to
+false. 9Lite's plugins do not use that folder - `LitePluginManager` registers
+them - so nothing of 9Lite's is lost.
+
+### Verified
+
+* `:shell:runShell` (Xvfb, client cache): "Skipping plugin initialization -
+  loadPlugins is false in config.json.", zero "Successfully loaded plugin"
+  lines, and the login screen renders.
+* Not checked: an in-world session, because the LAN server at
+  `192.168.0.16:43595` is not reachable from this machine yet, so the absence of
+  GroundItems, KondoKit and the XP drop overlays in game is unverified.
+
+## Step 19: camera mouse controls ported from RuneLite's Camera plugin (2026-11-29)
+
+### What RuneLite actually does
+
+`runelite-master/.../plugins/camera/CameraPlugin.java` does not rotate the camera
+itself. The rotation is the game client's own; the plugin registers a
+`MouseListener` that rewrites a press from one button to another and pushes
+settings into the client (`setCameraMouseButtonMask`, `setCameraSpeed`,
+`setCameraPitchRelaxerEnabled`, `setInvertYaw`, `setInvertPitch`,
+`setCameraShakeDisabled`). Its `mousePressed`/`mouseReleased` rules are:
+
+* a middle press is rewritten to a right press when `middleClickMenu` is on, so
+  the menu opens instead of the camera moving;
+* a right press is rewritten to a middle press (camera moves, no menu) when
+  `rightClickMovesCamera` is on and the menu has no entries, or in one-button
+  mode; `hasMenuEntries` decides that using `rightClickObjects` and
+  `rightClickExamine`, and `copyConfigs` adds the right button to the camera
+  mask when `rightClickMenuBlocksCamera` is off, so the drag then moves the
+  camera *and* the menu opens.
+
+### Port
+
+* `rt4.GlobalConfig` holds RuneLite's settings in place of the old
+  `MIDDLE_MOUSE_*` pair: `CAMERA_SPEED`, `CAMERA_INVERT_YAW/PITCH`,
+  `CAMERA_RIGHT_CLICK_MOVES/OBJECTS/EXAMINE/MENU_BLOCKS` and
+  `CAMERA_MIDDLE_CLICK_MENU`, mirrored in `client/config.json` and
+  `GlobalJsonConfig`.
+* `rt4.Mouse` applies those rules on press and tracks `dragButton`, so a right
+  press can drag the camera when the rules allow it and a middle press can open
+  the menu.
+* `rt4.Camera.addMouseDrag` turns two camera units per pixel times
+  `CAMERA_SPEED` (the amount BasicInputQOL's middle drag feeds the camera) and
+  then applies the invert flags; `rt4.Camera.menuHasEntries` is RuneLite's
+  `hasMenuEntries` switch with its MenuAction arms translated to RT4's action
+  codes.
+* The shell `CameraConfig` carries RuneLite's item names, descriptions and
+  defaults (`cameraSpeed`, `rightClickMovesCamera`, `rightClickObjects`,
+  `rightClickExamine`, `rightClickMenuBlocksCamera`, `middleClickMenu`,
+  `invertYaw`, `invertPitch`), and `CameraPlugin.startUp` applies them in
+  `copyConfigs` order. `LiteConfigPanel` gained double spinners so Camera speed
+  can be edited.
+
+### Verified
+
+* `:client:compileJava :shell:compileJava` - BUILD SUCCESSFUL.
+* `--camera-test` (new: drives real AWT events through `rt4.Mouse` and prints
+  the resulting camera delta): `middle dx10 dyaw=20`,
+  `middle dy10 dpitch=-20`, `speed2 dx10 dyaw=40`, `invertYaw dx10 dyaw=-40`,
+  `offView dx10 dyaw=0`, `rmbDefault dyaw=0 click=2`,
+  `rmbEmptyMenu dyaw=20 click=0`, `rmbObject dyaw=0 click=2`,
+  `mbMenu dyaw=0 click=2`.
+* `--plugin-test`: `cameraSpeed` 1.0 -> 2.5 through the config, `rightClickMoves`
+  false -> true, and disabling the plugin stops applying the values.
+* Not checked: a real in-world drag on the GPU. The Xvfb login form could not be
+  driven reliably this session and the LAN server is unreachable, so the mouse
+  path is proven by `--camera-test` rather than by hand in game.
+* Not ported: RuneLite's zoom-limit varcs, pitch relaxer, control-to-zoom, zoom
+  slider tooltip and camera shake, which live in its injected client. 9Lite's
+  own wheel zoom and pitch limits are unchanged.
+
+## Step 20: AppImage packaging (2026-11-29)
+
+### What was built
+
+* `shell/build.gradle`: `stageAppImageRuntime`, which copies the shell jar and
+  the whole runtime classpath into `shell/build/appimage/lib`.
+* `tools/build-appimage.sh`: runs that task, jlinks a Java 11 runtime
+  (`java.se,jdk.unsupported`, stripped and compressed), assembles the AppDir
+  (launcher, icons 16-128, desktop entry, AppStream metadata, default config,
+  LICENSE and THIRD_PARTY.md), downloads appimagetool into `.tools` on the
+  first run and packages the AppImage. No FUSE is needed to build: appimagetool
+  runs from `--appimage-extract`.
+* `tools/appimage/{AppRun,9lite,9lite.desktop,org.ninelite.NineLite.appdata.xml}`:
+  AppRun delegates to `usr/bin/9lite`, which runs the bundled JRE from
+  `~/.9lite` (or `NINE_LITE_DATA_DIR`), copying the bundled `config.json` there
+  on first start. The client's `9lite-config.json` and plugin data therefore
+  share a writable directory, and nothing is written inside the read-only
+  AppImage mount.
+
+Output: `/var/home/nicholas/Documents/GitHub/9Lite/9Lite-1.0.0-x86_64.AppImage`
+(60 MB).
+
+### Verified
+
+* `tools/build-appimage.sh` - BUILD SUCCESSFUL, appimagetool reports `Success`,
+  and AppStream validation passes after matching the metadata filename to the
+  component id and adding the homepage/developer fields.
+* Headless launch on a private Xvfb `:98` with
+  `APPIMAGE_EXTRACT_AND_RUN=1 --smoke-test 30000` exits 0. The 9Lite window
+  renders the login screen at 796x503 with the 31 px sidebar toolbar
+  (`docs/screenshots/appimage-smoke.png`), and the first run creates the data
+  directory and copies `config.json`.
+* The launcher was also run straight from the staged AppDir (same JRE, same
+  jars) with the same result.
+
+### Not verified / known issues
+
+* HD under Xvfb software GL: switching to HD crashes in Mesa's `libGLX_mesa`
+  (`SIGSEGV` in `glXQueryDrawable`, called by JOGL `setDefaultSwapInterval`
+  during context creation). It reproduced 3/3 with the plain AppDir payload as
+  well, so it is the headless software-GL environment, not the AppImage. HD
+  needs a check on the real GPU.
+* A mounted (FUSE) AppImage launch was not tested: the build container has no
+  `fusermount`. The payload was tested with extract-and-run, the documented
+  fallback.
+* In-world login was not tested with this artifact; the bundled config still
+  points at `192.168.0.16`, which this machine cannot reach.
+
+### Next
+
+Rebuild with the same script whenever the client changes; the AppImage always
+packages the working tree it is run from.
+
+## Step 20: camera drag direction matches the game client (2026-11-29)
+
+### Bug
+
+The middle-button drag had both axes backwards and the wrong vertical rate. It
+rotated the camera away from the cursor (drag right turned the view left) and
+moved pitch two units per pixel.
+
+### Source
+
+Jagex's mouse-motion script for middle-button camera movement (script 4731,
+still what the OSRS client and therefore RuneLite run; RuneLite only feeds it
+`setCameraSpeed`, `setInvertYaw` and `setInvertPitch`):
+
+```
+hrot = cameraGetHrot() + (VARC[1653] - arg0) * 2;   // arg0 = mouse x
+vrot = cameraGetVrot() - (VARC[1654] - arg1);        // arg1 = mouse y
+```
+
+which is two yaw units per pixel and one pitch unit per pixel, with the world
+following the cursor. 2009scape's own `BasicInputQOL` plugin
+(`plugin-playground/src/main/kotlin/BasicInputQOL/plugin.kt`, `mouseDragged`)
+uses the same signs.
+
+### Change
+
+`rt4.Camera.addMouseDrag` now uses `yaw -= dx * 2 * speed` and
+`pitch += dy * 1 * speed`, then the same invert flags. Nothing else changed:
+the clamp, the tween, the wheel zoom and the button routing are untouched.
+
+### Verified
+
+* `:client:compileJava :shell:compileJava` - BUILD SUCCESSFUL.
+* `--camera-test`: `middle dx10 dyaw=-20`, `middle dy10 dpitch=10`,
+  `speed2 dx10 dyaw=-40`, `invertYaw dx10 dyaw=40`, `offView dx10 dyaw=0`,
+  `rmbDefault dyaw=0 click=2`, `rmbEmptyMenu dyaw=-20 click=0`,
+  `rmbObject dyaw=0 click=2`, `mbMenu dyaw=0 click=2`.
+* Not checked: a hand drag in world - the LAN server is unreachable from this
+  machine, so the direction is verified against the client script and by the
+  AWT-level test, not by feel in game. Needs user check.
+
+### Next
+
+User check of the feel in game (drag right should turn the camera right, drag
+down should lift toward the top-down view).
+
+## Step 21: camera drag checked in a real world (2026-11-29)
+
+The LAN server was up this session, so the step 20 direction change was checked
+in game instead of only through the AWT harness.
+
+### Setup
+
+* Client left at `192.168.0.16` (the shipped config), headless on Xvfb `:99`.
+* Created a throwaway account `camtester` (password `camera123`) through the
+  in-game Create Account flow, logged in and spawned on Tutorial Island.
+* Raw TCP to the world port 43594 is refused from this machine, but the client
+  logs in fine: it opens `192.168.0.16:43595` (the management/JS5 port) and the
+  world connection follows from it.
+* SD renderer, window at 245,150 765x503.
+
+### Tested and how
+
+| Test | Result | Screenshots |
+|---|---|---|
+| Middle-drag 100 px right | Camera turns right by ~200 yaw units (2/px, the script's amount), scene features (bookcase, plant, sconce) slide left, motion smooth | `phase5_camera_drag_1_before.png`, `phase5_camera_drag_2_after.png` |
+| Middle-drag 60 px down | Pitch rises by 60 (1/px): the view lifts toward the top-down angle | `phase5_camera_pitch_1_before.png`, `phase5_camera_pitch_2_after.png` |
+| Right-click on bare floor with `rightClickMovesCamera` off | Right-click menu ("Walk here") opens and the camera does not move | `phase5_camera_right_click_menu.png` |
+
+### Broken / unverified
+
+* Arrow keys were not usable as a direction reference: one short press moves the
+  camera far more than 200 units and the tutorial NPCs wander, so the before and
+  after frames were not comparable. The drag signs are matched to Jagex's script
+  4731 and to `BasicInputQOL`, not to the arrow keys.
+* The rotation direction is judged from the screenshots; it has not been put
+  side by side with a live RuneLite client. Needs a user check of the feel.
+  `Invert yaw` and `Invert pitch` flip each axis if it is still wrong.
+* Wheel zoom, the pitch clamp and HD were not re-tested this session.
+
+### Next
+
+User check of the drag feel; then back to the remaining Phase 3 items.
+
+## Step 22: RuneLite Key Remapping plugin (2026-11-29)
+
+RuneLite's `keyremapping` plugin is ported as RuneLite's own files, not a
+lookalike: `KeyRemappingConfig`, `KeyRemappingPlugin` and `KeyRemappingListener`
+are copied from `runelite-master/runelite-client`, and only their client
+internals were swapped for RT4's (see `docs/THIRD_PARTY.md`).
+
+### What was built
+
+* Registering plugins can listen to keys: `LitePluginManager` owns a
+  `KeyManager`, `rt4/Rt4KeyBridge` installs it as `rt4.Keyboard`'s interceptor,
+  and `LiteUI` wires it before plugins start. This is RuneLite's
+  `ClientMixin.keyPressed` hook.
+* The "Press Enter to Chat" lock is `rt4/ChatInput`: while locked, the chat
+  script's `onKey` hook on the chatbox line (interface 137, component 51) is not
+  fed keys, and the line is painted with `Press Enter to Chat...`. Only that
+  component is cut off, so dialogs and the options interface still get Escape
+  and the number keys (an earlier version blocked every key hook and the
+  options interface could not be closed with Escape).
+* The plugin is `enabledByDefault = true`; RuneLite ships it off. Its config
+  defaults are RuneLite's: camera remap on, W/S/A/D, all other remaps off.
+* Keybinds are stored in RuneLite's `keyCode:modifiers` format by 9Lite's
+  `ConfigManager`, and `LiteConfigPanel` draws a RuneLite-style capture button
+  for `Keybind`/`ModifierlessKeybind` settings.
+
+### Tested and how
+
+`--keyremap-test` (new, alongside `--camera-test`) drives the plugin through a
+stand-in chatbox and synthetic AWT key events:
+
+| Check | Result |
+|---|---|
+| Defaults | up W, down S, left A, right D, cameraRemap on, plugin enabled by default |
+| Locked line | `camtester<img=3>: Press Enter to Chat...` |
+| W while locked | remapped to Up, key char cleared, the `w` key-typed event is consumed |
+| Enter while locked | chatbox unlocked, line restored for typing |
+| W while typing | left as W (typed, not a camera key) |
+| Escape while typing | locked again, prompt painted |
+| Backspace on an empty line | locked again |
+| cameraRemap off | W stays W |
+| fkeyRemap on | `1` becomes F1; with a dialog open it stays `1` |
+| Keybind config | an `I` binding survives a save and reload of the config file |
+
+In game (headless Xvfb, LAN server, account `camtester`, Tutorial Island):
+
+| Check | Result | Screenshots |
+|---|---|---|
+| W / S / A / D while locked | pitch up, pitch down, yaw left, yaw right; no WASD characters appear in chat | `phase6_keyremap_w_pitch_up.png`, `phase6_keyremap_a_turn.png`, `phase6_keyremap_s_pitch_down.png` |
+| Enter, then W | Enter switches to typing, so W no longer moves the camera (frame identical) | `phase6_keyremap_typing_blocks_wasd.png` |
+| Escape, then W | locked again and WASD moves the camera | `phase6_keyremap_escape_relocks.png` |
+| Options interface, Escape | closes normally while the chatbox is locked | (not captured) |
+
+### Broken / unverified
+
+* The prompt itself was not seen in game: the tutorial hint (interface 744)
+  covers the chatbox line on Tutorial Island, so only the harness shows the
+  painted text and the in-game tests use the WASD-behaviour proof above.
+* The keybind capture button in the settings panel was not clicked through.
+* `KeyRemappingPlugin.isOptionsDialogOpen()` is always false and the chatbox is
+  not refocused on click (RT4 focuses it on any key press), so `Refocus chatbox`
+  is a no-op. Both only matter for user-remapped keys.
+* Not tested: F-key remap in a real dialog, Ctrl remap, Space remap.
+
+### Next
+
+User check with a character past Tutorial Island: the prompt, typing, and the
+settings panel's keybind buttons.
+
+## Step 23: XP tracker survives the session; the "Press Enter to Chat" prompt is real (2026-11-29)
+
+### XP tracker: the session was being thrown away
+
+Reported: switching sidebar tabs and coming back lost the earlier gains, and
+experience from before the panel was first opened was never tracked.
+
+Three separate causes, all in 9Lite's own code:
+
+1. `XpTrackerPlugin` cleared the session on every `GameStateChanged(LOGGED_IN)`.
+   In RT4 that event is not a login: `LoginManager.loadRegion` sets state 25 for
+   every region load and then 30 again, so walking into a new map region wiped
+   the tracker. RuneLite guards this exact case ("LOGGED_IN is triggered between
+   region changes too") by comparing the account hash; 9Lite now compares the
+   account instead (`Player.name37`, base37 of the login name, via
+   `XpSource.accountId()`), so only a different character starts a new session.
+2. `reset()` (the panel's "Reset All", and plugin start-up) set `loggedIn = false`
+   and waited for the next login, so after a Reset the tracker recorded nothing.
+   It now begins a new session immediately, baselined on the current experience.
+3. A config change restarted the plugin (`LitePluginManager.onConfigChanged`
+   ran the plugin's start-up as its "apply"), which for the XP tracker means a
+   new session. The manager now carries a separate `refresh` action per plugin:
+   the XP tracker redraws its panel, camera and graphics still re-apply their
+   settings.
+
+The panel also refreshes in `onActivate()` now, so coming back to the tab
+re-reads the state rather than showing whatever it was last painted with.
+
+Verified with `--xp-tracker-test` (synthetic experience; `region-load` posts
+`LOADING` then `LOGGED_IN` like a region change, `relogin` posts
+`LOGIN_SCREEN` then `LOGGED_IN`, `other-account` changes `accountId`):
+
+```
+xp-tracker-test gained=500
+xp-tracker-test level=11
+xp-tracker-test untouched=0
+xp-tracker-test rate=30000
+xp-tracker-test region-load=500
+xp-tracker-test relogin=500
+xp-tracker-test after-reset=50
+xp-tracker-test shown-before-tab-switch=[WOODCUTTING]
+xp-tracker-test shown-after-tab-switch=[WOODCUTTING]
+xp-tracker-test other-account=100
+```
+
+`region-load` and `relogin` keep their 500, `after-reset` counts from the reset
+(0 -> 50), the panel's skill list is unchanged by an activation (tab switch), and
+a different account starts over (100).
+
+### Key Remapping: the prompt never ran in game
+
+Two bugs, both now fixed:
+
+* `ChatInput.apply()` was called from `client.mainUpdate()`, which the client
+  only runs while `gameState == 10` (the login screen); in game only
+  `Protocol.loop()` runs. The prompt was painted on the login screen and never
+  in the world. It is now called from the main 20 ms loop next to the game tick,
+  so it runs in both.
+* `ChatInput.blocks()` compared `component.id` (the child index, e.g. 51) with
+  the full `137 << 16 | 51` id, so it never matched and no key was ever withheld:
+  the earlier in-game "typing blocks WASD" results came from the plugin's typing
+  flag alone. It now compares the component itself, and keys are evaluated when
+  they are delivered, after the key listener has had its say, so the Enter that
+  starts typing still reaches the game exactly as in RuneLite.
+
+The lock is also re-established when the chatbox line appears or goes away
+(login, logout, a dialog, quick chat), instead of keeping whatever state the old
+screen left behind. `KeyRemappingPlugin.isTyping()` now reads the client lock
+rather than its own flag, so an automatic relock is always seen by the listener.
+
+### Quick chat (where 9Lite cannot simply copy RuneLite)
+
+2009scape's quick chat keeps the chatbox input line on screen but moves its key
+hook to the phrase browser (component `137:18`), so the line itself stops
+listening. That state is what 9Lite keys off: the prompt is hidden, keys are
+neither blocked nor remapped, and the browser's own keys (G/T/S/E/C/M, Enter for
+search) work. When the browser closes the line takes its hook back, the
+transition relocks, and the prompt returns. RuneLite has no equivalent: its
+script callback keeps painting the prompt regardless, which is why this needed
+handling rather than a straight port.
+
+`ChatInput.isFocused()` documents this, and `-PdebugChat=true` (or
+`-D9lite.debugChat=true`) prints the chatbox state and every key-taking
+component once a second, which is how the quick chat hook was found.
+
+### Verified in game (headless Xvfb, LAN server 192.168.0.16, account `wasdtest1`)
+
+| Check | Result | Screenshot |
+|---|---|---|
+| After login | `wasdtest1<img=3>: Press Enter to Chat...` in the chat line | `phase7_chat_prompt_locked.png` |
+| W while locked | camera pitch moves, no character is typed, prompt stays | `phase7_chat_camera_wasd_locked.png` |
+| Enter | quick chat opens; the prompt disappears and the browser takes the keys | `phase7_chat_quickchat_open.png` |
+| Escape | quick chat closes, the prompt comes back | `phase7_chat_prompt_after_escape.png` |
+| Debug dump | `locked=true focused=true dialog=false top=548 input=shown ... onKey=true` with the prompt text, `focused=false dialog=true` (hook `137:18`) while quick chat is open | |
+
+### Broken / unverified
+
+* **Free-text typing was not exercised in game**: the test account is limited to
+  quick chat by the server (the account-creation terms say so), so Enter opens
+  the phrase browser instead of a text line. The typing, Escape, backspace and
+  remap paths are covered by `--keyremap-test`, not by hand in the world.
+* **No in-game experience was gained** for the XP tracker: no reachable training
+  target was found from Lumbridge (the nearby trees are willow/level 30, the rats
+  and men could not be clicked). The session fix is covered by the harness and by
+  the `LOADING`/`LOGGED_IN` pairs in the event log, but the panel has only been
+  seen in its empty state in this session.
+* `isOptionsDialogOpen()` still returns false (only affects a user-remapped
+  Space); the options dialog itself was seen and Escape still closes it.
+
+### Next
+
+User check on an account with normal chat: the prompt while closed, typing after
+Enter, Escape to relock, and the XP tracker accumulating across sidebar tab
+switches and region changes.
+
+## Step 24: Enter types instead of opening quick chat; the XP session starts at login (2026-11-29)
+
+### Enter, quick chat, and where the 2009 chatbox actually decides
+
+The cache's scripts are dumped in `2009scape-master/dumps/530/script/`, so the
+behaviour is readable rather than guessed:
+
+* `[clientscript,script73]` is interface 137's key handler (component 137:51,
+  the input line). Its structure:
+
+  ```
+  if (staffmodlevel > 0) { page up/down }
+  else if (underage | map_quickchat) {
+      if (key = return) { script1050(0, ""); return; }   // quick chat, always
+      ... print a warning, return
+  }
+  if (key = return) {
+      if (string_length(%varclientstring_1) <= 0) { script1050(0, ""); return; }
+      chat_sendpublic(%varclientstring_1); ... %varclientstring_1 = "";
+  } else { %varclientstring_1 = script74(%varclientstring_1, 0, key, char); }
+  ```
+
+  `script1050(0, "")` is the quick chat browser (it hides 137:50/51, shows
+  137:1/17, loads the phrase categories), and **both** branches call it for an
+  Enter with an empty line. That is why "Press Enter to Chat" opened quick chat
+  here and not in RuneLite: OSRS's chatbox has no quick chat, so RuneLite just
+  lets the key through.
+* `[clientscript,script1362]` sets the line up at login and, in the quick-chat
+  case, paints "Left-click here to enter Public Quick Chat or right-click for
+  Clan Quick Chat." itself, which 9Lite's prompt used to paint over.
+
+9Lite now keeps the Enter for itself while the prompt is showing, opens the text
+line, and paints it: typing reaches `script74` as usual. While typing, Enter
+with text is left to the script (it sends and clears the line, and `apply()`
+brings the prompt back once the line is empty); Enter on an empty line is taken
+and closes the line. Quick chat is therefore unreachable from the keyboard, and
+the prompt comes back after a send, after Escape, after Backspace on an empty
+line, and after a dialog or the quick chat browser closes.
+
+`GlobalConfig.TEXT_CHAT` (`config.json` `"textChat": true`) also removes the
+game's own quick-chat-only rule for accounts and worlds that have it: the two
+script opcodes that report it (`3328` and `map_quickchat`) return 0, and the
+send checks in the same script are bypassed. Without that, an account the game
+limits to quick chat would have every typed character swallowed by script 73's
+first branch.
+
+| Check (headless Xvfb, LAN server, `wasdtest1`) | Result | Screenshot |
+|---|---|---|
+| After login | `Press Enter to Chat...`, `locked=true focused=true dialog=false` | `phase7_chat_prompt_locked.png` |
+| Enter | text line open, prompt gone, no quick chat (`focused=true dialog=false`) | `phase7_chat_typing_after_enter.png` |
+| Type `hello`, Enter | message sent (`Wasdtest1: Hellosleep1` in the history), prompt back | `phase7_chat_sent_prompt_back.png` |
+| Enter, Enter (nothing typed) | line closed, prompt back, `dialog=false`: quick chat never opened | (dump) |
+| W while the prompt shows | camera pitch moves, no character typed, prompt stays | `phase7_chat_camera_wasd_locked.png` |
+
+`--keyremap-test` gained the two new transitions:
+`emptyEnter consumed=true locked=true`, `sendEnter consumed=false locked=false`,
+`afterSend locked=true text=...Press Enter to Chat...`.
+
+### XP tracker: the first gain was being used as the baseline
+
+`9lite.debugXp` (`-PdebugXp=true`) showed the sequence at login:
+
+```
+xp-debug startUp loggedIn=false account=0
+xp-debug state=LOADING session=false loggedIn=false
+xp-debug state=LOGGED_IN session=false loggedIn=false
+xp-debug beginSession account=80931023258179
+xp-debug stat ATTACK=0 loggedIn=true session=true state=none
+...
+xp-debug stat WOODCUTTING=0 loggedIn=true session=true state=none
+```
+
+`LOGGED_IN` arrives before the login's stat block, so `baselineSkills()` reads
+every skill as 0 and finds nothing to baseline. The stat packets that follow are
+the real baseline, but `onStatChanged` dropped every one with 0 experience and
+then treated the *first real gain* of such a skill as its baseline:
+
+```
+xp-debug stat FISHING=0 loggedIn=true session=true state=none
+xp-debug stat FISHING=500 loggedIn=true session=true state=none   <- gain lost
+```
+
+So a skill that had never been trained lost its first level's experience, and
+nothing gained before the panel was first shown was ever counted. Fixed by
+baselining the zero-experience packets too (they are the login value) and by
+leaving the whole baseline to those packets when the login has not applied its
+stats yet (`baselineSkills()` only runs when some skill is non-zero, which is
+the reset and account-change case, where the tables are loaded).
+
+In game, with the tracker tab never opened this session and Fishing at 0:
+
+| Check | Result | Screenshot |
+|---|---|---|
+| `::addxp fishing 500` | `xp-debug stat FISHING=500 ... state=0`, then the tab shows Gained 500, XP Left 12, Lvl 5 90.32% | `phase7_xp_tracks_before_first_open.png` |
+| Switch to Configuration and back | still Gained 500 and the Fishing box | `phase7_xp_survives_tab_switch.png` |
+
+`--xp-tracker-test` now also covers it: `xp-tracker-test from-zero=300` (a 0 ->
+300 gain is 300, not 0), alongside `region-load=500 relogin=500 after-reset=50
+shown-before-tab-switch=[WOODCUTTING] shown-after-tab-switch=[WOODCUTTING]
+other-account=100`.
+
+### Broken / unverified
+
+* Clicking the chat line still runs the cache's own handler; whether that opens
+  quick chat on this account was not checked. Enter cannot reach it.
+* Private messages: the `TEXT_CHAT` override also loosens the client-side send
+  check for private chat, but receiving underage-filtered private messages is
+  untouched.
+* The first XpInfoBox layout after a tab switch can show only its progress bar
+  for one repaint (the next activation draws it fully); the numbers are correct
+  throughout.
+* Nothing was gained by playing: experience was added with the server's
+  `::addxp` admin command, which sends the same `UPDATE_STAT` packet as any
+  training action.
+
+### Next
+
+User check on their own account: Enter to type, Enter to send or to close, and
+the XP tracker counting everything since login without the tab having to be
+open.
+
+## Step 25: the last backspace no longer leaves a character behind (2026-11-30)
+
+Backspacing the chat line to nothing ends typing, as it should, but typing again
+brought back the character that had just been backspaced, in front of the new
+one. The chatbox script keeps the typed text in two places: the line it paints
+(`interface_137:com_51`) and its own client string var, `%varclientstring_1`,
+read and written by `~script74`. The key that empties the line is the backspace
+on the last character, and 9Lite blocks that key from the script (the chatbox is
+locked before it is delivered), so the script never removed the character from
+its copy. The painted prompt hid it until the next Enter, which repainted the
+line as empty, and then the next key was appended to the character still in the
+var:
+
+```
+%varclientstring_1 = "h"      after the blocked backspace
+paint                             "*"          (looks empty)
+type e                            "he*"        (h is back)
+```
+
+`ChatInput.clearTyped()` empties the var, and it is called wherever 9Lite takes
+the line over from the script: on the backspace that ends typing (in the Key
+Remapping listener, right after locking) and in `startTyping()`, so a fresh line
+painted as `*` always matches the script's empty text. The var id is known from
+the decompiled cache script, not guessed:
+
+```cs2
+// [clientscript,script73]
+} else {
+    %varclientstring_1 = ~script74(%varclientstring_1, 0, $key0, $char1);
+}
+```
+
+`--keyremap-test` puts a character in `%varclientstring_1` before the backspace
+and prints it afterwards: `backspaceOnEmpty locked=true scriptText=[]` (and `enter`,
+`emptyEnter`, `sendEnter`, `afterSend` are unchanged). Both modules compile.
+
+Checked in game on the LAN world (`192.168.0.16:43595`, `wasdtest1`, HD, headless
+on `:99`) with `-PdebugChat=true`, whose dump prints the raw input-line string:
+
+| Step | Line afterwards | Screenshot |
+|---|---|---|
+| Enter, type `ab` | `Wasdtest1<img=3>: <col=0000ff>ab*`, typing works | `phase7_typing_ab.png` |
+| Backspace twice | `Wasdtest1<img=3>: Press Enter to Chat...` | `phase7_prompt_after_backspace.png` |
+| Enter, type `c` | `Wasdtest1<img=3>: <col=0000ff>c*` — no `b` came back | `phase7_typing_after_backspace.png` |
+| Enter, send `c` | `→ Wasdtest1: C` in the chat, prompt returns | — |
+| Type `abc`, Escape, Enter, type `d` | `<col=0000ff>d*` — the discarded text stays gone | `phase7_typing_after_escape.png` |
+
+Typing while the prompt is showing still does nothing (the keys are remapped or
+ignored, as with RuneLite's `blockChatInput`): after the send, the `hi` typed
+behind the prompt never reached the chatbox.
+
+## Step 26: Enter submits the chatbox input modes (fletching X, Withdraw-X) (2026-11-30)
+
+With Key Remapping on, an "Enter the amount:" box (fletching X logs, bank
+Withdraw-X) accepted digits but not Enter, so it could not be submitted and the
+chat line opened behind it. The box also stayed on screen afterwards.
+
+The box is not a dialog the chatbox replaces: it is one of the chatbox input
+*modes*, interface 752, laid over the chatbox (clientscript 103/104/105/108/109/
+110/1157). Its text field is `interface_752:com_5` and its key handler is
+`script112`:
+
+```cs2
+// [clientscript,script108]
+if_sethide(false, interface_752:com_3);
+if_settext("*", interface_752:com_5);
+if_setonkey("script112(event_keycode, event_keychar)", interface_752:com_5);
+if_setondialogabort("script138", interface_752:com_5);
+```
+
+The chat line underneath keeps its own hook (it is only hidden when a script
+hands the input over with `if_setonkey(null, interface_137:com_51)`, which this
+path does not do), so `ChatInput.isFocused()` still called the chat line the
+input and the Key Remapping listener swallowed Enter.
+
+There was a second trap behind it. The box closes by hiding its parent layer
+(`if_sethide(true, interface_752:com_3)` in clientscript 112), so the text field
+`752:5` stays visible on its own flag, keeps its hook and keeps the number it was
+given:
+
+```
+chat-dump c 49283077 ... onKey=true text=[5*]     752:5 after submitting 5
+```
+
+Any "some component has a key hook" test is therefore true forever after the box
+has been used once. Visibility in RT4 is pruned by parents when the client draws
+and processes components, so `ChatInput.isVisible()` now walks the parent chain
+(`InterfaceList.getParent`), and `isFocused()`, `apply()` and `isDialogOpen()`
+all use it. The listener also leaves Enter to the game whenever another visible
+component has a key hook, so the amount box, a dialogue's continue and the quick
+chat phrase browser all keep their keys.
+
+Checked in game (LAN world, `wasdtest1`, headless on `:99`, `-PdebugChat=true`),
+bank open, Withdraw-X on 25 coins:
+
+| Step | Result | Screenshot |
+|---|---|---|
+| "Enter the amount:" showing | `focused=false dialog=true`; digits reach the box | `phase7_amount_box_open.png` |
+| `5`, Enter | box closes, 5 coins withdrawn (bank 25 -> 20 -> 15, 10 in the pack), `focused=true dialog=false`, prompt back | `phase7_amount_submitted.png` |
+| Enter with the bank still open | chat line opens, `ok` sends as `Wasdtest1: Ok` | `phase7_chat_with_bank_open.png` |
+
+`--keyremap-test` gained `enterInDialog consumed=false locked=true` (a dialog
+component with a key hook keeps Enter; the chat stays locked), and the earlier
+cases are unchanged: `emptyEnter consumed=true locked=true`,
+`sendEnter consumed=false locked=false`, `afterSend locked=true`.
+
+Escape does not close the box, before or after this change: the engine has no
+Escape handler at all, the abort scripts run from the server's `GAME_FRAME_UNK`
+packet, and the server does not send it for a key press. That is the stock
+client's behaviour; the box is submitted with Enter.
+
+## Step 27: a click on the chat line focuses it; quick chat keeps its menu (2026-11-30)
+
+Clicking the chatbox input line ran 2009scape's own click handler and opened
+quick chat. RuneLite's chatbox focuses the text line instead, and leaves quick
+chat to its right-click entries, so that is what 9Lite does now.
+
+The click lands on interface 137 component 52, the layer over the chat line:
+
+```
+// [clientscript,script1049](int $int0)
+if ($int0 = 1) { ~script1050(0, ""); }      // Public Quick Chat
+else if ($int0 = 2) { ~script1050(2, ""); } // Clan Quick Chat
+```
+
+That layer is only as wide as the player-name prefix: clientscript 1362 sizes it
+with `parawidth("<chat_playername><img=3>:", ...)`, which is why a click worked
+over "wasdtest1" and did nothing over the rest of the line. `ChatInput.apply()`
+now widens it to the line's own width, so the whole input line is clickable, and
+`ChatInput.clickFocusesChat()` takes op 1 of that layer (`startTyping()`, the
+same path Enter uses). A click while already typing is taken and does nothing,
+so it cannot wipe the line. With `textChat` off, clicks are left alone and behave
+as the game intends.
+
+The menu still has to open quick chat, and a left click and a menu choice both
+run `MiniMenu.doAction`. The left click comes from `MiniMenu.processClick`, the
+menu choice from `Protocol`, so `doAction` gained a `fromMenu` flag: the original
+`doAction(int)` keeps its `@OriginalMember` and delegates with true, while
+`processClick` passes false and the chatbox click is taken there and then.
+
+Checked in game (LAN world, `wasdtest1`, headless on `:99`, `-PdebugChat=true`):
+
+| Step | Result | Screenshot |
+|---|---|---|
+| Left click at x=450 on the input line | focuses it: `locked=false`, line `wasdtest1<...>: <col=0000ff>*` (before this, that spot only offered "Cancel") | `phase8_click_focuses_chat.png` |
+| Type `gg`, Enter | sends `Wasdtest1: Gg`, prompt returns | `phase8_click_then_send.png` |
+| Click the line while `z` is typed | line keeps `z*`, no quick chat | `phase8_click_keeps_typed_text.png` |
+| Right click the line | menu: Public Quick Chat / Clan Quick Chat / Cancel | `phase8_quick_chat_menu.png` |
+| Choose Public Quick Chat | quick chat opens as before (`focused=false dialog=true`) | `phase8_quick_chat_from_menu.png` |
+| Enter after closing quick chat | text line opens, `z` types, Escape closes it | - |
+
+`--keyremap-test` reports `clickLine op1=true locked=false op2=false
+elsewhere=false`, and the rest of the suite is unchanged.
+
+## Step 28: the XP tracker bar's text sits in the middle of it (2026-11-30)
+
+The labels in the XP tracker progress bar hung out of the bottom of the bar
+instead of sitting in the middle. RuneLite's `ProgressBar` is vendored here
+byte-for-byte unchanged, so the bar itself is not the problem: its height of
+16 px was chosen for RuneLite's own small font, and the shell substitutes a
+system font (the RuneScape TTFs are Jagex artwork and are not shipped).
+
+Measured with the new `--progress-bar-test` harness, which builds the bar the
+way `XpInfoBox` does and prints the geometry:
+
+```
+font=SansSerif.plain size=12.0 ascent=13 descent=4 height=17
+wrapper=182x23 bar=168x16 barPref=100x16
+label=[Lvl. 9] bounds=Rectangle[x=0,y=0,width=56,height=16] pref=33x19 textHeight=17
+```
+
+So: a 16 px bar, a 17 px line box and a label whose preferred height is 19 px
+(17 + the label's `EmptyBorder(2, 5, 0, 0)`). The bar clipped the last pixel of
+the text, and because the label's ascent includes the space above the capitals
+the visible text ended up sitting on the bottom edge.
+
+RuneLite's own numbers are the same shape with a 13 px line box: 2 px of inset
+above, 13 px of text, 1 px of bar below. `ProgressBar` now keeps that spacing
+rule and takes the text height instead of a hardcoded 16:
+
+```java
+final int textHeight = getFontMetrics(FontManager.getRunescapeSmallFont()).getHeight();
+setPreferredSize(new Dimension(100, Math.max(16, textHeight + 3)));
+```
+
+and `paint()` fills the bar over `getHeight()` instead of a literal 16, so the
+foreground covers the whole bar (it was 16 of 20 px otherwise). With the
+substitute font the bar is 20 px tall; with a font that has RuneLite's metrics
+it comes out at 16 again, so nothing else changes if one is ever added.
+
+Checked with `--progress-bar-test` (bar 168x20, labels 56x20, 2 px above and 1 px
+below the 17 px text; PNG in `/tmp/xp-progress-bar.png`) and in game (LAN world,
+`wasdtest1`, headless on `:99`, `::addxp fishing 500`, XP tab):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Before | text on the bottom edge of the bar, `16,75%` clipped | `phase8_xp_bar_before.png` |
+| After | `62,83%` / `Lvl. 12` centred, fill covers the whole bar | `phase8_xp_bar_after.png` |
+| Whole box | stats and bar line up, no gap under the bar | `phase8_xp_bar_panel.png` |
+
+*Superseded by step 31: the 2 px above / 1 px below rule still left the text a
+pixel low, and made the bar 20 px. It now measures the cap height and is 16 px.*
+
+## Step 29: overlay layer, world to screen projection, ground items and tile indicators (2026-11-30)
+
+The next item in `docs/PLUGINS.md` was the overlay layer, its projection, and
+the two plugins that prove it.
+
+**Why not a Swing panel.** RT4 renders into a heavyweight OpenGL canvas
+(`GameShell.canvas`), and AWT paints a heavyweight sibling in its own X window:
+a lightweight panel stacked over it is never shown. So overlays are drawn inside
+the client's frame instead. `LiteHooks` gained `drawOverlays()`, which
+`client.draw()` calls after the interfaces and before `GlRenderer.swapBuffers()`
+(or the software blit), and the shell's `OverlayLayer` paints the enabled
+plugins there through `rt4.LiteOverlay`, which wraps the client's own 2D
+rasterisers (`GlRaster`/`SoftwareRaster`) and its pixel font (the one the game
+writes overhead text with). Drawing is clipped to `Camera.viewport*`, so an
+overlay never paints over the chatbox.
+
+**Projection.** `rt4.LiteProjection.project(xFine, yFine, height)` calls
+`ScriptRunner.projectToScreen(width / 2, viewportZoom, yFine, height,
+height / 2, xFine, viewportZoom)` and adds the viewport origin, flipping its
+y-up screen offset into canvas pixels. That is the client's own projection -
+the one overhead text, head icons and hint arrows use - so it matches the scene
+by construction rather than re-deriving the camera maths, and it follows the
+zoom, pitch, window size and FOV padding of the frame. It returns null behind
+the camera and outside the loaded scene.
+
+**Plugins.**
+`grounditems` labels the top item of every stack within `maxDistance` (16)
+tiles of the player, using `ObjTypeList.get(...).name`, and appends the amount
+when the stack holds more than one. `tileindicators` outlines the tile the
+player is on (cyan) and the end of the player's path (grey), projecting each
+corner at its own terrain height so the marker follows slopes. Both register
+with the overlay layer in `startUp()` and read their settings as they draw.
+
+The walk destination needs care: `MiniMenu.walkDestTileX/Y` is only valid while
+`SceneGraph` renders the walk flag, which clears `walkPending` at the end of
+every scene pass, so overlays (drawn later in the frame) never see it. The
+plugin uses the end of the player's movement queue instead
+(`PlayerList.self.movementQueueX/Y[movementQueueSize - 1]`), which is the same
+tile and outlives the frame.
+
+**Checked** in game (LAN world, `wasdtest1`, headless on `:99`, fixed
+765x503), with the client's own frame hook:
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Current tile | cyan outline on the player's tile, following him as he walks | `phase9_tile_current.png` |
+| Destination tile | grey outline on the clicked tile 0.3 s after the click, while walking | `phase9_tile_destination.png` |
+| Ground items | dropped item labelled `Wooden shield` on its tile, correct under perspective | `phase9_ground_items.png` |
+
+Not done: the tile fill (the overlay primitives have no polygon fill) and
+RuneLite's value colours (no bundled price file yet), both noted in
+`docs/PLUGINS.md`.
+
+**Next (requested 2026-11-30):** RuneLite's colourful plugin icons in the
+sidebar. The sidebar is grey line art drawn by `LiteIcons` today; RuneLite gives
+each navigation button the 16 px PNG its plugin ships (Configuration
+`config_icon.png`, XP Tracker `/skill_icons/overall.png`, friend notes, Grand
+Exchange, loot tracker), which is where its colour comes from. The task, the
+icon files with their sizes and colour counts, and the asset rule (RuneLite's
+own drawings only, never Jagex sprites; record each copy in `THIRD_PARTY.md`)
+are written up in `docs/PLUGINS.md` under "Sidebar icons".
+
+## Step 30: RuneLite's colourful sidebar icons (2026-11-30)
+
+The sidebar was grey line art drawn in one tone by `LiteIcons`. RuneLite's colour
+comes from the image each plugin hands to its navigation button, so the shell now
+does the same.
+
+**What changed.**
+
+* `@PluginDescriptor` gained `icon()` — a classpath resource path, empty for the
+  drawn icon. RuneLite has no such field (its plugins pass the image to the
+  `NavigationButton` they build), so this is a documented 9Lite addition.
+* `LiteIcons.forPlugin(configName, path)` loads the resource once with `ImageIO`
+  (cached by path) and falls back to an icon drawn for that `configName`, so a
+  plugin with no artwork, or a stripped classpath, still gets a button instead
+  of an exception. Six drawn icons: camera (blue lens), graphics (lit monitor),
+  ground items (gold coin), tile indicators (cyan diamond), key remapping (gold
+  key), plugins (red plug). The Configuration gear and the XP tracker chart fall
+  back to drawn equivalents of RuneLite's own images.
+* `LitePluginManager.PluginEntry.getIcon()`, used both by `LiteNavigation` for
+  the toolbar buttons and by `LitePluginListPanel` for each row, so every plugin
+  shows its own colour in the sidebar and in the list.
+* Two RuneLite PNGs copied byte-for-byte, recorded in `docs/THIRD_PARTY.md`:
+  `skill_icons/overall.png` (23x22, the XP tracker's bar chart, named by the
+  plugin descriptor) and `net/runelite/client/plugins/config/config_icon.png`
+  (16x15, the Configuration gear). No Jagex art: the skill sprites still come
+  out of the game cache via `plugins/xptracker/SkillIcons`.
+
+**Checked.** New `--icons-test` harness prints every icon's size and colour
+count, which tells a copied PNG from a drawn fallback, and exercises the missing
+resource path:
+
+```
+icons-test plugin camera=16x16 colours=16 ... keyremapping=16x16 colours=26
+icons-test configuration=16x15 colours=115          <- RuneLite's PNG
+icons-test xptracker (RuneLite PNG)=23x22 colours=20 <- RuneLite's PNG
+9Lite icon missing, drawing it instead: /icons/does-not-exist.png
+icons-test xptracker (missing path)=16x16 colours=4  <- fallback, no exception
+```
+
+Then in game (LAN world, `wasdtest1`, headless on `:99`, fixed 765x503): the
+toolbar shows RuneLite's tan Configuration gear, the red plug for Plugins and
+RuneLite's red/green/blue XP chart, and the plugin list shows a coloured icon
+per row (camera, monitor, gold key, coin, tile diamond, XP chart). No "9Lite
+icon missing" line appeared in the run log, so both copied PNGs were found on
+the classpath. Screenshots: `phase10_sidebar_icons.png`,
+`phase10_plugin_list_icons.png`, `phase10_sidebar_window.png`.
+
+## Step 31: tile markers on the ground, a centred bar, and text that matches RuneLite's size (2026-11-30)
+
+Three complaints from the same session, all of them visible in game.
+
+### Tile indicators floated at the player's chest
+
+Step 29 added `rt4/LiteProjection`, which wraps the client's own
+`ScriptRunner.projectToScreen` and added `Camera.viewportY + viewportHeight -
+screenY` to the result, on the assumption that `projectToScreen` measured y
+upwards from the bottom of the viewport. It does not: `drawOverheads` draws the
+head icons at `top + screenY`, so `screenY` is a y-down offset from the top of
+the viewport, the same convention as the shell's canvas. Subtracting it from the
+viewport height mirrored every marker about the centre of the view, which is
+exactly what the screenshots showed: the current-tile outline sat across the
+player's chest and the ground-item label hovered in mid-air, and a tile further
+from the centre was wrong by twice its distance.
+
+`project()` now returns `{viewportX + screenX, viewportY + screenY}`. Because
+`OverlayGraphics` shares that projection, the tile outlines, the destination
+outline and the ground-item labels all moved together.
+
+### The bar's text was still low
+
+The step 28 rule (2 px above, 1 px below, bar = text height + 3) aligned the
+font's *line box*, not the glyphs: `JLabel` centres the line box, and the ascent
+carries the empty space above the capitals, so the visible text sat low by
+`ascent - capHeight - descent`. RuneLite does not notice because its own font
+has a cap height equal to ascent minus descent; the substitute font does not.
+
+`ProgressBar` now measures the cap height itself (a `GlyphVector` of `"H"`) and
+splits that difference between the insets, so the capitals are centred whatever
+font the shell supplies:
+
+```java
+final int capHeight = capHeight(font);
+final int topInset = Math.max(0, metrics.getDescent() + capHeight - metrics.getAscent());
+final int bottomInset = Math.max(0, metrics.getAscent() - capHeight - metrics.getDescent());
+setPreferredSize(new Dimension(100, Math.max(16, metrics.getHeight() + topInset + bottomInset)));
+```
+
+With the 11 px small font that is ascent 12, descent 4, cap 8, height 16 and no
+insets at all, so the bar is RuneLite's 16 px again and the eight cap rows sit
+in rows 4-11, i.e. 4 px of bar above and 4 px below. `--progress-bar-test`
+prints `font=SansSerif.plain size=11.0 ascent=12 descent=4 height=16`,
+`bar=168x16`; the render has white ink on rows 4-11 of a 0-15 bar, and in game
+the bar spans rows 269-284 with its text on rows 273-280, symmetric to the pixel.
+
+### The text was a size too large
+
+`FontManager` used the platform sans-serif at RuneLite's nominal sizes (16, 16
+bold, 12 small). RuneLite's sizes are for its RuneScape pixel fonts, which draw
+much smaller capitals at the same nominal size, so every panel's text came out
+larger than RuneLite's. The sizes are now one step down: default and bold 15
+(11 px capitals), small 11 (8 px capitals), which matches the game's own 12 px
+chat font in the same screenshot instead of standing out above it.
+
+### Checked
+
+* `--progress-bar-test`: bar 16 px, labels 16 px, no insets, ink centred (see
+  numbers above); PNG rows measured with ImageMagick.
+* In game (LAN world, `wasdtest1`, headless on `:99`, 765x503): the current-tile
+  outline lies on the ground tile under the player's feet and follows the tile's
+  perspective; a dropped coin stack shows `Coins (101)` directly above the tile
+  it is on, not in mid-air; the XP tracker bar reads `Lvl. 13 60,94% Lvl. 14`
+  centred in a 16 px bar with text the size of the game's own chat font.
+  Screenshots: `phase11_tile_fixed.png`, `phase11_xp_bar_centred.png`.
+
+Not verified: the destination marker was not re-photographed on its own (it uses
+the same `OverlayGraphics` projection as the current tile, which was), and other
+panels were not re-checked against RuneLite at the new font size — the change is
+a uniform scale-down, so nothing gained width or height, but no side-by-side
+comparison of the Configuration or plugin list panels was made.
+
+## Step 32: tile indicators behave like RuneLite's (2026-11-30)
+
+The destination marker followed the path instead of marking the end of it. The
+old code read `movementQueueX[movementQueueSize - 1]`, which is only the end of
+the ten-slot queue the client uses to slide one step at a time: click ten tiles
+away and it showed a tile a few steps ahead, moving along with the player.
+
+**What RuneLite draws.** `TileIndicatorsOverlay.render` draws three tiles in
+order: the hovered scene tile (`WorldView.getSelectedSceneTile`), the destination
+tile (`Client.getLocalDestinationLocation`) and the player's true tile
+(`Player.getWorldLocation`), each with its own toggle, highlight colour, fill
+colour and border width from `TileIndicatorsConfig`. The destination is the tile
+the walk was sent to, so it stays there until the player arrives.
+
+**The destination.** RT4 has the same value: `LoginManager.mapFlagX/mapFlagY` is
+the client's own walk flag, set from the end of the path (`PathFinder.queueX[0]`)
+when the walk packet is sent, cleared by `ScriptRunner` when the player reaches
+it and moved with the scene. `plugin.api.API.GetMapFlagTile()` already exposed it,
+so the plugin reads that instead of the queue.
+
+**The true tile.** `movementQueueX[0]` is only meaningful while a step is queued;
+standing still the queue is empty and holds a stale value, which is why the
+current-tile marker was projected at scene (0,0) and never appeared. The plugin
+now uses the front of the queue while walking and the model's own tile
+(`xFine >> 7`) otherwise, which is the tile the game has the player on.
+
+**Options.** `TileIndicatorsConfig` is RuneLite's file, copied as-is (see
+`docs/THIRD_PARTY.md`), so the settings panel has RuneLite's sections and items:
+Destination tile, Hovered tile and Current tile, each with "Highlight …",
+"Highlight color", "Fill color" and "Border width". RuneLite's defaults come with
+it, so a fresh configuration shows only the destination tile until the other two
+are switched on.
+
+**Config panel.** `LiteConfigPanel` gained what those items need: `@ConfigSection`
+fields become collapsible orange headings with their items underneath (ordered by
+section position, then item position and name, as RuneLite orders them), `Color`
+items show a swatch over a checkerboard and open a colour chooser whose preview
+panel carries a transparency slider when the item is `@Alpha`, and `double` items
+use `@Range` for their spinner bounds. Colours are stored alpha-inclusive in the
+existing `AARRGGBB` form.
+
+**Drawing.** `LiteOverlay.fillPolygon` fills the tile with one horizontal span per
+row through the client's own alpha rasterisers, so the translucent fill RuneLite
+draws is now there too; the outline uses the configured border width through the
+existing thick-line primitive.
+
+### Checked
+
+* `--tile-test` (new harness): resolves the saved configuration and prints
+  `current=true destination=true hovered=false`, destination colour grey at alpha
+  255, fill black at alpha 50, border 2.0, cyan current highlight - RuneLite's
+  defaults plus the saved toggle.
+* In game (LAN world, `wasdtest1`, headless `:99`, tutorial island after the local
+  server reset the account): the plugin's settings page shows the three sections
+  with their swatches, spinners and checkboxes; the true-tile marker draws as a
+  cyan outline on the tile under the player; a click two tiles away draws the
+  destination marker (grey outline, translucent fill) on the clicked tile, not on
+  the next step, and the marker disappears when the player arrives
+  (`flag=null`). Screenshots: `phase12_tile_options.png`,
+  `phase12_tile_current.png`, `phase12_tile_destination.png`.
+
+Not verified: a ten-tile walk in open terrain was not photographed - the local
+server had reset the test account into the tutorial, whose rooms only allow a
+couple of tiles of movement - and the hovered-tile option was not switched on in
+game, so its projected-tile search has been compiled but not seen drawing. Both
+are the same code paths the destination and true-tile markers exercise.
+
+## Step 33: all four sides of the tile outline (2026-11-30)
+
+The tile markers drew only two of their four edges. The lines themselves were
+fine; the HD renderer was throwing half of them away. `GlRenderer` turns on
+`GL_CULL_FACE` with `GL_BACK` when it starts the scene (`GlRenderer` line 293)
+and `begin2DNoTexture`, the 2D state the overlays draw in, never turns it off.
+`GlRaster.drawThickLine` is a one-sided quad emitted as a triangle fan whose
+vertex order is chosen from the line's diagonal, not from the direction it is
+travelled in - so a quad drawn NE-to-SW faces the camera and the same quad drawn
+SW-to-NE faces away, and the four edges of a tile alternate between the two.
+The result was a tile with its top and right edges drawn and its bottom and left
+edges culled.
+
+The fix is in `rt4.LiteOverlay.drawLine`, our own wrapper: on the HD path it
+disables `GL_CULL_FACE` around the thick line and re-enables it in a `finally`,
+so the overlay's own 2D geometry is never culled and the scene's culling state is
+back before the next frame. The SD path (`SoftwareRaster`, filled triangles, no
+culling) was correct already. Nothing in the client primitive was changed.
+
+### Checked
+
+In game (LAN world, `wasdtest1`, headless `:99`, Lumbridge courtyard), a click a
+few tiles away draws the destination tile as a closed rectangle - grey outline on
+all four edges over the translucent fill, with the player walking away from it.
+`phase16_tile_outline.png` (context) and `phase16_tile_outline_zoom.png` (the tile
+at 3x, which shows each edge joined at its corners). The true tile and hovered
+tile use the same `drawLine`, so they gain the missing edges with it; only the
+destination tile was photographed.
+
+## Step 34: one marker per tile when the walk ends where you stand (2026-11-30)
+
+Clicking the tile the player is already on sets the walk flag to that same tile
+for the moment before `ScriptRunner` clears it, so the destination marker and the
+current marker were drawn on one tile: two translucent fills over each other, and
+a doubled border. The two markers now never stack. When the destination tile is
+the current tile and the current-tile marker is on, the destination is skipped
+and only the current tile is drawn; a walk to any other tile keeps its grey
+marker, and a cleared flag draws nothing. Hovering is untouched and still stacks
+on top of either marker, which is the darker fill the user wants for
+hover + current.
+
+`TileIndicatorsPlugin.sameTile(int[], int[])` holds the comparison (null matches
+nothing), `paint` uses it before drawing the destination, and `--tile-test` now
+prints the three decisions.
+
+### Checked
+
+* `--tile-test` prints `destination on the current tile hidden=true neighbour
+  drawn=true cleared flag drawn=true` with the saved config (current and
+  destination both on).
+* In game (headless, Lumbridge courtyard, current and destination markers on): a
+  click two tiles away draws cyan on the player's tile and grey on the clicked
+  one, both complete, fills single (`phase17_destination_and_current.png`).
+
+Not verified: the overlap itself was never photographed - the state lasts less
+than a tick, and the captures of a click on the player's own tile showed only the
+cyan marker (which is the fix working, but it does not prove the flag was set).
+The rule itself is exercised by the harness above, which calls the same
+predicate the overlay uses.
+
+## Step 35: overlays under the interface, over the scene (2026-11-30)
+
+Tile markers were drawn at the end of the frame, after the whole interface, so
+with a shop open the marker for the tile you stood on was painted across the
+shop's item grid instead of being covered by it. RuneLite's overlays sit on the
+ABOVE_SCENE layer: above the world and below every widget, which is why an open
+interface hides them there.
+
+RT4 draws the world from the game-viewport component in the middle of the widget
+pass (`Cs1ScriptRunner`, where `ScriptRunner.renderGameScene` is called), so the
+overlay call moved from the end of `client.mainRedraw` to immediately after that
+call. That is the same place in the frame RuneLite uses: the scene is on screen,
+the rest of the interface has not been drawn yet, so widgets paint over the
+markers. `OverlayLayer` already clipped painting to `Camera.viewport*`, so nothing
+outside the 3D view was ever touched.
+
+### Checked
+
+In game (headless, Lumbridge courtyard, current and destination markers on):
+
+* markers still draw over the world - cyan tile under the player, 395 cyan pixels
+  in the view region (`phase18_overlays_over_scene.png`);
+* with the Report Abuse interface open over the same tile, the count in that
+  region is 0: the interface covers the marker instead of it punching through
+  (`phase18_overlays_under_interface.png`).
+
+Not verified: the same check with a real shop interface, which needs a shopkeeper
+next to the test character (the Report Abuse form covers the viewport the same
+way, so it exercises the same ordering), and no SD-mode run since the change.
+
+## Step 36: ground items rebuilt from RuneLite's plugin (2026-11-30)
+
+The old ground items plugin drew the top item's name on its tile and nothing
+else. It has been replaced by a port of RuneLite's own plugin, settings
+included: every option in RuneLite's `GroundItemsConfig` exists here with the
+same name, type, default, section and description, so the panel shows the same
+Highlighted items / Hidden items / Lootbeam / Notifications / Highlight / Menu /
+Misc sections RuneLite does.
+
+Copied from RuneLite as-is (BSD-2-Clause headers kept, listed in
+`THIRD_PARTY.md`): `GroundItemsConfig`, the seven `config` enums
+(`DespawnTimerMode`, `HighlightTier`, `ItemHighlightMode`, `MenuHighlightMode`,
+`OwnershipFilterMode`, `PriceDisplayMode`, `ValueCalculationMode`),
+`ItemThreshold`, `ItemList`, `MenuEntryWithCount` and `util/WildcardMatcher`.
+Ported onto RT4's API: `GroundItemsPlugin`, `GroundItemsOverlay`, `GroundItem`
+and `Lootbeam`, keeping RuneLite's structure (the plugin owns the collected
+items, the tier/hidden/highlight state and the menu edits; the overlay does the
+drawing and the ALT-key boxes; `Lootbeam` owns the beam's life).
+
+What RT4 cannot supply, and how the port fills the gap:
+
+* no price feed - `gePrice` is 0 for every item, so the GE column never draws
+  and value colours are high-alchemy based; HA is the cache's own `ObjType.cost`
+  (the shop value), notes are priced by their `certlink`, coins (995) count as
+  1 gp;
+* `tradeable` comes from `ObjType.stockMarket`, `stackable` from
+  `ObjType.stackable`;
+* the 2009 protocol has no item ownership - every item is `OWNERSHIP_SELF`, so
+  the ownership filter never hides a visible item, and RuneLite's drop
+  notifications cannot tell your drops from anyone else's;
+* no despawn timer - `OBJ_REVEAL` carries only id, amount and tile, and
+  `ObjStack` keeps no timer, so the three timer modes stay configurable but draw
+  nothing;
+* no notification surface - the notification toggles only print to the console
+  with `-D9lite.debugGroundItems=true` (`:shell:runShell -PdebugGroundItems=true`);
+* no scene objects - the lootbeam is the same column drawn in 2D by the overlay,
+  billboarded at the item's tile (`MODERN` wide, `LIGHT` narrow);
+* session stats, `textSize` and `hideUnderValue`/`highlightTier` behave as in
+  RuneLite, since they only need the item table.
+
+Menu support needed two small additions outside the plugin: `Rt4MenuEntry` now
+writes `setOption`/`setTarget` back into the live `MiniMenu` arrays (the menu is
+drawn after `LiteHooks.menuChanged()`), and the bridge posts RuneLite's
+`PostMenuSort` each cycle so the collapse/deprioritise work runs after the game
+has built the menu. The ALT hotkey is polled per frame through `API.IsKeyPressed`
+because the client keeps its keyboard to itself, and the press edge drives the
+double-tap hide-all.
+
+Also fixed: a full `:shell:compileJava` failed on the non-ASCII characters in
+the vendored RuneLite sources when javac fell back to the platform charset
+(US-ASCII under a C locale), and Lombok then silently produced no members for
+the new files. `shell/build.gradle` now compiles with `options.encoding = 'UTF-8'`.
+
+### Checked
+
+In game (headless, local 2009scape world, Lumbridge):
+
+* a dropped stack is labelled on its tile with amount and high-alchemy value -
+  `Earth rune (4) (HA: 68 gp)` - and the tile box from `highlightTiles` is drawn
+  around it (`phase19_ground_items.png`);
+* the label follows the tile, not the camera: a debug print of the item's
+  projected point and of the player's own fine coordinates put the player's
+  point at canvas (268,196), which is where the game drew the player's feet,
+  and the item's label sat on its own tile with the same projection;
+* labels disappear when the stack despawns (`ItemDespawned` -> removal), and a
+  stack that spawns while logged in (another player's or a rebuild's) is picked
+  up without a relog.
+
+Not verified: the ALT hidden-item boxes, the menu quantity/recolour/collapse and
+the lootbeam were not photographed with an item in reach - they need a second
+item next to the test character and a click through the mini-menu, which the
+run did not get to. The GE price column is present but always empty, as above.
+
+## Step 37: ground item labels anchored on the tile (2026-11-30)
+
+The label was drawn from the projected tile centre outwards, so it ran off to
+the right of the item: for a name like `Bronze dagger (HA: 10 gp)` the text
+started on the tile and its middle sat 63 px to the right, and the ALT boxes
+were laid out from the same wrong left edge.
+
+RuneLite centres the label: `Perspective.getCanvasTextLocation` returns the
+projected point with half the string's width taken off, and
+`GroundItemsOverlay` draws from that point and builds its hit boxes from the
+same edge (`textX - 2`, width `stringWidth + 4`). The overlay now does that, so
+the text and its boxes are centred on the item's tile.
+
+### Checked
+
+In game (headless, local 2009scape world, Lumbridge, one bronze dagger dropped
+and `highlightTiles` on): the label is centred over the tile quad, 3.5 px
+between the text's centre and the quad's centre (`phase20_ground_item_label.png`),
+against 63 px before the change. The label is still world-anchored: it moves
+with the camera and stays on the tile.
+
+Not verified: the ALT hidden/highlight boxes with a live item, and how the label
+compares with the item's own 3D model - in this headless run dropped items drew
+no visible model (the tile quad and the label were the only ground-item
+graphics), so there was nothing to line the text up against except the tile.
+Menus in the headless capture also leave a stale image of the last menu opened,
+so clicking a ground item to confirm its tile could not be used as evidence.

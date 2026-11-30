@@ -1,0 +1,229 @@
+/*
+ * 9Lite plugin manager (not RuneLite code).
+ *
+ * A small registry that loads plugins, persists their enable state, re-applies
+ * their settings on config changes, and subscribes enabled plugins to the event
+ * bus. RuneLite's real PluginManager is not vendored yet; this covers the 9Lite
+ * plugin set.
+ */
+package net.runelite.client.plugins.lite;
+
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.input.KeyManager;
+import net.runelite.client.plugins.Plugin;
+import net.runelite.client.plugins.keyremapping.KeyRemappingConfig;
+import net.runelite.client.plugins.keyremapping.KeyRemappingPlugin;
+import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.xptracker.Rt4XpSource;
+import net.runelite.client.plugins.xptracker.XpTrackerConfig;
+import net.runelite.client.plugins.xptracker.XpTrackerPlugin;
+import net.runelite.client.ui.LiteIcons;
+import net.runelite.client.ui.PluginPanel;
+
+public final class LitePluginManager {
+	private static final String GROUP = "liteplugins";
+
+	private final ConfigManager configManager;
+	private final EventBus eventBus;
+	private final KeyManager keyManager;
+	private final List<PluginEntry> entries = new ArrayList<>();
+	private final List<EnableListener> listeners = new ArrayList<>();
+
+	/** Notified whenever a plugin is toggled, so the sidebar can follow it. */
+	public interface EnableListener {
+		void onEnabledChanged(PluginEntry entry, boolean enabled);
+	}
+
+	public LitePluginManager(ConfigManager configManager, EventBus eventBus,
+		net.runelite.client.plugins.overlay.OverlayLayer overlayLayer) {
+		this.configManager = configManager;
+		this.eventBus = eventBus;
+		this.keyManager = new KeyManager(null, eventBus);
+
+		CameraPlugin cameraPlugin = new CameraPlugin(configManager);
+		add(cameraPlugin, cameraPlugin::startUp, cameraPlugin::shutDown, CameraConfig.class, null);
+
+		GraphicsPlugin graphicsPlugin = new GraphicsPlugin(configManager);
+		add(graphicsPlugin, graphicsPlugin::startUp, graphicsPlugin::shutDown, GraphicsConfig.class, null);
+
+		KeyRemappingPlugin keyRemappingPlugin = new KeyRemappingPlugin(keyManager, configManager);
+		add(keyRemappingPlugin, keyRemappingPlugin::startUp, keyRemappingPlugin::shutDown,
+			KeyRemappingConfig.class, null);
+
+		// Overlay plugins: they register with the overlay layer while enabled, and
+		// read their settings as they draw, so a settings change only needs a
+		// start-up (which re-registers the same painter).
+		net.runelite.client.plugins.grounditems.GroundItemsPlugin groundItemsPlugin =
+			new net.runelite.client.plugins.grounditems.GroundItemsPlugin(configManager, overlayLayer);
+		add(groundItemsPlugin, groundItemsPlugin::startUp, groundItemsPlugin::shutDown,
+			net.runelite.client.plugins.grounditems.GroundItemsConfig.class, null);
+
+		net.runelite.client.plugins.tileindicators.TileIndicatorsPlugin tileIndicatorsPlugin =
+			new net.runelite.client.plugins.tileindicators.TileIndicatorsPlugin(configManager, overlayLayer);
+		add(tileIndicatorsPlugin, tileIndicatorsPlugin::startUp, tileIndicatorsPlugin::shutDown,
+			net.runelite.client.plugins.tileindicators.TileIndicatorsConfig.class, null);
+
+		XpTrackerPlugin xpTrackerPlugin = new XpTrackerPlugin(new Rt4XpSource(), configManager);
+		// Its settings are read as the panel draws, so a settings change only
+		// redraws it. Restarting the plugin would start a new session and throw
+		// away the experience gained so far.
+		add(xpTrackerPlugin, xpTrackerPlugin::startUp, xpTrackerPlugin::shutDown,
+			xpTrackerPlugin.getPanel()::refresh, XpTrackerConfig.class, xpTrackerPlugin.getPanel());
+
+		eventBus.register(this);
+	}
+
+	private void add(Plugin plugin, Runnable apply, Runnable stop,
+		Class<? extends Config> configClass, PluginPanel panel) {
+		entries.add(new PluginEntry(plugin, apply, stop, apply, configClass, panel));
+	}
+
+	/**
+	 * Adds a plugin whose settings can be re-applied without restarting it. Most
+	 * plugins re-apply by running their start-up again, which is what
+	 * {@code refresh} defaults to; the XP tracker only redraws itself.
+	 */
+	private void add(Plugin plugin, Runnable apply, Runnable stop, Runnable refresh,
+		Class<? extends Config> configClass, PluginPanel panel) {
+		entries.add(new PluginEntry(plugin, apply, stop, refresh, configClass, panel));
+	}
+
+	public void addEnableListener(EnableListener listener) {
+		listeners.add(listener);
+	}
+
+	/** The key manager the key-listening plugins register with. */
+	public KeyManager getKeyManager() {
+		return keyManager;
+	}
+
+	public List<PluginEntry> getEntries() {
+		return entries;
+	}
+
+	public PluginEntry getEntry(String id) {
+		return entries.stream().filter(entry -> entry.id.equals(id)).findFirst().orElse(null);
+	}
+
+	public boolean isEnabled(PluginEntry entry) {
+		String stored = configManager.getConfiguration(GROUP, entry.id);
+		return stored == null ? entry.enabledByDefault : Boolean.parseBoolean(stored);
+	}
+
+	public void setEnabled(PluginEntry entry, boolean enabled) {
+		configManager.setConfiguration(GROUP, entry.id, enabled);
+		try {
+			if (enabled) {
+				eventBus.register(entry.plugin);
+				entry.apply.run();
+			} else {
+				entry.stop.run();
+				eventBus.unregister(entry.plugin);
+			}
+		} catch (RuntimeException ex) {
+			System.err.println("Could not " + (enabled ? "start " : "stop ") + entry.name + ": " + ex);
+		}
+
+		for (EnableListener listener : listeners) {
+			listener.onEnabledChanged(entry, enabled);
+		}
+	}
+
+	public void applyEnabled() {
+		for (PluginEntry entry : entries) {
+			if (isEnabled(entry)) {
+				eventBus.register(entry.plugin);
+				entry.apply.run();
+			}
+		}
+	}
+
+	@Subscribe
+	private void onConfigChanged(ConfigChanged event) {
+		for (PluginEntry entry : entries) {
+			if (groupOf(entry.configClass).equals(event.getGroup()) && isEnabled(entry)) {
+				entry.refresh.run();
+			}
+		}
+	}
+
+	static String groupOf(Class<? extends Config> configClass) {
+		ConfigGroup group = configClass.getAnnotation(ConfigGroup.class);
+		return group == null ? configClass.getSimpleName() : group.value();
+	}
+
+	public static final class PluginEntry {
+		private final Plugin plugin;
+		private final Runnable apply;
+		private final Runnable stop;
+		/** Re-reads the settings of a plugin that must not be restarted. */
+		private final Runnable refresh;
+		private final Class<? extends Config> configClass;
+		private final PluginPanel panel;
+		private final String id;
+		private final String name;
+		private final String description;
+		private final boolean enabledByDefault;
+		/** The descriptor's icon resource, or empty for the drawn one. */
+		private final String iconPath;
+
+		private PluginEntry(Plugin plugin, Runnable apply, Runnable stop, Runnable refresh,
+			Class<? extends Config> configClass, PluginPanel panel) {
+			this.plugin = plugin;
+			this.apply = apply;
+			this.stop = stop;
+			this.refresh = refresh;
+			this.configClass = configClass;
+			this.panel = panel;
+
+			PluginDescriptor descriptor = plugin.getClass().getAnnotation(PluginDescriptor.class);
+			this.id = descriptor.configName();
+			this.name = descriptor.name();
+			this.description = descriptor.description();
+			this.enabledByDefault = descriptor.enabledByDefault();
+			this.iconPath = descriptor.icon();
+		}
+
+		public String getId() {
+			return id;
+		}
+
+		public String getName() {
+			return name;
+		}
+
+		public String getDescription() {
+			return description;
+		}
+
+		public Class<? extends Config> getConfigClass() {
+			return configClass;
+		}
+
+		/**
+		 * The plugin's icon, for its sidebar button and its row in the plugin
+		 * list: the descriptor's resource when it names one, otherwise the icon
+		 * 9Lite draws for this plugin.
+		 */
+		public BufferedImage getIcon() {
+			return LiteIcons.forPlugin(id, iconPath);
+		}
+
+		public Plugin getPlugin() {
+			return plugin;
+		}
+
+		/** The plugin's sidebar panel, or null for plugins driven only by settings. */
+		public PluginPanel getPanel() {
+			return panel;
+		}
+	}
+}

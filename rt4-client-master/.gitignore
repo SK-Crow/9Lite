@@ -1,0 +1,10 @@
+.idea/
+.gradle/
+.vscode/
+
+bin/
+build/
+dump/
+
+# 9Lite shell config (local testing)
+9lite-config*.json
