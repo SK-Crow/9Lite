@@ -98,6 +98,19 @@ public final class LitePluginListPanel extends PluginPanel {
 		west.add(toggle);
 		west.add(icon);
 
+		// Clicking anywhere on the row opens the settings, not only the name or
+		// the arrow: that is what a user aims at, and it is what RuneLite's
+		// plugin list does with its gear button.
+		MouseAdapter openOnClick = new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent event) {
+				openSettings(entry);
+			}
+		};
+		row.addMouseListener(openOnClick);
+		west.addMouseListener(openOnClick);
+		icon.addMouseListener(openOnClick);
+
 		row.add(west, BorderLayout.WEST);
 		row.add(name, BorderLayout.CENTER);
 		row.add(open, BorderLayout.EAST);
@@ -120,7 +133,9 @@ public final class LitePluginListPanel extends PluginPanel {
 		});
 		header.add(back, BorderLayout.NORTH);
 
-		LiteConfigPanel settings = new LiteConfigPanel(configManager, entry.getConfigClass(), entry.getName());
+		// Not a wrapped panel: this card lives inside the list panel's own scroll
+		// pane, and a second scrollbar would clip the settings at 225 px.
+		LiteConfigPanel settings = new LiteConfigPanel(configManager, entry.getConfigClass(), entry.getName(), false);
 		header.add(settings, BorderLayout.CENTER);
 		settingsHolder.add(header, BorderLayout.CENTER);
 		settingsHolder.revalidate();

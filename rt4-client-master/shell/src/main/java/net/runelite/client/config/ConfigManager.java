@@ -169,11 +169,36 @@ public class ConfigManager {
 			ConfigItem item = method.getAnnotation(ConfigItem.class);
 			if (item != null) {
 				String group = groupOf(configClass);
+
+				// A config interface can declare a setter beside its getter under
+				// the same key, which is how RuneLite's ground item lists let the
+				// plugin rewrite its own list. RuneLite's proxy stores the
+				// argument; this one used to drop it, so the ground items
+				// "hide item" action changed nothing.
+				if (args != null) {
+					if (args.length != 1) {
+						throw new IllegalArgumentException("Invalid arguments to configuration method " + method.getName());
+					}
+					if (args[0] == null) {
+						unsetConfiguration(group, item.keyName());
+					} else {
+						setConfiguration(group, item.keyName(), toStored(args[0]));
+					}
+					return null;
+				}
+
 				String raw = getConfiguration(group, item.keyName());
 				if (raw != null) {
-					Object converted = convert(raw, method.getReturnType());
-					if (converted != null) {
-						return converted;
+					try {
+						Object converted = convert(raw, method.getReturnType());
+						if (converted != null) {
+							return converted;
+						}
+					} catch (RuntimeException ex) {
+						// A value written by an older build may no longer parse (an
+						// enum that lost a constant, for example). Fall through to
+						// the interface default instead of failing the caller.
+						System.err.println("Ignoring stored " + group + "." + item.keyName() + ": " + ex);
 					}
 				}
 			}
@@ -227,7 +252,19 @@ public class ConfigManager {
 			return Double.parseDouble(raw);
 		}
 		if (type.isEnum()) {
-			return Enum.valueOf(type.asSubclass(Enum.class), raw);
+			try {
+				return Enum.valueOf(type.asSubclass(Enum.class), raw);
+			} catch (IllegalArgumentException ex) {
+				// Older builds stored the display text (an enum's toString, e.g.
+				// "Keep window size") instead of its constant name. Read those
+				// back rather than losing the setting.
+				for (Object constant : type.getEnumConstants()) {
+					if (constant.toString().equals(raw)) {
+						return constant;
+					}
+				}
+				throw ex;
+			}
 		}
 		if (type == Dimension.class) {
 			String[] parts = raw.split("x");
@@ -249,6 +286,13 @@ public class ConfigManager {
 	}
 
 	private static String toStored(Object value) {
+		// Enums are stored by constant name, which is what convert() looks up.
+		// Their toString() is often display text ("Keep window size"), and
+		// storing that made every dropdown choice fall back to its default on
+		// the next read.
+		if (value instanceof Enum) {
+			return ((Enum<?>) value).name();
+		}
 		if (value instanceof Dimension) {
 			Dimension dimension = (Dimension) value;
 			return dimension.width + "x" + dimension.height;

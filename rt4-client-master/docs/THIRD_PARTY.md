@@ -656,3 +656,41 @@ Also changed for the plugin:
 same package are 9Lite's port of RuneLite's classes onto RT4's API (same
 behaviour and settings, drawn through `OverlayGraphics` instead of
 `Graphics2D`); they carry the 9Lite header, not RuneLite's.
+
+### Lootbeam model (runtime cache data, 2026-11-30)
+
+No art was copied into this repository for the lootbeam. `Lootbeam.Style.LIGHT`
+follows RuneLite's `runelite-client/.../grounditems/Lootbeam.java`: it asks the
+client for model **5809** and recolours its face colour **6371** to the item's
+colour with `JagexColor.rgbToHSL`. Both values come from RuneLite's source; the
+model itself is read at runtime from the game's own model archive
+(`client.js5Archive7`), so Jagex's geometry is not redistributed here.
+
+2009scape's cache does not have RuneLite's model under that id: 5809 here is a
+hand torch. 9Lite therefore draws the model the cache itself uses for the
+Enakhra light-stream object (loc 11079 -> model 10941), and poses it with the
+stream's own animation through `SeqType.animateLocSoftware`, the same
+`ENAKH_LIGHT_STREAMING` sequence RuneLite uses. `MODERN` resizes that model
+because RuneLite's 43330 is in a newer format this client cannot decode. The
+model path is off by default (`-D9lite.lootbeamModel=true`); the drawn 2D column
+is what ships until the model has been checked on a real GPU.
+
+`tools/rip_model.py` can read the local OSRS cache (`main_file_cache.dat2`,
+`main_file_cache.idxN`) to inspect those models; it copies nothing into the
+repository. The models it finds are type 2 containers, which this client's
+`RawModel` cannot decode, so no OSRS geometry is bundled or loaded.
+
+## Copied for the NPC indicators plugin (step 41)
+
+* `net/runelite/client/plugins/npchighlight/NpcIndicatorsConfig.java` - copied
+  from RuneLite and **modified**: the BSD-2-Clause header and copyright
+  (Copyright (c) 2018, Tomas Slusny) are kept, and the interface is pruned to
+  the options 9Lite implements (NPCs to highlight, Highlight color, Fill color,
+  Border width, Highlight tile, Draw names above NPC). Keys, names, descriptions,
+  defaults and positions are RuneLite's, so a config carried over from RuneLite
+  reads the same. RuneLite's hull/outline, minimap name, menu-highlight,
+  respawn-timer and pet options are left out rather than offered and ignored.
+* The plugin (`NpcIndicatorsPlugin`) and its drawing are 9Lite code: RuneLite
+  draws hulls and outlines through its GPU plugin's model hooks and names
+  through `Perspective`; 9Lite projects the NPC's tile and head position with
+  the client's own `LiteProjection` and draws through `OverlayGraphics`.

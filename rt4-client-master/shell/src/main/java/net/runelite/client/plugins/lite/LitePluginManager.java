@@ -71,6 +71,11 @@ public final class LitePluginManager {
 		add(tileIndicatorsPlugin, tileIndicatorsPlugin::startUp, tileIndicatorsPlugin::shutDown,
 			net.runelite.client.plugins.tileindicators.TileIndicatorsConfig.class, null);
 
+		net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin npcIndicatorsPlugin =
+			new net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin(configManager, overlayLayer);
+		add(npcIndicatorsPlugin, npcIndicatorsPlugin::startUp, npcIndicatorsPlugin::shutDown,
+			net.runelite.client.plugins.npchighlight.NpcIndicatorsConfig.class, null);
+
 		XpTrackerPlugin xpTrackerPlugin = new XpTrackerPlugin(new Rt4XpSource(), configManager);
 		// Its settings are read as the panel draws, so a settings change only
 		// redraws it. Restarting the plugin would start a new session and throw

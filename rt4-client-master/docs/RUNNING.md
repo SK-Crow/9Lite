@@ -233,6 +233,34 @@ On first start it copies the bundled `client/config.json` to
 and the AppImage mount stays read-only. `NINE_LITE_DATA_DIR` overrides the
 directory. `APPIMAGE_EXTRACT_AND_RUN=1` runs the AppImage without FUSE.
 
-HD under Xvfb software GL crashes in Mesa's `glXQueryDrawable` (JOGL context
-creation); the crash reproduces with the plain AppDir payload too, so check HD
-on the real GPU.
+HD under Xvfb software GL sometimes dies during JOGL context creation:
+
+    SIGSEGV ... Problematic frame: C 0x0000000000000000
+    j  jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0(...)
+    j  jogamp.opengl.GLContextImpl.makeCurrent(...)
+
+The crash is in JOGL's shared-resource thread while the first GL context is made
+current, before any 9Lite code runs, and it happens on a minority of launches
+(two of nine in one session). Relaunching the same command started the client
+on the next attempt, and HD then renders on llvmpipe. Treat it as an old JOGL
+2.4.0 against this container's Mesa rather than a client fault: retry, and only
+investigate if every launch crashes. FPS and sample counts still need the real
+GPU.
+
+## Troubleshooting: "Login limit exceeded" on the local server
+
+The client talks to the address in `client/config.json` (`ip_management` and
+`ip_address`). If that is a stale LAN address — the machine's address changes
+with DHCP — the connection fails, and the client reports it in game as:
+
+    Login limit exceeded, too many connections from your address.
+
+That text is the client's own message for a login that never reached the
+server, so before looking for a server-side limit, check that the address still
+points at this machine:
+
+    ip -4 addr show | grep 'inet '      # find the current address
+    grep ip_ client/config.json
+
+For local testing use `127.0.0.1` for both keys and put the LAN address back
+afterwards. A server restart also clears a genuinely stuck session.

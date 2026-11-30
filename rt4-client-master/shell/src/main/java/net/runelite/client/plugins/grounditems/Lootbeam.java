@@ -29,15 +29,22 @@ import java.awt.Color;
 /**
  * A lootbeam on one tile.
  *
- * <p>RuneLite spawns a real game object with the beam model and animation. RT4
- * has no API for creating scene objects, so this is only the state of the beam
- * (where it is and what colour it is) and {@link GroundItemsOverlay} draws it on
- * the game view instead. The two styles differ in shape and shading, not in
- * model: MODERN is the wide two-tone beam, LIGHT the thin single-tone one.</p>
+ * <p>RuneLite spawns a real game object with the beam model (5809) and the
+ * light-streaming animation, then recolours the model's one face colour to the
+ * beam's colour: the different colours are not different models, one model is
+ * recoloured. {@link GroundItemsOverlay} inserts the same model into this
+ * client's scene each frame, recoloured the same way, because RT4's scene
+ * objects live for a frame. LIGHT is that model as it is; MODERN is the same
+ * stream scaled, because 2009scape's cache does not carry RuneLite's newer
+ * MODERN model (43330).</p>
  */
-final class Lootbeam
+public final class Lootbeam
 {
-	enum Style
+	/**
+	 * Public because {@link GroundItemsConfig} returns it: the config proxy is
+	 * generated in {@code com.sun.proxy}, which cannot see a package-private type.
+	 */
+	public enum Style
 	{
 		MODERN,
 		LIGHT
@@ -46,16 +53,14 @@ final class Lootbeam
 	private final int plane;
 	private final int sceneX;
 	private final int sceneY;
-	private final int tileHeight;
 	private Color color;
 	private Style style;
 
-	Lootbeam(int plane, int sceneX, int sceneY, int tileHeight, Color color, Style style)
+	Lootbeam(int plane, int sceneX, int sceneY, Color color, Style style)
 	{
 		this.plane = plane;
 		this.sceneX = sceneX;
 		this.sceneY = sceneY;
-		this.tileHeight = tileHeight;
 		this.color = color;
 		this.style = style;
 	}
@@ -73,11 +78,6 @@ final class Lootbeam
 	int getSceneY()
 	{
 		return sceneY;
-	}
-
-	int getTileHeight()
-	{
-		return tileHeight;
 	}
 
 	Color getColor()

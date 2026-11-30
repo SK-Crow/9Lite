@@ -3,6 +3,7 @@ package net.runelite.client.plugins.lite;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Range;
 
 @ConfigGroup("graphics")
 public interface GraphicsConfig extends Config {
@@ -16,6 +17,9 @@ public interface GraphicsConfig extends Config {
 		return 0;
 	}
 
+	// -1 is a real value (uncapped), so the spinner must offer it; without a
+	// range the panel's spinner would clamp it away.
+	@Range(min = -1, max = 1000)
 	@ConfigItem(keyName = "fpsLimit", name = "FPS limit", description = "0 = monitor refresh rate, -1 = uncapped, or a target frame rate.", position = 2)
 	default int fpsLimit() {
 		return 0;

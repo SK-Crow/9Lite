@@ -42,9 +42,18 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private String lastMenuSignature = "";
 	private boolean menuOpen;
 	private net.runelite.client.plugins.overlay.OverlayLayer overlayLayer;
+	private Rt4ClientThread clientThread;
 
 	public Rt4EventBridge(EventBus eventBus) {
 		this.eventBus = eventBus;
+	}
+
+	/**
+	 * Gives the bridge the shell's client thread, so work queued from Swing or
+	 * from the event bus runs on the next game tick.
+	 */
+	public void setClientThread(Rt4ClientThread clientThread) {
+		this.clientThread = clientThread;
 	}
 
 	/**
@@ -54,6 +63,14 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	 */
 	public void setOverlayLayer(net.runelite.client.plugins.overlay.OverlayLayer overlayLayer) {
 		this.overlayLayer = overlayLayer;
+	}
+
+	/** The client's frame, before the scene is drawn: plugins add their models. */
+	@Override
+	public void addSceneObjects() {
+		if (overlayLayer != null) {
+			overlayLayer.addSceneObjects();
+		}
 	}
 
 	/** The client's frame, after the interfaces and before the buffer is shown. */
@@ -71,6 +88,9 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 
 	@Override
 	public void gameTick() {
+		if (clientThread != null) {
+			clientThread.runPending();
+		}
 		eventBus.post(new GameTick());
 	}
 

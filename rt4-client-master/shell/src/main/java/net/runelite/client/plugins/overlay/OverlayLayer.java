@@ -40,6 +40,29 @@ public final class OverlayLayer {
 	}
 
 	/**
+	 * Lets every registered plugin add its scene models, before the client draws
+	 * the scene. Runs before {@link #paint()}; a painter that throws is dropped,
+	 * so one broken plugin cannot stop the frame.
+	 */
+	public void addSceneObjects() {
+		if (painters.isEmpty()) {
+			return;
+		}
+		for (OverlayPainter painter : painters) {
+			if (failed.contains(painter) || !(painter instanceof SceneObjectPainter)) {
+				continue;
+			}
+			try {
+				((SceneObjectPainter) painter).addSceneObjects();
+			} catch (RuntimeException ex) {
+				failed.add(painter);
+				System.err.println("Overlay " + painter.getClass().getSimpleName() + " stopped drawing: " + ex);
+				ex.printStackTrace();
+			}
+		}
+	}
+
+	/**
 	 * Paints every registered plugin. Called on the game thread once per frame
 	 * by the client, with the frame's camera and viewport already set. A painter
 	 * that throws is dropped, so one broken plugin cannot stop the frame.

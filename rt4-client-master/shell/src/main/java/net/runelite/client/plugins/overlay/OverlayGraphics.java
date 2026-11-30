@@ -101,6 +101,26 @@ public final class OverlayGraphics {
 		LiteOverlay.drawText(text, x, y, color.getRGB(), TextModifier.LEFT);
 	}
 
+	/**
+	 * Draws text with its left edge at {@code x}, optionally with a one pixel
+	 * black outline instead of the font's own shadow (RuneLite's text outline
+	 * option). The game font always draws its shadow, so the outlined text keeps
+	 * it behind the outline; the difference is the halo all the way round.
+	 */
+	public void drawStringLeft(String text, int x, int y, Color color, boolean outline) {
+		if (outline) {
+			final int black = Color.BLACK.getRGB();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					if (dx != 0 || dy != 0) {
+						LiteOverlay.drawText(text, x + dx, y + dy, black, TextModifier.LEFT);
+					}
+				}
+			}
+		}
+		LiteOverlay.drawText(text, x, y, color.getRGB(), TextModifier.LEFT);
+	}
+
 	/** The width of {@code text} in the game's small font, in canvas pixels. */
 	public int textWidth(String text) {
 		return LiteOverlay.textWidth(text);

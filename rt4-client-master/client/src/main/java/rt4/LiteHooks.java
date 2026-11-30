@@ -51,6 +51,14 @@ public final class LiteHooks {
 		}
 
 		/**
+		 * Called once per frame, after the scene's own entities have been added
+		 * and before the scene is drawn: the shell's plugins add scene models here,
+		 * the way RuneLite's plugins spawn RuneLiteObjects.
+		 */
+		default void addSceneObjects() {
+		}
+
+		/**
 		 * Called once per frame, after the interfaces have been drawn and before
 		 * the frame is presented: the shell's plugin overlays draw here.
 		 */
@@ -134,6 +142,13 @@ public final class LiteHooks {
 		Listener current = listener;
 		if (current != null) {
 			current.itemDespawned(level, x, y, itemId, quantity);
+		}
+	}
+
+	public static void addSceneObjects() {
+		Listener current = listener;
+		if (current != null) {
+			current.addSceneObjects();
 		}
 	}
 

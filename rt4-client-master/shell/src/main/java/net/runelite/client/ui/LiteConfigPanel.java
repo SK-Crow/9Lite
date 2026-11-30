@@ -18,6 +18,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -39,6 +41,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
@@ -64,7 +67,19 @@ public final class LiteConfigPanel extends PluginPanel {
 	}
 
 	public LiteConfigPanel(ConfigManager configManager, Class<? extends Config> configClass, String titleText) {
-		super();
+		this(configManager, configClass, titleText, true);
+	}
+
+	/**
+	 * @param wrap whether the panel gets its own scroll pane, as RuneLite's
+	 *             panels do. A panel shown inside another scrolling panel (the
+	 *             plugin list's settings card) passes false, so a single
+	 *             scrollbar covers the whole panel instead of nesting two.
+	 */
+	public LiteConfigPanel(ConfigManager configManager, Class<? extends Config> configClass, String titleText,
+		boolean wrap) {
+		super(wrap);
+		setBackground(ColorScheme.DARK_GRAY_COLOR);
 		setLayout(new DynamicGridLayout(0, 1, 0, 6));
 
 		JLabel title = new JLabel(titleText);
@@ -77,29 +92,60 @@ public final class LiteConfigPanel extends PluginPanel {
 		List<Method> items = sortedItems(configClass);
 		List<Section> sections = sections(configClass);
 
-		// Items that belong to no section sit at the top, as RuneLite's default
-		// section does, and anything naming a section that does not exist joins
-		// them rather than disappearing.
-		addRows(configManager, config, group, withoutSection(items, sections), this);
+		// RuneLite puts sections and the items outside them in one list ordered
+		// by position, so a section at position 0 comes first. Appending every
+		// section after every loose item buried the ground item lists at the
+		// bottom of their own panel.
+		List<Block> blocks = new ArrayList<>();
+
+		// Items that belong to no section join the top level, as RuneLite's
+		// default section does, and anything naming a section that does not
+		// exist joins them rather than disappearing.
+		for (Method method : withoutSection(items, sections)) {
+			ConfigItem item = method.getAnnotation(ConfigItem.class);
+			JComponent control = control(configManager, config, group, method, item);
+			if (control != null) {
+				blocks.add(new Block(item.position(), item.name(), row(item, control, isWide(control))));
+			}
+		}
 
 		for (Section section : sections) {
 			JPanel contents = new JPanel(new DynamicGridLayout(0, 1, 0, 5));
 			contents.setBackground(ColorScheme.DARK_GRAY_COLOR);
 			contents.setBorder(new EmptyBorder(0, 8, 0, 0));
-			add(sectionHeader(section, contents));
-			add(contents);
-			addRows(configManager, config, group, inSection(items, section), contents);
+			for (Method method : inSection(items, section)) {
+				ConfigItem item = method.getAnnotation(ConfigItem.class);
+				JComponent control = control(configManager, config, group, method, item);
+				if (control != null) {
+					contents.add(row(item, control, isWide(control)));
+				}
+			}
+
+			JPanel blockPanel = new JPanel(new BorderLayout());
+			blockPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
+			blockPanel.add(sectionHeader(section, contents), BorderLayout.NORTH);
+			blockPanel.add(contents, BorderLayout.CENTER);
+			blocks.add(new Block(section.position, section.name, blockPanel));
+		}
+
+		blocks.sort(Comparator
+			.comparingInt((Block block) -> block.position)
+			.thenComparing(block -> block.name));
+		for (Block block : blocks) {
+			add(block.component);
 		}
 	}
 
-	private void addRows(ConfigManager configManager, Object config, String group,
-		List<Method> methods, JPanel parent) {
-		for (Method method : methods) {
-			ConfigItem item = method.getAnnotation(ConfigItem.class);
-			JComponent control = control(configManager, config, group, method, item);
-			if (control != null) {
-				parent.add(row(item, control));
-			}
+	/** One row or section, ordered among the others the way RuneLite orders them. */
+	private static final class Block {
+		private final int position;
+		private final String name;
+		private final JComponent component;
+
+		private Block(int position, String name, JComponent component) {
+			this.position = position;
+			this.name = name;
+			this.component = component;
 		}
 	}
 
@@ -202,6 +248,8 @@ public final class LiteConfigPanel extends PluginPanel {
 
 		JLabel arrow = new JLabel(open[0] ? "\u25be" : "\u25b8");
 		arrow.setForeground(ColorScheme.BRAND_ORANGE);
+		// The RuneScape font has no arrow glyphs: it drew a box/question mark.
+		arrow.setFont(javax.swing.UIManager.getFont("Label.font"));
 
 		JLabel name = new JLabel(section.name);
 		name.setFont(FontManager.getRunescapeBoldFont());
@@ -249,10 +297,20 @@ public final class LiteConfigPanel extends PluginPanel {
 
 		if (type == int.class || type == Integer.class) {
 			int value = current == null ? 0 : (Integer) current;
+			// RuneLite's limits when the item has no @Range: any non-negative
+			// int. A stored value outside the range is pulled into it, which
+			// RuneLite does too; SpinnerNumberModel throws otherwise and that
+			// used to abort the whole panel (the ground item value tiers are
+			// 1000000 and 10000000).
 			Range range = method.getAnnotation(Range.class);
-			int min = range == null ? -100000 : range.min();
-			int max = range == null ? 100000 : range.max();
+			int min = range == null ? 0 : range.min();
+			int max = range == null ? Integer.MAX_VALUE : range.max();
+			value = Math.max(min, Math.min(max, value));
 			JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, min, max, 1));
+			// RuneLite fixes the editor's width (6 columns) for the same reason:
+			// a spinner sized by its model's maximum takes the whole row and
+			// squeezes the option's name to nothing.
+			((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setColumns(8);
 			spinner.addChangeListener(event ->
 				configManager.setConfiguration(group, item.keyName(), spinner.getValue()));
 			return spinner;
@@ -262,12 +320,14 @@ public final class LiteConfigPanel extends PluginPanel {
 			double value = current == null ? 0.0d : (Double) current;
 			Range range = method.getAnnotation(Range.class);
 			double min = range == null ? 0.0d : range.min();
-			double max = range == null ? 100.0d : range.max();
-			JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, min, max, 0.1d));
+			double max = range == null ? Double.MAX_VALUE : range.max();
+			final double initial = Math.max(min, Math.min(max, value));
+			JSpinner spinner = new JSpinner(new SpinnerNumberModel(initial, min, max, 0.1d));
+			((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setColumns(6);
 			spinner.addChangeListener(event -> {
 				Object selected = spinner.getValue();
 				configManager.setConfiguration(group, item.keyName(),
-					selected instanceof Number ? ((Number) selected).doubleValue() : value);
+					selected instanceof Number ? ((Number) selected).doubleValue() : initial);
 			});
 			return spinner;
 		}
@@ -295,10 +355,26 @@ public final class LiteConfigPanel extends PluginPanel {
 		if (type.isEnum()) {
 			JComboBox<Object> combo = new JComboBox<>(type.getEnumConstants());
 			combo.setSelectedItem(current);
-			combo.setBackground(ColorScheme.DARK_GRAY_COLOR);
+			combo.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+			combo.setForeground(Color.WHITE);
+			// The default renderer paints the selected value in the look and
+			// feel's own colours, which left white text on a light box.
+			combo.setRenderer(new javax.swing.DefaultListCellRenderer() {
+				@Override
+				public Component getListCellRendererComponent(javax.swing.JList<?> list, Object value,
+					int index, boolean selected, boolean focused) {
+					JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focused);
+					label.setBackground(selected ? ColorScheme.MEDIUM_GRAY_COLOR : ColorScheme.DARKER_GRAY_COLOR);
+					label.setForeground(Color.WHITE);
+					return label;
+				}
+			});
+			combo.setPreferredSize(new Dimension(118, combo.getPreferredSize().height));
+			combo.setToolTipText(String.valueOf(current));
 			combo.addActionListener(event -> {
 				Object selected = combo.getSelectedItem();
 				if (selected != null) {
+					combo.setToolTipText(String.valueOf(selected));
 					configManager.setConfiguration(group, item.keyName(), selected);
 				}
 			});
@@ -309,6 +385,7 @@ public final class LiteConfigPanel extends PluginPanel {
 			Keybind keybind = current == null ? Keybind.NOT_SET : (Keybind) current;
 			JButton button = new JButton(keybind.toString());
 			button.setBackground(ColorScheme.DARK_GRAY_COLOR);
+			button.setForeground(Color.WHITE);
 			button.addActionListener(event -> {
 				button.setText("Press a key...");
 				button.requestFocusInWindow();
@@ -337,10 +414,60 @@ public final class LiteConfigPanel extends PluginPanel {
 		}
 
 		if (type == String.class) {
-			JTextField field = new JTextField(current == null ? "" : current.toString());
-			field.addActionListener(event ->
-				configManager.setConfiguration(group, item.keyName(), field.getText()));
-			return field;
+			// RuneLite edits string items in a wrapping text area and saves it
+			// when it loses focus. The item and hidden lists are comma
+			// separated, so a single line would hide most of a long list.
+			final String saved = current == null ? "" : current.toString();
+			final JTextArea area = new JTextArea(saved, 2, 20);
+			area.setLineWrap(true);
+			area.setWrapStyleWord(true);
+			area.setFont(FontManager.getRunescapeSmallFont());
+			area.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+			area.setForeground(Color.WHITE);
+			area.setCaretColor(Color.WHITE);
+			area.setBorder(new EmptyBorder(2, 4, 2, 4));
+			final Runnable save = () ->
+				configManager.setConfiguration(group, item.keyName(), area.getText());
+
+			// Save as the user types (after a pause) as well as on focus loss.
+			// The Back link is a label and takes no focus, so leaving the panel
+			// that way would otherwise drop the edit.
+			final javax.swing.Timer saveTimer = new javax.swing.Timer(400, event -> save.run());
+			saveTimer.setRepeats(false);
+			area.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+				@Override
+				public void insertUpdate(javax.swing.event.DocumentEvent event) {
+					saveTimer.restart();
+				}
+
+				@Override
+				public void removeUpdate(javax.swing.event.DocumentEvent event) {
+					saveTimer.restart();
+				}
+
+				@Override
+				public void changedUpdate(javax.swing.event.DocumentEvent event) {
+					saveTimer.restart();
+				}
+			});
+
+			area.addFocusListener(new FocusAdapter() {
+				@Override
+				public void focusLost(FocusEvent event) {
+					saveTimer.stop();
+					save.run();
+				}
+			});
+			// Leaving the settings card hides the box without necessarily moving
+			// focus, so save then too rather than losing the edit.
+			area.addComponentListener(new java.awt.event.ComponentAdapter() {
+				@Override
+				public void componentHidden(java.awt.event.ComponentEvent event) {
+					saveTimer.stop();
+					save.run();
+				}
+			});
+			return area;
 		}
 
 		if (type == Dimension.class) {
@@ -432,16 +559,48 @@ public final class LiteConfigPanel extends PluginPanel {
 	}
 
 	private static JPanel row(ConfigItem item, JComponent control) {
+		return row(item, control, false);
+	}
+
+	/**
+	 * Text boxes and dropdowns take the full panel width under their label:
+	 * beside it, a long option name like "Highlight value calculation" does not
+	 * fit at RuneLite's own 225 px sidebar width.
+	 */
+	private static boolean isWide(JComponent control) {
+		return control instanceof JTextArea || control instanceof JComboBox || control instanceof JSpinner;
+	}
+
+	private static JPanel row(ConfigItem item, JComponent control, boolean stacked) {
 		JPanel row = new JPanel(new BorderLayout(6, 0));
 		row.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
+		// Plain text, as RuneLite's own config rows use: an HTML label reports a
+		// one-line preferred height but paints wrapped, which made a long option
+		// overlap the row below it once the panel scrolled. The small font fits
+		// more of the name, and the tooltip has all of it.
 		JLabel label = new JLabel(item.name());
-		label.setForeground(Color.LIGHT_GRAY);
-		label.setToolTipText("<html>" + item.description() + "</html>");
+		label.setFont(FontManager.getRunescapeSmallFont());
+		label.setForeground(Color.WHITE);
+		label.setToolTipText("<html>" + item.name() + ":<br>" + item.description() + "</html>");
 		label.setVerticalAlignment(SwingConstants.CENTER);
 
-		row.add(label, BorderLayout.CENTER);
-		row.add(control, BorderLayout.EAST);
+		if (stacked) {
+			row.add(label, BorderLayout.NORTH);
+			if (control instanceof JSpinner) {
+				// Keep the number compact but right-aligned under its label, so
+				// the name and the value are both fully readable.
+				JPanel aligned = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+				aligned.setOpaque(false);
+				aligned.add(control);
+				row.add(aligned, BorderLayout.CENTER);
+			} else {
+				row.add(control, BorderLayout.CENTER);
+			}
+		} else {
+			row.add(label, BorderLayout.CENTER);
+			row.add(control, BorderLayout.EAST);
+		}
 		return row;
 	}
 }

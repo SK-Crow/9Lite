@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,11 +66,16 @@ import net.runelite.client.plugins.grounditems.config.OwnershipFilterMode;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
+import net.runelite.client.plugins.overlay.SceneObjectPainter;
 import net.runelite.client.util.ColorUtil;
 import net.runelite.client.util.Text;
 import plugin.api.API;
 import rt4.JagString;
+import rt4.LinkedList;
 import rt4.MiniMenu;
+import rt4.Node;
+import rt4.ObjStack;
+import rt4.ObjStackNode;
 import rt4.ObjType;
 import rt4.ObjTypeList;
 import rt4.Player;
@@ -95,11 +101,13 @@ import rt4.SceneGraph;
 	configName = "grounditems",
 	tags = {"grand", "exchange", "high", "alchemy", "prices", "highlight", "overlay", "lootbeam"}
 )
-public final class GroundItemsPlugin extends Plugin implements OverlayPainter
+public final class GroundItemsPlugin extends Plugin implements OverlayPainter, SceneObjectPainter
 {
 	private static final String HIGHLIGHT_COLOR_PREFIX = "highlight_";
 	/** Ground items fit in a 104x104 scene, so a scene position packs into 7 bits each. */
 	private static final int SCENE_GRID = 128;
+	/** The client's loaded scene is 104 tiles square, indexed from its own corner. */
+	private static final int SCENE_SIZE = 104;
 	/** Coins: worth face value, never priced from the item table. */
 	static final int COINS = 995;
 
@@ -140,6 +148,9 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 
 	/** Ground items by scene tile, then by item id, as RuneLite's table is. */
 	private final Map<Integer, Map<Integer, GroundItem>> collectedGroundItems = new LinkedHashMap<>();
+	/** The scene origin the collected items are keyed against (see syncScene). */
+	private int sceneOriginX = Integer.MIN_VALUE;
+	private int sceneOriginY = Integer.MIN_VALUE;
 	private List<PriceHighlight> priceChecks = Collections.emptyList();
 	private final Map<Integer, Lootbeam> lootbeams = new HashMap<>();
 	/** Menu entries hidden by deprioritizeHiddenItems, as menu indices. */
@@ -191,7 +202,23 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 	public void paint(OverlayGraphics graphics)
 	{
 		updateHotkey();
+		syncScene();
+		cullMissingGroundItems();
 		overlay.render(graphics);
+	}
+
+	/**
+	 * Adds the lootbeams to the scene as real models, before the client draws it.
+	 * RuneLite spawns a beam object with an animation; this is its RT4
+	 * counterpart, re-added every frame because the scene's temporary objects are
+	 * cleared each cycle.
+	 */
+	@Override
+	public void addSceneObjects()
+	{
+		syncScene();
+		cullMissingGroundItems();
+		overlay.addSceneObjects();
 	}
 
 	Map<Integer, Map<Integer, GroundItem>> getCollectedGroundItems()
@@ -209,6 +236,147 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 		return items;
 	}
 
+	/**
+	 * Keeps the collected items aligned with the loaded scene.
+	 *
+	 * <p>A scene position is relative to the map region the client has loaded, and
+	 * when a new region loads the client moves every ground item by the origin
+	 * delta and drops the ones that fall outside the scene
+	 * ({@code LoginManager.loadRegion}). It does that silently: a moved item sends
+	 * no spawn or despawn event. The plugin's own copies have to move the same
+	 * way, or a beer dropped in Lumbridge is drawn over Varrock - the same scene
+	 * square, a different place in the world.</p>
+	 */
+	private void syncScene()
+	{
+		final int originX = rt4.Camera.originX;
+		final int originY = rt4.Camera.originY;
+		if (originX == sceneOriginX && originY == sceneOriginY)
+		{
+			return;
+		}
+
+		final boolean firstScene = sceneOriginX == Integer.MIN_VALUE;
+		final int deltaX = firstScene ? 0 : originX - sceneOriginX;
+		final int deltaY = firstScene ? 0 : originY - sceneOriginY;
+		sceneOriginX = originX;
+		sceneOriginY = originY;
+
+		if (deltaX == 0 && deltaY == 0)
+		{
+			return;
+		}
+
+		// The client copies old[x + delta] to new[x], so a stored scene position
+		// moves by minus the origin delta.
+		shiftCollectedItems(-deltaX, -deltaY);
+
+		// Beams are keyed by tile, so rebuild them from the moved items.
+		lootbeams.clear();
+		handleLootbeams();
+	}
+
+	/** Moves every collected item with the scene, dropping the ones that leave it. */
+	private void shiftCollectedItems(int shiftX, int shiftY)
+	{
+		if (shiftX == 0 && shiftY == 0)
+		{
+			return;
+		}
+
+		final Map<Integer, Map<Integer, GroundItem>> moved = new LinkedHashMap<>();
+		for (Map<Integer, GroundItem> tile : collectedGroundItems.values())
+		{
+			for (GroundItem item : tile.values())
+			{
+				final int sceneX = item.getSceneX() + shiftX;
+				final int sceneY = item.getSceneY() + shiftY;
+				if (sceneX < 0 || sceneX >= SCENE_SIZE || sceneY < 0 || sceneY >= SCENE_SIZE)
+				{
+					continue;
+				}
+
+				item.setSceneX(sceneX);
+				item.setSceneY(sceneY);
+				moved.computeIfAbsent(tileKey(item.getPlane(), sceneX, sceneY), key -> new LinkedHashMap<>())
+					.put(item.getId(), item);
+			}
+		}
+
+		collectedGroundItems.clear();
+		collectedGroundItems.putAll(moved);
+	}
+
+	/**
+	 * Drops collected items the client no longer has on the ground.
+	 *
+	 * <p>The client clears whole chunks of ground items when they unload without
+	 * sending a despawn for each one, so the plugin's map can hold items that are
+	 * not there any more. An entry only stays when its tile still carries that
+	 * item id, which is also what keeps a label from being drawn for an item the
+	 * player cannot see or pick up.</p>
+	 */
+	private void cullMissingGroundItems()
+	{
+		boolean changed = false;
+		for (Iterator<Map.Entry<Integer, Map<Integer, GroundItem>>> tiles = collectedGroundItems.entrySet().iterator();
+			tiles.hasNext(); )
+		{
+			final Map<Integer, GroundItem> tile = tiles.next().getValue();
+			for (Iterator<GroundItem> items = tile.values().iterator(); items.hasNext(); )
+			{
+				if (!isOnGround(items.next()))
+				{
+					items.remove();
+					changed = true;
+				}
+			}
+
+			if (tile.isEmpty())
+			{
+				tiles.remove();
+				changed = true;
+			}
+		}
+
+		if (changed)
+		{
+			lootbeams.keySet().retainAll(collectedGroundItems.keySet());
+		}
+	}
+
+	/** Whether the client still holds this item on its tile in the loaded scene. */
+	private static boolean isOnGround(GroundItem item)
+	{
+		final int plane = item.getPlane();
+		final int sceneX = item.getSceneX();
+		final int sceneY = item.getSceneY();
+		if (plane < 0 || plane >= SceneGraph.objStacks.length
+			|| sceneX < 0 || sceneX >= SCENE_SIZE || sceneY < 0 || sceneY >= SCENE_SIZE)
+		{
+			return false;
+		}
+
+		final LinkedList stack = SceneGraph.objStacks[plane][sceneX][sceneY];
+		if (stack == null)
+		{
+			return false;
+		}
+
+		for (Node node = stack.head(); node != null; node = stack.next())
+		{
+			if (node instanceof ObjStackNode)
+			{
+				final ObjStack obj = ((ObjStackNode) node).value;
+				if ((obj.type & 0x7FFF) == (item.getId() & 0x7FFF))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/* ------------------------------------------------------------------ *
 	 * Ground item collection
 	 * ------------------------------------------------------------------ */
@@ -216,11 +384,16 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 	@Subscribe
 	public void onItemSpawned(ItemSpawned itemSpawned)
 	{
+		syncScene();
 		final int plane = itemSpawned.getTile().getPlane();
 		final int sceneX = itemSpawned.getTile().getSceneLocation().getX();
 		final int sceneY = itemSpawned.getTile().getSceneLocation().getY();
 		final int itemId = itemSpawned.getItem().getId();
 		final int quantity = itemSpawned.getItem().getQuantity();
+		if (Boolean.getBoolean("9lite.debugGroundItems"))
+		{
+			System.out.println("ground-items: spawn " + itemId + " x" + quantity + " at (" + sceneX + "," + sceneY + ")");
+		}
 
 		final GroundItem groundItem = buildGroundItem(plane, sceneX, sceneY, itemId, quantity);
 		if (groundItem == null)
@@ -253,6 +426,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 	@Subscribe
 	public void onItemDespawned(ItemDespawned itemDespawned)
 	{
+		syncScene();
 		final int plane = itemDespawned.getTile().getPlane();
 		final int sceneX = itemDespawned.getTile().getSceneLocation().getX();
 		final int sceneY = itemDespawned.getTile().getSceneLocation().getY();
@@ -305,8 +479,6 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 		final int realItemId = type.certtemplate != -1 ? type.certlink : itemId;
 		final ObjType real = realItemId == itemId ? type : ObjTypeList.get(realItemId);
 
-		final int tileHeight = SceneGraph.getTileHeight(plane, sceneX * 128 + 64, sceneY * 128 + 64);
-
 		final GroundItem groundItem = GroundItem.builder()
 			.id(itemId)
 			.itemId(realItemId)
@@ -315,7 +487,6 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 			.plane(plane)
 			.sceneX(sceneX)
 			.sceneY(sceneY)
-			.tileHeight(tileHeight)
 			// 2009scape's cache carries one value per item: its shop value. There is
 			// no Grand Exchange and no separate alchemy field, so the value sits in
 			// the HA slot and the GE slot stays 0.
@@ -1007,7 +1178,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 		if (lootbeam == null)
 		{
 			lootbeams.put(key, new Lootbeam(item.getPlane(), item.getSceneX(), item.getSceneY(),
-				item.getTileHeight(), color, config.lootbeamStyle()));
+				color, config.lootbeamStyle()));
 		}
 		else
 		{
@@ -1077,7 +1248,8 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 				continue;
 			}
 			final int[] point = rt4.LiteProjection.project(item.getSceneX() * 128 + 64,
-				item.getSceneY() * 128 + 64, item.getTileHeight() + 20);
+				item.getSceneY() * 128 + 64,
+				itemLayerHeight(item.getPlane(), item.getSceneX(), item.getSceneY()) + GroundItemsOverlay.OFFSET_Z);
 			if (point == null)
 			{
 				continue;
@@ -1091,6 +1263,44 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter
 		}
 
 		return best;
+	}
+
+	/**
+	 * The height of a ground stack's own models above its tile, in the client's
+	 * height units. RT4 keeps it on the tile's {@code ObjStack} models as
+	 * {@code minY} (the client's {@code AABB} bottom, always negative), and only
+	 * fills it in when it draws the stack, so a stack that has not been drawn yet
+	 * reports 0 - the caller's own offset still keeps its label off the ground.
+	 * This is RuneLite's {@code ItemLayer.getHeight()}, which RuneLite adds to its
+	 * label's z offset for exactly the same reason.
+	 */
+	static int itemLayerHeight(int plane, int sceneX, int sceneY)
+	{
+		final rt4.Tile[][] tilesByX = SceneGraph.tiles == null || plane < 0 || plane >= SceneGraph.tiles.length
+			? null
+			: SceneGraph.tiles[plane];
+		if (tilesByX == null || sceneX < 0 || sceneX >= tilesByX.length
+			|| tilesByX[sceneX] == null || sceneY < 0 || sceneY >= tilesByX[sceneX].length)
+		{
+			return 0;
+		}
+		final rt4.Tile tile = tilesByX[sceneX][sceneY];
+		if (tile == null || tile.objStack == null)
+		{
+			return 0;
+		}
+
+		int height = 0;
+		for (rt4.Entity model : new rt4.Entity[]{tile.objStack.primary, tile.objStack.secondary, tile.objStack.tertiary})
+		{
+			// -32768 is the client's "model not built yet" sentinel.
+			final int minY = model == null ? -32768 : model.getMinY();
+			if (minY != -32768 && minY < 0)
+			{
+				height = Math.max(height, -minY);
+			}
+		}
+		return height;
 	}
 
 	/** The player's own tile, for distance culling that matches RuneLite's. */

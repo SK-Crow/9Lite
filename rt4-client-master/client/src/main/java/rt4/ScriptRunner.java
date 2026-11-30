@@ -217,6 +217,11 @@ public final class ScriptRunner {
 			updateSceneProjectiles();
 		}
 		updateSceneSpotAnims();
+		if (!minimapOnly) {
+			// 9Lite: the scene's own entities are in, so a shell plugin can add its
+			// models (temporary scenery, rebuilt every frame) before the draw.
+			LiteHooks.addSceneObjects();
+		}
 		if (GlRenderer.enabled) {
 			calculateViewportBounds(width, top, height, left, true);
 			left = viewportLeft;

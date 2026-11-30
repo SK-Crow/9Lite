@@ -10,8 +10,10 @@ none of their code is copied into these plugins.
 |---|---|---|
 | Camera | done | Mouse camera, zoom range, pitch limits (`camera` config group) |
 | Graphics | done | MSAA, anisotropy, FPS cap, vsync, resizable SD (`graphics` group) |
-| Ground Items | done (RuneLite port) | Full rebuild from RuneLite's plugin: every `GroundItemsConfig` option (highlighted/hidden lists with wildcards, tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, despawn timers), item labels with amounts and high-alchemy values, menu edits through `PostMenuSort`. GE prices are 0 (no price feed), despawn timers cannot run and notifications only print, see `PROGRESS.md` step 36 (`grounditems` group) |
+| Ground Items | done (RuneLite port) | Full rebuild from RuneLite's plugin: every `GroundItemsConfig` option (highlighted/hidden lists with wildcards, tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, despawn timers), item labels with amounts and high-alchemy values, menu edits through `PostMenuSort`. Lootbeams are RuneLite's own beam now: the scene is given the cache's light-stream model **5809** (the same asset RuneLite's LIGHT style loads, verified byte-for-byte against the OSRS copy), recoloured to the item's colour and posed every frame with `ENAKH_LIGHT_STREAMING` (3101), with the model's own translucent faces left alone to make the stream and sparkles and only its texture references cleared. A 2D column is drawn only for a cache that has no model 5809; MODERN draws the same stream scaled up, because RuneLite's 43330 exists only in the OSRS cache and its animaya data cannot run here (see `PROGRESS.md` step 44). GE prices are 0 (no price feed), so the value tiers work off each item's high-alchemy value; despawn timers cannot run and notifications only print, see `PROGRESS.md` steps 36 and 39. Its settings panel opens, and the two item lists plus every value option are editable there and persist (`PROGRESS.md` step 42); its collected items follow the client when a new map region loads and anything the client no longer holds is culled (`PROGRESS.md` step 43) (`grounditems` group) |
 | Tile Indicators | done (outline) | The tile the player is on and the end of their path are outlined on the ground; the translucent fill is not drawn yet (`tileindicators` group) |
+| NPC Indicators | done (tile + name) | RuneLite's `npchighlight` behaviour for what this client can draw: a comma-separated, wildcard-capable name list, a tinted tile (own fill colour and border width) under each match, and the NPC's name above its head. Model hull/outline, minimap names, menu highlight, respawn timer and the pet filter are not offered (`npcindicators` group, `PROGRESS.md` step 41) |
+| Window title | done | `9Lite - <player>` once logged in, from the shell's own `ClientUI` title code; the adapter now supplies the name (`rt4` adapter, see `PROGRESS.md` step 40) |
 | XP Tracker | done (session) | RuneLite panel port: overall gained/per hour, per-skill boxes with icon, configurable labels (XP gained / left / hr / actions), skill-coloured progress bar with percentage or time-to-level, pause/reset/compact menus (`xptracker` group) |
 
 ## The requested set
@@ -33,7 +35,7 @@ source would have to come from elsewhere.
 | 9 | Fishing / Woodcutting / Mining | `fishing`, `woodcutting`, `mining` | spot/rock ids, `NpcList`/`SceneGraph`, xp drops | overlay layer |
 | 10 | Farming tracker | `timetracking` (partial) | patch varbits, `VarpDomain` | varbit map for 2009scape patches |
 | 11 | Player indicators | `playerindicators` | `PlayerList`, `Player` name/combat/skull | overlay layer |
-| 12 | NPC tagging | `npchighlight` | `NpcList`, `NpcType` | overlay layer |
+| 12 | NPC tagging | `npchighlight` | `NpcList`, `NpcType` | - (done: tile and name; hull/outline need a model hook) |
 
 ## Sidebar icons: RuneLite's, in colour (requested 2026-11-30, done 2026-11-30)
 
@@ -146,25 +148,42 @@ Not in this checkout, so the source would have to be supplied:
 2. Ground items and tile indicators - the highest-value overlays, and they
    prove the overlay layer. **Done** (ground items as a full RuneLite port
    without GE prices, and tile indicator outlines without the fill).
-3. Player indicators and NPC tagging - same layer, more entity data.
+3. Player indicators and NPC tagging - same layer, more entity data. **NPC
+   tagging done** (tile + name); player indicators are not started and need
+   player spawn events.
 4. Loot logger and the skill helpers (fishing/woodcutting/mining).
 5. WASD, then farming tracker, then quest helper.
 
 Sidebar icons are independent of that order and can land at any point; they
 only touch `LiteIcons`, `NavigationButton` and the plugin descriptors.
 
-## To do (requested, not started)
+## Done on request
 
-* **Player name in the title bar** (requested 2026-11-30). The window should read
-  `9Lite - Nicholas` once logged in instead of just `9Lite`. RuneLite's own
-  `ClientUI` already does exactly this, so nothing has to be written there: its
-  title code appends `" - " + name` when `RuneLiteConfig.usernameInTitle()` is on
-  (it defaults to true, also in this tree), taking the name from
-  `Client.getLocalPlayer().getName()` and falling back to
-  `Client.getLauncherDisplayName()`. What is missing is the adapter underneath:
-  `Rt4ClientAdapter.getLocalPlayer()` and `getLauncherDisplayName()` both return
-  null, so the title stays plain. The name is `PlayerList.self.username`, a
-  `JagString` filled from the base-37 login name in `Player.java` (title-cased),
-  so either return a minimal `net.runelite.api.Player` whose `getName()` reads it
-  or return it from `getLauncherDisplayName()`; `ClientUI` already re-titles on
-  `GameStateChanged` and drops the name on logout.
+* **Player name in the title bar** (requested 2026-11-30, done 2026-11-30). The
+  window reads `9Lite - <name>` once a login succeeds. The vendored `ClientUI`
+  already did the work: its `GameStateChanged` handler polls
+  `Client.getLocalPlayer().getName()` and sets the title when
+  `RuneLiteConfig.usernameInTitle()` is on. Three things were missing
+  underneath, and all three are now in `Rt4ClientAdapter`:
+  * `getLocalPlayer()` returned null. It now returns a dynamic proxy for
+    `net.runelite.api.Player` whose `getName()` is the player's name and whose
+    other methods answer their type's default, because the title is all the
+    shell asks a player for today.
+  * `getLauncherDisplayName()` returned null; it now returns the same name, so
+    the title set during startup also carries it.
+  * The name itself comes from `Player.usernameInput` (title-cased, the login
+    name of the session that is running), falling back to
+    `PlayerList.self.username`. `self.username` arrives with the appearance
+    packet, and reading it first meant the title could keep the name from the
+    previous session after logging out and back in as somebody else.
+* **`ClientThread` now keeps its contract** (`rt4/Rt4ClientThread`). RuneLite's
+  `ClientThread.invokeLater` runs a supplier on the client thread and calls it
+  again on later ticks until it returns true; the shell used to run it once and
+  drop it, which broke the title's "keep asking until the player exists" loop.
+  Queued work now runs from the game tick, and unfinished suppliers stay queued.
+  Nothing else in the shell calls `invokeLater`/`invoke`.
+
+The title drops the name on logout only when `ClientUI` next re-titles; its
+handler listens for `LOGGED_IN` alone, exactly as upstream RuneLite does, so the
+last name stays visible on the login screen. That is RuneLite's behaviour, not a
+9Lite regression.

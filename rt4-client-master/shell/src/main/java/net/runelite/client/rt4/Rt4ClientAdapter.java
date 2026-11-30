@@ -123,7 +123,7 @@ public class Rt4ClientAdapter extends JPanel implements Client
 	@Override public Point getMouseCanvasPosition() { return new Point(Mouse.currentMouseX, Mouse.currentMouseY); }
 	@Override public int getViewportXOffset() { return 0; }
 	@Override public int getViewportYOffset() { return 0; }
-	@Override public String getLauncherDisplayName() { return null; }
+	@Override public String getLauncherDisplayName() { return localPlayerName(); }
 	@Override public Canvas getCanvas() { return GameShell.canvas; }
 	@Override public void setConfiguration(net.runelite.api.ClientConfiguration p0) { }
 	@Override public void initialize() { }
@@ -204,7 +204,67 @@ public class Rt4ClientAdapter extends JPanel implements Client
 	}
 	@Override public int getScale() { return 0;
 	}
-	@Override public net.runelite.api.Player getLocalPlayer() { return null;
+	@Override public net.runelite.api.Player getLocalPlayer()
+	{
+		final String name = localPlayerName();
+		if (name == null)
+		{
+			return null;
+		}
+		// The shell only asks the local player for its display name (the window
+		// title), so a proxy is enough; a full entity adapter is not needed yet.
+		return (net.runelite.api.Player) java.lang.reflect.Proxy.newProxyInstance(
+			Rt4ClientAdapter.class.getClassLoader(),
+			new Class<?>[]{net.runelite.api.Player.class},
+			(proxy, method, args) ->
+			{
+				switch (method.getName())
+				{
+					case "getName":
+						return name;
+					case "toString":
+						return "Rt4LocalPlayer(" + name + ")";
+					case "hashCode":
+						return System.identityHashCode(proxy);
+					case "equals":
+						return proxy == args[0];
+				}
+				final Class<?> returnType = method.getReturnType();
+				if (returnType == boolean.class) return Boolean.FALSE;
+				if (returnType == byte.class) return (byte) 0;
+				if (returnType == short.class) return (short) 0;
+				if (returnType == int.class) return 0;
+				if (returnType == long.class) return 0L;
+				if (returnType == float.class) return 0f;
+				if (returnType == double.class) return 0d;
+				if (returnType == char.class) return (char) 0;
+				return null;
+			});
+	}
+
+	/**
+	 * The player's own name, which RT4 derives from the login name when the
+	 * player enters the world ({@code Player.username} is already title-cased).
+	 * Null before login and after logout, which is what the title bar wants.
+	 */
+	private static String localPlayerName()
+	{
+		final rt4.Player self = PlayerList.self;
+		if (self == null)
+		{
+			return null;
+		}
+		// The login name is the one the session was started with, so it is never
+		// the name from an earlier session the way the player's own appearance
+		// (Player.username) can still be while the first packet is in flight.
+		final String login = rt4.Player.usernameInput == null ? ""
+			: rt4.Player.usernameInput.toTitleCase().toString().trim();
+		if (!login.isEmpty())
+		{
+			return login;
+		}
+		final String username = self.username == null ? "" : self.username.toString().trim();
+		return username.isEmpty() ? null : username;
 	}
 	@Override public net.runelite.api.NPC getFollower() { return null;
 	}

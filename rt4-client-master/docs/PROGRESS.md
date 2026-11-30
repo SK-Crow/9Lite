@@ -2982,3 +2982,559 @@ no visible model (the tile quad and the label were the only ground-item
 graphics), so there was nothing to line the text up against except the tile.
 Menus in the headless capture also leave a stale image of the last menu opened,
 so clicking a ground item to confirm its tile could not be used as evidence.
+
+## Step 38: ground item labels at the right height (2026-11-30)
+
+The label was drawn several tiles under the item on any tile whose scene height
+was not ~0. The height passed to the shell's projection is measured **up from
+the tile surface** - 0 is the ground, which is how the client projects its own
+overhead text (`setOverheadScreenCoordinateOffsets(..., entity.getModelHeight() + 15, ...)`)
+and how `TileIndicatorsPlugin` draws its quads - and `ScriptRunner.projectToScreen`
+turns it into a scene height itself (`heightAboveTile = getTileHeight(...) - projHeight`).
+Ground items were passing `item.getTileHeight() + OFFSET_Z`, the **absolute**
+terrain height, so the projection placed the text at `-OFFSET_Z` in scene terms
+instead of on the tile: at the Lumbridge test tile (terrain `-238`) the label sat
+218 units, about 80 px, below the ground.
+
+Fixed, all inside the plugin:
+
+* the label is drawn at the stack's own model height plus RuneLite's
+  `OFFSET_Z`: `itemLayerHeight(plane, sceneX, sceneY) + OFFSET_Z`.
+  `itemLayerHeight` reads the tile's `ObjStack` models (`-minY`, the value RT4
+  itself uses for `getModelHeight()`), which is RuneLite's
+  `ItemLayer.getHeight()`, and returns 0 until the client has drawn the stack;
+* the tile highlight quad projects its corners at height 0 (the tile surface)
+  instead of the terrain height;
+* the lootbeam starts at height 0 and rises `height` units, instead of starting
+  at the terrain height;
+* the menu hit test in `findGroundItem` uses the same label height;
+* `GroundItem.tileHeight` and `Lootbeam.tileHeight` are gone. They held the scene
+  height that caused the bug, so nothing can pass it in again. `-PdebugGroundItems=true`
+  now also prints each label's tile, terrain height, stack height, the tile
+  surface's y and the label's y.
+
+### Checked
+
+Headless SD run against the local 2009scape world, `-PdebugGroundItems=true`,
+label projection printed every frame:
+
+* a dropped `Earth rune` at scene (49,54): terrain `-238`, stack model height 17,
+  tile surface at canvas y 141, label at canvas y 127 - 14 px above the ground;
+* a pre-existing `Iron dagger` at scene (64,69): terrain `-192`, stack height 11,
+  surface y 40, label y 35 - 5 px above;
+* both labels now sit just above their tile in the capture
+  (`docs/screenshots/phase21_ground_item_label.png`).
+
+The old expression at the rune's tile was `projHeight = -238 + 20`, which by the
+same projection is 218 units below the surface (about 80 px at that distance):
+the sink the user reported.
+
+### Not verified
+
+* Against the item's own 3D model. Dropped ground items do not draw their model
+  in this headless SD run either (the same as the HD runs in step 37), so the
+  text could only be measured against the tile surface. Needs the real GPU: drop
+  an item and check the label clears it.
+* The lootbeam's new base height was not photographed with a beam on screen
+  (it needs an item on the highlighted list next to the player).
+
+## Step 39: lootbeams as real scene models (2026-11-30)
+
+RuneLite's lootbeam is not a drawn column: it spawns a `RuneLiteObject` with a
+model (5809 for `LIGHT`, 43330 for `MODERN`) and an animation. This step gives
+9Lite the same runtime hook, taken from RuneLite's
+`runelite-client/.../grounditems/Lootbeam.java`.
+
+### Added
+
+* `LiteHooks.Listener.addSceneObjects()` (client), called from
+  `ScriptRunner.renderGameScene` after `updateSceneSpotAnims()` and before the
+  camera and draw, outside `minimapOnly`;
+* `net.runelite.client.plugins.overlay.SceneObjectPainter` (shell), an interface
+  a plugin implements to add models; `OverlayLayer.addSceneObjects()` calls it
+  for every registered painter and drops a painter that throws;
+* `Rt4EventBridge.addSceneObjects()` forwards the frame to the overlay layer;
+* `GroundItemsPlugin` implements `SceneObjectPainter`;
+* `GroundItemsOverlay.addSceneObjects()` reads model **5809** from
+  `rt4.client.js5Archive7` once per style and colour, recolours 6371 to the
+  beam colour (`JagexColor.rgbToHSL`), then each frame copies the model, turns
+  it slowly, widens it for `MODERN`, and adds it with `SceneGraph.add` at the
+  item stack's height. `SceneGraph.add` returns false when the tile is full;
+  that is logged once.
+* The old drawn 2D column is kept only as a fallback for a cache without the
+  model (`beamModelMissing`). It is `drawFallbackLootbeams` now.
+
+### Fixed on the way
+
+* `Lootbeam` and `Lootbeam.Style` are now `public`. `GroundItemsConfig` returns
+  `Lootbeam.Style`, and the config proxy is generated in `com.sun.proxy`, so a
+  package-private enum threw `IllegalAccessError` on the game thread the moment
+  a highlighted item spawned. That killed the client's game loop: the window
+  froze on the last frame with no player, and nothing in the shell log said
+  why. It is in the client's stderr, not stdout.
+
+### Measured
+
+`-PdebugGroundItems=true` against the local 2009scape world:
+
+```
+ground-items: lootbeam model 5809 loaded: 418 vertices, 392 triangles,
+392 textured, max alpha 240, x -57..47, y 0, z -64..63
+ground-items: beams 11: (8,96) (22,32) ... (64,69) ...
+```
+
+* Model 5809 **is** in the 2009scape cache.
+* Every triangle is textured, and its alpha is almost fully transparent
+  (240 of 255). Its colour recolor therefore has no visible effect, so the
+  model's textures are dropped and its faces are painted with the beam colour,
+  solid (alpha 0), before `createModel`.
+* The model hangs below its origin (`minY` -457). Translating the geometry up
+  (`model.translate(0, -getMinY(), 0)`) instead of lifting the placement matters:
+  the scene's visibility test reads `entity.getMinY()`, so a beam placed with a
+  negative `minY` was treated as buried.
+* `SceneGraph.add` returns true for both the player's tile and distant spawns.
+
+### Not verified
+
+* **The beam was never seen on screen headless.** Neither HD nor SD (Mesa
+  llvmpipe) draws the inserted models; ground item models have the same problem
+  in this environment (step 38 and 37 already recorded that). The insertion is
+  proven, the drawing is not, so the 2D column remains the fallback and the
+  model path needs a check on the real GPU: drop an item on the highlighted
+  list (or stand next to the `Iron dagger` spawn south-west of the Lumbridge
+  crossroads) and check for a coloured column over the item.
+* MODERN is not RuneLite's modern beam; it is the same stream wider and taller
+  until a newer-format model reader exists. The stream's animation is applied
+  (sequence 3101 through `SeqType.animateLocSoftware`), but whether it reads as
+  RuneLite's flowing stream on a real GPU is part of the check above.
+
+### What 2009scape's cache actually has (2026-11-30)
+
+* Model **5809**, the id RuneLite uses, is a **hand torch** in the 2009 cache, not
+  the light stream. Rendering it gives a grey pole with a golden cup and a
+  flame, which is what the first model builds drew.
+* 9Lite now asks the cache for what the game itself uses: loc **11079** (the
+  Enakhra light-stream object) carries model **10941** — 547 vertices, 500
+  triangles, untextured, bounds 204 x 451 x 190, i.e. a column about 1.6 tiles
+  wide and 3.5 tall. That is the model the beam draws.
+* The stream's look comes from its animation, not from spinning it (RuneLite
+  sets `ENAKH_LIGHT_STREAMING` and nothing else). `SeqType.animateLocSoftware`
+  poses the model per frame with sequence 3101, so the beam is animated the same
+  way instead of being rotated by hand.
+
+### Insertion: the draw only picks up single-tile scenery
+
+* `SceneGraph.add` with a radius of 64 spans **four** tiles. In `drawTile` a
+  scenery whose covered tiles include one that is still marked visible is
+  skipped for that pass, and with a 2x2 footprint every pass saw another covered
+  tile still visible, so the model was never buffered. Players pass a radius of
+  60, which stays on one tile. The beams now use 60 as well, and from then on
+  `selected.entity.render` is reached for them every frame (verified with a
+  temporary print in `SceneGraph`, since removed).
+* Model space has Y growing downwards: the stream's `minY` of -457 is already
+  457 units *above* its origin. An earlier `translate(0, -getMinY(), 0)` pushed
+  the beam into the ground, which is why nothing showed.
+
+### Verified in game (2026-11-30)
+
+A logged-in session on Lumbridge with `highlightedItems` set to a wildcard (only
+for the test) and `-PdebugGroundItems=true` exercised the whole ground item path:
+13 items were collected, a nearby item's label was projected and drawn, tile
+highlight quads appeared under items, and the 2D lootbeam fallback drew
+(`ground-items: lootbeam MODERN tile=(73,94) ... top=120`). The wildcard was
+restored to `Iron dagger` afterwards. The model beam was not judged in that run.
+
+### Probes run (2026-11-30)
+
+* The beam model, an opaque box built in code and a copy of the player were
+  inserted beside the player and tracked through `SceneGraph.drawTile` with
+  temporary prints. The box and the player copy disappear when the probes are
+  switched off, so inserted models do reach the scene and are drawn; the beams
+  appear as a column at the tile they are placed on. Exact positioning, colour
+  and scale could not be judged reliably on llvmpipe (the same column renders
+  edge-on and washes out over bright terrain), so the model path stays behind
+  `-D9lite.lootbeamModel=true` and the drawn 2D column stays the default until
+  it has been looked at on a real GPU.
+* The OSRS cache does hold model 5809 (4378 bytes) and 43330 (8836 bytes), read
+  with `tools/rip_model.py`. Both are type 2 containers (23 bytes of extra face
+  data, `ff fe` trailer); `RawModel(byte[])` here decodes type 1 and the old
+  18-byte format only, so those bytes cannot be loaded without a type-2 decoder.
+  2009scape's own 5809 is a hand torch, not this asset, so nothing needs to be
+  ripped: the cache's own light-stream model (10941) is the one drawn.
+
+## Step 40: the window title carries the player's name (2026-11-30)
+
+Requested: the window should read `9Lite - Nicholas` once logged in instead of
+just `9Lite`.
+
+### What was already there
+
+The vendored `ClientUI` is RuneLite's own code and does the work itself: its
+`GameStateChanged` handler appends `" - " + name` when
+`RuneLiteConfig.usernameInTitle()` is on (default true), taking the name from
+`Client.getLocalPlayer().getName()` and falling back to
+`Client.getLauncherDisplayName()`. Both adapter methods returned null, so the
+title stayed plain.
+
+### What changed
+
+* `rt4/Rt4ClientAdapter`:
+  * `getLocalPlayer()` returns a `java.lang.reflect.Proxy` for
+    `net.runelite.api.Player` whose `getName()` is the player's name; every other
+    method answers its return type's default. The title only asks for the name,
+    and a full entity adapter belongs with the entity data, not here.
+  * `getLauncherDisplayName()` returns the same name, so the title set at
+    startup carries it too.
+  * `localPlayerName()` reads `Player.usernameInput` (title-cased), falling back
+    to `PlayerList.self.username`. Reading `self.username` first was wrong: it
+    arrives with the appearance packet, so after logging out and back in as a
+    different account the title kept the old name.
+* `rt4/Rt4ClientThread` (new) implements `ClientThread` the way RuneLite's does:
+  `invokeLater` queues the supplier, the game tick runs it, and a supplier that
+  returns `false` is run again on the next tick. The old inline anonymous class
+  ran it once and dropped it, which is the other half of the stale-name bug.
+  `Rt4EventBridge.gameTick()` drains the queue before posting `GameTick`, and
+  `LiteUI` binds the instance. Nothing else in the shell uses `invokeLater` or
+  `invoke`.
+
+### Checked
+
+Built (`:client:compileJava`, `:shell:compileJava`), then a headless run against
+the local server, reading the window name from the X server with
+`xdotool getwindowname` (Xvfb has no window manager, so the title bar is not
+painted into screenshots):
+
+* before login: `9Lite`
+* after logging in as `Beamtest1`: `9Lite - Beamtest1`
+* after logging out: `9Lite - Beamtest1` (upstream `ClientUI` only re-titles on
+  `LOGGED_IN`, so the last name stays on the login screen; that is RuneLite's
+  behaviour, not a 9Lite change)
+* after logging in as `titlecheck1`: `9Lite - Titlecheck1` — the case that kept
+  the previous name before this step
+
+The client logged no exceptions and stayed playable (tutorial, clicks, menus)
+throughout.
+
+### Found on the way
+
+The client dials `192.168.0.16:43595` from `client/config.json`, but this machine
+is now `192.168.0.199`, and a failed connection surfaces in game as
+"Login limit exceeded, too many connections from your address". That message is
+the client's, not the server's, so it is worth checking the address before
+hunting for a server-side limit. A troubleshooting note is in `RUNNING.md`.
+
+### Not verified
+
+* The `usernameInTitle` toggle in the config panel was not clicked; only the
+  default (on) path was run.
+* The title as a real desktop window manager paints it — headless has no title
+  bar, so the check was the X window name property.
+
+### Next
+
+The lootbeam model path still needs a look on a real GPU (step 39); after that it
+can become the default and the 2D fallback's duplicated colour logic can go.
+
+## Step 41: NPC indicators (2026-11-30)
+
+Next on `PLUGINS.md`'s order after ground items and tile indicators: "player
+indicators and NPC tagging — same layer, more entity data". NPC tagging is the
+half that the bridged data already supports (`NpcList`, `NpcType`), so it went
+first.
+
+### What it does
+
+RuneLite's `npchighlight` behaviour, for what this client can draw:
+
+* a name list from the config, comma separated, each entry matched without case
+  and with `*` as a wildcard (RuneLite's list matching; only the first star is
+  honoured, like the reference),
+* a tinted tile under every match: fill from `fillColor`, border from
+  `npcColor` at `borderWidth`,
+* the NPC's name above it in `npcColor` when `drawNames` is on.
+
+The tile is the four corners of the NPC's own tile projected with the client's
+projection, so it follows terrain and perspective; the name is projected from
+the NPC's fine position at `NAME_HEIGHT` above the ground.
+
+Not offered, because nothing here draws them yet: RuneLite's model hull and
+outline (they come from the GPU plugin's model hooks), minimap names, the
+right-click menu highlight, respawn timers and the pet filter.
+
+### Two things that had to be found by looking
+
+* **Height sign.** `ScriptRunner.projectToScreen` subtracts the height it is
+  given from the tile's own height (`heightAboveTile = getTileHeight - projHeight`),
+  so a *positive* value is what lifts a point above the ground. Passing the
+  tile's height plus an offset (the shape the ground item labels use) put the
+  names a long way off screen; passing `-90` put them at the NPCs' feet; `140`
+  puts them just above the head, which is where RuneLite draws them.
+* **Wildcards.** The first test used `*`, which highlighted every NPC in the
+  room — three tiles and three names in the guide's house. A second run with
+  `Skippy` highlighted only Skippy, which is the normal path.
+
+### Checked
+
+Built (`:client:compileJava`, `:shell:compileJava`) and ran headless against the
+local server on Tutorial Island (a character in the guide's house, where three
+NPCs stand on open floor):
+
+* `npcToHighlight = *`: cyan tile under all three NPCs, names ("RuneScape guide",
+  "Skippy", "Quest guide") in cyan just above each head —
+  `docs/screenshots/phase41_npc_indicators_all.png`.
+* `npcToHighlight = Skippy`: only Skippy highlighted, the other two untouched
+  (`docs/screenshots/phase41_npc_indicators_one.png`).
+* No exception in the client log; the game stayed interactive throughout.
+
+### Not verified
+
+* NPCs on other planes and at the edge of the scene: the loop reads every slot of
+  `NpcList.npcs` and relies on the projection rejecting points outside the loaded
+  scene, which was not exercised.
+* Names on tall NPCs (dragons, giants): the name height is one constant, so it is
+  a head-height guess, not the model's top.
+* The settings panel for the new group was not clicked; values were written to
+  `9lite-config.json` for the test and removed afterwards.
+
+### Next
+
+Player indicators are the other half of that order item and need player spawn
+and despawn events, which `PLUGINS.md` still lists as missing. The lootbeam
+model path still wants a look on a real GPU (step 39).
+
+## Step 42: the Ground Items options open, and every setting sticks (2026-11-30)
+
+Reported: "Ground Items plugin doesn't have any options that I can open", with
+the request that highlighting be settable by value as well as by a manual list
+of item names.
+
+### Why the panel was empty
+
+`LiteConfigPanel` built an int option's spinner with bounds of +/\-100000 unless
+the item carries `@Range`. `GroundItemsConfig` has `highValuePrice()` at
+1,000,000 and `insaneValuePrice()` at 10,000,000, so:
+
+    new SpinnerNumberModel(1000000, -100000, 100000, 1)
+    -> IllegalArgumentException: (minimum <= value <= maximum) is false
+
+threw while the panel was being constructed. The exception escaped
+`openSettings` on the event thread, leaving the settings card with only its
+"< Back" link: the plugin looked like it had no options at all. Any plugin whose
+int default sat outside that window failed the same way.
+
+### Fixed
+
+* **Spinner bounds.** RuneLite's own defaults (0 to `Integer.MAX_VALUE`, with
+  `@Range` still winning), and a stored value outside the range is pulled into
+  it before the model is built, which is what RuneLite's `createIntSpinner`
+  does. `GraphicsConfig.fpsLimit` gained `@Range(min = -1, max = 1000)` because
+  -1 means "uncapped" there and must stay selectable.
+* **Enums were written under the wrong name.** `toStored` used
+  `String.valueOf(value)` (the enum's `toString()`, its display text) while
+  `convert` read values with `Enum.valueOf`, which needs the constant name. So
+  `PriceDisplayMode.BOTH` was saved as `"Both"` and read back as the default:
+  picking "High Alchemy" silently reverted, and the Configuration panel dropped
+  rows whose stored value would not parse. Enums now save `name()`; `convert`
+  still accepts the old display text, so existing config files keep their
+  settings instead of being reset.
+* **Setters were ignored.** `GroundItemsConfig` declares `setHighlightedItem`
+  and `setHiddenItems` beside the getters, which is how RuneLite lets the plugin
+  rewrite its own lists; the proxy dropped the argument. It now stores it, so
+  ALT-right-click "Hide" on a ground item edits the hidden list.
+* **Bad stored values** (an enum constant that has gone) log once and fall back
+  to the interface default rather than failing the caller.
+
+### Panel layout
+
+* Sections and loose items are ordered together by position, as RuneLite's
+  `ConfigPanel` does with its `topLevelPanels` tree map, so `Item lists`
+  (position 0) comes first. Sections used to be appended after every loose item,
+  which buried the two lists at the bottom of their own panel.
+* The settings card inside the plugin list is an unwrapped panel: a second
+  scroll pane clipped the options at the sidebar width.
+* Integer spinners get an editor width (RuneLite sets 6 columns for the same
+  reason); a spinner sized by `Integer.MAX_VALUE` otherwise took the whole row
+  and squeezed the option's name to nothing. Spinners and dropdowns sit under
+  their label, text items in a wrapping text area below theirs.
+* Text items now save as you type (400 ms debounce), on focus loss and when the
+  card is hidden. The old single-line field saved only on Enter, and "< Back" is
+  a label that takes no focus, so a typed list could be lost.
+* The whole plugin row opens its settings, not only the name and the arrow; the
+  section arrow uses a font that has the glyph (`\u25be` was drawing as `?`);
+  combo boxes have a dark renderer (they were white text on a light box) and a
+  tooltip with the full value; keybind buttons are readable.
+
+### Checked
+
+* A probe of `LiteConfigPanel` at the real 230 px sidebar width (run through
+  `tools/vx`, not committed): all 35 `@ConfigItem` rows in the right order with
+  `Item lists` first, no name squeezed to nothing and none truncated, a bad stored
+  enum falls back to OFF, `priceDisplayMode` survives a reload as `HA`, a legacy
+  `"Keep window size"` still loads, and `setHighlightedItem` round-trips through
+  `getHighlightItems`.
+* A probe of `LitePluginListPanel`: a click on the Ground Items row opens the
+  settings card with both lists and every option.
+* In the live client (headless Xvfb, login screen): Plugins -> Ground Items
+  shows the full option set (`docs/screenshots/phase42_ground_items_lists.png`,
+  `..._options.png`); typing `, Rune scimitar` into Highlighted items, choosing
+  "High Alchemy" and setting Low value price to 2500 all landed in
+  `9lite-config.json` (`"priceDisplayMode": "HA"`, `"lowValuePrice": "2500"`),
+  and the dropdown still read "High Alchemy" after a restart.
+* `client/9lite-config.json` was restored to its previous contents afterwards
+  (highlightedItems `Iron dagger`, no test keys).
+
+### Not verified
+
+* The highlight itself was not re-run in game this session (the run stopped at
+  the login screen): value tiers are the same code path verified in step 36, and
+  this step only changes what the panel reads and writes.
+* A real-GPU look at the panel's fonts and spacing; the headless screenshots are
+  the reference for now.
+* Two of nine client launches this session died in JOGL's
+  `glXQueryDrawable` (see `RUNNING.md`); relaunching worked each time.
+
+### Next
+
+Player indicators still need player spawn/despawn events. The lootbeam model
+path still wants a real GPU (step 39).
+
+## Step 43: ground items move with the map, and stale ones are culled (2026-11-30)
+
+### What was wrong
+
+A beer dropped in Lumbridge kept its label in Varrock. The label was not the item:
+the model was gone, only the plugin's floating name stayed, over whatever now
+occupied the same square.
+
+The cause is in the client's own region loader. Every ground item is stored at a
+position relative to the loaded map region, and `LoginManager.loadRegion` moves
+all of them by the new region's origin delta (`SceneGraph.objStacks[x][y] =
+old[x + delta][y + delta]`) and drops the ones that fall outside the scene. It
+does that without posting a spawn or despawn event for any of them, so the
+plugin's copies stayed where they were: the same scene square, a different place
+in the world. The 20-tile filter and the projection still accepted them, because
+the coordinate itself was in range - it just meant somewhere else.
+
+### Fix
+
+* `GroundItemsPlugin.syncScene()` compares `Camera.originX`/`originY` with the
+  origin the collected items were keyed against. When it moves, every collected
+  item moves by minus that delta, items that leave the 104x104 scene are dropped,
+  and the lootbeams are rebuilt for the new tiles. It runs at the start of
+  `onItemSpawned`, `onItemDespawned`, `paint` and `addSceneObjects`, so a packet
+  that arrives after the load is placed on the new origin.
+* `GroundItemsPlugin.cullMissingGroundItems()` then drops any entry whose tile no
+  longer carries that item id in `SceneGraph.objStacks` - the client's own view of
+  what is on the ground. This is what culls an item the player cannot see or pick
+  up: a chunk that unloads is cleared without a despawn, and its labels go with
+  it, as do the lootbeams on those tiles.
+
+### Checked
+
+* A headless probe of the plugin's private methods (not committed, run against
+  the staged appimage runtime): two items with matching client stacks survive a
+  cull; moving the scene origin east by 8 shifts the item from (10,10) to
+  (2,10), drops the one that leaves the scene, keeps the shifted item while its
+  stack is there, and removes it once the client's stack is cleared along with
+  its lootbeam. All six checks pass.
+* `:client:compileJava` and `:shell:compileJava` build.
+
+### Not verified
+
+* Not re-run in game this session: the run needs an account standing next to a
+  ground item and a walk across a region border, which the probe stands in for.
+  The one thing a live run would add is the on-screen look of a label over a
+  shifted item; the coordinates it draws from are the ones the probe checks.
+
+### Next
+
+Player indicators still need player spawn/despawn events. The lootbeam model path
+still wants a real GPU (step 39).
+## Step 44: the lootbeam is RuneLite's real model, not a lookalike (2026-11-30)
+
+### What RuneLite actually does
+
+`Lootbeam.java` does not draw a beam and it has no particle system of its own.
+It spawns a `RuneLiteObject`, sets its model, recolours it, and starts an
+animation:
+
+* LIGHT: model **5809**, `setRecolor(6371, JagexColor.rgbToHSL(colour))`,
+  animation **`ENAKH_LIGHT_STREAMING` = 3101**.
+* MODERN: model **43330**, `setRecolor(26432, …)`, `setRecolor(26584, blob)`,
+  animation **`FX_BEAM_IDLE` = 9260**.
+
+So the answer to the question that started this step is: it is **one model that
+colours itself**, not four models. The colours are pixel colours the plugin
+maps onto one source face colour; the diamonds and wisps in a RuneLite
+screenshot are the model's own translucent faces, opened up by the animation.
+
+### What was wrong before
+
+Step 39 had established (from the cache alone) that "5809 in this cache is a
+hand torch" and built the beam out of model 10941 - a bigger, different light
+model - with every face forced opaque (`triangleAlpha[i] = 0`). That is why the
+beam was a plain column with no stream and no sparkles, and why the model path
+had to be hidden behind `-D9lite.lootbeamModel=true`.
+
+### Ripped and compared
+
+Both caches were parsed with a Python port of RuneLite's `ModelLoader`
+(`decodeType1`/`decodeType2`), reading the JS5 sectors directly:
+
+* `2009scape-master/Server/data/cache` - model 5809 is type 2, **418 vertices,
+  392 triangles**, all faces colour **6371**, alpha faces present, and every
+  face mapped to texture **111**.
+* `~/.runelite/jagexcache/oldschool/LIVE` (the cache RuneLite itself loads) -
+  model 5809 is **the same asset**: identical vertex coordinates, identical
+  bone and vertex-group bytes, identical alpha values, same 418/392 counts. Its
+  faces carry no texture.
+
+Nothing needs bundling: the 2009 cache's copy can be loaded as-is; the single
+difference is the texture override, which is dropped.
+
+* Model 43330 exists only in the OSRS cache. It is a type-3 model with animaya
+  data, which this client has no way to animate, so MODERN keeps the LIGHT
+  stream scaled with `copy.resize(128, 168, 128)` instead of shipping a static
+  OSRS asset that would not move.
+
+### Changed
+
+* `GroundItemsOverlay.LIGHT_MODEL_ID` is **5809** again.
+* `beamModel()` recolours 6371 to the beam colour exactly as RuneLite does,
+  clears `triangleTextures`/`triangleTextureIndex`, and **leaves
+  `triangleAlpha` untouched**: those translucent faces are the stream and the
+  sparkles, and the animation is what moves them.
+* The scene-model path is the default. The 2D column is only reached when the
+  cache has no model 5809 (`beamModelMissing`); the two `9lite.lootbeamModel`
+  property gates are gone.
+* `animate()` poses the model with sequence 3101 every frame
+  (`SeqType.animateLocSoftware`), so the beam is animated, not a still.
+* Debug instrumentation behind `-D9lite.debugGroundItems` now prints each spawn
+  and each beam's tile, height and colour.
+
+### Checked
+
+* `:client:compileJava`, `:shell:compileJava`: BUILD SUCCESSFUL.
+* Live headless session against the local server (Lumbridge, `beambot1`):
+  `ground-items: lootbeam model 5809 loaded: 418 vertices, 392 triangles,
+  0 textured, max alpha 240` and per-tile lines such as
+  `ground-items: beam at tile (64,69) plane 0 z -160 colour ffaa00ff added
+  true` - the model is recoloured, carries its alpha, and is accepted by the
+  scene at the item's tile.
+
+### Not verified
+
+* How the beam **looks on screen**. Xvfb runs on llvmpipe software GL, and no
+  beam or ground-item label was visible in any captured frame this session,
+  including a beam logged at the player's own tile. That is the same limitation
+  step 39 recorded; the model is definitely in the scene graph, but its pixels
+  cannot be judged here. **Needs a check on the real GPU**: drop a bronze
+  dagger, pick it up, and look at the column - it should be a tall translucent
+  stream with sparkles drifting through it, in the item's tier colour.
+* Whether the 2009 animation's alpha keyframes (if any) suit this model; the
+  sequence is the one RuneLite uses, but only the moving render would show it.
+
+### Next
+
+A real-GPU look at the beam, then the remaining Ground Items gaps (price feed
+for real tiers, despawn timers).

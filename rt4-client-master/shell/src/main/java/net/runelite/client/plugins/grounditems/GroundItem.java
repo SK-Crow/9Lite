@@ -48,7 +48,6 @@ class GroundItem
 	private int plane;
 	private int sceneX;
 	private int sceneY;
-	private int tileHeight;
 	private int haPrice;
 	private long gePrice;
 	private int offset;

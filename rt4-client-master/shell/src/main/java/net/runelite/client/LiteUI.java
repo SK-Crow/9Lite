@@ -83,22 +83,10 @@ public final class LiteUI {
 		Rt4ClientAdapter client = new Rt4ClientAdapter();
 		client.startGame();
 		ConfigManager configManager = new ConfigManager();
-		ClientThread clientThread = new ClientThread() {
-			@Override
-			public boolean invokeLater(BooleanSupplier lambda) {
-				return lambda.getAsBoolean();
-			}
-
-			@Override
-			public void invoke(Runnable runnable) {
-				runnable.run();
-			}
-
-			@Override
-			public boolean isClientThread() {
-				return true;
-			}
-		};
+		// Queued work runs from the game tick, and a supplier that returns false is
+		// run again next tick (RuneLite's contract); see Rt4ClientThread.
+		net.runelite.client.rt4.Rt4ClientThread clientThread =
+			new net.runelite.client.rt4.Rt4ClientThread();
 
 		Injector injector = Guice.createInjector(new AbstractModule() {
 			@Override
@@ -130,6 +118,7 @@ public final class LiteUI {
 		// tick, game state changes and stat updates onto it.
 		Rt4EventBridge eventBridge = new Rt4EventBridge(eventBus);
 		eventBridge.setOverlayLayer(overlayLayer);
+		eventBridge.setClientThread(clientThread);
 		eventBridge.install();
 		if (hasArg(args, "--event-log")) {
 			eventBus.register(new EventLogger());
