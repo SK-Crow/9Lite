@@ -32,6 +32,11 @@ public class Chat {
 
 	@OriginalMember(owner = "client!md", name = "a", descriptor = "(IILclient!na;Lclient!na;BLclient!na;)V")
 	public static void add(@OriginalArg(0) int phraseId, @OriginalArg(1) int type, @OriginalArg(2) JagString message, @OriginalArg(3) JagString clan, @OriginalArg(5) JagString name) {
+		// 9Lite: a chat filter can drop the line before it reaches the chat box.
+		if (LiteHooks.suppressChat(type, name == null ? null : name.toString(),
+			message == null ? "" : message.toString())) {
+			return;
+		}
 		for (@Pc(14) int i = 99; i > 0; i--) {
 			types[i] = types[i - 1];
 			names[i] = names[i - 1];

@@ -561,9 +561,9 @@ The panel's own overall icon is drawn in code by `SkillIcons.getOverall()`; the
 copy of RuneLite's `skill_icons/overall.png` in this tree (below) is used for
 the plugin's sidebar button and list row, not by the panel.
 
-### RuneLite sidebar icons (2 files, 2026-11-30)
+### RuneLite sidebar icons (4 files, 2026-11-30 and 2026-12-01)
 
-Two RuneLite-authored images, copied byte-for-byte, so the sidebar buttons are
+Four RuneLite-authored images, copied byte-for-byte, so the sidebar buttons are
 RuneLite's own artwork instead of lookalikes:
 
 * `shell/src/main/resources/skill_icons/overall.png` (23x22, 20 colours) - the
@@ -571,9 +571,18 @@ RuneLite's own artwork instead of lookalikes:
   `@PluginDescriptor(icon = "/skill_icons/overall.png")`.
 * `shell/src/main/resources/net/runelite/client/plugins/config/config_icon.png`
   (16x15, 115 colours) - the Configuration gear, loaded by `LiteIcons.CONFIG`.
+* `shell/src/main/resources/net/runelite/client/plugins/notes/notes_icon.png`
+  (20x17) - the Notes panel's pen-and-paper, named by
+  `@PluginDescriptor(icon = "/net/runelite/client/plugins/notes/notes_icon.png")`
+  on the 9Lite notes plugin.
+* `shell/src/main/resources/net/runelite/client/plugins/loottracker/panel_icon.png`
+  (20x20, 41 colours) - the Loot Tracker's coin pile, named by
+  `@PluginDescriptor(icon = "/net/runelite/client/plugins/loottracker/panel_icon.png")`
+  on the 9Lite loot tracker. RuneLite ships no `timetracking` panel icon in this
+  checkout, so the Farming panel keeps the drawn plug.
 
-Both are RuneLite's own drawings under the BSD-2-Clause licence recorded at the
-top of this file; neither is Jagex art. No skill sprite PNGs are copied: the
+All are RuneLite's own drawings under the BSD-2-Clause licence recorded at the
+top of this file; none is Jagex art. No skill sprite PNGs are copied: the
 28 `skill_icons/*.png` skill sprites stay out of the tree, and
 `plugins/xptracker/SkillIcons` keeps reading those from the game's own sprite
 cache at runtime.

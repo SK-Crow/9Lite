@@ -24,9 +24,9 @@ final class LootRecord {
 		this.items = Collections.unmodifiableMap(new LinkedHashMap<>(items));
 		int value = 0;
 		for (Map.Entry<Integer, Integer> entry : this.items.entrySet()) {
-			// The ground items plugin prices by high alchemy when no market table
-			// is shipped, and ItemPrices owns that rule for both plugins.
-			value += ItemPrices.highAlchemy(entry.getKey()) * entry.getValue();
+			// The market price when the shipped table knows the item, else its
+			// alchemy value; `ItemPrices.value` owns that rule.
+			value += ItemPrices.value(entry.getKey()) * entry.getValue();
 		}
 		this.totalValue = value;
 	}

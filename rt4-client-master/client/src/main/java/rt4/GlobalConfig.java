@@ -43,10 +43,57 @@ public class GlobalConfig {
 	public static boolean USE_ISAAC = false;
 	//endregion
 
-	// default distance is 28
+	// default distance is 28.
+	//
+	// 9Lite: the draw distance is the far plane the HD renderer projects with,
+	// and the distance the fog fades out at. The scene itself is always 104 x 104
+	// tiles (13 chunks a side, what the server sends), so 52 tiles is the most
+	// that exists in front of the player - wider values only matter for the
+	// corners, which are up to 73 tiles away. The GPU plugin sets both of these.
 	public static int TILE_DISTANCE = 56;
 	public static int VIEW_DISTANCE = TILE_DISTANCE * 128;
 	public static float VIEW_FADE_DISTANCE = ((float) TILE_DISTANCE / 28.0f) * 256.0f;
+
+	//region Draw distance and fog (9Lite GPU plugin)
+	/**
+	 * 9Lite: the culling radius the scene is built with. The vanilla client culls
+	 * at the draw distance (56 by default), which is narrower than the 104 x 104
+	 * scene it has loaded, so the corners of the loaded scene were never drawn.
+	 * 75 tiles covers the whole of it from the middle. Set from the GPU plugin and
+	 * read when the scene loads, because the visibility grid is sized then.
+	 */
+	public static int SCENE_RADIUS = 75;
+	/**
+	 * 9Lite: true when the GPU plugin's extended draw distance is on. The scene is
+	 * then culled at {@link #SCENE_RADIUS} instead of at the draw distance.
+	 */
+	public static boolean EXTENDED_SCENE = true;
+	/**
+	 * 9Lite: force the fog off, whatever the in-game brightness and fog option
+	 * say. The fog is what hides the edge of the loaded scene; with it off the
+	 * whole 104 x 104 scene is drawn at full colour.
+	 */
+	public static boolean FOG_DISABLED = false;
+
+	/**
+	 * 9Lite: sets the draw distance in tiles. The far plane and the fog range are
+	 * derived from it, so this also has to refresh the fog that was already
+	 * uploaded to the driver.
+	 */
+	public static void setDrawDistance(int tiles) {
+		TILE_DISTANCE = Math.max(25, Math.min(90, tiles));
+		VIEW_DISTANCE = TILE_DISTANCE * 128;
+		VIEW_FADE_DISTANCE = ((float) TILE_DISTANCE / 28.0f) * 256.0f;
+	}
+
+	/** The culling radius the next scene load should use. */
+	public static int sceneRadius() {
+		if (!GlRenderer.enabled) {
+			return 25;
+		}
+		return EXTENDED_SCENE ? Math.max(SCENE_RADIUS, TILE_DISTANCE) : TILE_DISTANCE;
+	}
+	//endregion
 
 	public static boolean USE_SHIFT_CLICK = true;
 	public static boolean USE_TWEENING = true;

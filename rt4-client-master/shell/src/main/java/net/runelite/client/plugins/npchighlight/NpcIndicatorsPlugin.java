@@ -3,17 +3,23 @@
  *
  * RuneLite's NpcIndicatorsPlugin is the behavioural reference: a list of NPC
  * names from the config is matched against the NPCs in the scene (wildcards
- * allowed), and every match gets a tinted tile and, optionally, its name above
- * it. RuneLite draws a model hull and an outline on the GPU; this client has no
- * model-outline hook yet, so the tile fill, tile border and the name above the
- * NPC are what it draws, through the same overlay layer and client projection as
- * the other 9Lite overlays.
+ * allowed), and every match gets a model hull, a tinted tile and, optionally,
+ * its name above it, all through the same overlay layer and client projection as
+ * the other 9Lite overlays. RuneLite's respawn timer is here too: the client
+ * hands over the NPC spawns and despawns, and {@link NpcRespawns} turns them
+ * into a countdown on the tile the NPC died on.
  */
 package net.runelite.client.plugins.npchighlight;
 
 import java.awt.Color;
 import java.util.List;
+import net.runelite.api.GameState;
+import net.runelite.api.NPC;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -45,6 +51,7 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+	private final NpcRespawns respawns = new NpcRespawns();
 
 	public NpcIndicatorsPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
 	{
@@ -58,6 +65,7 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 		overlayLayer.addPainter(this);
 		overlayLayer.addMinimapPainter(this);
 		overlayLayer.addHullConsumer(this);
+		respawns.settle();
 	}
 
 	@Override
@@ -66,6 +74,17 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 		overlayLayer.removePainter(this);
 		overlayLayer.removeMinimapPainter(this);
 		overlayLayer.removeHullConsumer(this);
+		respawns.clear();
+	}
+
+	/**
+	 * RuneLite puts NPC highlights above ground item labels, so a respawn
+	 * countdown on a tile with drops on it stays readable.
+	 */
+	@Override
+	public int paintOrder()
+	{
+		return 1;
 	}
 
 	@Override
@@ -126,6 +145,71 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 				}
 			}
 		}
+
+		if (config.showRespawnTimer())
+		{
+			respawns.paint(graphics, color, fill, borderWidth);
+		}
+	}
+
+	/**
+	 * RuneLite's respawn timer, first half: a despawn inside the server's render
+	 * distance is held until the next tick, because a scene or region rebuild
+	 * despawns and respawns the same NPC immediately.
+	 */
+	@Subscribe
+	public void onNpcDespawned(NpcDespawned event)
+	{
+		if (PlayerList.self == null || !timersOn())
+		{
+			return;
+		}
+		final NPC npc = event.getNpc();
+		if (NameList.matchesAny(NameList.parse(config().getNpcToHighlight()), npc.getName()))
+		{
+			respawns.despawned(npc, PlayerList.self.xFine >> 7, PlayerList.self.yFine >> 7);
+		}
+	}
+
+	/** The respawn half: an NPC that comes back ends its countdown and teaches its time. */
+	@Subscribe
+	public void onNpcSpawned(NpcSpawned event)
+	{
+		if (!timersOn())
+		{
+			return;
+		}
+		respawns.spawned(event.getNpc());
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (PlayerList.self == null)
+		{
+			return;
+		}
+		respawns.tick(PlayerList.self.xFine >> 7, PlayerList.self.yFine >> 7);
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		respawns.settle();
+		if (event.getGameState() == GameState.LOGIN_SCREEN || event.getGameState() == GameState.HOPPING)
+		{
+			respawns.clear();
+		}
+	}
+
+	private NpcIndicatorsConfig config()
+	{
+		return configManager.getConfig(NpcIndicatorsConfig.class);
+	}
+
+	private boolean timersOn()
+	{
+		return config().showRespawnTimer();
 	}
 	/**
 	 * RuneLite's NPC minimap names: the name of every highlighted NPC above its

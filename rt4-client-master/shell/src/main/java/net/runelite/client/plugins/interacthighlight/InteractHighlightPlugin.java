@@ -22,9 +22,9 @@
  *   finishes, so the highlight is kept for a few seconds and replaced by the
  *   next click. Both differences are recorded in docs/PROGRESS.md.
  *
- * Players are not highlighted: the client's player action codes do not say which
- * player an entry belongs to, so two players could not be told apart. See
- * InteractHighlightConfig.
+ * Players use the same trick as NPCs: the client's menu says only that the
+ * cursor is over a player, and the hull under the cursor says which one. The
+ * player's own body is skipped, as RuneLite skips it.
  */
 package net.runelite.client.plugins.interacthighlight;
 
@@ -63,7 +63,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 
 	/** What a menu entry or the cursor is over. */
 	private enum Kind {
-		NPC, OBJECT, ITEM
+		NPC, PLAYER, OBJECT, ITEM
 	}
 
 	private final ConfigManager configManager;
@@ -79,6 +79,12 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 	 * model; the client hands over the hull of the body it drew this frame.
 	 */
 	private Object clickedNpc;
+
+	/**
+	 * The player whose model was under the cursor when it was clicked, for the
+	 * same reason as {@link #clickedNpc}.
+	 */
+	private Object clickedPlayer;
 
 	private Kind clickedKind;
 	private int clickedX = -1;
@@ -102,6 +108,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		overlayLayer.removeHullConsumer(this);
 		clickedKind = null;
 		clickedNpc = null;
+		clickedPlayer = null;
 		hoverX = -1;
 	}
 
@@ -125,6 +132,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		clickedY = hoverY;
 		clickedAt = System.currentTimeMillis();
 		clickedNpc = kind == Kind.NPC ? npcUnderCursor() : null;
+		clickedPlayer = kind == Kind.PLAYER ? playerUnderCursor() : null;
 	}
 
 	@Override
@@ -151,15 +159,24 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 				graphics.drawPolygon(overlayLayer.hullFor(npc), hoverColor(config, Kind.NPC));
 			}
 		}
+		if (hovered == Kind.PLAYER && showHover(config, Kind.PLAYER)) {
+			for (rt4.Player player : hoveredPlayers()) {
+				graphics.drawPolygon(overlayLayer.hullFor(player), hoverColor(config, Kind.PLAYER));
+			}
+		}
 
 		if (clickedKind != null && System.currentTimeMillis() - clickedAt > INTERACT_LIFETIME) {
 			clickedKind = null;
 			clickedNpc = null;
+			clickedPlayer = null;
 		}
 		if (clickedKind != null && clickedX >= 0 && showInteract(config, clickedKind)) {
 			graphics.drawTile(clickedX, clickedY, interactColor(config, clickedKind), config.borderWidth(), NO_FILL);
 			if (clickedNpc != null) {
 				graphics.drawPolygon(overlayLayer.hullFor(clickedNpc), interactColor(config, Kind.NPC));
+			}
+			if (clickedPlayer != null) {
+				graphics.drawPolygon(overlayLayer.hullFor(clickedPlayer), interactColor(config, Kind.PLAYER));
 			}
 		}
 	}
@@ -182,6 +199,33 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 	/** The one NPC under the cursor when it was clicked, if there is one. */
 	private Object npcUnderCursor() {
 		final java.util.List<rt4.Npc> hit = hoveredNpcs();
+		return hit.isEmpty() ? null : hit.get(0);
+	}
+
+	/**
+	 * Every player whose model hull contains the cursor, the player's own body
+	 * excepted - RuneLite does not outline you either.
+	 */
+	private java.util.List<rt4.Player> hoveredPlayers() {
+		final java.util.List<rt4.Player> hit = new java.util.ArrayList<>(1);
+		final OverlayGraphics graphics = overlayLayer.getGraphics();
+		final int mouseX = graphics.getMouseX();
+		final int mouseY = graphics.getMouseY();
+		for (rt4.Player player : PlayerList.players) {
+			if (player == null || player == PlayerList.self) {
+				continue;
+			}
+			final int[] hull = overlayLayer.hullFor(player);
+			if (hull != null && contains(hull, mouseX, mouseY)) {
+				hit.add(player);
+			}
+		}
+		return hit;
+	}
+
+	/** The one player under the cursor when it was clicked, if there is one. */
+	private Object playerUnderCursor() {
+		final java.util.List<rt4.Player> hit = hoveredPlayers();
 		return hit.isEmpty() ? null : hit.get(0);
 	}
 
@@ -222,6 +266,12 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 			case MiniMenu.NPC_ACTION_5:
 			case MiniMenu.NPC_EXAMINE:
 				return Kind.NPC;
+			case MiniMenu.PLAYER_ACTION_1:
+			case MiniMenu.PLAYER_FOLLOW_ACTION:
+			case MiniMenu.PLAYER_ACTION_TRADE:
+			case MiniMenu.PLAYER_REQ_ASSIST_ACTION:
+			case MiniMenu.PLAYER_ACTION_5:
+				return Kind.PLAYER;
 			case MiniMenu.LOC_ACTION_1:
 			case MiniMenu.LOC_ACTION_2:
 			case MiniMenu.LOC_ACTION_3:
@@ -250,6 +300,12 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 			case NPC_FIFTH_OPTION:
 			case EXAMINE_NPC:
 				return Kind.NPC;
+			case PLAYER_FIRST_OPTION:
+			case PLAYER_SECOND_OPTION:
+			case PLAYER_THIRD_OPTION:
+			case PLAYER_FOURTH_OPTION:
+			case PLAYER_FIFTH_OPTION:
+				return Kind.PLAYER;
 			case GAME_OBJECT_FIRST_OPTION:
 			case GAME_OBJECT_SECOND_OPTION:
 			case GAME_OBJECT_THIRD_OPTION:
@@ -273,6 +329,8 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		switch (kind) {
 			case NPC:
 				return config.npcShowHover();
+			case PLAYER:
+				return config.playerShowHover();
 			case OBJECT:
 				return config.objectShowHover();
 			default:
@@ -284,6 +342,8 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		switch (kind) {
 			case NPC:
 				return config.npcShowInteract();
+			case PLAYER:
+				return config.playerShowInteract();
 			case OBJECT:
 				return config.objectShowInteract();
 			default:
@@ -295,6 +355,8 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		switch (kind) {
 			case NPC:
 				return config.npcHoverHighlightColor();
+			case PLAYER:
+				return config.playerHoverHighlightColor();
 			case OBJECT:
 				return config.objectHoverHighlightColor();
 			default:
@@ -306,6 +368,8 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		switch (kind) {
 			case NPC:
 				return config.npcInteractHighlightColor();
+			case PLAYER:
+				return config.playerInteractHighlightColor();
 			case OBJECT:
 				return config.objectInteractHighlightColor();
 			default:

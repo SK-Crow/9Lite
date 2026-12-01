@@ -30,6 +30,14 @@ public final class LiteHooks {
 		default void menuOptionClicked(int index) {
 		}
 
+		/**
+		 * Called before a chat message is added to the chat history. Returning
+		 * true drops the message, which is how a chat filter hides a line.
+		 */
+		default boolean suppressChat(int type, String name, String message) {
+			return false;
+		}
+
 		/** Called when a chat message is added to the chat history. */
 		default void chatMessage(int type, String name, String message, String sender) {
 		}
@@ -143,6 +151,11 @@ public final class LiteHooks {
 		if (current != null) {
 			current.menuOptionClicked(index);
 		}
+	}
+
+	public static boolean suppressChat(int type, String name, String message) {
+		Listener current = listener;
+		return current != null && current.suppressChat(type, name, message);
 	}
 
 	public static void chatMessage(int type, String name, String message, String sender) {

@@ -34,7 +34,8 @@ import rt4.PlayerList;
 	name = "Loot Tracker",
 	description = "Records the items you pick up, with their values.",
 	configName = "loottracker",
-	tags = {"loot", "drops", "value"}
+	tags = {"loot", "drops", "value"},
+	icon = "/net/runelite/client/plugins/loottracker/panel_icon.png"
 )
 public final class LootTrackerPlugin extends Plugin {
 	/** {@code -D9lite.debugLoot=true} prints every snapshot, match and record. */

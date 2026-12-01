@@ -994,7 +994,7 @@ public class LoginManager {
 				}
 			}
 		}
-		SceneGraph.init(GlRenderer.enabled ? GlobalConfig.TILE_DISTANCE : 25, hasUnderWaterMap);
+		SceneGraph.init(GlobalConfig.sceneRadius(), hasUnderWaterMap);
 		for (i = 0; i < 4; i++) {
 			PathFinder.collisionMaps[i].clear();
 		}

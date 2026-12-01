@@ -34,4 +34,26 @@ public interface GraphicsConfig extends Config {
 	default boolean resizableSd() {
 		return false;
 	}
+
+	/**
+	 * The draw distance, in tiles. 52 tiles is how far the loaded scene reaches
+	 * straight ahead from the middle of the scene; the corners reach 73. Values
+	 * above 52 only stop the corners being clipped, they cannot draw terrain the
+	 * server never sent.
+	 */
+	@Range(min = 25, max = 90)
+	@ConfigItem(keyName = "drawDistance", name = "Draw distance", description = "How far the HD renderer draws, in tiles. The scene is 104 x 104 tiles, so 52 is the straight-ahead limit and 73 covers the corners. Applied immediately in HD.", position = 5)
+	default int drawDistance() {
+		return 75;
+	}
+
+	@ConfigItem(keyName = "extendedScene", name = "Extended draw distance", description = "Cull the scene at the draw distance instead of at 52 tiles, so the whole 104 x 104 scene is drawn. Takes effect when the scene next loads.", position = 6)
+	default boolean extendedScene() {
+		return true;
+	}
+
+	@ConfigItem(keyName = "removeFog", name = "Remove fog", description = "Force the fog off, including the region atmosphere the game applies. Without fog the far edge of the loaded scene is visible as the sky.", position = 7)
+	default boolean removeFog() {
+		return true;
+	}
 }

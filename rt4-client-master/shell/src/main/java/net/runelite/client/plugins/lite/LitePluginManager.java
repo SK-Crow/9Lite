@@ -49,11 +49,21 @@ public final class LitePluginManager {
 		this.eventBus = eventBus;
 		this.keyManager = new KeyManager(null, eventBus);
 
+		// The GPU settings own the world itself - draw distance, fog and the
+		// renderer switches - so they come first in the list.
+		GraphicsPlugin graphicsPlugin = new GraphicsPlugin(configManager);
+		add(graphicsPlugin, graphicsPlugin::startUp, graphicsPlugin::shutDown, GraphicsConfig.class, null);
+
 		CameraPlugin cameraPlugin = new CameraPlugin(configManager);
 		add(cameraPlugin, cameraPlugin::startUp, cameraPlugin::shutDown, CameraConfig.class, null);
 
-		GraphicsPlugin graphicsPlugin = new GraphicsPlugin(configManager);
-		add(graphicsPlugin, graphicsPlugin::startUp, graphicsPlugin::shutDown, GraphicsConfig.class, null);
+		// WASD walking goes in before Key Remapping: both want W/A/S/D, and the
+		// player's feet are the more useful owner while this plugin is on (the
+		// camera keeps the arrow keys, the wheel and the middle button).
+		net.runelite.client.plugins.movement.MovementPlugin movementPlugin =
+			new net.runelite.client.plugins.movement.MovementPlugin(keyManager, configManager);
+		add(movementPlugin, movementPlugin::startUp, movementPlugin::shutDown,
+			net.runelite.client.plugins.movement.MovementConfig.class, null);
 
 		KeyRemappingPlugin keyRemappingPlugin = new KeyRemappingPlugin(keyManager, configManager);
 		add(keyRemappingPlugin, keyRemappingPlugin::startUp, keyRemappingPlugin::shutDown,
@@ -90,6 +100,29 @@ public final class LitePluginManager {
 		add(playerIndicatorsPlugin, playerIndicatorsPlugin::startUp, playerIndicatorsPlugin::shutDown,
 			net.runelite.client.plugins.playerindicators.PlayerIndicatorsConfig.class, null);
 
+		net.runelite.client.plugins.notes.NotesPlugin notesPlugin =
+			new net.runelite.client.plugins.notes.NotesPlugin(configManager);
+		add(notesPlugin, notesPlugin::startUp, notesPlugin::shutDown,
+			net.runelite.client.plugins.notes.NotesConfig.class, notesPlugin.getPanel());
+
+		net.runelite.client.plugins.idlenotifier.IdleNotifierPlugin idleNotifierPlugin =
+			new net.runelite.client.plugins.idlenotifier.IdleNotifierPlugin(configManager, eventBus);
+		add(idleNotifierPlugin, idleNotifierPlugin::startUp, idleNotifierPlugin::shutDown,
+			net.runelite.client.plugins.idlenotifier.IdleNotifierConfig.class, null);
+
+		net.runelite.client.plugins.boosts.BoostsPlugin boostsPlugin =
+			new net.runelite.client.plugins.boosts.BoostsPlugin(configManager, overlayLayer);
+		add(boostsPlugin, boostsPlugin::startUp, boostsPlugin::shutDown,
+			net.runelite.client.plugins.boosts.BoostsConfig.class, null);
+
+		net.runelite.client.plugins.farming.FarmingPlugin farmingPlugin =
+			new net.runelite.client.plugins.farming.FarmingPlugin(configManager);
+		// Its list is rebuilt on its own timer, so the refresh a settings change
+		// asks for is just another rebuild.
+		add(farmingPlugin, farmingPlugin::startUp, farmingPlugin::shutDown,
+			farmingPlugin.getPanel()::refresh, net.runelite.client.plugins.farming.FarmingConfig.class,
+			farmingPlugin.getPanel());
+
 		net.runelite.client.plugins.fishing.FishingPlugin fishingPlugin =
 			new net.runelite.client.plugins.fishing.FishingPlugin(configManager, overlayLayer);
 		add(fishingPlugin, fishingPlugin::startUp, fishingPlugin::shutDown,
@@ -117,6 +150,41 @@ public final class LitePluginManager {
 		// restart would only register the painter again.
 		add(groundMarkerPlugin, groundMarkerPlugin::startUp, groundMarkerPlugin::shutDown, () -> {},
 			net.runelite.client.plugins.groundmarkers.GroundMarkerConfig.class, null);
+
+		net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin menuEntrySwapperPlugin =
+			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(configManager);
+		add(menuEntrySwapperPlugin, menuEntrySwapperPlugin::startUp, menuEntrySwapperPlugin::shutDown,
+			net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class, null);
+
+		net.runelite.client.plugins.chatfilter.ChatFilterPlugin chatFilterPlugin =
+			new net.runelite.client.plugins.chatfilter.ChatFilterPlugin(configManager);
+		add(chatFilterPlugin, chatFilterPlugin::startUp, chatFilterPlugin::shutDown,
+			net.runelite.client.plugins.chatfilter.ChatFilterConfig.class, null);
+
+		net.runelite.client.plugins.chatnotifications.ChatNotificationsPlugin chatNotificationsPlugin =
+			new net.runelite.client.plugins.chatnotifications.ChatNotificationsPlugin(configManager, eventBus);
+		add(chatNotificationsPlugin, chatNotificationsPlugin::startUp, chatNotificationsPlugin::shutDown,
+			net.runelite.client.plugins.chatnotifications.ChatNotificationsConfig.class, null);
+
+		net.runelite.client.plugins.statusbars.StatusBarsPlugin statusBarsPlugin =
+			new net.runelite.client.plugins.statusbars.StatusBarsPlugin(configManager, overlayLayer);
+		add(statusBarsPlugin, statusBarsPlugin::startUp, statusBarsPlugin::shutDown,
+			net.runelite.client.plugins.statusbars.StatusBarsConfig.class, null);
+
+		net.runelite.client.plugins.logouttimer.LogoutTimerPlugin logoutTimerPlugin =
+			new net.runelite.client.plugins.logouttimer.LogoutTimerPlugin(configManager, overlayLayer);
+		add(logoutTimerPlugin, logoutTimerPlugin::startUp, logoutTimerPlugin::shutDown,
+			net.runelite.client.plugins.logouttimer.LogoutTimerConfig.class, null);
+
+		net.runelite.client.plugins.screenshot.ScreenshotPlugin screenshotPlugin =
+			new net.runelite.client.plugins.screenshot.ScreenshotPlugin(configManager, keyManager);
+		add(screenshotPlugin, screenshotPlugin::startUp, screenshotPlugin::shutDown,
+			net.runelite.client.plugins.screenshot.ScreenshotConfig.class, null);
+
+		net.runelite.client.plugins.combatlevel.CombatLevelPlugin combatLevelPlugin =
+			new net.runelite.client.plugins.combatlevel.CombatLevelPlugin(configManager, overlayLayer);
+		add(combatLevelPlugin, combatLevelPlugin::startUp, combatLevelPlugin::shutDown,
+			net.runelite.client.plugins.combatlevel.CombatLevelConfig.class, null);
 
 		XpTrackerPlugin xpTrackerPlugin = new XpTrackerPlugin(new Rt4XpSource(), configManager);
 		// Its settings are read as the panel draws, so a settings change only

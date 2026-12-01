@@ -198,6 +198,12 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	}
 
 	@Override
+	public boolean suppressChat(int type, String name, String message) {
+		return net.runelite.client.plugins.lite.LiteChatFilters.suppress(type,
+			name == null ? "" : name, message == null ? "" : message);
+	}
+
+	@Override
 	public void chatMessage(int type, String name, String message, String sender) {
 		final Rt4MessageNode node = new Rt4MessageNode(ChatMessageType.of(type), name, sender, message,
 			(int) (System.currentTimeMillis() / 1000L));
@@ -415,9 +421,8 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 
 	/**
 	 * Maps RT4's action codes onto RuneLite's menu actions. RT4 names the codes
-	 * it handles, so the NPC, object, ground item and component ops map cleanly;
-	 * the player ops and a few legacy codes stay UNKNOWN until something needs
-	 * them.
+	 * it handles, so the NPC, object, ground item, player and component ops map
+	 * cleanly; a few legacy codes stay UNKNOWN until something needs them.
 	 */
 	static MenuAction menuAction(int code) {
 		switch (code) {
@@ -445,6 +450,16 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				return MenuAction.GAME_OBJECT_FOURTH_OPTION;
 			case MiniMenu.LOC_ACTION_5:
 				return MenuAction.GAME_OBJECT_FIFTH_OPTION;
+			case MiniMenu.PLAYER_ACTION_1:
+				return MenuAction.PLAYER_FIRST_OPTION;
+			case MiniMenu.PLAYER_FOLLOW_ACTION:
+				return MenuAction.PLAYER_SECOND_OPTION;
+			case MiniMenu.PLAYER_ACTION_TRADE:
+				return MenuAction.PLAYER_THIRD_OPTION;
+			case MiniMenu.PLAYER_REQ_ASSIST_ACTION:
+				return MenuAction.PLAYER_FOURTH_OPTION;
+			case MiniMenu.PLAYER_ACTION_5:
+				return MenuAction.PLAYER_FIFTH_OPTION;
 			case MiniMenu.LOC_ACTION_EXAMINE:
 				return MenuAction.EXAMINE_OBJECT;
 			case MiniMenu.OBJSTACK_ACTION_1:

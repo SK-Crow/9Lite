@@ -50,6 +50,17 @@ public final class ItemPrices {
 	}
 
 	/**
+	 * What an item is worth when it is recorded as loot: the market price when
+	 * the table knows the item, otherwise the high-alchemy value. That is the
+	 * order RuneLite's own loot tracker uses - the Grand Exchange price, with
+	 * the item's alchemy value only when there is no market for it.
+	 */
+	public static int value(int itemId) {
+		final int price = price(itemId);
+		return price > 0 ? price : highAlchemy(itemId);
+	}
+
+	/**
 	 * The high-alchemy value: 60% of the shop value, rounded half up. That is the
 	 * rule 2009scape applies ({@code ItemDefinition.getAlchemyValue(true)}); this
 	 * era's cache has no separate alchemy field.

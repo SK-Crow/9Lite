@@ -128,6 +128,17 @@ public final class FogManager {
 		gl.glLightfv(GL2.GL_LIGHT1, GL2.GL_DIFFUSE, light1Params, 0);
 	}
 
+	/**
+	 * 9Lite: forgets the fog parameters that were last uploaded, so the next
+	 * {@link #setFogParams} call rewrites them. The GPU plugin calls this after a
+	 * draw distance change; without it the driver keeps the old fog range until
+	 * the player walks into a region with different atmosphere.
+	 */
+	public static void invalidateFog() {
+		fogColorRGB = -1;
+		fogOffset = -1;
+	}
+
 	@OriginalMember(owner = "client!mk", name = "a", descriptor = "(II)V")
 	public static void setFogParams(@OriginalArg(0) int color, @OriginalArg(1) int offset) {
 		if (fogColorRGB == color && fogOffset == offset) {

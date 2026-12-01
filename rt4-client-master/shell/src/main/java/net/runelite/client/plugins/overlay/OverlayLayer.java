@@ -3,7 +3,10 @@
  */
 package net.runelite.client.plugins.overlay;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
@@ -168,7 +171,9 @@ public final class OverlayLayer {
 		if (clipped) {
 			graphics.setGameViewClip();
 		}
-		for (OverlayPainter painter : painters) {
+		final List<OverlayPainter> ordered = new ArrayList<>(painters);
+		ordered.sort(Comparator.comparingInt(OverlayPainter::paintOrder));
+		for (OverlayPainter painter : ordered) {
 			if (failed.contains(painter)) {
 				continue;
 			}

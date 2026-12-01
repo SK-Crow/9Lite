@@ -6,15 +6,15 @@
  * "Show on interact" and a colour for each state, plus a border width. The
  * keys, names, positions and default colours are RuneLite's.
  *
- * Two of its options are not offered here, because nothing in this client can
- * drive them (see docs/PROGRESS.md):
+ * One of its options is not offered here, because nothing in this client can
+ * drive it (see docs/PROGRESS.md):
  *
- * - The Players section: RuneLite outlines a hovered or clicked player. This
- *   client's menu does not say which player an entry belongs to (its player
- *   action codes are not mapped in the shell's bridge), and no event reports the
- *   clicked player, so a player highlight could not tell two players apart.
  * - "Outline feather": it fades a model outline near its edges. These overlays
  *   outline a tile with drawn lines, where a feather has no meaning.
+ *
+ * The Players section is offered: RuneLite outlines a hovered or clicked player,
+ * and the hull under the cursor says which player that is, exactly as it does
+ * for NPCs.
  */
 package net.runelite.client.plugins.interacthighlight;
 
@@ -89,9 +89,66 @@ public interface InteractHighlightConfig extends Config
 	}
 
 	@ConfigSection(
+		name = "Players",
+		description = "Settings for player highlight.",
+		position = 1
+	)
+	String playerSection = "playerSection";
+
+	@ConfigItem(
+		keyName = "playerShowHover",
+		name = "Show on hover",
+		description = "Outline players when hovered.",
+		position = 1,
+		section = playerSection
+	)
+	default boolean playerShowHover()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "playerShowInteract",
+		name = "Show on interact",
+		description = "Outline players when interacted.",
+		position = 2,
+		section = playerSection
+	)
+	default boolean playerShowInteract()
+	{
+		return true;
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "playerHoverHighlightColor",
+		name = "Player hover",
+		description = "The color of the hover outline for players.",
+		position = 4,
+		section = playerSection
+	)
+	default Color playerHoverHighlightColor()
+	{
+		return new Color(0x9000FFFF, true);
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "playerInteractHighlightColor",
+		name = "Player interact",
+		description = "The color of the target outline for players.",
+		position = 6,
+		section = playerSection
+	)
+	default Color playerInteractHighlightColor()
+	{
+		return new Color(0x90FF0000, true);
+	}
+
+	@ConfigSection(
 		name = "Objects",
 		description = "Settings for object highlight.",
-		position = 1
+		position = 2
 	)
 	String objectSection = "objectSection";
 
@@ -148,7 +205,7 @@ public interface InteractHighlightConfig extends Config
 	@ConfigSection(
 		name = "Items",
 		description = "Settings for item highlight.",
-		position = 2
+		position = 3
 	)
 	String itemSection = "itemSection";
 

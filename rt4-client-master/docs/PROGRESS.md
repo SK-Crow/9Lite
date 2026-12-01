@@ -5113,3 +5113,609 @@ The NPC respawn timer is the last unbuilt piece of the NPC indicators. Stage 4
 (WASD, farming tracker, quest helper) still needs source or data that is not in
 this checkout.
 
+## Step 70: NPC respawn timers (2026-12-01)
+
+### Done
+
+* RuneLite's **Show respawn timer** is in the NPC indicators with its own key,
+  name, description and default (`showRespawnTimer`, off).
+* `plugins/npchighlight/NpcRespawns.java` turns the client's NPC events into a
+  countdown on the tile a tagged NPC died on. RuneLite knows the respawn time
+  from the client and ties a respawn to a death by the NPC's index; this client
+  has neither, so the tracker uses what it can see:
+  * A despawn inside 15 tiles of the player is a **candidate**. 2009scape only
+    renders NPCs within 15 tiles (`MapDistance.RENDERING`), so anything further
+    out is leaving the scene.
+  * The candidate waits one game tick. If the NPC is back by then it was a map
+    or region rebuild, not a death.
+  * A confirmed death draws its tile in the highlight colour and its remaining
+    time in white: RuneLite's `#0.0` countdown once the NPC's own respawn time
+    has been seen, and an `Ns` count-up until then.
+  * The respawn ends the countdown and stores how long it took **per NPC id**, so
+    every later death of that NPC counts down straight away.
+* Guards against false deaths: the tracker wipes itself when the scene origin
+  moves, when the player jumps more than 8 tiles between ticks (a teleport drops
+  every NPC around them), and for three ticks after login or a game-state change
+  (the login scene pushes a batch of NPCs out and a fresh batch in).
+* `OverlayPainter` gained `paintOrder()` (0 before 1) and the NPC indicators
+  paint last, so a countdown on a tile with drops on it is not hidden behind the
+  ground item labels - RuneLite draws NPC highlights above them too.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| Death starts a timer | Kill (`::1hit`) a tagged cow at three tiles: its tile is outlined and a white `2.2` counts down from the learned respawn time (`docs/screenshots/npc_respawn_timer.png`) |
+| First death counts up | A tagged cow whose id had no measured cycle drew `3s`, `16s`, `22s` as the seconds passed |
+| Countdown after a cycle | Once the cow had respawned and died again the same tile counted down (`4.4`, `2.2`) instead of up |
+| Respawn clears it | The tile and its number disappear when the cow comes back |
+| Untagged NPCs | Killing a dairy cow (id 1767) - not on the name list - drew nothing |
+| Login | No timers after logging in (an earlier build drew two from the login scene) |
+| Teleport | After the jump guard, `::tele` no longer leaves count-ups behind (an earlier build drew `18s` and `32` where NPCs had been dropped by the teleport) |
+| Paint order | With ground item labels on the same tile the countdown is still readable (`npc_respawn_timer.png`) |
+
+### Notes and limits
+
+* The pet filter is the one NPC indicator option still not offered: RuneLite asks
+  the NPC definition whether it is a follower, and the 2009 cache this client
+  reads carries no such flag (`NpcType` has no equivalent of `isFollower`), so a
+  pet cannot be told from any other NPC.
+* The first death of an NPC id can only count up, because 2009scape sends no
+  respawn time; from the second death on it is a countdown.
+* A tagged NPC that despawns without dying (walking out of the render distance
+  just as it is killed, or an NPC the server removes) can look like a death. The
+  15-tile rule and the one-tick confirmation make that rare, and an unconfirmed
+  count-up expires after five minutes.
+* Hulls for NPCs standing right next to the camera still project very wide, as
+  convex hulls of near-camera vertices do; that is step 68's behaviour, not new.
+
+### Next
+
+Players in the interact highlight (the client's player menu actions are not
+mapped to its kinds) and Stage 4 (WASD, farming tracker, quest helper), which
+still needs source or data that is not in this checkout.
+## Step 71: players in the interact highlight (2026-12-01)
+
+### Done
+
+* The interact highlight's **Players** section, with RuneLite's keys, names,
+  descriptions, section order and default colours (`playerShowHover`,
+  `playerShowInteract`, `playerHoverHighlightColor` cyan,
+  `playerInteractHighlightColor` red). Objects and Items moved down one section
+  to match RuneLite's order.
+* `Rt4EventBridge.menuAction` now maps the client's player action codes, which
+  had stayed `UNKNOWN`: attack (30), follow (31), trade (29), request assist (37)
+  and the fifth option (57) to RuneLite's `PLAYER_FIRST_OPTION` through
+  `PLAYER_FIFTH_OPTION`. Without that a player clicked in the menu was not a
+  player to the shell at all.
+* `InteractHighlightPlugin` treats players like NPCs: the client's menu says the
+  cursor is over a player, and the hull under the cursor says *which* player, as
+  it already did for NPCs. The player's own body is skipped, as RuneLite skips
+  it, and a clicked player is outlined for the same 10 s window as an NPC.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| Hover | With the cursor over another player the menu's default action was a player action and the hover outline drew in the Players section's cyan - a tile outline at the cursor (`docs/screenshots/interact_highlight_player_hover.png`) |
+| Menu | Right-clicking a player lists "Walk here / Lookup / Follow / Trade with / Req Assist / Cancel", all player actions |
+| Interact | Choosing "Follow" from that menu drew the red interact outline on the clicked tile (`docs/screenshots/interact_highlight_player_interact.png`) |
+
+### Notes and limits
+
+* The red **model** outline did not appear on that click: the hull under the
+  cursor did not resolve to the player at that spot, so only the tile was drawn.
+  The click path needs the hull to contain the cursor (that is how this client
+  names the entity), and the hull is the coarse convex hull of step 68 - for a
+  player standing behind the scenery at the edge of the viewport it lands off the
+  body. Same behaviour the NPC side shows close to the camera; not new.
+* Two clients were started to get a controlled second player, but the login
+  screen's username field ignores xdotool's synthesised keys under the bare Xvfb
+  display (no window manager, so no focus follows the second window), so the
+  second account never logged in. The test used the players the local server
+  already had in the world instead.
+* Player hover still has no colour of its own for attack - RuneLite's
+  "NPC attack hover"/"attack" colours are not offered here (the client's menu
+  gives no attack state for NPCs either).
+
+### Next
+
+The hull projection is the thing to look at next: it is what the interact
+highlight uses to name an entity, and at close range or at the edge of the
+viewport it lands beside the model instead of on it.
+## Step 72: WASD movement (2026-12-01)
+
+### Done
+
+* **W, A, S and D walk**, in the direction they point on the screen, so the keys
+  follow the camera as it turns. RuneLite has no core plugin for this - the
+  plugin-hub "WASD Movement" plugin is the behavioural reference, and its source
+  is not in this checkout, so this is 9Lite code written against the client's own
+  walk.
+* `rt4/WalkKeys` (core): the screen direction is turned into a world direction
+  with the renderer's own yaw rotation (the inverse of what `SoftwareModel`
+  applies with the sine and cosine of `Camera.cameraYaw`), the dominant axis is
+  kept unless diagonals are on, and the neighbouring tile is handed to
+  `MiniMenu.setWalkDestination` - the same entry a left-click on a tile uses, so
+  the normal path search and the normal walk packets do the rest. Nothing of its
+  own is sent.
+* `plugins/movement/MovementPlugin` and `MovementConfig` (RuneLite's plugin shell,
+  9Lite config): the listener tracks which movement keys are held, so two keys
+  walk diagonally when **Diagonal movement** is on, and auto-repeat walks on
+  while a key is held. It swallows a key only when a walk actually started, so
+  the login screen, the chat line and dialogs keep theirs.
+* It registers before Key Remapping (both want W/A/S/D). While it is enabled the
+  camera is turned with the arrow keys, the wheel and the middle button, which is
+  what RuneLite's hub plugin does to Key Remapping as well.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| W walks | Three presses of W walked the player away from the camera: the scene scrolled and the compass did not turn, so the camera was not rotating (`docs/screenshots/wasd_walk_before.png`, `..._after.png`) |
+| Camera-relative | With the camera turned about 50 degrees, D still scrolled the view horizontally rather than at the camera's angle, and the compass stayed put - the movement follows the camera, not the world axes |
+| Chat keeps its keys | Enter then "wasd" put `testster12: wasd` in the chat line and the player did not move (`docs/screenshots/wasd_chat_typing.png`); Escape restored the "Press Enter to Chat..." prompt and D walked again |
+| No camera rotation on WASD | Before the guard below was fixed, W turned the camera (Key Remapping's WASD remap); after it, W walks and the camera stays still |
+
+### Notes and limits
+
+* **Bug found while testing:** the first version refused to walk whenever
+  `ChatInput.isFocused()` was true, and that is true while the chat line shows
+  "Press Enter to Chat..." as well as while typing. Every key fell through to
+  Key Remapping, which turned the camera - which looks like walking in a
+  screenshot, and was mistaken for it once here. The guard is now Key
+  Remapping's own test, `isFocused() && !isLocked()`.
+* One step per key event: a held key walks at the operating system's key-repeat
+  rate, not at a steady speed. Holding W on a slow-repeat desktop will feel
+  stuttery compared with clicking.
+* A blocked destination is not special-cased: the path search simply finds no
+  route and the player stands still.
+* Not exercised: **Diagonal movement** (needs two keys held at once, which
+  `xdotool key` does not do), the login screen, and Ctrl/Alt being held.
+* The plugin is off until it is enabled in `liteplugins`; with it on, Key
+  Remapping's WASD-to-camera alias no longer fires.
+
+### Next
+
+What is left of the requested set is the rest of Stage 4: the farming tracker
+(2009scape patch varbits have to be re-derived) and the quest helper (needs a
+quest database that is not in this repo).
+## Step 73: farming tracker, first slice (2026-12-01)
+
+### Done
+
+* A **Farming** overlay: every patch whose varbit says something is planted, with
+  the crop and the time to full growth, drawn as the same top-left panel the
+  woodcutting, mining and fishing sessions use. Ready crops are green, diseased
+  ones red, and with **Show weedy patches** on the weedy and empty patches are
+  listed after the planted ones (capped at 14 lines, so a farm of weeds cannot
+  push a real crop off the panel).
+* The varbit read was the missing piece: `Rt4ClientAdapter.getVarbitValue` was a
+  stub returning 0. It now returns `VarpDomain.getVarbit(id)`, the decode the
+  client already does for its own scripts and for multi-loc/multi-NPC varps.
+* `plugins/farming/FarmingData` is a generated data table, not copied code: 45
+  patches (name, varbit, kind), 69 crops (first state, stages, kind) and the
+  minutes one stage takes per kind, read out of 2009scape's farming source in the
+  read-only server tree (`FarmingPatch.kt`, `Plantable.kt`, `PatchType.kt`). A
+  patch holds `firstState + stage`, so the time left is
+  `(stages - stage) x stageMinutes(kind)`.
+* Flags: 2009scape sets bit `0x80` for diseased and `0x40` for watered **and**
+  dead. Crop state numbers can themselves have those bits set (kwuarm is 68), so
+  the plain reading is tried first and the flags only after it.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| Reading varbits | Standing at the Falador farm, the panel listed the weedy patches by name: Al Kharid cactus, the Ardougne allotments, bush, flower and herb patches, Brimhaven fruit tree, Catherby's allotments and flower patch (`docs/screenshots/farming_tracker.png`) |
+| A crop with a countdown | `::setvarbit 708 6` (a potato at its first state in the south Falador allotment) put "S Falador Allotment NW - Potato seed (40m)" at the top: 4 stages x 10 minutes |
+| Later stage | `::setvarbit 708 9` showed "(10m)", one stage left |
+| Ready | `::setvarbit 708 10` showed "(ready)" in green (`docs/screenshots/farming_tracker_ready.png`) |
+| Diseased | `::setvarbit 708 138` (the ready state with the disease bit) showed "(diseased)" in red |
+
+### Notes and limits
+
+* The patch states in this test were set with the server's `::setvarbit`, not by
+  planting: the mapping and the panel are verified, but a real planting season
+  was not watched, so the countdown is not compared against a natural growth.
+* 2009scape syncs growth to five-minute boundaries, so a stage can arrive up to
+  about four minutes early; the countdown is approximate to that.
+* Watered and dead share a bit, so neither is shown - a dead patch reads as
+  watered, or as its plain state when the crop's numbers have that bit.
+* A watered crop whose own state number has the watered bit set reads as unwatered
+  (kwuarm at 68, for example): the plain reading wins, which keeps the crop
+  right at the cost of the flag.
+* Not ported yet: RuneLite's attunement (it only tracks patches you clicked),
+  compost and protection payments, the check-health state of trees, fruit-tree
+  stumps and chopped states (these show as "State N" when weedy patches are on),
+  and RuneLite's sidebar panel form - the information is drawn in the game view
+  for now.
+
+### Next
+
+The last item in the requested set is the quest helper, which needs a quest
+database that is not in this checkout; the remaining farming pieces above are
+the smaller work.
+## Step 74: farming trees, bushes and their states after growth (2026-12-01)
+
+### Done
+
+* **Trees are checked, not picked.** At its last growing stage a tree, bush, fruit
+  tree, spirit tree, cactus or calquat now reads "(check health)" in green
+  instead of "(ready)" - 2009scape's `checkablePatches` list decides which, and
+  the check is the secateurs stage RuneLite also labels that way.
+* **The states past the last growth stage** are labelled rather than dropped:
+  2009scape puts a tree's choppable state one past its check-health state and the
+  stump one past that, and a chopped fruit tree sits at `firstState + 25`. So a
+  tree reads "(grown)" in green when it can be chopped and "(stump, regrows)"
+  after, and a fruit tree reads "(chopped, regrows)".
+* `FarmingData` grew the two lookups this needs (`checkable(kind)`,
+  `parseGrown(kind, raw)`); the plugin decides the wording. Before this a grown
+  tree showed "ready" and a chopped one vanished from the panel.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Check health | `::setvarbit 701 12` (an oak at its last growing stage in the north Falador tree patch) read "N Falador Tree - Oak sapling (check health)" in green |
+| Grown | `::setvarbit 701 13` read "(grown)" in green |
+| Stump | `::setvarbit 701 14` read "(stump, regrows)" |
+| Chopped fruit tree | `::setvarbit 704 97` (an orange tree at `firstState + 25`) read "Gnome Stronghold Fruit Tree - Orange tree sapling (chopped, regrows)"; both lines fit the panel (`docs/screenshots/farming_tracker_trees.png`) |
+
+### Notes and limits
+
+* Set with the server's `::setvarbit` again: the states and wording are verified,
+  but no tree was grown or chopped in the test.
+* Stumps and chopped fruit trees have no countdown: the regrow time is not in the
+  data read from the server, and 2009scape regrows them on its own five-minute
+  cycle.
+* Bushes, cacti and calquats keep harvesting past the check-health state on a
+  cycle 2009scape models with its own counters; those states are not labelled (a
+  weedy-patches-on build shows them as "state N").
+* Attunement, compost and protection payments are still not ported, and the panel
+  is still in the game view rather than the sidebar.
+
+### Next
+
+The remaining farming pieces above, or the quest helper (which needs a quest
+database this checkout does not have).
+## Step 75: farming moves into a sidebar panel (2026-12-01)
+
+### Done
+
+* **RuneLite's placement.** Farming lives in the sidebar (RuneLite's Time Tracking
+  tab), not in the game view, and 2009scape has no farming overlay to port. The
+  in-game panel is gone; `FarmingPanel` is a `PluginPanel` in the sidebar, and the
+  plugin is now just its owner - it has a navigation button like Loot Tracker and
+  the XP tracker, and appears in the plugin list with them.
+* **Rows read as two lines**, the patch name above and the state below in its
+  colour (green for ready/check health/grown, red for diseased, grey for weeds
+  and empty). At 225 pixels a single line ellipsised the part that matters
+  ("Potato seed (40..."), which is how the first build of the panel looked.
+* **Rebuilt on a timer** (every two seconds): growth is the server's five-minute
+  cycle and nothing in the client fires an event when a stage passes, so the
+  panel redraws itself rather than waiting for one. A settings change is just
+  another rebuild, so the config row now refreshes the panel directly.
+* `refresh()` does nothing until the varbit table is loaded (`VarbitTypeList.archive`).
+  Building the panel at startup read varbits before the cache was in and threw a
+  NullPointerException on the event thread - seen in the first build's log.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Sidebar entry | Opening the sidebar showed a third plugin button next to Plugins, Loot Tracker and the XP tracker; clicking it opened the farming list |
+| Rows | `::setvarbit 704 97`, `701 12`, `708 6`, `709 9` gave "Gnome Stronghold Fruit Tree / Orange tree sapling (chopped, regrows)", "N Falador Tree / Oak sapling (check health)" in green, "S Falador Allotment NW / Potato seed (40m)" and "S Falador Allotment SE / Potato seed (10m)"; all text fits (`docs/screenshots/farming_panel.png`) |
+| Client log | No farming exception after the guard (the only exceptions in the log are the headless box's missing audio lines) |
+
+### Notes and limits
+
+* The list is not sorted into RuneLite's region pages: it still shows every patch
+  with something in it, anywhere in the world, growing first and then idle.
+* Not tried in the panel: the `showWeedyPatches` toggle end to end, a patch
+  actually growing through a stage while the panel is open (the states were set
+  with `::setvarbit` again), and clock behaviour across a logout.
+* Compost, protection payments and RuneLite's "next growth tick" header are still
+  not ported.
+
+### Next
+
+Farming attunement/compost, or the quest helper (still blocked on a quest
+database this checkout does not have).
+## Step 76: Boosts Information (2026-12-01)
+
+### Done
+
+* **A new plugin from RuneLite's set: `boosts`.** RuneLite's `BoostsPlugin` and
+  `BoostsOverlay` are the reference; nothing is copied. The client already sends
+  each skill's base and boosted level (`LiteHooks.statChanged` ->
+  `StatChanged(skill, xp, level, boostedLevel)`), which is everything the plugin
+  needs, so it is written from scratch the way the other 9Lite plugins are.
+* **RuneLite's decay rule.** A boosted skill loses one point every 100 game ticks
+  (60 s at this server's 600 ms tick), and the countdown restarts when
+  `StatChanged` reports a level one lower - one higher starts the restoration
+  countdown for a drained skill. RuneLite's Preserve-prayer branch (150 ticks) is
+  left out: 2009scape has no Preserve prayer.
+* **The panel is RuneLite's layout**, in the top left with the other overlay
+  panels: "Next + restore in 41s" and "Next - restore in 60s" for the two
+  countdowns, then one line per boosted skill with the level coloured green,
+  yellow at or under the boost threshold (default 30) and red for a drain, read as
+  "76/70" or, with Show relative boosts, "+6". Display boosts narrows the list to
+  combat, non-combat or both.
+* **All five settings exist** (`boosts` group): Display boosts (None/Combat/
+  Non-combat/Both), Show relative boosts, Next buff change and Next debuff change
+  (Never/Boosted/Always), and Boost threshold. RuneLite's infoboxes, compact
+  display and threshold notification are not ported.
+* `9lite.debugBoosts` prints every stat update, the same debug switch the fishing
+  plugin carries.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Boost shown | `::item 2428` (an attack potion) and drinking it on an account at base 70 read "Boosts: ATTACK 79/70" and drew "Attack 79/70" in green in the top left (`docs/screenshots/boosts_panel.png`) |
+| Decay | The server restored a point a minute later: the log showed "ATTACK 78/70", then "77/70", then "76/70", and the panel followed while turning yellow (boost 6 is under the threshold of 30) |
+| Countdowns | "Next + restore in 41s" appeared after the first decay and wound down; "Next - restore in 60s" after the level went back up by one |
+
+### Notes and limits
+
+* The pixels were read from screenshots, so a clean shot needed the mouse off the
+  3D view: the client draws its "Walk here" hover text over the first panel line
+  while the cursor is over the scene.
+* "Next - restore in" keeps rolling at 60s rather than disappearing, which is what
+  RuneLite's ALWAYS mode does - the "Boosted" and "Never" modes were not exercised.
+* The drain case (a skill below its base, red) was not produced: no drain was
+  applied to the test account. The colour rule is in the code, not seen.
+* The settings panel lists the five options but was not clicked through.
+
+### Next
+
+Farming's remaining pieces (attunement, region pages, compost), or the quest
+helper (still blocked on a quest database this checkout does not have).
+## Step 77: Idle Notifier (2026-12-01)
+
+### Done
+
+* **Another plugin from RuneLite's set: `idlenotifier`.** Written from scratch
+  against RuneLite's `IdleNotifierPlugin` behaviour, like the other 9Lite
+  plugins. It notifies once - in the same top-right box the woodcutting
+  bird-nest notice uses - with RuneLite's own words, "You are now idle!", after
+  the player has been idle for the configured delay, and re-arms as soon as the
+  player does something.
+* **What counts as doing something** is what this client can see: the local
+  player's animation id changing (skilling, fighting), the player's fine position
+  changing (walking, teleporting) and a stat update (an action that gained
+  experience). Movement had to be added: a standing player's animation is -1 and
+  walking does not always give it an id this client reports, so an animation-only
+  check left the notifier armed for the rest of the session after its first
+  notice - seen in the log ("idleFor" kept climbing after a walk click).
+* **Two settings** (`idlenotifier` group), named after RuneLite's: **Idle
+  animation notifications** (on) and **Idle notification delay** (5000 ms, range
+  1-600 s). RuneLite types the switch as a `Notification` (tray/sound/flash);
+  9Lite has one channel, so it is a boolean.
+* `9lite.debugIdle` prints the idle clock every twenty ticks.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Idle notice | After logging in and standing still with the delay set to 3000 ms, the box read "9Lite / You are now idle!" at the top right of the game view (`docs/screenshots/idle_notifier.png`); the log showed `idleFor=12591 notified=true` |
+| Re-arming | After a click that moved the player the log dropped to `idleFor=7809 notified=true` - the clock restarted and a second notice was posted instead of the notifier staying silent for the session |
+
+### Notes and limits
+
+* RuneLite's other branches are not ported: idle logout warning, six-hour logout,
+  low hitpoints, low prayer, energy, oxygen, special attack, and the
+  interaction-idle branch (which needs to know when a combat interaction ends).
+  None of those states is exposed by this client, and they are left out rather
+  than faked.
+* Not tried: the notice with the plugin switched off mid-idle, and a delay
+  longer than the 3 s the test used (the setting was exercised through
+  `client/9lite-config.json`, not the settings panel).
+* The delayed notice can be missed on screen: it lives five seconds, and the
+  client draws its own hover text over that corner while the cursor is over the
+  scene.
+
+### Next
+
+Farming's remaining pieces (attunement, region pages, compost), or the quest
+helper (still blocked on a quest database this checkout does not have).
+## Step 78: compost bins in the farming panel (2026-12-01)
+
+### Done
+
+* **The four compost bins are in the farming panel**, after the patches, which is
+  where RuneLite keeps them. The varbits and their encoding are 2009scape's own:
+  `CompostBins.kt` gives Falador 740, Catherby 741, Port Phasmatys 742 and
+  Ardougne 743, and `CompostBin.updateBit` is the encoding read here - 0 empty,
+  0x40 closed and rotting, 0x80 tomatoes, 0x20 supercompost, and the low five
+  bits the number of items in the bin.
+* **Rows read "Filling 7/15", "Rotting", "Ready (supercompost)" and
+  "Ready (tomatoes)"**, the ready ones in green. An empty bin is not listed, and
+  a panel with nothing in it still shows the "Nothing planted." box - the empty
+  check now asks the bins too.
+* There is **no countdown** on a rotting bin: the server picks a rot time between
+  35 and 50 minutes and never sends it, so the row says "Rotting" rather than
+  inventing a time the way a fixed guess would.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| States | `::setvarbit 740 7`, `741 47`, `742 64`, `743 143` showed "Falador compost bin / Filling 7/15", "Catherby compost bin / Ready (supercompost)" in green, "Port Phasmatys compost bin / Rotting", "Ardougne compost bin / Ready (tomatoes)" in green, under "S Falador Allotment NW / Potato seed (40m)" (`docs/screenshots/farming_compost_bins.png`) |
+| Empty | `::setvarbit 740 0` dropped the Falador row on the next refresh |
+
+### Notes and limits
+
+* Set with `::setvarbit`, as the other farming steps were: the encoding and wording
+  are verified, but no bin was actually filled, closed or emptied in the test.
+* "Filling 15/15" and "Ready" are the same varbit value in 2009scape: a bin that
+  is full but still open and a bin whose compost is done both read 15, and the
+  server's own `isFinished` flag is not sent. The row therefore says "Ready" for
+  14 and 15, which is right for a finished bin and premature for a full open one.
+* Compost and protection payments on the *patches* are still not shown: those live
+  in the server's patch objects, not in a varbit.
+
+### Next
+
+Farming's region pages (only the patches around you), or the quest helper (still
+blocked on a quest database this checkout does not have).
+## Step 79: Notes panel (2026-12-01)
+
+### Done
+
+* **RuneLite's Notes plugin**, which is a sidebar panel and nothing else: one text
+  area filling the panel, line wrapping on, the text loaded from the `notes`
+  config group when the panel is built and written back to it when the editor
+  loses focus, exactly as RuneLite's `NotesPanel` saves. The key is RuneLite's own
+  (`notesData`), so the text sits in the config file the same way.
+* **ctrl+Z / ctrl+Y undo and redo**, with RuneLite's 500-edit limit (its reason:
+  the default 100 only undoes about a sentence).
+* **Its own sidebar icon**: RuneLite's `notes_icon.png` (20x17), copied and
+  recorded in `docs/THIRD_PARTY.md`, so the button is RuneLite's note-and-pen
+  rather than another generic plug. It is the fifth button, after Configuration,
+  Plugins, Farming and Loot Tracker.
+* Built unwrapped with its own scroll pane, so a long note scrolls inside the
+  panel instead of pushing the sidebar down; RuneLite reparents its panel into
+  the sidebar to get a full-height editor instead.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Panel | Sidebar showed the notes button (a pen over paper) and clicking it opened an empty text box |
+| Typing and saving | Typing "Farming notes", a second line "plant ranarr at Falador" and "Next: herb run in 40m" and then clicking the game (focus loss) wrote `{'notesData': 'Farming notes\n\n  plant ranarr at Falador\n\nNext: herb run in 40m'}` to `client/9lite-config.json` |
+| Persistence | The client was restarted and logged in again; opening the panel showed the same three lines (`docs/screenshots/notes_panel.png`) |
+
+### Notes and limits
+
+* Typing was done with `xdotool type` against the panel, so the check covers a
+  simple note only - long notes that need the inner scroll pane, ctrl+Z/ctrl+Y and
+  the tab-indent behaviour were not exercised.
+* The panel was reached by clicking the fifth sidebar button, not by the plugin
+  list; the plugin's row there was not opened.
+* RuneLite saves on focus loss as well; the plugin additionally saves when it is
+  switched off, so a note typed and then disabled is not lost.
+
+### Next
+
+Farming's region pages (only the patches around you), or the quest helper (still
+blocked on a quest database this checkout does not have).
+## Step 80: Market prices in game (2026-12-01)
+
+### Done
+
+* **The price table baked in**: `python3 tools/gen_prices.py` wrote 7,323 prices
+  from the local 2009scape Grand Exchange database to
+  `shell/src/main/resources/net/runelite/client/item/prices.json` (git ignored,
+  as `THIRD_PARTY.md` records). Nothing is fetched at runtime.
+* **One value rule**: `ItemPrices.value` is the market price, with the
+  high-alchemy value as the fallback for an item the table does not know. The
+  loot record's total and each row's value in the loot panel use it, so a pickup
+  is now worth its GE price instead of its alchemy value. The ground items
+  plugin already carried both numbers (`gePrice` and `haPrice` from the same
+  `ItemPrices` calls), so it needed no change: with no table its GE price was 0.
+* **RuneLite's Loot Tracker icon**: `plugins/loottracker/panel_icon.png` (20x20,
+  41 colours, RuneLite's money bag) is copied into the shell resources and named
+  by the 9Lite loot tracker's `@PluginDescriptor(icon = ...)`, so the sidebar
+  button is RuneLite's own artwork. Recorded in `docs/THIRD_PARTY.md`, which now
+  lists four icons.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava :client:compileJava` | BUILD SUCCESSFUL |
+| No price-loading complaint | `client9.log` had no "bundled item prices ignored" line, i.e. the table parsed |
+| Ground label | `::item 4151` was dropped; its label read "Abyssal whip (GE: 72.0k gp) (HA: 72.0k gp)", the 72,001 gp the table holds, where GE was 0 gp before the table existed |
+| Loot value | Picking that stack up (`Take Rune full helm` after `::item 1163`) put "1 x Rune full helm (21,120 gp)" under "Loot 02:37:55 / 21,120 gp", the table's 21,120 gp rather than the 21.1k gp high-alchemy value (`docs/screenshots/loot_ge_prices.png`) |
+| Sidebar icon | The Loot Tracker button drew RuneLite's money bag instead of the drawn plug |
+
+### Notes and limits
+
+* The prices are the local server's snapshot taken on 2026-12-01, so they are
+  right for this checkout's Grand Exchange and go stale as it trades. Re-running
+  `tools/gen_prices.py` refreshes them; the file stays out of git, so a stock
+  clone still prices by high alchemy (with market prices only after running the
+  tool).
+* An item with no market price, or one priced 0, still values by high alchemy;
+  that is the generator's and `ItemPrices`' rule, not a per-plugin choice.
+* RuneLite has no `timetracking` panel icon in this checkout, so the Farming
+  button keeps the drawn plug.
+* The two overrides used while testing (`ip_address` 127.0.0.1 and the test
+  character) were reverted; `client/config.json` is back to `192.168.0.16` and
+  `client/9lite-config.json` holds only `liteplugins.grounditems`.
+
+### Next
+
+Farming's region pages (only the patches around you), or the quest helper (still
+blocked on a quest database this checkout does not have).
+
+## Step 81 - GPU plugin: draw distance, extended scene, fog off (2026-12-01)
+
+RuneLite's GPU plugin owns the draw distance and the fog; 9Lite's Graphics
+plugin did not offer either. It is now named **GPU** and has three new settings
+on the `graphics` group:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Draw distance | 75 tiles | `GlobalConfig.setDrawDistance` sets the far plane the HD renderer projects with and the range the fog fades over. Read every frame, so a change is live. |
+| Extended draw distance | on | `GlobalConfig.EXTENDED_SCENE` makes the scene load cull at 75 tiles instead of at the draw distance, so the whole 104 x 104 scene is considered. Read when the scene loads (`SceneGraph.init`), because the visibility grid is sized then. |
+| Remove fog | on | `GlobalConfig.FOG_DISABLED` forces the fog off in `GlRenderer.setFogEnabled`, which every caller (the scene, the in-game fog option and a region's atmosphere) goes through. It also sets `Preferences.fogEnabled` false so the graphics menu and the scripts agree. |
+
+The scene the server sends is always 104 x 104 tiles, so 52 tiles is the
+straight-ahead limit from the middle of it and 73 tiles clears the corners.
+That is the hard ceiling without terrain loaded from the cache beyond the scene;
+raising the number further only widens the far plane. `FogManager.invalidateFog`
+drops the cached fog parameters so a distance change is not left behind by the
+driver's old range.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava :client:compileJava` | BUILD SUCCESSFUL |
+| Real GPU | The client started in HD on the NVIDIA adapter (`glxinfo`: direct rendering, NVIDIA), `MSAA: driver offers 2,4,8 samples` and `MSAA: requested 4x, granted 4x`, and the login screen rendered at 2560 x 1366 with no fog haze (`docs/screenshots/gpu_hd_login.png`) |
+| Settings applied | `client9.log` printed `GPU: draw distance 75 tiles, extended scene true, fog off`, and the in-game Graphics Options menu showed **Fog: Off** |
+| `docs/PROGRESS.md` build check | The software (Xvfb) client started with the plugin on and no new exception in `client9.log` |
+
+### Notes and limits
+
+* Extended draw distance is applied at the next scene load, like RuneLite's own
+  option; the draw distance and fog take effect immediately.
+* Terrain past the 104 x 104 scene would need the client to read extra map
+  squares from the cache and build them itself. That is a separate, much larger
+  piece of work; nothing in this step pretends to do it.
+
+## Step 82 - Seven more plugins (2026-12-01)
+
+Added, each with its own `@ConfigGroup` and descriptor:
+
+| Plugin | Id | What it does |
+|---|---|---|
+| Menu Entry Swapper | `menuentryswapper` | The options listed in **Left-click options** (default `Bank,Trade`) become the left-click action when they are on the menu. The bridge's `PostMenuSort` hook swaps the chosen row with the top row, moving every one of RT4's menu arrays together, so the entry keeps its action, target, key and arguments. |
+| Chat Filter | `chatfilter` | **Filtered words** (comma separated, whole word, case-insensitive) drop a chat line before it reaches the chat box. The client asks `LiteHooks.suppressChat` from `Chat.add`; `LiteChatFilters` carries the answer to the plugin. Player chat only unless **Filter game messages** is on. |
+| Chat Notifications | `chatnotifications` | A notice when another player says your name, and when a private message arrives. Your own lines and your own name are ignored. |
+| Status Bars | `statusbars` | Hitpoints and prayer as current/base and run energy as a percentage, in a panel in the game view, green/yellow/red by how full each is. |
+| Logout Timer | `logouttimer` | Counts idle time from mouse movement and held keys and draws "Logout in m:ss", for the last minute or always (**Always show**). |
+| Screenshot | `screenshot` | `API.Screenshot` writes `~/screenshots/<folder>/<name>_<date>.png`: on a level up (into `Level ups`), and on **Screenshot hotkey**. The first stat update of a skill only seeds the table. |
+| Combat Level | `combatlevel` | Your combat level, and the combat level of the NPC in the top menu entry (an NPC action only, so items and objects are not misread as a target). |
+
+The GPU plugin now comes first in the plugin list, the way RuneLite's own list
+puts the renderer near the top; the rest of the order is unchanged.
+
+Not done from the same suggestion list: the infobox chassis (and with it the
+boost/item-charge timers), agility, entity hider, the small quality-of-life
+pack (custom cursor, anti-drag, metronome, regen meter, minimap zoom), clue
+scrolls, and the generator scripts for farming patch wrappers, quests, drop
+tables and shop facts. They are listed, in this order, in `PLUGINS.md`.

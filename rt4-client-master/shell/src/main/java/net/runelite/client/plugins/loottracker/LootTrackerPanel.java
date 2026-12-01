@@ -166,7 +166,7 @@ public final class LootTrackerPanel extends PluginPanel {
 
 		for (Map.Entry<Integer, Integer> entry : record.getItems().entrySet()) {
 			final String name = LootTrackerPlugin.itemName(entry.getKey());
-			final int itemValue = net.runelite.client.item.ItemPrices.highAlchemy(entry.getKey())
+			final int itemValue = net.runelite.client.item.ItemPrices.value(entry.getKey())
 				* entry.getValue();
 			// Plain text rather than HTML: an HTML label's preferred width is
 			// measured before the panel width is known and used to clip the row.

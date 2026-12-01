@@ -236,6 +236,12 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Z)V")
 	public static void setFogEnabled(@OriginalArg(0) boolean enabled) {
+		// 9Lite: the GPU plugin's "Remove fog" wins over everything else that
+		// asks for fog - the scene sets it every frame, and the in-game graphics
+		// option and a region's atmosphere both feed the same switch.
+		if (GlobalConfig.FOG_DISABLED) {
+			enabled = false;
+		}
 		if (enabled == fogEnabled) {
 			return;
 		}

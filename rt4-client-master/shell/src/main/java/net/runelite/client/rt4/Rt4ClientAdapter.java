@@ -362,9 +362,9 @@ public class Rt4ClientAdapter extends JPanel implements Client
 	}
 	@Override public java.util.Map<java.lang.Integer, java.lang.Object> getVarcMap() { return null;
 	}
-	@Override public int getVarbitValue(int p0) { return 0;
+	@Override public int getVarbitValue(int p0) { return rt4.VarpDomain.getVarbit(p0);
 	}
-	@Override public int getServerVarbitValue(int p0) { return 0;
+	@Override public int getServerVarbitValue(int p0) { return rt4.VarpDomain.getVarbit(p0);
 	}
 	@Override public int getVarpValue(int p0) { return 0;
 	}

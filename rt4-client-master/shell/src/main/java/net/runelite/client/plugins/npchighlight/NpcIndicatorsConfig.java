@@ -34,9 +34,11 @@ import net.runelite.client.config.ConfigItem;
  * 9Lite: RuneLite's {@code NpcIndicatorsConfig} with only the settings this
  * client implements kept (see {@code docs/THIRD_PARTY.md}). Keys, names,
  * descriptions, defaults and positions are RuneLite's, so a config carried over
- * from RuneLite reads the same. The model hull, outline, minimap names, menu
- * highlight, respawn timer and pet options are not offered because nothing here
- * draws or reads them yet.
+ * from RuneLite reads the same. The minimap names, menu highlight and respawn
+ * timer are here; the true tile, south-west tile, outline and outline feather
+ * options are not, because nothing here draws them. The pet filter is not
+ * offered either: RuneLite asks the NPC definition whether it is a follower, and
+ * the 2009 cache this client reads does not carry that flag.
  */
 @ConfigGroup(NpcIndicatorsConfig.GROUP)
 public interface NpcIndicatorsConfig extends Config
@@ -143,6 +145,17 @@ public interface NpcIndicatorsConfig extends Config
 	default MenuHighlightStyle highlightMenuStyle()
 	{
 		return MenuHighlightStyle.NONE;
+	}
+
+	@ConfigItem(
+		position = 13,
+		keyName = "showRespawnTimer",
+		name = "Show respawn timer",
+		description = "Show respawn timer of tagged NPCs."
+	)
+	default boolean showRespawnTimer()
+	{
+		return false;
 	}
 
 }
