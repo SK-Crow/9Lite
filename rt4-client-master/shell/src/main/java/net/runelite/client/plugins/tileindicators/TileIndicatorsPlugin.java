@@ -54,7 +54,8 @@ public final class TileIndicatorsPlugin extends Plugin implements OverlayPainter
 		final TileIndicatorsConfig config = configManager.getConfig(TileIndicatorsConfig.class);
 
 		if (config.highlightHoveredTile()) {
-			final int[] hovered = hoveredTile(graphics);
+			final int[] centre = trueTile();
+			final int[] hovered = graphics.hoveredTile(centre[0], centre[1], HOVER_RADIUS);
 			if (hovered != null) {
 				drawTile(graphics, hovered[0], hovered[1], config.highlightHoveredColor(),
 					config.hoveredTileBorderWidth(), config.hoveredTileFillColor());
@@ -110,45 +111,6 @@ public final class TileIndicatorsPlugin extends Plugin implements OverlayPainter
 	}
 
 	/**
-	 * The scene tile under the mouse, or null when the mouse is not over one.
-	 *
-	 * <p>The client keeps no "selected scene tile" of its own, so this projects
-	 * the tiles around the player with the same projection the markers use and
-	 * takes the one whose quad contains the cursor. Tiles overlap where the
-	 * terrain steps up, so the lowest quad on screen (the nearest to the camera)
-	 * wins. It only runs while the hover option is on, which is off by default,
-	 * exactly as in RuneLite.</p>
-	 */
-	private static int[] hoveredTile(OverlayGraphics graphics) {
-		final int mouseX = graphics.getMouseX();
-		final int mouseY = graphics.getMouseY();
-		if (mouseX < 0 || mouseY < 0) {
-			return null;
-		}
-		final int[] centre = trueTile();
-		final int centreX = centre[0];
-		final int centreY = centre[1];
-		int[] best = null;
-		int bestScreenY = Integer.MIN_VALUE;
-		for (int sceneX = Math.max(0, centreX - HOVER_RADIUS);
-			sceneX <= Math.min(103, centreX + HOVER_RADIUS); sceneX++) {
-			for (int sceneY = Math.max(0, centreY - HOVER_RADIUS);
-				sceneY <= Math.min(103, centreY + HOVER_RADIUS); sceneY++) {
-				final int[] quad = projectedQuad(graphics, sceneX, sceneY);
-				if (quad == null || !contains(quad, mouseX, mouseY)) {
-					continue;
-				}
-				final int screenY = (quad[1] + quad[3] + quad[5] + quad[7]) / 4;
-				if (screenY > bestScreenY) {
-					bestScreenY = screenY;
-					best = new int[]{sceneX, sceneY};
-				}
-			}
-		}
-		return best;
-	}
-
-	/**
 	 * Outlines a scene tile and fills it, at {@code borderWidth} pixels wide. The
 	 * four corners are projected at their own terrain heights, so a marker on a
 	 * slope follows the ground; a tile with a corner off the game view is skipped.
@@ -195,18 +157,4 @@ public final class TileIndicatorsPlugin extends Plugin implements OverlayPainter
 		};
 	}
 
-	/** Whether a point is inside the quad laid out by {@link #projectedQuad}. */
-	private static boolean contains(int[] quad, int x, int y) {
-		boolean inside = false;
-		for (int i = 0, j = 3; i < 4; j = i++) {
-			final int xi = quad[i * 2];
-			final int yi = quad[i * 2 + 1];
-			final int xj = quad[j * 2];
-			final int yj = quad[j * 2 + 1];
-			if (yi > y != yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
-				inside = !inside;
-			}
-		}
-		return inside;
-	}
 }

@@ -44,6 +44,20 @@ public class MiniMap {
 	@OriginalMember(owner = "client!sd", name = "R", descriptor = "I")
 	public static int selectedComponentId;
 
+	/*
+	 * 9Lite: where the minimap was drawn this frame, and how it was oriented, so
+	 * the shell's overlay plugins can put markers on it. The client draws the
+	 * map inside a component whose click mask is the circle that shows, and the
+	 * projection below is the same one renderMapIcon uses.
+	 */
+	public static int liteX;
+	public static int liteY;
+	public static int liteWidth;
+	public static int liteHeight;
+	public static int liteAngle;
+	public static int liteZoom;
+	public static long liteDrawnAt;
+
 	@OriginalMember(owner = "client!ma", name = "a", descriptor = "([IIIIII)V")
 	public static void renderTile(@OriginalArg(0) int[] pixels, @OriginalArg(1) int index, @OriginalArg(3) int plane, @OriginalArg(4) int tileX, @OriginalArg(5) int tileY) {
 		@Pc(7) Tile tile = SceneGraph.tiles[plane][tileX][tileY];
@@ -229,6 +243,13 @@ public class MiniMap {
 	@OriginalMember(owner = "client!ed", name = "a", descriptor = "(IBIILclient!be;)V")
 	public static void render(@OriginalArg(0) int mapAngle, @OriginalArg(2) int y, @OriginalArg(3) int x, @OriginalArg(4) Component component) {
 		client.audioLoop();
+		liteX = x;
+		liteY = y;
+		liteWidth = component.width;
+		liteHeight = component.height;
+		liteAngle = compassAngleOffset + (int) Camera.yawTarget & 0x7FF;
+		liteZoom = zoomOffset + 256;
+		liteDrawnAt = System.currentTimeMillis();
 		if (GlRenderer.enabled) {
 			GlRaster.setClip(x, y, x + component.width, y + component.height);
 		} else {

@@ -34,6 +34,7 @@ public final class LitePluginManager {
 	private final ConfigManager configManager;
 	private final EventBus eventBus;
 	private final KeyManager keyManager;
+	private final net.runelite.client.ui.LiteNotifier notifier = new net.runelite.client.ui.LiteNotifier();
 	private final List<PluginEntry> entries = new ArrayList<>();
 	private final List<EnableListener> listeners = new ArrayList<>();
 
@@ -66,6 +67,14 @@ public final class LitePluginManager {
 		add(groundItemsPlugin, groundItemsPlugin::startUp, groundItemsPlugin::shutDown,
 			net.runelite.client.plugins.grounditems.GroundItemsConfig.class, null);
 
+		net.runelite.client.plugins.loottracker.LootTrackerPlugin lootTrackerPlugin =
+			new net.runelite.client.plugins.loottracker.LootTrackerPlugin(configManager);
+		// A settings change re-runs its start-up, which re-reads the ignored list;
+		// the session's records are kept.
+		add(lootTrackerPlugin, lootTrackerPlugin::startUp, lootTrackerPlugin::shutDown,
+			lootTrackerPlugin::startUp, net.runelite.client.plugins.loottracker.LootTrackerConfig.class,
+			lootTrackerPlugin.getPanel());
+
 		net.runelite.client.plugins.tileindicators.TileIndicatorsPlugin tileIndicatorsPlugin =
 			new net.runelite.client.plugins.tileindicators.TileIndicatorsPlugin(configManager, overlayLayer);
 		add(tileIndicatorsPlugin, tileIndicatorsPlugin::startUp, tileIndicatorsPlugin::shutDown,
@@ -76,12 +85,51 @@ public final class LitePluginManager {
 		add(npcIndicatorsPlugin, npcIndicatorsPlugin::startUp, npcIndicatorsPlugin::shutDown,
 			net.runelite.client.plugins.npchighlight.NpcIndicatorsConfig.class, null);
 
+		net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin playerIndicatorsPlugin =
+			new net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin(configManager, overlayLayer);
+		add(playerIndicatorsPlugin, playerIndicatorsPlugin::startUp, playerIndicatorsPlugin::shutDown,
+			net.runelite.client.plugins.playerindicators.PlayerIndicatorsConfig.class, null);
+
+		net.runelite.client.plugins.fishing.FishingPlugin fishingPlugin =
+			new net.runelite.client.plugins.fishing.FishingPlugin(configManager, overlayLayer);
+		add(fishingPlugin, fishingPlugin::startUp, fishingPlugin::shutDown,
+			net.runelite.client.plugins.fishing.FishingConfig.class, null);
+
+		net.runelite.client.plugins.woodcutting.WoodcuttingPlugin woodcuttingPlugin =
+			new net.runelite.client.plugins.woodcutting.WoodcuttingPlugin(configManager, overlayLayer, eventBus);
+		add(woodcuttingPlugin, woodcuttingPlugin::startUp, woodcuttingPlugin::shutDown,
+			net.runelite.client.plugins.woodcutting.WoodcuttingConfig.class, null);
+
+		net.runelite.client.plugins.mining.MiningPlugin miningPlugin =
+			new net.runelite.client.plugins.mining.MiningPlugin(configManager, overlayLayer);
+		add(miningPlugin, miningPlugin::startUp, miningPlugin::shutDown,
+			net.runelite.client.plugins.mining.MiningConfig.class, null);
+
+		net.runelite.client.plugins.interacthighlight.InteractHighlightPlugin interactHighlightPlugin =
+			new net.runelite.client.plugins.interacthighlight.InteractHighlightPlugin(configManager, overlayLayer);
+		add(interactHighlightPlugin, interactHighlightPlugin::startUp, interactHighlightPlugin::shutDown,
+			net.runelite.client.plugins.interacthighlight.InteractHighlightConfig.class, null);
+
+		net.runelite.client.plugins.groundmarkers.GroundMarkerPlugin groundMarkerPlugin =
+			new net.runelite.client.plugins.groundmarkers.GroundMarkerPlugin(configManager, overlayLayer);
+		// It reads its settings and its marks as it draws, and stores each mark in
+		// the config as it is made; a settings change needs no restart, and a
+		// restart would only register the painter again.
+		add(groundMarkerPlugin, groundMarkerPlugin::startUp, groundMarkerPlugin::shutDown, () -> {},
+			net.runelite.client.plugins.groundmarkers.GroundMarkerConfig.class, null);
+
 		XpTrackerPlugin xpTrackerPlugin = new XpTrackerPlugin(new Rt4XpSource(), configManager);
 		// Its settings are read as the panel draws, so a settings change only
 		// redraws it. Restarting the plugin would start a new session and throw
 		// away the experience gained so far.
 		add(xpTrackerPlugin, xpTrackerPlugin::startUp, xpTrackerPlugin::shutDown,
 			xpTrackerPlugin.getPanel()::refresh, XpTrackerConfig.class, xpTrackerPlugin.getPanel());
+
+		// Notifications are always on: they are how a plugin reports something
+		// the player should not miss, and RuneLite's own notifier is always
+		// there too.
+		overlayLayer.addPainter(notifier);
+		eventBus.register(notifier);
 
 		eventBus.register(this);
 	}

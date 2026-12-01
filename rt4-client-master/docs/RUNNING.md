@@ -116,6 +116,27 @@ this is a testing change, not a new default for other users.
 `test.2009scape.org` still refuses 43594/43595 from this machine (Phase 0). Use
 the local server above for any runtime work.
 
+## Item prices (optional)
+
+Out of the box the client prices every item by **high alchemy** - 60% of the
+cache's shop value, the rule 2009scape itself uses. Market prices are optional
+and are never downloaded: they come from a table you generate yourself from the
+local server's Grand Exchange database and bake into the jar with one command,
+run from `rt4-client-master/`:
+
+```sh
+python3 tools/gen_prices.py && tools/vx env JAVA_HOME="$PWD/.tools/jdk-11" ./gradlew :shell:processResources
+```
+
+(Outside headless work, plain `./gradlew :shell:processResources` is enough.)
+The generated file is
+`shell/src/main/resources/net/runelite/client/item/prices.json`; it is git
+ignored on purpose, so the repository never carries numbers derived from the
+AGPL-3.0 2009scape tree unless you make them. Delete the file (or `git clean`
+the path) and the client goes back to high-alchemy prices; nothing else changes.
+`tools/gen_prices.py --db <file> --out <file>` reads a different database or
+writes somewhere else.
+
 ## Git
 
 `rt4-client-master/` was not a git repository. It was initialised, the untouched
@@ -264,3 +285,33 @@ points at this machine:
 
 For local testing use `127.0.0.1` for both keys and put the LAN address back
 afterwards. A server restart also clears a genuinely stuck session.
+
+## Leaving Tutorial Island for tests
+
+A fresh account starts on Tutorial Island, where the chat box is replaced by the
+tutorial interface: nothing can be typed, so no `::` command works until the
+tutorial is done. Two ways out, both without touching server source:
+
+1. **In game.** Right-click Skippy (the NPC shouting "You can skip the tutorial
+   by talking to me!") and pick Talk-To, click "Click here to continue", then
+   "Yes, I'd like to skip the tutorial." (`SkipTutorialDialogue` sets
+   `tutorial:stage` to 71 and teleports to Lumbridge). The magic instructor
+   (Terrova) in the last room does the same by talking. Skippy wanders, so this
+   needs the NPC to be under the cursor; it was the slower option here.
+2. **By editing the save (throwaway accounts only).** The server writes a save
+   per account even with `persist_accounts = false`, and loads it on login. Stop
+   the server, then in `2009scape-master/Server/data/players/<name>.json`:
+   * add `{"type": "bool", "key": "tutorial:complete", "value": true}` to
+     `attributes` - the value must be a JSON boolean, a string fails the login
+     with `ClassCastException: String cannot be cast to Boolean`;
+   * set the `tutorial:stage` attribute to `72`;
+   * set `core_data.location` to `"x,y,plane"` (for example `"3226,3145,0"` for
+     the Lumbridge Swamp mine).
+
+   `TutorialLoginCheck` then skips the tutorial entirely. Start the server again
+   and log in. This is a test-only convenience for a throwaway account; it is
+   not a supported way to play.
+
+Useful test commands (the account is an admin via `noauth_default_admin`):
+`::item 1265` for a bronze pickaxe, `::tele <x> <y> <0>` or the jagged
+`::tele 0,regionX,regionY,localX,localY` form.

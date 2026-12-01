@@ -62,4 +62,7 @@ tasks.register('runShell', JavaExec) {
 	systemProperty '9lite.debugChat', (project.findProperty('debugChat') ?: 'false')
 	systemProperty '9lite.debugXp', (project.findProperty('debugXp') ?: 'false')
 	systemProperty '9lite.debugGroundItems', (project.findProperty('debugGroundItems') ?: 'false')
+	systemProperty '9lite.debugEvents', (project.findProperty('debugEvents') ?: 'false')
+	systemProperty '9lite.debugLoot', (project.findProperty('debugLoot') ?: 'false')
+	systemProperty '9lite.debugFishing', (project.findProperty('debugFishing') ?: 'false')
 }

@@ -408,6 +408,10 @@ public class Cs1ScriptRunner {
 									continue;
 								}
 								MiniMap.render(rectangle, componentY, componentX, component);
+								// 9Lite: RuneLite's minimap overlays draw on the map, so
+								// this pass runs straight after it and before the frame's
+								// clip is put back.
+								LiteHooks.drawMinimapOverlays();
 								if (GlRenderer.enabled) {
 									GlRaster.setClip(clipLeft, clipTop, clipRight, clipBottom);
 								} else {

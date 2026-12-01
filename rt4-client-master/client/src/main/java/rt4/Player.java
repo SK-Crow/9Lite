@@ -521,6 +521,9 @@ public final class Player extends PathingEntity {
 		}
 		if (GlRenderer.enabled) {
 			bodyModel.pickable = true;
+			// The arguments are Model.render's, in its order: yaw, sin/cos pitch,
+			// sin/cos yaw, then the three scene offsets.
+			LiteHooks.modelDrawn(this, bodyModel, yaw, cameraX, cameraY, cameraZ, sinYaw, cosYaw, sinPitch, cosPitch);
 			bodyModel.render(yaw, sinYaw, cosYaw, sinPitch, cosPitch, cameraX, cameraY, cameraZ, key, brightness, this.particleSystem);
 			if (shadowModel != null) {
 				shadowModel.pickable = true;

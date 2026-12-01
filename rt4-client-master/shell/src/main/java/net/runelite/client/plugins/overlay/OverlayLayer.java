@@ -3,6 +3,8 @@
  */
 package net.runelite.client.plugins.overlay;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import rt4.Camera;
@@ -23,11 +25,68 @@ import rt4.Camera;
  */
 public final class OverlayLayer {
 	private final Set<OverlayPainter> painters = new CopyOnWriteArraySet<>();
+	private final Set<MinimapPainter> minimapPainters = new CopyOnWriteArraySet<>();
 	private final Set<OverlayPainter> failed = new CopyOnWriteArraySet<>();
 	private final OverlayGraphics graphics = new OverlayGraphics();
+	/**
+	 * Screen hulls of the actor models drawn this frame, keyed by the client's own
+	 * entity. RuneLite asks its injected client for the hull; here the client
+	 * hands over the model and the camera arguments and {@link rt4.LiteModelHull}
+	 * projects the vertices.
+	 */
+	private final Map<Object, int[]> modelHulls = new HashMap<>();
+	/**
+	 * Plugins that draw hulls. Projecting every actor's vertices costs real time,
+	 * so nothing is computed until one of them asks.
+	 */
+	private final Set<Object> hullConsumers = new CopyOnWriteArraySet<>();
+
+	public void addHullConsumer(Object consumer) {
+		hullConsumers.add(consumer);
+	}
+
+	public void removeHullConsumer(Object consumer) {
+		hullConsumers.remove(consumer);
+	}
+
+	/** Whether any plugin wants model hulls this frame. */
+	public boolean wantsModelHulls() {
+		return !hullConsumers.isEmpty();
+	}
+
+	/** Cleared at the start of every frame, before the scene's models are drawn. */
+	public void clearModelHulls() {
+		modelHulls.clear();
+	}
+
+	/** One actor body model, as the scene draws it. */
+	public void modelDrawn(Object entity, rt4.Model model, int orientation, int sceneX, int sceneZ,
+		int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
+		final int[] hull = rt4.LiteModelHull.project(model, orientation, sceneX, sceneZ, sceneY,
+			sinPitch, cosPitch, sinYaw, cosYaw);
+		if (hull != null) {
+			modelHulls.put(entity, hull);
+		}
+	}
+
+	/**
+	 * The screen hull of an entity drawn this frame, as x,y pairs, or null when it
+	 * was not drawn (off screen, behind the camera, or not an actor).
+	 */
+	public int[] hullFor(Object entity) {
+		return entity == null ? null : modelHulls.get(entity);
+	}
 
 	public void addPainter(OverlayPainter painter) {
 		painters.add(painter);
+	}
+
+	public void addMinimapPainter(MinimapPainter painter) {
+		minimapPainters.add(painter);
+	}
+
+	public void removeMinimapPainter(MinimapPainter painter) {
+		minimapPainters.remove(painter);
 	}
 
 	public void removePainter(OverlayPainter painter) {
@@ -35,8 +94,40 @@ public final class OverlayLayer {
 		failed.remove(painter);
 	}
 
+	/**
+	 * The graphics the layer paints with. A plugin needs it outside its own
+	 * painting when it has to project or find the tile under the cursor while
+	 * building a menu, which happens before the frame is drawn.
+	 */
+	public OverlayGraphics getGraphics() {
+		return graphics;
+	}
+
 	public boolean isEmpty() {
 		return painters.isEmpty();
+	}
+
+	/**
+	 * Paints the plugins that draw on the minimap, straight after the client has
+	 * drawn the map itself. The canvas clip is released for them and the
+	 * game-view clip is put back afterwards, where the client leaves it.
+	 */
+	public void paintMinimap() {
+		if (minimapPainters.isEmpty()) {
+			return;
+		}
+		for (MinimapPainter painter : minimapPainters) {
+			try {
+				graphics.beginCanvasDrawing();
+				painter.paintMinimap(graphics);
+			} catch (RuntimeException ex) {
+				minimapPainters.remove(painter);
+				System.err.println("Minimap overlay " + painter.getClass().getSimpleName()
+					+ " stopped drawing: " + ex);
+			} finally {
+				graphics.endCanvasDrawing();
+			}
+		}
 	}
 
 	/**
@@ -71,6 +162,8 @@ public final class OverlayLayer {
 		if (painters.isEmpty()) {
 			return;
 		}
+		// The panels stack down the corner in the order they are painted.
+		PanelLayout.beginFrame();
 		boolean clipped = Camera.viewportWidth > 0 && Camera.viewportHeight > 0;
 		if (clipped) {
 			graphics.setGameViewClip();

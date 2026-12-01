@@ -25,6 +25,7 @@
 package net.runelite.client.plugins.grounditems;
 
 import java.awt.Color;
+import java.time.Duration;
 import java.time.Instant;
 import lombok.Builder;
 import lombok.Data;
@@ -34,8 +35,11 @@ import lombok.Data;
  *
  * <p>RuneLite's version holds an {@code ItemLayer} and the item's despawn and
  * visible timers. RT4's protocol sends neither (an item arrives as an id, an
- * amount and a tile, see {@code Protocol.OBJ_REVEAL}), so this keeps the scene
- * position and the terrain height instead, and has no timer fields.</p>
+ * amount and a tile, see {@code Protocol.OBJ_REVEAL}), so the only time this can
+ * keep is when the stack was first seen, {@link #spawnTime}; the length itself
+ * comes from the server, which creates every ground item with a 200 tick decay
+ * ({@code 2009scape-master/Server/.../node/item/GroundItem.java}, the {@code 200}
+ * in its constructors) and keeps it private for the first 100 of those ticks.</p>
  */
 @Data
 @Builder
@@ -55,6 +59,12 @@ class GroundItem
 	private int ownership;
 	private Instant spawnTime;
 	private boolean stackable;
+
+	/** The server's decay for a dropped stack: 200 ticks of 600 ms. */
+	static final long DESPAWN_MILLIS = Duration.ofMillis(200L * 600L).toMillis();
+
+	/** How long a stack stays private: the first 100 of those ticks. */
+	static final long PRIVATE_MILLIS = Duration.ofMillis(100L * 600L).toMillis();
 
 	// cached values derived from config
 	boolean highlighted;

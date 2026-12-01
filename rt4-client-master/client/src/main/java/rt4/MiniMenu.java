@@ -212,6 +212,13 @@ public class MiniMenu {
 	public static final int UNKNOWN_41 = 41;
 	public static final int UNKNOWN_10 = 10;
 	public static final int UNKNOWN_44 = 44;
+	/* 9Lite */
+	/**
+	 * A menu entry a shell plugin has claimed. The client dispatches no action for
+	 * it; the shell sees the click on its own event bus and handles it there. Used
+	 * for the ground markers plugin's "Mark tile" entry.
+	 */
+	public static final int LITE_TILE_MARK = 1600;
 
 
 	@OriginalMember(owner = "client!va", name = "a", descriptor = "(IZILclient!be;)V")

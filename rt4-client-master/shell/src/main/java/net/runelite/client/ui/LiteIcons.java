@@ -91,6 +91,20 @@ public final class LiteIcons {
 				return groundItems();
 			case "tileindicators":
 				return tileIndicators();
+			case "playerindicators":
+				return playerIndicators();
+			case "loottracker":
+				return lootTracker();
+			case "fishing":
+				return fishing();
+			case "woodcutting":
+				return woodcutting();
+			case "mining":
+				return mining();
+			case "interacthighlight":
+				return interactHighlight();
+			case "groundmarkers":
+				return groundMarkers();
 			case "keyremapping":
 				return key();
 			case "xptracker":
@@ -211,6 +225,180 @@ public final class LiteIcons {
 		graphics.setColor(Color.WHITE);
 		graphics.fillRect(11, 1, 1, 4);
 		graphics.fillRect(9, 3, 5, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A player silhouette standing on a red marker tile. */
+	private static BufferedImage playerIndicators() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Path2D diamond = new Path2D.Float();
+		diamond.moveTo(8, 9);
+		diamond.lineTo(14, 12);
+		diamond.lineTo(8, 15);
+		diamond.lineTo(2, 12);
+		diamond.closePath();
+		graphics.setColor(new Color(120, 20, 20));
+		graphics.fill(diamond);
+		graphics.setColor(new Color(255, 70, 70));
+		graphics.setStroke(new BasicStroke(1.4f));
+		graphics.draw(diamond);
+		graphics.setColor(new Color(230, 230, 230));
+		graphics.fillOval(6, 1, 4, 4);
+		graphics.fillRoundRect(5, 5, 6, 5, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A coin pouch with a coin on top: the loot tracker. */
+	private static BufferedImage lootTracker() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The sack.
+		graphics.setColor(new Color(120, 88, 40));
+		graphics.fillRoundRect(3, 5, 10, 10, 6, 6);
+		graphics.setColor(new Color(150, 112, 56));
+		graphics.fillRoundRect(4, 8, 8, 6, 4, 4);
+		// Its neck.
+		graphics.setColor(new Color(90, 64, 28));
+		graphics.fillRect(5, 4, 6, 2);
+		// The coin.
+		graphics.setColor(new Color(150, 100, 0));
+		graphics.fillOval(6, 0, 8, 8);
+		graphics.setColor(new Color(250, 205, 60));
+		graphics.fillOval(7, 1, 6, 6);
+		graphics.setColor(new Color(255, 240, 160));
+		graphics.fillOval(8, 2, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A target with crosshairs: the interact highlight plugin. */
+	private static BufferedImage interactHighlight() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(210, 210, 210));
+		graphics.setStroke(new BasicStroke(1.4f));
+		graphics.drawOval(4, 4, 8, 8);
+		graphics.setColor(new Color(255, 170, 0));
+		graphics.fillOval(7, 7, 2, 2);
+		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(8, 1, 8, 4);
+		graphics.drawLine(8, 12, 8, 15);
+		graphics.drawLine(1, 8, 4, 8);
+		graphics.drawLine(12, 8, 15, 8);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A marked tile in yellow, seen in perspective over two plain tiles. */
+	private static BufferedImage groundMarkers() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Path2D back = new Path2D.Float();
+		back.moveTo(8, 2);
+		back.lineTo(14, 5);
+		back.lineTo(8, 8);
+		back.lineTo(2, 5);
+		back.closePath();
+		graphics.setColor(new Color(70, 76, 84));
+		graphics.fill(back);
+		graphics.setColor(new Color(120, 128, 138));
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.draw(back);
+		Path2D front = new Path2D.Float();
+		front.moveTo(8, 8);
+		front.lineTo(14, 11);
+		front.lineTo(8, 14);
+		front.lineTo(2, 11);
+		front.closePath();
+		graphics.setColor(new Color(200, 170, 0));
+		graphics.fill(front);
+		graphics.setColor(new Color(255, 232, 60));
+		graphics.setStroke(new BasicStroke(1.4f));
+		graphics.draw(front);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A pickaxe over a grey rock: the mining plugin. */
+	private static BufferedImage mining() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The rock.
+		Path2D rock = new Path2D.Float();
+		rock.moveTo(2, 14);
+		rock.lineTo(5, 9);
+		rock.lineTo(11, 9);
+		rock.lineTo(14, 14);
+		rock.closePath();
+		graphics.setColor(new Color(80, 80, 86));
+		graphics.fill(rock);
+		graphics.setColor(new Color(130, 130, 138));
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.draw(rock);
+		// The handle, bottom left to top right, over the rock.
+		graphics.setColor(new Color(120, 84, 44));
+		graphics.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(3, 13, 11, 3);
+		// The double head.
+		graphics.setColor(new Color(200, 210, 220));
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(7, 4, 13, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A steel axe on a brown handle: the woodcutting plugin. */
+	private static BufferedImage woodcutting() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The handle, bottom left to top right.
+		graphics.setColor(new Color(120, 84, 44));
+		graphics.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(4, 14, 11, 5);
+		// The head.
+		Path2D head = new Path2D.Float();
+		head.moveTo(9, 4);
+		head.lineTo(14, 2);
+		head.lineTo(15, 7);
+		head.lineTo(10, 8);
+		head.closePath();
+		graphics.setColor(new Color(110, 120, 132));
+		graphics.fill(head);
+		graphics.setColor(new Color(200, 210, 220));
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.draw(head);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A cyan fish: the fishing plugin. */
+	private static BufferedImage fishing() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Path2D body = new Path2D.Float();
+		body.moveTo(1, 8);
+		body.quadTo(5, 2, 11, 8);
+		body.quadTo(5, 14, 1, 8);
+		body.closePath();
+		graphics.setColor(new Color(30, 80, 110));
+		graphics.fill(body);
+		graphics.setColor(new Color(0, 220, 255));
+		graphics.setStroke(new BasicStroke(1.2f));
+		graphics.draw(body);
+		// The tail.
+		Path2D tail = new Path2D.Float();
+		tail.moveTo(11, 8);
+		tail.lineTo(14, 4);
+		tail.lineTo(14, 12);
+		tail.closePath();
+		graphics.setColor(new Color(0, 160, 200));
+		graphics.fill(tail);
+		// The eye.
+		graphics.setColor(new Color(230, 250, 255));
+		graphics.fillOval(3, 6, 2, 2);
 		graphics.dispose();
 		return image;
 	}

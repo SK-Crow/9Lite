@@ -81,6 +81,7 @@ public final class Npc extends PathingEntity {
 
 		this.applyBodyLean(body);
 		this.alignToTerrain(body, orientation);
+		LiteHooks.modelDrawn(this, body, orientation, x, z, y, sinPitch, cosPitch, sinYaw, cosYaw);
 
 		model = null;
 		if (this.spotAnimId != -1 && this.spotAnimFrame != -1) {

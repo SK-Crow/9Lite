@@ -27,11 +27,13 @@ package net.runelite.client.plugins.grounditems;
 
 import java.awt.Color;
 import java.awt.Rectangle;
+import java.time.Instant;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import net.runelite.api.JagexColor;
+import net.runelite.client.plugins.grounditems.config.DespawnTimerMode;
 import net.runelite.client.plugins.grounditems.config.ItemHighlightMode;
 import net.runelite.client.plugins.grounditems.config.OwnershipFilterMode;
 import net.runelite.client.plugins.grounditems.config.PriceDisplayMode;
@@ -67,6 +69,10 @@ final class GroundItemsOverlay
 	private static final int STRING_GAP = 15;
 	// Size of the hidden/highlight boxes
 	private static final int RECTANGLE_SIZE = 8;
+	// RuneLite's despawn timer colours and pie size
+	private static final Color PRIVATE_TIMER_COLOR = Color.GREEN;
+	private static final Color PUBLIC_TIMER_COLOR = Color.YELLOW;
+	private static final int TIMER_OVERLAY_DIAMETER = 10;
 	/**
 	 * RuneLite's LIGHT lootbeam model, the light stream from Enakhra's temple.
 	 * This cache carries it under the same id RuneLite asks for: 418 vertices,
@@ -289,7 +295,78 @@ final class GroundItemsOverlay
 			}
 
 			graphics.drawStringLeft(itemString, textX, textY, color);
+
+			final DespawnTimerMode timerMode = config.groundItemTimers();
+			if (timerMode != DespawnTimerMode.OFF)
+			{
+				drawDespawnTimer(graphics, item, timerMode, textX, textY, stringWidth);
+			}
 		}
+	}
+
+	/**
+	 * RuneLite's despawn timer: the stack's remaining life, in ticks or seconds,
+	 * or a pie that drains as it goes. The colour is RuneLite's too - green while
+	 * the stack is still private to its owner, yellow once it is public.
+	 */
+	private void drawDespawnTimer(OverlayGraphics graphics, GroundItem item, DespawnTimerMode mode,
+		int textX, int textY, int stringWidth)
+	{
+		final Instant spawnTime = item.getSpawnTime();
+		if (spawnTime == null)
+		{
+			return;
+		}
+
+		final long remaining = spawnTime.toEpochMilli() + GroundItem.DESPAWN_MILLIS
+			- System.currentTimeMillis();
+		if (remaining <= 0L)
+		{
+			return;
+		}
+
+		final Color timerColor = remaining > GroundItem.PRIVATE_MILLIS
+			? PRIVATE_TIMER_COLOR
+			: PUBLIC_TIMER_COLOR;
+
+		if (mode == DespawnTimerMode.PIE)
+		{
+			drawTimerPie(graphics, textX, textY, remaining, timerColor);
+			return;
+		}
+
+		final String timerText = mode == DespawnTimerMode.SECONDS
+			? String.format(" - %.1f", remaining / 1000f)
+			: " - " + (remaining / 600L);
+		graphics.drawStringLeft(timerText, textX + stringWidth, textY, timerColor);
+	}
+
+	/**
+	 * The pie half of the timer. RuneLite draws a 10 px circle whose filled
+	 * sector shrinks as the stack ages; this client's overlay layer has no arc
+	 * call, so the sector is drawn as a polygon of its own outline points.
+	 */
+	private void drawTimerPie(OverlayGraphics graphics, int textX, int textY, long remaining, Color color)
+	{
+		final int radius = TIMER_OVERLAY_DIAMETER / 2;
+		final int centreX = textX - TIMER_OVERLAY_DIAMETER + radius;
+		final int centreY = textY - TIMER_OVERLAY_DIAMETER / 2 + radius;
+		final double fraction = Math.min(1.0, remaining / (double) GroundItem.DESPAWN_MILLIS);
+
+		final int steps = Math.max(3, (int) Math.ceil(fraction * 40));
+		final int[] xs = new int[steps + 2];
+		final int[] ys = new int[steps + 2];
+		xs[0] = centreX;
+		ys[0] = centreY;
+		for (int i = 0; i <= steps; i++)
+		{
+			// Drained as it ages, starting at twelve o'clock and going clockwise,
+			// which is how RuneLite's progress pie is built.
+			final double angle = -Math.PI / 2 + 2 * Math.PI * fraction * i / steps;
+			xs[i + 1] = centreX + (int) Math.round(Math.cos(angle) * radius);
+			ys[i + 1] = centreY + (int) Math.round(Math.sin(angle) * radius);
+		}
+		graphics.fillPolygon(xs, ys, color);
 	}
 
 	/**

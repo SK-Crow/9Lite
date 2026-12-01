@@ -12,15 +12,20 @@
 package net.runelite.client.plugins.npchighlight;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.lite.NameList;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
+import net.runelite.client.plugins.overlay.MinimapPainter;
+import net.runelite.client.plugins.overlay.MinimapProjection;
 import net.runelite.client.plugins.overlay.OverlayPainter;
+import net.runelite.client.util.ColorUtil;
+import net.runelite.client.util.Text;
 import rt4.NpcList;
 import rt4.PlayerList;
 
@@ -29,7 +34,7 @@ import rt4.PlayerList;
 	description = "Highlight NPCs by name",
 	configName = "npcindicators"
 )
-public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter
+public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter, MinimapPainter
 {
 	/**
 	 * How far above the NPC's tile the name is drawn. The client's projection
@@ -51,12 +56,16 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter
 	public void startUp()
 	{
 		overlayLayer.addPainter(this);
+		overlayLayer.addMinimapPainter(this);
+		overlayLayer.addHullConsumer(this);
 	}
 
 	@Override
 	public void shutDown()
 	{
 		overlayLayer.removePainter(this);
+		overlayLayer.removeMinimapPainter(this);
+		overlayLayer.removeHullConsumer(this);
 	}
 
 	@Override
@@ -68,7 +77,7 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter
 		}
 
 		final NpcIndicatorsConfig config = configManager.getConfig(NpcIndicatorsConfig.class);
-		final List<String> wanted = tags(config.getNpcToHighlight());
+		final List<String> wanted = NameList.parse(config.getNpcToHighlight());
 		if (wanted.isEmpty())
 		{
 			return;
@@ -92,26 +101,20 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter
 			}
 
 			final String name = npc.type.name.toString();
-			if (!matchesAny(wanted, name))
+			if (!NameList.matchesAny(wanted, name))
 			{
 				continue;
 			}
 
+			// RuneLite outlines the model itself; the client hands over the projected
+			// hull of the body it drew this frame.
+			graphics.drawPolygon(overlayLayer.hullFor(npc), color);
+
 			if (tiles)
 			{
-				final int[] quad = projectedQuad(graphics, npc.xFine, npc.yFine);
-				if (quad != null)
-				{
-					graphics.fillPolygon(
-						new int[]{quad[0], quad[2], quad[4], quad[6]},
-						new int[]{quad[1], quad[3], quad[5], quad[7]}, fill);
-					for (int corner = 0; corner < 4; corner++)
-					{
-						final int next = (corner + 1) % 4;
-						graphics.drawLine(quad[corner * 2], quad[corner * 2 + 1],
-							quad[next * 2], quad[next * 2 + 1], color, borderWidth);
-					}
-				}
+				// The NPC's own coordinates are inside the tile, so the tile is found
+				// by rounding down; the marker is drawn from the tile, not the entity.
+				graphics.drawTile(npc.xFine >> 7, npc.yFine >> 7, color, borderWidth, fill);
 			}
 
 			if (names)
@@ -124,79 +127,132 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter
 			}
 		}
 	}
-
-	/** The tile the NPC stands on, projected as four corners at the NPC's fine position. */
-	private static int[] projectedQuad(OverlayGraphics graphics, int xFine, int yFine)
+	/**
+	 * RuneLite's NPC minimap names: the name of every highlighted NPC above its
+	 * dot on the map, in the highlight colour, drawn in the minimap pass.
+	 */
+	@Override
+	public void paintMinimap(OverlayGraphics graphics)
 	{
-		// The NPC's own coordinates are inside the tile, so the tile is found by
-		// rounding down; the corners are then built from the tile, not the entity.
-		final int tileX = xFine >> 7;
-		final int tileY = yFine >> 7;
-		final int[][] corners = {{0, 0}, {128, 0}, {128, 128}, {0, 128}};
-		final int[] quad = new int[8];
-		for (int i = 0; i < 4; i++)
+		if (PlayerList.self == null)
 		{
-			final int[] point = graphics.project(tileX * 128 + corners[i][0], tileY * 128 + corners[i][1], 0);
-			if (point == null)
+			return;
+		}
+		final NpcIndicatorsConfig config = configManager.getConfig(NpcIndicatorsConfig.class);
+		if (!config.drawMinimapNames())
+		{
+			return;
+		}
+		final List<String> wanted = NameList.parse(config.getNpcToHighlight());
+		if (wanted.isEmpty())
+		{
+			return;
+		}
+		final Color color = config.highlightColor();
+
+		for (int i = 0; i < NpcList.npcs.length; i++)
+		{
+			final rt4.Npc npc = NpcList.npcs[i];
+			if (npc == null || npc.type == null || npc.type.name == null)
 			{
-				return null;
+				continue;
 			}
-			quad[i * 2] = point[0];
-			quad[i * 2 + 1] = point[1];
-		}
-		return quad;
-	}
-
-	/** Splits the comma-separated config value the way RuneLite's tag lists are read. */
-	static List<String> tags(String value)
-	{
-		final List<String> tags = new ArrayList<>();
-		if (value == null)
-		{
-			return tags;
-		}
-		for (String part : value.split(","))
-		{
-			final String tag = part.trim().toLowerCase(Locale.ROOT);
-			if (!tag.isEmpty())
+			final String name = npc.type.name.toString();
+			if (!NameList.matchesAny(wanted, name))
 			{
-				tags.add(tag);
+				continue;
 			}
-		}
-		return tags;
-	}
-
-	static boolean matchesAny(List<String> tags, String name)
-	{
-		if (name == null || name.isEmpty())
-		{
-			return false;
-		}
-		final String lower = name.toLowerCase(Locale.ROOT);
-		for (String tag : tags)
-		{
-			if (matches(tag, lower))
+			final int[] point = MinimapProjection.project(npc.xFine >> 7, npc.yFine >> 7);
+			if (point != null)
 			{
-				return true;
+				graphics.drawStringCentred(name, point[0], point[1] - 6, color);
 			}
 		}
-		return false;
 	}
 
 	/**
-	 * RuneLite's list matching: a name matches when it is equal, or when the tag
-	 * uses {@code *} as a wildcard (prefix and suffix around the first star).
+	 * RuneLite's menu highlight: the right-click target of a highlighted NPC is
+	 * wrapped in a colour tag, which this client's own menu font understands (the
+	 * same tags `MiniMenu` builds for itself). The tags are stripped before they
+	 * are added, so the entry does not collect one per menu rebuild.
 	 */
-	static boolean matches(String tag, String name)
+	@Subscribe
+	public void onMenuEntryAdded(MenuEntryAdded event)
 	{
-		final int star = tag.indexOf('*');
-		if (star < 0)
+		if (PlayerList.self == null)
 		{
-			return tag.equals(name);
+			return;
 		}
-		final String prefix = tag.substring(0, star);
-		final String suffix = tag.substring(star + 1);
-		return name.length() >= prefix.length() + suffix.length()
-			&& name.startsWith(prefix) && name.endsWith(suffix);
+		final NpcIndicatorsConfig config = configManager.getConfig(NpcIndicatorsConfig.class);
+		final NpcIndicatorsConfig.MenuHighlightStyle style = config.highlightMenuStyle();
+		if (style == NpcIndicatorsConfig.MenuHighlightStyle.NONE)
+		{
+			return;
+		}
+		final List<String> wanted = NameList.parse(config.getNpcToHighlight());
+		if (wanted.isEmpty())
+		{
+			return;
+		}
+		final String target = event.getTarget();
+		if (target == null || target.isEmpty())
+		{
+			return;
+		}
+		if (!matchesTarget(wanted, target))
+		{
+			return;
+		}
+		event.getMenuEntry().setTarget(recolorTarget(target, style, config.highlightColor()));
 	}
+
+	/** Whether a menu target names one of the highlighted NPCs. */
+	private static boolean matchesTarget(List<String> wanted, String target)
+	{
+		final String plain = Text.removeTags(target);
+		final int level = plain.indexOf("  (level-");
+		final String name = level >= 0 ? plain.substring(0, level) : plain;
+		return NameList.matchesAny(wanted, name);
+	}
+
+	/** RuneLite's NpcIndicatorsPlugin.recolorMenuTarget. */
+	private static String recolorTarget(String target, NpcIndicatorsConfig.MenuHighlightStyle style, Color color)
+	{
+		if (style == NpcIndicatorsConfig.MenuHighlightStyle.BOTH)
+		{
+			return ColorUtil.prependColorTag(Text.removeTags(target), color);
+		}
+
+		String name;
+		String level;
+		final int mark = target.lastIndexOf('<');
+		if (target.contains("  (level-") && mark > 0)
+		{
+			name = target.substring(0, mark);
+			level = target.substring(mark);
+		}
+		else
+		{
+			name = target;
+			level = null;
+		}
+
+		if (style == NpcIndicatorsConfig.MenuHighlightStyle.NAME)
+		{
+			String recoloured = ColorUtil.prependColorTag(Text.removeTags(name), color);
+			if (level != null)
+			{
+				recoloured += level;
+			}
+			return recoloured;
+		}
+
+		String recoloured = Text.removeTags(name);
+		if (level != null)
+		{
+			recoloured += ColorUtil.prependColorTag(Text.removeTags(level), color);
+		}
+		return recoloured;
+	}
+
 }

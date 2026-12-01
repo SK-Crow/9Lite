@@ -46,6 +46,24 @@ public final class LiteHooks {
 		default void itemSpawned(int level, int x, int y, int itemId, int quantity) {
 		}
 
+		/**
+		 * Called at the end of the player-info packet, once the new players' names
+		 * and appearance are decoded, for every player that entered the scene.
+		 */
+		default void playerSpawned(int playerIndex) {
+		}
+
+		/** Called when a player leaves the local scene, before its slot is cleared. */
+		default void playerDespawned(int playerIndex) {
+		}
+
+		/**
+		 * Called when a loc on a scene tile is added, replaced or removed; a
+		 * negative id means the tile no longer carries a loc on that layer.
+		 */
+		default void locChanged(int level, int x, int y, int layer, int locId, int shape, int orientation) {
+		}
+
 		/** Called when a ground stack is removed. */
 		default void itemDespawned(int level, int x, int y, int itemId, int quantity) {
 		}
@@ -63,6 +81,23 @@ public final class LiteHooks {
 		 * the frame is presented: the shell's plugin overlays draw here.
 		 */
 		default void drawOverlays() {
+		}
+
+		/**
+		 * Called once per frame, straight after the minimap has been drawn: the
+		 * shell's plugins that mark tiles on the map draw here, so their marks
+		 * are not painted over by the map itself.
+		 */
+		default void drawMinimapOverlays() {
+		}
+
+		/**
+		 * Called for every actor body model as the scene draws it, with the same
+		 * camera arguments `Model.render` receives. The shell turns these into the
+		 * screen hull the indicators outline.
+		 */
+		default void modelDrawn(Object entity, Model model, int orientation, int sceneX, int sceneZ,
+			int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
 		}
 	}
 
@@ -145,10 +180,46 @@ public final class LiteHooks {
 		}
 	}
 
+	public static void playerSpawned(int playerIndex) {
+		Listener current = listener;
+		if (current != null) {
+			current.playerSpawned(playerIndex);
+		}
+	}
+
+	public static void playerDespawned(int playerIndex) {
+		Listener current = listener;
+		if (current != null) {
+			current.playerDespawned(playerIndex);
+		}
+	}
+
+	public static void locChanged(int level, int x, int y, int layer, int locId, int shape, int orientation) {
+		Listener current = listener;
+		if (current != null) {
+			current.locChanged(level, x, y, layer, locId, shape, orientation);
+		}
+	}
+
 	public static void addSceneObjects() {
 		Listener current = listener;
 		if (current != null) {
 			current.addSceneObjects();
+		}
+	}
+
+	public static void drawMinimapOverlays() {
+		Listener current = listener;
+		if (current != null) {
+			current.drawMinimapOverlays();
+		}
+	}
+
+	public static void modelDrawn(Object entity, Model model, int orientation, int sceneX, int sceneZ,
+		int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
+		Listener current = listener;
+		if (current != null) {
+			current.modelDrawn(entity, model, orientation, sceneX, sceneZ, sceneY, sinPitch, cosPitch, sinYaw, cosYaw);
 		}
 	}
 

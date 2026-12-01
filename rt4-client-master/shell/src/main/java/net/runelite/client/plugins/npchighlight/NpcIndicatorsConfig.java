@@ -110,4 +110,39 @@ public interface NpcIndicatorsConfig extends Config
 	{
 		return false;
 	}
+	@ConfigItem(
+		position = 12,
+		keyName = "drawMinimapNames",
+		name = "Draw names on minimap",
+		description = "Configures whether or not highlighted NPC names should be drawn on the minimap."
+	)
+	default boolean drawMinimapNames()
+	{
+		return false;
+	}
+
+	/**
+	 * RuneLite's menu highlight choices: nothing, only the level, only the name,
+	 * or the whole target.
+	 */
+	enum MenuHighlightStyle
+	{
+		NONE,
+		LEVEL,
+		NAME,
+		// the whole target
+		BOTH
+	}
+
+	@ConfigItem(
+		position = 11,
+		keyName = "highlightMenuStyle",
+		name = "Highlight menu style",
+		description = "Highlight style in the right-click menu."
+	)
+	default MenuHighlightStyle highlightMenuStyle()
+	{
+		return MenuHighlightStyle.NONE;
+	}
+
 }

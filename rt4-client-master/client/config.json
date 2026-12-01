@@ -24,6 +24,6 @@
   "anisotropicFiltering": 0,
   "fpsLimit": 0,
   "vsync": false,
-  "loadPlugins": false,
+  "loadPlugins": true,
   "pluginsFolder": "plugins"
 }

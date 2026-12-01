@@ -80,12 +80,19 @@ public final class LiteConfigPanel extends PluginPanel {
 		boolean wrap) {
 		super(wrap);
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
-		setLayout(new DynamicGridLayout(0, 1, 0, 6));
+
+		// The rows keep their natural height whatever height the host gives this
+		// panel: a DynamicGridLayout on the panel itself stretches its rows over
+		// the height it is handed, and the sidebar hands a short page the whole
+		// viewport, which spread two options hundreds of pixels apart and could
+		// push the first label out of view.
+		JPanel rows = new JPanel(new DynamicGridLayout(0, 1, 0, 6));
+		rows.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
 		JLabel title = new JLabel(titleText);
 		title.setForeground(Color.WHITE);
 		title.setFont(FontManager.getRunescapeBoldFont());
-		add(title);
+		rows.add(title);
 
 		Config config = configManager.getConfig(configClass);
 		String group = groupOf(configClass);
@@ -132,8 +139,11 @@ public final class LiteConfigPanel extends PluginPanel {
 			.comparingInt((Block block) -> block.position)
 			.thenComparing(block -> block.name));
 		for (Block block : blocks) {
-			add(block.component);
+			rows.add(block.component);
 		}
+
+		setLayout(new BorderLayout());
+		add(new NaturalHeightPanel(rows), BorderLayout.CENTER);
 	}
 
 	/** One row or section, ordered among the others the way RuneLite orders them. */

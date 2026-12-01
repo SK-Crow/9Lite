@@ -8,3 +8,7 @@ dump/
 
 # 9Lite shell config (local testing)
 9lite-config*.json
+
+# Generated on demand from the local 2009scape economy; never shipped by default.
+# tools/gen_prices.py writes this file.
+shell/src/main/resources/net/runelite/client/item/prices.json

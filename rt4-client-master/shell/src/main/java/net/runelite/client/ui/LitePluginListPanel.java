@@ -38,7 +38,10 @@ public final class LitePluginListPanel extends PluginPanel {
 
 		setLayout(cards);
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
-		add(buildList(), LIST);
+		// The list keeps its rows at their natural height with empty space below
+		// them, as RuneLite's plugin list does, instead of the grid spreading
+		// them over the whole sidebar.
+		add(new NaturalHeightPanel(buildList()), LIST);
 		add(settingsHolder, SETTINGS);
 	}
 
@@ -128,7 +131,7 @@ public final class LitePluginListPanel extends PluginPanel {
 		back.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent event) {
-				cards.show(LitePluginListPanel.this, LIST);
+				showCard(LIST);
 			}
 		});
 		header.add(back, BorderLayout.NORTH);
@@ -139,6 +142,19 @@ public final class LitePluginListPanel extends PluginPanel {
 		header.add(settings, BorderLayout.CENTER);
 		settingsHolder.add(header, BorderLayout.CENTER);
 		settingsHolder.revalidate();
-		cards.show(this, SETTINGS);
+		showCard(SETTINGS);
+	}
+
+	/**
+	 * Shows one of the two cards at its first line. The card layout reports the
+	 * taller card's height as its preferred height, so the sidebar can still be
+	 * scrolled after switching; without this, opening a short settings page while
+	 * the list was scrolled to the bottom showed the empty space below it.
+	 */
+	private void showCard(String card) {
+		cards.show(this, card);
+		if (getScrollPane() != null) {
+			getScrollPane().getVerticalScrollBar().setValue(0);
+		}
 	}
 }

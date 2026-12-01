@@ -712,10 +712,17 @@ public class Protocol {
 		}
 	}
 
+	// 9Lite: players created during the current player-info packet. The spawn
+	// events are posted at the end of readPlayerInfoPacket, once their names and
+	// appearance have been decoded.
+	public static final int[] spawnedPlayerIds = new int[1000];
+	public static int spawnedPlayerCount = 0;
+
 	@OriginalMember(owner = "client!fb", name = "b", descriptor = "(B)V")
 	public static void readPlayerInfoPacket() {
 		extendedCount = 0;
 		removedCount = 0;
+		spawnedPlayerCount = 0;
 		readSelfPlayerInfo();
 		readPlayerInfo();
 		readNewPlayerInfo();
@@ -727,8 +734,14 @@ public class Protocol {
 				if (PlayerList.players[playerId].soundRadius > 0) {
 					AreaSoundManager.remove(PlayerList.players[playerId]);
 				}
+				LiteHooks.playerDespawned(playerId);
 				PlayerList.players[playerId] = null;
 			}
+		}
+		// 9Lite: new players are announced here, after the extended info above
+		// has decoded their names and appearance, so the event carries a name.
+		for (i = 0; i < spawnedPlayerCount; i++) {
+			LiteHooks.playerSpawned(spawnedPlayerIds[i]);
 		}
 		if (length != inboundBuffer.offset) {
 			throw new RuntimeException("gpp1 pos:" + inboundBuffer.offset + " psize:" + length);
@@ -859,6 +872,7 @@ public class Protocol {
 					@Pc(27) boolean isNew = false;
 					if (PlayerList.players[playerId] == null) {
 						PlayerList.players[playerId] = new Player();
+						spawnedPlayerIds[spawnedPlayerCount++] = playerId;
 						isNew = true;
 						if (PlayerList.appearanceCache[playerId] != null) {
 							PlayerList.players[playerId].decodeAppearance(PlayerList.appearanceCache[playerId]);

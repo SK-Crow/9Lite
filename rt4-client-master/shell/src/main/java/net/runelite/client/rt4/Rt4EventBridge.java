@@ -4,13 +4,19 @@
 package net.runelite.client.rt4;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.runelite.api.ChatMessageType;
+import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
+import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameObjectDespawned;
+import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemDespawned;
@@ -20,13 +26,17 @@ import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
+import net.runelite.api.events.PlayerDespawned;
+import net.runelite.api.events.PlayerSpawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.eventbus.EventBus;
+import rt4.Camera;
 import rt4.Cs1ScriptRunner;
 import rt4.JagString;
 import rt4.LiteHooks;
 import rt4.MiniMenu;
 import rt4.NpcList;
+import rt4.PlayerList;
 
 /**
  * Forwards the RT4 client's own callbacks onto the RuneLite event bus, so
@@ -41,6 +51,17 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private GameState lastState = GameState.UNKNOWN;
 	private String lastMenuSignature = "";
 	private boolean menuOpen;
+
+	/**
+	 * The loc the client last reported on each scene tile and layer, so a change
+	 * that repeats - the client re-adds a loc while its model streams in - only
+	 * reaches plugins once. Cleared when the scene origin moves, because the
+	 * scene coordinates then mean different world tiles.
+	 */
+	private final Map<Integer, LocState> locs = new HashMap<>();
+	private int locOriginX = Integer.MIN_VALUE;
+	private int locOriginY = Integer.MIN_VALUE;
+	private boolean eventDebug = Boolean.getBoolean("9lite.debugEvents");
 	private net.runelite.client.plugins.overlay.OverlayLayer overlayLayer;
 	private Rt4ClientThread clientThread;
 
@@ -69,7 +90,19 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	@Override
 	public void addSceneObjects() {
 		if (overlayLayer != null) {
+			// Hulls belong to one frame; the scene draws its models after this.
+			overlayLayer.clearModelHulls();
 			overlayLayer.addSceneObjects();
+		}
+	}
+
+	/** One actor body model, with the camera arguments its render call got. */
+	@Override
+	public void modelDrawn(Object entity, rt4.Model model, int orientation, int sceneX, int sceneZ,
+		int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
+		if (overlayLayer != null && overlayLayer.wantsModelHulls()) {
+			overlayLayer.modelDrawn(entity, model, orientation, sceneX, sceneZ, sceneY,
+				sinPitch, cosPitch, sinYaw, cosYaw);
 		}
 	}
 
@@ -78,6 +111,13 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	public void drawOverlays() {
 		if (overlayLayer != null) {
 			overlayLayer.paint();
+		}
+	}
+
+	@Override
+	public void drawMinimapOverlays() {
+		if (overlayLayer != null) {
+			overlayLayer.paintMinimap();
 		}
 	}
 
@@ -101,6 +141,10 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 			return;
 		}
 		lastState = gameState;
+		// A new scene, or a logout, invalidates every loc the bridge has on file.
+		locs.clear();
+		locOriginX = Integer.MIN_VALUE;
+		locOriginY = Integer.MIN_VALUE;
 		final GameStateChanged event = new GameStateChanged();
 		event.setGameState(gameState);
 		eventBus.post(event);
@@ -178,6 +222,84 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	}
 
 	@Override
+	public void playerSpawned(int playerIndex) {
+		final Player player = playerAt(playerIndex);
+		if (player == null) {
+			return;
+		}
+		if (eventDebug) {
+			System.out.println("events: player spawned " + player.getName() + " #" + playerIndex);
+		}
+		eventBus.post(new PlayerSpawned(player));
+	}
+
+	@Override
+	public void playerDespawned(int playerIndex) {
+		final Player player = playerAt(playerIndex);
+		if (player == null) {
+			return;
+		}
+		if (eventDebug) {
+			System.out.println("events: player despawned " + player.getName() + " #" + playerIndex);
+		}
+		eventBus.post(new PlayerDespawned(player));
+	}
+
+	/**
+	 * Announces a loc add, replace or remove. The client re-adds a loc while its
+	 * model streams in and reverts a temporary change, so only a real change of
+	 * id reaches plugins; the removal of a loc that was never announced is dropped.
+	 */
+	@Override
+	public void locChanged(int level, int x, int y, int layer, int locId, int shape, int orientation) {
+		if (Camera.originX != locOriginX || Camera.originY != locOriginY) {
+			locOriginX = Camera.originX;
+			locOriginY = Camera.originY;
+			locs.clear();
+		}
+
+		final int key = level << 26 | x << 19 | y << 12 | layer;
+		LocState previous = locs.get(key);
+		if (previous == null) {
+			// The hook runs before the client applies the change, so the scene's
+			// own key for this tile still holds the loc that is being replaced or
+			// removed. That is how a change to a loc nobody has seen change yet
+			// still gets its despawn.
+			previous = sceneLoc(level, x, y, layer);
+		}
+		if (previous != null && previous.id == locId) {
+			return;
+		}
+
+		final Rt4Tile tile = new Rt4Tile(level, x, y);
+		if (previous != null) {
+			final GameObject gone = Rt4GameObjects.create(level, x, y, layer, previous.id, previous.shape,
+				previous.orientation);
+			locs.remove(key);
+			if (eventDebug) {
+				System.out.println("events: object despawned " + previous.id + " at " + x + "," + y
+					+ " layer " + layer);
+			}
+			final GameObjectDespawned event = new GameObjectDespawned();
+			event.setTile(tile);
+			event.setGameObject(gone);
+			eventBus.post(event);
+		}
+
+		if (locId >= 0) {
+			locs.put(key, new LocState(locId, shape, orientation));
+			if (eventDebug) {
+				System.out.println("events: object spawned " + locId + " at " + x + "," + y
+					+ " layer " + layer + " shape " + shape);
+			}
+			final GameObjectSpawned spawned = new GameObjectSpawned();
+			spawned.setTile(tile);
+			spawned.setGameObject(Rt4GameObjects.create(level, x, y, layer, locId, shape, orientation));
+			eventBus.post(spawned);
+		}
+	}
+
+	@Override
 	public void itemSpawned(int level, int x, int y, int itemId, int quantity) {
 		final Rt4Tile tile = new Rt4Tile(level, x, y);
 		final Rt4TileItem item = new Rt4TileItem(itemId, quantity);
@@ -190,6 +312,51 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		final Rt4Tile tile = new Rt4Tile(level, x, y);
 		final Rt4TileItem item = new Rt4TileItem(itemId, quantity);
 		eventBus.post(new ItemDespawned(tile, item));
+	}
+
+	/** The loc the scene holds on one tile and layer right now, or null. */
+	private static LocState sceneLoc(int level, int x, int y, int layer) {
+		final long key;
+		switch (layer) {
+			case 0:
+				key = rt4.SceneGraph.getWallKey(level, x, y);
+				break;
+			case 1:
+				key = rt4.SceneGraph.getWallDecorKey(level, x, y);
+				break;
+			case 2:
+				key = rt4.SceneGraph.getSceneryKey(level, x, y);
+				break;
+			default:
+				key = rt4.SceneGraph.getGroundDecorKey(level, x, y);
+				break;
+		}
+		if (key == 0L) {
+			return null;
+		}
+		final int id = Integer.MAX_VALUE & (int) (key >>> 32);
+		return new LocState(id, (int) key >> 14 & 0x1F, (int) key >> 20 & 0x3);
+	}
+
+	private static Player playerAt(int playerIndex) {
+		if (playerIndex < 0 || playerIndex >= PlayerList.players.length) {
+			return null;
+		}
+		final rt4.Player player = PlayerList.players[playerIndex];
+		return player == null ? null : Rt4Players.create(player);
+	}
+
+	/** The loc on one scene tile and layer, as the bridge last reported it. */
+	private static final class LocState {
+		final int id;
+		final int shape;
+		final int orientation;
+
+		LocState(int id, int shape, int orientation) {
+			this.id = id;
+			this.shape = shape;
+			this.orientation = orientation;
+		}
 	}
 
 	private static Rt4Npc npcAt(int npcIndex) {
@@ -292,6 +459,10 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				return MenuAction.CC_OP;
 			case MiniMenu.COMPONENT_ACTION_CLOSE:
 				return MenuAction.WIDGET_CLOSE;
+			case MiniMenu.LITE_TILE_MARK:
+				// A 9Lite entry the client does not dispatch; the plugin that put
+				// it there reads the click itself.
+				return MenuAction.RUNELITE;
 			case 1005: // the "Cancel" entry RT4 puts in an empty menu
 				return MenuAction.CANCEL;
 			default:

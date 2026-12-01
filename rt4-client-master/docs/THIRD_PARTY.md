@@ -694,3 +694,33 @@ repository. The models it finds are type 2 containers, which this client's
   draws hulls and outlines through its GPU plugin's model hooks and names
   through `Perspective`; 9Lite projects the NPC's tile and head position with
   the client's own `LiteProjection` and draws through `OverlayGraphics`.
+
+## Generated data: the item price table (step 46)
+
+* `shell/src/main/resources/net/runelite/client/item/prices.json` is **not in
+  this repository** and must not be committed. It is a snapshot of the
+  `price_index` table in `2009scape-master/Server/data/eco/grandexchange.db`,
+  the local 2009scape server's Grand Exchange database (7323 item ids, about
+  78 KB), written on demand by `tools/gen_prices.py`. The path is in
+  `.gitignore` for that reason.
+* Provenance: the 2009scape tree is licensed **AGPL-3.0**, while this client is
+  BSD-2-Clause. The file holds item id to price numbers, not source, and it is
+  data about the local server's economy rather than a work copied from the
+  program, but it is not RuneLite's or Jagex's price data either. Shipping it in
+  the tree would put another project's data under this project's licence, so it
+  is generated locally by whoever wants it:
+
+  ```sh
+  python3 tools/gen_prices.py
+  ```
+
+  Nothing in the repository depends on it existing: with no table the client
+  prices every item by high alchemy (60% of the cache's shop value) and keeps
+  working.
+* What *is* in the tree is `tools/gen_prices.py` (9Lite code, reads a SQLite
+  file read-only and writes JSON) and
+  `shell/src/main/java/net/runelite/client/item/ItemPrices.java` (9Lite code,
+  loads the table from the jar if present). Neither contains that data.
+* Nothing is fetched at runtime: the table is read from the jar with
+  `ItemPrices` and the client still makes no network connection except to the
+  game server.

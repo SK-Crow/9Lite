@@ -3823,6 +3823,10 @@ public class SceneGraph {
 		if (x < 1 || y < 1 || x > 102 || y > 102) {
 			return;
 		}
+		// 9Lite: every server-driven loc change comes through here, adds and
+		// removals alike (a removal is addLocModel with a negative id), so this is
+		// where the shell hears about them.
+		LiteHooks.locChanged(plane, x, y, layer, locIndex, locType, orientation);
 		@Pc(39) int transformedPlane;
 		if (!allLevelsAreVisible() && (renderFlags[0][x][y] & 0x2) == 0) {
 			transformedPlane = plane;

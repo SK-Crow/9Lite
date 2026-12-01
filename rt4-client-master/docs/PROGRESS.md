@@ -3538,3 +3538,1578 @@ difference is the texture override, which is dropped.
 
 A real-GPU look at the beam, then the remaining Ground Items gaps (price feed
 for real tiers, despawn timers).
+## Step 45: player and loc spawn/despawn events on the bridge (2026-11-30)
+
+### What was added
+
+Stage 1's first two items: the event bridge now announces players and game
+objects, the last two entity events `PLUGINS.md` listed as missing.
+
+* `LiteHooks.Listener` gained `playerSpawned(int)`, `playerDespawned(int)` and
+  `locChanged(level, x, y, layer, locId, shape, orientation)`.
+* **Players.** `Protocol.readPlayerInfoPacket` records every slot it creates and
+  posts the spawn events at the end of the pass, after the extended-info read has
+  decoded names and appearance, so a plugin never sees a nameless player.
+  Despawns fire just before the client clears the slot. `Rt4Players` wraps a
+  player in RuneLite's `Player` with a dynamic proxy - name, world/local
+  position, animation and orientation are real, everything else defaults, the
+  same approach the local-player proxy in `Rt4ClientAdapter` already used.
+* **Locs.** `SceneGraph.addLocModel` is the single choke point for server-driven
+  loc changes (a removal arrives as the same call with a negative id), so the
+  hook sits at its top, before the change is applied. `Rt4GameObjects` wraps the
+  loc in `GameObject` (id, tile, scene min/max, orientation, hash; model and
+  hull are null).
+
+`Rt4EventBridge` keeps the loc it last reported per (plane, tile, layer) so the
+client's repeated re-adds while a model streams in, and the revert of a
+temporary change, do not reach plugins twice. When the bridge has not seen a
+tile before it reads the loc the scene still holds there - the hook runs before
+the change - so a door that nobody has watched yet still gets its despawn.
+
+The loc map is cleared when the scene origin moves or the game state changes,
+because scene coordinates then mean different world tiles.
+
+### Checked (live, headless, local server)
+
+* Client launched with `-PdebugEvents=true` (a new `9lite.debugEvents` Gradle
+  property, wired like the other debug flags so it survives the `tools/vx`
+  environment).
+* **Players:** seven spawns with real names on login
+  (`events: player spawned Cavaleiro888 #143`, ... `Krb 16149 #149`) and
+  matching despawns as players left the scene (`events: player despawned
+  Nyc Ramme147 #147`), plus another pair on a second run.
+* **Objects:** a tree turning into a stump at one tile
+  (`events: object despawned 1356 at 76,47 layer 2` then
+  `events: object spawned 1281 at 76,47 layer 2 shape 10`), and a door opening
+  (`events: object despawned 36846 at 54,51 layer 0` then
+  `events: object spawned 36848 at 54,52 layer 0 shape 0` - the second tile of
+  the door was empty before, so it has no despawn).
+* `:client:compileJava` and `:shell:compileJava` build.
+
+### Not covered on purpose
+
+* **Map-load locs.** Everything a region's map data places when the scene loads
+  is still silent: it would mean thousands of events on every region crossing
+  with no consumer yet. A plugin that needs them can walk `SceneGraph.tiles`;
+  adding the announcements later is a loop in `readLocs`.
+* **Loc animation.** `LOC_ANIM` only changes a loc's sequence, not its id, so it
+  is not a spawn or despawn.
+* The crash at startup under Xvfb (`SIGSEGV` in native code, from the audio line
+  failing in the container) happened twice before a launch that ran; it is the
+  known intermittent failure, not a regression - the same build ran after it.
+
+### Next
+
+Stage 1 item 3: the bundled item price table, then Stage 2 (player indicators,
+loot logger, tile indicator fill).
+## Step 46: real prices in the jar, and a correct alchemy value (2026-11-30)
+
+### What was wrong
+
+Ground items wrote the item's *shop* value into the high-alchemy slot and 0 into
+the GE slot. 2009scape derives high alchemy from the shop value (60%, rounded)
+and never shows the shop value itself, so every tier and every "hide under
+value" was about 1.67x too generous, and labels showed a price no player would
+recognize.
+
+### Where a price can come from without phoning home
+
+The local 2009scape server keeps a real market: `Server/data/eco/grandexchange.db`
+is a SQLite database whose `price_index` table holds what its Grand Exchange
+trades each item for - 7323 items on this machine. That is the only local source
+of market prices (RuneLite's prices live on RuneLite's servers, which this client
+must not contact).
+
+### Added
+
+* `tools/gen_prices.py` - reads that database read-only and writes
+  `shell/src/main/resources/net/runelite/client/item/prices.json`
+  (`{"source", "generated", "prices": {"id": price}}`, 78 KB). It takes `--db`
+  and `--out`, so a different economy snapshot can be baked in. The output path
+  is **git ignored**: the table is generated on demand, never shipped in the
+  tree. One command bakes it in, from `rt4-client-master/`:
+
+  ```sh
+  python3 tools/gen_prices.py && ./gradlew :shell:processResources
+  ```
+* `net.runelite.client.item.ItemPrices` - loads the table from the jar once,
+  answers `price(id)` and 0 for anything unknown. No table in the jar means an
+  empty map, no error, and the client keeps working.
+* `GroundItemsPlugin.highAlchemyValue()` - 60% of the shop value, rounded half
+  up, the same rule as 2009scape's `ItemDefinition.getAlchemyValue(true)`. The
+  GE slot now carries the table's market price, and the label, tiers and
+  "hide under value" all read real numbers with RuneLite's own default
+  thresholds (20k / 100k / 1M / 10M), which make sense again.
+
+### Checked
+
+* `python3 tools/gen_prices.py` - "wrote 7323 prices", 77,843 bytes; the
+  generated path then reports as ignored by `.gitignore` and
+  `git status` stays clean.
+* Loader probe (classpath: shell classes + `shell/build/resources/main`): table
+  size 7323, source `grandexchange.db`, and six spot checks match the database
+  exactly - item 995 (coins) 1, 1205 (bronze dagger) 6, 2 3, 1356 312, 1511 2,
+  2572 10575.
+* Fallback probe with the resource off the classpath: table size 0, every price
+  0, no exception.
+* Alchemy probe (reflection on `highAlchemyValue`): shop 1000 -> 600, 7 -> 4,
+  5 -> 3, 0 -> 0, 1 -> 1, null -> 0 - the server's rounding, not truncation.
+* `:shell:compileJava` and `:shell:processResources` build.
+
+### Not verified
+
+* The in-game label text: ground-item labels have not been visible in any
+  headless frame this session (step 44 recorded the same), so the "(6 gp)"
+  suffix and the tier colours are unconfirmed on screen. The numbers feeding
+  them are the ones the probes check.
+
+### Licensing note
+
+The table is numbers from the AGPL-3.0 2009scape tree. It is generated data, not
+copied source, and it is **not in the repository**: the path is in `.gitignore`,
+the generator and the loader are 9Lite code, and a build with no table prices by
+high alchemy alone. What is committed is the ability to make the table, not the
+table. See `docs/THIRD_PARTY.md` and the optional step in `docs/RUNNING.md`.
+
+### Next
+
+Stage 2: player indicators (the events are in place since step 45), then the
+loot logger (which now has real prices), then the tile indicator fill.
+## Step 47: one place for alchemy values and prices (2026-11-30)
+
+### Why
+
+Step 46 left the 60% alchemy rule as a private method inside the ground items
+plugin and the certificate (noted item) lookup inline in `buildGroundItem`. The
+loot logger needs both, and two copies of a rule that is about money is how
+labels and prices drift apart.
+
+### Changed
+
+`net.runelite.client.item.ItemPrices` now owns all of it:
+
+* `canonicalItemId(id)` - a noted item counts as the item it notes
+  (`certtemplate`/`certlink`), and everything else resolves through it.
+* `highAlchemy(id)` - 60% of the shop value, rounded half up, on the canonical
+  id: 2009scape's own rule.
+* `price(id)` - the bundled table's market price for the canonical id, or 0.
+* `itemType(id)` - private: reads the client's own cache table first (the table
+  `ObjTypeList.get` fills), and only falls back to loading from the archive when
+  the entry is not cached. That keeps the helper usable without touching the
+  archive during startup.
+
+`GroundItemsPlugin` lost `highAlchemyValue(ObjType)` and its inline certificate
+lookup; it now calls `ItemPrices.canonicalItemId/highAlchemy/price`.
+
+### Checked (probe against the built classes, types injected into `ObjTypeList.types`)
+
+* Shop 1000 -> 600, 7 -> 4, 1 -> 1, coins (shop 1) -> 1.
+* A noted item (1004 -> 1003, shop 5000) resolves to 1003 and alchemises for
+  3000; `canonicalItemId(1004)` answers 1003.
+* An id with no definition: canonical unchanged, alchemy 0, price 0 - no
+  exception.
+* No table: market 995 -> 0 and `value(1000)` -> 600 (alchemy fallback).
+* With the table baked in: market 1205 -> 6 and `value(1205)` -> 6.
+* `:client:compileJava` and `:shell:compileJava` build.
+
+The generated table was deleted after the probe, so the tree is clean again.
+
+### Next
+
+Stage 2: player indicators, then the loot logger (which now has the shared
+price helper to call), then the tile indicator fill.
+## Step 48: the price helper, read back with fresh eyes (2026-11-30)
+
+A review of step 46/47's code, not new behaviour.
+
+### Removed (dead API)
+
+`ItemPrices.size()`, `source()` and `value(id)` had no caller in the client -
+only the throwaway probes used them - so they are gone, along with the parsed
+`source` field and the `generated` table field. The generator still writes both
+keys; Gson ignores what the loader does not declare.
+
+### Simplified
+
+* The lazy load is a static holder (`Table.MARKET = load()`) instead of a
+  `volatile` field with double-checked locking, the same one-load-on-first-use
+  behaviour in a third of the lines.
+* `canonicalItemId` and `highAlchemy` both go through one private `itemType`
+  helper; the ratio is a named constant, not a literal in an expression.
+* `GroundItemsPlugin.buildGroundItem` lost a now-unused `ObjType real` local and
+  a stale five-line comment; the coins override block is gone too - coins are
+  shop value 1, so the helper already answers 1 for both slots (and the table
+  carries 995 -> 1 when it is baked in).
+
+### Failure paths, tested one run each
+
+* **No table**: every price 0, alchemy works, no error.
+* **Mixed table** (`{"1205":7,"1000":null,"1001":-5,"bad":3}`): 1205 -> 7;
+  the null and the negative are treated as unknown (0) instead of unboxing a
+  null or reporting a negative price; the non-numeric id is skipped; the rest
+  loads. This was a real crash before - `price()` unboxed a `null` value.
+* **Truncated JSON**: caught, one line on stderr
+  (`9lite: bundled item prices ignored: ... EOFException`), prices 0.
+* **No `prices` key** (`{"source":"x"}`): empty table, silently.
+* **JSON array** (`[]`): caught with the same message, prices 0.
+* **Negative item id**: canonical unchanged, alchemy 0, price 0.
+* With the real generated table: 1205 -> 6, noted 1004 -> canonical 1000 ->
+  alchemy 600.
+* `:client:compileJava` and `:shell:compileJava` build; the generated table was
+  deleted again afterwards.
+
+### Left alone
+
+* Coins are not special-cased any more, but `GroundItemsPlugin.COINS` stays
+  (the overlay uses it to print coin quantities). That was checked, not
+  assumed: a temporary print next to `ObjTypeList.init` printed
+  `name=Coins cost=1 stackable=1` from the live cache, so `highAlchemy(995)` is
+  `round(1 * 0.6)` = 1 and the bundled table has 995 -> 1; the old override was
+  redundant. The temporary line was removed again.
+* `canonicalItemId` still trusts `certlink` for a noted item, the same field the
+  plugin used before the helper existed - unchanged behaviour, not re-derived.
+
+### Ground items: default hidden list
+
+The hidden-items default (the value a fresh config starts with, and the
+placeholder RuneLite's config panel shows) is now just `Vial`; it used to hide
+`Ashes, Coins, Bones, Bucket, Jug, Seaweed` as well. Saved configs keep their
+own value, so `client/9lite-config.json` was updated to match. Only the default
+changed - users can still add any items they want.
+## Step 49: player indicators (Stage 2, item 4) (2026-11-30)
+
+`plugins/playerindicators` is the requested set's item 11, built on Stage 1's
+player events, the overlay layer and `LiteProjection`, and shaped like the NPC
+indicators:
+
+* **Name list with wildcards** (`playersToHighlight`, default empty). A `*`
+  matches any run of characters, the same rule as RuneLite's tag lists.
+* **Tinted tile** (`highlightTile`, default off): filled and outlined at
+  `borderWidth`, in the configured highlight and fill colours.
+* **Name above the head** (`drawNames`, default on): the player's name, centred
+  on their tile at 160 units up, in the highlight colour.
+
+### Where the players come from
+
+The plugin subscribes to `PlayerSpawned`/`PlayerDespawned` and keeps a set of
+the names the client has announced as present; `PlayerDespawned` removes one.
+`startUp` seeds the set from `PlayerList.players`, so enabling the plugin (or
+changing its settings, which re-runs `startUp`) picks up everybody already
+standing there instead of waiting for them to walk into the scene. The paint
+loop then walks the live array every frame for positions, which is what keeps
+the marker glued to a moving player, and uses the set to skip slots the client
+never announced.
+
+### Shared pieces, not copies
+
+The wildcard matching that the NPC plugin owned privately is now
+`plugins/lite/NameList` (`parse`, `matchesAny`, `matches`), used by both; and
+the tile quad plus its fill and border moved to
+`OverlayGraphics.drawTile`/`projectTileQuad`, also used by both. The NPC
+indicator draws exactly what it drew before, with the same fill-then-border
+order.
+
+The plugin's row in the plugin list gets its own drawn icon
+(`LiteIcons.playerIndicators`, a silhouette on a red marker tile) instead of
+falling back to the generic one.
+
+### Tested
+
+* `./gradlew :shell:compileJava` builds.
+* **Not verified at build time.** (Seen drawing in step 50.) Four launch/login attempts against the local server
+  today failed before gameplay: three died with the known `SIGSEGV at pc=0` on
+  the title screen, and the fourth reached the login form but the server kept
+  answering `Login limit exceeded - too many connections from your address`,
+  which survived a server restart because the earlier crashed clients left
+  sockets behind. So the plugin has been compiled, not seen drawing.
+* Part of the same failure: the settings that were set up for the test
+  (`playersToHighlight: *`, `highlightTile: true`, plugin enabled) were removed
+  from `client/9lite-config.json` again, so that file is back to its saved
+  state with only the ground items plugin on.
+
+### What to check on the next run
+
+1. Enable **Player Indicators** in the plugin list and put a name in *Players to
+   highlight* (`*` matches everyone).
+2. A highlighted player should get a red fill on the tile they stand on and
+   their name above their head; walking around should keep both attached.
+3. If nothing draws, check the console for `Overlay PlayerIndicatorsPlugin
+   stopped drawing: ...` - the overlay layer drops a painter that throws.
+
+### Next
+
+Stage 2, item 5: the loot logger, which now has everything it needs (item
+spawns since Stage 0, and `ItemPrices` from step 47).
+
+## Step 50: player indicators seen drawing (2026-11-30)
+
+Step 49 built the plugin but never saw it paint. This step logged in twice and
+looked at what it draws. Nothing in the plugin changed.
+
+### Setup
+
+* The shipped server (`192.168.0.16`) answered every attempt with
+  `Login limit exceeded - too many connections from your address`: that server
+  counts new accounts per source address per day
+  (`Server/src/main/core/net/packet/in/Login.kt`, `checkAccountLimit`), the
+  count lives in its `daily-accounts` store, and it is saved with the rest of
+  the store on shutdown, so a retry does not clear it. The local 2009scape
+  server was started instead and `client/config.json` was pointed at
+  `127.0.0.1` for the duration; it is back at `192.168.0.16`, byte for byte.
+* Two clients were logged in: one on Xvfb `:99` through `tools/vx`, one on a
+  second Xvfb `:100` on the same container, so the walking player could be
+  driven while the watching client stayed visible. Accounts `Indicators`,
+  `Secondtest` and `Thirdtest` (any password, `use_auth = false`), all spawned
+  on Tutorial Island's first room.
+* `client/9lite-config.json` had the plugin enabled with
+  `playersToHighlight: "*"`, `highlightTile: true`, `drawNames: true`, and the
+  default colours (red border, `#FF0000` at alpha 20 fill). The file has been
+  put back to its saved state (ground items only, `Vial` hidden, iron dagger
+  highlighted).
+
+### Seen
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Tile and name on another player | Red 2 px tile outline and a red `Secondtest` centred above the head, on a player standing on the carpet | `playerindicators_name_tile.png` |
+| Same from the other client | Each client marked the other: `Thirdtest`'s client drew `Indicators` red, and its console logged `events: player spawned Indicators #69` | `playerindicators_other_client.png` |
+| Follows a walking player | The player walked left; in successive frames the outline and the name moved with them, from the carpet edge to the wood floor | `playerindicators_follow_1.png`, `playerindicators_follow_2.png` |
+| Only players | One client alone in the room with the list set to `*`: the RuneScape guide and Skippy, identified by their hover menus, had no name and no tile - zero red pixels in the whole 3D view. With a second player logged in, only that player was marked and both NPCs stayed unmarked | `playerindicators_npcs_unmarked.png`, `playerindicators_player_vs_npcs.png` |
+| Gone when they leave | After the other player walked out of the room the marker disappeared, and came back when they returned | - |
+| Fill is really drawn | Sampled the same carpet tile inside and outside the outline: `(41,53,78)` outside, `(56,48,71)` inside. Red at 20/255 over `(41,53,78)` is `(58,49,72)`; the lighter carpet diamond went `(67,88,129)` to `(80,81,118)`, predicted `(82,81,119)` | `playerindicators_tile_closeup.png` |
+
+### NPCs are not players
+
+The list matches players only, by construction and by test:
+
+* `PlayerSpawned` is posted from `PlayerList.players[playerIndex]`
+  (`Rt4EventBridge.playerSpawned`), and NPCs are a separate array
+  (`NpcList.npcs`) that posts `NpcSpawned`. The plugin walks
+  `PlayerList.players` and nothing else, so an NPC has no path into it.
+* One client, alone in Tutorial Island's first room, `playersToHighlight: *`,
+  tile and names on. Hovering (620,300) answered `Talk-To Skippy` and
+  (440,290) answered `Talk-To RuneScape guide`, so both NPCs were on screen and
+  under the cursor. Three frames captured in that state had **zero** red pixels
+  in the 3D view (`playerindicators_npcs_unmarked.png`): no name, no outline,
+  no fill on either NPC, and none on the player's own character.
+* `Playertwo` then logged in on the second display. In the same scene the only
+  red pixels were the name above that player and the tile under them
+  (`playerindicators_player_vs_npcs.png`); the guide's red shirt is the NPC's
+  own model, and the zoomed crops show it gets no marker while the player one
+  step away does (`playerindicators_guide_crop.png`,
+  `playerindicators_skippy_crop.png`).
+
+### One gap found
+
+`OverlayGraphics.drawTile` skips a tile outright when any of its four projected
+corners falls outside the game viewport, so a marked player standing at the
+very edge of the view loses the tile outline and fill while the name (projected
+from the centre point) still draws. That is the NPC indicators' existing rule,
+not something this plugin added, and it is why the outline is missing in the
+third frame of the walk across the room. Fixing it means clipping the quad to
+the viewport instead of dropping it, which touches the shared tile drawing for
+both indicators, so it is left as a known limitation here.
+
+### Next
+
+Stage 2, item 5: the loot logger.
+
+## Step 51: the loot logger (Stage 2, item 5) (2026-11-30)
+
+### Done
+
+* `plugins/loottracker`, written from RuneLite's `loottracker` as a behavioural
+  reference (no code copied): `LootTrackerPlugin` (events and matching),
+  `Backpack` (one inventory read per tick), `LootRecord`, `LootTrackerConfig`
+  and `LootTrackerPanel`. Registered in `LitePluginManager` before the tile
+  indicators, refreshed with `startUp`.
+* Panel button: `LiteIcons` case `loottracker` draws a coin pouch.
+* Panel: total value and loot count at the top, then one box per pickup with
+  its time, its value and a row per item. Newest first, 250 records kept, and
+  anything older is counted in an "and N older" line.
+* `loottracker` config group: `ignoredItems` (comma-separated, `*` wildcards)
+  and `logToConsole` (on by default), which prints one line per pickup.
+
+### What counts as loot
+
+RuneLite learns loot from the drop events the engine sends for an NPC kill; RT4
+sends no such event, so this records what the player actually picks up:
+
+* `ItemDespawned` (a ground stack left the scene) is remembered per item id for
+  `MATCH_TICKS` (2) ticks, with its quantity.
+* Every `GameTick` the backpack is read straight from
+  `rt4.Inv.objectContainerCache.get(93)` (`InventoryID.INVENTORY`) and compared
+  with the previous tick. A quantity that went **up** while that item id is
+  pending is the loot, up to the pending quantity.
+* A gain with nothing pending is not loot and is not recorded: bank, shop and
+  trade withdrawals all show as gains, and so does `::item`, and none of them
+  come with a ground stack disappearing. That was the check for the negative
+  case, below.
+* The first in-game tick after login only takes a baseline, so the tutorial's
+  starter items are not counted as loot.
+* Values are `ItemPrices.highAlchemy`, the same rule the ground items use - this
+  client has no market feed.
+* `-D9lite.debugLoot=true` prints each ground removal and each backpack gain
+  with what it matched, for the case where nothing gets recorded.
+
+### Seen
+
+| Check | Result | Screenshot |
+|---|---|---|
+| 25 air runes dropped and picked up | Console: `Loot Tracker: 25 x Air rune (250 gp)` (10 gp each at high alchemy), and a box in the panel: `Loot 15:46:02`, `250 gp`, `25 x Air rune` | `loottracker_ingame.png` |
+| 25 bronze arrows, second client | Console: `Loot Tracker: 25 x Bronze arrow (100 gp)`; the panel showed `Value: 100`, `Loots: 1` and the row under it | `loottracker_panel.png` |
+| Nothing picked up | Fresh client on the login screen: `Loot Tracker` and `You have not picked anything up yet.`, no record boxes | `loottracker_empty.png` |
+| Backpack gain with no ground stack | `::item 995 100` put 100 coins in the backpack; no record and no console line, and the panel stayed on its empty message | - |
+
+### Two panel bugs the in-game run found
+
+* The empty message stayed under the first record: the message was added and
+  removed only when `empty != overallPanel.isVisible()`, which is false on the
+  very first rebuild that has loot if the panel has not been shown yet. Both
+  directions are now unconditional, guarded on the message's parent.
+* The row could clip its value: it was an HTML label, whose preferred width is
+  measured before the panel has a width, so `(250 gp)` was cut to `(250`. It is
+  plain text now.
+
+### Limits
+
+* Picking up your own dropped item counts as loot. There is no way to tell it
+  apart from someone else's drop without NPC ownership, which this client does
+  not send; it is also how the test above was run.
+* No NPC kill tracking, no price types other than high alchemy, no lootbeams and
+  no notifications (RuneLite's config options for those have nothing to feed
+  them here).
+* Records live in memory only: they reset when the client restarts, and there is
+  no history file.
+* The panel was checked at 1280x800 and a widened window; it scrolls, but very
+  long sessions with wide item names were not looked at.
+
+### Next
+
+Stage 2, item 6: the tile indicator fill.
+
+## Step 52: the tile fill was already there; fishing (Stage 3, item 1) (2026-11-30)
+
+### Stage 2, item 6 is closed without a code change
+
+`PLUGINS.md` still said the tile indicators drew "outline" only and that "the
+translucent fill is not drawn yet". That was stale: `LiteOverlay.fillPolygon`
+was written in step 32 and `drawTile` has filled every marker since then, with
+the fill colour and alpha from `TileIndicatorsConfig`. Steps 32 to 34 photographed
+it drawing (`phase12_tile_destination.png`, `phase16_tile_outline_zoom.png`,
+`phase17_destination_and_current.png`), and the player indicators in step 50 use
+the same fill. So item 6 needed a correction to the backlog, not work.
+
+The one RuneLite behaviour still missing from the tile indicators is its cutscene
+check: RuneLite draws no marker while `VarbitID.CUTSCENE_STATUS` is 1, and this
+client has no cutscene varbit to read (`grep -i cutscene` over
+`client/src/main/java/rt4` finds nothing). It is recorded here as a known
+difference rather than guessed at from the camera lock, which is also used
+outside cutscenes.
+
+### Fishing plugin (Stage 3, item 1)
+
+`plugins/fishing`, written from RuneLite's `fishing` plugin as a behavioural
+reference (no code copied):
+
+* `FishingPlugin` draws, for every NPC that is a fishing spot, the tile outline
+  in the overlay colour and, optionally, the spot's name above it. It walks
+  `NpcList.npcs` every frame, like the NPC indicators, so nothing has to be kept
+  in sync with spawns.
+* `FishingSpots` is the id table. RuneLite's `FishingSpot` ids are OSRS ids and
+  do not match this cache, so the rows come from the 2009scape server's own data:
+  `Server/src/main/content/global/skill/fishing/FishingSpot.kt` (ids) and
+  `FishingOption.kt` (which fish each action can produce). A spot's name is the
+  fish its actions offer, as RuneLite names them ("Shrimp, Anchovies, Sardine,
+  Herring").
+* `FishingConfig` keeps RuneLite's option names and defaults for what exists
+  here: "Display spot tiles" (on), "Display spot names" (off), "Overlay color"
+  (cyan). RuneLite's other options are not shown because nothing here can drive
+  them: spot icons need item-sprite drawing the overlay layer does not have,
+  session statistics need fishing-action tracking, and the minnow, aerial and
+  trawler options are OSRS content.
+* `LiteIcons` gained a `fishing` case (a cyan fish) and `LitePluginManager`
+  registers the plugin after the player indicators.
+* `shell/build.gradle` now forwards `-PdebugFishing` and `-PdebugLoot` as
+  `9lite.debugFishing` / `9lite.debugLoot`, the way the other debug flags are
+  forwarded. Without that the `-D` on the Gradle command line never reached the
+  client JVM (the loot tracker's flag from step 51 had the same problem).
+
+### Seen
+
+In game on the local server (headless `:99`, account `fishspot1`, tutorial
+skipped, `::tele 3241 3243 0` to the Lumbridge river):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Spot marker | The river spot draws a cyan tile outline over the water | `fishing_spot_names.png` |
+| Spot name | With "Display spot names" turned on in the sidebar, `Trout, Salmon, Rainbow fish, Pike` draws above the spot in the same cyan | `fishing_spot_names.png` |
+| Table match | The spot resolved to the LURE_BAIT row of the server's data, which is what a Lumbridge river spot offers | - |
+| Plugin list and settings | "Fishing / Highlight fishing spots" with its fish icon, and a panel with the three options; clicking the names checkbox wrote `"showNames": "true"` to `9lite-config.json` | `fishing_plugin_list.png`, `fishing_settings.png` |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### Limits
+
+* The spot table is a copy of the server's fishing data. If that data changes the
+  table has to change with it; nothing checks it at runtime, which is why
+  `-PdebugFishing=true` prints every NPC whose name mentions fishing and whether
+  the table knows it.
+* No spot icons, no fishing session statistics, no "display only currently fished
+  spot", no minnow/aerial/trawler support (see above).
+* The name is drawn at one fixed height above the tile like the NPC indicators,
+  not at RuneLite's `getLogicalHeight() + 40`, because this client exposes no
+  per-NPC model height to the overlay layer.
+* Only one river spot was looked at: the other ten rows of the table, the
+  Overlay color picker and the spot tiles toggle were not exercised beyond their
+  defaults.
+
+### Next
+
+Stage 3, item 2: woodcutting.
+
+## Step 53: woodcutting (Stage 3, item 2) (2026-11-30)
+
+### Done
+
+* `plugins/woodcutting`, written from RuneLite's `woodcutting` plugin as a
+  behavioural reference (no code copied): `WoodcuttingPlugin` (chat counting,
+  session and overlay) and `WoodcuttingConfig`.
+* Logs are counted from the game's own chat line with RuneLite's pattern
+  (`You get (?:some|an)[\w ]+(?:logs?|mushrooms)\.`), read off the `ChatMessage`
+  event on the spam, game-message and message-box types RuneLite listens to.
+  Three logs is the point where the rate is trusted, as in RuneLite's
+  `WoodcuttingSession`.
+* The session goes inactive when no log has arrived for `statTimeout` minutes
+  (default 5), and the overlay draws only while it is active - RuneLite's
+  behaviour, minus its red "NOT woodcutting" state.
+* The overlay is RuneLite's `OverlayPanel` at `TOP_LEFT`: a dark box with a grey
+  border in the top left of the game view, a green "Woodcutting" title and a
+  label/value line for "Logs cut" and, once known, "Logs/hr".
+* Config keeps RuneLite's keys and names for the two options that can work
+  here: "Reset stats" (`statTimeout`, 5 minutes) and "Show session stats"
+  (`showWoodcuttingStats`, on).
+* `LiteIcons` gained a `woodcutting` case (an axe) and `LitePluginManager`
+  registers the plugin after fishing.
+
+### Not ported, and why
+
+* The red "NOT woodcutting" title: RuneLite reads the player's chopping
+  animation. This client has no animation event or hook to read, so there is no
+  honest way to tell "chopping and unlucky" from "not chopping".
+* Bird-nest and clue-nest notifications: `NotificationFired` exists in the
+  vendored events but nothing in the shell consumes it (no `Notifier`), so a
+  notification option would fire into nothing.
+* Redwood highlighting and the whole Forestry section: OSRS 2023 content that
+  does not exist in this revision.
+* Tree respawn timers: RuneLite gets the exact tick count from the
+  `ADD_OVERLAY_TIMER_LOC` script the server fires. 2009scape's own respawn is a
+  range (`respawnRate = min | max << 16`, e.g. 50 to 100 ticks) picked at chop
+  time, and the client receives no timer, so any countdown here would be a
+  guess. Left out rather than faked.
+
+### Seen
+
+In game on the local server (headless `:99`, account `woodchop1`, tutorial
+skipped, `::tele 3185 3212 0` into the woods west of Lumbridge, normal trees
+with the tutorial's bronze axe):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| First log | `You get some logs.` in the chat, and the panel appears with `Logs cut: 1` | - |
+| Second log | `Logs cut: 2`, the panel updating in place | - |
+| Third log | `Logs cut: 3` and `Logs/hr: 60` (three logs over about three minutes) | `woodcutting_overlay.png` |
+| Panel look | Dark box, grey border, green `Woodcutting` title, values right aligned - RuneLite's `OverlayPanel` shape | `woodcutting_overlay.png` |
+| Plugin list | "Woodcutting / Show woodcutting session statistics" with its axe icon, enabled | `woodcutting_plugin_list.png` |
+| Settings page | "Reset stats" spinner and "Show session stats" checkbox, the checkbox on | `woodcutting_settings.png` |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### A layout problem found in the shared config panel
+
+The settings page for a short config (two or three options) puts its rows
+hundreds of pixels apart and can push the first label out of view. The cause is
+`LiteConfigPanel`'s `DynamicGridLayout` on the panel itself: a grid stretches
+its rows over whatever height the panel is given, and the sidebar gives a short
+panel the full viewport height. A long panel (the 20-option Configuration page,
+the tile indicators with their sections) overflows and so looks compact, which
+is why this was not noticed before.
+
+An attempt to fix it - the rows in their own column, added to a `BorderLayout`
+`NORTH` slot - rendered an empty card, because the vendored `DynamicGridLayout`
+reports no usable preferred height when it is asked for one instead of being
+stretched. It was reverted; `LiteConfigPanel.java` is back to its previous
+content (empty `git diff`) and the build is BUILD SUCCESSFUL. Fixing it properly
+means changing how the grid reports its height, which is a separate task.
+
+### Limits
+
+* `Logs/hr` needs three logs, as in RuneLite.
+* The five-minute timeout was not waited out; the "hide after the timeout" path
+  is the same predicate RuneLite uses but was not observed.
+* Only normal trees were chopped (a level-1 account); the counting is
+  tree-independent, but no oak, willow or yew was tried.
+* The overlay cannot be moved or collapsed: it is fixed at `TOP_LEFT` of the
+  game view, as RuneLite's default position.
+
+### Next
+
+Stage 3, item 3: mining.
+
+## Step 54: mining (Stage 3, item 3) (2026-11-30)
+
+### Done
+
+* `plugins/mining`, written from RuneLite's `mining` plugin as a behavioural
+  reference (no code copied): `MiningPlugin` (chat counting, session, timeout
+  and overlay) and `MiningConfig`. RuneLite splits these over `MiningPlugin`,
+  `MiningSession` and `MiningOverlay`; one class holds them here, as in
+  woodcutting.
+* Ores are counted off the server's own lines, the patterns taken from
+  `2009scape-master/.../mining/MiningListener.kt`: `You manage to mine some
+  <ore>.` for the ore, and `You just mined <article> <gem>!` / `You just found
+  <...>!` for a gem, so a gem find counts like any other ore. Read off the
+  `ChatMessage` event on the spam, game-message and message-box types.
+* The session goes inactive when no ore has arrived for `statTimeout` minutes
+  (default 5), and the overlay draws only while it is active.
+* The overlay is RuneLite's `OverlayPanel` at `TOP_LEFT`: a dark box with a grey
+  border in the top left of the game view, a green "Mining" title, "Total
+  mined" and, once there are more than two ores, "Mined/hr" - the same
+  threshold RuneLite uses.
+* Config keeps RuneLite's own `mining` keys and names for the two options that
+  can work here: "Reset stats" (`statTimeout`, 5 minutes) and "Show session
+  stats" (`showMiningStats`, on).
+* `LiteIcons` gained a `mining` case (a pickaxe over a rock) and
+  `LitePluginManager` registers the plugin after woodcutting.
+
+### Not ported, and why
+
+* **The count's source.** RuneLite counts actions through `XpTrackerService`
+  (experience gained divided by experience per ore) and its overlay reads that
+  service, so its panel is dead when the XP tracker is off. This counts the mine
+  messages directly: the panel works with the XP tracker off, and it needs no
+  per-ore experience table. The numbers agree, because 2009scape prints one line
+  per ore and one per gem find.
+* The red "NOT mining" title: RuneLite reads the player's mining animation, and
+  this client exposes no animation event - the same reason woodcutting has no
+  "NOT woodcutting" state.
+* `MiningRocksOverlay` (depleted rocks, respawn countdown): RuneLite derives it
+  from the `MINING` varbit and per-rock respawn info. This client exposes no
+  varbits, and 2009scape's respawn is a random range picked at mine time, so the
+  countdown would be a guess.
+* The wall/essence special cases in RuneLite's overlay (Arceuus chisel, wall
+  support animation): OSRS content, no animation to read.
+
+### Seen
+
+In game on the local server (headless `:99`, account `minetest1`, tutorial
+skipped, `::item 1265 1` for a bronze pickaxe, `::tele 3227 3146 0` into the
+Lumbridge Swamp mine, copper and tin rocks):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| First ore | `You manage to mine some copper.` in the chat and the panel appears with `Total mined: 1` | - |
+| Second ore | `Total mined: 2`, cross-checked against the backpack (one copper, one tin) | - |
+| Third ore | `Total mined: 3` and `Mined/hr: 29` | `mining_overlay.png` |
+| Panel look | Dark box, grey border, green `Mining` title, values right aligned - RuneLite's `OverlayPanel` shape | `mining_overlay.png` |
+| Plugin list | "Mining / Show mining session statistics" with its pickaxe icon, enabled | `mining_plugin_list.png` |
+| Settings page | "Reset stats" spinner at 5 and the "Show session stats" checkbox, on | `mining_settings.png` |
+| Turning the checkbox off | The panel disappears at once, and `client/9lite-config.json` gains `"mining": {"showMiningStats": "false"}` | - |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### Limits
+
+* Only copper and tin were mined, on a level-1 account with a bronze pickaxe;
+  the counting is ore-independent (the pattern is the server's message, not a
+  name list), but no gem find, no iron/coal and no depleted-rock line was seen.
+* `Mined/hr` needs three ores, as in RuneLite.
+* The five-minute timeout was not waited out.
+* The short-settings layout problem from step 53 shows here too: two options
+  spread over the whole sidebar height.
+
+### Next
+
+Stage 3 is complete (fishing, woodcutting, mining). What is left in the backlog
+is Stage 4, all of which needs source or data that is not in this checkout
+(WASD from the plugin hub, the farming patch varbits, a quest database), plus
+these standalone pieces that are not blocked: fishing session statistics, the
+woodcutting nest notifications and the mining rock respawn overlay - each for the
+reason recorded above. (The config panel's row layout, listed here when this was
+written, is fixed in step 55.)
+
+## Step 55: the config panel's row layout (2026-11-30)
+
+### The cause
+
+`LiteConfigPanel` put its `DynamicGridLayout` on the panel itself. That layout
+scales every row by the height it is given (`sh` in `layoutContainer`), which is
+harmless in RuneLite because a `PluginPanel` is only ever handed its preferred
+height by the scroll pane. Here the sidebar hands a page the whole viewport, so
+a two-option page such as Mining spread its rows over about 700 px and the
+plugin list spread its rows over the same space.
+
+A second cause showed up once the rows were held at their natural height. The
+plugin list's settings card is a `CardLayout` holding the list and the settings
+page, so its preferred height is the taller card's. Opening a short settings page
+while the list was scrolled to the bottom left the sidebar scrolled, and the
+short page sat above the viewport - an apparently empty card. That is what the
+attempt in step 53 (rows in a `BorderLayout` `NORTH` slot) ran into: the rows
+were positioned correctly, and then scrolled out of sight.
+
+### The fix
+
+* `ui/NaturalHeightPanel` (new, 9Lite code): a grid-bag container that holds one
+  column at its preferred height, full width, pinned to the top, with an empty
+  filler row of weight 1 absorbing the spare height. Grid-bag on its own centres
+  a grid with no vertical weight, which is why the filler is there.
+* `LiteConfigPanel` builds its title and rows in a `DynamicGridLayout` column and
+  puts that column in a `NaturalHeightPanel`, instead of laying the rows out on
+  itself.
+* `LitePluginListPanel` wraps its list the same way, and both card switches go
+  through a new `showCard`, which scrolls the sidebar back to its first line.
+
+No appearance was redesigned: the rows, colours, fonts, spacing and controls are
+exactly as before, at their own heights.
+
+### Seen
+
+Headless `:99`, client at the login screen (the sidebar needs no login), window
+1270x780, sidebar on screen:
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Short page (Mining, two options) | `< Back`, `Mining`, `Reset stats 5`, `Show session stats` checkbox, all together at the top over empty space below | `config_panel_short_page.png` |
+| Long page (Ground Items, sections and many options) | Compact, reads top to bottom, still scrolls to the bottom of the page | `config_panel_long_page.png` |
+| Section collapse | Clicking `Item lists` hides its two items and the rows below move up, no gap left behind | - |
+| Plugin list | Rows at their own heights with no stretched gaps, scrolls | `config_panel_plugin_list.png` |
+| Opening settings with the list scrolled to the bottom | Lands on the settings page's first line instead of its empty tail | - |
+| Back | Returns to the list at its first line | - |
+| Saving a setting | `Show session stats` still writes `"mining": {"showMiningStats": "false"}` | - |
+| Long page in the Configuration button | Unchanged: compact, scrolls | - |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### Limits
+
+* Checked at one window size (1270x780) and with the panel on screen; not at the
+  default smaller window, and not under a different look and feel.
+* No high-DPI or font-scaling check.
+* The colour picker, keybind capture and text areas were not re-exercised here;
+  only the checkbox save was, as the layout change does not touch the controls.
+
+### Next
+
+Still open, all for reasons recorded in their own steps: fishing session
+statistics (added in step 56), the woodcutting nest notifications, and the
+mining rock respawn overlay. Stage 4 (WASD, farming tracker, quest helper) needs
+source or data that is not in this checkout.
+
+## Step 56: fishing session statistics (2026-11-30)
+
+### Done
+
+* `FishingPlugin` now carries RuneLite's `FishingSession` and its
+  `FishingOverlay` panel: a dark box with a grey border in the top left of the
+  game view, a green `Fishing` title, `Caught fish:` and, once there are more
+  than two, `Fish/hr:` - RuneLite's labels, threshold and panel shape.
+* A catch is counted from the game's own lines, with RuneLite's pattern
+  (`You catch (?:a|an|some) `, `find` rather than `matches`). 2009scape prints
+  "You catch a <fish>.", "You catch an <fish>.", "You catch some <fish>." and
+  "You catch an enormous <fish>!" from `FishingListener.kt`/`FishingPulse.kt`, so
+  the same pattern covers every catch. Read off the spam, game-message and
+  message-box types RuneLite listens to.
+* The session goes inactive when no fish has been caught for `statTimeout`
+  minutes (default 5) and the panel draws only while it is active.
+* `FishingConfig` gained RuneLite's two options, same keys, names and positions:
+  `statTimeout` ("Reset stats", 5 minutes) and `showFishingStats` ("Show fishing
+  session stats", on).
+* The spot drawing moved into its own method; both the spots and the panel are
+  drawn from the one painter, as RuneLite's plugin draws both overlays.
+
+### Not ported, and why
+
+* **The count's source**: RuneLite reads actions from `XpTrackerService`, so its
+  panel is dead with the XP tracker off. This counts the catch lines, so the
+  panel works regardless, and the numbers agree (one line per fish).
+* The red "NOT fishing" title: RuneLite checks that the player is interacting
+  with a fishing spot and playing a fishing animation. This client exposes
+  neither as an event or hook, so the state cannot be told apart from "fishing
+  and unlucky"; the panel is simply drawn while the session is live.
+* The panel's right-click "Reset" menu entry: the overlay layer here has no
+  per-panel menu entries (`OverlayGraphics` draws only), so a session is reset by
+  the timeout, as in RuneLite's default state. Called out rather than faked.
+* Fish icons on spots, `Display only currently fished fish`, the minnow
+  overlay, the flying-fish notification and the trawler options: still out for
+  the reasons in step 52 (no item sprites in the overlay layer, no spot
+  identity from the game, OSRS content, no notifier).
+
+### Seen
+
+In game on the local server (headless `:99`, account `fishtest1`, tutorial
+skipped, `::item 303 1`, `::tele 3243 3155 0` into the Lumbridge swamp, the
+`Net` spot at 3245,3152 which the spot table lists as id 326):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Starting the session | `You cast out your net...`, then `You catch some shrimps.` and the panel appears with `Caught fish: 1` | - |
+| Two fish | `Caught fish: 2`, matching the two catch lines | - |
+| Four fish | `Caught fish: 4` and `Fish/hr: 180` (four shrimps over about 80 s) | `fishing_stats.png` |
+| Panel look | Dark box, grey border, green `Fishing` title, values right aligned - RuneLite's `OverlayPanel` shape | `fishing_stats.png` |
+| Settings page | `Display spot tiles`, `Display spot names`, `Overlay color`, `Reset stats` at 5, `Show fishing session stats` on | `fishing_stats_settings.png` |
+| Turning `Show fishing session stats` off | The panel disappears at once and `client/9lite-config.json` gains `"fishing": {"showFishingStats": "false"}` | - |
+| Spot overlay still drawn | The spot tiles stay after the stats are switched off, unchanged | - |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### Limits
+
+* One spot type was fished (small net, shrimp/anchovy) on a level-1 account.
+  The counting is fish-independent - the pattern is the server's message, not a
+  fish list - but no `You catch an enormous ...` line and no bait or lure catch
+  was seen.
+* `Fish/hr` needs three fish, as in RuneLite.
+* The five-minute timeout was not waited out; it is the same predicate RuneLite
+  uses.
+* Only shrimps were caught, so no per-fish split is shown (RuneLite does not
+  split its panel by fish either).
+
+### Next
+
+Still open: the woodcutting nest notifications (no notifier in the shell) and
+the mining rock respawn overlay (no varbits, and the server's respawn is a random
+range). Stage 4 (WASD, farming tracker, quest helper) needs source or data that
+is not in this checkout.
+
+## Step 57: interact highlight (backlog item 2, "action tooltips") (2026-11-30)
+
+### Done
+
+* `plugins/interacthighlight`, written from RuneLite's `interacthighlight`
+  plugin as a behavioural reference (no code copied):
+  `InteractHighlightPlugin` and `InteractHighlightConfig`.
+* The thing under the cursor, and the thing last clicked, get their tile
+  outlined: NPCs in `0x90FFFF00` on hover and `0x90FF0000` on interact, objects
+  and items in `0x9000FFFF` on hover and `0x90FF0000` on interact - RuneLite's
+  default colours, keys, option names, section order and border width. The
+  toggles are `npcShowHover`, `npcShowInteract`, `objectShowHover`,
+  `objectShowInteract`, `itemShowHover`, `itemShowInteract`.
+* Hover: the client's own menu says what is under the cursor. Its top entry (the
+  default action, the last entry in the client's order) is an NPC, object or
+  ground-item action - `MiniMenu` is read directly, as Ground Items reads it.
+  The tile is the tile under the cursor, found the way the tile indicators find
+  theirs: the tiles within 14 of the player are projected and the quad that
+  contains the cursor wins, lowest on screen when they overlap on a slope.
+* Interact: a click on an NPC, object or ground-item entry (`MenuOptionClicked`)
+  records that tile and kind and colours it until a newer click or the timeout.
+* `LiteIcons` gained an `interacthighlight` case (a target with crosshairs) and
+  `LitePluginManager` registers the plugin after mining.
+
+### Not ported, and why
+
+* **Model outlines.** RuneLite outlines the entity's model through
+  `ModelOutlineRenderer`. This client exposes no model or hull for an NPC,
+  object or item, so the tile is outlined instead - the same shape the NPC and
+  player indicators use.
+* **The Players section.** RuneLite outlines hovered and clicked players. The
+  client's player action codes are not mapped in the shell's bridge, and no
+  event reports which player a click meant, so two players could not be told
+  apart. Left out rather than showing an option that cannot work.
+* **"Outline feather"** (RuneLite's model-outline fade): a drawn tile outline
+  has nothing to feather.
+* **Attack-specific colours** (`npcAttackHoverHighlightColor`,
+  `npcAttackHighlightColor`): they need to know the click was an attack. The
+  client's menu does not distinguish an attack option from any other NPC option.
+* **RuneLite's cleared-on-interaction-end behaviour.** The client reports the
+  click but not when the interaction finishes, so a clicked highlight is kept for
+  10 seconds (and replaced by the next click) rather than exactly as long as the
+  interaction.
+
+### Seen
+
+In game on the local server (headless `:99`, account `hovertest1`, in the
+tutorial island guide's room):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Hovering an NPC (`Talk-to RuneScape guide` in the hover text) | The NPC's tile outlined in the NPC hover colour, yellow | `interact_hover_npc.png` |
+| Hovering an object (`Open Door` in the hover text) | The door's tile outlined in the object hover colour, cyan | `interact_hover_object.png` |
+| Clicking an NPC (`Talk-to` from the menu) | The NPC's tile outlined in the NPC interact colour, red, and the dialogue opened | `interact_click_npc.png` |
+| Hovering a tile with nothing on it (`Walk here`) | Nothing drawn | - |
+| Plugin list | "Interact Highlight / Outlines entities you interact with or hover over" with its target icon, enabled | `interact_highlight_plugin_list.png` |
+| Settings page | NPCs, Objects and Items sections, each with Show on hover, Show on interact and both colour swatches, the colours RuneLite's | `interact_highlight_settings.png` |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+### Limits
+
+* Item hover and item interact were **not observed**: the test account was in
+  the tutorial and no ground item was at hand. They run the same drawing code as
+  the NPC and object cases with their own colours, but that is not the same as
+  having seen them.
+* Object interact was not observed either: clicking the door walked the player
+  toward it instead of opening it, so no red object tile was captured.
+* Only one hover colour per kind was checked (the defaults); the colour items
+  were not changed and re-checked.
+* Hovering with the menu open uses the top entry, which is RuneLite's behaviour
+  when the menu is closed; RuneLite instead follows the row under the cursor
+  while its menu is open. Our menu is drawn by the client and rows are not
+  hover-tracked here, so the default entry is what is highlighted.
+* No frame-rate measurement with the hover scan running (it projects 29x29 tiles
+  per frame, the same reach the tile indicators already use).
+
+### Next
+
+Still open: the woodcutting nest notifications (no notifier in the shell) and the
+mining rock respawn overlay (no varbits, and the server's respawn is a random
+range). Stage 4 (WASD, farming tracker, quest helper) needs source or data that
+is not in this checkout.
+
+## Step 58: ground markers (backlog item 5, "ground tiles + tile indicator") (2026-11-30)
+
+### Done
+
+* `plugins/groundmarkers`, written from RuneLite's `groundmarkers` plugin as a
+  behavioural reference (no code copied): `GroundMarkerPlugin` and
+  `GroundMarkerConfig`.
+* Hold Shift while the cursor is over a tile and the menu's "Walk here" entry
+  becomes **Mark tile** (or **Unmark tile** when that tile is already marked).
+  Clicking it marks or unmarks the tile instead of walking there; releasing
+  Shift puts the walk entry back.
+* Marks are kept per map region, one config key per region named
+  `region_<id>` in RuneLite's `groundMarker` group, holding the region-local
+  coordinates and plane of each mark. A region whose last mark is removed has
+  its key unset, as in RuneLite.
+* Every mark in the scene is drawn as an outlined tile with a translucent black
+  fill: RuneLite's tile colour (`@Alpha`, yellow by default), border width
+  (default 2) and fill opacity (default 50), and RuneLite's 32 tile drawing
+  range.
+* The menu entry is rewritten in place rather than appended. RuneLite adds a
+  menu entry per frame; this client's menu is a sorted array it owns, so
+  appending would need its own bookkeeping and could grow the array. The walk
+  entry is the one that already names the tile under the cursor, so it is
+  claimed for the frame (action `MiniMenu.LITE_TILE_MARK`, which the client
+  does not dispatch) and restored when Shift is released.
+* The tile under the cursor comes from a hover scan that was already duplicated
+  in the tile indicators and the interact highlight. It is now
+  `OverlayGraphics.hoveredTile(centreX, centreY, radius)`, used by all three, so
+  there is one implementation instead of three.
+* `LiteIcons` gained a `groundmarkers` case (a highlighted tile in perspective)
+  and `LitePluginManager` registers the plugin after interact highlight. Its
+  settings are read as it draws and its marks are stored as they are made, so a
+  settings change does not restart it.
+
+### Not ported, and why
+
+* **A colour and a label per mark.** RuneLite opens a colour picker and a text
+  input per mark. The shell has neither a chatbox text input nor a colour
+  picker in the game, so every mark is drawn in the configured tile colour -
+  which is RuneLite's own behaviour for a marker with no colour of its own.
+* **Draw tiles on minimap.** The minimap is the client's own raster, drawn by
+  the client; a plugin cannot paint on it from here.
+* **Import, export and clear on the world map orb.** Those need RuneLite's
+  world map orb menu, which this client does not have. Clearing a region is
+  done by unmarking its tiles, or by deleting its `region_<id>` key.
+* **RuneLite's separate "Mark tile" menu entry next to "Walk here".** The walk
+  entry is claimed instead, so a Shift-click on a tile cannot walk. Both are
+  recorded in the plugin's header comment.
+
+### Seen
+
+In game on the local server (headless `:99`, account `marktest1`, the tutorial
+island guide's room):
+
+| Check | Result | Screenshot |
+|---|---|---|
+| Shift over a tile | Hover text reads "Mark tile"; the menu shows it between the object options | `ground_markers_menu.png` |
+| Clicking Mark tile | The tile is outlined in yellow with a translucent fill, and `groundMarker.region_12336` = `[[18,37,0]]` is written to `9lite-config.json` | `ground_markers_marked.png` |
+| Shift over a marked tile | The hover text reads "Unmark tile" | - |
+| Clicking Unmark tile | The mark disappears and the region key is removed from the config (the whole `groundMarker` group was empty afterwards) | - |
+| Marks are in world coordinates | A mark made in the room was stored as region 12336 (`x 3090, y 3104`), matching the player's own position (3097, 3107) | - |
+| Plugin list | "Ground Markers / Enable marking of tiles using the Shift key" with its tile icon, enabled | `ground_markers_plugin_list.png` |
+| Settings page | Tile color (yellow), Border width (2), Fill opacity (50) | `ground_markers_settings.png` |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+Tile indicators and interact highlight were re-checked after the hover scan
+moved into `OverlayGraphics`: hovering the guide still outlined his tile in the
+interact highlight's red on a click and yellow on a hover.
+
+### Limits
+
+* A mark lands on the tile the hover scan finds, not on the tile the client
+  itself picked: where two tiles overlap on screen (a room floor above the
+  ground outside, a slope), the lower quad wins. This is the same rule the tile
+  indicators and the interact highlight already use, and the same one recorded
+  in their steps. Marks near a wall can land one tile nearer the camera.
+* The colour, border width and fill opacity were not changed from their
+  defaults in game; the settings page was only checked for rendering.
+* No frame-rate measurement with marks drawn (each frame projects the tiles
+  within 14 of the player only while Shift is held, and draws at most the marks
+  within 32 tiles).
+* Marks are only found for the two-by-two block of regions around the player,
+  which is what the 32 tile drawing range can reach.
+
+### Next
+
+Still open: the woodcutting nest notifications (no notifier in the shell) and the
+mining rock respawn overlay (no varbits, and the server's respawn is a random
+range). Stage 4 (WASD, farming tracker, quest helper) needs source or data that
+is not in this checkout.
+
+## Step 59: an on-screen notification, and the bird-nest notice (2026-11-30)
+
+### Done
+
+* `net.runelite.client.ui.LiteNotifier`: the client's one notification channel.
+  It draws a small box in the top right of the game view - the client's name in
+  RuneLite's brand orange, the message under it, three boxes at most, five
+  seconds each, newest last - and it is fed by RuneLite's own
+  `NotificationFired` event, so a plugin posts the event exactly as it does
+  there. It is created and registered next to the overlay layer in
+  `LitePluginManager`, always on: RuneLite's notifier is always there too.
+* Woodcutting's bird nest notice, which step 53 left open for want of a
+  notifier: `showNestNotification` in the `woodcutting` group (on by default),
+  and RuneLite's own test - `contains("A bird's nest falls out of the tree")`,
+  in any chat message, not only the game's - posting RuneLite's own text,
+  "A bird nest has spawned!".
+
+### Where this departs from RuneLite, and why
+
+* **RuneLite's `Notification` object is not modelled.** There an option can be
+  off, a tray icon, a tray icon with a sound, or a native notification, each with
+  its own timeout, flash and chat-message settings (`Notification`, and the
+  `NotificationFired` event carries one). 9Lite's window has no tray icon and
+  draws its own frame, so there is one channel and the option is a switch. The
+  event is still posted with `Notification.ON`, which is what the notifier reads.
+* **The notice is inside the game view, not in a tray.** It cannot be clicked
+  and it does not survive the window losing focus; both go with the same
+  decision.
+* **No clue-nest tier option** (`clueNestNotifyTier`): the clue nests it
+  selects between do not exist in 2009scape.
+* **A player typing the line also gets the notice**, because the check is
+  RuneLite's check and it does not look at the message type either. This is what
+  made the feature testable without a bird nest actually dropping.
+
+### Seen
+
+| Check | Result | Screenshot |
+|---|---|---|
+| A chat message carrying the nest line, notification on | "9Lite / A bird nest has spawned!" in the top right of the game view | `woodcutting_nest_notification.png` |
+| The same line with "Bird nest notification" turned off | No box (the line is still in the chat) | `woodcutting_nest_off.png` |
+| The switch writes the config | Turning it off wrote `woodcutting.showNestNotification = "false"` to `9lite-config.json` | - |
+| The settings page | Woodcutting: Reset stats, Show session stats, Bird nest notification | `woodcutting_nest_setting.png` |
+| `:shell:compileJava` | BUILD SUCCESSFUL | - |
+
+The test account had to leave Tutorial Island first: the tutorial replaces the
+chat box, so nothing can be typed there (skipping it is Skippy's "Yes, I'd like
+to skip the tutorial", then the magic instructor's teleport). The line was then
+typed into public chat in Lumbridge.
+
+### Limits
+
+* A real nest was not seen: the drop needs a random roll while chopping, and the
+  check itself is RuneLite's. What was exercised is the whole path from the chat
+  message through the event to the box.
+* The five second lifetime, the three box stack and the top right position were
+  seen but not tuned; there is no option for any of them (RuneLite has a timeout
+  in its notification settings).
+* Only the woodcutting plugin posts the event so far. Anything else that notifies
+  later - level ups, valuable drops - has the same one line to post.
+
+## Step 60: mining rock respawn timers (2026-11-30)
+
+### Done
+
+* `plugins/mining/MiningNodes.java`: which scene objects are mining rocks (390
+  ids) and which are their depleted versions (62 ids, no id in both lists).
+  Generated from 2009scape's own `MiningNode` enum - every constant is
+  `MiningNode(full, empty, ...)` and `MiningListener.handleMining` replaces the
+  rock with `empty` for its respawn time - so the table matches the server the
+  client talks to rather than OSRS ids.
+* `MiningPlugin` now tracks a depleted rock from the loc change to its return:
+  a spawn of an empty id starts a timer on that tile, a spawn of a rock id
+  clears it. RuneLite's `MiningRocksOverlay` draws a pie and the seconds left;
+  this draws the number above the tile, counting down with the last cycle seen
+  on that tile and counting up (as "12s") the first time, because 2009scape's
+  respawn time is a per-ore range scaled by how many players are online and the
+  client is never told it.
+
+### What it looks like in RuneLite
+
+RuneLite reads the timer from the server's `ADD_OVERLAYTIMER_LOC` script event,
+which carries the remaining ticks. 2009scape has no such packet, so the timer is
+observed instead: the rock's own loc change is the only signal available. That
+is also why the first depletion of a tile counts up rather than down.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Rock ids against the server | 390 full, 62 empty, disjoint; `TIN_ORE_10(11935, 11554)` and `SILVER_ORE_38(2311, 11552)` both resolve |
+| The event the timer hangs off reaches plugins | With `-PdebugEvents=true` the client logged `events: object despawned 2311 at 44,51 layer 2` / `events: object spawned 37304 at 44,51 layer 2` while standing at a silver rock |
+| A full depletion, and the countdown | Confirmed later in the session; see "Seen, on the second and later cycles" |
+
+### Why the first capture missed, and what it took
+
+The feature only fires when a rock actually depletes, and the test account kept
+failing to deplete one:
+
+* A fresh account starts on Tutorial Island, where the chat box is replaced and
+  nothing can be typed, so no `::item`/`::tele` is possible from inside it.
+* Skippy, who skips the tutorial, wanders out of the captures; the account was
+  moved out by editing its save instead (see `docs/RUNNING.md`, "Leaving
+  Tutorial Island for tests").
+* Then every click was a swing at the wrong thing: the first mine was copper/tin
+  at level 1, where tin often refuses, and the later session's clicks landed on
+  scenery. The rock that finally gave a clean cycle was a tin rock in the
+  Lumbridge Swamp mine, clicked so that the cursor was still over the tile it
+  occupies; the empty rock's lifetime is only a few seconds, so the screenshots
+  have to start within about two seconds of the ore message.
+
+### Seen, on the second and later cycles of the same rock
+
+| Check | Result | Screenshot |
+|---|---|---|
+| The ore goes and the depleted rock arrives | Client log (`-PdebugEvents=true`): `events: object despawned 11933 at 49,52 layer 2` then `events: object spawned 11552 at 49,52 layer 2 shape 11` - tin's full and empty ids from `MiningNode` | - |
+| The rock coming back clears the timer | Same log: `events: object despawned 11552` then `events: object spawned 11933`, and the number disappears with it | - |
+| The countdown | A number above the low depleted rock, `3` then `2` on consecutive frames a few hundred milliseconds apart, while the mining panel reads "Total mined: 3 / Mined/hr: 57" | `mining_respawn_timer.png`, `mining_respawn_timer_zoom.png` |
+| The first cycle of a tile counts up | The same spot read `1s` on the cycle before a duration had been learned | - |
+
+### Limits
+
+* The countdown is only as good as the last cycle seen on that tile, and the
+  server's respawn time is a range scaled by how many players are online, so a
+  busy world makes the countdown short. RuneLite's is exact because the server
+  tells it.
+* Timers are per tile and in memory only: leaving the area or logging out drops
+  them, and the first depletion after that counts up again.
+* Nothing is drawn for a rock that is further than 32 tiles away, and a rock
+  whose id is not in the generated table is ignored rather than guessed at.
+* The number is plain text, where RuneLite draws a pie that fills as the timer
+  runs down.
+
+### Next
+
+The woodcutting tree respawn was the obvious next step and is step 61, on the
+same tracking moved out into `plugins/overlay/RespawnTimers.java`. The open items
+are otherwise unchanged: Stage 4 (WASD, farming tracker, quest helper) still
+needs source or data that is not in this checkout.
+
+## Step 61: tree stump respawn timers, and one tracker for both skills (2026-12-01)
+
+### Done
+
+* `plugins/overlay/RespawnTimers.java`: the tracking step 60 wrote inside
+  `MiningPlugin` - empty loc spawns, full loc returns, last cycle remembered per
+  tile - moved out so mining and woodcutting share one implementation instead of
+  two copies. `MiningPlugin` now only constructs it and hands it the loc changes.
+* `plugins/woodcutting/WoodcuttingNodes.java`: 86 tree ids and 40 stump ids,
+  generated from 2009scape's own `WoodcuttingNode` enum (server source, read
+  only), where every constant is `WoodcuttingNode(full, empty, ...)` and
+  `WoodcuttingListener` replaces the tree with its empty id for the respawn
+  duration - the same mechanism as mining.
+* `WoodcuttingPlugin` subscribes to `GameObjectSpawned` and draws the countdown
+  above the stump, before its session check, so a stump anywhere in the scene is
+  timed whether or not a woodcutting session is running.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Tree ids against the server | 86 trees, 40 stumps, no id in both; the oak that was chopped, `1281`, maps to stump `1356` and both are in the table |
+| The cycle, in the client log | `events: object despawned 1281 at 93,51 layer 2` / `events: object spawned 1356 ... shape 10` then `despawned 1356` / `spawned 1281` when the oak came back; the same for the oak at `48,45` |
+| The countdown | `8` then `7` about 0.4 s apart above the oak's stump, with the woodcutting panel at "Logs cut: 20 / Logs/hr: 388": `woodcutting_stump_timer.png`, `woodcutting_stump_timer_zoom.png` |
+| Mining still runs through the shared tracker | The mining overlay painted this session ("Total mined: 1") and rock events still arrived, so the tracker's tracking and paint ran; the number itself was not re-captured after the move (it was seen in step 60, on the same code) |
+
+The first cycle on a tile counts up ("8s") and later ones count down, exactly as
+in step 60: the durations come from the last cycle observed on that tile, because
+2009scape's respawn is a range and no packet carries it. Everything in step 60's
+"Limits" applies here too - per tile, in memory, 32 tiles of range, unknown ids
+ignored rather than guessed at.
+
+### Next
+
+Stage 4 (WASD, farming tracker, quest helper) is what is left, and each still
+needs source or data that this checkout does not have.
+
+## Step 62: the red "NOT <skill>" panel titles, and panels that stack (2026-12-01)
+
+### Done
+
+* `plugins/overlay/SkillingAnimations.java`: the animation ids a player is in
+  while chopping, mining and fishing, taken from the server this client talks
+  to rather than from RuneLite's OSRS `AnimationID` - `SkillingTool.java` gives
+  every hatchet and pickaxe its animation (`BRONZE_AXE(1351, 1, 0.05D, new
+  Animation(879))`), and `FishingOption.kt` gives every fishing option its own.
+* `FishingPlugin`, `WoodcuttingPlugin` and `MiningPlugin` now read the local
+  player's animation (`PlayerList.self.seqId`) while painting and draw RuneLite's
+  red title with "NOT fishing" / "NOT woodcutting" / "NOT mining" when the player
+  is not in one of the skill's animations, green and plain when they are.
+* `plugins/overlay/PanelLayout.java`: the skill panels used to draw over each
+  other in the top left corner. RuneLite's `OverlayManager` stacks them, so the
+  overlay layer now starts a column each frame (`PanelLayout.beginFrame()`) and
+  each panel reserves its box before drawing (`PanelLayout.place(height)`).
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Chopping | Green "Woodcutting" with "Logs cut: 5 / Logs/hr: 294" while the axe swung; red "NOT woodcutting" once the swing stopped (`woodcutting_title_chopping.png`, `woodcutting_title_idle.png`) |
+| Mining | Green "Mining" over "Total mined: 18" while the pickaxe swung (the swing is visible in the frame); red "NOT mining" between swings (`mining_title_chopping.png`, `mining_title_idle.png`) |
+| Two panels at once | Woodcutting above mining in the corner, each whole, no overlap (`skill_panels_stacked.png`) |
+| Fishing | **Not seen in game** - the client's fishing panel only appears once a fish is caught, and the test inventory was full of oak logs when I tried; the id set comes from the server's `FishingOption` and the code path is the one the other two use |
+
+### Notes and limits
+
+* The animation is the tool's: a swing is only "active" while the sequence
+  plays, so the title flickers red between swings exactly as RuneLite's does
+  when its animation check misses. RuneLite smooths that by remembering the last
+  chopping tick for a few ticks; this does not, so the red shows between swings.
+* Panels stack in the order the plugins are painted, which is registration
+  order, not RuneLite's per-panel position setting.
+* `PanelLayout` is per frame: a panel that returns early (its config off, no
+  session) does not reserve space, so the column closes up.
+
+### Next
+
+Stage 4 (WASD, farming tracker, quest helper) still needs source or data that
+is not in this checkout. The remaining small gaps are the ones listed per plugin
+in `docs/PLUGINS.md`: spot icons, "only current spot", minimap drawing for
+markers and indicators, and model outlines.
+
+## Step 63: fishing's "Only show current spot" (2026-12-01)
+
+### Done
+
+* `FishingConfig.onlyCurrentSpot()`, RuneLite's option at the position and
+  wording its own `FishingConfig` uses ("Only show current spot", off by
+  default).
+* `FishingPlugin` remembers the spot the player last clicked: RuneLite does it
+  from `InteractingChanged`, which this client never fires (the shell has the
+  event class but nothing posts it, and `PathingEntity` has no interacting
+  field), so it reads the click instead - `MenuOptionClicked`, whose menu entry
+  carries the NPC it was built from. With the option on, every spot of a
+  different kind is skipped while drawing, which is the same rule RuneLite's
+  `FishingSpotOverlay` applies (`getCurrentSpot() != spot`). The remembered spot
+  is cleared when the plugin stops.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Karamja dock, before a click | Both kinds drawn: "Shrimp, Anchovies, Sardine, Herring" and three "Lobster, Tuna, Swordfish" spots with their tiles (`fishing_only_current_spot_before.png`) |
+| After clicking one spot | The clicked kind's label and tile are the only ones of that kind left; the other kind ("Lobster, Tuna, Swordfish") still draws - i.e. the kinds are filtered (`fishing_only_current_spot_after.png`) |
+
+Note on that second row: the click landed on a "Cage" entry of the shared
+spot NPC, so what disappeared was the net/bait label and what stayed was the
+lobster kind. The behaviour is the filter working; the exact entry that was
+clicked is the cage one.
+
+### Limits
+
+* RuneLite compares spot *kinds*, not individual NPCs, so several spots of the
+  clicked kind stay drawn - that is RuneLite's behaviour too.
+* The kind is remembered per plugin run. RuneLite also clears it on a login;
+  this clears it when the plugin stops, and there is no logout hook wired to it.
+* The click trigger is the menu entry, so a spot clicked through a means that
+  does not go through the menu would not become the current spot.
+
+### Next
+
+The remaining small gaps are the ones listed per plugin in `docs/PLUGINS.md`:
+spot icons, minimap drawing for markers and indicators, and model outlines.
+Stage 4 (WASD, farming tracker, quest helper) still needs source or data that
+is not in this checkout.
+
+## Step 64: ground markers on the minimap (2026-12-01)
+
+### Done
+
+* `MiniMap` now records where and how it drew itself each frame (component
+  rectangle, compass angle, zoom) - `liteX`, `liteY`, `liteWidth`,
+  `liteHeight`, `liteAngle`, `liteZoom`, `liteDrawnAt` - so the shell can place
+  things on the map.
+* `plugins/overlay/MinimapProjection.java` repeats the client's own projection
+  (`MiniMap.renderMapIcon`: quarter tiles from the player, `256 / (zoom + 256)`,
+  rotated by the compass, placed at the component's centre) and drops points
+  outside the circle the client shows.
+* `plugins/overlay/MinimapPainter.java` plus `OverlayLayer.paintMinimap()`: a
+  second overlay pass for anything drawn on the map. It was needed because the
+  client calls `LiteHooks.drawOverlays()` *before* `MiniMap.render`, so a mark
+  drawn in the ordinary pass is painted over by the map; `LiteHooks` gained
+  `drawMinimapOverlays()` and the client calls it straight after the map.
+* `GroundMarkerConfig.minimap()` ("Show on minimap", on by default, RuneLite's
+  option) and the minimap half of `GroundMarkerPlugin`: a 4x4 square per mark in
+  the tile colour, within the same 32 tile range as the tile markers.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| A mark on the map | Marked a tile on the Karamja dock with Shift and the menu's "Mark tile": the yellow tile drew in the scene and a yellow square appeared on the minimap south-west of the player dot (`groundmarkers_minimap.png`) |
+| The square follows the map | Rotating the camera with the arrow keys turned the map and the square moved with the mark, staying on the same side of the player dot (`groundmarkers_minimap_rotated.png`) |
+| No minimap overlay errors | Nothing in the client log from the minimap pass |
+
+### Notes and limits
+
+* The square is drawn at the tile's centre on the map, so at the minimap's fixed
+  scale a mark can sit under the player dot; RuneLite has the same behaviour.
+* The pass is a new hook in the client (`Cs1ScriptRunner`, right after
+  `MiniMap.render`). It only runs when the minimap component is drawn, which is
+  every frame the HUD is up - the same condition the map itself has.
+* Only ground markers use it so far; the indicators' minimap names and dots
+  could take the same path later.
+
+### Next
+
+The same minimap path is what the NPC and player indicators are missing (their
+name lists on the map), and model outlines remain the other visible gap. Stage 4
+(WASD, farming tracker, quest helper) still needs source or data that is not in
+this checkout.
+
+## Step 65: indicator names on the minimap (2026-12-01)
+
+### Done
+
+* `NpcIndicatorsConfig.drawMinimapNames()` and
+  `PlayerIndicatorsConfig.drawMinimapNames()`: RuneLite's own key name, label
+  ("Draw names on minimap"), position and default (off).
+* `NpcIndicatorsPlugin` and `PlayerIndicatorsPlugin` now implement
+  `MinimapPainter`, register with `OverlayLayer.addMinimapPainter` in `startUp`
+  and remove in `shutDown`, and draw each highlighted NPC's or player's name
+  just above its dot with `MinimapProjection.project(tile)`, in the plugin's
+  highlight colour. This is the same minimap pass ground markers use, so the map
+  cannot paint over the text.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| NPC names on the map | With `npcindicators` enabled for "Fishing spot" at the Karamja dock, three "Fishing spot" names drew above their spot dots on the minimap, matching the names drawn over the NPCs in the scene (`npc_minimap_names.png`) |
+| The option gates them | Setting "Draw names on minimap" to false and restarting removed the names and left the plain map (`npc_minimap_names_off.png`) |
+| No errors | Nothing from the minimap pass in the client log |
+
+### Notes and limits
+
+* Player names use the same call and the same option, but were **not seen in
+  game**: the headless test has a single account, and the client's player array
+  only holds other players, so there was nobody to label. What is shared with
+  the NPC path is the projection and the pass, both of which are shown working.
+* Getting there cost a false start: this client's config group for the NPC
+  plugin is its config name, `npcindicators`, not RuneLite's sidebar key
+  `npchighlight`; with the old group in the config the plugin stayed off and
+  drew nothing at all.
+* Names of several NPCs in one place overlap, exactly as they do in RuneLite;
+  there is no collision handling.
+* Colours in this config are stored as plain integers, so `"#00ff00"` is
+  rejected and the default is used.
+
+### Next
+
+Model hull/outline is the last visible gap in the indicators, and it needs the
+client's model projection rather than a screen point. Stage 4 (WASD, farming
+tracker, quest helper) still needs source or data that is not in this checkout.
+
+## Step 66: right-click menu highlighting (2026-12-01)
+
+### Done
+
+* `NpcIndicatorsConfig.MenuHighlightStyle` (`NONE`, `LEVEL`, `NAME`, `BOTH`) and
+  `highlightMenuStyle()`, with RuneLite's key name, label, description,
+  position and default (`NONE`), and `NpcIndicatorsPlugin`'s `onMenuEntryAdded`
+  doing RuneLite's `recolorMenuTarget`: the target is wrapped in a colour tag,
+  or only its name, or only its `  (level-N)` tail. Existing tags are stripped
+  first, so RT4's 20 ms menu rebuild cannot stack them.
+* `PlayerIndicatorsConfig.colorPlayerMenu()` (RuneLite's key, label, default
+  `true`) and the player half: a matching player's menu target is colour-tagged
+  after the tags are stripped, matched through `inScene` and the same name list.
+* This needs no client change: RT4's menu font already parses `<col=...>` tags
+  (`Font.TAG_COL1`), and `MiniMenu` builds its own entries with them.
+* **Bug fixed** in `ConfigManager`: colours were written as eight hex digits
+  with alpha (`String.format("%08x", color.getRGB())`) but read back with
+  `Integer.parseInt(raw, 16)`, which throws for any alpha of `0x80` or more. In
+  practice every colour set in a settings panel failed to load and silently fell
+  back to its default, with only an "Ignoring stored ... NumberFormatException"
+  line in the log to show it. The read is now `Long.parseLong` and a cast.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| NPC menu highlight | With `npcindicators` on for "Fishing spot", style `BOTH` and the highlight colour magenta, all four `... Fishing spot` entries in the right-click menu drew magenta (`npc_menu_highlight.png`) |
+| The style gates it | Setting the style to `NONE` and restarting brought the same menu back in the client's own yellow, with the same options in the same order (`npc_menu_highlight_off.png`) |
+| Colour round-trip | With the `ConfigManager` fix, the magenta value survived the restart and no "Ignoring stored" line was logged |
+
+### Notes and limits
+
+* `LEVEL` and `NAME` cannot be told apart on these NPCs: a fishing spot's target
+  has no `  (level-N)` tail, so `LEVEL` leaves the target alone and `NAME` looks
+  exactly like `BOTH` there. The split logic is RuneLite's, unchanged.
+* The player half was **not seen in game**: one account in the headless test, and
+  the local player does not appear in its own menu.
+* RuneLite's per-NPC tag colours, its separate dead-NPC menu colour and the
+  friends-chat/clan rank images in player targets are not offered here.
+
+### Next
+
+Model hull/outline is the last part of the indicators with no counterpart, and
+it needs vertex-level projection of the client's models rather than a screen
+point. Stage 4 (WASD, farming tracker, quest helper) still needs source or data
+that is not in this checkout.
+
+## Step 67: ground item despawn timers (2026-12-01)
+
+### Done
+
+* `GroundItem` now carries the server's own lifetime: 200 ticks (120 s) of
+  decay with the first 100 ticks private, read from
+  `2009scape-master/Server/.../node/item/GroundItem.java` (the `200` in its
+  constructors and the `> 100` privacy test) instead of RuneLite's OSRS values.
+* `GroundItem.timers` are drawn by `GroundItemsOverlay` for RuneLite's
+  `Despawn timer` option, which the copied config already had but nothing read:
+  `TICKS` (` - 159`), `SECONDS` (` - 95.2`) and `PIE` (a 10 px sector that
+  drains). The colour is RuneLite's: green while the stack is still private,
+  yellow after it goes public.
+* Spawn times are only recorded for stacks the client sees appear: a stack that
+  was already on the ground when the region loaded has no known age, so
+  `buildGroundItem` leaves `spawnTime` null for it and no timer is drawn -
+  RuneLite nulls the same field for the same reason. The region-load window is
+  2 s after the scene origin changes.
+* `PIE` needed a small addition: the overlay layer has no arc call, so the sector
+  is filled as a polygon built from its own outline points
+  (`drawTimerPie`).
+* A debug flag, `-D9lite.debugGroundItemTimersAll=true`, treats every spawn as a
+  live one. Without it the countdown cannot be checked without first dropping an
+  item by hand, and the drop menu could not be driven in the headless setup.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` | BUILD SUCCESSFUL |
+| Stacks that were already there get no timer | With `Despawn timer` set to seconds and the flag off, the mine's items drew plain `Water rune (HA: 30 gp)`-style labels with no ` - ` suffix at all, because they were on the ground when the region loaded (`ground_item_despawn_timer_off.png`) |
+| Ticks countdown | With the flag on at the Al Kharid mine, `Water rune (HA: 10 gp) - 159` drew in green (`ground_item_despawn_timer.png`) |
+| It counts and changes colour | Sixty seconds later the same label read `- 58` in yellow - both the count and RuneLite's private->public colour switch (`ground_item_despawn_timer_public.png`) |
+| It stops at zero | A minute after that the labels were back to plain name and price, with no negative or stale numbers (`ground_item_despawn_timer_expired.png`) |
+| Seconds and pie modes | `SECONDS` drew `- 97.2` then `- 36.2`; `PIE` drew a small green sector to the left of each label (`ground_item_despawn_pie.png`) |
+
+### Notes and limits
+
+* A real player drop was **not observed**: driving the inventory's right-click
+  menu in the headless client kept landing on the sidebar's own menu, so the
+  countdown was shown with the debug flag, which only changes whether a spawn
+  time is recorded. What the flag skips is the "was this stack already here"
+  test, not the timer itself.
+* The mine's auto-spawned water runes outlived their countdown, so the 200 tick
+  figure is the server's decay for dropped and looted stacks, not for map
+  spawns. That is exactly why map-load stacks are excluded by default.
+* The timer is drawn next to the label rather than as RuneLite's separate text
+  component; at these font sizes it reads the same but it shares the label's
+  shadow instead of having its own outline option.
+* Nothing is shown for items whose spawn was missed (picked up mid-stack, or
+  already present), and RuneLite's `Tick`-based ownership rules do not exist
+  here because 2009scape's item protocol sends no ownership.
+
+### Next
+
+Model hull/outline stays the last indicator feature with no counterpart, since
+it needs vertex-level projection. Stage 4 (WASD, farming tracker, quest helper)
+still needs source or data that is not in this checkout.
+
+## Step 68: model hull outlines (2026-12-01)
+
+### Done
+
+* `client/rt4/LiteModelHull.java`: the client's own vertex projection, repeated
+  over every vertex of an actor's model, reduced to a convex hull. It follows
+  `SoftwareModel.render`'s transform exactly (orientation rotate, the three
+  scene offsets, camera yaw, camera pitch, then `(v << 9) / depth` around
+  `Rasteriser.centerX/Y`), and works off `SoftwareModel`'s and `GlModel`'s public
+  vertex arrays. 9Lite code; nothing copied.
+* `LiteHooks.modelDrawn(entity, model, orientation, sceneX, sceneZ, sceneY,
+  sinPitch, cosPitch, sinYaw, cosYaw)` - one new hook, called from
+  `Npc.render` after the body has been leaned and aligned, and from
+  `Player.render` with the same arguments `Model.render` is called with.
+* `OverlayLayer` collects one hull per entity per frame (`clearModelHulls` runs
+  from the existing pre-scene hook, `hullFor(entity)` reads it back) and only
+  computes them while a plugin has registered with `addHullConsumer`, so the
+  per-frame cost is zero when the indicators are off.
+* `OverlayGraphics.drawPolygon(int[] points, Color)` outlines the hull; the NPC
+  and player indicators draw it in their highlight colour, which is RuneLite's
+  behaviour for both plugins (neither has a hull toggle).
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| NPC outlines | With `npcindicators` matching "Cow", every cow near the Lumbridge cow field was outlined in red and the outline traced its body, not a box; cows at different distances were each outlined on their own (`npc_indicator_model_outline.png`, `npc_indicator_model_outline_far.png`) |
+| Close models | The first run drew one screen-spanning polygon for a cow standing next to the player. Vertices just past the near plane project thousands of pixels away; skipping anything nearer than the client's own near plane (50) fixed it, and the close cows now outline tightly (`npc_indicator_model_outline.png`) |
+| Nothing else moved | Ground item labels, the scene and the mouse menu behaved as before in the same session |
+
+### Notes and limits
+
+* The player indicators use the same call, but **no second player** was available
+  in the headless setup, so a player's own outline was not seen.
+* The client ran in software mode (no JOGL lines in the log), so the
+  `SoftwareModel` path is the verified one. `LiteModelHull` also reads
+  `GlModel`'s vertices, but HD was **not** run: the hull there is unverified.
+* Vertices closer than the near plane are dropped, so a model filling the camera
+  can lose its outline instead of drawing a stretched one.
+* The hull is the convex hull of the model's vertices, as RuneLite's is, so
+  concave details (an arm against the body) are bridged. It also ignores the
+  per-face culling RuneLite's injected client applies, so it can enclose a few
+  pixels the model does not cover.
+* Still open in the indicators: the NPC respawn timer and the pet filter, and
+  the interact highlight's own model outlines, which could now reuse this hook.
+
+### Next
+
+The interact highlight's outlines and the NPC respawn timer are the two remaining
+indicator pieces; both are small now that hulls exist. Stage 4 (WASD, farming
+tracker, quest helper) still needs source or data that is not in this checkout.
+
+## Step 69: interact highlight model outlines (2026-12-01)
+
+### Done
+
+* The interact highlight now outlines an NPC's model as well as its tile, using
+  the hulls added in step 68 (`overlayLayer.hullFor`), in the same per-state
+  colours: yellow while the cursor is on it, red for the interaction that just
+  started.
+* The hull also answers the question the client's menu cannot: which NPC. The
+  menu only carries an action type, so a point-in-polygon test over the hulls of
+  the NPCs drawn this frame picks the entity. That is `hoveredNpcs()`, and it is
+  what the click path records too.
+* The plugin registers as a hull consumer only while it runs, so the projection
+  cost stays zero with it off.
+
+### Seen
+
+| Check | Result |
+|---|---|
+| `:shell:compileJava` and `:client:compileJava` | BUILD SUCCESSFUL |
+| Hover | With the cursor over a cow ("Attack Cow (level: 2)" as the top menu entry) the cow's hull was outlined in yellow along with its tile (`interact_highlight_npc_hover_hull.png`) |
+| Interact | Choosing "Talk-to Gillie Groats" from the right-click menu outlined her model in red for the 10 s window, and the hook logged `kind=NPC type=NPC_FIRST_OPTION` with an NPC resolved from the hull (`interact_highlight_npc_interact_hull.png`) |
+| Nothing else moved | The tile highlights, the object/item hover tiles and the menu behaved as before in the same session |
+
+### Notes and limits
+
+* Objects and items still get tiles only: they have no model hull, so an object
+  or item outline would need the scene's own object geometry.
+* The click is matched by re-testing the hull under the cursor at click time, so
+  a target that has already moved off the cursor is not highlighted. That is why
+  the moving cows were hard to click in this test and the stationary milkmaid
+  was used for the interact shot.
+* Players are not covered: the client's player menu actions are not mapped to the
+  interact kinds, so two players could not be told apart.
+* The hull is the model's convex hull, as in step 68, so it can bridge a gap
+  between a held prop and the body.
+
+### Next
+
+The NPC respawn timer is the last unbuilt piece of the NPC indicators. Stage 4
+(WASD, farming tracker, quest helper) still needs source or data that is not in
+this checkout.
+

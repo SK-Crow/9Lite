@@ -10,9 +10,16 @@ none of their code is copied into these plugins.
 |---|---|---|
 | Camera | done | Mouse camera, zoom range, pitch limits (`camera` config group) |
 | Graphics | done | MSAA, anisotropy, FPS cap, vsync, resizable SD (`graphics` group) |
-| Ground Items | done (RuneLite port) | Full rebuild from RuneLite's plugin: every `GroundItemsConfig` option (highlighted/hidden lists with wildcards, tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, despawn timers), item labels with amounts and high-alchemy values, menu edits through `PostMenuSort`. Lootbeams are RuneLite's own beam now: the scene is given the cache's light-stream model **5809** (the same asset RuneLite's LIGHT style loads, verified byte-for-byte against the OSRS copy), recoloured to the item's colour and posed every frame with `ENAKH_LIGHT_STREAMING` (3101), with the model's own translucent faces left alone to make the stream and sparkles and only its texture references cleared. A 2D column is drawn only for a cache that has no model 5809; MODERN draws the same stream scaled up, because RuneLite's 43330 exists only in the OSRS cache and its animaya data cannot run here (see `PROGRESS.md` step 44). GE prices are 0 (no price feed), so the value tiers work off each item's high-alchemy value; despawn timers cannot run and notifications only print, see `PROGRESS.md` steps 36 and 39. Its settings panel opens, and the two item lists plus every value option are editable there and persist (`PROGRESS.md` step 42); its collected items follow the client when a new map region loads and anything the client no longer holds is culled (`PROGRESS.md` step 43) (`grounditems` group) |
-| Tile Indicators | done (outline) | The tile the player is on and the end of their path are outlined on the ground; the translucent fill is not drawn yet (`tileindicators` group) |
-| NPC Indicators | done (tile + name) | RuneLite's `npchighlight` behaviour for what this client can draw: a comma-separated, wildcard-capable name list, a tinted tile (own fill colour and border width) under each match, and the NPC's name above its head. Model hull/outline, minimap names, menu highlight, respawn timer and the pet filter are not offered (`npcindicators` group, `PROGRESS.md` step 41) |
+| Ground Items | done (RuneLite port) | Full rebuild from RuneLite's plugin: every `GroundItemsConfig` option (highlighted/hidden lists with wildcards, tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, despawn timers), item labels with amounts and high-alchemy values, menu edits through `PostMenuSort`. Lootbeams are RuneLite's own beam now: the scene is given the cache's light-stream model **5809** (the same asset RuneLite's LIGHT style loads, verified byte-for-byte against the OSRS copy), recoloured to the item's colour and posed every frame with `ENAKH_LIGHT_STREAMING` (3101), with the model's own translucent faces left alone to make the stream and sparkles and only its texture references cleared. A 2D column is drawn only for a cache that has no model 5809; MODERN draws the same stream scaled up, because RuneLite's 43330 exists only in the OSRS cache and its animaya data cannot run here (see `PROGRESS.md` step 44). GE prices are 0 (no price feed), so the value tiers work off each item's high-alchemy value; notifications only print, see `PROGRESS.md` steps 36 and 39. RuneLite's Despawn timer (Off / Pie / Ticks / Seconds) is done for stacks whose spawn this client saw: the length is the server's own 200 tick decay and the label goes green->yellow as the stack stops being private (`PROGRESS.md` step 67). Its settings panel opens, and the two item lists plus every value option are editable there and persist (`PROGRESS.md` step 42); its collected items follow the client when a new map region loads and anything the client no longer holds is culled (`PROGRESS.md` step 43) (`grounditems` group) |
+| Tile Indicators | done (outline + fill, seen in game) | RuneLite's `tileindicators` behaviour: the destination, hovered and true tiles, each with its own toggle, highlight colour, fill colour and border width, the translucent fill included. RuneLite's cutscene suppression has no counterpart here because this client exposes no cutscene varbit (`tileindicators` group, `PROGRESS.md` steps 32 to 34 and 52) |
+| NPC Indicators | done (tile + name) | RuneLite's `npchighlight` behaviour for what this client can draw: a comma-separated, wildcard-capable name list, a tinted tile (own fill colour and border width) under each match, the NPC's name above its head, and - with RuneLite's "Draw names on minimap" option - the name above its dot on the minimap, and the model itself is outlined with RuneLite's hull. RuneLite's "Highlight menu style" (None, Level, Name, Both) is done by wrapping the right-click target in a colour tag, which this client's menu font already renders. The respawn timer and the pet filter are not offered (`npcindicators` group, `PROGRESS.md` steps 41, 65, 66 and 68) |
+| Loot Tracker | done (console + panel, seen in game) | RuneLite's `loottracker` behaviour for what this client can feed. The engine sends no NPC-drop event, so loot is what the player picks up: a ground stack leaving the scene (`ItemDespawned`) matched within 2 ticks to a backpack quantity increase. Backpack, bank, shop, trade and `::item` gains come with no ground stack and are not recorded. Item list with wildcards to ignore, one console line per pickup with its value, and a panel with total value, loot count and one box per pickup (newest first, 250 kept). Values are high alchemy, the same rule as ground items - no market feed (`loottracker` group, `PROGRESS.md` step 51) |
+| Fishing | done (tiles, names, session stats, red "NOT fishing" title, only-current-spot, seen in game) | RuneLite's `fishing`: every fishing-spot NPC gets its tile outlined and, optionally, the fish it offers named above it, and the session panel sits in the top left of the game view with a green `Fishing` title, `Caught fish` and, once three are in, `Fish/hr`, counted off the game's own "You catch ..." lines and expiring after "Reset stats" minutes. The id table comes from the 2009scape server's fishing data (`FishingSpot.kt`, `FishingOption.kt`), because RuneLite's ids are OSRS ids. The red "NOT fishing" title is done from the local player's fishing animation (`plugins/overlay/SkillingAnimations.java`). RuneLite's "Only show current spot" is done: clicking a spot keeps only that kind drawn, the same rule as RuneLite's `FishingSpotOverlay` (`PROGRESS.md` step 63). Its spot icons and the minnow/aerial/trawler options are not offered - nothing here can drive them (`fishing` group, `PROGRESS.md` steps 52 and 56) |
+| Woodcutting | done (session overlay, stump timers, red "NOT woodcutting" title, seen in game) | RuneLite's `woodcutting` session: logs counted off the game's own "You get some logs." chat line, `Logs/hr` once three logs are in, the session going inactive after "Reset stats" minutes, and RuneLite's `OverlayPanel` in the top left of the game view with a green `Woodcutting` title. Stump respawn timers are done (measured off the tree's own loc change, `PROGRESS.md` step 61; the shared tracker lives in `plugins/overlay/RespawnTimers.java`). The red "NOT woodcutting" title is done from the local player's chopping animation (`PROGRESS.md` step 62), and the bird-nest notice goes through the client's notification box (step 59). RuneLite's redwood markers and Forestry (OSRS content) are not offered (`woodcutting` group, `PROGRESS.md` step 53) |
+| Mining | done (session overlay, ore counts, rock timers, red "NOT mining" title, seen in game) | RuneLite's `mining` session: ores counted off the game's own "You manage to mine some <ore>." and gem "You just mined/found ...!" chat lines, `Mined/hr` once three ores are in, the session going inactive after "Reset stats" minutes, and RuneLite's `OverlayPanel` in the top left of the game view with a green `Mining` title. RuneLite counts actions through the XP tracker and this counts the mine messages instead, so the panel works with the XP tracker off. Its rock respawn timers are measured off the rock's own loc change (`PROGRESS.md` step 60) and the red "NOT mining" title is done from the local player's pickaxe animation (step 62). The wall/essence cases and the varbit-driven rock overlay are not offered (OSRS content / no varbits) (`mining` group, `PROGRESS.md` step 54) |
+| Ground Markers | done (Shift menu, drawn tiles, minimap squares, seen in game) | RuneLite's `groundmarkers`: Shift while hovering a tile turns the menu's walk entry into Mark tile / Unmark tile, marks are kept per map region in RuneLite's `groundMarker` group and drawn as an outlined tile with a translucent black fill, in RuneLite's tile colour, border width and fill opacity, within RuneLite's 32 tile range. The entry is rewritten in place because the client's menu is an array it owns (a Shift-click there cannot walk); RuneLite's minimap half is here: each mark is a square on the map in the tile colour ("Show on minimap", on by default, drawn in the minimap pass so the map cannot paint over it - `PROGRESS.md` step 64). RuneLite's per-mark colour and label and the world map orb's import/export/clear are not offered, for the reasons in `PROGRESS.md` step 58 (`groundmarkers` group) |
+| Interact Highlight | done (hover + click, tile and NPC model, seen in game) | RuneLite's `interacthighlight`: the thing under the cursor and the thing last clicked are outlined, in RuneLite's per-kind and per-state colours (NPC hover yellow, NPC interact red, object and item hover cyan, both interact red), with the Show on hover / Show on interact toggles per kind and RuneLite's border width. The hover kind comes from the client's own top menu entry; the tile is the one under the cursor, found the way the tile indicators find theirs, and for NPCs the model is outlined with the same hull the indicators use - that hull is also what identifies the NPC, since the client's menu gives only the action. Objects and items are outlined by tile only, because their hulls are not available. RuneLite's Players section (the client's player menu actions are not mapped, so two players could not be told apart), the attack-specific colours and the outline feather are not offered, and a clicked highlight lasts 10 s because the client does not report when an interaction ends (`interacthighlight` group, `PROGRESS.md` steps 57 and 69) |
+| Player Indicators | done (tile + name, seen in game) | RuneLite's `playerindicators` behaviour for what this client can draw: a comma-separated, wildcard-capable name list, a tinted tile under each match (own fill colour and border width) the player's name above their head and, with "Draw names on minimap", above their dot on the minimap. Who is in the scene comes from the client's `PlayerSpawned`/`PlayerDespawned` events, seeded on enable so players already standing there are included; positions are read live every frame. RuneLite's "Colorize player menu" is done the same way, by colour-tagging the target, and the model hull outline uses the same path as the NPC indicators. The friends/clan/team options are not offered (`playerindicators` group, `PROGRESS.md` steps 49, 50, 65, 66 and 68) |
 | Window title | done | `9Lite - <player>` once logged in, from the shell's own `ClientUI` title code; the adapter now supplies the name (`rt4` adapter, see `PROGRESS.md` step 40) |
 | XP Tracker | done (session) | RuneLite panel port: overall gained/per hour, per-skill boxes with icon, configurable labels (XP gained / left / hr / actions), skill-coloured progress bar with percentage or time-to-level, pause/reset/compact menus (`xptracker` group) |
 
@@ -25,16 +32,16 @@ source would have to come from elsewhere.
 | # | Plugin | Ref in `../runelite-master` | RT4 data it needs | Blocked on |
 |---|---|---|---|---|
 | 1 | XP Tracker | `xptracker` | `PlayerSkillXpTable.experience/baseLevels` | - (done) |
-| 2 | Action Tooltips | `mousehighlight`, `interacthighlight` | entity under the cursor, menu entries | overlay layer |
-| 3 | Loot logger | `loottracker` | `Inv` snapshots, `ObjStack` drops, chat loot lines | item name/price table |
+| 2 | Action Tooltips | `mousehighlight`, `interacthighlight` | entity under the cursor, menu entries | - (done as interact highlight: hover and clicked tiles; RuneLite's widget tooltips need interfaces this client does not expose) |
+| 3 | Loot logger | `loottracker` | `Inv` snapshots, `ItemDespawned` ground removals | - (done: pickups only, high-alchemy values) |
 | 4 | WASD | none (plugin-hub only) | `Keyboard`, `Mouse`, camera yaw | keyboard capture in the canvas |
-| 5 | Ground tiles + tile indicator | `tileindicators`, `groundmarkers` | `SceneGraph` tiles, `Camera` projection | - (done: indicator; ground markers not started) |
+| 5 | Ground tiles + tile indicator | `tileindicators`, `groundmarkers` | `SceneGraph` tiles, `Camera` projection | - (done: indicator and ground markers) |
 | 6 | Quest helper | none (plugin-hub only) | quest varps (`VarpDomain`), interface ids | quest dataset + overlay |
 | 7 | Ground items | `grounditems` | `ObjStack`/`ObjStackNode`, item names | price table, ownership, despawn timers (done without them) |
 | 8 | Camera | `camera` | `Camera`, `GlobalConfig` | - (done) |
 | 9 | Fishing / Woodcutting / Mining | `fishing`, `woodcutting`, `mining` | spot/rock ids, `NpcList`/`SceneGraph`, xp drops | overlay layer |
 | 10 | Farming tracker | `timetracking` (partial) | patch varbits, `VarpDomain` | varbit map for 2009scape patches |
-| 11 | Player indicators | `playerindicators` | `PlayerList`, `Player` name/combat/skull | overlay layer |
+| 11 | Player indicators | `playerindicators` | `PlayerList`, `Player` name/combat/skull | - (done: name list, tile and name; hull/outline need a model hook) |
 | 12 | NPC tagging | `npchighlight` | `NpcList`, `NpcType` | - (done: tile and name; hull/outline need a model hook) |
 
 ## Sidebar icons: RuneLite's, in colour (requested 2026-11-30, done 2026-11-30)
@@ -131,28 +138,113 @@ Not in this checkout, so the source would have to be supplied:
    construction instead of re-deriving the camera maths. `OverlayGraphics`
    exposes it in canvas pixels and returns null for points behind the camera or
    outside the game view.
-3. **Item names and prices.** Ground items and the loot logger colour by value.
-   The client must not phone home, so a price file has to be bundled with the
-   build (or generated from the local server cache) rather than fetched at
-   runtime.
+3. **Item names and prices.** Done. `net.runelite.client.item.ItemPrices` is the
+   one place for all of it: `canonicalItemId` (a noted item resolves to what it
+   notes), `highAlchemy` (60% of the shop value, rounded, as 2009scape derives
+   it) and `price` (the market table, 0 when unknown). Every plugin prices items
+   through it, so the ground items plugin and the loot logger cannot drift.
+   Market prices are optional and never fetched: `ItemPrices` reads a table from
+   the jar if one exists, and `tools/gen_prices.py` bakes one in from the local
+   2009scape Grand Exchange database. The table is **not shipped in the tree**
+   (git ignored, see `THIRD_PARTY.md`), so a stock build prices by high alchemy;
+   to add market prices run `python3 tools/gen_prices.py` from
+   `rt4-client-master/` and rebuild resources.
 4. **Event coverage.** From the client's own loop and its own choke points
    (`Rt4EventBridge`), plugins get `GameTick`, `GameStateChanged`,
    `StatChanged`, `ChatMessage`, `MenuEntryAdded`, `MenuOpened`,
-   `MenuOptionClicked`, `NpcSpawned`, `NpcDespawned`, `ItemSpawned` and
-   `ItemDespawned`. Locs (`GameObjectSpawned/Despawned`) and player spawns are
-   still missing.
+   `MenuOptionClicked`, `NpcSpawned`, `NpcDespawned`, `ItemSpawned`,
+   `ItemDespawned`, `PlayerSpawned`, `PlayerDespawned`, `GameObjectSpawned` and
+   `GameObjectDespawned`. Locs are announced for server-driven changes (open a
+   door, chop a tree, a loc respawns); the locs a region's map data places when
+   the scene loads are not announced, because they would flood the bus with
+   thousands of events per region and no consumer needs them yet - a plugin that
+   wants them can walk `SceneGraph.tiles` instead (see `PROGRESS.md` step 45).
 
 ## Order
 
-1. Overlay layer + projection (unblocks 2, 5, 7, 9, 11, 12). **Done.**
-2. Ground items and tile indicators - the highest-value overlays, and they
-   prove the overlay layer. **Done** (ground items as a full RuneLite port
-   without GE prices, and tile indicator outlines without the fill).
-3. Player indicators and NPC tagging - same layer, more entity data. **NPC
-   tagging done** (tile + name); player indicators are not started and need
-   player spawn events.
-4. Loot logger and the skill helpers (fishing/woodcutting/mining).
-5. WASD, then farming tracker, then quest helper.
+Ordered by what unblocks the most work per hour, not by how flashy it is. Each
+stage finishes before the next starts, because the later items reuse the same
+plumbing.
+
+**Stage 0 - foundations (done).** Overlay layer, world-to-screen projection,
+the event bridge, NPC spawns/despawns, item spawns/despawns. Ground items and
+tile indicators are built on top and are done (ground items as a full RuneLite
+port; tile indicators without the fill).
+
+**Stage 1 - the three gaps everything else waits on.** Small, each one unlocks
+one or more features, and none needs new UI:
+
+1. **Player spawn/despawn events.** **Done** (`PlayerSpawned`/`PlayerDespawned`
+   with name, position, animation and orientation). Unblocks player indicators.
+2. **Loc spawn/despawn events** (`GameObjectSpawned/Despawned`). **Done** for
+   server-driven changes; map-load locs are deliberately left out for now. Both
+   were checked live against the local server (step 45).
+3. **Bundled item prices.** **Done** (`prices.json` + `ItemPrices`, with the
+   alchemy rule fixed to 60%). Unblocks real lootbeam tiers, ground-item value
+   colours and the whole loot logger.
+
+**Stage 2 - overlays on the proven layer.** Highest payoff, lowest risk, all
+reusing `OverlayLayer` and the projection:
+
+4. **Player indicators** (needs 1). **Done** - name list with wildcards, tinted
+   tile and the name above the head, on the `PlayerSpawned`/`PlayerDespawned`
+   events. Verified in game against a second client: the fill, the outline and
+   the name all followed a walking player (`PROGRESS.md` step 50). The wildcard matching moved into `plugins/lite/NameList`, which the
+   NPC indicators now use too, and the tile drawing into
+   `OverlayGraphics.drawTile`, so the two plugins draw and match identically.
+5. **Loot logger** (needs 3; `ItemSpawned` already exists). **Done** - the
+   pickup matcher (`ItemDespawned` plus a backpack gain within 2 ticks), a
+   console line per pickup and a panel with the running total and one box per
+   pickup, priced by high alchemy. Seen in game with 25 air runes and 25 bronze
+   arrows picked up from the ground, `::item` correctly not logged, and both
+   the empty and filled states of the panel (`PROGRESS.md` step 51).
+6. **Tile indicator fill** - finishes the tile indicators; a small edit to the
+   existing draw, so it belongs with this batch rather than on its own.
+
+**Stage 3 - skill helpers.** Small, self-contained, and they share the
+`StatChanged` plumbing: fishing, woodcutting, mining, in that order (most
+useful first, same shape each time).
+
+1. **Fishing**. **Done** - the spot overlay with tiles and names, its id table
+   taken from the server's own fishing data, and the session panel (fish count,
+   fish/hr, timeout) counted off the catch lines. Seen in game at the Lumbridge
+   river and in the swamp (`PROGRESS.md` steps 52 and 56). Spot icons, the red
+   "NOT fishing" title and the OSRS minnow/trawler options are still open, for
+   the reasons in those steps.
+2. **Woodcutting**. **Done** - the session overlay (logs, logs/hr, timeout), counted
+   off the chat line. Seen in game chopping normal trees west of Lumbridge
+   (`PROGRESS.md` step 53), the bird-nest notice through the client's
+   notification box (step 59), the stump respawn timers (step 61) and the red
+   "NOT woodcutting" title (step 62).
+3. **Mining**. **Done** - the session overlay (ores, ores/hr, timeout), counted off the
+   chat lines. Seen in game in the Lumbridge Swamp mine (`PROGRESS.md` step 54).
+   Rock respawn timers are done (measured, step 60), the red "NOT mining" title is done (step 62);
+   the varbit-driven rock overlay is still open, for the reasons in that step.
+
+**Stage 3 is complete.** Its three items are done; what the backlog still holds
+is Stage 4's (blocked on source or data that is not here) and the small open
+pieces named in each step.
+
+**Notifications** are one channel in the shell (`LiteNotifier`), fed by RuneLite's
+`NotificationFired` event; the woodcutting bird-nest notice uses it, and so will
+anything else that needs to say something to the player (`PROGRESS.md` step 59).
+
+**Ground markers** (the second half of requested item 5) landed after Stage 3,
+since it reuses the hover scan and the tile drawing but needed its own menu
+handling. See `PROGRESS.md` step 58.
+
+**Stage 4 - the big ones, last.** Each is large or needs source/data that is not
+here, so nothing else should wait on them:
+
+7. **WASD** - plugin-hub project, source not in this checkout.
+8. **Farming tracker** - the 2009scape patch varbits have to be re-derived;
+   only usable after Stage 1 item 2.
+9. **Quest helper** - the largest item: needs a quest database that does not
+   exist in this repo, plus everything from Stages 1 and 2.
+
+**Running alongside (checks, not build items):** the lootbeam and ground-item
+labels need a look on the real GPU, and the Ground Items Alt hotkey needs a
+check on KDE, where Alt is often taken by the window manager.
 
 Sidebar icons are independent of that order and can land at any point; they
 only touch `LiteIcons`, `NavigationButton` and the plugin descriptors.

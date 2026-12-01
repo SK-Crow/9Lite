@@ -271,7 +271,9 @@ public class ConfigManager {
 			return new Dimension(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
 		}
 		if (type == Color.class) {
-			return new Color(Integer.parseInt(raw, 16), true);
+			// Stored as eight hex digits with alpha (toStored), so the top bit is
+			// usually set and does not fit an int literal.
+			return new Color((int) Long.parseLong(raw, 16), true);
 		}
 		if (type == Keybind.class || type == ModifierlessKeybind.class) {
 			// RuneLite's Keybind format: keyCode:modifiers.

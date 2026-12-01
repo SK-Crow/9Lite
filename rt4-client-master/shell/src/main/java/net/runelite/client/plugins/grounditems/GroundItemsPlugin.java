@@ -56,6 +56,7 @@ import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.Keybind;
+import net.runelite.client.item.ItemPrices;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -87,9 +88,10 @@ import rt4.SceneGraph;
  *
  * <p>The behaviour, the settings and their defaults follow RuneLite's plugin.
  * Where 2009scape's client has no equivalent data, the port says so in place:
- * there is no Grand Exchange (GE prices are 0), the cache carries one value per
- * item, its shop value, which stands in for the high alchemy value, the ground
- * item protocol carries no ownership or despawn time, and the shell has no OS
+ * the cache carries one value per item, its shop value, so the high-alchemy
+ * value is derived from it (60%, as 2009scape derives it) and the market price
+ * comes from a table shipped inside the jar, the ground item protocol carries no
+ * ownership or despawn time, and the shell has no OS
  * notification surface. Everything else - the highlighted and hidden lists with
  * quantities and wildcards, the price tiers and their colours, hiding under a
  * value, tile highlighting, menu recolouring, quantities and collapsing, the ALT
@@ -150,6 +152,14 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 	private final Map<Integer, Map<Integer, GroundItem>> collectedGroundItems = new LinkedHashMap<>();
 	/** The scene origin the collected items are keyed against (see syncScene). */
 	private int sceneOriginX = Integer.MIN_VALUE;
+
+	/**
+	 * When the last region load started. Items the client is handed while a
+	 * region loads were already on the ground before the player saw them, so
+	 * their spawn time is unknown and no despawn timer can be drawn for them;
+	 * spawns arriving a moment after the load are real ones.
+	 */
+	private long regionLoadedAt = Long.MIN_VALUE;
 	private int sceneOriginY = Integer.MIN_VALUE;
 	private List<PriceHighlight> priceChecks = Collections.emptyList();
 	private final Map<Integer, Lootbeam> lootbeams = new HashMap<>();
@@ -261,6 +271,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		final int deltaY = firstScene ? 0 : originY - sceneOriginY;
 		sceneOriginX = originX;
 		sceneOriginY = originY;
+		regionLoadedAt = System.currentTimeMillis();
 
 		if (deltaX == 0 && deltaY == 0)
 		{
@@ -395,7 +406,12 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 			System.out.println("ground-items: spawn " + itemId + " x" + quantity + " at (" + sceneX + "," + sceneY + ")");
 		}
 
-		final GroundItem groundItem = buildGroundItem(plane, sceneX, sceneY, itemId, quantity);
+		// A stack that was already on the ground has no known age, so its timer
+		// cannot be drawn. The debug flag treats every spawn as a live one, which
+		// is how the countdown is checked in game without waiting for a drop.
+		final boolean live = System.currentTimeMillis() - regionLoadedAt > 2000L
+			|| Boolean.getBoolean("9lite.debugGroundItemTimersAll");
+		final GroundItem groundItem = buildGroundItem(plane, sceneX, sceneY, itemId, quantity, live);
 		if (groundItem == null)
 		{
 			return;
@@ -467,7 +483,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		handleLootbeam(plane, sceneX, sceneY);
 	}
 
-	private GroundItem buildGroundItem(int plane, int sceneX, int sceneY, int itemId, int quantity)
+	private GroundItem buildGroundItem(int plane, int sceneX, int sceneY, int itemId, int quantity, boolean live)
 	{
 		final ObjType type = ObjTypeList.get(itemId);
 		if (type == null || type.name == null)
@@ -475,9 +491,9 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 			return null;
 		}
 
-		// A noted item is priced as the item it notes.
-		final int realItemId = type.certtemplate != -1 ? type.certlink : itemId;
-		final ObjType real = realItemId == itemId ? type : ObjTypeList.get(realItemId);
+		// `ItemPrices` owns the noted-item rule and the alchemy rule, so the loot
+		// logger prices items exactly the same way.
+		final int realItemId = ItemPrices.canonicalItemId(itemId);
 
 		final GroundItem groundItem = GroundItem.builder()
 			.id(itemId)
@@ -487,28 +503,25 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 			.plane(plane)
 			.sceneX(sceneX)
 			.sceneY(sceneY)
-			// 2009scape's cache carries one value per item: its shop value. There is
-			// no Grand Exchange and no separate alchemy field, so the value sits in
-			// the HA slot and the GE slot stays 0.
-			.haPrice(real == null ? 0 : Math.max(0, real.cost))
-			.gePrice(0)
+			// Market price when the shipped table knows the item, else 0; the
+			// alchemy value is derived from the cached shop value (60%, rounded).
+			.haPrice(ItemPrices.highAlchemy(realItemId))
+			.gePrice(ItemPrices.price(realItemId))
 			.tradeable(type.stockMarket)
 			// The client is only sent items it can pick up, and 2009scape's ground
 			// item protocol has no per-player ownership, so every item counts as the
 			// player's own.
 			.ownership(net.runelite.api.TileItem.OWNERSHIP_SELF)
-			.spawnTime(Instant.now())
+			// Null when the stack was already there: an unknown age cannot be
+			// counted down, and RuneLite nulls this for the same reason.
+			.spawnTime(live ? Instant.now() : null)
 			.stackable(type.stackable == 1)
 			.build();
 
-		if (realItemId == COINS)
-		{
-			groundItem.setHaPrice(1);
-			groundItem.setGePrice(1);
-		}
-
 		return groundItem;
 	}
+
+
 
 	private void reset()
 	{

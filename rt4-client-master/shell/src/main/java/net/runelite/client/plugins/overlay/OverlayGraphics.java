@@ -58,6 +58,51 @@ public final class OverlayGraphics {
 		return project(sceneX * 128 + 64, sceneY * 128 + 64, height);
 	}
 
+	/**
+	 * A scene tile's four corners in canvas pixels, north west first and then
+	 * clockwise, or null when any corner is outside the game view. Each corner is
+	 * projected at the tile's own terrain height, so a marker on a slope follows
+	 * the ground.
+	 */
+	public int[] projectTileQuad(int sceneX, int sceneY) {
+		final int x0 = sceneX * 128;
+		final int y0 = sceneY * 128;
+		final int[] northWest = project(x0, y0, 0);
+		final int[] northEast = project(x0 + 128, y0, 0);
+		final int[] southEast = project(x0 + 128, y0 + 128, 0);
+		final int[] southWest = project(x0, y0 + 128, 0);
+		if (northWest == null || northEast == null || southEast == null || southWest == null) {
+			return null;
+		}
+		return new int[]{
+			northWest[0], northWest[1],
+			northEast[0], northEast[1],
+			southEast[0], southEast[1],
+			southWest[0], southWest[1],
+		};
+	}
+
+	/**
+	 * Fills and outlines a scene tile at {@code borderWidth} pixels wide. A tile
+	 * with a corner off the game view is skipped.
+	 */
+	public void drawTile(int sceneX, int sceneY, Color border, double borderWidth, Color fill) {
+		final int[] quad = projectTileQuad(sceneX, sceneY);
+		if (quad == null) {
+			return;
+		}
+		fillPolygon(new int[]{quad[0], quad[2], quad[4], quad[6]},
+			new int[]{quad[1], quad[3], quad[5], quad[7]}, fill);
+		if (border.getAlpha() <= 0) {
+			return;
+		}
+		final int thickness = Math.max(1, (int) Math.round(borderWidth));
+		for (int i = 0; i < 4; i++) {
+			final int next = (i + 1) % 4;
+			drawLine(quad[i * 2], quad[i * 2 + 1], quad[next * 2], quad[next * 2 + 1], border, thickness);
+		}
+	}
+
 	public void fillRect(int x, int y, int width, int height, Color color) {
 		LiteOverlay.fillRect(x, y, width, height, color.getRGB(), color.getAlpha());
 	}
@@ -75,11 +120,73 @@ public final class OverlayGraphics {
 	}
 
 	/** Fills a polygon with a colour, blending it when the colour has alpha. */
+	/** Outlines a polygon given as x,y pairs, closing it back to the first point. */
+	public void drawPolygon(int[] points, Color color) {
+		if (points == null || points.length < 6) {
+			return;
+		}
+		for (int i = 0; i < points.length; i += 2) {
+			final int next = (i + 2) % points.length;
+			drawLine(points[i], points[i + 1], points[next], points[next + 1], color);
+		}
+	}
+
 	public void fillPolygon(int[] xs, int[] ys, Color color) {
 		if (color.getAlpha() <= 0) {
 			return;
 		}
 		LiteOverlay.fillPolygon(xs, ys, color.getRGB(), color.getAlpha());
+	}
+
+	/**
+	 * The scene tile under the cursor, or null when the cursor is not over one.
+	 *
+	 * <p>The client keeps no selected scene tile of its own, so the tiles within
+	 * {@code radius} of the given centre are projected with this same projection
+	 * and the one whose quad contains the cursor is taken. Tiles overlap where
+	 * the terrain steps up, so the lowest quad on screen (the nearest to the
+	 * camera) wins.</p>
+	 *
+	 * @param centreX scene x of the tile to search around, usually the player's
+	 * @param centreY scene y of the tile to search around
+	 */
+	public int[] hoveredTile(int centreX, int centreY, int radius) {
+		final int mouseX = getMouseX();
+		final int mouseY = getMouseY();
+		if (mouseX < 0 || mouseY < 0) {
+			return null;
+		}
+		int[] best = null;
+		int bestScreenY = Integer.MIN_VALUE;
+		for (int sceneX = Math.max(0, centreX - radius); sceneX <= Math.min(103, centreX + radius); sceneX++) {
+			for (int sceneY = Math.max(0, centreY - radius); sceneY <= Math.min(103, centreY + radius); sceneY++) {
+				final int[] quad = projectTileQuad(sceneX, sceneY);
+				if (quad == null || !contains(quad, mouseX, mouseY)) {
+					continue;
+				}
+				final int screenY = (quad[1] + quad[3] + quad[5] + quad[7]) / 4;
+				if (screenY > bestScreenY) {
+					bestScreenY = screenY;
+					best = new int[]{sceneX, sceneY};
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Whether a point is inside the quad laid out by {@link #projectTileQuad}. */
+	private static boolean contains(int[] quad, int x, int y) {
+		boolean inside = false;
+		for (int i = 0, j = 3; i < 4; j = i++) {
+			final int xi = quad[i * 2];
+			final int yi = quad[i * 2 + 1];
+			final int xj = quad[j * 2];
+			final int yj = quad[j * 2 + 1];
+			if (yi > y != yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+				inside = !inside;
+			}
+		}
+		return inside;
 	}
 
 	/** The mouse position in canvas pixels, as the client's own picking sees it. */
@@ -132,6 +239,21 @@ public final class OverlayGraphics {
 	}
 
 	/** Limits drawing to the game view, so overlays never paint over interfaces. */
+	/**
+	 * Drops the game-view clip, so a painter can draw where the interfaces are -
+	 * the minimap, for a plugin that marks tiles on it. Pair it with
+	 * {@link #endCanvasDrawing()}, or the plugins painted after this one lose
+	 * their clip.
+	 */
+	public void beginCanvasDrawing() {
+		resetClip();
+	}
+
+	/** Puts the game-view clip back after {@link #beginCanvasDrawing()}. */
+	public void endCanvasDrawing() {
+		setGameViewClip();
+	}
+
 	void setGameViewClip() {
 		LiteOverlay.setClip(Camera.viewportX, Camera.viewportY,
 			Camera.viewportX + Camera.viewportWidth, Camera.viewportY + Camera.viewportHeight);
