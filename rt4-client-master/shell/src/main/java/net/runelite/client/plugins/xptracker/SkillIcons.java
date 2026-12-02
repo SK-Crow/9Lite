@@ -4,7 +4,8 @@
  * RuneLite ships the skill icons as PNGs. Those are Jagex artwork and are not
  * RuneLite's to license, so nothing is copied: the icons are read at runtime
  * from the same sprite cache the game client itself displays, using the sprite
- * ids RuneLite's SpriteID assigns to the 2009 era sprite set.
+ * ids RuneLite's SpriteID assigns to the 2009 era sprite set. Those ids, and the
+ * loaded sprites, are shared with the infoboxes through {@link SkillSprites}.
  */
 package net.runelite.client.plugins.xptracker;
 
@@ -14,9 +15,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.ImageIcon;
 import net.runelite.api.Skill;
-import rt4.InterfaceList;
+import net.runelite.client.ui.SkillSprites;
 import rt4.SoftwareSprite;
-import rt4.SpriteLoader;
 
 final class SkillIcons {
 	private static final Map<Skill, BufferedImage> CACHE = new EnumMap<>(Skill.class);
@@ -91,18 +91,14 @@ final class SkillIcons {
 		if (cached != null) {
 			return cached;
 		}
-		BufferedImage loaded = load(spriteId(skill));
+		BufferedImage loaded = load(SkillSprites.software(skill));
 		if (loaded != null) {
 			CACHE.put(skill, loaded);
 		}
 		return loaded;
 	}
 
-	private static BufferedImage load(int spriteId) {
-		if (spriteId < 0 || InterfaceList.spriteProvider == null) {
-			return null;
-		}
-		SoftwareSprite sprite = SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, spriteId);
+	private static BufferedImage load(SoftwareSprite sprite) {
 		if (sprite == null) {
 			return null;
 		}
@@ -127,32 +123,4 @@ final class SkillIcons {
 		return image;
 	}
 
-	private static int spriteId(Skill skill) {
-		switch (skill) {
-			case ATTACK: return 197;
-			case STRENGTH: return 198;
-			case DEFENCE: return 199;
-			case RANGED: return 200;
-			case PRAYER: return 201;
-			case MAGIC: return 202;
-			case HITPOINTS: return 203;
-			case AGILITY: return 204;
-			case HERBLORE: return 205;
-			case THIEVING: return 206;
-			case CRAFTING: return 207;
-			case FLETCHING: return 208;
-			case MINING: return 209;
-			case SMITHING: return 210;
-			case FISHING: return 211;
-			case COOKING: return 212;
-			case FIREMAKING: return 213;
-			case WOODCUTTING: return 214;
-			case RUNECRAFT: return 215;
-			case SLAYER: return 216;
-			case FARMING: return 217;
-			case HUNTER: return 220;
-			case CONSTRUCTION: return 221;
-			default: return -1;
-		}
-	}
 }

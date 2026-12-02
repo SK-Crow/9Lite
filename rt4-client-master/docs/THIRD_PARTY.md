@@ -704,6 +704,20 @@ repository. The models it finds are type 2 containers, which this client's
   through `Perspective`; 9Lite projects the NPC's tile and head position with
   the client's own `LiteProjection` and draws through `OverlayGraphics`.
 
+## Anti-aliasing option names (step 108)
+
+* `shell/src/main/java/net/runelite/client/plugins/lite/AntiAliasingMode.java` is
+  9Lite code, but its five constants and their labels are RuneLite's
+  `net.runelite.client.plugins.gpu.config.AntiAliasingMode`
+  (Copyright (c) 2018, Lotto, BSD-2-Clause): `DISABLED`/"Disabled"/0,
+  `MSAA_2`/"MSAA x2"/2, `MSAA_4`, `MSAA_8` and `MSAA_16`. Keeping the names means
+  a config carried over from RuneLite reads the same and the dropdown reads the
+  same. That attribution is also in the file's own header.
+* Only the names, labels and sample counts are RuneLite's. The enum body,
+  `samples()` and the 9Lite header around them are written here; RuneLite's file
+  uses Lombok's `@Getter`/`@RequiredArgsConstructor`, which this project does not
+  use.
+
 ## Generated data: the item price table (step 46)
 
 * `shell/src/main/resources/net/runelite/client/item/prices.json` is **not in
@@ -733,3 +747,23 @@ repository. The models it finds are type 2 containers, which this client's
 * Nothing is fetched at runtime: the table is read from the jar with
   `ItemPrices` and the client still makes no network connection except to the
   game server.
+
+## Inventory Tags config interface
+
+`shell/src/main/java/net/runelite/client/plugins/inventorytags/InventoryTagsConfig.java`
+is RuneLite's `plugins/inventorytags/InventoryTagsConfig.java` (Copyright (c) 2018
+kulers, BSD-2-Clause), copied with its header intact. The four display options
+(`showTagOutline`, `tagUnderline`, `tagFill`, `fillOpacity`) and their defaults are
+RuneLite's, unchanged.
+
+One option is 9Lite's and is marked as such in the file: `taggedItems`, a comma
+separated list of item ids, because RuneLite tags from the item's right-click menu
+and 9Lite does not own that menu yet. The per-item tag storage (`tag_<item id>` in
+the `inventorytags` group, JSON `{"color":"rrggbb"}`) is RuneLite's format, so tags
+written by either client are read by the other.
+
+The plugin itself
+(`InventoryTagsPlugin.java`) is 9Lite code: RuneLite's overlay draws its tag from
+item images it recolours, which this client does not have, so the tag is drawn as an
+outline, a fill and an underline inside the slot rectangle the client's own
+inventory hit-test uses.

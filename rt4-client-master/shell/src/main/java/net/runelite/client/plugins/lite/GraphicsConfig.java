@@ -3,29 +3,31 @@ package net.runelite.client.plugins.lite;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.DynamicRange;
 import net.runelite.client.config.Range;
+import rt4.GlobalConfig;
 
 @ConfigGroup("graphics")
-public interface GraphicsConfig extends Config {
-	@ConfigItem(keyName = "msaaSamples", name = "Anti-aliasing", description = "MSAA sample count: 0, 2, 4, 8 or 16. The driver clamps it to what it offers. Takes effect on the next graphics start.", position = 0)
-	default int msaaSamples() {
-		return 4;
+public interface GraphicsConfig extends Config, DynamicRange {
+	@ConfigItem(keyName = "msaaSamples", name = "Anti-aliasing", description = "MSAA sample count, or Disabled. The driver clamps it to what it offers. Takes effect on the next graphics start.", position = 0)
+	default AntiAliasingMode msaaSamples() {
+		return AntiAliasingMode.MSAA_4;
 	}
 
-	@ConfigItem(keyName = "anisotropicFiltering", name = "Anisotropic filtering", description = "Anisotropic filtering level for mipmapped textures: 0, 2, 4, 8 or 16.", position = 1)
-	default int anisotropicFiltering() {
-		return 0;
+	@ConfigItem(keyName = "anisotropicFiltering", name = "Anisotropic filtering", description = "Anisotropic filtering level for textured terrain and models, or Disabled. The driver clamps it to what it offers. Takes effect on the next graphics start.", position = 1)
+	default AnisotropyMode anisotropicFiltering() {
+		return AnisotropyMode.DISABLED;
 	}
 
 	// -1 is a real value (uncapped), so the spinner must offer it; without a
 	// range the panel's spinner would clamp it away.
 	@Range(min = -1, max = 1000)
-	@ConfigItem(keyName = "fpsLimit", name = "FPS limit", description = "0 = monitor refresh rate, -1 = uncapped, or a target frame rate.", position = 2)
+	@ConfigItem(keyName = "fpsLimit", name = "FPS limit", description = "0 = monitor refresh rate, -1 = uncapped, or a target frame rate. Applied immediately.", position = 2)
 	default int fpsLimit() {
 		return 0;
 	}
 
-	@ConfigItem(keyName = "vsync", name = "VSync", description = "Synchronise rendering with the display refresh.", position = 3)
+	@ConfigItem(keyName = "vsync", name = "VSync", description = "Synchronise rendering with the display refresh. Applied immediately, from the next frame.", position = 3)
 	default boolean vsync() {
 		return false;
 	}
@@ -36,24 +38,85 @@ public interface GraphicsConfig extends Config {
 	}
 
 	/**
-	 * The draw distance, in tiles. 52 tiles is how far the loaded scene reaches
-	 * straight ahead from the middle of the scene; the corners reach 73. Values
-	 * above 52 only stop the corners being clipped, they cannot draw terrain the
-	 * server never sent.
+	 * The draw distance, in tiles. Nothing is clipped beyond the loaded scene, so
+	 * there is no upper limit here: a large value simply has nothing left to cull.
+	 * The scene size below is what actually decides how much exists to draw.
 	 */
-	@Range(min = 25, max = 90)
-	@ConfigItem(keyName = "drawDistance", name = "Draw distance", description = "How far the HD renderer draws, in tiles. The scene is 104 x 104 tiles, so 52 is the straight-ahead limit and 73 covers the corners. Applied immediately in HD.", position = 5)
+	/**
+	 * One tile per step, up to the far corner of the loaded scene. The corner is
+	 * the last tile that exists, so every step changes what is drawn and the
+	 * spinner stops before it can offer a number that draws the same picture -
+	 * which is what the old fixed range did (anything past 75 on a 13-chunk
+	 * scene was a no-op). The bounds follow "Scene size (chunks)" and are taken
+	 * when the panel is built, so change the scene size first, then reopen it.
+	 *
+	 * The default 74 is the 13-chunk corner (52 * sqrt 2, rounded up): the whole
+	 * vanilla scene, and one tile short of the old 75 that did the same thing.
+	 */
+	@Range(min = GlobalConfig.MIN_DRAW_DISTANCE, max = 4096)
+	@ConfigItem(keyName = "drawDistance", name = "Draw distance", description = "How far the HD renderer draws, in tiles: one tile per step, up to the far corner of the scene that is actually loaded - a smaller scene than asked for (where the cache has no map data) lowers this on its own. Applied immediately in HD.", position = 5)
 	default int drawDistance() {
-		return 75;
+		return 74;
 	}
 
-	@ConfigItem(keyName = "extendedScene", name = "Extended draw distance", description = "Cull the scene at the draw distance instead of at 52 tiles, so the whole 104 x 104 scene is drawn. Takes effect when the scene next loads.", position = 6)
+	@Override
+	default int[] bounds(String keyName) {
+		if ("drawDistance".equals(keyName)) {
+			// The configured corner, not the built one: the clamp that a scene with
+			// missing map data applies is reported by "Show GPU stats", and a range
+			// that shrank with it would show - and write back - 74 where the player
+			// had chosen 93.
+			return new int[]{GlobalConfig.MIN_DRAW_DISTANCE, GlobalConfig.configuredMaxDrawDistance()};
+		}
+		return null;
+	}
+
+	/**
+	 * The scene size in 8-tile chunks. 13 chunks is the vanilla 104 x 104 tiles,
+	 * which is all a 2009scape server sends entities for; bigger scenes are read
+	 * from the client's own cache, so terrain and scenery appear further out but
+	 * no NPCs or players do.
+	 */
+	@Range(min = 13, max = 63)
+	@ConfigItem(keyName = "sceneChunks", name = "Scene size (chunks)", description = "Chunks a side, odd, 13 or more (an even number is rounded up to the next odd one). 13 = vanilla 104 x 104 tiles. Larger scenes load and draw extra terrain from the local cache beyond the server's area (no NPCs out there). Applies at the next login: a live scene cannot be resized.", position = 6)
+	default int sceneChunks() {
+		return 13;
+	}
+
+	@ConfigItem(keyName = "extendedScene", name = "Extended draw distance", description = "Cull the scene at its own edge instead of at 52 tiles, so all of the loaded scene is drawn. Takes effect when the scene next loads.", position = 7)
 	default boolean extendedScene() {
 		return true;
 	}
 
-	@ConfigItem(keyName = "removeFog", name = "Remove fog", description = "Force the fog off, including the region atmosphere the game applies. Without fog the far edge of the loaded scene is visible as the sky.", position = 7)
+	@ConfigItem(keyName = "removeFog", name = "Remove fog", description = "Force the fog off, including the region atmosphere the game applies. Without fog the far edge of the loaded scene is visible as the sky.", position = 8)
 	default boolean removeFog() {
 		return true;
+	}
+
+	/**
+	 * The server walks a click 25 tiles at most, and the client only sends a
+	 * walk it found a path for, so a click into the extra terrain the scene
+	 * size loaded used to stop part of the way. With this on the click is
+	 * remembered and walked a leg at a time, so you arrive.
+	 */
+	@ConfigItem(keyName = "walkToFarTiles", name = "Walk to far tiles", description = "Keep walking towards a click that is farther than the server walks in one go, by re-issuing the walk as you get there, so a click into the extra scene takes you all the way.", position = 9)
+	default boolean walkToFarTiles() {
+		return true;
+	}
+
+	/**
+	 * A readout of what the renderer actually got, not what it was asked for.
+	 * The panel cannot change its own labels at runtime, so the facts that only
+	 * exist after the context is created - the granted sample count, the driver's
+	 * anisotropy limit, the scene size after the cache clamp - are shown here.
+	 */
+	@ConfigItem(keyName = "showStats", name = "Show GPU stats", description = "Draw a small readout in the game view: frame rate and frame time, HD or SD, the granted MSAA and anisotropy, the scene size in use, the draw distance, fog, vsync and the frame cap.", position = 10)
+	default boolean showStats() {
+		return false;
+	}
+
+	@ConfigItem(keyName = "statsCorner", name = "Stats corner", description = "Which corner the readout sits in. Top right is clear in both gameframe layouts; top left shares the fixed frame's hitpoints block, and bottom left shares the resizable frame's chatbox.", position = 11)
+	default StatsCorner statsCorner() {
+		return StatsCorner.TOP_RIGHT;
 	}
 }

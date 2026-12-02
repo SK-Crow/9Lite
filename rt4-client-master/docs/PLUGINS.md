@@ -4,12 +4,16 @@ The plugin set is written from scratch against the RT4 client. The RuneLite
 plugin sources in `../runelite-master` are used as a behavioural reference only;
 none of their code is copied into these plugins.
 
+Every option any of them exposes is listed, with its config key and default, in
+`docs/SETTINGS.md` - generated from the `@ConfigItem` interfaces by
+`tools/gen_settings.py` so it cannot drift from the code.
+
 ## What already exists
 
 | Plugin | State | Notes |
 |---|---|---|
 | Camera | done | Mouse camera, zoom range, pitch limits (`camera` config group) |
-| GPU | done (real-GPU check 2026-12-01) | The renderer's own settings, first in the list: MSAA, anisotropy, FPS cap, vsync, resizable SD, **Draw distance** (25-90 tiles, default 75), **Extended draw distance** (cull the whole 104 x 104 scene) and **Remove fog** (forced off in `GlRenderer.setFogEnabled`). 52 tiles is the straight-ahead limit of the scene the server sends and 73 clears its corners; past that there is no terrain to draw (`graphics` group, `PROGRESS.md` step 81) |
+| GPU | done (SD check headless; HD needs a real-GPU look) | The renderer's own settings, first in the list: MSAA, anisotropy, FPS cap, vsync, resizable SD, **Draw distance** (no upper limit; default 75), **Scene size (chunks)** (13 = vanilla 104 x 104, odd numbers up to 63; larger scenes load and draw extra terrain and scenery from the local cache, with no NPCs or players out there), **Extended draw distance** (cull at the scene edge instead of at 52 tiles) and **Remove fog** (forced off in `GlRenderer.setFogEnabled`), and **Resizable SD** now works - it used to crash the client by starting the GL renderer for an SD switch (`PROGRESS.md` step 95). Scene size applies on the next region load (`graphics` group, `PROGRESS.md` steps 81 and 83) |
 | Menu Entry Swapper | done | RuneLite's default swaps (Bank, Trade) plus any option named in **Left-click options** becomes the left-click action; the row is swapped with the top row in RT4's own menu arrays (`menuentryswapper` group, `PROGRESS.md` step 82) |
 | Chat Filter | done | Whole-word, case-insensitive **Filtered words** drop a line before the chat box sees it, player chat only unless **Filter game messages** is on; the client asks the shell from `Chat.add` (`chatfilter` group, `PROGRESS.md` step 82) |
 | Chat Notifications | done | A notice on a private message and when another player says your name (`chatnotifications` group, `PROGRESS.md` step 82) |
@@ -26,8 +30,8 @@ none of their code is copied into these plugins.
 | Mining | done (session overlay, ore counts, rock timers, red "NOT mining" title, seen in game) | RuneLite's `mining` session: ores counted off the game's own "You manage to mine some <ore>." and gem "You just mined/found ...!" chat lines, `Mined/hr` once three ores are in, the session going inactive after "Reset stats" minutes, and RuneLite's `OverlayPanel` in the top left of the game view with a green `Mining` title. RuneLite counts actions through the XP tracker and this counts the mine messages instead, so the panel works with the XP tracker off. Its rock respawn timers are measured off the rock's own loc change (`PROGRESS.md` step 60) and the red "NOT mining" title is done from the local player's pickaxe animation (step 62). The wall/essence cases and the varbit-driven rock overlay are not offered (OSRS content / no varbits) (`mining` group, `PROGRESS.md` step 54) |
 | Ground Markers | done (Shift menu, drawn tiles, minimap squares, seen in game) | RuneLite's `groundmarkers`: Shift while hovering a tile turns the menu's walk entry into Mark tile / Unmark tile, marks are kept per map region in RuneLite's `groundMarker` group and drawn as an outlined tile with a translucent black fill, in RuneLite's tile colour, border width and fill opacity, within RuneLite's 32 tile range. The entry is rewritten in place because the client's menu is an array it owns (a Shift-click there cannot walk); RuneLite's minimap half is here: each mark is a square on the map in the tile colour ("Show on minimap", on by default, drawn in the minimap pass so the map cannot paint over it - `PROGRESS.md` step 64). RuneLite's per-mark colour and label and the world map orb's import/export/clear are not offered, for the reasons in `PROGRESS.md` step 58 (`groundmarkers` group) |
 | Interact Highlight | done (hover + click, tile and NPC/player model, seen in game) | RuneLite's `interacthighlight`: the thing under the cursor and the thing last clicked are outlined, in RuneLite's per-kind and per-state colours (NPC hover yellow, NPC interact red, player hover cyan, player interact red, object and item hover cyan, both interact red), with the Show on hover / Show on interact toggles per kind and RuneLite's border width. The hover kind comes from the client's own top menu entry; the tile is the one under the cursor, found the way the tile indicators find theirs, and for NPCs and players the model is outlined with the same hull the indicators use - that hull is also what identifies the entity, since the client's menu gives only the action. Objects and items are outlined by tile only, because their hulls are not available. The attack-specific colours and the outline feather are not offered, and a clicked highlight lasts 10 s because the client does not report when an interaction ends (`interacthighlight` group, `PROGRESS.md` steps 57, 69 and 71) |
-| Farming | done (patch states, crop and countdown) | RuneLite's Time Tracking farming half, as a sidebar panel: every patch's varbit is read out of the client (`VarpDomain`), matched against 2009scape's own data (45 patches, 69 crops, stage minutes) and shown as crop plus time to full growth, green when ready and red when diseased. **Show weedy patches** lists the weedy and empty ones after the planted. Trees, bushes and the other checkable patches read "check health" at their last growing stage rather than "ready", and the states past it are labelled: a tree's "grown" and "stump, regrows", a fruit tree's "chopped, regrows". The four **compost bins** are listed after the patches (Filling n/15, Rotting, Ready (supercompost), Ready (tomatoes), read from the bins' own varbits - step 78). Watered/dead cannot be told apart (one bit), and attunement plus compost/protection on the patches themselves are not ported (`farming` group, `PROGRESS.md` steps 73-78) |
-| Boosts | done (levels, decay countdown, seen in game) | RuneLite's `boosts`: every skill whose boosted level differs from its base is listed in the top-left overlay panel with its next decay ("Next + restore in 41s") and next restoration ("Next - restore in 60s"), the level read as 76/70 or as +6, green while the boost lasts, yellow at or under the **Boost threshold** and red for a drain. RuneLite's rule is used unchanged: a point is lost every 100 game ticks (60 s here) and the countdown restarts when the stat update reports one point lower; RuneLite's Preserve-prayer branch is left out because 2009scape has no Preserve prayer. **Display boosts** (None/Combat/Non-combat/Both), **Show relative boosts**, **Next buff change**, **Next debuff change** and **Boost threshold** are all there; RuneLite's infoboxes, compact display and threshold notification are not ported (`boosts` group, `PROGRESS.md` step 76) |
+| Farming | done (patch states, crop and countdown) | RuneLite's Time Tracking farming half, as a sidebar panel: every patch's varbit is read out of the client (`VarpDomain`), matched against 2009scape's own data (45 patches, 69 crops, stage minutes) and grouped under RuneLite's region names with a heading per region (step 99) and shown as crop plus time to full growth, green when ready and red when diseased. The patch, crop and stage-minute tables are generated from the server by `tools/gen_farming.py` (step 100). **Show weedy patches** lists the weedy and empty ones after the planted. Trees, bushes and the other checkable patches read "check health" at their last growing stage rather than "ready", and the states past it are labelled: a tree's "grown" and "stump, regrows", a fruit tree's "chopped, regrows". The four **compost bins** are listed after the patches (Filling n/15, Rotting, Ready (supercompost), Ready (tomatoes), read from the bins' own varbits - step 78). Watered/dead cannot be told apart (one bit), and attunement plus compost/protection on the patches themselves are not ported (`farming` group, `PROGRESS.md` steps 73-78) |
+| Boosts | done (infoboxes + panel, seen in game) | RuneLite's `boosts` on RuneLite's infobox chassis, with RuneLite's own defaults: **Display infoboxes** on and **Display panel** off, so what shows by default is the column of boxes at the top left, one per boosted skill - the skill's icon with the boosted level under it, green while the boost holds, yellow at or under **Boost threshold** and red for a drain - and the two countdown boxes (`Next buff change` / `Next debuff change`, two digits of game ticks, red under ten). The panel RuneLite also has is the same information in words: every skill whose boosted level differs from its base is listed with its next decay ("Next + restore in 41s") and next restoration ("Next - restore in 60s"), the level read as 76/70 or as +6, green while the boost lasts, yellow at or under the **Boost threshold** and red for a drain. RuneLite's rule is used unchanged: a point is lost every 100 game ticks (60 s here) and the countdown restarts when the stat update reports one point lower; RuneLite's Preserve-prayer branch is left out because 2009scape has no Preserve prayer. **Display boosts** (None/Combat/Non-combat/Both), **Show relative boosts**, **Next buff change**, **Next debuff change**, **Boost threshold**, **Display infoboxes** and **Display panel** are all there; RuneLite's compact display and its threshold notification are not ported, and the countdown boxes are text only because RuneLite's buffed/debuffed images are not copied (`boosts` group, `PROGRESS.md` steps 76 and 84) |
 | Idle Notifier | done (idle notice, seen in game) | RuneLite's `idlenotifier`, reduced to what this client can see: after the player has been idle for **Idle notification delay** it posts one notice through the same top-right box the other notifications use, with RuneLite's words "You are now idle!", and re-arms as soon as the player acts. Acting means the local player's animation changing, its fine position changing (moving or teleporting) or a stat update, because the animation alone left the notifier armed for a whole session after the first notice. RuneLite's logout, six-hour, hitpoints, prayer, energy, oxygen, special-attack and interaction-idle branches are not ported - this client exposes none of that state (`idlenotifier` group, `PROGRESS.md` step 77) |
 | Notes | done (sidebar text box, seen in game) | RuneLite's `notes`: a text area filling a sidebar panel, wrapping on, saved to the `notes` config group under RuneLite's own `notesData` key when the editor loses focus (and again when the plugin is switched off), with ctrl+Z / ctrl+Y undo and redo at RuneLite's 500-edit limit. The text survived a client restart in the test. The sidebar button uses RuneLite's own `notes_icon.png`, credited in `THIRD_PARTY.md` (`notes` group, `PROGRESS.md` step 79) |
 | Movement | done (WASD walking, camera-relative) | RuneLite has no core plugin for this; the plugin-hub "WASD Movement" is the reference and its source is not here, so 9Lite walks through the client's own `MiniMenu.setWalkDestination` (the left-click door) with the direction turned by the renderer's camera yaw. One option, **Diagonal movement**. It takes W/A/S/D before Key Remapping, so while it is on the camera is turned with the arrow keys, the wheel and the middle button (`movement` group, `PROGRESS.md` step 72) |
@@ -40,20 +44,54 @@ none of their code is copied into these plugins.
 The suggestion list from 2026-12-01, in the order it should be built. The first
 seven of that list are done (step 82); these are what is left.
 
-1. **Infobox chassis**, then Boosts, timers and item charges on it - the column
-   of icon + countdown boxes in the game view. It is what turns "panel with
-   text" into RuneLite's timers and unblocks the two after it.
-2. **Timers & Buffs / Item Charges** - varbit-driven potion and jewellery
-   timers; the varbit reads farming already proved work.
-3. **Agility** - lap counting from the course's own chat lines, like fishing.
-4. **Entity hider** - hide other players, NPCs or dead NPCs; needs one
-   renderer hook and a hull-safe skip.
-5. **Small quality-of-life pack** - custom cursor, anti-drag, metronome, regen
-   meter, minimap zoom.
-6. **Clue scrolls** - needs an emote/clue dataset, so it is a data project as
-   much as a plugin.
+1. ~~**Infobox chassis**, then Boosts, timers and item charges on it~~ - the
+   chassis and Boosts are done (step 84): `InfoBox`/`InfoBoxManager`/
+   `InfoBoxOverlay` in `plugins/infobox`, boxes drawn top left in priority order,
+   BoostIndicator and StatChangeIndicator on it. Item charges came in on it at
+   step 85 and the potion timers at step 92.
+2. ~~**Timers & Buffs / Item Charges**~~ - done: the jewellery half is in as
+   **Item Charges** (step 85), read from the charge in the item's own name, and
+   the potion half is in as **Timers** (step 92). The potions have no varp -
+   they are server-side effects - so the timers read the server's own drink,
+   warning and expiry lines and count down from 2009scape's durations.
+3. ~~**Agility**~~ - done (step 90) as lap counting from the obstacle that ends the
+   course, which is how RuneLite counts it too; the chat lines turned out to be
+   unnecessary. Gnome Stronghold only, because the other courses' last obstacle
+   cannot be read out of the server's code the same way. The work also fixed the
+   bridge, which was handing plugins the low half of a scenery key instead of the
+   object id.
+4. ~~**Entity hider**~~ - done (step 86): `LiteHooks.hideEntity` asked from
+   `ScriptRunner`'s four actor loops, one hook and no renderer change. Other
+   players, the local player and NPCs hide; dead NPCs are not offered because
+   there is no health ratio to read.
+5. **Small quality-of-life pack** - four of the five are in: **Anti Drag** and
+   the **regeneration meter** (step 87), the **custom cursor** (step 88) and
+   **minimap zoom** on the wheel (step 89, on the client's own `zoomOffset`).
+   The **metronome** is in too (step 98): a synthesised 40 ms tick on every game
+   tick, volume 0-100, no audio asset copied. Its sound is the one thing headless
+   cannot confirm - the container has no audio device, so the plugin logs a single
+   "no audio device, ticks are silent" line there - which is why it is listed as
+   "needs a listen" rather than verified.
+6. ~~**Clue scrolls**~~ - done (step 91). The dataset is `tools/gen_clues.py`
+   reading 2009scape's three treasure trail handlers (131 clues: 49 emote, 25
+   map, 57 coordinate) into `ClueData.java`; the plugin shows the scroll text, the
+   items an emote clue wants, the dig tile and a hint arrow.
 7. **Generator scripts** - farming patch wrappers, quest list, NPC drop tables
-   and shop facts, each in the shape of `tools/gen_prices.py`.
+   and shop facts, each in the shape of `tools/gen_prices.py`. The **quest list**
+   is done (step 93): `tools/gen_quests.py` writes `QuestData.java` (149 names, 21
+   of them with the server's progress varps) and the **Quest List** panel is its
+   first consumer. The **NPC drop tables** are done too (step 94):
+   `tools/gen_drops.py` turns the server's `drop_tables.json` into a 10696-line
+   resource and the **Drops** panel searches it. The **farming patch wrappers** are
+   done too (step 100): `tools/gen_farming.py` reads the server's `FarmingPatch.kt`,
+   `PatchType.kt` and `Plantable.kt` and regenerates the 45 patches, 69 crops and
+   22 patch types inside `FarmingData.java`, so the table cannot drift from the
+   server again. The **shop facts** are done too (step 101): `tools/gen_shops.py`
+   turns the server's `shops.json` into `shops.txt` (245 shops, 2481 stock rows)
+   and the **Shop** panel searches it. The **teleport list** is generated the same
+   way (step 103): `tools/gen_teleports.py` reads
+   `ServerConstants.TELEPORT_DESTINATIONS` into `teleports.txt`, which the
+   **Commands** panel turns into buttons. Nothing is left in this list.
 
 ## The requested set
 
@@ -78,6 +116,20 @@ source would have to come from elsewhere.
 | 13 | Boosts | `boosts` | `StatChanged` base/boosted levels, `GameTick` | - (done: panel and countdowns; infoboxes and notification not ported) |
 | 14 | Idle Notifier | `idlenotifier` | local player animation and position, `StatChanged`, `GameTick` | - (done: animation/movement idle; logout and combat idle need state this client lacks) |
 | 15 | Notes | `notes` | config storage only | - (done: panel, save on focus loss, undo/redo) |
+| 16 | Item Charges | `itemcharges` | backpack item ids and names, `ObjTypeList` | - (done: backpack charges read from the item name; worn items have no id to read and varbit-charged items have no varbit) |
+| 17 | Entity Hider | `entityhider` | the scene's actor loops, `PlayerList.self` | - (done: hide others, hide local player, hide NPCs; dead NPCs and the friend/clan options need state this client lacks) |
+| 18 | Anti Drag | `antidrag` | the inventory click's cycle count (`Protocol`), `GameTick` | - (done: delay in client ticks, shift-only by default, control turns it off) |
+| 19 | Regeneration Meter | `regenmeter` | `GameTick`, `GameStateChanged`, hitpoints levels | - (done: hitpoints bar; the special-attack ring needs a special energy value this client does not have) |
+| 20 | Custom Cursor | `customcursor` | `Inv.getObjectSprite` item icons, the AWT window | - (done: item-icon cursors; RuneLite's RS3 pictures are Jagex art, and equipped-weapon/custom-image need data this build lacks) |
+| 21 | Minimap (zoom) | `minimap` | `MiniMap.zoomOffset`, the wheel | - (done: wheel zoom in the client's own -20..+10 range; dot colours and hide-minimap need RuneLite's own minimap renderer) |
+| 22 | Agility | `agility` | `MenuOptionClicked` object ids, `GameTick`-free timestamps | - (done: Gnome Stronghold laps, last lap time, laps/hour; the other courses need obstacle tables this build cannot read, and laps-until-level needs the XP maths) |
+| 23 | Clue Scroll | `cluescrolls` | the backpack container, `ClueData` (generated from the server) | - (done: text, emote items, dig tile, hint arrow; the map picture, world map marker, music overlay and Identify entry need rendering or menus this build does not have) |
+| 24 | Timers | `timers` | the chat lines the server sends for potion effects | - (done: antifire and antipoison countdowns in the infobox chassis, ended by the server's own expiry line; stamina, teleblock, home teleport, vengeance and the boss timers have no signal on this client) |
+| 25 | Metronome | none (plugin-hub only) | `GameTick` from the bridge | - (done except the sound itself: in a live headless session the plugin fired on a real game tick and logged its single "no audio device (… 22050 Hz, 16 bit, mono …), ticks are silent" line, so the tick, the PCM format and the no-device fallback are exercised; hearing it needs a machine with sound) |
+| 25 | Quest List | `questlist` | `QuestData` (generated from the server), the quest varps | - (done: the tracked quests with their state and quest points; a quest *helper* still needs per-stage guidance, and the journal's own config ids may differ from the server's - see `QUESTIONS.md`) |
+| 26 | Drops | `drops` | `drop_tables.json` from the server, item names from the cache | - (done and verified in game, step 99: search an NPC by name for its drops and rates, always/main/charm, and the panel follows the NPC under the cursor - hovering a chicken logged `npc=41/Chicken` and `forName("Chicken")` returns its 5-row table; `npc_ids.txt` maps id to name) |
+| 27 | Shop | `shop` | the server's `shops.json` (generated into `shops.txt`), item names and values from the cache | - (done, step 101: search a shop's name for what it stocks and what each item is worth, with prices on a `Show prices` switch; the counts are what the shop *starts* with, because a shelf's live quantity is only sent inside the shop interface) |
+| 28 | Commands | `commands` | `ServerConstants.TELEPORT_DESTINATIONS` (generated), `rt4.Cheat` | - (done and verified in game, step 103: a field that sends any `::` command and a button per `::to` destination, because the tutorial and dialogs take the chat line away; clicking `Lumbridge` moved a Tutorial Island character to the mainland, and `to varrock` typed into the field moved it again) |
 
 ## Sidebar icons: RuneLite's, in colour (requested 2026-11-30, done 2026-11-30)
 
@@ -138,8 +190,10 @@ the drawn plug (RuneLite ships no `timetracking` panel icon in this checkout).
 
 `Quest helper` is feasible but is the largest single item: it needs a quest
 database (steps, requirements, item ids) that does not exist in this repo, plus
-the overlay layer for the on-screen arrow and hint. It is worth doing after the
-overlay work, not before.
+the overlay layer for the on-screen arrow and hint. The overlay work is done and
+its database has a first slice (the quest table and **Quest List** panel, step
+93: names, points, journal button and progress varps for the 21 quests this server
+tracks); the per-stage steps are still missing.
 
 `Farming tracker` needs the 2009scape patch varbits; the RuneLite plugin's
 patch table is written for OSRS and has to be re-derived. `timetracking` is only

@@ -8,10 +8,25 @@ import plugin.api.API;
 
 public class SceneGraph {
 
+	/**
+	 * 9Lite: the scene is no longer a fixed 104 x 104. {@link #SIZE} is how many
+	 * tiles it spans a side, {@link #CHUNKS} the same in 8-tile chunks, and
+	 * {@link #TILE_OFFSET} how far the server's 13 x 13 chunk area is inset from
+	 * the edge (all zero for a vanilla 104 scene). The server still only sends
+	 * entity coordinates for its central 104 x 104, so they are shifted in by
+	 * {@link #TILE_OFFSET} as they arrive; everything else works in scene space.
+	 */
+	public static int SIZE = 104;
+	public static int CHUNKS = 13;
+	public static int TILE_OFFSET = 0;
+	public static int CHUNK_OFFSET = 0;
+	/** Room for up to a 512 x 512 tile scene in the arrays allocated up front. */
+	public static final int MAX = 512;
+
 	@OriginalMember(owner = "client!bb", name = "g", descriptor = "[[[B")
-	public static final byte[][][] renderFlags = new byte[4][104][104];
+	public static final byte[][][] renderFlags = new byte[4][MAX][MAX];
 	@OriginalMember(owner = "client!mi", name = "Y", descriptor = "[[[Lclient!ih;")
-	public static final LinkedList[][][] objStacks = new LinkedList[4][104][104];
+	public static final LinkedList[][][] objStacks = new LinkedList[4][MAX][MAX];
 	@OriginalMember(owner = "client!te", name = "B", descriptor = "[I")
 	public static final int[] WALL_DECO_ROT_SIZE_Y_DIR = new int[]{0, -1, 0, 1};
 	@OriginalMember(owner = "client!fb", name = "q", descriptor = "[I")
@@ -208,7 +223,7 @@ public class SceneGraph {
 		}
 		@Pc(12) int x = xFine >> 7;
 		@Pc(16) int y = yFine >> 7;
-		if (x < 0 || y < 0 || x > 103 || y > 103) {
+		if (x < 0 || y < 0 || x > SIZE - 1 || y > SIZE - 1) {
 			return 0;
 		}
 		@Pc(36) int xFine2 = xFine & 0x7F;
@@ -334,24 +349,24 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!pl", name = "a", descriptor = "(ZI)V")
 	public static void load(@OriginalArg(0) boolean underwater) {
-		rowWeightedHue = new int[104];
-		rowSaturation = new int[104];
+		rowWeightedHue = new int[SIZE];
+		rowSaturation = new int[SIZE];
 		firstVisibleLevel = 99;
-		rowChroma = new int[104];
+		rowChroma = new int[SIZE];
 		@Pc(14) byte plane;
 		if (underwater) {
 			plane = 1;
 		} else {
 			plane = 4;
 		}
-		tileShapes = new byte[plane][104][104];
-		rowCount = new int[104];
-		occludeFlags = new int[plane][105][105];
-		shadowmap = new byte[plane][105][105];
-		tileOverlays = new byte[plane][104][104];
-		rowLightness = new int[104];
-		tileAngles = new byte[plane][104][104];
-		tileUnderlays = new byte[plane][104][104];
+		tileShapes = new byte[plane][SIZE][SIZE];
+		rowCount = new int[SIZE];
+		occludeFlags = new int[plane][SIZE + 1][SIZE + 1];
+		shadowmap = new byte[plane][SIZE + 1][SIZE + 1];
+		tileOverlays = new byte[plane][SIZE][SIZE];
+		rowLightness = new int[SIZE];
+		tileAngles = new byte[plane][SIZE][SIZE];
+		tileUnderlays = new byte[plane][SIZE][SIZE];
 	}
 
 	@OriginalMember(owner = "client!ib", name = "b", descriptor = "(I)V")
@@ -461,7 +476,7 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!wj", name = "a", descriptor = "(IIZLclient!wa;IIBII)V")
 	public static void readTile(@OriginalArg(0) int baseX, @OriginalArg(1) int baseY, @OriginalArg(2) boolean underwater, @OriginalArg(3) Buffer buffer, @OriginalArg(4) int y, @OriginalArg(5) int x, @OriginalArg(7) int angle, @OriginalArg(8) int level) {
 		@Pc(32) int opcode;
-		if (x < 0 || x >= 104 || y < 0 || y >= 104) {
+		if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) {
 			while (true) {
 				opcode = buffer.g1();
 				if (opcode == 0) {
@@ -522,7 +537,7 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!hd", name = "a", descriptor = "(IIIIIIII)V")
 	public static void addLoc(@OriginalArg(0) int level, @OriginalArg(2) int orientation, @OriginalArg(3) int shape, @OriginalArg(4) int y, @OriginalArg(5) int layer, @OriginalArg(6) int x, @OriginalArg(7) int seqId) {
-		if (x < 0 || y < 0 || x >= 103 || y >= 103) {
+		if (x < 0 || y < 0 || x >= SIZE - 1 || y >= SIZE - 1) {
 			return;
 		}
 		@Pc(38) int locId;
@@ -645,10 +660,64 @@ public class SceneGraph {
 		tiles[level][x][y].wall = wall;
 	}
 
+	/**
+	 * Works out the scene's size and where the server's 13 x 13 chunks sit inside
+	 * it, without allocating anything. {@link #init} needs this before it builds
+	 * the scene, but so does whoever is about to place the player: the region
+	 * origin is derived from {@link #CHUNK_OFFSET}, and computing it while the
+	 * fields still held the previous scene's values put the first scene's player
+	 * and origin one inset away from the terrain that was then built around them.
+	 */
+	/**
+	 * 9Lite: the largest scene that the client's cache actually has map data for,
+	 * set from the region list before a scene is built (0 = no clamp). The cache
+	 * leaves out regions it has no map group for - open sea, and areas the server
+	 * never streams - and an extended scene would otherwise build them as empty,
+	 * walkable void the player can walk into while the server keeps correcting
+	 * him back out.
+	 */
+	public static int availableChunks = 0;
+
+	/**
+	 * 9Lite: how far the server's 13 x 13 chunk area is inset from the edge of a
+	 * scene {@code chunks} chunks wide, in chunks. Takes the size as an argument
+	 * because the region list for a scene has to be assembled before the scene is
+	 * built, when the fields above still describe the previous one.
+	 */
+	public static int chunkInset(int chunks) {
+		return Math.max(0, (chunks * 8 - 104) / 16);
+	}
+
+	public static void computeGeometry() {
+		// Instanced maps only have the 13 x 13 chunks the server builds, so they
+		// always stay vanilla; everything outside them would be blank.
+		@Pc(1) int chunks = dynamicMapRegion ? 13 : GlobalConfig.SCENE_CHUNKS;
+		if (!dynamicMapRegion && availableChunks > 0 && availableChunks < chunks) {
+			chunks = availableChunks;
+		}
+		SIZE = chunks * 8;
+		CHUNKS = SIZE / 8;
+		TILE_OFFSET = dynamicMapRegion ? 0 : (SIZE - 104) / 2;
+		CHUNK_OFFSET = dynamicMapRegion ? 0 : chunkInset(chunks);
+		// From here on the size is in use: a settings change holds until login.
+		GlobalConfig.useSceneChunks();
+		// Tell the draw distance and the fog how much world there is to draw: this
+		// scene can be smaller than the configured size when the cache has no map
+		// data further out, and a far plane tuned to the configured size then draws
+		// (and fogs) past the edge of the terrain.
+		GlobalConfig.sceneChunksBuilt = CHUNKS;
+		GlobalConfig.refreshDrawDistance();
+	}
+
 	@OriginalMember(owner = "client!cd", name = "a", descriptor = "(IIIIZ)V")
 	public static void init(@OriginalArg(3) int tileVisibility, @OriginalArg(4) boolean hasUnderWaterMap) {
-		width = 104;
-		length = 104;
+		computeGeometry();
+		width = SIZE;
+		length = SIZE;
+		System.out.println("Scene: " + SIZE + " x " + SIZE + " tiles (" + CHUNKS + " chunks), server area inset by "
+			+ TILE_OFFSET + " tiles, culling radius " + tileVisibility
+			+ (CHUNKS < GlobalConfig.SCENE_CHUNKS
+				? ", clamped from " + GlobalConfig.SCENE_CHUNKS + " (the cache has no map data further out)" : ""));
 		visibility = tileVisibility;
 		surfaceGroundTiles = new Tile[4][width][length];
 		surfaceTileHeights = new int[4][width + 1][length + 1];
@@ -782,8 +851,8 @@ public class SceneGraph {
 		@Pc(15) int x;
 		if (!underwater) {
 			for (level = 0; level < 4; level++) {
-				for (x = 0; x < 104; x++) {
-					for (@Pc(22) int y = 0; y < 104; y++) {
+				for (x = 0; x < SIZE; x++) {
+					for (@Pc(22) int y = 0; y < SIZE; y++) {
 						if ((renderFlags[level][x][y] & 0x1) == 1) {
 							@Pc(43) int transformedLevel = level;
 							if ((renderFlags[1][x][y] & 0x2) == 2) {
@@ -818,8 +887,8 @@ public class SceneGraph {
 			levels = 4;
 		}
 		level = lightnessJitter >> 2 << 10;
-		@Pc(142) int[][] underlayColors = new int[104][104];
-		@Pc(146) int[][] tileLightness = new int[104][104];
+		@Pc(142) int[][] underlayColors = new int[SIZE][SIZE];
+		@Pc(146) int[][] tileLightness = new int[SIZE][SIZE];
 		x = hueJitter >> 1;
 		@Pc(152) int currentLevel;
 		@Pc(168) int i;
@@ -842,8 +911,8 @@ public class SceneGraph {
 			if (!GlRenderer.enabled) {
 				i = (int) Math.sqrt(5100.0D);
 				j = i * 768 >> 8;
-				for (k = 1; k < 103; k++) {
-					for (overlay = 1; overlay < 103; overlay++) {
+				for (k = 1; k < SIZE - 1; k++) {
+					for (overlay = 1; overlay < SIZE - 1; overlay++) {
 						p = tileHeights[currentLevel][overlay][k + 1] - tileHeights[currentLevel][overlay][k - 1];
 						n = tileHeights[currentLevel][overlay + 1][k] - tileHeights[currentLevel][overlay - 1][k];
 						z = (int) Math.sqrt(n * n + p * p + 65536);
@@ -856,8 +925,8 @@ public class SceneGraph {
 					}
 				}
 			} else if (Preferences.highDetailLighting) {
-				for (i = 1; i < 103; i++) {
-					for (j = 1; j < 103; j++) {
+				for (i = 1; i < SIZE - 1; i++) {
+					for (j = 1; j < SIZE - 1; j++) {
 						overlay = (shadowData[j + 1][i] >> 3) + (shadowData[j - 1][i] >> 2) + (shadowData[j][i + -1] >> 2) + (shadowData[j][i + 1] >> 3) + (shadowData[j][i] >> 1);
 						tileLightness[j][i] = 74 - overlay;
 					}
@@ -868,8 +937,8 @@ public class SceneGraph {
 				k = (int) FogManager.light0Position[2];
 				overlay = (int) Math.sqrt(j * j + i * i + k * k);
 				m = overlay * 1024 >> 8;
-				for (n = 1; n < 103; n++) {
-					for (p = 1; p < 103; p++) {
+				for (n = 1; n < SIZE - 1; n++) {
+					for (p = 1; p < SIZE - 1; p++) {
 						q = tileHeights[currentLevel][p + 1][n] - tileHeights[currentLevel][p - 1][n];
 						r = tileHeights[currentLevel][p][n + 1] - tileHeights[currentLevel][p][n - 1];
 						s = (int) Math.sqrt(q * q + r * r + 65536);
@@ -882,18 +951,18 @@ public class SceneGraph {
 					}
 				}
 			}
-			for (i = 0; i < 104; i++) {
+			for (i = 0; i < SIZE; i++) {
 				rowWeightedHue[i] = 0;
 				rowSaturation[i] = 0;
 				rowLightness[i] = 0;
 				rowChroma[i] = 0;
 				rowCount[i] = 0;
 			}
-			for (i = -5; i < 104; i++) {
-				for (j = 0; j < 104; j++) {
+			for (i = -5; i < SIZE; i++) {
+				for (j = 0; j < SIZE; j++) {
 					k = i + 5;
 					@Pc(729) int unused;
-					if (k < 104) {
+					if (k < SIZE) {
 						overlay = tileUnderlays[currentLevel][k][j] & 0xFF;
 						if (overlay > 0) {
 							@Pc(693) FluType type = FluTypeList.get(overlay - 1);
@@ -923,9 +992,9 @@ public class SceneGraph {
 					k = 0;
 					m = 0;
 					n = 0;
-					for (p = -5; p < 104; p++) {
+					for (p = -5; p < SIZE; p++) {
 						z = p + 5;
-						if (z < 104) {
+						if (z < SIZE) {
 							k += rowSaturation[z];
 							n += rowCount[z];
 							j += rowWeightedHue[z];
@@ -946,9 +1015,9 @@ public class SceneGraph {
 					}
 				}
 			}
-			for (i = 1; i < 103; i++) {
+			for (i = 1; i < SIZE - 1; i++) {
 				tileLoop:
-				for (j = 1; j < 103; j++) {
+				for (j = 1; j < SIZE - 1; j++) {
 					if (underwater || allLevelsAreVisible() || (renderFlags[0][i][j] & 0x2) != 0 || (renderFlags[currentLevel][i][j] & 0x10) == 0 && getRenderLevel(j, i, currentLevel) == centralPlane) {
 						if (firstVisibleLevel > currentLevel) {
 							firstVisibleLevel = currentLevel;
@@ -995,7 +1064,7 @@ public class SceneGraph {
 								if (GlRenderer.enabled && !underwater && tileWaterData != null && currentLevel == 0) {
 									for (u = i - 1; u <= i + 1; u++) {
 										for (@Pc(1794) int ny = j - 1; ny <= j + 1; ny++) {
-											if ((u != i || j != ny) && u >= 0 && u < 104 && ny >= 0 && ny < 104) {
+											if ((u != i || j != ny) && u >= 0 && u < SIZE && ny >= 0 && ny < SIZE) {
 												@Pc(1834) int adjOverlay = tileOverlays[currentLevel][u][ny] & 0xFF;
 												if (adjOverlay != 0) {
 													@Pc(1842) FloType adjFloType = FloTypeList.get(adjOverlay - 1);
@@ -1022,7 +1091,7 @@ public class SceneGraph {
 										adjacentWaterSearch:
 										for (texture = i - 1; texture <= i + 1; texture++) {
 											for (overlayBaseColor = j - 1; overlayBaseColor <= j + 1; overlayBaseColor++) {
-												if ((i != texture || overlayBaseColor != j) && texture >= 0 && texture < 104 && overlayBaseColor >= 0 && overlayBaseColor < 104) {
+												if ((i != texture || overlayBaseColor != j) && texture >= 0 && texture < SIZE && overlayBaseColor >= 0 && overlayBaseColor < SIZE) {
 													overlayRgb = tileOverlays[currentLevel][texture][overlayBaseColor] & 0xFF;
 													if (overlayRgb != 0) {
 														@Pc(1366) FloType adjFloType2 = FloTypeList.get(overlayRgb - 1);
@@ -1080,13 +1149,13 @@ public class SceneGraph {
 				}
 			}
 			if (GlRenderer.enabled) {
-				@Pc(1888) float[][] normalsY = new float[105][105];
+				@Pc(1888) float[][] normalsY = new float[SIZE + 1][SIZE + 1];
 				@Pc(1892) int[][] levelHeights = tileHeights[currentLevel];
-				@Pc(1896) float[][] normalsX = new float[105][105];
-				@Pc(1900) float[][] normalsZ = new float[105][105];
+				@Pc(1896) float[][] normalsX = new float[SIZE + 1][SIZE + 1];
+				@Pc(1900) float[][] normalsZ = new float[SIZE + 1][SIZE + 1];
 				m = 1;
 				while (true) {
-					if (m > 103) {
+					if (m > SIZE - 1) {
 						@Pc(2025) GlTile[] plainTiles;
 						if (underwater) {
 							plainTiles = buildGlPlainTiles(renderFlags, tileShapes[currentLevel], tileUnderlays[currentLevel], tileLightness, normalsX, tileWaterData, tileOverlays[currentLevel], tileAngles[currentLevel], normalsY, currentLevel, normalsZ, underlayColors, tileHeights[currentLevel], surfaceTileHeights[0]);
@@ -1106,7 +1175,7 @@ public class SceneGraph {
 						buildGlLighting(normalsZ, tileUnderlays[currentLevel], tileAngles[currentLevel], LightingManager.lights, currentLevel, LightingManager.lightCount, normalsX, tileShapes[currentLevel], tileOverlays[currentLevel], tileHeights[currentLevel], normalsY);
 						break;
 					}
-					for (n = 1; n <= 103; n++) {
+					for (n = 1; n <= SIZE - 1; n++) {
 						z = levelHeights[n][m + 1] - levelHeights[n][m - 1];
 						p = levelHeights[n + 1][m] - levelHeights[n - 1][m];
 						@Pc(1962) float normalLen = (float) Math.sqrt(p * p + z * z + 65536);
@@ -1128,22 +1197,22 @@ public class SceneGraph {
 			return;
 		}
 		@Pc(2204) int col;
-		for (currentLevel = 0; currentLevel < 104; currentLevel++) {
-			for (col = 0; col < 104; col++) {
+		for (currentLevel = 0; currentLevel < SIZE; currentLevel++) {
+			for (col = 0; col < SIZE; col++) {
 				if ((renderFlags[1][currentLevel][col] & 0x2) == 2) {
 					bridgeTile(currentLevel, col);
 				}
 			}
 		}
 		for (currentLevel = 0; currentLevel < 4; currentLevel++) {
-			for (col = 0; col <= 104; col++) {
-				for (i = 0; i <= 104; i++) {
+			for (col = 0; col <= SIZE; col++) {
+				for (i = 0; i <= SIZE; i++) {
 					if ((occludeFlags[currentLevel][i][col] & 0x1) != 0) {
 						m = currentLevel;
 						for (j = col; j > 0 && (occludeFlags[currentLevel][i][j - 1] & 0x1) != 0; j--) {
 						}
 						overlay = currentLevel;
-						for (k = col; k < 104 && (occludeFlags[currentLevel][i][k + 1] & 0x1) != 0; k++) {
+						for (k = col; k < SIZE && (occludeFlags[currentLevel][i][k + 1] & 0x1) != 0; k++) {
 						}
 						expandLevelDown:
 						while (overlay > 0) {
@@ -1180,7 +1249,7 @@ public class SceneGraph {
 						}
 						m = currentLevel;
 						overlay = currentLevel;
-						for (k = i; k < 104 && (occludeFlags[currentLevel][k + 1][col] & 0x2) != 0; k++) {
+						for (k = i; k < SIZE && (occludeFlags[currentLevel][k + 1][col] & 0x2) != 0; k++) {
 						}
 						expandLevelDown:
 						while (overlay > 0) {
@@ -1217,7 +1286,7 @@ public class SceneGraph {
 						k = i;
 						for (overlay = col; overlay > 0 && (occludeFlags[currentLevel][i][overlay - 1] & 0x4) != 0; overlay--) {
 						}
-						for (m = col; m < 104 && (occludeFlags[currentLevel][i][m + 1] & 0x4) != 0; m++) {
+						for (m = col; m < SIZE && (occludeFlags[currentLevel][i][m + 1] & 0x4) != 0; m++) {
 						}
 						expandMinX:
 						while (j > 0) {
@@ -1229,7 +1298,7 @@ public class SceneGraph {
 							j--;
 						}
 						expandMaxX:
-						while (k < 104) {
+						while (k < SIZE) {
 							for (n = overlay; n <= m; n++) {
 								if ((occludeFlags[currentLevel][k + 1][n] & 0x4) == 0) {
 									break expandMaxX;
@@ -1471,7 +1540,7 @@ public class SceneGraph {
 			if (scenery != null) {
 				primaryEntity = scenery.entity;
 			}
-			if (type.blockwalk != 0 && type.width + x < 104 && type.width + y < 104 && x + type.length < 104 && y + type.length < 104) {
+			if (type.blockwalk != 0 && type.width + x < SIZE && type.width + y < SIZE && x + type.length < SIZE && y + type.length < SIZE) {
 				collision.unflagScenery(x, type.width, type.blockrange, angle, type.length, y);
 			}
 		} else if (layer == 3) {
@@ -2427,7 +2496,7 @@ public class SceneGraph {
 
 		@Pc(103) int west;
 		@Pc(112) int east;
-		if (x + width <= 104) {
+		if (x + width <= SIZE) {
 			west = x + (width >> 1);
 			east = x + (width + 1 >> 1);
 		} else {
@@ -2437,7 +2506,7 @@ public class SceneGraph {
 
 		@Pc(129) int south;
 		@Pc(133) int north;
-		if (length + y > 104) {
+		if (length + y > SIZE) {
 			south = y;
 			north = y + 1;
 		} else {
@@ -2819,7 +2888,11 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!ch", name = "c", descriptor = "(I)V")
 	public static void checkPlaneChange() {
 		if (!allLevelsAreVisible() && centralPlane != Player.plane) {
-			LoginManager.loadRegion(Player.plane, centralZoneY, centralZoneX, PlayerList.self.movementQueueY[0], false, PlayerList.self.movementQueueX[0]);
+			// loadRegion takes the server's local tile, and the player's queue is in
+			// scene space: without taking the inset off, a level change moved the
+			// player one scene inset away from where the stairs left him.
+			LoginManager.loadRegion(Player.plane, centralZoneY, centralZoneX,
+				PlayerList.self.movementQueueY[0] - TILE_OFFSET, false, PlayerList.self.movementQueueX[0] - TILE_OFFSET);
 		} else if (Player.plane != LightingManager.minimapRenderedPlane && MiniMap.renderMap(Player.plane)) {
 			LightingManager.minimapRenderedPlane = Player.plane;
 			ScriptRunner.updateRoofRemovalMode();
@@ -2856,7 +2929,7 @@ public class SceneGraph {
 
 				@Pc(72) int tileX = x + baseX;
 				@Pc(76) int tileY = y + baseY;
-				if (tileX > 0 && tileY > 0 && tileX < 103 && tileY < 103) {
+				if (tileX > 0 && tileY > 0 && tileX < SIZE - 1 && tileY < SIZE - 1) {
 					@Pc(90) CollisionMap map = null;
 					if (!highmem) {
 						@Pc(95) int markingPlane = plane;
@@ -3318,8 +3391,8 @@ public class SceneGraph {
 					minY = 0;
 				}
 				@Pc(65) int maxY = light.radius + (light.y >> 7);
-				if (maxY > 103) {
-					maxY = 103;
+				if (maxY > SIZE - 1) {
+					maxY = SIZE - 1;
 				}
 				@Pc(72) int y;
 				@Pc(84) short span;
@@ -3333,8 +3406,8 @@ public class SceneGraph {
 					span = light.spanProfile[spanOffset];
 					startX = minX + (span >> 8);
 					endX = startX + (span & 0xFF) - 1;
-					if (endX > 103) {
-						endX = 103;
+					if (endX > SIZE - 1) {
+						endX = SIZE - 1;
 					}
 					if (startX < 0) {
 						startX = 0;
@@ -3462,8 +3535,8 @@ public class SceneGraph {
 					span = light.spanProfile[spanOffset];
 					startX = (span >> 8) + minX;
 					endX = (span & 0xFF) + startX - 1;
-					if (endX > 103) {
-						endX = 103;
+					if (endX > SIZE - 1) {
+						endX = SIZE - 1;
 					}
 					if (startX < 0) {
 						startX = 0;
@@ -3580,10 +3653,10 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!pi", name = "a", descriptor = "([[[B[[B[[B[[I[[F[[I[[B[[B[[FI[[F[[I[[I[[II)[Lclient!hg;")
 	public static GlTile[] buildGlPlainTiles(@OriginalArg(0) byte[][][] renderFlags3D, @OriginalArg(1) byte[][] overlayShapes, @OriginalArg(2) byte[][] underlays, @OriginalArg(3) int[][] tileColors, @OriginalArg(4) float[][] normalsX, @OriginalArg(5) int[][] waterColors, @OriginalArg(6) byte[][] overlays, @OriginalArg(7) byte[][] shapes, @OriginalArg(8) float[][] normalsY, @OriginalArg(9) int level, @OriginalArg(10) float[][] normalsZ, @OriginalArg(11) int[][] colorsNE, @OriginalArg(12) int[][] colorsSE, @OriginalArg(13) int[][] waterTileColors) {
-		@Pc(9) int[][] textureKeys = new int[105][105];
+		@Pc(9) int[][] textureKeys = new int[SIZE + 1][SIZE + 1];
 		@Pc(16) int tx;
-		for (@Pc(11) int x = 1; x <= 103; x++) {
-			for (tx = 1; tx <= 103; tx++) {
+		for (@Pc(11) int x = 1; x <= SIZE - 1; x++) {
+			for (tx = 1; tx <= SIZE - 1; tx++) {
 				@Pc(25) byte underlayId = underlays[x][tx];
 				if (underlayId == 0) {
 					underlayId = underlays[x - 1][tx];
@@ -3605,8 +3678,8 @@ public class SceneGraph {
 		@Pc(161) int waterColor;
 		@Pc(169) int texKeyNE;
 		@Pc(112) int ty;
-		for (tx = 1; tx <= 102; tx++) {
-			for (ty = 1; ty <= 102; ty++) {
+		for (tx = 1; tx <= SIZE - 2; tx++) {
+			for (ty = 1; ty <= SIZE - 2; ty++) {
 				if (underlays[tx][ty] != 0) {
 					@Pc(135) int[] shapeVerts;
 					if (overlays[tx][ty] == 0) {
@@ -3671,8 +3744,8 @@ public class SceneGraph {
 		for (iter = (GlTile) tileTable.head(); iter != null; iter = (GlTile) tileTable.next()) {
 			iter.allocateBuffers();
 		}
-		for (tx = 1; tx <= 102; tx++) {
-			for (ty = 1; ty <= 102; ty++) {
+		for (tx = 1; tx <= SIZE - 2; tx++) {
+			for (ty = 1; ty <= SIZE - 2; ty++) {
 				@Pc(524) byte underlay = underlays[tx][ty];
 				if (underlay != 0) {
 					if ((renderFlags3D[level][tx][ty] & 0x8) != 0) {
@@ -3820,7 +3893,7 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!ge", name = "a", descriptor = "(IIIIIIII)V")
 	public static void addLocModel(@OriginalArg(0) int locIndex, @OriginalArg(1) int x, @OriginalArg(2) int plane, @OriginalArg(3) int orientation, @OriginalArg(4) int y, @OriginalArg(6) int locType, @OriginalArg(7) int layer) {
-		if (x < 1 || y < 1 || x > 102 || y > 102) {
+		if (x < 1 || y < 1 || x >= SIZE - 1 || y >= SIZE - 1) {
 			return;
 		}
 		// 9Lite: every server-driven loc change comes through here, adds and
@@ -4342,8 +4415,8 @@ public class SceneGraph {
 		@Pc(1055) boolean[] blendMaskN;
 		@Pc(1068) boolean[] blendMaskS;
 		@Pc(1086) boolean[] blendMaskW;
-		for (x = 1; x <= 102; x++) {
-			for (y = 1; y <= 102; y++) {
+		for (x = 1; x <= SIZE - 2; x++) {
+			for (y = 1; y <= SIZE - 2; y++) {
 				underlayId = underlays[x][y] & 0xFF;
 				overlayId = overlays[x][y] & 0xFF;
 				if (overlayId != 0) {
@@ -4541,8 +4614,8 @@ public class SceneGraph {
 		for (iter = (GlTile) tileTable.head(); iter != null; iter = (GlTile) tileTable.next()) {
 			iter.allocateBuffers();
 		}
-		for (x = 1; x <= 102; x++) {
-			for (y = 1; y <= 102; y++) {
+		for (x = 1; x <= SIZE - 2; x++) {
+			for (y = 1; y <= SIZE - 2; y++) {
 				overlayId = underlays[x][y] & 0xFF;
 				neighborCount = overlays[x][y] & 0xFF;
 				if ((renderFlags3D[level][x][y] & 0x8) != 0) {
@@ -5082,33 +5155,33 @@ public class SceneGraph {
 		@Pc(10) int j;
 		for (i = x; i <= width + x; i++) {
 			for (j = y; j <= height + y; j++) {
-				if (j >= 0 && j < 104 && i >= 0 && i < 104) {
+				if (j >= 0 && j < SIZE && i >= 0 && i < SIZE) {
 					shadowmap[level][j][i] = 127;
 				}
 			}
 		}
 		for (i = x; i < width + x; i++) {
 			for (j = y; j < y + height; j++) {
-				if (j >= 0 && j < 104 && i >= 0 && i < 104) {
+				if (j >= 0 && j < SIZE && i >= 0 && i < SIZE) {
 					tileHeights[level][j][i] = level <= 0 ? 0 : tileHeights[level - 1][j][i];
 				}
 			}
 		}
-		if (y > 0 && y < 104) {
+		if (y > 0 && y < SIZE) {
 			for (i = x + 1; i < x + width; i++) {
-				if (i >= 0 && i < 104) {
+				if (i >= 0 && i < SIZE) {
 					tileHeights[level][y][i] = tileHeights[level][y - 1][i];
 				}
 			}
 		}
-		if (x > 0 && x < 104) {
+		if (x > 0 && x < SIZE) {
 			for (i = y + 1; i < y + height; i++) {
-				if (i >= 0 && i < 104) {
+				if (i >= 0 && i < SIZE) {
 					tileHeights[level][i][x] = tileHeights[level][i][x - 1];
 				}
 			}
 		}
-		if (y < 0 || x < 0 || y >= 104 || x >= 104) {
+		if (y < 0 || x < 0 || y >= SIZE || x >= SIZE) {
 			return;
 		}
 		if (level == 0) {
@@ -5136,7 +5209,7 @@ public class SceneGraph {
 			for (@Pc(9) int level = 0; level < 4; level++) {
 				for (x = 0; x < 64; x++) {
 					for (y = 0; y < 64; y++) {
-						if (tileX + x > 0 && x + tileX < 103 && baseY + y > 0 && y + baseY < 103) {
+						if (tileX + x > 0 && x + tileX < SIZE - 1 && baseY + y > 0 && y + baseY < SIZE - 1) {
 							collisionMaps[level].flags[x + tileX][baseY + y] &= 0xFEFFFFFF;
 						}
 					}
@@ -5175,26 +5248,26 @@ public class SceneGraph {
 					startX = tileX;
 					if (tileX < 0) {
 						startX = 0;
-					} else if (tileX >= 104) {
-						startX = 104;
+					} else if (tileX >= SIZE) {
+						startX = SIZE;
 					}
 					startY = baseY;
 					if (baseY < 0) {
 						startY = 0;
-					} else if (baseY >= 104) {
-						startY = 104;
+					} else if (baseY >= SIZE) {
+						startY = SIZE;
 					}
 					endX = tileX + 64;
 					endY = baseY + 64;
 					if (endY < 0) {
 						endY = 0;
-					} else if (endY >= 104) {
-						endY = 104;
+					} else if (endY >= SIZE) {
+						endY = SIZE;
 					}
 					if (endX < 0) {
 						endX = 0;
-					} else if (endX >= 104) {
-						endX = 104;
+					} else if (endX >= SIZE) {
+						endX = SIZE;
 					}
 					while (startX < endX) {
 						while (startY < endY) {
@@ -5209,7 +5282,7 @@ public class SceneGraph {
 							@Pc(305) byte heightVal = buffer.g1b();
 							for (endY = startX + tileX; endY < tileX + startX + 4; endY++) {
 								for (@Pc(320) int py = baseY + endX; py < baseY + endX + 4; py++) {
-									if (endY >= 0 && endY < 104 && py >= 0 && py < 104) {
+									if (endY >= 0 && endY < SIZE && py >= 0 && py < SIZE) {
 										occlusionHeights[z][endY][py] = heightVal;
 									}
 								}
@@ -5222,24 +5295,24 @@ public class SceneGraph {
 					endY = baseY + 64;
 					if (endX < 0) {
 						endX = 0;
-					} else if (endX >= 104) {
-						endX = 104;
+					} else if (endX >= SIZE) {
+						endX = SIZE;
 					}
 					if (baseY < 0) {
 						startY = 0;
-					} else if (baseY >= 104) {
-						startY = 104;
+					} else if (baseY >= SIZE) {
+						startY = SIZE;
 					}
 					if (endY < 0) {
 						endY = 0;
-					} else if (endY >= 104) {
-						endY = 104;
+					} else if (endY >= SIZE) {
+						endY = SIZE;
 					}
 					startX = tileX;
 					if (tileX < 0) {
 						startX = 0;
-					} else if (tileX >= 104) {
-						startX = 104;
+					} else if (tileX >= SIZE) {
+						startX = SIZE;
 					}
 					while (endX > startX) {
 						while (startY < endY) {
@@ -5277,8 +5350,8 @@ public class SceneGraph {
 						for (count = 0; count < 8; count++) {
 							startX = z + (tileX >> 3);
 							endX = (baseY >> 3) + count;
-							if (startX >= 0 && startX < 13 && endX >= 0 && endX < 13) {
-								FogManager.chunksAtmosphere[startX][endX] = environment;
+							if (startX >= CHUNK_OFFSET && startX < CHUNK_OFFSET + 13 && endX >= CHUNK_OFFSET && endX < CHUNK_OFFSET + 13) {
+								FogManager.chunksAtmosphere[startX - CHUNK_OFFSET][endX - CHUNK_OFFSET] = environment;
 							}
 						}
 					}
@@ -5298,7 +5371,7 @@ public class SceneGraph {
 					lightObj.x += tileX << 7;
 					endY = lightObj.y >> 7;
 					startY = lightObj.x >> 7;
-					if (startY >= 0 && endY >= 0 && startY < 104 && endY < 104) {
+					if (startY >= 0 && endY >= 0 && startY < SIZE && endY < SIZE) {
 						lightObj.onBridge = (renderFlags[1][startY][endY] & 0x2) != 0;
 						lightObj.y = tileHeights[lightObj.level][startY][endY] - lightObj.y;
 						LightingManager.addLight(lightObj);
@@ -5328,7 +5401,7 @@ public class SceneGraph {
 		if (!underwater) {
 			for (@Pc(10) int i = 0; i < 8; i++) {
 				for (j = 0; j < 8; j++) {
-					if (tileX + i > 0 && i + tileX < 103 && j + tileY > 0 && tileY + j < 103) {
+					if (tileX + i > 0 && i + tileX < SIZE - 1 && j + tileY > 0 && tileY + j < SIZE - 1) {
 						collisionMaps[level].flags[i + tileX][j + tileY] &= 0xFEFFFFFF;
 					}
 				}
@@ -5375,24 +5448,24 @@ public class SceneGraph {
 						px = tileY + 7;
 						if (px < 0) {
 							px = 0;
-						} else if (px >= 104) {
-							px = 104;
+						} else if (px >= SIZE) {
+							px = SIZE;
 						}
 						if (endX < 0) {
 							endX = 0;
-						} else if (endX >= 104) {
-							endX = 104;
+						} else if (endX >= SIZE) {
+							endX = SIZE;
 						}
 						tx = tileY;
 						if (tileY < 0) {
 							tx = 0;
-						} else if (tileY >= 104) {
-							tx = 104;
+						} else if (tileY >= SIZE) {
+							tx = SIZE;
 						}
 						if (tileX < 0) {
 							ix = 0;
-						} else if (tileX >= 104) {
-							ix = 104;
+						} else if (tileX >= SIZE) {
+							ix = SIZE;
 						}
 						while (endX > ix) {
 							while (tx < px) {
@@ -5412,7 +5485,7 @@ public class SceneGraph {
 										if (px >= srcChunkX && px < srcChunkX + 8 && py >= srcChunkY && srcChunkY + 8 > srcChunkY) {
 											rx = tileX + rotateX(rotation, py & 0x7, px & 0x7);
 											@Pc(328) int ry = rotateY(rotation, px & 0x7, py & 0x7) + tileY;
-											if (rx >= 0 && rx < 104 && ry >= 0 && ry < 104) {
+											if (rx >= 0 && rx < SIZE && ry >= 0 && ry < SIZE) {
 												occlusionHeights[level][rx][ry] = occHeight;
 											}
 										}
@@ -5446,7 +5519,9 @@ public class SceneGraph {
 					if (environment == null) {
 						environment = new Environment();
 					}
-					FogManager.chunksAtmosphere[tileX >> 3][tileY >> 3] = environment;
+					if ((tileX >> 3) >= CHUNK_OFFSET && (tileX >> 3) < CHUNK_OFFSET + 13 && (tileY >> 3) >= CHUNK_OFFSET && (tileY >> 3) < CHUNK_OFFSET + 13) {
+						FogManager.chunksAtmosphere[(tileX >> 3) - CHUNK_OFFSET][(tileY >> 3) - CHUNK_OFFSET] = environment;
+					}
 					break parseEnvironment;
 				} while (lightCount <= 0);
 				for (ix = 0; ix < lightCount; ix++) {
@@ -5464,7 +5539,7 @@ public class SceneGraph {
 						lightObj.y = rx;
 						tx = lightObj.x >> 7;
 						px = lightObj.y >> 7;
-						if (tx >= 0 && px >= 0 && tx < 104 && px < 104) {
+						if (tx >= 0 && px >= 0 && tx < SIZE && px < SIZE) {
 							lightObj.onBridge = (renderFlags[1][tx][px] & 0x2) != 0;
 							lightObj.y = tileHeights[lightObj.level][tx][px] - lightObj.y;
 							LightingManager.addLight(lightObj);

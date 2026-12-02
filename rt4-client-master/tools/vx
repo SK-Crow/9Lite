@@ -42,6 +42,17 @@ fi
 # owned by that subuid and the host user's next build cannot clean it up
 # ("Failed to clean up stale outputs"). Xvfb above still starts as root, which
 # is what the container's /tmp socket needs.
+# Headless runs must be SILENT, and this wrapper must make that impossible to get
+# wrong. The client's audio is opened with javax.sound, which can reach ALSA
+# directly and so bypass PULSE_SERVER: pointing PULSE_SERVER at a dead socket was
+# not enough, and a test run played the login music on the user's real speakers
+# and headset. ALSA_CONFIG_PATH now points at tools/headless-alsa.conf, whose only
+# default device is a null sink, so no hardware, PipeWire or PulseAudio stream can
+# exist. The other sound backends are set to their dummy/null drivers as well.
+# Never route test audio to the host, and never touch the host's default sink,
+# device volumes or headset profile.
 exec podman exec -w "$PWD" --user "$(id -u):$(id -g)" "$CONTAINER" \
 	env -u WAYLAND_DISPLAY DISPLAY="$DISPLAY_NUM" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+	ALSA_CONFIG_PATH="$PWD/tools/headless-alsa.conf" \
+	PULSE_SERVER="unix:/tmp/9lite-headless-no-sound" ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
 	"$@"

@@ -157,7 +157,7 @@ public final class Loc extends Entity {
 		}
 		@Pc(53) int sampleY2;
 		@Pc(51) int sampleY1;
-		if (tileY + effectiveLength > 104) {
+		if (tileY + effectiveLength > SceneGraph.SIZE) {
 			sampleY1 = tileY + 1;
 			sampleY2 = tileY;
 		} else {
@@ -168,7 +168,7 @@ public final class Loc extends Entity {
 		@Pc(88) int centerFineY = (tileY << 7) + (effectiveLength << 6);
 		@Pc(96) int sampleX1;
 		@Pc(100) int sampleX2;
-		if (tileX + effectiveWidth > 104) {
+		if (tileX + effectiveWidth > SceneGraph.SIZE) {
 			sampleX1 = tileX;
 			sampleX2 = tileX + 1;
 		} else {

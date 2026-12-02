@@ -20,7 +20,6 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
-import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.MiniMenu;
@@ -40,6 +39,13 @@ public final class CombatLevelPlugin extends Plugin implements OverlayPainter {
 	private static final Color TEXT_COLOR = Color.WHITE;
 	private static final int PANEL_MARGIN = 8;
 	private static final int PANEL_PADDING = 5;
+	/**
+	 * Height of the game's bottom tab strip. The scene viewport runs to the
+	 * bottom of the canvas and the strip is drawn over it, so anything anchored
+	 * to the viewport's bottom edge - this panel used to sit at y = canvasHeight
+	 * - 30 in a 940 pixel canvas - is hidden behind the tabs.
+	 */
+	private static final int TAB_STRIP_HEIGHT = 60;
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
@@ -61,7 +67,9 @@ public final class CombatLevelPlugin extends Plugin implements OverlayPainter {
 
 	@Override
 	public void paint(OverlayGraphics graphics) {
-		if (PlayerList.self == null) {
+		// Before the first scene is drawn the viewport is empty; anchoring to it
+		// put the panel at negative coordinates.
+		if (PlayerList.self == null || Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
 			return;
 		}
 		final String own = "Combat level: " + PlayerList.self.combatLevel;
@@ -80,13 +88,19 @@ public final class CombatLevelPlugin extends Plugin implements OverlayPainter {
 		final int lineHeight = graphics.textHeight() + 2;
 		final int height = PANEL_PADDING * 2 + lineHeight * lines.length;
 		final int x = Camera.viewportX + Camera.viewportWidth - PANEL_MARGIN - width;
-		final int y = Camera.viewportY + Camera.viewportHeight - PANEL_MARGIN - height - PanelLayout.place(height);
+		// Bottom right, so it does not join the top-left column the other panels
+		// stack in: asking PanelLayout for a slot there pushed this box up by the
+		// height of every panel above it, and left a gap in their column.
+		final int y = Camera.viewportY + Camera.viewportHeight - TAB_STRIP_HEIGHT - PANEL_MARGIN - height;
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		int lineY = y + PANEL_PADDING;
+		// The game font draws a line with this y as its bottom, so the padding is
+		// the distance from the box top to the top of the text, not its baseline:
+		// passing y + padding put the line above the box it was meant to sit in.
+		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
 		for (String line : lines) {
-			graphics.drawStringLeft(line, x + PANEL_PADDING, lineY, TEXT_COLOR);
+			graphics.drawStringCentred(line, x + width / 2, lineY, TEXT_COLOR);
 			lineY += lineHeight;
 		}
 	}

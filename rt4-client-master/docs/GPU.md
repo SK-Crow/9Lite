@@ -1,0 +1,143 @@
+# The GPU plugin
+
+The Graphics settings group (`graphics`) is RuneLite's GPU plugin applied to this
+client's own HD renderer. `docs/SETTINGS.md` lists the keys and defaults from the
+config interfaces; this page says what each one means, when it takes effect, and
+what it cannot do. Turn the plugin off in the Plugins panel to run standard detail
+exactly as the client would without it.
+
+## When a setting applies
+
+The switches that have to exist before the scene draws are read when the graphics
+context is created; the rest are read every frame or when the scene next loads.
+
+| Setting | Key | Default | Applies |
+|---|---|---|---|
+| Anti-aliasing | `msaaSamples` | `MSAA_4` | Next graphics start |
+| Anisotropic filtering | `anisotropicFiltering` | `DISABLED` | Next graphics start |
+| FPS limit | `fpsLimit` | `0` | Immediately |
+| VSync | `vsync` | `false` | Immediately |
+| Resizable SD | `resizableSd` | `false` | Immediately, logged in |
+| Draw distance | `drawDistance` | `74` | Immediately (HD) |
+| Scene size (chunks) | `sceneChunks` | `13` | Next login |
+| Extended draw distance | `extendedScene` | `true` | Next scene load |
+| Remove fog | `removeFog` | `true` | Immediately |
+| Walk to far tiles | `walkToFarTiles` | `true` | Immediately |
+| Show GPU stats | `showStats` | `false` | Immediately |
+| Stats corner | `statsCorner` | `TOP_RIGHT` | Immediately |
+
+## The options
+
+**Anti-aliasing** is a dropdown - Disabled, MSAA x2, x4, x8, x16 - because the
+renderer only understands powers of two. The driver clamps the request to what it
+offers; a context that will not create at the asked size steps down 16 -> 8 -> 4 ->
+2 -> none rather than dropping straight to no multisampling, and the granted count
+is logged once: `MSAA: requested 8x, using 4x`.
+
+**Anisotropic filtering** is a dropdown for the same reason (Disabled, x2, x4, x8,
+x16); an old integer value in the config file is refused and falls back to Disabled.
+It is clamped to the driver's maximum, which is logged at startup.
+
+**FPS limit**: `0` follows the monitor's refresh rate, `-1` is uncapped, anything
+else is a target frame rate. **VSync** is the display's own sync, applied from the
+next frame on the client thread rather than from the settings panel.
+
+**Draw distance** is the renderer's far plane in tiles, one tile per step, from 25 up
+to the far corner of the scene size below (74 at 13 chunks, 119 at 21). It is a
+request: where the cache has no map data that far out the scene is built smaller and
+the draw distance is lowered with it, so the far plane never sits past the terrain.
+The readout and the log say when that happened - `draw distance 74 of 74 (asked 93)` -
+while the panel keeps showing what you asked for.
+
+**Scene size (chunks)** is how much world the client builds, in 8-tile chunks a side,
+odd: 13 is the vanilla 104 x 104 that a 2009scape server sends entities for. Larger
+scenes load extra terrain and scenery from the client's own cache - no NPCs or players
+exist out there - and are clamped to what the cache can fill. A live scene cannot be
+resized, so a change waits for the next login.
+
+**Extended draw distance** culls at the scene's own edge instead of at 52 tiles, so
+all of the loaded scene is drawn. Read when the scene loads.
+
+**Remove fog** forces the fog off at the renderer, including a region's atmosphere.
+It writes the in-game fog option, because the scene and the atmosphere both read it,
+and remembers your own value: turning the option off hands your setting back rather
+than leaving fog removed. Without fog the loaded scene's far edge is visible as sky.
+
+**Walk to far tiles** keeps walking towards a click that is farther than the server
+walks in one go, by re-issuing the walk as you get there, so a click into the extra
+scene takes you all the way.
+
+## The stats readout
+
+`Show GPU stats` draws what the renderer actually got, not what it was asked for,
+in the corner chosen by `Stats corner`:
+
+```
+FPS 60  16.7 ms
+HD  MSAA 4x of 16x  aniso 8x of 16x        (SD (software raster) when HD is off)
+Scene 104  (13 of 21 chunks)  draw 74 of 74
+Fog on  vsync off  cap monitor
+```
+
+Granted values are the point: the panel cannot know what the driver accepted, or
+that the cache clamped the scene. Top right is clear in the fixed gameframe; in a
+resizable gameframe the client's own minimap and orbs are drawn over the top right
+of the game view and cover it, and every other corner is taken by the stat block, the
+chatbox or the tab strip - hence a setting rather than automatic placement.
+
+The readout anchors to the smaller of the reported viewport and the raster's live
+clip (`OverlayGraphics.getClip()`), so it is never drawn into pixels the raster
+throws away. That mattered while resizable SD had a frame narrower than the
+canvas - a black strip down the right of the world after a login, which the
+readout used to disappear into; the strip itself is fixed now (the software
+raster is allocated at the canvas size when the mode is switched and when the
+canvas resizes, see `docs/PROGRESS.md` step 125). The anchor is still logged when
+it changes, which is how the mismatch was found:
+`GPU: stats box at 798,8 in 1024x768 of viewport 0,0 1249x779 (clipped to the
+drawable area)`, against `stats box at 1023,8 in 1249x779` once the raster and
+the canvas agree. `Canvas: ...` lines in the same log print the container, frame,
+canvas, mode and raster sizes on every resize and every mode switch.
+
+## What only a real GPU can confirm
+
+HD cannot be started headless: JOGL segfaults inside
+`X11GLXContext.setSwapIntervalImpl2` on Xvfb with Mesa software GL, before any
+frame is drawn. Everything about HD below is therefore code-reviewed, not seen,
+and these are the checks worth doing on the machine with the GPU:
+
+1. Log in **in HD**, open the sidebar (the wrench, or Ctrl+F11), and close it.
+   The world should stay filled to the side panel each time, with no black strip
+   and no stretch. `Canvas:` lines in the console should read `canvas 1007x779`
+   then `canvas 1249x779` (window size - 225 for the sidebar) and should say `HD`.
+2. In HD, switch to **Standard detail** and back with the sidebar open. The
+   readout should change between `HD MSAA ...x of ...x` and
+   `SD (software raster)`, the world should keep filling the panel, and the
+   sidebar should not flicker or go black.
+3. Resize the window in HD. The readout's `draw` and `Scene` values should not
+   change, the MSAA/aniso numbers should stay what the driver granted, and no
+   `hs_err_pid*.log` should appear in `client/`.
+4. Report the `GPU:` line from startup (it names the renderer, the GL version
+   and the driver's maximum samples) plus anything that looks wrong in the
+   screenshots, so the headless-only parts can be judged against it.
+
+## What the log says
+
+One line per graphics context, and one per settings change:
+
+```
+GPU: <renderer> (<vendor>), GL <version>, driver max MSAA <n>x
+GPU: scene 21 chunks (168 tiles), draw distance 93 of 119, extended scene true, fog on, MSAA 4x, anisotropy 4x, vsync off, fps 0
+Scene: 104 x 104 tiles (13 chunks), server area inset by 0 tiles, culling radius 25, clamped from 21 (the cache has no map data further out)
+```
+
+## Limits
+
+- The project's headless test display runs Mesa's software rasteriser, so the
+  sample counts, anisotropy limits and frame rates measured there are not your
+  GPU's. Anti-aliasing, anisotropic filtering and HD frame pacing are code-reviewed
+  but unverified on real hardware; `docs/PROGRESS.md` steps 95 and 116-121 say which.
+- A driver that cannot create a GL context at all leaves the client in standard
+  detail rather than failing to start.
+- MSAA and anisotropy need a new context: the client has to be restarted for them.
+- Fog removal is global: a region with an atmosphere (underwater, caves) loses that
+  tint too, which is what the option says on the tin.

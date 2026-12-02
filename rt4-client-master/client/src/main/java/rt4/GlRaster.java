@@ -21,6 +21,16 @@ public final class GlRaster {
 	@OriginalMember(owner = "client!dj", name = "e", descriptor = "I")
 	public static int clipBottom = 0;
 
+	/**
+	 * 9Lite: the right edge of the clip is private in the deobfuscated class, but
+	 * the overlay layer needs the drawable rectangle to anchor its UI (see
+	 * OverlayGraphics.getClip). Read-only, no behaviour change.
+	 */
+	public static int clipRightEdge()
+	{
+		return clipRight;
+	}
+
 	@OriginalMember(owner = "client!dj", name = "a", descriptor = "(IIII)V")
 	public static void drawHorizontalLine(@OriginalArg(0) int x, @OriginalArg(1) int y, @OriginalArg(2) int length, @OriginalArg(3) int color) {
 		GlRenderer.begin2DNoTexture();

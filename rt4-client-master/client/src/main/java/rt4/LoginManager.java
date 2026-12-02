@@ -681,8 +681,8 @@ public class LoginManager {
 			NpcList.npcs[i] = null;
 		}
 		for (int level = 0; level < 4; level++) {
-			for (@Pc(115) int x = 0; x < 104; x++) {
-				for (@Pc(122) int y = 0; y < 104; y++) {
+			for (@Pc(115) int x = 0; x < SceneGraph.SIZE; x++) {
+				for (@Pc(122) int y = 0; y < SceneGraph.SIZE; y++) {
 					SceneGraph.objStacks[level][x][y] = null;
 				}
 			}
@@ -713,8 +713,18 @@ public class LoginManager {
 		Fonts.drawTextOnScreen(true, LocalizedText.LOADING);
 		@Pc(53) int prevOriginY = Camera.originY;
 		@Pc(55) int prevOriginX = Camera.originX;
-		Camera.originY = zoneY * 8 - 48;
-		Camera.originX = (zoneX - 6) * 8;
+		// How big a scene the cache can actually fill around this area. Computed
+		// from the region list before the geometry is derived from it, so the
+		// origin, the player's tile and the scene are all built for the same size.
+		SceneGraph.availableChunks = availableChunks(zoneX * 8 + 4, zoneY * 8 + 4);
+		// The origin and the player's tile are derived from the scene's inset, so
+		// the geometry has to be up to date before either is computed - on the
+		// first region of a session SceneGraph.init has not run yet.
+		SceneGraph.computeGeometry();
+		// The scene is centred on the base chunk: half of its chunks lie behind
+		// the player, so an extended scene starts further out.
+		Camera.originY = (zoneY - 6 - SceneGraph.CHUNK_OFFSET) * 8;
+		Camera.originX = (zoneX - 6 - SceneGraph.CHUNK_OFFSET) * 8;
 		map = MapList.getContainingSource(SceneGraph.centralZoneX * 8, SceneGraph.centralZoneY * 8);
 		@Pc(81) int deltaY = Camera.originY - prevOriginY;
 		@Pc(86) int deltaX = Camera.originX - prevOriginX;
@@ -766,21 +776,30 @@ public class LoginManager {
 			}
 		}
 		Player.plane = plane;
-		PlayerList.self.teleport(localTileX, false, localTileY);
-		@Pc(322) byte xEnd = 104;
-		@Pc(324) byte xStart = 0;
-		@Pc(326) byte yStart = 0;
+		// The server's local tile is inside its own 13 x 13 chunks, which now sit
+		// inset from the scene origin.
+		PlayerList.self.teleport(localTileX + SceneGraph.TILE_OFFSET, false, localTileY + SceneGraph.TILE_OFFSET);
+		// One line per scene build: the size, the inset, the origin and the shift the
+		// existing entities were moved by all have to agree, and a rebuild is the only
+		// thing that can move them. This is what the north-walk report needed.
+		System.out.println("Rebuild: zone " + zoneX + "," + zoneY + " origin " + Camera.originX + "," + Camera.originY
+			+ " delta " + deltaX + "," + deltaY + " scene " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET
+			+ " player " + PlayerList.self.movementQueueX[0] + "," + PlayerList.self.movementQueueY[0]
+			+ (fromLogin ? " (login)" : ""));
+		@Pc(322) int xEnd = SceneGraph.SIZE;
+		@Pc(324) int xStart = 0;
+		@Pc(326) int yStart = 0;
 		@Pc(328) byte yStep = 1;
-		@Pc(330) byte yEnd = 104;
+		@Pc(330) int yEnd = SceneGraph.SIZE;
 		@Pc(332) byte xStep = 1;
 		if (deltaY < 0) {
 			yStep = -1;
 			yEnd = -1;
-			yStart = 103;
+			yStart = SceneGraph.SIZE - 1;
 		}
 		if (deltaX < 0) {
 			xStep = -1;
-			xStart = 103;
+			xStart = SceneGraph.SIZE - 1;
 			xEnd = -1;
 		}
 		for (@Pc(358) int x = xStart; x != xEnd; x += xStep) {
@@ -788,7 +807,7 @@ public class LoginManager {
 				@Pc(378) int srcX = deltaX + x;
 				@Pc(382) int srcY = y + deltaY;
 				for (@Pc(384) int level = 0; level < 4; level++) {
-					if (srcX >= 0 && srcY >= 0 && srcX < 104 && srcY < 104) {
+					if (srcX >= 0 && srcY >= 0 && srcX < SceneGraph.SIZE && srcY < SceneGraph.SIZE) {
 						SceneGraph.objStacks[level][x][y] = SceneGraph.objStacks[level][srcX][srcY];
 					} else {
 						SceneGraph.objStacks[level][x][y] = null;
@@ -799,7 +818,7 @@ public class LoginManager {
 		for (@Pc(451) ChangeLocRequest locRequest = (ChangeLocRequest) ChangeLocRequest.queue.head(); locRequest != null; locRequest = (ChangeLocRequest) ChangeLocRequest.queue.next()) {
 			locRequest.y -= deltaY;
 			locRequest.x -= deltaX;
-			if (locRequest.x < 0 || locRequest.y < 0 || locRequest.x >= 104 || locRequest.y >= 104) {
+			if (locRequest.x < 0 || locRequest.y < 0 || locRequest.x >= SceneGraph.SIZE || locRequest.y >= SceneGraph.SIZE) {
 				locRequest.unlink();
 			}
 		}
@@ -818,7 +837,7 @@ public class LoginManager {
 			mapFlagY -= deltaY;
 			mapFlagX -= deltaX;
 		}
-		if (GlRenderer.enabled && fromLogin && (Math.abs(deltaX) > 104 || Math.abs(deltaY) > 104)) {
+		if (GlRenderer.enabled && fromLogin && (Math.abs(deltaX) > SceneGraph.SIZE || Math.abs(deltaY) > SceneGraph.SIZE)) {
 			FogManager.setInstantFade();
 		}
 		LightingManager.minimapRenderedPlane = -1;
@@ -861,6 +880,47 @@ public class LoginManager {
 		ClientProt.sendWindowDetails();
 	}
 
+	/**
+	 * 9Lite: makes the ground of a region the cache has no map for impassable, so
+	 * a walk cannot be sent into it. Outside the loaded terrain the collision
+	 * map has no flags at all, which the pathfinder reads as open ground: the
+	 * client then walks the player into the void at the scene's edge and the
+	 * server, which does have the map, keeps correcting him back - seen as the
+	 * character jumping two tiles at a time and never getting any further.
+	 */
+	private static void blockRegionsWithoutTerrain(boolean[] noTerrain) {
+		if (noTerrain == null || regionBitPacked == null || PlayerList.self == null) {
+			return;
+		}
+		@Pc(1) int selfX = PlayerList.self.movementQueueX[0];
+		@Pc(2) int selfY = PlayerList.self.movementQueueY[0];
+		@Pc(3) int blocked = 0;
+		for (@Pc(4) int i = 0; i < noTerrain.length && i < regionBitPacked.length; i++) {
+			if (!noTerrain[i]) {
+				continue;
+			}
+			@Pc(5) int baseX = (regionBitPacked[i] >> 8) * 64 - Camera.originX;
+			@Pc(6) int baseY = (regionBitPacked[i] & 0xFF) * 64 - Camera.originY;
+			// Never wall in the tile the player is standing on: a region without
+			// data is still somewhere he can already be, and blocking it would
+			// trap him instead of stopping him at its edge.
+			if (selfX >= baseX && selfX < baseX + 64 && selfY >= baseY && selfY < baseY + 64) {
+				continue;
+			}
+			for (@Pc(7) int plane = 0; plane < 4; plane++) {
+				for (@Pc(8) int x = Math.max(0, baseX); x < Math.min(SceneGraph.SIZE, baseX + 64); x++) {
+					for (@Pc(9) int y = Math.max(0, baseY); y < Math.min(SceneGraph.SIZE, baseY + 64); y++) {
+						PathFinder.collisionMaps[plane].flags[x][y] = 0xFFFFFF;
+					}
+				}
+			}
+			blocked++;
+		}
+		if (blocked > 0) {
+			System.out.println("Scene: " + blocked + " region(s) in this scene have no map data; their ground is impassable");
+		}
+	}
+
 	@OriginalMember(owner = "client!ca", name = "a", descriptor = "(ZI)V")
 	public static void readStaticLocs(@OriginalArg(0) boolean underwater) {
 		@Pc(13) int regionCount = mapFilesBuffer.length;
@@ -881,6 +941,39 @@ public class LoginManager {
 		}
 	}
 
+	/**
+	 * 9Lite: the largest odd chunk count, from 13 up to what the GPU plugin asks
+	 * for, whose square around the given scene centre is covered by regions the
+	 * cache has map data for. A region without a map group is one the cache does
+	 * not ship (open water, or an area the server never streams); building it
+	 * gives an empty, walkable void at the scene's edge.
+	 */
+	private static int availableChunks(int centreX, int centreY) {
+		if (mapFileIds == null || regionBitPacked == null || SceneGraph.dynamicMapRegion) {
+			return GlobalConfig.SCENE_CHUNKS;
+		}
+		@Pc(1) int chunks = GlobalConfig.SCENE_CHUNKS;
+		for (; chunks > 13; chunks -= 2) {
+			@Pc(2) int half = chunks * 4;
+			@Pc(3) boolean covered = true;
+			for (@Pc(4) int i = 0; i < mapFileIds.length && covered; i++) {
+				if (mapFileIds[i] != -1) {
+					continue;
+				}
+				@Pc(5) int regionX = (regionBitPacked[i] >> 8) * 64;
+				@Pc(6) int regionY = (regionBitPacked[i] & 0xFF) * 64;
+				if (regionX < centreX + half && regionX + 64 > centreX - half
+					&& regionY < centreY + half && regionY + 64 > centreY - half) {
+					covered = false;
+				}
+			}
+			if (covered) {
+				break;
+			}
+		}
+		return chunks;
+	}
+
 	@OriginalMember(owner = "client!gd", name = "c", descriptor = "(I)V")
 	public static void rebuildMap() {
 		ClientProt.ping(false);
@@ -896,7 +989,14 @@ public class LoginManager {
 				}
 			}
 			if (locationsMapFileIds[id] != -1 && locationMapFilesBuffer[id] == null) {
-				locationMapFilesBuffer[id] = client.js5Archive5.fetchFile(locationsMapFileIds[id], regionsXteaKeys[id], 0);
+				// A region outside the server's area can be missing its key, and the
+				// cache then gives up a garbage group; skip that region instead of
+				// dropping the whole scene.
+				try {
+					locationMapFilesBuffer[id] = client.js5Archive5.fetchFile(locationsMapFileIds[id], regionsXteaKeys[id], 0);
+				} catch (RuntimeException ex) {
+					locationMapFilesBuffer[id] = null;
+				}
 				if (locationMapFilesBuffer[id] == null) {
 					fileExists = false;
 					mapFilesMissingCount++;
@@ -921,7 +1021,11 @@ public class LoginManager {
 			}
 
 			if (npcSpawnsFileIds != null && npcSpawnsFilesBuffer[id] == null && npcSpawnsFileIds[id] != -1) {
-				npcSpawnsFilesBuffer[id] = client.js5Archive5.fetchFile(npcSpawnsFileIds[id], regionsXteaKeys[id], 0);
+				try {
+					npcSpawnsFilesBuffer[id] = client.js5Archive5.fetchFile(npcSpawnsFileIds[id], regionsXteaKeys[id], 0);
+				} catch (RuntimeException ex) {
+					npcSpawnsFilesBuffer[id] = null;
+				}
 				if (npcSpawnsFilesBuffer[id] == null) {
 					mapFilesMissingCount++;
 					fileExists = false;
@@ -929,6 +1033,13 @@ public class LoginManager {
 			}
 		}
 
+		// Which regions of this scene the cache could not supply. Taken here, before
+		// readStaticTerrain releases the bytes it has read, so "no file" means the
+		// cache has no map group for the region rather than "already read".
+		@Pc(1) boolean[] noTerrain = new boolean[mapFilesBuffer.length];
+		for (int d = 0; d < mapFilesBuffer.length; d++) {
+			noTerrain[d] = mapFilesBuffer[d] == null;
+		}
 		if (mapElementList == null) {
 			if (map == null || !client.js5Archive23.isGroupNameValid(JagString.concatenate(new JagString[]{map.group, LABELS_SUFFIX}))) {
 				mapElementList = new MapElementList(0);
@@ -999,8 +1110,8 @@ public class LoginManager {
 			PathFinder.collisionMaps[i].clear();
 		}
 		for (i = 0; i < 4; i++) {
-			for (chunkX = 0; chunkX < 104; chunkX++) {
-				for (chunkY = 0; chunkY < 104; chunkY++) {
+			for (chunkX = 0; chunkX < SceneGraph.SIZE; chunkX++) {
+				for (chunkY = 0; chunkY < SceneGraph.SIZE; chunkY++) {
 					SceneGraph.renderFlags[i][chunkX][chunkY] = 0;
 				}
 			}
@@ -1008,8 +1119,10 @@ public class LoginManager {
 		AreaSoundManager.clear(false);
 		if (GlRenderer.enabled) {
 			ShadowManager.shadowMapImage.clear();
-			for (i = 0; i < 13; i++) {
-				for (chunkX = 0; chunkX < 13; chunkX++) {
+			// The shadow grid covers the whole scene, not the server's 13 chunks.
+			@Pc(1) int shadowChunks = Math.min(SceneGraph.CHUNKS, ShadowManager.gridChunks());
+			for (i = 0; i < shadowChunks; i++) {
+				for (chunkX = 0; chunkX < shadowChunks; chunkX++) {
 					ShadowManager.shadows[i][chunkX].outputToSprite = true;
 				}
 			}
@@ -1026,6 +1139,18 @@ public class LoginManager {
 		SceneGraph.load(false);
 		if (!SceneGraph.dynamicMapRegion) {
 			readStaticTerrain(false);
+			blockRegionsWithoutTerrain(noTerrain);
+			if (SceneGraph.SIZE > 104) {
+				int loadedRegions = 0;
+				for (int r = 0; r < mapFilesBuffer.length; r++) {
+					if (mapFilesBuffer[r] != null) {
+						loadedRegions++;
+					}
+				}
+				System.out.println("Scene: " + SceneGraph.SIZE + " x " + SceneGraph.SIZE + " tiles, "
+					+ loadedRegions + " of " + mapFilesBuffer.length + " map regions loaded, terrain "
+					+ (SceneGraph.TILE_OFFSET + 52) + " tiles ahead");
+			}
 			ClientProt.ping(true);
 			if (GlRenderer.enabled) {
 				i = PlayerList.self.movementQueueX[0] >> 3;
@@ -1087,14 +1212,15 @@ public class LoginManager {
 			SceneGraph.setUnderwater(false);
 		}
 		if (GlRenderer.enabled) {
-			for (chunkX = 0; chunkX < 13; chunkX++) {
-				for (chunkY = 0; chunkY < 13; chunkY++) {
+			@Pc(1) int shadowChunks = Math.min(SceneGraph.CHUNKS, ShadowManager.gridChunks());
+			for (chunkX = 0; chunkX < shadowChunks; chunkX++) {
+				for (chunkY = 0; chunkY < shadowChunks; chunkY++) {
 					ShadowManager.shadows[chunkX][chunkY].buildShadowMesh(SceneGraph.tileHeights[0], chunkX * 8, chunkY * 8);
 				}
 			}
 		}
-		for (chunkX = 0; chunkX < 104; chunkX++) {
-			for (chunkY = 0; chunkY < 104; chunkY++) {
+		for (chunkX = 0; chunkX < SceneGraph.SIZE; chunkX++) {
+			for (chunkY = 0; chunkY < SceneGraph.SIZE; chunkY++) {
 				Protocol.spawnGroundObject(chunkY, chunkX);
 			}
 		}
@@ -1108,10 +1234,11 @@ public class LoginManager {
 			Protocol.outboundBuffer.p4(1057001181);
 		}
 		if (!SceneGraph.dynamicMapRegion) {
-			@Pc(815) int maxRegionY = (SceneGraph.centralZoneY + 6) / 8;
-			@Pc(821) int minRegionY = (SceneGraph.centralZoneY - 6) / 8;
-			chunkX = (SceneGraph.centralZoneX - 6) / 8;
-			chunkY = (SceneGraph.centralZoneX + 6) / 8;
+			int reach = 6 + SceneGraph.CHUNK_OFFSET;
+			@Pc(815) int maxRegionY = (SceneGraph.centralZoneY + reach) / 8;
+			@Pc(821) int minRegionY = (SceneGraph.centralZoneY - reach) / 8;
+			chunkX = (SceneGraph.centralZoneX - reach) / 8;
+			chunkY = (SceneGraph.centralZoneX + reach) / 8;
 			for (@Pc(837) int prefetchX = chunkX - 1; prefetchX <= chunkY + 1; prefetchX++) {
 				for (@Pc(850) int prefetchY = minRegionY - 1; prefetchY <= maxRegionY + 1; prefetchY++) {
 					if (prefetchX < chunkX || prefetchX > chunkY || prefetchY < minRegionY || prefetchY > maxRegionY) {
@@ -1178,8 +1305,8 @@ public class LoginManager {
 									locShape = buf.g1() >> 2;
 								} while (tileX <= 0);
 							} while (tileY <= 0);
-						} while (tileX >= 103);
-					} while (tileY >= 103);
+													} while (tileX >= SceneGraph.SIZE - 1);
+						} while (tileY >= SceneGraph.SIZE - 1);
 					locType = LocTypeList.get(locId);
 				} while (locShape == 22 && !Preferences.showGroundDecorations && locType.interactable == 0 && locType.blockwalk != 1 && !locType.forcedecor);
 				locFound = true;
@@ -1254,7 +1381,7 @@ public class LoginManager {
 					@Pc(103) LocType locType = LocTypeList.get(locId);
 					@Pc(120) int destX = rotateLocX(localY & 0x7, chunkRotation, locRotation, locType.length, locType.width, localX & 0x7) + destBaseX;
 					@Pc(137) int destY = rotateLocY(locType.width, chunkRotation, locType.length, localX & 0x7, locRotation, localY & 0x7) + destBaseY;
-					if (destX > 0 && destY > 0 && destX < 103 && destY < 103) {
+					if (destX > 0 && destY > 0 && destX < SceneGraph.SIZE - 1 && destY < SceneGraph.SIZE - 1) {
 						@Pc(154) CollisionMap collisionMap = null;
 						if (!underwater) {
 							@Pc(159) int collisionLevel = destLevel;
@@ -1337,7 +1464,7 @@ public class LoginManager {
 					@Pc(129) int localY = packedSpawn & 0x3F;
 					@Pc(142) int tileY = localY + (regionBitPacked[i] & 0xFF) * 64 - Camera.originY;
 					@Pc(148) NpcType npcType = NpcTypeList.get(buf.g2());
-					if (NpcList.npcs[npcSlot] == null && (npcType.loginscreenproperties & 0x1) > 0 && spawnPlane == SceneGraph.centralPlane && tileX >= 0 && npcType.size + tileX < 104 && tileY >= 0 && tileY + npcType.size < 104) {
+					if (NpcList.npcs[npcSlot] == null && (npcType.loginscreenproperties & 0x1) > 0 && spawnPlane == SceneGraph.centralPlane && tileX >= 0 && npcType.size + tileX < SceneGraph.SIZE && tileY >= 0 && tileY + npcType.size < SceneGraph.SIZE) {
 						NpcList.npcs[npcSlot] = new Npc();
 						@Pc(198) Npc npc = NpcList.npcs[npcSlot];
 						NpcList.ids[NpcList.size++] = npcSlot;
@@ -1520,7 +1647,8 @@ public class LoginManager {
 			terrainData = terrainFiles[i];
 			if (terrainData != null) {
 				client.audioLoop();
-				SceneGraph.readTerrain(PathFinder.collisionMaps, underwater, SceneGraph.centralZoneX * 8 - 48, baseY, baseX, (SceneGraph.centralZoneY - 6) * 8, terrainData);
+				int centre = (SceneGraph.CHUNK_OFFSET + 6) * 8;
+				SceneGraph.readTerrain(PathFinder.collisionMaps, underwater, SceneGraph.centralZoneX * 8 - centre, baseY, baseX, SceneGraph.centralZoneY * 8 - centre, terrainData);
 			}
 		}
 		for (i = 0; i < regionCount; i++) {

@@ -81,6 +81,33 @@ public interface BoostsConfig extends Config
 		return DisplayChangeMode.ALWAYS;
 	}
 
+	/**
+	 * RuneLite's default is the infoboxes on and the panel off: the boxes are
+	 * what the game itself shows, and the panel is the extra. The panel stays
+	 * available because it is where the countdowns are written out in words.
+	 */
+	@ConfigItem(
+		position = 6,
+		keyName = "displayIndicators",
+		name = "Display infoboxes",
+		description = "Configures whether to display boost infoboxes."
+	)
+	default boolean displayInfoboxes()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 7,
+		keyName = "displayPanel",
+		name = "Display panel",
+		description = "Configures whether to display the boost panel."
+	)
+	default boolean displayPanel()
+	{
+		return false;
+	}
+
 	@Range(min = 0, max = 99)
 	@ConfigItem(
 		position = 5,

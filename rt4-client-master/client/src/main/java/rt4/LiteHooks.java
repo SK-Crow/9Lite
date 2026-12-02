@@ -99,6 +99,37 @@ public final class LiteHooks {
 		default void drawMinimapOverlays() {
 		}
 
+
+		/**
+		 * Whether this actor should be left out of the scene entirely. Asked once
+		 * per actor per frame, before the scene adds it, by the shell's entity
+		 * hider: a hidden actor is not drawn, is not under the cursor and has no
+		 * overhead icons.
+		 */
+		default boolean hideEntity(Object entity) {
+			return false;
+		}
+
+		/**
+		 * How long, in client cycles of 20 ms, an inventory left-click has to be
+		 * held before the item starts to follow the cursor. RuneLite's Anti Drag
+		 * raises the client's own drag delay; this client has no such setting, so
+		 * the shell answers here and the drag start waits instead. 0 is the
+		 * client's normal behaviour.
+		 */
+		default int dragDelay() {
+			return 0;
+		}
+
+		/**
+		 * A wheel notch over the round minimap. Returning true means the shell
+		 * zoomed the minimap with it and the camera (and the interfaces) must leave
+		 * the notch alone.
+		 */
+		default boolean zoomMinimap(int notches) {
+			return false;
+		}
+
 		/**
 		 * Called for every actor body model as the scene draws it, with the same
 		 * camera arguments `Model.render` receives. The shell turns these into the
@@ -228,6 +259,21 @@ public final class LiteHooks {
 		}
 	}
 
+	public static boolean hideEntity(Object entity) {
+		Listener current = listener;
+		return current != null && current.hideEntity(entity);
+	}
+
+	public static int dragDelay() {
+		Listener current = listener;
+		return current != null ? current.dragDelay() : 0;
+	}
+
+	public static boolean zoomMinimap(int notches) {
+		Listener current = listener;
+		return current != null && current.zoomMinimap(notches);
+	}
+
 	public static void modelDrawn(Object entity, Model model, int orientation, int sceneX, int sceneZ,
 		int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
 		Listener current = listener;
@@ -242,4 +288,5 @@ public final class LiteHooks {
 			current.drawOverlays();
 		}
 	}
+
 }

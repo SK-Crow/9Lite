@@ -78,7 +78,7 @@ public final class WalkKeys {
 		// expects (the same tiles the cursor picks).
 		final int tileX = (PlayerList.self.xFine >> 7) + dx;
 		final int tileY = (PlayerList.self.yFine >> 7) + dz;
-		if (tileX < 0 || tileY < 0 || tileX >= 104 || tileY >= 104) {
+		if (tileX < 0 || tileY < 0 || tileX >= SceneGraph.SIZE || tileY >= SceneGraph.SIZE) {
 			return false;
 		}
 

@@ -59,7 +59,7 @@ public final class ScriptRunner {
 	@OriginalMember(owner = "client!v", name = "a", descriptor = "Lclient!na;")
 	public static final JagString PARAM_AFFILIATE = JagString.parse(")4a=");
 	@OriginalMember(owner = "client!ch", name = "C", descriptor = "[[I")
-	public static final int[][] tileEntityCounts = new int[104][104];
+	public static final int[][] tileEntityCounts = new int[SceneGraph.MAX][SceneGraph.MAX];
 	@OriginalMember(owner = "client!n", name = "e", descriptor = "Lclient!na;")
 	public static final JagString DASH = JagString.parse(")2");
 	@OriginalMember(owner = "client!je", name = "U", descriptor = "Lclient!na;")
@@ -668,8 +668,8 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!rb", name = "a", descriptor = "(I)V")
 	public static void clearTileEntityCounts() {
-		for (@Pc(7) int x = 0; x < 104; x++) {
-			for (@Pc(14) int y = 0; y < 104; y++) {
+		for (@Pc(7) int x = 0; x < SceneGraph.SIZE; x++) {
+			for (@Pc(14) int y = 0; y < SceneGraph.SIZE; y++) {
 				tileEntityCounts[x][y] = 0;
 			}
 		}
@@ -698,14 +698,16 @@ public final class ScriptRunner {
 			} else {
 				player = PlayerList.players[PlayerList.ids[i]];
 			}
-			if (player != null && player.isVisible()) {
+			// 9Lite: the shell's entity hider leaves an actor out of the scene list,
+			// so it is neither drawn nor in the scene's own picking.
+			if (player != null && player.isVisible() && !LiteHooks.hideEntity(player)) {
 				@Pc(55) int size = player.getSize();
 				@Pc(77) int tileX;
 				if (size == 1) {
 					if ((player.xFine & 0x7F) == 64 && (player.yFine & 0x7F) == 64) {
 						tileX = player.xFine >> 7;
 						entitySize = player.yFine >> 7;
-						if (tileX >= 0 && tileX < 104 && entitySize >= 0 && entitySize < 104) {
+						if (tileX >= 0 && tileX < SceneGraph.SIZE && entitySize >= 0 && entitySize < SceneGraph.SIZE) {
 							prevCount = tileEntityCounts[tileX][entitySize]++;
 						}
 					}
@@ -713,8 +715,8 @@ public final class ScriptRunner {
 					tileX = player.xFine - size * 64 >> 7;
 					entitySize = player.yFine - size * 64 >> 7;
 					maxTileX = player.getSize() + tileX;
-					if (maxTileX > 104) {
-						maxTileX = 104;
+					if (maxTileX > SceneGraph.SIZE) {
+						maxTileX = SceneGraph.SIZE;
 					}
 					if (tileX < 0) {
 						tileX = 0;
@@ -723,8 +725,8 @@ public final class ScriptRunner {
 					if (entitySize < 0) {
 						entitySize = 0;
 					}
-					if (maxTileY > 104) {
-						maxTileY = 104;
+					if (maxTileY > SceneGraph.SIZE) {
+						maxTileY = SceneGraph.SIZE;
 					}
 					for (endTileX = tileX; endTileX < maxTileX; endTileX++) {
 						for (endTileY = entitySize; endTileY < maxTileY; endTileY++) {
@@ -744,14 +746,14 @@ public final class ScriptRunner {
 				player = PlayerList.players[PlayerList.ids[i]];
 				sceneKey = (long) PlayerList.ids[i] << 32;
 			}
-			if (player != null && player.isVisible()) {
+			if (player != null && player.isVisible() && !LiteHooks.hideEntity(player)) {
 				player.lowDetail = (Preferences.manyIdleAnimations && PlayerList.size > 200 || PlayerList.size > 50) && !selfOnly && player.movementSeqId == player.getBasType().idleAnimationId;
 				entitySize = player.getSize();
 				if (entitySize == 1) {
 					if ((player.xFine & 0x7F) == 64 && (player.yFine & 0x7F) == 64) {
 						maxTileX = player.xFine >> 7;
 						maxTileY = player.yFine >> 7;
-						if (maxTileX < 0 || maxTileX >= 104 || maxTileY < 0 || maxTileY >= 104) {
+						if (maxTileX < 0 || maxTileX >= SceneGraph.SIZE || maxTileY < 0 || maxTileY >= SceneGraph.SIZE) {
 							continue;
 						}
 						if (tileEntityCounts[maxTileX][maxTileY] > 1) {
@@ -763,8 +765,8 @@ public final class ScriptRunner {
 					maxTileX = player.xFine - entitySize * 64 >> 7;
 					endTileX = entitySize + maxTileX;
 					maxTileY = player.yFine - entitySize * 64 >> 7;
-					if (endTileX > 104) {
-						endTileX = 104;
+					if (endTileX > SceneGraph.SIZE) {
+						endTileX = SceneGraph.SIZE;
 					}
 					if (maxTileX < 0) {
 						maxTileX = 0;
@@ -774,8 +776,8 @@ public final class ScriptRunner {
 						maxTileY = 0;
 					}
 					@Pc(468) boolean allCrowded = true;
-					if (endTileY > 104) {
-						endTileY = 104;
+					if (endTileY > SceneGraph.SIZE) {
+						endTileY = SceneGraph.SIZE;
 					}
 					@Pc(476) int tx;
 					@Pc(485) int ty;
@@ -824,14 +826,17 @@ public final class ScriptRunner {
 		@Pc(171) int prevCount;
 		for (i = 0; i < NpcList.size; i++) {
 			npc = NpcList.npcs[NpcList.ids[i]];
-			if (npc != null && npc.isVisible() && npc.type.toprenderpriority == topRenderPriority && npc.type.isMultiNpcValid()) {
+			// 9Lite: an NPC the shell's entity hider hides is never added to the
+			// scene, so it is not drawn and not under the cursor.
+			if (npc != null && npc.isVisible() && !LiteHooks.hideEntity(npc)
+				&& npc.type.toprenderpriority == topRenderPriority && npc.type.isMultiNpcValid()) {
 				@Pc(42) int size = npc.getSize();
 				@Pc(97) int minTileX;
 				if (size == 1) {
 					if ((npc.xFine & 0x7F) == 64 && (npc.yFine & 0x7F) == 64) {
 						minTileX = npc.xFine >> 7;
 						entitySize = npc.yFine >> 7;
-						if (minTileX >= 0 && minTileX < 104 && entitySize >= 0 && entitySize < 104) {
+						if (minTileX >= 0 && minTileX < SceneGraph.SIZE && entitySize >= 0 && entitySize < SceneGraph.SIZE) {
 							prevCount = tileEntityCounts[minTileX][entitySize]++;
 						}
 					}
@@ -842,15 +847,15 @@ public final class ScriptRunner {
 					if (minTileX < 0) {
 						minTileX = 0;
 					}
-					if (tileX > 104) {
-						tileX = 104;
+					if (tileX > SceneGraph.SIZE) {
+						tileX = SceneGraph.SIZE;
 					}
 					tileY = entitySize + npc.getSize();
 					if (entitySize < 0) {
 						entitySize = 0;
 					}
-					if (tileY > 104) {
-						tileY = 104;
+					if (tileY > SceneGraph.SIZE) {
+						tileY = SceneGraph.SIZE;
 					}
 					for (maxTileX = minTileX; maxTileX < tileX; maxTileX++) {
 						for (maxTileY = entitySize; maxTileY < tileY; maxTileY++) {
@@ -864,13 +869,14 @@ public final class ScriptRunner {
 		for (i = 0; i < NpcList.size; i++) {
 			npc = NpcList.npcs[NpcList.ids[i]];
 			@Pc(262) long sceneKey = (long) NpcList.ids[i] << 32 | 0x20000000L;
-			if (npc != null && npc.isVisible() && npc.type.toprenderpriority == topRenderPriority && npc.type.isMultiNpcValid()) {
+			if (npc != null && npc.isVisible() && !LiteHooks.hideEntity(npc)
+				&& npc.type.toprenderpriority == topRenderPriority && npc.type.isMultiNpcValid()) {
 				entitySize = npc.getSize();
 				if (entitySize == 1) {
 					if ((npc.xFine & 0x7F) == 64 && (npc.yFine & 0x7F) == 64) {
 						tileX = npc.xFine >> 7;
 						tileY = npc.yFine >> 7;
-						if (tileX < 0 || tileX >= 104 || tileY < 0 || tileY >= 104) {
+						if (tileX < 0 || tileX >= SceneGraph.SIZE || tileY < 0 || tileY >= SceneGraph.SIZE) {
 							continue;
 						}
 						if (tileEntityCounts[tileX][tileY] > 1) {
@@ -887,14 +893,14 @@ public final class ScriptRunner {
 					}
 					@Pc(368) boolean allCrowded = true;
 					maxTileX = tileX + entitySize;
-					if (maxTileY > 104) {
-						maxTileY = 104;
+					if (maxTileY > SceneGraph.SIZE) {
+						maxTileY = SceneGraph.SIZE;
 					}
 					if (tileX < 0) {
 						tileX = 0;
 					}
-					if (maxTileX > 104) {
-						maxTileX = 104;
+					if (maxTileX > SceneGraph.SIZE) {
+						maxTileX = SceneGraph.SIZE;
 					}
 					@Pc(396) int tx;
 					@Pc(401) int ty;
@@ -1023,14 +1029,31 @@ public final class ScriptRunner {
 		return result;
 	}
 
+	/**
+	 * The {@link SceneGraph#SIZE} the roof visibility array was built for.
+	 *
+	 * <p>9Lite made the scene size dynamic ({@code SceneGraph.SIZE = chunks * 8}),
+	 * but this array was allocated once, on the first map build, and never again.
+	 * Moving between areas of different scene sizes then overran it:
+	 * teleporting off Tutorial Island into the mainland threw
+	 * {@code ArrayIndexOutOfBoundsException: Index 104 out of bounds for length 104}
+	 * from the assignment below, because the array was still the 104 of the island
+	 * while {@code SIZE} had become 168 for the 21-chunk mainland scene. Tracking
+	 * the size it was allocated with, and rebuilding when the scene changes, is
+	 * the smallest fix: the array is only a per-tile flag grid and is refilled
+	 * immediately after.</p>
+	 */
+	private static int roofVisibilitySize = -1;
+
 	@OriginalMember(owner = "client!cn", name = "a", descriptor = "(BB)V")
 	public static void fillRoofVisibility(@OriginalArg(0) byte value) {
-		if (roofVisibility == null) {
-			roofVisibility = new byte[4][104][104];
+		if (roofVisibility == null || roofVisibilitySize != SceneGraph.SIZE) {
+			roofVisibility = new byte[4][SceneGraph.SIZE][SceneGraph.SIZE];
+			roofVisibilitySize = SceneGraph.SIZE;
 		}
 		for (@Pc(20) int plane = 0; plane < 4; plane++) {
-			for (@Pc(25) int x = 0; x < 104; x++) {
-				for (@Pc(32) int y = 0; y < 104; y++) {
+			for (@Pc(25) int x = 0; x < SceneGraph.SIZE; x++) {
+				for (@Pc(32) int y = 0; y < SceneGraph.SIZE; y++) {
 					roofVisibility[plane][x][y] = value;
 				}
 			}
@@ -1049,8 +1072,8 @@ public final class ScriptRunner {
 	@OriginalMember(owner = "client!ke", name = "f", descriptor = "(B)V")
 	public static void buildAllRoofVisibilityGroups() {
 		@Pc(7) int groupId = 0;
-		for (@Pc(23) int x = 0; x < 104; x++) {
-			for (@Pc(30) int y = 0; y < 104; y++) {
+		for (@Pc(23) int x = 0; x < SceneGraph.SIZE; x++) {
+			for (@Pc(30) int y = 0; y < SceneGraph.SIZE; y++) {
 				if (floodFillRoofVisibilityGroup(true, x, y, SceneGraph.tiles, groupId)) {
 					groupId++;
 				}
@@ -1183,7 +1206,7 @@ public final class ScriptRunner {
 						roofVisibility[plane][tileX - 1][tileY] = fillValue;
 					}
 					tileY++;
-					if (tileY < 104) {
+					if (tileY < SceneGraph.SIZE) {
 						if (tileX - 1 >= 0 && fillValue != roofVisibility[plane][tileX - 1][tileY] && (SceneGraph.renderFlags[plane][tileX][tileY] & API.TILE_FLAG_UNDER_ROOF) == 0 && (SceneGraph.renderFlags[plane][tileX - 1][tileY - 1] & API.TILE_FLAG_UNDER_ROOF) == 0) {
 							PathFinder.queueX[queueTail] = 0x52000000 | 0x120000 | tileX - 1;
 							PathFinder.queueY[queueTail] = tileY | 0x130000;
@@ -1196,7 +1219,7 @@ public final class ScriptRunner {
 							queueTail = queueTail + 1 & 0xFFF;
 							roofVisibility[plane][tileX][tileY] = fillValue;
 						}
-						if (tileX + 1 < 104 && roofVisibility[plane][tileX + 1][tileY] != fillValue && (SceneGraph.renderFlags[plane][tileX][tileY] & API.TILE_FLAG_UNDER_ROOF) == 0 && (SceneGraph.renderFlags[plane][tileX + 1][tileY - 1] & API.TILE_FLAG_UNDER_ROOF) == 0) {
+						if (tileX + 1 < SceneGraph.SIZE && roofVisibility[plane][tileX + 1][tileY] != fillValue && (SceneGraph.renderFlags[plane][tileX][tileY] & API.TILE_FLAG_UNDER_ROOF) == 0 && (SceneGraph.renderFlags[plane][tileX + 1][tileY - 1] & API.TILE_FLAG_UNDER_ROOF) == 0) {
 							PathFinder.queueX[queueTail] = 0x92000000 | 0x520000 | tileX + 1;
 							PathFinder.queueY[queueTail] = tileY | 0x530000;
 							roofVisibility[plane][tileX + 1][tileY] = fillValue;
@@ -1204,7 +1227,7 @@ public final class ScriptRunner {
 						}
 					}
 					tileY--;
-					if (tileX + 1 < 104 && fillValue != roofVisibility[plane][tileX + 1][tileY]) {
+					if (tileX + 1 < SceneGraph.SIZE && fillValue != roofVisibility[plane][tileX + 1][tileY]) {
 						PathFinder.queueX[queueTail] = tileX + 1 | 0x920000 | 0x53000000;
 						PathFinder.queueY[queueTail] = tileY | 0x930000;
 						roofVisibility[plane][tileX + 1][tileY] = fillValue;
@@ -1224,7 +1247,7 @@ public final class ScriptRunner {
 							queueTail = queueTail + 1 & 0xFFF;
 							roofVisibility[plane][tileX][tileY] = fillValue;
 						}
-						if (tileX + 1 < 104 && roofVisibility[plane][tileX + 1][tileY] != fillValue && (SceneGraph.renderFlags[plane][tileX][tileY] & API.TILE_FLAG_UNDER_ROOF) == 0 && (SceneGraph.renderFlags[plane][tileX + 1][tileY + 1] & API.TILE_FLAG_UNDER_ROOF) == 0) {
+						if (tileX + 1 < SceneGraph.SIZE && roofVisibility[plane][tileX + 1][tileY] != fillValue && (SceneGraph.renderFlags[plane][tileX][tileY] & API.TILE_FLAG_UNDER_ROOF) == 0 && (SceneGraph.renderFlags[plane][tileX + 1][tileY + 1] & API.TILE_FLAG_UNDER_ROOF) == 0) {
 							PathFinder.queueX[queueTail] = tileX + 1 | 0xD2000000 | 0x920000;
 							PathFinder.queueY[queueTail] = tileY | 0x930000;
 							roofVisibility[plane][tileX + 1][tileY] = fillValue;
@@ -1358,11 +1381,11 @@ public final class ScriptRunner {
 		API.EnsureRoofVisibilityBuffers();
 		boolean roofVisibilityActive = API.IsRoofVisibilityActive();
 		@Pc(27) byte staleValue = (byte) (renderCycle - 4 & 0xFF);
-		@Pc(31) int column = renderCycle % 104;
+		@Pc(31) int column = renderCycle % SceneGraph.SIZE;
 		@Pc(33) int i;
 		@Pc(40) int cameraTileY;
 		for (i = 0; i < 4; i++) {
-			for (cameraTileY = 0; cameraTileY < 104; cameraTileY++) {
+			for (cameraTileY = 0; cameraTileY < SceneGraph.SIZE; cameraTileY++) {
 				roofVisibility[i][column][cameraTileY] = staleValue;
 			}
 		}
@@ -4669,7 +4692,7 @@ public final class ScriptRunner {
 													}
 													if (opcode == 5301) {
 														if (GameShell.fullScreenFrame != null) {
-															DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+															DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 														}
 														continue;
 													}
@@ -4716,7 +4739,10 @@ public final class ScriptRunner {
 														continue;
 													}
 													if (opcode == 5308) {
-														intStack[isp++] = Preferences.favoriteWorlds;
+														// 9Lite: op 5308 is "get window mode", and this read a world
+														// preference instead, so the display-mode button started from the
+														// wrong state and could ask for HD on a client set to SD.
+														intStack[isp++] = Preferences.windowMode;
 														continue;
 													}
 													if (opcode == 5309) {
@@ -4785,7 +4811,7 @@ public final class ScriptRunner {
 													}
 													if (opcode == 5411) {
 														if (GameShell.fullScreenFrame != null) {
-															DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+															DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 														}
 														if (GameShell.frame == null) {
 															openUrl(buildSettingsUrl(), false);
@@ -4812,7 +4838,7 @@ public final class ScriptRunner {
 													}
 													if (opcode == 5421) {
 														if (GameShell.fullScreenFrame != null) {
-															DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+															DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 														}
 														isp--;
 														boolValue = intStack[isp] == 1;

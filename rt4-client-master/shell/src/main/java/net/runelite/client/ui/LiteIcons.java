@@ -54,6 +54,11 @@ public final class LiteIcons {
 	/** RuneLite's XP tracker overall icon (skill_icons/overall.png): a bar chart, not game art. */
 	public static final BufferedImage SKILLS = resource("/skill_icons/overall.png", LiteIcons::skills);
 	public static final BufferedImage PLUGIN = plug();
+	/** The magnifier in the plugin list's search box. */
+	public static final BufferedImage SEARCH = search();
+	/** RuneLite's plugin switch: green with the knob right when on, grey with it left when off. */
+	public static final BufferedImage TOGGLE_ON = toggle(true);
+	public static final BufferedImage TOGGLE_OFF = toggle(false);
 
 	private static final Color BACKGROUND = new Color(30, 30, 30);
 	private static final Color ACCENT = new Color(255, 187, 0);
@@ -109,6 +114,14 @@ public final class LiteIcons {
 				return key();
 			case "xptracker":
 				return skills();
+			case "questlist":
+				return questList();
+			case "drops":
+				return drops();
+			case "shop":
+				return shop();
+			case "commands":
+				return commands();
 			default:
 				return PLUGIN;
 		}
@@ -399,6 +412,118 @@ public final class LiteIcons {
 		// The eye.
 		graphics.setColor(new Color(230, 250, 255));
 		graphics.fillOval(3, 6, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A bone and a coin: the drop lookup. */
+	private static BufferedImage drops() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The coin, behind the bone.
+		graphics.setColor(new Color(120, 90, 20));
+		graphics.fillOval(8, 7, 7, 7);
+		graphics.setColor(new Color(255, 200, 60));
+		graphics.fillOval(8, 7, 6, 6);
+		graphics.setColor(new Color(120, 90, 20));
+		graphics.drawOval(8, 7, 6, 6);
+		// The bone, across it.
+		graphics.setColor(new Color(235, 235, 220));
+		graphics.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(3, 4, 9, 13);
+		graphics.fillOval(1, 2, 4, 4);
+		graphics.fillOval(7, 11, 4, 4);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A steel magnifier: the search box. */
+	private static BufferedImage search() {
+		BufferedImage image = new BufferedImage(12, 12, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = begin(image);
+		graphics.setColor(METAL_DARK);
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawOval(1, 1, 7, 7);
+		graphics.drawLine(8, 8, 10, 10);
+		graphics.dispose();
+		return image;
+	}
+
+	/**
+	 * RuneLite's plugin switch (its switcher_on.png, drawn here rather than
+	 * copied): a rounded track with a round knob, green with the knob on the
+	 * right when on, grey with it on the left when off.
+	 */
+	private static BufferedImage toggle(boolean on) {
+		BufferedImage image = new BufferedImage(26, 13, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D graphics = begin(image);
+		graphics.setColor(on ? new Color(0, 153, 0) : new Color(84, 84, 84));
+		graphics.fillRoundRect(0, 1, 26, 11, 11, 11);
+		graphics.setColor(on ? new Color(0, 112, 0) : new Color(56, 56, 56));
+		graphics.drawRoundRect(0, 1, 25, 10, 11, 11);
+		graphics.setColor(new Color(238, 238, 238));
+		graphics.fillOval(on ? 14 : 2, 2, 10, 9);
+		graphics.setColor(new Color(150, 150, 150));
+		graphics.drawOval(on ? 14 : 2, 2, 10, 9);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A dark terminal with a green prompt: the commands panel. */
+	private static BufferedImage commands() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(24, 26, 24));
+		graphics.fillRoundRect(0, 2, 16, 12, 3, 3);
+		graphics.setColor(new Color(90, 96, 104));
+		graphics.drawRoundRect(0, 2, 15, 11, 3, 3);
+		// The prompt: a chevron and the cursor.
+		graphics.setColor(new Color(120, 220, 120));
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(4, 6, 6, 8);
+		graphics.drawLine(6, 8, 4, 10);
+		graphics.fillRect(8, 9, 5, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A coin purse with a coin at its mouth: the shops. */
+	private static BufferedImage shop() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The purse, and the tie at its neck.
+		graphics.setColor(new Color(126, 88, 54));
+		graphics.fillRoundRect(3, 6, 10, 9, 6, 6);
+		graphics.setColor(new Color(72, 48, 28));
+		graphics.drawRoundRect(3, 6, 10, 9, 6, 6);
+		graphics.setColor(new Color(52, 34, 20));
+		graphics.fillRect(5, 5, 6, 2);
+		// The coin, held out of the top.
+		graphics.setColor(new Color(120, 90, 20));
+		graphics.fillOval(6, 0, 8, 8);
+		graphics.setColor(new Color(255, 200, 60));
+		graphics.fillOval(6, 0, 7, 7);
+		graphics.setColor(new Color(120, 90, 20));
+		graphics.drawOval(6, 0, 7, 7);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A rolled parchment with two lines of writing: the quest list. */
+	private static BufferedImage questList() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(214, 196, 148));
+		graphics.fillRoundRect(3, 2, 10, 12, 3, 3);
+		graphics.setColor(new Color(140, 118, 72));
+		graphics.drawRoundRect(3, 2, 10, 12, 3, 3);
+		// The writing, and the seal at the foot of the scroll.
+		graphics.setColor(new Color(90, 70, 40));
+		graphics.drawLine(5, 6, 11, 6);
+		graphics.drawLine(5, 8, 11, 8);
+		graphics.drawLine(5, 10, 9, 10);
+		graphics.setColor(new Color(200, 40, 40));
+		graphics.fillOval(9, 10, 3, 3);
 		graphics.dispose();
 		return image;
 	}

@@ -220,6 +220,40 @@ public class MiniMenu {
 	 */
 	public static final int LITE_TILE_MARK = 1600;
 
+	/**
+	 * 9Lite: an inventory entry the inventory tags plugin adds ("Tag item" /
+	 * "Remove tag"). The client dispatches nothing for it; the plugin reads the
+	 * click, the same way the tile mark entry works.
+	 */
+	public static final int LITE_INVENTORY_TAG = 1601;
+
+	/*
+	 * 9Lite: where the inventory component under the pointer was drawn, in canvas
+	 * pixels, and which slot the pointer is in.
+	 *
+	 * The client hit-tests inventory slots from the component-local pointer position
+	 * alone (see addComponentEntries below: the slot grid is derived from
+	 * component.invMarginX/Y and the per-slot invOffsetX/Y), so nothing anywhere
+	 * records where the grid sits on screen. Shell overlays need exactly that - a tag
+	 * drawn over slot 5 has to know slot 5's pixels - and the only place the absolute
+	 * origin is known is the caller that subtracts it to build the local position
+	 * (Cs1ScriptRunner), which writes it here before calling in.
+	 */
+	public static int inventoryComponentX;
+	public static int inventoryComponentY;
+	/** Slot under the pointer, or -1 when the pointer is over the component only. */
+	public static int inventoryHoverSlot = -1;
+	/**
+	 * The id of the inventory component the pointer was last inside, or -1.
+	 *
+	 * <p>Unlike {@code InterfaceList.mouseOverInventoryInterface}, which the
+	 * interface cycle clears, this keeps the last hit so a painter running after
+	 * the frame can still tell which inventory was hovered. It says where the
+	 * pointer was, not where it is: a caller checks the slot rectangle against the
+	 * pointer before trusting it.</p>
+	 */
+	public static int inventoryHoverComponentId = -1;
+
 
 	@OriginalMember(owner = "client!va", name = "a", descriptor = "(IZILclient!be;)V")
 	public static void addComponentEntries(@OriginalArg(0) int mouseY, @OriginalArg(2) int mouseX, @OriginalArg(3) Component component) {
@@ -260,6 +294,8 @@ public class MiniMenu {
 					if (mouseX >= slotX && slotY <= mouseY && slotX + 32 > mouseX && slotY + 32 > mouseY) {
 						InterfaceList.mouseOverInventoryInterface = component;
 						clickedInventoryIndex = slotIndex;
+						inventoryHoverSlot = slotIndex;
+						inventoryHoverComponentId = component.id;
 						if (component.objTypes[slotIndex] > 0) {
 							@Pc(267) ServerActiveProperties serverProps = InterfaceList.getServerActiveProperties(component);
 							@Pc(276) ObjType objType = ObjTypeList.get(component.objTypes[slotIndex] - 1);
@@ -480,6 +516,10 @@ public class MiniMenu {
 		if (actionCode >= 2000) {
 			actionCode -= 2000;
 		}
+		if (actionCode != WALK_HERE) {
+			// 9Lite: any other click gives up a far walk.
+			FarWalk.cancel();
+		}
 		@Pc(31) long key = keys[actionIndex];
 		@Pc(36) int keyInt = (int) keys[actionIndex];
 		@Pc(43) Player player;
@@ -640,6 +680,9 @@ public class MiniMenu {
 			} else if (keyInt == 1) {
 				if (LoginManager.staffModLevel > 0 && Keyboard.pressedKeys[Keyboard.KEY_CTRL] && Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) {
 					Cheat.teleport(Camera.originX + menuArg1, Camera.originY + menuArg2, Player.plane);
+				} else if (FarWalk.onWalkClick(menuArg1, menuArg2)) {
+					// 9Lite: past the server's one-hop range, and FarWalk is walking
+					// there a leg at a time. It has already sent the first leg.
 				} else if (PathFinder.findPath(PlayerList.self.movementQueueY[0], 0, 0, true, 0, menuArg1, 0, 0, 1, menuArg2, PlayerList.self.movementQueueX[0])) {
 					if (API.IsRoofVisibilityActive()) {
 						API.SetDestinationRoofTarget(menuArg1, menuArg2);
@@ -1605,6 +1648,12 @@ public class MiniMenu {
 		}
 	}
 
+	/** The destination the last auto-walk was issued for, and where from. */
+	private static int autoWalkTileX = -1;
+	private static int autoWalkTileY = -1;
+	private static int autoWalkFromX = -1;
+	private static int autoWalkFromY = -1;
+
 	@OriginalMember(owner = "client!il", name = "a", descriptor = "(III)V")
 	public static void setWalkDestination(@OriginalArg(0) int plane, @OriginalArg(1) int tileX, @OriginalArg(2) int tileY) {
 		walkPending = true;
@@ -1613,6 +1662,28 @@ public class MiniMenu {
 		walkDestTileY = tileY;
 		clickTileX = -1;
 		clickTileY = -1;
+		// 9Lite: nothing consumed walkPending - SceneGraph only drew the
+		// destination flag and cleared it at the end of the frame - so a minimap
+		// click, a "Walk here" menu action and the WASD keys stored a tile and the
+		// player never moved. Walk it here, the way a ground click does (moveType
+		// 0, closest reachable tile when the target cannot be reached).
+		// The same destination is only asked for again once the player has moved,
+		// so a held key or a click on a blocked tile cannot flood the server.
+		if (PlayerList.self == null || plane != Player.plane || client.gameState != 30) {
+			return;
+		}
+		int selfX = PlayerList.self.movementQueueX[0];
+		int selfY = PlayerList.self.movementQueueY[0];
+		if (tileX == autoWalkTileX && tileY == autoWalkTileY && selfX == autoWalkFromX && selfY == autoWalkFromY) {
+			return;
+		}
+		autoWalkTileX = tileX;
+		autoWalkTileY = tileY;
+		autoWalkFromX = selfX;
+		autoWalkFromY = selfY;
+		if (!FarWalk.onWalkClick(tileX, tileY)) {
+			PathFinder.findPath(selfY, 0, 0, true, 0, tileX, 0, 0, 0, tileY, selfX);
+		}
 	}
 
 	@OriginalMember(owner = "client!wi", name = "c", descriptor = "(II)Z")

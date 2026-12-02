@@ -29,6 +29,7 @@ import rt4.Camera;
 public final class OverlayLayer {
 	private final Set<OverlayPainter> painters = new CopyOnWriteArraySet<>();
 	private final Set<MinimapPainter> minimapPainters = new CopyOnWriteArraySet<>();
+
 	private final Set<OverlayPainter> failed = new CopyOnWriteArraySet<>();
 	private final OverlayGraphics graphics = new OverlayGraphics();
 	/**
@@ -87,6 +88,8 @@ public final class OverlayLayer {
 	public void addMinimapPainter(MinimapPainter painter) {
 		minimapPainters.add(painter);
 	}
+
+
 
 	public void removeMinimapPainter(MinimapPainter painter) {
 		minimapPainters.remove(painter);

@@ -180,7 +180,7 @@ class ConfigData
 				OutputStreamWriter writer = new OutputStreamWriter(out, StandardCharsets.UTF_8))
 			{
 				channel.lock();
-				tempProps.store(writer, "RuneLite configuration");
+				tempProps.store(writer, "9Lite configuration");
 				writer.flush();
 				channel.force(true);
 			}

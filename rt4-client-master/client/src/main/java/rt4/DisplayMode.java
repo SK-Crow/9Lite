@@ -51,13 +51,25 @@ public final class DisplayMode {
 		if (GameShell.canvas == null || client.gameState != 30 || InterfaceList.gameViewportComponent == null) {
 			return;
 		}
+		// HD already draws on a canvas that fills the window, straight through GL: there
+		// is no fixed 765x503 frame to grow and no software frame buffer to size, so the
+		// switch has nothing to do. Replacing the canvas here was worse than useless -
+		// the live GL context kept drawing into the destroyed surface, so the window
+		// froze on the last frame it had (the login screen) the moment the player entered
+		// the world, while the game carried on behind it. The flag is left unapplied so
+		// the switch still happens if the renderer is turned off later in the session.
+		if (GlRenderer.enabled) {
+			return;
+		}
 		resizableSdApplied = want;
 		resizableSD = want;
-		if (want) {
-			setWindowMode(true, 0, GameShell.frameWidth, GameShell.frameHeight);
-		} else {
-			setWindowMode(true, 0, -1, -1);
-		}
+		// Straight to the five-argument switch with useHD = false. The three-argument
+		// overload decides "is this an HD switch?" from getWindowMode(), which already
+		// reports 2 while resizable SD is on, so it took the jump for an HD start and
+		// created a GL context for a plain SD resize - the JOGL crash under Xvfb, and
+		// pointless work on a real GPU too. The current mode is passed as 0 so the
+		// GL-context branch below is skipped as well.
+		setWindowMode(true, 0, false, 0, GameShell.frameWidth, GameShell.frameHeight);
 	}
 
 	@OriginalMember(owner = "client!c", name = "a", descriptor = "(Ljava/awt/Frame;ZLsignlink!ll;)V")
@@ -125,7 +137,8 @@ public final class DisplayMode {
 		 * to fall back to Standard Mode.
  		 */
 		if (newMode == 3 && GameShell.fullScreenFrame == null) {
-			setWindowMode(true, Preferences.favoriteWorlds, true, currentMode, -1, -1);
+			// Falling back from fullscreen: the saved mode, but never 3 again.
+			setWindowMode(true, Preferences.windowMode == 3 ? 2 : Preferences.windowMode, true, currentMode, -1, -1);
 			return;
 		}
 		@Pc(85) Container container;
@@ -160,7 +173,15 @@ public final class DisplayMode {
 		 * with a new canvas for the fullscreen frame window. Else if no canvas is replaced then just makes
 		 * size adjustments to current canvas.
 		 */
-		if (replaceCanvas) {
+		// 9Lite: a canvas swap is only safe when the GL renderer is going to be started
+		// again on the new canvas (the HD start below) or does not exist at all (SD).
+		// Swapping it out from under a live context left the window showing a still frame
+		// for ever, so a plain SD-style switch while HD is running resizes in place.
+		boolean swapCanvas = replaceCanvas;
+		if (swapCanvas && GlRenderer.enabled && !useHD) {
+			swapCanvas = false;
+		}
+		if (swapCanvas) {
 			Keyboard.stop(GameShell.canvas);
 			Mouse.stop(GameShell.canvas);
 			if (client.mouseWheel != null) {
@@ -185,9 +206,34 @@ public final class DisplayMode {
 			}
 		}
 		/**
+		 * 9Lite: the resizable-SD switch keeps the mode at 0 on both sides, so neither the
+		 * block above (it needs newMode > 0) nor the "back to SD" block below (it needs
+		 * currentMode > 0) allocates the software raster - it kept the size it was created
+		 * with at startup (RT4's own 1024x768 frame) while the canvas grew to the window,
+		 * and everything past the raster's right edge was dropped: the black strip down
+		 * the right of the world after logging in. Allocate it for the canvas it now has.
+		 */
+		if (resizableSD && !GlRenderer.enabled && SoftwareRaster.frameBuffer != null
+			&& (SoftwareRaster.width != GameShell.canvasWidth || SoftwareRaster.height != GameShell.canvasHeight)) {
+			SoftwareRaster.frameBuffer = FrameBuffer.create(GameShell.canvasHeight, GameShell.canvasWidth, GameShell.canvas);
+			SoftwareRaster.clear();
+		}
+		/**
+		 * One line per window-mode switch, with the same numbers as GameShell's resize line,
+		 * because the switch changes them without going through updateCanvasSize and a log
+		 * that only showed the pre-switch state is how the raster/resize mismatch hid.
+		 */
+		System.out.println("Canvas: mode " + currentMode + " -> " + newMode + (resizableSD ? " (resizable SD)" : "")
+			+ ", canvas " + GameShell.canvasWidth + "x" + GameShell.canvasHeight + ", raster "
+			+ SoftwareRaster.width + "x" + SoftwareRaster.height + (GlRenderer.enabled ? ", HD" : ", SD"));
+		/**
 		 * newMode 0 is no mode, so this would be a reset of the canvas and glrenderer
 		 */
-		if (newMode == 0 && currentMode > 0) {
+		if (newMode == 0 && currentMode > 0 && GlRenderer.enabled) {
+			// Only a renderer that is actually running has a context to tear down.
+			// Resizable SD reports mode 2 through getWindowMode(), so this branch
+			// used to create a GL context for a plain SD canvas reset - a needless
+			// context on a real GPU and the JOGL/GLX SIGSEGV under Xvfb.
 			GlRenderer.createAndDestroyContext(GameShell.canvas);
 		}
 		/**
@@ -264,10 +310,14 @@ public final class DisplayMode {
 			LoginManager.clearLoginScreenSprites();
 		} else if (newMode == 0 && currentMode > 0) { // This is when client switches from any other mode to SD Mode
 			GameShell.thread.setPriority(1);
-			if(resizableSD)
-				SoftwareRaster.frameBuffer = FrameBuffer.create(GameShell.frameHeight, GameShell.frameWidth, GameShell.canvas);
-			else
-				SoftwareRaster.frameBuffer = FrameBuffer.create(503, 765, GameShell.canvas);
+			// 9Lite: every canvas resize runs this path with resizableSD on, so without the
+			// size check each sidebar toggle threw away and reallocated a full framebuffer
+			// (1249x779 is nearly 4 MB) for a buffer that already had the right size.
+			final int wantWidth = resizableSD ? GameShell.frameWidth : 765;
+			final int wantHeight = resizableSD ? GameShell.frameHeight : 503;
+			if (SoftwareRaster.frameBuffer == null || SoftwareRaster.width != wantWidth || SoftwareRaster.height != wantHeight) {
+				SoftwareRaster.frameBuffer = FrameBuffer.create(wantHeight, wantWidth, GameShell.canvas);
+			}
 			SoftwareModel.enableBucketSortMode();
 			ParticleSystem.quit();
 			((Js5GlTextureProvider) Rasteriser.textureProvider).setCapacity(20);

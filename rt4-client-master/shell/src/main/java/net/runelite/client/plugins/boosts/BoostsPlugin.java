@@ -36,6 +36,8 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.infobox.InfoBox;
+import net.runelite.client.plugins.infobox.InfoBoxManager;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
@@ -81,6 +83,10 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+	private final InfoBoxManager infoBoxManager;
+
+	/** The boxes this plugin owns, so a disable takes exactly them away. */
+	private final List<InfoBox> infoBoxes = new ArrayList<>();
 
 	/** The last boosted and base level seen for each skill, -1 until the first update. */
 	private final int[] boostedLevels = new int[Skill.values().length];
@@ -92,21 +98,89 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 	private int lastChangeDown = -1;
 	private int lastChangeUp = -1;
 
-	public BoostsPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
+	public BoostsPlugin(ConfigManager configManager, OverlayLayer overlayLayer, InfoBoxManager infoBoxManager) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
+		this.infoBoxManager = infoBoxManager;
 	}
 
 	@Override
 	public void startUp() {
 		reset();
 		overlayLayer.addPainter(this);
+		addInfoBoxes();
 	}
 
 	@Override
 	public void shutDown() {
 		overlayLayer.removePainter(this);
+		removeInfoBoxes();
 		reset();
+	}
+
+	/**
+	 * RuneLite's layout: one box per skill that can be boosted, plus the two
+	 * countdowns. Every box is added once and hides itself with render(), which
+	 * is how RuneLite's indicators work too - the box only shows while the skill
+	 * it belongs to is actually boosted.
+	 */
+	private void addInfoBoxes() {
+		infoBoxes.add(new StatChangeIndicator(true, this));
+		infoBoxes.add(new StatChangeIndicator(false, this));
+		final Set<Skill> skills = EnumSet.noneOf(Skill.class);
+		skills.addAll(BOOSTABLE_COMBAT_SKILLS);
+		skills.addAll(BOOSTABLE_NON_COMBAT_SKILLS);
+		for (Skill skill : skills) {
+			infoBoxes.add(new BoostIndicator(skill, this));
+		}
+		for (InfoBox infoBox : infoBoxes) {
+			infoBoxManager.addInfoBox(infoBox);
+		}
+		System.out.println("Boosts: " + infoBoxes.size() + " infoboxes registered");
+	}
+
+	private void removeInfoBoxes() {
+		for (InfoBox infoBox : infoBoxes) {
+			infoBoxManager.removeInfoBox(infoBox);
+		}
+		infoBoxes.clear();
+	}
+
+	BoostsConfig config() {
+		return configManager.getConfig(BoostsConfig.class);
+	}
+
+	/** Whether the Display boosts setting puts this skill in the panel and boxes. */
+	boolean showsSkill(Skill skill) {
+		return shows(skill, config().displayBoosts());
+	}
+
+	int boostedLevel(Skill skill) {
+		return boostedLevels[skill.ordinal()];
+	}
+
+	int baseLevel(Skill skill) {
+		return baseLevels[skill.ordinal()];
+	}
+
+	/**
+	 * Ticks left until the next decay, or -1 before the first one. RuneLite's
+	 * StatChangeIndicator counts down whatever the Next buff change setting says;
+	 * that setting only decides whether the panel spells the countdown out.
+	 */
+	int changeDownTicks() {
+		return changeTicks(lastChangeDown);
+	}
+
+	int changeUpTicks() {
+		return changeTicks(lastChangeUp);
+	}
+
+	private int changeTicks(int lastChange) {
+		if (lastChange < 0) {
+			return -1;
+		}
+		return Math.max(0, CHANGE_TICKS - (tick - lastChange));
 	}
 
 	private void reset() {
@@ -122,7 +196,7 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 	@Subscribe
 	private void onStatChanged(StatChanged event) {
 		final Skill skill = event.getSkill();
-		if (skill == null || !shows(skill, configManager.getConfig(BoostsConfig.class).displayBoosts())) {
+		if (skill == null || !shows(skill, config().displayBoosts())) {
 			return;
 		}
 		final int index = skill.ordinal();
@@ -162,7 +236,10 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 		if (PlayerList.self == null) {
 			return;
 		}
-		final BoostsConfig config = configManager.getConfig(BoostsConfig.class);
+		final BoostsConfig config = config();
+		if (!config.displayPanel()) {
+			return;
+		}
 
 		final List<String[]> lines = new ArrayList<>();
 		final List<Color> colours = new ArrayList<>();

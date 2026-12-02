@@ -76,12 +76,134 @@ public class GlobalConfig {
 	public static boolean FOG_DISABLED = false;
 
 	/**
-	 * 9Lite: sets the draw distance in tiles. The far plane and the fog range are
-	 * derived from it, so this also has to refresh the fog that was already
-	 * uploaded to the driver.
+	 * 9Lite: how many 8-tile chunks the scene spans, per side. Vanilla is 13, the
+	 * 104 x 104 tiles a 2009scape server streams entities for. Larger values make
+	 * the client read the extra chunks around that central area out of its own
+	 * cache and draw them too; server coordinates are shifted into the middle.
+	 * Odd numbers only, 13 or more. Nothing exists to draw past the central area
+	 * on a dynamic (instanced) map, so those always stay 13.
+	 */
+	public static int SCENE_CHUNKS = 13;
+
+	/** The scene width and length in tiles. */
+	public static int sceneTiles() {
+		return SCENE_CHUNKS * 8;
+	}
+
+	/** Tiles the scene extends past the server's 13 x 13 chunks, on every side. */
+	public static int sceneTileOffset() {
+		return (sceneTiles() - 104) / 2;
+	}
+
+	/**
+	 * 9Lite: true once a scene has been built in this session. The scene size
+	 * cannot change under a live scene - the terrain, the collision maps and the
+	 * tile offset are all built from it, and the entities are placed with the
+	 * offset that was in force - so a new value is held until the next login
+	 * instead of moving the ground under the player.
+	 */
+	private static boolean sceneChunksInUse;
+	/** The value waiting for the next login, 0 for none. */
+	private static int pendingSceneChunks = 0;
+	/**
+	 * 9Lite: the chunk count of the scene that is actually built, which can be
+	 * smaller than {@link #SCENE_CHUNKS} when the cache has no map data that far
+	 * out (see {@link SceneGraph#availableChunks}). 0 before the first scene.
+	 * The draw distance and the fog range follow it, so they are clamped to the
+	 * world that exists rather than to the world that was asked for.
+	 */
+	public static int sceneChunksBuilt = 0;
+
+	public static void setSceneChunks(int chunks) {
+		chunks = Math.max(13, chunks);
+		if ((chunks & 0x1) == 0) {
+			chunks++;
+		}
+		if (sceneChunksInUse && chunks != SCENE_CHUNKS) {
+			pendingSceneChunks = chunks;
+			System.out.println("GPU: scene " + SCENE_CHUNKS + " -> " + chunks + " chunks waits for the next login"
+				+ " (a live scene cannot be resized)");
+			return;
+		}
+		SCENE_CHUNKS = chunks;
+		pendingSceneChunks = 0;
+	}
+
+	/** Called when the client builds a scene, so the size above is in force. */
+	public static void useSceneChunks() {
+		sceneChunksInUse = true;
+	}
+
+	/** Called when a session ends; applies a size that was changed during it. */
+	public static void releaseSceneChunks() {
+		sceneChunksInUse = false;
+		if (pendingSceneChunks != 0) {
+			SCENE_CHUNKS = pendingSceneChunks;
+			pendingSceneChunks = 0;
+		}
+	}
+
+	/** The nearest draw distance the GPU plugin offers, in tiles. */
+	public static final int MIN_DRAW_DISTANCE = 25;
+
+	/** The draw distance before the scene's own limit is applied to it. */
+	private static int REQUESTED_DRAW_DISTANCE = 56;
+
+	/**
+	 * The farthest tile that exists in the loaded scene: the corner of the square
+	 * the scene is, {@code sceneTiles / 2 * sqrt(2)} rounded up. 74 tiles at 13
+	 * chunks, 119 at 21, 357 at 63. The far plane has nothing behind it, so this
+	 * is the last draw distance that changes anything on screen - the GPU plugin's
+	 * spinner stops here rather than offering numbers that draw the same picture.
+	 */
+	public static int maxDrawDistance() {
+		return maxDrawDistance(sceneChunksBuilt > 0 ? sceneChunksBuilt : SCENE_CHUNKS);
+	}
+
+	/**
+	 * The far corner of the scene size that is configured, ignoring what the cache
+	 * could actually fill. The GPU plugin's spinner uses this: the setting is a
+	 * request, and a spinner whose range followed the built scene would show - and
+	 * write back - the value the clamp imposed instead of the one the player chose.
+	 */
+	public static int configuredMaxDrawDistance() {
+		return maxDrawDistance(SCENE_CHUNKS);
+	}
+
+	private static int maxDrawDistance(int chunks) {
+		int half = chunks * 4;
+		int corner = (int) Math.ceil(half * Math.sqrt(2.0d));
+		return Math.max(MIN_DRAW_DISTANCE, corner);
+	}
+
+	/**
+	 * 9Lite: sets the draw distance in tiles, one tile per step. The far plane and
+	 * the fog range are derived from it, so this also has to refresh the fog that
+	 * was already uploaded to the driver. Clamped to the loaded scene: past its
+	 * corner there is nothing left to draw, and a request for more is not an
+	 * error, just the same picture.
 	 */
 	public static void setDrawDistance(int tiles) {
-		TILE_DISTANCE = Math.max(25, Math.min(90, tiles));
+		// The request is kept as it was made: the clamp is re-applied whenever the
+		// scene that is actually built changes size (a smaller scene where the
+		// cache has no map data), so a value clamped by a 13 chunk scene comes back
+		// to 93 when a 21 chunk scene is built again instead of staying at 74.
+		REQUESTED_DRAW_DISTANCE = Math.max(MIN_DRAW_DISTANCE, tiles);
+		applyDrawDistance();
+	}
+
+	/** The draw distance the player asked for, before the scene's own limit. */
+	public static int requestedDrawDistance() {
+		return REQUESTED_DRAW_DISTANCE;
+	}
+
+	/** Re-clamps the draw distance to the scene that is in use now. */
+	public static void refreshDrawDistance() {
+		applyDrawDistance();
+	}
+
+	private static void applyDrawDistance() {
+		TILE_DISTANCE = Math.max(MIN_DRAW_DISTANCE, Math.min(maxDrawDistance(), REQUESTED_DRAW_DISTANCE));
 		VIEW_DISTANCE = TILE_DISTANCE * 128;
 		VIEW_FADE_DISTANCE = ((float) TILE_DISTANCE / 28.0f) * 256.0f;
 	}
@@ -91,9 +213,19 @@ public class GlobalConfig {
 		if (!GlRenderer.enabled) {
 			return 25;
 		}
-		return EXTENDED_SCENE ? Math.max(SCENE_RADIUS, TILE_DISTANCE) : TILE_DISTANCE;
+		int radius = EXTENDED_SCENE ? Math.max(SCENE_RADIUS, TILE_DISTANCE) : TILE_DISTANCE;
+		// The whole loaded scene has to sit inside the visibility grid, or the
+		// extra chunks the cache gave us are culled before they ever draw.
+		return Math.max(radius, sceneTiles() / 2 + 1);
 	}
 	//endregion
+
+	/**
+	 * 9Lite: walk to a clicked tile that is farther than the server takes in one
+	 * go, by re-issuing the walk as the player gets there. See
+	 * {@link FarWalk}. Set from the GPU plugin's "Walk to far tiles".
+	 */
+	public static boolean WALK_TO_FAR_TILES = true;
 
 	public static boolean USE_SHIFT_CLICK = true;
 	public static boolean USE_TWEENING = true;

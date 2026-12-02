@@ -132,7 +132,7 @@ public class Protocol {
 			int coords = inboundBuffer.g1();
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int tileY = (coords & 0x7) + SceneGraph.currentChunkY;
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				ChangeLocRequest.push(Player.plane, tileY, rotation, tileX, -1, -1, layer, shape, 0);
 			}
 		} else if (opcode == ServerProt.OBJ_REVEAL) {
@@ -141,7 +141,7 @@ public class Protocol {
 			int tileY = (coords & 0x7) + SceneGraph.currentChunkY;
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int amount = inboundBuffer.g2add();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				@Pc(122) ObjStack obj = new ObjStack();
 				obj.amount = amount;
 				obj.type = objId;
@@ -168,7 +168,7 @@ public class Protocol {
 				startAngle = -1;
 			}
 			int arc = inboundBuffer.g1();
-			if (srcX >= 0 && srcY >= 0 && srcX < 208 && srcY < 208 && dstX >= 0 && dstY >= 0 && dstX < 208 && dstY < 208 && spotAnimId != 65535) {
+			if (srcX >= 0 && srcY >= 0 && srcX < 2 * SceneGraph.SIZE && srcY < 2 * SceneGraph.SIZE && dstX >= 0 && dstY >= 0 && dstX < 2 * SceneGraph.SIZE && dstY < 2 * SceneGraph.SIZE && spotAnimId != 65535) {
 				dstY *= 64;
 				dstX = dstX * 64;
 				srcY = srcY * 64;
@@ -184,7 +184,7 @@ public class Protocol {
 			int spotAnimId = inboundBuffer.g2();
 			int height = inboundBuffer.g1();
 			int delay = inboundBuffer.g2();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				tileX = tileX * 128 + 64;
 				tileY = tileY * 128 + 64;
 				@Pc(427) SpotAnim spotAnim = new SpotAnim(spotAnimId, Player.plane, tileX, tileY, SceneGraph.getTileHeight(Player.plane, tileX, tileY) - height, delay, client.loop);
@@ -199,7 +199,7 @@ public class Protocol {
 			int tileX = SceneGraph.currentChunkX + (coords >> 4 & 0x7);
 			int tileY = (coords & 0x7) + SceneGraph.currentChunkY;
 			int locId = inboundBuffer.g2add();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				ChangeLocRequest.push(Player.plane, tileY, rotation, tileX, -1, locId, layer, shape, 0);
 			}
 		} else if (opcode == ServerProt.LOC_ANIM) {
@@ -240,7 +240,7 @@ public class Protocol {
 			int objId = inboundBuffer.g2();
 			int oldAmount = inboundBuffer.g2();
 			int newAmount = inboundBuffer.g2();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				@Pc(710) LinkedList stack = SceneGraph.objStacks[Player.plane][tileX][tileY];
 				if (stack != null) {
 					for (@Pc(718) ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
@@ -260,7 +260,7 @@ public class Protocol {
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int amount = inboundBuffer.ig2();
 			int objId = inboundBuffer.ig2();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104 && PlayerList.selfId != ownerId) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE && PlayerList.selfId != ownerId) {
 				@Pc(812) ObjStack obj = new ObjStack();
 				obj.amount = amount;
 				obj.type = objId;
@@ -287,7 +287,7 @@ public class Protocol {
 			if (startAngle == 255) {
 				startAngle = -1;
 			}
-			if (srcX >= 0 && srcY >= 0 && srcX < 104 && srcY < 104 && dstX >= 0 && dstY >= 0 && dstX < 104 && dstY < 104 && spotAnimId != 65535) {
+			if (srcX >= 0 && srcY >= 0 && srcX < SceneGraph.SIZE && srcY < SceneGraph.SIZE && dstX >= 0 && dstY >= 0 && dstX < SceneGraph.SIZE && dstY < SceneGraph.SIZE && spotAnimId != 65535) {
 				dstY = dstY * 128 + 64;
 				srcY = srcY * 128 + 64;
 				srcX = srcX * 128 + 64;
@@ -314,7 +314,7 @@ public class Protocol {
 			if (startAngle == 255) {
 				startAngle = -1;
 			}
-			if (srcX >= 0 && srcY >= 0 && srcX < 208 && srcY < 208 && dstX >= 0 && dstY >= 0 && dstX < 208 && dstY < 208 && spotAnimId != 65535) {
+			if (srcX >= 0 && srcY >= 0 && srcX < 2 * SceneGraph.SIZE && srcY < 2 * SceneGraph.SIZE && dstX >= 0 && dstY >= 0 && dstX < 2 * SceneGraph.SIZE && dstY < 2 * SceneGraph.SIZE && spotAnimId != 65535) {
 				dstX = dstX * 64;
 				srcX *= 64;
 				dstY *= 64;
@@ -370,7 +370,7 @@ public class Protocol {
 			int radius = packed >> 4 & 0xF;
 			int delay = inboundBuffer.g1();
 			int loops = packed & 0x7;
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				int range = radius + 1;
 				if (PlayerList.self.movementQueueX[0] >= tileX - range && range + tileX >= PlayerList.self.movementQueueX[0] && PlayerList.self.movementQueueY[0] >= tileY - range && PlayerList.self.movementQueueY[0] <= range + tileY && Preferences.ambientSoundsVolume != 0 && loops > 0 && SoundPlayer.size < 50 && soundId != -1) {
 					SoundPlayer.ids[SoundPlayer.size] = soundId;
@@ -386,7 +386,7 @@ public class Protocol {
 			int tileY = SceneGraph.currentChunkY + (coords & 0x7);
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int objId = inboundBuffer.g2();
-			if (tileX >= 0 && tileY >= 0 && tileX < 104 && tileY < 104) {
+			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				@Pc(1565) LinkedList stack = SceneGraph.objStacks[Player.plane][tileX][tileY];
 				if (stack != null) {
 					for (@Pc(1572) ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
@@ -428,35 +428,67 @@ public class Protocol {
 		if (!SceneGraph.dynamicMapRegion) {
 			var1 = inboundBuffer.g2add();
 			var2 = (length - inboundBuffer.offset) / 16;
-			LoginManager.regionsXteaKeys = new int[var2][4];
+			// The server only sends keys for the regions around the player (its
+			// 13 x 13 chunks). An extended scene asks the cache for more regions,
+			// which are unencrypted in the 2009scape cache, so they get a zero key.
+			@Pc(430) int[][] serverKeys = new int[var2][4];
 			for (var3 = 0; var3 < var2; var3++) {
 				for (var4 = 0; var4 < 4; var4++) {
-					LoginManager.regionsXteaKeys[var3][var4] = inboundBuffer.mg4();
+					serverKeys[var3][var4] = inboundBuffer.mg4();
 				}
 			}
+			@Pc(431) int serverKeyCount = var2;
 			var3 = inboundBuffer.g1sub();
 			var4 = inboundBuffer.g2();
 			var5 = inboundBuffer.g2add();
 			var6 = inboundBuffer.g2add();
-			LoginManager.regionBitPacked = new int[var2];
-			LoginManager.mapFilesBuffer = new byte[var2][];
+			// 9Lite: radius around the player, in chunks, of the regions this scene needs.
+			// It is taken from the scene size the client is configured to build, not from
+			// the fields of the scene that is currently up: on the first world scene those
+			// still hold the login screen's scene, which the cache clamps to the vanilla 13
+			// chunks (inset 0), so the list covered only the server's own 104 tiles and the
+			// rest of the extended scene was built with no terrain at all - the strip you
+			// walked into going north or east, while south and west, inside the server's
+			// area, still worked. Regions the cache has no group for come back as -1 and
+			// are skipped, so asking for more than exists stays safe.
+			@Pc(432) int radius = 6 + SceneGraph.chunkInset(GlobalConfig.SCENE_CHUNKS);
+			@Pc(433) int minRegionX = (var4 - radius) / 8;
+			@Pc(434) int maxRegionX = (var4 + radius) / 8;
+			@Pc(435) int minRegionY = (var5 - radius) / 8;
+			@Pc(436) int maxRegionY = (var5 + radius) / 8;
+			@Pc(437) int regionCount = (maxRegionX - minRegionX + 1) * (maxRegionY - minRegionY + 1);
+			@Pc(438) int serverMinX = (var4 - 6) / 8;
+			@Pc(439) int serverMinY = (var5 - 6) / 8;
+			@Pc(440) int serverSpanY = (var5 + 6) / 8 - serverMinY + 1;
+			LoginManager.regionsXteaKeys = new int[regionCount][4];
+			LoginManager.regionBitPacked = new int[regionCount];
+			LoginManager.mapFilesBuffer = new byte[regionCount][];
 			LoginManager.npcSpawnsFilesBuffer = null;
-			LoginManager.underWaterMapFileIds = new int[var2];
-			LoginManager.locationMapFilesBuffer = new byte[var2][];
-			LoginManager.underWaterLocationsMapFilesBuffer = new byte[var2][];
+			LoginManager.underWaterMapFileIds = new int[regionCount];
+			LoginManager.locationMapFilesBuffer = new byte[regionCount][];
+			LoginManager.underWaterLocationsMapFilesBuffer = new byte[regionCount][];
 			LoginManager.npcSpawnsFileIds = null;
-			LoginManager.mapFileIds = new int[var2];
-			LoginManager.underWaterMapFilesBuffer = new byte[var2][];
-			LoginManager.locationsMapFileIds = new int[var2];
-			LoginManager.underWaterLocationsMapFileIds = new int[var2];
+			LoginManager.mapFileIds = new int[regionCount];
+			LoginManager.underWaterMapFilesBuffer = new byte[regionCount][];
+			LoginManager.locationsMapFileIds = new int[regionCount];
+			LoginManager.underWaterLocationsMapFileIds = new int[regionCount];
 			var2 = 0;
 			@Pc(100) boolean isBlacklisted = (var4 / 8 == 48 || var4 / 8 == 49) && var5 / 8 == 48;
 			if (var4 / 8 == 48 && var5 / 8 == 148) {
 				isBlacklisted = true;
 			}
-			for (var7 = (var4 - 6) / 8; var7 <= (var4 + 6) / 8; var7++) {
-				for (var8 = (var5 - 6) / 8; var8 <= (var5 + 6) / 8; var8++) {
+			for (var7 = minRegionX; var7 <= maxRegionX; var7++) {
+				for (var8 = minRegionY; var8 <= maxRegionY; var8++) {
 					var9 = (var7 << 8) + var8;
+					@Pc(441) int keyIndex = (var7 - serverMinX) * serverSpanY + (var8 - serverMinY);
+					if (keyIndex >= 0 && keyIndex < serverKeyCount) {
+						LoginManager.regionsXteaKeys[var2] = serverKeys[keyIndex];
+					} else {
+						@Pc(442) int[] regionKeys = RegionKeys.get(var9);
+						if (regionKeys != null) {
+							LoginManager.regionsXteaKeys[var2] = regionKeys;
+						}
+					}
 					if (isBlacklisted && (var8 == 49 || var8 == 149 || var8 == 147 || var7 == 50 || var7 == 49 && var8 == 47)) {
 						LoginManager.regionBitPacked[var2] = var9;
 						LoginManager.mapFileIds[var2] = -1;
@@ -796,8 +828,15 @@ public class Protocol {
 			if (hasExt == 1) {
 				extendedIds[extendedCount++] = 2047;
 			}
-			@Pc(181) int x = inboundBuffer.gBits(7);
-			PlayerList.self.teleport(x, hasExtended == 1, dir);
+			// 9Lite: the server's coordinates are local to the 13 x 13 chunks it built,
+			// which sit inset from the scene origin when the scene is larger. Every
+			// other self-position path (TELEPORT_LOCAL_PLAYER, the login tile in
+			// LoginManager.loadRegion) shifts by TILE_OFFSET; this one did not, so one
+			// server position correction left the player 32 tiles out of the scene on a
+			// 21-chunk scene, the world and the map disagreed and every click walked to
+			// the wrong world tile. Zero offset is unchanged.
+			@Pc(181) int x = inboundBuffer.gBits(7) + SceneGraph.TILE_OFFSET;
+			PlayerList.self.teleport(x, hasExtended == 1, dir + SceneGraph.TILE_OFFSET);
 		}
 	}
 
@@ -1113,8 +1152,10 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED) {
-			SceneGraph.currentChunkY = inboundBuffer.g1add();
-			SceneGraph.currentChunkX = inboundBuffer.g1sub();
+			// The server's chunk indices start at its own 13 x 13 grid; move them
+			// into the (possibly larger) scene.
+			SceneGraph.currentChunkY = inboundBuffer.g1add() + SceneGraph.CHUNK_OFFSET;
+			SceneGraph.currentChunkX = inboundBuffer.g1sub() + SceneGraph.CHUNK_OFFSET;
 			while (length > inboundBuffer.offset) {
 				opcode = inboundBuffer.g1();
 				readZonePacket();
@@ -1455,7 +1496,7 @@ public class Protocol {
 				int plane = target >> 28 & 0x3;
 				int posX = (target >> 14 & 0x3FFF) - Camera.originX;
 				int posY = (target & 0x3FFF) - Camera.originY;
-				if (posX >= 0 && posY >= 0 && posX < 104 && posY < 104) {
+				if (posX >= 0 && posY >= 0 && posX < SceneGraph.SIZE && posY < SceneGraph.SIZE) {
 					posY = posY * 128 + 64;
 					posX = posX * 128 + 64;
 					@Pc(2241) SpotAnim spotAnim = new SpotAnim(gfxId, plane, posX, posY, SceneGraph.getTileHeight(plane, posX, posY) - height, delay, client.loop);
@@ -1534,8 +1575,8 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.UPDATE_ZONE_FULL_FOLLOWS) {
-			SceneGraph.currentChunkX = inboundBuffer.g1();
-			SceneGraph.currentChunkY = inboundBuffer.g1neg();
+			SceneGraph.currentChunkX = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET;
+			SceneGraph.currentChunkY = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET;
 			for (int x = SceneGraph.currentChunkX; x < SceneGraph.currentChunkX + 8; x++) {
 				for (int y = SceneGraph.currentChunkY; y < SceneGraph.currentChunkY + 8; y++) {
 					if (SceneGraph.objStacks[Player.plane][x][y] != null) {
@@ -1577,9 +1618,9 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.TELEPORT_LOCAL_PLAYER) {
-			int pos1 = inboundBuffer.g1sub();
+			int pos1 = inboundBuffer.g1sub() + SceneGraph.TILE_OFFSET;
 			int flags = inboundBuffer.g1add();
-			int pos2 = inboundBuffer.g1();
+			int pos2 = inboundBuffer.g1() + SceneGraph.TILE_OFFSET;
 			Player.plane = flags >> 1;
 			PlayerList.self.teleport(pos1, (flags & 0x1) == 1, pos2);
 			opcode = -1;
@@ -2361,8 +2402,8 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS) {
-			SceneGraph.currentChunkX = inboundBuffer.g1neg();
-			SceneGraph.currentChunkY = inboundBuffer.g1();
+			SceneGraph.currentChunkX = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET;
+			SceneGraph.currentChunkY = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET;
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.MIDI_SONG) {
@@ -2734,7 +2775,12 @@ public class Protocol {
 		@Pc(1361) Component component;
 		if (InterfaceList.clickedInventoryComponent != null) {
 			InterfaceList.redraw(InterfaceList.clickedInventoryComponent);
-			if (InterfaceList.clickedInventoryComponentX + 5 < Mouse.lastMouseX || Mouse.lastMouseX < InterfaceList.clickedInventoryComponentX - 5 || InterfaceList.clickedInventoryComponentY + 5 < Mouse.lastMouseY || InterfaceList.clickedInventoryComponentY - 5 > Mouse.lastMouseY) {
+			// 9Lite: the drag only starts once the button has been held for the
+			// shell's drag delay, which is Anti Drag (0 leaves the 5 px test as it
+			// was). The click is measured where the vanilla drag started, so a quick
+			// click-and-release stays a click instead of dragging the item around.
+			if (InterfaceList.clickedInventoryComponentCycle >= Math.max(5, LiteHooks.dragDelay())
+				&& (InterfaceList.clickedInventoryComponentX + 5 < Mouse.lastMouseX || Mouse.lastMouseX < InterfaceList.clickedInventoryComponentX - 5 || InterfaceList.clickedInventoryComponentY + 5 < Mouse.lastMouseY || InterfaceList.clickedInventoryComponentY - 5 > Mouse.lastMouseY)) {
 				InterfaceList.draggingClickedInventoryObject = true;
 			}
 			InterfaceList.clickedInventoryComponentCycle++;
@@ -2871,7 +2917,18 @@ public class Protocol {
 												}
 												viewportWalkState = 0;
 											} else if (MiniMenu.clickTileX != -1 && MiniMenu.minimapWalkState == 0 && viewportWalkState == 0) {
-												@Pc(1871) boolean pathFound = PathFinder.findPath(PlayerList.self.movementQueueY[0], 0, 0, true, 0, MiniMenu.clickTileX, 0, 0, 0, MiniMenu.clickTileY, PlayerList.self.movementQueueX[0]);
+												System.out.println("Walk: player world " + (Camera.originX + (PlayerList.self.xFine >> 7))
+													+ "," + (Camera.originY + (PlayerList.self.yFine >> 7)) + " -> target world "
+													+ (Camera.originX + MiniMenu.clickTileX) + "," + (Camera.originY + MiniMenu.clickTileY)
+													+ " scene " + MiniMenu.clickTileX + "," + MiniMenu.clickTileY);
+												@Pc(1871) boolean pathFound;
+												if (FarWalk.onWalkClick(MiniMenu.clickTileX, MiniMenu.clickTileY)) {
+													// 9Lite: the click is farther than the server walks in one
+													// go; FarWalk has sent the first leg already.
+													pathFound = true;
+												} else {
+													pathFound = PathFinder.findPath(PlayerList.self.movementQueueY[0], 0, 0, true, 0, MiniMenu.clickTileX, 0, 0, 0, MiniMenu.clickTileY, PlayerList.self.movementQueueX[0]);
+												}
 												if (pathFound) {
 													Cross.y = Mouse.clickY;
 													Cross.milliseconds = 0;

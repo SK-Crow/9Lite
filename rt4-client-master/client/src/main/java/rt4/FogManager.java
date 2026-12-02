@@ -230,6 +230,9 @@ public final class FogManager {
 
 	@OriginalMember(owner = "client!i", name = "b", descriptor = "(IIIII)I")
 	public static int updateAtmosphere(@OriginalArg(0) int delta, @OriginalArg(1) int chunkZ, @OriginalArg(2) int brightness, @OriginalArg(3) int chunkX) {
+		// The atmosphere grid is a 13 x 13 window on the middle of the scene.
+		chunkX = Math.max(0, Math.min(12, chunkX - SceneGraph.CHUNK_OFFSET));
+		chunkZ = Math.max(0, Math.min(12, chunkZ - SceneGraph.CHUNK_OFFSET));
 		if (instantScreenFade) {
 			delta = 1000000;
 			instantScreenFade = false;
@@ -289,6 +292,8 @@ public final class FogManager {
 
 	@OriginalMember(owner = "client!fm", name = "a", descriptor = "(ZII)V")
 	public static void setLightPosition(@OriginalArg(1) int chunkX, @OriginalArg(2) int chunkZ) {
+		chunkX = Math.max(0, Math.min(12, chunkX - SceneGraph.CHUNK_OFFSET));
+		chunkZ = Math.max(0, Math.min(12, chunkZ - SceneGraph.CHUNK_OFFSET));
 		currentLightX = chunksAtmosphere[chunkZ][chunkX].lightX;
 		currentLightY = chunksAtmosphere[chunkZ][chunkX].lightY;
 		currentLightZ = chunksAtmosphere[chunkZ][chunkX].lightZ;

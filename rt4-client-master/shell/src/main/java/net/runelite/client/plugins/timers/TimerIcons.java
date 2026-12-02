@@ -1,0 +1,59 @@
+/*
+ * 9Lite potion icons (not RuneLite code).
+ *
+ * The same idea as the item charge boxes: the icon is the item's own inventory
+ * sprite, built in software by {@code Inv.getObjectSprite}, and wrapped in a GL
+ * texture once when the scene is GL.
+ */
+package net.runelite.client.plugins.timers;
+
+import java.util.HashMap;
+import java.util.Map;
+import rt4.GlRenderer;
+import rt4.GlSprite;
+import rt4.Inv;
+import rt4.SoftwareSprite;
+import rt4.Sprite;
+
+final class TimerIcons
+{
+	private static final Map<Integer, Sprite> CACHE = new HashMap<>();
+
+	private TimerIcons()
+	{
+	}
+
+	static Sprite get(int itemId)
+	{
+		synchronized (CACHE)
+		{
+			if (CACHE.containsKey(itemId))
+			{
+				return CACHE.get(itemId);
+			}
+			Sprite sprite = null;
+			try
+			{
+				sprite = Inv.getObjectSprite(0, itemId, false, 1, 1);
+			}
+			catch (RuntimeException ex)
+			{
+				sprite = null;
+			}
+			if (sprite instanceof SoftwareSprite && GlRenderer.enabled && GlRenderer.gl != null)
+			{
+				try
+				{
+					sprite = new GlSprite((SoftwareSprite) sprite);
+				}
+				catch (RuntimeException ex)
+				{
+					// No texture: the box keeps the time and its tooltip.
+					sprite = null;
+				}
+			}
+			CACHE.put(itemId, sprite);
+			return sprite;
+		}
+	}
+}

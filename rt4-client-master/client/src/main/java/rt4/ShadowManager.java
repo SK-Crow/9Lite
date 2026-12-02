@@ -128,8 +128,16 @@ public final class ShadowManager {
 		MaterialManager.setMaterial(0, 0);
 		gl.glDepthMask(false);
 		for (@Pc(17) int col = 0; col < gridColumns; col++) {
+			// An instanced map is 13 chunks inside a grid sized for the ordinary
+			// scene; its cells past the end of the scene have no mesh built.
+			if (col * 8 >= SceneGraph.SIZE) {
+				break;
+			}
 			nextRow:
 			for (@Pc(22) int row = 0; row < gridRows; row++) {
+				if (row * 8 >= SceneGraph.SIZE) {
+					break;
+				}
 				for (@Pc(29) int tileX = col * 8; tileX < col * 8 + 8; tileX++) {
 					if (tileX - centerX >= -radius && tileX - centerX <= radius) {
 						for (@Pc(51) int tileY = row * 8; tileY < row * 8 + 8; tileY++) {
@@ -224,8 +232,14 @@ public final class ShadowManager {
 
 	@OriginalMember(owner = "client!tj", name = "a", descriptor = "(II)V")
 	public static void init() {
-		gridColumns = 13;
-		gridRows = 13;
+		// One shadow cell per scene chunk, not per server chunk. The grid is used
+		// in scene space (a cell is blitted at col * 1024, and floor shadows are
+		// added with scene tiles), so sizing it to the server's 13 x 13 area left
+		// every shadow in an extended scene drawn one scene inset away from its
+		// tile - and the cells past 13 chunks were dropped off the sprite.
+		@Pc(1) int chunks = GlobalConfig.sceneTiles() / 8;
+		gridColumns = chunks;
+		gridRows = chunks;
 		shadowMapImage = new SoftwareIndexedSprite(gridColumns * 128 + 2, gridRows * 128 + 2, 0);
 		shadows = new Shadow[gridColumns][gridRows];
 		for (@Pc(32) int col = 0; col < gridColumns; col++) {
@@ -233,6 +247,11 @@ public final class ShadowManager {
 				shadows[col][row] = new Shadow();
 			}
 		}
+	}
+
+	/** How many chunk cells the shadow grid has, which the scene build loops over. */
+	public static int gridChunks() {
+		return gridColumns;
 	}
 
 	@OriginalMember(owner = "client!tj", name = "c", descriptor = "(Lclient!ek;Lclient!ek;II)V")

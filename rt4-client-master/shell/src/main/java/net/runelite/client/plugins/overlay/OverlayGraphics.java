@@ -6,8 +6,11 @@ package net.runelite.client.plugins.overlay;
 import java.awt.Color;
 import plugin.api.TextModifier;
 import rt4.Camera;
+import rt4.GlRaster;
+import rt4.GlRenderer;
 import rt4.LiteOverlay;
 import rt4.LiteProjection;
+import rt4.SoftwareRaster;
 
 /**
  * What an {@link OverlayPainter} draws with: canvas pixels, origin top left,
@@ -228,6 +231,15 @@ public final class OverlayGraphics {
 		LiteOverlay.drawText(text, x, y, color.getRGB(), TextModifier.LEFT);
 	}
 
+	/**
+	 * Draws a cache sprite with its top left at {@code x, y}. Used by the
+	 * infoboxes for their icons; the sprite is scaled by the caller, so nothing
+	 * here resamples.
+	 */
+	public void drawSprite(rt4.Sprite sprite, int x, int y) {
+		LiteOverlay.drawSprite(sprite, x, y);
+	}
+
 	/** The width of {@code text} in the game's small font, in canvas pixels. */
 	public int textWidth(String text) {
 		return LiteOverlay.textWidth(text);
@@ -252,6 +264,25 @@ public final class OverlayGraphics {
 	/** Puts the game-view clip back after {@link #beginCanvasDrawing()}. */
 	public void endCanvasDrawing() {
 		setGameViewClip();
+	}
+
+	/**
+	 * The rectangle the raster will actually accept pixels into, as
+	 * <code>{x, y, width, height}</code> in game-frame coordinates.
+	 * <p>
+	 * This is not the same as {@link Camera#viewportWidth}: while a resizable
+	 * gameframe is being rebuilt the client can report a viewport that is wider than
+	 * the frame it is drawing into, and anything past the clip is discarded rather
+	 * than moved. A painter that wants to be seen should stay inside the smaller of
+	 * the two. Width or height is 0 when the raster has no clip set yet.
+	 */
+	public static int[] getClip() {
+		if (GlRenderer.enabled) {
+			return new int[]{GlRaster.clipLeft, GlRaster.clipTop,
+				GlRaster.clipRightEdge() - GlRaster.clipLeft, GlRaster.clipBottom - GlRaster.clipTop};
+		}
+		return new int[]{SoftwareRaster.clipLeft, SoftwareRaster.clipTop,
+			SoftwareRaster.clipRight - SoftwareRaster.clipLeft, SoftwareRaster.clipBottom - SoftwareRaster.clipTop};
 	}
 
 	void setGameViewClip() {

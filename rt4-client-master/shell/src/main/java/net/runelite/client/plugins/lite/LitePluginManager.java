@@ -35,6 +35,8 @@ public final class LitePluginManager {
 	private final EventBus eventBus;
 	private final KeyManager keyManager;
 	private final net.runelite.client.ui.LiteNotifier notifier = new net.runelite.client.ui.LiteNotifier();
+	private final net.runelite.client.plugins.infobox.InfoBoxManager infoBoxManager =
+		new net.runelite.client.plugins.infobox.InfoBoxManager();
 	private final List<PluginEntry> entries = new ArrayList<>();
 	private final List<EnableListener> listeners = new ArrayList<>();
 
@@ -49,9 +51,14 @@ public final class LitePluginManager {
 		this.eventBus = eventBus;
 		this.keyManager = new KeyManager(null, eventBus);
 
+		// The infobox column is registered before any panel, so it is painted first
+		// and the panels below it start under it instead of over it. It draws
+		// nothing at all while no plugin has put a box in it.
+		overlayLayer.addPainter(new net.runelite.client.plugins.infobox.InfoBoxOverlay(infoBoxManager));
+
 		// The GPU settings own the world itself - draw distance, fog and the
 		// renderer switches - so they come first in the list.
-		GraphicsPlugin graphicsPlugin = new GraphicsPlugin(configManager);
+		GraphicsPlugin graphicsPlugin = new GraphicsPlugin(configManager, overlayLayer);
 		add(graphicsPlugin, graphicsPlugin::startUp, graphicsPlugin::shutDown, GraphicsConfig.class, null);
 
 		CameraPlugin cameraPlugin = new CameraPlugin(configManager);
@@ -90,10 +97,27 @@ public final class LitePluginManager {
 		add(tileIndicatorsPlugin, tileIndicatorsPlugin::startUp, tileIndicatorsPlugin::shutDown,
 			net.runelite.client.plugins.tileindicators.TileIndicatorsConfig.class, null);
 
+		net.runelite.client.plugins.inventorytags.InventoryTagsPlugin inventoryTagsPlugin =
+			new net.runelite.client.plugins.inventorytags.InventoryTagsPlugin(configManager, overlayLayer);
+		add(inventoryTagsPlugin, inventoryTagsPlugin::startUp, inventoryTagsPlugin::shutDown,
+			net.runelite.client.plugins.inventorytags.InventoryTagsConfig.class, null);
+
+		net.runelite.client.plugins.itemstats.ItemStatsPlugin itemStatsPlugin =
+			new net.runelite.client.plugins.itemstats.ItemStatsPlugin(configManager, overlayLayer);
+		add(itemStatsPlugin, itemStatsPlugin::startUp, itemStatsPlugin::shutDown,
+			net.runelite.client.plugins.itemstats.ItemStatsConfig.class, null);
+
 		net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin npcIndicatorsPlugin =
 			new net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin(configManager, overlayLayer);
 		add(npcIndicatorsPlugin, npcIndicatorsPlugin::startUp, npcIndicatorsPlugin::shutDown,
 			net.runelite.client.plugins.npchighlight.NpcIndicatorsConfig.class, null);
+
+		// The entity hider sits beside the two indicators: it answers the scene's
+		// own "should this actor be added" question rather than drawing anything.
+		net.runelite.client.plugins.entityhider.EntityHiderPlugin entityHiderPlugin =
+			new net.runelite.client.plugins.entityhider.EntityHiderPlugin(configManager);
+		add(entityHiderPlugin, entityHiderPlugin::startUp, entityHiderPlugin::shutDown,
+			net.runelite.client.plugins.entityhider.EntityHiderConfig.class, null);
 
 		net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin playerIndicatorsPlugin =
 			new net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin(configManager, overlayLayer);
@@ -111,9 +135,71 @@ public final class LitePluginManager {
 			net.runelite.client.plugins.idlenotifier.IdleNotifierConfig.class, null);
 
 		net.runelite.client.plugins.boosts.BoostsPlugin boostsPlugin =
-			new net.runelite.client.plugins.boosts.BoostsPlugin(configManager, overlayLayer);
+			new net.runelite.client.plugins.boosts.BoostsPlugin(configManager, overlayLayer, infoBoxManager);
 		add(boostsPlugin, boostsPlugin::startUp, boostsPlugin::shutDown,
 			net.runelite.client.plugins.boosts.BoostsConfig.class, null);
+
+		// Item charges go after the boosts: both use the infobox column, and the
+		// boost boxes are the higher priority of the two.
+		net.runelite.client.plugins.itemcharges.ItemChargesPlugin itemChargesPlugin =
+			new net.runelite.client.plugins.itemcharges.ItemChargesPlugin(configManager, infoBoxManager);
+		add(itemChargesPlugin, itemChargesPlugin::startUp, itemChargesPlugin::shutDown,
+			net.runelite.client.plugins.itemcharges.ItemChargesConfig.class, null);
+
+		// Anti Drag and the regen meter are a small quality-of-life pair: one gates
+		// the inventory drag, the other counts the hitpoints cycle. Neither draws
+		// over the world unless the player turns it on.
+		net.runelite.client.plugins.antidrag.AntiDragPlugin antiDragPlugin =
+			new net.runelite.client.plugins.antidrag.AntiDragPlugin(keyManager, configManager);
+		add(antiDragPlugin, antiDragPlugin::startUp, antiDragPlugin::shutDown,
+			net.runelite.client.plugins.antidrag.AntiDragConfig.class, null);
+
+		net.runelite.client.plugins.regenmeter.RegenMeterPlugin regenMeterPlugin =
+			new net.runelite.client.plugins.regenmeter.RegenMeterPlugin(configManager, overlayLayer);
+		add(regenMeterPlugin, regenMeterPlugin::startUp, regenMeterPlugin::shutDown,
+			net.runelite.client.plugins.regenmeter.RegenMeterConfig.class, null);
+
+		// The custom cursor changes the window's pointer rather than drawing
+		// anything, so it goes last: it needs the window and the object
+		// definitions, both of which exist by the first game tick.
+		// Timers only move infoboxes around, so they follow the boxes' own settings.
+		net.runelite.client.plugins.timers.TimersPlugin timersPlugin =
+			new net.runelite.client.plugins.timers.TimersPlugin(configManager, infoBoxManager);
+		add(timersPlugin, timersPlugin::startUp, timersPlugin::shutDown,
+			net.runelite.client.plugins.timers.TimersConfig.class, null);
+
+		// The metronome only makes a sound, so it needs nothing from the shell but
+		// the game tick the bridge already forwards.
+		net.runelite.client.plugins.metronome.MetronomePlugin metronomePlugin =
+			new net.runelite.client.plugins.metronome.MetronomePlugin(configManager);
+		add(metronomePlugin, metronomePlugin::startUp, metronomePlugin::shutDown,
+			net.runelite.client.plugins.metronome.MetronomeConfig.class, null);
+
+		// Clue scrolls read the backpack and draw one panel and an arrow, so they
+		// belong with the other panels.
+		net.runelite.client.plugins.cluescroll.ClueScrollPlugin clueScrollPlugin =
+			new net.runelite.client.plugins.cluescroll.ClueScrollPlugin(configManager, overlayLayer);
+		add(clueScrollPlugin, clueScrollPlugin::startUp, clueScrollPlugin::shutDown,
+			net.runelite.client.plugins.cluescroll.ClueScrollConfig.class, null);
+
+		// Agility counts obstacle uses; it draws only its own lap panel, so it
+		// sits with the other panels and leaves the scene alone.
+		net.runelite.client.plugins.agility.AgilityPlugin agilityPlugin =
+			new net.runelite.client.plugins.agility.AgilityPlugin(configManager, overlayLayer);
+		add(agilityPlugin, agilityPlugin::startUp, agilityPlugin::shutDown,
+			net.runelite.client.plugins.agility.AgilityConfig.class, null);
+
+		// The minimap zoom owns the wheel over the minimap, so it goes before the
+		// camera plugin's wheel handler has anything to do.
+		net.runelite.client.plugins.minimap.MinimapPlugin minimapPlugin =
+			new net.runelite.client.plugins.minimap.MinimapPlugin(configManager);
+		add(minimapPlugin, minimapPlugin::startUp, minimapPlugin::shutDown,
+			net.runelite.client.plugins.minimap.MinimapConfig.class, null);
+
+		net.runelite.client.plugins.customcursor.CustomCursorPlugin customCursorPlugin =
+			new net.runelite.client.plugins.customcursor.CustomCursorPlugin(configManager);
+		add(customCursorPlugin, customCursorPlugin::startUp, customCursorPlugin::shutDown,
+			net.runelite.client.plugins.customcursor.CustomCursorConfig.class, null);
 
 		net.runelite.client.plugins.farming.FarmingPlugin farmingPlugin =
 			new net.runelite.client.plugins.farming.FarmingPlugin(configManager);
@@ -122,6 +208,34 @@ public final class LitePluginManager {
 		add(farmingPlugin, farmingPlugin::startUp, farmingPlugin::shutDown,
 			farmingPlugin.getPanel()::refresh, net.runelite.client.plugins.farming.FarmingConfig.class,
 			farmingPlugin.getPanel());
+
+		net.runelite.client.plugins.drops.DropsPlugin dropsPlugin =
+			new net.runelite.client.plugins.drops.DropsPlugin(configManager);
+		add(dropsPlugin, dropsPlugin::startUp, dropsPlugin::shutDown,
+			dropsPlugin.getPanel()::refresh, net.runelite.client.plugins.drops.DropsConfig.class,
+			dropsPlugin.getPanel());
+
+		net.runelite.client.plugins.questlist.QuestListPlugin questListPlugin =
+			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager);
+		add(questListPlugin, questListPlugin::startUp, questListPlugin::shutDown,
+			questListPlugin.getPanel()::refresh, net.runelite.client.plugins.questlist.QuestListConfig.class,
+			questListPlugin.getPanel());
+
+		// The shop stock is a generated table of what each shop starts with, so it
+		// only needs the panel's own search box, like the Drops panel.
+		net.runelite.client.plugins.shop.ShopPlugin shopPlugin =
+			new net.runelite.client.plugins.shop.ShopPlugin(configManager);
+		add(shopPlugin, shopPlugin::startUp, shopPlugin::shutDown,
+			shopPlugin.getPanel()::refresh, net.runelite.client.plugins.shop.ShopConfig.class,
+			shopPlugin.getPanel());
+
+		// The chatbox is replaced by the tutorial's own message panel and by
+		// dialogs, which is exactly when a new test account needs a teleport: the
+		// command panel sends the same "::" commands from the sidebar instead.
+		net.runelite.client.plugins.commands.CommandPlugin commandPlugin =
+			new net.runelite.client.plugins.commands.CommandPlugin();
+		add(commandPlugin, commandPlugin::startUp, commandPlugin::shutDown, null,
+			commandPlugin.getPanel());
 
 		net.runelite.client.plugins.fishing.FishingPlugin fishingPlugin =
 			new net.runelite.client.plugins.fishing.FishingPlugin(configManager, overlayLayer);
@@ -277,6 +391,11 @@ public final class LitePluginManager {
 	}
 
 	static String groupOf(Class<? extends Config> configClass) {
+		// A plugin without settings has no group; the config-changed check must
+		// not fail on it.
+		if (configClass == null) {
+			return "";
+		}
 		ConfigGroup group = configClass.getAnnotation(ConfigGroup.class);
 		return group == null ? configClass.getSimpleName() : group.value();
 	}
@@ -293,6 +412,8 @@ public final class LitePluginManager {
 		private final String name;
 		private final String description;
 		private final boolean enabledByDefault;
+		/** The descriptor's search tags, which the plugin list searches too. */
+		private final String[] tags;
 		/** The descriptor's icon resource, or empty for the drawn one. */
 		private final String iconPath;
 
@@ -310,6 +431,7 @@ public final class LitePluginManager {
 			this.name = descriptor.name();
 			this.description = descriptor.description();
 			this.enabledByDefault = descriptor.enabledByDefault();
+			this.tags = descriptor.tags();
 			this.iconPath = descriptor.icon();
 		}
 
@@ -327,6 +449,11 @@ public final class LitePluginManager {
 
 		public Class<? extends Config> getConfigClass() {
 			return configClass;
+		}
+
+		/** The descriptor's tags, which the plugin list's search box matches. */
+		public String[] getTags() {
+			return tags;
 		}
 
 		/**

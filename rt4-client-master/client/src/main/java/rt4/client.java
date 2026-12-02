@@ -311,8 +311,15 @@ public final class client extends GameShell {
 			@Pc(146) client c = new client();
 			instance = c;
 			c.startApplication(modeWhat + 32, "runescape");
-			GameShell.frame.setLocationRelativeTo(null);
-			GameShell.frame.setSize(1024, 768); // set a reasonable size by default
+			// 9Lite: the shell embeds this client's canvas and disposes RT4's own frame
+			// as soon as the canvas exists (Rt4ClientAdapter.mountGameCanvas), so by the
+			// time these lines run the frame can already be gone - it was a race, and
+			// the run that lost it reported a NullPointerException from startup.
+			@Pc(1) java.awt.Frame frame = GameShell.frame;
+			if (frame != null) {
+				frame.setLocationRelativeTo(null);
+				frame.setSize(1024, 768); // set a reasonable size by default
+			}
 		} catch (@Pc(167) Exception ex) {
 			TracingException.report(null, ex);
 		}
@@ -352,6 +359,11 @@ public final class client extends GameShell {
 	public static void setGameState(@OriginalArg(0) int state) {
 		if(state == 30) {
 			PluginRepository.OnLogin();
+		}
+		if (state == 10) {
+			// Back at the login screen: a scene size changed while logged in can
+			// now be applied, before the next scene is built.
+			GlobalConfig.releaseSceneChunks();
 		}
 		if (gameState == state) {
 			return;
@@ -683,8 +695,8 @@ public final class client extends GameShell {
 		SceneGraph.spotanims.clear();
 		if (SceneGraph.objStacks != null) {
 			for (i = 0; i < 4; i++) {
-				for (@Pc(3663) int x = 0; x < 104; x++) {
-					for (@Pc(3670) int y = 0; y < 104; y++) {
+				for (@Pc(3663) int x = 0; x < SceneGraph.SIZE; x++) {
+					for (@Pc(3670) int y = 0; y < SceneGraph.SIZE; y++) {
 						SceneGraph.objStacks[i][x][y] = null;
 					}
 				}
@@ -848,7 +860,9 @@ public final class client extends GameShell {
 		 *  with the right width and height, by Preference.width and Preference.height for exmaple.
 		 */
 		if (GameShell.fullScreenFrame != null && !GameShell.focus && (gameState == 30 || gameState == 10)) {
-			DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+			// 9Lite: coming out of fullscreen restores the window mode the player
+			// chose; this read a world preference, which is not a display mode.
+			DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 		}
 		@Pc(158) boolean fullRedraw = false;
 		if (GameShell.fullRedraw) {
@@ -1210,7 +1224,7 @@ public final class client extends GameShell {
 							npc.movementQueueX[0] = dx + (npc.xFine >> 7);
 							npc.movementQueueY[0] = dy + (npc.yFine >> 7);
 							PathFinder.collisionMaps[Player.plane].unflagScenery(npc.xFine >> 7, npc.getSize(), false, 0, npc.getSize(), npc.yFine >> 7);
-							if (npc.movementQueueX[0] >= 0 && npc.movementQueueX[0] <= 104 - npc.getSize() && npc.movementQueueY[0] >= 0 && npc.movementQueueY[0] <= 104 - npc.getSize() && PathFinder.collisionMaps[Player.plane].isPathClear(npc.yFine >> 7, npc.movementQueueY[0], npc.movementQueueX[0], npc.xFine >> 7)) {
+							if (npc.movementQueueX[0] >= 0 && npc.movementQueueX[0] <= SceneGraph.SIZE - npc.getSize() && npc.movementQueueY[0] >= 0 && npc.movementQueueY[0] <= SceneGraph.SIZE - npc.getSize() && PathFinder.collisionMaps[Player.plane].isPathClear(npc.yFine >> 7, npc.movementQueueY[0], npc.movementQueueX[0], npc.xFine >> 7)) {
 								if (npc.getSize() > 1) {
 									for (@Pc(226) int tileX = npc.movementQueueX[0]; npc.movementQueueX[0] + npc.getSize() > tileX; tileX++) {
 										for (@Pc(246) int tileY = npc.movementQueueY[0]; npc.movementQueueY[0] + npc.getSize() > tileY; tileY++) {
@@ -1441,7 +1455,7 @@ public final class client extends GameShell {
 		if (mainLoadState == 10) {
 			LightingManager.initLightGrid();
 			for (percentage = 0; percentage < 4; percentage++) {
-				PathFinder.collisionMaps[percentage] = new CollisionMap(104, 104);
+				PathFinder.collisionMaps[percentage] = new CollisionMap(SceneGraph.MAX, SceneGraph.MAX);
 			}
 			mainLoadPercentage = 10;
 			mainLoadState = 30;
@@ -1713,7 +1727,11 @@ public final class client extends GameShell {
 			}
 			Preferences.safeMode = true;
 			Preferences.write(GameShell.signLink);
-			DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+			// The mode the player last chose, not the favourite-world bitmask that
+			// used to be passed here: favouriteWorlds is a per-world flag set, so a
+			// profile with any favourite world started in HD (mode 1 or 2) and one
+			// without started in SD (mode 0), whatever the graphics setting said.
+			DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 			mainLoadPercentage = 100;
 			mainLoadState = 160;
 			mainLoadSecondaryText = LocalizedText.MAINLOAD150B;
@@ -1784,6 +1802,8 @@ public final class client extends GameShell {
 		ChatInput.apply();
 		// 9Lite: one game tick is 30 client cycles of 20ms, and only runs in game.
 		if (gameState == 30 && loop % 30 == 1) {
+			// 9Lite: drives a far click's next leg before the plugins see the tick.
+			FarWalk.onTick();
 			LiteHooks.gameTick();
 		}
 	}

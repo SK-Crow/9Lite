@@ -5,66 +5,136 @@
  * pacing, the draw distance and the fog. This plugin is the same idea for the
  * RT4 client, which has its own JOGL renderer behind the same switches:
  *
- *  - anti-aliasing, anisotropic filtering, vsync and the frame limit are read by
+ *  - anti-aliasing (a dropdown of what RuneLite's GPU panel offers: Disabled or
+ *    2x-16x MSAA), anisotropic filtering, vsync and the frame limit are read by
  *    GlRenderer when it starts, exactly as before;
  *  - the draw distance is the far plane the renderer projects with, and the
  *    range the fog fades over. It is read every frame, so changing it is live;
- *  - "Extended draw distance" widens the culling radius to the whole loaded
- *    scene. It is read when the scene loads, so it applies on the next region;
+ *  - "Scene size (chunks)" is how big the scene is built: 13 chunks is the
+ *    vanilla 104 x 104 the server streams entities for, and larger values pull
+ *    the extra terrain and scenery out of the client's own cache. It is read
+ *    when the scene loads, so it applies at the next login - and only to static
+ *    maps, an instanced map only has the server's 13 x 13;
+ *  - "Extended draw distance" culls at the scene edge instead of at 52 tiles,
+ *    so all of the loaded scene is drawn. Read when the scene loads;
  *  - "Remove fog" forces the fog off at the renderer: the scene asks for fog
  *    every frame, and a region's atmosphere and the in-game fog option both feed
- *    the same switch, so the override lives in GlRenderer.setFogEnabled.
+ *    the same switch, so the override lives in GlRenderer.setFogEnabled;
+ *  - "Walk to far tiles" is not a renderer option at all, it is here because it
+ *    exists for the scene size: the server walks a click 25 tiles at most, so
+ *    without it a click into the extra terrain stops part of the way. The
+ *    walking itself is rt4.FarWalk;
+ *  - "Show GPU stats" draws a small readout of what the renderer actually got -
+ *    frame rate, whether HD is on, the scene size in use, the draw distance and
+ *    the granted multisampling and anisotropy - in the top right of the game
+ *    view. It reports the driver's answer, not the request: "MSAA 4x of 16x"
+ *    means 16x was asked for and 4x is what the context has.
  *
- * The scene itself is always 104 x 104 tiles - it is what the server sends - so
- * 52 tiles is the straight-ahead limit and 73 tiles clears the corners. Nothing
- * here can draw terrain past the scene edge; see docs/PROGRESS.md step 81.
+ * NPCs and players only exist inside the server's 104 x 104, so an extended
+ * scene shows terrain and scenery past it and nothing else; see
+ * docs/PROGRESS.md step 83. The scene is also clamped to what the cache has map
+ * data for (step 115), which the stats readout shows as "clamped".
+ *
+ * Every setting is applied on its own, inside its own guard, so a single bad
+ * value in 9lite-config.json cannot stop the rest from being applied or break
+ * the plugin. Nothing here calls GL from the Swing thread: the values are stored
+ * in GlobalConfig and the client thread picks them up.
  */
 package net.runelite.client.plugins.lite;
 
+import java.awt.Color;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.overlay.OverlayGraphics;
+import net.runelite.client.plugins.overlay.OverlayLayer;
+import net.runelite.client.plugins.overlay.OverlayPainter;
+import net.runelite.client.ui.ColorScheme;
+import rt4.Camera;
 import rt4.FogManager;
 import rt4.GameShell;
 import rt4.GlRenderer;
 import rt4.GlobalConfig;
 import rt4.Preferences;
+import rt4.SceneGraph;
 
 @PluginDescriptor(
 	name = "GPU",
 	description = "Draw distance, fog, anti-aliasing, anisotropic filtering and frame rate.",
 	configName = "graphics"
 )
-public final class GraphicsPlugin extends Plugin {
-	private ConfigManager configManager;
+public final class GraphicsPlugin extends Plugin implements OverlayPainter {
+	private static final Color PANEL_BACKGROUND = new Color(ColorScheme.DARKER_GRAY_COLOR.getRed(),
+		ColorScheme.DARKER_GRAY_COLOR.getGreen(), ColorScheme.DARKER_GRAY_COLOR.getBlue(), 200);
+	private static final Color TEXT_COLOR = Color.WHITE;
+	private static final int PANEL_MARGIN = 8;
+	private static final int PANEL_PADDING = 5;
+	/** Height of the game's bottom tab strip, which is drawn over the viewport. */
+	private static final int TAB_STRIP_HEIGHT = 60;
 
-	public GraphicsPlugin(ConfigManager configManager) {
+	private final ConfigManager configManager;
+	private final OverlayLayer overlayLayer;
+	/** Last anchored rectangle, so the layout is logged when it changes rather than per frame. */
+	private int[] lastAnchor;
+
+	public GraphicsPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
+		this.overlayLayer = overlayLayer;
 	}
 
 	@Override
 	public void startUp() {
 		final GraphicsConfig config = configManager.getConfig(GraphicsConfig.class);
-		GlobalConfig.MSAA_SAMPLES = config.msaaSamples();
-		GlobalConfig.ANISOTROPIC_FILTERING = config.anisotropicFiltering();
-		GlobalConfig.FPS_LIMIT = config.fpsLimit();
-		GlobalConfig.VSYNC = config.vsync();
-		GlobalConfig.RESIZABLE_SD = config.resizableSd();
 
-		GlobalConfig.setDrawDistance(config.drawDistance());
-		GlobalConfig.EXTENDED_SCENE = config.extendedScene();
-		GlobalConfig.FOG_DISABLED = config.removeFog();
-		// The in-game option reports the fog as off too, so a script that reads
-		// it - and the atmosphere update, which keys off it - agree with what is
-		// actually drawn.
-		Preferences.fogEnabled = !GlobalConfig.FOG_DISABLED;
-		FogManager.invalidateFog();
-		if (GlRenderer.enabled && GlRenderer.gl != null) {
-			GlRenderer.setFogEnabled(!GlobalConfig.FOG_DISABLED);
-		}
+		// Each setting is applied on its own. A malformed value in the file (a
+		// number where a boolean is expected, an unknown anti-aliasing name) makes
+		// reading that one item throw, and without a guard per item the settings
+		// after it would silently keep their defaults.
+		apply("anti-aliasing", () -> GlobalConfig.MSAA_SAMPLES = clampSamples(config.msaaSamples().samples()));
+		apply("anisotropic filtering", () -> GlobalConfig.ANISOTROPIC_FILTERING = clampAnisotropy(config.anisotropicFiltering().samples()));
+		apply("frame limit", () -> GlobalConfig.FPS_LIMIT = clampFps(config.fpsLimit()));
+		apply("vsync", () -> GlobalConfig.VSYNC = config.vsync());
+		apply("resizable SD", () -> GlobalConfig.RESIZABLE_SD = config.resizableSd());
 
-		System.out.println("GPU: draw distance " + GlobalConfig.TILE_DISTANCE + " tiles, extended scene "
-			+ GlobalConfig.EXTENDED_SCENE + ", fog " + (GlobalConfig.FOG_DISABLED ? "off" : "on"));
+		// The draw distance is clamped to the loaded scene's far corner
+		// (GlobalConfig.maxDrawDistance), so the scene size has to be applied first:
+		// the other order clamped against the previous scene size, and a 93-tile draw
+		// distance on a 21-chunk scene came out as 74 - the 13-chunk corner - which
+		// quietly cut the far plane short of the terrain the scene had loaded.
+		apply("scene size", () -> GlobalConfig.setSceneChunks(config.sceneChunks()));
+		apply("draw distance", () -> GlobalConfig.setDrawDistance(config.drawDistance()));
+		apply("extended scene", () -> GlobalConfig.EXTENDED_SCENE = config.extendedScene());
+		apply("fog", () -> {
+			GlobalConfig.FOG_DISABLED = config.removeFog();
+			// The in-game option reports the fog as off too, so a script that reads
+			// it - and the atmosphere update, which keys off it - agree with what is
+			// actually drawn. It is restored to the player's own value when the
+			// override is switched off, rather than forced on.
+			Preferences.overrideFog(GlobalConfig.FOG_DISABLED);
+			FogManager.invalidateFog();
+		});
+		apply("walk to far tiles", () -> GlobalConfig.WALK_TO_FAR_TILES = config.walkToFarTiles());
+		apply("stats overlay", () -> {
+			if (config.showStats()) {
+				overlayLayer.addPainter(this);
+			} else {
+				overlayLayer.removePainter(this);
+			}
+		});
+
+		// No GL call here. startUp runs on Swing (the plugin list's switch and
+		// every settings change), and a GL call from that thread aborts the JVM
+		// in libGLdispatch. Nothing is lost: GlRenderer.setFogEnabled reads
+		// FOG_DISABLED itself, the scene asks it for fog every frame, and the frame
+		// limit and swap interval are recorded for the client thread to apply.
+
+		System.out.println("GPU: scene " + GlobalConfig.SCENE_CHUNKS + " chunks (" + GlobalConfig.sceneTiles()
+			+ " tiles), draw distance " + GlobalConfig.TILE_DISTANCE + " of " + GlobalConfig.maxDrawDistance()
+			+ (GlobalConfig.TILE_DISTANCE < GlobalConfig.requestedDrawDistance()
+				? " (asked " + GlobalConfig.requestedDrawDistance() + ")" : "")
+			+ ", extended scene " + GlobalConfig.EXTENDED_SCENE + ", fog " + (GlobalConfig.FOG_DISABLED ? "off" : "on")
+			+ ", MSAA " + GlobalConfig.MSAA_SAMPLES + "x, anisotropy " + GlobalConfig.ANISOTROPIC_FILTERING + "x"
+			+ ", vsync " + (GlobalConfig.VSYNC ? "on" : "off") + ", fps " + GlobalConfig.FPS_LIMIT);
 
 		if (GameShell.canvas != null) {
 			GameShell.applyFpsConfig();
@@ -73,5 +143,156 @@ public final class GraphicsPlugin extends Plugin {
 
 	@Override
 	public void shutDown() {
+		overlayLayer.removePainter(this);
+		// The plugin owns the fog override, so switching it off has to hand the
+		// in-game option back instead of leaving the player's fog removed.
+		apply("fog", () -> {
+			GlobalConfig.FOG_DISABLED = false;
+			Preferences.overrideFog(false);
+			FogManager.invalidateFog();
+		});
+	}
+
+	/** Runs one setting's application, logging and swallowing its failure. */
+	private static void apply(String name, Runnable setting) {
+		try {
+			setting.run();
+		} catch (RuntimeException ex) {
+			System.out.println("GPU: ignoring the " + name + " setting, its value could not be read: " + ex);
+		}
+	}
+
+	/** MSAA steps the driver is offered: 0, 2, 4, 8 or 16. */
+	private static int clampSamples(int samples) {
+		if (samples < 2) {
+			return 0;
+		}
+		if (samples >= 16) {
+			return 16;
+		}
+		return samples >= 8 ? 8 : samples >= 4 ? 4 : 2;
+	}
+
+	private static int clampAnisotropy(int value) {
+		if (value < 2) {
+			return 0;
+		}
+		if (value >= 16) {
+			return 16;
+		}
+		return value >= 8 ? 8 : value >= 4 ? 4 : 2;
+	}
+
+	private static int clampFps(int fps) {
+		return Math.max(-1, Math.min(1000, fps));
+	}
+
+	@Override
+	public void paint(OverlayGraphics graphics) {
+		// Before the first scene is drawn the viewport is empty, and anchoring to it
+		// puts the box at negative coordinates.
+		if (Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
+			return;
+		}
+		final String[] lines = statsLines();
+		int width = 0;
+		for (String line : lines) {
+			width = Math.max(width, graphics.textWidth(line));
+		}
+		width += PANEL_PADDING * 2;
+		final int lineHeight = graphics.textHeight() + 2;
+		final int height = PANEL_PADDING * 2 + lineHeight * lines.length;
+
+		// No corner is free in every gameframe, so the corner is a setting: the fixed
+		// frame keeps its hitpoints block in the top left and stops the 3D view above
+		// the chatbox, and the resizable modes put the minimap inside the view at the
+		// top right. Bottom left is anchored above the tab strip, the same way the
+		// combat level panel is, because the client draws the strip over the viewport.
+		final StatsCorner corner = configManager.getConfig(GraphicsConfig.class).statsCorner();
+		// The drawable area, not just the reported viewport: while a resizable
+		// gameframe is still the width it was built at, the viewport can be wider than
+		// the frame being drawn into, and the extra strip silently throws pixels away
+		// (that is how this box went missing after a login in resizable SD).
+		final int[] clip = OverlayGraphics.getClip();
+		int areaLeft = Camera.viewportX;
+		int areaTop = Camera.viewportY;
+		int areaRight = Camera.viewportX + Camera.viewportWidth;
+		int areaBottom = Camera.viewportY + Camera.viewportHeight;
+		final boolean clipped = clip[2] > 0 && clip[3] > 0;
+		if (clipped) {
+			areaLeft = Math.max(areaLeft, clip[0]);
+			areaTop = Math.max(areaTop, clip[1]);
+			areaRight = Math.min(areaRight, clip[0] + clip[2]);
+			areaBottom = Math.min(areaBottom, clip[1] + clip[3]);
+		}
+		if (areaRight - areaLeft < width || areaBottom - areaTop < height + TAB_STRIP_HEIGHT) {
+			// No room in this layout: a half-drawn box is worse than none, and the next
+			// frame after the client has rebuilt the frame will have room.
+			return;
+		}
+		final int left = areaLeft + PANEL_MARGIN;
+		final int right = areaRight - PANEL_MARGIN - width;
+		final int top = areaTop + PANEL_MARGIN;
+		final int bottom = areaBottom - TAB_STRIP_HEIGHT - PANEL_MARGIN - height;
+		final int x = corner == StatsCorner.TOP_RIGHT ? right : left;
+		final int y = corner == StatsCorner.TOP_RIGHT || corner == StatsCorner.TOP_LEFT ? top : bottom;
+		reportAnchor(areaLeft, areaTop, areaRight, areaBottom, x, y, clipped);
+
+		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
+		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
+		// The game font draws a line with this y as its bottom, so the padding is
+		// the distance from the box top to the top of the text.
+		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
+		for (String line : lines) {
+			graphics.drawStringLeft(line, x + PANEL_PADDING, lineY, TEXT_COLOR);
+			lineY += lineHeight;
+		}
+	}
+
+	/**
+	 * One line per layout, not per frame: where the box went and, when the raster
+	 * clip cut the viewport down, that it did. "reduced" is the interesting case -
+	 * a resizable gameframe that is still narrower than the canvas shows the world
+	 * only up to the clip, and that is why the box sits left of where the viewport
+	 * says it should.
+	 */
+	private void reportAnchor(int areaLeft, int areaTop, int areaRight, int areaBottom, int x, int y, boolean clipped) {
+		final int[] anchor = {areaLeft, areaTop, areaRight, areaBottom, x, y, clipped ? 1 : 0};
+		if (java.util.Arrays.equals(anchor, lastAnchor)) {
+			return;
+		}
+		lastAnchor = anchor;
+		System.out.println("GPU: stats box at " + x + "," + y + " in " + (areaRight - areaLeft) + "x"
+			+ (areaBottom - areaTop) + " of viewport " + Camera.viewportX + "," + Camera.viewportY + " "
+			+ Camera.viewportWidth + "x" + Camera.viewportHeight + (clipped ? " (clipped to the drawable area)" : ""));
+	}
+
+	/**
+	 * What the renderer is actually doing, not what it was asked to do: the frame
+	 * rate the client measured, the sample count and anisotropy the context
+	 * granted, and the scene size that was built (which the cache can clamp below
+	 * the configured size).
+	 */
+	private String[] statsLines() {
+		final double fps = GameShell.framesPerSecond;
+		final String frames = fps > 0.0d
+			? String.format("FPS %.0f  %.1f ms", fps, 1000.0d / fps)
+			: "FPS -";
+		final String mode;
+		if (GlRenderer.enabled) {
+			mode = "HD  MSAA " + GlRenderer.effectiveSamples + "x of " + GlRenderer.requestedSamples
+				+ "x  aniso " + GlRenderer.effectiveAnisotropy + "x of " + GlRenderer.maxAnisotropy + "x";
+		} else {
+			mode = "SD (software raster)";
+		}
+		final String scene = "Scene " + SceneGraph.SIZE + "  ("
+			+ (SceneGraph.CHUNKS < GlobalConfig.SCENE_CHUNKS
+				? SceneGraph.CHUNKS + " of " + GlobalConfig.SCENE_CHUNKS + " chunks"
+				: SceneGraph.CHUNKS + " chunks")
+			+ ")  draw " + GlobalConfig.TILE_DISTANCE + " of " + GlobalConfig.maxDrawDistance();
+		final String switches = "Fog " + (GlobalConfig.FOG_DISABLED ? "off" : "on")
+			+ "  vsync " + (GlobalConfig.VSYNC ? "on" : "off")
+			+ "  cap " + (GlobalConfig.FPS_LIMIT < 0 ? "none" : GlobalConfig.FPS_LIMIT == 0 ? "monitor" : Integer.toString(GlobalConfig.FPS_LIMIT));
+		return new String[]{frames, mode, scene, switches};
 	}
 }

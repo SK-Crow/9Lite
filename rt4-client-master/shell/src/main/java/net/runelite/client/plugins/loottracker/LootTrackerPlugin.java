@@ -48,8 +48,11 @@ public final class LootTrackerPlugin extends Plugin {
 	 */
 	private static final int MATCH_TICKS = 2;
 
-	/** Records kept in memory: enough for a session, bounded so the panel stays quick. */
+	/** Records kept, bounded so the panel and the config value stay small. */
 	private static final int MAX_RECORDS = 250;
+	/** Where the history is persisted, in the plugin's own config group. */
+	private static final String CONFIG_GROUP = "loottracker";
+	private static final String RECORDS_KEY = "records";
 
 	private final ConfigManager configManager;
 	private final LootTrackerPanel panel;
@@ -77,7 +80,87 @@ public final class LootTrackerPlugin extends Plugin {
 		loggedIn = false;
 		snapshot.clear();
 		pending.clear();
+		loadRecords();
 		panel.refresh();
+	}
+
+	/**
+	 * Reads the session history back, newest first.
+	 *
+	 * <p>RuneLite keeps its loot history in its config and shows it again after a
+	 * restart; 9Lite kept it in memory only, so every restart started from an empty
+	 * panel. The format is one record per line, {@code time|itemId:quantity,...},
+	 * which is small enough for a config value and readable when someone opens the
+	 * file. A line that does not parse is skipped rather than losing the rest.</p>
+	 */
+	private void loadRecords() {
+		final String stored = configManager.getConfiguration(CONFIG_GROUP, RECORDS_KEY);
+		records.clear();
+		totalValue = 0;
+		if (stored == null || stored.isEmpty()) {
+			return;
+		}
+		int skipped = 0;
+		for (String line : stored.split("\n")) {
+			final LootRecord record = parseRecord(line);
+			if (record == null) {
+				skipped++;
+				continue;
+			}
+			records.add(record);
+			totalValue += record.getTotalValue();
+			if (records.size() >= MAX_RECORDS) {
+				break;
+			}
+		}
+		System.out.println("Loot Tracker: restored " + records.size() + " records worth " + totalValue + " gp"
+			+ (skipped == 0 ? "" : ", skipped " + skipped + " damaged"));
+	}
+
+	private static LootRecord parseRecord(String line) {
+		final int separator = line.indexOf('|');
+		if (separator <= 0) {
+			return null;
+		}
+		final long time;
+		try {
+			time = Long.parseLong(line.substring(0, separator));
+		} catch (NumberFormatException e) {
+			return null;
+		}
+		final Map<Integer, Integer> items = new LinkedHashMap<>();
+		for (String pair : line.substring(separator + 1).split(",")) {
+			final int colon = pair.indexOf(':');
+			if (colon <= 0) {
+				continue;
+			}
+			try {
+				items.put(Integer.parseInt(pair.substring(0, colon)), Integer.parseInt(pair.substring(colon + 1)));
+			} catch (NumberFormatException e) {
+				// One damaged pair does not lose the record's other items.
+			}
+		}
+		return items.isEmpty() ? null : new LootRecord(time, items);
+	}
+
+	/** Writes the whole history back, newest first. */
+	private void saveRecords() {
+		final StringBuilder out = new StringBuilder();
+		for (LootRecord record : records) {
+			if (out.length() > 0) {
+				out.append('\n');
+			}
+			out.append(record.getTimeMillis()).append('|');
+			boolean first = true;
+			for (Map.Entry<Integer, Integer> entry : record.getItems().entrySet()) {
+				if (!first) {
+					out.append(',');
+				}
+				first = false;
+				out.append(entry.getKey()).append(':').append(entry.getValue());
+			}
+		}
+		configManager.setConfiguration(CONFIG_GROUP, RECORDS_KEY, out.toString());
 	}
 
 	@Override
@@ -144,6 +227,7 @@ public final class LootTrackerPlugin extends Plugin {
 		if (configManager.getConfig(LootTrackerConfig.class).logToConsole()) {
 			System.out.println("Loot Tracker: " + describe(record) + " (" + record.getTotalValue() + " gp)");
 		}
+		saveRecords();
 		panel.refresh();
 	}
 
@@ -230,6 +314,9 @@ public final class LootTrackerPlugin extends Plugin {
 	public void reset() {
 		records.clear();
 		totalValue = 0;
+		// The history is shared with the next session, so it has to go from the
+		// config too, or Reset would only last until the next restart.
+		saveRecords();
 		panel.refresh();
 	}
 

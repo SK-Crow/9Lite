@@ -74,6 +74,10 @@ public abstract class HotkeyListener implements KeyListener
 	@Override
 	public void keyPressed(KeyEvent e)
 	{
+		if (Boolean.getBoolean("9lite.debugKeys"))
+		{
+			System.out.println("HOTKEY '" + keybind.get() + "' match=" + keybind.get().matches(e));
+		}
 		if (keybind.get().matches(e))
 		{
 			boolean wasPressed = isPressed;

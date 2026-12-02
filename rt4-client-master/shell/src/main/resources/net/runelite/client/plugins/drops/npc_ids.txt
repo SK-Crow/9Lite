@@ -1,0 +1,2153 @@
+0|Hans
+1|Man
+2|Man
+3|Man
+4|Woman
+5|Woman
+6|Woman
+7|Farmer
+8|Thief
+9|Guard
+12|Barbarian
+13|Wizard
+14|Druid
+15|Warrior woman
+16|Man
+18|Al-Kharid warrior
+19|White Knight
+20|Paladin
+21|Hero
+23|Knight of Ardougne
+24|Man
+25|Woman
+26|Knight of Ardougne
+27|Archer
+32|Guard
+34|Watchman
+35|Soldier
+38|Shipyard worker
+39|Shipyard worker
+41|Chicken
+48|Oomlie bird
+49|Hellhound
+50|King Black Dragon
+52|Baby blue dragon
+53|Red dragon
+54|Black dragon
+55|Blue dragon
+59|Giant spider
+60|Giant spider
+61|Spider
+62|Jungle spider
+63|Deadly red spider
+64|Ice spider
+71|Orc
+73|Zombie
+74|Zombie
+75|Zombie
+76|Zombie
+77|Summoned Zombie
+78|Giant bat
+81|Cow
+82|Lesser demon
+83|Greater demon
+84|Black demon
+86|Giant rat
+87|Giant rat
+88|Dungeon rat
+89|Unicorn
+90|Skeleton
+91|Skeleton
+92|Skeleton
+93|Skeleton
+94|Skeleton Mage
+95|Wolf
+96|White wolf
+97|White wolf
+99|Guard dog
+100|Goblin
+101|Goblin
+102|Goblin
+105|Grizzly bear
+106|Black bear
+110|Fire giant
+111|Ice giant
+112|Moss giant
+113|Jogre
+114|Mogre
+115|Ogre
+116|Cyclops
+117|Hill Giant
+118|Dwarf
+119|Chaos dwarf
+120|Dwarf
+121|Dwarf
+122|Hobgoblin
+123|Hobgoblin
+124|Earth warrior
+125|Ice warrior
+126|Otherworldly being
+127|Magic axe
+128|Snake
+130|Yeti
+132|Monkey
+133|Black unicorn
+141|Big Wolf
+142|Wolf
+143|Jungle Wolf
+145|Ice warrior
+158|Shadow warrior
+159|Gnome child
+160|Gnome child
+161|Gnome child
+163|Gnome guard
+164|Gnome guard
+170|Man
+172|Dark wizard
+173|Invrigar the Necromancer
+174|Dark wizard
+175|Mugger
+178|Black Knight
+179|Black Knight
+180|Highwayman
+181|Chaos druid
+182|Pirate
+183|Pirate
+184|Pirate
+185|Pirate
+186|Thug
+187|Rogue
+188|Monk of Zamorak
+189|Monk of Zamorak
+190|Monk of Zamorak
+191|Tribesman
+192|Dark warrior
+193|Chaos druid warrior
+199|Gunthor the Brave
+201|Jailer
+202|Black Heather
+203|Donny the Lad
+204|Speedy Keith
+205|Salarin the Twisted
+206|Guard
+221|Black Knight Titan
+224|Dungeon rat
+253|Khazard Guard
+254|Khazard Guard
+255|Khazard Guard
+256|Khazard Guard
+258|General Khazard
+281|Monk
+282|Thief
+283|Head Thief
+288|Chicken
+296|Guard
+297|Guard
+298|Guard
+299|Guard
+344|Guard
+345|Guard
+346|Guard
+347|Mourner
+348|Mourner
+351|Man
+352|Woman
+353|Woman
+354|Woman
+357|Mourner
+359|Man
+360|Woman
+361|Woman
+362|Woman
+363|Woman
+365|Paladin
+368|Guard
+369|Mourner
+370|Mourner (boss)
+371|Mourner
+374|Ogre
+382|Dwarf
+391|River troll
+392|River troll
+393|River troll
+394|River troll
+395|River troll
+396|River troll
+397|Cow
+412|Bat
+413|Rock Golem
+414|Rock Golem
+415|Rock Golem
+416|Rock Golem
+417|Rock Golem
+418|Rock Golem
+419|Zombie
+420|Zombie
+421|Zombie
+422|Zombie
+423|Zombie
+424|Zombie
+428|Shade
+429|Shade
+438|Tree spirit
+439|Tree spirit
+440|Tree spirit
+441|Tree spirit
+442|Tree spirit
+443|Tree spirit
+444|Goblin
+445|Goblin
+446|Giant rat
+447|Jail guard
+448|Jail guard
+449|Jail guard
+459|Skeleton
+490|Mummy
+582|Dwarf
+609|Fortress Guard
+652|Wizard
+663|Man
+667|Chronozon
+675|Shipyard worker
+677|Black demon
+678|Guard
+689|Tower Archer
+690|Tower Archer
+691|Tower Archer
+708|Imp
+709|Imp
+726|Man
+727|Man
+728|Man
+729|Man
+730|Man
+749|Angry barbarian spirit
+750|Enraged barbarian spirit
+751|Berserk barbarian spirit
+752|Ferocious barbarian spirit
+795|Ice Queen
+812|Guard
+837|Shantay Guard
+839|Desert Wolf
+840|Ugthanki
+852|Ogre chieftain
+870|Enclave guard
+877|Tower guard
+878|Colonel Radick
+887|Guard
+893|Clivet
+894|Hazeel Cultist
+912|Battle mage
+913|Battle mage
+914|Battle mage
+917|Jail guard
+941|Green dragon
+950|Giant rat
+951|Chicken
+955|Cow
+987|Unicorn
+988|Sir Jerro
+989|Sir Carl
+990|Sir Harry
+998|Othainian
+999|Doomion
+1000|Holthion
+1002|Disciple of Iban
+1004|Spider
+1005|Giant bat
+1007|Zamorak wizard
+1016|Chompy bird
+1017|Chicken
+1019|Fire elemental
+1020|Earth elemental
+1021|Air elemental
+1022|Water elemental
+1023|Vampire
+1029|Young Impling
+1030|Gourmet Impling
+1032|Essence Impling
+1033|Eclectic Impling
+1035|Magpie Impling
+1044|Monk of Zamorak
+1045|Monk of Zamorak
+1046|Monk of Zamorak
+1052|Ghast
+1053|Ghast
+1065|Soldier
+1072|Eadburg
+1073|Archer
+1074|Archer
+1076|Guard
+1077|Guard
+1081|Servant
+1084|Breoca
+1085|Ocga
+1086|Man
+1087|Penda
+1088|Hygd
+1089|Ceolburg
+1092|White Knight
+1096|Stick
+1097|Pee Hat
+1098|Kraka
+1101|Thrower Troll
+1102|Thrower Troll
+1103|Thrower Troll
+1104|Thrower Troll
+1105|Thrower Troll
+1106|Mountain troll
+1107|Mountain troll
+1108|Mountain troll
+1109|Mountain troll
+1110|Mountain troll
+1111|Mountain troll
+1112|Mountain troll
+1115|Troll general
+1116|Troll general
+1117|Troll general
+1118|Troll spectator
+1119|Troll spectator
+1120|Troll spectator
+1121|Troll spectator
+1122|Troll spectator
+1123|Troll spectator
+1124|Troll spectator
+1126|Twig
+1127|Berry
+1128|Twig
+1129|Berry
+1130|Thrower troll
+1131|Thrower troll
+1132|Thrower troll
+1133|Thrower troll
+1134|Thrower troll
+1138|Mountain troll
+1142|Guard
+1143|Guard
+1144|Guard
+1145|Guard
+1146|Guard
+1147|Guard
+1148|Guard
+1149|Guard
+1150|Guard
+1153|Kalphite Worker
+1154|Kalphite Soldier
+1155|Kalphite Guardian
+1156|Kalphite Worker
+1157|Kalphite Guardian
+1158|Kalphite Queen
+1159|Kalphite Queen
+1160|Kalphite Queen
+1183|Elf warrior
+1184|Elf warrior
+1195|Grizzly bear
+1196|Grizzly bear cub
+1197|Grizzly bear cub
+1198|Dire Wolf
+1200|Tyras guard
+1201|Elf warrior
+1203|Tyras guard
+1204|Tyras guard
+1206|Tyras guard
+1218|Ghoul
+1219|Leech
+1220|Vampire
+1221|Spider
+1223|Vampire
+1225|Vampire
+1227|Myre Blamish Snail
+1228|Blood Blamish Snail
+1229|Ochre Blamish Snail
+1230|Bruise Blamish Snail
+1231|Bark Blamish Snail
+1232|Myre Blamish Snail
+1233|Blood Blamish Snail
+1234|Ochre Blamish Snail
+1235|Bruise Blamish Snail
+1240|Loar Shadow
+1241|Loar Shade
+1243|Phrin Shadow
+1244|Phrin Shade
+1245|Riyl Shadow
+1246|Riyl Shade
+1247|Asyn Shadow
+1248|Asyn Shade
+1249|Fiyr Shadow
+1250|Fiyr Shade
+1255|Mort'ton Local
+1256|Mort'ton Local
+1257|Afflicted
+1258|Afflicted
+1261|Afflicted
+1262|Afflicted
+1263|Wizard
+1264|Saradomin wizard
+1265|Rock Crab
+1267|Rock Crab
+1296|Guard
+1297|Guard
+1306|Freidir
+1307|Borrokar
+1308|Lanzig
+1329|Black unicorn Foal
+1330|Wolf
+1338|Dagannoth
+1339|Dagannoth
+1341|Dagannoth
+1342|Dagannoth
+1343|Dagannoth
+1349|Dagannoth mother
+1374|Guard
+1377|Farmer
+1390|Broddi
+1401|Chicken
+1402|Chicken
+1455|Monkey Guard
+1456|Monkey Archer
+1459|Monkey Guard
+1460|Monkey Guard
+1463|Monkey
+1464|Monkey
+1465|Monkey Zombie
+1471|Skeleton
+1473|Spider
+1474|Spider
+1478|Jungle spider
+1479|Snake
+1487|Monkey
+1521|Nail beast
+1522|Nail beast
+1523|Nail beast
+1524|Undead Lumberjack
+1525|Undead Lumberjack
+1531|Imp
+1536|Possessed pickaxe
+1539|Skeletal miner
+1550|Chompy bird
+1558|Ice wolf
+1559|Ice wolf
+1560|Ice Troll
+1561|Ice Troll
+1562|Ice Troll
+1563|Ice Troll
+1564|Ice Troll
+1565|Ice Troll
+1566|Ice Troll
+1582|Fire giant
+1583|Fire giant
+1584|Fire giant
+1585|Fire giant
+1586|Fire giant
+1587|Moss giant
+1588|Moss giant
+1589|Baby red dragon
+1590|Bronze dragon
+1591|Iron dragon
+1592|Steel dragon
+1593|Wild dog
+1594|Wild dog
+1600|Cave crawler
+1601|Cave crawler
+1602|Cave crawler
+1603|Cave crawler
+1604|Aberrant spectre
+1605|Aberrant spectre
+1606|Aberrant spectre
+1607|Aberrant spectre
+1608|Kurask
+1609|Kurask
+1610|Gargoyle
+1611|Swarming turoth
+1612|Banshee
+1613|Nechryael
+1615|Abyssal demon
+1616|Basilisk
+1617|Basilisk
+1618|Bloodveld
+1619|Bloodveld
+1620|Cockatrice
+1621|Cockatrice
+1622|Turoth
+1623|Turoth
+1624|Dust devil
+1626|Turoth
+1627|Turoth
+1628|Turoth
+1629|Turoth
+1630|Turoth
+1631|Rockslug
+1632|Rockslug
+1633|Pyrefiend
+1634|Pyrefiend
+1635|Pyrefiend
+1636|Pyrefiend
+1637|Jelly
+1638|Jelly
+1639|Jelly
+1640|Jelly
+1641|Jelly
+1642|Jelly
+1643|Infernal Mage
+1644|Infernal Mage
+1645|Infernal Mage
+1646|Infernal Mage
+1647|Infernal Mage
+1648|Crawling Hand
+1649|Crawling Hand
+1650|Crawling Hand
+1651|Crawling Hand
+1652|Crawling Hand
+1653|Crawling Hand
+1654|Crawling Hand
+1655|Crawling Hand
+1656|Crawling Hand
+1657|Crawling Hand
+1676|Experiment
+1681|Moss giant
+1691|Undead cow
+1692|Undead chicken
+1698|Tortured soul
+1710|H.A.M. Guard
+1711|H.A.M. Guard
+1712|H.A.M. Guard
+1713|H.A.M. Deacon
+1714|H.A.M. Member
+1715|H.A.M. Member
+1716|H.A.M. Member
+1717|H.A.M. Member
+1752|Mounted terrorbird gnome
+1753|Mounted terrorbird gnome
+1757|Farmer
+1758|Farmer
+1759|Farmer
+1760|Farmer
+1761|Farmer
+1766|Cow calf
+1767|Cow
+1768|Cow calf
+1769|Goblin
+1770|Goblin
+1771|Goblin
+1772|Goblin
+1773|Goblin
+1774|Goblin
+1775|Goblin
+1776|Goblin
+1795|Dwarf gang member
+1796|Dwarf gang member
+1797|Dwarf gang member
+1805|Guard
+1806|Guard
+1814|Camp dweller
+1815|Camp dweller
+1816|Camp dweller
+1817|Camp dweller
+1818|Camp dweller
+1822|Cave goblin
+1823|Cave goblin
+1824|Cave goblin
+1825|Cave goblin
+1827|Gargoyle
+1828|Giant frog
+1829|Big frog
+1830|Frog
+1831|Cave slime
+1832|Cave bug
+1874|Desert snake
+1875|Snake
+1904|Menaphite Thug
+1935|Ice troll
+1936|Ice troll
+1937|Ice troll
+1938|Ice troll
+1939|Ice troll
+1940|Ice troll
+1941|Ice troll
+1942|Ice troll
+1951|Ice wolf
+1952|Ice wolf
+1953|Ice wolf
+1954|Ice wolf
+1955|Ice wolf
+1956|Ice wolf
+1958|Mummy
+1959|Mummy
+1960|Mummy ashes
+1961|Mummy
+1962|Mummy
+1963|Mummy
+1964|Mummy
+1965|Mummy
+1966|Mummy
+1967|Mummy
+1968|Mummy
+1976|Shadow Hound
+1991|Possessed Priest
+1993|Crocodile
+1994|Jackal
+1995|Locust
+1996|Vulture
+2015|Mummy
+2016|Mummy
+2017|Mummy
+2018|Mummy
+2019|Mummy
+2031|Bloodworm
+2032|Crypt rat
+2033|Giant crypt rat
+2035|Giant crypt spider
+2036|Skeleton
+2037|Skeleton
+2044|Zogre
+2045|Zogre
+2046|Zogre
+2047|Zogre
+2048|Zogre
+2049|Zogre
+2050|Skogre
+2051|Zogre
+2052|Zogre
+2053|Zogre
+2054|Zogre
+2055|Zogre
+2056|Skogre
+2057|Skogre
+2058|Hole in the wall
+2069|Cave goblin miner
+2070|Cave goblin miner
+2071|Cave goblin miner
+2072|Cave goblin miner
+2073|Cave goblin guard
+2074|Cave goblin guard
+2075|Cave goblin miner
+2076|Cave goblin miner
+2077|Cave goblin miner
+2078|Cave goblin miner
+2109|Trader
+2110|Trader
+2111|Trader
+2112|Trader
+2113|Trader
+2114|Trader
+2115|Trader
+2116|Trader
+2117|Trader
+2118|Trader
+2119|Trader
+2120|Trader
+2121|Trader
+2122|Trader
+2130|Black Guard
+2131|Black Guard
+2132|Black Guard
+2133|Black Guard
+2134|Black Guard Berserker
+2135|Black Guard Berserker
+2136|Black Guard Berserker
+2232|Black Guard Berserker
+2234|Master Farmer
+2235|Master Farmer
+2239|Pig
+2240|Pig
+2256|Paladin
+2263|Abyssal leech
+2264|Abyssal guardian
+2265|Abyssal walker
+2274|Goblin
+2275|Goblin
+2276|Goblin
+2277|Goblin
+2278|Goblin
+2279|Goblin
+2280|Goblin
+2281|Goblin
+2301|Monkey
+2310|Cow calf
+2313|Chicken
+2314|Chicken
+2315|Chicken
+2316|Pig
+2317|Pig
+2359|Elf warrior
+2360|Elf warrior
+2361|Elf warrior
+2362|Elf warrior
+2373|Mourner
+2423|Chaos dwarf
+2452|Giant Rock Crab
+2454|Dagannoth spawn
+2455|Dagannoth
+2456|Dagannoth
+2457|Wallasalki
+2459|Pheasant
+2460|Pheasant
+2461|Pheasant
+2462|Pheasant
+2469|Frog
+2470|Frog
+2471|Frog
+2472|Frog
+2473|Frog
+2482|Giant bat
+2489|Bush snake
+2490|Bush snake
+2491|Jungle spider
+2492|Jungle spider
+2496|Tribesman
+2497|Tribesman
+2547|Chaos druid
+2591|TzHaar-Mej
+2592|TzHaar-Mej
+2593|TzHaar-Mej
+2594|TzHaar-Mej
+2595|TzHaar-Mej
+2596|TzHaar-Mej
+2597|TzHaar-Mej
+2598|TzHaar-Hur
+2599|TzHaar-Hur
+2600|TzHaar-Hur
+2601|TzHaar-Hur
+2602|TzHaar-Hur
+2603|TzHaar-Hur
+2604|TzHaar-Xil
+2605|TzHaar-Xil
+2606|TzHaar-Xil
+2607|TzHaar-Xil
+2608|TzHaar-Xil
+2609|TzHaar-Xil
+2610|TzHaar-Ket
+2611|TzHaar-Ket
+2612|TzHaar-Ket
+2613|TzHaar-Ket
+2614|TzHaar-Ket
+2615|TzHaar-Ket
+2616|TzHaar-Ket
+2624|TzHaar-Ket
+2625|TzHaar-Ket
+2642|King Black Dragon
+2674|Thief
+2675|Man
+2677|Highwayman
+2678|Goblin
+2679|Goblin
+2680|Goblin
+2681|Goblin
+2683|Hengel
+2684|Anja
+2685|Hobgoblin
+2686|Hobgoblin
+2687|Hobgoblin
+2688|Hobgoblin
+2689|Frog
+2695|Pirate
+2696|Thief
+2697|Mugger
+2698|Black knight
+2699|Guard
+2700|Guard
+2701|Guard
+2702|Guard
+2703|Guard
+2704|Guard
+2705|Guard
+2706|Crab
+2707|Seagull
+2708|Seagull
+2709|Fire wizard
+2710|Water wizard
+2711|Earth wizard
+2712|Air wizard
+2714|Zombie
+2715|Skeleton
+2717|Skeleton mage
+2751|Black Knight
+2776|Woman
+2777|Black Knight
+2778|Black Knight
+2781|Gnome guard
+2783|Dark beast
+2801|Ogre
+2803|Lizard
+2804|Desert Lizard
+2805|Desert Lizard
+2806|Desert Lizard
+2807|Small Lizard
+2808|Small Lizard
+2837|Zombie pirate
+2838|Zombie pirate
+2839|Zombie pirate
+2840|Zombie pirate
+2841|Zombie pirate
+2842|Zombie pirate
+2843|Zombie swab
+2844|Zombie swab
+2845|Zombie swab
+2846|Zombie swab
+2847|Zombie swab
+2848|Zombie swab
+2850|Fever spider
+2863|Zombie
+2866|Zombie
+2869|Zombie
+2878|Zombie
+2880|Dagannoth fledgeling
+2881|Dagannoth Supreme
+2882|Dagannoth Prime
+2883|Dagannoth Rex
+2884|Wallasalki
+2885|Giant Rock Crab
+2887|Dagannoth
+2889|Rock lobster
+2962|Guard
+2963|Guard
+2964|Guard
+2965|Guard
+2966|Guard
+2967|Guard
+2968|Guard
+2969|Guard
+2970|Guard
+2971|Guard
+2972|Guard
+2973|Guard
+3057|Earth Warrior Champion
+3058|Giant Champion
+3059|Ghoul Champion
+3060|Goblin Champion
+3061|Hobgoblin Champion
+3062|Imp Champion
+3063|Jogre Champion
+3064|Lesser Demon Champion
+3065|Skeleton Champion
+3066|Zombies Champion
+3068|Skeletal Wyvern
+3069|Skeletal Wyvern
+3070|Skeletal Wyvern
+3071|Skeletal Wyvern
+3072|Ice giant
+3073|Ice warrior
+3151|Skeleton
+3153|Harpie Bug Swarm
+3167|Pirate
+3168|Pirate
+3169|Pirate
+3170|Pirate
+3171|Pirate
+3172|Pirate
+3173|Pirate
+3174|Pirate
+3175|Pirate
+3176|Pirate
+3177|Pirate
+3178|Pirate
+3179|Pirate
+3180|Pirate
+3181|Pirate
+3182|Pirate
+3183|Pirate
+3184|Pirate
+3185|Pirate
+3186|Pirate
+3187|Pirate
+3188|Pirate
+3189|Pirate
+3190|Pirate
+3191|Pirate
+3192|Pirate
+3193|Pirate
+3194|Pirate
+3195|Pirate
+3196|Pirate
+3200|Chaos Elemental
+3201|Killerwatt
+3202|Killerwatt
+3219|Dwarf
+3220|Dwarf
+3221|Dwarf
+3222|Drunken man
+3223|Man
+3224|Man
+3225|Man
+3226|Woman
+3227|Woman
+3228|Guard
+3229|Guard
+3230|Guard
+3231|Guard
+3232|Guard
+3233|Guard
+3237|Cuffs
+3238|Narf
+3239|Rusty
+3240|Jeff
+3241|Guard
+3242|Dark wizard
+3243|Dark wizard
+3244|Dark wizard
+3245|Dark wizard
+3246|Barbarian
+3247|Barbarian
+3248|Barbarian
+3249|Barbarian
+3250|Barbarian
+3251|Barbarian
+3252|Barbarian
+3253|Barbarian
+3255|Barbarian
+3256|Barbarian
+3257|Barbarian
+3258|Barbarian
+3259|Barbarian
+3260|Barbarian
+3261|Barbarian
+3262|Barbarian
+3263|Barbarian
+3264|Goblin
+3265|Goblin
+3266|Goblin
+3267|Goblin
+3268|Dwarf
+3269|Dwarf
+3270|Dwarf
+3271|Dwarf
+3272|Dwarf
+3273|Dwarf
+3274|Dwarf
+3275|Dwarf
+3276|Black Guard
+3277|Black Guard
+3278|Black Guard
+3279|Black Guard
+3291|Skeleton
+3294|Dwarf
+3295|Dwarf
+3300|Frog
+3309|Cow
+3340|Giant Mole
+3346|Zygomite
+3347|Zygomite
+3348|White Knight
+3349|White Knight
+3350|White Knight
+3376|Baby black dragon
+3406|Icefiend
+3407|Guard
+3408|Guard
+3419|Ogre
+3421|Crab
+3424|Crab
+3581|Skeleton
+3582|Guard dog
+3583|Hobgoblin
+3586|Hellhound
+3587|Rantz
+3588|Baby red dragon
+3590|Steel dragon
+3606|Ghast
+3607|Ghast
+3608|Ghast
+3609|Ghast
+3610|Ghast
+3611|Ghast
+3622|Zombie
+3672|Ram
+3673|Ram
+3675|Vulture
+3676|Vulture
+3697|Skeleton fremennik
+3698|Skeleton fremennik
+3699|Skeleton fremennik
+3700|Skeleton fremennik
+3701|Skeleton fremennik
+3702|Skeleton fremennik
+3703|Skeleton fremennik
+3704|Skeleton fremennik
+3705|Skeleton fremennik
+3706|Ulfric
+3707|Brine rat
+3710|Ulfric
+3711|Giant bat
+3715|Guard
+3726|Goblin
+3783|Frog
+3808|Tortoise
+3814|Gnome Archer
+3815|Gnome Driver
+3816|Gnome Mage
+3819|Tortoise
+3835|Kalphite Queen
+3836|Kalphite Queen
+3844|Skeleton Mage
+3850|Skeleton Mage
+3851|Skeleton Mage
+3915|Man
+3939|Sea Snake Young
+3940|Sea Snake Hatchling
+3941|Guard
+3942|Guard
+3943|Giant Sea Snake
+4226|Crawling hand
+4227|Cockatrice
+4228|Basilisk
+4229|Kurask
+4230|Abyssal demon
+4234|Kalphite Queen
+4257|Guard
+4258|Guard
+4259|Guard
+4260|Guard
+4261|Goblin
+4262|Goblin
+4263|Goblin
+4264|Goblin
+4265|Goblin
+4266|Goblin
+4267|Goblin
+4268|Goblin
+4269|Goblin
+4270|Goblin
+4271|Goblin
+4272|Goblin
+4273|Goblin
+4274|Goblin
+4275|Goblin
+4276|Goblin
+4291|Cyclops
+4292|Cyclops
+4301|Guard
+4302|Guard
+4303|Guard
+4304|Guard
+4305|Guard
+4306|Guard
+4307|Guard
+4308|Guard
+4309|Guard
+4310|Guard
+4311|Guard
+4316|Dwarf
+4318|H.A.M. Member
+4320|H.A.M. Member
+4327|HAM member
+4329|H.A.M. Deacon
+4336|Guard
+4343|Snake
+4344|Monkey
+4346|Crab
+4348|Jungle horror
+4349|Jungle horror
+4350|Jungle horror
+4351|Jungle horror
+4352|Jungle horror
+4353|Cave horror
+4354|Cave horror
+4355|Cave horror
+4356|Cave horror
+4357|Cave horror
+4363|Monkey
+4381|Ankou
+4382|Ankou
+4383|Ankou
+4384|Skeleton
+4385|Skeleton
+4386|Skeleton
+4389|Flesh Crawler
+4390|Flesh Crawler
+4391|Flesh Crawler
+4392|Zombie
+4393|Zombie
+4394|Zombie
+4395|Giant rat
+4396|Rat
+4397|Catablepon
+4398|Catablepon
+4399|Catablepon
+4400|Giant spider
+4401|Spider
+4402|Scorpion
+4403|Scorpion
+4404|Minotaur
+4405|Minotaur
+4406|Minotaur
+4407|Goblin
+4408|Goblin
+4409|Goblin
+4410|Goblin
+4411|Goblin
+4412|Goblin
+4413|Wolf
+4414|Wolf
+4415|Rat
+4418|Gorak
+4456|Ork
+4457|Ork
+4458|Ork
+4459|Ork
+4470|Tree spirit
+4479|Goblin
+4480|Goblin
+4481|Goblin
+4482|Goblin
+4483|Goblin
+4484|Goblin
+4485|Goblin
+4486|Goblin
+4487|Goblin
+4488|Goblin
+4489|Goblin
+4490|Goblin
+4491|Goblin
+4492|Goblin
+4499|Goblin
+4527|Suqah
+4528|Suqah
+4529|Suqah
+4530|Suqah
+4531|Suqah
+4532|Suqah
+4533|Suqah
+4534|Moss giant
+4546|Jake
+4577|Wingstone
+4585|Professor Onglewip
+4603|Fortress Guard
+4604|Fortress Guard
+4605|Fortress Guard
+4606|Fortress Guard
+4633|Goblin
+4634|Goblin
+4635|Goblin
+4636|Goblin
+4637|Goblin
+4649|Tyras guard
+4658|Dark wizard
+4659|Dark wizard
+4660|Dark wizard
+4661|Dark wizard
+4665|Baby blue dragon
+4666|Baby blue dragon
+4667|Baby red dragon
+4668|Baby red dragon
+4669|Red dragon
+4670|Red dragon
+4671|Red dragon
+4672|Red dragon
+4673|Black dragon
+4674|Black dragon
+4675|Black dragon
+4676|Black dragon
+4677|Green dragon
+4678|Green dragon
+4679|Green dragon
+4680|Green dragon
+4681|Blue dragon
+4682|Blue dragon
+4683|Blue dragon
+4684|Blue dragon
+4685|Ice giant
+4686|Ice giant
+4687|Ice giant
+4688|Moss giant
+4689|Hill Giant
+4690|Hill Giant
+4691|Hill Giant
+4692|Hill Giant
+4693|Hill Giant
+4694|Lesser demon
+4695|Lesser demon
+4696|Lesser demon
+4697|Lesser demon
+4698|Greater demon
+4699|Greater demon
+4700|Greater demon
+4701|Greater demon
+4702|Black demon
+4703|Black demon
+4704|Black demon
+4705|Black demon
+4706|Moss giant
+4805|Vyrewatch
+4806|Vyrewatch
+4807|Vyrewatch
+4808|Vyrewatch
+4813|Vyrewatch
+4814|Vyrewatch
+4815|Vyrewatch
+4816|Vyrewatch
+4817|Vyrewatch
+4818|Vyrewatch
+4819|Vyrewatch
+4820|Vyrewatch
+4821|Vyrewatch
+4822|Vyrewatch
+4823|Vyrewatch
+4824|Vyrewatch
+4825|Vyrewatch
+4826|Vyrewatch
+4827|Vyrewatch
+4828|Vyrewatch
+4829|Vyrewatch
+4830|Vyrewatch
+4831|Vyrewatch
+4832|Vyrewatch
+4833|Vyrewatch
+4834|Vyrewatch
+4835|Vyrewatch
+4836|Vyrewatch
+4837|Vyrewatch
+4838|Vyrewatch
+4839|Vyrewatch
+4840|Vyrewatch
+4841|Vyrewatch
+4842|Vyrewatch
+4843|Vyrewatch
+4844|Vyrewatch
+4849|Vyrewatch
+4850|Vyrewatch
+4851|Vyrewatch
+4852|Vyrewatch
+4898|Hobgoblin
+4910|Earth elemental
+4911|Elemental rock
+4920|Giant crypt rat
+4921|Giant crypt rat
+4922|Giant rat
+4923|Giant rat
+4924|Giant rat
+4925|Giant rat
+4926|Giant rat
+4927|Giant rat
+4928|Dungeon rat
+4929|Dungeon rat
+4930|Goat
+4931|Goat
+4932|Billy Goat
+4933|Goat
+4934|Goat
+4935|Billy Goat
+4936|Dungeon rat
+4937|Dungeon rat
+4942|Giant rat
+4943|Giant rat
+4944|Giant rat
+4945|Giant rat
+4993|Guard
+4994|Guard
+4995|Guard
+4996|Guard
+4997|Guard
+4998|Guard
+4999|Guard
+5000|Guard
+5001|Guard
+5002|Guard
+5025|Jeff
+5048|Jeff
+5088|Barb-tailed kebbit
+5116|Black salamander
+5168|Ram
+5169|Ram
+5170|Ram
+5174|Ogre chieftain
+5178|Blue dragon
+5195|Wizard
+5196|Wizard
+5197|Wizard
+5211|Undead cow
+5250|Scarab mage
+5251|Locust rider
+5252|Locust rider
+5254|Scarab mage
+5255|Locust rider
+5256|Locust rider
+5293|Zombie
+5294|Zombie
+5295|Zombie
+5296|Zombie
+5297|Zombie
+5298|Zombie
+5299|Zombie
+5300|Zombie
+5301|Zombie
+5302|Zombie
+5303|Zombie
+5304|Zombie
+5305|Zombie
+5306|Zombie
+5307|Zombie
+5308|Zombie
+5309|Zombie
+5310|Zombie
+5311|Zombie
+5312|Zombie
+5313|Zombie
+5314|Zombie
+5315|Zombie
+5316|Zombie
+5317|Zombie
+5318|Zombie
+5319|Zombie
+5320|Zombie
+5321|Zombie
+5322|Zombie
+5323|Zombie
+5324|Zombie
+5325|Zombie
+5326|Zombie
+5327|Zombie
+5328|Zombie
+5329|Zombie
+5330|Zombie
+5331|Zombie
+5332|Skeleton
+5333|Skeleton
+5334|Skeleton
+5335|Skeleton
+5336|Skeleton
+5337|Skeleton
+5338|Skeleton
+5339|Skeleton
+5340|Skeleton
+5341|Skeleton
+5360|Mummy ashes
+5361|Waterfiend
+5362|Brutal green dragon
+5363|Mithril dragon
+5365|Skeleton
+5366|Skeleton
+5367|Skeleton
+5368|Skeleton
+5375|Zombie
+5376|Zombie
+5377|Zombie
+5378|Zombie
+5379|Zombie
+5380|Zombie
+5381|Skeleton
+5385|Skeleton
+5386|Skeleton
+5387|Skeleton
+5388|Skeleton
+5389|Skeleton
+5390|Skeleton
+5391|Skeleton
+5392|Skeleton
+5393|Zombie
+5394|Zombie
+5395|Zombie
+5396|Zombie
+5397|Zombie
+5398|Zombie
+5399|Zombie
+5400|Zombie
+5401|Zombie
+5402|Zombie
+5403|Zombie
+5404|Zombie
+5405|Zombie
+5406|Zombie
+5407|Zombie
+5408|Zombie
+5409|Zombie
+5410|Zombie
+5411|Skeleton
+5412|Skeleton
+5414|Animated spade
+5415|Terror dog statue
+5416|Terror dog statue
+5417|Terror dog
+5418|Terror dog
+5422|Skeleton
+5473|Ice troll runt
+5474|Ice troll male
+5475|Ice troll female
+5476|Ice troll grunt
+5489|Guard
+5490|Guard
+5491|Guard
+5492|Guard
+5521|Ice troll runt
+5522|Ice troll male
+5523|Ice troll female
+5524|Ice troll grunt
+5525|Ice troll runt
+5526|Ice troll male
+5527|Ice troll female
+5528|Ice troll grunt
+5529|Yak
+5593|Frogeel
+5594|Spidine
+5595|Swordchick
+5596|Jubster
+5597|Newtroost
+5603|Unicow
+5627|Sorebones
+5628|Sorebones
+5629|Zombie pirate
+5630|Zombie pirate
+5631|Zombie pirate
+5632|Zombie pirate
+5633|Zombie pirate
+5634|Zombie pirate
+5635|Zombie pirate
+5636|Zombie pirate
+5637|Zombie pirate
+5638|Zombie pirate
+5639|Zombie pirate
+5640|Zombie pirate
+5641|Zombie pirate
+5642|Zombie pirate
+5643|Zombie pirate
+5644|Zombie pirate
+5645|Zombie pirate
+5646|Zombie pirate
+5647|Zombie pirate
+5648|Zombie pirate
+5649|Zombie pirate
+5650|Zombie pirate
+5651|Zombie pirate
+5652|Zombie pirate
+5653|Zombie pirate
+5654|Zombie pirate
+5655|Zombie pirate
+5656|Zombie pirate
+5657|Zombie pirate
+5658|Zombie pirate
+5659|Zombie pirate
+5660|Zombie pirate
+5661|Zombie pirate
+5662|Zombie pirate
+5663|Zombie pirate
+5664|Zombie pirate
+5665|Zombie pirate
+5679|Undead Lumberjack
+5680|Undead Lumberjack
+5681|Undead Lumberjack
+5682|Undead Lumberjack
+5683|Undead Lumberjack
+5684|Undead Lumberjack
+5685|Undead Lumberjack
+5686|Undead Lumberjack
+5687|Undead Lumberjack
+5688|Undead Lumberjack
+5689|Undead Lumberjack
+5690|Undead Lumberjack
+5691|Undead Lumberjack
+5692|Undead Lumberjack
+5693|Undead Lumberjack
+5694|Undead Lumberjack
+5695|Undead Lumberjack
+5696|Undead Lumberjack
+5697|Undead Lumberjack
+5698|Undead Lumberjack
+5699|Undead Lumberjack
+5700|Undead Lumberjack
+5701|Undead Lumberjack
+5702|Undead Lumberjack
+5703|Undead Lumberjack
+5704|Undead Lumberjack
+5705|Undead Lumberjack
+5706|Undead Lumberjack
+5707|Undead Lumberjack
+5708|Undead Lumberjack
+5709|Undead Lumberjack
+5710|Undead Lumberjack
+5711|Undead Lumberjack
+5712|Undead Lumberjack
+5713|Undead Lumberjack
+5714|Undead Lumberjack
+5715|Undead Lumberjack
+5716|Undead Lumberjack
+5717|Undead Lumberjack
+5718|Undead Lumberjack
+5719|Undead Lumberjack
+5720|Undead Lumberjack
+5721|Undead Lumberjack
+5722|Undead Lumberjack
+5723|Undead Lumberjack
+5724|Undead Lumberjack
+5725|Undead Lumberjack
+5726|Undead Lumberjack
+5727|Undead Lumberjack
+5728|Undead Lumberjack
+5729|Undead Lumberjack
+5730|Undead Lumberjack
+5731|Undead Lumberjack
+5732|Undead Lumberjack
+5733|Undead Lumberjack
+5734|Undead Lumberjack
+5735|Undead Lumberjack
+5736|Undead Lumberjack
+5737|Undead Lumberjack
+5738|Undead Lumberjack
+5739|Undead Lumberjack
+5740|Undead Lumberjack
+5741|Undead Lumberjack
+5742|Undead Lumberjack
+5743|Undead Lumberjack
+5744|Undead Lumberjack
+5745|Undead Lumberjack
+5746|Undead Lumberjack
+5747|Undead Lumberjack
+5750|Cave bug
+5751|Molanisk
+5752|Cave goblin
+5753|Cave goblin
+5754|Cave goblin
+5755|Cave goblin
+5756|Cave goblin
+5757|Cave goblin
+5758|Cave goblin
+5759|Cave goblin
+5760|Cave goblin
+5761|Cave goblin
+5762|Cave goblin
+5763|Cave goblin
+5764|Cave goblin
+5765|Cave goblin
+5766|Cave goblin
+5767|Cave goblin
+5768|Cave goblin
+5769|Cave goblin
+5783|Cave goblin
+5785|Cave goblin
+5800|Guard
+5801|Guard
+5842|Outlaw
+5843|Outlaw
+5844|Outlaw
+5845|Outlaw
+5846|Outlaw
+5847|Outlaw
+5848|Outlaw
+5849|Outlaw
+5850|Outlaw
+5851|Outlaw
+5852|Monkey
+5855|Goblin
+5856|Goblin
+5859|H.A.M. Archer
+5860|H.A.M. Mage
+5873|Cave goblin
+5874|Cave goblin
+5875|Cave goblin
+5876|Cave goblin
+5877|Cave goblin
+5878|Cave goblin
+5880|Dwarf
+5881|Dwarf
+5882|Dwarf
+5883|Dwarf
+5884|Dwarf
+5885|Dwarf
+5909|Barbarian
+5919|Guard
+5920|Guard
+5923|Man
+5924|Woman
+5926|Thief
+5927|Thief
+5928|Thief
+5929|Thief
+5993|Experiment No.2
+5996|Glod
+6006|Werewolf
+6007|Werewolf
+6008|Werewolf
+6009|Werewolf
+6010|Werewolf
+6011|Werewolf
+6012|Werewolf
+6013|Werewolf
+6014|Werewolf
+6015|Werewolf
+6016|Werewolf
+6017|Werewolf
+6018|Werewolf
+6019|Werewolf
+6020|Werewolf
+6021|Werewolf
+6022|Werewolf
+6023|Werewolf
+6024|Werewolf
+6025|Werewolf
+6026|Boris
+6027|Imre
+6028|Yuri
+6029|Joseph
+6030|Nikolai
+6031|Eduard
+6032|Lev
+6033|Georgy
+6034|Svetlana
+6035|Irina
+6036|Alexis
+6037|Milla
+6038|Galina
+6039|Sofiya
+6040|Ksenia
+6041|Yadviga
+6042|Nikita
+6043|Vera
+6044|Zoja
+6045|Liliya
+6047|Wolf
+6048|Wolf
+6049|Wolf
+6050|Desert Wolf
+6051|Desert Wolf
+6052|Ice wolf
+6053|Ninja Impling
+6054|Dragon impling
+6056|Young Impling Puro
+6057|Gourmet Impling Puro
+6059|Essence Impling Puro
+6060|Eclectic Impling Puro
+6062|Magpie Impling Puro
+6063|Ninja Impling Puro
+6064|Dragon impling
+6078|Cyclops
+6079|Cyclops
+6080|Cyclops
+6081|Cyclops
+6091|Skeleton
+6092|Skeleton
+6093|Skeleton
+6099|Zombie
+6100|Zombie
+6101|Lesser demon
+6103|Skeleton hero
+6104|Skeleton brute
+6105|Skeleton warlord
+6106|Skeleton heavy
+6107|Skeleton thug
+6108|Entrana firebird
+6109|Mounted terrorbird gnome
+6110|Mounted terrorbird gnome
+6111|Mounted terrorbird gnome
+6115|Seagull
+6116|Seagull
+6125|Goblin
+6126|Goblin
+6131|Zombie
+6132|Goblin
+6133|Goblin
+6183|Guard
+6184|Guard
+6189|Black Knight
+6190|Guard
+6203|K'ril Tsutsaroth
+6204|Tstanon Karlak
+6206|Zakl'n Gritch
+6208|Balfrug Kreeyath
+6210|Hellhound
+6211|Imp
+6212|Werewolf
+6213|Werewolf
+6214|Vampire
+6215|Bloodveld
+6216|Pyrefiend
+6217|Icefiend
+6218|Gorak
+6219|Spiritual warrior
+6220|Spiritual ranger
+6221|Spiritual mage
+6222|Kree'arra
+6223|Wingman Skree
+6225|Flockleader Geerin
+6227|Flight Kilisa
+6229|Spiritual warrior
+6230|Spiritual ranger
+6231|Spiritual mage
+6232|Aviansie
+6233|Aviansie
+6234|Aviansie
+6235|Aviansie
+6236|Aviansie
+6237|Aviansie
+6238|Aviansie
+6239|Aviansie
+6240|Aviansie
+6241|Aviansie
+6242|Aviansie
+6243|Aviansie
+6244|Aviansie
+6245|Aviansie
+6246|Aviansie
+6247|Commander Zilyana
+6248|Starlight
+6250|Growler
+6252|Bree
+6254|Saradomin priest
+6255|Spiritual warrior
+6256|Spiritual ranger
+6257|Spiritual mage
+6258|Knight of Saradomin
+6259|Knight of Saradomin
+6260|General Graardor
+6261|Sergeant Strongstack
+6263|Sergeant Steelwill
+6265|Sergeant Grimspike
+6268|Jogre
+6269|Cyclops
+6270|Cyclops
+6271|Ork
+6272|Ork
+6273|Ork
+6274|Ork
+6275|Hobgoblin
+6276|Spiritual ranger
+6277|Spiritual warrior
+6278|Spiritual mage
+6279|Goblin
+6280|Goblin
+6281|Goblin
+6282|Goblin
+6283|Goblin
+6285|Warped terrorbird
+6286|Warped terrorbird
+6287|Warped terrorbird
+6288|Warped terrorbird
+6289|Warped terrorbird
+6290|Warped terrorbird
+6291|Warped terrorbird
+6292|Warped terrorbird
+6293|Warped terrorbird
+6294|Warped terrorbird
+6295|Warped terrorbird
+6296|Warped tortoise
+6297|Warped tortoise
+6322|Warped terrorbird
+6323|Warped terrorbird
+6324|Warped terrorbird
+6325|Warped terrorbird
+6326|Warped terrorbird
+6327|Warped terrorbird
+6328|Warped terrorbird
+6329|Warped terrorbird
+6330|Warped terrorbird
+6331|Warped terrorbird
+6332|Warped terrorbird
+6346|Pirate
+6347|Pirate
+6348|Pirate
+6349|Pirate
+6350|Pirate
+6351|Pirate
+6352|Pirate
+6353|Pirate
+6354|Pirate
+6355|Pirate
+6356|Pirate
+6363|Zamorak warrior
+6364|Zamorak warrior
+6365|Zamorak ranger
+6366|Zamorak ranger
+6367|Zamorak mage
+6368|Zamorak mage
+6374|Guard dog
+6376|Jungle spider
+6377|Jungle spider
+6378|Tenacious toucan
+6379|Giant ant worker
+6380|Giant ant soldier
+6381|Giant wasp
+6383|Giant wasp
+6389|Gargoyle
+6402|Goblin
+6403|Goblin
+6404|Goblin
+6405|Goblin
+6406|Goblin
+6407|Goblin
+6408|Goblin
+6409|Goblin
+6410|Goblin
+6411|Goblin
+6412|Goblin
+6413|Goblin
+6414|Goblin
+6415|Goblin
+6416|Goblin
+6417|Goblin
+6418|Goblin
+6419|Goblin
+6420|Goblin
+6421|Goblin
+6422|Goblin
+6423|Goblin
+6424|Goblin
+6425|Goblin
+6426|Goblin
+6427|Goblin
+6428|Goblin
+6429|Goblin
+6430|Goblin
+6431|Goblin
+6432|Goblin
+6433|Goblin
+6434|Goblin
+6435|Goblin
+6436|Goblin
+6437|Goblin
+6438|Goblin
+6439|Goblin
+6440|Goblin
+6441|Goblin
+6442|Goblin
+6443|Goblin
+6444|Goblin
+6445|Goblin
+6446|Goblin
+6447|Goblin
+6448|Goblin
+6449|Goblin
+6450|Goblin
+6451|Goblin
+6452|Goblin
+6453|Goblin
+6454|Goblin
+6455|Goblin
+6456|Goblin
+6457|Goblin
+6458|Goblin
+6459|Goblin
+6460|Goblin
+6461|Goblin
+6462|Goblin
+6463|Goblin
+6464|Goblin
+6465|Goblin
+6466|Goblin
+6467|Goblin
+6468|Skoblin
+6490|Goblin
+6491|Goblin
+6492|Goblin
+6493|Goblin
+6494|Goblin
+6495|Goblin
+6498|Guard
+6499|Guard
+6500|Guard
+6501|Guard
+6502|Guard
+6503|Guard
+6512|Spectator
+6513|Spectator
+6514|Spectator
+6515|Spectator
+6516|Spectator
+6517|Spectator
+6518|Spectator
+6519|Spectator
+6604|Revenant imp
+6605|Revenant goblin
+6606|Revenant icefiend
+6607|Revenant werewolf
+6608|Revenant hobgoblin
+6609|Revenant werewolf
+6610|Revenant ork
+6611|Revenant knight
+6612|Revenant goblin
+6613|Revenant vampire
+6614|Revenant werewolf
+6615|Revenant ork
+6616|Revenant goblin
+6617|Revenant werewolf
+6618|Revenant ork
+6619|Revenant knight
+6620|Revenant goblin
+6621|Revenant icefiend
+6622|Revenant pyrefiend
+6623|Revenant vampire
+6624|Revenant ork
+6625|Revenant werewolf
+6626|Revenant ork
+6627|Revenant knight
+6628|Revenant icefiend
+6629|Revenant ork
+6630|Revenant knight
+6631|Revenant pyrefiend
+6632|Revenant werewolf
+6633|Revenant ork
+6634|Revenant knight
+6635|Revenant imp
+6636|Revenant goblin
+6637|Revenant goblin
+6638|Revenant goblin
+6639|Revenant goblin
+6640|Revenant icefiend
+6641|Revenant pyrefiend
+6642|Revenant hobgoblin
+6643|Revenant vampire
+6644|Revenant werewolf
+6645|Revenant cyclops
+6646|Revenant hellhound
+6647|Revenant demon
+6648|Revenant ork
+6649|Revenant dark beast
+6650|Revenant knight
+6651|Revenant goblin
+6652|Revenant vampire
+6653|Revenant ork
+6654|Revenant knight
+6655|Revenant imp
+6656|Revenant goblin
+6657|Revenant goblin
+6658|Revenant goblin
+6659|Revenant icefiend
+6660|Revenant pyrefiend
+6661|Revenant hobgoblin
+6662|Revenant vampire
+6663|Revenant werewolf
+6664|Revenant ork
+6665|Revenant knight
+6666|Revenant imp
+6667|Revenant goblin
+6668|Revenant pyrefiend
+6669|Revenant vampire
+6670|Revenant ork
+6671|Revenant vampire
+6672|Revenant ork
+6673|Revenant knight
+6674|Revenant vampire
+6675|Revenant werewolf
+6676|Revenant knight
+6677|Revenant imp
+6678|Revenant goblin
+6679|Revenant goblin
+6680|Revenant goblin
+6681|Revenant goblin
+6682|Revenant icefiend
+6683|Revenant pyrefiend
+6684|Revenant hobgoblin
+6685|Revenant vampire
+6686|Revenant werewolf
+6687|Revenant cyclops
+6688|Revenant hellhound
+6689|Revenant demon
+6690|Revenant ork
+6691|Revenant dark beast
+6692|Revenant knight
+6693|Revenant goblin
+6694|Revenant icefiend
+6695|Revenant vampire
+6696|Revenant ork
+6697|Revenant imp
+6698|Revenant goblin
+6699|Revenant goblin
+6700|Revenant vampire
+6701|Revenant werewolf
+6702|Revenant ork
+6703|Revenant imp
+6704|Revenant goblin
+6705|Revenant goblin
+6706|Revenant goblin
+6707|Revenant goblin
+6708|Revenant icefiend
+6709|Revenant pyrefiend
+6710|Revenant hobgoblin
+6711|Revenant vampire
+6712|Revenant werewolf
+6713|Revenant ork
+6714|Revenant knight
+6715|Revenant imp
+6716|Revenant goblin
+6717|Revenant goblin
+6718|Revenant goblin
+6719|Revenant goblin
+6720|Revenant icefiend
+6721|Revenant pyrefiend
+6722|Revenant hobgoblin
+6723|Revenant vampire
+6724|Revenant werewolf
+6725|Revenant ork
+6726|Revenant knight
+6727|Revenant hobgoblin
+6728|Revenant werewolf
+6729|Revenant ork
+6730|Revenant knight
+6753|Mummy
+6754|Mummy
+6755|Mummy
+6756|Mummy
+6757|Mummy
+6758|Mummy
+6759|Mummy
+6760|Mummy
+6761|Dried zombie
+6762|Dried zombie
+6763|Dried zombie
+6764|Skeleton
+6765|Skeleton
+6766|Skeleton
+6767|Skeleton
+6768|Skeleton
+6773|Scabaras ranger
+6774|Scabaras lancer
+6777|Locust lancer
+6778|Locust ranger
+6779|Crocodile
+6792|Vulture
+6943|Monkey
+6945|Vulture chick
+6946|Vulture
+6972|Druid
+6973|Druid
+6974|Druid
+6975|Druid
+6976|Druid
+6977|Druid
+6978|Druid
+6979|Druid
+6980|Druid
+6981|Druidess
+6982|Druidess
+6983|Druidess
+6984|Druidess
+6985|Druidess
+6986|Druidess
+6987|Druidess
+6998|Revenant dragon
+6999|Revenant dragon
+7003|Fire giant
+7004|Fire giant
+7078|Ogress champion
+7079|Ogress warrior
+7080|Ogress warrior
+7081|Ogress
+7082|Ogress
+7105|Chaos druid
+7106|Thug
+7107|Thug
+7108|Thug
+7109|Thug
+7110|Thug
+7111|Thug
+7112|Thug
+7113|Thug
+7114|Thug
+7120|Tyras guard
+7128|Farmer
+7129|Farmer
+7130|Farmer
+7133|Bork
+7134|Bork
+7135|Ork legion
+7138|Dagon'hai Monk
+7139|Dagon'hai Monk
+7140|Dagon'hai Monk
+7142|Guard
+7158|Cockroach drone
+7159|Cockroach worker
+7160|Cockroach soldier
+7161|Mugger
+7162|Mugger
+7207|Spider
+7211|Monkey
+7213|Monkey
+7215|Monkey
+7217|Monkey
+7219|Monkey
+7221|Monkey
+7223|Monkey
+7225|Monkey
+7227|Monkey
+7319|Vulture chick
+7320|Vulture
+7321|Vulture chick
+7322|Vulture
+7323|Vulture chick
+7324|Vulture
+7325|Vulture chick
+7326|Vulture
+7327|Vulture chick
+7328|Vulture
+7438|Elf warrior
+7439|Elf warrior
+7440|Elf warrior
+7441|Elf warrior
+7606|Vyrewatch
+7607|Vyrewatch
+7608|Vyrewatch
+7609|Vyrewatch
+7614|Vyrewatch
+7615|Vyrewatch
+7616|Vyrewatch
+7617|Vyrewatch
+7618|Vyrewatch
+7619|Vyrewatch
+7620|Vyrewatch
+7621|Vyrewatch
+7622|Vyrewatch
+7623|Vyrewatch
+7624|Vyrewatch
+7625|Vyrewatch
+7626|Vyrewatch
+7627|Vyrewatch
+7628|Vyrewatch
+7629|Vyrewatch
+7630|Vyrewatch
+7631|Vyrewatch
+7632|Vyrewatch
+7633|Vyrewatch
+7634|Vyrewatch
+7635|Vyrewatch
+7640|Skeletal hand
+7641|Zombie hand
+7642|Mutated bloodveld
+7643|Mutated bloodveld
+7682|Vyrewatch
+7683|Vyrewatch
+7684|Vyrewatch
+7685|Vyrewatch
+7691|Vyrewatch
+7692|Vyrewatch
+7693|Vyrewatch
+7694|Vyrewatch
+7695|Vyrewatch
+7696|Vyrewatch
+7697|Vyrewatch
+7698|Vyrewatch
+7699|Vyrewatch
+7700|Vyrewatch
+7701|Vyrewatch
+7702|Vyrewatch
+7703|Vyrewatch
+7704|Vyrewatch
+7705|Vyrewatch
+7706|Vyrewatch
+7714|Icefiend
+7715|Icefiend
+7753|TzHaar-Mej
+7754|TzHaar-Hur
+7755|TzHaar-Xil
+7767|TzHaar-Hur
+7768|TzHaar-Hur
+7769|TzHaar-Hur
+7964|Goblin
+8127|Dark energy core
+8133|Corporeal Beast
+8149|Armoured zombie
+8150|Armoured zombie
+8151|Armoured zombie
+8349|Tormented demon
+8350|Tormented demon
+8351|Tormented demon
+8352|Tormented demon
+8353|Tormented demon
+8354|Tormented demon
+8355|Tormented demon
+8356|Tormented demon
+8357|Tormented demon
+8358|Tormented demon
+8359|Tormented demon
+8360|Tormented demon
+8361|Tormented demon
+8362|Tormented demon
+8363|Tormented demon
+8364|Tormented demon
+8365|Tormented demon
+8366|Tormented demon

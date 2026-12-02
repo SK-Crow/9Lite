@@ -25,6 +25,21 @@ public class MiniMap {
 	public static Sprite sprite;
 	@OriginalMember(owner = "client!ug", name = "m", descriptor = "I")
 	public static int locs = 0;
+
+	/**
+	 * 9Lite: whether a canvas point is on the round minimap as drawn this frame.
+	 * The component's rectangle includes the corners outside the circle, so the
+	 * test is the circle itself, with the same centre the map is drawn around.
+	 */
+	public static boolean isOverMinimap(int x, int y) {
+		if (PlayerList.self == null || liteWidth <= 0 || liteHeight <= 0) {
+			return false;
+		}
+		final int radius = Math.min(liteWidth, liteHeight) / 2;
+		final int dx = x - (liteX + liteWidth / 2);
+		final int dy = y - (liteY + liteHeight / 2);
+		return dx * dx + dy * dy <= radius * radius;
+	}
 	@OriginalMember(owner = "client!wb", name = "d", descriptor = "I")
 	public static int state = 0;
 	@OriginalMember(owner = "client!we", name = "w", descriptor = "I")
@@ -135,21 +150,24 @@ public class MiniMap {
 			for (i = 0; i < pixelCount; i++) {
 				pixelData[i] = 1;
 			}
+			// The minimap keeps its vanilla 104-tile window even when the scene is
+			// larger: the window is the middle of the scene, where the server's area is.
+			final int off = SceneGraph.TILE_OFFSET;
 			for (i = 1; i < 103; i++) {
 				pixelOffset = 4 * 512 * (103 - i) + 24628;
 				for (j = 1; j < 103; j++) {
-					if ((SceneGraph.renderFlags[plane][j][i] & 0x18) == 0) {
-						renderTile(pixelData, pixelOffset, plane, j, i);
+					if ((SceneGraph.renderFlags[plane][j + off][i + off] & 0x18) == 0) {
+						renderTile(pixelData, pixelOffset, plane, j + off, i + off);
 					}
-					if (plane < 3 && (SceneGraph.renderFlags[plane + 1][j][i] & 0x8) != 0) {
-						renderTile(pixelData, pixelOffset, plane + 1, j, i);
+					if (plane < 3 && (SceneGraph.renderFlags[plane + 1][j + off][i + off] & 0x8) != 0) {
+						renderTile(pixelData, pixelOffset, plane + 1, j + off, i + off);
 					}
 					pixelOffset += 4;
 				}
 			}
 			locs = 0;
-			for (i = 0; i < 104; i++) {
-				for (pixelOffset = 0; pixelOffset < 104; pixelOffset++) {
+			for (i = off; i < off + 104; i++) {
+				for (pixelOffset = off; pixelOffset < off + 104; pixelOffset++) {
 					@Pc(169) long groundDecorKey = SceneGraph.getGroundDecorKey(Player.plane, i + 0, pixelOffset);
 					if (groundDecorKey != 0L) {
 						@Pc(184) LocType locType = LocTypeList.get((int) (groundDecorKey >>> 32) & Integer.MAX_VALUE);
@@ -199,9 +217,10 @@ public class MiniMap {
 		softwareSprite.makeTarget();
 		@Pc(455) int fogColor = ((int) (Math.random() * 20.0D) + 238 - 10 << 8) + ((int) (Math.random() * 20.0D) + 238 - 10 << 16) + (int) (Math.random() * 20.0D) + 228;
 		pixelCount = (int) (Math.random() * 20.0D) + 238 - 10 << 16;
+		final int off = SceneGraph.TILE_OFFSET;
 		for (i = 1; i < 103; i++) {
 			for (pixelOffset = 1; pixelOffset < 103; pixelOffset++) {
-				if ((SceneGraph.renderFlags[plane][pixelOffset][i] & 0x18) == 0 && !renderMapTileFeatures(pixelOffset, fogColor, i, pixelCount, plane)) {
+				if ((SceneGraph.renderFlags[plane][pixelOffset + off][i + off] & 0x18) == 0 && !renderMapTileFeatures(pixelOffset + off, fogColor, i + off, pixelCount, plane)) {
 					if (GlRenderer.enabled) {
 						SoftwareRaster.pixels = null;
 					} else {
@@ -209,7 +228,7 @@ public class MiniMap {
 					}
 					return false;
 				}
-				if (plane < 3 && (SceneGraph.renderFlags[plane + 1][pixelOffset][i] & 0x8) != 0 && !renderMapTileFeatures(pixelOffset, fogColor, i, pixelCount, plane + 1)) {
+				if (plane < 3 && (SceneGraph.renderFlags[plane + 1][pixelOffset + off][i + off] & 0x8) != 0 && !renderMapTileFeatures(pixelOffset + off, fogColor, i + off, pixelCount, plane + 1)) {
 					if (GlRenderer.enabled) {
 						SoftwareRaster.pixels = null;
 					} else {
@@ -257,8 +276,16 @@ public class MiniMap {
 		}
 		if (state != 2 && state != 5 && sprite != null) {
 			@Pc(48) int totalAngle = compassAngleOffset + (int) Camera.yawTarget & 0x7FF;
-			@Pc(57) int playerMapX = PlayerList.self.xFine / 32 + 48;
-			@Pc(67) int playerMapY = 464 - PlayerList.self.yFine / 32;
+			// 9Lite: the map sprite holds the middle of the scene, not the whole of it
+			// - renderMap draws scene tiles TILE_OFFSET .. TILE_OFFSET + 104 into it,
+			// four pixels a tile, so image pixel 0 is scene tile TILE_OFFSET. The
+			// anchor has to be measured in that window as well; measured in scene
+			// pixels it pointed the map TILE_OFFSET tiles away from the player, which
+			// on a 21-chunk scene is 32 tiles - you stood at a house and the minimap
+			// showed the river over the next hill. Zero offset (13 chunks, instanced
+			// maps) is unchanged.
+			@Pc(57) int playerMapX = PlayerList.self.xFine / 32 - SceneGraph.TILE_OFFSET * 4 + 48;
+			@Pc(67) int playerMapY = 464 - (PlayerList.self.yFine / 32 - SceneGraph.TILE_OFFSET * 4);
 			if (GlRenderer.enabled) {
 				((GlSprite) sprite).renderRotatedTransparent(x, y, component.width, component.height, playerMapX, playerMapY, totalAngle, zoomOffset + 256, (GlSprite) component.getSprite(false));
 			} else {
@@ -324,8 +351,8 @@ public class MiniMap {
 				}
 				renderMapIcon(component, Sprites.mapfuncs[locType.mapfunction], sinAngle, j, y, x);
 			}
-			for (i = 0; i < 104; i++) {
-				for (j = 0; j < 104; j++) {
+			for (i = SceneGraph.TILE_OFFSET; i < SceneGraph.TILE_OFFSET + 104; i++) {
+				for (j = SceneGraph.TILE_OFFSET; j < SceneGraph.TILE_OFFSET + 104; j++) {
 					@Pc(439) LinkedList objStack = SceneGraph.objStacks[Player.plane][i][j];
 					if (objStack != null) {
 						cosAngle = i * 4 + 2 - PlayerList.self.xFine / 32;
@@ -550,7 +577,12 @@ public class MiniMap {
 
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(IIIIIIIZ)Z")
 	public static boolean renderMapTileFeatures(@OriginalArg(1) int tileX, @OriginalArg(2) int fogColor, @OriginalArg(3) int tileY, @OriginalArg(4) int waterColor, @OriginalArg(6) int plane) {
-		@Pc(14) long locKey = SceneGraph.getWallKey(plane, tileX + 0, tileY);
+		// Drawn in minimap-window coordinates; the scene lookups need the scene ones.
+		@Pc(11) int sceneX = tileX;
+		@Pc(12) int sceneY = tileY;
+		tileX -= SceneGraph.TILE_OFFSET;
+		tileY -= SceneGraph.TILE_OFFSET;
+		@Pc(14) long locKey = SceneGraph.getWallKey(plane, sceneX, sceneY);
 		@Pc(28) int locRotation;
 		@Pc(35) int locShape;
 		@Pc(42) int locId;
@@ -631,7 +663,7 @@ public class MiniMap {
 				return false;
 			}
 		}
-		locKey = SceneGraph.getSceneryKey(plane, tileX + 0, tileY);
+		locKey = SceneGraph.getSceneryKey(plane, sceneX, sceneY);
 		if (locKey != 0L) {
 			locRotation = (int) locKey >> 20 & 0x3;
 			locShape = (int) locKey >> 14 & 0x1F;
@@ -661,7 +693,7 @@ public class MiniMap {
 				return false;
 			}
 		}
-		locKey = SceneGraph.getGroundDecorKey(plane, tileX + 0, tileY);
+		locKey = SceneGraph.getGroundDecorKey(plane, sceneX, sceneY);
 		if (locKey != 0L) {
 			locRotation = (int) locKey >> 20 & 0x3;
 			locShape = (int) (locKey >>> 32) & Integer.MAX_VALUE;

@@ -205,6 +205,7 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "d", descriptor = "()V")
 	public static void swapBuffers() {
 		try {
+			applyPendingSwapInterval();
 			drawable.swapBuffers();
 			readPixels();
 		} catch (@Pc(3) Exception ex) {
@@ -241,6 +242,14 @@ public final class GlRenderer {
 		// option and a region's atmosphere both feed the same switch.
 		if (GlobalConfig.FOG_DISABLED) {
 			enabled = false;
+		}
+		// GL belongs to the client thread: the GPU plugin can call this from
+		// Swing, and JOGL aborts the JVM (glEnable in libGLdispatch with no
+		// context current on that thread) if it does. Skipping leaves the state
+		// alone, and the scene asks again on the next frame, which is enough to
+		// apply a change made from a settings panel.
+		if (!ownsGlContext()) {
+			return;
 		}
 		if (enabled == fogEnabled) {
 			return;
@@ -718,6 +727,10 @@ public final class GlRenderer {
 	public static int requestedSamples = 0;
 	public static int effectiveSamples = 0;
 
+	// Swap interval asked for off the client thread, or -1 for nothing pending.
+	// See setSwapInterval; swapBuffers applies it where the context is current.
+	private static volatile int pendingSwapInterval = -1;
+
 	// Anisotropic filtering (Phase 2). GL_EXT_texture_filter_anisotropic is core
 	// in GL 4.6 but this pipeline targets GL 3bc, so the extension is queried.
 	private static final int GL_TEXTURE_MAX_ANISOTROPY_EXT = 0x84FE;
@@ -725,6 +738,35 @@ public final class GlRenderer {
 	public static boolean anisotropicSupported = false;
 	public static int maxAnisotropy = 1;
 	public static int effectiveAnisotropy = 0;
+
+	/** What the GL context reports about itself, for the log and the stats overlay. */
+	public static String glVendor = "";
+	public static String glRendererName = "";
+	public static String glVersion = "";
+	/** The driver's maximum sample count, 0 when it does not say. */
+	public static int maxSupportedSamples = 0;
+
+	/**
+	 * Reads the context's vendor/renderer/version and its limits. Called once per
+	 * created context, on the client thread, right after makeCurrent.
+	 */
+	private static void readDriverInfo() {
+		try {
+			@Pc(1) String vendor = gl.glGetString(GL2.GL_VENDOR);
+			@Pc(3) String renderer = gl.glGetString(GL2.GL_RENDERER);
+			@Pc(5) String version = gl.glGetString(GL2.GL_VERSION);
+			glVendor = vendor == null ? "" : vendor;
+			glRendererName = renderer == null ? "" : renderer;
+			glVersion = version == null ? "" : version;
+			@Pc(7) int[] value = new int[1];
+			gl.glGetIntegerv(GL_MAX_SAMPLES, value, 0);
+			maxSupportedSamples = Math.max(0, value[0]);
+			System.out.println("GPU: " + glRendererName + " (" + glVendor + "), GL " + glVersion
+				+ ", driver max MSAA " + (maxSupportedSamples > 0 ? maxSupportedSamples + "x" : "unknown"));
+		} catch (@Pc(9) Throwable ex) {
+			System.out.println("GPU: could not read the driver's details: " + ex);
+		}
+	}
 
 	public static int resolveAnisotropy(int requested, boolean supported, int driverMax) {
 		if (!supported || requested <= 1 || driverMax < 2) {
@@ -737,10 +779,33 @@ public final class GlRenderer {
 		return step;
 	}
 
+	/**
+	 * True when the calling thread is the one that made the GL context current.
+	 * Every GL call has to come from it: JOGL aborts the JVM when one is made
+	 * from a thread that has no context current.
+	 */
+	public static boolean ownsGlContext() {
+		return GameShell.thread == null || Thread.currentThread() == GameShell.thread;
+	}
+
+	/**
+	 * 9Lite: requests a swap interval for the next frame. The GPU plugin's
+	 * frame-rate and vsync settings and the shell's own frame-rate setup both
+	 * reach this, sometimes from Swing, and a GL call from a thread that does
+	 * not own the context kills the JVM. The request is therefore recorded and
+	 * {@link #swapBuffers()} applies it on the client thread.
+	 */
 	public static void setSwapInterval(int interval) {
-		if (gl != null) {
-			gl.setSwapInterval(interval);
+		pendingSwapInterval = interval;
+	}
+
+	private static void applyPendingSwapInterval() {
+		@Pc(1) int interval = pendingSwapInterval;
+		if (interval < 0 || gl == null) {
+			return;
 		}
+		pendingSwapInterval = -1;
+		gl.setSwapInterval(interval);
 	}
 
 	public static void applyAnisotropy(int target) {
@@ -814,17 +879,36 @@ public final class GlRenderer {
 			}
 			samples = available;
 		}
+		@Pc(4) int asked = samples;
 		requestedSamples = samples;
 		effectiveSamples = 0;
 		@Pc(6) int result = initOnce(canvas, samples);
-		if (result != 0 && samples > 0) {
-			System.out.println("MSAA: " + samples + "x context failed (" + result + "), retrying without multisampling");
-			result = initOnce(canvas, 0);
+		// Walk down the sample steps instead of dropping straight from the request
+		// to none: a driver that cannot make an 8x context will usually make a 4x
+		// or 2x one, and 2x is a better answer than turning multisampling off.
+		while (result != 0 && samples > 0) {
+			@Pc(7) int next = stepDown(samples);
+			System.out.println("MSAA: " + samples + "x context failed (" + result + "), retrying with "
+				+ (next == 0 ? "no multisampling" : next + "x"));
+			samples = next;
+			result = initOnce(canvas, samples);
 		}
 		if (result == 0) {
-			System.out.println("MSAA: requested " + samples + "x, granted " + effectiveSamples + "x");
+			System.out.println("MSAA: requested " + asked + "x, using " + effectiveSamples + "x");
 		}
 		return result;
+	}
+
+	/** The next step below {@code samples} in {@link #MSAA_STEPS}, down to none. */
+	private static int stepDown(int samples) {
+		@Pc(1) int previous = 0;
+		for (@Pc(3) int step : MSAA_STEPS) {
+			if (step >= samples) {
+				return previous;
+			}
+			previous = step;
+		}
+		return previous;
 	}
 
 	private static int initOnce(Canvas canvas, int numSamples) {
@@ -872,6 +956,7 @@ public final class GlRenderer {
 			gl = GLContext.getCurrentGL().getGL2();
 			gl.glLineWidth((float) GameShell.canvasScale);
 			enabled = true;
+			readDriverInfo();
 			canvasWidth = canvas.getSize().width;
 			canvasHeight = canvas.getSize().height;
 			result = checkContext();

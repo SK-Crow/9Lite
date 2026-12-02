@@ -52,6 +52,7 @@ import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.DynamicRange;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.config.ModifierlessKeybind;
 import net.runelite.client.config.Range;
@@ -315,12 +316,61 @@ public final class LiteConfigPanel extends PluginPanel {
 			Range range = method.getAnnotation(Range.class);
 			int min = range == null ? 0 : range.min();
 			int max = range == null ? Integer.MAX_VALUE : range.max();
+			// 9Lite: a config interface can narrow the bounds itself when they
+			// depend on another setting (the draw distance is capped by the
+			// scene size), so the spinner never offers a value the client would
+			// clamp away again.
+			if (config instanceof DynamicRange) {
+				int[] bounds = ((DynamicRange) config).bounds(item.keyName());
+				if (bounds != null && bounds.length == 2 && bounds[0] <= bounds[1]) {
+					min = bounds[0];
+					max = bounds[1];
+				}
+			}
 			value = Math.max(min, Math.min(max, value));
-			JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, min, max, 1));
+			final JSpinner spinner = new JSpinner(new SpinnerNumberModel(value, min, max, 1));
 			// RuneLite fixes the editor's width (6 columns) for the same reason:
 			// a spinner sized by its model's maximum takes the whole row and
 			// squeezes the option's name to nothing.
-			((JSpinner.DefaultEditor) spinner.getEditor()).getTextField().setColumns(8);
+			// 9Lite: a plain JSpinner keeps whatever was typed in its editor when
+			// the value is off the model's range, so the panel would show "100"
+			// for a draw distance that is really 74. Typing or leaving the field
+			// now clamps into the range and redraws from the model.
+			final int lowBound = min;
+			final int highBound = max;
+			final JSpinner.NumberEditor editor = new JSpinner.NumberEditor(spinner, "0");
+			editor.getTextField().setColumns(8);
+			spinner.setEditor(editor);
+			final javax.swing.JFormattedTextField field = editor.getTextField();
+			final Runnable commit = () -> {
+				try {
+					int typed = Integer.parseInt(field.getText().trim());
+					int clamped = Math.max(lowBound, Math.min(highBound, typed));
+					if (!spinner.getValue().equals(clamped)) {
+						spinner.setValue(clamped);
+					}
+				} catch (NumberFormatException ignored) {
+					// Not a number: fall through and show the model's value again.
+				}
+				field.setValue(spinner.getValue());
+			};
+			field.addActionListener(event -> commit.run());
+			// The spinner's own editor swallows Enter before an ActionListener sees
+			// it, so bind Enter over the top: a typed value is clamped and shown
+			// straight away instead of sitting in the box until focus moves.
+			field.getInputMap().put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ENTER, 0), "9lite-commit");
+			field.getActionMap().put("9lite-commit", new javax.swing.AbstractAction() {
+				@Override
+				public void actionPerformed(java.awt.event.ActionEvent event) {
+					commit.run();
+				}
+			});
+			field.addFocusListener(new FocusAdapter() {
+				@Override
+				public void focusLost(FocusEvent event) {
+					commit.run();
+				}
+			});
 			spinner.addChangeListener(event ->
 				configManager.setConfiguration(group, item.keyName(), spinner.getValue()));
 			return spinner;

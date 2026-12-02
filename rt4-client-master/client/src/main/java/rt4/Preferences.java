@@ -33,6 +33,31 @@ public class Preferences {
 	public static int ambientSoundsVolume = 127;
 	@OriginalMember(owner = "client!fk", name = "g", descriptor = "Z")
 	public static boolean fogEnabled = true;
+
+	/** Whether the GPU plugin is overriding {@link #fogEnabled} right now. */
+	private static boolean fogOverrideActive;
+	/** The fog option the player had before the override. */
+	private static boolean fogOverrideOriginal;
+
+	/**
+	 * 9Lite: the GPU plugin's "Remove fog" has to reach the scene through this
+	 * option, because the scene and the region atmosphere both read it - but it
+	 * also has to give the player's own value back. It used to write the option
+	 * both ways, so turning the plugin's fog override off silently turned fog *on*
+	 * for someone who had turned the in-game option off themselves.
+	 */
+	public static void overrideFog(boolean removeFog) {
+		if (removeFog) {
+			if (!fogOverrideActive) {
+				fogOverrideOriginal = fogEnabled;
+				fogOverrideActive = true;
+			}
+			fogEnabled = false;
+		} else if (fogOverrideActive) {
+			fogEnabled = fogOverrideOriginal;
+			fogOverrideActive = false;
+		}
+	}
 	@OriginalMember(owner = "client!ra", name = "R", descriptor = "Z")
 	public static boolean characterShadowsOn = true;
 	@OriginalMember(owner = "client!j", name = "v", descriptor = "I")

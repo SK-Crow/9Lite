@@ -115,13 +115,17 @@ public class RuneLiteLAF extends FlatDarkLaf
 	@Override
 	public String getName()
 	{
-		return "RuneLite";
+		// 9Lite: this is the string a look-and-feel chooser, a dialog or a stack
+		// trace would show, and the product name is not RuneLite's to use. The
+		// class name and the BSD header in this file stay as they are: one is
+		// attribution, the other is not user-visible.
+		return "9Lite";
 	}
 
 	@Override
 	public String getDescription()
 	{
-		return "RuneLite";
+		return "9Lite";
 	}
 
 	@Override

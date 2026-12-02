@@ -2,12 +2,12 @@
  * 9Lite farming panel (not RuneLite code).
  *
  * RuneLite's FarmingTabPanel is the behavioural reference: a scrollable list in
- * the sidebar, one box per patch, the patch's name on the left and what is in it
- * on the right, with a patch that is ready (or needs checking) standing out in
- * green and a diseased one in red. RuneLite adds a header with the region and a
- * "next growth tick" line; 9Lite leaves both out - the region list is not in
- * this checkout and the five-minute tick is the server's, not something the
- * client is told.
+ * the sidebar, grouped under the farming region each patch belongs to, one box
+ * per patch with the patch's name above and what is in it underneath, a patch
+ * that is ready (or needs checking) in green and a diseased one in red. The
+ * region headers and the grouping came in step 99; RuneLite's "next growth
+ * tick" line is still left out, because the five-minute tick is the server's and
+ * the client is not told when it lands.
  *
  * The panel refreshes itself on a timer: a patch changes state rarely, and the
  * countdown only moves in minutes, so rebuilding a few dozen labels every couple
@@ -22,6 +22,8 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -72,7 +74,7 @@ public final class FarmingPanel extends PluginPanel {
 		timer.start();
 	}
 
-	/** Rebuilds the list from the patches' varbits. */
+	/** Rebuilds the list from the patches' varbits, grouped by region. */
 	public void refresh() {
 		if (!SwingUtilities.isEventDispatchThread()) {
 			SwingUtilities.invokeLater(this::refresh);
@@ -84,49 +86,40 @@ public final class FarmingPanel extends PluginPanel {
 			return;
 		}
 		final FarmingConfig config = configManager.getConfig(FarmingConfig.class);
-		final List<Row> growing = new ArrayList<>();
-		final List<Row> idle = new ArrayList<>();
+		// RuneLite lists the regions alphabetically and the patches inside a region
+		// growing first, so the map is sorted by key and each bucket by hand below.
+		final Map<String, List<Row>> byRegion = new TreeMap<>();
 		for (FarmingData.Patch patch : FarmingData.PATCHES) {
 			final Row row = rowFor(patch, VarpDomain.getVarbit(patch.varbit), config.showWeedyPatches());
-			if (row == null) {
-				continue;
-			}
-			(row.idle ? idle : growing).add(row);
-		}
-		growing.sort(Comparator.comparing(row -> row.patch));
-		idle.sort(Comparator.comparing(row -> row.patch));
-
-		list.removeAll();
-		if (growing.isEmpty() && idle.isEmpty() && !anyBin()) {
-			list.add(empty);
-		} else {
-			for (Row row : growing) {
-				list.add(box(row));
-			}
-			for (Row row : idle) {
-				list.add(box(row));
+			if (row != null) {
+				byRegion.computeIfAbsent(patch.region, key -> new ArrayList<>()).add(row);
 			}
 		}
-		// The compost bins come last: RuneLite keeps them in the same farming panel,
-		// after the patches.
+		// The compost bins sit in their own region, next to the patches there.
 		for (FarmingData.Bin bin : FarmingData.BINS) {
 			final String text = FarmingData.binText(VarpDomain.getVarbit(bin.varbit));
 			if (text != null) {
-				list.add(box(new Row(bin.name, text, text.startsWith("Ready") ? READY_COLOR : TEXT_COLOR, true)));
+				byRegion.computeIfAbsent(bin.region, key -> new ArrayList<>())
+					.add(new Row(bin.name, text, text.startsWith("Ready") ? READY_COLOR : TEXT_COLOR, true));
+			}
+		}
+		list.removeAll();
+		if (byRegion.isEmpty()) {
+			list.add(empty);
+			list.revalidate();
+			list.repaint();
+			return;
+		}
+		for (Map.Entry<String, List<Row>> region : byRegion.entrySet()) {
+			final List<Row> rows = region.getValue();
+			rows.sort(Comparator.comparing((Row row) -> row.idle).thenComparing(row -> row.patch));
+			list.add(header(region.getKey()));
+			for (Row row : rows) {
+				list.add(box(row));
 			}
 		}
 		list.revalidate();
 		list.repaint();
-	}
-
-	/** Whether any compost bin has anything in it, so an empty list is not shown. */
-	private static boolean anyBin() {
-		for (FarmingData.Bin bin : FarmingData.BINS) {
-			if (FarmingData.binText(VarpDomain.getVarbit(bin.varbit)) != null) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/** What one patch's varbit says, or null when the patch should not be listed. */
@@ -170,6 +163,19 @@ public final class FarmingPanel extends PluginPanel {
 		}
 		final int minutes = stagesLeft * FarmingData.stageMinutes(patch.kind);
 		return new Row(patch.name, name + " (" + duration(minutes) + ")", TEXT_COLOR, false);
+	}
+
+	/** A region's heading, the way RuneLite's farming tab labels each group. */
+	private static JPanel header(String region) {
+		final JPanel holder = new JPanel(new BorderLayout());
+		holder.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		holder.setBorder(new EmptyBorder(8, 4, 2, 4));
+		final JLabel label = new JLabel(region);
+		label.setFont(FontManager.getRunescapeBoldFont());
+		label.setForeground(TEXT_COLOR);
+		holder.add(label, BorderLayout.WEST);
+		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+		return holder;
 	}
 
 	/**

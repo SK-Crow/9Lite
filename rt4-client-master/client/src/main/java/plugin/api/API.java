@@ -330,15 +330,22 @@ public class API {
         }
     }
 
+    // Roof visibility groups belong to the server's 104 x 104 area, and the
+    // plugins that draw them keep a 104 x 104 grid, so they are given positions
+    // inside that area rather than the (possibly larger) scene.
     public static void AddRoofVisibilityGroupTile(int group, int plane, int sceneX, int sceneY) {
-        if (roofVisibilityHandler != null) {
-            roofVisibilityHandler.addGroupTile(group, plane, sceneX, sceneY);
+        int x = sceneX - SceneGraph.TILE_OFFSET;
+        int y = sceneY - SceneGraph.TILE_OFFSET;
+        if (roofVisibilityHandler != null && x >= 0 && y >= 0 && x < 104 && y < 104) {
+            roofVisibilityHandler.addGroupTile(group, plane, x, y);
         }
     }
 
     public static void SetDestinationRoofTarget(int sceneX, int sceneY) {
-        if (roofVisibilityHandler != null) {
-            roofVisibilityHandler.setDestinationTarget(sceneX, sceneY);
+        int x = sceneX - SceneGraph.TILE_OFFSET;
+        int y = sceneY - SceneGraph.TILE_OFFSET;
+        if (roofVisibilityHandler != null && x >= 0 && y >= 0 && x < 104 && y < 104) {
+            roofVisibilityHandler.setDestinationTarget(x, y);
         }
     }
 

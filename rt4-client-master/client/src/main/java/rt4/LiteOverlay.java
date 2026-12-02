@@ -100,6 +100,18 @@ public final class LiteOverlay {
 		API.DrawText(FontType.SMALL, new FontColor(rgb & 0xFFFFFF), alignment, text, x, y);
 	}
 
+	/**
+	 * Draws a cache sprite with its top left at {@code x, y}, through whichever
+	 * renderer is active: a software sprite blits into the software raster, a GL
+	 * sprite draws its own texture. Sprites are cached by the caller, so the
+	 * texture is built once rather than every frame.
+	 */
+	public static void drawSprite(Sprite sprite, int x, int y) {
+		if (sprite != null) {
+			sprite.drawPixels(x, y);
+		}
+	}
+
 	/** The width of {@code text} in the game's small font, in canvas pixels. */
 	public static int textWidth(String text) {
 		return Fonts.p11Full.getStringWidth(JagString.of(text));

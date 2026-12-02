@@ -48,6 +48,41 @@ import rt4.PlayerList;
  */
 public final class Rt4EventBridge implements LiteHooks.Listener {
 	private final EventBus eventBus;
+	/** One-shot state for the {@code -D9lite.debugInv=true} inventory probe. */
+	private boolean inventoryProbed;
+	private int inventoryProbeTicks;
+	private String lastHover = "";
+
+	/**
+	 * {@code -D9lite.debugInv=true} also logs every change of the hovered inventory
+	 * slot with the pointer position, which is how a slot's real on-screen origin
+	 * can be measured: the client records the component and the slot it is over
+	 * ({@code MiniMenu:261}, {@code mouseOverInventoryObjectIndex}) but not where
+	 * that slot was drawn.
+	 */
+	private void probeInventoryHover() {
+		if (!Boolean.getBoolean("9lite.debugInv")) {
+			return;
+		}
+		final rt4.Component hovered = rt4.InterfaceList.mouseOverInventoryInterface;
+		if (hovered == null) {
+			return;
+		}
+		final int slot = rt4.MiniMenu.inventoryHoverSlot;
+		int interfaceId = hovered.id >> 16;
+		java.awt.Rectangle drawn = rt4.InventoryBounds.absoluteSlotBounds(hovered, interfaceId, slot);
+		final String check = drawn == null ? "no-rect"
+			: "rect " + drawn.x + "," + drawn.y + " " + drawn.width + "x" + drawn.height
+				+ (drawn.contains(rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY) ? " MATCH" : " MISS");
+		final String signature = interfaceId + ":" + (hovered.id & 0xFFFF) + " slot " + slot
+			+ " origin " + rt4.MiniMenu.inventoryComponentX + "," + rt4.MiniMenu.inventoryComponentY
+			+ " drawn " + hovered.liteDrawX + "," + hovered.liteDrawY + " " + check
+			+ " at " + rt4.Mouse.lastMouseX + "," + rt4.Mouse.lastMouseY;
+		if (!signature.equals(lastHover)) {
+			lastHover = signature;
+			System.out.println("Inv: hover " + signature);
+		}
+	}
 	private GameState lastState = GameState.UNKNOWN;
 	private String lastMenuSignature = "";
 	private boolean menuOpen;
@@ -121,9 +156,52 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		}
 	}
 
+
+
 	/** Registers with the client. Call once, before the game loop starts. */
 	public void install() {
 		LiteHooks.setListener(this);
+	}
+
+	/**
+	 * {@code ::} commands to run once the player is in the world, set from
+	 * {@code --command} (see {@link net.runelite.client.LiteUI}). Same path the
+	 * Commands panel uses, so it works while a dialogue owns the chatbox.
+	 *
+	 * <p>Semicolons separate several commands, which is what makes a multi-teleport
+	 * regression run possible in one session: each map rebuild resizes the scene
+	 * ({@code SceneGraph.SIZE}) and that is exactly what used to crash the client.
+	 * They are spaced out so one teleport's map load finishes before the next.</p>
+	 */
+	private static final java.util.List<String> pendingCommands = new java.util.ArrayList<>();
+	/** Ticks to wait between two queued commands, about three seconds. */
+	private static final int COMMAND_SPACING_TICKS = 16;
+	private int ticksSinceCommand;
+
+	/** Asks for commands to be run, semicolons separating more than one. */
+	public static void requestCommand(String commands) {
+		for (String command : commands.split(";")) {
+			final String trimmed = command.trim();
+			if (!trimmed.isEmpty()) {
+				pendingCommands.add(trimmed);
+			}
+		}
+	}
+
+	private void runPendingCommand() {
+		if (pendingCommands.isEmpty()) {
+			return;
+		}
+		if (rt4.PlayerList.self == null) {
+			return;
+		}
+		if (ticksSinceCommand++ < COMMAND_SPACING_TICKS) {
+			return;
+		}
+		ticksSinceCommand = 0;
+		final String command = pendingCommands.remove(0);
+		System.out.println("Client: running command " + command);
+		rt4.Cheat.execute(rt4.JagString.parse("::" + command));
 	}
 
 	@Override
@@ -131,7 +209,72 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		if (clientThread != null) {
 			clientThread.runPending();
 		}
+		runPendingCommand();
+		probeInventoryBounds();
+		probeInventoryHover();
 		eventBus.post(new GameTick());
+	}
+
+	/**
+	 * {@code -D9lite.debugInv=true} prints the inventory geometry once, a few ticks
+	 * after login, so the numbers {@code rt4.InventoryBounds} computes can be held
+	 * against a screenshot. It also lists every visible type-2 (inventory)
+	 * component, which is how the fixed backpack is identified rather than assumed.
+	 */
+	private void probeInventoryBounds() {
+		if (!Boolean.getBoolean("9lite.debugInv") || inventoryProbed || ++inventoryProbeTicks < 5) {
+			return;
+		}
+		inventoryProbed = true;
+		final rt4.Component[][] all = rt4.InterfaceList.components;
+		if (all == null) {
+			return;
+		}
+		for (int interfaceId = 0; interfaceId < all.length; interfaceId++) {
+			final rt4.Component[] children = all[interfaceId];
+			if (children == null) {
+				continue;
+			}
+			for (int componentId = 0; componentId < children.length; componentId++) {
+				final rt4.Component component = children[componentId];
+				if (component == null || component.type != 2 || component.baseWidth <= 0 || component.baseHeight <= 0) {
+					continue;
+				}
+				System.out.println("Inv: " + interfaceId + ":" + componentId + " " + component.baseWidth + "x"
+					+ component.baseHeight + " at " + component.x + "," + component.y + " slot "
+					+ rt4.InventoryBounds.SLOT_SIZE + " margin " + component.invMarginX + "," + component.invMarginY
+					+ " firstItem " + rt4.InventoryBounds.itemAt(component, 0));
+			}
+		}
+		final rt4.HashTableIterator hosts = new rt4.HashTableIterator(rt4.InterfaceList.openInterfaces);
+		for (rt4.Node node = hosts.first(); node != null; node = hosts.next()) {
+			final rt4.ComponentPointer ptr = (rt4.ComponentPointer) node;
+			final rt4.Component host = rt4.InterfaceList.getComponent((int) ptr.key);
+			System.out.println("Inv: open host " + (ptr.key >> 16) + ":" + (ptr.key & 0xFFFF)
+				+ " -> interface " + ptr.interfaceId + " host "
+				+ (host == null ? "unresolved" : host.x + "," + host.y + " " + host.width + "x" + host.height));
+		}
+		final rt4.Component bag = rt4.InventoryBounds.fixedInventory();
+		if (bag == null) {
+			System.out.println("Inv: fixed inventory 149:0 not loaded");
+			return;
+		}
+		System.out.println("Inv: 149:0 at " + bag.x + "," + bag.y + " slots " + rt4.InventoryBounds.slotCount(bag)
+			+ " slot0 " + rt4.InventoryBounds.slotBounds(bag, 0) + " slot27 "
+			+ rt4.InventoryBounds.slotBounds(bag, 27));
+		System.out.println("Inv: absolute origin "
+			+ rt4.InventoryBounds.absoluteOrigin(bag, rt4.InventoryBounds.INVENTORY_INTERFACE)
+			+ " abs slot0 " + rt4.InventoryBounds.absoluteSlotBounds(bag,
+				rt4.InventoryBounds.INVENTORY_INTERFACE, 0)
+			+ " abs slot27 " + rt4.InventoryBounds.absoluteSlotBounds(bag,
+				rt4.InventoryBounds.INVENTORY_INTERFACE, 27));
+		for (int slot = 0; slot < rt4.InventoryBounds.slotCount(bag); slot++) {
+			final int item = rt4.InventoryBounds.itemAt(bag, slot);
+			if (item >= 0) {
+				System.out.println("Inv: slot " + slot + " item " + item + " x"
+					+ rt4.InventoryBounds.slotBounds(bag, slot).x);
+			}
+		}
 	}
 
 	@Override
@@ -195,6 +338,21 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 			return;
 		}
 		eventBus.post(new MenuOptionClicked(menuEntry(index)));
+	}
+
+	@Override
+	public boolean hideEntity(Object entity) {
+		return net.runelite.client.plugins.lite.LiteEntityHider.hide(entity);
+	}
+
+	@Override
+	public int dragDelay() {
+		return net.runelite.client.plugins.lite.LiteDragDelay.ticks();
+	}
+
+	@Override
+	public boolean zoomMinimap(int notches) {
+		return net.runelite.client.plugins.lite.LiteMinimapZoom.zoom(notches);
 	}
 
 	@Override
@@ -384,7 +542,12 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private static Rt4MenuEntry menuEntry(int index) {
 		final int action = MiniMenu.actions[index];
 		final int code = action >= 2000 ? action - 2000 : action;
-		final int identifier = (int) MiniMenu.keys[index];
+		// A scenery entry's key is the 64-bit pick result: scene x in the low 7
+		// bits, scene y in the next 7, the entity kind above those and the
+		// location id in the top half, which is what identifies the object.
+		final int identifier = isObjectAction(code)
+			? (int) (MiniMenu.keys[index] >>> 32) & Integer.MAX_VALUE
+			: (int) MiniMenu.keys[index];
 		final Rt4MenuEntry entry = new Rt4MenuEntry(text(MiniMenu.ops[index]), text(MiniMenu.opBases[index]),
 			identifier, menuAction(code), MiniMenu.intArgs1[index], MiniMenu.intArgs2[index]);
 		entry.setIndex(index);
@@ -408,6 +571,11 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				.append(entry.getParam1()).append('\n');
 		}
 		return builder.toString();
+	}
+
+	private static boolean isObjectAction(int code) {
+		return code == MiniMenu.LOC_ACTION_1 || code == MiniMenu.LOC_ACTION_2 || code == MiniMenu.LOC_ACTION_3
+			|| code == MiniMenu.LOC_ACTION_4 || code == MiniMenu.LOC_ACTION_5 || code == MiniMenu.LOC_ACTION_EXAMINE;
 	}
 
 	private static boolean isNpcAction(int code) {
@@ -475,8 +643,9 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 			case MiniMenu.COMPONENT_ACTION_CLOSE:
 				return MenuAction.WIDGET_CLOSE;
 			case MiniMenu.LITE_TILE_MARK:
-				// A 9Lite entry the client does not dispatch; the plugin that put
-				// it there reads the click itself.
+			case MiniMenu.LITE_INVENTORY_TAG:
+				// 9Lite entries the client does not dispatch; the plugin that put
+				// them there reads the click itself.
 				return MenuAction.RUNELITE;
 			case 1005: // the "Cancel" entry RT4 puts in an empty menu
 				return MenuAction.CANCEL;

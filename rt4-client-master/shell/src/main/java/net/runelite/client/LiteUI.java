@@ -72,6 +72,15 @@ public final class LiteUI {
 			return;
 		}
 
+		// --command "to lumbridge": run one :: command once the player is in the
+		// world, without going through the chatbox. The tutorial's script dialogue
+		// owns the chat line, so a headless session cannot type a command at all,
+		// and this is how the test account gets off the island and gets items.
+		final String startupCommand = argValue(args, "--command");
+		if (startupCommand != null) {
+			Rt4EventBridge.requestCommand(startupCommand);
+		}
+
 		long smokeTestMillis = smokeTestMillis(args);
 
 		// RuneLite installs its look and feel before it builds the client and any
@@ -93,8 +102,13 @@ public final class LiteUI {
 			protected void configure() {
 				bind(Client.class).toInstance(client);
 				bind(ConfigManager.class).toInstance(configManager);
-				bind(RuneLiteConfig.class).toInstance(new RuneLiteConfig() {
-				});
+				// 9Lite: this used to be `new RuneLiteConfig() {}` - the interface's own
+				// defaults - so every option in the Configuration panel's RuneLite group
+				// (Resize type, Lock window size, Contain in screen, Sidebar toggle key,
+				// ...) was stored and shown by the panel but never seen by ClientUI,
+				// which went on using the defaults. The proxy from ConfigManager reads
+				// and writes the same store the panel does.
+				bind(RuneLiteConfig.class).toInstance(configManager.getConfig(RuneLiteConfig.class));
 				bind(ClientThread.class).toInstance(clientThread);
 				bindConstant().annotatedWith(Names.named("safeMode")).to(false);
 				bindConstant().annotatedWith(Names.named("runelite.title")).to(TITLE);
@@ -143,6 +157,16 @@ public final class LiteUI {
 			}
 		}
 		return false;
+	}
+
+	/** The argument following {@code name}, or null when it is absent. */
+	private static String argValue(String[] args, String name) {
+		for (int i = 0; i + 1 < args.length; i++) {
+			if (name.equals(args[i])) {
+				return args[i + 1];
+			}
+		}
+		return null;
 	}
 
 	private static void pluginTest() {

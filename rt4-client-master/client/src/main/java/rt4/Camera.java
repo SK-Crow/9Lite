@@ -264,7 +264,14 @@ public class Camera {
 	 */
 	public static void handleWheelZoom() {
 		if (MouseWheel.wheelRotation != 0) {
-			if (!MouseWheel.wheelConsumed && GlobalConfig.MOUSEWHEEL_ZOOM && Mouse.currentMouseX >= 0 && isOverGameView(Mouse.currentMouseX, Mouse.currentMouseY)) {
+			// 9Lite: the minimap gets the notch first - it sits over the view, so
+			// otherwise the camera would zoom behind it - and only if the shell's
+			// minimap plugin is not using it does the camera zoom.
+			if (!MouseWheel.wheelConsumed && Mouse.currentMouseX >= 0
+				&& MiniMap.isOverMinimap(Mouse.currentMouseX, Mouse.currentMouseY)
+				&& LiteHooks.zoomMinimap(MouseWheel.wheelRotation)) {
+				MouseWheel.wheelRotation = 0;
+			} else if (!MouseWheel.wheelConsumed && GlobalConfig.MOUSEWHEEL_ZOOM && Mouse.currentMouseX >= 0 && isOverGameView(Mouse.currentMouseX, Mouse.currentMouseY)) {
 				zoomByWheel(MouseWheel.wheelRotation);
 			}
 			MouseWheel.wheelRotation = 0;

@@ -20,11 +20,21 @@ public final class FarmingData {
 	/** One farming patch: where it is, which varbit holds it, what it grows. */
 	public static final class Patch {
 		public final String name;
+		/**
+		 * The RuneLite farming region this patch belongs to. RuneLite groups its
+		 * farming tab under region headers and names them for the place; the ones
+		 * this client has are the ones from RuneLite's FarmingWorld that exist in
+		 * 2009 - a few places RuneLite folds into a bigger region are folded the
+		 * same way here (the Port Phasmatys allotments and the Canifis mushrooms
+		 * are both "Morytania", the McGrubor's Wood hops are "Seers' Village").
+		 */
+		public final String region;
 		public final int varbit;
 		public final String kind;
 
-		Patch(String name, int varbit, String kind) {
+		Patch(String name, String region, int varbit, String kind) {
 			this.name = name;
+			this.region = region;
 			this.varbit = varbit;
 			this.kind = kind;
 		}
@@ -36,20 +46,22 @@ public final class FarmingData {
 	 */
 	public static final class Bin {
 		public final String name;
+		public final String region;
 		public final int varbit;
 
-		Bin(String name, int varbit) {
+		Bin(String name, String region, int varbit) {
 			this.name = name;
+			this.region = region;
 			this.varbit = varbit;
 		}
 	}
 
 	/** 2009scape's four compost bins. */
 	public static final Bin[] BINS = {
-		new Bin("Falador compost bin", 740),
-		new Bin("Catherby compost bin", 741),
-		new Bin("Port Phasmatys compost bin", 742),
-		new Bin("Ardougne compost bin", 743),
+		new Bin("Falador compost bin", "Falador", 740),
+		new Bin("Catherby compost bin", "Catherby", 741),
+		new Bin("Port Phasmatys compost bin", "Morytania", 742),
+		new Bin("Ardougne compost bin", "Ardougne", 743),
 	};
 
 	/**
@@ -120,127 +132,135 @@ public final class FarmingData {
 	private FarmingData() {
 	}
 	static final Patch[] PATCHES = {
-		new Patch("S Falador Allotment NW", 708, "ALLOTMENT"),
-		new Patch("S Falador Allotment SE", 709, "ALLOTMENT"),
-		new Patch("Catherby Allotment N", 710, "ALLOTMENT"),
-		new Patch("Catherby Allotment S", 711, "ALLOTMENT"),
-		new Patch("Ardougne Allotment S", 713, "ALLOTMENT"),
-		new Patch("Ardougne Allotment N", 712, "ALLOTMENT"),
-		new Patch("Port Phas Allotment NW", 714, "ALLOTMENT"),
-		new Patch("Port Phas Allotment SE", 715, "ALLOTMENT"),
-		new Patch("Harmony Island Allotment", 3402, "ALLOTMENT"),
-		new Patch("Catherby Herb CE", 781, "HERB_PATCH"),
-		new Patch("S Falador Herb NE", 780, "HERB_PATCH"),
-		new Patch("Ardougne Herb CE", 782, "HERB_PATCH"),
-		new Patch("Port Phas Herb NE", 783, "HERB_PATCH"),
-		new Patch("Troll Stronghold Herb", 2788, "HERB_PATCH"),
-		new Patch("S Falador Flower C", 728, "FLOWER_PATCH"),
-		new Patch("Catherby Flower C", 729, "FLOWER_PATCH"),
-		new Patch("Ardougne Flower C", 730, "FLOWER_PATCH"),
-		new Patch("Port Phas Flower C", 731, "FLOWER_PATCH"),
-		new Patch("Wilderness Flower", 5067, "FLOWER_PATCH"),
-		new Patch("N Falador Tree", 701, "TREE_PATCH"),
-		new Patch("Taverly Tree", 700, "TREE_PATCH"),
-		new Patch("Gnome Stronghold Tree", 2953, "TREE_PATCH"),
-		new Patch("Lumbridge Tree", 703, "TREE_PATCH"),
-		new Patch("Varrock Tree", 702, "TREE_PATCH"),
-		new Patch("Gnome Stronghold Fruit Tree", 704, "FRUIT_TREE_PATCH"),
-		new Patch("Catherby Fruit Tree", 707, "FRUIT_TREE_PATCH"),
-		new Patch("Tree Gnome Village Fruit Tree", 705, "FRUIT_TREE_PATCH"),
-		new Patch("Brimhaven Fruit Tree", 706, "FRUIT_TREE_PATCH"),
-		new Patch("Lletya Fruit Tree", 4317, "FRUIT_TREE_PATCH"),
-		new Patch("Entrana Hops", 717, "HOPS_PATCH"),
-		new Patch("Lumbridge Hops", 718, "HOPS_PATCH"),
-		new Patch("Mcgrubor Hops", 719, "HOPS_PATCH"),
-		new Patch("Yanille Hops", 716, "HOPS_PATCH"),
-		new Patch("Champions Guild Bush", 732, "BUSH_PATCH"),
-		new Patch("Rimmington Bush", 733, "BUSH_PATCH"),
-		new Patch("Ardougne Bush", 735, "BUSH_PATCH"),
-		new Patch("Etceteria Bush", 734, "BUSH_PATCH"),
-		new Patch("Etceteria Spirit Tree", 722, "SPIRIT_TREE_PATCH"),
-		new Patch("Port Sarim Spirit Tree", 720, "SPIRIT_TREE_PATCH"),
-		new Patch("Karamja Spirit Tree", 724, "SPIRIT_TREE_PATCH"),
-		new Patch("Draynor Belladonna", 748, "BELLADONNA_PATCH"),
-		new Patch("Canifis Mushroom", 746, "MUSHROOM_PATCH"),
-		new Patch("Alkharid Cactus", 744, "CACTUS_PATCH"),
-		new Patch("Evil Turnip", 4291, "EVIL_TURNIP_PATCH"),
-		new Patch("Calquat Tree", 726, "CALQUAT_TREE_PATCH"),
+		// BEGIN GENERATED PATCHES
+		new Patch("S Falador Allotment NW", "Falador", 708, "ALLOTMENT"),
+		new Patch("S Falador Allotment SE", "Falador", 709, "ALLOTMENT"),
+		new Patch("Catherby Allotment N", "Catherby", 710, "ALLOTMENT"),
+		new Patch("Catherby Allotment S", "Catherby", 711, "ALLOTMENT"),
+		new Patch("Ardougne Allotment S", "Ardougne", 713, "ALLOTMENT"),
+		new Patch("Ardougne Allotment N", "Ardougne", 712, "ALLOTMENT"),
+		new Patch("Port Phas Allotment NW", "Morytania", 714, "ALLOTMENT"),
+		new Patch("Port Phas Allotment SE", "Morytania", 715, "ALLOTMENT"),
+		new Patch("Harmony Island Allotment", "Harmony", 3402, "ALLOTMENT"),
+		new Patch("Catherby Herb CE", "Catherby", 781, "HERB_PATCH"),
+		new Patch("S Falador Herb NE", "Falador", 780, "HERB_PATCH"),
+		new Patch("Ardougne Herb CE", "Ardougne", 782, "HERB_PATCH"),
+		new Patch("Port Phas Herb NE", "Morytania", 783, "HERB_PATCH"),
+		new Patch("Troll Stronghold Herb", "Troll Stronghold", 2788, "HERB_PATCH"),
+		new Patch("S Falador Flower C", "Falador", 728, "FLOWER_PATCH"),
+		new Patch("Catherby Flower C", "Catherby", 729, "FLOWER_PATCH"),
+		new Patch("Ardougne Flower C", "Ardougne", 730, "FLOWER_PATCH"),
+		new Patch("Port Phas Flower C", "Morytania", 731, "FLOWER_PATCH"),
+		new Patch("Wilderness Flower", "Wilderness", 5067, "FLOWER_PATCH"),
+		new Patch("N Falador Tree", "Falador", 701, "TREE_PATCH"),
+		new Patch("Taverly Tree", "Taverley", 700, "TREE_PATCH"),
+		new Patch("Gnome Stronghold Tree", "Gnome Stronghold", 2953, "TREE_PATCH"),
+		new Patch("Lumbridge Tree", "Lumbridge", 703, "TREE_PATCH"),
+		new Patch("Varrock Tree", "Varrock", 702, "TREE_PATCH"),
+		new Patch("Gnome Stronghold Fruit Tree", "Gnome Stronghold", 704, "FRUIT_TREE_PATCH"),
+		new Patch("Catherby Fruit Tree", "Catherby", 707, "FRUIT_TREE_PATCH"),
+		new Patch("Tree Gnome Village Fruit Tree", "Tree Gnome Village", 705, "FRUIT_TREE_PATCH"),
+		new Patch("Brimhaven Fruit Tree", "Brimhaven", 706, "FRUIT_TREE_PATCH"),
+		new Patch("Lletya Fruit Tree", "Lletya", 4317, "FRUIT_TREE_PATCH"),
+		new Patch("Entrana Hops", "Entrana", 717, "HOPS_PATCH"),
+		new Patch("Lumbridge Hops", "Lumbridge", 718, "HOPS_PATCH"),
+		new Patch("Mcgrubor Hops", "Seers' Village", 719, "HOPS_PATCH"),
+		new Patch("Yanille Hops", "Yanille", 716, "HOPS_PATCH"),
+		new Patch("Champions Guild Bush", "Champions' Guild", 732, "BUSH_PATCH"),
+		new Patch("Rimmington Bush", "Rimmington", 733, "BUSH_PATCH"),
+		new Patch("Ardougne Bush", "Ardougne", 735, "BUSH_PATCH"),
+		new Patch("Etceteria Bush", "Etceteria", 734, "BUSH_PATCH"),
+		new Patch("Etceteria Spirit Tree", "Etceteria", 722, "SPIRIT_TREE_PATCH"),
+		new Patch("Port Sarim Spirit Tree", "Port Sarim", 720, "SPIRIT_TREE_PATCH"),
+		new Patch("Karamja Spirit Tree", "Karamja", 724, "SPIRIT_TREE_PATCH"),
+		new Patch("Draynor Belladonna", "Draynor Manor", 748, "BELLADONNA_PATCH"),
+		new Patch("Canifis Mushroom", "Morytania", 746, "MUSHROOM_PATCH"),
+		new Patch("Alkharid Cactus", "Al Kharid", 744, "CACTUS_PATCH"),
+		new Patch("Evil Turnip", "Draynor Manor", 4291, "EVIL_TURNIP_PATCH"),
+		new Patch("Calquat Tree", "Tai Bwo Wannai", 726, "CALQUAT_TREE_PATCH"),
+		// END GENERATED PATCHES
 	};
 
 	static final Crop[] CROPS = {
-		new Crop("Marigold seed", 8, 4, "FLOWER_PATCH"),
-		new Crop("Rosemary seed", 13, 4, "FLOWER_PATCH"),
-		new Crop("Nasturtium seed", 18, 4, "FLOWER_PATCH"),
-		new Crop("Woad seed", 23, 4, "FLOWER_PATCH"),
-		new Crop("Limpwurt seed", 28, 4, "FLOWER_PATCH"),
-		new Crop("White lily seed", 37, 4, "FLOWER_PATCH"),
-		new Crop("Potato seed", 6, 4, "ALLOTMENT"),
-		new Crop("Onion seed", 13, 4, "ALLOTMENT"),
-		new Crop("Cabbage seed", 20, 4, "ALLOTMENT"),
-		new Crop("Tomato seed", 27, 4, "ALLOTMENT"),
-		new Crop("Sweetcorn seed", 34, 6, "ALLOTMENT"),
-		new Crop("Strawberry seed", 43, 6, "ALLOTMENT"),
-		new Crop("Watermelon seed", 52, 8, "ALLOTMENT"),
-		new Crop("Barley seed", 49, 4, "HOPS_PATCH"),
+		// BEGIN GENERATED CROPS
+		new Crop("marigold seed", 8, 4, "FLOWER_PATCH"),
+		new Crop("rosemary seed", 13, 4, "FLOWER_PATCH"),
+		new Crop("nasturtium seed", 18, 4, "FLOWER_PATCH"),
+		new Crop("woad seed", 23, 4, "FLOWER_PATCH"),
+		new Crop("limpwurt seed", 28, 4, "FLOWER_PATCH"),
+		new Crop("white lily seed", 37, 4, "FLOWER_PATCH"),
+		new Crop("potato seed", 6, 4, "ALLOTMENT"),
+		new Crop("onion seed", 13, 4, "ALLOTMENT"),
+		new Crop("cabbage seed", 20, 4, "ALLOTMENT"),
+		new Crop("tomato seed", 27, 4, "ALLOTMENT"),
+		new Crop("sweetcorn seed", 34, 6, "ALLOTMENT"),
+		new Crop("strawberry seed", 43, 6, "ALLOTMENT"),
+		new Crop("watermelon seed", 52, 8, "ALLOTMENT"),
+		new Crop("barley seed", 49, 4, "HOPS_PATCH"),
 		new Crop("Hammerstone hop seed", 4, 4, "HOPS_PATCH"),
 		new Crop("Asgarnian hop seed", 11, 5, "HOPS_PATCH"),
-		new Crop("Jute plant seed", 56, 5, "HOPS_PATCH"),
+		new Crop("jute plant seed", 56, 5, "HOPS_PATCH"),
 		new Crop("Yanillian hop seed", 19, 6, "HOPS_PATCH"),
 		new Crop("Krandorian hop seed", 28, 7, "HOPS_PATCH"),
 		new Crop("Wildblood hop seed", 38, 8, "HOPS_PATCH"),
-		new Crop("Oak sapling", 8, 4, "TREE_PATCH"),
-		new Crop("Willow sapling", 15, 6, "TREE_PATCH"),
-		new Crop("Maple sapling", 24, 8, "TREE_PATCH"),
-		new Crop("Yew sapling", 35, 10, "TREE_PATCH"),
-		new Crop("Magic Tree sapling", 48, 12, "TREE_PATCH"),
-		new Crop("Apple tree sapling", 8, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Banana tree sapling", 35, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Orange tree sapling", 72, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Curry tree sapling", 99, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Pineapple plant", 136, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Papaya tree sapling", 163, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Palm tree sapling", 200, 6, "FRUIT_TREE_PATCH"),
-		new Crop("Redberry bush seed", 5, 5, "BUSH_PATCH"),
-		new Crop("Cadavaberry bush seed", 15, 6, "BUSH_PATCH"),
-		new Crop("Dwellberry bush seed", 26, 7, "BUSH_PATCH"),
-		new Crop("Jangerberry bush seed", 38, 8, "BUSH_PATCH"),
-		new Crop("Whiteberry bush seed", 51, 8, "BUSH_PATCH"),
-		new Crop("Poison ivy bush seed", 197, 8, "BUSH_PATCH"),
-		new Crop("Guam seed", 4, 4, "HERB_PATCH"),
-		new Crop("Marrentill seed", 11, 4, "HERB_PATCH"),
-		new Crop("Tarromin seed", 18, 4, "HERB_PATCH"),
-		new Crop("Harralander seed", 25, 4, "HERB_PATCH"),
-		new Crop("Ranarr seed", 32, 4, "HERB_PATCH"),
-		new Crop("Avantoe seed", 39, 4, "HERB_PATCH"),
-		new Crop("Toadflax seed", 46, 4, "HERB_PATCH"),
-		new Crop("Irit seed", 53, 4, "HERB_PATCH"),
-		new Crop("Kwuarm seed", 68, 4, "HERB_PATCH"),
-		new Crop("Snapdragon seed", 75, 4, "HERB_PATCH"),
-		new Crop("Cadantine seed", 82, 4, "HERB_PATCH"),
-		new Crop("Lantadyme seed", 89, 4, "HERB_PATCH"),
-		new Crop("Dwarf weed seed", 96, 4, "HERB_PATCH"),
-		new Crop("Torstol seed", 103, 4, "HERB_PATCH"),
-		new Crop("Gout tuber", 192, 4, "HERB_PATCH"),
-		new Crop("Spirit weed seed", 204, 4, "HERB_PATCH"),
-		new Crop("Belladonna seed", 4, 4, "BELLADONNA_PATCH"),
-		new Crop("Mushroom spore", 4, 6, "MUSHROOM_PATCH"),
-		new Crop("Cactus seed", 8, 7, "CACTUS_PATCH"),
-		new Crop("Evil turnip seed", 4, 1, "EVIL_TURNIP_PATCH"),
-		new Crop("Calquat tree sapling", 4, 8, "CALQUAT_TREE_PATCH"),
-		new Crop("Spirit tree sapling", 8, 12, "SPIRIT_TREE_PATCH"),
-		new Crop("Vine seed", 4, 3, "VINE_PATCH"),
-		new Crop("Pink orchid seed", 4, 3, "PINK_ORCHID_PATCH"),
-		new Crop("Yellow orchid seed", 4, 3, "YELLOW_ORCHID_PATCH"),
-		new Crop("Snowdrop seed", 4, 3, "SNOWDROP_PATCH"),
-		new Crop("Delphinium seed", 4, 3, "DELPHINIUM_PATCH"),
-		new Crop("Pink rose seed", 4, 3, "PINK_ROSE_PATCH"),
-		new Crop("Red rose seed", 4, 3, "RED_ROSE_PATCH"),
-		new Crop("White rose seed", 4, 3, "WHITE_ROSE_PATCH"),
-		new Crop("White tree sapling", 4, 4, "WHITE_TREE_PATCH"),
+		new Crop("oak sapling", 8, 4, "TREE_PATCH"),
+		new Crop("willow sapling", 15, 6, "TREE_PATCH"),
+		new Crop("maple sapling", 24, 8, "TREE_PATCH"),
+		new Crop("yew sapling", 35, 10, "TREE_PATCH"),
+		new Crop("magic Tree sapling", 48, 12, "TREE_PATCH"),
+		new Crop("apple tree sapling", 8, 6, "FRUIT_TREE_PATCH"),
+		new Crop("banana tree sapling", 35, 6, "FRUIT_TREE_PATCH"),
+		new Crop("orange tree sapling", 72, 6, "FRUIT_TREE_PATCH"),
+		new Crop("curry tree sapling", 99, 6, "FRUIT_TREE_PATCH"),
+		new Crop("pineapple plant", 136, 6, "FRUIT_TREE_PATCH"),
+		new Crop("papaya tree sapling", 163, 6, "FRUIT_TREE_PATCH"),
+		new Crop("palm tree sapling", 200, 6, "FRUIT_TREE_PATCH"),
+		new Crop("redberry bush seed", 5, 5, "BUSH_PATCH"),
+		new Crop("cadavaberry bush seed", 15, 6, "BUSH_PATCH"),
+		new Crop("dwellberry bush seed", 26, 7, "BUSH_PATCH"),
+		new Crop("jangerberry bush seed", 38, 8, "BUSH_PATCH"),
+		new Crop("whiteberry bush seed", 51, 8, "BUSH_PATCH"),
+		new Crop("poison ivy bush seed", 197, 8, "BUSH_PATCH"),
+		new Crop("guam seed", 4, 4, "HERB_PATCH"),
+		new Crop("marrentill seed", 11, 4, "HERB_PATCH"),
+		new Crop("tarromin seed", 18, 4, "HERB_PATCH"),
+		new Crop("harralander seed", 25, 4, "HERB_PATCH"),
+		new Crop("ranarr seed", 32, 4, "HERB_PATCH"),
+		new Crop("avantoe seed", 39, 4, "HERB_PATCH"),
+		new Crop("toadflax seed", 46, 4, "HERB_PATCH"),
+		new Crop("irit seed", 53, 4, "HERB_PATCH"),
+		new Crop("kwuarm seed", 68, 4, "HERB_PATCH"),
+		new Crop("snapdragon seed", 75, 4, "HERB_PATCH"),
+		new Crop("cadantine seed", 82, 4, "HERB_PATCH"),
+		new Crop("lantadyme seed", 89, 4, "HERB_PATCH"),
+		new Crop("dwarf weed seed", 96, 4, "HERB_PATCH"),
+		new Crop("torstol seed", 103, 4, "HERB_PATCH"),
+		new Crop("gout tuber", 192, 4, "HERB_PATCH"),
+		new Crop("spirit weed seed", 204, 4, "HERB_PATCH"),
+		new Crop("belladonna seed", 4, 4, "BELLADONNA_PATCH"),
+		new Crop("mushroom spore", 4, 6, "MUSHROOM_PATCH"),
+		new Crop("cactus seed", 8, 7, "CACTUS_PATCH"),
+		new Crop("evil turnip seed", 4, 1, "EVIL_TURNIP_PATCH"),
+		new Crop("calquat tree sapling", 4, 8, "CALQUAT_TREE_PATCH"),
+		new Crop("spirit tree sapling", 8, 12, "SPIRIT_TREE_PATCH"),
+		new Crop("vine seed", 4, 3, "VINE_PATCH"),
+		new Crop("pink orchid seed", 4, 3, "PINK_ORCHID_PATCH"),
+		new Crop("yellow orchid seed", 4, 3, "YELLOW_ORCHID_PATCH"),
+		new Crop("snowdrop seed", 4, 3, "SNOWDROP_PATCH"),
+		new Crop("delphinium seed", 4, 3, "DELPHINIUM_PATCH"),
+		new Crop("pink rose seed", 4, 3, "PINK_ROSE_PATCH"),
+		new Crop("red rose seed", 4, 3, "RED_ROSE_PATCH"),
+		new Crop("white rose seed", 4, 3, "WHITE_ROSE_PATCH"),
+		new Crop("white tree sapling", 4, 4, "WHITE_TREE_PATCH"),
+		// END GENERATED CROPS
 	};
 
-	/** Minutes one growth stage takes, per patch kind. */
+	/**
+	 * Minutes one growth stage takes, per patch kind. Generated from 2009scape's
+	 * `PatchType.stageGrowthTime` by `tools/gen_farming.py`.
+	 */
 	static int stageMinutes(String kind) {
+		// BEGIN GENERATED MINUTES
 		switch (kind) {
 			case "DELPHINIUM_PATCH":
 			case "EVIL_TURNIP_PATCH":
@@ -276,6 +296,7 @@ public final class FarmingData {
 			default:
 				return 0;
 		}
+		// END GENERATED MINUTES
 	}
 
 	/**

@@ -5,9 +5,10 @@ sidebar, config system and plugin base, rebranded **9Lite**. Camera and
 graphics quality are exposed as RuneLite-style plugin settings.
 
 Status: playable. SD and HD render, login and logout work, the camera works
-inside the shell, and the GPU options are wired through to RT4's renderer. The
-XP Tracker plugin is the first of the 9Lite plugin set; the rest are tracked in
-`docs/PLUGINS.md`. Known gaps are listed at the end.
+inside the shell, and the GPU options are wired through to RT4's renderer. About
+thirty plugins are in, with their panels, settings and overlays; `docs/PLUGINS.md`
+has each one's state and `docs/SETTINGS.md` every option. Known gaps are listed at
+the end, and unanswered questions in `docs/QUESTIONS.md`.
 
 ## Branding
 
@@ -135,8 +136,10 @@ indicators' resolved settings) and `--plugin-test`.
 ## Plugins
 
 Plugins are toggled in the Plugins panel (the top-right icon next to the gear).
-Each plugin with a panel adds its own sidebar entry while it is enabled, and its
-settings open from the plugin list. Enabled plugins receive `GameTick`,
+The panel is RuneLite's: a search box at the top that filters by name, description
+or tag as you type, then one row per plugin with its settings gear and an on/off
+switch. Each plugin with a panel adds its own sidebar entry while it is enabled,
+and its settings open by clicking its row. Enabled plugins receive `GameTick`,
 `GameStateChanged`, `StatChanged`, `ChatMessage`, the menu events
 (`MenuEntryAdded`, `MenuOpened`, `MenuOptionClicked`), `NpcSpawned/Despawned` and
 `ItemSpawned/Despawned` from `Rt4EventBridge`, which forwards the client's own
@@ -145,13 +148,25 @@ game tick, menu, chat and world packets.
 `--event-log` on the shell's command line prints every bridged event, for
 checking the bridge against a real game.
 
-| Plugin | Panel | Settings |
-|---|---|---|
-| Camera | - | Drag sensitivity, zoom limits, pitch range |
-| Graphics | - | MSAA, anisotropy, FPS cap, vsync, resizable SD |
-| Ground Items | - | RuneLite's whole ground items config: highlighted/hidden item lists, value thresholds and tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight |
-| Tile Indicators | - | Current tile, destination tile |
-| XP Tracker | Skill gains | xp/hr, hide untouched skills, level-up log |
+About thirty plugins are registered by `LitePluginManager` and listed with their
+panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
+Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, Item
+Charges, Boosts, Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
+Regeneration Meter, Custom Cursor, Minimap zoom, Combat Level, NPC and Player
+Indicators, Chat Filter, Chat Notifications, Loot Tracker, Mining, Fishing,
+Woodcutting, Farming, Quest List, Drops, Shop Stock, Commands, Notes, Screenshot,
+Idle Notifier, Logout Timer, Key Remapping, Menu Entry Swapper, WASD movement,
+Ground Markers and the Metronome.
+
+The **Commands** panel sends the server's own `::` commands from the sidebar. It
+matters because the chat line is not always there: the tutorial and dialogs
+replace it, which is exactly when a test character needs a teleport. The panel's
+field takes anything the chat would (`to varrock`, `tele 3222 3217 0`, `item 995
+1000`), and below it is the server's `::to` list, one button per destination,
+generated from `ServerConstants.TELEPORT_DESTINATIONS` by
+`tools/gen_teleports.py`. Commands go through the same `rt4.Cheat.execute` path
+the chatbox uses, on the client's own thread, so the server decides what is
+allowed: on the local test world, where new players are admins, they work.
 
 ### Overlays
 
@@ -184,16 +199,29 @@ Configuration panel (the gear at the top right), and changes persist.
 ```json
 {
   "graphics": {
-    "msaaSamples": "8",
-    "anisotropicFiltering": "8",
+    "msaaSamples": "MSAA_8",
+    "anisotropicFiltering": "X8",
     "fpsLimit": "0",
     "vsync": "true",
-    "resizableSd": "false"
+    "resizableSd": "false",
+    "showStats": "true"
   }
 }
 ```
 
-Delete the file to return to defaults.
+Anti-aliasing and anisotropic filtering are enum names, not numbers: the renderer
+only understands powers of two, and a number the dropdown cannot produce used to be
+silently rounded by the renderer anyway. A value it does not recognise is ignored and
+the option keeps its default. `docs/GPU.md` covers the graphics group in full.
+
+Delete the file to return to defaults, or delete one group to reset just that
+plugin.
+
+**The full list is `docs/SETTINGS.md`**: every option, its key in the config file
+and its default, one table per group, generated from the `@ConfigItem`
+interfaces by `tools/gen_settings.py` (`--check` fails when it is stale). It
+replaced the hand-written tables that used to be here, which had drifted to
+three groups while the tree had thirty-six.
 
 ### Chat
 
@@ -204,48 +232,27 @@ menu on that line ("Public Quick Chat" / "Clan Quick Chat"). With `textChat`
 off, the game's own behaviour is back: Enter opens quick chat, and the line's
 click is left to the game.
 
-### Graphics
+### Graphics and camera notes
 
-| Option | Key | Default | Notes |
-|---|---|---|---|
-| Anti-aliasing | `msaaSamples` | 4 | 0, 2, 4, 8 or 16. Clamped to what the driver offers; falls back to none. Applies at the next graphics start. |
-| Anisotropic filtering | `anisotropicFiltering` | 0 (off) | 0, 2, 4, 8, 16. Clamped to `GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT`; skipped when the extension is missing. |
-| FPS limit | `fpsLimit` | 0 | 0 = monitor refresh rate, -1 = uncapped, otherwise a target. |
-| VSync | `vsync` | false | `glXSwapInterval`. |
-| Resizable SD | `resizableSd` | false | Standard detail fills the window instead of the fixed 765x503 frame. Applied after login. |
+The options themselves are in `docs/SETTINGS.md`; what they mean in this client:
 
-### Camera
-
-The mouse options carry RuneLite Camera plugin's names, defaults and behaviour
-(`net.runelite.client.plugins.camera`): a middle-button drag uses the game
-client's own deltas (Jagex's mouse-motion script 4731, which RuneLite drives
-through `setCameraSpeed`, `setInvertYaw` and `setInvertPitch`), two yaw units and
-one pitch unit per pixel times Camera speed, with the world following the
-cursor, so dragging right turns the camera right and dragging down lifts it
-toward the top-down view. The right-button options decide when a right press
-turns into a camera drag instead of opening the menu.
-
-| Option | Key | Default |
-|---|---|---|
-| Camera speed | `cameraSpeed` | 1.0 |
-| Right-click moves camera | `rightClickMovesCamera` | false |
-| Right-click objects | `rightClickObjects` | true |
-| Right-click examine | `rightClickExamine` | false |
-| Right-click menu blocks camera | `rightClickMenuBlocksCamera` | true |
-| Middle-button opens menu | `middleClickMenu` | false |
-| Invert yaw | `invertYaw` | false |
-| Invert pitch | `invertPitch` | false |
-| Mouse wheel zoom | `mouseWheelZoom` | true |
-| Closest zoom % | `zoomMinPercent` | 50 |
-| Furthest zoom % | `zoomMaxPercent` | 175 |
-| Zoom step % | `zoomStepPercent` | 15 |
-| Zoom smoothing % | `zoomSmoothingPercent` | 35 |
-| Minimum pitch | `minPitch` | 128 |
-| Maximum pitch | `maxPitch` | 512 |
-| Text chat (Enter types instead of opening quick chat) | `textChat` | true |
-
-Draw distance is intentionally not exposed: the loaded scene is fixed at 104x104
-tiles, and `TILE_DISTANCE` (56) already exceeds it.
+* **Anti-aliasing** is a clean sample count (0, 2, 4, 8, 16), clamped to what the
+  driver grants, and applies at the next graphics start.
+* **Anisotropic filtering** is clamped to `GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT` and
+  skipped when the extension is missing.
+* **FPS limit**: 0 follows the monitor refresh, -1 is uncapped, anything else is
+  a target; **VSync** sets `glXSwapInterval`.
+* **Draw distance** and **Scene size** go together: nothing is clipped beyond the
+  loaded scene, so a large draw distance simply stops the corners being clipped
+  while scene size decides how much exists to draw.
+* **Resizable SD** makes standard detail fill the window instead of the fixed
+  765x503 frame; HD always resizes.
+* The camera's mouse options carry RuneLite Camera plugin's names, defaults and
+  behaviour (`net.runelite.client.plugins.camera`): a middle-button drag uses the
+  game client's own deltas (Jagex's mouse-motion script 4731, which RuneLite
+  drives through `setCameraSpeed`, `setInvertYaw` and `setInvertPitch`), two yaw
+  units and one pitch unit per pixel times Camera speed, with the world following
+  the cursor.
 
 ## What to check on a real GPU
 
@@ -272,27 +279,43 @@ display:
   client has no Escape handler and the abort scripts only run when the server
   asks (stock 2009scape behaviour).
 
-* **The Configuration panel opens off-window after a resize.** If the window is
-  resized and the panel is then opened, it is laid out past the right edge until
-  another resize re-runs the layout.
 * **Monitor refresh is reported as 60 Hz.** AWT reports 60 Hz for the XWayland
   screen, so the default FPS target is 60 even on a 144 Hz panel. Set FPS limit
   explicitly until this is fixed.
 * **HD "small" is 800x600** inside a 765x503 canvas; the game scales it to fit.
   HD (full) and window sizes are otherwise unverified.
-* **KondoKit paints "KondoKit Loading Sprites..." permanently** over the game
-  view and the login menu (a plugin-playground bug, not the shell).
-* **Ground item price labels** stack over the hover tooltip at the top left.
-* **Interface debug dumps** (`[DF ACTION]`, `RCMindex`) appear in the chatbox
-  after most clicks; the strings are not in this tree, so a compiled plugin in
-  `client/plugins/` produces them.
-* **No plugin discovery.** `LitePluginManager` is still a hardcoded registry
-  (Camera, Graphics, XP Tracker); dropping a jar into `~/.9lite` does not load
-  it. There is also no overlay layer yet, so nothing can draw on the game view.
-  See `docs/PLUGINS.md` for the order that fixes this.
-* **Branding leftovers**: `RuneLiteLAF.getID()`/`getName()` still return
-  "RuneLite", the config group key is `runelite`, and one shutdown thread is
-  named "RuneLite Shutdown".
+* **Ground item price labels** stack over the hover tooltip at the top left. The
+  duplicate stock `GroundItems` plugin is now disabled (below), which should have
+  removed one of the two label sets; this has not been re-checked in game.
+
+* **The stock RT4 plugins are mostly disabled.** `client/plugins-disabled/` holds
+  the nine folders the shell replaces, or that spammed the game view: `KondoKit`
+  (its "Loading Sprites" banner was painted over the login menu and game view),
+  `InterfaceDebugPlugin` (the `[DF ACTION]` / `RCMindex` chatbox dumps),
+  `GroundItems`, `BasicInputQOL`, `ToggleResizableSD`, `TakeScreenshot`,
+  `OverheadDebugPlugin`, `VarpLogPlugin` and `ChatboxHelmets` (a live server API
+  call). Its README says which shell feature replaces each one and how to move one
+  back. Note that plugins load from `pluginsFolder` (default `plugins`) relative to
+  the working directory, so a run started elsewhere loads none at all.
+
+* **Hotkeys are unverified on a real display.** Under the virtual display the
+  toolkit never delivers F11, so the default `Sidebar toggle key` (`Ctrl+F11`) could
+  not be pressed at all; the path was proven with `Ctrl+B` instead
+  (`docs/PROGRESS.md` step 131). A `Keybind` is stored as `keyCode:modifiers`
+  (`122:128` for `Ctrl+F11`), so hand-editing `9lite-config.json` needs that format
+  or the default silently wins.
+
+* **No plugin discovery.** `LitePluginManager` is still a hardcoded registry of
+  the plugins this tree ships; dropping a jar into `~/.9lite` does not load it.
+  The overlay layer exists (`plugins/overlay/OverlayLayer`, drawn from
+  `LiteHooks.drawOverlays`), so plugins can draw on the game view.
+* **Branding leftovers (partly fixed).** `RuneLiteLAF.getName()` and
+  `getDescription()` now return "9Lite", the shutdown thread is "9Lite Shutdown"
+  and the config dump header says "9Lite configuration"; those were the strings a
+  dialog, a look-and-feel chooser or an opened config file would have shown. Still
+  RuneLite's: the config *group key* `runelite` (renaming it would orphan every
+  saved setting, so it stays) and the copied class names, which are attribution
+  and not user-visible (`docs/THIRD_PARTY.md`).
 * **Audio** fails on machines with no sound device (headless containers); the
   errors are harmless.
 

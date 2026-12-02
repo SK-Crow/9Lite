@@ -318,6 +318,14 @@ public class Cs1ScriptRunner {
 					@Pc(114) int componentY = parentY + component.y;
 					@Pc(117) int alpha = component.alpha;
 					@Pc(123) int componentX = component.x + parentX;
+					if (component.type == 2) {
+						// 9Lite: the inventory's absolute draw origin, for slot overlays.
+						// Recorded before the drag override below, which can move a
+						// dragged component away from its layout position.
+						component.liteDrawX = componentX;
+						component.liteDrawY = componentY;
+						component.liteDrawValid = true;
+					}
 					if (Cheat.qaOpTest && (InterfaceList.getServerActiveProperties(component).events != 0 || component.type == 0) && alpha > 127) {
 						alpha = 127;
 					}
@@ -557,6 +565,12 @@ public class Cs1ScriptRunner {
 								MiniMenu.actions[0] = 1005;
 							}
 							if (drawLeft <= ScriptRunner.interfaceMouseX && drawTop <= ScriptRunner.interfaceMouseY && drawRight > ScriptRunner.interfaceMouseX && drawBottom > ScriptRunner.interfaceMouseY) {
+								if (component.type == 2) {
+									// 9Lite: the absolute origin the slot hit-test subtracts out, so an
+									// overlay can put things over a specific slot. See MiniMenu.
+									MiniMenu.inventoryComponentX = componentX;
+									MiniMenu.inventoryComponentY = componentY;
+								}
 								MiniMenu.addComponentEntries(ScriptRunner.interfaceMouseY - componentY, -componentX + ScriptRunner.interfaceMouseX, component);
 							}
 						}

@@ -187,8 +187,8 @@ public class LightingManager {
 	@OriginalMember(owner = "client!jf", name = "a", descriptor = "(III)V")
 	public static void initLightGrid() {
 		planeCount = 4;
-		width = 104;
-		length = 104;
+		width = SceneGraph.SIZE;
+		length = SceneGraph.SIZE;
 		lightGrid = new int[planeCount][width][length];
 	}
 
@@ -257,6 +257,14 @@ public class LightingManager {
 
 	@OriginalMember(owner = "client!jf", name = "b", descriptor = "()V")
 	public static void buildLightGrid() {
+		// The grid is allocated once, from the loading screen, when the scene is still the
+		// vanilla 104 tiles. A scene larger than that (SCENE_CHUNKS) then indexed past the
+		// end of it on the first tile outside the old window - an ArrayIndexOutOfBoundsException
+		// thrown from inside the frame draw, which aborted every frame and left the window
+		// showing the welcome screen for ever. Rebuild the grid whenever the scene size moved.
+		if (lightGrid == null || lightGrid.length < 4 || lightGrid[0].length != SceneGraph.SIZE || lightGrid[0][0].length != SceneGraph.SIZE) {
+			initLightGrid();
+		}
 		for (@Pc(1) int i = 0; i < lightCount; i++) {
 			@Pc(8) Light light = lights[i];
 			@Pc(11) int startLevel = light.level;

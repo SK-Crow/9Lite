@@ -8,9 +8,9 @@ public class PathFinder {
 	@OriginalMember(owner = "client!li", name = "h", descriptor = "[Lclient!mj;")
 	public static final CollisionMap[] collisionMaps = new CollisionMap[4];
 	@OriginalMember(owner = "client!lf", name = "a", descriptor = "[[I")
-	public static final int[][] parents = new int[104][104];
+	public static final int[][] parents = new int[SceneGraph.MAX][SceneGraph.MAX];
 	@OriginalMember(owner = "client!nd", name = "q", descriptor = "[[I")
-	public static final int[][] costs = new int[104][104];
+	public static final int[][] costs = new int[SceneGraph.MAX][SceneGraph.MAX];
 	@OriginalMember(owner = "client!vc", name = "eb", descriptor = "[I")
 	public static final int[] queueX = new int[4096];
 	@OriginalMember(owner = "client!gk", name = "c", descriptor = "[I")
@@ -33,8 +33,8 @@ public class PathFinder {
 	public static boolean findPath2(@OriginalArg(0) int locSizeX, @OriginalArg(1) int locShape, @OriginalArg(2) int blockAccessFlags, @OriginalArg(3) int srcY, @OriginalArg(4) int destY, @OriginalArg(5) boolean approx, @OriginalArg(6) int locSizeY, @OriginalArg(7) int locAngle, @OriginalArg(8) int destX, @OriginalArg(9) int moveType, @OriginalArg(11) int srcX) {
 		@Pc(3) int x;
 		@Pc(8) int y;
-		for (x = 0; x < 104; x++) {
-			for (y = 0; y < 104; y++) {
+		for (x = 0; x < SceneGraph.SIZE; x++) {
+			for (y = 0; y < SceneGraph.SIZE; y++) {
 				parents[x][y] = 0;
 				costs[x][y] = 99999999;
 			}
@@ -141,7 +141,7 @@ public class PathFinder {
 			bestCost = 100;
 			for (@Pc(928) int scanX = destX - 10; scanX <= destX + 10; scanX++) {
 				for (@Pc(942) int scanY = destY - 10; scanY <= destY + 10; scanY++) {
-					if (scanX >= 0 && scanY >= 0 && scanX < 104 && scanY < 104 && costs[scanX][scanY] < 100) {
+					if (scanX >= 0 && scanY >= 0 && scanX < SceneGraph.SIZE && scanY < SceneGraph.SIZE && costs[scanX][scanY] < 100) {
 						@Pc(978) int dx = 0;
 						@Pc(980) int dy = 0;
 						if (scanX < destX) {
@@ -205,8 +205,8 @@ public class PathFinder {
 	public static boolean findPathN(@OriginalArg(0) int destX, @OriginalArg(1) int blockAccessFlags, @OriginalArg(2) int srcX, @OriginalArg(4) int destY, @OriginalArg(5) int moveType, @OriginalArg(6) int locSizeY, @OriginalArg(7) int locAngle, @OriginalArg(8) boolean approx, @OriginalArg(9) int locShape, @OriginalArg(10) int srcY, @OriginalArg(11) int locSizeX) {
 		@Pc(3) int x;
 		@Pc(10) int y;
-		for (x = 0; x < 104; x++) {
-			for (y = 0; y < 104; y++) {
+		for (x = 0; x < SceneGraph.SIZE; x++) {
+			for (y = 0; y < SceneGraph.SIZE; y++) {
 				parents[x][y] = 0;
 				costs[x][y] = 99999999;
 			}
@@ -313,7 +313,7 @@ public class PathFinder {
 			bestCost = 100;
 			for (@Pc(846) int scanX = destX - 10; scanX <= destX + 10; scanX++) {
 				for (@Pc(856) int scanY = destY - 10; scanY <= destY + 10; scanY++) {
-					if (scanX >= 0 && scanY >= 0 && scanX < 104 && scanY < 104 && costs[scanX][scanY] < 100) {
+					if (scanX >= 0 && scanY >= 0 && scanX < SceneGraph.SIZE && scanY < SceneGraph.SIZE && costs[scanX][scanY] < 100) {
 						@Pc(894) int dy = 0;
 						if (scanY < destY) {
 							dy = destY - scanY;
@@ -377,8 +377,8 @@ public class PathFinder {
 	public static boolean findPath1(@OriginalArg(0) int destY, @OriginalArg(2) int locSizeX, @OriginalArg(3) int moveType, @OriginalArg(4) int locAngle, @OriginalArg(5) int entitySize, @OriginalArg(6) int destX, @OriginalArg(7) int locShape, @OriginalArg(8) int blockAccessFlags, @OriginalArg(9) int srcX, @OriginalArg(10) int locSizeY, @OriginalArg(11) boolean approx, @OriginalArg(12) int srcY) {
 		@Pc(3) int x;
 		@Pc(10) int y;
-		for (x = 0; x < 104; x++) {
-			for (y = 0; y < 104; y++) {
+		for (x = 0; x < SceneGraph.SIZE; x++) {
+			for (y = 0; y < SceneGraph.SIZE; y++) {
 				parents[x][y] = 0;
 				costs[x][y] = 99999999;
 			}
@@ -561,7 +561,7 @@ public class PathFinder {
 			i = 100;
 			for (@Pc(1247) int scanX = destX - 10; scanX <= destX + 10; scanX++) {
 				for (@Pc(1257) int scanY = destY - 10; scanY <= destY + 10; scanY++) {
-					if (scanX >= 0 && scanY >= 0 && scanX < 104 && scanY < 104 && costs[scanX][scanY] < 100) {
+					if (scanX >= 0 && scanY >= 0 && scanX < SceneGraph.SIZE && scanY < SceneGraph.SIZE && costs[scanX][scanY] < 100) {
 						@Pc(1295) int dx = 0;
 						if (destX > scanX) {
 							dx = destX - scanX;

@@ -91,6 +91,10 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	public static final double FIXED_UPDATE_RATE = 20.0d;
 	public static final long FIXED_UPDATE_RATE_NS = (long) (FIXED_UPDATE_RATE * 1_000_000.0d);
 
+	// The last monitor refresh rate that could actually be read, 0 until then.
+	// applyFpsConfig falls back to it when the device is not available yet.
+	private static volatile int lastMonitorRate = 0;
+
 	@OriginalMember(owner = "client!cm", name = "b", descriptor = "Ljava/lang/Thread;")
 	public static Thread thread;
 
@@ -192,9 +196,16 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	 * the monitor refresh rate can be queried for the default cap.
 	 */
 	public static void applyFpsConfig() {
-		@Pc(1) int monitor = 60;
+		// 9Lite: the GPU plugin re-applies this from a settings panel, which can
+		// happen before the shell has given the canvas a peer - the device is
+		// then null and the rate unreadable. Keeping the last rate that was read
+		// stops that call from dropping a 144 Hz panel to an assumed 60.
+		@Pc(1) int monitor = lastMonitorRate;
 		try {
-			monitor = getCurrentDevice().getDisplayMode().getRefreshRate();
+			@Pc(2) int rate = getCurrentDevice().getDisplayMode().getRefreshRate();
+			if (rate > 0 && rate != java.awt.DisplayMode.REFRESH_RATE_UNKNOWN) {
+				monitor = lastMonitorRate = rate;
+			}
 		} catch (@Pc(3) Throwable ex) {
 		}
 		if (monitor == java.awt.DisplayMode.REFRESH_RATE_UNKNOWN || monitor <= 0) {
@@ -219,6 +230,10 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	@OriginalMember(owner = "client!qh", name = "a", descriptor = "(Z)V")
 	public static void updateCanvasSize() {
 		@Pc(8) Container container;
+		// 9Lite: kept so the software raster below can tell whether this call really
+		// changed the canvas size.
+		int previousCanvasWidth = canvasWidth;
+		int previousCanvasHeight = canvasHeight;
 		if (fullScreenFrame != null) {
 			container = fullScreenFrame;
 		} else if (frame == null) {
@@ -249,6 +264,28 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			GlRenderer.setCanvasSize(canvasWidth, canvasHeight);
 		}
 		canvas.setSize(canvasWidth, canvasHeight);
+		/**
+		 * 9Lite: the software raster was only ever allocated in DisplayMode.setWindowMode,
+		 * so a canvas that changed size without a window-mode switch kept drawing into a
+		 * framebuffer of the old size. In resizable SD that is visible as a black strip
+		 * down the right of the world after logging in: the canvas and the interfaces grow
+		 * to the window, the raster does not, and everything past its right edge is dropped.
+		 * Recreate it here, where the canvas size is actually known to have changed. HD is
+		 * handled by GlRenderer.setCanvasSize above, and the fixed frame never changes size.
+		 */
+		if (!GlRenderer.enabled && DisplayMode.getWindowMode() >= 2
+			&& (canvasWidth != previousCanvasWidth || canvasHeight != previousCanvasHeight)) {
+			SoftwareRaster.frameBuffer = FrameBuffer.create(canvasHeight, canvasWidth, canvas);
+			SoftwareRaster.clear();
+		}
+		// One line per size change, with every number that has to agree for the world
+		// to fill the window: the container the client measures, the canvas it sized,
+		// the mode, and the raster it draws into. When they disagree the world is
+		// letterboxed and overlays are clipped, so this is the line to ask for.
+		System.out.println("Canvas: container " + container.getClass().getSimpleName() + " " + container.getSize().width
+			+ "x" + container.getSize().height + ", frame " + frameWidth + "x" + frameHeight + ", canvas "
+			+ canvasWidth + "x" + canvasHeight + ", mode " + DisplayMode.getWindowMode() + ", raster "
+			+ SoftwareRaster.width + "x" + SoftwareRaster.height + (GlRenderer.enabled ? ", HD" : ", SD"));
 		if (container == frame) {
 			insets = frame.getInsets();
 			canvas.setLocation(insets.left + leftMargin, topMargin + insets.top);
@@ -594,7 +631,41 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		return value / 1_000_000_000.0d * (double) renderDelta * value;
 	}
 
+	/**
+	 * Temporary diagnostic for the north-walk / NPC-teleport report: prints where
+	 * the client thinks the player and one NPC are, in world tiles, every few
+	 * seconds. A rebuild that shifts the entities has to keep them on the same
+	 * world tile - if the numbers move by 32 while the terrain does not, that is
+	 * the teleport.
+	 */
+	private static int posLogCounter = 0;
+
+	private static void logPositions() {
+		if (++posLogCounter < 300) {
+			return;
+		}
+		posLogCounter = 0;
+		// xFine is in 128ths of a tile, and it is where the entity actually is:
+		// movementQueue[0] is the destination the walk was queued for, which jumps
+		// about with every click and said nothing about the current tile.
+		@Pc(1) int selfX = PlayerList.self.xFine >> 7;
+		@Pc(2) int selfY = PlayerList.self.yFine >> 7;
+		String npcText = "none";
+		for (int i = 0; i < NpcList.size; i++) {
+			Npc npc = NpcList.npcs[NpcList.ids[i]];
+			if (npc != null) {
+				npcText = (Camera.originX + (npc.xFine >> 7)) + "," + (Camera.originY + (npc.yFine >> 7))
+					+ " (id " + npc.type.id + ")";
+				break;
+			}
+		}
+		System.out.println("Pos: player world " + (Camera.originX + selfX) + "," + (Camera.originY + selfY)
+			+ " scene " + selfX + "," + selfY + " origin " + Camera.originX + "," + Camera.originY
+			+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET + "; npc " + npcText);
+	}
+
 	public void mainInputLoop() {
+		logPositions();
 		DisplayMode.applyResizableSd();
 		boolean cameraChanged = false;
 		if (Keyboard.pressedKeys[Keyboard.KEY_UP] || Keyboard.pressedKeys[Keyboard.KEY_DOWN] || Keyboard.pressedKeys[Keyboard.KEY_LEFT] || Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {

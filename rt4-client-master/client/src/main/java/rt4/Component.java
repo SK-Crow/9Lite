@@ -478,6 +478,18 @@ public final class Component {
 	@OriginalMember(owner = "client!be", name = "jd", descriptor = "I")
 	public int x = 0;
 
+	/*
+	 * 9Lite: where this component was last drawn, in canvas pixels, parent chain
+	 * and scroll folded in. x/y above are relative to whatever hosts the
+	 * component, so they say nothing on their own, and an inventory overlay needs
+	 * the absolute origin to put a tag over a slot. Cs1ScriptRunner writes these
+	 * on each layout pass of a type-2 (inventory) component; liteDrawValid is false
+	 * until the component has been drawn once.
+	 */
+	public int liteDrawX;
+	public int liteDrawY;
+	public boolean liteDrawValid;
+
 	@OriginalMember(owner = "client!be", name = "l", descriptor = "I")
 	public int baseY = 0;
 

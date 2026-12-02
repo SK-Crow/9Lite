@@ -188,8 +188,8 @@ public class Cheat {
 			}
 			if (command.equalsIgnoreCase(NOCLIP)) {
 				for (i = 0; i < 4; i++) {
-					for (memory = 1; memory < 103; memory++) {
-						for (j = 1; j < 103; j++) {
+					for (memory = 1; memory < SceneGraph.SIZE - 1; memory++) {
+						for (j = 1; j < SceneGraph.SIZE - 1; j++) {
 							PathFinder.collisionMaps[i].flags[memory][j] = 0;
 						}
 					}

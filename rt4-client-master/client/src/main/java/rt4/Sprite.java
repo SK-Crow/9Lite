@@ -30,6 +30,20 @@ public abstract class Sprite extends SecondaryNode {
 	protected Sprite() {
 	}
 
+	/**
+	 * 9Lite: where the visible sprite sits inside its pixel buffer. A cache sprite
+	 * keeps the whole slot it was cut from and trims to innerWidth x innerHeight at
+	 * this offset, and drawPixels adds the offset itself, so an overlay that wants
+	 * the visible part centred has to subtract it first.
+	 */
+	public int getXOffset() {
+		return xOffset;
+	}
+
+	public int getYOffset() {
+		return yOffset;
+	}
+
 	@OriginalMember(owner = "client!qf", name = "c", descriptor = "(II)V")
 	public abstract void drawPixels(@OriginalArg(0) int x, @OriginalArg(1) int y);
 

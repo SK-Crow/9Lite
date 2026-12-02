@@ -721,6 +721,15 @@ public class ClientUI
 
 	private boolean dispatchWindowKeyEvent(KeyEvent ev)
 	{
+		// Temporary diagnostic, enabled with -D9lite.debugKeys=true: the sidebar
+		// hotkey does not fire and this says whether the event or the focus is
+		// missing (see docs/PROGRESS.md step 131).
+		if (Boolean.getBoolean("9lite.debugKeys") && ev.getID() == KeyEvent.KEY_PRESSED)
+		{
+			System.out.println("KEY code=" + ev.getKeyCode() + " ext=" + ev.getExtendedKeyCode()
+				+ " mods=" + ev.getModifiersEx() + " focused=" + frame.isFocused() + " source="
+				+ (ev.getSource() == null ? "null" : ev.getSource().getClass().getSimpleName()));
+		}
 		if (!frame.isFocused())
 		{
 			return false;
@@ -814,7 +823,7 @@ public class ClientUI
 			{
 			}
 			System.exit(0);
-		}, "RuneLite Shutdown").start();
+		}, "9Lite Shutdown").start();
 	}
 
 	/**
@@ -1537,6 +1546,21 @@ public class ClientUI
 
 			// fit window to client
 			int width = clientWidth + sidebarWidth;
+
+			// 9Lite: a window that is as wide as the screen cannot grow when a panel
+			// opens, and the window manager refuses the resize without AWT ever
+			// reporting MAXIMIZED_BOTH - so keepGameSize stayed on, the content was
+			// laid out wider than the window, and the panel was placed past the right
+			// edge (the "Configuration opens off-window" report). Shrink the game
+			// instead of pushing the panel out of the window.
+			final java.awt.GraphicsConfiguration gc = frame.getGraphicsConfiguration();
+			if (gc != null) {
+				final int screenWidth = gc.getBounds().width;
+				if (width + insetWidth > screenWidth) {
+					clientWidth = Math.max(client.getMinimumSize().width, screenWidth - insetWidth - sidebarWidth);
+					width = clientWidth + sidebarWidth;
+				}
+			}
 
 			content.setSize(width + insetWidth, innerHeight + insetHeight);
 			content.setPreferredSize(content.getSize());

@@ -175,6 +175,30 @@ canvas is 765x503 at window offset +129+28; the window has no WM decorations in
 Xvfb. There is no audio device, so `SourceDataLine` warnings on login are
 expected.
 
+**A window manager is required for keyboard input.** Without one, `xdotool
+mousemove`/`click` reach the client but `xdotool key`/`type` never arrive - Java
+on X11 only takes keyboard focus from a window manager, so chat commands such as
+`::item 3853` did nothing and the client looked as if it ignored the keyboard.
+`openbox` is small and enough:
+
+```sh
+distrobox enter xvfb -- sudo -n dnf install -y openbox
+podman exec -d xvfb env DISPLAY=:99 openbox
+```
+
+With openbox running, the window opens maximized: title bar across the top, canvas
+at screen `x 241-1135`, `y 26-700`. Screen coordinates are what `xdotool` takes.
+On the login screen, `Log In (Existing User)` is `(633,223)`, the `SD` tile
+`(573,316)`, `HD` `(674,316)`, `Graphics Options` `(633,369)` and `Quit`
+`(632,445)`; after the first click the form's `Log In` button is `(633,402)` and
+the username/password are already filled from `client/plugins/plsto`. Chat still
+needs the click on the chat line first (window `500,470`), then `xdotool key
+Return`, `xdotool type ...`, `xdotool key Return`.
+
+**Do not click `Graphics Options` headless.** It runs the login screen's display
+script, which re-applies the account's saved mode; when that is HD the client
+dies on the JOGL context (see below) and the window goes with it.
+
 Files written inside the container (`client/build`, `client/plugins`, screenshots)
 end up owned by the container's mapped root (uid 524288), which makes later
 host-side Gradle builds fail with `Permission denied`. Fix them with
@@ -184,6 +208,15 @@ Isolation check (Phase 1c): before launching the client, the real display
 pointer was `(2778,1088)` on both sides of a headless `mousemove 640 400` +
 click, the headless pointer was `(640,400)` on `:99`, and `xdotool search
 --name 2009Scape` on `DISPLAY=:0` returned 0 windows.
+
+**The saved display mode lives in the preferences file**, not in
+`client/config.json`: `${TMPDIR:-/tmp}/jagex_runescape_preferences.dat`, byte `0x17`
+(23 decimal), where `2` is HD and `0` is fixed SD. It has to be `0` before a
+headless launch; `version` is byte 0 and the fields are `brightness`, the
+booleans, `sceneryShadowsType`, `highDetailLighting`, `highWaterDetail`, `fog`,
+then the mode. Writing `0` there makes the client log through
+`client.mainLoad` with `setWindowMode replace=false new=0 useHD=false`, which is
+the SD path. (Byte 28 is not the mode; it is somewhere in the sound volumes.)
 
 HD does **not** start under Xvfb on this machine. Selecting HD gives a native
 SIGSEGV at `pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` via
@@ -289,16 +322,27 @@ afterwards. A server restart also clears a genuinely stuck session.
 ## Leaving Tutorial Island for tests
 
 A fresh account starts on Tutorial Island, where the chat box is replaced by the
-tutorial interface: nothing can be typed, so no `::` command works until the
-tutorial is done. Two ways out, both without touching server source:
+tutorial interface: the chat line is gone, so a `::` command cannot be typed
+there. The Commands panel (step 103) sends the same commands from the sidebar,
+which is why it exists. Three ways out, none of them touching server source:
 
-1. **In game.** Right-click Skippy (the NPC shouting "You can skip the tutorial
+1. **From the Commands panel (fastest).** Click the terminal icon in the sidebar
+   (it lists 58 destinations generated from the server's own `::to` list), then
+   click `Lumbridge`. The character teleports to the mainland on the next game
+   tick. The panel's command field takes anything the chat would, for example
+   `to varrock`, `tele 3222 3217 0`, or `item 995 1000`; it works in a dialog
+   too, where the chat line is also replaced. The server must allow the command:
+   the local test world sets `noauth_default_admin = true`, so a new account is
+   an admin. Teleporting does not mark the tutorial complete - the tutorial
+   interface stays on screen until it is actually finished - but the character
+   is on the mainland and can be played, tested and teleported further.
+2. **In game.** Right-click Skippy (the NPC shouting "You can skip the tutorial
    by talking to me!") and pick Talk-To, click "Click here to continue", then
    "Yes, I'd like to skip the tutorial." (`SkipTutorialDialogue` sets
    `tutorial:stage` to 71 and teleports to Lumbridge). The magic instructor
    (Terrova) in the last room does the same by talking. Skippy wanders, so this
    needs the NPC to be under the cursor; it was the slower option here.
-2. **By editing the save (throwaway accounts only).** The server writes a save
+3. **By editing the save (throwaway accounts only).** The server writes a save
    per account even with `persist_accounts = false`, and loads it on login. Stop
    the server, then in `2009scape-master/Server/data/players/<name>.json`:
    * add `{"type": "bool", "key": "tutorial:complete", "value": true}` to
@@ -312,6 +356,57 @@ tutorial is done. Two ways out, both without touching server source:
    and log in. This is a test-only convenience for a throwaway account; it is
    not a supported way to play.
 
+**Where a new character spawns.** The server takes a config path as its first
+argument, so a copy of the worldprops can live in this repo and be passed in
+without touching `2009scape-master/`:
+
+```sh
+cd ../2009scape-master/Server
+../../rt4-client-master/.tools/jdk-11/bin/java -jar ../builddir/server.jar \
+    ../../rt4-client-master/tools/testworld.conf
+```
+
+`tools/testworld.conf` is that copy, identical to `worldprops/default.conf` except
+`world.new_player_location = "3222,3218,0"` (Lumbridge). Pass the path relative to
+`Server/`: the parser prefixes it with the working directory, so an absolute path
+resolves to `Server/var/home/...` and the server exits with "does not exist".
+
+**What did not work (2026-12-01).** With `Testertest12` stuck at tutorial stage 71:
+
+* Editing the save as in option 2 above (location `3222,3218,0`, `tutorial:stage`
+  72, `tutorial:complete` a JSON `true`, varp 281 = 1000, with the server stopped
+  and confirmed not to rewrite the file) still put the character back on Tutorial
+  Island at stage 71 on the next login: `TutorialLoginCheck` reads
+  `tutorial:complete` from the live attribute map and, when it is not true, calls
+  `TutorialStage.load(stage)`, which is what teleports. So the check is more
+  reliable than the file edit.
+* Creating a fresh account was impossible too: the login screen's username field
+  did not accept keystrokes under Xvfb in this session (`xdotool type`, plain and
+  with `--window`/focus on the toplevel and on AWT's `FocusProxy` window, left the
+  saved name unchanged). Chat-line typing did work in earlier sessions, so this is
+  probably focus-related rather than a client bug, but it means a session that
+  starts on Tutorial Island stays there.
+
+The dependable route is option 1, in game: Skippy is in the first room and Terrova
+in the last; talk through to the mainland before the tests that need `::` commands
+or an NPC.
+
 Useful test commands (the account is an admin via `noauth_default_admin`):
 `::item 1265` for a bronze pickaxe, `::tele <x> <y> <0>` or the jagged
 `::tele 0,regionX,regionY,localX,localY` form.
+
+## Capturing the mouse pointer headless
+
+`import`/`xwd` capture window pixels, and the X server draws the pointer on top of
+them, so a normal screenshot never contains the cursor - which makes a custom
+cursor impossible to check from a screenshot. `ffmpeg`'s x11grab can draw it:
+
+```sh
+podman exec xvfb dnf -y install ffmpeg-free          # once
+tools/vx xdotool mousemove 480 300                    # park the pointer
+tools/vx ffmpeg -loglevel error -f x11grab -draw_mouse 1 \
+    -video_size 1280x800 -i :99 -frames:v 1 -y /tmp/cursor_shot.png
+```
+
+The result is the whole 1280x800 display with the pointer drawn into it (see
+`docs/screenshots/custom_cursor_sd.png`).
