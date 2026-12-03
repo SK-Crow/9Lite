@@ -29,6 +29,8 @@ public class API {
     public static ArrayList<KeyAdapter> registeredKeyListeners = new ArrayList<>();
     public static ArrayList<MouseAdapter> registeredMouseListeners = new ArrayList<>();
     public static ArrayList<MouseWheelListener> registeredWheelListeners = new ArrayList<>();
+    /** Which offline no-canvas notes have been printed, so each is said once. */
+    private static final java.util.Set<String> noCanvasNoted = new java.util.HashSet<>();
 
     public static void DrawText(FontType fontType, FontColor color, TextModifier mod, String text, int screenX, int screenY) {
         JagString js = JagString.of(text);
@@ -143,18 +145,46 @@ public class API {
         }
     }
 
+    /**
+     * Offline runs - the shell's {@code --plugin-test} - start every enabled
+     * plugin with no applet, so {@code GameShell.canvas} is null and there is
+     * nothing to attach a listener to. The listener is still recorded: it exists,
+     * it just has no source of events. Said once per kind, so a normal run with a
+     * canvas never prints it.
+     */
+    private static void noteNoCanvas(String kind) {
+        if (noCanvasNoted.add(kind)) {
+            System.out.println("API: no game canvas, " + kind + " listeners are recorded but detached (offline run)");
+        }
+    }
+
     public static void AddMouseListener(MouseAdapter m) {
+        if (GameShell.canvas == null) {
+            noteNoCanvas("mouse");
+            registeredMouseListeners.add(m);
+            return;
+        }
         GameShell.canvas.addMouseListener(m);
         GameShell.canvas.addMouseMotionListener(m);
         registeredMouseListeners.add(m);
     }
 
     public static void AddMouseWheelListener(MouseWheelListener mw) {
+        if (GameShell.canvas == null) {
+            noteNoCanvas("wheel");
+            registeredWheelListeners.add(mw);
+            return;
+        }
         GameShell.canvas.addMouseWheelListener(mw);
         registeredWheelListeners.add(mw);
     }
 
     public static void AddKeyboardListener(KeyAdapter k) {
+        if (GameShell.canvas == null) {
+            noteNoCanvas("keyboard");
+            registeredKeyListeners.add(k);
+            return;
+        }
         GameShell.canvas.addKeyListener(k);
         registeredKeyListeners.add(k);
     }

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import java.io.File;
 import java.io.FileReader;
 import java.util.HashMap;
 
@@ -21,6 +22,7 @@ import java.util.HashMap;
  * load; terrain is unencrypted and still appears.</p>
  */
 public final class RegionKeys {
+	private static final String FILE = "xteas.json";
 	private static final HashMap<Integer, int[]> KEYS = new HashMap<>();
 	private static boolean loaded;
 
@@ -37,7 +39,19 @@ public final class RegionKeys {
 			return;
 		}
 		loaded = true;
-		try (FileReader reader = new FileReader("xteas.json")) {
+		File file = resolve();
+		if (file == null) {
+			// This is not cosmetic: without the keys the cache cannot read any
+			// region's location file outside the server's own area, so the extended
+			// scene shows terrain and no scenery at all - no houses, walls or trees -
+			// and there is no collision data out there either. The shipped AppImage
+			// used to run from a data directory with no copy of the file, so this
+			// was the normal case in a release build.
+			System.out.println("RegionKeys: xteas.json not found next to the client, in the AppImage payload"
+				+ " or in client/ - extended scene scenery and collision will be missing");
+			return;
+		}
+		try (FileReader reader = new FileReader(file)) {
 			JsonObject root = new Gson().fromJson(reader, JsonObject.class);
 			for (JsonElement element : root.getAsJsonArray("xteas")) {
 				JsonObject entry = element.getAsJsonObject();
@@ -48,9 +62,29 @@ public final class RegionKeys {
 				}
 				KEYS.put(Integer.parseInt(entry.get("regionId").getAsString()), keys);
 			}
-			System.out.println("RegionKeys: loaded " + KEYS.size() + " region keys");
+			System.out.println("RegionKeys: loaded " + KEYS.size() + " region keys from " + file.getPath());
 		} catch (Exception ex) {
-			System.out.println("RegionKeys: xteas.json not readable, extended scene scenery will be missing: " + ex);
+			System.out.println("RegionKeys: " + file.getPath() + " is not readable, extended scene scenery will be missing: " + ex);
 		}
+	}
+
+	/**
+	 * 9Lite: wherever the client was started from. In order: the data directory the
+	 * launcher runs in (which is where a release build keeps its copy), the AppImage
+	 * payload via {@code NINE_LITE_HOME}, and the source tree, so a run straight from
+	 * {@code client/} or from the repository root finds one too.
+	 */
+	private static File resolve() {
+		String home = System.getenv("NINE_LITE_HOME");
+		String[] candidates = home == null || home.isEmpty()
+			? new String[]{FILE, "client/" + FILE, "../client/" + FILE}
+			: new String[]{FILE, home + "/" + FILE, "client/" + FILE, "../client/" + FILE};
+		for (String candidate : candidates) {
+			File file = new File(candidate);
+			if (file.isFile()) {
+				return file;
+			}
+		}
+		return null;
 	}
 }

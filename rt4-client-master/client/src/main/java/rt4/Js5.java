@@ -295,8 +295,15 @@ public final class Js5 {
 			try {
 				uncompressed = Js5Compression.uncompress(compressed);
 			} catch (@Pc(142) RuntimeException ex) {
-				ex.printStackTrace();
-				System.out.println("T3 - " + (key != null) + "," + group + "," + compressed.length + "," + Buffer.crc32(compressed, compressed.length) + "," + Buffer.crc32(compressed, compressed.length - 2) + "," + this.index.groupChecksums[group] + "," + this.index.checksum);
+				// A group the cache cannot unpack is recoverable: the caller gets an
+				// empty file and the region is skipped, so this is a one-line note
+				// rather than a stack trace. The checksum line is for chasing a real
+				// cache mismatch and is behind -D9lite.debugJs5.
+				System.out.println("Js5: group " + group + " would not unpack (" + ex.getMessage()
+					+ "), using an empty file");
+				if (Boolean.getBoolean("9lite.debugJs5")) {
+					System.out.println("T3 - " + (key != null) + "," + group + "," + compressed.length + "," + Buffer.crc32(compressed, compressed.length) + "," + Buffer.crc32(compressed, compressed.length - 2) + "," + this.index.groupChecksums[group] + "," + this.index.checksum);
+				}
 				uncompressed = new byte[]{0};
 			}
 			if (this.discardPacked) {

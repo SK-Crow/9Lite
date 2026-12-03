@@ -102,7 +102,10 @@ public final class FarWalk {
 			cancel();
 			return;
 		}
-		if (remainingTiles() <= 1) {
+		// 9Lite: one tile short is not arrival. This used to stop at
+		// `remainingTiles() <= 1`, so a far click ended one tile away from the tile
+		// that was clicked - the last leg is cheap, so walk it.
+		if (remainingTiles() == 0) {
 			System.out.println("FarWalk: arrived at " + targetTileX + "," + targetTileY);
 			cancel();
 			return;

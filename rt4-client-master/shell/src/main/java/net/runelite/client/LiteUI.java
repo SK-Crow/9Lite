@@ -47,6 +47,10 @@ public final class LiteUI {
 			pluginTest();
 			return;
 		}
+		if (hasArg(args, "--plugin-toggle-test")) {
+			pluginToggleTest();
+			return;
+		}
 		if (hasArg(args, "--xp-tracker-test")) {
 			xpTrackerTest();
 			return;
@@ -167,6 +171,54 @@ public final class LiteUI {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Starts and stops every registered plugin in turn with no game running and
+	 * reports any that throw on the way. `setEnabled` catches the exception and
+	 * prints `Could not start <name>: ...`, so the check counts those lines; this
+	 * is the smoke test that would have caught the null canvas in
+	 * {@code API.AddMouseListener} instead of a player finding it.
+	 */
+	private static void pluginToggleTest() {
+		java.io.File file = new java.io.File("9lite-plugin-toggle-test.json");
+		file.delete();
+		ConfigManager configManager = new ConfigManager(file);
+		net.runelite.client.eventbus.EventBus eventBus = new net.runelite.client.eventbus.EventBus();
+		configManager.setEventBus(eventBus);
+		net.runelite.client.plugins.lite.LitePluginManager manager =
+			new net.runelite.client.plugins.lite.LitePluginManager(configManager, eventBus,
+				new net.runelite.client.plugins.overlay.OverlayLayer());
+
+		java.io.ByteArrayOutputStream errors = new java.io.ByteArrayOutputStream();
+		java.io.PrintStream realErr = System.err;
+		int started = 0;
+		int stopped = 0;
+		System.setErr(new java.io.PrintStream(errors, true));
+		try {
+			for (net.runelite.client.plugins.lite.LitePluginManager.PluginEntry entry : manager.getEntries()) {
+				manager.setEnabled(entry, true);
+				started++;
+				manager.setEnabled(entry, false);
+				stopped++;
+			}
+		} finally {
+			System.setErr(realErr);
+		}
+
+		String log = errors.toString();
+		java.util.List<String> failures = new java.util.ArrayList<>();
+		for (String line : log.split("\\R")) {
+			if (line.startsWith("Could not ")) {
+				failures.add(line);
+			}
+		}
+		System.out.println("plugin-toggle-test plugins=" + manager.getEntries().size()
+			+ " started=" + started + " stopped=" + stopped + " failures=" + failures.size());
+		for (String failure : failures) {
+			System.out.println("plugin-toggle-test " + failure);
+		}
+		file.delete();
 	}
 
 	private static void pluginTest() {
@@ -698,6 +750,19 @@ public final class LiteUI {
 	 * (`--event-log`). Diagnostic only; nothing else uses it.
 	 */
 	private static final class EventLogger {
+		@net.runelite.client.eventbus.Subscribe
+		private void onGameTick(net.runelite.api.events.GameTick event) {
+			// One line per game tick, so this is the event that proves the bridge's
+			// heartbeat is running: every tick-driven plugin depends on it.
+			System.out.println("event game-tick");
+		}
+
+		@net.runelite.client.eventbus.Subscribe
+		private void onStatChanged(net.runelite.api.events.StatChanged event) {
+			System.out.println("event stat skill=" + event.getSkill() + " xp=" + event.getXp()
+				+ " level=" + event.getLevel() + " boosted=" + event.getBoostedLevel());
+		}
+
 		@net.runelite.client.eventbus.Subscribe
 		private void onGameStateChanged(GameStateChanged event) {
 			System.out.println("event game-state " + event.getGameState());

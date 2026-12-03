@@ -9368,3 +9368,1794 @@ closer draw distance, so the two are not comparable.
 
 Checks: no code change this round; `gen_settings.py --check` passes, client and
 server stopped after the run, no crash logs, nothing committed.
+
+## Step 158: why the walk stopped going north and east - the pathfinder's 104-tile bounds
+
+The report was "cannot walk to the next chunk north, and the character jumps
+about". Three earlier attempts blamed scenery and never reproduced it, because
+the failures were terrain-specific: the walk only stalls where the destination
+is more than about 100 tiles into the scene.
+
+**Root cause.** `PathFinder`'s search was written for the original 104-tile
+scene and expands with hardcoded limits:
+
+    findPathN:  x < 103, y < 103        (four places)
+    findPath2:  x < 102, y < 102        (ten places)
+    findPath1:  x < 102, y < 102        (six places)
+
+`SceneGraph.SIZE` is 168 now (21 chunks, inset 32), so tiles 103-167 exist and
+are drawn, but the search refuses to expand into them. Walking north or east
+puts the destination past scene 102/103 and `findPath` returns false, so no
+walk is sent at all: the character stands still while the click does nothing.
+West and south are unaffected because those moves only need `x > 0`/`y > 0`.
+The scene-recentre also moves the player's scene tile by 8 per chunk, which is
+why he reached "scene 103" from several different world tiles and always
+stopped on the same line, and why the earlier passes read that line as scenery.
+
+The search queue was a second, smaller problem: 4096 entries masked with
+`& 0xFFF`, while an extended scene can hold 168 x 168 = 28224 tiles in a search
+that fails, so a long walk could wrap the ring and lose the search.
+
+**Fix.** The bounds now follow the scene (`x < SceneGraph.SIZE - 2`,
+`y < SceneGraph.SIZE - 1` as appropriate for the +1/+2 lookahead each branch
+reads), the queue is 32768 entries with `QUEUE_MASK = 32767`, and every ring
+mask uses it. A `WalkDbg` line, gated on `-D9lite.debugWalk=true`, prints the
+source, destination, scene size, origin and the first nine collision flags
+north of the player when a path is not found; it is what identified this and is
+kept for the next walking report.
+
+**Tested** (headless SD, Xvfb, local server, `::tele 3104 3402 0`, minimap
+clicks so the camera yaw cannot skew the direction):
+
+- north: 3104,3402 -> 3090,3451, scene y 76 -> 108, four scene rebuilds
+  (`delta -8,32`, `delta -16,32`), no stall;
+- east: 3098,3473 -> 3106,3487, scene x 98 -> 106, no stall;
+- `WalkDbg` count across both runs: 0 (every path the client asked for was
+  found, where before the 16-tile north walk from scene 98 printed
+  `src 78,98 -> dest 77,114 ... found=false` over all-zero collision flags);
+- ground clicks still walk, minimap clicks still walk, SD unaffected.
+
+A separate defect found on the way: `ClientProt.ping(true)` is called at every
+step of a scene rebuild, and each call flushed the shared outbound buffer where
+it stood. The server logs that as `Skipping packet 93 because already received
+more than 10!` for a second or two after every rebuild, and a flush in the
+middle of a packet being built (a walk, for instance) sends those half-written
+bytes out behind the ping's id. Forced pings are now at most one per ten calls
+and only flush when the ping is the only thing in the buffer. Packet 93 is
+`PING` server-side (`Decoders530`), so this never dropped a walk itself, but it
+is the kind of corruption that would.
+
+Checks: `:client:compileJava` clean, both walks above re-run on the rebuilt
+AppImage, no crash logs, client and server stopped, `client/config.json` left at
+192.168.0.16, `gen_settings.py --check` passes, nothing committed.
+
+## Step 159: the rest of the 104-tile scene assumptions, and a packager that cannot eat the release file
+
+Step 158 found the pathfinder's hardcoded 104-tile bounds. This sweeps the whole
+client for the same mistake.
+
+**Checked and left alone.** `MiniMap` loops over tiles 1..102 and stops loc
+placement at 103, and that is correct: the minimap keeps its vanilla 104-tile
+window and reaches into the big scene through `SceneGraph.TILE_OFFSET`, so those
+numbers are window coordinates, not scene ones. The remaining `104`s in the tree
+are `@Pc` line annotations, character tables and the `SCENE_CHUNKS` maths in
+`GlobalConfig`, all unrelated.
+
+**Two real ones, both fixed.**
+
+- `ChangeLocRequest.loop()` accepted scenery changes only for `x,y <= 102`. Past
+  that, a door opening, a tree being chopped or a fire being lit was silently
+  dropped, so the outer 32 tiles of the extended scene kept showing scenery that
+  had already changed on the server. It now accepts `x,y <= SceneGraph.SIZE - 2`.
+- `Camera`'s 4-tile occlusion sweep was gated on `tileX/tileY < 100`. North or
+  east of tile 99 the sweep never ran, so the camera stopped pulling in when it
+  clipped a wall in the outer scene. Now `< SceneGraph.SIZE - 4`, which is the
+  same bound for a 104-tile scene and correct for the extended one.
+
+**Build script.** `tools/build-appimage.sh` ran `rm -f "$OUT"` and then had
+appimagetool write the file in place. Run from the distrobox container it cannot
+create files in the project root, so a failed build deleted the working release
+AppImage and left nothing - which is exactly what happened while chasing the
+walk bug. It now packages into `build/appimage/` and moves the finished image
+into place only on success, so a failure leaves the old binary untouched and
+says where the staged one is.
+
+**Tested** (headless SD, local server, release AppImage built by the new script):
+
+- north from `::tele 3104 3402`, eight minimap clicks: 3100,3427, scene y 88 ->
+  107, two rebuilds, no stall;
+- east: 3112,3516 -> 3120,3520, scene x 80 -> 88, no stall;
+- north into a river next to that spot correctly does nothing (terrain, checked
+  on screen); the campaign does not push the player through water;
+- the two JS5 `Invalid GZIP header` exceptions in the log are the pre-existing
+  "region outside the server's area, no XTEA key" case that `rebuildMap` already
+  documents and skips; nothing new is thrown;
+- the script now writes `9Lite-1.0.0-x86_64.AppImage` directly (14:02, 60M).
+
+Checks: `:client:compileJava` clean, client and server stopped, `client/config.json`
+at 192.168.0.16, `gen_settings.py --check` passes, nothing committed.
+
+## Step 160: the camera did not move with the scene - the other half of "teleporting"
+
+The walk fix (step 158) stopped the player getting stuck. The report also said
+walking north or east "teleports", and that part was still there: at every chunk
+boundary the *camera* jumped.
+
+**Cause.** A scene rebuild moves every entity by the origin delta - players,
+NPCs, their movement queues, fine positions - and `loadRegion` shifted
+`Camera.renderX/renderY` and the locked-camera targets **only on the login
+path**. Mid-session it just set `Camera.cameraType = 1`. So after a rebuild
+`Camera.cameraX/cameraY` still pointed at where the old origin put the player,
+and the next `updatePlayerCamera` found a gap of `delta * 128` units. The gap is
+at least 8 tiles (1024) and can be 32 (4096), well past that method's 500-unit
+sanity limit, so it hard-snapped the camera onto the player instead of gliding.
+
+**Measured, before the fix** (opt-in `CamShift:` line, SD, walking north):
+
+    Rebuild: delta 0,32 player 83,80
+    CamShift: delta 0,32 offset before 25,4096 after 25,0
+
+4096 units is 32 tiles: the camera was a whole chunk behind the character at the
+moment the scene recentred.
+
+**Fix.** On a mid-session rebuild the camera's smoothed position and render
+position are now shifted by the same delta as everything else, so its offset
+from the player is unchanged across the boundary. Guarded by a new
+`Camera.placed` flag set in `updatePlayerCamera`: the region load that follows
+login comes through the same non-login path with `cameraX/cameraY` still zero,
+and shifting those produced a nonsense position (measured: `before -10432,-11072
+after -396480,-446272`), so the shift only applies once the camera has been put
+on the player. The login path keeps its original render/locked-target shift.
+
+**Tested** (headless SD, local server):
+
+- login: no `CamShift` at all (camera untouched, as vanilla);
+- walk north from 3097,3486 to 3099,3520, two rebuilds, no stall, and the
+  measured offset after each rebuild is `25,0` - the normal smoothing lag, where
+  it used to be `25,4096`;
+- release AppImage (14:23) boots, logs in and walks: 3099,3520 -> 3115,3520 east
+  (+16 tiles) and further north with no regression.
+
+The `CamShift:` line is gated on the same `-D9lite.debugWalk` switch as the
+`WalkDbg:` line.
+
+Checks: `:client:compileJava` clean, release AppImage rebuilt by the staged
+build script, client and server stopped, `client/config.json` at 192.168.0.16,
+`gen_settings.py --check` passes, nothing committed.
+
+## Step 161: the PING flood finished - no more skipped packet 93 in play
+
+Step 158 cut the forced ping storm in half but the server still logged
+`Skipping packet 93 because already received more than 10!` about once a second.
+Packet 93 is `PING` server-side (`Decoders530`), which the server drops without
+processing, so nothing broke - but the cause was the leftover from that fix:
+when the outbound buffer already held a half-written packet, `ping` appended the
+idle packet before noticing and returned, leaving the byte in the buffer. Those
+bytes then flushed together on the next real write, arriving as a burst of pings
+in one tick.
+
+It now checks the buffer *before* queueing anything and returns without touching
+the counters, so the ping goes out on a later call when the buffer is empty.
+Forced pings are also gated in time (`PING_MIN_MS`, 250 ms) because the login and
+scene loads call `ping(true)` from a tight loop where a call count alone still
+lets several through in one tick.
+
+**Measured** (headless SD, local server, per-login count of the server line):
+
+- before: about one skipped ping per second of play (16 -> 28 over 12 s idle);
+- after: 0 while idle for 40 s, 0 while walking, 0 across a scene rebuild;
+- login still produces a burst of about 9 - those are the connection and world
+  load, they are PINGs the server discards, and they are cosmetic;
+- the keepalive still works: after 40 s idle the client walked east from
+  3111,3520 to 3123,3520, so the session was alive throughout.
+
+Checks: `:client:compileJava` clean, release AppImage rebuilt (14:36), client and
+server stopped, `client/config.json` at 192.168.0.16, `gen_settings.py --check`
+passes, nothing committed.
+
+## Step 162: where the PING actually comes from, and where the count goes
+
+Step 161 left about nine `Skipping packet 93` lines per login. Instrumenting
+every send in `ClientProt.ping` (`Ping:` lines under `-D9lite.debugWalk`) showed
+**zero** from there while the server still logged eleven, so the sends were
+coming from somewhere else:
+
+    Protocol.java:3049   if (ticksSinceWrite > 50) outboundBuffer.p1isaac(93);
+
+That is the vanilla inline idle packet in the main loop's interface-priority
+flush: it appends PING and writes the buffer in the same step, and it never goes
+through `ClientProt.ping`, so the gates added in steps 158/161 do not see it.
+`ticksSinceWrite` is only cleared when that write succeeds, so a frame where the
+flush is skipped leaves the counter above 50 and the next loop iteration queues
+another ping - the mechanism behind the bursts.
+
+The client now sends roughly one idle packet per second while playing, which is
+the intended behaviour, and the server logs one line per second for it. The
+remaining lines are the server's accounting, not client flooding: `opCounts` is
+filled with zero in `Player.reset()`, `opCounts[opcode]++ >= 10` logs and then
+`return`s out of `GameReadEvent.read`, and packet 93 is `PING` in `Decoders530`,
+which the server discards without processing. Nothing gameplay-related is lost
+while the rate is one per second, and the rate is what the client controls.
+
+**Left as is on purpose.** Gating the `Protocol` line would mean touching the
+main flush loop, and the only thing it would buy is tidier logs: the ping is a
+no-op the server ignores, the measured steady state is already clean (0 skips
+over 40 s idle and through a walk in step 161), and the keepalive is the one
+thing a mistake there would break. The `Ping:` line stays as an opt-in
+diagnostic next to `WalkDbg:`/`CamShift:`.
+
+Measured: client sends 0 from `ClientProt.ping` during a login (so the earlier
+gates are working), server logs 11; both counted over the same 22-second login
+window on the headless client.
+
+Checks: `:client:compileJava` clean, release AppImage rebuilt, client and server
+stopped, `client/config.json` at 192.168.0.16, `gen_settings.py --check` passes,
+nothing committed.
+
+## Step 163: outbound packet audit against the server's size table
+
+The walking work kept raising the suspicion that the client was sending
+malformed walk packets, so every raw `p1isaac(<opcode>)` in the client was
+checked against `PACKET_SIZES` in the server's `GameReadEvent` and the decoders
+in `Decoders530`. Sizes of -1/-2 in that table mean a length byte/short follows,
+-3 means the server treats the opcode as invalid, and 0 means no payload.
+
+**Correction to an earlier note in this log.** It said `MOVE_MINIMAPCLICK` (39)
+"declares 14 bytes it never wrote". That was wrong: `sendMovePacket` declares
+`2 * length + 3 + 14`, writes `2 * length + 3`, and the caller
+(`MiniMenu`, minimap click) immediately appends the remaining fourteen -
+`clickOffsetX`, `clickOffsetY`, `yawTarget`, three minimap jitter values,
+`xFine`, `yFine`, `approximateDestination` and a trailing byte. Fourteen bytes,
+matching the decoder's `clickedX, clickedY, rotation, 4 bytes, 2 shorts, 2
+bytes`. The packet is well formed and must not be "fixed".
+
+That count matters more than it looks: `decodeWalkInformation` computes
+`steps = (remaining - 14) / 2` for minimap walks, so if those bytes really were
+missing the server would over-read and derive a garbage destination. They are
+not missing.
+
+**Result: no mismatch.** Every variable-length packet the client writes
+(117, 167, 178, 201, 215, 237, 39, 77) either writes its length byte directly
+(117, 215, 39, 77) or writes a zero placeholder and patches it with `psize1`
+once the payload is built (167, 178, 201, 237). Fixed-size writes checked out
+too, including the two easy ones to get wrong: 245 (idle/logout request, server
+size 0) writes the opcode and nothing else, and 93 (PING, size 0) likewise.
+Opcode 163 appears in `ReflectionCheck` but that buffer is the JVM reflection
+service's own stream, not the game connection.
+
+So the thing that broke north/east walking was the pathfinder's 104-tile bounds
+(step 158) and the camera shift (step 160); no walk packet was ever malformed.
+
+Checks: no code change; `gen_settings.py --check` passes, client and server
+stopped, `client/config.json` at 192.168.0.16, nothing committed.
+
+## Step 164: headless soak across six regions, and why the minimap cannot be used as a compass in tests
+
+Ran the Phase 4 kind of walk-around headless: teleport to Falador, Lumbridge,
+Varrock, the cow field, Al Kharid and the open desert, then walk four times from
+each (`33` clicks in all), recording the world tile before and after every one.
+
+**Result: no crash, no new error.** The client survived all six teleports and
+**20 scene rebuilds**, stayed connected, and the only exceptions in the log are
+the twelve `Invalid GZIP header` / bare `RuntimeException` JS5 traces that
+`rebuildMap` documents as "region outside the server's area, no XTEA key" and
+skips. Movement happened in every region.
+
+**What the run also showed, and this is the useful part: the minimap rotates
+with the camera.** Clicks to the east and west of the minimap centre walked
+*north* - y rose every time - while clicks above and below it moved along the
+other axis. That is vanilla: `MiniMap` draws and hit-tests at
+`compassAngleOffset + Camera.yawTarget` (lines 269, 278, 468, 498), so the map
+turns with the view until the compass is clicked to snap it back to north-up.
+An earlier probe that read "east is dead in every region" was reading the
+camera's axes, not the world's; clicking east of centre simply walks along
+whichever axis the camera is facing.
+
+**Consequence for testing, recorded so the next session does not lose the time I
+did:** any scripted walk that needs *world* directions must click the compass
+widget first (the small rose at the top left of the minimap, around 962,112 in
+a 1038x503 window at 100,100), or drive the camera to a known yaw, before
+clicking the minimap. `tools/vx` plus absolute world positions from the `Pos:`
+line remain the reliable way to check that a walk landed where it should.
+
+**Not proven by this run:** per-direction correctness in absolute terms. The
+soak proves the client walks in every region, survives rebuilds and does not
+throw; it does not prove that a given minimap offset maps to a given compass
+direction, because the camera yaw was not pinned in this harness.
+
+Checks: no code change; client and server stopped, `client/config.json` at
+192.168.0.16, `gen_settings.py --check` passes, nothing committed.
+
+## Step 165: camera yaw in the position line, and the measured minimap geometry
+
+Step 164 said a scripted walk needs the camera yaw pinned first. This adds the
+instrument for it and records the geometry I kept guessing wrong.
+
+**`Pos:` now carries the angles.** `GameShell.logPositions` appends
+`yaw <Camera.yawTarget>` and `compass <MiniMap.compassAngleOffset>`, both masked
+to 2048. The minimap draws and hit-tests at `compass + yaw`, so north-up is that
+sum being 0 (mod 2048). At login on the test world it reads `yaw 0 compass 2047`
+- north-up.
+
+**Measured minimap, for the next session.** With the client window at 100,100
+and 1038x503 (as `runelite.clientBounds 100:100:1038:503` in the config sets
+it), the minimap circle is centred at **1032,182** with a radius of about 80 px;
+the player dot sits at the centre. Its compass rose is at about 960,116. My
+earlier guesses - 1004,154 and 1017,148 - were 30 to 40 px up and to the left of
+the centre, which is why clicks I called "east" and "north" walked north and
+north-west.
+
+**What this round did not achieve, stated plainly.** Four-direction probes with
+the corrected centre and `yaw 0, compass 2047` (so north-up) still did not give
+clean world directions: of four clicks, one walked north-east, one
+south-south-west and two did nothing, at a spot with trees and a river. The
+click-to-tile mapping itself is fine - `Walk:` lines show the requested
+destinations - but minimap clicks land on whatever the map shows at that pixel,
+so obstacles, the player dot and the map's own scale all change the answer.
+Scripted *directional* proof through the minimap is a dead end in this harness;
+that is three attempts now, and it should not be tried a fourth time.
+
+If it is needed later, the reliable instrument is a ground click at a known
+screen offset with the camera yaw pinned (ground clicks resolve through the
+camera, and `Walk:` prints the tile the client asked for), not a minimap click.
+
+Checks: `:client:compileJava` clean, release AppImage rebuilt so the shipped
+binary carries the new `Pos:` fields, client and server stopped,
+`client/config.json` at 192.168.0.16, `gen_settings.py --check` passes, nothing
+committed.
+
+## Step 166: ground-click direction probe, and closing the "can I walk north/east?" question headless
+
+Step 165's note said ground clicks are the honest instrument. Ran that: camera at
+`yaw 2047 compass 2040` on open grass near Prifddinas, player at root 619,320,
+then eight clicks on a 50 px ring around him, reading the destination the client
+computed from its own `Walk: player world x,y -> target world x,y` line.
+
+**Raw result** (delta = target minus player, world tiles):
+
+```
+N  (up)      no walk line
+NE (up-right) +1,+12
+E  (right)    +1, +3
+SE (down-right) +1, 0
+S  (down)      0, +1
+SW (down-left) -1, +1
+W  (left)      -1, +5
+NW (up-left)   -1, +5
+```
+
+**What that does and does not show.** Every click that resolved produced a
+sensible nearby tile - one to twelve tiles, in the direction the map showed -
+so the screen-to-tile mapping works, there is no swapped axis and no dead
+direction. The mapping is rotated relative to the compass: at this camera,
+clicks to the right of the player walk north (+y) and clicks to the left walk
+north-west, which is what a camera whose view is turned a quarter turn does.
+Minimap clicks agree with ground clicks once the minimap centre is right, which
+is the cross-check I wanted.
+
+**It does not pin the yaw convention.** I could not establish headless which
+world direction `yaw 0` faces, because the two probes that would settle it
+(map-top twice, 7 s apart) landed on obstructed ground the first time and moved
++7 north the second. `compassAngleOffset` and `zoomOffset` are *not* a north
+correction either: `client.java:679` seeds them from `Math.random()`
+(`+-60` and `-20..10`) and `Protocol.java:3012` animates them, so they are map
+jitter, not a compass reset. Whether clicking the compass widget zeroes
+`Camera.yawTarget` is still unverified.
+
+**Decision: close this thread.** Four rounds have gone into scripted directional
+walking. What it has proven is worth keeping - the client walks in every region,
+survives 20 scene rebuilds, keeps a valid click-to-tile mapping in all
+directions, and throws nothing - and the "north and east are broken" reading
+that started it traced to wrong minimap coordinates, not to the client. Anything
+further needs a human at the screen watching where the character goes, not more
+synthetic clicks.
+
+Checks: no code change this step (the `Pos:` yaw/compass fields went in at 165
+and are in the release AppImage); client and server stopped,
+`client/config.json` at 192.168.0.16, `gen_settings.py --check` passes, nothing
+committed.
+
+## Step 167: the inventory origin, a fourth route - and why it stays open
+
+Step 136 recommended measuring the backpack's on-screen origin from a screenshot
+or stopping. Tried the code route first, because `Component.liteDrawX/Y` and
+`MiniMenu.inventoryComponentX/Y` both look like the answer:
+
+* `MiniMenu.inventoryComponentX/Y` is assigned in `Cs1ScriptRunner:571` from the
+  absolute `componentX/componentY` that `renderComponent` accumulates, so it is
+  the inventory component's real draw position whenever the pointer is inside
+  its box - and unlike the hover API it does not need a filled slot.
+* The probe now prints it (`Inv: origin x,y at mouse m,n`, `-D9lite.debugInv`).
+
+Ran it on a character whose backpack **is** full (eleven hammers, unlike step
+136's empty one), opened the inventory panel, and moved the pointer over slots
+0, 1, 4 and the panel's blank area. The origin never changed from the `0,0` it
+reported at login.
+
+**Inconclusive, not a refutation.** The probe logs `Mouse.lastMouseX/Y`, and in
+the same session that read 424,386 while the pointer sat at window 603,446, so
+the client's pointer space is not window space (the shell's canvas is 765x503
+inside a 1038x503 window). My window-space coordinates for the slots therefore
+may never have been inside the component box in the space the hit-test uses, and
+that is the likeliest reason the value stayed zero. Recording it as inconclusive
+matters: the number is *not* known to be zero-based, and a future attempt should
+first convert pointer coordinates with the client's own transform and print them,
+rather than trusting window pixels.
+
+**Recommendation, unchanged from step 136 and now backed by a fourth attempt:**
+this is one number that has cost four rounds and still needs the pointer-space
+conversion to measure. `itemstats` already shows its tooltip (step 157), so the
+only feature actually blocked is `inventorytags`. The shortest route left is the
+screenshot measurement step 136 named - the panel's inner top-left at a known
+canvas size, with the canvas-to-window factor taken from `Canvas:` in the log -
+and that belongs in a session with the client on a real display, where a
+mismeasured pixel is immediately obvious.
+
+Checks: `:shell:compileJava` clean and the release AppImage rebuilt, so the tree
+and the binary agree; the probe is behind `-D9lite.debugInv` and prints nothing
+without it. Client and server stopped, `client/config.json` at 192.168.0.16,
+`gen_settings.py --check` passes, nothing committed.
+
+## Step 168: the client's pointer space is the window minus 100, 1:1 - and the fourth route is refuted
+
+Step 167 left the inventory origin "inconclusive" because the probe's mouse
+numbers did not match the window pixels I had aimed at. This step measured the
+mapping instead of guessing it, and that changes the verdict.
+
+**The transform, measured.** The probe now prints `Mouse: x,y` (the client's own
+`Mouse.lastMouseX/Y`, on change, behind `-D9lite.debugInv`). Five window points
+and their reported pointer positions:
+
+```
+window 150,150 -> pointer  50,50      window 150,450 -> pointer  50,350
+window 400,150 -> pointer 300,50      window 700,450 -> pointer 600,350
+window 700,150 -> pointer 600,50      window 1000,400 -> pointer 900,300
+```
+
+That is `canvas = window - 100` with **scale 1:1**, and the last point proves the
+canvas is at least 1038 px wide. So the `Canvas: ... canvas 765x503` line in the
+log is a startup value that the shell later replaces; the live canvas matches the
+window content area. Step 167's 424,386 reading was simply a stale tick.
+
+**The fourth route is refuted.** With that transform, aiming at window 840,220
+puts the pointer at canvas 740,120, which is inside slot 0 of the open backpack
+(panel interior measured at canvas 708,92, slot 0 = panel + 16,8). Over that
+slot, and over slots 1 and 4, `MiniMenu.inventoryComponentX/Y` stayed at the
+`0,0` it reports at login. The pointer really was inside the component in the
+client's space, so this is not a measurement miss any more: the accumulated
+`componentX/componentY` for the fixed HUD panel is genuinely zero-based and does
+not carry the panel's screen position.
+
+**Where the position must come from.** With the transform known, the measured
+value is already usable: the backpack panel's interior top-left is canvas
+**708,92**, so slot 0's absolute rectangle is **724,100** and slots step by 42
+and 36 px. Those are the numbers `inventorytags` needs. They have not been
+verified by drawing - that is the next step, and it needs a screenshot with the
+rectangles painted - but the values now come from a measured panel position
+rather than from a guess, which is what steps 133-167 could not say.
+
+**What is left to explain:** `mouseOverInventoryInterface` never becomes
+non-null, so the probe's `MATCH`/`MISS` branch never runs and the hover API -
+which `itemstats` uses - could not cross-check the rectangles. The likely reason
+is that the interface hit-test uses `ScriptRunner.interfaceMouseX/Y`, a third
+space again, and that is the one number a follow-up should print before drawing
+anything.
+
+Checks: `:shell:compileJava` clean, release AppImage rebuilt; both probe prints
+are behind `-D9lite.debugInv` and silent without it. Client and server stopped,
+`client/config.json` at 192.168.0.16, `gen_settings.py --check` passes, nothing
+committed.
+
+## Step 169: the slot grid painter, and the overlay space is not the pointer space
+
+Step 168 ended with the panel measured at canvas 708,92 and the plan to paint the
+28 slot rectangles and look. Both happened, and the looking found a coordinate
+space I had wrong.
+
+**Added:** `shell/.../plugins/overlay/InventorySlotDebug.java`, an
+`OverlayPainter` that outlines the backpack's 4x7 grid of 32 px slots stepping 42
+and 36 px, registered by `OverlayLayer.paint` when `-D9lite.debugInvGrid` is set.
+It draws nothing in a normal run.
+
+**The first run put the rectangles 100 px left of the panel.** With the constants
+at 708,92 the outlines appeared at window 710,90 - which is `Camera.viewportX` plus
+the constants, with `viewportX` zero. So the overlay layer paints in **window
+space**: the same space the screenshots are measured in, 100 px right of the
+pointer space `Mouse.lastMouseX/Y` reports (`canvas = window - 100`, step 168).
+Three spaces, not two:
+
+```
+screenshot / overlay :  window pixels            panel interior at 808,192
+pointer (Mouse.*)    :  window - 100             same point at 708,92
+interface hit-test   :  ScriptRunner.interfaceMouseX/Y, still unmeasured
+```
+
+Constants corrected to 808,192 and rebuilt: the grid now sits exactly over the
+panel's rectangle, columns on the item columns.
+
+**Not verified: that the squares contain the items.** The backpack would not
+reopen in that run - the bag tab is in the bottom strip and repeated clicks at
+714,490 and 803,497 did not switch the panel back on, while the same clicks worked
+in the earlier session - so the screenshot shows the grid over terrain with the
+panel closed, not over items. The row phase also looks 4 px high against the panel
+screenshots from steps 165-167, which would put `PANEL_Y` at 196 rather than 192.
+Both need one more run with the panel open; neither can be settled from the frames
+I have.
+
+**What is now certain:** the painter mechanism works and is cheap to reuse - a
+rect at a given window coordinate lands there, with no overlay exception in the
+log - and the overlay/pointer split above is measured, not inferred. That split is
+the reason steps 133-168 kept missing: every earlier attempt converted between two
+of the three spaces and never all three.
+
+Checks: `:shell:compileJava` clean, debug AppImage built and run, 0 overlay
+failures (`stopped drawing`) in the log, grid drawn as described. Release AppImage
+rebuilt so the tree and the binary agree; client and server stopped,
+`client/config.json` at 192.168.0.16, `gen_settings.py --check` passes, nothing
+committed.
+
+## Step 170: the slot grid verified against the items - origin 829,206
+
+Step 169 built the grid painter but could not get the backpack open in the same
+frame, so the rectangles were never checked against items. This step closed that
+without another session: an earlier frame from this session (`win3.png`, backpack
+open, eleven items) still had the panel in it, so the grid was drawn onto that
+image and the item positions measured from its pixels.
+
+**Measurement.** Crop the panel, threshold the item sprites' bright pixels, and
+take the column and row profiles:
+
+```
+column centres: 845, 887, 927.5, 969.5   -> step 41.5 - 42
+row centres:    222, 259, 295            -> step 36 - 37
+```
+
+So the client's own spacing (32 px slots with 10 and 4 px gaps) was right all
+along, and only the origin was wrong: slot 0's rectangle is **829,206** in window
+pixels, not 808,192. The painter's constants are now those values, and redrawing
+the grid onto the same frame puts every sprite inside its rectangle - two hammers
+and two knives in the first row, four knives in each of the next two, the rest
+empty.
+
+Two of my own errors are worth recording because both cost a run: the overlay
+space is window space, 100 px right of the pointer space (step 169), and I had
+then subtracted half a slot twice when converting a centre to a rectangle, which
+put the first attempt 21 px left and 14 px up.
+
+**What this means for `inventorytags`:** the geometry it needs now exists and is
+measured - slot 0 at 829,206, 42 x 36 steps, 32 px squares, in the same space the
+overlay layer paints in. What is still missing is only the code: `InventoryBounds`
+still computes absolute slots from the component tree (which reports 0,0), so it
+returns rectangles at 16,8. Wiring the measured origin into it - and re-checking
+at a second window size, since the HUD is laid out against the canvas - is the
+next step, and it is small.
+
+Checks: `:shell:compileJava` clean, release AppImage rebuilt; the grid was checked
+by compositing it onto a real frame, not by a live run this time. Client and
+server stopped, `client/config.json` at 192.168.0.16, `gen_settings.py --check`
+passes, nothing committed.
+
+## Step 171: `absoluteSlotBounds` already works - the origin comes from `liteDrawX/Y`
+
+Steps 133-170 treated the inventory origin as unsolved and assumed
+`InventoryBounds` still answered (16,8). It does not: it prefers
+`Component.liteDrawX/Y`, which `Cs1ScriptRunner:325` records on every layout pass,
+and this step measured that path directly.
+
+**The probe now prints it** (`-D9lite.debugInv`), once per distinct value:
+
+```
+Inv: drawOrigin 563,213 valid true component at 16,8 slot0 java.awt.Rectangle[x=563,y=213,width=32,height=32]
+```
+
+So `absoluteSlotBounds` returned a real absolute rectangle, 32x32, at 563,213 -
+not 16,8. `liteDrawValid` was true, meaning the component had been drawn.
+
+**It agrees with the fixed layout.** That reading was taken while the canvas was
+still the startup 765x503 (`Canvas: ... canvas 765x503`), and 765 - 190 (panel) -
+12 (right margin) = **563** exactly. The y, 213, is the panel's top plus the
+15 px above the first slot row. Independently, the sprite measurement from step
+170 put slot 0 at 829,206 in a 1038-wide window whose canvas reported 1007 wide,
+and 1007 - 190 - 12 + 16 = **821** against the measured 829 - eight pixels apart,
+which is the remaining discrepancy to chase (the margin is probably 4, not 12, or
+the panel is a little wider than 190).
+
+**The caveat a consumer must know:** the value is stale until the component is
+drawn at the current size. The probe kept reporting 563,213 after the window
+resized to a 1007-wide canvas, because the panel had not been redrawn since.
+`drawOrigin` already returns null while `liteDrawValid` is false, which is the
+right guard, but a plugin should also be ready for a value that belongs to the
+previous canvas size for a frame or two after a resize.
+
+**Not verified live:** a frame with the backpack open *and* the probe reporting
+the current-size origin. The tab could not be opened reliably in this run - the
+same click coordinates worked in earlier sessions and did not here - so the
+convergence above rests on the startup reading plus the sprite measurement from
+step 170, which are two independent sources and agree to within the layout
+arithmetic. One screenshot with the bag open on the real display settles it.
+
+**Consequence for `inventorytags`:** nothing is blocked in the geometry code.
+`InventoryBounds.absoluteSlotBounds` returns usable rectangles today; what is
+missing is the plugin itself and the 8 px reconciliation above.
+
+Checks: `:shell:compileJava` clean, debug AppImage run, probe output as quoted,
+release AppImage rebuilt. Client and server stopped, `client/config.json` at
+192.168.0.16, `gen_settings.py --check` passes, nothing committed.
+
+## Step 172: `--plugin-test` was broken; the inventory plugins were never blocked
+
+Two things came out of starting the next item, and the bigger one was not the one
+I set out to do.
+
+**`--plugin-test`, documented in `README_9LITE.md`, crashed.** Run against the
+release AppImage it died before printing anything:
+
+```
+Exception in thread "main" java.lang.NullPointerException
+    at plugin.api.API.AddMouseListener(API.java:147)
+    at ...GroundItemsPlugin.startUp(GroundItemsPlugin.java:197)
+    at ...LitePluginManager.applyEnabled(LitePluginManager.java:379)
+    at ...LiteUI.pluginTest(LiteUI.java:182)
+```
+
+The offline path starts every enabled plugin with no applet, so
+`GameShell.canvas` is null and the first plugin that wants a mouse listener
+throws. `AddMouseListener`, `AddMouseWheelListener` and `AddKeyboardListener` now
+record the listener and print one line when there is no canvas, instead of
+dereferencing it:
+
+```
+API: no game canvas, mouse listeners are recorded but detached (offline run)
+```
+
+Re-run on a rebuilt AppImage: **exit 0**, and the whole self-check runs -
+`cameraSpeed` 1.0 -> 2.5, `rightClickMoves` false -> true, `fpsLimit` 30, vsync on,
+disable/re-enable, `persisted enabled=true`. A normal run still has a canvas, so
+it takes the old path and prints nothing new.
+
+**Inventory Tags and Item Stats were never blocked.** Steps 133-136 said the
+missing slot geometry blocked both, and `QUESTIONS.md` still said so. Both plugins
+are implemented and registered (`LitePluginManager`), and Inventory Tags paints
+through `InventoryBounds.absoluteSlotBounds` - the API that step 171 showed
+returns a real rectangle from a valid `liteDraw`. The question is marked resolved
+with the answer rather than deleted, and no code was needed for it.
+
+**One thing to check with eyes:** in this session the side-panel tab strip
+stopped responding - clicks on the bag and the combat tab, at coordinates read
+from the live frame, opened nothing, while the same clicks worked in the earlier
+session. It is most likely the strip's y moving with the chat box between my
+screenshot and my click, but if clicking a side-panel tab does nothing for you,
+that is a real bug and this note is the starting point.
+
+Checks: `:client:compileJava` and `:shell:compileJava` clean; `--plugin-test`
+exit 0 with the output above on a freshly built AppImage; release AppImage
+rebuilt. Client and server stopped, `client/config.json` at 192.168.0.16,
+`gen_settings.py --check` passes, nothing committed.
+
+## Step 173: every offline self-check run against the release binary
+
+Step 172 fixed `--plugin-test`'s null-canvas crash. This runs all seven checks
+`README_9LITE.md` documents, against the release AppImage, capturing exit status,
+line count and any exception text:
+
+| check | exit | what it printed |
+|---|---|---|
+| `--xp-tracker-test` | 0 | 13 lines, no exception |
+| `--keyremap-test` | 0 | 21 lines, no exception |
+| `--progress-bar-test` | 0 | 6 lines: font `SansSerif 11` ascent 12 height 16, wrapper 182x23, bar 168x16, three label bounds, wrote `/tmp/xp-progress-bar.png` |
+| `--camera-test` | 0 | 9 lines: middle drag dx10 -> yaw -20 and dy10 -> pitch +10, speed 2 -> -40, invert -> +40, off-viewport no-op, right-click default/empty/object/menu cases |
+| `--config-panel-test` | 0 | 2 lines: config file created and `persisted=true` |
+| `--tile-test` | 0 | 7 lines: stored highlight, tile flags, the destination colour with alpha, and the hidden/cleared cases |
+| `--plugin-test` | 0 | 13 lines: camera speed default and set, right-click, fps limit, vsync, disable/re-enable, `persisted enabled=true` |
+
+**All seven exit 0 with no exception text.** That is a useful milestone in itself:
+the self-checks are the only way this project can assert behaviour without a
+person at the screen, and one of them had been silently dead.
+
+`--camera-test`'s numbers are worth keeping: they are the middle-drag contract
+written down - 10 px of horizontal drag is -20 units of yaw, 10 px vertical is
++10 of pitch, doubling the speed doubles the yaw change, and inverting flips the
+sign - all without a display.
+
+**Honest scope.** These checks prove the plumbing (config round-trips, option
+resolution, geometry arithmetic, listener wiring) and that nothing throws on the
+path. They do not prove anything renders correctly, and they say nothing about
+GPU behaviour. `--plugin-test` failed before step 172; the other six were run
+after that fix, and I did not rebuild the pre-fix binary to learn whether the
+same guard is what they needed - only `--plugin-test` was demonstrated broken.
+
+Checks: all seven commands above run against `9Lite-1.0.0-x86_64.AppImage`, exit
+0, no exceptions. Client and server stopped, `client/config.json` at
+192.168.0.16, `gen_settings.py --check` passes, nothing committed.
+
+## Step 174: there is no separate interface pointer space - the dead tab strip stays open
+
+Step 172 left one unexplained symptom: clicks on the side-panel tab strip opened
+nothing, and the obvious suspect was a third coordinate space. `ScriptRunner`
+keeps its own pointer (`interfaceMouseX/Y`) for interface hit-testing, and the
+docs had noted it twice as the unmeasured one. The probe now prints both:
+
+```
+Mouse: 424,386 interface 424,386     Mouse: 400,200 interface 400,200
+Mouse: 503,346 interface 503,346     Mouse: 600,346 interface 600,346
+Mouse: 100,100 interface 100,100     Mouse: 800,150 interface 800,150
+```
+
+**They are the same value in every sample, so the theory is wrong.** There are two
+spaces, not three: the overlay and screenshots in window pixels, and the client's
+pointer at window minus 100, which both `Mouse.lastMouse*` and
+`interfaceMouse*` use. A click at a given window point therefore reaches the
+interface hit-test at exactly the place the interface was drawn, which is the
+premise a tab click needs and it holds.
+
+That means the dead tab strip was not a coordinate bug. The likeliest remaining
+explanations are the ones I cannot test headless - the strip's y moving with the
+chat box between my screenshot and my click, or a hit-test condition on that
+particular interface (a click-through or hidden flag) that my synthetic clicks do
+not satisfy. It stays on the list for a session with eyes on the screen; nothing
+in this round changed how tabs behave.
+
+**Also this round:** all seven offline checks now run and pass (step 173), so
+`README_9LITE.md`'s self-check paragraph became a table saying what each one
+asserts, with the two inventory debug flags documented, and a line stating plainly
+that these checks prove plumbing rather than rendering.
+
+Checks: `:shell:compileJava` clean, debug AppImage run, probe output above,
+release AppImage unchanged and already current. Client and server stopped,
+`client/config.json` at 192.168.0.16, `gen_settings.py --check` passes, nothing
+committed.
+
+## Step 175: a plugin smoke test that starts and stops all 42 of them
+
+Step 172's `--plugin-test` crash was a plugin start-up path that throws when
+there is no game. Nothing checked that, so a defect of that class could only be
+found by a player. This adds the check.
+
+**`--plugin-toggle-test`** (`LiteUI.pluginToggleTest`): builds a plugin manager
+over a throwaway config file, then for every registered entry calls
+`setEnabled(entry, true)` followed by `setEnabled(entry, false)`. `setEnabled`
+already catches a thrown start or stop and prints `Could not start <name>: ...`,
+so the check redirects `System.err` for the duration and counts those lines,
+reporting the total and up to twenty of them:
+
+```
+plugin-toggle-test plugins=42 started=42 stopped=42 failures=0
+```
+
+**42 plugins, every one starts and stops cleanly with no game attached.** That is
+both a result and a guard: any future plugin that assumes a canvas, a scene or a
+logged-in player will fail this check instead of failing for a user.
+
+The run also corrected a figure in the docs: `README_9LITE.md` said "about thirty
+plugins"; the manager registers 42, so the README now says 42 and names this check
+as where the number comes from. The check is listed in the self-check table
+alongside the other seven.
+
+**Scope, as usual:** this proves start-up and shut-down are exception-free
+offline. It says nothing about whether a plugin draws or behaves correctly, and a
+plugin can pass this and still be wrong on screen.
+
+Checks: `:shell:compileJava` clean, AppImage built and the check run with the
+output above, `--plugin-test` still exit 0. Release AppImage rebuilt. Client and
+server stopped, `client/config.json` at 192.168.0.16, `gen_settings.py --check`
+passes, nothing committed.
+
+## Step 176: docs audit - four plugins were missing from PLUGINS.md
+
+`docs/PLUGINS.md` is meant to list every plugin with its state. It did not, and
+nothing said so. This step compared the two mechanically instead of by eye: parse
+the `new <Name>Plugin(` calls out of `LitePluginManager`, read each class's
+`@PluginDescriptor` name, and check each name appears in the document.
+
+```
+registered plugin classes: 42
+plugin display names: 42
+UNDOCUMENTED in PLUGINS.md: ['Boosts Information', 'Inventory Tags', 'Item Stats', 'Shop Stock']
+```
+
+Four of 42 were undocumented, and they are the four newest. Their rows are now in
+the table, written from the code rather than from memory:
+
+* **Boosts Information** - the boost panel, the 100-tick drain (60 s on this
+  server's 600 ms tick), the next-decay line, and the settings that narrow it;
+  2009scape has no Preserve prayer so RuneLite's branch for it is absent.
+* **Inventory Tags** - `Tag item` / `Remove tag` on the backpack menu, drawn from
+  `rt4.InventoryBounds`, backpack only.
+* **Item Stats** - the hover tooltip: name, value, high alch, GE price, each
+  switchable, prices from the bundled table with alchemy as the fallback.
+* **Shop Stock** - name search with prices, stock table generated by
+  `tools/gen_shops.py`, no live quantities.
+
+Their states are marked honestly: Item Stats' tooltip has been seen on screen
+(step 157), while Boosts, Inventory Tags and Shop Stock are implemented but their
+panels and drawings have **not** been seen, and the rows say so.
+
+Re-running the same comparison now reports `still undocumented= []`. The check
+itself lives in this step's shell transcript rather than in the repo - if it
+should run on demand, it belongs in `tools/` as a script, which is the obvious
+next tidy-up.
+
+Checks: the comparison above before and after (4 missing -> 0), the table's row
+count and the four new rows inspected in context. No code changed, so no rebuild.
+Client and server stopped, `client/config.json` at 192.168.0.16,
+`gen_settings.py --check` passes, nothing committed.
+
+Correction to the above, same step: the four rows were first inserted after the
+last table row in the file rather than after the last row of the **What already
+exists** table, which put three-column rows inside the five-column "Order" table
+and would have rendered as a broken table. Moved into the right table, and checked
+mechanically: all 31 rows of that table now have three cells, and the four names
+appear nowhere else in the document.
+
+## Step 177: the plugin/docs drift check is a tool now
+
+Step 176's comparison lived in a shell transcript, which is the same problem it
+was fixing: a check nobody can re-run is not a check. `tools/check_plugins.py`
+now does it, in the style of `tools/gen_settings.py`:
+
+* reads the `new <Name>Plugin(` calls out of `LitePluginManager`, so the manager
+  stays the single source of truth for what exists;
+* reads each plugin class's `@PluginDescriptor(name = "...")` for the name the
+  panel shows;
+* exits non-zero, naming them, when any of those names is missing from
+  `docs/PLUGINS.md`.
+
+Verified both ways, because a check that only ever passes proves nothing:
+
+```
+$ python3 tools/check_plugins.py
+check_plugins: 42 registered plugins, 42 with a descriptor, documenting .../docs/PLUGINS.md
+check_plugins: every registered plugin is documented          -> exit 0
+
+$ grep -v "^| Shop Stock |" docs/PLUGINS.md > /tmp/plugins-missing.md
+$ python3 tools/check_plugins.py --plugins-md /tmp/plugins-missing.md
+check_plugins: MISSING from the docs: Shop Stock               -> exit 1
+```
+
+`--plugins-md PATH` exists for exactly that test. The tool also lists plugins that
+are in the tree but not registered, as information rather than an error - a plugin
+being written is not drift - and warns when a registered class has no
+`@PluginDescriptor`.
+
+`README_9LITE.md` now says, next to the `gen_settings.py` note, that the plugin
+list is checked the same way and why the check exists.
+
+Checks: the two runs above (exit 0 on the real document, exit 1 on a copy with one
+row removed), `gen_settings.py --check` still passing. No Java changed, so no
+rebuild. Client and server stopped, `client/config.json` at 192.168.0.16, nothing
+committed.
+
+## Step 178: one command for every check - tools/selfcheck.sh
+
+Ten checks existed and each was run by hand. `tools/selfcheck.sh` runs them all:
+the two documentation checks (`gen_settings.py --check`, `check_plugins.py`) and
+the eight offline shell checks, one line each, non-zero if anything fails.
+
+```
+$ tools/selfcheck.sh
+PASS  docs/SETTINGS.md current
+PASS  docs/PLUGINS.md covers every plugin
+PASS  --xp-tracker-test        (from-zero=300)
+PASS  --keyremap-test          (persistedUp=I)
+PASS  --progress-bar-test      (wrote /tmp/xp-progress-bar.png 182x23)
+PASS  --camera-test            (mbMenu dyaw=0 click=2)
+PASS  --config-panel-test      (persisted=true)
+PASS  --tile-test              (destination on the current tile hidden=false ...)
+PASS  --plugin-test            (persisted enabled=true)
+PASS  --plugin-toggle-test     (plugins=42 started=42 stopped=42 failures=0)
+selfcheck: all checks passed
+```
+
+It takes an AppImage path, or finds the release one beside the repo folder, and
+skips the shell half with a clear line when there is no binary. Runs go through
+`tools/vx` with the data and home directories in a temporary folder, which is
+cleaned up on exit along with any `9lite-*.json` the checks leave behind, so a
+self-check never touches the player's own settings.
+
+**A trap worth remembering, now in `RUNNING.md`:** the first version exported
+`HOME` before calling `tools/vx`, and every shell check failed with
+`distrobox container 'xvfb' is missing`. Rootless podman keeps its store under the
+caller's `HOME`, so a temporary home hides the container. The override has to go
+inside the container command:
+
+```
+tools/vx env HOME=/tmp/test-home NINE_LITE_DATA_DIR=/tmp/test-data ./9Lite.AppImage --camera-test
+```
+
+The failure output is worth keeping in mind for its shape: ten checks "failing" in
+a row, all of them for one reason outside the code.
+
+Checks: `tools/selfcheck.sh` run twice (once after the path fix, once after the
+HOME fix), exit 0 with all ten PASS lines above. No Java changed. Client and
+server stopped, `client/config.json` at 192.168.0.16, `gen_settings.py --check`
+passes, nothing committed.
+
+## Step 179: two more offline checks existed and were not being run
+
+`tools/selfcheck.sh` says it runs every check that needs no screen; it ran eight.
+`LiteUI` has ten check flags (`--event-log` is a logger, not a check):
+
+```
+--camera-test --config-panel-test --config-self-test --event-log --icons-test
+--keyremap-test --plugin-test --plugin-toggle-test --progress-bar-test --tile-test
+--xp-tracker-test
+```
+
+The two that were never run or documented:
+
+* **`--config-self-test`** - the shell's own settings, not a plugin's:
+  `lockWindowSize=true`, `uiWindowOpacity=90`, `rememberScreenBounds(default)=true`.
+* **`--icons-test`** - every plugin's sidebar icon with its pixel size and colour
+  count, RuneLite's XP icon PNG (23x22, 20 colours), the configuration icon
+  (16x15, 115 colours), and then the **missing-path fallback**: it asks for
+  `/icons/does-not-exist.png`, the client answers `9Lite icon missing, drawing it
+  instead`, and a 16x16 placeholder comes back. That `(missing path)` line looks
+  like a failure in the self-check summary and is not one - it is the test doing
+  its job, which is worth knowing before someone "fixes" it.
+
+Both are in `selfcheck.sh` now, and the README table lists all ten, with the count
+corrected from "seven" to "ten" and a line saying `selfcheck.sh` runs the lot.
+
+```
+PASS  docs/SETTINGS.md current
+PASS  docs/PLUGINS.md covers every plugin
+PASS  --xp-tracker-test / --keyremap-test / --progress-bar-test / --camera-test
+PASS  --config-panel-test / --config-self-test / --icons-test / --tile-test
+PASS  --plugin-test / --plugin-toggle-test
+selfcheck: all checks passed
+```
+
+Checks: `tools/selfcheck.sh` exit 0 with twelve PASS lines (two documentation plus
+ten shell), and `--icons-test` read in full to confirm the missing-path line is
+the fallback test. No Java changed. Client and server stopped, `client/config.json`
+at 192.168.0.16, nothing committed.
+
+## Step 180: the event bridge was checked live, and `--event-log` was missing two events
+
+No offline check covers the plugin event bridge - every panel, overlay and
+counter above it assumes events arrive. `--event-log` exists for exactly that,
+so this step ran it against a real login (server + client under Xvfb, the usual
+account), then read the log.
+
+**Before:** the log showed `game-state`, `chat`, `menu-entry`, `menu-click`,
+`menu-opened`, `npc-spawn`, `npc-despawn` and `item-spawn`. Two bridged events
+never appeared:
+
+* **`GameTick`** - the heartbeat for XP Tracker, Metronome, Timers and Boosts.
+  It was firing (the inventory probes print from inside `gameTick()`), but
+  `EventLogger` in `LiteUI` has one hand-written `@Subscribe` per event and had
+  no handler for it, while the class's own javadoc says it prints every bridged
+  event. The README repeated that.
+* **`StatChanged`** - what XP Tracker and Boosts read. Same gap.
+
+`ItemDespawned` and `MenuOpened` turned out to be handled already, and
+`PostMenuSort` is deliberately absent (it fires on every menu build).
+
+**After** adding the two handlers and rebuilding:
+
+```
+54 event game-tick
+23 event stat
+12 event item-spawn
+ 6 event menu-entry
+ 4 event chat
+ 3 event game-state
+ 2 event npc-spawn
+ 1 event menu-opened   1 event menu-click
+```
+
+`event stat skill=HITPOINTS xp=1154 level=10 boosted=10` and 22 skills at
+level 1 - which looks wrong at a glance and is not: that account really is
+level 1 everywhere except hitpoints. The bridge is passing real values.
+
+Checks: `:shell:compileJava` exit 0; debug AppImage built and run; the tally
+above read from `/tmp/ev3.log` after a full login, a right-click and a
+walk-everywhere click. `--event-log` now matches its description, and the README
+lists the eleven event names it prints with a note to filter `game-tick`.
+Nothing here was checked on screen.
+
+## Step 181: login printed six stack traces, and window resize does work
+
+Two things came out of a resize probe against a real login. One was a bug, one
+was me being wrong.
+
+**Window resize (SD).** `xdotool windowsize` through 1200x760, 800x600, 900x700,
+1200x760 and back to 1038x503, two seconds apart, logged in the whole time. The
+canvas followed every one:
+
+```
+container Applet 769x600  canvas 769x600
+container Applet 869x700  canvas 869x700
+container Applet 1169x760 canvas 1169x760
+container Applet 1007x503 canvas 1007x503
+```
+
+10 `mode 2 -> ...` transitions, no exceptions, no GL errors, and the client kept
+playing across all of them. So resizable SD does fill the window, which is what
+`README_9LITE.md` claims at Graphics -> Resizable SD. HD resize is still
+unverified (llvmpipe here, none of it meaningful on a real GPU).
+
+I first reported that the canvas "stayed 1007x503" - that was me reading `tail -3`
+of the canvas log and seeing only the last entry. The full sequence is above.
+
+**Six stack traces per login.** The console printed
+`java.lang.RuntimeException: Invalid GZIP header!` with a full trace from
+`Js5Compression.uncompress`, three times, plus a `T3 - ...` checksum line each,
+plus a bare `RuntimeException`.
+
+Root cause: `Js5.unpackGroup` wraps the uncompress in `catch (RuntimeException ex)
+{ ex.printStackTrace(); ... }`, substitutes a one-byte file and continues. It is a
+**recoverable** condition - a cache group in a region the server has no usable data
+for - being reported as if it were a crash. The `T3 - key,group,len,crc,crc,expected,checksum`
+line is a cache-debugging aid.
+
+Fixed in `Js5`:
+
+* one line instead of a stack trace - `Js5: group 113 would not unpack (Invalid
+  GZIP header!), using an empty file`;
+* the `T3 - ...` checksum line now sits behind `-D9lite.debugJs5`, alongside the
+  other debug flags in the README.
+
+Measured, same login, before and after:
+
+| | before | after |
+| --- | --- | --- |
+| `at rt4.*` stack frames | 6 traces | 0 |
+| lines containing "exception" | 6 | 0 |
+| `T3 - ` lines | 3 | 0 |
+| `Js5: group N would not unpack` | 0 | 4 (groups 113, 619, 625, ...) |
+
+Behaviour is unchanged: the scene still rebuilt (`Rebuild: zone 386,424 ...`) and
+the player walked afterwards (`Pos: ... scene 82,86`).
+
+**A wrong turn worth recording.** I first assumed the exception escaped
+`LoginManager.rebuildMap` and added `try/catch` around its three unguarded
+`fetchFile` calls. They changed nothing (6 traces -> 3 was coincidence, the run
+order differs), so I checked the compiled bytecode: `javap` shows the reported
+line inside `Exception table 99 121 124 Class java/lang/RuntimeException`, i.e.
+already covered. The throw never reaches `rebuildMap` because `Js5` swallows and
+prints it. All three guards are reverted; `LoginManager` is back to upstream.
+
+Checks: `:client:compileJava` and `:shell:compileJava` exit 0; debug AppImage
+built and run to a full login with movement; counts above read from the run's log.
+Nothing here was checked on screen, and none of it is a GPU result.
+
+## Step 182: the tab strip was never broken - the clicks were landing in the gaps
+
+For several sessions a note in step 172 said clicking the side-panel tab strip
+"opened nothing". Every attempt so far guessed at coordinates from screenshots and
+looked for the result on screen, which cannot tell "the click missed" from "there
+is no handler". This time the click path reports itself.
+
+**New flag `-D9lite.debugClick=true`.** Two prints: `Protocol.processDefaultAction`
+reports what the click resolved to (pointer, menu size, chosen entry's action,
+`arg1`, `arg2`, op text) and `MiniMenu.sendComponentClickPacket` reports any
+component click sent to the server as proto 132. The first version printed every
+frame - 1,385 lines in ninety seconds - so it is gated on `Mouse.clickButton != 0`
+and now logs real clicks only: three clicks produced three lines.
+
+**Result.** With the window at 100,100 (so client pointer = screen - 100), three
+clicks on the bottom-right icon strip:
+
+```
+Click: mouse 656,483 button 1 menuOpen false menuSize 2 last action=9 arg1=-1 arg2=48889899 op=Quest List
+Click: mouse 702,483 button 1 menuOpen false menuSize 2 last action=9 arg1=-1 arg2=48889900 op=Inventory
+Click: mouse 702,483 ... op=Clan Chat (screen 979, earlier run, arg2=48889907)
+```
+
+- The strip is **interface 746**: quest list is child 43, inventory child 44, clan
+  chat child 51. Action 9, `arg1` -1.
+- All three panels opened. Screenshots show the Clan Chat panel ("Talking in: Not
+  in chat / Owner: None / Join Chat / Clan Setup"), the Quest panel ("Quest
+  Points: 0", the free-quest list) and the Inventory panel with the account's
+  eleven items. Each icon highlights when its panel is open.
+- A click **between** two icons returns `menuSize 1 ... op=Cancel` - nothing
+  hit-tested. That is what earlier sessions were doing: the icons are about 46 px
+  apart in screen space and the earlier coordinates sat in the gaps, which is why
+  "clicking a tab did nothing" looked like a client bug.
+
+No client code changed to make this work - nothing was broken. The step-172 note is
+superseded; it is left in place because it is the log, and this entry is the
+correction.
+
+**What this does not cover.** The strip was exercised in SD at 1038x503 only; the
+tab icons in HD and at other window sizes are untested. The inventory tab's own
+slot coordinates (where the pointer must be for item hover) are a separate thing
+and unaffected.
+
+Checks: `:client:compileJava` exit 0; debug AppImage built and run to a full
+login; the three click lines above and three screenshots read from that run;
+release AppImage rebuilt; `tools/selfcheck.sh` passes. README now documents the
+flag, the interface id and the coordinate rule.
+
+## Step 183: the "ground item labels over the tooltip" issue, looked at for real
+
+The known issue said ground item price labels stack over the hover tooltip at the
+top left. Reading the code could not confirm it, so this step drove it in game:
+logged in, opened the backpack, right-clicked a Rune battleaxe, dropped it, and
+hovered a slot that still held one. Four screenshots.
+
+**What actually happens.**
+
+1. Hovering an occupied slot draws the item tooltip **left of the backpack**, not
+   in a corner: `Rune battleaxe / Value: 41,600 / High alch: 24,960 / GE: 24,960`
+   at roughly x 828 (backpack origin 828,209), `liteDrawX - 6`.
+2. A slot that is **empty** draws nothing - the plugin finds no item and returns.
+   Hovering such a slot is what made this look dead in an earlier attempt.
+3. The overlap at the top left is real but it is **not** ground items and not the
+   tooltip: it is the client's own option text, drawn at the top left of the view
+   (`Walk here / Rune battleaxe / 3 more options`, later `Fishing spot / Player /
+   2 more options`), landing on the status bars (Hitpoints, Prayer, Run energy)
+   that are drawn in the same corner. RuneLite has the same collision in the same
+   corner, so nothing was changed. Moving the status bars is the fix if it ever
+   matters.
+
+**Ground item labels themselves: not reproduced.** `GroundItems` is not in the
+default profile's enabled set. Setting `liteplugins.grounditems` to `true` by hand
+in the test profile and dropping a battleaxe produced no label while standing on
+the drop and none after walking away - two screenshots, no `ground` output in the
+console either. The plugin is registered in `LitePluginManager`, so this is either
+a startup that did not happen from a hand-edited config or a label that is not
+painted. Unverified either way, and now written down as such instead of as a
+corner-drawing bug.
+
+**Also confirmed working while in there.** `-D9lite.debugInv` no longer reports a
+dead probe: `Inv: hover 149:0 slot 0 origin 828,209 drawn 828,209 rect 828,209
+32x32 MATCH at 847,213`, and `slot 1 ... rect 870,209 32x32 MATCH at 891,213`
+show `mouseOverInventoryInterface` and `MiniMenu.inventoryHoverSlot` populated with
+the slot rectangle containing the pointer - the two things step 172 said never
+happened.
+
+README known issues rewritten to match: the old ground-item entry is replaced by
+the hover-text-over-status-bars entry, with the ground-label question marked
+unverified.
+
+Checks: no source changed this step. Client run to a full login in SD, four
+screenshots read (`gi4`-`gi7`), inventory probe lines quoted above from that run's
+console. Nothing on screen was checked on the real display.
+
+## Step 184: ground item labels are collected but never drawn - narrowed to projection
+
+Continuing the previous step's open question ("does GroundItems paint at all").
+A `-D9lite.debugGround` probe on the plugin's lifecycle and collection answers it:
+
+```
+GroundItems: started
+GroundItems: painter added
+GroundItems: items=0 tiles=0
+GroundItems: items=12 tiles=12
+```
+
+So the plugin starts, registers with `OverlayLayer`, `paint()` is called every
+frame, and its collection fills - twelve ground items at the spawn point. Nothing
+is drawn anyway: with that run live, dropping bones from the backpack
+(`ITEM_INTERACT: id=526, Slot: 2, Opt: drop` in the chat) produced no label on the
+tile in a screenshot taken two seconds later.
+
+**Where it stops.** `GroundItemsOverlay.render` projects each item and `continue`s
+when the projection returns null:
+
+```java
+final int[] textPoint = graphics.projectTile(item.getSceneX(), item.getSceneY(), height + OFFSET_Z);
+if (textPoint == null) { continue; }
+```
+
+`OverlayGraphics.projectTile` -> `project` -> `rt4.LiteProjection.project`, which
+begins:
+
+```java
+final int width = Camera.viewportWidth;
+final int viewHeight = Camera.viewportHeight;
+if (width <= 0 || viewHeight <= 0) { return null; }
+```
+
+and `OverlayGraphics.project` then rejects anything outside
+`Camera.viewportX/Y/Width/Height`. So if the viewport fields are 0 for the frame
+being painted, **every** tile-projected overlay is discarded: ground item labels,
+tile highlights, tile indicators' world markers and respawn timers - while the
+fixed-position overlays (status bars, FPS text, item tooltip) keep drawing, which
+is exactly the pattern seen. `ScriptRunner` sets the four fields when the game
+view is laid out (`ScriptRunner.java:233-236`), so the question is whether that
+path runs before the shell paints in this window mode.
+
+**Not verified.** Whether `Camera.viewportWidth` is actually 0 at paint time needs
+one runtime number and the terminal tool dropped out of this session before it
+could be taken. The next step is one run with a print of
+`Camera.viewportX/Y/Width/Height` in the `-D9lite.debugGround` line: if the width
+is 0, the fix is either to set the viewport for SD frames or to let `project()`
+fall back to the canvas bounds when the viewport has not been set; if it is not 0,
+the null comes from `ScriptRunner.projectToScreen` and the search moves there.
+
+No behaviour changed this step. The probe lines are behind `-D9lite.debugGround`
+and documented in the README. Client and server from this run were still up when
+the session ended - they need stopping.
+
+### Step 184, follow-up: viewport is fine, the twelve items are simply off-screen
+
+The projection hypothesis above was wrong, and the probe now says so. With the
+viewport printed alongside the item count and a projection of every collected
+item:
+
+```
+GroundItems: items=12 tiles=12 viewport 0,0 1007x503 first 0 of 12 project, e.g. none
+```
+
+- `Camera.viewport*` is **0,0 1007x503** at paint time - the whole canvas, not
+  zero. So `LiteProjection.project` is not bailing on an unset viewport.
+- **0 of the 12** collected items project. The sampled one is `Beer`, plane 0,
+  scene **49,91**, while the player stands at scene **84,83** - about 35 tiles
+  away, outside the view. Rejecting it is correct. So "0 of 12" is consistent
+  with all twelve being at the Grand Exchange behind the fence, and does **not**
+  prove the projection is broken. That needs one item under the player.
+
+**Could not get that item.** Three attempts to drop bones this session: one
+registered (`ITEM_INTERACT ... Opt: drop`) but ran on a build without the probe;
+the later attempts produced no `ITEM_INTERACT` line at all, i.e. the menu click
+missed (the "Drop" row is at a different y for bones than for weapons). So
+"do ground item labels draw?" is still open - narrowed, not answered.
+
+**A real defect found on the way: intermittent crash at login.**
+
+```
+Error: rt4.SecondaryLinkedList.removeHead:63 rt4.SoftLruHashTable.put:37
+  rt4.ObjTypeList.get:67 rt4.Equipment.init:16 rt4.client.mainLoad:1611 ...
+  java.lang.NullPointerException
+error_game_crash
+```
+
+Two runs in this session died this way at login, one logged in fine on the
+immediately following run - so it is intermittent, not a fixture. A null inside
+the LRU cache's linked list while the equipment interface initialises. That is
+worth a step of its own; it is recorded here because it is what stopped the last
+attempt.
+
+No behaviour changed. `-D9lite.debugGround` is documented in the README and gates
+every line above.
+
+## Step 185: the login crash in the position logger, and a real walk stall to chase
+
+The user reported that walking north or east still hits an invisible wall, and that
+near it the character stops animating and appears on the next tile at walking
+speed. That second detail is the useful one: it is not a refused path (which
+moves nobody) but a correction, so this step went looking for it on the virtual
+display with the extended scene.
+
+**Fixed: `error_game_crash` about five seconds after the window opens.**
+`GameShell.logPositions` is called from `mainInputLoop` unconditionally and read
+`PlayerList.self.xFine` before any login, so the `Pos:` diagnostic added for the
+north-walk report killed the client on the login screen:
+
+```
+Error: rt4.GameShell.logPositions:651 rt4.GameShell.mainInputLoop:672
+  rt4.GameShell.run:786 java.base/java.lang.Thread.run | java.lang.NullPointerException
+error_game_crash
+```
+
+It now returns early while there is no local player. Verified: the same build
+reaches the login screen, logs in, and prints `Pos:` lines. This is the first
+`Pos:` crash on record; it is not the intermittent `Equipment.init` NPE from
+step 184, which is still open.
+
+**What the extended scene actually does at login** (SD, 21 chunks, headless):
+
+```
+Rebuild: zone 385,425 origin 3000,3320 delta 3000,3320 scene 168 inset 32 player 85,83
+Scene: 168 x 168 tiles (21 chunks), server area inset by 32 tiles, culling radius 25
+Scene: 168 x 168 tiles, 16 of 16 map regions loaded, terrain 84 tiles ahead
+Pos: player world 3085,3403 scene 85,83 origin 3000,3320 size 168 inset 32 ...
+```
+
+So the player is seated at scene 85 of 168, i.e. **centred**, with 84 tiles of
+terrain ahead in every direction. The step-154 theory that the player sits 19
+tiles from the north-east edge, with a wall at scene 103, does not hold at login
+on this build: 103 is mid-scene here.
+
+**Walking tests.** From the cow field (3253,3292) thirty `w` presses moved the
+player to scene 97,61 through a scene rebuild (`zone 406,411 ... delta 168,-112`)
+and on to 3265,3269; from the desert (3300,3150) a far ground click engaged
+`FarWalk: target 3091,3033 (209 tiles)`. Stalls that did happen were real
+collision, not a fake boundary:
+
+* north of 3105,3405 the next eight tiles read `200000`, which `CollisionMap.flagTile`
+  sets on tiles with no floor - that is the river, not a scene edge ("terrain 84
+  tiles ahead" in the same log);
+* near the cow field the flags were `18 8 8 c 100 80 80 80 80`, i.e. fence and wall
+  bits, and the player routed around them on the next click.
+
+**The stall worth chasing.** After the far click the player stopped on 3295,3155
+and stayed there for six `Pos:` samples (about thirty seconds) while `FarWalk`
+went on issuing legs:
+
+```
+FarWalk: target 3091,3013 (207 tiles)
+FarWalk: leg 16 of 207 tiles -> 66,76
+Walk: player world 3298,3150 -> target world 3295,3155 scene 79,91
+Pos: player world 3295,3155 scene 79,91 ... (unchanged for six samples)
+```
+
+`FarWalk.onTick` only issues a new leg when `movementQueueX/Y[0]` has stopped
+changing, so during that window the queue was advancing while `xFine` was not -
+the player was "walking" without moving, which is the shape of the user's report.
+A fresh key press moved him immediately (`3295,3155` -> `3296,3151`), so it is not
+a dead connection or a disabled input path.
+
+**Not yet done:** a per-tick probe of `movementQueue[0]`, the queue length,
+`xFine` and any inbound position update, to see whether the client is consuming
+its own queue without moving the model or the server is overwriting it. That is
+the next instrument, and it is the only way to tell those two apart.
+
+No walk logic was changed this step. Checks: `:client:compileJava` and
+`:shell:compileJava` clean, release AppImage rebuilt (19:35), client and server
+stopped, `client/config.json` at 192.168.0.16, no `hs_err_pid*` in `client/`,
+nothing committed.
+
+## Step 186: the invisible wall north and east was the client's own 104-tile clamp
+
+The user's report finally had a location-independent shape to it: "moving north
+or moving east lets you run into an invisible wall ... when the GPU plugin is
+enabled there is literally no way to get to the next chunk". The extended scene
+is the only thing the GPU plugin changes about walking, so this step put a
+per-tick trace on the walk and walked into it.
+
+**The wall is `NpcList.processEntity`.** It clamped the local player to
+`xFine/yFine >= 11776` (92 tiles), and every other entity to `13184` (103
+tiles). Those numbers are the original 104-tile scene written out by hand. On a
+21-chunk scene the login tile is scene 85, so the player hits the 92-tile bound
+**seven tiles north or east** of where he logs in, and the clamp clears the walk
+queue and sets `seqId = -1` on every tick - no movement, no animation, and every
+new key press is cancelled again. Reproduced on the virtual display at
+3296,3151 (scene 80,87 of 168, inset 32), walking east:
+
+```
+WalkClamp: self fine 11968,7744 queue 93,60 size 168 inset 32   (735 times)
+```
+
+Walking west or south had 70+ tiles of room, which is why only north and east
+were reported. The same bound froze other entities in the outer ring:
+
+```
+WalkClamp: edge entity other fine 13248,9920 queue 103,77      (every tick)
+```
+
+**Fixed: both bounds now follow the scene.** The generic check is
+`(SceneGraph.SIZE - 1) * 128`, the last tile of whatever scene is built; the self
+check keeps its original 40 tiles of room around the centre of the server's
+13 x 13 chunk area, `(TILE_OFFSET + 12) * 128 .. (TILE_OFFSET + 92) * 128`, which
+is what the numbers meant before an inset existed. A vanilla 104-tile scene gives
+exactly 128..13184 and 1536..11776, so nothing changes for it.
+
+**Verified on the virtual display, same build settings (21 chunks, inset 32).**
+After the fix the same character, from the same area, walked east from scene 83
+through the old wall without a single clamp - `WalkClamp` count 0 - and the walk
+animation stayed on (`seq 819`) the whole way:
+
+```
+WalkTick: body 3307,3155 fine 11712,11730 queue 92,92 len 2 seq 819
+WalkTick: body 3309,3156 fine 11940,11840 queue 93,92 len 1 seq 819
+Pos: player world 3327,3160 scene 111,96 ...
+Rebuild: zone 416,395 origin 3248,3080 delta 32,16 scene 168 inset 32 player 80,80
+```
+
+The server rebuilt the scene at scene 111 of 168, well inside the new 124-tile
+limit, and the player carried on from the new origin. Two `WalkServer` position
+updates in the session: the login placement and the rebuild.
+
+**New diagnostics, all behind `-D9lite.debugWalk`:**
+`WalkProbe` prints `WalkTick:` once a tick while anything changes (body tile,
+`xFine/yFine`, `movementQueue[0]`, queue length, animation, correction count) and
+every tenth tick when nothing does, and `WalkServer:` for each inbound self
+teleport - the pair that separates "client walked its own queue" from "server put
+him back". `WalkClamp:` reports both clamps with the bounds that fired.
+
+Checks: `:client:compileJava` and `:shell:compileJava` clean, release AppImage
+rebuilt, client and server stopped, `client/config.json` still points at
+192.168.0.16, nothing committed.
+
+## Step 187: the GPU panel's "Reset to defaults", with mid-range defaults
+
+The GPU panel could be changed one option at a time but never put back. It now
+has a full-width **Reset to defaults** button under its title, and its defaults
+are the ones a mid-range PC wants rather than the old per-option minimums.
+
+**The button is opt-in.** `net.runelite.client.config.ResettableConfig` is a
+marker interface; `LiteConfigPanel` shows the button only when the config being
+rendered implements it, so the Configuration panel and every other plugin panel
+are unchanged. `GraphicsConfig` implements it. Pressing it unsets every key of
+the `graphics` group - which leaves the interface's own default methods in charge
+and leaves the file clean, the same state as a fresh install - and then rebuilds
+the panel's rows so the controls show the defaults immediately. Each unset posts
+`ConfigChanged`, so the plugin re-applies the settings as it does for any other
+change.
+
+**Mid-range defaults.** Chosen for a modern discrete card or a recent integrated
+GPU (roughly GTX 1650 / RX 6400 class and up):
+
+| Option | Was | Now |
+|---|---|---|
+| Anti-aliasing | MSAA x4 | MSAA x4 |
+| Anisotropic filtering | Disabled | **x4** |
+| FPS limit | 0 (monitor) | 0 (monitor) |
+| VSync | off | off |
+| Resizable SD | off | off |
+| Draw distance | 74 | **96** (the 17-chunk corner) |
+| Scene size (chunks) | 13 | **17** (136 x 136 tiles) |
+| Extended draw distance | on | on |
+| Remove fog | on | on |
+| Walk to far tiles | on | on |
+| Show GPU stats | off | off |
+| Stats corner | Top right | Top right |
+
+**Verified headlessly, panel only.** The full client was also started against the
+local server, but on this virtual display it died in native JOGL code (`SIGSEGV
+at pc=0`) while switching the canvas to HD - the same llvmpipe fault that took
+`resizableSd=true` out of the test profile before, unrelated to this change - so
+the panel was exercised directly instead: a throwaway harness built
+`LiteConfigPanel(configManager, GraphicsConfig.class, "GPU", false)` on the
+virtual display with six non-default values stored, and clicked the button.
+
+```
+gpu panel reset button: present
+configuration panel reset button: absent (correct)
+before: msaa=MSAA x8 aniso=Disabled draw=120 scene=21 fps=144 stats=true
+Config: graphics reset to its defaults
+stored keys after reset: msaaSamples=null anisotropicFiltering=null drawDistance=null
+  sceneChunks=null fpsLimit=null showStats=null
+after: msaa=MSAA x4 aniso=x4 draw=96 scene=17 fps=0 stats=false ...
+button still there after rebuild: true
+```
+
+The before/after renders at 225 px wide were inspected: "GPU" title, the dark
+full-width button under it, and after the click the panel comes back as MSAA x4,
+x4, FPS 0, scene 17, stats off. One display detail: in the harness the draw
+distance spinner read 74 after the reset because `GlobalConfig.SCENE_CHUNKS` is
+still the vanilla 13 there (nothing ran the plugin), and the spinner range follows
+the scene in use; the stored default is 96 and shows once a 17-chunk scene is up.
+
+**A generator trap, recorded so it is not repeated:** `tools/gen_settings.py`
+matches `default X y() { return VALUE; }` with one regex, so a comment inside a
+default method's body hides that option from `docs/SETTINGS.md`. Two rows
+(anisotropic filtering, scene size) vanished from the regenerated file that way
+and came back once the comments moved to the class javadoc. `--check` cannot
+catch it on its own, since it compares against the same broken parse; the count
+line at the bottom (213 settings in 40 groups) is what showed it.
+
+Checks: `:client:compileJava` and `:shell:compileJava` clean,
+`python3 tools/gen_settings.py --check` current (213 settings), release AppImage
+rebuilt, `tools/selfcheck.sh` all checks pass, client and server stopped, nothing
+committed.
+
+## Step 188: the login crash, the monitor rate, and the ground item labels answered
+
+Three of the four items left open after step 187 were headless work; this is all of
+them. The fourth, the HD visual pass, needs the real display and is untouched.
+
+**The intermittent login crash is guarded, not explained.** Step 184 caught
+`NullPointerException` at `rt4.SecondaryLinkedList.removeHead:63` ->
+`SoftLruHashTable.put:37` -> `ObjTypeList.get:67` -> `Equipment.init:16` ->
+`client.mainLoad:1611`, twice in one session and not in the next run. Line 63 is
+`node.unlinkSecondary()`, so the sentinel's `secondaryNext` was null: the queue had
+lost its own links. Five plain client starts did **not** reproduce it, because they
+only reach the login screen - `mainLoad` runs after a login, so each start ends
+before `Equipment.init` is reached. What is in the tree now:
+
+* `SecondaryLinkedList.reset()` makes the sentinel point at itself again, and
+  `removeHead`, `head`, `next` and `clear` treat a null link as "damaged, rebuild
+  empty" instead of calling a method on null. `removeHead` says so once:
+  `Cache: LRU queue lost its links, rebuilding it`.
+* `SoftLruHashTable.put` drops the cache when `available == 0` but the queue has
+  nothing to evict (`Cache: LRU queue empty with no free slot, rebuilding
+  (capacity N)`), and `LruHashTable.put` does the same, including its vestigial
+  sentinel re-eviction branch, which now cannot dereference null either. A cache
+  may always be thrown away, so this costs a reload and not correctness.
+* `SoftLruHashTable`'s entry points are `synchronized`. The shell's Swing panels
+  (`ShopPanel`, `DropsPanel`, `ItemStatsPlugin`, `GroundItemsPlugin`, `ItemPrices`)
+  read object types from the event thread while the game thread fills the same
+  cache during login; two unsynchronised `put`/`remove` pairs walking one linked
+  queue is the only mechanism that produces exactly this null link, and the trace
+  was intermittent, which fits a race. This is a hypothesis: it is not proven by a
+  reproduction, only made impossible to crash on and logged if it happens.
+
+Proven in a harness (`SoftLruHashTable(2)` filled, sentinel's next link nulled by
+reflection - the crash's state exactly): `put` does not throw, the new entry is
+readable, the old ones are gone, the cache refills and keeps working, and
+`reset`/`clear` on a damaged list leave a usable list. Then three real logins on the
+rebuilt AppImage (world 3329,3160, scene 168) with no crash and nothing unusual in
+the log - the cache is exercised end to end at every login.
+
+**Monitor refresh on Wayland.** `new rt4.MonitorRate()`: AWT's display mode answers
+60 Hz for every XWayland screen, so the default `FPS limit 0` capped a 144 Hz panel
+at 60. On Wayland the rate now comes from `xrandr --current` (the mode marked `*` on
+a connected output, rounded), cached after the first successful read, with AWT
+everywhere else and 60 Hz only when neither answers. The start-up line names the
+source: `FPS: 144 fps target, monitor 144 Hz (xrandr), vsync off`. The parser was
+checked against this machine's real output (`1920x1080 143.88*+` -> 144) and five
+fixtures (Xvfb with no mode, preferred vs current, interlaced, a disconnected
+output, empty output). Under Xvfb the source is `awt`/60 as before, so the live
+`xrandr` path has not been exercised by a client run yet - that needs HD on the real
+display.
+
+**Ground item labels: yes, they draw.** Step 184 could not answer this because it
+could not get an item under the player. The probe now prints the first item's tile
+as well, so the player can be put on it: `::tele 3274 3162` onto the `Leather boots`
+at scene 58,74 gave `2 of 3 project` and two screenshots 3 s apart showing
+`Leather boots (GE: 4 gp) (HA: 4 gp)` and, for a stack further out,
+`Bucket (GE: 1 gp) (HA: 1 gp)` in white with the game font's shadow. The earlier
+`0 of 12 project` was correct: all twelve were the Grand Exchange pile, out of view.
+A label debug line (at most once a second, behind `-D9lite.debugGround`) now reports
+each drawn label with its projected point, colour and width.
+
+**Cleanup.** `shell/src/main/java/net/runelite/client/config/ConfigData.java`, the
+vendored Java-Properties loader with no callers, is deleted; the config is JSON and
+nothing referenced the class.
+
+Checks: `:client:compileJava` and `:shell:compileJava` clean, the release AppImage
+rebuilt, `python3 tools/gen_settings.py --check` current (no config items changed),
+`tools/selfcheck.sh` passing, client and server stopped, nothing committed.
+
+## Step 189: first HD run on the real GPU with today's build - the monitor rate is fixed, HD start is not
+
+The user explicitly authorised one run on the real display (the headless rule in
+AGENTS.md otherwise forbids it), so this step is the first since 2026-11-29 that
+touches the RTX 4090. Sound still went to the null device. The client ran from
+`/tmp` with its own copy of `client/config.json` pointing at the local test world,
+so neither `client/config.json` nor the user's profile was touched; both were
+removed afterwards.
+
+**What the run proves (2026-12-03, RTX 4090, NVIDIA 620.73.04):**
+
+* `FPS: 144 fps target, monitor 144 Hz (xrandr), vsync off` - the `MonitorRate`
+  fix works on the real panel. AWT's 60 Hz is gone; the default `FPS limit 0`
+  now means 144.
+* `GPU: scene 17 chunks (136 tiles), draw distance 96 of 97, extended scene true,
+  fog off, MSAA 4x, anisotropy 4x, vsync off, fps 0` - the new mid-range defaults
+  are what start up, and the scene request is clamped to the 104-tile scene the
+  server sends, as documented.
+* HD first context: `MSAA: driver offers 2,4,8 samples`, `GPU: NVIDIA GeForce RTX
+  4090/PCIe/SSE2 ..., GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x`,
+  `Anisotropy: requested 4x, using 4x (driver max 16x)`,
+  `MSAA: requested 4x, using 4x`. So the plugin's request-then-clamp path grants
+  what it asks for on this driver.
+
+**New defect: HD does not stay on.** One click on the login screen's HD button
+gives `Canvas: mode 0 -> 2` and the 4x context above, then immediately a *second*
+run of the HD start: `Canvas: mode 2 -> 2, ... SD` with
+`MSAA: requested 0x, using 0x`, and the client shows "The change of detail mode
+has been cancelled. Perhaps different settings on the Graphics Options menu would
+work better for you?" - it ends in SD. Neither step reproduces under Xvfb (there
+HD dies earlier, in the JOGL/GLX crash), so this is a real-GPU-only path.
+
+Two leads, both read from the source, neither fixed yet:
+
+* `ScriptRunner.java:5228` writes `GlobalConfig.MSAA_SAMPLES = int1 == 0 ? 0 :
+  int1 == 1 ? 2 : 4` from the client's own Graphics Options **Anti-aliasing**
+  dropdown, which on this machine reads `None`. The interface scripts re-run on a
+  mode change, so they overwrite the plugin's 4x with 0 - which is exactly the
+  `requested 0x` on the second context. The plugin and the client are two owners
+  of one setting with no precedence, which is the same class of trap as the
+  `Preferences.decode` overwrite in step 149.
+* The second `mode 2 -> 2` start is `DisplayMode.java:141`, the fullscreen-failure
+  path (`setWindowMode(true, Preferences.windowMode == 3 ? 2 : ..., true, ...)`).
+  Following the log, the HD start reports success and something in the
+  login-screen script then asks for the mode again and the script's check fails.
+
+Also answered, from the client's own Graphics Options screen (a screenshot of it
+is the evidence): **HD "small" is not a bug**. It is a display mode the game
+offers - `SD | HD (small) | HD | HD (fullscreen)` - with its own size dropdown
+reading `800 x 600`, next to the 9Lite-logo HD buttons. The old report entry
+treated it as a defect because only the login screen's two buttons had been seen.
+
+Checks: nothing in the source changed this step, so no rebuild and no new checks;
+client and server stopped, `/tmp/9lite-gpu*` run directories removed, no
+`hs_err_pid*` or core anywhere, `client/config.json` still `192.168.0.16`,
+nothing committed. Next: fix the MSAA ownership clash and the double HD start,
+then re-run this same HD start on the GPU to confirm.
+
+## Step 190: HD start applied twice - the settings screen was overwriting the plugin's MSAA
+
+Step 189 left one defect: clicking HD on the login screen gave the 4x context and
+then a second HD start with `MSAA: requested 0x`, after which the game reported
+that the detail mode change had been cancelled and sat in SD. Both halves are now
+explained from the code and fixed; the GPU run that would confirm the fix has not
+been made yet.
+
+**Why the mode was applied twice.** `DisplayMode.setWindowMode` treats *any* canvas
+replace made while a mode is already running as an HD restart, not a resize:
+
+```
+useHD = currentMode > 0 != newMode > 0;                 // false for 2 -> 2
+if (replaceCanvas && newMode > 0 && !resizableSD) useHD = true;   // ... true again
+if (useHD) GlRenderer.quit();
+...
+GlRenderer.init(GameShell.canvas, GlobalConfig.MSAA_SAMPLES);
+```
+
+So the second `Canvas: mode 2 -> 2` means something set `GameShell.replaceCanvas`
+while HD was live, and the context was rebuilt from whatever `MSAA_SAMPLES` held at
+that instant. Only three places ever set that flag: `GameShell.componentShown`
+(guarded by `!GlRenderer.enabled`), the `::replacecanvas` cheat, and CS2 opcode
+6016 - the graphics screen's anti-aliasing setter. And only four places ever write
+`MSAA_SAMPLES`: the `GlobalConfig` default (4), `client.mainInit` from
+`config.json`, `GraphicsPlugin.startUp` from its own config, and opcode 6016. A
+value of 0 out of a 4x session can only have come from 6016, so the settings screen
+both zeroed the samples and asked for the replace: one opcode, both symptoms,
+`quit()` and a fresh context at 0x.
+
+**Where its 0 came from.** `Preferences.antiAliasingMode`, which the screen shows.
+`client.mainInit` seeds it from the config (4x -> mode 2), but `client.mainLoad`
+state 150 then does `if (Preferences.safeMode) { Preferences.windowMode = 0;
+Preferences.antiAliasingMode = 0; ... }` and re-arms `Preferences.safeMode = true`
+on **every** start - safe mode is only cleared once the login screen has drawn. So
+the seed was wiped on every run after the first and the screen always read
+`None`, while the plugin had 4x. The anti-aliasing row is HD-only (a screenshot of
+the SD panel shows it reading `High Detail only` and disabled), so the stale value
+was only pushed when the panel rebuilt after the switch to HD - immediately after
+the first, correct context.
+
+**The fix - one owner.** `GlobalConfig.MSAA_PLUGIN_OWNED` is set by
+`GraphicsPlugin.startUp` when it applies the anti-aliasing setting and cleared in
+its `shutDown`. While it is set, opcode 6016 mirrors the plugin's value into
+`Preferences.antiAliasingMode` (so the screen shows what is in use instead of
+`None`) and never writes `MSAA_SAMPLES` or `replaceCanvas`; a request that differs
+is logged once with the two counts. With the plugin off, 6016 still sets the count
+but now only restarts the context when the count actually changes - it used to
+restart for a repeated value, which is a re-creation of the HD context for nothing.
+The safe-mode block no longer zeroes the anti-aliasing preference, and the plugin
+seeds that preference from the value that wins rather than from `config.json`.
+
+**Checks.** `:client:compileJava :shell:compileJava` clean; AppImage rebuilt;
+headless run to the login screen logs `Config: MSAA samples = 4`,
+`GPU: scene 17 chunks ... MSAA 4x ...` and one `Canvas: mode 0 -> 0` - no second
+start. Opening the Graphics Options screen headless (screenshot) shows the
+anti-aliasing row present but disabled in SD (`High Detail only`), and no 6016 push
+appears in the log, which is why the stale value could only ever reach the client
+after the switch to HD. Entering HD headless still dies in JOGL/GLX on llvmpipe
+(`Canvas: mode 0 -> 2` and then a native crash in the JVM log), the documented
+limitation, so that rebuild is not reproducible without a GPU; no `hs_err_pid*` or
+core was left in the tree.
+
+**Unverified:** whether HD now stays on. That needs the same one-click HD start on
+the 4090 and the log should show a single `Canvas: mode 0 -> 2` with
+`MSAA: requested 4x, using 4x`, no second `mode 2 -> 2`, and no cancel scroll.
+Nothing was committed.
+
+## Step 191: Extended scene - missing far scenery, a vanishing band of walls, far clicks, chunk lag
+
+**What the user reported.** In HD, buildings and scenery are missing - "far in the
+distance is where I only see the floor"; walls of Falador vanish and come back in a
+one-tile-wide north-to-south band, worse while birds fly over; a click beyond the
+server's reach walks somewhere other than the clicked tile; and entering a new chunk
+costs a lot of lag.
+
+**The XTEA keys were never shipped.** `client/xteas.json` existed but
+`tools/build-appimage.sh` installed only `config.json`, `tools/appimage/9lite` copied
+only `config.json` into the data directory, and `RegionKeys.load()` opened a bare
+`"xteas.json"` relative to a working directory that never had one. A release build
+therefore read every loc group of a region outside the server's block with a zero
+key, which the cache treats as "not encrypted": unpack fails, `readLocs` gets a
+one-byte buffer, and the region draws its terrain (unencrypted) with nothing on it.
+Fixed in three places: the file is installed next to `config.json`; the launcher
+copies it into the data directory when missing and exports
+`NINE_LITE_HOME=$APPDIR/usr/share/9lite`; `RegionKeys` now searches the working
+directory, `$NINE_LITE_HOME`, `client/` and `../client/`, logs the path it used, and
+says plainly when it finds none.
+
+**What the cache actually needed (measured, not assumed).** Two new log lines
+(`-D9lite.debugRebuild` for the timings) show the whole picture per scene build:
+
+```
+Scene: keys for 9 regions - 9 from the server, 0 from xteas.json, 0 missing
+Scene: 9 loc files read, 0 failed to unpack
+Scene: 136 x 136 tiles (17 chunks), server area inset by 16 tiles, culling radius 25
+Scene: 13,849 locs placed in a 136 x 136 scene
+```
+
+An A/B run with `xteas.json` deleted from both the payload and the data directory
+produced the **same 13,849 locs**: at that location the 3 x 3 region block the scene
+asks for is entirely inside what the server streams, so the server's own keys cover
+it and the file is not consulted. Two consequences, both recorded here rather than
+assumed away: the packaging gap was real and is now fixed, and it is **not**
+established as the cause of the far-floor-only report - in SD the extended scene
+places its scenery, so that report needs one HD run to reproduce. What is ruled out
+is the silent path: a region whose loc file does not unpack now says so
+(`failed to unpack`) instead of looking like an empty region.
+
+**A per-frame overflow in the occluder arrays.** `SceneGraph.occluders` and
+`activeOccluders` were fixed at 500 entries, sized for the vanilla 104 x 104 scene.
+`Occluder.add` appends to the first with no bounds check (scene build) and
+`buildActiveOccluders` appends to the second with no bounds check **once per frame,
+inside the visibility pass**. An extended scene has more walls, and every level adds
+to the same count, so both can overflow; an exception thrown from
+`buildActiveOccluders` leaves that frame half-culled, which is what a one-tile band
+of walls disappearing and coming back looks like. Both arrays now grow instead of
+running off the end, and the occluder height sampling is left as it was (the slab is
+one tile's height by design, as in the vanilla client). `SceneGraph.clear()` also
+zeroed `occluderCount` *above* the loop that nulls the entries, so the loop never ran
+and the previous scene's occluders stayed reachable; the order is fixed.
+
+**Far clicks.** `FarWalk.onTick` cancelled at `remainingTiles() <= 1`, so a far click
+always finished one tile short of the tile that was clicked. It now walks that last
+tile. The coordinate maths (scene to world through `Camera.originX/Y`, exact final
+leg) is unchanged and was verified line by line.
+
+**Rebuild cost, measured.** `Rebuild: terrain and locs +216..288 ms`,
+`geometry +60..90 ms`, `shadows +1 ms`, `ground items +3 ms`: about 280-380 ms per
+chunk crossing in SD, with the fetch and decrypt before the first mark. Nothing was
+optimised this step - the numbers had to exist first. The two `System.gc()` calls are
+inside that measured window and are not the dominant cost, and the
+`spawnGroundObject` sweep over the whole scene is 3 ms (18,496 no-op calls).
+
+**Checks.** `:client:compileJava :shell:compileJava` clean; AppImage rebuilt twice;
+headless SD run from an extracted AppImage to the world (login screen at 631,337,
+form `Log In` at 630,534, against the local server) logging the four `Scene:` lines
+and the `Rebuild:` timings above; a second run with the key file removed from both
+places for the A/B. HD still dies in JOGL/GLX under llvmpipe (`Canvas: mode 0 -> 2`
+then a native SIGSEGV), so **nothing about the HD picture is verified**: not the far
+scenery, not the band, not whether the chunk stall is larger than the 380 ms measured
+here (the tile upload is GPU work and cannot be timed headless).
+
+**Unverified, and what to look at on the card.** Start HD and walk a chunk: does the
+far scene carry houses and trees, does the wall band still sweep every ~15 s, do far
+clicks land exactly, and is the crossing still slow (compare against `Rebuild:`
+lines with `-D9lite.debugRebuild=true`, which print only when that flag is set).
+Session end: client and server stopped, no `hs_err_pid*` or `core.*`,
+`client/config.json` untouched, `gen_settings.py --check` current, nothing committed.
+
+## Step 192: Real-GPU run - HD starts and renders; the "cancelled" scroll is the display confirmation
+
+The owner authorised a run on their own display, GPU and audio device (the first run
+in this project with the real renderer and not llvmpipe). Client launched from a
+throwaway data directory with the owner's settings copied and `ip_address`
+`127.0.0.1`; `~/.9lite`, `client/config.json` and the user's profile were not touched.
+
+**HD works.** One click on the login screen's HD button gives
+
+```
+Canvas: mode 0 -> 2, canvas 2529x1366, raster 1024x768, SD
+MSAA: driver offers 2,4,8 samples
+GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+Anisotropy: requested 4x, using 4x (driver max 16x)
+MSAA: requested 4x, using 4x
+FPS: 144 fps target, monitor 144 Hz (xrandr), vsync off
+```
+
+and the login backdrop renders with its models, shadows and water. So "the GPU plugin
+fails to load buildings" is not a rendering failure in the plugin path itself: the
+scene draws.
+
+**What the "change of detail mode has been cancelled" scroll really is.** Magnifying
+it shows the client's own display-change confirmation:
+
+```
+Your display has been changed. Do you want to keep this setting?
+        Yes                 No
+        Reverting in 15 seconds...
+```
+
+If `Yes` is not clicked inside 15 seconds the client reverts to SD and then shows the
+"cancelled" scroll, which is re-shown by the login screen's script - a modal that
+covers the login buttons. Two things follow. It is **not** the anti-aliasing
+ownership mismatch step 190 suspected: with the plugin's AA set to 0 the revert still
+happened, and with it at 4x the modal appeared with no revert at all. And a test that
+switches to HD by synthetic click cannot get past it: the `Yes` hitbox did not take
+the click in five attempts at the coordinates the scroll occupies, so no HD gameplay
+was reached this run and **the far-scenery, wall-band and far-click reports are still
+unobserved in HD**.
+
+Tried and reverted in this step: mirroring the settings screen's pushed value into
+`Preferences.antiAliasingMode` (so its read-back matches). It made no difference to
+the scroll, which is the confirmation above, so opcode 6016 keeps step 190's
+behaviour - the screen shows the count the plugin is using.
+
+Kept, unverified: `DisplayMode.setWindowMode` now stores `Preferences.windowMode`
+alongside the mode it applies, in both directions. The confirmation compares the
+saved mode with the one in effect, and an HD start that did not come from that
+screen's own setter left the saved value at 0 (SD) - a plausible reason for the
+scroll being re-shown. One launch will say whether it stops.
+
+Also added, behind `-D9lite.debugGraphics`: a stack trace when a switch asks for mode
+0 while HD is live, which is what named the revert caller if one appears.
+
+**Checks.** `:client:compileJava :shell:compileJava` clean; AppImage rebuilt after the
+revert; client and server stopped; no `hs_err_pid*` or `core.*` in the tree;
+`gen_settings.py --check` current; the run's `9lite-config.json` was a copy, so the
+owner's settings and `~/.9lite` are unchanged. Nothing committed.

@@ -830,6 +830,30 @@ public class LoginManager {
 			Camera.lockedLookAtY -= deltaY;
 			Camera.lockedTargetX -= deltaX;
 		} else {
+			// 9Lite: mid-walk the camera has to be shifted with everything else. The
+			// entities were just moved by delta tiles, self included, but the camera's
+			// smoothed position stayed where the old origin put it, so the next
+			// updatePlayerCamera saw a gap of delta*128 and the 500-unit snap guard
+			// hard-snapped the view onto the player. That is the jolt every chunk
+			// boundary produced when walking north or east. Shifting the camera by the
+			// same delta keeps the view continuous. Only here: on the login rebuild
+			// the camera has not been placed yet, and the snap below initialises it.
+			if (Camera.placed) {
+				int camOffsetXBefore = Camera.cameraX - PlayerList.self.xFine;
+				int camOffsetYBefore = Camera.cameraY - PlayerList.self.yFine;
+				Camera.renderX -= deltaX * 128;
+				Camera.renderY -= deltaY * 128;
+				Camera.cameraX -= deltaX * 128;
+				Camera.cameraY -= deltaY * 128;
+				// Opt-in line (same switch as the pathfinder diagnostic): the camera's
+				// distance from the player must not change, or the view jumps by the
+				// chunk the scene just shifted.
+				if (Boolean.getBoolean("9lite.debugWalk")) {
+					System.out.println("CamShift: delta " + deltaX + "," + deltaY + " offset before "
+						+ camOffsetXBefore + "," + camOffsetYBefore + " after "
+						+ (Camera.cameraX - PlayerList.self.xFine) + "," + (Camera.cameraY - PlayerList.self.yFine));
+				}
+			}
 			Camera.cameraType = 1;
 		}
 		SoundPlayer.size = 0;
@@ -974,12 +998,27 @@ public class LoginManager {
 		return chunks;
 	}
 
+	/**
+	 * 9Lite: one line per rebuild stage with {@code -D9lite.debugRebuild}, because
+	 * "entering a new chunk is laggy" needs numbers before anything is changed.
+	 */
+	private static void rebuildMark(String stage, long start) {
+		if (Boolean.getBoolean("9lite.debugRebuild")) {
+			System.out.println("Rebuild: " + stage + " +" + (System.currentTimeMillis() - start) + " ms");
+		}
+	}
+
 	@OriginalMember(owner = "client!gd", name = "c", descriptor = "(I)V")
 	public static void rebuildMap() {
 		ClientProt.ping(false);
+		final long rebuildStart = System.currentTimeMillis();
 		mapFilesMissingCount = 0;
 		@Pc(12) boolean fileExists = true;
 		@Pc(14) int id;
+		// 9Lite: a loc file that will not unpack is the difference between a far
+		// region with houses on it and one that is bare floor (step 191).
+		int locFilesRead = 0;
+		int locFilesFailed = 0;
 		for (id = 0; id < mapFilesBuffer.length; id++) {
 			if (mapFileIds[id] != -1 && mapFilesBuffer[id] == null) {
 				mapFilesBuffer[id] = client.js5Archive5.fetchFile(mapFileIds[id], 0);
@@ -1000,6 +1039,9 @@ public class LoginManager {
 				if (locationMapFilesBuffer[id] == null) {
 					fileExists = false;
 					mapFilesMissingCount++;
+					locFilesFailed++;
+				} else {
+					locFilesRead++;
 				}
 			}
 
@@ -1036,6 +1078,7 @@ public class LoginManager {
 		// Which regions of this scene the cache could not supply. Taken here, before
 		// readStaticTerrain releases the bytes it has read, so "no file" means the
 		// cache has no map group for the region rather than "already read".
+		System.out.println("Scene: " + locFilesRead + " loc files read, " + locFilesFailed + " failed to unpack");
 		@Pc(1) boolean[] noTerrain = new boolean[mapFilesBuffer.length];
 		for (int d = 0; d < mapFilesBuffer.length; d++) {
 			noTerrain[d] = mapFilesBuffer[d] == null;
@@ -1158,6 +1201,11 @@ public class LoginManager {
 				FogManager.setLightPosition(chunkX, i);
 			}
 			readStaticLocs(false);
+			rebuildMark("terrain and locs", rebuildStart);
+			// Always printed: a scene whose far regions had no key draws terrain with
+			// nothing on it, and this is the number that shows it (step 191).
+			System.out.println("Scene: " + SceneGraph.locsPlaced + " locs placed in a "
+				+ SceneGraph.SIZE + " x " + SceneGraph.SIZE + " scene");
 			if (npcSpawnsFilesBuffer != null) {
 				decodeNpcFiles();
 			}
@@ -1175,6 +1223,11 @@ public class LoginManager {
 		client.unload();
 		ClientProt.ping(true);
 		SceneGraph.buildScene(PathFinder.collisionMaps, false);
+		// 9Lite: the occluder arrays are grown on demand now, so this count says
+		// whether an extended scene ever exceeded the 500 the vanilla scene sized.
+		System.out.println("Scene: " + SceneGraph.occluderCount + " occluders, "
+			+ SceneGraph.occluders.length + " slots");
+		rebuildMark("geometry", rebuildStart);
 		if (GlRenderer.enabled) {
 			LightingManager.buildLightGrid();
 		}
@@ -1219,11 +1272,13 @@ public class LoginManager {
 				}
 			}
 		}
+		rebuildMark("shadows", rebuildStart);
 		for (chunkX = 0; chunkX < SceneGraph.SIZE; chunkX++) {
 			for (chunkY = 0; chunkY < SceneGraph.SIZE; chunkY++) {
 				Protocol.spawnGroundObject(chunkY, chunkX);
 			}
 		}
+		rebuildMark("ground items", rebuildStart);
 		ScriptRunner.updateRoofRemovalMode();
 		client.audioLoop();
 		ChangeLocRequest.flush();

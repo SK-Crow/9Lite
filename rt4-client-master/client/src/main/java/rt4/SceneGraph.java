@@ -132,6 +132,12 @@ public class SceneGraph {
 	public static int length;
 	@OriginalMember(owner = "client!cd", name = "s", descriptor = "I")
 	public static int occluderCount;
+	/**
+	 * 9Lite: locs placed into the scene by the last map load. An extended scene
+	 * whose far regions have no XTEA keys draws terrain with nothing on it, and
+	 * this number is how that shows up in a log rather than as "it looks empty".
+	 */
+	public static int locsPlaced = 0;
 	@OriginalMember(owner = "client!tk", name = "D", descriptor = "[Lclient!ec;")
 	public static Scenery[] scenery;
 	@OriginalMember(owner = "client!c", name = "bb", descriptor = "[Lclient!ec;")
@@ -274,12 +280,14 @@ public class SceneGraph {
 			}
 		}
 		underWaterHdTiles = null;
-		occluderCount = 0;
 		if (occluders != null) {
 			for (i = 0; i < occluderCount; i++) {
 				occluders[i] = null;
 			}
 		}
+		// 9Lite: the count used to be cleared above the loop that nulls the entries,
+		// so the loop never ran and the previous scene's occluders stayed reachable.
+		occluderCount = 0;
 		if (scenery != null) {
 			for (i = 0; i < sceneryLen; i++) {
 				scenery[i] = null;
@@ -349,6 +357,7 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!pl", name = "a", descriptor = "(ZI)V")
 	public static void load(@OriginalArg(0) boolean underwater) {
+		locsPlaced = 0;
 		rowWeightedHue = new int[SIZE];
 		rowSaturation = new int[SIZE];
 		firstVisibleLevel = 99;
@@ -2469,6 +2478,9 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!p", name = "a", descriptor = "(IZIZLclient!mj;IIIBII)V")
 	public static void addLoc(@OriginalArg(0) int currentPlane, @OriginalArg(1) boolean lowmem, @OriginalArg(2) int plane, @OriginalArg(3) boolean highmem, @OriginalArg(4) CollisionMap map, @OriginalArg(5) int locIndex, @OriginalArg(6) int locType, @OriginalArg(7) int x, @OriginalArg(9) int y, @OriginalArg(10) int orientation) {
+		// 9Lite: this is the overload the map's own loc files come through
+		// (readLocs), so it is the one that says whether far regions had keys.
+		locsPlaced++;
 		if (lowmem && !allLevelsAreVisible() && (renderFlags[0][x][y] & 0x2) == 0) {
 			if ((renderFlags[plane][x][y] & 0x10) != 0 || getRenderLevel(y, x, plane) != centralPlane) {
 				return;
@@ -2481,6 +2493,12 @@ public class SceneGraph {
 
 		@Pc(62) LocType loc = LocTypeList.get(locIndex);
 		if (GlRenderer.enabled && loc.render) {
+			// 9Lite debug: this is the HD-only shortcut that skips the rest of the add,
+			// collision flagging included. A door whose open shape carries opcode 82
+			// would be removed by addGroundDecorEntity and then never re-added here.
+			if (Boolean.getBoolean("9lite.debugLoc")) {
+				System.out.println("Loc: addLoc skipped (HD, render flag) id " + locIndex + " layer " + locType + " at " + x + "," + y);
+			}
 			return;
 		}
 
@@ -3894,6 +3912,9 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!ge", name = "a", descriptor = "(IIIIIIII)V")
 	public static void addLocModel(@OriginalArg(0) int locIndex, @OriginalArg(1) int x, @OriginalArg(2) int plane, @OriginalArg(3) int orientation, @OriginalArg(4) int y, @OriginalArg(6) int locType, @OriginalArg(7) int layer) {
 		if (x < 1 || y < 1 || x >= SIZE - 1 || y >= SIZE - 1) {
+			if (Boolean.getBoolean("9lite.debugLoc")) {
+				System.out.println("Loc: addLocModel OUT OF BOUNDS id " + locIndex + " at " + x + "," + y + " size " + SIZE);
+			}
 			return;
 		}
 		// 9Lite: every server-driven loc change comes through here, adds and
@@ -3907,6 +3928,10 @@ public class SceneGraph {
 				transformedPlane = 0;
 			}
 			if (transformedPlane != centralPlane) {
+				if (Boolean.getBoolean("9lite.debugLoc")) {
+					System.out.println("Loc: addLocModel DROPPED id " + locIndex + " at " + x + "," + y + " plane " + plane
+						+ " transformed " + transformedPlane + " central " + centralPlane);
+				}
 				return;
 			}
 		}
@@ -4173,6 +4198,13 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!jj", name = "a", descriptor = "()V")
 	public static void buildActiveOccluders() {
 		activeOccluderCount = 0;
+		// 9Lite: the active set is a filtered subset of occluders, so the full count is
+		// the worst case. The fixed 500 was smaller than a big scene's occluder count
+		// and an overflow here threw from inside the frame's visibility pass, leaving
+		// the frame half culled - walls vanishing in a band and coming back later.
+		if (activeOccluders.length < occluderCount) {
+			activeOccluders = java.util.Arrays.copyOf(activeOccluders, occluderCount);
+		}
 		occluderLoop:
 		for (@Pc(3) int i = 0; i < occluderCount; i++) {
 			@Pc(10) Occluder occluder = occluders[i];

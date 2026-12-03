@@ -14,6 +14,16 @@ mkdir -p "$DATA_DIR"
 if [ ! -f "$DATA_DIR/config.json" ]; then
 	cp "$APPDIR/usr/share/9lite/config.json" "$DATA_DIR/config.json"
 fi
+# The XTEA keys for the map regions outside the server's own area. Without them
+# the cache cannot read a far region's location file, so the extended scene draws
+# terrain with no houses, walls or trees on it, and has no collision out there
+# either - far clicks then walk somewhere other than where you clicked.
+if [ ! -f "$DATA_DIR/xteas.json" ] && [ -f "$APPDIR/usr/share/9lite/xteas.json" ]; then
+	cp "$APPDIR/usr/share/9lite/xteas.json" "$DATA_DIR/xteas.json"
+fi
+# Where the client looks for that file when the data directory has no copy.
+NINE_LITE_HOME="$APPDIR/usr/share/9lite"
+export NINE_LITE_HOME
 cd "$DATA_DIR"
 
 exec "$APPDIR/usr/lib/9lite/jre/bin/java" \

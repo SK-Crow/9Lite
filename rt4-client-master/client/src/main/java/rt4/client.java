@@ -1721,7 +1721,11 @@ public final class client extends GameShell {
 			MaterialManager.initNoiseTextures();
 			if (Preferences.safeMode) {
 				Preferences.windowMode = 0;
-				Preferences.antiAliasingMode = 0;
+				// 9Lite: anti-aliasing is not safe mode's business. The GPU plugin
+				// owns the sample count, and zeroing this option here (safe mode is
+				// re-armed on every start) made the in-game screen claim "None"
+				// while 4x was in use - the stale value the settings script then
+				// pushed back through opcode 6016.
 				Preferences.favoriteWorlds = 0;
 				Preferences.buildArea = 0;
 			}
@@ -1804,6 +1808,8 @@ public final class client extends GameShell {
 		if (gameState == 30 && loop % 30 == 1) {
 			// 9Lite: drives a far click's next leg before the plugins see the tick.
 			FarWalk.onTick();
+			// 9Lite: -D9lite.debugWalk per-tick position trace (no-op otherwise).
+			WalkProbe.tick();
 			LiteHooks.gameTick();
 		}
 	}

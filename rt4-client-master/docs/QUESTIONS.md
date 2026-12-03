@@ -52,10 +52,16 @@
    new character, so it is stuck with whatever tutorial state the saved account
    is in.
 
-7. **Where does the fixed inventory get its slot geometry?** — Open, and it blocks
-   two RuneLite plugins (`inventorytags`, `itemstats`); see `docs/PROGRESS.md` step
-   133. `rt4.Component` has `x`, `y`, `width`, `height` but the item-index-to-slot
-   constants live inside the client's interface drawing, and there is no
-   hover-a-component API. The answer is in the client's inventory draw loop (which
-   is not the `ObjTypeList.get` site at `Component.java:926`); once the slot size,
-   spacing and grid offset are known, both plugins follow directly.
+7. **Where does the fixed inventory get its slot geometry?** — Resolved (step
+   172), and both plugins it was said to block already exist: `inventorytags` and
+   `itemstats` are implemented and registered in `LitePluginManager`, and Inventory
+   Tags paints through `InventoryBounds.absoluteSlotBounds`. The geometry comes
+   from the client itself: slots are 32x32 with 10 and 4 px gaps (the loop in
+   `Cs1ScriptRunner` step 134 quotes), and the absolute position is
+   `Component.liteDrawX/Y`, which the layout pass records and which the probe
+   showed valid and consistent with the fixed layout (step 171:
+   `slot0 Rectangle[563,213,32,32]` on a 765-wide canvas, where 765 - 190 - 12 =
+   563). `drawOrigin` still returns null before the first draw, and the value can
+   belong to the previous canvas size for a frame after a resize. Original note:
+   the item-index-to-slot constants were not exposed and there was no
+   hover-a-component API.

@@ -169,6 +169,10 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 	private boolean altWasDown;
 	private Instant lastHotkeyPress;
 	private boolean mouseRegistered;
+	/** Last item count reported by -D9lite.debugGround, so it only prints changes. */
+	private int lastReportedItems = -1;
+	/** Paint calls, to repeat the -D9lite.debugGround line every few hundred frames. */
+	private int paints;
 
 	private final MouseAdapter mouseAdapter = new MouseAdapter()
 	{
@@ -190,7 +194,15 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 	@Override
 	public void startUp()
 	{
+		if (Boolean.getBoolean("9lite.debugGround"))
+		{
+			System.out.println("GroundItems: started");
+		}
 		overlayLayer.addPainter(this);
+		if (Boolean.getBoolean("9lite.debugGround"))
+		{
+			System.out.println("GroundItems: painter added");
+		}
 		if (!mouseRegistered)
 		{
 			mouseRegistered = true;
@@ -202,6 +214,10 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 	@Override
 	public void shutDown()
 	{
+		if (Boolean.getBoolean("9lite.debugGround"))
+		{
+			System.out.println("GroundItems: shut down (painter removed)");
+		}
 		overlayLayer.removePainter(this);
 		collectedGroundItems.clear();
 		lootbeams.clear();
@@ -214,6 +230,41 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		updateHotkey();
 		syncScene();
 		cullMissingGroundItems();
+		if (Boolean.getBoolean("9lite.debugGround"))
+		{
+			final int drawn = items().size();
+			if (drawn != lastReportedItems || paints++ % 300 == 0)
+			{
+				lastReportedItems = drawn;
+				int projected = 0;
+				String onScreen = "none";
+				String first = "none";
+				for (GroundItem item : items())
+				{
+					if ("none".equals(first))
+					{
+						first = "first " + item.getName() + " scene " + item.getSceneX() + "," + item.getSceneY()
+							+ " plane " + item.getPlane();
+					}
+					final int[] point = graphics.projectTile(item.getSceneX(), item.getSceneY(),
+						GroundItemsPlugin.itemLayerHeight(item.getPlane(), item.getSceneX(), item.getSceneY()));
+					if (point != null)
+					{
+						projected++;
+						onScreen = item.getName() + " scene " + item.getSceneX() + "," + item.getSceneY()
+							+ " -> " + point[0] + "," + point[1];
+					}
+				}
+				// With nothing on screen there is no projected sample to show, and the
+				// question this probe exists to answer is whether the labels fail to
+				// project or the items are simply out of view. The first item's tile is
+				// printed so the two can be told apart.
+				final String sample = projected + " of " + drawn + " project, e.g. " + onScreen + "; " + first;
+				System.out.println("GroundItems: items=" + drawn + " tiles=" + collectedGroundItems.size()
+					+ " viewport " + rt4.Camera.viewportX + "," + rt4.Camera.viewportY + " "
+					+ rt4.Camera.viewportWidth + "x" + rt4.Camera.viewportHeight + " first " + sample);
+			}
+		}
 		overlay.render(graphics);
 	}
 

@@ -32,7 +32,27 @@ public class NpcList {
 		} else {
 			processMovement(entity);
 		}
-		if (entity.xFine < 128 || entity.yFine < 128 || entity.xFine >= 13184 || entity.yFine >= 13184) {
+		// 9Lite: these were the client's own 104-tile scene written out as numbers
+		// (1 tile .. 103 tiles), and the self check below sat 12 tiles inside it
+		// (12 .. 92). With the extended scene the self bound is only eight tiles
+		// north or east of the login tile: the clamp then zeroed the walk queue
+		// and cancelled the walk animation on every tick, so the player stood
+		// still against a wall that is not in the map - exactly the north/east
+		// "invisible wall" report. Both checks now follow the scene: the generic
+		// one allows the last tile of whatever scene is built, and the self one
+		// keeps its 40 tiles of room around the centre of the server's 13 x 13
+		// chunk area, which is inset by SceneGraph.TILE_OFFSET in a bigger scene.
+		// A vanilla 104-tile scene gives 128 .. 13184 and 1536 .. 11776, as before.
+		int maxFine = (SceneGraph.SIZE - 1) * 128;
+		int selfMinFine = (SceneGraph.TILE_OFFSET + 12) * 128;
+		int selfMaxFine = (SceneGraph.TILE_OFFSET + 92) * 128;
+		if (entity.xFine < 128 || entity.yFine < 128 || entity.xFine >= maxFine || entity.yFine >= maxFine) {
+			if (Boolean.getBoolean("9lite.debugWalk")) {
+				System.out.println("WalkClamp: edge entity " + (entity == PlayerList.self ? "self" : "other")
+					+ " fine " + entity.xFine + "," + entity.yFine
+					+ " queue " + entity.movementQueueX[0] + "," + entity.movementQueueY[0]
+					+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET);
+			}
 			entity.seqId = -1;
 			entity.spotAnimId = -1;
 			entity.forceMoveCyclesToStart = 0;
@@ -41,7 +61,13 @@ public class NpcList {
 			entity.yFine = entity.movementQueueY[0] * 128 + entity.getSize() * 64;
 			entity.resetMovementQueue();
 		}
-		if (entity == PlayerList.self && (entity.xFine < 1536 || entity.yFine < 1536 || entity.xFine >= 11776 || entity.yFine >= 11776)) {
+		if (entity == PlayerList.self && (entity.xFine < selfMinFine || entity.yFine < selfMinFine || entity.xFine >= selfMaxFine || entity.yFine >= selfMaxFine)) {
+			if (Boolean.getBoolean("9lite.debugWalk")) {
+				System.out.println("WalkClamp: self fine " + entity.xFine + "," + entity.yFine
+					+ " queue " + entity.movementQueueX[0] + "," + entity.movementQueueY[0]
+					+ " bounds " + selfMinFine + ".." + selfMaxFine
+					+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET);
+			}
 			entity.spotAnimId = -1;
 			entity.forceMoveCyclesToStart = 0;
 			entity.forceMoveCyclesToDest = 0;

@@ -202,7 +202,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		// stops that call from dropping a 144 Hz panel to an assumed 60.
 		@Pc(1) int monitor = lastMonitorRate;
 		try {
-			@Pc(2) int rate = getCurrentDevice().getDisplayMode().getRefreshRate();
+			// 9Lite: AWT answers 60 Hz for every XWayland screen; MonitorRate reads the
+			// compositor's mode list from xrandr there, and leaves other systems to AWT.
+			@Pc(2) int rate = MonitorRate.resolve(getCurrentDevice().getDisplayMode().getRefreshRate());
 			if (rate > 0 && rate != java.awt.DisplayMode.REFRESH_RATE_UNKNOWN) {
 				monitor = lastMonitorRate = rate;
 			}
@@ -224,7 +226,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		}
 		setFpsTarget(target);
 		GlRenderer.setSwapInterval(GlobalConfig.VSYNC ? 1 : 0);
-		System.out.println("FPS: " + (target < 0 ? "uncapped" : target + " fps target") + ", monitor " + monitor + " Hz, vsync " + (GlobalConfig.VSYNC ? "on" : "off"));
+		System.out.println("FPS: " + (target < 0 ? "uncapped" : target + " fps target") + ", monitor " + monitor + " Hz (" + MonitorRate.source() + "), vsync " + (GlobalConfig.VSYNC ? "on" : "off"));
 	}
 
 	@OriginalMember(owner = "client!qh", name = "a", descriptor = "(Z)V")
@@ -641,6 +643,14 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	private static int posLogCounter = 0;
 
 	private static void logPositions() {
+		// The input loop runs on the login screen too, where there is no local
+		// player yet: this dereferenced it and killed the client with
+		// "error_game_crash" about five seconds after the window opened.
+		final Player self = PlayerList.self;
+		if (self == null) {
+			posLogCounter = 0;
+			return;
+		}
 		if (++posLogCounter < 300) {
 			return;
 		}
@@ -648,8 +658,8 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		// xFine is in 128ths of a tile, and it is where the entity actually is:
 		// movementQueue[0] is the destination the walk was queued for, which jumps
 		// about with every click and said nothing about the current tile.
-		@Pc(1) int selfX = PlayerList.self.xFine >> 7;
-		@Pc(2) int selfY = PlayerList.self.yFine >> 7;
+		@Pc(1) int selfX = self.xFine >> 7;
+		@Pc(2) int selfY = self.yFine >> 7;
 		String npcText = "none";
 		for (int i = 0; i < NpcList.size; i++) {
 			Npc npc = NpcList.npcs[NpcList.ids[i]];
@@ -659,9 +669,13 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 				break;
 			}
 		}
+		// yaw is what the minimap is rotated by, so a scripted walk needs it to
+		// read the compass: north-up is compass + yaw == 0 (mod 2048).
 		System.out.println("Pos: player world " + (Camera.originX + selfX) + "," + (Camera.originY + selfY)
 			+ " scene " + selfX + "," + selfY + " origin " + Camera.originX + "," + Camera.originY
-			+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET + "; npc " + npcText);
+			+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET
+			+ " yaw " + ((int) Camera.yawTarget & 0x7FF) + " compass " + (MiniMap.compassAngleOffset & 0x7FF)
+			+ "; npc " + npcText);
 	}
 
 	public void mainInputLoop() {

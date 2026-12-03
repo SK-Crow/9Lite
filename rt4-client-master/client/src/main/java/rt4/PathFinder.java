@@ -12,21 +12,50 @@ public class PathFinder {
 	@OriginalMember(owner = "client!nd", name = "q", descriptor = "[[I")
 	public static final int[][] costs = new int[SceneGraph.MAX][SceneGraph.MAX];
 	@OriginalMember(owner = "client!vc", name = "eb", descriptor = "[I")
-	public static final int[] queueX = new int[4096];
+	public static final int[] queueX = new int[32768];
 	@OriginalMember(owner = "client!gk", name = "c", descriptor = "[I")
-	public static final int[] queueY = new int[4096];
+	public static final int[] queueY = new int[32768];
 	@OriginalMember(owner = "client!s", name = "d", descriptor = "I")
 	public static int approximateDestination = 0;
 
+	/**
+	 * 9Lite: the search queue is a ring, and the mask has to follow its size. It
+	 * was 0xFFF over 4096 entries, which the original 104-tile scene already came
+	 * close to overflowing on a long path; the extended scene explores far more
+	 * tiles before it reaches the destination, so the ring is 32768 now - more
+	 * than the 168 x 168 tiles it can ever hold - and the mask follows.
+	 */
+	private static final int QUEUE_MASK = 32768 - 1;
+
 	@OriginalMember(owner = "client!hn", name = "a", descriptor = "(IIIZIIIIIIII)Z")
 	public static boolean findPath(@OriginalArg(0) int srcY, @OriginalArg(1) int locAngle, @OriginalArg(2) int locSizeY, @OriginalArg(3) boolean approx, @OriginalArg(4) int blockAccessFlags, @OriginalArg(6) int destX, @OriginalArg(7) int locSizeX, @OriginalArg(8) int locShape, @OriginalArg(9) int moveType, @OriginalArg(10) int destY, @OriginalArg(11) int srcX) {
+		boolean found;
 		if (PlayerList.self.getSize() == 2) {
-			return findPath2(locSizeX, locShape, blockAccessFlags, srcY, destY, approx, locSizeY, locAngle, destX, moveType, srcX);
+			found = findPath2(locSizeX, locShape, blockAccessFlags, srcY, destY, approx, locSizeY, locAngle, destX, moveType, srcX);
 		} else if (PlayerList.self.getSize() <= 2) {
-			return findPathN(destX, blockAccessFlags, srcX, destY, moveType, locSizeY, locAngle, approx, locShape, srcY, locSizeX);
+			found = findPathN(destX, blockAccessFlags, srcX, destY, moveType, locSizeY, locAngle, approx, locShape, srcY, locSizeX);
 		} else {
-			return findPath1(destY, locSizeX, moveType, locAngle, PlayerList.self.getSize(), destX, locShape, blockAccessFlags, srcX, locSizeY, approx, srcY);
+			found = findPath1(destY, locSizeX, moveType, locAngle, PlayerList.self.getSize(), destX, locShape, blockAccessFlags, srcX, locSizeY, approx, srcY);
 		}
+		if (!found && Boolean.getBoolean("9lite.debugWalk")) {
+			try {
+				StringBuilder flags = new StringBuilder();
+				int plane = Player.plane;
+				if (plane >= 0 && plane < collisionMaps.length && collisionMaps[plane] != null) {
+					for (int d = 0; d <= 8; d++) {
+						int fx = srcX;
+						int fy = srcY + d;
+						flags.append(fx >= 0 && fy >= 0 && fx < SceneGraph.MAX && fy < SceneGraph.MAX
+							? Integer.toHexString(collisionMaps[plane].flags[fx][fy]) : "oob").append(' ');
+					}
+				}
+				System.out.println("WalkDbg: src " + srcX + "," + srcY + " -> dest " + destX + "," + destY
+					+ " size=" + SceneGraph.SIZE + " offset=" + SceneGraph.TILE_OFFSET
+					+ " origin=" + Camera.originX + "," + Camera.originY + " north flags: " + flags);
+			} catch (RuntimeException ignored) {
+			}
+		}
+		return found;
 	}
 
 	@OriginalMember(owner = "client!aa", name = "a", descriptor = "(IIIIIZIIIIII)Z")
@@ -54,7 +83,7 @@ public class PathFinder {
 		while (queueReaderIndex != queueWriterIndex) {
 			x = queueX[queueReaderIndex];
 			y = queueY[queueReaderIndex];
-			queueReaderIndex = queueReaderIndex + 1 & 0xFFF;
+			queueReaderIndex = queueReaderIndex + 1 & QUEUE_MASK;
 			if (destX == x && destY == y) {
 				reachedDest = true;
 				break;
@@ -77,14 +106,14 @@ public class PathFinder {
 			if (x > 0 && parents[x - 1][y] == 0 && (flags[x - 1][y] & 0x12C010E) == 0 && (flags[x - 1][y + 1] & 0x12C0138) == 0) {
 				queueX[queueWriterIndex] = x - 1;
 				queueY[queueWriterIndex] = y;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x - 1][y] = 2;
 				costs[x - 1][y] = cost;
 			}
-			if (x < 102 && parents[x + 1][y] == 0 && (flags[x + 2][y] & 0x12C0183) == 0 && (flags[x + 2][y + 1] & 0x12C01E0) == 0) {
+			if (x < SceneGraph.SIZE - 2 && parents[x + 1][y] == 0 && (flags[x + 2][y] & 0x12C0183) == 0 && (flags[x + 2][y + 1] & 0x12C01E0) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x + 1][y] = 8;
 				costs[x + 1][y] = cost;
 			}
@@ -93,13 +122,13 @@ public class PathFinder {
 				queueY[queueWriterIndex] = y - 1;
 				parents[x][y - 1] = 1;
 				costs[x][y - 1] = cost;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 			}
-			if (y < 102 && parents[x][y + 1] == 0 && (flags[x][y + 2] & 0x12C0138) == 0 && (flags[x + 1][y + 2] & 0x12C01E0) == 0) {
+			if (y < SceneGraph.SIZE - 2 && parents[x][y + 1] == 0 && (flags[x][y + 2] & 0x12C0138) == 0 && (flags[x + 1][y + 2] & 0x12C01E0) == 0) {
 				queueX[queueWriterIndex] = x;
 				queueY[queueWriterIndex] = y + 1;
 				parents[x][y + 1] = 4;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				costs[x][y + 1] = cost;
 			}
 			if (x > 0 && y > 0 && parents[x - 1][y - 1] == 0 && (flags[x - 1][y] & 0x12C0138) == 0 && (flags[x - 1][y - 1] & 0x12C010E) == 0 && (flags[x][y - 1] & 0x12C0183) == 0) {
@@ -107,26 +136,26 @@ public class PathFinder {
 				queueY[queueWriterIndex] = y - 1;
 				parents[x - 1][y - 1] = 3;
 				costs[x - 1][y - 1] = cost;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 			}
-			if (x < 102 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C010E) == 0 && (flags[x + 2][y - 1] & 0x12C0183) == 0 && (flags[x + 2][y] & 0x12C01E0) == 0) {
+			if (x < SceneGraph.SIZE - 2 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C010E) == 0 && (flags[x + 2][y - 1] & 0x12C0183) == 0 && (flags[x + 2][y] & 0x12C01E0) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y - 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x + 1][y - 1] = 9;
 				costs[x + 1][y - 1] = cost;
 			}
-			if (x > 0 && y < 102 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C010E) == 0 && (flags[x - 1][y + 2] & 0x12C0138) == 0 && (flags[x][y + 2] & 0x12C01E0) == 0) {
+			if (x > 0 && y < SceneGraph.SIZE - 2 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C010E) == 0 && (flags[x - 1][y + 2] & 0x12C0138) == 0 && (flags[x][y + 2] & 0x12C01E0) == 0) {
 				queueX[queueWriterIndex] = x - 1;
 				queueY[queueWriterIndex] = y + 1;
 				parents[x - 1][y + 1] = 6;
 				costs[x - 1][y + 1] = cost;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 			}
-			if (x < 102 && y < 102 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + 2] & 0x12C0138) == 0 && (flags[x + 2][y + 2] & 0x12C01E0) == 0 && (flags[x + 2][y + 1] & 0x12C0183) == 0) {
+			if (x < SceneGraph.SIZE - 2 && y < SceneGraph.SIZE - 2 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + 2] & 0x12C0138) == 0 && (flags[x + 2][y + 2] & 0x12C01E0) == 0 && (flags[x + 2][y + 1] & 0x12C0183) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y + 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x + 1][y + 1] = 12;
 				costs[x + 1][y + 1] = cost;
 			}
@@ -226,7 +255,7 @@ public class PathFinder {
 		while (queueWriterIndex != queueReaderIndex) {
 			y = queueY[queueReaderIndex];
 			x = queueX[queueReaderIndex];
-			queueReaderIndex = queueReaderIndex + 1 & 0xFFF;
+			queueReaderIndex = queueReaderIndex + 1 & QUEUE_MASK;
 			if (x == destX && y == destY) {
 				reachedDest = true;
 				break;
@@ -249,14 +278,14 @@ public class PathFinder {
 			if (x > 0 && parents[x - 1][y] == 0 && (flags[x - 1][y] & 0x12C0108) == 0) {
 				queueX[queueWriterIndex] = x - 1;
 				queueY[queueWriterIndex] = y;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x - 1][y] = 2;
 				costs[x - 1][y] = cost;
 			}
-			if (x < 103 && parents[x + 1][y] == 0 && (flags[x + 1][y] & 0x12C0180) == 0) {
+			if (x < SceneGraph.SIZE - 1 && parents[x + 1][y] == 0 && (flags[x + 1][y] & 0x12C0180) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x + 1][y] = 8;
 				costs[x + 1][y] = cost;
 			}
@@ -264,42 +293,42 @@ public class PathFinder {
 				queueX[queueWriterIndex] = x;
 				queueY[queueWriterIndex] = y - 1;
 				parents[x][y - 1] = 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				costs[x][y - 1] = cost;
 			}
-			if (y < 103 && parents[x][y + 1] == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
+			if (y < SceneGraph.SIZE - 1 && parents[x][y + 1] == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
 				queueX[queueWriterIndex] = x;
 				queueY[queueWriterIndex] = y + 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x][y + 1] = 4;
 				costs[x][y + 1] = cost;
 			}
 			if (x > 0 && y > 0 && parents[x - 1][y - 1] == 0 && (flags[x - 1][y - 1] & 0x12C010E) == 0 && (flags[x - 1][y] & 0x12C0108) == 0 && (flags[x][y - 1] & 0x12C0102) == 0) {
 				queueX[queueWriterIndex] = x - 1;
 				queueY[queueWriterIndex] = y - 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x - 1][y - 1] = 3;
 				costs[x - 1][y - 1] = cost;
 			}
-			if (x < 103 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C0183) == 0 && (flags[x + 1][y] & 0x12C0180) == 0 && (flags[x][y - 1] & 0x12C0102) == 0) {
+			if (x < SceneGraph.SIZE - 1 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C0183) == 0 && (flags[x + 1][y] & 0x12C0180) == 0 && (flags[x][y - 1] & 0x12C0102) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y - 1;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				parents[x + 1][y - 1] = 9;
 				costs[x + 1][y - 1] = cost;
 			}
-			if (x > 0 && y < 103 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C0138) == 0 && (flags[x - 1][y] & 0x12C0108) == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
+			if (x > 0 && y < SceneGraph.SIZE - 1 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C0138) == 0 && (flags[x - 1][y] & 0x12C0108) == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
 				queueX[queueWriterIndex] = x - 1;
 				queueY[queueWriterIndex] = y + 1;
 				parents[x - 1][y + 1] = 6;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				costs[x - 1][y + 1] = cost;
 			}
-			if (x < 103 && y < 103 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + 1] & 0x12C01E0) == 0 && (flags[x + 1][y] & 0x12C0180) == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
+			if (x < SceneGraph.SIZE - 1 && y < SceneGraph.SIZE - 1 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + 1] & 0x12C01E0) == 0 && (flags[x + 1][y] & 0x12C0180) == 0 && (flags[x][y + 1] & 0x12C0120) == 0) {
 				queueX[queueWriterIndex] = x + 1;
 				queueY[queueWriterIndex] = y + 1;
 				parents[x + 1][y + 1] = 12;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 				costs[x + 1][y + 1] = cost;
 			}
 		}
@@ -400,7 +429,7 @@ public class PathFinder {
 		while (queueReaderIndex != queueWriterIndex) {
 			x = queueX[queueReaderIndex];
 			y = queueY[queueReaderIndex];
-			queueReaderIndex = queueReaderIndex + 1 & 0xFFF;
+			queueReaderIndex = queueReaderIndex + 1 & QUEUE_MASK;
 			if (destX == x && y == destY) {
 				reachedDest = true;
 				break;
@@ -427,7 +456,7 @@ public class PathFinder {
 						queueX[queueWriterIndex] = x - 1;
 						queueY[queueWriterIndex] = y;
 						parents[x - 1][y] = 2;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						costs[x - 1][y] = cost;
 						break;
 					}
@@ -437,7 +466,7 @@ public class PathFinder {
 					i++;
 				}
 			}
-			if (x < 102 && parents[x + 1][y] == 0 && (flags[x + entitySize][y] & 0x12C0183) == 0 && (flags[entitySize + x][y + entitySize - 1] & 0x12C01E0) == 0) {
+			if (x < SceneGraph.SIZE - 2 && parents[x + 1][y] == 0 && (flags[x + entitySize][y] & 0x12C0183) == 0 && (flags[entitySize + x][y + entitySize - 1] & 0x12C01E0) == 0) {
 				i = 1;
 				while (true) {
 					if (i >= entitySize - 1) {
@@ -445,7 +474,7 @@ public class PathFinder {
 						queueY[queueWriterIndex] = y;
 						parents[x + 1][y] = 8;
 						costs[x + 1][y] = cost;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						break;
 					}
 					if ((flags[entitySize + x][y + i] & 0x12C01E3) != 0) {
@@ -461,7 +490,7 @@ public class PathFinder {
 						queueX[queueWriterIndex] = x;
 						queueY[queueWriterIndex] = y - 1;
 						parents[x][y - 1] = 1;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						costs[x][y - 1] = cost;
 						break;
 					}
@@ -471,7 +500,7 @@ public class PathFinder {
 					i++;
 				}
 			}
-			if (y < 102 && parents[x][y + 1] == 0 && (flags[x][y + entitySize] & 0x12C0138) == 0 && (flags[x + entitySize - 1][entitySize + y] & 0x12C01E0) == 0) {
+			if (y < SceneGraph.SIZE - 2 && parents[x][y + 1] == 0 && (flags[x][y + entitySize] & 0x12C0138) == 0 && (flags[x + entitySize - 1][entitySize + y] & 0x12C01E0) == 0) {
 				i = 1;
 				while (true) {
 					if (i >= entitySize - 1) {
@@ -479,7 +508,7 @@ public class PathFinder {
 						queueY[queueWriterIndex] = y + 1;
 						parents[x][y + 1] = 4;
 						costs[x][y + 1] = cost;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						break;
 					}
 					if ((flags[x + i][entitySize + y] & 0x12C01F8) != 0) {
@@ -494,7 +523,7 @@ public class PathFinder {
 					if (entitySize - 1 <= i) {
 						queueX[queueWriterIndex] = x - 1;
 						queueY[queueWriterIndex] = y - 1;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						parents[x - 1][y - 1] = 3;
 						costs[x - 1][y - 1] = cost;
 						break;
@@ -505,13 +534,13 @@ public class PathFinder {
 					i++;
 				}
 			}
-			if (x < 102 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C010E) == 0 && (flags[entitySize + x][y - 1] & 0x12C0183) == 0 && (flags[x + entitySize][y + entitySize - 1 - 1] & 0x12C01E0) == 0) {
+			if (x < SceneGraph.SIZE - 2 && y > 0 && parents[x + 1][y - 1] == 0 && (flags[x + 1][y - 1] & 0x12C010E) == 0 && (flags[entitySize + x][y - 1] & 0x12C0183) == 0 && (flags[x + entitySize][y + entitySize - 1 - 1] & 0x12C01E0) == 0) {
 				i = 1;
 				while (true) {
 					if (i >= entitySize - 1) {
 						queueX[queueWriterIndex] = x + 1;
 						queueY[queueWriterIndex] = y - 1;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						parents[x + 1][y - 1] = 9;
 						costs[x + 1][y - 1] = cost;
 						break;
@@ -522,13 +551,13 @@ public class PathFinder {
 					i++;
 				}
 			}
-			if (x > 0 && y < 102 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C010E) == 0 && (flags[x - 1][y + entitySize] & 0x12C0138) == 0 && (flags[x][y + entitySize] & 0x12C01E0) == 0) {
+			if (x > 0 && y < SceneGraph.SIZE - 2 && parents[x - 1][y + 1] == 0 && (flags[x - 1][y + 1] & 0x12C010E) == 0 && (flags[x - 1][y + entitySize] & 0x12C0138) == 0 && (flags[x][y + entitySize] & 0x12C01E0) == 0) {
 				i = 1;
 				while (true) {
 					if (entitySize - 1 <= i) {
 						queueX[queueWriterIndex] = x - 1;
 						queueY[queueWriterIndex] = y + 1;
-						queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+						queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 						parents[x - 1][y + 1] = 6;
 						costs[x - 1][y + 1] = cost;
 						break;
@@ -539,7 +568,7 @@ public class PathFinder {
 					i++;
 				}
 			}
-			if (x < 102 && y < 102 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + entitySize] & 0x12C0138) == 0 && (flags[x + entitySize][y + entitySize] & 0x12C01E0) == 0 && (flags[entitySize + x][y + 1] & 0x12C0183) == 0) {
+			if (x < SceneGraph.SIZE - 2 && y < SceneGraph.SIZE - 2 && parents[x + 1][y + 1] == 0 && (flags[x + 1][y + entitySize] & 0x12C0138) == 0 && (flags[x + entitySize][y + entitySize] & 0x12C01E0) == 0 && (flags[entitySize + x][y + 1] & 0x12C0183) == 0) {
 				for (i = 1; i < entitySize - 1; i++) {
 					if ((flags[i + x + 1][y + entitySize] & 0x12C01F8) != 0 || (flags[entitySize + x][i + y + 1] & 0x12C01E3) != 0) {
 						continue nextTile;
@@ -549,7 +578,7 @@ public class PathFinder {
 				queueY[queueWriterIndex] = y + 1;
 				parents[x + 1][y + 1] = 12;
 				costs[x + 1][y + 1] = cost;
-				queueWriterIndex = queueWriterIndex + 1 & 0xFFF;
+				queueWriterIndex = queueWriterIndex + 1 & QUEUE_MASK;
 			}
 		}
 		approximateDestination = 0;

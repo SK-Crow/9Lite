@@ -438,6 +438,14 @@ public class Protocol {
 				}
 			}
 			@Pc(431) int serverKeyCount = var2;
+			// 9Lite: where the extended scene's region keys actually come from. A key
+			// taken from the server for a region the server did not stream decrypts to
+			// garbage, which looks exactly like a region with no keys at all: terrain
+			// (unencrypted) draws and the loc file fails to unpack, so the far scene is
+			// floor only. This line tells the two apart.
+			int keysFromServer = 0;
+			int keysFromFile = 0;
+			int keysMissing = 0;
 			var3 = inboundBuffer.g1sub();
 			var4 = inboundBuffer.g2();
 			var5 = inboundBuffer.g2add();
@@ -483,10 +491,14 @@ public class Protocol {
 					@Pc(441) int keyIndex = (var7 - serverMinX) * serverSpanY + (var8 - serverMinY);
 					if (keyIndex >= 0 && keyIndex < serverKeyCount) {
 						LoginManager.regionsXteaKeys[var2] = serverKeys[keyIndex];
+						keysFromServer++;
 					} else {
 						@Pc(442) int[] regionKeys = RegionKeys.get(var9);
 						if (regionKeys != null) {
 							LoginManager.regionsXteaKeys[var2] = regionKeys;
+							keysFromFile++;
+						} else {
+							keysMissing++;
 						}
 					}
 					if (isBlacklisted && (var8 == 49 || var8 == 149 || var8 == 147 || var7 == 50 || var7 == 49 && var8 == 47)) {
@@ -505,6 +517,8 @@ public class Protocol {
 					var2++;
 				}
 			}
+			System.out.println("Scene: keys for " + regionCount + " regions - " + keysFromServer
+				+ " from the server, " + keysFromFile + " from xteas.json, " + keysMissing + " missing");
 			LoginManager.loadRegion(var3, var5, var4, var6, false, var1);
 			return;
 		}
@@ -836,6 +850,7 @@ public class Protocol {
 			// 21-chunk scene, the world and the map disagreed and every click walked to
 			// the wrong world tile. Zero offset is unchanged.
 			@Pc(181) int x = inboundBuffer.gBits(7) + SceneGraph.TILE_OFFSET;
+			WalkProbe.serverTeleport("setpos", x, dir + SceneGraph.TILE_OFFSET);
 			PlayerList.self.teleport(x, hasExtended == 1, dir + SceneGraph.TILE_OFFSET);
 		}
 	}
@@ -1154,8 +1169,9 @@ public class Protocol {
 		} else if (opcode == ServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED) {
 			// The server's chunk indices start at its own 13 x 13 grid; move them
 			// into the (possibly larger) scene.
-			SceneGraph.currentChunkY = inboundBuffer.g1add() + SceneGraph.CHUNK_OFFSET;
-			SceneGraph.currentChunkX = inboundBuffer.g1sub() + SceneGraph.CHUNK_OFFSET;
+			// CHUNK_OFFSET is a chunk count and the server sends this base in tiles.
+			SceneGraph.currentChunkY = inboundBuffer.g1add() + SceneGraph.CHUNK_OFFSET * 8;
+			SceneGraph.currentChunkX = inboundBuffer.g1sub() + SceneGraph.CHUNK_OFFSET * 8;
 			while (length > inboundBuffer.offset) {
 				opcode = inboundBuffer.g1();
 				readZonePacket();
@@ -1575,8 +1591,8 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.UPDATE_ZONE_FULL_FOLLOWS) {
-			SceneGraph.currentChunkX = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET;
-			SceneGraph.currentChunkY = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET;
+			SceneGraph.currentChunkX = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET * 8;
+			SceneGraph.currentChunkY = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET * 8;
 			for (int x = SceneGraph.currentChunkX; x < SceneGraph.currentChunkX + 8; x++) {
 				for (int y = SceneGraph.currentChunkY; y < SceneGraph.currentChunkY + 8; y++) {
 					if (SceneGraph.objStacks[Player.plane][x][y] != null) {
@@ -1622,6 +1638,7 @@ public class Protocol {
 			int flags = inboundBuffer.g1add();
 			int pos2 = inboundBuffer.g1() + SceneGraph.TILE_OFFSET;
 			Player.plane = flags >> 1;
+			WalkProbe.serverTeleport("teleport", pos1, pos2);
 			PlayerList.self.teleport(pos1, (flags & 0x1) == 1, pos2);
 			opcode = -1;
 			return true;
@@ -2402,8 +2419,8 @@ public class Protocol {
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS) {
-			SceneGraph.currentChunkX = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET;
-			SceneGraph.currentChunkY = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET;
+			SceneGraph.currentChunkX = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET * 8;
+			SceneGraph.currentChunkY = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET * 8;
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.MIDI_SONG) {
@@ -3608,6 +3625,17 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!ah", name = "b", descriptor = "(I)V")
 	public static void processDefaultAction() {
+		if (Mouse.clickButton != 0 && Boolean.getBoolean("9lite.debugClick")) {
+			// What a click resolves to before anything acts on it: the pointer, the
+			// menu it built and the entry the client would run. A click that lands
+			// on nothing shows up here as menuSize 1 with op "Cancel"; this method
+			// runs every frame, so the button check keeps the log to real clicks.
+			@Pc(-1) int debugLast = MiniMenu.size - 1;
+			System.out.println("Click: mouse " + Mouse.clickX + "," + Mouse.clickY + " button " + Mouse.clickButton
+				+ " menuOpen " + Cs1ScriptRunner.isMenuOpen + " menuSize " + MiniMenu.size
+				+ (debugLast >= 0 ? " last action=" + MiniMenu.actions[debugLast] + " arg1=" + MiniMenu.intArgs1[debugLast]
+					+ " arg2=" + MiniMenu.intArgs2[debugLast] + " op=" + MiniMenu.getOp(debugLast) : " (no entries)"));
+		}
 		if (InterfaceList.clickedInventoryComponent != null || Cs1ScriptRunner.draggedComponent != null) {
 			return;
 		}

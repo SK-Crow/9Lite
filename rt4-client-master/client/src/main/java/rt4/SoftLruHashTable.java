@@ -30,13 +30,32 @@ public final class SoftLruHashTable {
 		this.table = new HashTable(bucketCount);
 	}
 
+	/**
+	 * 9Lite: the shell's Swing panels (item stats, shop, drops, ground items, item
+	 * prices) read object types from the event thread while the game thread fills
+	 * this same cache during login, where the types are put from {@code Equipment.init}.
+	 * Two unsynchronised {@code put}/{@code remove} pairs walking the same linked
+	 * queue is how the queue ends up with a null link and the client dies; every
+	 * entry point takes this cache's monitor so the queue and the count stay in step.
+	 */
 	@OriginalMember(owner = "client!n", name = "a", descriptor = "(BLjava/lang/Object;J)V")
-	public final void put(@OriginalArg(1) Object value, @OriginalArg(2) long key) {
+	public final synchronized void put(@OriginalArg(1) Object value, @OriginalArg(2) long key) {
 		this.remove(key);
 		if (this.available == 0) {
 			@Pc(26) ReferenceNode evicted = (ReferenceNode) this.queue.removeHead();
-			evicted.unlink();
-			evicted.unlinkSecondary();
+			if (evicted == null) {
+				// 9Lite: the queue and the free-slot count disagreed, so there is
+				// nothing to evict. Drop the cache rather than dereference null - the
+				// login crash was exactly this line. `capacity - 1` leaves room for the
+				// entry being inserted below.
+				System.out.println("Cache: LRU queue empty with no free slot, rebuilding (capacity " + this.capacity + ")");
+				this.queue.reset();
+				this.table.clear();
+				this.available = this.capacity - 1;
+			} else {
+				evicted.unlink();
+				evicted.unlinkSecondary();
+			}
 		} else {
 			this.available--;
 		}
@@ -47,7 +66,7 @@ public final class SoftLruHashTable {
 	}
 
 	@OriginalMember(owner = "client!n", name = "a", descriptor = "(JB)V")
-	public final void remove(@OriginalArg(0) long key) {
+	public final synchronized void remove(@OriginalArg(0) long key) {
 		@Pc(6) ReferenceNode node = (ReferenceNode) this.table.get(key);
 		if (node != null) {
 			node.unlink();
@@ -57,7 +76,7 @@ public final class SoftLruHashTable {
 	}
 
 	@OriginalMember(owner = "client!n", name = "a", descriptor = "(I)I")
-	public final int size() {
+	public final synchronized int size() {
 		@Pc(10) int count = 0;
 		for (@Pc(16) ReferenceNode node = (ReferenceNode) this.queue.head(); node != null; node = (ReferenceNode) this.queue.next()) {
 			if (!node.isSoft()) {
@@ -68,7 +87,7 @@ public final class SoftLruHashTable {
 	}
 
 	@OriginalMember(owner = "client!n", name = "c", descriptor = "(II)V")
-	public final void clean(@OriginalArg(1) int maxAge) {
+	public final synchronized void clean(@OriginalArg(1) int maxAge) {
 		if (ReferenceNodeFactory.SOFT_REFERENCE_NODE_FACTORY == null) {
 			return;
 		}
@@ -90,7 +109,7 @@ public final class SoftLruHashTable {
 	}
 
 	@OriginalMember(owner = "client!n", name = "b", descriptor = "(B)V")
-	public final void removeSoft() {
+	public final synchronized void removeSoft() {
 		for (@Pc(7) ReferenceNode node = (ReferenceNode) this.queue.head(); node != null; node = (ReferenceNode) this.queue.next()) {
 			if (node.isSoft()) {
 				node.unlink();
@@ -101,14 +120,14 @@ public final class SoftLruHashTable {
 	}
 
 	@OriginalMember(owner = "client!n", name = "c", descriptor = "(I)V")
-	public final void clear() {
+	public final synchronized void clear() {
 		this.queue.clear();
 		this.table.clear();
 		this.available = this.capacity;
 	}
 
 	@OriginalMember(owner = "client!n", name = "b", descriptor = "(JB)Ljava/lang/Object;")
-	public final Object get(@OriginalArg(0) long key) {
+	public final synchronized Object get(@OriginalArg(0) long key) {
 		@Pc(12) ReferenceNode node = (ReferenceNode) this.table.get(key);
 		if (node == null) {
 			return null;

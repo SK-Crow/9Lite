@@ -76,6 +76,13 @@ public final class Occluder {
 		occluder.maxY = maxY;
 		occluder.minZ = minZ;
 		occluder.maxZ = maxZ;
+		// 9Lite: the arrays were sized for the vanilla 104 x 104 scene. An extended
+		// scene has more walls in it and every level adds to the same count, so grow
+		// instead of running off the end: the exception used to be thrown from inside
+		// the scene build, which left the scene half built.
+		if (SceneGraph.occluderCount == SceneGraph.occluders.length) {
+			SceneGraph.occluders = java.util.Arrays.copyOf(SceneGraph.occluders, SceneGraph.occluders.length * 2);
+		}
 		SceneGraph.occluders[SceneGraph.occluderCount++] = occluder;
 	}
 }

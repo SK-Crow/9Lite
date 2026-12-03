@@ -28,6 +28,12 @@ public class Camera {
 	public static int cameraY;
 	@OriginalMember(owner = "client!gg", name = "bb", descriptor = "I")
 	public static int cameraX;
+	/**
+	 * 9Lite: true once updatePlayerCamera has put the camera on the player. Until
+	 * then cameraX/cameraY are zero, and a scene rebuild must not shift them - see
+	 * the camera shift in LoginManager.load.
+	 */
+	public static boolean placed;
 	@OriginalMember(owner = "client!tg", name = "b", descriptor = "I")
 	public static int cameraPitch;
 	@OriginalMember(owner = "client!ol", name = "ib", descriptor = "I")
@@ -294,7 +300,11 @@ public class Camera {
 		@Pc(43) int groundHeight = SceneGraph.getTileHeight(Player.plane, cameraX, cameraY);
 		@Pc(45) int maxHeight = 0;
 		@Pc(64) int i;
-		if (tileX > 3 && tileY > 3 && tileX < 100 && tileY < 100) {
+		// The 4-tile occlusion sweep needs 4 tiles of scene on every side of the
+		// camera tile. `tileX < 100` was the original 104-tile scene's edge; with
+		// the extended scene it skipped the sweep for everything north and east of
+		// tile 99, so the camera stopped pulling in around walls there.
+		if (tileX > 3 && tileY > 3 && tileX < SceneGraph.SIZE - 4 && tileY < SceneGraph.SIZE - 4) {
 			for (i = tileX - 4; i <= tileX + 4; i++) {
 				for (@Pc(73) int j = tileY - 4; j <= tileY + 4; j++) {
 					@Pc(80) int plane = Player.plane;
@@ -551,6 +561,7 @@ public class Camera {
 		if (cameraX != playerX) {
 			cameraX += (playerX - cameraX) / 16;
 		}
+		Camera.placed = true;
 		// With SMOOTH_KEYBOARD_CAMERA (the default) the frame-time path in
 		// GameShell.mainInputLoop is the only arrow-key rotation, so this queued
 		// per-event path cannot double-apply it.

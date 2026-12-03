@@ -90,7 +90,15 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 		// number where a boolean is expected, an unknown anti-aliasing name) makes
 		// reading that one item throw, and without a guard per item the settings
 		// after it would silently keep their defaults.
-		apply("anti-aliasing", () -> GlobalConfig.MSAA_SAMPLES = clampSamples(config.msaaSamples().samples()));
+		apply("anti-aliasing", () -> {
+			GlobalConfig.MSAA_SAMPLES = clampSamples(config.msaaSamples().samples());
+			// From here the plugin owns the sample count: the game's own
+			// Anti-aliasing option mirrors it instead of overwriting it (opcode
+			// 6016 in ScriptRunner), and the in-game screen is seeded from the
+			// value that actually wins rather than from config.json.
+			GlobalConfig.MSAA_PLUGIN_OWNED = true;
+			Preferences.antiAliasingMode = GlobalConfig.MSAA_SAMPLES <= 0 ? 0 : GlobalConfig.MSAA_SAMPLES <= 2 ? 1 : 2;
+		});
 		apply("anisotropic filtering", () -> GlobalConfig.ANISOTROPIC_FILTERING = clampAnisotropy(config.anisotropicFiltering().samples()));
 		apply("frame limit", () -> GlobalConfig.FPS_LIMIT = clampFps(config.fpsLimit()));
 		apply("vsync", () -> GlobalConfig.VSYNC = config.vsync());
@@ -144,6 +152,9 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 	@Override
 	public void shutDown() {
 		overlayLayer.removePainter(this);
+		// The game's own Anti-aliasing option is free to set the sample count
+		// again once the plugin is not the one choosing it.
+		GlobalConfig.MSAA_PLUGIN_OWNED = false;
 		// The plugin owns the fog override, so switching it off has to hand the
 		// in-game option back instead of leaving the player's fog removed.
 		apply("fog", () -> {

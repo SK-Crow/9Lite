@@ -5218,14 +5218,52 @@ public final class ScriptRunner {
 													if (opcode == 6016) {
 														isp--;
 														int1 = intStack[isp];
-														if (GlRenderer.enabled) {
-															GameShell.replaceCanvas = true;
-														}
 														if (int1 < 0 || int1 > 2) {
 															int1 = 0;
 														}
+														int2 = int1 == 0 ? 0 : int1 == 1 ? 2 : 4;
+														if (Boolean.getBoolean("9lite.debugGraphics")) {
+															System.out.println("AA: interface set " + int1 + " (" + int2 + "x), owned "
+																+ GlobalConfig.MSAA_PLUGIN_OWNED + ", current " + GlobalConfig.MSAA_SAMPLES
+																+ "x, renderer " + GlRenderer.enabled);
+														}
+														/**
+														 * 9Lite: the GPU plugin owns anti-aliasing while it is on. It is the
+														 * setting the GL context is created with and it has its own config file,
+														 * but this opcode used to write MSAA_SAMPLES *and* ask for a canvas
+														 * replace. The settings screen pushes its current value back through here
+														 * on every build, so a stale copy of it re-created the HD context: the
+														 * log showed the first start with 4x and a second "Canvas: mode 2 -> 2"
+														 * straight after with 0x, which the display-change confirmation then
+														 * treated as a failed change and reverted to SD. While the plugin owns
+														 * the setting this only mirrors it, so the screen shows what is in use
+														 * and nothing restarts.
+														 */
+														if (GlobalConfig.MSAA_PLUGIN_OWNED) {
+															int3 = GlobalConfig.MSAA_SAMPLES <= 0 ? 0 : GlobalConfig.MSAA_SAMPLES <= 2 ? 1 : 2;
+															if (int1 != int3) {
+																System.out.println("Graphics: the game's Anti-aliasing option asked for " + int2
+																	+ "x, but the GPU plugin owns MSAA (" + GlobalConfig.MSAA_SAMPLES
+																	+ "x) - change it in the GPU settings");
+															}
+															// 9Lite: the screen shows what is in use, which is the plugin's count,
+															// not what the script pushed. Tried and reverted on the real GPU:
+															// mirroring the pushed value instead (so the script's read-back would
+															// match) made no difference to the "change of detail mode" scroll -
+															// that turned out to be the display-change confirmation timing out,
+															// not an anti-aliasing mismatch.
+															continue;
+														}
 														Preferences.antiAliasingMode = int1;
-														GlobalConfig.MSAA_SAMPLES = int1 == 0 ? 0 : int1 == 1 ? 2 : 4;
+														// A sample count that did not change must not restart the context: the
+														// screen pushes its value on every build, not only when it is clicked.
+														if (int2 == GlobalConfig.MSAA_SAMPLES) {
+															continue;
+														}
+														GlobalConfig.MSAA_SAMPLES = int2;
+														if (GlRenderer.enabled) {
+															GameShell.replaceCanvas = true;
+														}
 														continue;
 													}
 													if (opcode == 6017) {

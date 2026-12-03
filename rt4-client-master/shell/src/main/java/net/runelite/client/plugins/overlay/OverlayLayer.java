@@ -31,6 +31,8 @@ public final class OverlayLayer {
 	private final Set<MinimapPainter> minimapPainters = new CopyOnWriteArraySet<>();
 
 	private final Set<OverlayPainter> failed = new CopyOnWriteArraySet<>();
+	/** Whether the {@code -D9lite.debugInvGrid} slot grid has been added. */
+	private boolean debugGridAdded;
 	private final OverlayGraphics graphics = new OverlayGraphics();
 	/**
 	 * Screen hulls of the actor models drawn this frame, keyed by the client's own
@@ -165,6 +167,12 @@ public final class OverlayLayer {
 	 * that throws is dropped, so one broken plugin cannot stop the frame.
 	 */
 	public void paint() {
+		// The inventory grid probe rides on the overlay layer rather than the
+		// plugin list, so it can be switched on for one run with -D9lite.debugInvGrid.
+		if (!debugGridAdded && System.getProperty("9lite.debugInvGrid") != null) {
+			debugGridAdded = true;
+			addPainter(new InventorySlotDebug());
+		}
 		if (painters.isEmpty()) {
 			return;
 		}

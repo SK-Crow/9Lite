@@ -163,6 +163,16 @@ distrobox enter xvfb -- sudo -n dnf install -y \
 `GALLIUM_DRIVER=llvmpipe`. The container shares the home directory and host
 network, so the project JDK, Gradle caches and `127.0.0.1:43595` all work.
 
+**Never `export HOME` before calling `tools/vx`.** Rootless podman keeps its
+store under the caller's `HOME`, so a temporary home makes the script report
+`distrobox container 'xvfb' is missing` even though the container exists (step
+178 lost a run to this). To keep a test run out of the real `~`, override the
+home **inside** the container command instead:
+
+```sh
+tools/vx env HOME=/tmp/test-home NINE_LITE_DATA_DIR=/tmp/test-data ./9Lite.AppImage --camera-test
+```
+
 Launch the client headless (BACKGROUND, from the repo root):
 
 ```sh

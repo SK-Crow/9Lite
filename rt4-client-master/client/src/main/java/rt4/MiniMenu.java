@@ -1790,6 +1790,11 @@ public class MiniMenu {
 
 	@OriginalMember(owner = "client!aa", name = "a", descriptor = "(IZI)V")
 	public static void sendComponentClickPacket(@OriginalArg(0) int slot, @OriginalArg(2) int componentId) {
+		if (Boolean.getBoolean("9lite.debugClick")) {
+			// The other half of -D9lite.debugClick: a click that reached the point of
+			// telling the server about a component.
+			System.out.println("Click: component " + componentId + " slot " + slot + " -> proto 132");
+		}
 		Protocol.outboundBuffer.p1isaac(132);
 		Protocol.outboundBuffer.imp4(componentId);
 		Protocol.outboundBuffer.ip2(slot);

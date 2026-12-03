@@ -52,12 +52,23 @@ public final class LruHashTable {
 	public final void put(@OriginalArg(0) SecondaryNode node, @OriginalArg(1) long key) {
 		if (this.available == 0) {
 			@Pc(14) SecondaryNode evicted = this.queue.removeHead();
-			evicted.unlink();
-			evicted.unlinkSecondary();
-			if (this.sentinel == evicted) {
-				evicted = this.queue.removeHead();
+			if (evicted == null) {
+				// 9Lite: the queue and the free-slot count disagreed (an evicted node
+				// was also removed elsewhere), so there is nothing to evict. Drop the
+				// whole cache instead of dereferencing null; it is only a cache.
+				this.queue.reset();
+				this.table.clear();
+				this.available = this.capacity - 1;
+			} else {
 				evicted.unlink();
 				evicted.unlinkSecondary();
+				if (this.sentinel == evicted) {
+					evicted = this.queue.removeHead();
+					if (evicted != null) {
+						evicted.unlink();
+						evicted.unlinkSecondary();
+					}
+				}
 			}
 		} else {
 			this.available--;

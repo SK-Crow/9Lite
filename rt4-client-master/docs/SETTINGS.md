@@ -129,12 +129,12 @@ defaults printed here.
 | Setting | Key | Default |
 |---|---|---|
 | Anti-aliasing | `msaaSamples` | MSAA_4 |
-| Anisotropic filtering | `anisotropicFiltering` | AnisotropyMode.DISABLED |
+| Anisotropic filtering | `anisotropicFiltering` | AnisotropyMode.X4 |
 | FPS limit | `fpsLimit` | 0 |
 | VSync | `vsync` | false |
 | Resizable SD | `resizableSd` | false |
-| Draw distance | `drawDistance` | 74 |
-| Scene size (chunks) | `sceneChunks` | 13 |
+| Draw distance | `drawDistance` | 96 |
+| Scene size (chunks) | `sceneChunks` | 17 |
 | Extended draw distance | `extendedScene` | true |
 | Remove fog | `removeFog` | true |
 | Walk to far tiles | `walkToFarTiles` | true |

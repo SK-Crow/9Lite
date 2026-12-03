@@ -87,6 +87,9 @@ install -m644 "$ROOT/tools/appimage/org.ninelite.NineLite.appdata.xml" \
 # Default client config for the first run, plus the license material a
 # redistributed binary has to carry.
 install -m644 "$ROOT/client/config.json" "$APPDIR/usr/share/9lite/config.json"
+# The region keys the extended scene needs; the launcher copies this into the data
+# directory. Shipping config.json without it drew far terrain with no scenery.
+install -m644 "$ROOT/client/xteas.json" "$APPDIR/usr/share/9lite/xteas.json"
 install -m644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/9lite/LICENSE"
 install -m644 "$ROOT/docs/THIRD_PARTY.md" "$APPDIR/usr/share/doc/9lite/THIRD_PARTY.md"
 
@@ -103,9 +106,25 @@ if [ ! -x "$TOOL" ]; then
 fi
 
 echo "==> packaging $OUT"
+# Package into the build tree first and only move the finished image into place.
+# appimagetool cannot always create the destination directly - run from inside a
+# distrobox container it cannot write the project root, and it deletes whatever
+# was there before it starts - so a failed build used to take the working
+# release AppImage with it.
+STAGE="$(dirname "$APPDIR")/$(basename "$OUT")"
 mkdir -p "$(dirname "$OUT")"
-rm -f "$OUT"
-env ARCH=x86_64 "$TOOL" "$APPDIR" "$OUT"
-chmod +x "$OUT"
+rm -f "$STAGE"
+if ! env ARCH=x86_64 "$TOOL" "$APPDIR" "$STAGE"; then
+	echo "ERROR: packaging failed; $OUT was left as it was" >&2
+	rm -f "$STAGE"
+	exit 1
+fi
+chmod +x "$STAGE"
+if [ "$STAGE" != "$OUT" ]; then
+	if ! mv -f "$STAGE" "$OUT"; then
+		echo "ERROR: built $STAGE but could not move it to $OUT; the built file is kept" >&2
+		exit 1
+	fi
+fi
 
 echo "==> built $OUT ($(du -h "$OUT" | cut -f1))"

@@ -42,11 +42,27 @@ public final class SecondaryLinkedList {
 		return count;
 	}
 
+	/**
+	 * 9Lite: rebuild this list as empty. A null link where the sentinel should be
+	 * means the list was damaged (a lost update from two threads, or a node unlinked
+	 * while a second reference to it was still being walked). Nothing in a broken
+	 * linked list can be recovered, so the callers below drop it and start again; a
+	 * caller holding a cache over this list has to throw that away too.
+	 */
+	public final void reset() {
+		this.cursor = null;
+		this.sentinel.secondaryNext = this.sentinel;
+		this.sentinel.secondaryPrev = this.sentinel;
+	}
+
 	@OriginalMember(owner = "client!ce", name = "b", descriptor = "(B)Lclient!rg;")
 	public final SecondaryNode head() {
 		@Pc(3) SecondaryNode node = this.sentinel.secondaryNext;
 		if (this.sentinel == node) {
 			this.cursor = null;
+			return null;
+		} else if (node == null) {
+			this.reset();
 			return null;
 		} else {
 			this.cursor = node.secondaryNext;
@@ -59,6 +75,12 @@ public final class SecondaryLinkedList {
 		@Pc(7) SecondaryNode node = this.sentinel.secondaryNext;
 		if (node == this.sentinel) {
 			return null;
+		} else if (node == null) {
+			// 9Lite: this is the frame the login crash died in - the sentinel's next
+			// link was null, so calling a method on it threw NullPointerException.
+			System.out.println("Cache: LRU queue lost its links, rebuilding it");
+			this.reset();
+			return null;
 		} else {
 			node.unlinkSecondary();
 			return node;
@@ -70,6 +92,8 @@ public final class SecondaryLinkedList {
 		@Pc(2) SecondaryNode node = this.cursor;
 		if (node == this.sentinel) {
 			this.cursor = null;
+			return null;
+		} else if (node == null) {
 			return null;
 		} else {
 			this.cursor = node.secondaryNext;
@@ -94,6 +118,10 @@ public final class SecondaryLinkedList {
 			@Pc(15) SecondaryNode node = this.sentinel.secondaryNext;
 			if (this.sentinel == node) {
 				this.cursor = null;
+				return;
+			}
+			if (node == null) {
+				this.reset();
 				return;
 			}
 			node.unlinkSecondary();

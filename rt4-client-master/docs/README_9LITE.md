@@ -127,11 +127,53 @@ tools/vx import -window root shot.png     # screenshots
 Never run `xdotool` or `import` outside `tools/vx`: that would drive the real
 desktop. Software GL cannot answer GPU questions (see "Known issues").
 
-The shell also runs offline checks with no window, which print what they measure:
-`--xp-tracker-test`, `--keyremap-test` (chat lock, WASD remap, Enter and
-backspace), `--progress-bar-test` (the XP bar's font metrics and bounds, and a
-PNG of the bar), `--camera-test`, `--config-panel-test`, `--tile-test` (the tile
-indicators' resolved settings) and `--plugin-test`.
+The shell also runs offline checks with no window, which print what they measure
+and exit 0 when they pass. All ten were run against the release AppImage and
+passed:
+
+| flag | what it asserts |
+|---|---|
+| `--xp-tracker-test` | XP tracker config and state round-trip |
+| `--keyremap-test` | chat lock, WASD remap, Enter and backspace |
+| `--progress-bar-test` | the XP bar's font metrics and bounds, writes a PNG of the bar |
+| `--camera-test` | middle-drag yaw/pitch, speed and invert scaling, off-viewport no-op, right-click cases |
+| `--config-panel-test` | the config file is written and read back |
+| `--config-self-test` | the shell's own settings round-trip (`lockWindowSize`, `uiWindowOpacity`, `rememberScreenBounds`) |
+| `--icons-test` | each plugin's sidebar icon and its pixel size and colour count |
+| `--tile-test` | the tile indicators' resolved settings |
+| `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
+| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (42 plugins, 0 failures) |
+
+`tools/selfcheck.sh` runs all ten in one command, plus the two documentation
+checks, and exits non-zero if any fails. They assert plumbing, not rendering: a
+passing check says a setting reaches the client or that a rectangle was computed,
+never that it looks right on screen.
+Pass `-D9lite.debugInv=true` (through `JAVA_TOOL_OPTIONS`) for the inventory
+probe, which prints the pointer position, the inventory's measured absolute
+origin and its slot rectangles, and `-D9lite.debugInvGrid=true` to outline the
+backpack's slot grid over the game view. `-D9lite.debugJs5=true` adds the
+checksum line for a cache group the client could not unpack - a failed group is
+recoverable, so it normally prints one `Js5: group N would not unpack` line and
+carries on with an empty file for that region. `-D9lite.debugClick=true` prints
+what each click resolves to - pointer position, the menu it built, and the chosen
+entry's action and component id - and any component click the client sends to the
+server. A click that lands on nothing shows as `menuSize 1 ... op=Cancel`.
+`-D9lite.debugGround=true` reports the ground-items plugin's lifecycle (start, painter
+registered, shut down), its collected item count whenever that count changes, the
+first item's tile in the same line, and - at most once a second - every label it
+draws, with the projected point, the colour and the text width.
+`-D9lite.debugWalk=true` traces walking: `WalkTick:` once a tick while the body,
+`xFine/yFine`, `movementQueue[0]`, the queue length or the animation changes (and
+every tenth tick while nothing does), `WalkServer:` for each inbound position
+correction, `WalkClamp:` when an entity or the local player is reset for being
+outside the scene, and `WalkDbg:`, `CamShift:` and `Ping:` on their own events.
+
+Clicking the game's tab row (the horizontal icon strip along the bottom right):
+the client's pointer coordinates are the window's minus its position, so with the
+window at 100,100 a click at screen 745,583 is client 645,483. The strip is
+interface 746; the quest list is child 43 (`arg2=48889899`), clan chat child 51
+(`arg2=48889907`). Between two icons the click hits nothing and the menu is
+`Cancel` - that is what a "tab click does nothing" most often was.
 
 ## Plugins
 
@@ -146,9 +188,13 @@ and its settings open by clicking its row. Enabled plugins receive `GameTick`,
 game tick, menu, chat and world packets.
 
 `--event-log` on the shell's command line prints every bridged event, for
-checking the bridge against a real game.
+checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
+`chat`, `menu-entry`, `menu-opened`, `menu-click`, `npc-spawn`, `npc-despawn`,
+`item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
+`game-tick` lines, so filter the output rather than reading it.
 
-About thirty plugins are registered by `LitePluginManager` and listed with their
+42 plugins are registered by `LitePluginManager` (counted by
+`--plugin-toggle-test`) and listed with their
 panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
 Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, Item
 Charges, Boosts, Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
@@ -223,6 +269,13 @@ interfaces by `tools/gen_settings.py` (`--check` fails when it is stale). It
 replaced the hand-written tables that used to be here, which had drifted to
 three groups while the tree had thirty-six.
 
+**The plugin list is checked the same way.** `python3 tools/check_plugins.py`
+reads the plugins `LitePluginManager` registers, takes each one's
+`@PluginDescriptor` name, and exits non-zero if any of them is missing from
+`docs/PLUGINS.md`. It exists because step 176 found four plugins registered and
+undocumented, which nothing had caught. `--plugins-md PATH` points it at another
+copy, which is how the check is tested.
+
 ### Chat
 
 With `textChat` on (the default), Enter and a left click on the chatbox input
@@ -279,14 +332,28 @@ display:
   client has no Escape handler and the abort scripts only run when the server
   asks (stock 2009scape behaviour).
 
-* **Monitor refresh is reported as 60 Hz.** AWT reports 60 Hz for the XWayland
-  screen, so the default FPS target is 60 even on a 144 Hz panel. Set FPS limit
-  explicitly until this is fixed.
+* **Monitor refresh on Wayland** comes from `xrandr` rather than AWT, which
+  reports 60 Hz for every XWayland screen whatever the panel is doing; the `FPS:`
+  line says which answered (`monitor 144 Hz (xrandr)`). 60 Hz is assumed only when
+  neither can answer, as on Xvfb. Verified by parsing this machine's `xrandr`
+  output, not yet by an HD session on the real display.
 * **HD "small" is 800x600** inside a 765x503 canvas; the game scales it to fit.
   HD (full) and window sizes are otherwise unverified.
-* **Ground item price labels** stack over the hover tooltip at the top left. The
-  duplicate stock `GroundItems` plugin is now disabled (below), which should have
-  removed one of the two label sets; this has not been re-checked in game.
+* **The client's own hover text covers the top-left overlays.** Hovering anything
+  draws the client's option text at the top left of the view (`Walk here / Rune
+  battleaxe / 3 more options`, `Fishing spot / Player / 2 more options`) and it
+  lands on the status bars (Hitpoints, Prayer, Run energy) drawn there. RuneLite
+  has the same collision at the same corner, so this is left as it is; moving the
+  status bars is the fix if it bothers you.
+
+* **The old "ground item price labels" entry was wrong** and is replaced above.
+  Checked in game: the item tooltip is not at the top left at all - hovering an
+  occupied slot draws it left of the backpack (`Rune battleaxe / Value: 41,600 /
+  High alch: 24,960 / GE: 24,960`), and ground-item labels are projected per tile
+  over the item, not into a corner. Ground labels themselves were *not* observed:
+  `GroundItems` is off in the default profile, and turning it on by hand in
+  `9lite-config.json` then dropping a Rune battleaxe drew no label in two
+  screenshots - so whether that plugin paints at all is unverified.
 
 * **The stock RT4 plugins are mostly disabled.** `client/plugins-disabled/` holds
   the nine folders the shell replaces, or that spammed the game view: `KondoKit`

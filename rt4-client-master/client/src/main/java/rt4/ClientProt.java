@@ -195,6 +195,28 @@ public class ClientProt {
 		Protocol.outboundBuffer.p1(Preferences.antiAliasingMode);
 	}
 
+	/**
+	 * Calls since the last idle packet was allowed out. The scene rebuild calls
+	 * {@code ping(true)} at each of its steps - a dozen calls in a few
+	 * milliseconds - and every one of them used to put a PING on the wire and
+	 * flush the shared outbound buffer where it stood. Two things followed: the
+	 * server logged "Skipping packet 93 because already received more than 10"
+	 * for a second or two after every rebuild, and a flush taken in the middle of
+	 * a packet being built sent those half-written bytes out behind the ping's
+	 * id. At most one forced ping per {@link #PING_MIN_CALLS} calls now, and only
+	 * when the buffer is empty, so a ping can neither pile up nor split a packet.
+	 */
+	private static int callsSincePing = 0;
+
+	private static final int PING_MIN_CALLS = 10;
+
+	/** When the last idle packet went out, in ms. The login and scene load call
+	 * {@code ping(true)} from a tight loop, where a call count alone still lets
+	 * several through in one server tick; this caps them in time as well. */
+	private static long lastPingAt = 0L;
+
+	private static final long PING_MIN_MS = 250L;
+
 	@OriginalMember(owner = "client!ah", name = "a", descriptor = "(BZ)V")
 	public static void ping(@OriginalArg(1) boolean force) {
 		client.audioLoop();
@@ -202,18 +224,35 @@ public class ClientProt {
 			return;
 		}
 		Protocol.ticksSinceWrite++;
-		if (Protocol.ticksSinceWrite < 50 && !force) {
+		callsSincePing++;
+		if (!force) {
+			if (Protocol.ticksSinceWrite < 50) {
+				return;
+			}
+		} else if (callsSincePing < PING_MIN_CALLS || MonotonicClock.currentTimeMillis() - lastPingAt < PING_MIN_MS) {
+			return;
+		}
+		if (LoginManager.pingFailed || Protocol.socket == null) {
+			return;
+		}
+		if (Protocol.outboundBuffer.offset != 0) {
+			// Another packet is half written. Leave the idle packet for a later
+			// call - queueing it here is what made the pings arrive in bursts -
+			// and keep the counters so the next call tries again.
 			return;
 		}
 		Protocol.ticksSinceWrite = 0;
-		if (!LoginManager.pingFailed && Protocol.socket != null) {
-			Protocol.outboundBuffer.p1isaac(ClientProt.NO_TIMEOUT);
-			try {
-				Protocol.socket.write(Protocol.outboundBuffer.data, Protocol.outboundBuffer.offset);
-				Protocol.outboundBuffer.offset = 0;
-			} catch (@Pc(53) IOException ex) {
-				LoginManager.pingFailed = true;
-			}
+		callsSincePing = 0;
+		lastPingAt = MonotonicClock.currentTimeMillis();
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println("Ping: " + lastPingAt + (force ? " forced" : " idle"));
+		}
+		Protocol.outboundBuffer.p1isaac(ClientProt.NO_TIMEOUT);
+		try {
+			Protocol.socket.write(Protocol.outboundBuffer.data, Protocol.outboundBuffer.offset);
+			Protocol.outboundBuffer.offset = 0;
+		} catch (@Pc(53) IOException ex) {
+			LoginManager.pingFailed = true;
 		}
 		client.audioLoop();
 	}

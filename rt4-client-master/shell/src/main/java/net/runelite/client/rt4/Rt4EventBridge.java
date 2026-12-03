@@ -52,6 +52,12 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private boolean inventoryProbed;
 	private int inventoryProbeTicks;
 	private String lastHover = "";
+	/** Last pointer position the client reported, for the same probe. */
+	private String lastPointer = "";
+	/** Last absolute inventory origin the hit-test reported, for the same probe. */
+	private String lastInvOrigin = "";
+	/** Last drawn inventory origin reported, for the same probe. */
+	private String lastInvDraw = "";
 
 	/**
 	 * {@code -D9lite.debugInv=true} also logs every change of the hovered inventory
@@ -63,6 +69,43 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private void probeInventoryHover() {
 		if (!Boolean.getBoolean("9lite.debugInv")) {
 			return;
+		}
+		// The pointer position in the client's own space. The shell's canvas is
+		// smaller than its window, so a test that aims at a slot from window pixels
+		// has to convert through this first. Printed on change so a sweep maps the
+		// two spaces directly.
+		// ...and the interface hit-test's own pointer, which is where a click on a
+		// side-panel tab has to land. If the two disagree, clicks on interfaces go
+		// to the wrong place while world clicks stay correct, which is exactly the
+		// symptom the dead tab strip showed.
+		final String pointer = rt4.Mouse.lastMouseX + "," + rt4.Mouse.lastMouseY
+			+ " interface " + rt4.ScriptRunner.interfaceMouseX + "," + rt4.ScriptRunner.interfaceMouseY;
+		if (!pointer.equals(lastPointer)) {
+			lastPointer = pointer;
+			System.out.println("Mouse: " + pointer);
+		}
+		// The hit-test in Cs1ScriptRunner records the inventory component's
+		// absolute draw origin every tick the pointer is inside its box, whether or
+		// not a slot is filled. That is the number the slot rectangles need, and it
+		// does not depend on hovering an item.
+		final String origin = rt4.MiniMenu.inventoryComponentX + "," + rt4.MiniMenu.inventoryComponentY;
+		if (!origin.equals(lastInvOrigin)) {
+			lastInvOrigin = origin;
+			System.out.println("Inv: origin " + origin + " at mouse " + rt4.Mouse.lastMouseX + ","
+				+ rt4.Mouse.lastMouseY);
+		}
+		// The drawn origin InventoryBounds prefers: what the layout pass recorded for
+		// the component this frame, if it has been drawn at all.
+		final rt4.Component bag = rt4.InventoryBounds.fixedInventory();
+		if (bag != null) {
+			final java.awt.Point drawn = rt4.InventoryBounds.drawOrigin(bag);
+			final String draw = drawn == null ? "none" : drawn.x + "," + drawn.y;
+			if (!draw.equals(lastInvDraw)) {
+				lastInvDraw = draw;
+				System.out.println("Inv: drawOrigin " + draw + " valid " + bag.liteDrawValid + " component at "
+					+ bag.x + "," + bag.y + " slot0 " + rt4.InventoryBounds.absoluteSlotBounds(bag,
+						rt4.InventoryBounds.INVENTORY_INTERFACE, 0));
+			}
 		}
 		final rt4.Component hovered = rt4.InterfaceList.mouseOverInventoryInterface;
 		if (hovered == null) {

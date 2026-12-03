@@ -56,12 +56,19 @@ import net.runelite.client.config.DynamicRange;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.config.ModifierlessKeybind;
 import net.runelite.client.config.Range;
+import net.runelite.client.config.ResettableConfig;
 import net.runelite.client.config.RuneLiteConfig;
 
 public final class LiteConfigPanel extends PluginPanel {
 	/** The size of a colour item's swatch, in pixels. */
 	private static final int SWATCH_WIDTH = 44;
 	private static final int SWATCH_HEIGHT = 14;
+
+	private final ConfigManager configManager;
+	private final Class<? extends Config> configClass;
+	private final String titleText;
+	/** Holds the rows, so the reset button can rebuild them in place. */
+	private final JPanel body = new JPanel(new BorderLayout());
 
 	public LiteConfigPanel(ConfigManager configManager) {
 		this(configManager, RuneLiteConfig.class, "Configuration");
@@ -80,7 +87,69 @@ public final class LiteConfigPanel extends PluginPanel {
 	public LiteConfigPanel(ConfigManager configManager, Class<? extends Config> configClass, String titleText,
 		boolean wrap) {
 		super(wrap);
+		this.configManager = configManager;
+		this.configClass = configClass;
+		this.titleText = titleText;
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
+		setLayout(new BorderLayout());
+		body.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		add(body, BorderLayout.CENTER);
+		rebuild();
+	}
+
+	/**
+	 * Rebuilds the rows from the values in the store. Everything is read again,
+	 * so this is also how the panel follows a reset to defaults: the controls
+	 * come back showing what the config interface's own defaults say.
+	 */
+	private void rebuild() {
+		body.removeAll();
+		body.add(new NaturalHeightPanel(buildRows()), BorderLayout.CENTER);
+		body.revalidate();
+		body.repaint();
+		// The panel sits in a card that sizes itself to its content, so the height
+		// change has to be passed up or the sidebar keeps the old scroll range.
+		Component parent = getParent();
+		if (parent != null) {
+			parent.revalidate();
+			parent.repaint();
+		}
+	}
+
+	/**
+	 * Puts every option of this config back to its default by forgetting the
+	 * stored values of the group, which is what a fresh install has. RuneLite
+	 * has no per-panel reset; a config opts in by implementing ResettableConfig.
+	 */
+	private void resetToDefaults() {
+		String group = groupOf(configClass);
+		for (Method method : configClass.getMethods()) {
+			ConfigItem item = method.getAnnotation(ConfigItem.class);
+			if (item != null) {
+				configManager.unsetConfiguration(group, item.keyName());
+			}
+		}
+		System.out.println("Config: " + group + " reset to its defaults");
+		rebuild();
+	}
+
+	private JPanel resetRow() {
+		JButton reset = new JButton("Reset to defaults");
+		reset.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		reset.setForeground(Color.WHITE);
+		reset.setFocusPainted(false);
+		reset.setFont(FontManager.getRunescapeSmallFont());
+		reset.setToolTipText("<html>Put every option in this panel back to its default."
+			+ "<br>The GPU defaults are set for a mid-range PC.</html>");
+		reset.addActionListener(event -> resetToDefaults());
+
+		JPanel row = new JPanel(new BorderLayout());
+		row.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		row.add(reset, BorderLayout.CENTER);
+		return row;
+	}
+
+	private JPanel buildRows() {
 
 		// The rows keep their natural height whatever height the host gives this
 		// panel: a DynamicGridLayout on the panel itself stretches its rows over
@@ -94,6 +163,9 @@ public final class LiteConfigPanel extends PluginPanel {
 		title.setForeground(Color.WHITE);
 		title.setFont(FontManager.getRunescapeBoldFont());
 		rows.add(title);
+		if (ResettableConfig.class.isAssignableFrom(configClass)) {
+			rows.add(resetRow());
+		}
 
 		Config config = configManager.getConfig(configClass);
 		String group = groupOf(configClass);
@@ -143,8 +215,7 @@ public final class LiteConfigPanel extends PluginPanel {
 			rows.add(block.component);
 		}
 
-		setLayout(new BorderLayout());
-		add(new NaturalHeightPanel(rows), BorderLayout.CENTER);
+		return rows;
 	}
 
 	/** One row or section, ordered among the others the way RuneLite orders them. */

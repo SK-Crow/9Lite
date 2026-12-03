@@ -99,6 +99,9 @@ final class GroundItemsOverlay
 	private static final int LIGHT_ANIMATION_ID = 3101;
 	private static final long animationStart = System.currentTimeMillis();
 
+	/** Throttles the -D9lite.debugGround label line to one a second. */
+	private static long lastLabelLog;
+
 	GroundItemsOverlay(GroundItemsPlugin plugin, GroundItemsConfig config)
 	{
 		this.plugin = plugin;
@@ -242,6 +245,15 @@ final class GroundItemsOverlay
 			final int stringWidth = graphics.textWidth(itemString);
 			final int textX = textPoint[0] - stringWidth / 2;
 			final int textY = textPoint[1] - (STRING_GAP * offset);
+
+			if (Boolean.getBoolean("9lite.debugGround") && System.currentTimeMillis() - lastLabelLog > 1000L)
+			{
+				lastLabelLog = System.currentTimeMillis();
+				System.out.println("GroundItems: label \"" + itemString + "\" tile " + item.getSceneX() + ","
+					+ item.getSceneY() + " project " + textPoint[0] + "," + textPoint[1]
+					+ " draw " + textX + "," + textY + " colour " + Integer.toHexString(color.getRGB())
+					+ " width " + stringWidth + " dontShowOverlay " + dontShowOverlay);
+			}
 
 			if (plugin.isHotKeyPressed())
 			{

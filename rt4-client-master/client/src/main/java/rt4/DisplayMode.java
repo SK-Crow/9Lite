@@ -117,6 +117,13 @@ public final class DisplayMode {
 
 	@OriginalMember(owner = "client!pm", name = "a", descriptor = "(ZIZIZII)V")
 	public static void setWindowMode(@OriginalArg(0) boolean replaceCanvas, @OriginalArg(1) int newMode, @OriginalArg(2) boolean useHD, @OriginalArg(3) int currentMode, @OriginalArg(5) int width, @OriginalArg(6) int height) {
+		// 9Lite: an HD start that reports success and is then reverted to SD comes
+		// through here as newMode 0 while the renderer is live. The caller is the only
+		// thing that can explain it, so name it when asked to.
+		if (Boolean.getBoolean("9lite.debugGraphics") && newMode == 0 && currentMode > 0 && GlRenderer.enabled) {
+			System.out.println("Canvas: HD revert to SD requested");
+			new Exception("HD revert").printStackTrace(System.out);
+		}
 		if (useHD) {
 			GlRenderer.quit();
 		}
@@ -229,6 +236,14 @@ public final class DisplayMode {
 		/**
 		 * newMode 0 is no mode, so this would be a reset of the canvas and glrenderer
 		 */
+		if (newMode == 0 && currentMode > 0) {
+			// 9Lite: the mode is stored along with the mode that is applied, in both
+			// directions - see the matching write in the HD start below.
+			if (Preferences.windowMode != 0) {
+				Preferences.windowMode = 0;
+				Preferences.write(GameShell.signLink);
+			}
+		}
 		if (newMode == 0 && currentMode > 0 && GlRenderer.enabled) {
 			// Only a renderer that is actually running has a context to tear down.
 			// Resizable SD reports mode 2 through getWindowMode(), so this branch
@@ -240,6 +255,17 @@ public final class DisplayMode {
 		 *  This Code block starts on mode 1=HD,2=HDResize,3=Fullscreen. It also Starts the GLrenderer.
 		 */
 		if (useHD && newMode > 0) {
+			// 9Lite: the mode the client actually entered has to be the mode it has
+			// stored. The login screen's display confirmation compares the saved mode
+			// with the one in effect; when an HD start came from the GPU plugin or the
+			// HD button rather than from that screen's own setter, the saved value was
+			// still 0 (SD) and the confirmation kept re-showing "The change of detail
+			// mode has been cancelled" - a modal that came back every frame and took
+			// the login screen with it.
+			if (Preferences.windowMode != newMode) {
+				Preferences.windowMode = newMode;
+				Preferences.write(GameShell.signLink);
+			}
 			GameShell.canvas.setIgnoreRepaint(true);
 			if (!start_GLRenderer) {
 				SceneGraph.clear();

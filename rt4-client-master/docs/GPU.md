@@ -14,17 +14,39 @@ context is created; the rest are read every frame or when the scene next loads.
 | Setting | Key | Default | Applies |
 |---|---|---|---|
 | Anti-aliasing | `msaaSamples` | `MSAA_4` | Next graphics start |
-| Anisotropic filtering | `anisotropicFiltering` | `DISABLED` | Next graphics start |
+| Anisotropic filtering | `anisotropicFiltering` | `X4` | Next graphics start |
 | FPS limit | `fpsLimit` | `0` | Immediately |
 | VSync | `vsync` | `false` | Immediately |
 | Resizable SD | `resizableSd` | `false` | Immediately, logged in |
-| Draw distance | `drawDistance` | `74` | Immediately (HD) |
-| Scene size (chunks) | `sceneChunks` | `13` | Next login |
+| Draw distance | `drawDistance` | `96` | Immediately (HD) |
+| Scene size (chunks) | `sceneChunks` | `17` | Next login |
 | Extended draw distance | `extendedScene` | `true` | Next scene load |
 | Remove fog | `removeFog` | `true` | Immediately |
 | Walk to far tiles | `walkToFarTiles` | `true` | Immediately |
 | Show GPU stats | `showStats` | `false` | Immediately |
 | Stats corner | `statsCorner` | `TOP_RIGHT` | Immediately |
+
+## Defaults and "Reset to defaults"
+
+The defaults are chosen for a **mid-range PC** - a modern discrete card or a
+recent integrated GPU, roughly a GTX 1650 / RX 6400 class and up: MSAA x4, x4
+anisotropic filtering, the monitor's refresh rate with vsync off, a 17-chunk
+(136 x 136 tile) scene with the 96-tile draw distance that covers it, fog removed
+and far-tile walking on. They are the interface defaults, so a fresh install and
+a reset give the same values.
+
+The GPU panel has a **Reset to defaults** button under its title (the
+`ResettableConfig` marker in the config package is what adds it; no other panel
+has one). It forgets every stored `graphics` key, so the defaults above are back
+in charge, re-runs the plugin's settings with each change, and rebuilds the rows
+so the panel shows the values immediately. Two things to expect:
+
+* **Scene size waits for the next login**, as any change to it does; until then
+the live scene keeps its size, and the draw distance in effect is the one that
+fits that scene.
+* The two context settings (anti-aliasing, anisotropic filtering) are read when
+the graphics context starts, so the reset applies them at the next graphics
+start; the panel shows the new choice straight away.
 
 ## The options
 
@@ -34,12 +56,27 @@ offers; a context that will not create at the asked size steps down 16 -> 8 -> 4
 2 -> none rather than dropping straight to no multisampling, and the granted count
 is logged once: `MSAA: requested 8x, using 4x`.
 
+The plugin owns this setting while it is on. The game's own Graphics Options screen
+(HD only) shows it instead of choosing it: that row mirrors what the plugin applied,
+and picking another value in it logs
+`Graphics: the game's Anti-aliasing option asked for 8x, but the GPU plugin owns MSAA
+(4x) - change it in the GPU settings` and changes nothing. The precedence is not
+cosmetic. The game's screen pushes its own copy of the value back through a client
+script every time it is built, so with two owners it could overwrite the plugin's
+choice at exactly the moment a new HD context was created - which is what stopped HD
+from staying on; the log is in `docs/PROGRESS.md` step 190. Turn the plugin off and
+the game's own option sets the sample count again.
+
 **Anisotropic filtering** is a dropdown for the same reason (Disabled, x2, x4, x8,
 x16); an old integer value in the config file is refused and falls back to Disabled.
 It is clamped to the driver's maximum, which is logged at startup.
 
 **FPS limit**: `0` follows the monitor's refresh rate, `-1` is uncapped, anything
-else is a target frame rate. **VSync** is the display's own sync, applied from the
+else is a target frame rate. On Wayland the rate is read from `xrandr` rather than
+from AWT, which answers 60 Hz for every XWayland screen whatever the panel is doing
+(`rt4.MonitorRate`); the start-up line names the source it used, `monitor 144 Hz
+(xrandr)` or `monitor 60 Hz (awt)`, and falls back to 60 only when neither can
+answer, as on Xvfb. **VSync** is the display's own sync, applied from the
 next frame on the client thread rather than from the settings panel.
 
 **Draw distance** is the renderer's far plane in tiles, one tile per step, from 25 up

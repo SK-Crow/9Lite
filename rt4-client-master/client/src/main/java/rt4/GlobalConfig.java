@@ -245,6 +245,12 @@ public class GlobalConfig {
 	// Requested MSAA sample count for HD mode: 0 (off), 2, 4, 8 or 16.
 	// GlRenderer clamps this to what the driver grants and falls back to no MSAA.
 	public static int MSAA_SAMPLES = 4;
+	// 9Lite: true once the GPU plugin has applied its own anti-aliasing setting.
+	// The plugin owns the sample count from then on (it is the setting the GL
+	// context is created with, and it has its own config file), and the game's
+	// own Anti-aliasing option mirrors it instead of overwriting it. See the
+	// opcode 6016 branch in ScriptRunner for what the lack of an owner caused.
+	public static boolean MSAA_PLUGIN_OWNED = false;
 	//endregion
 
 	//region Frame pacing (Phase 2)

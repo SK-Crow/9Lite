@@ -57,7 +57,15 @@ public final class ChangeLocRequest extends Node {
 				if (request.setLoops > 0) {
 					request.setLoops--;
 				}
-				if (request.setLoops == 0 && request.x >= 1 && request.y >= 1 && request.x <= 102 && request.y <= 102 && (request.newId < 0 || isLocModelReady(request.newId, request.newShape))) {
+				// Bounded by the scene, not by the original 104 tiles: a scenery change
+			// (a door, a chopped tree, a lit fire) outside that window was silently
+			// never applied, and the extended scene draws 32 tiles further out on
+			// every side.
+							if (request.setLoops == 0 && request.x >= 1 && request.y >= 1 && request.x <= SceneGraph.SIZE - 2 && request.y <= SceneGraph.SIZE - 2 && (request.newId < 0 || isLocModelReady(request.newId, request.newShape))) {
+					if (Boolean.getBoolean("9lite.debugLoc")) {
+						System.out.println("Loc: applying new id " + request.newId + " at " + request.x + "," + request.y
+							+ " level " + request.level + " layer " + request.layer + " hd " + GlRenderer.enabled);
+					}
 					SceneGraph.addLocModel(request.newId, request.x, request.level, request.newAngle, request.y, request.newShape, request.layer);
 					request.setLoops = -1;
 					if (request.originalId == request.newId && request.originalId == -1) {
@@ -67,6 +75,10 @@ public final class ChangeLocRequest extends Node {
 					}
 				}
 			} else if (request.originalId < 0 || isLocModelReady(request.originalId, request.originalShape)) {
+				if (Boolean.getBoolean("9lite.debugLoc")) {
+					System.out.println("Loc: REVERTING to original id " + request.originalId + " at " + request.x + ","
+						+ request.y + " layer " + request.layer + " (resetLoops ran out, hd " + GlRenderer.enabled + ")");
+				}
 				SceneGraph.addLocModel(request.originalId, request.x, request.level, request.originalAngle, request.y, request.originalShape, request.layer);
 				request.unlink();
 			}
@@ -96,6 +108,12 @@ public final class ChangeLocRequest extends Node {
 		loc.resetLoops = resetLoops;
 		loc.newId = newId;
 		loc.newAngle = newAngle;
+		if (Boolean.getBoolean("9lite.debugLoc")) {
+			System.out.println("Loc: queued level " + level + " x " + x + " y " + y + " layer " + layer
+				+ " id " + loc.originalId + " shape " + loc.originalShape + " angle " + loc.originalAngle
+				+ " -> id " + newId + " shape " + newShape + " angle " + newAngle
+				+ " setLoops " + setLoops + " resetLoops " + resetLoops);
+		}
 	}
 
 	@OriginalMember(owner = "client!sf", name = "a", descriptor = "(ILclient!cd;)V")
