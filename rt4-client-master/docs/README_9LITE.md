@@ -186,7 +186,11 @@ recoverable, so it normally prints one `Js5: group N would not unpack` line and
 carries on with an empty file for that region. `-D9lite.debugClick=true` prints
 what each click resolves to - pointer position, the menu it built, and the chosen
 entry's action and component id - and any component click the client sends to the
-server. A click that lands on nothing shows as `menuSize 1 ... op=Cancel`.
+server. A click that lands on nothing shows as `menuSize 1 ... op=Cancel`. The same
+flag prints `Hover: <interface>/<child> type <t> at <x>,<y> <w>x<h> clipped ... active`,
+once per component, for whatever the pointer is over: that is how a component can be
+named and located without guessing coordinates (a working button is `type 5`, while a
+container is `type 0`).
 `-D9lite.debugGround=true` reports the ground-items plugin's lifecycle (start, painter
 registered, shut down), its collected item count whenever that count changes, the
 first item's tile in the same line, and - at most once a second - every label it
@@ -491,6 +495,16 @@ display:
   `...-hd-resize-1569x900.png`). Still unverified on real hardware: in-world FPS, the HD
   tooltip smear, F11 fullscreen and switching HD/SD from the in-game menu - all need input
   at the desktop, which headless runs avoid.
+* **In world on the real GPU (step 304).** Logged in by hand-driven input on the desktop
+  (`lite1litel` against the local server) and read the graphics readout: **96-102 fps** at
+  1169x760 and 1200x760, HD, MSAA 4x of 4x, anisotropy 4x of 16x, 144 Hz cap, vsync off, in
+  the tutorial hut; the status bars draw over the 3D view. Two findings: **F11 changes
+  nothing** (no mode change, no log line, even with the canvas focused) and **Ctrl+F11 does
+  not visibly toggle the sidebar**, so hotkeys do not act on the real display either; and the
+  **GPU stats readout has no legible corner in resizable HD** - top right is under the
+  minimap, top left is under the hitpoints block, bottom left is over the chatbox
+  (`docs/screenshots/phase5-stats-corner-overlap.png`), while its setting's description claims
+  top right is clear in both layouts. Switching HD/SD from the in-game menu was not tested.
 * **No plugin discovery.** `LitePluginManager` is still a hardcoded registry of
   the plugins this tree ships; dropping a jar into `~/.9lite` does not load it.
   The overlay layer exists (`plugins/overlay/OverlayLayer`, drawn from

@@ -55,6 +55,7 @@ import rt4.FogManager;
 import rt4.GameShell;
 import rt4.GlRenderer;
 import rt4.GlobalConfig;
+import rt4.MiniMap;
 import rt4.Preferences;
 import rt4.SceneGraph;
 
@@ -71,6 +72,8 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 	private static final int PANEL_PADDING = 5;
 	/** Height of the game's bottom tab strip, which is drawn over the viewport. */
 	private static final int TAB_STRIP_HEIGHT = 60;
+	/** How old the minimap's recorded rectangle may be; the client writes it every frame it draws. */
+	private static final long MINIMAP_FRESH_MS = 250L;
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
@@ -217,8 +220,10 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 		// No corner is free in every gameframe, so the corner is a setting: the fixed
 		// frame keeps its hitpoints block in the top left and stops the 3D view above
 		// the chatbox, and the resizable modes put the minimap inside the view at the
-		// top right. Bottom left is anchored above the tab strip, the same way the
-		// combat level panel is, because the client draws the strip over the viewport.
+		// top right. The overlay layer cannot drag a box, so top right steps left of
+		// the minimap when the two would overlap. Bottom left is anchored above the
+		// tab strip, the same way the combat level panel is, because the client draws
+		// the strip over the viewport.
 		final StatsCorner corner = configManager.getConfig(GraphicsConfig.class).statsCorner();
 		// The drawable area, not just the reported viewport: while a resizable
 		// gameframe is still the width it was built at, the viewport can be wider than
@@ -245,9 +250,23 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 		final int right = areaRight - PANEL_MARGIN - width;
 		final int top = areaTop + PANEL_MARGIN;
 		final int bottom = areaBottom - TAB_STRIP_HEIGHT - PANEL_MARGIN - height;
-		final int x = corner == StatsCorner.TOP_RIGHT ? right : left;
-		final int y = corner == StatsCorner.TOP_RIGHT || corner == StatsCorner.TOP_LEFT ? top : bottom;
-		reportAnchor(areaLeft, areaTop, areaRight, areaBottom, x, y, clipped);
+		int x = left;
+		int y = corner == StatsCorner.TOP_LEFT ? top : bottom;
+		boolean leftOfMinimap = false;
+		if (corner == StatsCorner.TOP_RIGHT) {
+			x = right;
+			y = top;
+			// A resizable gameframe draws the minimap inside the view at the top right,
+			// over this box (step 304). Step left of it instead of under it, but only
+			// when that leaves the box inside the view: in a window too narrow for both,
+			// the plain corner is still the least bad place.
+			final int stepped = MiniMap.liteX - PANEL_MARGIN - width;
+			if (overlapsMinimap(x, y, width, height) && stepped >= left) {
+				x = stepped;
+				leftOfMinimap = true;
+			}
+		}
+		reportAnchor(areaLeft, areaTop, areaRight, areaBottom, x, y, clipped, leftOfMinimap);
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
@@ -267,15 +286,36 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 	 * only up to the clip, and that is why the box sits left of where the viewport
 	 * says it should.
 	 */
-	private void reportAnchor(int areaLeft, int areaTop, int areaRight, int areaBottom, int x, int y, boolean clipped) {
-		final int[] anchor = {areaLeft, areaTop, areaRight, areaBottom, x, y, clipped ? 1 : 0};
+	private void reportAnchor(int areaLeft, int areaTop, int areaRight, int areaBottom, int x, int y,
+		boolean clipped, boolean leftOfMinimap) {
+		final int[] anchor = {areaLeft, areaTop, areaRight, areaBottom, x, y, clipped ? 1 : 0, leftOfMinimap ? 1 : 0};
 		if (java.util.Arrays.equals(anchor, lastAnchor)) {
 			return;
 		}
 		lastAnchor = anchor;
 		System.out.println("GPU: stats box at " + x + "," + y + " in " + (areaRight - areaLeft) + "x"
 			+ (areaBottom - areaTop) + " of viewport " + Camera.viewportX + "," + Camera.viewportY + " "
-			+ Camera.viewportWidth + "x" + Camera.viewportHeight + (clipped ? " (clipped to the drawable area)" : ""));
+			+ Camera.viewportWidth + "x" + Camera.viewportHeight + (clipped ? " (clipped to the drawable area)" : "")
+			+ (leftOfMinimap ? " (left of the minimap at " + MiniMap.liteX + "," + MiniMap.liteY
+				+ " " + MiniMap.liteWidth + "x" + MiniMap.liteHeight + ")" : ""));
+	}
+
+	/**
+	 * Whether the box would sit on the minimap. The rectangle is the one the client
+	 * recorded when it last drew the map, and it is only trusted while it is fresh,
+	 * so a layout with no minimap - the login screen, or a frame that has not drawn
+	 * one yet - is left alone. The map's bounding square is used rather than its
+	 * circle: that misses the four corners of the square but never the map itself.
+	 */
+	private static boolean overlapsMinimap(int x, int y, int width, int height) {
+		if (MiniMap.liteWidth <= 0 || MiniMap.liteHeight <= 0
+			|| System.currentTimeMillis() - MiniMap.liteDrawnAt > MINIMAP_FRESH_MS) {
+			return false;
+		}
+		return x < MiniMap.liteX + MiniMap.liteWidth + PANEL_MARGIN
+			&& x + width > MiniMap.liteX - PANEL_MARGIN
+			&& y < MiniMap.liteY + MiniMap.liteHeight + PANEL_MARGIN
+			&& y + height > MiniMap.liteY - PANEL_MARGIN;
 	}
 
 	/**

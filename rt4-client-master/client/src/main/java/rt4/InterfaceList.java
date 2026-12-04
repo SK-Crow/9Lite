@@ -7,6 +7,8 @@ import org.openrs2.deob.annotation.Pc;
 import java.awt.*;
 
 public class InterfaceList {
+	/** Last component printed by the hover half of -D9lite.debugClick, so it logs once per component. */
+	static String lastHoverDebug;
 	@OriginalMember(owner = "client!p", name = "c", descriptor = "Lclient!ih;")
 	public static final LinkedList lowPriorityRequests = new LinkedList();
 	@OriginalMember(owner = "client!ch", name = "y", descriptor = "[Z")
@@ -658,6 +660,16 @@ public class InterfaceList {
 					top = absY > clipTop ? absY : clipTop;
 					right = compRight < clipRight ? compRight : clipRight;
 					bottom = compBottom < clipBottom ? compBottom : clipBottom;
+				}
+				if (Boolean.getBoolean("9lite.debugClick") && Mouse.lastMouseX >= left && Mouse.lastMouseY >= top && Mouse.lastMouseX < right && Mouse.lastMouseY < bottom) {
+					// The hover half of -D9lite.debugClick: which component is under the
+					// pointer, as interface/child and where the client thinks it is. Printed
+					// once per component rather than every frame.
+					@Pc(-1) String hover = "Hover: " + (component.id >> 16) + "/" + (component.id & 0xffff) + " type " + component.type + " at " + absX + "," + absY + " " + component.width + "x" + component.height + " clipped " + left + "," + top + " " + (right - left) + "x" + (bottom - top) + (component.if3 ? " active" : "");
+					if (!hover.equals(lastHoverDebug)) {
+						lastHoverDebug = hover;
+						System.out.println(hover);
+					}
 				}
 				if (component == Cs1ScriptRunner.draggedComponent) {
 					dragSourceFound = true;

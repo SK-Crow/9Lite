@@ -134,7 +134,7 @@ public interface GraphicsConfig extends Config, DynamicRange, ResettableConfig {
 		return false;
 	}
 
-	@ConfigItem(keyName = "statsCorner", name = "Stats corner", description = "Which corner the readout sits in. Top right is clear in both gameframe layouts; top left shares the fixed frame's hitpoints block, and bottom left shares the resizable frame's chatbox.", position = 11)
+	@ConfigItem(keyName = "statsCorner", name = "Stats corner", description = "Which corner the readout sits in. Top right steps left of the minimap when the gameframe draws the map over that part of the view, and stays in the corner only when there is no room for the step; top left shares the fixed frame's hitpoints block, and bottom left sits over the resizable frame's chatbox.", position = 11)
 	default StatsCorner statsCorner() {
 		return StatsCorner.TOP_RIGHT;
 	}

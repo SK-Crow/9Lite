@@ -79,6 +79,13 @@ test character, `::quest sword` reported The Knight's Sword index 22 stage 0,
    Island (server log `[Player] Litetest01 initialising...`, title bar
    `2009Lite - Litetest01`). Recipe with screen coordinates in `RUNNING.md`.
 
+   **Correction (step 304).** The field is not editable *when it already holds a name*, which is
+   what step 202 tested. On a fresh data directory it is **empty and accepts typed text**: with
+   plugins off (so the stock `RememberMyLogin` store is not read) the username box started blank,
+   `xdotool type lite1litel` filled it, the password box took `testpass1`, and **Log In** worked
+   against the local server (`[Player] Lite1litel initialising...`). So a headless/GPU session can
+   log in without the Create Account flow; only a *prefilled* name locks the field.
+
 7. **Where does the fixed inventory get its slot geometry?** — Resolved (step
    172), and both plugins it was said to block already exist: `inventorytags` and
    `itemstats` are implemented and registered in `LitePluginManager`, and Inventory

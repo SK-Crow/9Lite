@@ -117,10 +117,18 @@ Fog on  vsync off  cap monitor
 ```
 
 Granted values are the point: the panel cannot know what the driver accepted, or
-that the cache clamped the scene. Top right is clear in the fixed gameframe; in a
-resizable gameframe the client's own minimap and orbs are drawn over the top right
-of the game view and cover it, and every other corner is taken by the stat block, the
-chatbox or the tab strip - hence a setting rather than automatic placement.
+that the cache clamped the scene. Top right keeps clear of the minimap: a resizable
+gameframe draws the client's own minimap inside the top right of the game view, so
+the box steps left of the map instead of going under it. The map's rectangle is the
+one the client recorded when it last drew it (`MiniMap.lite*`), trusted only while
+it is fresh (250 ms), so a frame with no map yet - the login screen - keeps the
+plain corner. The step is bounded by the layout: in a window too narrow for the box
+and the map side by side it stays in the corner. Top left and bottom left are
+settings because the fixed frame's hitpoints block and the resizable frame's
+chatbox occupy them - the box does not dodge those. Measured in resizable HD at
+1200x760: `stats box at 944,8` before the map had drawn, then `stats box at 785,8`
+`(left of the minimap at 1010,5 152x152)`, and the readout is legible beside the map
+(`docs/screenshots/phase5-stats-corner-clear-of-minimap.png`).
 
 The readout anchors to the smaller of the reported viewport and the raster's live
 clip (`OverlayGraphics.getClip()`), so it is never drawn into pixels the raster

@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 358 |
-| mentioned by a step | 126 |
-| not mentioned anywhere | 232 |
+| screenshots on disk | 369 |
+| mentioned by a step | 132 |
+| not mentioned anywhere | 237 |
 
 ## Screenshots for step 11
 
@@ -360,6 +360,23 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `phase5-hd-resize-1569x900.png`
 * `phase5-hd-start-rtx4090.png`
 
+## Screenshots for step 304
+
+* `phase5-ingame-hd-fps.png`
+
+## Screenshots for step 305
+
+* `phase5-stats-corner-clear-of-minimap.png`
+
+## Screenshots for step 306
+
+* `phase5-ingame-graphics-options.png`
+* `phase5-ingame-sd-after-panel-switch.png`
+
+## Screenshots for step 307
+
+* `phase5-tab-strip-no-components.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -371,6 +388,7 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `phase4_sidebar_resized2.png`
 * `phase4b_camera_settings.png`
 * `phase4b_plugin_list.png`
+* `phase5-stats-corner-overlap.png`
 * `sd_gameplay.png`
 
 ## Not mentioned by any doc
@@ -522,6 +540,11 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `phase4_zoom_in.png`
 * `phase4_zoom_out.png`
 * `phase5-config-panel-hidden-controls.png`
+* `phase5-login-display-hd.png`
+* `phase5-login-display-keep-prompt.png`
+* `phase5-login-display-sd.png`
+* `phase5-login-graphics-options-hd.png`
+* `phase5-login-graphics-options-sd.png`
 * `phase5-walk-after-click.png`
 * `phase5_camera_drag_1_before.png`
 * `phase5_camera_drag_2_after.png`

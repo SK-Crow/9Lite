@@ -16897,3 +16897,351 @@ the Graphics plugin's own default, applied before GL init, not the `config.json`
 In-world FPS and frame pacing, the HD tooltip smear, F11 fullscreen, and switching HD/SD from
 the in-game menu. All four need input at the desktop (a login, a click, a keystroke), which
 this step deliberately did not send. They are the next GPU session's work.
+
+
+## Step 304: logged in and measured in world on the RTX 4090
+
+Step 303 could only measure HD start and resize, because everything else needs a click or a
+keystroke on the desktop. The owner opened the desktop for input, so this step drove the login
+and measured what is behind it.
+
+### Logging in without the stock plugins
+
+With `loadPlugins = false` the stock `RememberMyLogin` store is not read, so a fresh data
+directory shows an **empty** username box - and an empty username box is editable (the
+"not editable" finding in `QUESTIONS.md` #6 was with a *prefilled* name). Typed
+`lite1litel` / `testpass1` with `xdotool`, clicked **Log In**, and the local server answered
+`[Player] Lite1litel initialising...`. Click coordinates at 1200x760, window-relative:
+Log In `573,308`, username `600,405`, password `600,468`, submit `569,507`.
+
+### Measured in world
+
+* **FPS 96**, then **102** after the first tutorial dialog, at 1169x760 and 1200x760 in HD,
+  from the Graphics plugin's own readout: `HD  MSAA 4x of 4x  aniso 4x of 16x`,
+  `cap monitor` (144 Hz), vsync off. Screenshot: `docs/screenshots/phase5-ingame-hd-fps.png`.
+* Overlays draw in world: the status bar shows `Hitpoints 10/10`, `Prayer 1/1`,
+  `Run energy 100%` over the 3D view.
+* **F11 does nothing.** With the canvas focused (a click into the view registered - it advanced
+  the tutorial), `xdotool key F11` produced no mode change, no `Canvas: mode` line and no
+  fullscreen log entry. `Keyboard.CODE_MAP` does map `VK_F11`, so the key reaches the client's
+  input table; nothing acts on it. **Ctrl+F11** likewise produced no visible sidebar toggle.
+  Hotkeys therefore do not work on a real display either, which extends step 131's Xvfb result.
+* **The GPU stats readout has no legible corner in resizable HD.** At `TOP_RIGHT` the box is
+  reported at `944,8 in 1169x760` and the minimap covers it; at `BOTTOM_LEFT` it is reported at
+  `8,634 in 1200x760` and the chatbox/tutorial text covers it (both screenshots above). The
+  `Stats corner` option's description says "Top right is clear in both gameframe layouts",
+  which this shows is wrong for the resizable HD layout: there the minimap is inside the view.
+  The `StatsCorner` javadoc already said so, so it is the option text that needs correcting, or
+  the anchor needs to sit left of the minimap.
+
+### Not measured
+
+Switching HD/SD from the in-game menu: the tab strip was not located in the resizable HD
+layout within this session (clicks into the right-hand strip hit the game view), so the mode
+switch path is still unverified on hardware. The tooltip smear is moot: step 272 showed it is
+SD-only and HD wipes the frame.
+
+### Session notes
+
+The local server was started from `2009scape-master/builddir/server.jar` with
+`tools/testworld.conf` (listening on 43595) and kept the character across three client
+restarts; the client was closed by PID and the server stopped afterwards. Audio stayed on the
+null device throughout, and nothing was written to the real profile
+(`-DclientHomeOverride=build/9lite-gpu2/home`).
+
+## Step 305: the readout steps left of the minimap (2026-12-04)
+
+Step 304 left the readout unreadable in resizable HD - the box at `944,8 in 1169x760` sat
+under the minimap - and the `Stats corner` text wrongly claimed the top right was clear.
+Both are fixed.
+
+* **The anchor dodges the map.** `GraphicsPlugin.paint` still picks the corner, then, for
+  top right only, tests the box against the client's own minimap rectangle. When the map
+  would cover it, the box moves to `MiniMap.liteX - PANEL_MARGIN - width` (a step of one box
+  plus the margin, not a guess), and only stays in the plain corner when that lands left of
+  the view. `MiniMap.liteX/liteY/liteWidth/liteHeight/liteDrawnAt` are the rectangle the
+  client writes each time it draws the map; they are trusted for `MINIMAP_FRESH_MS = 250` ms
+  so a frame with no map yet - the login screen - gets the plain corner rather than a stale
+  rectangle. The compass square is used, not the circle, so the step never under-cuts it.
+  The anchor log names the step: `(left of the minimap at <x>,<y> <w>x<h>)`.
+* **The text now says what it does.** `GraphicsConfig.statsCorner` reads "Top right steps
+  left of the minimap when the gameframe draws the map over that part of the view, and stays
+  in the corner only when there is no room for the step", and the `StatsCorner` javadoc and
+  `docs/GPU.md` say the same. The old "clear in the fixed frame" claim is gone: the fixed
+  frame was not re-measured this session (below), and `MiniMap.render` records the rectangle
+  in SD as well as HD, so a fixed frame whose map overlaps the box steps too.
+
+### Measured (real display, RTX 4090, HD resizable 1200x760, local server)
+
+```
+GPU: stats box at 944,8 in 1169x760 of viewport 0,0 1169x760 (clipped to the drawable area)
+GPU: stats box at 785,8 in 1169x760 of viewport 0,0 1169x760 (clipped to the drawable area) (left of the minimap at 1010,5 152x152)
+```
+
+The first line is the box before the map had drawn; the second is one frame later. The box
+ends at 1002 and the map starts at 1010, so the 8 px margin is exactly what is left. On
+screen (`docs/screenshots/phase5-stats-corner-clear-of-minimap.png`) all four lines are
+legible beside the map - `FPS 126  7.9 ms`, `HD  MSAA 4x of 4x  aniso 4x of 16x`,
+`Scene 104  (13 of 17 chunks)  draw 76 of 97`, `Fog off  vsync off  cap monitor` - with the
+minimap, compass and tab strip untouched. The hitpoints/prayer/run-energy block on the left
+and the chatbox at the bottom are as step 304 left them: those are still settings, and the
+box does not dodge them.
+
+### Not measured
+
+* **The fixed frame.** A second run was prepared with `windowMode` byte 14 = `0`
+  (`build/9lite-s305f/home`, window 796x503, `Canvas: ... mode 0, ... SD`) to read the
+  anchor there, but `xdotool` pointer warps on `:0` stopped taking effect part-way through
+  the session - `xdotool mousemove` returned 0 while the pointer stayed at 1090,808, so the
+  Log In click never landed and the client never reached the world. Nothing is claimed
+  about that layout in the option text.
+* The local test world does not persist accounts (`persist_accounts = false`), so this
+  login ran character creation again (Gender, Body, Confirm) before the tutorial started.
+
+### Verification
+
+`JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon -q :client:compileJava :shell:compileJava`
+exits 0, the AppImage is rebuilt (`604051543c4c47b4a8f6e6aa91db22ee`, 60M) and
+`tools/selfcheck.sh` passes. The measured run used the previous image
+(`f9de74eb6a679b9dac00219536261f29`), which differs only in these option strings, the
+javadoc and the docs - the anchor code is identical.
+
+## Step 306: the display settings tab, and HD to SD and back on the RTX 4090 (2026-12-04)
+
+### Where the display settings are
+
+In the resizable HD layout at 1200x760 (canvas 1169x760) the settings tab is the **spanner at
+the bottom right of the tab strip**, at window `1085,738`. It opens the **Options** panel on
+the right; its **monitor icon** (`1037,516`) opens **Graphics Options**, whose first row is
+*Display modes*: `SD (Standard detail)`, `HD (High detail (small))`, `HD (High detail)`,
+`HD (High detail (fullscreen))`, with the current mode outlined, and an *Advanced options*
+block under it (brightness, visible levels, remove roofs, ground decoration, texture detail,
+idle animations, flickering effects, ground textures, character shadows, scenery shadows,
+lighting detail, water detail, fog, anti-aliasing).
+
+The same screen is on the login scroll (**Graphics Options**), which is where the return to
+HD was made - see below. `docs/screenshots/phase5-ingame-graphics-options.png`.
+
+### Measured (real display :0, RTX 4090, window 1200x760, local server)
+
+In game, *Graphics Options* -> SD:
+
+```
+Canvas: mode 2 -> 0, canvas 765x503, raster 512x512, SD
+GPU: stats box at 540,8 in 765x503 of viewport 0,0 765x503 (clipped to the drawable area)
+GPU: stats box at 291,12 in 512x334 of viewport 4,4 512x334 (clipped to the drawable area)
+```
+
+The frame becomes the 765x503 fixed gameframe and the GPU readout moves with it; it then
+reads `FPS 104  6.3 ms`, `SD (software raster)`, `Scene 104 (13 of 17 chunks)  draw 74 of 74`,
+`Fog off  vsync off  cap monitor` - draw distance `74 of 74` in SD against `76 of 97` in HD,
+and the readout showed 104-143 fps in SD against 101-126 fps in HD in the same session (the
+readout's own numbers, not a benchmark). `docs/screenshots/phase5-ingame-sd-after-panel-switch.png`.
+
+SD -> HD, from the login screen's *Graphics Options*:
+
+```
+Canvas: mode 2 -> 0, canvas 765x503, raster 765x503, SD        (SD)
+Canvas: mode 0 -> 2, canvas 1169x760, raster 765x503, SD       (HD; the trailing label is the mode it came from)
+Canvas: mode 2 -> 2, canvas 1169x760, raster 765x503, HD       (after answering the prompt with Yes)
+MSAA: driver offers 2,4,8 samples
+GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+Anisotropy: requested 4x, using 4x (driver max 16x)
+MSAA: requested 4x, using 4x
+```
+
+So each change to HD re-creates the GL context and re-requests MSAA 4x and anisotropic 4x,
+and the canvas goes back to 1169x760. Screenshots: `phase5-login-graphics-options-hd.png`
+(HD, all four modes and the advanced options), `phase5-login-graphics-options-sd.png`
+(SD, with the advanced options forced to `High detail only`), and the confirmation prompt in
+`phase5-login-display-keep-prompt.png`.
+
+**Every display change has to be confirmed.** The client shows "Your display has been
+changed. Do you want to keep this setting? **Yes / No** - Reverting in N seconds..."; an
+unanswered or refused change ends with "The change of detail mode has been cancelled." Both
+directions above were kept by clicking **Yes** inside the countdown. A first attempt clicked
+the prompt after it had already turned into the cancelled notice, which is why the log shows
+an extra `mode 2 -> 2` re-apply there - the cancelled notice is not an error, it is the
+rollback.
+
+### Not measured, and one thing to follow up
+
+* **Switching back from inside the SD gameframe.** After the in-game switch the SD frame is
+  drawn centred in the 1200x760 window (canvas 765x503 at roughly x 202) and its tab strip did
+  not offer the Options tab to that session - the visible tabs opened empty panels, so the
+  return was made on the login screen's Graphics Options instead. The SD frame's tab strip and
+  its mouse mapping in an oversized window are still unmapped.
+* The *Advanced options* row reports `Anti-aliasing 0x` and `Fog Off` while the shell's own
+  graphics settings log `MSAA 4x` and its fog setting; the in-game dropdown may be a separate
+  switch from `msaaSamples`. Not investigated.
+
+### Session notes
+
+The local server ran from `2009scape-master/builddir/server.jar` with `tools/testworld.conf`;
+audio went to the null device throughout; the client ran with
+`-DclientHomeOverride=build/9lite-s306h/home` (windowMode byte 14 = `2`) and nothing was
+written to the real profile. Client and server were closed by PID.
+
+One practical finding for future desktop runs: `xdotool` pointer warps are only honoured while
+the pointer is over the client's XWayland window on this KDE Wayland session - with the cursor
+over a Wayland-native surface `xdotool mousemove` returns 0 and the pointer does not move at
+all. Moving the client window under the cursor first makes warps and clicks work again.
+
+## Step 307: the drawn tab strip in the resizable HD frame has nothing to click (2026-12-04)
+
+Step 306 left one open item: returning to HD from *inside* the SD gameframe, because the
+Options tab could not be found again after the switch. Guessing coordinates from screenshots
+had already failed twice, so this session used the client's own click resolver instead
+(`-D9lite.debugClick=true`, the flag from step 182). For every real click it prints:
+
+```
+Click: mouse <canvasX>,<canvasY> button 1 menuOpen false menuSize N last action=A arg1=.. arg2=.. op=<action>
+```
+
+### Measured
+
+In resizable HD, canvas `1169x760` (window `1442x760` with the shell sidebar open):
+
+* Clicks on the world resolve normally, so the flag and the input path are sound:
+  `mouse 480,735 ... op=Walk here`, `mouse 560,735 ... op=Search <col=00ffff>Bookcase`,
+  `mouse 700,745 ... op=Chop down`.
+* **Every click on the drawn tab strip resolves to nothing**: canvas x 700-1150 at y 735,
+  745, 752 and 757, all of them
+  `menuSize 1 last action=1005 arg1=0 arg2=0 op=Cancel`. The strip is drawn (stone tabs, no
+  icons) and the tutorial tells the player to click the flashing spanner there, but there is
+  no component behind the drawing in this frame.
+* That is why the Options panel could not be reopened in game this session, and why the
+  SD -> HD return still has to be made from the login screen's *Graphics Options* (step 306).
+* **F9 and F10 are not game tabs.** They switch the shell's sidebar panels (pressing F10
+  opened `Exp trackers`, with `You have no experience yet.`), so they are no shortcut to the
+  game's Options interface.
+
+Step 306 did open the panel once, from a click at window `1085,738` in a 1200-wide window.
+With the sidebar expanded the shell widens the window to 1442 while the canvas stays
+`1169x760`, and the same canvas position now resolves to `Cancel`; either interface 746's tab
+children are laid out for a narrower canvas and the sidebar changed which component is under
+that point, or that earlier hit came from a component that no longer exists. Not settled -
+the next step is to find where interface 746's tab children are actually laid out in the
+resizable HD frame (the fixed frame is 765x503 while the canvas is 1169x760) and then drive
+the in-game SD -> HD return from there.
+
+`docs/screenshots/phase5-tab-strip-no-components.png` shows the frame with the sidebar open
+and the blank strip along the bottom.
+
+### Two process lessons, both cost time this session
+
+* Three client JVMs from earlier sessions were still alive; `xprop -id <window> _NET_WM_PID`
+  showed the window belonged to one of them, whose stdout went to a *deleted* log file. That
+  is why a freshly launched client printed nothing and why clicks seemed to do nothing.
+  Kill by PID and attribute the window to a live process before driving it. A deleted log can
+  still be read through `/proc/<pid>/fd/1`.
+* `xdotool`'s window coordinates are not stable: opening the shell sidebar grows the window
+  from 1200 to 1442 wide, and the WM re-places it, so the same window-relative click lands
+  somewhere else. Re-read `xwininfo` after any UI change, and use the canvas origin the click
+  log reports rather than the window origin.
+
+No client code changed in this step; nothing was rebuilt.
+
+## Step 308: the resizable HD frame answers for its orbs but not its tab strip (2026-12-04)
+
+Step 307 found that clicks on the drawn tab strip resolve to nothing. This session narrowed
+it down with the click resolver (`-D9lite.debugClick=true`) and a fresh login on the 4090,
+canvas `1169x760`, window `1200x760` at `720,634`.
+
+### The resolver also names the component
+
+A component click prints `action=9 arg1=-1 arg2=<n>`, and `arg2` is
+**`interface << 16 | child`**. The round world-map orb under the minimap reports
+
+```
+Click: mouse 1150,150 button 1 menuOpen false menuSize 2 last action=9 arg1=-1 arg2=48889966 op=World Map
+```
+
+`48889966 = 746 << 16 | 110`, i.e. the orb is child 110 of the resizable gameframe (746).
+So the frame's components *are* alive and hit-testable - one of them answers by name.
+
+### The strip is not
+
+Every point on the drawn tab strip was probed, and none of them is a component:
+
+| Probed (canvas coords) | Result |
+|---|---|
+| x 200-1150 at y 690, 700, 710, 720 | world actions (`Chop down`, `Walk here`) or `Cancel` |
+| x 700-1150 at y 735, 745, 752, 757 | all `Cancel` (`menuSize 1 last action=1005 arg1=0 arg2=0`) |
+| x 610-748 at y 440, 483 (the fixed frame's strip coordinates from step 182) | all `Cancel` |
+| x 1120, 1152 at y 60-660 | all `Cancel` except the orb at y 150 |
+
+The strip is drawn - the row of stone buttons along the bottom of the frame, and the tutorial
+asks the player to click the "flashing spanner" in it - but nothing in it hit-tests, so the
+Options panel cannot be opened from the tab strip in this frame. That is the concrete reason
+the SD -> HD return could not be driven in game in steps 306 and 307.
+
+**Not explained yet:** step 306 opened the Options panel from window `1085,738` in a window of
+the same size. Only one of these can be true - that hit was a component that is not there now,
+or the frame had a different layout in that session - and one session's log cannot say which.
+The next step is to print the component under the pointer (interface, child, bounds) from
+`Protocol.processDefaultAction` at debug level, which would settle it in a single run without
+guessing coordinates at all.
+
+`docs/screenshots/phase5-tab-strip-no-components.png` (step 307) shows the frame with the
+drawn, unresponsive strip.
+
+No client code changed; nothing rebuilt.
+
+## Step 309: a hover probe names the components, and the tab strip has none (2026-12-04)
+
+Step 308 ended by asking for a print of the component under the pointer. It exists now:
+`-D9lite.debugClick=true` also prints a `Hover:` line from
+`InterfaceList.processComponents`, once per component, with the packed id, the type and both
+the component's own rectangle and its clipped one:
+
+```
+Hover: 746/<child> type <t> at <x>,<y> <w>x<h> clipped <l>,<t> <w>x<h>[ active]
+```
+
+### What it shows for the tab strip
+
+Logged in on the RTX 4090 in resizable HD, canvas `1169x760`, window `1200x760` at `720,634`,
+sweeping the pointer along the drawn strip (canvas y 700, 715 and 735, x 200 to 1150) prints
+only four distinct components, and all of them are the strip's **background**:
+
+```
+Hover: 746/24 type 0 at 707,724 462x36 clipped 707,724 462x36 active
+Hover: 746/25 type 0 at 707,724 462x36 clipped 707,724 462x36 active
+Hover: 746/40 type 0 at 707,724 462x36 clipped 707,724 462x36 active
+Hover: 746/55 type 0 at 707,724 462x36 clipped 707,724 462x36 active
+Hover: 746/0 type 0 at 0,0 1169x760 ... (frame backgrounds, same full-canvas rectangle)
+Hover: 746/4 type 0 at 0,0 1169x760 ...
+Hover: 746/5 type 0 at 0,0 1169x760 ...
+Hover: 746/111 type 0 at 0,0 1169x760 ...
+```
+
+**There is no per-tab component anywhere along the strip** - nothing of `type 5` (the type the
+working buttons use) and no child per slot. That is why every click there resolves to
+`Cancel`: interface 746 carries the strip's background in this frame but not its buttons, so
+the strip is drawn and dead. The tutorial's "click the flashing spanner" cannot be completed
+in resizable HD, and the Options panel cannot be opened from there.
+
+### The probe validated on a known-good component
+
+Hovering the round world-map orb under the minimap prints a real button:
+
+```
+Hover: 746/109 type 5 at 1125,129 43x43 clipped 1125,129 43x43 active
+Hover: 746/110 type 5 at 1130,134 34x34 clipped 1130,134 34x34 active
+```
+
+So the same interface *does* supply buttons elsewhere, and the tool reports them with their
+rectangles - the strip is missing them specifically.
+
+### State
+
+* `InterfaceList` gained one debug-only block behind the existing flag, and a static field to
+  de-duplicate the line; nothing runs unless `-D9lite.debugClick=true`. `README_9LITE.md`
+  documents the new line.
+* Compile (`:client:compileJava :shell:compileJava`) exits 0, the AppImage is rebuilt as
+  `112af3a3a97e08f69fb5b4ab727f1be1` (60M), and `tools/selfcheck.sh` passes.
+* **Next:** find why 746's tab buttons are absent in the resizable frame. The fixed frame (the
+  same interface at 765x503, where step 182's clicks hit Quest List and Inventory) has them, so
+  the difference is in how the frame is built for the resizable window mode - a hidden/absent
+  child set, not a hit-testing problem.

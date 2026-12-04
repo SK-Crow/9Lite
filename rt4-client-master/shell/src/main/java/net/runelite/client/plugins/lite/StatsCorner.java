@@ -6,8 +6,9 @@
  * block in the top left and the 3D view stops above the chatbox, while the
  * resizable modes put the minimap inside the game view at the top right. RuneLite
  * lets its overlays be dragged; this client's overlay layer does not, so the
- * readout offers the corners instead - top right is clear in the fixed frame,
- * which is the one the client starts in.
+ * readout offers the corners instead, and top right steps left of the minimap
+ * when the frame draws it over that part of the view, falling back to the plain
+ * corner only when there is no room for the step.
  */
 package net.runelite.client.plugins.lite;
 
