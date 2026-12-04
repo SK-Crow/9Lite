@@ -7,6 +7,19 @@ import java.io.FileReader;
 public class GlobalJsonConfig {
 	public static GlobalJsonConfig instance = null;
 
+	/**
+	 * 9Lite: the host this client is pointed at, for the shell's error messages.
+	 * The fields below are package private, and the shell is not in this package.
+	 */
+	public String host() {
+		return ip_management;
+	}
+
+	/** The game port, which the update-server port is derived from. */
+	public int port() {
+		return server_port;
+	}
+
 	public static void load(String path) {
 		Gson gson = new Gson();
 
@@ -46,7 +59,12 @@ public class GlobalJsonConfig {
 	int anisotropicFiltering = GlobalConfig.ANISOTROPIC_FILTERING;
 	int fpsLimit = GlobalConfig.FPS_LIMIT;
 	boolean vsync = GlobalConfig.VSYNC;
-	/** Load the 2009scape plugin folder. 9Lite is replacing those plugins with its own. */
-	public boolean loadPlugins = true;
+	/**
+	 * Load the 2009scape plugin folder. Off by default: 9Lite ships its own
+	 * plugins and the stock set is what spammed the game view and fetched
+	 * cdn.2009scape.org at startup (docs/QUESTIONS.md #10). A config.json that
+	 * asks for them can still turn them on.
+	 */
+	public boolean loadPlugins = false;
 	public String pluginsFolder = "plugins";
 }

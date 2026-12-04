@@ -63,7 +63,11 @@ public final class MinimapPlugin extends Plugin implements LiteMinimapZoom.Zoome
 		apply();
 	}
 
-	/** A wheel notch over the minimap. Negative is a scroll up, which zooms in. */
+	/**
+	 * A wheel notch over the minimap. Negative is a scroll up, which zooms in - so a
+	 * negative notch must DECREASE the offset, since MiniMap.zoomOffset magnifies as it
+	 * falls (measured in step 230: -20 was the most magnified, +10 the least).
+	 */
 	@Override
 	public boolean zoom(int notches)
 	{
@@ -71,7 +75,7 @@ public final class MinimapPlugin extends Plugin implements LiteMinimapZoom.Zoome
 		{
 			return false;
 		}
-		offset = clamp(offset - notches * STEP);
+		offset = clamp(offset + notches * STEP);
 		apply();
 		configManager.setConfiguration(MinimapConfig.GROUP, "zoomLevel", offset);
 		return true;

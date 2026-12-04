@@ -108,6 +108,17 @@ public class ClientProt {
 
 	@OriginalMember(owner = "client!pi", name = "c", descriptor = "(III)V")
 	public static void sendMovePacket(@OriginalArg(1) int pathLength, @OriginalArg(2) int moveType) {
+		if (PathFinder.planning) {
+			// 9Lite: this is a plan, not a walk (see PathFinder.planPath): keep the
+			// route and send nothing, and leave the map flag alone.
+			int copy = Math.min(pathLength, PathFinder.plannedX.length);
+			for (int i = 0; i < copy; i++) {
+				PathFinder.plannedX[i] = PathFinder.queueX[i];
+				PathFinder.plannedY[i] = PathFinder.queueY[i];
+			}
+			PathFinder.plannedLength = copy;
+			return;
+		}
 		@Pc(13) int clampedLength = pathLength;
 		if (pathLength > 25) {
 			clampedLength = 25;
@@ -132,6 +143,16 @@ public class ClientProt {
 		Protocol.outboundBuffer.p2add(Camera.originY + startY);
 		LoginManager.mapFlagY = PathFinder.queueY[0];
 		LoginManager.mapFlagX = PathFinder.queueX[0];
+		if (FarWalk.isActive()) {
+			// 9Lite: a far walk is one journey, so the flag belongs on the tile that
+			// was clicked - not on the end of whichever leg is being walked, which
+			// made the destination marker jump every few tiles.
+			int[] target = FarWalk.targetTile();
+			if (target != null) {
+				LoginManager.mapFlagX = target[0];
+				LoginManager.mapFlagY = target[1];
+			}
+		}
 		for (@Pc(126) int i = 1; i < clampedLength; i++) {
 			pathLength--;
 			Protocol.outboundBuffer.p1add(PathFinder.queueX[pathLength] - startX);

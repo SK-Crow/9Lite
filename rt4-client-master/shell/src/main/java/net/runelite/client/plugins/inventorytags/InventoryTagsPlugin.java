@@ -42,7 +42,9 @@ import rt4.MiniMenu;
 	name = "Inventory Tags",
 	description = "Show a coloured tag over items in your inventory",
 	configName = "inventorytags",
-	tags = {"tag", "tags", "inventory", "item"}
+	tags = {"tag", "tags", "inventory", "item"},
+	// Off by default, as in RuneLite (see docs/DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class InventoryTagsPlugin extends Plugin implements OverlayPainter {
 	/** Where RuneLite stores one item's tag: the group is the config group. */
@@ -83,90 +85,9 @@ public final class InventoryTagsPlugin extends Plugin implements OverlayPainter 
 	@Override
 	public void shutDown() {
 		overlayLayer.removePainter(this);
-	}
-
-	/**
-	 * Puts "Tag item" (and "Remove tag" for an already tagged item) at the top of
-	 * the right-click menu while the cursor is over a backpack slot.
-	 *
-	 * <p>The client builds its menu into arrays and refuses new entries while the
-	 * menu is open ({@code MiniMenu.add} returns early), so the entry is written
-	 * straight into the arrays at {@code size}, which is the top of the drawn menu -
-	 * the same thing the ground markers plugin does to the walk entry. The item and
-	 * slot are carried in the entry itself, so the click does not depend on where
-	 * the cursor is by then.</p>
-	 */
-	@Subscribe
-	private void onPostMenuSort(PostMenuSort event) {
-		if (!Cs1ScriptRunner.isMenuOpen) {
-			menuItemId = -1;
-			return;
-		}
-		// The menu's own entries are the source here, not the hover fields: the
-		// client only fills mouseOverInventoryInterface while the menu is shut
-		// (`addComponentEntries` is skipped once it opens) and clears it every
-		// interface cycle, so it is empty by the time this hook runs. An entry
-		// carries the slot and the component it acts on in its two int args, the
-		// same fields the client reads back when an option is chosen.
-		int itemId = -1;
-		int slot = -1;
-		for (int i = MiniMenu.size - 1; i >= 0; i--) {
-			if (MiniMenu.actions[i] == (short) MiniMenu.LITE_INVENTORY_TAG) {
-				continue;
-			}
-			final int componentId = MiniMenu.intArgs2[i];
-			final Component component = InterfaceList.getComponent(componentId);
-			if (component == null || component.type != 2) {
-				continue;
-			}
-			// The backpack only. RuneLite tags the inventory widget, and this
-			// overlay only ever draws in the backpack's slot rectangles, so an
-			// entry over a shop's stock or a bank's slots would take a click and
-			// then mark nothing the player can see.
-			if (componentId != InventoryBounds.INVENTORY_COMPONENT_ID) {
-				if (DEBUG && componentId != skippedComponentId) {
-					skippedComponentId = componentId;
-					System.out.println("Inventory tags: no tag entry for component "
-						+ (componentId >> 16) + ":" + (componentId & 0xFFFF)
-						+ " (backpack is "
-						+ (InventoryBounds.INVENTORY_COMPONENT_ID >> 16) + ":"
-						+ (InventoryBounds.INVENTORY_COMPONENT_ID & 0xFFFF) + ")");
-				}
-				continue;
-			}
-			final int candidateSlot = MiniMenu.intArgs1[i];
-			final int candidateItem = InventoryBounds.itemAt(component, candidateSlot);
-			if (candidateItem >= 0) {
-				itemId = candidateItem;
-				slot = candidateSlot;
-				break;
-			}
-		}
-		if (itemId < 0 || itemId == menuItemId) {
-			return;
-		}
-		menuItemId = itemId;
-		final boolean tagged = tagFor(itemId, configManager.getConfig(InventoryTagsConfig.class)) != null;
-		addEntry(TAG_OPTION, itemId, slot);
-		if (tagged) {
-			addEntry(UNTAG_OPTION, itemId, slot);
-		}
-	}
-
-	/** Appends one 9Lite entry at the end of the client's menu arrays, i.e. on top. */
-	private static void addEntry(String option, int itemId, int slot) {
-		if (MiniMenu.size >= MiniMenu.ops.length) {
-			return;
-		}
-		final int at = MiniMenu.size;
-		MiniMenu.ops[at] = JagString.parse(option);
-		MiniMenu.opBases[at] = JagString.EMPTY;
-		MiniMenu.cursors[at] = MiniMenu.defaultCursorId;
-		MiniMenu.actions[at] = (short) MiniMenu.LITE_INVENTORY_TAG;
-		MiniMenu.keys[at] = 0L;
-		MiniMenu.intArgs1[at] = itemId;
-		MiniMenu.intArgs2[at] = slot;
-		MiniMenu.size = at + 1;
+		// The entries live in the client's menu, so the request for them has to be
+		// withdrawn when the plugin goes away.
+		MiniMenu.inventoryTagMenuOption = 0;
 	}
 
 	/** Applies a tag click: cycle to the next colour, or clear the tag. */
@@ -218,8 +139,33 @@ public final class InventoryTagsPlugin extends Plugin implements OverlayPainter 
 		return String.format("%06x", color.getRGB() & 0xFFFFFF);
 	}
 
+	/**
+	 * Tells the client which tag options the backpack item under the pointer should
+	 * get: 1 for "Tag item", 2 when it is already tagged (so "Remove tag" is added
+	 * too), 0 when the pointer is not over an item.
+	 *
+	 * <p>This has to be settled while the menu is still shut, because the client
+	 * builds an item's entries in one pass when the menu opens and refuses new ones
+	 * after that. The painter runs every frame, so the value it leaves behind is the
+	 * one the next right-click uses.</p>
+	 */
+	private void updateMenuOption() {
+		final Component inventory = openInventory();
+		final int slot = MiniMenu.inventoryHoverSlot;
+		final int itemId = inventory == null || slot < 0 ? -1 : InventoryBounds.itemAt(inventory, slot);
+		if (itemId < 0) {
+			// Deliberately not cleared here. Once a menu is open the backpack is covered, so the
+			// painter cannot see the item it is still supposed to be describing; the client's own
+			// recorded item (or a shutDown) decides when the option goes away.
+			return;
+		}
+		final boolean tagged = tagFor(itemId, configManager.getConfig(InventoryTagsConfig.class)) != null;
+		MiniMenu.inventoryTagMenuOption = tagged ? 2 : 1;
+	}
+
 	@Override
 	public void paint(OverlayGraphics graphics) {
+		updateMenuOption();
 		final InventoryTagsConfig config = configManager.getConfig(InventoryTagsConfig.class);
 		if (!config.showTagOutline() && !config.showTagFill() && !config.showTagUnderline()) {
 			return;
@@ -258,16 +204,19 @@ public final class InventoryTagsPlugin extends Plugin implements OverlayPainter 
 	/**
 	 * The backpack component, or null when it is not on screen.
 	 *
-	 * <p>{@code rectangleLoop} is the client's frame counter: the layout pass sets
-	 * it on every component it draws, so a component still carrying the current
-	 * loop is drawn this frame. That is what keeps a tag from being painted over
-	 * the game view while the backpack tab is closed - the component keeps its
-	 * last drawn origin, but stops counting as drawn.</p>
+	 * <p>{@code rectangleLoop} is the client's frame counter: the layout pass sets it
+	 * on every component it draws, so a component still carrying the current (or the
+	 * previous) loop is drawn this frame - see
+	 * {@link InventoryBounds#laidOutThisFrame}, which allows that one cycle because
+	 * painters run in the middle of the pass. That is what keeps a tag from being
+	 * painted over the game view while the backpack tab is closed: the component
+	 * keeps its last drawn origin, but its stamp falls behind and it stops counting
+	 * as drawn.</p>
 	 */
 	private static Component openInventory() {
 		final Component inventory = InventoryBounds.component(InventoryBounds.INVENTORY_INTERFACE,
 			InventoryBounds.INVENTORY_COMPONENT);
-		if (inventory == null || !inventory.liteDrawValid || inventory.rectangleLoop != rt4.client.loop) {
+		if (inventory == null || !inventory.liteDrawValid || !InventoryBounds.laidOutThisFrame(inventory)) {
 			return null;
 		}
 		return inventory;

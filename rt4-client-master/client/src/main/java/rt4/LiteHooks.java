@@ -18,12 +18,31 @@ public final class LiteHooks {
 		default void gameStateChanged(int state) {
 		}
 
+		/**
+		 * Called when the client gives up: {@code js5connect}, {@code js5io},
+		 * {@code crash} and the other names {@code GameShell.error} takes. A browser
+		 * would open {@code error_game_<name>.ws} to explain it; hosted here there is
+		 * no page to open, so the shell has to say something instead.
+		 */
+		default void fatalError(String error) {
+		}
+
 		/** Called after a stat update packet has been applied. */
 		default void statChanged(int skill, int xp, int baseLevel, int boostedLevel) {
 		}
 
 		/** Called after the mini menu has been rebuilt and sorted, every cycle. */
 		default void menuChanged() {
+		}
+
+		/**
+		 * Called on a left press over the game view, before the client acts on it,
+		 * with the pointer in the client's own canvas coordinates. Returning true
+		 * consumes the press: nothing walks, no menu opens, no camera drag starts.
+		 * This is how an overlay claims a click on something it drew.
+		 */
+		default boolean mousePressed(int x, int y, int button) {
+			return false;
 		}
 
 		/** Called when entry {@code index} of the mini menu is about to run. */
@@ -163,6 +182,13 @@ public final class LiteHooks {
 		}
 	}
 
+	public static void fatalError(String error) {
+		Listener current = listener;
+		if (current != null) {
+			current.fatalError(error);
+		}
+	}
+
 	public static void statChanged(int skill, int xp, int baseLevel, int boostedLevel) {
 		Listener current = listener;
 		if (current != null) {
@@ -257,6 +283,11 @@ public final class LiteHooks {
 		if (current != null) {
 			current.drawMinimapOverlays();
 		}
+	}
+
+	public static boolean mousePressed(int x, int y, int button) {
+		Listener current = listener;
+		return current != null && current.mousePressed(x, y, button);
 	}
 
 	public static boolean hideEntity(Object entity) {

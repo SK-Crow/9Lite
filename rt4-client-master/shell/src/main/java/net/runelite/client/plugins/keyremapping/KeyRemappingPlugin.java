@@ -62,6 +62,11 @@ public class KeyRemappingPlugin extends Plugin
 	{
 		keyManager.registerKeyListener(inputListener);
 
+		// 9Lite: the lock, the prompt and the relock when the chatbox reappears
+		// are this plugin's behaviour, so the client only runs them while it is
+		// loaded. Turning the plugin off leaves vanilla 2009 chat.
+		ChatInput.setEnabled(true);
+
 		if (loggedIn())
 		{
 			lockChat();
@@ -75,6 +80,8 @@ public class KeyRemappingPlugin extends Plugin
 		{
 			unlockChat();
 		}
+
+		ChatInput.setEnabled(false);
 
 		keyManager.unregisterKeyListener(inputListener);
 	}

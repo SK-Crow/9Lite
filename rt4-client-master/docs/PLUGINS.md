@@ -19,7 +19,7 @@ Every option any of them exposes is listed, with its config key and default, in
 | Chat Notifications | done | A notice on a private message and when another player says your name (`chatnotifications` group, `PROGRESS.md` step 82) |
 | Status Bars | done | Hitpoints, prayer and run energy in a game-view panel, coloured by how full each is (`statusbars` group, `PROGRESS.md` step 82) |
 | Logout Timer | done | Idle countdown from mouse movement and held keys, shown in its last minute or always (`logouttimer` group, `PROGRESS.md` step 82) |
-| Screenshot | done | Level-up screenshots into `Level ups`, plus a hotkey, through the client's own `API.Screenshot` (`screenshot` group, `PROGRESS.md` step 82) |
+| Screenshot | done, both triggers run | Level-up screenshots into `Level ups` and a hotkey, through the client's own `API.Screenshot` (`screenshot` group, `PROGRESS.md` step 82). Verified live in steps 231 (hotkey) and 233 (level up) |
 | Combat Level | done | Own combat level, and the level of the NPC in the top menu entry (`combatlevel` group, `PROGRESS.md` step 82) |
 | Ground Items | done (RuneLite port) | Full rebuild from RuneLite's plugin: every `GroundItemsConfig` option (highlighted/hidden lists with wildcards, tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, despawn timers), item labels with amounts and high-alchemy values, menu edits through `PostMenuSort`. Lootbeams are RuneLite's own beam now: the scene is given the cache's light-stream model **5809** (the same asset RuneLite's LIGHT style loads, verified byte-for-byte against the OSRS copy), recoloured to the item's colour and posed every frame with `ENAKH_LIGHT_STREAMING` (3101), with the model's own translucent faces left alone to make the stream and sparkles and only its texture references cleared. A 2D column is drawn only for a cache that has no model 5809; MODERN draws the same stream scaled up, because RuneLite's 43330 exists only in the OSRS cache and its animaya data cannot run here (see `PROGRESS.md` step 44). GE prices come from the baked-in table (`ItemPrices.price`, see `PROGRESS.md` step 80); an item the table does not know falls back to its high-alchemy value, which is also what the value tiers use. notifications only print, see `PROGRESS.md` steps 36 and 39. RuneLite's Despawn timer (Off / Pie / Ticks / Seconds) is done for stacks whose spawn this client saw: the length is the server's own 200 tick decay and the label goes green->yellow as the stack stops being private (`PROGRESS.md` step 67). Its settings panel opens, and the two item lists plus every value option are editable there and persist (`PROGRESS.md` step 42); its collected items follow the client when a new map region loads and anything the client no longer holds is culled (`PROGRESS.md` step 43) (`grounditems` group) |
 | Tile Indicators | done (outline + fill, seen in game) | RuneLite's `tileindicators` behaviour: the destination, hovered and true tiles, each with its own toggle, highlight colour, fill colour and border width, the translucent fill included. RuneLite's cutscene suppression has no counterpart here because this client exposes no cutscene varbit (`tileindicators` group, `PROGRESS.md` steps 32 to 34 and 52) |
@@ -38,10 +38,10 @@ Every option any of them exposes is listed, with its config key and default, in
 | Player Indicators | done (tile + name, seen in game) | RuneLite's `playerindicators` behaviour for what this client can draw: a comma-separated, wildcard-capable name list, a tinted tile under each match (own fill colour and border width) the player's name above their head and, with "Draw names on minimap", above their dot on the minimap. Who is in the scene comes from the client's `PlayerSpawned`/`PlayerDespawned` events, seeded on enable so players already standing there are included; positions are read live every frame. RuneLite's "Colorize player menu" is done the same way, by colour-tagging the target, and the model hull outline uses the same path as the NPC indicators. The friends/clan/team options are not offered (`playerindicators` group, `PROGRESS.md` steps 49, 50, 65, 66 and 68) |
 | Window title | done | `9Lite - <player>` once logged in, from the shell's own `ClientUI` title code; the adapter now supplies the name (`rt4` adapter, see `PROGRESS.md` step 40) |
 | XP Tracker | done (session) | RuneLite panel port: overall gained/per hour, per-skill boxes with icon, configurable labels (XP gained / left / hr / actions), skill-coloured progress bar with percentage or time-to-level, pause/reset/compact menus (`xptracker` group) |
-| Boosts Information | done (panel not yet seen on screen) | RuneLite's boost panel in this client's raster: the next decay and restore ("Next + restore in 43s"), then one line per boosted skill - green, yellow as a boost nears its end, red for a drain - narrowed by **Display boosts**. A boost drains one point every 100 game ticks (60 s at this server's 600 ms tick) and the countdown restarts when `StatChanged` reports the level change; **Show relative boosts**, **Next buff change**, **Next debuff change**, **Display infoboxes** and **Display panel** are separate settings (`boosts` group). 2009scape has no Preserve prayer, so that branch of RuneLite's is absent |
-| Inventory Tags | done (drawing not yet seen on screen) | **Tag item** / **Remove tag** on the backpack's right-click menu, drawn as an outline, underline and/or fill over the slot using `rt4.InventoryBounds` - the same rectangles the client's own hit-test uses - with the fill's opacity configurable and the tagged ids kept in the settings (`inventorytags` group). Only the backpack is tagged: a shop's stock and the bank's slots are refused |
+| Boosts Information | done (infobox seen on screen, step 239) | RuneLite's boost panel in this client's raster: the next decay and restore ("Next + restore in 43s"), then one line per boosted skill - green, yellow as a boost nears its end, red for a drain - narrowed by **Display boosts**. A boost drains one point every 100 game ticks (60 s at this server's 600 ms tick) and the countdown restarts when `StatChanged` reports the level change; **Show relative boosts**, **Next buff change**, **Next debuff change**, **Display infoboxes** and **Display panel** are separate settings (`boosts` group). 2009scape has no Preserve prayer, so that branch of RuneLite's is absent |
+| Inventory Tags | done - outline from the `taggedItems` config (step 239), right-click **Tag item** / **Remove tag** appended after the menu sort, seen on screen both ways (step 243) | **Tag item** / **Remove tag** on the backpack's right-click menu, drawn as an outline, underline and/or fill over the slot using `rt4.InventoryBounds` - the same rectangles the client's own hit-test uses - with the fill's opacity configurable and the tagged ids kept in the settings (`inventorytags` group). Only the backpack is tagged: a shop's stock and the bank's slots are refused |
 | Item Stats | done (tooltip seen in HD, step 157) | Hovering a backpack item prints its name, value, high-alchemy value and GE price over the game view, each switchable (`itemstats` group). Prices come from the bundled market table, falling back to the alchemy value; the hovered slot is the one the client's hit-test recorded |
-| Shop Stock | done (panel not yet seen on screen) | Search a shop's name to see what it stocks, with prices behind **Show prices** (`shop` group). The stock table is generated from the server's data by `tools/gen_shops.py`; item names and values come from the cache. Live quantities are not shown - a shelf changes as players trade and the client is not told those numbers outside the shop interface |
+| Shop Stock | done (panel opened and listed a shop's stock, step 239) | Search a shop's name to see what it stocks, with prices behind **Show prices** (`shop` group). The stock table is generated from the server's data by `tools/gen_shops.py`; item names and values come from the cache. Live quantities are not shown - a shelf changes as players trade and the client is not told those numbers outside the shop interface |
 
 ## Next, in this order
 
@@ -128,7 +128,7 @@ source would have to come from elsewhere.
 | 21 | Minimap (zoom) | `minimap` | `MiniMap.zoomOffset`, the wheel | - (done: wheel zoom in the client's own -20..+10 range; dot colours and hide-minimap need RuneLite's own minimap renderer) |
 | 22 | Agility | `agility` | `MenuOptionClicked` object ids, `GameTick`-free timestamps | - (done: Gnome Stronghold laps, last lap time, laps/hour; the other courses need obstacle tables this build cannot read, and laps-until-level needs the XP maths) |
 | 23 | Clue Scroll | `cluescrolls` | the backpack container, `ClueData` (generated from the server) | - (done: text, emote items, dig tile, hint arrow; the map picture, world map marker, music overlay and Identify entry need rendering or menus this build does not have) |
-| 24 | Timers | `timers` | the chat lines the server sends for potion effects | - (done: antifire and antipoison countdowns in the infobox chassis, ended by the server's own expiry line; stamina, teleblock, home teleport, vengeance and the boss timers have no signal on this client) |
+| 24 | Timers | `timers` | the chat lines the server sends for potion effects | - (done: antifire and antipoison countdowns in the infobox chassis, the 30-second warning state and the expiry removal all seen on screen (step 245); stamina, teleblock, home teleport, vengeance and the boss timers have no signal on this client) |
 | 25 | Metronome | none (plugin-hub only) | `GameTick` from the bridge | - (done except the sound itself: in a live headless session the plugin fired on a real game tick and logged its single "no audio device (… 22050 Hz, 16 bit, mono …), ticks are silent" line, so the tick, the PCM format and the no-device fallback are exercised; hearing it needs a machine with sound) |
 | 25 | Quest List | `questlist` | `QuestData` (generated from the server), the quest varps | - (done: the tracked quests with their state and quest points; a quest *helper* still needs per-stage guidance, and the journal's own config ids may differ from the server's - see `QUESTIONS.md`) |
 | 26 | Drops | `drops` | `drop_tables.json` from the server, item names from the cache | - (done and verified in game, step 99: search an NPC by name for its drops and rates, always/main/charm, and the panel follows the NPC under the cursor - hovering a chicken logged `npc=41/Chicken` and `forName("Chicken")` returns its 5-row table; `npc_ids.txt` maps id to name) |
@@ -183,7 +183,7 @@ How it was done:
    Ask the user before shipping any icon whose origin is unclear.
 4. The Plugins button has no RuneLite counterpart (RuneLite opens the plugin
    list from its Configuration panel), so it keeps a drawn glyph or gets
-   original 2009Lite art; do not borrow the plugin hub icon for it.
+   original 9Lite art; do not borrow the plugin hub icon for it.
 5. Draw at the icon's own size on the 16 px grid without smoothing, so the
    pixel art stays crisp at 1x and 2x display scaling.
 
@@ -386,3 +386,66 @@ The title drops the name on logout only when `ClientUI` next re-titles; its
 handler listens for `LOGGED_IN` alone, exactly as upstream RuneLite does, so the
 last name stays visible on the login screen. That is RuneLite's behaviour, not a
 9Lite regression.
+
+## Defaults vs RuneLite (audited 2026-12-03)
+
+"Looks like RuneLite" includes *starting up* like RuneLite, not just being able to reach the same
+state by hand. Both codebases use the same mechanism - `@PluginDescriptor(enabledByDefault = ...)`
+with the annotation defaulting to `true` - so the two default tables are directly comparable.
+
+### Method
+
+Read every plugin descriptor in `2009scape-master`'s RuneLite copy and in `shell/src`, took the
+*effective* default per plugin directory (explicit value, else `true`), and intersected: 45 plugin
+directories on our side, 139 in RuneLite, **35 in common**. Each of the 15 mismatches below was
+then confirmed by grepping that plugin's descriptor in RuneLite by hand, not just from the parse.
+
+### The 15 deviations
+
+| Plugin | RuneLite | 9Lite | Ours is... |
+| --- | --- | --- | --- |
+| minimap | on (undeclared) | ~~off~~ **on** (fixed, step 226) | — |
+| combatlevel | on (undeclared) | ~~off~~ **on** (fixed, step 226) | — |
+| screenshot | on (undeclared) | ~~off~~ **on** (fixed, step 226) | — |
+| playerindicators | on (undeclared) | ~~off~~ **on** (fixed, step 226) | — |
+| tileindicators | **off** | on | undeclared |
+| woodcutting | **off** | on | undeclared |
+| mining | **off** | on | undeclared |
+| statusbars | **off** | on | undeclared |
+| menuentryswapper | **off** | on | undeclared |
+| keyremapping | **off** | on | undeclared |
+| customcursor | **off** | ~~on~~ **off** (fixed, step 244) | — |
+| idlenotifier | **off** | ~~on~~ **off** (fixed, step 244) | — |
+| inventorytags | **off** | ~~on~~ **off** (fixed, step 244) | — |
+| chatnotifications | **off** | on | undeclared |
+| logouttimer | **off** | on | undeclared |
+
+### Reading it
+
+Two different stories, and they are not equally defensible:
+
+* **RuneLite on, 9Lite off (4).** All four are explicit `false` in our source, so somebody chose
+  them, but from a player's side this is the visible one: a RuneLite player starts with the minimap
+  zoom, combat levels, screenshots and player highlights available and a 9Lite player does not.
+  (Note our `minimap` plugin is wheel-zoom, not the minimap widget itself, which exists either way.)
+* **RuneLite off, 9Lite on (8).** Three of the original eleven were flipped to RuneLite's values in step 244 (`customcursor`, `idlenotifier`, `inventorytags`, all no-ops or nags); the eight left are a product call, sheeted in `DEFAULTS_DECISION.md`.
+* ~~**RuneLite off, 9Lite on (11).**~~ These are the "extra" overlays and input helpers. They are on
+  because each was built here as a headline feature of the port, and turning them off would remove
+  something a 9Lite player may already rely on - `menuentryswapper` and `tileindicators` in
+  particular are large, deliberate pieces of work.
+
+### What was done about it
+
+**Step 226 fixed the first group:** the four that RuneLite enables now default on here too, verified by reading the shipped AppImage's descriptors (42 descriptors, 34 on at that point, 35 after step 227).
+
+**Step 227 checked the other side**, including the three names that differ between the trees, and
+found one more additive mismatch plus two false alarms. Of the plugins 9Lite shipped off,
+`antidrag`, `chatfilter`, `entityhider`, `interacthighlight` and `metronome` are off in RuneLite
+too (match). `timers` corresponds to RuneLite's **`timersandbuffs`**, which is **on** by default, so
+`timers` was flipped on as well. `commands` is *not* RuneLite's `chatcommands` - ours runs server
+commands and teleports from a panel, which RuneLite has no equivalent of - so it stays off; and
+`movement` has no counterpart, so nothing changed.
+
+What is left is only the eleven RuneLite-disabled plugins that 9Lite ships enabled, and that is
+still a product decision (`QUESTIONS.md` #9): flipping them removes working features from new
+players. All are one-line annotation changes if the owner wants exact startup parity.

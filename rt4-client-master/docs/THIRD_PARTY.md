@@ -594,6 +594,14 @@ for plugins RuneLite has no image for (Camera, Graphics, Ground Items, Tile
 Indicators, Key Remapping, Plugins) are drawn in that file and are 9Lite art,
 not copies.
 
+### 9Lite's own window icons (6 files, not RuneLite's)
+
+`shell/src/main/resources/net/runelite/client/ui/icons/9lite_16.png`, `_24`, `_32`,
+`_48`, `_64` and `_128` are 9Lite artwork, not copies: none of their MD5s matches
+RuneLite's `runelite_16.png` or `runelite_128.png` in `runelite-master/`, and RuneLite's
+`runelite_splash.png` is not shipped here at all (there is no splash screen in this
+build). `LiteIcons.WINDOW_ICONS` hands the set to `ContainableFrame.setIconImages`.
+
 ### RuneLite Key Remapping plugin (3 files, 2026-11-29)
 
 Copied from `runelite-master/runelite-client/src/main/java` with their headers:

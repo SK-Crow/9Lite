@@ -222,6 +222,21 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 		}
 
 		if (instance != null) {
+			// 9Lite: an overlay that drew something under the pointer may claim the
+			// press (the infobox column does, to dismiss a clicked box). Claiming it
+			// returns before the click is recorded, so the player does not also walk.
+			// The client builds its own MouseEvent rather than passing the AWT one
+			// through, so isLeftMouseButton() is false for a real left click; the
+			// button is in the modifiers, exactly as the code below reads it.
+			final boolean left = (event.getModifiersEx() & MouseEvent.BUTTON3_DOWN_MASK) == 0;
+			final boolean claimed = left && LiteHooks.mousePressed(event.getX(), event.getY(), 1);
+			if (Boolean.getBoolean("9lite.debugMouse")) {
+				System.out.println("debugMouse: press " + event.getX() + "," + event.getY()
+					+ " left=" + left + " claimed=" + claimed);
+			}
+			if (claimed) {
+				return;
+			}
 			idleLoops = 0;
 			pendingClickX = event.getX();
 			pendingClickY = event.getY();

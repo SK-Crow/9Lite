@@ -26,9 +26,23 @@ import net.runelite.client.plugins.PluginDescriptor;
 )
 public final class ShopPlugin extends Plugin {
 	private final ShopPanel panel;
+	/**
+	 * 9Lite: the item-name search, kept here rather than in the panel so a panel
+	 * that is thrown away and rebuilt comes back with the same filter.
+	 */
+	private String itemFilter = "";
 
 	public ShopPlugin(ConfigManager configManager) {
-		this.panel = new ShopPanel(configManager);
+		this.panel = new ShopPanel(this, configManager);
+	}
+
+	/** The item name the stock list is filtered by; "" when it is not filtered. */
+	public String getItemFilter() {
+		return itemFilter;
+	}
+
+	public void setItemFilter(String filter) {
+		this.itemFilter = filter == null ? "" : filter;
 	}
 
 	@Override

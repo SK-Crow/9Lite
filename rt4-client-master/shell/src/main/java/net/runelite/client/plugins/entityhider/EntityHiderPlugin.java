@@ -24,6 +24,7 @@ import rt4.Player;
 import rt4.PlayerList;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Entity Hider",
 	description = "Hide other players and/or NPCs",
 	tags = {"npcs", "players", "pvp", "overlay"},

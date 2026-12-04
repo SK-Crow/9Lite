@@ -116,7 +116,12 @@ public final class StatusBarsPlugin extends Plugin implements OverlayPainter {
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		int lineY = y + PANEL_PADDING;
+		// The game font draws a line with this y as its bottom, not its top: Font.render
+		// does `baseY = y - lineHeight`. Passing y + padding therefore put the whole
+		// block one line height above the panel, so the text bled out of the box. The
+		// first line's bottom is a line height below the top padding, and the +1 lines
+		// the glyphs up with the box the way CombatLevelPlugin does.
+		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
 		for (int i = 0; i < lines; i++) {
 			graphics.drawStringLeft(labels[i], x + PANEL_PADDING, lineY, TEXT_COLOR);
 			graphics.drawStringLeft(values[i], x + width - PANEL_PADDING - graphics.textWidth(values[i]),

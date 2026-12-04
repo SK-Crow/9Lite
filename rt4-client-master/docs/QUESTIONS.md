@@ -14,16 +14,37 @@
    the build/run JDK (Gradle 7.4.2), recorded in `docs/RUNNING.md`. JDK 25/27
    cannot drive this Gradle; JDK 17 was not tested.
 
-4. **Which quest ids does the in-game quest journal colour from?** — Open. The
-   Quest List panel (step 93) reads the varps the server's quest classes write
-   (`super(Quests.X, index, button, points, varp, 0, 1, complete)`), and setting
-   The Knight's Sword's varp 122 to its complete value with `::setvarp 122 0 7`
-   turned the panel green while the in-game journal stayed red with "Quest
-   Points: 0". Either the journal's colours come from different config ids inside
-   the cache interface, or the journal needs a varp it was not sent. Settling it
-   means completing a quest for real on the test account and looking at both.
-   Nothing else depends on the answer: the panel is correct about what the server
-   writes, and a quest helper would read the same varps.
+4. **Which quest ids does the in-game quest journal colour from?** — **Resolved
+   (step 203): the same per-quest varp the panel reads, but the server rewrites it
+   from its own stage map every time the tab is opened, so `::setvarp` cannot
+   change it.**
+   `QuestRepository.syncronizeTab` sets quest points into varp **101** and then, for
+   every quest, sets that quest's own varp (or varbit) to a value mapped from its
+   stage by `Quest.getConfig`: `stage 0` -> `configs[1]`, `1..99` -> `configs[2]`,
+   `>=100` -> `configs[3]`. Those are the ids the cache's quest interface colours
+   from - Knight's Sword is varp 122, exactly as the panel reads.
+   The catch is direction: the varps are *derived* from the server's in-memory
+   `quests` map (`quest index -> stage`), not the other way round. `::setvarp 122 0 7`
+   wrote the wire value only, and `TOPLEVEL` button 40 - the quest tab itself -
+   runs `syncronizeTab` (`MainGameInterface.kt`), so opening the journal rewrote 122
+   back to the mapped "not started" value. The panel looked green because it read
+   the raw varp before that happened; "Quest Points: 0" stayed red because that is
+   varp 101, which counts only quests whose *repository* stage is >= 100.
+   To move the journal, move the map: `::quest` prints each quest's index and stage,
+   `::setqueststage <index> 100` sets the stage (and `::allquest` completes them all),
+   then clicking the quest tab re-syncs the colours. A quest helper reading the same
+   varps is correct; nothing else depended on this.
+   **Run in game (step 204), and the display half is still open:** with a mainland
+test character, `::quest sword` reported The Knight's Sword index 22 stage 0,
+   `::setqueststage 22 100` reported success, the quest tab was clicked (the
+   `TOPLEVEL` button 40 that runs `syncronizeTab`), and the list still drew the quest
+   in red with "Quest Points: 0" - both on the open interface and after reopening it.
+   `::setvarp 122 0 7` with the journal open also changed nothing. So the server does
+   push the varps as described, but **this client never recolours the quest list**:
+   either the cache interface's colour logic is not run/refreshed by our client, or
+   2009scape never sends per-quest text for interface 274 at all. Settling which needs
+   the interface's script disassembled. The panel and the journal disagree because the
+   journal never updates, not because they read different varps.
 
 5. **The local test character is back on Tutorial Island.** — Resolved (step
    103). The Commands panel sends `::` commands without the chat line, so a
@@ -41,16 +62,22 @@
    tutorial in a real session is the fix; it is a one-off character state, not a
    client bug, and steps 95-96's in-game checks are waiting on it.
 
-6. **Is the login screen's username field editable at all?** — Probably not, and
-   that only matters for tests. With openbox running (the window manager is
-   required for keyboard input under X11, as `RUNNING.md` says) and X input focus
-   on AWT's `FocusProxy` window, `xdotool type` into the field left
-   `Testertest12` unchanged and the field never drew a caret, while the same
-   session's mouse clicks and middle-drag camera rotation worked. This fork's
-   login screen most likely only shows the saved account, with a different
-   account made from `Main Menu`. Consequence: a headless session cannot create a
-   new character, so it is stuck with whatever tutorial state the saved account
-   is in.
+6. **Is the login screen's username field editable at all?** — **Resolved (step
+   202): the username is not, the password is, and a headless session can create
+   a new character.**
+   The Log In page's username box shows the account the client already has (the
+   interface script reads `Player.usernameInput`) and ignores keystrokes: typing
+   into it changed nothing, it never drew a caret, and pressing Enter produced no
+   connection attempt. Clicking the **password** box and typing does work (12
+   characters drew 12 stars), which is why the original test concluded the screen
+   was read-only — it typed into the username box.
+   A fresh character is still reachable: `Main Menu` -> `Create Account` -> Next
+   through the date-of-birth and country pages -> the Username page takes typed
+   text -> Next reports it available -> `I Agree` -> password twice -> `Create`
+   -> "you have created your account" -> `Log In` and type the password. Done once
+   on 2026-12-03 against the local server it created `Litetest01` on Tutorial
+   Island (server log `[Player] Litetest01 initialising...`, title bar
+   `2009Lite - Litetest01`). Recipe with screen coordinates in `RUNNING.md`.
 
 7. **Where does the fixed inventory get its slot geometry?** — Resolved (step
    172), and both plugins it was said to block already exist: `inventorytags` and
@@ -65,3 +92,183 @@
    belong to the previous canvas size for a frame after a resize. Original note:
    the item-index-to-slot constants were not exposed and there was no
    hover-a-component API.
+
+8. **Is the product name "9Lite" or "2009Lite"?** — Answered (see 8b): the visible name is 2009Lite.
+   `AGENTS.md` says the intended difference from RuneLite is the product name
+   **2009Lite**, but every user-visible string in the build says **9Lite**: the window
+   title (`LiteUI.TITLE`), the look-and-feel's `getName()`/`getDescription()`, the
+   notification title, the AppImage (`9Lite-1.0.0-x86_64.AppImage`), the data directory
+   (`9lite-config.json`, `NINE_LITE_DATA_DIR`) and the docs. Renaming the title bar alone
+   would make it disagree with the AppImage and the repo folder, so nothing was renamed
+   in step 210. If the answer is 2009Lite, the title, LAF name, notifier title, AppImage
+   file name, `.desktop` entry and the doc headers all need to change together.
+
+## 8b. (answered) Naming: 9Lite or 2009Lite
+
+Resolved on the user's instruction to follow through: the **visible** name is now **2009Lite**,
+per `AGENTS.md`. On-disk identifiers (`~/.9lite`, `NINE_LITE_DATA_DIR`, `9lite.*` system
+properties, packaged paths, package namespace) were left alone so existing installs keep working.
+See `PROGRESS.md` steps 222 and 223. The docs sweep is done too: the current-state docs
+(`README_2009LITE.md`, `RUNNING.md`, `SETTINGS.md`, `THIRD_PARTY.md`) use 2009Lite, and every link
+to the renamed file was fixed. What still carries the old name, deliberately: the dated log's
+entries, planning docs quoting requests, and on-disk paths (the AppImage file name, `~/.9lite`,
+the packaged directories) - see step 222 for why.
+
+## 8c. (answered) Naming, again: 9Lite
+
+On the user's instruction the visible name is **9Lite** again, reversing 8b (step 302): the window
+title, the look-and-feel name and description, the notification title, the shutdown thread, the
+AppImage output name, the `.desktop` entry, the `--config-items-test`-adjacent docs and the
+current-state docs (`README_9LITE.md` - renamed from `README_2009LITE.md` - `RUNNING.md`,
+`SETTINGS.md`, `THIRD_PARTY.md`, `PLUGINS.md`, `DEFAULTS_DECISION.md`). On-disk identifiers were
+already `9lite` (`~/.9lite`, `NINE_LITE_DATA_DIR`, `9lite-config.json`, `9lite.*` system properties),
+so nothing had to move and existing installs keep their settings.
+
+Two things were left alone on purpose:
+
+* `AGENTS.md` still says 2009Lite. It sits at the repo root, outside `rt4-client-master/`, which is
+  the only folder this work may edit; the one line under **Goal** needs changing by hand.
+* The config *group key* `runelite` and the copied RuneLite class names stay. Renaming the key would
+  orphan every saved setting, and the class names are the attribution `THIRD_PARTY.md` requires.
+\1
+
+> **Partly resolved (steps 226-227).** The additive half is done: `minimap`, `combatlevel`,
+> `screenshot`, `playerindicators` and `timers` (RuneLite's `timersandbuffs`) now default **on**, as
+> RuneLite's do, verified in the shipped AppImage (42 descriptors, 35 on, 7 off). What remains open is only the subtractive half - the
+> eleven plugins RuneLite disables and 9Lite ships enabled - because turning those off removes
+> working features from new players.
+>
+> **See `DEFAULTS_DECISION.md`** (step 238): a per-plugin sheet of what each of the eleven does at
+> its defaults here, whether a new player sees it, and exactly what turning it off would cost.
+> Headline: two of them (`customcursor`, `inventorytags`) do nothing at their defaults, so they are
+> free to flip; three (`tileindicators`, `statusbars`, `keyremapping`) fill gaps the 2009scape
+> client has - the core draws no walk-destination marker at all, there are no hitpoints orbs, and
+> key remapping is also what turns on "Press Enter to Chat".
+>
+> **Applied (step 244).** `customcursor`, `inventorytags` and `idlenotifier` now carry
+> `enabledByDefault = false`, matching RuneLite. Measured on the shipped AppImage with a fresh
+> profile: **42 descriptors, 32 on, 10 off** (was 35 on, 7 off), the three named in the off list,
+> and a right-clicked battleaxe shows no **Tag item** entry. The remaining eight are a taste
+> call: my suggestion is to keep `menuentryswapper` and `chatnotifications` on, and to decide
+> `tileindicators`, `statusbars`, `keyremapping`, `logouttimer`, `woodcutting`, `mining` on how
+> much of RuneLite's exact default list matters against features the base 2009scape client lacks.
+
+Audit (2026-12-03, `PLUGINS.md` "Defaults vs RuneLite"): 15 of the 35 shared plugins start in a
+different state than RuneLite's. Four that RuneLite enables are off here (minimap zoom, combat
+level, screenshot, player indicators); eleven that RuneLite disables are on here (tile indicators,
+woodcutting, mining, status bars, menu entry swapper, key remapping, custom cursor, idle notifier,
+inventory tags, chat notifications, logout timer).
+
+Matching RuneLite exactly means flipping all 15, which **turns off** menu entry swapper and tile
+indicators for new players. Not matching means 2009Lite's first launch differs from RuneLite's.
+
+Recommendation: match RuneLite (it is one line per plugin), but it is a product call, so it is
+waiting for an answer rather than being changed.
+
+## 10. Should the repo's `./gradlew :client:run` keep loading the stock RT4 plugins?
+
+> **Measured (step 253).** They load from the checked-in `client/plugins/` (286 tracked files) and
+> include `GroundItems`/`KondoKit`, which fetch `https://cdn.2009scape.org/gedata/latest.json` at
+> startup: 111 samples of established TLS sessions over 160 s, one destination resolving exactly to
+> `cdn.2009scape.org` (172.64.80.1), plus `GroundItems: Loading Remote GE Prices` in the log. The
+> **product is unaffected** - the AppImage has no plugin directory, so the no-phone-home result
+> stands for it.
+>
+> Options:
+> (a) leave it as it is and keep the docs accurate (current state);
+> (b) set `"loadPlugins": false` in `client/config.json` - measured to give zero non-loopback
+> sockets and to drop the upstream xp-tracker panel and overlay, at the cost of the stock plugins;
+> (c) delete the nine folders from `client/plugins` - 286 tracked deletions, so it is your git call.
+>
+\1
+>
+> **Resolved (step 302): option (b), and made the default.** `loadPlugins` is `false` in
+> `GlobalJsonConfig` and in the shipped `client/config.json`, so the stock plugins are not scanned at
+> all - in a repo run as well as the AppImage. The nine folders stay on disk because deleting 286
+> tracked files is a git call; with the switch off nothing reads them, and `"loadPlugins": true`
+> brings them back for a dev who wants them.
+
+## 11. A dead server leaves the client on "Connecting to update server" with no message
+
+> **Measured (step 257).** A fresh data directory pointed at a closed port logs
+> `error_game_js5connect` and keeps retrying `openSocket(127.0.0.1:43600)`; the window shows a black
+> screen, the sidebar, and "RuneScape is loading - please wait… / Connecting to update server" with
+> the bar at zero, indefinitely. `GameShell.error()` would open `error_game_js5connect.ws` in a
+> browser to explain it; hosted in the shell that navigation throws inside its own `try`/`catch`, so
+> the only record is a log line nobody sees.
+>
+> Options: (a) leave it and keep it documented (current state); (b) after N failed update-server
+> attempts, show a dialog or a line on the loading screen naming the host and port; (c) put the
+> failing step in the window title. (b) and (c) are new UI, so they are your call rather than mine.
+>
+> **Partly done (step 276): (c), the smallest version.** `GameShell.error` now tells the shell
+> (`LiteHooks.fatalError`), and the shell puts the reason in the window title -
+> `2009Lite - Cannot reach the update server at 127.0.0.2 - is it running?` - with the host and port in the
+> log.\1
+>
+> **Done (step 302): option (b).** `Rt4EventBridge.fatalError` now also opens a popup
+> (`net.runelite.client.ui.LiteErrorDialog`) that names the host it dialled, the config keys to edit and
+> a Close button; the window title from step 276 stays, and the log still carries the host, the port and
+> `error_game_<name>`. Built offline by `--error-popup-test`; opened for real against a closed port on
+> the rebuilt image. What is left of this question is #12 (which server ships), which step 279 answered. (which server ships) and, if you want one, an in-window message instead of the title.
+
+## 12. What server should the shipped config point at?
+
+> **Measured (step 260).** The AppImage bundles `client/config.json` as-is, and that file currently
+> has `ip_management` and `ip_address` = **`127.0.0.1`** (ports 43594/43595) because this tree was
+> pointed at the local test world in Phase 0b. `GlobalConfig.DEFAULT_HOSTNAME` is
+> `test.2009scape.org`, which Phase 0 found offline. So a fresh install connects to nothing, and
+> with the silent failure in #11 the user gets a frozen "Connecting to update server" and no clue.
+> The README said the bundled config pointed at `192.168.0.16` (the upstream author's LAN) - that is
+> no longer true and has been corrected.
+>
+> Options: (a) keep `127.0.0.1` and require the user to run the bundled server or edit the config
+> (current state, documented); (b) ship a real public host once there is one to ship; (c) ask on
+> first run - a dialog that writes the host - which also fixes #11 in the same place. All three are
+> product calls, so this one is yours.
+>
+> **Resolved (step 279): option (b).** There is a public host to ship, and it is not a guess:
+> 2009scape's launcher keeps its profiles in
+> `gitlab.com/2009scape/tools/remote-config/server_profiles.json`, whose entry for **"Live server"**
+> is `ip_management`/`ip_address` = `play.2009scape.org`, ports 43594 / 43595 / 43595 - the same
+> field names and values this client's `config.json` uses. Measured from here:
+> `play.2009scape.org:43595` accepts (the client logged `openSocket(play.2009scape.org:43595)`, loaded
+> the cache and reached the login screen), while `:43594` refused this machine's connection probe -
+> the game socket only opens for a real login attempt, which needs an account. `client/config.json`
+> now ships `play.2009scape.org`; a fresh install therefore reaches the login screen instead of a dead
+> localhost. Option (a) remains the documented path for local play, and (c) is still open if a
+> first-run prompt is wanted.
+
+## 13. Is a nine-gigabyte scene acceptable? (scene size has a floor, no ceiling)
+
+> **Measured (step 262).** `GlobalConfig.setSceneChunks` clamps only the bottom (`Math.max(13, n)`,
+> then odd-rounding), so a stored or typed `sceneChunks` of 999 reaches the client. The cache then
+> clamps it to `392 x 392 tiles (49 chunks)` - correctly, and with a clear log line - but that scene
+> costs **8.7 GB RSS** and asks JS5 for 15,625 regions, 14,656 of which have no map data at all
+> ("their ground is impassable"). Nothing crashed; it is just enormous, and a user can type the
+> number into the "Scene size (chunks)" spinner, which declares no bounds.
+>
+> Options: (a) leave it - the cache clamp keeps it correct, and extended scenes are the point of the
+> feature; (b) clamp the stored value (and the spinner) at something like 21 or 25 chunks, roughly
+> 1-2 GB, and log the clamp; (c) keep the size but gate on free memory, so big scenes are allowed on
+> a workstation and refused on a small laptop; (d) leave the ceiling but make the log line say what
+> it will cost ("about 9 GB"). (a) and (d) are free; (b) and (c) are small changes to code that is
+> otherwise finished, so they are your call.
+>
+> **Partly done (step 275).** (b)'s free half and (d) are in: `GlobalConfig.MAX_SCENE_CHUNKS = 63` now
+> holds a stored value to the same range the spinner declares (999 -> 63, logged), and a scene of 25 chunks
+> or more prints its tile count and an RSS estimate (`about 2.3 GB` at 25, from a two-point fit). Measured
+> after the change: 999 -> 63 -> cache-clamped 51 chunks, **72 region requests instead of 15,625**, and
+> **5.33 GB** instead of 8.7 GB; 25 chunks 2.36 GB; the 17-chunk default 0.92 GB and silent. That leaves
+> the actual product call: whether the ceiling should come down to 21-25 chunks (1-2 GB on the same fit)
+> or be gated on free memory.
+>
+> **Resolved (step 280): option (c), a heap gate, with (b)'s ceiling left at 63.** `setSceneChunks` now
+> estimates a size's cost (1.4 GB + about 23 KB/tile, the step-275 fit) and, for anything above the
+> shipped default, refuses a size that would want more than 60% of `Runtime.maxMemory()`, logging the
+> cost, the allowance and the size it settled on. Measured: 63 chunks on a 3 GB heap ->
+> `needs about 7.4 GB, this heap allows about 1.9 GB -> 17 chunks`, and the built scene came back
+> `scene 17 chunks (136 tiles)`; 63 chunks on this machine's default 16.8 GB heap -> allowed, `scene 63
+> chunks (504 tiles)` built; the default 17 -> no gate line at all. The default is exempt so a small
+> machine never gets less than today, and the stored setting is not rewritten, so a later launch on a
+> bigger heap can use the size asked for.

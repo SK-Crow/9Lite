@@ -76,6 +76,12 @@ public final class ScreenshotPlugin extends Plugin implements KeyListener {
 	@Override
 	public void keyPressed(KeyEvent event) {
 		final ScreenshotConfig config = configManager.getConfig(ScreenshotConfig.class);
+		if (Boolean.getBoolean("9lite.debugKeys")) {
+			// Same diagnostic as HotkeyListener, so a hotkey that never fires can be
+			// told apart from a listener that was never registered or never started.
+			System.out.println("SCREENSHOT-HOTKEY '" + config.hotkey() + "' match="
+				+ (config.hotkey() != null && config.hotkey().matches(event)));
+		}
 		if (config.hotkey() != null && config.hotkey().matches(event)) {
 			if (config.folder() == null || config.folder().trim().isEmpty()) {
 				API.Screenshot();

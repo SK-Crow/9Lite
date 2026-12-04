@@ -24,6 +24,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import rt4.WalkKeys;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Movement",
 	description = "Walk with W, A, S and D, in the direction they point on screen",
 	tags = {"walk", "wasd", "movement", "keys"},

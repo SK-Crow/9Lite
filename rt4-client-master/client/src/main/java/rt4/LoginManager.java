@@ -1008,6 +1008,18 @@ public class LoginManager {
 		}
 	}
 
+	/**
+	 * 9Lite: one line per sub-step of a rebuild phase, with the time that step took
+	 * rather than the time since the rebuild began. Returns the new mark.
+	 */
+	private static long rebuildStep(String stage, long since) {
+		final long now = System.currentTimeMillis();
+		if (Boolean.getBoolean("9lite.debugRebuild")) {
+			System.out.println("Rebuild:   " + stage + " " + (now - since) + " ms");
+		}
+		return now;
+	}
+
 	@OriginalMember(owner = "client!gd", name = "c", descriptor = "(I)V")
 	public static void rebuildMap() {
 		ClientProt.ping(false);
@@ -1017,8 +1029,7 @@ public class LoginManager {
 		@Pc(14) int id;
 		// 9Lite: a loc file that will not unpack is the difference between a far
 		// region with houses on it and one that is bare floor (step 191).
-		int locFilesRead = 0;
-		int locFilesFailed = 0;
+
 		for (id = 0; id < mapFilesBuffer.length; id++) {
 			if (mapFileIds[id] != -1 && mapFilesBuffer[id] == null) {
 				mapFilesBuffer[id] = client.js5Archive5.fetchFile(mapFileIds[id], 0);
@@ -1036,12 +1047,25 @@ public class LoginManager {
 				} catch (RuntimeException ex) {
 					locationMapFilesBuffer[id] = null;
 				}
+				if (locationMapFilesBuffer[id] != null && locationMapFilesBuffer[id].length <= 1) {
+					// 9Lite: the group came back as the one-byte "could not decode" file
+					// even though the region does have a key entry. Some regions of this
+					// cache store their landscape unencrypted while the key list still
+					// lists a key for them, and XORing plain bytes with a key makes
+					// garbage. Retry the same group with no key before giving up on it;
+					// the unpacked copy has to be dropped first or the empty file is
+					// served from the cache.
+					client.js5Archive5.discardUnpacked(locationsMapFileIds[id]);
+					byte[] plain = client.js5Archive5.fetchFile(locationsMapFileIds[id], 0);
+					if (plain != null && plain.length > 1) {
+						locationMapFilesBuffer[id] = plain;
+						System.out.println("Scene: loc file for region " + (regionBitPacked[id] >> 8) + ","
+							+ (regionBitPacked[id] & 0xFF) + " decoded without a key");
+					}
+				}
 				if (locationMapFilesBuffer[id] == null) {
 					fileExists = false;
 					mapFilesMissingCount++;
-					locFilesFailed++;
-				} else {
-					locFilesRead++;
 				}
 			}
 
@@ -1078,7 +1102,36 @@ public class LoginManager {
 		// Which regions of this scene the cache could not supply. Taken here, before
 		// readStaticTerrain releases the bytes it has read, so "no file" means the
 		// cache has no map group for the region rather than "already read".
-		System.out.println("Scene: " + locFilesRead + " loc files read, " + locFilesFailed + " failed to unpack");
+		// Tally every loc slot rather than the fetches of this pass. The buffers are
+		// kept across rebuilds now, so counting fetches read "0 loc files read" on
+		// later scenes, and a group the cache cannot decode arrives as a one-byte
+		// empty file, which every caller counts as a successful read: that is how a
+		// region drawing bare floor still reported "0 failed to unpack" (step 198).
+		int locFilesRead = 0;
+		int locFilesEmpty = 0;
+		int locFilesFailed = 0;
+		StringBuilder locFileFailures = null;
+		for (int slot = 0; slot < locationMapFilesBuffer.length; slot++) {
+			if (locationsMapFileIds[slot] == -1) {
+				continue;
+			}
+			byte[] locFile = locationMapFilesBuffer[slot];
+			if (locFile != null && locFile.length > 1) {
+				locFilesRead++;
+				continue;
+			}
+			if (locFile == null) {
+				locFilesFailed++;
+			} else {
+				locFilesEmpty++;
+			}
+			// The slot's packed region is what the map group was named after, so the
+			// line can name the region instead of an index into the fetch array.
+			locFileFailures = locFileFailures == null ? new StringBuilder() : locFileFailures.append("; ");
+			locFileFailures.append(regionBitPacked[slot] >> 8).append(',').append(regionBitPacked[slot] & 0xFF);
+		}
+		System.out.println("Scene: " + locFilesRead + " loc files read, " + locFilesEmpty + " empty, "
+			+ locFilesFailed + " missing" + (locFileFailures == null ? "" : " (regions " + locFileFailures + ")"));
 		@Pc(1) boolean[] noTerrain = new boolean[mapFilesBuffer.length];
 		for (int d = 0; d < mapFilesBuffer.length; d++) {
 			noTerrain[d] = mapFilesBuffer[d] == null;
@@ -1137,7 +1190,7 @@ public class LoginManager {
 		}
 
 		client.audioLoop();
-		client.unload();
+		client.unloadForRebuild();
 		@Pc(420) boolean hasUnderWaterMap = false;
 		@Pc(427) int i;
 		if (GlRenderer.enabled && Preferences.highWaterDetail) {
@@ -1148,7 +1201,9 @@ public class LoginManager {
 				}
 			}
 		}
+		long mark = System.currentTimeMillis();
 		SceneGraph.init(GlobalConfig.sceneRadius(), hasUnderWaterMap);
+		mark = rebuildStep("arrays allocated", mark);
 		for (i = 0; i < 4; i++) {
 			PathFinder.collisionMaps[i].clear();
 		}
@@ -1160,6 +1215,7 @@ public class LoginManager {
 			}
 		}
 		AreaSoundManager.clear(false);
+		mark = rebuildStep("collision maps + render flags cleared", mark);
 		if (GlRenderer.enabled) {
 			ShadowManager.shadowMapImage.clear();
 			// The shadow grid covers the whole scene, not the server's 13 chunks.
@@ -1177,12 +1233,18 @@ public class LoginManager {
 			FogManager.setDefaultChunksAtmosphere();
 		}
 		client.audioLoop();
-		System.gc();
+		// 9Lite: this used to be a full System.gc() on every map rebuild - 27-32 ms of
+		// the client thread blocked for nothing, measured on three region changes.
+		// The scene arrays it was collecting were just released and the young
+		// generation collects on its own; nothing here needs the pause.
+		mark = rebuildStep("gc skipped", mark);
 		ClientProt.ping(true);
 		SceneGraph.load(false);
+		mark = rebuildStep("scene load", mark);
 		if (!SceneGraph.dynamicMapRegion) {
 			readStaticTerrain(false);
 			blockRegionsWithoutTerrain(noTerrain);
+			mark = rebuildStep("terrain", mark);
 			if (SceneGraph.SIZE > 104) {
 				int loadedRegions = 0;
 				for (int r = 0; r < mapFilesBuffer.length; r++) {
@@ -1201,6 +1263,7 @@ public class LoginManager {
 				FogManager.setLightPosition(chunkX, i);
 			}
 			readStaticLocs(false);
+			mark = rebuildStep("locs", mark);
 			rebuildMark("terrain and locs", rebuildStart);
 			// Always printed: a scene whose far regions had no key draws terrain with
 			// nothing on it, and this is the number that shows it (step 191).
@@ -1220,7 +1283,7 @@ public class LoginManager {
 			}
 			readDynamicLocs(false);
 		}
-		client.unload();
+		client.unloadForRebuild();
 		ClientProt.ping(true);
 		SceneGraph.buildScene(PathFinder.collisionMaps, false);
 		// 9Lite: the occluder arrays are grown on demand now, so this count says
@@ -1257,7 +1320,7 @@ public class LoginManager {
 				ClientProt.ping(true);
 				readDynamicLocs(true);
 			}
-			client.unload();
+			client.unloadForRebuild();
 			ClientProt.ping(true);
 			SceneGraph.buildScene(PathFinder.collisionMaps, true);
 			ClientProt.ping(true);
@@ -1282,7 +1345,7 @@ public class LoginManager {
 		ScriptRunner.updateRoofRemovalMode();
 		client.audioLoop();
 		ChangeLocRequest.flush();
-		client.unload();
+		client.unloadForRebuild();
 		glModelsInvalidated = false;
 		if (GameShell.frame != null && Protocol.socket != null && client.gameState == 25) {
 			Protocol.outboundBuffer.p1isaac(20);
@@ -1631,6 +1694,8 @@ public class LoginManager {
 			PluginRepository.OnMiniMenuCreate();
 		}
 		MiniMenu.sort();
+		// 9Lite: after the sort, because add() refuses entries once the menu is open.
+		MiniMenu.appendInventoryTagEntries();
 		LiteHooks.menuChanged();
 		if (Cs1ScriptRunner.isMenuOpen) {
 			if (InterfaceList.useStyledMenu) {

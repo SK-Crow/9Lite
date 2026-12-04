@@ -453,6 +453,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		}
 		this.error = true;
 		System.out.println("error_game_" + error);
+		// 9Lite: the browser would be navigated to an explanation page here. Hosted
+		// in the shell there is no page, so the shell is told and can say it.
+		LiteHooks.fatalError(error);
 		try {
 			this.getAppletContext().showDocument(new URL(this.getCodeBase(), "error_game_" + error + ".ws"), "_top");
 		} catch (@Pc(47) Exception ex) {
@@ -759,6 +762,8 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			SoftwareRaster.frameBuffer = FrameBuffer.create(canvasHeight, canvasWidth, canvas);
 			this.mainInit();
 			timer = Timer.create();
+			// 9Lite: dump the threads if the frame counter stops (see HangWatch).
+			HangWatch.start();
 
 			long lastUpdateTime = 0;
 			long lastDrawTime = 0;

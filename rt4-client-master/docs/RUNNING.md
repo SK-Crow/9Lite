@@ -2,6 +2,8 @@
 
 Phase 0 baseline, 2026-11-29.
 
+
+
 ## JDK choice
 
 **Use JDK 11 (Temurin 11.0.33.1).**
@@ -96,20 +98,21 @@ JAVA_HOME="$PWD/../../rt4-client-master/.tools/jdk-11" \
 
 ### Client config
 
-`client/config.json` on this branch points at the 2009scape server running on
-another machine on the LAN, with the default ports:
+`client/config.json` ships the live 2009scape address (step 279), the same one the
+official launcher uses for its "Live server" profile:
 
 ```
-"ip_management": "192.168.0.16",
-"ip_address": "192.168.0.16",
+"ip_management": "play.2009scape.org",
+"ip_address": "play.2009scape.org",
 "world": 1,
 "server_port": 43594,
 "wl_port": 43595,
 "js5_port": 43595
 ```
 
-Set both addresses back to `127.0.0.1` to use the local server described above;
-this is a testing change, not a new default for other users.
+For the local server described above, copy that file into the data directory you
+launch with and set both addresses to `127.0.0.1` (the launcher only copies the
+bundled `config.json` when the data directory has none, so the local copy wins).
 
 ### Public test server
 
@@ -205,9 +208,64 @@ the username/password are already filled from `client/plugins/plsto`. Chat still
 needs the click on the chat line first (window `500,470`), then `xdotool key
 Return`, `xdotool type ...`, `xdotool key Return`.
 
+**If the window is not maximized** (800x536 at `240,135`, no openbox), the login
+screen's coordinates are different and were measured in step 288: `Log In
+(Existing User)` `(638,340)`, username `(620,435)`, password `(620,490)`, the form's
+`Log In` button `(620,535)`, and the `Click here to play` link `(620,515)`. Overlays
+draw nothing at all before that last click - the infobox column, the panels and the
+tooltips only paint once the game state says logged in, so a screenshot of the login
+screen proves nothing about them.
+
 **Do not click `Graphics Options` headless.** It runs the login screen's display
 script, which re-applies the account's saved mode; when that is HD the client
 dies on the JOGL context (see below) and the window goes with it.
+
+**Maximising headless.** `xdotool key alt+F10` does nothing - the game canvas consumes the key.
+Double-click the title bar instead (`xdotool mousemove 600 110 click --repeat 2 --delay 120 1`, with
+the title bar's y found from a screenshot), or send the EWMH state with
+`xdotool windowstate --add MAXIMIZED_VERT --add MAXIMIZED_HORZ $WID`. Undoing it is fussier: the
+VERT removal may need a second call and the size has to be set again afterwards
+(`xdotool windowsize`). Closing while maximised saves `clientMaximized` plus the normal
+`clientBounds`, so the next launch starts maximised and still returns to the right size - see
+`docs/PROGRESS.md` step 252.
+
+**`:client:run` leaves a child JVM behind.** Gradle forks the game, so killing the wrapper - including
+`process_stop` on the background shell - leaves a live `rt4.client` JVM and its window on `:99`.
+Two or three of them silently survived a session and sat at the login screen, which made a later
+screenshot look like the shell had opened twice. Kill the child: find it with
+`ps -eo pid,args | grep "[r]t4.client"` and `kill <pid>`, then confirm the window list
+(`tools/vx xdotool search --name "2009"`) shows only what you started. The AppImage path is easier:
+`APPIMAGE_EXTRACT_AND_RUN=1` leaves one process, matched by `[a]ppimage_extracted.*LiteUI`.
+
+**Clean builds work.** `./gradlew --no-daemon clean :client:compileJava :shell:compileJava` takes
+about 30 s (14 tasks) and `tools/build-appimage.sh` repackages in about 12 s, so a from-scratch
+rebuild of the release image is cheap enough to do before handing one out - see `docs/PROGRESS.md`
+step 254.
+
+**What keeps test input off the real desktop.** Not namespacing: the container sees the host's X
+sockets in `/tmp/.X11-unix` (`X0`, `X1`) beside its own `X99`, and `:99` is started with `-ac`. What
+actually prevents input reaching the user's session is **X authorization on the host display**: from
+inside the container, `DISPLAY=:0 xdotool getmouselocation` fails with "Authorization required, but
+no authorization protocol specified" (`XAUTHORITY` unset, no `~/.Xauthority`). So: never hand the
+harness a cookie (do not copy one into the home folder or `/run/user`), keep `tools/vx` forcing
+`DISPLAY=:99`, and never start anything on `:99` other than this container's own Xvfb. Verified in
+`docs/PROGRESS.md` step 259.
+
+**Proving a session was silent.** The audio guards live in `tools/vx`'s environment
+(`ALSA_CONFIG_PATH` -> `tools/headless-alsa.conf`, a null pcm; a dead `PULSE_SERVER`;
+`ALSOFT_DRIVERS=null`; `SDL_AUDIODRIVER=dummy`), and they can be checked on the running client
+rather than trusted: `tr '\0' '\n' < /proc/<pid>/environ | grep -E '^(ALSA|PULSE|ALSOFT|SDL_)'`,
+`ls -l /proc/<pid>/fd | grep -i snd` (expect nothing), and `pactl list short sink-inputs` on the
+host (expect empty). All three were checked at the login screen and in game - `docs/PROGRESS.md`
+step 258. Do not "test" the negative case: removing the guards is what the no-sound rule forbids.
+
+**Closing the client headless.** `SIGTERM` skips the shell's shutdown, so nothing is saved. With
+openbox running, `tools/vx xdotool key alt+F4` is the real close path: it delivers
+`WM_DELETE_WINDOW`, the client asks "Are you sure you want to exit?", and clicking **OK** runs
+`shutdownClient()` - `clientBounds` is written to `9lite-config.json`, plugins shut down and the
+process exits with code 0. The dialog follows the window, so re-derive the `OK` position from a
+screenshot after any resize (730,489 with the window at 179,145 / 1100x650; 681,473 at 171,142 /
+1000x620). See `docs/PROGRESS.md` step 246.
 
 Files written inside the container (`client/build`, `client/plugins`, screenshots)
 end up owned by the container's mapped root (uid 524288), which makes later
@@ -228,10 +286,23 @@ then the mode. Writing `0` there makes the client log through
 `client.mainLoad` with `setWindowMode replace=false new=0 useHD=false`, which is
 the SD path. (Byte 28 is not the mode; it is somewhere in the sound volumes.)
 
+Writing `2` at byte 23 does **not** by itself give HD. Step 212 checked this with `od`
+(byte 23 really was `2`) and the client still logged `Canvas: mode 0 -> 0`: the login
+screen's display script re-applies the *account's* saved mode on top of the file. The
+mode has to be picked at the login screen, with the `HD` tile at `(671,315)`, and that is
+the click that crashes.
+
 HD does **not** start under Xvfb on this machine. Selecting HD gives a native
 SIGSEGV at `pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` via
 `X11GLXContext.setSwapIntervalImpl2` during context creation
 (`client/hs_err_pid*.log`). Use SD headless; HD behaviour needs the real GPU.
+
+With `GALLIUM_DRIVER=softpipe` the failure changes shape rather than going away: JOGL
+picks **EGL** instead of GLX, EGL finds no display in the container, and the result is a
+*caught* `com.jogamp.opengl.GLException: Profile GL3bc is not available on null` instead of
+a crash. The client survives and falls back to resizable SD (`Canvas: mode 0 -> 2 ...
+SD`). Neither path renders HD; softpipe is the gentler of the two if the HD tile is ever
+clicked by accident.
 
 ## Getting past the tutorial
 
@@ -420,3 +491,132 @@ tools/vx ffmpeg -loglevel error -f x11grab -draw_mouse 1 \
 
 The result is the whole 1280x800 display with the pointer drawn into it (see
 `docs/screenshots/custom_cursor_sd.png`).
+
+## Creating a new test account (headless, no server edits)
+
+The Log In page's username box is **not** editable (see `QUESTIONS.md` #6): it shows
+the account the client already holds. The password box **is** editable. A brand-new
+character is made from the main menu instead. Verified once end to end on 2026-12-03
+against the local server, which created `Litetest01` on Tutorial Island.
+
+Window geometry for the coordinates below: the 9Lite window is `1280x779`, the game
+canvas is drawn at `x 240..1000, y 21..541`, so a canvas pixel is `screen - (240, 21)`.
+
+| step | what to click | screen coordinates |
+|---|---|---|
+| 1 | `Main Menu` (if a Log In page is showing) | 622,438 |
+| 2 | `Create Account (New User)` | 622,233 |
+| 3 | `Next` on the intro page | 702,442 |
+| 4 | `Next` on the date-of-birth page (defaults are fine) | 702,442 |
+| 5 | the `Username:` box, then type the name | 622,277 |
+| 6 | `Next` (reports "currently available") | 702,442 |
+| 7 | `I Agree` | 693,442 |
+| 8 | `Password:` box, type, then `Confirm Password:` box, type | 622,360 and 622,403 |
+| 9 | `Create` | 702,442 |
+| 10 | `Log In` on the success page | 693,442 |
+| 11 | the `Password:` box on the Log In page, type the password, then `Log In` | 622,360 then 622,400 |
+
+### Fresh config (no stored settings)
+
+A brand-new data directory behaves differently from the documented layout in two ways, both
+measured in step 226:
+
+* the window opens at the **default 773x506**, not 1280x779, so every coordinate above misses;
+* the first screen is the account wizard, whose exit is `Main Menu`, not `Log In`.
+
+Working sequence with `NINE_LITE_DATA_DIR=/tmp/9lite-fresh` (empty):
+
+1. `xdotool search --name 9Lite` to get the window id, then
+   `xdotool windowmove <wid> 0 21` and `xdotool windowsize <wid> 1280 779`;
+2. click `Main Menu` at **633,200** to reach the Log In page;
+3. then follow rows 5 and 11 above (username 622,277; password 622,360; `Log In` 622,400).
+
+Text entry works in every box except the Log In page's username, and Enter does
+nothing on that page - click the `Log In` button instead. With
+`noauth_default_admin = true` in `tools/testworld.conf` the new account comes out as
+an admin, so `::` commands work after the tutorial is out of the way (see
+`QUESTIONS.md` #5 for getting off the island).
+
+**The account does not survive a server restart.** `tools/testworld.conf` sets
+`persist_accounts = false`, so the character exists only for that server session; no
+save file appears on disk. Create it again after each restart, or set
+`persist_accounts = true` in a copy of the config if a character is needed across
+runs.
+
+## Getting a test character off Tutorial Island (headless)
+
+A fresh character starts on Tutorial Island, where the chatbox has no input line and
+`::` commands cannot be typed, so every in-game test stalls there. Two things are needed.
+
+**1. Pick the account.** The client remembers the last account in
+`$NINE_LITE_DATA_DIR/plugins/plsto`, a Java-serialized `HashMap`:
+`login-credentials -> { "<host>:43595" -> { username, password } }`. Editing that
+username **does not change what the client logs in as** - it rewrote the entry back
+when launched (step 204). Treat it as read-only.
+
+**2. Stand a mainland save in for the character the client insists on.** The server
+picks the character from the save file, so with the client and server both stopped:
+
+    cp Server/data/players/<name>.json /tmp/<name>.json.bak        # keep the original
+    cp Server/data/players/testertest12.json Server/data/players/<name>.json
+
+**Copying the file is not enough - log in as `testertest12`.** The server keys the save it loads to
+the account name, so `testertest12.json` copied over `litetest01.json` is ignored for `litetest01`
+and that account gets a fresh tutorial character (step 232). Log in with the username the save
+belongs to and the mainland character loads: `3213,3428`, 136-tile scene, tutorial 100% done.
+
+Start the server, log in, and the character spawns at the saved position on the
+mainland instead of the island (step 204: `2857,3609`, a 136-tile scene, `::tele`
+working). Restore the backup when the tutorial character is wanted again.
+
+**3. Click through the welcome scroll.** After login the "Welcome to 2009Scape /
+CLICK HERE TO PLAY" interface is up and swallows input - clicking it at `626,369` is
+required before chat, tabs and clicks do anything (its scroll can otherwise look like
+a dead client).
+
+## Where screenshots go
+
+The Screenshot plugin writes into `~/.local/share/2009scape/screenshots/<folder>/` - the *real* home,
+even when the client is started with a different `HOME` (the app's `user.home` does not follow it, so
+`HOME=/tmp/...` does **not** keep these out of the owner's home). When a run must stay self-contained,
+start the client with `-DclientHomeOverride=<dir>` and look there instead.
+
+The level-up folder is `Level ups`, a name with a space - quote it in shell tests.
+
+## Starting in HD on the real GPU, without touching the mouse or keyboard
+
+HD at startup is one byte of the client's preferences, so a GPU check does not need
+a click on the login screen's **HD** button:
+
+* The client's home is **not** `$HOME`. On Linux `SignLink` uses
+  `$XDG_DATA_HOME/2009scape/` or `~/.local/share/2009scape/`, so a test must redirect
+  it with `-DclientHomeOverride=<dir>` (pass it through `JDK_JAVA_OPTIONS`, because the
+  AppRun launcher execs `java` itself).
+* The preferences file is `jagex_runescape_preferences.dat`, a 34-byte version-11
+  record; **byte 14 is `windowMode`** (`0` SD, `2` HD resizable). The rest of the
+  defaults are what `Preferences.encode()` writes.
+* Audio still has to go to the null device: copy the `ALSA_CONFIG_PATH`,
+  `PULSE_SERVER`, `ALSOFT_DRIVERS` and `SDL_AUDIODRIVER` settings from `tools/vx` into
+  the command, and never run this without them.
+
+```sh
+# once: a 34-byte preferences file with windowMode = 2
+python3 - <<'EOF'
+b = bytearray(34); b[0] = 11; b[1] = 3
+for i in range(2, 14): b[i] = 1
+b[10] = 2; b[14] = 2; b[15] = 1
+b[16], b[17], b[18] = 127, 255, 127
+b[23] = 2; b[33] = 1
+open("<dir>/jagex_runescape_preferences.dat", "wb").write(bytes(b))
+EOF
+
+DISPLAY=:0 JDK_JAVA_OPTIONS="-DclientHomeOverride=<dir>" \
+  NINE_LITE_DATA_DIR=<data> ALSA_CONFIG_PATH=tools/headless-alsa.conf \
+  PULSE_SERVER=unix:/tmp/9lite-nosound ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+  APPIMAGE_EXTRACT_AND_RUN=1 ../9Lite-1.0.0-x86_64.AppImage --smoke-test 50000
+```
+
+`--smoke-test <ms>` closes the client on its own, and `DISPLAY=:0` here means the real
+display - the opposite of `tools/vx`, which is why this recipe also spells out the
+audio variables `tools/vx` would have set. `xdotool windowsize <id> <w> <h>` resizes
+the window without clicks or keystrokes, which is enough to exercise the HD resize path.

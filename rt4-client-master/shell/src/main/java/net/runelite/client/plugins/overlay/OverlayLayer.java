@@ -29,6 +29,7 @@ import rt4.Camera;
 public final class OverlayLayer {
 	private final Set<OverlayPainter> painters = new CopyOnWriteArraySet<>();
 	private final Set<MinimapPainter> minimapPainters = new CopyOnWriteArraySet<>();
+	private final List<MouseConsumer> mouseConsumers = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	private final Set<OverlayPainter> failed = new CopyOnWriteArraySet<>();
 	/** Whether the {@code -D9lite.debugInvGrid} slot grid has been added. */
@@ -81,6 +82,30 @@ public final class OverlayLayer {
 	 */
 	public int[] hullFor(Object entity) {
 		return entity == null ? null : modelHulls.get(entity);
+	}
+
+	/** Something that can claim a left press over the game view before the client acts. */
+	public interface MouseConsumer {
+		/** @return true when the press was consumed and the client must ignore it. */
+		boolean mousePressed(int x, int y, int button);
+	}
+
+	/**
+	 * Adds a consumer, tried in registration order. Painters that draw clickable
+	 * things register one; the first consumer to return true wins the press.
+	 */
+	public void addMouseConsumer(MouseConsumer consumer) {
+		mouseConsumers.add(consumer);
+	}
+
+	/** Offers a left press to the consumers; true when one of them claimed it. */
+	public boolean mousePressed(int x, int y, int button) {
+		for (MouseConsumer consumer : mouseConsumers) {
+			if (consumer.mousePressed(x, y, button)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public void addPainter(OverlayPainter painter) {

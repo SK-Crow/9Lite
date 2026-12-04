@@ -43,6 +43,10 @@ public final class LiteUI {
 			configPanelTest();
 			return;
 		}
+		if (hasArg(args, "--config-items-test")) {
+			configItemsTest();
+			return;
+		}
 		if (hasArg(args, "--plugin-test")) {
 			pluginTest();
 			return;
@@ -67,12 +71,28 @@ public final class LiteUI {
 			progressBarTest();
 			return;
 		}
+		if (hasArg(args, "--infobox-test")) {
+			infoboxTest();
+			return;
+		}
+		if (hasArg(args, "--overlay-mouse-test")) {
+			overlayMouseTest();
+			return;
+		}
+		if (hasArg(args, "--infobox-click-test")) {
+			infoboxClickTest();
+			return;
+		}
 		if (hasArg(args, "--icons-test")) {
 			iconsTest();
 			return;
 		}
 		if (hasArg(args, "--tile-test")) {
 			tileConfigTest();
+			return;
+		}
+		if (hasArg(args, "--error-popup-test")) {
+			errorPopupTest();
 			return;
 		}
 
@@ -127,6 +147,26 @@ public final class LiteUI {
 			new net.runelite.client.plugins.overlay.OverlayLayer();
 		net.runelite.client.plugins.lite.LitePluginManager pluginManager =
 			new net.runelite.client.plugins.lite.LitePluginManager(configManager, eventBus, overlayLayer);
+		// A box or three in the infobox column, so its geometry and colours can be
+		// measured on a screenshot without waiting for a game event (see
+		// --infobox-test, which only proves the settings are read).
+		final int previewBoxes = previewBoxCount(args);
+		for (int i = 0; i < previewBoxes; i++) {
+			final String text = "Box " + (i + 1);
+			final net.runelite.client.plugins.infobox.InfoBox box =
+				new net.runelite.client.plugins.infobox.InfoBox() {
+					@Override
+					public String getText() {
+						return text;
+					}
+				};
+			box.setTooltip("Preview tooltip " + (i + 1));
+			pluginManager.getInfoBoxManager().addInfoBox(box);
+		}
+		if (previewBoxes > 0) {
+			System.out.println("infobox-preview boxes=" + previewBoxes);
+		}
+
 		// RT4 has no mixin layer, so the client's key events are handed to the
 		// KeyManager here: RuneLite's ClientMixin hook, in the same place.
 		net.runelite.client.rt4.Rt4KeyBridge.install(pluginManager.getKeyManager());
@@ -135,6 +175,7 @@ public final class LiteUI {
 		// RT4 has no event bus of its own: the bridge forwards the client's game
 		// tick, game state changes and stat updates onto it.
 		Rt4EventBridge eventBridge = new Rt4EventBridge(eventBus);
+		eventBridge.setOverlayLayer(overlayLayer);
 		eventBridge.setOverlayLayer(overlayLayer);
 		eventBridge.setClientThread(clientThread);
 		eventBridge.install();
@@ -342,7 +383,7 @@ public final class LiteUI {
 			printIcon("plugin " + plugin, net.runelite.client.ui.LiteIcons.forPlugin(plugin, ""));
 		}
 		printIcon("configuration", net.runelite.client.ui.LiteIcons.CONFIG);
-		printIcon("xptracker (RuneLite PNG)",
+		printIcon("xptracker (vendor PNG)",
 			net.runelite.client.ui.LiteIcons.forPlugin("xptracker", "/skill_icons/overall.png"));
 		printIcon("xptracker (missing path)",
 			net.runelite.client.ui.LiteIcons.forPlugin("xptracker", "/icons/does-not-exist.png"));
@@ -373,6 +414,30 @@ public final class LiteUI {
 	 * without starting the client: the stored value, the defaults behind it, and
 	 * the colour and border values the overlay draws with.
 	 */
+	/**
+	 * Builds the fatal-error popup offline and prints what it says, so the dead-server
+	 * message can be checked without a server, a closed port or a window on someone's
+	 * desktop. The dimensions are what the screenshot of the same popup is held against.
+	 */
+	private static void errorPopupTest() {
+		final String headline = "Cannot reach the update server at 127.0.0.2 - is it running?";
+		final javax.swing.JDialog dialog = net.runelite.client.ui.LiteErrorDialog.create(null, headline,
+			"The client could not reach 127.0.0.2 (server_port 43594). Start that server, or edit "
+				+ "ip_management and server_port in client/config.json to match one that is running.");
+		System.out.println("error-popup-test headline=" + net.runelite.client.ui.LiteErrorDialog.lastHeadline()
+			+ " width=" + dialog.getWidth() + " height=" + dialog.getHeight()
+			+ " modal=" + dialog.isModal() + " resizable=" + dialog.isResizable());
+		expect(headline.equals(net.runelite.client.ui.LiteErrorDialog.lastHeadline()),
+			"the popup headline is not the one it was built with");
+		expect(net.runelite.client.ui.LiteErrorDialog.lastDetail().contains("127.0.0.2"),
+			"the popup detail does not name the host");
+		expect(dialog.getWidth() > 200 && dialog.getHeight() > 80, "the popup packed to an unusable size");
+		dialog.dispose();
+		// Building the dialog starts the AWT event thread, which is not a daemon:
+		// without this the check prints its result and then never exits.
+		System.exit(0);
+	}
+
 	private static void tileConfigTest() {
 		net.runelite.client.config.ConfigManager manager = new net.runelite.client.config.ConfigManager();
 		System.out.println("tile-test file=" + manager.getFile());
@@ -405,6 +470,182 @@ public final class LiteUI {
 				null, new int[]{55, 54}));
 		System.out.println("tile-test destination on the current tile hidden=" + overlapHidden
 			+ " neighbour drawn=" + neighbourKept + " cleared flag drawn=" + clearedKept);
+	}
+
+	/**
+	 * Prints what the infobox overlay resolves its settings to: the box size
+	 * (RuneLiteConfig#infoBoxSize, held to the overlay's range), the text outline, the
+	 * vertical layout and the box background (RuneLiteConfig#overlayBackgroundColor),
+	 * plus the grid it would draw for a given number of boxes. Both are read through ConfigManager, so this proves the path from
+	 * the Configuration tab to the painter rather than the painter's arithmetic.
+	 */
+	/** How many preview boxes --infobox-preview asked for, 0 when it is absent. */
+	private static int previewBoxCount(String[] args) {
+		for (int i = 0; i < args.length; i++) {
+			if (!"--infobox-preview".equals(args[i])) {
+				continue;
+			}
+			if (i + 1 < args.length) {
+				try {
+					return Math.max(1, Math.min(8, Integer.parseInt(args[i + 1])));
+				} catch (NumberFormatException ignored) {
+					// fall through to the default
+				}
+			}
+			return 3;
+		}
+		return 0;
+	}
+
+	/**
+	 * The geometry behind click-to-dismiss, without a running game: which box a canvas
+	 * point falls in, for both layouts and for a larger box size. The column's top-left is
+	 * a parameter, so the numbers here are the ones step 288 measured on screen (origin
+	 * canvas (13,8), 35 px boxes, 1 px gap, three across).
+	 */
+	private static void infoboxClickTest() {
+		java.io.File file = new java.io.File("9lite-config-infobox-click-test.json");
+		file.delete();
+		net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		net.runelite.client.plugins.infobox.InfoBoxOverlay overlay =
+			new net.runelite.client.plugins.infobox.InfoBoxOverlay(
+				new net.runelite.client.plugins.infobox.InfoBoxManager(),
+				configManager.getConfig(net.runelite.client.config.RuneLiteConfig.class));
+
+		final int left = 13;
+		final int top = 8;
+
+		// 35 px boxes, three across: box 0 is x 13-47, box 1 is 49-83, box 2 is 85-119.
+		System.out.println("infobox-click-test default"
+			+ " box0=" + overlay.indexAt(13, 8, 3, left, top)
+			+ " box1=" + overlay.indexAt(65, 29, 3, left, top)
+			+ " gap=" + overlay.indexAt(48, 8, 3, left, top)
+			+ " right=" + overlay.indexAt(120, 8, 3, left, top)
+			+ " below=" + overlay.indexAt(13, 44, 3, left, top));
+		expect(overlay.indexAt(13, 8, 3, left, top) == 0, "the first box is not at the column origin");
+		// (65,29) is the canvas point of the on-screen click in step 290 -> box 2.
+		expect(overlay.indexAt(65, 29, 3, left, top) == 1, "the middle box is not under the measured click");
+		expect(overlay.indexAt(48, 8, 3, left, top) == -1, "the 1 px gap between boxes was hit-tested as a box");
+		expect(overlay.indexAt(120, 8, 3, left, top) == -1, "a point right of the last box was hit-tested");
+		expect(overlay.indexAt(13, 44, 3, left, top) == -1, "a point below the row was hit-tested");
+
+		// A 45 px box moves box 1 to x 59-103, so the same point still lands in box 1.
+		configManager.setConfiguration("runelite", "infoBoxSize", 45);
+		System.out.println("infobox-click-test size45"
+			+ " box1=" + overlay.indexAt(65, 29, 3, left, top)
+			+ " old-gap=" + overlay.indexAt(48, 8, 3, left, top));
+		expect(overlay.indexAt(65, 29, 3, left, top) == 1, "the middle 45 px box is not under the same click");
+		expect(overlay.indexAt(48, 8, 3, left, top) == 0, "x=48 should be inside box 0 once boxes are 45 px");
+
+		// Vertical: one per row, so box 1 is 36 px below box 0 and nothing sits to the right.
+		configManager.setConfiguration("runelite", "infoBoxSize", 35);
+		configManager.setConfiguration("runelite", "infoBoxVertical", true);
+		System.out.println("infobox-click-test vertical"
+			+ " box0=" + overlay.indexAt(13, 8, 3, left, top)
+			+ " box1=" + overlay.indexAt(13, 44, 3, left, top)
+			+ " right=" + overlay.indexAt(49, 8, 3, left, top));
+		expect(overlay.indexAt(13, 44, 3, left, top) == 1, "the second vertical box is not under its own point");
+		expect(overlay.indexAt(49, 8, 3, left, top) == -1, "the vertical column hit-tested a point to its right");
+
+		// No boxes: nothing to hit, whatever the point.
+		System.out.println("infobox-click-test empty=" + overlay.indexAt(65, 29, 0, left, top));
+		expect(overlay.indexAt(65, 29, 0, left, top) == -1, "an empty column hit-tested a box");
+	}
+
+	/**
+	 * The plumbing behind click-to-dismiss: presses go to the registered consumers in
+	 * order, the first claim stops the search, and a press nobody claims falls through
+	 * so the client handles it exactly as it always did.
+	 */
+	private static void overlayMouseTest() {
+		net.runelite.client.plugins.overlay.OverlayLayer layer =
+			new net.runelite.client.plugins.overlay.OverlayLayer();
+		final boolean[] secondConsulted = {false};
+		layer.addMouseConsumer((x, y, button) -> x == 10 && y == 10);
+		layer.addMouseConsumer((x, y, button) -> {
+			secondConsulted[0] = true;
+			return x == 20 && y == 20;
+		});
+
+		boolean claimed = layer.mousePressed(10, 10, 1);
+		System.out.println("overlay-mouse-test first claimed=" + claimed
+			+ " stopped=" + !secondConsulted[0]);
+		expect(claimed, "the consumer registered first did not claim its press");
+		expect(!secondConsulted[0], "consumers after the one that claimed were still asked");
+
+		secondConsulted[0] = false;
+		boolean second = layer.mousePressed(20, 20, 1);
+		System.out.println("overlay-mouse-test second claimed=" + second
+			+ " consulted=" + secondConsulted[0]);
+		expect(second, "the second consumer did not get a press the first did not claim");
+		expect(secondConsulted[0], "the second consumer was never asked");
+
+		boolean miss = layer.mousePressed(30, 30, 1);
+		System.out.println("overlay-mouse-test miss claimed=" + miss);
+		expect(!miss, "a press no consumer wanted was claimed; the client would lose it");
+
+		// With no consumers the layer must never claim, or the client would stop walking.
+		boolean empty = new net.runelite.client.plugins.overlay.OverlayLayer().mousePressed(10, 10, 1);
+		System.out.println("overlay-mouse-test empty claimed=" + empty);
+		expect(!empty, "an empty overlay layer claimed a press");
+
+		net.runelite.client.plugins.infobox.InfoBoxOverlay overlay =
+			new net.runelite.client.plugins.infobox.InfoBoxOverlay(
+				new net.runelite.client.plugins.infobox.InfoBoxManager(),
+				new net.runelite.client.config.ConfigManager(
+					new java.io.File("9lite-config-overlay-mouse-test.json"))
+					.getConfig(net.runelite.client.config.RuneLiteConfig.class));
+		boolean consumer =
+			overlay instanceof net.runelite.client.plugins.overlay.OverlayLayer.MouseConsumer;
+		System.out.println("overlay-mouse-test infobox-consumer=" + consumer);
+		expect(consumer, "the infobox overlay no longer implements the mouse consumer interface");
+	}
+
+	/** Fails the harness loudly: the sweep treats an exception as a failed check. */
+	private static void expect(boolean ok, String message) {
+		if (!ok) {
+			throw new IllegalStateException("harness: " + message);
+		}
+	}
+
+	private static void infoboxTest() {
+		java.io.File file = new java.io.File("9lite-config-infobox-test.json");
+		file.delete();
+		net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		net.runelite.client.plugins.infobox.InfoBoxOverlay overlay =
+			new net.runelite.client.plugins.infobox.InfoBoxOverlay(
+				new net.runelite.client.plugins.infobox.InfoBoxManager(),
+				configManager.getConfig(net.runelite.client.config.RuneLiteConfig.class));
+
+		System.out.println("infobox-test default " + overlay.describe(3));
+		System.out.println("infobox-test default6 " + overlay.describe(6));
+
+		configManager.setConfiguration("runelite", "infoBoxSize", 45);
+		configManager.setConfiguration("runelite", "infoBoxTextOutline", true);
+		System.out.println("infobox-test changed " + overlay.describe(3));
+
+		configManager.setConfiguration("runelite", "infoBoxSize", 999);
+		System.out.println("infobox-test high " + overlay.describe(1));
+
+		configManager.setConfiguration("runelite", "infoBoxSize", 5);
+		System.out.println("infobox-test low " + overlay.describe(1));
+
+		configManager.setConfiguration("runelite", "infoBoxVertical", true);
+		System.out.println("infobox-test vertical3 " + overlay.describe(3));
+		System.out.println("infobox-test vertical6 " + overlay.describe(6));
+
+		configManager.setConfiguration("runelite", "overlayBackgroundColor",
+			new java.awt.Color(0, 0, 0, 128));
+		System.out.println("infobox-test colour " + overlay.describe(3));
+
+		configManager.unsetConfiguration("runelite", "infoBoxSize");
+		configManager.unsetConfiguration("runelite", "infoBoxTextOutline");
+		configManager.unsetConfiguration("runelite", "infoBoxVertical");
+		configManager.unsetConfiguration("runelite", "overlayBackgroundColor");
+		System.out.println("infobox-test reset " + overlay.describe(3));
+		file.delete();
 	}
 
 	private static void progressBarTest() {
@@ -847,6 +1088,32 @@ public final class LiteUI {
 		public long accountId() {
 			return loggedIn ? account : 0L;
 		}
+	}
+
+	/**
+	 * 9Lite: how many of a config interface's items the panel renders, and which it
+	 * skips. {@code LiteConfigPanel.buildItems} filters on {@code @ConfigItem(hidden)},
+	 * so this enumerates the same annotations and reports the split; it exists because
+	 * the shell draws settings whose getters nothing reads (docs/PROGRESS.md step 283),
+	 * and the fix for each is to hide it until something consumes it.
+	 */
+	private static void configItemsTest() {
+		int total = 0;
+		java.util.List<String> shown = new java.util.ArrayList<>();
+		java.util.List<String> hidden = new java.util.ArrayList<>();
+		for (java.lang.reflect.Method method : net.runelite.client.config.RuneLiteConfig.class.getMethods()) {
+			net.runelite.client.config.ConfigItem item =
+				method.getAnnotation(net.runelite.client.config.ConfigItem.class);
+			if (item == null || method.getParameterCount() != 0) {
+				continue;
+			}
+			total++;
+			(item.hidden() ? hidden : shown).add(item.name());
+		}
+		System.out.println("config-items-test total=" + total + " shown=" + shown.size()
+			+ " hidden=" + hidden.size());
+		System.out.println("config-items-test shown=" + shown);
+		System.out.println("config-items-test hidden=" + hidden);
 	}
 
 	private static void configPanelTest() {

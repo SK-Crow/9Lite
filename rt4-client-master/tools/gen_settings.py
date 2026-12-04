@@ -49,9 +49,35 @@ TITLES = {
     "xptracker": "XP Tracker",
 }
 
+CONFIG_DIR = os.path.join(ROOT, "shell", "src", "main", "java", "net", "runelite", "client", "config")
+
+# Interfaces the panel draws that are not plugin configs, so the walk below misses
+# them: (path, group key, panel title).
+EXTRA = [
+    (os.path.join(CONFIG_DIR, "RuneLiteConfig.java"), "runelite", "Configuration"),
+]
+
+# A paragraph after a group's heading, for what a table of keys cannot say.
+GROUP_NOTES = {
+    "runelite": """The shell's own settings, shown under **Configuration** in the sidebar: the vendored
+RuneLite window and UI options (window size, containment, font, tooltips, notifications). This build
+reads 14 of these 34; the other 20 carry `hidden = true` because nothing consumes them, so the panel
+does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 284 have the audit.""",
+    "graphics": """**Scene size** is charged against the heap: the option holds the value to 13-63 and the
+client estimates the size's cost (1.4 GB plus about 23 KB a tile) and refuses a size that would want
+more than 60% of the JVM's maximum heap, printing e.g. `GPU: scene 63 chunks needs about 7.4 GB, this
+heap allows about 1.9 GB -> 17 chunks`. The default 17 is exempt; the stored setting is left alone, so
+the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).""",
+}
+
 CONFIG_ITEM_HEAD = "@ConfigItem("
+# Anything may sit between the annotation and the method: RuneLite's configs put
+# @Range/@Units there, and they are written across several lines, which the older
+# one-line-per-annotation skip could not get past - it dropped Border width and Fill
+# opacity from Ground Markers until step 285. `annotations()` hands over only the text
+# up to the next @ConfigItem, so this cannot borrow the following option's default.
 CONFIG_ITEM_DEFAULT = re.compile(
-    r"\s*(?:@[^\n]*\n\s*)*default\s+[\w.<>\[\]]+\s+(\w+)\(\)\s*\{\s*return\s+([^;]+);",
+    r"[\s\S]*?\bdefault\s+[\w.<>\[\]]+\s+(\w+)\(\)\s*\{\s*return\s+([^;]+);",
     re.S)
 
 
@@ -77,10 +103,30 @@ def annotations(source):
                 if depth == 0:
                     break
             index += 1
-        yield source[at + len(CONFIG_ITEM_HEAD):index], source[index + 1:]
+        nxt = source.find(CONFIG_ITEM_HEAD, index + 1)
+        yield (source[at + len(CONFIG_ITEM_HEAD):index],
+               source[index + 1:nxt if nxt >= 0 else len(source)])
         start = index + 1
-CONFIG_GROUP = re.compile(r'@ConfigGroup\("([^"]+)"\)')
-GROUP_CONSTANT = re.compile(r'String\s+GROUP\s*=\s*"([^"]+)"')
+# The group name is a literal, a field, or a qualified field: RuneLite's own configs
+# use all three (`@ConfigGroup(GroundMarkerConfig.GROUND_MARKER_CONFIG_GROUP)`), and
+# requiring the field to be called GROUP dropped a whole group from this file until
+# step 285.
+CONFIG_GROUP = re.compile(r'@ConfigGroup\(\s*(?:"([^"]+)"|(?:\w+\.)?(\w+))\s*\)')
+STRING_CONSTANT = re.compile(r'String\s+(\w+)\s*=\s*"([^"]+)"')
+
+
+def group_of(source):
+    """The @ConfigGroup name, resolving a constant reference inside the same file."""
+    match = CONFIG_GROUP.search(source)
+    if not match:
+        return None
+    if match.group(1):
+        return match.group(1)
+    wanted = match.group(2)
+    for name, value in STRING_CONSTANT.findall(source):
+        if name == wanted:
+            return value
+    return None
 
 
 def read(path):
@@ -91,6 +137,9 @@ def read(path):
 def default_text(expression):
     """Makes a Java default readable without pretending to be Java."""
     text = " ".join(expression.split())
+    named = re.match(r"Color\.([A-Z_]+)$", text)
+    if named:
+        return named.group(1).replace("_", " ").lower()
     if text.startswith("Color.decode("):
         return text[len('Color.decode("'):-2].strip('"')
     if text.startswith("new Color("):
@@ -106,11 +155,17 @@ def default_text(expression):
     for prefix in ("AntiAliasingMode.",):
         if text.startswith(prefix):
             return text[len(prefix):]
+    if re.match(r"OSType\.getOSType\(\) == OSType\.\w+$", text):
+        return text.rsplit(".", 1)[1] + " only"
+    if text.startswith("Constants.GAME_"):
+        return text[len("Constants.GAME_"):].replace("_", " ").title()
     for prefix in ("Keybind.", "Lootbeam.Style.", "HighlightTier.", "OwnershipFilterMode.",
                    "PriceDisplayMode.", "ItemHighlightMode.", "MenuHighlightMode.",
                    "DespawnTimerMode.", "ValueCalculationMode.", "DisplayBoosts.",
                    "DisplayChangeMode.", "XpPanelLabel.", "XpProgressBarLabel.",
-                   "CustomCursor.", "MenuHighlightStyle."):
+                   "CustomCursor.", "MenuHighlightStyle.", "RequestFocusType.",
+                   "NotificationSound.", "FlashNotification.", "FontType.", "WarningOnExit.",
+                   "ExpandResizeType.", "ContainableFrame.Mode."):
         if text.startswith(prefix):
             return text[len(prefix):].replace("_", " ").title()
     if text in ("true", "false"):
@@ -126,10 +181,9 @@ def collect():
                 continue
             path = os.path.join(folder, name)
             source = read(path)
-            group = CONFIG_GROUP.search(source) or GROUP_CONSTANT.search(source)
-            if not group:
+            key = group_of(source)
+            if not key:
                 continue
-            key = group.group(1)
             options = groups.setdefault(key, {})
             for body, rest in annotations(source):
                 item = CONFIG_ITEM_DEFAULT.match(rest)
@@ -149,7 +203,28 @@ def collect():
                 # different types; the key is what tells them apart.
                 option_key = key_name.group(1) if key_name else method
                 order = int(position.group(1)) if position else 10_000
-                options[(order, option_key)] = (name, option_key, default_text(value))
+                hidden = bool(re.search(r"hidden\s*=\s*true", body))
+                options[(order, option_key)] = (name, option_key, default_text(value), hidden)
+    for path, forced, _ in EXTRA:
+        if not os.path.exists(path):
+            continue
+        options = groups.setdefault(forced, {})
+        source = read(path)
+        for body, rest in annotations(source):
+            item = CONFIG_ITEM_DEFAULT.match(rest)
+            if not item:
+                continue
+            method, value = item.group(1), item.group(2)
+            key_name = re.search(r'keyName\s*=\s*"([^"]*)"', body)
+            label = re.search(r'name\s*=\s*"([^"]*)"', body)
+            position = re.search(r"position\s*=\s*(-?\d+)", body)
+            name = label.group(1).strip() if label else ""
+            if not name:
+                name = re.sub(r"(?<!^)(?=[A-Z])", " ", method).capitalize()
+            option_key = key_name.group(1) if key_name else method
+            order = int(position.group(1)) if position else 10_000
+            hidden = bool(re.search(r"hidden\s*=\s*true", body))
+            options[(order, option_key)] = (name, option_key, default_text(value), hidden)
     return groups
 
 
@@ -177,12 +252,19 @@ def render(groups):
             continue
         total += len(rows)
         title = TITLES.get(group, group.replace("_", " ").title())
+        for _, forced, extra_title in EXTRA:
+            if forced == group:
+                title = extra_title
         lines.append(f"## {title} (`{group}`)")
         lines.append("")
+        if group in GROUP_NOTES:
+            lines.append(GROUP_NOTES[group])
+            lines.append("")
         lines.append("| Setting | Key | Default |")
         lines.append("|---|---|---|")
-        for name, option_key, value in rows:
-            lines.append(f"| {name} | `{option_key}` | {value or '(empty)'} |")
+        for name, option_key, value, hidden in rows:
+            marker = " (hidden: not implemented)" if hidden else ""
+            lines.append(f"| {name} | `{option_key}` | {value or '(empty)'}{marker} |")
         lines.append("")
     lines.append(f"_{total} settings in {len([g for g in groups if groups[g]])} groups._")
     lines.append("")

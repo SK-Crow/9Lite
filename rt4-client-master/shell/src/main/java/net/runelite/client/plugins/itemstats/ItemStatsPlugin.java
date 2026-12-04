@@ -25,6 +25,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
+import rt4.Camera;
 import rt4.Component;
 import rt4.Cs1ScriptRunner;
 import rt4.InterfaceList;
@@ -43,6 +44,8 @@ import rt4.ObjTypeList;
 public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	private static final Color BACKGROUND = new Color(0, 0, 0, 190);
 	private static final Color BORDER = new Color(90, 90, 90);
+	/** Gap kept between the panel and the game view's edges, in pixels. */
+	private static final int EDGE_INSET = 2;
 	private static final Color NAME_COLOR = new Color(0xFF9040);
 	private static final Color TEXT_COLOR = Color.WHITE;
 	/** Space between the panel's right edge and the backpack panel it describes. */
@@ -68,6 +71,18 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		overlayLayer.removePainter(this);
 	}
 
+	/**
+	 * Above the static panels. This box is centred on the pointer, so hovering a
+	 * slot low in the backpack puts it over the combat level panel in the
+	 * bottom-right corner; drawn in the same pass the other panel covered its last
+	 * line ("GE: ..." arrived as a bare number with its label cut away). A tooltip
+	 * belongs on top, which is what this order buys. Debug drawing stays above it.
+	 */
+	@Override
+	public int paintOrder() {
+		return 100;
+	}
+
 	@Override
 	public void paint(OverlayGraphics graphics) {
 		// RuneLite hides its item information while the menu is open, and the
@@ -85,7 +100,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			return;
 		}
 		final Component inventory = InterfaceList.getComponent(MiniMenu.inventoryHoverComponentId);
-		if (inventory == null || inventory.type != 2 || inventory.rectangleLoop != rt4.client.loop) {
+		if (inventory == null || inventory.type != 2 || !InventoryBounds.laidOutThisFrame(inventory)) {
 			return;
 		}
 		final java.awt.Rectangle hovered = InventoryBounds.absoluteSlotBounds(inventory,
@@ -106,7 +121,20 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		// scene is drawn, before the interfaces, so anything painted inside the
 		// backpack is covered by that panel's own item sprites. The space to the
 		// left of the panel is game view, which is already drawn.
-		drawPanel(graphics, lines, Math.max(0, inventory.liteDrawX - PANEL_GAP));
+		//
+		// It also has to stay inside that view. The interface area is drawn into a
+		// cached raster that is only rebuilt when the interface itself changes, so a
+		// panel that spilled onto it was never repainted: moving the pointer off a
+		// slot left a smear of the last tooltip on the screen beside the backpack.
+		if (Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
+			return;
+		}
+		final int viewLeft = Camera.viewportX + EDGE_INSET;
+		final int viewTop = Camera.viewportY + EDGE_INSET;
+		final int viewRight = Camera.viewportX + Camera.viewportWidth - EDGE_INSET;
+		final int viewBottom = Camera.viewportY + Camera.viewportHeight - EDGE_INSET;
+		final int rightEdge = Math.min(viewRight, Math.max(viewLeft, inventory.liteDrawX - PANEL_GAP));
+		drawPanel(graphics, lines, rightEdge, viewLeft, viewTop, viewBottom);
 	}
 
 	/** The panel's lines: the name, then whichever price lines are switched on. */
@@ -170,8 +198,9 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		return out.toString();
 	}
 
-	/** A dark box whose right edge is at {@code rightEdge}, clamped to the canvas. */
-	private static void drawPanel(OverlayGraphics graphics, String[] lines, int rightEdge) {
+	/** A dark box whose right edge is at {@code rightEdge}, kept inside the given limits. */
+	private static void drawPanel(OverlayGraphics graphics, String[] lines, int rightEdge,
+		int leftLimit, int topLimit, int bottomLimit) {
 		int width = 0;
 		for (String line : lines) {
 			width = Math.max(width, graphics.textWidth(line));
@@ -180,17 +209,20 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		final int boxWidth = width + PADDING * 2;
 		final int boxHeight = lines.length * lineHeight + PADDING * 2 - LINE_GAP;
 
-		int x = Math.max(0, rightEdge - boxWidth);
-		int y = Math.max(0, graphics.getMouseY() - boxHeight / 2);
-		if (y + boxHeight > graphics.getHeight()) {
-			y = Math.max(0, graphics.getHeight() - boxHeight);
+		final int x = Math.max(leftLimit, rightEdge - boxWidth);
+		int y = Math.max(topLimit, graphics.getMouseY() - boxHeight / 2);
+		if (y + boxHeight > bottomLimit) {
+			y = Math.max(topLimit, bottomLimit - boxHeight);
 		}
 
 		graphics.beginCanvasDrawing();
 		try {
 			graphics.fillRect(x, y, boxWidth, boxHeight, BACKGROUND);
 			graphics.drawRect(x, y, boxWidth, boxHeight, BORDER);
-			int lineY = y + PADDING;
+			// 9Lite: the game font's y is the BOTTOM of the line box
+			// (Font.render: baseY = y - lineHeight), so the first line starts one
+			// line height down or the block bleeds out of the top of the box.
+			int lineY = y + PADDING + graphics.textHeight() + 1;
 			for (int i = 0; i < lines.length; i++) {
 				graphics.drawStringLeft(lines[i], x + PADDING, lineY, i == 0 ? NAME_COLOR : TEXT_COLOR);
 				lineY += lineHeight;

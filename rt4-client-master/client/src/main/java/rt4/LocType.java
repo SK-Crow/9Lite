@@ -159,6 +159,20 @@ public final class LocType {
 	@OriginalMember(owner = "client!pb", name = "lb", descriptor = "Z")
 	public boolean render = false;
 
+	/**
+	 * 9Lite debug: what an HD rebuild of this loc would have to work with.
+	 * {@code 1} = the {@code shapes} arrays exist (HD models), {@code 0} = only the
+	 * software {@code models} lists, {@code -1} = neither. Used by the
+	 * {@code -D9lite.debugLoc} line in {@code SceneGraph.addLoc} to say whether the
+	 * HD render-flag skip is dropping scenery that HD could actually draw.
+	 */
+	public int hdModelSupport() {
+		if (this.shapes != null) {
+			return 1;
+		}
+		return this.models != null ? 0 : -1;
+	}
+
 	@OriginalMember(owner = "client!pb", name = "fb", descriptor = "Z")
 	public boolean active = true;
 

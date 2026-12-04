@@ -44,6 +44,7 @@ import rt4.NpcList;
 import rt4.PlayerList;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Interact Highlight",
 	description = "Outlines entities you interact with or hover over",
 	configName = "interacthighlight"

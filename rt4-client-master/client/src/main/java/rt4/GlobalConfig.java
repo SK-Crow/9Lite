@@ -114,10 +114,88 @@ public class GlobalConfig {
 	 */
 	public static int sceneChunksBuilt = 0;
 
+	/**
+	 * 9Lite: the largest scene size the Graphics option offers, in chunks - the
+	 * ceiling its own {@code @Range(13, 63)} declares. Values that come from the
+	 * config file rather than from the spinner are held to it too: a stored 999
+	 * asked JS5 for 15,625 regions in step 262, nearly all of which have no map
+	 * data, and the cache then clamped the scene to 49 chunks anyway. Holding the
+	 * stored value to the declared range keeps the request and the option in step.
+	 */
+	public static final int MAX_SCENE_CHUNKS = 63;
+
+	/**
+	 * The size the client ships with. Never refused, whatever the heap: a default
+	 * that a small machine cannot load would be a worse bug than a large scene.
+	 */
+	public static final int DEFAULT_SCENE_CHUNKS = 17;
+
+	/**
+	 * What a scene costs, fitted to the three sizes measured in step 275 (17 chunks
+	 * 0.92 GB, 25 chunks 2.36 GB, 51 chunks 5.33 GB): a fixed cost plus about 23 KB
+	 * per tile. The fit matches the large sizes, which is what the gate is for, and
+	 * over-estimates the small ones (at 13 chunks it predicts 1.65 GB against the
+	 * 0.92 GB measured), so it errs towards refusing rather than towards running out
+	 * of memory.
+	 */
+	private static final long SCENE_BYTES_BASE = 1_400_000_000L;
+	private static final long SCENE_BYTES_PER_TILE = 23552L;
+
+	/**
+	 * The share of the heap a scene may claim. The rest holds models, textures, the
+	 * cache and the shell, and the numbers above are RSS rather than live heap, so
+	 * this is deliberately well under one.
+	 */
+	private static final double SCENE_HEAP_SHARE = 0.6;
+
+	/** Estimated bytes for a scene of this many chunks a side. */
+	public static long sceneBytes(int chunks) {
+		final long tiles = (long) chunks * 8 * chunks * 8;
+		return SCENE_BYTES_BASE + tiles * SCENE_BYTES_PER_TILE;
+	}
+
+	/**
+	 * The largest odd size from 13 up to {@code want} whose estimate fits the heap,
+	 * or 0 when not even the floor fits.
+	 */
+	private static int largestSceneThatFits(int want) {
+		final long allowance = (long) (Runtime.getRuntime().maxMemory() * SCENE_HEAP_SHARE);
+		for (int chunks = want; chunks >= 13; chunks -= 2) {
+			if (sceneBytes(chunks) <= allowance) {
+				return chunks;
+			}
+		}
+		return 0;
+	}
+
+	private static String gigabytes(long bytes) {
+		return String.format(java.util.Locale.ROOT, "%.1f", bytes / 1e9);
+	}
+
 	public static void setSceneChunks(int chunks) {
-		chunks = Math.max(13, chunks);
+		final int asked = chunks;
+		chunks = Math.max(13, Math.min(MAX_SCENE_CHUNKS, chunks));
 		if ((chunks & 0x1) == 0) {
-			chunks++;
+			chunks = Math.min(MAX_SCENE_CHUNKS, chunks + 1);
+		}
+		if (asked != chunks) {
+			System.out.println("GPU: scene size " + asked + " -> " + chunks + " chunks (the option offers 13 to "
+				+ MAX_SCENE_CHUNKS + ")");
+		}
+		// 9Lite: a ceiling alone lets a 5 GB scene into a 2 GB heap, which dies as an
+		// OutOfMemoryError during the scene build rather than as a setting that was
+		// refused. The shipped default is exempt, so this can only ever refuse an
+		// extended scene on a machine that cannot hold it.
+		if (chunks > DEFAULT_SCENE_CHUNKS) {
+			final long allowance = (long) (Runtime.getRuntime().maxMemory() * SCENE_HEAP_SHARE);
+			if (sceneBytes(chunks) > allowance) {
+				// Never below the shipped default: a small heap is no reason to run a
+				// smaller scene than every install runs today.
+				final int target = Math.max(largestSceneThatFits(chunks), DEFAULT_SCENE_CHUNKS);
+				System.out.println("GPU: scene " + chunks + " chunks needs about " + gigabytes(sceneBytes(chunks))
+					+ " GB, this heap allows about " + gigabytes(allowance) + " GB -> " + target + " chunks");
+				chunks = target;
+			}
 		}
 		if (sceneChunksInUse && chunks != SCENE_CHUNKS) {
 			pendingSceneChunks = chunks;

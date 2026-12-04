@@ -24,6 +24,7 @@ import net.runelite.client.plugins.lite.LiteChatFilters;
 import net.runelite.client.plugins.lite.NameList;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Chat Filter",
 	description = "Hide chat messages that contain words you do not want to see",
 	tags = {"chat", "filter", "spam"},

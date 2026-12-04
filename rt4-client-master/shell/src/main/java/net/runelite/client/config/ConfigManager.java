@@ -237,6 +237,14 @@ public class ConfigManager {
 			return raw;
 		}
 		if (type == boolean.class || type == Boolean.class) {
+			// Boolean.parseBoolean answers false for everything that is not
+			// "true", so a hand-edited "maybe" (or a stray 1) silently turned a
+			// setting off with no trace. Treat anything that is neither spelling
+			// as unreadable and let the interface default stand, like the other
+			// types, so the caller logs it.
+			if (!"true".equalsIgnoreCase(raw) && !"false".equalsIgnoreCase(raw)) {
+				throw new IllegalArgumentException("not a boolean (\"" + raw + "\")");
+			}
 			return Boolean.parseBoolean(raw);
 		}
 		if (type == int.class || type == Integer.class) {

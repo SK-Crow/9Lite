@@ -27,6 +27,7 @@ import rt4.Cheat;
 import rt4.JagString;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Commands",
 	description = "Run server commands and teleport from a panel, without the chatbox",
 	tags = {"commands", "teleport", "admin", "developer", "chat"},

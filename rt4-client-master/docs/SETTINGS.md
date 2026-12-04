@@ -119,12 +119,18 @@ defaults printed here.
 |---|---|---|
 | Display spot tiles | `showTiles` | true |
 | Display spot names | `showNames` | false |
-| Overlay color | `overlayColor` | Color.CYAN |
+| Overlay color | `overlayColor` | cyan |
 | Only show current spot | `onlyCurrentSpot` | false |
 | Reset stats | `statTimeout` | 5 |
 | Show fishing session stats | `showFishingStats` | true |
 
 ## Graphics (`graphics`)
+
+**Scene size** is charged against the heap: the option holds the value to 13-63 and the
+client estimates the size's cost (1.4 GB plus about 23 KB a tile) and refuses a size that would want
+more than 60% of the JVM's maximum heap, printing e.g. `GPU: scene 63 chunks needs about 7.4 GB, this
+heap allows about 1.9 GB -> 17 chunks`. The default 17 is exempt; the stored setting is left alone, so
+the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 
 | Setting | Key | Default |
 |---|---|---|
@@ -140,6 +146,15 @@ defaults printed here.
 | Walk to far tiles | `walkToFarTiles` | true |
 | Show GPU stats | `showStats` | false |
 | Stats corner | `statsCorner` | StatsCorner.TOP_RIGHT |
+
+## Ground Markers (`groundMarker`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Tile color | `markerColor` | yellow |
+| Border width | `borderWidth` | 2 |
+| Fill opacity | `fillOpacity` | 50 |
+| Show on minimap | `minimap` | true |
 
 ## Ground Items (`grounditems`)
 
@@ -160,9 +175,9 @@ defaults printed here.
 | Menu highlight mode | `menuHighlightMode` | Name |
 | Highlight value calculation | `highlightValueCalculation` | Highest |
 | Hide under value | `hideUnderValue` | 0 |
-| Default items | `defaultColor` | Color.WHITE |
+| Default items | `defaultColor` | white |
 | Highlighted items | `highlightedColor` | #AA00FF |
-| Hidden items | `hiddenColor` | Color.GRAY |
+| Hidden items | `hiddenColor` | gray |
 | Low value items | `lowValueColor` | #66B2FF |
 | Low value price | `lowValuePrice` | 20000 |
 | Medium value items | `mediumValueColor` | #99FF99 |
@@ -225,8 +240,8 @@ defaults printed here.
 | Setting | Key | Default |
 |---|---|---|
 | Infoboxes | `showInfoboxes` | true |
-| Very low warning | `veryLowWarningColor` | Color.RED |
-| Low warning | `lowWarningColor` | Color.YELLOW |
+| Very low warning | `veryLowWarningColor` | red |
+| Low warning | `lowWarningColor` | yellow |
 | Very low warning | `veryLowWarning` | 1 |
 | Low warning | `lowWarning` | 2 |
 
@@ -283,7 +298,7 @@ defaults printed here.
 
 | Setting | Key | Default |
 |---|---|---|
-| Left-click options | `leftClickOptions` | "Bank,Trade" |
+| Left-click options | `leftClickOptions` | "Bank,Trade with,Use-quickly" |
 
 ## Metronome (`metronome`)
 
@@ -322,7 +337,7 @@ defaults printed here.
 | Setting | Key | Default |
 |---|---|---|
 | NPCs to highlight | `npcToHighlight` | "" |
-| Highlight color | `npcColor` | Color.CYAN |
+| Highlight color | `npcColor` | cyan |
 | Fill color | `fillColor` | rgba(0, 255, 255, 20 |
 | Border width | `borderWidth` | 2 |
 | Highlight tile | `highlightTile` | false |
@@ -336,7 +351,7 @@ defaults printed here.
 | Setting | Key | Default |
 |---|---|---|
 | Players to highlight | `playersToHighlight` | "" |
-| Highlight color | `playerColor` | Color.RED |
+| Highlight color | `playerColor` | red |
 | Fill color | `fillColor` | rgba(255, 0, 0, 20 |
 | Border width | `borderWidth` | 2 |
 | Highlight tile | `highlightTile` | false |
@@ -356,6 +371,50 @@ defaults printed here.
 |---|---|---|
 | Show hitpoints regen | `showHitpoints` | true |
 | Show at full hitpoints | `showWhenNoChange` | false |
+
+## Configuration (`runelite`)
+
+The shell's own settings, shown under **Configuration** in the sidebar: the vendored
+RuneLite window and UI options (window size, containment, font, tooltips, notifications). This build
+reads 14 of these 34; the other 20 carry `hidden = true` because nothing consumes them, so the panel
+does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 284 have the audit.
+
+| Setting | Key | Default |
+|---|---|---|
+| Game size | `gameSize` | Fixed Size |
+| Resize type | `automaticResizeType` | Keep Game Size |
+| Lock window size | `lockWindowSize` | false |
+| Contain in screen | `containInScreen2` | Resizing |
+| Remember client position | `rememberScreenBounds` | true |
+| Enable custom window chrome | `uiEnableCustomChrome` | Windows only |
+| Window opacity | `uiWindowOpacity` | 100 |
+| Always on top | `gameAlwaysOnTop` | false |
+| Exit warning | `warningOnExit` | Logged In |
+| Show display name in title | `usernameInTitle` | true |
+| Enable tray icon | `trayIcon` | true |
+| Enable tray notifications | `notificationTray` | true (hidden: not implemented) |
+| Request focus | `notificationRequestFocus` | Off (hidden: not implemented) |
+| Notification sound | `notificationSound` | Native (hidden: not implemented) |
+| Notification volume | `notificationVolume` | 100 (hidden: not implemented) |
+| Notification timeout | `notificationTimeout` | 10000 (hidden: not implemented) |
+| Game message notifications | `notificationGameMessage` | false (hidden: not implemented) |
+| Flash | `flashNotification` | Disabled (hidden: not implemented) |
+| Send notifications when focused | `notificationFocused` | false (hidden: not implemented) |
+| Notification flash | `notificationFlashColor` | rgba(255, 0, 0, 70 (hidden: not implemented) |
+| Dynamic overlay font | `fontType` | Small (hidden: not implemented) |
+| Tooltip font | `tooltipFontType` | Small (hidden: not implemented) |
+| Interface font | `interfaceFontType` | Regular (hidden: not implemented) |
+| Infobox font | `infoboxFontType` | Regular (hidden: not implemented) |
+| Tooltip position | `tooltipPosition` | TooltipPositionType.UNDER_CURSOR |
+| Display infoboxes vertically | `infoBoxVertical` | false |
+| Infobox size | `infoBoxSize` | 35 |
+| Outline infobox text | `infoBoxTextOutline` | false |
+| Overlay color | `overlayBackgroundColor` | ComponentConstants.STANDARD_BACKGROUND_COLOR |
+| Sidebar toggle key | `sidebarToggleKey` | new Keybind(KeyEvent.VK_F11, InputEvent.CTRL_DOWN_MASK) |
+| Plugin panel toggle key | `panelToggleKey` | new Keybind(KeyEvent.VK_F12, InputEvent.CTRL_DOWN_MASK) |
+| Block extra mouse buttons | `blockExtraMouseButtons` | true |
+| Use actively traded price | `useWikiItemPrices` | true (hidden: not implemented) |
+| Drag hotkey | `dragHotkey` | Alt (hidden: not implemented) |
 
 ## Screenshot (`screenshot`)
 
@@ -386,8 +445,8 @@ defaults printed here.
 | Highlight true tile | `highlightCurrentTile` | false |
 | Highlight destination tile | `highlightDestinationTile` | true |
 | Highlight hovered tile | `highlightHoveredTile` | false |
-| Highlight color | `highlightCurrentColor` | Color.CYAN |
-| Highlight color | `highlightDestinationColor` | Color.GRAY |
+| Highlight color | `highlightCurrentColor` | cyan |
+| Highlight color | `highlightDestinationColor` | gray |
 | Highlight color | `highlightHoveredColor` | rgba(0, 0, 0, 0 |
 | Fill color | `currentTileFillColor` | rgba(0, 0, 0, 50 |
 | Fill color | `destinationTileFillColor` | rgba(0, 0, 0, 50 |
@@ -425,4 +484,4 @@ defaults printed here.
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_213 settings in 40 groups._
+_251 settings in 42 groups._

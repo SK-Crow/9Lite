@@ -4,7 +4,7 @@
  * RuneLite's MenuEntrySwapperPlugin is the behavioural reference: it changes
  * which entry a left click runs, so a bank booth banks instead of opening the
  * menu and a ground item is picked up instead of walked to. Its defaults are
- * the two swaps most people set first, "Bank" and "Trade".
+ * the three swaps most people set first, "Bank", "Trade" and "Use-quickly".
  *
  * RT4 has no menu entry list to edit - it has parallel arrays that it rebuilds
  * and sorts every cycle, with the last row being the left-click action. The
@@ -78,11 +78,26 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 		}
 		// The client colours some options with <col=...> tags; the text is what
 		// the user configured.
-		final String text = option.toString().replaceAll("<[^>]*>", "").trim().toLowerCase();
+		final String text = normalise(option.toString().replaceAll("<[^>]*>", ""));
 		if (text.isEmpty() || text.equals("walk here") || text.equals("cancel")) {
 			return false;
 		}
-		return wanted.contains(text);
+		for (String want : wanted) {
+			if (normalise(want).equals(text)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The form both sides are compared in: lower case, and a hyphen read as a
+	 * space. The option text is cache data, so "Use-quickly" and "Use quickly"
+	 * are the same swap; "Use" on its own stays a different one, which is why
+	 * this does not strip the hyphen instead of replacing it.
+	 */
+	private static String normalise(String text) {
+		return text.toLowerCase(java.util.Locale.ROOT).replace('-', ' ').replaceAll("\\s+", " ").trim();
 	}
 
 	/** Moves an entry to the top row by swapping every array RT4 keeps for it. */

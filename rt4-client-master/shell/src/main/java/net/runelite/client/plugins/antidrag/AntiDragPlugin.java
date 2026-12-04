@@ -29,6 +29,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.lite.LiteDragDelay;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Anti Drag",
 	description = "Prevent dragging an item for a specified delay",
 	tags = {"antidrag", "delay", "inventory", "items"},

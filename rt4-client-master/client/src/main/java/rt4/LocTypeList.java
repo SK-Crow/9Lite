@@ -10,7 +10,11 @@ public class LocTypeList {
 	@OriginalMember(owner = "client!nf", name = "f", descriptor = "Lclient!n;")
 	public static final SoftLruHashTable rawModelCache = new SoftLruHashTable(500);
 	@OriginalMember(owner = "client!he", name = "fb", descriptor = "Lclient!n;")
-	public static final SoftLruHashTable staticEntityCache = new SoftLruHashTable(30);
+	// 9Lite: 30 entries thrash to a 0% hit rate in a 136-tile scene - a scene has
+	// hundreds of distinct (id, shape, rotation) keys, so a rebuild re-built every
+	// loc model. 128 keeps the common scenery (walls, fences, doors, trees) cached;
+	// entries are soft references, so a tight heap still reclaims them.
+	public static final SoftLruHashTable staticEntityCache = new SoftLruHashTable(128);
 	@OriginalMember(owner = "client!vf", name = "l", descriptor = "Lclient!n;")
 	public static final SoftLruHashTable animatedEntityCache = new SoftLruHashTable(50);
 	@OriginalMember(owner = "client!cg", name = "c", descriptor = "Z")

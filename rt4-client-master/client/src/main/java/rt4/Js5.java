@@ -31,11 +31,31 @@ public final class Js5 {
 	@OriginalMember(owner = "client!ve", name = "g", descriptor = "Z")
 	private final boolean discardUnpacked;
 
+	/**
+	 * 9Lite: which archive this is, so a decode failure can name it instead of
+	 * leaving a bare group number. Set by {@code client.getArchive}, -1 when unknown
+	 * (the playground tool builds archives without one).
+	 */
+	private int archiveId = -1;
+
+	/** 9Lite: group ids this archive could not decode, so the note is printed once. */
+	private final java.util.Set<Integer> failedGroups = new java.util.HashSet<Integer>();
+
 	@OriginalMember(owner = "client!ve", name = "<init>", descriptor = "(Lclient!v;ZZ)V")
 	public Js5(@OriginalArg(0) Js5ResourceProvider provider, @OriginalArg(1) boolean discardPacked, @OriginalArg(2) boolean discardUnpacked) {
 		this.provider = provider;
 		this.discardPacked = discardPacked;
 		this.discardUnpacked = discardUnpacked;
+	}
+
+	/** 9Lite: see {@link #archiveId}. */
+	public void setArchiveId(@OriginalArg(0) int archiveId) {
+		this.archiveId = archiveId;
+	}
+
+	/** 9Lite: see {@link #archiveId}. */
+	public int getArchiveId() {
+		return this.archiveId;
 	}
 
 	@OriginalMember(owner = "client!ve", name = "a", descriptor = "(B)Z")
@@ -299,11 +319,29 @@ public final class Js5 {
 				// empty file and the region is skipped, so this is a one-line note
 				// rather than a stack trace. The checksum line is for chasing a real
 				// cache mismatch and is behind -D9lite.debugJs5.
-				System.out.println("Js5: group " + group + " would not unpack (" + ex.getMessage()
-					+ "), using an empty file");
+				// 9Lite: once per group. A caller that retries the fetch (the scene
+				// builder does, every rebuild) would otherwise repeat this line and
+				// bury the log.
+				// 9Lite: whether the bytes we received are the bytes the cache says
+				// they should be. A match means the transfer was faithful and the
+				// stored entry itself is not what its type byte claims, which is a
+				// cache/data problem; a mismatch would point at the transfer.
+				final boolean matchesIndex = compressed.length >= 2 && this.index != null
+					&& this.index.groupChecksums != null && group < this.index.groupChecksums.length
+					&& Buffer.crc32(compressed, compressed.length - 2) == this.index.groupChecksums[group];
+				if (failedGroups.add(group)) {
+					System.out.println("Js5: archive " + this.archiveId + " group " + group
+						+ " would not unpack (" + ex.getMessage()
+						+ "), using an empty file" + (matchesIndex
+							? " - the data matches the cache's checksum, so the stored entry is not gzip"
+							: ""));
+				}
 				if (Boolean.getBoolean("9lite.debugJs5")) {
 					System.out.println("T3 - " + (key != null) + "," + group + "," + compressed.length + "," + Buffer.crc32(compressed, compressed.length) + "," + Buffer.crc32(compressed, compressed.length - 2) + "," + this.index.groupChecksums[group] + "," + this.index.checksum);
 				}
+				// An empty file keeps every caller's existing handling, but it is a
+				// *successful* read to them, so the scene report counts these by their
+				// one-byte length instead (LoginManager.rebuildMap).
 				uncompressed = new byte[]{0};
 			}
 			if (this.discardPacked) {

@@ -5,27 +5,31 @@
  * the client window, resetting it on shut-down. This is the same thing with the
  * picture taken from the game cache: the item's backpack icon, built by the
  * client's own renderer (Inv.getObjectSprite, the same call the item-charge
- * infobox uses), turned into an ARGB image and handed to
- * Toolkit.createCustomCursor with RuneLite's (0, 0) hotspot.
+ * infobox uses), turned into an ARGB image and installed with RuneLite's (0, 0)
+ * hotspot.
+ *
+ * The cursor goes on the game canvas, not the window: the game installs the
+ * cache's own cursors on the canvas (InterfaceList.setCursor, every cycle), and a
+ * canvas cursor is drawn over its window's, so a cursor set on the frame was
+ * never visible. The canvas is handed to rt4.ClientCursor, which InterfaceList
+ * consults first, so the game's cursors leave the canvas alone while the
+ * override is installed - and a new canvas (a display mode switch) gets it again.
  *
  * The sprite can only be built once the object definitions are loaded, and the
- * window only exists once the shell has started, so the cursor is applied on the
+ * canvas only exists once the shell has started, so the cursor is applied on the
  * first game tick after start-up rather than in startUp() itself; if either is
  * still missing the next tick tries again. A settings change re-runs startUp,
- * which forgets the applied cursor and applies the new one.
+ * which forgets the applied cursor and applies the new one on the next tick.
  */
 package net.runelite.client.plugins.customcursor;
 
-import java.awt.Cursor;
-import java.awt.Frame;
-import java.awt.Point;
-import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import rt4.ClientCursor;
 import rt4.GameShell;
 import rt4.Inv;
 import rt4.SoftwareSprite;
@@ -35,15 +39,19 @@ import rt4.Sprite;
 	name = "Custom Cursor",
 	description = "Replaces your mouse cursor image",
 	tags = {"cursor", "mouse", "item"},
-	configName = CustomCursorConfig.GROUP
+	configName = CustomCursorConfig.GROUP,
+	// Off by default, as in RuneLite (see docs/DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class CustomCursorPlugin extends Plugin
 {
 	private final ConfigManager configManager;
 
-	/** Whether the configured cursor is on the window; the tick applies it once. */
-	private boolean applied;
-	private Cursor current;
+	/**
+	 * The choice that is on the canvas, or null when it is unknown and has to be
+	 * applied - at start-up, after a restart, or while the cache is still loading.
+	 */
+	private CustomCursor installed;
 
 	public CustomCursorPlugin(ConfigManager configManager)
 	{
@@ -53,81 +61,46 @@ public final class CustomCursorPlugin extends Plugin
 	@Override
 	public void startUp()
 	{
-		applied = false;
+		installed = null;
 	}
 
 	@Override
 	public void shutDown()
 	{
-		reset();
+		installed = null;
+		ClientCursor.clear();
 	}
 
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		if (applied)
+		final CustomCursor choice = configManager.getConfig(CustomCursorConfig.class).selectedCursor();
+		if (choice == installed)
 		{
 			return;
 		}
-		final CustomCursor choice = configManager.getConfig(CustomCursorConfig.class).selectedCursor();
 		if (choice == null || choice == CustomCursor.NONE)
 		{
-			reset();
-			applied = true;
+			ClientCursor.clear();
+			installed = CustomCursor.NONE;
+			System.out.println("Custom cursor: the normal cursor");
 			return;
 		}
 		final BufferedImage image = image(choice.getItemId());
-		final Frame frame = window();
-		if (image == null || frame == null)
+		if (image == null || GameShell.canvas == null)
 		{
+			// The object definitions or the window are not up yet.
 			return;
 		}
-		try
+		installed = choice;
+		if (!ClientCursor.set(image, 0, 0))
 		{
-			current = Toolkit.getDefaultToolkit().createCustomCursor(image, new Point(0, 0), choice.getName());
-			frame.setCursor(current);
-			applied = true;
-			System.out.println("Custom cursor: " + choice.getName() + " (" + image.getWidth() + "x" + image.getHeight() + ")");
+			// The platform refuses custom cursors; the game's own cursor stays,
+			// and there is nothing to gain from asking again every tick.
+			System.out.println("Custom cursor: " + choice.getName() + " not supported here");
+			return;
 		}
-		catch (RuntimeException ex)
-		{
-			// A platform without custom cursors keeps the normal one.
-			System.out.println("Custom cursor: " + choice.getName() + " not supported: " + ex);
-			reset();
-			applied = true;
-		}
-	}
-
-	/** Puts the normal cursor back, on the window and on the canvas. */
-	private void reset()
-	{
-		final Frame frame = window();
-		if (frame != null)
-		{
-			frame.setCursor(Cursor.getDefaultCursor());
-		}
-		if (GameShell.canvas != null)
-		{
-			GameShell.canvas.setCursor(Cursor.getDefaultCursor());
-		}
-		current = null;
-	}
-
-	private static Frame window()
-	{
-		if (GameShell.frame != null)
-		{
-			return GameShell.frame;
-		}
-		if (GameShell.canvas != null)
-		{
-			final java.awt.Window owner = javax.swing.SwingUtilities.getWindowAncestor(GameShell.canvas);
-			if (owner instanceof Frame)
-			{
-				return (Frame) owner;
-			}
-		}
-		return null;
+		System.out.println("Custom cursor: " + choice.getName() + " (" + image.getWidth() + "x" + image.getHeight() + ")");
 	}
 
 	/**

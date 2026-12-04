@@ -103,6 +103,7 @@ public class Playground extends GameShell {
 				for (int i = 0; i < 28; i++) {
 					js5Providers[i] = js5MasterIndex.getResourceProvider(i, masterCache, cacheArchives[i]);
 					archives[i] = new Js5(js5Providers[i], false, false);
+					archives[i].setArchiveId(i);
 				}
 				state++;
 			}

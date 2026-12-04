@@ -107,7 +107,7 @@ public interface InventoryTagsConfig extends Config
 		position = 4,
 		keyName = "taggedItems",
 		name = "Tagged item ids",
-		description = "Comma separated item ids to tag, until right-click tagging exists."
+		description = "Comma separated item ids to tag, in addition to right-clicking an item and choosing Tag item."
 	)
 	default String taggedItems()
 	{

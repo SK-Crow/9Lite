@@ -38,7 +38,9 @@ import rt4.PlayerList;
 	name = "Idle Notifier",
 	description = "Notifies when you have gone idle",
 	tags = {"idle", "notifications", "afk"},
-	configName = IdleNotifierConfig.GROUP
+	configName = IdleNotifierConfig.GROUP,
+	// Off by default, as in RuneLite (see docs/DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class IdleNotifierPlugin extends Plugin {
 	/** Prints the idle clock every twenty ticks, to check the wiring in a live world. */

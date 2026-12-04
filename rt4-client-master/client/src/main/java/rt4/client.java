@@ -427,7 +427,10 @@ public final class client extends GameShell {
 		if (prefetchAll) {
 			js5Providers[archive].prefetchAll();
 		}
-		return new Js5(js5Providers[archive], discardPacked, discardUnpacked);
+		final Js5 created = new Js5(js5Providers[archive], discardPacked, discardUnpacked);
+		// 9Lite: the archive's own id, so a group that fails to decode is named in full.
+		created.setArchiveId(archive);
+		return created;
 	}
 
 	@OriginalMember(owner = "client!je", name = "h", descriptor = "(I)V")
@@ -455,6 +458,33 @@ public final class client extends GameShell {
 	}
 
 	@OriginalMember(owner = "client!rj", name = "f", descriptor = "(B)V")
+	/**
+	 * 9Lite: {@link #unload} for a map rebuild. Same scene-scoped cleanup, but the
+	 * type and model caches and the unpacked JS5 groups are kept.
+	 *
+	 * <p>{@code rebuildMap} calls {@code unload} five times per rebuild, and every
+	 * call used to throw away `LocTypeList` - definitions *and* the static entity
+	 * (model) cache - plus every unpacked archive group. The rebuild then re-read,
+	 * re-decoded and re-built the model of every one of the scene's ~17,000 locs
+	 * from nothing, which is most of the 57-262 ms the loc phase measured with
+	 * {@code -D9lite.debugRebuild}. Those caches are soft-referenced and bounded, so
+	 * the JVM can still reclaim them under pressure; keeping them across a rebuild
+	 * only reuses work that is identical for the same cache data.</p>
+	 */
+	public static void unloadForRebuild() {
+		if (modeWhat != 0) {
+			for (@Pc(54) int i = 0; i < Player.glPaddingBuffers.length; i++) {
+				Player.glPaddingBuffers[i] = null;
+			}
+			Player.glPaddingCount = 0;
+		}
+		HintArrowManager.clear();
+		ShadowModelList.clear();
+		if (!GlRenderer.enabled) {
+			((Js5GlTextureProvider) Rasteriser.textureProvider).clear();
+		}
+	}
+
 	public static void unload() {
 		FloTypeList.clear();
 		FluTypeList.clear();
@@ -1804,6 +1834,9 @@ public final class client extends GameShell {
 		// runs on the login screen (gameState 10), and in game only Protocol.loop()
 		// runs, so the paint cannot live there.
 		ChatInput.apply();
+		// 9Lite: keeps a far walk's destination marker on the clicked tile every
+		// frame, after anything that clears or shifts the map flag.
+		FarWalk.pinFlag();
 		// 9Lite: one game tick is 30 client cycles of 20ms, and only runs in game.
 		if (gameState == 30 && loop % 30 == 1) {
 			// 9Lite: drives a far click's next leg before the plugins see the tick.

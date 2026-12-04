@@ -32,6 +32,12 @@ report "docs/SETTINGS.md current" $? "$(echo "$out" | tail -1)"
 out=$(python3 tools/check_plugins.py 2>&1)
 report "docs/PLUGINS.md covers every plugin" $? "$(echo "$out" | tail -1)"
 
+out=$(python3 tools/check_screenshots.py 2>&1)
+report "every screenshot the docs name exists" $? "$(echo "$out" | tail -1)"
+
+out=$(python3 tools/gen_screenshot_index.py --check 2>&1)
+report "docs/SCREENSHOT_INDEX.md current" $? "$(echo "$out" | tail -1)"
+
 # The offline checks need a binary; skip them with a clear line when there is none.
 appimage="${1:-}"
 if [ -z "$appimage" ]; then
@@ -54,8 +60,8 @@ else
 	# through distrobox, and a rootless podman store lives under the caller's HOME,
 	# so exporting a temporary HOME first makes the container look missing.
 	for flag in --xp-tracker-test --keyremap-test --progress-bar-test --camera-test \
-		--config-panel-test --config-self-test --icons-test --tile-test --plugin-test \
-		--plugin-toggle-test; do
+		--config-panel-test --config-self-test --config-items-test --infobox-test --overlay-mouse-test --infobox-click-test --icons-test \
+		--tile-test --error-popup-test --plugin-test --plugin-toggle-test; do
 		out=$(timeout 180 tools/vx env NINE_LITE_DATA_DIR="$work/data" HOME="$work/home" \
 			APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" "$flag" 2>&1)
 		status=$?

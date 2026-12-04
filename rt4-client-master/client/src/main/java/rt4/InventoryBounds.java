@@ -142,6 +142,29 @@ public final class InventoryBounds {
 	 * the component has been laid out, otherwise the host chain, which only answers
 	 * correctly for a fixed layout.
 	 */
+	/**
+	 * 9Lite: whether a component's layout data is from this frame, for the overlay
+	 * painters.
+	 *
+	 * <p>The layout pass stamps {@code rectangleLoop} with {@code client.loop} as it
+	 * visits each component, and the overlay painters run from inside that same pass
+	 * (straight after the game view is drawn, see {@code Cs1ScriptRunner}), so a
+	 * component laid out <em>after</em> the game view - the backpack is - still
+	 * carries the previous cycle's stamp when a painter asks for it. An exact
+	 * {@code rectangleLoop == client.loop} test therefore flickered: true on cycles
+	 * where that component happened to be visited before the game view, false on the
+	 * others, which made the item tooltip and the inventory tags blink. One cycle of
+	 * slack is what being painted mid-pass actually costs; a closed interface is not
+	 * laid out at all any more, so its stamp falls behind and it still reads stale.
+	 */
+	public static boolean laidOutThisFrame(Component component) {
+		if (component == null) {
+			return false;
+		}
+		final int age = client.loop - component.rectangleLoop;
+		return age >= 0 && age <= 1;
+	}
+
 	public static Rectangle absoluteSlotBounds(Component component, int interfaceId, int slot) {
 		final Rectangle relative = slotBounds(component, slot);
 		if (relative == null) {

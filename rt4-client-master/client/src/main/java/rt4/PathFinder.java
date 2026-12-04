@@ -27,6 +27,34 @@ public class PathFinder {
 	 */
 	private static final int QUEUE_MASK = 32768 - 1;
 
+	/**
+	 * 9Lite: when true a search only records its route and sends nothing. FarWalk
+	 * uses it to plan across the whole loaded scene, which is one grid here: the
+	 * search below already explores every tile of it, and the limit on how far a
+	 * walk can go in one message is in the packet, not in this search.
+	 */
+	public static boolean planning = false;
+	/** The route of the last {@link #planPath}, destination first (as the queue). */
+	public static final int[] plannedX = new int[32768];
+	public static final int[] plannedY = new int[32768];
+	public static int plannedLength = 0;
+
+	/**
+	 * Plans a route from one scene tile to another without walking it, returning
+	 * whether a route was found. The route is left in {@link #plannedX} / {@link
+	 * #plannedY}, {@link #plannedLength} entries long, destination first and the tile
+	 * next to the player last, which is the order the queue and the packet use.
+	 */
+	public static boolean planPath(@OriginalArg(0) int srcX, @OriginalArg(1) int srcY, @OriginalArg(2) int destX, @OriginalArg(3) int destY) {
+		plannedLength = 0;
+		planning = true;
+		try {
+			return findPath(srcY, 0, 0, true, 0, destX, 0, 0, 0, destY, srcX);
+		} finally {
+			planning = false;
+		}
+	}
+
 	@OriginalMember(owner = "client!hn", name = "a", descriptor = "(IIIZIIIIIIII)Z")
 	public static boolean findPath(@OriginalArg(0) int srcY, @OriginalArg(1) int locAngle, @OriginalArg(2) int locSizeY, @OriginalArg(3) boolean approx, @OriginalArg(4) int blockAccessFlags, @OriginalArg(6) int destX, @OriginalArg(7) int locSizeX, @OriginalArg(8) int locShape, @OriginalArg(9) int moveType, @OriginalArg(10) int destY, @OriginalArg(11) int srcX) {
 		boolean found;

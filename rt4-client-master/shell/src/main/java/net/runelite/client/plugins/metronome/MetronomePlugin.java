@@ -32,6 +32,7 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
 @PluginDescriptor(
+	enabledByDefault = false,
 	name = "Metronome",
 	description = "Plays a tick sound every game tick",
 	tags = {"metronome", "tick", "timing", "sound", "audio"},

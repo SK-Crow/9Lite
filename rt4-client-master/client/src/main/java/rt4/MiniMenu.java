@@ -227,6 +227,18 @@ public class MiniMenu {
 	 */
 	public static final int LITE_INVENTORY_TAG = 1601;
 
+	/**
+	 * 9Lite: what the inventory tags plugin wants on a backpack item's menu - 0 for
+	 * nothing, 1 for "Tag item", 2 for "Tag item" and "Remove tag" (already tagged).
+	 * The plugin sets it, and the entry is added in the hit test below, which is the
+	 * only place both the component and the slot are known for certain.
+	 */
+	public static int inventoryTagMenuOption;
+
+	/** Backpack item and slot the pointer was last over, or -1. */
+	public static int lastBackpackItem = -1;
+	public static int lastBackpackSlot = -1;
+
 	/*
 	 * 9Lite: where the inventory component under the pointer was drawn, in canvas
 	 * pixels, and which slot the pointer is in.
@@ -296,6 +308,23 @@ public class MiniMenu {
 						clickedInventoryIndex = slotIndex;
 						inventoryHoverSlot = slotIndex;
 						inventoryHoverComponentId = component.id;
+						// 9Lite: the inventory tags entry is added here, with the backpack item
+						// the same hit test just found, so it never depends on fields that a later
+						// interface cycle may have cleared.
+						if (Boolean.getBoolean("9lite.debugTags")) {
+							System.out.println("menu tag: component=" + component.id + " backpack="
+								+ InventoryBounds.INVENTORY_COMPONENT_ID + " option=" + inventoryTagMenuOption);
+						}
+						// 9Lite: remember the backpack item under the pointer so the tag option can be
+						// appended after the sort - MiniMenu.add refuses entries once the menu is open,
+						// and the pass that builds an item's entries is thrown away by the rebuild.
+						if (component.id == InventoryBounds.INVENTORY_COMPONENT_ID && component.objTypes[slotIndex] > 0) {
+							lastBackpackItem = component.objTypes[slotIndex] - 1;
+							lastBackpackSlot = slotIndex;
+						} else {
+							lastBackpackItem = -1;
+							lastBackpackSlot = -1;
+						}
 						if (component.objTypes[slotIndex] > 0) {
 							@Pc(267) ServerActiveProperties serverProps = InterfaceList.getServerActiveProperties(component);
 							@Pc(276) ObjType objType = ObjTypeList.get(component.objTypes[slotIndex] - 1);
@@ -427,6 +456,46 @@ public class MiniMenu {
 	}
 
 	@OriginalMember(owner = "client!wl", name = "b", descriptor = "(I)V")
+	/**
+	 * 9Lite: appends the inventory tags option to the menu after it has been sorted.
+	 *
+	 * <p>It cannot be added through {@link #add}: that refuses entries once a menu is open,
+	 * and the open menu is the one that survives (the build that fills Wield/Use/Drop is
+	 * rebuilt when the menu opens). The backpack item and slot come from the hit test that
+	 * recorded them, so the entry always names the right item. Only one option per item is
+	 * written, however many frames pass.</p>
+	 */
+	public static void appendInventoryTagEntries() {
+		if (inventoryTagMenuOption <= 0 || lastBackpackItem < 0 || size <= 1) {
+			return;
+		}
+		for (int i = 0; i < size; i++) {
+			if (actions[i] == (short) LITE_INVENTORY_TAG && intArgs1[i] == lastBackpackItem) {
+				return;
+			}
+		}
+		appendEntry(JagString.parse("Tag item"), lastBackpackItem, lastBackpackSlot);
+		if (inventoryTagMenuOption > 1) {
+			appendEntry(JagString.parse("Remove tag"), lastBackpackItem, lastBackpackSlot);
+		}
+	}
+
+	/** One entry written straight into the arrays, past {@link #add}'s open-menu guard. */
+	private static void appendEntry(JagString option, int itemId, int slot) {
+		if (size >= ops.length) {
+			return;
+		}
+		final int at = size;
+		ops[at] = option;
+		opBases[at] = JagString.EMPTY;
+		cursors[at] = defaultCursorId;
+		actions[at] = (short) LITE_INVENTORY_TAG;
+		keys[at] = 0L;
+		intArgs1[at] = itemId;
+		intArgs2[at] = slot;
+		size = at + 1;
+	}
+
 	public static void sort() {
 		@Pc(3) boolean sorted = false;
 		while (!sorted) {
@@ -676,7 +745,13 @@ public class MiniMenu {
 				if (API.IsRoofVisibilityActive()) {
 					API.ClearDestinationRoofTarget();
 				}
-				setWalkDestination(Player.plane, menuArg1, menuArg2);
+				// 9Lite: key 0 is the game view's own "Walk here" row. addEntries built
+				// it from the mouse pixel, so menuArg1/menuArg2 are that point after a
+				// trip through the projection's bounds - a pixel offset in SD, frustum
+				// units in HD - and never a tile. Arm the picker with the click itself
+				// so it resolves the tile that was clicked; walking those numbers as a
+				// tile is what ran the player hundreds of tiles away.
+				setWalkAtScreenPoint(Player.plane, Mouse.clickX, Mouse.clickY);
 			} else if (keyInt == 1) {
 				if (LoginManager.staffModLevel > 0 && Keyboard.pressedKeys[Keyboard.KEY_CTRL] && Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) {
 					Cheat.teleport(Camera.originX + menuArg1, Camera.originY + menuArg2, Player.plane);
@@ -993,7 +1068,9 @@ public class MiniMenu {
 		if (actionCode == UNKNOWN_11) {
 			if (keyInt == 0) {
 				minimapWalkState = 1;
-				setWalkDestination(Player.plane, menuArg1, menuArg2);
+				// 9Lite: also a game-view point (addEntries' use-on-ground row), resolved
+				// the same way; only key 1 carries a tile.
+				setClickTileFromScreen(Player.plane, Mouse.clickX, Mouse.clickY);
 			} else if (keyInt == 1) {
 				Protocol.outboundBuffer.p1isaac(131);
 				Protocol.outboundBuffer.mp4(targetInterfaceId);
@@ -1161,7 +1238,10 @@ public class MiniMenu {
 		if (actionCode == UNKNOWN_36) {
 			if (keyInt == 0) {
 				Protocol.viewportWalkState = 1;
-				setWalkDestination(Player.plane, menuArg1, menuArg2);
+				// 9Lite: "Face here" is a click on the ground; resolve it to a tile and let
+				// Protocol send 179 for it. Its menuArg1/menuArg2 are a projection point,
+				// not a tile, and were being walked as one.
+				setClickTileFromScreen(Player.plane, Mouse.clickX, Mouse.clickY);
 			} else if (LoginManager.staffModLevel > 0 && Keyboard.pressedKeys[Keyboard.KEY_CTRL] && Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) {
 				Cheat.teleport(menuArg1 + Camera.originX, Camera.originY - -menuArg2, Player.plane);
 			} else {
@@ -1654,6 +1734,88 @@ public class MiniMenu {
 	private static int autoWalkFromX = -1;
 	private static int autoWalkFromY = -1;
 
+	/** Scratch space for {@link SceneGraph#pickGroundTile}; one click at a time. */
+	private static final int[] pickedTile = new int[2];
+
+	/**
+	 * 9Lite: walk to the ground under a click in the game view.
+	 *
+	 * <p>{@code screenX}/{@code screenY} are the click in canvas coordinates. They
+	 * are turned into a tile right here, by {@link SceneGraph#pickGroundTile}, and
+	 * the walk is sent at once - it no longer waits for a render pass, because in
+	 * HD the software tile loop that used to resolve the click is not what draws
+	 * the scene, so a click left to it walked nowhere at all (and the menu row it
+	 * came from carries the projection's own idea of the point - a pixel offset in
+	 * SD, GL frustum units in HD - never a tile).</p>
+	 */
+	/** The canvas pixel the client's own projection puts a tile's centre at, for
+	 * the debug line: "off" when that projection rejects the tile. */
+	private static String projected(int tileX, int tileY) {
+		int[] projected = LiteProjection.project((tileX << 7) + 64, (tileY << 7) + 64, 0);
+		return projected == null ? "off" : projected[0] + "," + projected[1];
+	}
+
+	public static void setWalkAtScreenPoint(@OriginalArg(0) int plane, @OriginalArg(1) int screenX, @OriginalArg(2) int screenY) {
+		walkPending = true;
+		walkDestPlane = plane;
+		clickTileX = -1;
+		clickTileY = -1;
+		if (!SceneGraph.pickGroundTile(screenX, screenY, plane, pickedTile)) {
+			return;
+		}
+		final int tileX = pickedTile[0];
+		final int tileY = pickedTile[1];
+		walkDestTileX = tileX;
+		walkDestTileY = tileY;
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println("Walk: click " + screenX + "," + screenY + " -> scene " + tileX + "," + tileY
+				+ " from " + PlayerList.self.movementQueueX[0] + "," + PlayerList.self.movementQueueY[0]
+				+ " yaw " + Camera.cameraYaw + " pitch " + Camera.cameraPitch
+				+ " view " + Camera.viewportWidth + "x" + Camera.viewportHeight
+				+ (GlRenderer.enabled ? " hd" : " sd")
+				+ " proj " + projected(tileX, tileY));
+		}
+		if (PlayerList.self == null || plane != Player.plane || client.gameState != 30) {
+			return;
+		}
+		// The same destination is only asked for again once the player has moved, so
+		// a click on a blocked tile cannot flood the server.
+		final int selfX = PlayerList.self.movementQueueX[0];
+		final int selfY = PlayerList.self.movementQueueY[0];
+		if (tileX == autoWalkTileX && tileY == autoWalkTileY && selfX == autoWalkFromX && selfY == autoWalkFromY) {
+			return;
+		}
+		autoWalkTileX = tileX;
+		autoWalkTileY = tileY;
+		autoWalkFromX = selfX;
+		autoWalkFromY = selfY;
+		Cross.milliseconds = 0;
+		Cross.type = 1;
+		Cross.x = Mouse.clickX;
+		Cross.y = Mouse.clickY;
+		if (!FarWalk.onWalkClick(tileX, tileY)) {
+			PathFinder.findPath(selfY, 0, 0, true, 0, tileX, 0, 0, 0, tileY, selfX);
+		}
+	}
+
+	/**
+	 * 9Lite: resolve a ground click to a tile without walking, for the menu rows that
+	 * need one - "Face here" (36) and use-item-on-ground (11). Their callers send the
+	 * packet themselves from {@code Protocol}, which reads {@link #clickTileX}.
+	 */
+	public static void setClickTileFromScreen(@OriginalArg(0) int plane, @OriginalArg(1) int screenX, @OriginalArg(2) int screenY) {
+		walkPending = true;
+		walkDestPlane = plane;
+		clickTileX = -1;
+		clickTileY = -1;
+		if (SceneGraph.pickGroundTile(screenX, screenY, plane, pickedTile)) {
+			clickTileX = pickedTile[0];
+			clickTileY = pickedTile[1];
+			walkDestTileX = clickTileX;
+			walkDestTileY = clickTileY;
+		}
+	}
+
 	@OriginalMember(owner = "client!il", name = "a", descriptor = "(III)V")
 	public static void setWalkDestination(@OriginalArg(0) int plane, @OriginalArg(1) int tileX, @OriginalArg(2) int tileY) {
 		walkPending = true;
@@ -1662,6 +1824,8 @@ public class MiniMenu {
 		walkDestTileY = tileY;
 		clickTileX = -1;
 		clickTileY = -1;
+		// 9Lite: these callers all pass a real tile (minimap click, WASD), so they are
+		// walked here.
 		// 9Lite: nothing consumed walkPending - SceneGraph only drew the
 		// destination flag and cleared it at the end of the frame - so a minimap
 		// click, a "Walk here" menu action and the WASD keys stored a tile and the

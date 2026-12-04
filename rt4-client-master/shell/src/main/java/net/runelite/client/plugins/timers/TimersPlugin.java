@@ -40,6 +40,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.infobox.InfoBoxManager;
+import net.runelite.client.util.Text;
 
 @PluginDescriptor(
 	name = "Timers",
@@ -102,6 +103,15 @@ public final class TimersPlugin extends Plugin
 		antipoison = null;
 	}
 
+	/** Prints when a warning or expiry line is matched, so a log can show these branches live. */
+	private static void debugMatch(String what, String name)
+	{
+		if (Boolean.getBoolean("9lite.debugEvents"))
+		{
+			System.out.println("timers: " + what + " matched \"" + name + "\"");
+		}
+	}
+
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
@@ -110,7 +120,10 @@ public final class TimersPlugin extends Plugin
 		{
 			return;
 		}
-		final String message = event.getMessage();
+		// The warning and expiry lines arrive wrapped in colour tags and end in a
+		// trailing space, so the raw text never matches the prefixes below. Strip
+		// the tags and the padding first (RuneLite's plugins do the same).
+		final String message = Text.removeTags(event.getMessage()).trim();
 		if (message == null || antifire == null)
 		{
 			return;
@@ -126,10 +139,12 @@ public final class TimersPlugin extends Plugin
 			if (name.startsWith("antifire"))
 			{
 				antifire.setRemaining(WARNING_TICKS);
+				debugMatch("warning", name);
 			}
 			else if (name.startsWith("antipoison"))
 			{
 				antipoison.setRemaining(WARNING_TICKS);
+				debugMatch("warning", name);
 			}
 		}
 		else if (message.startsWith(EXPIRY_PREFIX) && message.endsWith(" has expired."))
@@ -138,10 +153,14 @@ public final class TimersPlugin extends Plugin
 			if (name.startsWith("antifire"))
 			{
 				stop(antifire);
+				debugMatch("expiry", name);
 			}
-			else if (name.startsWith("antipoison"))
+			else if (name.startsWith("antipoison") || name.startsWith("poison immunity"))
 			{
+				// This server ends antipoison with "Your poison immunity has expired."
+				// rather than naming the potion, so the bare "antipoison" test misses it.
 				stop(antipoison);
+				debugMatch("expiry", name);
 			}
 		}
 	}

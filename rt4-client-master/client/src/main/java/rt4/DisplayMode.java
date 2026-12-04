@@ -90,6 +90,14 @@ public final class DisplayMode {
 
 	@OriginalMember(owner = "client!th", name = "a", descriptor = "(ZIIII)V")
 	public static void setWindowMode(@OriginalArg(0) boolean replaceCanvas, @OriginalArg(1) int newMode, @OriginalArg(3) int width, @OriginalArg(4) int height) {
+		// 9Lite: -D9lite.forceSD=true pins the client to SD. Headless runs need it:
+		// the login screen's own script re-applies the account's saved display mode
+		// (ScriptRunner opcode 5000-something writes Preferences.windowMode), so a
+		// character last played in HD asks for HD again, and under Xvfb the JOGL GLX
+		// context creation SIGSEGVs on llvmpipe before the login screen is even usable.
+		if (newMode > 0 && Boolean.getBoolean("9lite.forceSD")) {
+			newMode = 0;
+		}
 		canvasReplaceTime = 0L;
 		@Pc(4) int currentMode = getWindowMode();
 		if (newMode == 3 || currentMode == 3) {

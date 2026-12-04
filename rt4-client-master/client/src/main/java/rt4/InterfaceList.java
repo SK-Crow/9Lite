@@ -113,6 +113,12 @@ public class InterfaceList {
 	public static boolean dragSourceFound = false;
 	@OriginalMember(owner = "client!ja", name = "r", descriptor = "I")
 	public static int currentCursorId = -1;
+	/**
+	 * 9Lite: the cursor the game last asked for. ClientCursor re-applies it when
+	 * a plugin's cursor is removed, because the game only reinstalls its own
+	 * cursor when the id it wants changes.
+	 */
+	public static int lastRequestedCursorId = -1;
 	@OriginalMember(owner = "client!a", name = "h", descriptor = "I")
 	public static int clickOffsetX;
 	@OriginalMember(owner = "client!ve", name = "w", descriptor = "Z")
@@ -1308,6 +1314,14 @@ public class InterfaceList {
 
 	@OriginalMember(owner = "client!gg", name = "c", descriptor = "(II)V")
 	public static void setCursor(@OriginalArg(0) int cursorId) {
+		lastRequestedCursorId = cursorId;
+		// 9Lite: a plugin's cursor (Custom Cursor) owns the canvas while it is
+		// installed. The game keeps asking for its own here every cycle, so the
+		// override is applied from this method rather than from the plugin: a
+		// new canvas - a display mode switch - gets it again on the next call.
+		if (ClientCursor.apply()) {
+			return;
+		}
 		if (!Preferences.cursorsEnabled) {
 			cursorId = -1;
 		}
@@ -1328,5 +1342,14 @@ public class InterfaceList {
 			GameShell.signLink.setCursor(null, -1, GameShell.canvas, new Point(), -1);
 			currentCursorId = -1;
 		}
+	}
+
+	/**
+	 * 9Lite: forget which cursor is on the canvas, so the next setCursor call
+	 * installs one even if it is the same id as before. Used when a plugin's
+	 * cursor is removed and the game's own cursor has to come back.
+	 */
+	static void forgetAppliedCursor() {
+		currentCursorId = -2;
 	}
 }

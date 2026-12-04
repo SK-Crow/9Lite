@@ -124,6 +124,20 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!g", name = "b", descriptor = "(B)V")
 	public static void readZonePacket() {
+		// 9Lite: the scene's SIZE changes when the new map region is announced, but its
+		// arrays are only allocated later, in SceneGraph.init(). A zone packet that
+		// arrives in that window was applied against the previous scene's arrays and
+		// threw ArrayIndexOutOfBoundsException out of the packet loop, which drops the
+		// client to the login screen - the "climb the stairs and get logged out"
+		// report, where the 104-tile underground scene is followed by the extended
+		// 136-tile surface one. The new scene is built from the zone data the server
+		// streams for it, so a packet for the stale scene is dropped.
+		if (SceneGraph.arraysAreStale()) {
+			if (Boolean.getBoolean("9lite.debugLoc")) {
+				System.out.println("Scene: dropped zone packet " + opcode + " - arrays are still the previous scene's");
+			}
+			return;
+		}
 		if (opcode == ServerProt.LOC_DEL) {
 			int packed = inboundBuffer.g1neg();
 			int rotation = packed & 0x3;

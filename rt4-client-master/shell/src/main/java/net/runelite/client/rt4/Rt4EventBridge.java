@@ -5,6 +5,7 @@ package net.runelite.client.rt4;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import net.runelite.client.ui.ContainableFrame;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.ChatMessageType;
@@ -48,6 +49,12 @@ import rt4.PlayerList;
  */
 public final class Rt4EventBridge implements LiteHooks.Listener {
 	private final EventBus eventBus;
+	/** An overlay that drew something under the pointer may claim a left press. */
+	@Override
+	public boolean mousePressed(int x, int y, int button) {
+		final net.runelite.client.plugins.overlay.OverlayLayer layer = overlayLayer;
+		return layer != null && layer.mousePressed(x, y, button);
+	}
 	/** One-shot state for the {@code -D9lite.debugInv=true} inventory probe. */
 	private boolean inventoryProbed;
 	private int inventoryProbeTicks;
@@ -320,6 +327,79 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		}
 	}
 
+	/**
+	 * 9Lite: the client has given up (no update server, no game server, a crash).
+	 *
+	 * <p>In a browser this error navigates to {@code error_game_<name>.ws}, a page
+	 * that explains what went wrong. There is no browser here and the navigation
+	 * fails inside the client's own {@code try}; the loading screen's text comes
+	 * from the cache and cannot be changed from the shell. So the reason goes where
+	 * a user can see it without reading a log: the window title and a popup. The log line still
+	 * gets the server, because that is what has to be started or edited.</p>
+	 */
+	@Override
+	public void fatalError(String error) {
+		final String message = fatalMessage(error);
+		// The ports stay out of the title: the update server's is server_port plus
+		// the world id, which this side does not have. Naming the config keys that
+		// do describe the address is more useful than one port that may be wrong.
+		final rt4.GlobalJsonConfig config = rt4.GlobalJsonConfig.instance;
+		System.out.println("9Lite: " + message + (config == null ? ""
+			: " (config.json ip_management=" + config.host() + ", server_port=" + config.port() + ")")
+			+ " (error_game_" + error + ")");
+		for (java.awt.Window window : java.awt.Window.getWindows()) {
+			if (window instanceof ContainableFrame && window.isShowing()) {
+				((ContainableFrame) window).setTitle("9Lite - " + message);
+			}
+		}
+		net.runelite.client.ui.LiteErrorDialog.show(message, fatalDetail(error));
+	}
+
+	/**
+	 * The popup's second paragraph: the address the client dialled and what to do
+	 * about it. The title alone says the server is unreachable, which is only half
+	 * of what a player needs to know - the host and the config keys to edit are
+	 * the other half.
+	 */
+	private static String fatalDetail(String error) {
+		final rt4.GlobalJsonConfig config = rt4.GlobalJsonConfig.instance;
+		final String address = config == null
+			? "the address in client/config.json"
+			: config.host() + " (server_port " + config.port() + ")";
+		if (error.startsWith("js5connect") || "js5io".equals(error) || "js5crc".equals(error)) {
+			return "The client could not reach " + address + ". Start that server, or edit "
+				+ "ip_management and server_port in client/config.json to match one that is "
+				+ "running. The client keeps retrying, so this popup can be closed. "
+				+ "docs/RUNNING.md has the local-server recipe.";
+		}
+		if (error.startsWith("worldlist")) {
+			return "The client could not read the server list from " + address
+				+ ". Check ip_management and wl_port in client/config.json.";
+		}
+		if ("wrongjava".equals(error)) {
+			return "This Java cannot run the client. docs/RUNNING.md names the JDK it needs.";
+		}
+		return "The client stopped with error_game_" + error
+			+ ". docs/RUNNING.md and the log have the details.";
+	}
+
+	/** A sentence for the errors {@code GameShell.error} reports, with the server. */
+	private static String fatalMessage(String error) {
+		final rt4.GlobalJsonConfig config = rt4.GlobalJsonConfig.instance;
+		final String server = config == null ? "" : " at " + config.host();
+		if (error.startsWith("js5connect") || "js5io".equals(error) || "js5crc".equals(error)
+			|| "js5connect_outofdate".equals(error)) {
+			return "Cannot reach the update server" + server + " - is it running?";
+		}
+		if (error.startsWith("worldlist")) {
+			return "Cannot reach the server list" + server;
+		}
+		if ("wrongjava".equals(error)) {
+			return "This Java cannot run the client - see docs/RUNNING.md";
+		}
+		return "The client stopped with error_game_" + error;
+	}
+
 	@Override
 	public void gameStateChanged(int state) {
 		final GameState gameState = gameState(state);
@@ -406,6 +486,12 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 
 	@Override
 	public void chatMessage(int type, String name, String message, String sender) {
+		if (eventDebug) {
+			// Plugins match on the mapped type, so print both: the raw int the client used
+			// and what it became (a wrong mapping silently disables whole plugins).
+			System.out.println("chat raw=" + type + " mapped=" + ChatMessageType.of(type)
+				+ " name=" + name + " msg=" + message);
+		}
 		final Rt4MessageNode node = new Rt4MessageNode(ChatMessageType.of(type), name, sender, message,
 			(int) (System.currentTimeMillis() / 1000L));
 		eventBus.post(new ChatMessage(node, node.getType(), node.getName(), node.getValue(), node.getSender(),

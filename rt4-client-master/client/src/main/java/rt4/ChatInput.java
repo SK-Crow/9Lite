@@ -46,6 +46,18 @@ public final class ChatInput {
 	private static final int[] lastVarps = new int[VarpDomain.varp.length];
 
 	private static volatile boolean locked = false;
+
+	/**
+	 * 9Lite: whether the Key Remapping plugin is running.
+	 *
+	 * <p>The lock, the "Press Enter to Chat..." prompt and the relock when the
+	 * chatbox reappears are the plugin's feature, not the core client's: RuneLite
+	 * has no such prompt with its plugin off. They are therefore gated on this
+	 * flag, which only {@code KeyRemappingPlugin} sets, so with the plugin off the
+	 * chat behaves exactly as the 2009 scripts do - typing works, no prompt, and no
+	 * relock when the chatbox comes back after a dialog or a login.</p>
+	 */
+	private static volatile boolean enabled = false;
 	/** Text of the input line when it was locked, so an unlock can restore it. */
 	private static String savedText = "";
 	private static volatile String pendingRestore = null;
@@ -58,7 +70,26 @@ public final class ChatInput {
 	}
 
 	public static boolean isLocked() {
-		return locked;
+		return enabled && locked;
+	}
+
+	/**
+	 * 9Lite: claims or releases the chatbox for the Key Remapping plugin. Called
+	 * from its startUp and shutDown only.
+	 *
+	 * <p>Turning it off drops the lock and puts the pre-lock line back, so a stale
+	 * prompt cannot outlive the plugin.</p>
+	 */
+	public static void setEnabled(boolean on) {
+		if (!on && locked) {
+			Component input = input();
+			if (input != null) {
+				paint(input, TYPED_TEXT_COLOUR + savedText + "*");
+			}
+			locked = false;
+			pendingRestore = null;
+		}
+		enabled = on;
 	}
 
 	/**
@@ -158,12 +189,18 @@ public final class ChatInput {
 
 	/** Locks the chatbox: typed keys no longer reach the chat script. */
 	public static void lock() {
+		if (!enabled) {
+			return;
+		}
 		savedText = typedText();
 		locked = true;
 	}
 
 	/** Locks the chatbox again from scratch, without keeping the old text. */
 	public static void relock() {
+		if (!enabled) {
+			return;
+		}
 		savedText = "";
 		pendingRestore = null;
 		locked = true;
@@ -310,7 +347,11 @@ public final class ChatInput {
 		// replacing it): the player starts locked out again, prompt and all, rather
 		// than keeping whatever typing state the old screen left behind.
 		if (focused != wasFocused) {
-			relock();
+			// 9Lite: only the Key Remapping plugin owns the lock; with it off the
+			// chatbox comes back the way the scripts left it.
+			if (enabled) {
+				relock();
+			}
 		}
 		wasFocused = focused;
 
@@ -333,7 +374,7 @@ public final class ChatInput {
 			sendPending = false;
 			lock();
 		}
-		if (locked) {
+		if (enabled && locked) {
 			paint(input, PROMPT);
 			return;
 		}

@@ -203,6 +203,26 @@ public final class OverlayGraphics {
 
 	/** Draws text with its centre at {@code x}. */
 	public void drawStringCentred(String text, int x, int y, Color color) {
+		drawStringCentred(text, x, y, color, false);
+	}
+
+	/**
+	 * Draws text with its centre at {@code x}, optionally with a one pixel black
+	 * outline instead of the font's own shadow (RuneLite's "Outline infobox text"
+	 * option). The game font always draws its shadow, so the outlined text keeps it
+	 * behind the outline; the difference is the halo all the way round.
+	 */
+	public void drawStringCentred(String text, int x, int y, Color color, boolean outline) {
+		if (outline) {
+			final int black = Color.BLACK.getRGB();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					if (dx != 0 || dy != 0) {
+						LiteOverlay.drawText(text, x + dx, y + dy, black, TextModifier.CENTER);
+					}
+				}
+			}
+		}
 		LiteOverlay.drawText(text, x, y, color.getRGB(), TextModifier.CENTER);
 	}
 

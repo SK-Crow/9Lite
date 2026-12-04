@@ -12,6 +12,11 @@
  * names come out of the client cache, so the panel can only fill in names once
  * the cache has loaded - before that it says how many items there are instead of
  * inventing names.
+ *
+ * 9Lite: the list has two searches. The first names a shop; the second filters
+ * the stock of the shop that is showing by item name, so a long shelf can be
+ * narrowed without scrolling it ("Shop Stock" then "sword"). Its text is kept on
+ * the plugin, so a rebuilt panel does not lose it.
  */
 package net.runelite.client.plugins.shop;
 
@@ -45,22 +50,22 @@ public final class ShopPanel extends PluginPanel {
 	private static final Color MUTED_COLOR = new Color(0xA0A0A0);
 	private static final Color CURRENCY_COLOR = new Color(0xFFC000);
 
+	private final ShopPlugin plugin;
 	private final ConfigManager configManager;
 	private final JTextField search = new JTextField();
+	private final JTextField itemSearch = new JTextField();
+	private final JLabel itemLabel = new JLabel("Item name");
 	private final JPanel list = new JPanel();
 	private final JLabel hint = new JLabel();
 
-	public ShopPanel(ConfigManager configManager) {
+	public ShopPanel(ShopPlugin plugin, ConfigManager configManager) {
+		this.plugin = plugin;
 		this.configManager = configManager;
 
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 
-		search.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		search.setForeground(TEXT_COLOR);
-		search.setCaretColor(TEXT_COLOR);
-		search.setBorder(new EmptyBorder(4, 6, 4, 6));
-		search.setFont(FontManager.getRunescapeSmallFont());
+		styleField(search);
 		search.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent event) {
@@ -78,6 +83,32 @@ public final class ShopPanel extends PluginPanel {
 			}
 		});
 
+		// 9Lite: the second search narrows the stock of the shop that is showing
+		// to the items whose name contains what is typed. It is filled from the
+		// plugin before the listener is attached, so restoring the text does not
+		// write it straight back.
+		itemLabel.setForeground(MUTED_COLOR);
+		itemLabel.setFont(FontManager.getRunescapeSmallFont());
+		itemLabel.setBorder(new EmptyBorder(4, 6, 0, 6));
+		styleField(itemSearch);
+		itemSearch.setText(plugin.getItemFilter());
+		itemSearch.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent event) {
+				onItemFilterChanged();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent event) {
+				onItemFilterChanged();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent event) {
+				onItemFilterChanged();
+			}
+		});
+
 		hint.setForeground(MUTED_COLOR);
 		hint.setFont(FontManager.getRunescapeSmallFont());
 		hint.setBorder(new EmptyBorder(4, 6, 4, 6));
@@ -89,13 +120,35 @@ public final class ShopPanel extends PluginPanel {
 		top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
 		top.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		search.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+		itemSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
 		top.add(search);
+		top.add(itemLabel);
+		top.add(itemSearch);
 		top.add(hint);
 
 		add(top, BorderLayout.NORTH);
 		add(list, BorderLayout.CENTER);
 
 		refresh();
+	}
+
+	/** Both search boxes look the same. */
+	private static void styleField(JTextField field) {
+		field.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		field.setForeground(TEXT_COLOR);
+		field.setCaretColor(TEXT_COLOR);
+		field.setBorder(new EmptyBorder(4, 6, 4, 6));
+		field.setFont(FontManager.getRunescapeSmallFont());
+	}
+
+	private void onItemFilterChanged() {
+		plugin.setItemFilter(itemSearch.getText());
+		refresh();
+	}
+
+	/** The typed item name, trimmed and lower case, or "" for no filtering. */
+	private String itemFilter() {
+		return itemSearch.getText().trim().toLowerCase();
 	}
 
 	/** Re-reads the search box and rebuilds the list. */
@@ -153,11 +206,35 @@ public final class ShopPanel extends PluginPanel {
 	/** Puts one shop's stock in the list. */
 	private void render(ShopData.Shop shop, boolean showPrices) {
 		list.removeAll();
-		hint.setText(shop.title + (shop.generalStore ? " - general store" : ""));
+		final String filter = itemFilter();
+		final String typed = itemSearch.getText().trim();
+
+		// 9Lite: count the matches before drawing, so the cap and the "and N
+		// more" line are about the filtered shelf rather than the whole one.
+		int matches = 0;
+		for (ShopData.Stock stock : shop.stock) {
+			if (matchesName(stock.itemId, filter)) {
+				matches++;
+			}
+		}
+		if (filter.isEmpty()) {
+			hint.setText(shop.title + (shop.generalStore ? " - general store" : ""));
+		} else if (matches == 0) {
+			hint.setText(shop.title + " - no item name matches \"" + typed + "\"");
+			list.revalidate();
+			list.repaint();
+			return;
+		} else {
+			hint.setText(shop.title + " - " + matches + (matches == 1 ? " item" : " items")
+				+ " matching \"" + typed + "\"");
+		}
 		int shown = 0;
 		for (ShopData.Stock stock : shop.stock) {
+			if (!matchesName(stock.itemId, filter)) {
+				continue;
+			}
 			if (shown++ >= MAX_STOCK_ROWS) {
-				list.add(row("...", "and " + (shop.stock.size() - MAX_STOCK_ROWS) + " more", MUTED_COLOR));
+				list.add(row("...", "and " + (matches - MAX_STOCK_ROWS) + " more", MUTED_COLOR));
 				break;
 			}
 			// Prices come out of the cache (through the item's own definition), so
@@ -210,6 +287,15 @@ public final class ShopPanel extends PluginPanel {
 	 */
 	private static boolean cacheReady() {
 		return ObjTypeList.archive != null;
+	}
+
+	/**
+	 * Whether an item's name contains {@code needle}, which is already trimmed and
+	 * lower case. An empty needle matches everything. Before the cache is in the
+	 * name is the "item 123" placeholder, which is what gets matched then.
+	 */
+	private static boolean matchesName(int itemId, String needle) {
+		return needle.isEmpty() || itemName(itemId).toLowerCase().contains(needle);
 	}
 
 	/** The item's own name, or a plain placeholder until the cache is in. */

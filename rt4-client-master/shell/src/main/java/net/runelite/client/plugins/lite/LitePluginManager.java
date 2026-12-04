@@ -54,7 +54,12 @@ public final class LitePluginManager {
 		// The infobox column is registered before any panel, so it is painted first
 		// and the panels below it start under it instead of over it. It draws
 		// nothing at all while no plugin has put a box in it.
-		overlayLayer.addPainter(new net.runelite.client.plugins.infobox.InfoBoxOverlay(infoBoxManager));
+		final net.runelite.client.plugins.infobox.InfoBoxOverlay infoBoxOverlay =
+			new net.runelite.client.plugins.infobox.InfoBoxOverlay(infoBoxManager,
+				configManager.getConfig(net.runelite.client.config.RuneLiteConfig.class));
+		overlayLayer.addPainter(infoBoxOverlay);
+		// The column draws clickable boxes, so it also gets the first look at a press.
+		overlayLayer.addMouseConsumer(infoBoxOverlay);
 
 		// The GPU settings own the world itself - draw distance, fog and the
 		// renderer switches - so they come first in the list.
@@ -336,6 +341,11 @@ public final class LitePluginManager {
 	}
 
 	/** The key manager the key-listening plugins register with. */
+	/** The infobox column, so a self-test can put a box in it (--infobox-preview). */
+	public net.runelite.client.plugins.infobox.InfoBoxManager getInfoBoxManager() {
+		return infoBoxManager;
+	}
+
 	public KeyManager getKeyManager() {
 		return keyManager;
 	}
@@ -373,11 +383,21 @@ public final class LitePluginManager {
 	}
 
 	public void applyEnabled() {
+		int on = 0;
+		final StringBuilder off = new StringBuilder();
 		for (PluginEntry entry : entries) {
 			if (isEnabled(entry)) {
 				eventBus.register(entry.plugin);
 				entry.apply.run();
+				on++;
+			} else {
+				off.append(off.length() == 0 ? "" : ", ").append(entry.id);
 			}
+		}
+		// An audit of the shipped defaults, for verification runs: -D9lite.debugPlugins
+		if (Boolean.getBoolean("9lite.debugPlugins")) {
+			System.out.println("plugins: " + entries.size() + " descriptors, " + on + " on, "
+				+ (entries.size() - on) + " off: " + off);
 		}
 	}
 

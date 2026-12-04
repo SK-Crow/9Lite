@@ -232,14 +232,32 @@ public class SceneGraph {
 		if (x < 0 || y < 0 || x > SIZE - 1 || y > SIZE - 1) {
 			return 0;
 		}
+		// 9Lite: SIZE changes in computeGeometry, which runs when the new map region's
+		// rebuild is announced - but these arrays are only allocated later, in init().
+		// Zone packets that arrive in that window (a ground object revealed on arrival,
+		// for one) are indexed with the new SIZE against the old arrays. An underground
+		// 104-tile scene followed by a surface 136-tile one threw
+		// ArrayIndexOutOfBoundsException out of the packet loop and dropped the client
+		// to the login screen - the "climb the stairs and get logged out" report. Check
+		// the arrays really are this big before indexing them.
 		@Pc(36) int xFine2 = xFine & 0x7F;
 		@Pc(40) int yFine2 = yFine & 0x7F;
 		@Pc(42) int virtualLevel = level;
-		if (level < 3 && (renderFlags[1][x][y] & 0x2) == 2) {
+		if (level < 3 && x + 1 < renderFlags[1].length && y + 1 < renderFlags[1][0].length
+			&& (renderFlags[1][x][y] & 0x2) == 2) {
 			virtualLevel = level + 1;
 		}
-		@Pc(91) int heightZ0 = xFine2 * tileHeights[virtualLevel][x + 1][y + 1] + tileHeights[virtualLevel][x][y + 1] * (128 - xFine2) >> 7;
-		@Pc(118) int heightZ1 = xFine2 * tileHeights[virtualLevel][x + 1][y] + (128 - xFine2) * tileHeights[virtualLevel][x][y] >> 7;
+		@Pc(50) int[][] heights = tileHeights[virtualLevel];
+		if (heights == null || x + 1 >= heights.length || y + 1 >= heights[0].length) {
+			if (Boolean.getBoolean("9lite.debugLoc")) {
+				System.out.println("Scene: no heightmap for " + x + "," + y + " yet ("
+					+ (heights == null ? "null" : heights.length + "x" + heights[0].length)
+					+ ", scene " + SIZE + ") - tile height 0");
+			}
+			return 0;
+		}
+		@Pc(91) int heightZ0 = xFine2 * heights[x + 1][y + 1] + heights[x][y + 1] * (128 - xFine2) >> 7;
+		@Pc(118) int heightZ1 = xFine2 * heights[x + 1][y] + (128 - xFine2) * heights[x][y] >> 7;
 		return yFine2 * heightZ0 + (128 - yFine2) * heightZ1 >> 7;
 	}
 
@@ -697,6 +715,24 @@ public class SceneGraph {
 		return Math.max(0, (chunks * 8 - 104) / 16);
 	}
 
+	/**
+	 * 9Lite: true while the announced scene size and the arrays built for the
+	 * previous scene still disagree.
+	 *
+	 * <p>{@link #computeGeometry()} changes {@code SIZE} as soon as the new map
+	 * region is announced, but the tile, heightmap and object arrays are only
+	 * allocated afterwards, in {@link #init}. Zone packets that land in that window
+	 * are indexed with the new {@code SIZE} against the old arrays: an underground
+	 * 104-tile scene followed by an extended 136-tile surface one threw
+	 * {@code ArrayIndexOutOfBoundsException} out of the packet loop and dropped the
+	 * client to the login screen, which is the "climb the stairs and get logged out"
+	 * report. {@code Protocol.readZonePacket} drops packets while this is true; the
+	 * new scene is built from the zone data the server streams for it anyway.</p>
+	 */
+	public static boolean arraysAreStale() {
+		return surfaceGroundTiles != null && surfaceGroundTiles[0].length != SIZE;
+	}
+
 	public static void computeGeometry() {
 		// Instanced maps only have the 13 x 13 chunks the server builds, so they
 		// always stay vanilla; everything outside them would be blank.
@@ -726,7 +762,23 @@ public class SceneGraph {
 		System.out.println("Scene: " + SIZE + " x " + SIZE + " tiles (" + CHUNKS + " chunks), server area inset by "
 			+ TILE_OFFSET + " tiles, culling radius " + tileVisibility
 			+ (CHUNKS < GlobalConfig.SCENE_CHUNKS
-				? ", clamped from " + GlobalConfig.SCENE_CHUNKS + " (the cache has no map data further out)" : ""));
+				? ", clamped from " + GlobalConfig.SCENE_CHUNKS + " (the cache has no map data further out); "
+					+ ((long) SIZE * SIZE) + " tiles, and a scene's memory grows with the square of its size"
+				: ""));
+		if (CHUNKS >= 25) {
+			// Say what a scene this size costs, rather than only that it grows. The
+			// estimate is two measurements (step 275): 25 chunks / 40,000 tiles was
+			// 2.37 GB RSS and 51 chunks / 166,464 tiles was 5.33 GB, which is a fixed
+			// 1.4 GB plus about 23 KB a tile - that predicts both within 6 percent.
+			// The fit only holds in that range and is only used from 25 chunks up: a
+			// 17-chunk client measured 0.92 GB, well under the 1.4 GB the line would
+			// extrapolate from two large scenes, so it is not a model of small ones.
+			final long tiles = (long) SIZE * (long) SIZE;
+			final double gb = 1.4 + tiles * 23_400.0 / (1024.0 * 1024.0 * 1024.0);
+			System.out.println("GPU: a " + CHUNKS + "-chunk scene is big - " + tiles + " tiles, about "
+				+ String.format(java.util.Locale.ROOT, "%.1f", gb)
+				+ " GB RSS (1.4 GB base + about 23 KB a tile, measured at 25 and 51 chunks)");
+		}
 		visibility = tileVisibility;
 		surfaceGroundTiles = new Tile[4][width][length];
 		surfaceTileHeights = new int[4][width + 1][length + 1];
@@ -855,7 +907,20 @@ public class SceneGraph {
 	}
 
 	@OriginalMember(owner = "client!di", name = "a", descriptor = "([Lclient!mj;ZI)V")
+	/**
+	 * 9Lite: one line per {@link #buildScene} sub-stage with {@code -D9lite.debugRebuild}.
+	 * The geometry stage of a rebuild was 38-185 ms with no breakdown of where it went.
+	 */
+	private static long buildSceneMark(String stage, long since) {
+		final long now = System.currentTimeMillis();
+		if (Boolean.getBoolean("9lite.debugRebuild")) {
+			System.out.println("Rebuild:     buildScene " + stage + " " + (now - since) + " ms");
+		}
+		return now;
+	}
+
 	public static void buildScene(@OriginalArg(0) CollisionMap[] collisionMaps, @OriginalArg(1) boolean underwater) {
+		long buildMark = System.currentTimeMillis();
 		@Pc(10) int level;
 		@Pc(15) int x;
 		if (!underwater) {
@@ -889,6 +954,7 @@ public class SceneGraph {
 				lightnessJitter = 8;
 			}
 		}
+		buildMark = buildSceneMark("collision flags", buildMark);
 		@Pc(128) byte levels;
 		if (underwater) {
 			levels = 1;
@@ -912,6 +978,7 @@ public class SceneGraph {
 		@Pc(254) int r;
 		@Pc(267) int s;
 		for (currentLevel = 0; currentLevel < levels; currentLevel++) {
+			long levelMark = System.currentTimeMillis();
 			@Pc(159) byte[][] shadowData = shadowmap[currentLevel];
 			@Pc(273) int t;
 			@Pc(326) int v;
@@ -960,6 +1027,7 @@ public class SceneGraph {
 					}
 				}
 			}
+			levelMark = buildSceneMark("lighting level " + currentLevel, levelMark);
 			for (i = 0; i < SIZE; i++) {
 				rowWeightedHue[i] = 0;
 				rowSaturation[i] = 0;
@@ -1024,6 +1092,7 @@ public class SceneGraph {
 					}
 				}
 			}
+			levelMark = buildSceneMark("colours level " + currentLevel, levelMark);
 			for (i = 1; i < SIZE - 1; i++) {
 				tileLoop:
 				for (j = 1; j < SIZE - 1; j++) {
@@ -1195,6 +1264,7 @@ public class SceneGraph {
 					m++;
 				}
 			}
+			levelMark = buildSceneMark("tiles level " + currentLevel, levelMark);
 			tileUnderlays[currentLevel] = null;
 			tileOverlays[currentLevel] = null;
 			tileShapes[currentLevel] = null;
@@ -1202,6 +1272,7 @@ public class SceneGraph {
 			shadowmap[currentLevel] = null;
 		}
 		mergeSceneNormals();
+		buildMark = buildSceneMark("merge normals", buildMark);
 		if (underwater) {
 			return;
 		}
@@ -1328,6 +1399,7 @@ public class SceneGraph {
 				}
 			}
 		}
+		buildMark = buildSceneMark("occluders", buildMark);
 	}
 
 	@OriginalMember(owner = "client!ih", name = "a", descriptor = "(I[Lclient!hg;)V")
@@ -2492,14 +2564,31 @@ public class SceneGraph {
 		}
 
 		@Pc(62) LocType loc = LocTypeList.get(locIndex);
+		if (Boolean.getBoolean("9lite.debugLoc") && loc.render) {
+			// 9Lite: what the HD render-flag skip below actually drops - the name says
+			// whether it is scenery (a signpost, a crate) or a ground decoration, and
+			// hdModelSupport says whether the skip is necessary at all in this cache.
+			System.out.println("Loc: render-flag id " + locIndex + " shape " + locType + " at " + x + "," + y
+				+ " name=" + (loc.name == null ? "null" : loc.name.toString())
+				+ " op0=" + (loc.ops[0] == null ? "null" : loc.ops[0].toString())
+				+ " interactable=" + loc.interactable + " blockwalk=" + loc.blockwalk
+				+ " forcedecor=" + loc.forcedecor + " hdModelSupport=" + loc.hdModelSupport());
+		}
 		if (GlRenderer.enabled && loc.render) {
-			// 9Lite debug: this is the HD-only shortcut that skips the rest of the add,
-			// collision flagging included. A door whose open shape carries opcode 82
-			// would be removed by addGroundDecorEntity and then never re-added here.
-			if (Boolean.getBoolean("9lite.debugLoc")) {
-				System.out.println("Loc: addLoc skipped (HD, render flag) id " + locIndex + " layer " + locType + " at " + x + "," + y);
+			// 9Lite: every opcode 82 loc in this cache is a ground decoration - shape 22,
+			// name null, no options, blockwalk 0, interactable 0 - so skipping them in HD
+			// removed flowers and ground clutter that SD draws. They fall through now; if
+			// their HD model cannot be built, `setGroundDecor` returns without placing
+			// anything, which is exactly what the skip did. Every other shape keeps the
+			// skip: nothing has verified a null model is safe in those branches, and a
+			// door whose open shape carries opcode 82 would be removed by
+			// addGroundDecorEntity and then never re-added here anyway.
+			if (locType != LocType.GROUNDDECOR) {
+				if (Boolean.getBoolean("9lite.debugLoc")) {
+					System.out.println("Loc: addLoc skipped (HD, render flag) id " + locIndex + " layer " + locType + " at " + x + "," + y);
+				}
+				return;
 			}
-			return;
 		}
 
 		@Pc(84) int width;
@@ -2582,7 +2671,7 @@ public class SceneGraph {
 			if (Preferences.showGroundDecorations || loc.interactable != 0 || loc.blockwalk == 1 || loc.forcedecor) {
 				if (loc.anim == -1 && loc.multiLocs == null && !loc.dynamic) {
 					locEntity = loc.getStaticEntity(orientation, xFine, currentHeightmap, LocType.GROUNDDECOR, averageY, heightmap, lowmem, null, castsShadow, yFine);
-					if (GlRenderer.enabled && castsShadow) {
+					if (GlRenderer.enabled && castsShadow && locEntity.sprite != null) {
 						ShadowManager.addObjectShadow(locEntity.sprite, xFine, diffAverageY, yFine);
 					}
 					entity = locEntity.model;
@@ -2592,7 +2681,7 @@ public class SceneGraph {
 
 				setGroundDecor(plane, x, y, averageY, entity, bitset, loc.clipped);
 
-				if (loc.blockwalk == 1 && map != null) {
+				if (entity != null && loc.blockwalk == 1 && map != null) {
 					map.flagGroundDecor(x, y);
 				}
 			}
@@ -3968,6 +4057,126 @@ public class SceneGraph {
 		}
 	}
 
+	/**
+	 * 9Lite: the ground tile under a canvas point, worked out when it is asked for
+	 * rather than during a paint pass.
+	 *
+	 * <p>Every tile of the loaded scene is projected by the client's own projection
+	 * and the one whose quad contains the point wins. That makes the pick agree with
+	 * the picture by construction - HD or SD, any pitch or zoom - and it does not
+	 * need the software tile loop to have run, which is not what draws the scene in
+	 * HD (a click resolved only there did nothing at all in HD).</p>
+	 *
+	 * @param out receives the scene tile x in {@code out[0]} and y in {@code out[1]}
+	 * @return whether a tile was found under the point
+	 */
+	public static boolean pickGroundTile(@OriginalArg(0) int screenX, @OriginalArg(1) int screenY, @OriginalArg(2) int plane, int[] out) {
+		if (tileHeights == null || plane < 0 || plane >= tileHeights.length || tileHeights[plane] == null) {
+			return false;
+		}
+		if (Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
+			return false;
+		}
+		// 9Lite: the client's own projection decides, not a copy of it. Every tile is
+		// projected with the same LiteProjection call that places overheads and the
+		// tile markers, so the tile this returns is the tile drawn under the pointer -
+		// SD and HD, any pitch, any window size, with no constant of ours in the
+		// middle. Copies of the projection are how this pick went wrong three times:
+		// the software path's fixed 512 scaled a click 3.27x too far in HD, and its
+		// idea of the centre was rewritten by interface drawing before the click.
+		int bestDistance = Integer.MAX_VALUE;
+		int bestX = -1;
+		int bestY = -1;
+		final int[] qx = new int[4];
+		final int[] qy = new int[4];
+		for (int y = 0; y < SIZE; y++) {
+			for (int x = 0; x < SIZE; x++) {
+				if (!projectTileQuad(x, y, qx, qy)) {
+					continue;
+				}
+				if (!containsPoint(qx, qy, screenX, screenY)) {
+					continue;
+				}
+				// A slope can put two tiles over one pixel; the nearer one is drawn on top.
+				final int dx = (x << 7) + 64 - cameraX;
+				final int dy = (y << 7) + 64 - cameraY;
+				final int distance = dx * dx + dy * dy;
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					bestX = x;
+					bestY = y;
+				}
+			}
+		}
+		if (bestX < 0) {
+			return false;
+		}
+		out[0] = bestX;
+		out[1] = bestY;
+		return true;
+	}
+
+	/**
+	 * 9Lite: the four corners of a scene tile in canvas pixels, in the order north
+	 * west, north east, south east, south west. projectToScreen takes the corner
+	 * heights from the heightmap, so a tile on a slope follows the ground.
+	 *
+	 * @return false when a corner is behind the camera or outside the engine's
+	 *         fine-coordinate range, which is the outer two tiles of the scene
+	 */
+	private static boolean projectTileQuad(int tileX, int tileY, int[] qx, int[] qy) {
+		final int x0 = tileX << 7;
+		final int y0 = tileY << 7;
+		final int[] northWest = LiteProjection.project(x0, y0, 0);
+		if (northWest == null) {
+			return false;
+		}
+		final int[] northEast = LiteProjection.project(x0 + 128, y0, 0);
+		if (northEast == null) {
+			return false;
+		}
+		final int[] southEast = LiteProjection.project(x0 + 128, y0 + 128, 0);
+		if (southEast == null) {
+			return false;
+		}
+		final int[] southWest = LiteProjection.project(x0, y0 + 128, 0);
+		if (southWest == null) {
+			return false;
+		}
+		qx[0] = northWest[0];
+		qy[0] = northWest[1];
+		qx[1] = northEast[0];
+		qy[1] = northEast[1];
+		qx[2] = southEast[0];
+		qy[2] = southEast[1];
+		qx[3] = southWest[0];
+		qy[3] = southWest[1];
+		return true;
+	}
+
+	/**
+	 * 9Lite: whether a canvas point is inside a convex quad given in winding order.
+	 * A rotated tile keeps its winding on screen, so one sign per edge is enough; a
+	 * point on an edge counts as inside.
+	 */
+	private static boolean containsPoint(int[] qx, int[] qy, int px, int py) {
+		int sign = 0;
+		for (int i = 0; i < 4; i++) {
+			final int next = (i + 1) & 3;
+			final long cross = (long) (qx[next] - qx[i]) * (py - qy[i]) - (long) (qy[next] - qy[i]) * (px - qx[i]);
+			if (cross == 0L) {
+				continue;
+			}
+			final int current = cross > 0L ? 1 : -1;
+			if (sign == 0) {
+				sign = current;
+			} else if (sign != current) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	@OriginalMember(owner = "client!ke", name = "a", descriptor = "(Lclient!rh;IIIIIIIZ)V")
 	public static void drawPlainTile(@OriginalArg(0) PlainTile tile, @OriginalArg(1) int level, @OriginalArg(2) int sinPitch, @OriginalArg(3) int cosPitch, @OriginalArg(4) int cosYaw, @OriginalArg(5) int sinYaw, @OriginalArg(6) int tileX, @OriginalArg(7) int tileY, @OriginalArg(8) boolean glEnabled) {
 		@Pc(6) int xSW;
@@ -4028,10 +4237,9 @@ public class SceneGraph {
 		Rasteriser.alpha = 0;
 		@Pc(475) int avgColor;
 		if ((screenXNE - screenXNW) * (screenYSE - screenYNW) - (screenYNE - screenYNW) * (screenXSE - screenXNW) > 0) {
-			if (MiniMenu.walkPending && isRectVisible(MiniMenu.walkDestTileX + Rasteriser.centerX, MiniMenu.walkDestTileY + Rasteriser.centerY, screenYNE, screenYNW, screenYSE, screenXNE, screenXNW, screenXSE)) {
-				MiniMenu.clickTileX = tileX;
-				MiniMenu.clickTileY = tileY;
-			}
+			// 9Lite: the ground click is resolved in MiniMenu, at the click, by
+			// pickGroundTile - a pick made here only existed for the software tile loop,
+			// which does not run in HD, so a click that relied on it walked nowhere.
 			if (API.IsRoofVisibilityPicking() && isRectVisible(API.GetRoofVisibilityPickScreenX() + Rasteriser.centerX, API.GetRoofVisibilityPickScreenY() + Rasteriser.centerY, screenYNE, screenYNW, screenYSE, screenXNE, screenXNW, screenXSE)) {
 				API.ReportRoofVisibilityTile(tileX, tileY, level);
 			}
@@ -4054,10 +4262,8 @@ public class SceneGraph {
 		if ((screenXSW - screenXSE) * (screenYNW - screenYSE) - (screenYSW - screenYSE) * (screenXNW - screenXSE) <= 0) {
 			return;
 		}
-		if (MiniMenu.walkPending && isRectVisible(MiniMenu.walkDestTileX + Rasteriser.centerX, MiniMenu.walkDestTileY + Rasteriser.centerY, screenYSW, screenYSE, screenYNW, screenXSW, screenXSE, screenXNW)) {
-			MiniMenu.clickTileX = tileX;
-			MiniMenu.clickTileY = tileY;
-		}
+		// 9Lite: see the note in the first triangle of drawPlainTile - picking lives in
+		// MiniMenu now.
 		if (API.IsRoofVisibilityPicking() && isRectVisible(API.GetRoofVisibilityPickScreenX() + Rasteriser.centerX, API.GetRoofVisibilityPickScreenY() + Rasteriser.centerY, screenYSW, screenYSE, screenYNW, screenXSW, screenXSE, screenXNW)) {
 			API.ReportRoofVisibilityTile(tileX, tileY, level);
 		}
@@ -4394,10 +4600,7 @@ public class SceneGraph {
 			@Pc(160) int sy1 = screenY[dz];
 			@Pc(164) int sy2 = screenY[dy];
 			if ((rotX - sx1) * (sy2 - sy1) - (sy0 - sy1) * (sx2 - sx1) > 0) {
-				if (MiniMenu.walkPending && isRectVisible(MiniMenu.walkDestTileX + Rasteriser.centerX, MiniMenu.walkDestTileY + Rasteriser.centerY, sy0, sy1, sy2, rotX, sx1, sx2)) {
-					MiniMenu.clickTileX = tileX;
-					MiniMenu.clickTileY = tileY;
-				}
+				// 9Lite: picking lives in MiniMenu now (see drawPlainTile).
 				if (API.IsRoofVisibilityPicking() && isRectVisible(API.GetRoofVisibilityPickScreenX() + Rasteriser.centerX, API.GetRoofVisibilityPickScreenY() + Rasteriser.centerY, sy0, sy1, sy2, rotX, sx1, sx2)) {
 					API.ReportRoofVisibilityTile(tileX, tileY, level);
 				}

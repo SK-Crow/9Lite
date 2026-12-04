@@ -122,7 +122,7 @@ public interface RuneLiteConfig extends Config
 	@ConfigItem(
 		keyName = "uiEnableCustomChrome",
 		name = "Enable custom window chrome",
-		description = "Use RuneLite's custom window title and borders.",
+		description = "Use 9Lite's custom window title and borders.",
 		warning = "Please restart your client after changing this setting",
 		position = 15,
 		section = windowSettings
@@ -202,7 +202,8 @@ public interface RuneLiteConfig extends Config
 		name = "Enable tray notifications",
 		description = "Enables tray notifications.",
 		position = 21,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default boolean enableTrayNotifications()
 	{
@@ -214,7 +215,8 @@ public interface RuneLiteConfig extends Config
 		name = "Request focus",
 		description = "Configures the window focus request type on notification.",
 		position = 22,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default RequestFocusType notificationRequestFocus()
 	{
@@ -226,7 +228,8 @@ public interface RuneLiteConfig extends Config
 		name = "Notification sound",
 		description = "Enables the playing of a beep sound when notifications are displayed.",
 		position = 23,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default NotificationSound notificationSound()
 	{
@@ -242,7 +245,8 @@ public interface RuneLiteConfig extends Config
 		name = "Notification volume",
 		description = "Configures the volume of custom notifications (does not control native volume).",
 		position = 24,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	@Units(Units.PERCENT)
 	default int notificationVolume()
@@ -255,7 +259,8 @@ public interface RuneLiteConfig extends Config
 		name = "Notification timeout",
 		description = "How long notification will be shown in milliseconds. A value of 0 will make it use the system configuration. (Linux only)",
 		position = 25,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	@Units(Units.MILLISECONDS)
 	default int notificationTimeout()
@@ -268,7 +273,8 @@ public interface RuneLiteConfig extends Config
 		name = "Game message notifications",
 		description = "Adds a notification message to the chatbox.",
 		position = 26,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default boolean enableGameMessageNotification()
 	{
@@ -280,7 +286,8 @@ public interface RuneLiteConfig extends Config
 		name = "Flash",
 		description = "Flashes the game frame as a notification.",
 		position = 27,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default FlashNotification flashNotification()
 	{
@@ -292,7 +299,8 @@ public interface RuneLiteConfig extends Config
 		name = "Send notifications when focused",
 		description = "Send notifications even when the client is focused.",
 		position = 28,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default boolean sendNotificationsWhenFocused()
 	{
@@ -305,7 +313,8 @@ public interface RuneLiteConfig extends Config
 		name = "Notification flash",
 		description = "The color of the notification flashes.",
 		position = 29,
-		section = notificationSettings
+		section = notificationSettings,
+		hidden = true
 	)
 	default Color notificationFlashColor()
 	{
@@ -317,7 +326,8 @@ public interface RuneLiteConfig extends Config
 		name = "Dynamic overlay font",
 		description = "Configures what font is used for in-game overlays such as player name, ground items, etc.",
 		position = 30,
-		section = overlaySettings
+		section = overlaySettings,
+		hidden = true
 	)
 	default FontType dynamicOverlayFont()
 	{
@@ -329,7 +339,8 @@ public interface RuneLiteConfig extends Config
 		name = "Tooltip font",
 		description = "Configures what font is used for in-game tooltips such as food stats, NPC names, etc.",
 		position = 31,
-		section = overlaySettings
+		section = overlaySettings,
+		hidden = true
 	)
 	default FontType tooltipFont()
 	{
@@ -341,7 +352,8 @@ public interface RuneLiteConfig extends Config
 		name = "Interface font",
 		description = "Configures what font is used for in-game interface overlays such as panels, opponent info, clue scrolls etc.",
 		position = 32,
-		section = overlaySettings
+		section = overlaySettings,
+		hidden = true
 	)
 	default FontType interfaceFont()
 	{
@@ -353,7 +365,8 @@ public interface RuneLiteConfig extends Config
 		name = "Infobox font",
 		description = "Configures what font is used for infoboxes.",
 		position = 33,
-		section = overlaySettings
+		section = overlaySettings,
+		hidden = true
 	)
 	default FontType infoboxFont()
 	{
@@ -377,8 +390,7 @@ public interface RuneLiteConfig extends Config
 		name = "Display infoboxes vertically",
 		description = "Toggles the infoboxes to display vertically.",
 		position = 40,
-		section = overlaySettings,
-		hidden = true
+		section = overlaySettings
 	)
 	default boolean infoBoxVertical()
 	{
@@ -462,7 +474,8 @@ public interface RuneLiteConfig extends Config
 		keyName = "useWikiItemPrices",
 		name = "Use actively traded price",
 		description = "Use actively traded prices, sourced from the RuneScape wiki, for item prices.",
-		position = 51
+		position = 51,
+		hidden = true
 	)
 	default boolean useWikiItemPrices()
 	{
@@ -473,7 +486,8 @@ public interface RuneLiteConfig extends Config
 		keyName = "dragHotkey",
 		name = "Drag hotkey",
 		description = "Configures the hotkey used to drag UI elements around.",
-		position = 52
+		position = 52,
+		hidden = true
 	)
 	default Keybind dragHotkey()
 	{

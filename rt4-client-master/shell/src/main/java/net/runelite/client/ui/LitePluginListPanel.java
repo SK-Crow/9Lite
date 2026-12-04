@@ -23,6 +23,9 @@ import java.awt.Dimension;
 import java.awt.event.ItemEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -122,7 +125,7 @@ public final class LitePluginListPanel extends PluginPanel {
 		rows.removeAll();
 		String query = search.getText().trim().toLowerCase(Locale.ROOT);
 		int shown = 0;
-		for (LitePluginManager.PluginEntry entry : pluginManager.getEntries()) {
+		for (LitePluginManager.PluginEntry entry : ordered()) {
 			if (!matches(entry, query)) {
 				continue;
 			}
@@ -137,6 +140,23 @@ public final class LitePluginListPanel extends PluginPanel {
 		}
 		rows.revalidate();
 		rows.repaint();
+	}
+
+	/**
+	 * The rows in the order they are shown: alphabetical by the name the row
+	 * displays, case-insensitively and independent of the machine's locale, so
+	 * the list does not depend on the order the plugins happen to be registered
+	 * in. The sort is stable, so two plugins with the same name keep their
+	 * registration order, and it is applied on every rebuild - a search, or a
+	 * row being rebuilt after a plugin is switched on or off - so the list never
+	 * falls back to registration order.
+	 */
+	private List<LitePluginManager.PluginEntry> ordered() {
+		final List<LitePluginManager.PluginEntry> entries = new ArrayList<>(pluginManager.getEntries());
+		entries.sort(Comparator.comparing(
+			entry -> entry.getName() == null ? "" : entry.getName(),
+			String.CASE_INSENSITIVE_ORDER));
+		return entries;
 	}
 
 	/** Whether a plugin matches, by the same keys RuneLite searches on. */
