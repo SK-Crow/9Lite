@@ -709,6 +709,7 @@ public final class client extends GameShell {
 		MiniMap.zoomOffset = (int) (Math.random() * 30.0D) - 20;
 		SoundPlayer.size = 0;
 		LoginManager.mapFlagX = 0;
+		WalkFlag.reset();
 		MiniMap.compassAngleOffset = (int) (Math.random() * 120.0D) - 60;
 		Chat.size = 0;
 		// 9Lite: a new session starts with no server debug dump half-dropped.
@@ -933,6 +934,10 @@ public final class client extends GameShell {
 			}
 		} else if (gameState == 30) {
 			LoginManager.processInterface();
+			// 9Lite: overlays that have to sit above the interfaces - the item tooltip
+			// follows the pointer into the backpack - draw after the widgets and before
+			// the frame is presented.
+			LiteHooks.drawTopOverlays();
 		} else if (gameState == 40) {
 			Fonts.drawTextOnScreen(false, JagString.concatenate(new JagString[]{LocalizedText.CONLOST, JagString.LINE_BREAK, LocalizedText.ATTEMPT_TO_REESTABLISH}));
 		}
@@ -1233,9 +1238,16 @@ public final class client extends GameShell {
 
 	@OriginalMember(owner = "client!client", name = "d", descriptor = "(B)V")
 	private void mainUpdate() {
-		for (InterfaceList.keyQueueSize = 0; Keyboard.nextKey() && InterfaceList.keyQueueSize < 128; InterfaceList.keyQueueSize++) {
+		InterfaceList.keyQueueSize = 0;
+		while (Keyboard.nextKey() && InterfaceList.keyQueueSize < 128) {
+			// 9Lite: Escape is taken here, before any interface sees it, when it closes a
+			// window (see EscapeClose). Everything else is queued exactly as before.
+			if (EscapeClose.handleKey(Keyboard.keyCode)) {
+				continue;
+			}
 			InterfaceList.keyCodes[InterfaceList.keyQueueSize] = Keyboard.keyCode;
 			InterfaceList.keyChars[InterfaceList.keyQueueSize] = Keyboard.keyChar;
+			InterfaceList.keyQueueSize++;
 		}
 		Protocol.sceneDelta++;
 		if (InterfaceList.topLevelInterface != -1) {

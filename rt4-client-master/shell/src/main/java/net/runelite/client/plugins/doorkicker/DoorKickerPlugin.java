@@ -42,9 +42,9 @@
  * two tiles - is held shut by rt4.LocChangeDelay from the click itself: the hold
  * is set before the click leaves the client, so the server's change waits in the
  * queue instead of being drawn. The kick then shortens that hold to its own
- * release point, three quarters of the way in, so the door swings on the kick and
- * not on the click; if the hold's deadline runs out first, the tile is put back
- * from the scenery remembered at the click. Only the client's drawing is delayed:
+ * release point, half way in, so the door swings on the kick and not on the
+ * click; if the hold's deadline runs out first, the tile is put back from the
+ * scenery remembered at the click. Only the client's drawing is delayed:
  * the server has the door open the whole time, so nothing is sent and its own
  * timer is untouched.
  *
@@ -56,7 +56,15 @@
  * its own length: the reset (and anything of the same or lower priority) is
  * dropped while the kick lasts, the animation ends itself on its last frame,
  * and nothing is sent to the server. The whole kick is drawn, and the door
- * gives way three quarters of the way through it.
+ * gives way half way through it.
+ *
+ * Fourth deviation: gates are kicked too. The menu target a gate carries is its
+ * own name ("Gate", "Large gate"), which RuneLite's "Door" suffix test never
+ * matched, so a kicked gate played the ordinary walking pose. A target ending in
+ * "Gate" is treated exactly like one ending in "Door": same Open option, same
+ * reach, same hold on the clicked tile. The suffix test stays case-sensitive on
+ * purpose - "Trapdoor" is a floor hatch, not a door on the tile in front of the
+ * player, and it is left alone.
  */
 package net.runelite.client.plugins.doorkicker;
 
@@ -96,10 +104,11 @@ public final class DoorKickerPlugin extends Plugin
 	/** One tile: the player has arrived at the door and can reach it. */
 	private static final int REACH = 1;
 	/**
-	 * When the door gives way, as a percentage of the kick's own length. Three
-	 * quarters is the foot landing: the leg has swung, the door has not moved yet.
+	 * When the door gives way, as a percentage of the kick's own length. Half way
+	 * is the foot connecting: the leg has swung through, the door has not moved
+	 * yet, and the rest of the kick carries it open.
 	 */
-	private static final int RELEASE_PERCENT = 75;
+	private static final int RELEASE_PERCENT = 50;
 	/**
 	 * The kick's length used when its sequence cannot be read: 320 ms, a little
 	 * over a quarter of a second, well short of the real 1.04 s. Guessing short
@@ -161,8 +170,9 @@ public final class DoorKickerPlugin extends Plugin
 			return;
 		}
 		// RuneLite compares the same two strings; the target keeps its colour
-		// tag as a prefix, so endsWith still matches this client's menu.
-		if (!"Open".equals(entry.getOption()) || !entry.getTarget().endsWith("Door"))
+		// tag as a prefix, so endsWith still matches this client's menu. Gates
+		// are the same openable on the same kind of tile and are kicked too.
+		if (!"Open".equals(entry.getOption()) || !isDoorTarget(entry.getTarget()))
 		{
 			return;
 		}
@@ -295,9 +305,8 @@ public final class DoorKickerPlugin extends Plugin
 	}
 
 	/**
-	 * How long the door stays shut, in client cycles: three quarters of the
-	 * kick's own length, with the foot on the door and the rest of the kick still
-	 * to play.
+	 * How long the door stays shut, in client cycles: half of the kick's own
+	 * length, with the foot on the door and the rest of the kick still to play.
 	 */
 	public static int kickReleaseCycles()
 	{
@@ -334,6 +343,15 @@ public final class DoorKickerPlugin extends Plugin
 		doorY = -1;
 		doorPlane = -1;
 		waitedTicks = 0;
+	}
+
+	/**
+	 * Whether a menu target is a door or a gate. The suffix match is case
+	 * sensitive, as RuneLite's was: "Trapdoor" (a floor hatch) must not match.
+	 */
+	private static boolean isDoorTarget(String target)
+	{
+		return target.endsWith("Door") || target.endsWith("Gate");
 	}
 
 	/** The five scenery options; a door is never an NPC, an item or a widget. */

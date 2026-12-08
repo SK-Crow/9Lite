@@ -302,6 +302,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Deposit-All | `depositAll` | true |
 | Make All | `makeAll` | true |
 | Withdraw All | `withdrawAll` | true |
+| Light logs | `lightLogs` | true |
 
 ## Metronome (`metronome`)
 
@@ -490,4 +491,4 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_257 settings in 42 groups._
+_258 settings in 42 groups._

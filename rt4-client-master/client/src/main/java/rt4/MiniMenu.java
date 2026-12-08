@@ -539,6 +539,60 @@ public class MiniMenu {
 		return true;
 	}
 
+	/**
+	 * 9Lite: the subject of the option the hover text is showing, when that option
+	 * belongs to an interface component, or null.
+	 *
+	 * <p>The bank, shop and trade windows list their items through a component's
+	 * own options (the {@code component.if3} block of addComponentEntries), so the
+	 * entry carries the row's text in its option base and the item id nowhere: the
+	 * name is the only handle there is. {@link #isInterfaceOption} tells those
+	 * entries apart from the world's, and the hover text shows the last entry after
+	 * sorting ("Withdraw-1" rather than "Cancel"), which is also the menu's first
+	 * row.</p>
+	 *
+	 * @return the subject text without colour tags, or null outside an interface
+	 */
+	public static String hoveredInterfaceSubject() {
+		debugEntries();
+		if (size <= 0 || !isInterfaceOption(size - 1)) {
+			return null;
+		}
+		final JagString base = opBases[size - 1];
+		if (base == null) {
+			return null;
+		}
+		final String text = base.toString();
+		final int tag = text.lastIndexOf('>');
+		final String subject = tag >= 0 ? text.substring(tag + 1) : text;
+		return subject.isEmpty() ? null : subject;
+	}
+
+	/** -D9lite.debugMenu=true: one line per entry whenever the first entries change. */
+	private static void debugEntries() {
+		if (!Boolean.getBoolean("9lite.debugMenu")) {
+			return;
+		}
+		final StringBuilder signature = new StringBuilder();
+		for (int i = 0; i < size && i < 8; i++) {
+			signature.append(i).append(':').append(actions[i]).append('/').append(keys[i]).append('/')
+				.append(intArgs1[i]).append('/').append(intArgs2[i]).append(' ');
+		}
+		if (signature.toString().equals(debugSignature)) {
+			return;
+		}
+		debugSignature = signature.toString();
+		System.out.println("menu entries: size=" + size);
+		for (int i = 0; i < size && i < 8; i++) {
+			System.out.println("  " + i + " action=" + actions[i] + " key=" + keys[i] + " arg1=" + intArgs1[i]
+				+ " arg2=" + intArgs2[i] + " op=" + (ops[i] == null ? "null" : ops[i].toString())
+				+ " base=" + (opBases[i] == null ? "null" : opBases[i].toString()));
+		}
+	}
+
+	/** Last entry signature printed by the debug dump, so a steady menu prints once. */
+	private static String debugSignature = "";
+
 	/** One entry written straight into the arrays, past {@link #add}'s open-menu guard. */
 	private static void appendEntry(JagString option, int itemId, int slot) {
 		if (size >= ops.length) {
@@ -1599,7 +1653,7 @@ public class MiniMenu {
 		} else if (isTargeting && size < 2) {
 			tooltipText = JagString.concatenate(new JagString[]{targetVerb, LocalizedText.MINISEPARATOR, targetOpBase, ARROW_SUFFIX});
 		} else if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
-			tooltipText = getOp(size - 2);
+			tooltipText = getOp(shiftClickIndex());
 		} else {
 			tooltipText = getOp(size - 1);
 		}
@@ -2019,16 +2073,41 @@ public class MiniMenu {
 	}
 
 	/**
-	 * 9Lite: the row a plain left click runs. Shift-click still runs the second row,
-	 * as it always has; otherwise this is the row the menu swapper named for the
-	 * left click, falling back to the top row.
+	 * 9Lite: the row a plain left click runs. Shift-click runs the menu's Drop row
+	 * ({@link #shiftClickIndex}); otherwise this is the row the menu swapper named
+	 * for the left click, falling back to the top row.
 	 */
 	public static int leftClickIndex() {
 		if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
-			return size - 2;
+			return shiftClickIndex();
 		}
 		final int swapped = LiteHooks.leftClickMenuEntry();
 		return swapped >= 0 && swapped < size ? swapped : size - 1;
+	}
+
+	/**
+	 * 9Lite: the row a shift click runs - RuneLite's shift-drop, which is the menu's
+	 * own Drop, wherever it sits.
+	 *
+	 * <p>The row is found by its option text, and only among the game's own rows
+	 * (an action under 1000; Examine and the entries this client appends are above
+	 * that). A menu with no Drop at all keeps the second row from the top, which is
+	 * all the rule used to be: on an item whose only options are Use and Drop that
+	 * second row is Drop and a shift click dropped it, but food lists Eat, Use,
+	 * Drop, so a shift click ran Use - the item went on the cursor instead of the
+	 * floor. Nothing else about the row changes: the click runs it exactly as the
+	 * game would, so the drop packet and its cursor are the item's own.</p>
+	 */
+	public static int shiftClickIndex() {
+		if (size < 2) {
+			return size - 1;
+		}
+		for (int i = size - 1; i >= 0; i--) {
+			if (actions[i] < 1000 && ops[i] != null && ops[i].equalsIgnoreCase(LocalizedText.DROP)) {
+				return i;
+			}
+		}
+		return size - 2;
 	}
 
 	/**

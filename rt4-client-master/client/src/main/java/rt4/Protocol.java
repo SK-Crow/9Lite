@@ -2806,6 +2806,10 @@ public class Protocol {
 				Cross.type = 0;
 			}
 		}
+		// 9Lite: starting a fight cancels a walk the client asked for, so the
+		// destination flag (and with it the tile indicator) must not stay on the
+		// place that was clicked; see WalkFlag.
+		WalkFlag.trackCombat();
 		sceneDelta++;
 		if (MiniMenu.pressedInventoryComponent != null) {
 			MiniMenu.itemInteractionTick++;
@@ -2891,6 +2895,11 @@ public class Protocol {
 		@Pc(1508) Component prevTooltip = tooltipComponent;
 		tooltipComponent = null;
 		while (Keyboard.nextKey() && InterfaceList.keyQueueSize < 128) {
+			// 9Lite: Escape closes the open window before any interface sees the key
+			// (see EscapeClose); every other key is queued exactly as before.
+			if (EscapeClose.handleKey(Keyboard.keyCode)) {
+				continue;
+			}
 			InterfaceList.keyCodes[InterfaceList.keyQueueSize] = Keyboard.keyCode;
 			InterfaceList.keyChars[InterfaceList.keyQueueSize] = Keyboard.keyChar;
 			InterfaceList.keyQueueSize++;

@@ -78,6 +78,9 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 	/** Whether the next "Withdraw All" bank row is a wanted option. */
 	private static volatile boolean withdrawAllWanted;
 
+	/** Whether a ground log's "Light" row is a wanted option. */
+	private static volatile boolean lightLogsWanted;
+
 	/**
 	 * The menu row a plain left click should run, or -1 for the top row.
 	 *
@@ -91,6 +94,18 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 	 */
 	public static int leftClickMenuEntry() {
 		final List<String> wanted = wantedOptions;
+		if (lightLogsWanted) {
+			// A ground log's "Light" row is a scene entry (action 21/34/18/20/24), and the
+			// client will not run one of those on a left click while the menu has more than
+			// two rows - in one-button mouse mode, which the test account uses, it opens the
+			// menu instead ("Click: left menu row=-1 size=5 mouseButtons=1", step 389).
+			// Naming the row here makes the click run it, so the log is lit by one click.
+			for (int i = MiniMenu.size - 1; i >= 0; i--) {
+				if (isGroundLogLightRow(i)) {
+					return i;
+				}
+			}
+		}
 		if (wanted.isEmpty()) {
 			return -1;
 		}
@@ -138,19 +153,20 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 		// one <item>" starts the same way and is a different option.
 		withdrawAllWanted = config.withdrawAll();
 		makeAllWanted = config.makeAll();
+		lightLogsWanted = config.lightLogs();
 		wantedOptions = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wanted));
-		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted) {
+		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted) {
 			return;
 		}
 		final int top = MiniMenu.size - 1;
 		if (top < 1) {
 			return;
 		}
-		if (matches(MiniMenu.ops[top], wanted)) {
+		if (rowWanted(top, wanted)) {
 			return;
 		}
 		for (int i = top - 1; i >= 0; i--) {
-			if (!matches(MiniMenu.ops[i], wanted)) {
+			if (!rowWanted(i, wanted)) {
 				continue;
 			}
 			if (DEBUG) {
@@ -170,6 +186,43 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 			swap(i, top);
 			return;
 		}
+	}
+
+	/**
+	 * Whether a row is one this plugin should bring to the top: a configured option,
+	 * a production "all" row, a bank "withdraw all" row, or a ground log's "Light".
+	 */
+	private static boolean rowWanted(int index, List<String> wanted) {
+		return matches(MiniMenu.ops[index], wanted) || lightLogsWanted && isGroundLogLightRow(index);
+	}
+
+	/**
+	 * Whether a row is the "Light" option of a log lying on the ground.
+	 *
+	 * <p>Ground item rows are built from the cache's own option list, with the
+	 * item's name as the row's base ({@code MiniMenu.opBases}: {@code <col=...>Oak
+	 * logs}) and the option itself the verb ("Light", "Take"). Logs are the items
+	 * whose name is "Logs" or ends in " logs", which covers every type the game
+	 * has - the server's firemaking listener answers the same ground item
+	 * "light" option for all of them.</p>
+	 */
+	private static boolean isGroundLogLightRow(int index) {
+		final JagString base = MiniMenu.opBases == null ? null : MiniMenu.opBases[index];
+		final JagString option = MiniMenu.ops == null ? null : MiniMenu.ops[index];
+		if (base == null || option == null) {
+			return false;
+		}
+		final String verb = normalise(plain(option));
+		if (!verb.equals("light") && !verb.startsWith("light ")) {
+			return false;
+		}
+		final String name = normalise(plain(base));
+		return name.equals("logs") || name.endsWith(" logs");
+	}
+
+	/** A menu string with the client's colour tags removed. */
+	private static String plain(JagString text) {
+		return text.toString().replaceAll("<[^>]*>", "");
 	}
 
 	/** Whether an entry's option text is one of the wanted options. */

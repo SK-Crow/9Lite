@@ -8,8 +8,8 @@ package rt4;
  * scenery with, or before, the kick the plugin plays, so the client was drawing
  * an already-open door while the player kicked the air. The plugin puts the door
  * back the way it was for the length of the kick and lets the change through
- * when the foot lands, three quarters of the way in: the door swings on the kick
- * instead of before it.</p>
+ * when the foot lands, half way in: the door swings on the kick instead of
+ * before it.</p>
  *
  * <p>Only the drawing is delayed. The server's door is open the whole time, so
  * collision, pathing and the door's own timer are untouched, and a player who

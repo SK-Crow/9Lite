@@ -22489,3 +22489,769 @@ previous jar. Tests are only as fresh as the staged runtime.
 
 Build: `gradle_exit=0`. `tools/selfcheck.sh`: **29 PASS, exit 0** (one more than step 380). AppImage
 rebuilt from the new `shell.jar`: 62,618,104 bytes. `docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 382: the destination marker does not outlive the walk (2026-12-08)
+
+The report: after left-clicking a place, starting a fight leaves the tile indicator sitting on the place
+that was clicked, which is no longer where the player is going. It should show the tile the player is
+walking to next, or disappear.
+
+### What was going on
+
+`LoginManager.mapFlagX/Y` is the tile the last walk was sent to; the destination marker and the minimap
+flag both read it (`API.GetMapFlagTile`). It is cleared when the player stands on it (`ScriptRunner`), when
+the server ends the route (`CLEAR_MINIMAP_FLAG`) and when a far walk is given up (`FarWalk.cancel`). A
+fight was not one of those. `CombatPulse.start` resets the server's walking queue when combat begins, and
+the server - not the client - then moves the player, so the flag described a walk nobody was taking and sat
+on the old click for the whole fight.
+
+An attack clicked out of range does refresh the flag: `NPC_ACTION_1` pathfinds to a tile beside the target
+and `ClientProt.sendMovePacket` stores that destination, which is the tile the player is walking to next.
+The stale case is the attack that needs no walk (already in range), and every fight that outlasts the click
+that began it.
+
+### What was added
+
+* `rt4/WalkFlag.java` (new): `trackCombat()` runs once per frame from `Protocol.loop`, next to the click
+  cross' ageing. The server sends the local player's face entity for as long as a combat pulse is running
+  (`CombatPulse.pulse` faces the victim every tick, `CombatPulse.stop` clears it, and `PlayerRenderer`
+  writes `PlayerFlags530.FaceEntity` in the local player's own update block, read into
+  `PlayerList.players[2047]`), so a face where there was none is a fight starting. On that frame the
+  destination flag is dropped, and with it the destination marker and the minimap flag. `isFighting()` and
+  `began()` are the two predicates; `reset()` forgets the previous frame on a reconnect
+  (`LoginManager.reconnect`) and on a fresh session (the logout path in `client`).
+* A ground click made during the fight is untouched: it sets its own flag and the tracker only acts on the
+  transition, so the marker is back as soon as the player walks somewhere on purpose.
+
+### Measured
+
+`--tile-test` grew four cases against the real tracker and a real `Player`: `walk kept=true` (a frame with
+no fight leaves the flag), `fight dropped=true` (a face where there was none clears it), `click during
+fight kept=true` (a flag set while facing survives), `after fight kept=true` (a cleared face puts nothing
+back). All four print and pass, `tile_exit=0`.
+
+Bite test: `began(fighting, wasFighting)` was replaced with `began(false, wasFighting)`, rebuilt and run -
+the harness failed with exit 1 at the `fightDropped` assertion; restored, rebuilt, passed again.
+
+### Live run
+
+SD client (the AppImage, `-D9lite.forceSD=true -D9lite.debugWalk=true -D9lite.debugMenu=true`), the local
+2009scape test world on this machine, account `walkdk2`, the Lumbridge courtyard, 2026-12-08. A few level 2
+`Man` NPCs were spawned with `::npc 1` so there was something to fight at arm's length.
+
+The drop, twice, on the flag a click had left (`/tmp/cli383.log`):
+
+```
+Walk: click 156,66 -> scene 74,71 from 78,65 yaw 44 pitch 128 view 512x334 sd proj 138,58
+WalkFlag: fight began, destination flag 74,71 dropped
+WalkFlag: fight began, destination flag 78,70 dropped
+```
+
+The first pair is the report itself: the ground click in the courtyard put the flag on scene 74,71, it
+stayed there while the player went elsewhere, and the frame the fight began dropped that same tile. The
+second line is the other case - an attack clicked out of range, whose pathfinder destination (78,70) is
+dropped when the fight starts.
+
+The marker during the fight: with the player trading blows with a Man (its health bar and the player's hit
+splat on screen), a ground click in the plaza put the outlined destination tile on the clicked tile within
+0.4 s - `screenshots/walkflag_live_click_in_fight.png`, with
+`screenshots/walkflag_live_click_in_fight_zoom.png` as the close-up - and no fight start followed it, so
+nothing dropped it. After a drop, the next frames of that fight carry no outlined tile at all:
+`screenshots/walkflag_live_fight_no_marker.png`.
+
+### Limitations
+
+* The run caught the drop twice, not a before/after pair of one tile inside a single sequence: the headless
+  driver cannot pick the popup's `Attack` row inside the same tick as a ground click, so the picture of the
+  marker and the line that dropped it come from different moments of the same session. What ties them
+  together is the log pair above, where `74,71` is both the clicked tile and the dropped flag.
+* The ground click made during the fight printed no `Walk: click` line (only a click that resolves through
+  `SceneGraph.pickGroundTile` prints one), so its tile is read off the picture rather than the log.
+* The tracker reads `faceEntity`, so anything else that makes the player face an entity would also drop a
+  flag; only the combat pulse was found doing it.
+* HD not run.
+
+### Self check
+
+No source change in the live run. `tools/selfcheck.sh`: **29 PASS, exit 0**. AppImage unchanged
+(62,626,296 bytes). `docs/SETTINGS.md` unchanged (no option change); `docs/SCREENSHOT_INDEX.md`
+regenerated after this edit.
+
+## Step 383: gates are kicked, and the door gives way half way through the kick (2026-12-08)
+
+Two asks in one report: Door Kicker should work on gates, and the door should open half way through the
+kick instead of three quarters.
+
+### What was going on
+
+The target test was RuneLite's: `entry.getTarget().endsWith("Door")`. A gate's menu target is its own name
+(`Gate`, `Large gate`), so an Open click on a gate matched nothing, the plugin returned before it remembered
+the tile, and no kick was played. The release point was `RELEASE_PERCENT = 75` of sequence 423's own length,
+39 of its 52 cycles (780 ms of a 1.04 s kick).
+
+### What was added
+
+* `isDoorTarget(String)` accepts a `Door` or a `Gate` suffix; the rest of the path - the Open option check,
+  the one-tile reach, the wait for the player to stand, the plane guard, the hold on the clicked tile and
+  its eight neighbours - is shared, so a gate is held shut and swings on the kick exactly as a door does.
+  The suffix test stays case-sensitive, as RuneLite's was: `Trapdoor` is a floor hatch and is not matched.
+* `RELEASE_PERCENT` is 50: the door gives way 26 cycles into the kick (520 ms of 1.04 s) instead of 39
+  (780 ms). `kickReleaseCycles()` and the click's own hold are unchanged otherwise, so the door still waits
+  from the click and the release still lands inside the kick.
+
+### Measured
+
+`--doorkicker-test`, with the same fake player and menu entries as before: `gate held=true`, `gate seq=423`
+(a gate now holds its tile from the click and kicks on the next tick), `chest seq=-1`, `trapdoor seq=-1`
+(the new negative cases), `close seq=-1`, `plane seq=-1`, `click held=true neighbour=true far=false`,
+`kick held=true releaseCycles=8`, `door opened after=8`, `kick length=16 release=8` - the harness has no
+sequence archive, so the 16-cycle fallback is used and half of it is 8. The assertion is
+`releaseCycles == max(1, total / 2)`, which was `3 / 4` (12) until this step. `doorkicker_exit=0`.
+
+### Limitations
+
+* No live session this step: the kick on a gate and the 50% release were not watched in game. The gate match
+  is exercised through the same menu strings the live runs used, and a gate's target is taken from the
+  client's own menu, but the kick on a real gate is unverified.
+* Gates that open under the player (autowalk ones) still kick once the walk stops, as doors do.
+* HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: 29 PASS, exit 0. AppImage rebuilt: 62,626,296 bytes.
+`docs/SETTINGS.md` unchanged (no option change); `docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 384: a shift click on food drops it (2026-12-08)
+
+The report: shift-click drops items, but on food that can be eaten (cooked chicken, for example) it
+"uses" the item instead of dropping it.
+
+### What was going on
+
+RT4's shift-click is not a menu swap: `MiniMenu.leftClickIndex()` runs the second row from the top while
+shift is held, and the hover text (`MiniMenu.getTooltipText`) and the cursor
+(`LoginManager.getActiveCursorId`) name that same row. That only lands on Drop by accident. An item's menu
+is built in the client's own order - Cancel at the bottom, Examine above it, then the item's fifth option
+down to its first - so the top row is `iops[0]`. On an item with no first option (bones, logs) the rows
+are Use and Drop and the second row is Drop. Food lists Eat, Use, Drop: `iops[0]` is Eat and `iops[1]` is
+Use, so the second row is Use and a shift click picked the food up onto the cursor instead of dropping it.
+
+### What was changed
+
+* `MiniMenu.shiftClickIndex()` (new) finds the row whose option text is `LocalizedText.DROP`, scanning
+  from the top and only among the game's own rows (action below 1000, so Examine and the entries this
+  client appends are skipped). With no Drop row it falls back to the old second row, which leaves a bank's
+  Withdraw/Sell menus exactly as they were.
+* `MiniMenu.leftClickIndex()` uses it, and so do `MiniMenu.getTooltipText()` and
+  `LoginManager.getActiveCursorId()`, so the hover text and the cursor name the row the click will run.
+* The row is run the way the game runs it: the drop packet and its cursor are the item's own Drop entry,
+  nothing is synthesised.
+
+### Measured
+
+Harness `--shiftdrop-test`, now part of `tools/selfcheck.sh`:
+
+```
+shiftdrop-test food row=2 option=Drop cursor=7 tooltip=Drop<col=ffffff> / 3 more options
+shiftdrop-test plain row=2 option=Drop bank row=2 option=Withdraw-5 noShift row=3 option=Use
+```
+
+Food (rows Cancel, Examine, Drop, Use, Eat) runs Drop, with the Drop row's own cursor and hover text; a
+Use/Drop item (bones) runs Drop; a bank menu with no Drop keeps the old second row (Withdraw-5); with shift
+released the top row runs (Use). `shiftdrop_exit=0`.
+
+Bite test: the Drop search was forced off (`if (false)`), rebuilt and run - the harness printed
+`shiftdrop-test food row=3 option=Use cursor=-1 tooltip=Use...` and exited 1, which is the reported bug in
+one line; restored, rebuilt, passed again.
+
+Live, SD, the local test world, account `walkdk2`: `::empty` then `::item 2140 2` put two cooked chickens in
+the pack; with the mouse-button varp set to two buttons (`::setvarp 170 0 0`) a shift click on the first
+dropped it (one left in the pack, the other on the floor next to the player) -
+`screenshots/shiftdrop_live_food_dropped.png` - and a shift click on a spawned bone (item 526) dropped that
+too, so plain items are unaffected. In the client's default one-button mode the same click opens the menu
+instead; `screenshots/shiftdrop_live_food_menu.png` is that menu, with the chicken's own order: Eat, Use,
+Drop, Examine.
+
+### Limitations
+
+* The old behaviour was measured by the harness bite test, not live: the run used the rebuilt jar. "Food ran
+  Use" is that harness line, not a screenshot of the previous build.
+* A plain (unshifted) left click on the chicken ran nothing visible in this session - the item stayed in the
+  pack. That is the pre-existing Eat path, untouched by this step, and it was not investigated here.
+* One-button mouse mode still turns a shift click into the menu rather than running the row; the report and
+  this fix are about the two-button path.
+* HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **30 PASS, exit 0** (the new check included). AppImage
+rebuilt: 62,609,912 bytes. `docs/SETTINGS.md` unchanged (no option change); `docs/PLUGINS.md` unchanged (no
+plugin change); `docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 385: the item tooltip follows the pointer, both ways round (2026-12-08)
+
+The item hover box only followed the mouse vertically. It was pinned to the left of the backpack, level with the
+pointer, so hovering an item read like a panel beside the pack rather than like a tooltip under the cursor.
+
+### Why it was pinned
+
+The box was drawn inside `LiteHooks.drawOverlays()`, the scene pass: that runs during the world's own drawing,
+before the interfaces. Anything drawn there inside the backpack was covered by the backpack's own sprites, so the
+panel had no choice but to sit outside it - `rightEdge = inventory.liteDrawX - PANEL_GAP`,
+`y = mouseY - boxHeight / 2`.
+
+### What was changed
+
+* `LiteHooks.Listener.drawTopOverlays()` (new, empty by default) and its static dispatcher. `client.java` calls it
+  straight after `LoginManager.processInterface()` and before `GlRenderer.swapBuffers()`, so it is the frame's last
+  drawing pass: after the world, after every widget and after the mini menu, before the buffer is shown.
+* `OverlayPainter.paintTop(OverlayGraphics)` (new, empty by default) and `OverlayLayer.paintTop()`, which asks the
+  painters in the same `paintOrder` as the scene pass, with the clip reset to the whole canvas for each of them
+  instead of the game view. `Rt4EventBridge.drawTopOverlays()` forwards the hook to it.
+* `ItemStatsPlugin` draws in the top pass now (`paint` is empty). The box goes at `ItemStatsPlugin.origin(...)`:
+  12 px right of and below the pointer, flipped to the other side of the pointer when that would leave the canvas,
+  then kept 2 px inside it.
+* The area the box covered is marked dirty after drawing (`InterfaceList.redrawScreen(x, w, y, h)`), and the box's
+  own rectangle is marked too, so the next frame rebuilds the interface underneath it and blits the new box. Without
+  that the box would smear: in SD only redrawn rectangles reach the canvas.
+
+### Measured
+
+Harness `--itemstats-test`, now part of `tools/selfcheck.sh` (box 100x60, canvas 1280x800):
+
+```
+itemstats-test middle mouse=500,400 box=512,412
+itemstats-test backpack mouse=900,400 box=912,412
+itemstats-test right edge mouse=1250,400 box=1138,412
+itemstats-test bottom edge mouse=500,780 box=512,708
+itemstats-test corner mouse=1279,799 box=1167,727
+```
+
+Beside and below the pointer in the middle of the view and over the backpack, flipped to the left at the right
+edge and above at the bottom edge, and clamped inside the canvas in the corner. `itemstats_exit=0`.
+
+Live, SD, the local test world, account `walkdk2`: `::empty`, `::item 2140 3` (cooked chickens), `::item 526 2`
+(bones), `::setvarp 170 0 0`.
+
+* pointer on the first chicken - the box (`Cooked chicken / Value: 4 / High alch: 2 / GE: 2`) sits to the right of
+  and below the pointer, over the backpack: `screenshots/itemstats_pointer_slot1.png`.
+* pointer moved two slots right - the box moved with it, away from where it was, with no leftover:
+  `screenshots/itemstats_pointer_slot3.png`.
+* pointer back over the game view - the box is gone and the backpack is clean:
+  `screenshots/itemstats_pointer_clear.png`.
+
+### Limitations
+
+* HD not run (JOGL segfaults headless); this step was measured in SD only. The top pass runs in both modes, since
+  it is called before the frame is presented either way, but that is reasoning, not a measurement.
+* The flip at the right and bottom edges was exercised by the harness only: the backpack is more than a box width
+  from the right edge, and no item was put in the bottom row to hover there.
+* The box reaches the screen on the frame after the rectangle that erases it is rebuilt. No lag was visible in the
+  screenshots, but the number of frames between the pointer moving and the box moving was not measured.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **31 PASS, exit 0** (the new check included). AppImage rebuilt:
+62,609,912 bytes. `docs/SETTINGS.md` unchanged (no option change); `docs/PLUGINS.md` Item Stats row updated;
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 386: the raw chicken picture on the cook dialog is cut across the top, in SD as well as HD (2026-12-08)
+
+The owner asked, after step 385: "Raw shrimps look fine, Raw chicken looked off when I was testing it though. Maybe
+double check that one? HD, not SD." No code was changed in this step: it is an inspection of the picture, and the HD
+half of it could not be run here.
+
+### What the picture is
+
+The "How many would you like to cook?" dialog draws its item picture as a live model, not as the 36x32 inventory
+sprite. The dialog is made of interface components and the picture is a type 6 (model) component: `Cs1ScriptRunner`
+around lines 915-1015 reads `component.objId`, builds `objDef.getModel(...)`, and renders it with the component's own
+`modelZoom`, `modelXAngle`/`modelYAngle`, `modelOriginX`/`modelOriginY` and viewport. The software path ends in
+`((SoftwareModel) model).renderOnInterface(...)` or `model.setCamera(...)`, the HD path in
+`GlRenderer.setupModelPreview(...)` / `setFullscreenCamera(...)`. The inventory icon comes from `Inv.getObjectSprite`,
+a separate 36x32 software canvas, so a fault in the dialog picture does not show in the bag.
+
+### Measured, SD, the local test world, account `walkdk2`
+
+Lit a fire at the Lumbridge fountain (tinderbox 590 on logs 1511), used raw chicken (2138, five of them) on it, got
+the dialog. Screen 1280x800, client at 242,152.
+
+* The chicken's visible pixels (pink mask, r-g >= 22) are x 471..510, y 523..552, a 40x30 block. The neck and both
+  grey leg stubs stop on one horizontal line at y = 523; nothing of the chicken is drawn above it. Full frame:
+  `screenshots/cookall_dialog_raw_chicken_sd.png`, 16x crop of the cut:
+  `screenshots/cookall_dialog_raw_chicken_sd_top.png`, 9x crop of the whole picture and label:
+  `screenshots/cookall_dialog_raw_chicken_sd_zoom.png`.
+* Raw shrimps (317) in the same dialog: x 465..510, y 534..564, a 46x31 block, complete - no part of it ends on a
+  shared line. `screenshots/cookall_dialog_item_image.png`.
+* The bag icon for the same raw chicken is complete, legs included, at 900,377 - so the model and the icon artwork
+  are fine, only the dialog preview is cut.
+
+### What was ruled out
+
+* The popup menu: it never draws an item picture (`MiniMenu.drawA`/`drawB` draw the scroll ends only), and the picture
+  is cut with no menu open.
+* A clip to the picture's component box: `grep shrinkClip` finds it only in the sprite tiling branch (line 870); the
+  model branch (915-1015) sets no per-component clip, and the shrimps preview runs to y 564, below any box that
+  would have cut the chicken at 523.
+* `Inv.getObjectSprite` / `renderObjectSprite`: not in the picture's path, and the bag icon it produces is intact.
+* Steps 383-385: door kicker, the shift-click row and the text-only item tooltip. None of them draws on the dialog,
+  and the tooltip is suppressed while a menu is open.
+
+### What is left, as a hypothesis
+
+The chicken model is deeper than the shrimps model, so the cut is most likely the preview camera (near plane or the
+model's own `modelZOffset`) rather than a 2D clip. Not established: the software ortho path has no near plane in the
+usual sense, so the exact rule was not found, and no change was made on a guess.
+
+### HD
+
+Not run, and this step reproduced why: a launch without `-D9lite.forceSD=true` dies at canvas setup with
+
+```
+Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, SD
+#  SIGSEGV (0xb) at pc=0x0000000000000000
+# Problematic frame:
+# C  0x0000000000000000
+```
+
+with no Java frame in the report (`hs_err_pid2138870.log`), the same JOGL failure recorded before. So the HD look
+of this picture is still the owner's to check; what HD would change is the preview's projection
+(`setupModelPreview`, `zoom / 512` ortho, `50 - modelViewAngle` near plane), not the model or the component.
+
+### Self check
+
+No source change, so no rebuild. `docs/SCREENSHOT_INDEX.md` regenerated after this edit; `tools/selfcheck.sh`
+result recorded in the reply.
+
+## Step 387: the cook dialog picture is centred in its box, so the raw chicken is whole (2026-12-08)
+
+Follow-up to step 386, which measured the defect but could not name its cause. This step names it, fixes it, and
+verifies the fix in SD. It corrects one thing step 386 said: the raw chicken picture is **not** a type 5 sprite and it
+is not clipped by a box - it is a live model drawn too high in its component.
+
+### The cause
+
+Step 386 assumed the dialog picture carried an `objId`, which is why its type 6 instrumentation never fired. With the
+instrumentation widened, the picture on the "How many would you like to cook?" dialog logged as:
+
+```
+modelcomp id=20119554 obj=-1 type6=4/2138 at=214,360 size=66x83 if3=false ortho=false
+  zoom=543 xAng=88 yAng=1748 off=0/0/0 origin=0/0 viewport=0x0
+  minY=-30 minX=-27 maxX=30 minZ=-21 maxZ=21 hd=false
+```
+
+So it is a type 6 model component whose model comes from `component.getModel(...)` (`modelType` 4, `modelId` 2138),
+with `objId == -1`. `Cs1ScriptRunner` sets `memory = -model.getMinY() / 2` only on the `objId != -1` path, and the
+`!component.if3` render path did not pass it either:
+
+```java
+if (!component.if3) {
+    model.setCamera(component.modelYAngle, 0, component.modelXAngle, 0, temp5, temp6, -1L);
+```
+
+`Inv.renderObjectSprite`, which draws the inventory icon, does apply that offset
+(`pitchsin + objType.yOffset2D - model.getMinY() / 2`), which is why the bag icon looked right and the dialog's copy
+did not: the model has `minY` -30, so it hung 30 units above the origin and its top row sat on the title line, where
+the head and leg tips read as cut off.
+
+### The change
+
+`client/src/main/java/rt4/Cs1ScriptRunner.java`, two edits in the type 6 branch:
+
+* before the preview is drawn, `if (!component.if3) { memory = -model.getMinY() / 2; }`, so the item-model preview
+  gets the same centring the inventory icon gets;
+* the `!component.if3` camera call now passes `temp5 + memory`, matching the `if3` branch, which already added
+  `memory` to the same argument.
+
+Nothing else changed: no tunable, no config option, and the `if3` path, the sprite path (`Inv.getObjectSprite`), the
+inventory and the mini menu are untouched.
+
+### Measured, SD, the local test world, account `walkdk2`
+
+Screen 1280x800, client at 242,152. Lit a fire at the Lumbridge fountain (tinderbox 590 on logs 1511) and used raw
+chicken (2138) and then raw shrimps (317) on it.
+
+* Raw chicken, before: the picture's rows ran 523..552 and its top row touched the title line at 525, with the leg
+  tips and the neck ending on that line (`screenshots/cookall_dialog_raw_chicken_sd.png`). After: rows 537..567, 15
+  px lower, with clear parchment between the title and the top of the legs, and both grey leg tips whole
+  (`screenshots/cookdialog_raw_chicken_fixed_sd.png`, 8x crop `cookdialog_raw_chicken_fixed_sd_zoom.png`).
+* Raw shrimps, before: rows 534..568; after: 535..569, a 1 px shift, still three whole shrimps
+  (`screenshots/cookdialog_raw_shrimps_fixed_sd.png`, 8x crop `cookdialog_raw_shrimps_fixed_sd_zoom.png`).
+* Bag icons: the chest's chicken and shrimp icons are drawn by `Inv.getObjectSprite` and are byte-for-byte the same
+  path, and both fixed screenshots show them at their usual slot positions (818/859/900/941 x 377/418), unchanged.
+* The dialog's other components (title, label, scroll ends) are unmoved: only the model within the 66x83 picture
+  component moved.
+
+Both pictures were measured with a per-row background sample at x 450 (any pixel more than 25 levels from it counts
+as picture), which is why the chicken's "before" row range starts at the title line: before the fix the picture and
+the title shared that row. The pink-only mask gives 523..552 before and 537..567 after.
+
+### Limitations
+
+* HD not run: JOGL still segfaults headless (`SIGSEGV at pc=0x0`, no Java frame), reproduced in step 386. The HD
+  branch of this code (`GlRenderer.setupModelPreview` / `setFullscreenCamera`) was not touched, so whether HD already
+  centred the preview, and whether this change is visible there at all, is unverified. Needs user check in HD.
+* The offset is the inventory renderer's own heuristic (`-minY / 2`), which assumes the model's top is near `y = 0`.
+  Models that hang below their origin will sit slightly high or low; no such case was tested. Every other model
+  preview in the game keeps `if3 == true` and is unaffected, so the risk is limited to dialog item pictures.
+* Cooked food was not checked; only raw chicken and raw shrimps were.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **31 PASS, exit 0**. AppImage rebuilt. `docs/SETTINGS.md` and
+`docs/PLUGINS.md` unchanged (no option, no plugin). `docs/QUESTIONS.md` question 15 marked resolved;
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 388: HD preview centring, Escape closes the window, and the bank hover (2026-12-08)
+
+Three items from the owner's list, each measured in SD against the local test world. The HD half of item 1 cannot be
+measured here - HD still segfaults headless - so it is reported as unverified below.
+
+### 1. The raw chicken picture in HD
+
+Step 387 centred the dialog's item-model preview but only in the software branch: the type 6 draw has two arms,
+`if (GlRenderer.enabled)` and the software `else`, and the fix went into the `else`. In HD the model was still passed
+`temp5` without `memory`, which is exactly why the owner's screenshot still showed the chicken under the title. One
+line in `Cs1ScriptRunner` now passes `temp5 + memory` on the GL side too, the same expression the `if3` branch above
+already used.
+
+**Not verified visually.** HD cannot start under Xvfb (JOGL dies with `SIGSEGV at pc=0x0`, reproduced in steps 386 and
+387), so this is a code-level fix with the owner's HD screenshot as the evidence that the old path was wrong. The
+compiled change is in the rebuilt AppImage; only the owner can see the result.
+
+### 2. Escape closes the open window
+
+New `rt4/EscapeClose`, called from both key pumps (`client.mainUpdate` and `Protocol`), before any interface sees the
+key:
+
+* a chat line the player is typing in keeps the key (`ChatInput.isFocused() && !ChatInput.isLocked()`);
+* otherwise, if any type 0 interface is open, `ClientProt.closeWidget()` - the client's own close path, the same
+  `CLOSE_MODAL` packet every X button sends - and the key is taken;
+* otherwise, if a side tab other than the inventory is showing, the inventory tab is shown again
+  (`InterfaceList.showInventoryTab`, the client-side tab switch a click on the tab button performs); the key is taken.
+
+Measured, SD, `walkdk2`:
+
+* `::bank`, then Escape: `Escape: closing modal 763`, bank gone (`screenshots/escape_closed_bank_388.png`); the client
+  keeps running and the backpack still answers hovers afterwards.
+* A side tab: `-D9lite.debugTab=Quest` opened the Quest List (`DebugTab: Quest index 2 frame 548 slot 85 shown true`),
+  then Escape: `Escape: tab 85 -> inventory 86` and the inventory tab is showing again
+  (`screenshots/escape_quest_tab_before_388.png`, `..._after_388.png`).
+* Typing: with the chat line focused Escape still only clears the line, no window closes.
+
+Because the key is now taken before the interface pass, a server dialog or the options interface is closed by Escape
+instead of having the key handed to its script. That is the behaviour the owner asked for (it is the same close the X
+performs), but it is the one change here that alters what the scripts see.
+
+### 3. Item hovers while the bank is open
+
+Step 277 recorded this as "the bank's grid never reaches the hit-test" and left it. Measured again with a temporary
+dump in the type 2 draw pass and in the slot hit-test:
+
+* While the bank is open the client does **not** draw the backpack's interface 149 at all; the window carries its own
+  copy of the inventory and only that copy is laid out. (A stale draw of 149/0 at 563,213 was still cached, which is
+  what made the earlier reading misleading.)
+* The client's own hover works fine there - hovering a Tinderbox shows `Deposit-1 Tinderbox / 5 more options` - but
+  `MiniMenu.inventoryHoverSlot` stays -1: the client's slot hit-test runs inside the clipped draw of the backpack,
+  which the bank's window covers.
+* The stale-raster part was the real blocker for the overlays: `InventoryBounds.laidOutThisFrame` rejected a component
+  whose layout stamp was older than 30 cycles, and with the bank open interface 149's stamp was measured at **age
+  463** while it was plainly on screen. A whole interface is a cached raster rebuilt only when a rectangle is dirty, so
+  the stamp is not a freshness signal at all.
+
+Two changes:
+
+* `InventoryBounds.laidOutThisFrame` now decides on `liteDrawValid` and `isHidden` only (drawn at least once, tab not
+  the closed one). A component that moves is redrawn and re-stamped as it moves, so a stale stamp still points where it
+  is now.
+* `ItemStatsPlugin` falls back when the hit-test fields are empty: the new `InventoryBounds.typeTwoUnder` finds
+  whichever type 2 component the pointer is over, and the slot comes from `slotAtScreen`. The backpack path is
+  unchanged and still preferred.
+
+Measured: with the bank open, hovering the Tinderbox in the inventory draws `Tinderbox / Value: 1 / High alch: 1 /
+GE: 1` (`Hover: item stats on`, `screenshots/bank_item_stats_hover_388.png`), and pressing Escape closes the bank.
+
+**Not fixed: the bank's own slots.** A dump of every type 2 component that holds items found only 149/0 (the backpack)
+and 387/28 (the spellbook), so the bank's storage grid is not drawn by this client as a type 2 component at all -
+whatever draws it is a different path, and no hover item is recoverable from it yet. The same applies to a shop's
+stock. The client's own right-click menu does work there, so the item is known to the client; exposing it is the next
+step, and it needs the bank layout traced the way step 386 traced the cook dialog.
+
+### Also updated
+
+* `docs/README_9LITE.md` known issues: the bank item-stats entry was wrong (it is the inventory copy and the raster
+  stamp, both now handled) and is rewritten; Escape is documented as closing windows; the hotkey entry now records that
+  the owner measures `Ctrl+F11` working and `F11` doing nothing, so the step 304 reading of `Ctrl+F11` is corrected.
+* `docs/QUESTIONS.md` #9 carries the owner's answer: the plugin defaults are deferred and struck from the list.
+* Plugin discovery stays as it is (owner's decision, item 9 of the same list), so the known-issue entry says so.
+
+### Limitations and what is next
+
+* HD is unverified (see above). The owner's screenshot is the acceptance test.
+* `F11` fullscreen does not work; the owner confirmed it. Not implemented in this step.
+* The first-run host prompt (owner's item 2) is not implemented yet. The safety answer for it: nothing in this client
+  announces that it is 9Lite - the login packet carries no client name, and the server sees the same 2009scape protocol
+  it sees from the official client - but the client is a third-party client, and 2009scape's rules do not approve it
+  for live play. `docs/README_9LITE.md` now says so next to the host setting.
+* Bank and shop storage slots still have no hover tooltip (see above).
+
+### Self check
+
+Build `gradle_exit=0`, `tools/selfcheck.sh` **31 PASS, exit 0**, AppImage rebuilt (`62,626,296` bytes) and
+booted in SD to the login screen with no exception in its log, `docs/SCREENSHOT_INDEX.md` regenerated.
+
+## Step 389: a left click lights a log lying on the ground (2026-12-08)
+
+The owner asked for the menu swapper to make "light them" the default left click for logs of every type while they are on
+the ground. Measured in SD against the local test world, `walkdk2`.
+
+### What the game offers
+
+A ground log's menu is built from the cache's own five option slots (`ObjType.ops`, see `MiniMenu` around the ground
+stack branch), not from the interface being open, and 2009scape answers the ground item's "light" option for every log
+id (`2009scape-master/.../firemaking/FiremakingListener.kt:63`). Dropped logs therefore read:
+
+```
+Light Logs        <- after the swap, the top row
+Take Logs
+Walk here
+Examine Logs
+Cancel
+```
+
+and an oak log reads `Light Oak logs / Take Oak logs / Walk here / Examine Oak logs / Cancel`. Before the change the top
+row was `Take`, so a left click picked the log up.
+
+### The change
+
+`MenuEntrySwapperConfig` gains **Light logs** (`lightLogs`, on out of the box) and `MenuEntrySwapperPlugin`:
+
+* `isGroundLogLightRow` recognises a row whose option is "Light" (or starts with "Light ") and whose base name is `Logs`
+  or ends in ` logs` - the base is the item's name with the client's colour tags, so this is one rule for every log type
+  the game has (logs, oak, willow, teak, maple, mahogany, yew, magic and the rest);
+* the row is swapped to the top by the existing `onPostMenuSort` path, so the menu itself shows `Light ...` first;
+* `leftClickMenuEntry` returns that row, which is what makes a plain left click run it. This part is not cosmetic: a
+  ground item row is a scene entry (action 21/34/18/20/24), and the client will not run one of those on a left click
+  when the menu has more than two rows in one-button mouse mode - it opens the menu instead. That was measured first:
+  `Click: left menu row=-1 size=5 mouseButtons=1` with `Light Logs` already on top, and no fire. With the row named to the
+  click hook the same click reports `Click: left menu row=4 size=5 mouseButtons=1` and the log burns.
+
+### Measured
+
+* Dropped `Logs`: hover reads `Light Logs / 3 more options`; one left click gives `You attempt to light the logs. / The
+  fire catches and the logs begin to burn.` and a fire is drawn where the log was
+  (`screenshots/firemaking_light_logs_hover_389.png`, `..._fire_389.png`).
+* Dropped `Oak logs`: hover reads `Light Oak logs / 9 more options` and the menu lists `Light Oak logs` above
+  `Take Oak logs` (`screenshots/firemaking_oak_light_hover_389.png`, `..._oak_menu_389.png`); a click on that row reached
+  the firemaking handler (`You do not have the required items to light this.` with no tinderbox in the bag, which is the
+  handler answering, not `Take`). The oak click was not repeated with a tinderbox after the two logs were consumed on the
+  same tile, so the oak half is proven at the row-and-handler level rather than by a second fire.
+* With no tinderbox the click still lights the row's handler and the server refuses; the log stays on the ground.
+* Right click still shows the game's own order with `Light` on top; nothing else in the menu moves.
+
+### Limitations
+
+* A stack holding two different logs can only put one of them on top: with `Logs` and `Oak logs` on one tile the top row
+  was `Light Oak logs` and the plain `Light Logs` row stayed below `Take Logs`. That is inherent to one tile with two
+  items, and the menu still offers both.
+* The rule matches by name. An item whose name ends in " logs" that is not firemaking fuel would be offered its own
+  "Light" row (there is none in this cache); an item that lights but is not named "logs" is not covered.
+* Verified with one-button mouse (`mouseButtons=1`). In two-button mode the client runs the top row by itself, which the
+  swap already puts in place.
+
+### Self check
+
+Build `gradle_exit=0`; `docs/SETTINGS.md` regenerated (258 settings in 42 groups, the new one at `menuentryswapper`),
+`docs/PLUGINS.md` updated, `docs/SCREENSHOT_INDEX.md` regenerated; `tools/selfcheck.sh` and the AppImage rebuilt are
+reported in the message that follows this entry.
+
+## Step 390: the loot tracker shows item icons and the NPC that was killed (2026-12-08)
+
+The owner asked for the loot tracker to use item icons "like RuneLite", to record which NPC was killed, and to keep
+tracking the drops. Measured in SD against the local test world, `walkdk2`; HD is unverified as always (JOGL segfault).
+
+### Icons
+
+New `net.runelite.client.item.ItemIcons` is the 9Lite counterpart of RuneLite's `ItemManager.getImage`: it runs the
+client's own inventory sprite renderer (`rt4.Inv.getObjectSprite(0, id, false, 1, 0)`, the call the backpack uses, a
+36x32 `SoftwareSprite`) and copies the pixels into an ARGB `BufferedImage`, cached per item id. That renderer draws
+through the client's shared software raster, so it is only safe on the client thread: the plugin fills the cache from
+its `GameTick` handler (`prepareIcons`, retried each tick until the cache is loaded) and the Swing panel only reads
+finished images with `ItemIcons.get`. A row whose icon is not drawn yet is listed without a picture rather than
+blocking the panel.
+
+Panel changes: each item row is now `<icon> N x Name (value gp)` in a `BorderLayout`, the record header is the NPC's
+name (or `Loot`), the time moved to a small muted line under it, and the overall box adds `Kills:` beside `Value:` and
+`Loots:` the way RuneLite's does.
+
+### Kills
+
+`rt4.Protocol` calls `LiteHooks.npcDespawned(index)` just before the NPC slot is cleared, and the shell's
+`Rt4EventBridge` posts `NpcDespawned` synchronously, so the plugin can still read the client's own `rt4.Npc` at that
+moment. `LootTrackerPlugin.onNpcDespawned` takes an NPC as killed when all of these hold: it has a combat level, it is
+within 15 tiles of the player, and one of - the player's `faceEntity` pointed at it in the last 6 ticks (tracked every
+tick in `onGameTick`, because the server clears the facing when the NPC dies, one packet before the removal), the NPC
+faces the player (`32768 + selfId`), or the NPC still wears a hitsplat. The kill sets `activeSource` with a 25-tick
+window; the next recorded pickup takes that name and extends the window, so the bones and then the coins of one corpse
+both read as that NPC's. `LootRecord` gained `source`, the history line became `time|source|items`, and the parser reads
+the older `time|items` lines as sourceless.
+
+Measured: on the test world, dropped and killed NPCs print `loot-debug kill Man #13885 face=-1 selfFace=-1` and the
+same for `#3072`, `#3073`, `#13954` and `Rat #438`; NPCs that walk out of the loaded scene print
+`kill=false target=false dist=14` and are correctly ignored, and a data file with `Man|526:2,995:12`, `Cow|2132:1,1739:3`
+and an old-style `1511:3` line restored as `Loot Tracker: restored 3 records worth 28 gp`.
+
+### A missed removal, found while testing
+
+Taking a bone from a tile that also held fishing bait produced **no** `ItemDespawned` at all
+(`loot-debug gain 526 x1 pending=0 matched=0`), because `rt4.SceneGraph.removeObjStack`, the only caller of the hook,
+runs only when the whole tile empties. `setObjStack` now compares the tile's old stack with the new one and reports each
+item type whose amount fell (`reportStackRemovals`), so a pickup from a mixed tile is seen. This is the reason a drop
+from a two-item tile used to be dropped by the tracker altogether.
+
+### What was seen, and what was not
+
+* Seen: the panel with the restored records - header `Man` with `2 x Bones (2 gp)` and `12 x Coins (12 gp)`, `Cow` with
+  `1 x Raw beef (5 gp)` and `3 x Cowhide (3 gp)`, an old sourceless record titled `Loot` with `3 x Logs (6 gp)`, the
+  totals `Value: 28`, `Loots: 3`, `Kills: 2`, and a real cache sprite drawn on every row
+  (`screenshots/loot_tracker_panel_390.png`, `screenshots/loot_tracker_window_390.png`).
+* Seen: kill detection, above. The panel opens from the chest button in the sidebar strip.
+* Seen: a pickup recorded from the ground - dropped `Logs`, then right-clicked the log and clicked `Take Logs`:
+  `loot-debug ground removal 1511 x1 at 0:Point(x=68, y=69)`, `loot-debug gain 1511 x1 pending=1 matched=1`,
+  `Loot Tracker: 1 x Logs (2 gp)`, and the history grew to four records (`Loot Tracker: restored 4 records worth 30 gp`
+  on the next start). The record is titled `Loot` because no kill came before it.
+* Seen: the new `setObjStack` removal hook. In the same pickup the log's tile also held eight fishing bait, and the log
+  took the tile from nine items to eight - which is the case `removeObjStack` never reported. The run printed
+  `loot-debug ground removal 877 x8 at 0:Point(x=68, y=68)` beside the log's removal, so the comparison in
+  `SceneGraph.setObjStack` fires.
+* **Not seen: a record whose source is a kill.** Kill detection and the pickup path are each measured, and the link
+  between them is `activeSource` (set on the kill, read and extended on the next pickup), but no single live run showed
+  both: every attempt to click the dropped bones in the game view missed the small sprite, because the NPC stood on the
+  item tile or the camera had moved after the fight. The next check on a real session: kill an NPC, take its drop within
+  a few seconds, and look for `Loot Tracker: <name>: ...` in the console.
+* Also open: `Kills:` counts records that have a source, not every kill (a kill whose drop is never taken is not listed);
+  RuneLite counts kills from its drop table instead.
+
+### Self check
+
+Build `gradle_exit=0` for `:shell:stageAppImageRuntime` (client jar rebuilt at 17:18, the `SceneGraph` change included);
+`docs/PLUGINS.md` and `docs/README_9LITE.md` updated; `docs/SCREENSHOT_INDEX.md` regenerated; `tools/selfcheck.sh` and
+the AppImage rebuilt are reported in the message that follows this entry.
+
+## Step 391 - the kill is credited to the record it caused, measured end to end
+
+Step 390 could show kill detection and ground pickups, but not one run where the pickup took the killed
+NPC's name. This step proves that link in the game, and fixes the two faults the proving found.
+
+### The live run
+
+Spawned a stationary `Man` (`::npc 1 1 false`) beside the player at the cow field, attacked it from the
+right-click menu, and took its drops in the same spot:
+
+```
+loot-debug despawn Man #13952 face=-1 selfFace=-1 hit=false dist=1 target=true kill=true
+loot-debug kill Man #13952 face=-1 selfFace=-1
+loot-debug ground removal 995 x3 at 0:Point(...)
+loot-debug gain 995 x3 pending=3 matched=3
+Loot Tracker: Man: 3 x Coins (3 gp)
+loot-debug ground removal 526 x1 at ...
+loot-debug gain 526 x1 pending=1 matched=1
+Loot Tracker: Man: 1 x Bones (1 gp)
+```
+
+One kill, two pickups, both named `Man`: the record's source is real, and the second pickup extended the
+window instead of starting a new one. A later run printed `Loot Tracker: Man: 10 x Bronze bolts (20 gp)`,
+and the panel shows `Man / 1 x Bones (1 gp)`, `Man / 3 x Coins (3 gp)`,
+`Man / 10 x Bronze bolts (20 gp)`, an older sourceless `Loot / 3 x Bronze bolts (6 gp)`, with
+`Loots: 4` and `Kills: 3` (`screenshots/loot_tracker_kill_391.png`,
+`screenshots/loot_tracker_kill_window_391.png`). The history file holds
+`...|Man|526:1`, `...|Man|995:3`, `...|Man|877:10` and one `...||877:3` line.
+
+### Fault 1: the pickup can reach the backpack before the ground update
+
+The coins and the bones did not print the same way. `loot-debug gain 526 x1 pending=0 matched=0` appeared
+in step 390's runs too: the backpack packet is sometimes applied a tick or two before the scene update that
+reports the stack leaving the tile, so a removal-only match waits for something that never comes. The plugin
+now keeps `earlyGains` as well: a backpack gain with no removal behind it is remembered, and the removal that
+arrives within `MATCH_TICKS` (raised from 2 to 4) completes the pickup and records it. The direction is
+logged as `loot-debug removal claimed waiting gain <id> x<n>`.
+
+### Fault 2: saving a record restarted the plugin
+
+Every pickup writes the history through `configManager.setConfiguration("loottracker", "records", ...)`, and
+`LitePluginManager` answered a settings change on that group by running the plugin's `startUp` again. So the
+first record of a kill cleared `activeSource` and the backpack baseline, and the second drop of the same
+corpse came out sourceless. The same restart printed `Loot Tracker: restored <n> records ...` after every
+pickup. The manager now calls the new `LootTrackerPlugin.reloadSettings`, which only re-reads the ignored
+list and redraws the panel, the way the XP tracker already avoided a restart; `startUp` runs once per
+session, so `restored` is printed once.
+
+### What was seen, and what was not
+
+* Seen: kill, both pickups, both console lines carrying `Man:`, the panel rows and the stored history, as
+  above. `target=true` came from the tick the player faced the NPC; `hit=false` shows the facing signal alone
+  is enough.
+* Seen: the panel after the run (`screenshots/loot_tracker_kill_391.png`), with cache sprite icons on each row.
+* Seen: one `Loot Tracker: restored ...` line per client start, and none after a pickup.
+* Not seen: a kill whose drop is taken after the window (more than 25 ticks) staying sourceless, and two
+  kills close enough together to credit the wrong one. Both are unchanged behaviour from step 390.
+* Not seen: the `earlyGains` direction in a live run. Every pickup measured here printed
+  `pending=1 matched=1` or `pending=3 matched=3` (removal first), so that branch is covered by reading the
+  code, not by a game session.
+
+## Step 392 - item stats over the bank's own slots
+
+Step 388 got the item stats panel working on the inventory while a window is open, and left the
+bank's storage slots as the next piece of work: a dump of every type-2 component holding items found
+only the backpack and the spellbook, so the grid is drawn by another path.
+
+### What the bank's slots really are
+
+A `-D9lite.debugMenu=true` dump of the menu while the pointer sat on the coins in the bank:
+
+```
+menu entries: size=9
+  0 action=1005 key=0 arg1=0 arg2=0 op=Cancel base=
+  1 action=1003 key=10 arg1=0 arg2=49938505 op=Examine<col=ff9040> base=<col=ff981f>Coins
+  2 action=1003 key=7  arg1=0 arg2=49938505 op=Withdraw-All but one base=<col=ff981f>Coins
+  ...
+  8 action=9    key=2  arg1=0 arg2=49938505 op=Withdraw-1 base=<col=ff981f>Coins
+```
+
+So the row is a **component option**, not an inventory slot: `component.if3` with the row text in
+`component.optionBase` and the row index in `createdComponentId`. The entry carries no item id at
+all, only the name ("Coins"), and the hover text shows the last entry after sorting, not the first.
+
+### The change
+
+* `rt4.MiniMenu.hoveredInterfaceSubject()`: the subject of the option the hover text is showing
+  (the last entry), with its colour tag stripped, and only when `isInterfaceOption` says the entry
+  belongs to an interface. It reuses the hover text's own rule instead of guessing at the entry.
+* `ItemStatsPlugin`: when the inventory hit-test finds no slot, the subject is resolved to an item by
+  name through a table built once from the cache (`ObjTypeList.get` over `ObjTypeList.capacity`).
+  Several ids share a name - the noted form, and in this cache a duplicate "Coins" (617) that the
+  price table has never heard of - so an unnoted id, then an id with a market price, wins.
+
+### Measured, headless SD, `walkdk2`, bank open at Edgeville through the banker
+
+* Hovering the coins slot: `Hover: menu subject Coins -> item 617` in the first build, which drew
+  `Coins / Value: 1 / High alch: 1` with no GE line, and `Coins / Value: 1 / High alch: 1 / GE: 1`
+  after the name-owner rule (`docs/screenshots/bank_item_stats_coins_392.png`).
+* Hovering the second slot (a stack of 10 bones, confirmed at 4x zoom): `Hover: menu subject Bones ->
+  item 526`, panel `Bones / Value: 1 / High alch: 1 / GE: 1`, and the game's own hover text above the
+  window reads `Withdraw-1 Bones / 7 more options`, so the panel and the client agree
+  (`docs/screenshots/bank_item_stats_bones_392.png`).
+* Not regressed: the backpack still shows `Tinderbox / Value: 1 / High alch: 1 / GE: 1` with the
+  bank open, and over the world the panel stays away (`Hover: menu subject null -> item -1`).
+
+### What was not seen
+
+* A shop's stock: it is listed the same way (a component option, "Value <name>"), but no shop was
+  opened in this step, so the shop half is unverified.
+* The trade window, the deposit box and the bank's Withdraw-X dialog: same code path, not run.
+
+### Self check
+
+Build `gradle_exit=0` for `:shell:stageAppImageRuntime`; `docs/PLUGINS.md` and `docs/README_9LITE.md`
+updated; `docs/SCREENSHOT_INDEX.md` regenerated; `tools/selfcheck.sh` and the AppImage rebuild are
+reported in the message that follows this entry.

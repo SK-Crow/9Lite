@@ -968,6 +968,12 @@ public class Cs1ScriptRunner {
 												} else {
 													cardMemory = (component.height << 8) / component.modelViewportHeight;
 												}
+												if (!component.if3) {
+													// 9Lite: the item-model preview used by dialog boxes has no objId, so the
+													// centring the inventory icon gets from Inv.renderObjectSprite was never
+													// applied, and a tall model (raw chicken) hugged the top of its box.
+													memory = -model.getMinY() / 2;
+												}
 												temp4 = componentX + component.width / 2 + (color * component.modelOriginX >> 8);
 												objId = component.height / 2 + componentY + (cardMemory * component.modelOriginY >> 8);
 												if (GlRenderer.enabled) {
@@ -995,7 +1001,10 @@ public class Cs1ScriptRunner {
 													if (component.if3) {
 														model.setCamera(component.modelYAngle, component.modelYOffset, component.modelXAngle, component.modelXOffset, component.modelZOffset + temp5 + memory, component.modelZOffset + temp6, -1L);
 													} else {
-														model.setCamera(component.modelYAngle, 0, component.modelXAngle, 0, temp5, temp6, -1L);
+														// 9Lite: HD draws the same item-model preview in a GL context, so it needs
+														// the same centring the software path below now applies. Without it the
+														// raw chicken sat on the dialog's title line in HD only.
+														model.setCamera(component.modelYAngle, 0, component.modelXAngle, 0, temp5 + memory, temp6, -1L);
 													}
 													if (component.modelTransparent) {
 														GlRenderer.enableDepthMask();
@@ -1005,7 +1014,10 @@ public class Cs1ScriptRunner {
 													temp5 = MathUtils.sin[component.modelXAngle] * component.modelZoom >> 16;
 													temp6 = component.modelZoom * MathUtils.cos[component.modelXAngle] >> 16;
 													if (!component.if3) {
-														model.setCamera(component.modelYAngle, 0, component.modelXAngle, 0, temp5, temp6, -1L);
+														// 9Lite: centre the preview on the model, the way the inventory sprite
+														// renderer does (Inv.renderObjectSprite), so a tall model such as the
+														// raw chicken does not push its head and legs out of the top of the box.
+														model.setCamera(component.modelYAngle, 0, component.modelXAngle, 0, temp5 + memory, temp6, -1L);
 													} else if (component.modelOrtho) {
 														((SoftwareModel) model).renderOnInterface(component.modelYAngle, component.modelYOffset, component.modelXAngle, component.modelXOffset, component.modelZOffset + memory + temp5, temp6 + component.modelZOffset, component.modelZoom);
 													} else {

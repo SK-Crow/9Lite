@@ -63,6 +63,14 @@ public final class LiteUI {
 			swapperTest();
 			return;
 		}
+		if (hasArg(args, "--shiftdrop-test")) {
+			shiftDropTest();
+			return;
+		}
+		if (hasArg(args, "--itemstats-test")) {
+			itemStatsTest();
+			return;
+		}
 		if (hasArg(args, "--server-debug-chat-test")) {
 			serverDebugChatTest();
 			return;
@@ -401,12 +409,28 @@ public final class LiteUI {
 		System.out.println("doorkicker-test stale seq=" + self.seqId);
 		expect(self.seqId == -1, "a click from eight ticks ago still kicked the door");
 
-		// A gate's target is "Gate"; "Close" is a different option.
+		// A gate's target is its own name, not "Door": it is kicked the same way.
+		self.seqId = -1;
+		doorKickerStand(self, 50, 50, 0);
 		doorKickerClick(plugin, "Open", "<col=00ffff>Gate", 50, 51);
+		System.out.println("doorkicker-test gate held=" + rt4.LocChangeDelay.holds(0, 50, 51));
+		expect(rt4.LocChangeDelay.holds(0, 50, 51), "a gate click did not hold the gate shut");
 		doorKickerTick(plugin);
 		System.out.println("doorkicker-test gate seq=" + self.seqId);
-		expect(self.seqId == -1, "a gate was kicked");
-		expect(!rt4.LocChangeDelay.holds(0, 50, 51), "a gate click held a door shut");
+		expect(self.seqId == 423, "an open gate next to a standing player did not play the kick");
+
+		// Anything else that opens is left alone, and a floor hatch whose name
+		// ends in a lower-case "door" is not a door on the tile in front.
+		self.seqId = -1;
+		doorKickerClick(plugin, "Open", "<col=00ffff>Chest", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test chest seq=" + self.seqId);
+		expect(self.seqId == -1, "an opened chest played the kick");
+		self.seqId = -1;
+		doorKickerClick(plugin, "Open", "<col=00ffff>Trapdoor", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test trapdoor seq=" + self.seqId);
+		expect(self.seqId == -1, "a trapdoor played the kick");
 
 		doorKickerClick(plugin, "Close", "<col=00ffff>Door", 50, 51);
 		doorKickerTick(plugin);
@@ -456,13 +480,13 @@ public final class LiteUI {
 		// The kick plays its own length out. The server resets the player's
 		// animation about ten frames in; the hold drops that reset, keeps the
 		// animation, and ends it itself once the last frame has had its time - so
-		// the door opens three quarters of the way through a kick that is still
-		// going, instead of after a kick the server has already cut short.
+		// the door opens half way through a kick that is still going, instead of
+		// after a kick the server has already cut short.
 		final int totalCycles = net.runelite.client.plugins.doorkicker.DoorKickerPlugin.kickTotalCycles();
 		System.out.println("doorkicker-test kick length=" + totalCycles + " release=" + releaseCycles
 			+ " held=" + rt4.SeqHold.held() + " blocksReset=" + rt4.SeqHold.blocks(-1)
 			+ " allowsSame=" + rt4.SeqHold.blocks(423));
-		expect(releaseCycles == Math.max(1, totalCycles * 3 / 4), "the door does not open three quarters through the kick");
+		expect(releaseCycles == Math.max(1, totalCycles / 2), "the door does not open half way through the kick");
 		expect(rt4.SeqHold.held() && rt4.SeqHold.heldSeqId() == 423, "the kick is not protected from the server's animation reset");
 		expect(rt4.SeqHold.blocks(-1), "the server's animation reset still cuts the kick");
 		expect(!rt4.SeqHold.blocks(423), "a replay of the kick itself was blocked");
@@ -1475,6 +1499,99 @@ public final class LiteUI {
 		return rt4.JagString.parse(text.replace("-", ")2"));
 	}
 
+	/**
+	 * 9Lite: where the item tooltip goes for a given pointer. It follows the
+	 * pointer in both directions - the box used to be pinned to the left of the
+	 * backpack and only moved with the pointer vertically - and it stays on the
+	 * canvas at the edges, flipping to the other side of the pointer first.
+	 */
+	private static void itemStatsTest() {
+		itemStatsOrigin("middle", 500, 400, 1280, 800, 512, 412);
+		itemStatsOrigin("backpack", 900, 400, 1280, 800, 912, 412);
+		itemStatsOrigin("right edge", 1250, 400, 1280, 800, 1138, 412);
+		itemStatsOrigin("bottom edge", 500, 780, 1280, 800, 512, 708);
+		itemStatsOrigin("corner", 1279, 799, 1280, 800, 1167, 727);
+	}
+
+	private static void itemStatsOrigin(String label, int mouseX, int mouseY, int canvasWidth,
+		int canvasHeight, int expectedX, int expectedY) {
+		final int[] origin = net.runelite.client.plugins.itemstats.ItemStatsPlugin.origin(mouseX, mouseY,
+			100, 60, canvasWidth, canvasHeight);
+		System.out.println("itemstats-test " + label + " mouse=" + mouseX + "," + mouseY
+			+ " box=" + origin[0] + "," + origin[1]);
+		if (origin[0] != expectedX || origin[1] != expectedY) {
+			throw new IllegalStateException("itemstats-test " + label + ": expected "
+				+ expectedX + "," + expectedY + ", got " + origin[0] + "," + origin[1]);
+		}
+	}
+
+	/**
+	 * 9Lite: the shift-click drop row. A food's menu lists Eat on top, then Use,
+	 * then Drop; the rule used to run the second row, so a shift click on food
+	 * "used" the item instead of dropping it. The click, its tooltip and its
+	 * cursor all have to find the Drop row, and a menu without one keeps the old
+	 * second row.
+	 */
+	private static void shiftDropTest() {
+		final boolean shiftWasDown = rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT];
+		final boolean wasEnabled = rt4.Cheat.shiftClick;
+		rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = true;
+		rt4.Cheat.shiftClick = true;
+		try {
+			// The client's own build order: the last row is the top one and Cancel is
+			// the bottom row (ops[0]). This menu is a cooked chicken.
+			swapperMenu("Cancel", "Examine", "Drop", "Use", "Eat");
+			rt4.MiniMenu.actions[1] = 1006;
+			rt4.MiniMenu.actions[2] = 58;
+			rt4.MiniMenu.cursors[2] = 7;
+			final int foodRow = rt4.MiniMenu.leftClickIndex();
+			final String foodOption = rt4.MiniMenu.ops[foodRow].toString();
+			final int foodCursor = rt4.LoginManager.getActiveCursorId();
+			final String foodTip = rt4.MiniMenu.getTooltipText().toString();
+
+			// An item whose only options are Use and Drop (bones, logs): the Drop row
+			// is still the one a shift click takes.
+			swapperMenu("Cancel", "Examine", "Drop", "Use");
+			rt4.MiniMenu.actions[1] = 1006;
+			rt4.MiniMenu.actions[2] = 58;
+			final int plainRow = rt4.MiniMenu.leftClickIndex();
+			final String plainOption = rt4.MiniMenu.ops[plainRow].toString();
+
+			// Shift released on the same menu: the top row runs as usual.
+			rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = false;
+			final int plainClick = rt4.MiniMenu.leftClickIndex();
+			final String plainClickOption = rt4.MiniMenu.ops[plainClick].toString();
+
+			// A bank menu has no Drop at all, so the old second row still stands.
+			rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = true;
+			swapperMenu(1003, "Cancel", "Examine", "Withdraw-5", "Withdraw-1");
+			rt4.MiniMenu.actions[1] = 1006;
+			final int bankRow = rt4.MiniMenu.leftClickIndex();
+			final String bankOption = rt4.MiniMenu.ops[bankRow].toString();
+			System.out.println("shiftdrop-test food row=" + foodRow + " option=" + foodOption
+				+ " cursor=" + foodCursor + " tooltip=" + foodTip);
+			System.out.println("shiftdrop-test plain row=" + plainRow + " option=" + plainOption
+				+ " bank row=" + bankRow + " option=" + bankOption
+				+ " noShift row=" + plainClick + " option=" + plainClickOption);
+			if (!"Drop".equals(foodOption) || foodCursor != 7 || !foodTip.startsWith("Drop")) {
+				throw new IllegalStateException("shiftdrop-test: a shift click on food runs " + foodOption
+					+ " with cursor " + foodCursor + " and tooltip " + foodTip);
+			}
+			if (!"Drop".equals(plainOption)) {
+				throw new IllegalStateException("shiftdrop-test: a shift click on a Use/Drop item runs " + plainOption);
+			}
+			if (!"Withdraw-5".equals(bankOption)) {
+				throw new IllegalStateException("shiftdrop-test: a bank menu's shift row is " + bankOption);
+			}
+			if (!"Use".equals(plainClickOption)) {
+				throw new IllegalStateException("shiftdrop-test: a plain click on a Use/Drop item runs " + plainClickOption);
+			}
+		} finally {
+			rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = shiftWasDown;
+			rt4.Cheat.shiftClick = wasEnabled;
+		}
+	}
+
 	/** Prints the top row (the entry a left click runs) and fails on a surprise. */
 	private static void swapperCheck(String label, String expected) {
 		final String leftClick = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
@@ -1583,6 +1700,37 @@ public final class LiteUI {
 				null, new int[]{55, 54}));
 		System.out.println("tile-test destination on the current tile hidden=" + overlapHidden
 			+ " neighbour drawn=" + neighbourKept + " cleared flag drawn=" + clearedKept);
+		// A fight takes the walking over (the server resets the queue), so the flag
+		// from a click before the fight is dropped; a click made during the fight
+		// keeps its own flag, and a fight ending puts nothing back.
+		rt4.PlayerList.self = new rt4.Player();
+		rt4.WalkFlag.reset();
+		rt4.PlayerList.self.faceEntity = -1;
+		rt4.LoginManager.mapFlagX = 3100;
+		rt4.LoginManager.mapFlagY = 3200;
+		rt4.WalkFlag.trackCombat();
+		boolean walkKept = rt4.LoginManager.mapFlagX == 3100 && rt4.LoginManager.mapFlagY == 3200;
+		rt4.PlayerList.self.faceEntity = 42;
+		rt4.WalkFlag.trackCombat();
+		boolean fightDropped = rt4.LoginManager.mapFlagX == 0;
+		rt4.LoginManager.mapFlagX = 3001;
+		rt4.LoginManager.mapFlagY = 3200;
+		rt4.WalkFlag.trackCombat();
+		boolean clickDuringFightKept = rt4.LoginManager.mapFlagX == 3001;
+		rt4.PlayerList.self.faceEntity = -1;
+		rt4.WalkFlag.trackCombat();
+		rt4.LoginManager.mapFlagX = 3002;
+		rt4.WalkFlag.trackCombat();
+		boolean afterFightKept = rt4.LoginManager.mapFlagX == 3002;
+		System.out.println("tile-test destination flag: walk kept=" + walkKept
+			+ " fight dropped=" + fightDropped + " click during fight kept=" + clickDuringFightKept
+			+ " after fight kept=" + afterFightKept);
+		expect(walkKept, "the destination flag was dropped by a frame with no fight");
+		expect(fightDropped, "a fight did not drop the destination flag");
+		expect(clickDuringFightKept, "a walk clicked during a fight lost its flag");
+		expect(afterFightKept, "a walk after a fight lost its flag");
+		rt4.PlayerList.self = null;
+		rt4.LoginManager.mapFlagX = 0;
 	}
 
 	/**

@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 486 |
-| mentioned by a step | 217 |
-| not mentioned anywhere | 269 |
+| screenshots on disk | 518 |
+| mentioned by a step | 242 |
+| not mentioned anywhere | 276 |
 
 ## Screenshots for step 11
 
@@ -603,6 +603,61 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `plugin_search_escape_cleared_step380.png`
 * `plugin_search_escape_typed_step380.png`
 
+## Screenshots for step 382
+
+* `walkflag_live_click_in_fight.png`
+* `walkflag_live_click_in_fight_zoom.png`
+* `walkflag_live_fight_no_marker.png`
+
+## Screenshots for step 384
+
+* `shiftdrop_live_food_dropped.png`
+* `shiftdrop_live_food_menu.png`
+
+## Screenshots for step 385
+
+* `itemstats_pointer_clear.png`
+* `itemstats_pointer_slot1.png`
+* `itemstats_pointer_slot3.png`
+
+## Screenshots for step 386
+
+* `cookall_dialog_item_image.png`
+* `cookall_dialog_raw_chicken_sd.png`
+* `cookall_dialog_raw_chicken_sd_top.png`
+* `cookall_dialog_raw_chicken_sd_zoom.png`
+
+## Screenshots for step 387
+
+* `cookdialog_raw_chicken_fixed_sd.png`
+* `cookdialog_raw_shrimps_fixed_sd.png`
+
+## Screenshots for step 388
+
+* `bank_item_stats_hover_388.png`
+* `escape_closed_bank_388.png`
+* `escape_quest_tab_before_388.png`
+
+## Screenshots for step 389
+
+* `firemaking_light_logs_hover_389.png`
+* `firemaking_oak_light_hover_389.png`
+
+## Screenshots for step 390
+
+* `loot_tracker_panel_390.png`
+* `loot_tracker_window_390.png`
+
+## Screenshots for step 391
+
+* `loot_tracker_kill_391.png`
+* `loot_tracker_kill_window_391.png`
+
+## Screenshots for step 392
+
+* `bank_item_stats_bones_392.png`
+* `bank_item_stats_coins_392.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -626,10 +681,17 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `config_panel_long_page.png`
 * `config_panel_plugin_list.png`
 * `config_panel_short_page.png`
+* `cookall_dialog_item_image_zoom.png`
+* `cookall_menu_over_dialog.png`
+* `cookdialog_raw_chicken_fixed_sd_zoom.png`
+* `cookdialog_raw_shrimps_fixed_sd_zoom.png`
 * `deposit_after_345.png`
 * `deposit_box_menu_345.png`
 * `deposit_left_click_345.png`
+* `escape_quest_tab_after_388.png`
 * `extended-scene-walk-east.png`
+* `firemaking_light_logs_fire_389.png`
+* `firemaking_oak_menu_389.png`
 * `fishing_only_current_spot_after.png`
 * `fishing_only_current_spot_before.png`
 * `fishing_plugin_list.png`

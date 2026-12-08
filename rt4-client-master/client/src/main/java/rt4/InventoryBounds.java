@@ -50,6 +50,7 @@ public final class InventoryBounds {
 	 * that keeps falling behind for longer than this means the component is not
 	 * being drawn, and {@code InterfaceList.isHidden} covers the closed tab.
 	 */
+	/** Kept for the documentation above; the freshness test no longer uses it. */
 	private static final int MAX_STALE_CYCLES = 30;
 	/** Only the first twenty slots can carry per-slot pixel offsets. */
 	private static final int OFFSET_SLOTS = 20;
@@ -177,8 +178,16 @@ public final class InventoryBounds {
 		if (component == null || !component.liteDrawValid || InterfaceList.isHidden(component)) {
 			return false;
 		}
-		final int age = client.loop - component.rectangleLoop;
-		return age >= 0 && age <= MAX_STALE_CYCLES;
+		// 9Lite: the age of the layout stamp is deliberately not part of this. A whole
+		// interface is a cached raster that is only rebuilt when a rectangle is dirty, so
+		// a window that is simply being looked at keeps its components' stamps for
+		// hundreds of cycles: with the bank open, interface 149's stamp was measured at
+		// age 463 in step 388 while it was plainly on screen, which made every slot test
+		// fail. What decides "on screen" is liteDrawValid (it has been drawn at least
+		// once) and isHidden (its tab is not the one showing); a component that moves
+		// - a scrolled list, a tab switch, a resize - is redrawn and re-stamped as it
+		// moves, so a stale stamp still points at where it is now.
+		return true;
 	}
 
 	public static Rectangle absoluteSlotBounds(Component component, int interfaceId, int slot) {
@@ -231,6 +240,40 @@ public final class InventoryBounds {
 			y += component.invOffsetY[slot];
 		}
 		return new Rectangle(x, y, SLOT_SIZE, SLOT_SIZE);
+	}
+
+	/**
+	 * 9Lite: the type-2 component the pointer is over, or null.
+	 *
+	 * <p>With a bank, a shop or the trade window open the game does not draw the
+	 * backpack's own interface 149 at all: those windows carry their own copy of
+	 * the inventory, with its own component id, and only that copy is laid out.
+	 * The shell's overlays therefore cannot ask for 149 by name - they have to use
+	 * whichever inventory was drawn under the pointer.</p>
+	 */
+	public static Component typeTwoUnder(int x, int y) {
+		final Component[][] all = InterfaceList.components;
+		if (all == null) {
+			return null;
+		}
+		Component found = null;
+		for (Component[] children : all) {
+			if (children == null) {
+				continue;
+			}
+			for (Component component : children) {
+				if (component == null || component.type != 2) {
+					continue;
+				}
+				if (!laidOutThisFrame(component)) {
+					continue;
+				}
+				if (slotAtScreen(component, component.id >> 16, x, y) >= 0) {
+					found = component;
+				}
+			}
+		}
+		return found;
 	}
 
 	/** The slot under a screen point, or -1. */

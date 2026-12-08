@@ -228,6 +228,14 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		}
 	}
 
+	/** The frame's last pass: overlays that belong above the interfaces. */
+	@Override
+	public void drawTopOverlays() {
+		if (overlayLayer != null) {
+			overlayLayer.paintTop();
+		}
+	}
+
 	@Override
 	public void drawMinimapOverlays() {
 		if (overlayLayer != null) {

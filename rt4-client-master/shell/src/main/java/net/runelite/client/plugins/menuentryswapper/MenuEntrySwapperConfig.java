@@ -72,4 +72,17 @@ public interface MenuEntrySwapperConfig extends Config {
 	default boolean withdrawAll() {
 		return true;
 	}
+
+	// A log on the ground carries the cache's own options, "Light" among them, and
+	// the client puts "Take" on top, so a left click picked the log up. Every log
+	// type is covered: the option is "Light" and the item's name ends in "logs".
+	@ConfigItem(
+		position = 4,
+		keyName = "lightLogs",
+		name = "Light logs",
+		description = "Left-click logs lying on the ground (logs, oak, willow, teak, maple, mahogany, yew, magic and the rest) to light them, instead of picking them up."
+	)
+	default boolean lightLogs() {
+		return true;
+	}
 }

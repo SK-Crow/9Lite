@@ -14,6 +14,14 @@
  * hit-test put it in (rt4.MiniMenu.inventoryHoverSlot, recorded beside the slot
  * rectangles in rt4.InventoryBounds). Prices come from rt4.ItemPrices, which
  * knows the bundled market table and falls back to the alchemy value.
+ *
+ * The panel follows the pointer, both ways round, the way a tooltip does. That
+ * is why it is painted in {@link OverlayPainter#paintTop}: the scene pass runs
+ * before the interfaces, so a panel drawn there inside the backpack was covered
+ * by the backpack's own sprites, and the panel used to be pinned to the left of
+ * the backpack instead - moving with the pointer vertically only. The top pass
+ * runs after every widget, so the box can sit under the pointer wherever it is,
+ * including over the side panel.
  */
 package net.runelite.client.plugins.itemstats;
 
@@ -25,7 +33,6 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
-import rt4.Camera;
 import rt4.Component;
 import rt4.Cs1ScriptRunner;
 import rt4.InterfaceList;
@@ -44,17 +51,23 @@ import rt4.ObjTypeList;
 public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	private static final Color BACKGROUND = new Color(0, 0, 0, 190);
 	private static final Color BORDER = new Color(90, 90, 90);
-	/** Gap kept between the panel and the game view's edges, in pixels. */
+	/** Gap kept between the panel and the canvas edges, in pixels. */
 	private static final int EDGE_INSET = 2;
+	/** Gap between the pointer and the panel, so the cursor never covers it. */
+	private static final int CURSOR_GAP = 12;
 	private static final Color NAME_COLOR = new Color(0xFF9040);
 	private static final Color TEXT_COLOR = Color.WHITE;
-	/** Space between the panel's right edge and the backpack panel it describes. */
-	private static final int PANEL_GAP = 6;
 	private static final int PADDING = 4;
 	private static final int LINE_GAP = 2;
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+
+	/** The box drawn last frame, so the interface it covered can be rebuilt. */
+	private int drawnX;
+	private int drawnY;
+	private int drawnWidth;
+	private int drawnHeight;
 
 	public ItemStatsPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
@@ -72,11 +85,11 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	}
 
 	/**
-	 * Above the static panels. This box is centred on the pointer, so hovering a
-	 * slot low in the backpack puts it over the combat level panel in the
-	 * bottom-right corner; drawn in the same pass the other panel covered its last
-	 * line ("GE: ..." arrived as a bare number with its label cut away). A tooltip
-	 * belongs on top, which is what this order buys. Debug drawing stays above it.
+	 * Above the static panels. The box follows the pointer now, so it can land on
+	 * the combat level panel in the bottom-right corner; drawn in the scene pass
+	 * the panel's last line was covered by it ("GE: ..." arrived as a bare number
+	 * with its label cut away). A tooltip belongs on top, which is what this order
+	 * buys. Debug drawing stays above it.
 	 */
 	@Override
 	public int paintOrder() {
@@ -90,19 +103,34 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	 */
 	private static final boolean DEBUG_HOVER = Boolean.getBoolean("9lite.debugHover");
 	private boolean drawnLastFrame;
+	/** Last reported skip reason, so -D9lite.debugHover prints each change once. */
+	private String lastSkip;
 
+	/** Nothing is drawn during the scene; the tooltip belongs above the widgets. */
 	@Override
 	public void paint(OverlayGraphics graphics) {
-		final String skip = paintHover(graphics);
-		if (DEBUG_HOVER && (skip == null) != drawnLastFrame) {
+	}
+
+	@Override
+	public void paintTop(OverlayGraphics graphics) {
+		// The box drawn last frame has to be given back to what it covered: the
+		// client only rebuilds a rectangle that is marked dirty, and this pass runs
+		// after that has happened for this frame.
+		if (drawnWidth > 0) {
+			InterfaceList.redrawScreen(drawnX, drawnWidth, drawnY, drawnHeight);
+			drawnWidth = 0;
+		}
+		final String skip = paintTooltip(graphics);
+		if (DEBUG_HOVER && !java.util.Objects.equals(skip, lastSkip)) {
 			System.out.println("Hover: item stats " + (skip == null ? "on" : "off (" + skip + ")")
 				+ " at cycle " + rt4.client.loop);
 		}
+		lastSkip = skip;
 		drawnLastFrame = skip == null;
 	}
 
 	/** Draws the panel, or returns why it was left out this frame. */
-	private String paintHover(OverlayGraphics graphics) {
+	private String paintTooltip(OverlayGraphics graphics) {
 		// RuneLite hides its item information while the menu is open, and the
 		// hover fields are not maintained then either.
 		if (Cs1ScriptRunner.isMenuOpen) {
@@ -113,13 +141,33 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		// earlier in the same cycle than this painter runs, so it always reads as
 		// empty here. The record is "where the pointer last was", so the slot
 		// rectangle is checked against the pointer before the panel is drawn.
-		final int slot = MiniMenu.inventoryHoverSlot;
-		if (slot < 0 || MiniMenu.inventoryHoverComponentId < 0) {
-			return "no hovered slot";
-		}
-		final Component inventory = InterfaceList.getComponent(MiniMenu.inventoryHoverComponentId);
+		int slot = MiniMenu.inventoryHoverSlot;
+		Component inventory = slot < 0 || MiniMenu.inventoryHoverComponentId < 0
+			? null : InterfaceList.getComponent(MiniMenu.inventoryHoverComponentId);
 		if (inventory == null || inventory.type != 2) {
-			return "inventory gone";
+			// 9Lite: with a bank, a shop or the trade window open the client's own slot
+			// hit-test does not run for the backpack (its drawn rectangle is clipped by
+			// the window in front of it), so the hover fields above stay empty even
+			// though the item has a right-click menu. Every type-2 component records
+			// where it was drawn each frame, so the slot is found from that instead.
+			inventory = InventoryBounds.typeTwoUnder(rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY);
+			slot = inventory == null ? -1 : InventoryBounds.slotAtScreen(inventory,
+				inventory.id >> 16, rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY);
+		}
+		if (slot < 0 || inventory == null || inventory.type != 2) {
+			// 9Lite: bank, shop and trade slots are not reachable through the
+			// inventory hit test at all. They are listed as a component's own options
+			// ("Withdraw-1 Coins"), whose entry carries the row's text and no item id,
+			// so the item is resolved by name from the option the hover text shows.
+			final String subject = MiniMenu.hoveredInterfaceSubject();
+			final int menuItem = itemIdByName(subject);
+			if (DEBUG_HOVER) {
+				System.out.println("Hover: menu subject " + subject + " -> item " + menuItem);
+			}
+			if (menuItem >= 0) {
+				return drawForItem(graphics, menuItem) ? null : "every line switched off";
+			}
+			return slot < 0 || inventory == null ? "no hovered slot" : "inventory gone";
 		}
 		if (!InventoryBounds.laidOutThisFrame(inventory)) {
 			return "backpack hidden or stale (age " + (rt4.client.loop - inventory.rectangleLoop) + ")";
@@ -137,30 +185,59 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		if (itemId < 0) {
 			return "empty slot";
 		}
+		return drawForItem(graphics, itemId) ? null : "every line switched off";
+	}
+
+	/**
+	 * Draws the panel for one item under the pointer, and marks the rectangle so
+	 * the next frame rebuilds whatever it covered. False when every line is
+	 * switched off, which is the same as having nothing to show.
+	 */
+	private boolean drawForItem(OverlayGraphics graphics, int itemId) {
 		final ItemStatsConfig config = configManager.getConfig(ItemStatsConfig.class);
 		final String[] lines = lines(itemId, config);
 		if (lines.length == 0) {
-			return "every line switched off";
+			return false;
 		}
-		// Beside the backpack rather than at the pointer: this pass runs while the
-		// scene is drawn, before the interfaces, so anything painted inside the
-		// backpack is covered by that panel's own item sprites. The space to the
-		// left of the panel is game view, which is already drawn.
-		//
-		// It also has to stay inside that view. The interface area is drawn into a
-		// cached raster that is only rebuilt when the interface itself changes, so a
-		// panel that spilled onto it was never repainted: moving the pointer off a
-		// slot left a smear of the last tooltip on the screen beside the backpack.
-		if (Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
-			return "no game view";
+		int width = 0;
+		for (String line : lines) {
+			width = Math.max(width, graphics.textWidth(line));
 		}
-		final int viewLeft = Camera.viewportX + EDGE_INSET;
-		final int viewTop = Camera.viewportY + EDGE_INSET;
-		final int viewRight = Camera.viewportX + Camera.viewportWidth - EDGE_INSET;
-		final int viewBottom = Camera.viewportY + Camera.viewportHeight - EDGE_INSET;
-		final int rightEdge = Math.min(viewRight, Math.max(viewLeft, inventory.liteDrawX - PANEL_GAP));
-		drawPanel(graphics, lines, rightEdge, viewLeft, viewTop, viewBottom);
-		return null;
+		final int lineHeight = graphics.textHeight() + LINE_GAP;
+		final int boxWidth = width + PADDING * 2;
+		final int boxHeight = lines.length * lineHeight + PADDING * 2 - LINE_GAP;
+		final int[] origin = origin(graphics.getMouseX(), graphics.getMouseY(), boxWidth, boxHeight,
+			rt4.LiteOverlay.width(), rt4.LiteOverlay.height());
+		drawPanel(graphics, lines, origin[0], origin[1], boxWidth, boxHeight);
+		// The area is marked so the next frame rebuilds the interface under the box
+		// and blits the box itself (in SD only redrawn rectangles reach the canvas).
+		InterfaceList.redrawScreen(origin[0], boxWidth, origin[1], boxHeight);
+		drawnX = origin[0];
+		drawnY = origin[1];
+		drawnWidth = boxWidth;
+		drawnHeight = boxHeight;
+		return true;
+	}
+
+	/**
+	 * Where the panel goes for a pointer at {@code mouseX, mouseY}: to the right
+	 * of and below the pointer by {@link #CURSOR_GAP}, flipped to the other side
+	 * of the pointer when that would leave the canvas, and finally kept inside it.
+	 * The pointer is followed in both directions, so hovering a slot in the
+	 * backpack puts the box beside the pointer instead of left of the backpack.
+	 */
+	public static int[] origin(int mouseX, int mouseY, int boxWidth, int boxHeight, int canvasWidth, int canvasHeight) {
+		int x = mouseX + CURSOR_GAP;
+		if (x + boxWidth > canvasWidth - EDGE_INSET) {
+			x = mouseX - CURSOR_GAP - boxWidth;
+		}
+		int y = mouseY + CURSOR_GAP;
+		if (y + boxHeight > canvasHeight - EDGE_INSET) {
+			y = mouseY - CURSOR_GAP - boxHeight;
+		}
+		x = Math.max(EDGE_INSET, Math.min(x, canvasWidth - EDGE_INSET - boxWidth));
+		y = Math.max(EDGE_INSET, Math.min(y, canvasHeight - EDGE_INSET - boxHeight));
+		return new int[]{x, y};
 	}
 
 	/** The panel's lines: the name, then whichever price lines are switched on. */
@@ -184,6 +261,63 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			}
 		}
 		return lines.toArray(new String[0]);
+	}
+
+	/**
+	 * Item ids by lower-case name, built once from the client's cache table. The
+	 * bank, shop and trade windows name an item but never pass its id, so the name
+	 * is the only way back to the definition, and several ids share a name (the
+	 * noted form, and in this cache a duplicate "Coins" that the price table has
+	 * never heard of): the unnoted id with a market price is the one meant.
+	 */
+	private static final java.util.Map<String, Integer> ITEM_IDS_BY_NAME = new java.util.HashMap<>();
+
+	private static int itemIdByName(String name) {
+		if (name == null || name.isEmpty()) {
+			return -1;
+		}
+		if (ITEM_IDS_BY_NAME.isEmpty() && ObjTypeList.archive != null) {
+			try {
+				for (int id = 0; id < ObjTypeList.capacity; id++) {
+					final ObjType type = ObjTypeList.get(id);
+					if (type == null || type.name == null) {
+						continue;
+					}
+					final String key = type.name.toString().toLowerCase(java.util.Locale.ROOT);
+					final Integer chosen = ITEM_IDS_BY_NAME.get(key);
+					if (chosen == null || betterNameOwner(id, chosen)) {
+						ITEM_IDS_BY_NAME.put(key, id);
+					}
+				}
+			} catch (RuntimeException e) {
+				// A partly built table is still better than none; the next call retries
+				// the ids the scan had not reached.
+				System.out.println("Item Stats: item names not fully indexed (" + e + ")");
+			}
+		}
+		return ITEM_IDS_BY_NAME.getOrDefault(name.toLowerCase(java.util.Locale.ROOT), -1);
+	}
+
+	/**
+	 * Whether {@code candidate} is a better owner of a shared name than
+	 * {@code chosen}: an unnoted item before its noted form, then an item the price
+	 * table knows before one it does not.
+	 */
+	private static boolean betterNameOwner(int candidate, int chosen) {
+		final ObjType a = ObjTypeList.get(candidate);
+		final ObjType b = ObjTypeList.get(chosen);
+		if (a == null) {
+			return false;
+		}
+		if (b == null) {
+			return true;
+		}
+		if ((a.certtemplate == -1) != (b.certtemplate == -1)) {
+			return a.certtemplate == -1;
+		}
+		final int priceA = ItemPrices.price(candidate);
+		final int priceB = ItemPrices.price(chosen);
+		return priceA > 0 && priceB <= 0;
 	}
 
 	/** The item's definition from the client's cache table, or null. */
@@ -224,23 +358,9 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		return out.toString();
 	}
 
-	/** A dark box whose right edge is at {@code rightEdge}, kept inside the given limits. */
-	private static void drawPanel(OverlayGraphics graphics, String[] lines, int rightEdge,
-		int leftLimit, int topLimit, int bottomLimit) {
-		int width = 0;
-		for (String line : lines) {
-			width = Math.max(width, graphics.textWidth(line));
-		}
-		final int lineHeight = graphics.textHeight() + LINE_GAP;
-		final int boxWidth = width + PADDING * 2;
-		final int boxHeight = lines.length * lineHeight + PADDING * 2 - LINE_GAP;
-
-		final int x = Math.max(leftLimit, rightEdge - boxWidth);
-		int y = Math.max(topLimit, graphics.getMouseY() - boxHeight / 2);
-		if (y + boxHeight > bottomLimit) {
-			y = Math.max(topLimit, bottomLimit - boxHeight);
-		}
-
+	/** A dark box at {@code x, y}. */
+	private static void drawPanel(OverlayGraphics graphics, String[] lines, int x, int y,
+		int boxWidth, int boxHeight) {
 		graphics.beginCanvasDrawing();
 		try {
 			graphics.fillRect(x, y, boxWidth, boxHeight, BACKGROUND);
@@ -251,7 +371,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			int lineY = y + PADDING + graphics.textHeight() + 1;
 			for (int i = 0; i < lines.length; i++) {
 				graphics.drawStringLeft(lines[i], x + PADDING, lineY, i == 0 ? NAME_COLOR : TEXT_COLOR);
-				lineY += lineHeight;
+				lineY += graphics.textHeight() + LINE_GAP;
 			}
 		} finally {
 			graphics.endCanvasDrawing();

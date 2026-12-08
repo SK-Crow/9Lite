@@ -40,6 +40,12 @@ full `:shell:build` also runs the shell's self tests.
 
 ## Run against the server
 
+> **Third-party client, not approved for live play.** 9Lite is an independent client for the
+> 2009scape protocol, not the official 2009scape launcher. Nothing in the login packet names this
+> client - the server sees the same protocol it sees from the official one - but 2009scape does not
+> approve third-party clients for its live worlds, and using one there may get the account banned.
+> Point it at a server you run yourself (`ip_address` = `127.0.0.1`) unless you accept that risk.
+
 The bundled config (`client/config.json`, copied into the data directory on first
 run) points at the **live 2009scape server**: `play.2009scape.org`, world 1, ports
 43594 (game) and 43595 (update/world list). That is the address 2009scape's own
@@ -170,7 +176,9 @@ passed:
 | `--error-popup-test` | the dead-server popup: it builds with the headline it was given, names the host in its detail, and packs to a usable size (step 302) |
 | `--infobox-preview [n]` | not a test: puts `n` (default 3) synthetic boxes in the infobox column and keeps running, so the column's geometry and colours can be measured on a screenshot (step 288) |
 | `--icons-test` | each plugin's sidebar icon and its pixel size and colour count |
-| `--tile-test` | the tile indicators' resolved settings |
+| `--tile-test` | the tile indicators' resolved settings, and that a fight drops the destination flag |
+| `--shiftdrop-test` | the row a shift click runs is the menu's own Drop (food lists Eat, Use, Drop), the tooltip and cursor follow it, and a menu with no Drop keeps the old second row |
+| `--itemstats-test` | where the item tooltip goes: beside the pointer both ways, flipped and clamped at the canvas edges |
 | `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
 | `--plugin-toggle-test` | every registered plugin starts and stops without throwing (42 plugins, 0 failures) |
 
@@ -208,7 +216,7 @@ once per component, for whatever the pointer is over: that is how a component ca
 named and located without guessing coordinates (a working button is `type 5`, while a
 container is `type 0`).
 The side panel opens on the tab you last had open: the tab is saved in `9lite-config.json` under `runelite/clientTab` (a tab index in the game's own tab order) and read back at startup, so it survives a relaunch. A saved tab the server does not open - summoning on 2009scape - falls back to the inventory.
-`-D9lite.debugHover=true` prints only the frames where the item stats panel appears or disappears, with the reason it was left out (`Hover: item stats off (backpack age 2) at cycle 5647`) - how the second cause of its flicker was found in step 355. `-D9lite.debugWheel=true` prints every wheel notch the client receives, every read of it and every frame the camera acts on it (`Wheel: event 1 pending=1`, `Wheel: read 1 pending=1`, `Wheel: handle 1 consumed=false mouse=158,151 over=true zoom=1.0 target=1.0` - the handle line shows the state *before* the notch is applied), which is how the lost notches in step 353 were measured.
+`-D9lite.debugHover=true` prints only the frames where the item stats panel appears or disappears, with the reason it was left out (`Hover: item stats off (backpack age 2) at cycle 5647`) - how the second cause of its flicker was found in step 355. `-D9lite.debugMenu=true` prints the menu entries the hover text is built from, once per change (`menu entries: size=9`, then one line per entry with its action, key and int arguments) - how the bank's slots were found to be component options in step 392. `-D9lite.debugWheel=true` prints every wheel notch the client receives, every read of it and every frame the camera acts on it (`Wheel: event 1 pending=1`, `Wheel: read 1 pending=1`, `Wheel: handle 1 consumed=false mouse=158,151 over=true zoom=1.0 target=1.0` - the handle line shows the state *before* the notch is applied), which is how the lost notches in step 353 were measured.
 `-D9lite.debugInterface=<id>` (or `=all`) dumps every child the cache defines for one interface
 when it loads (`Interface: 744/129 type 3 at 0,0 0x0 overlayer ... hidden ... if3 ... clientCode ...
 handlers ...`), and `-D9lite.debugInterfaceLive=<id>` prints the children that actually have a
@@ -444,6 +452,12 @@ display:
 
 ## Known issues
 
+* **The Loot Tracker guesses the source of a drop.** The server never says which NPC dropped what, so a
+  kill is inferred from the NPC list and a record takes that NPC's name only when the loot is picked up
+  within about fifteen seconds of the kill (step 390, measured end to end in step 391: one `Man` kill, its
+  coins and its bones, both records named `Man`). A pickup with no kill behind it is titled `Loot`, and two
+  kills close together credit the later one. Loot taken from a tile that still holds another item is
+  reported since step 390 (`SceneGraph.setObjStack`); before that such a pickup was not recorded at all.
 * **A dead server leaves the client on "Connecting to update server".** Since step 276 the window
   title says why - `9Lite - Cannot reach the update server at <host> - is it running?` - and the log
   names `ip_management` and `server_port` from `config.json`, so the fix is visible without reading a log.
@@ -498,19 +512,21 @@ display:
   dropped a Rune battleaxe by hand and drew nothing; the labels seen here are for
   items the client itself saw spawn.
 
-* **Item stats does not appear in the bank; RuneLite's does.** With the bank open, hovering the
-  coins in its first slot draws nothing, while the same hover in the backpack draws the four lines
-  (`docs/PROGRESS.md` step 277). Geometry is not the cause: the bank's item grid never reaches the
-  client's inventory hit-test, so `InterfaceList.mouseOverInventoryInterface` and
-  `MiniMenu.inventoryHoverSlot` stay empty while the pointer is on a bank item
-  (`-D9lite.debugInv=true`: zero `Inv: hover` lines in the whole session, against a `rect ... MATCH`
-  for the backpack). Bank clicks do not go through `MiniMenu.clickedInventoryIndex` either - the
-  hit-test that sets it is its only assignment in the client - so bank items are handled somewhere
-  this overlay cannot see. The 2009Scape Reward Shop is the same (measured, step 278): hovering the
-  partyhat drew nothing, and a sweep of every loaded type-2 component found no item grid under the
-  pointer in either window - both draw their items as sprites with script-provided ops. Showing stats
-  there needs those layouts reimplemented (row geometry plus scroll offset from the interface), not an
-  overlay change; the plugin itself is already component-agnostic and would follow a recorded hover.
+* **Item stats over the bank covers its storage slots since step 392** (steps 277, 388).
+  Hovering an item in the inventory while the bank is open draws the same four lines as the
+  backpack (`docs/screenshots/bank_item_stats_hover_388.png`): with a window open the client stops
+  drawing the backpack's interface 149 and lays out the window's own copy instead, so the overlay
+  looks up whichever type 2 component the pointer is actually over. Two other things were in the
+  way and are fixed: the layout stamp is not a freshness signal (a whole interface is a cached
+  raster - with the bank open the backpack's stamp was 463 cycles old while it was plainly on
+  screen), and the client keeps no hover slot there because its own hit-test runs inside the
+  covered backpack. **The bank's own slots** are not a type 2 grid at all: they are listed as a
+  component's own options ("Withdraw-1 Coins"), whose entry carries the row's text and no item id.
+  Since step 392 the panel takes the subject of the option the hover text is showing
+  (`MiniMenu.hoveredInterfaceSubject`) and resolves it to an item by name, so a bank slot shows its
+  four lines (`docs/screenshots/bank_item_stats_coins_392.png`,
+  `docs/screenshots/bank_item_stats_bones_392.png`). A shop's stock should use the same path but was
+  not run; treat that as unverified.
 
 * **Fifteen of the Configuration tab's 34 options are hidden because nothing reads them.** Step 283
   audited every option against the code; the ones with no consumer carry `hidden = true` instead of
@@ -527,6 +543,10 @@ display:
   overlay colour (the box background **and the hover tooltip's**, default `70,61,50,156`) are read by
   `InfoBoxOverlay` from `RuneLiteConfig`. The in-game interfaces draw with the game's own font renderer and
   ignore all four, and this build's own panels (item stats, XP tracker) keep their own backgrounds.
+* **Escape closes the window you have open** (step 388): the bank, a shop, a dialog, the options
+  screen - it sends the same close the X button sends - and on a side tab it goes back to the
+  inventory. It does not fire while you are typing in the chat line. Modelled on RuneLite, which
+  closes the current interface on Escape; this client had no Escape handling at all before.
 * **Clicking an infobox dismisses it** (step 290), as in RuneLite: the column claims the left press, the
   box is removed and the rest of the row shifts along. A press anywhere else is not claimed - the client
   handles it as if the hook did not exist - a ground click still walks the character (measured in step 296). `-D9lite.debugMouse=true` prints each press with its canvas
@@ -579,12 +599,14 @@ display:
   title keeps the one-line reason, and the log keeps the host, the port and `error_game_<name>`.
   `--error-popup-test` builds the popup offline and prints its headline and size.
 
-* **Hotkeys are unverified on a real display.** Under the virtual display the
-  toolkit never delivers F11, so the default `Sidebar toggle key` (`Ctrl+F11`) could
-  not be pressed at all; the path was proven with `Ctrl+B` instead
-  (`docs/PROGRESS.md` step 131). A `Keybind` is stored as `keyCode:modifiers`
-  (`122:128` for `Ctrl+F11`), so hand-editing `9lite-config.json` needs that format
-  or the default silently wins.
+* **Hotkeys: `Ctrl+F11` works, `F11` does not.** The owner measured both on 2026-12-08: the default
+  `Sidebar toggle key` hides and shows the sidebar, while `F11` does nothing at all. Under the
+  virtual display neither could be pressed (the toolkit never delivers F11 there), so step 131
+  proved the path with `Ctrl+B` instead; step 304 read `Ctrl+F11` as not visibly working, which the
+  owner's test corrects. **`F11` fullscreen is therefore genuinely unimplemented**, not merely
+  unverified - nothing in the shell asks the window to go fullscreen. A `Keybind` is stored as
+  `keyCode:modifiers` (`122:128` for `Ctrl+F11`), so hand-editing `9lite-config.json` needs that
+  format or the default silently wins.
 
 * **HD on a real GPU was measured on 2026-12-04** (step 303, RTX 4090, driver 620.73.04):
   HD starts from a seeded profile (`Canvas: mode 0 -> 2`), the context reports
@@ -612,7 +634,9 @@ display:
   `TOP_RIGHT` was still crowded by the minimap's health bar and its icon column; step 346 moved the
   readout left of all of it (`docs/screenshots/stats_left_of_minimap_346.png`).
   Switching HD/SD from the in-game menu was not tested.
-* **No plugin discovery.** `LitePluginManager` is still a hardcoded registry of
+* **No plugin discovery, by design.** The owner's call (2026-12-08) is to keep it this way: no
+  plugin directories and no jars dropped into the data folder. `LitePluginManager` is a hardcoded
+  registry of
   the plugins this tree ships; dropping a jar into `~/.9lite` does not load it.
   The overlay layer exists (`plugins/overlay/OverlayLayer`, drawn from
   `LiteHooks.drawOverlays`), so plugins can draw on the game view.

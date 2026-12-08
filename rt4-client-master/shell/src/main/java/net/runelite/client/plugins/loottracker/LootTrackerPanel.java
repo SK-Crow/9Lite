@@ -2,20 +2,27 @@
  * 9Lite loot tracker panel (not RuneLite code).
  *
  * Same shape as RuneLite's LootTrackerPanel: an overall box with the session's
- * value and number of loots, and one box per record listing the items with
- * their quantities and values, newest first. RuneLite shows an item icon and the
- * NPC name per record; this client has no drop source and no item sprite in the
- * shell, so a record is titled with its time and the rows are text.
+ * value, number of loots and number of kills, and one box per record headed by
+ * the NPC the loot came from, each row showing the item's own icon, how many
+ * were taken, its name and its value, newest first.
+ *
+ * <p>The icons are RuneLite's look and RT4's picture: the image is the item's
+ * inventory sprite, drawn by {@link net.runelite.client.item.ItemIcons} on the
+ * client thread and read here. A row whose icon has not been drawn yet is
+ * still listed, just without a picture, so the panel never blocks on the
+ * renderer.</p>
  */
 package net.runelite.client.plugins.loottracker;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.image.BufferedImage;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -23,6 +30,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
+import net.runelite.client.item.ItemIcons;
+import net.runelite.client.item.ItemPrices;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
@@ -36,6 +45,7 @@ public final class LootTrackerPanel extends PluginPanel {
 
 	private final JLabel overallValue = new JLabel();
 	private final JLabel overallCount = new JLabel();
+	private final JLabel overallKills = new JLabel();
 	private final JPanel overallPanel = new JPanel();
 	private final JPanel recordPanel = new JPanel();
 	private final PluginErrorPanel errorPanel = new PluginErrorPanel();
@@ -69,13 +79,15 @@ public final class LootTrackerPanel extends PluginPanel {
 
 		final JPanel overallInfo = new JPanel();
 		overallInfo.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		overallInfo.setLayout(new java.awt.GridLayout(2, 1));
+		overallInfo.setLayout(new java.awt.GridLayout(3, 1));
 		overallInfo.setBorder(new EmptyBorder(0, 10, 0, 0));
 
 		overallValue.setFont(FontManager.getRunescapeSmallFont());
 		overallCount.setFont(FontManager.getRunescapeSmallFont());
+		overallKills.setFont(FontManager.getRunescapeSmallFont());
 		overallInfo.add(overallValue);
 		overallInfo.add(overallCount);
+		overallInfo.add(overallKills);
 
 		// The icon column keeps the text lined up with RuneLite's box, which has
 		// the item sprite there.
@@ -124,6 +136,7 @@ public final class LootTrackerPanel extends PluginPanel {
 
 		overallValue.setText(valueLabel("Value: ", plugin.getTotalValue()));
 		overallCount.setText(valueLabel("Loots: ", plugin.getLootCount()));
+		overallKills.setText(valueLabel("Kills: ", plugin.getKillCount()));
 
 		final int shown = Math.min(records.size(), VISIBLE_RECORDS);
 		recordPanel.removeAll();
@@ -152,7 +165,9 @@ public final class LootTrackerPanel extends PluginPanel {
 		final JPanel header = new JPanel(new BorderLayout());
 		header.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 
-		final JLabel title = new JLabel("Loot " + TIME.format(new Date(record.getTimeMillis())));
+		// RuneLite titles a record with the NPC it came from; the time moves to
+		// the line under it, and a pickup with no kill behind it keeps "Loot".
+		final JLabel title = new JLabel(record.getSource() == null ? "Loot" : record.getSource());
 		title.setFont(FontManager.getRunescapeSmallFont());
 		title.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
 
@@ -164,22 +179,46 @@ public final class LootTrackerPanel extends PluginPanel {
 		header.add(value, BorderLayout.EAST);
 		box.add(header);
 
+		final JLabel time = new JLabel(TIME.format(new Date(record.getTimeMillis())));
+		time.setFont(FontManager.getRunescapeSmallFont());
+		time.setForeground(ColorScheme.MEDIUM_GRAY_COLOR);
+		time.setBorder(new EmptyBorder(0, 0, 2, 0));
+		box.add(time);
+
 		for (Map.Entry<Integer, Integer> entry : record.getItems().entrySet()) {
-			final String name = LootTrackerPlugin.itemName(entry.getKey());
-			final int itemValue = net.runelite.client.item.ItemPrices.value(entry.getKey())
-				* entry.getValue();
-			// Plain text rather than HTML: an HTML label's preferred width is
-			// measured before the panel width is known and used to clip the row.
-			final JLabel row = new JLabel(entry.getValue() + " x "
-				+ (name == null ? "item " + entry.getKey() : name)
-				+ " (" + String.format("%,d", itemValue) + " gp)");
-			row.setFont(FontManager.getRunescapeSmallFont());
-			row.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-			row.setBorder(new EmptyBorder(1, 0, 0, 0));
-			box.add(row);
+			box.add(itemRow(entry.getKey(), entry.getValue()));
 		}
 		box.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.getPreferredSize().height));
 		return box;
+	}
+
+	/**
+	 * One item of a record: its inventory sprite, then "3 x Coins (6 gp)". The
+	 * picture is RuneLite's row layout; the sprite is the same one the game draws
+	 * in the backpack, so the panel needs no icon sheet of its own.
+	 */
+	private static JPanel itemRow(int itemId, int quantity) {
+		final JPanel row = new JPanel(new BorderLayout());
+		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+
+		final BufferedImage icon = ItemIcons.get(itemId);
+		if (icon != null) {
+			final JLabel iconLabel = new JLabel(new ImageIcon(icon));
+			iconLabel.setBorder(new EmptyBorder(0, 0, 0, 4));
+			row.add(iconLabel, BorderLayout.WEST);
+		}
+
+		final String name = LootTrackerPlugin.itemName(itemId);
+		final int itemValue = ItemPrices.value(itemId) * quantity;
+		// Plain text rather than HTML: an HTML label's preferred width is
+		// measured before the panel width is known and used to clip the row.
+		final JLabel text = new JLabel(quantity + " x "
+			+ (name == null ? "item " + itemId : name)
+			+ " (" + String.format("%,d", itemValue) + " gp)");
+		text.setFont(FontManager.getRunescapeSmallFont());
+		text.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		row.add(text, BorderLayout.CENTER);
+		return row;
 	}
 
 	private static String valueLabel(String prefix, int value) {

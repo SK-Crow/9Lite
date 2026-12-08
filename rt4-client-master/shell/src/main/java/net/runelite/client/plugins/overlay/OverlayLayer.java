@@ -239,6 +239,36 @@ public final class OverlayLayer {
 	}
 
 	/**
+	 * Paints the frame's last pass, after the client has drawn its interfaces: a
+	 * painter that has to sit above every widget draws there, over the whole
+	 * canvas rather than only the game view. Painters are asked in the same order
+	 * as in the scene pass, so a plugin that draws in both keeps its place.
+	 */
+	public void paintTop() {
+		if (painters.isEmpty()) {
+			return;
+		}
+		final List<OverlayPainter> ordered = new ArrayList<>(painters);
+		ordered.sort(Comparator.comparingInt(OverlayPainter::paintOrder));
+		for (OverlayPainter painter : ordered) {
+			if (failed.contains(painter)) {
+				continue;
+			}
+			// No game-view clip: the side panel is where a tooltip that follows the
+			// pointer ends up. Every painter starts from the same full canvas.
+			graphics.resetClip();
+			try {
+				painter.paintTop(graphics);
+			} catch (RuntimeException ex) {
+				failed.add(painter);
+				System.err.println("Overlay " + painter.getClass().getSimpleName() + " stopped drawing: " + ex);
+				ex.printStackTrace();
+			}
+		}
+		graphics.resetClip();
+	}
+
+	/**
 	 * Lets every registered plugin add its scene models, before the client draws
 	 * the scene. Runs before {@link #paint()}; a painter that throws is dropped,
 	 * so one broken plugin cannot stop the frame.

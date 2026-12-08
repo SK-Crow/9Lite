@@ -3421,9 +3421,61 @@ public class SceneGraph {
 		if (tiles[level][x][y] == null) {
 			tiles[level][x][y] = new Tile(level, x, y);
 		}
+		final ObjStackEntity previousStack = tiles[level][x][y].objStack;
 		tiles[level][x][y].objStack = entity;
 		if (primary instanceof ObjStack) {
 			LiteHooks.itemSpawned(level, x, y, ((ObjStack) primary).type, ((ObjStack) primary).amount);
+		}
+		// 9Lite: a tile's stack is replaced whole, so an item taken off a tile that
+		// still holds something else (a bone from a tile that also had fishing
+		// bait, say) used to leave no trace - removeObjStack only runs when the
+		// tile empties. Every ground consumer that follows items leaving the
+		// floor (the loot tracker, the ground items list) needs the removal, so
+		// the old stack is compared with the new one and the difference is
+		// reported as despawned.
+		if (previousStack != null) {
+			reportStackRemovals(level, x, y, previousStack, entity);
+		}
+	}
+
+	/** The amount of {@code type} in one of the three slots of a ground stack, or 0. */
+	private static int stackAmount(ObjStackEntity stack, int type) {
+		if (stack == null) {
+			return 0;
+		}
+		int amount = 0;
+		if (stack.primary instanceof ObjStack && ((ObjStack) stack.primary).type == type) {
+			amount += ((ObjStack) stack.primary).amount;
+		}
+		if (stack.secondary instanceof ObjStack && ((ObjStack) stack.secondary).type == type) {
+			amount += ((ObjStack) stack.secondary).amount;
+		}
+		if (stack.tertiary instanceof ObjStack && ((ObjStack) stack.tertiary).type == type) {
+			amount += ((ObjStack) stack.tertiary).amount;
+		}
+		return amount;
+	}
+
+	/** Reports each item type whose amount fell between two versions of a tile's stack. */
+	private static void reportStackRemovals(int level, int x, int y, ObjStackEntity before, ObjStackEntity after) {
+		final int[] types = new int[]{-1, -1, -1};
+		int count = 0;
+		if (before.primary instanceof ObjStack) {
+			types[count++] = ((ObjStack) before.primary).type;
+		}
+		if (before.secondary instanceof ObjStack && count < types.length) {
+			types[count++] = ((ObjStack) before.secondary).type;
+		}
+		if (before.tertiary instanceof ObjStack && count < types.length) {
+			types[count++] = ((ObjStack) before.tertiary).type;
+		}
+		for (int i = 0; i < count; i++) {
+			final int type = types[i];
+			final int was = stackAmount(before, type);
+			final int now = stackAmount(after, type);
+			if (was > now) {
+				LiteHooks.itemDespawned(level, x, y, type, was - now);
+			}
 		}
 	}
 

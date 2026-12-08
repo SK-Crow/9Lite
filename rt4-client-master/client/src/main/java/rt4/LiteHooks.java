@@ -141,10 +141,6 @@ public final class LiteHooks {
 		}
 
 		/**
-		 * Called once per frame, after the interfaces have been drawn and before
-		 * the frame is presented: the shell's plugin overlays draw here.
-		 */
-		/**
 		 * A game tab was selected from the side panel's buttons. The index is the tab
 		 * strip's own order ({@code InterfaceList.TAB_PANES}), which the shell saves so
 		 * the next launch can open the same tab.
@@ -152,7 +148,22 @@ public final class LiteHooks {
 		default void tabSelected(int index) {
 		}
 
+		/**
+		 * Called during the scene, after the world is drawn and before the rest of the
+		 * interface: the shell's plugin overlays draw here on top of the world and
+		 * under every widget, as RuneLite's ABOVE_SCENE overlays do.
+		 */
 		default void drawOverlays() {
+		}
+
+		/**
+		 * Called once per frame, after the interfaces and the mini menu have been
+		 * painted and before the frame is presented: the shell's overlays that have
+		 * to sit above every widget draw here - a tooltip that follows the pointer
+		 * into the side panel cannot be drawn during the scene, because the panel is
+		 * painted afterwards and would cover it.
+		 */
+		default void drawTopOverlays() {
 		}
 
 		/**
@@ -400,6 +411,14 @@ public final class LiteHooks {
 		Listener current = listener;
 		if (current != null) {
 			current.drawOverlays();
+		}
+	}
+
+	/** The frame's last drawing pass, after the interfaces have been painted. */
+	public static void drawTopOverlays() {
+		Listener current = listener;
+		if (current != null) {
+			current.drawTopOverlays();
 		}
 	}
 

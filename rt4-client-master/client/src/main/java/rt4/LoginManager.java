@@ -876,6 +876,7 @@ public class LoginManager {
 		Cs1ScriptRunner.isMenuOpen = false;
 		Protocol.length = 0;
 		mapFlagX = 0;
+		WalkFlag.reset();
 		MiniMenu.size = 0;
 		Protocol.opcode2 = -1;
 		MiniMap.state = 0;
@@ -1742,7 +1743,7 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!tb", name = "h", descriptor = "(I)I")
 	public static int getActiveCursorId() {
-		return Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && MiniMenu.size > 2 ? MiniMenu.cursors[MiniMenu.size - 2] : MiniMenu.cursors[MiniMenu.size - 1];
+		return Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && MiniMenu.size > 2 ? MiniMenu.cursors[MiniMenu.shiftClickIndex()] : MiniMenu.cursors[MiniMenu.size - 1];
 	}
 
 	@OriginalMember(owner = "client!gn", name = "a", descriptor = "(ZI)V")

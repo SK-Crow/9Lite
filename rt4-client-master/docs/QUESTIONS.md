@@ -321,3 +321,27 @@ the server content for `---` finds Cook's Assistant, Elemental Workshop I and II
 page. A completed row shows no steps at all, so no tracked quest can produce one: a struck line in a row
 would be unreachable code. The block keeps the feature, because it is shown for whichever sheet the
 player opened, tracked or not.
+
+## 15. (answered) Where should the raw chicken picture on the cook dialog sit, and how bad is it in HD?
+
+Step 386 measured the raw shrimps picture as complete and the raw chicken picture as cut flat across the top (neck
+and both leg stubs end together at y = 523) in SD, where the dialog preview is drawn by the software model renderer.
+The bag icon of the same chicken is intact, so the model is fine and only the dialog preview cuts it. The owner saw
+the chicken look "off" in HD, which cannot be run here (JOGL segfaults headless, reproducible), so whether HD cuts it
+the same way, cuts it more, or shows something else is unknown.
+
+What would settle it: a screenshot of the cook dialog with raw chicken in HD, and whether the cut is at the same
+height as `screenshots/cookall_dialog_raw_chicken_sd_top.png`. If HD is worse, the difference is in
+`GlRenderer.setupModelPreview` (preview scale and near plane) rather than in the model; if it is the same, the fix
+belongs in the shared preview placement and would change both modes.
+
+**Resolved (step 387): it was drawn too high, and it is now centred.** Widened instrumentation showed the picture is a
+type 6 model component with `objId == -1` (`modelType` 4, item 2138), so the `-model.getMinY() / 2` offset that
+`Inv.renderObjectSprite` gives the inventory icon was never applied to it. `Cs1ScriptRunner` now computes that offset
+for `if3 == false` previews and passes it to the camera, the same way the `if3` branch already did. Measured in SD: the
+raw chicken picture moved from rows 523..552 to 537..567 with both leg tips whole, and the raw shrimps moved 1 px and
+stayed complete (`screenshots/cookdialog_raw_chicken_fixed_sd*.png`). HD is still unverified: JOGL segfaults headless
+and the HD preview branch was not touched, so the owner still has to look at it there.
+
+**Owner's answer (2026-12-08): deferred.** The remaining five defaults stay as they are; the item is struck from the
+working list until the owner decides what should start on. Nothing changed in the code.

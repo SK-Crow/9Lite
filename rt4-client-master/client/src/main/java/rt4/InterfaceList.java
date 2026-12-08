@@ -516,6 +516,46 @@ public class InterfaceList {
 	}
 
 	/**
+	 * 9Lite: which frame has its tab strip on screen, or -1. The inventory tab is what
+	 * says so: 2009scape opens every tab at login, and the login screen's 548 has none.
+	 */
+	static int tabFrameOwner() {
+		if (components == null) {
+			return -1;
+		}
+		if (tabSlotForPane(746, 149) >= 0) {
+			return 746;
+		}
+		if (tabSlotForPane(548, 149) >= 0) {
+			return 548;
+		}
+		return -1;
+	}
+
+	/** 9Lite: whether a tab strip is on screen at all ({@link EscapeClose}). */
+	public static boolean inventoryTabOpen() {
+		return tabFrameOwner() >= 0;
+	}
+
+	/** 9Lite: the slot the inventory tab occupies, or -1. */
+	public static int inventoryTabSlot() {
+		final int owner = tabFrameOwner();
+		return owner < 0 ? -1 : tabSlotForPane(owner, TAB_PANES[DEFAULT_TAB]);
+	}
+
+	/**
+	 * 9Lite: shows the inventory tab again, the way a click on its button does. Used by
+	 * {@link EscapeClose}; no tab button's script runs afterwards, so nothing undoes it.
+	 */
+	public static boolean showInventoryTab() {
+		final int owner = tabFrameOwner();
+		if (owner < 0 || components[owner] == null) {
+			return false;
+		}
+		return showTabForIndex(owner, components[owner], DEFAULT_TAB);
+	}
+
+	/**
 	 * Handles a click on one of the frame's tab buttons by showing that tab's slot. The server
 	 * opens every tab into its own slot at login and never answers a tab click, so switching
 	 * between them is the client's job.

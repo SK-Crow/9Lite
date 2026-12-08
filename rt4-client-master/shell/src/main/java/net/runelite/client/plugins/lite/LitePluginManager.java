@@ -95,10 +95,12 @@ public final class LitePluginManager {
 
 		net.runelite.client.plugins.loottracker.LootTrackerPlugin lootTrackerPlugin =
 			new net.runelite.client.plugins.loottracker.LootTrackerPlugin(configManager);
-		// A settings change re-runs its start-up, which re-reads the ignored list;
-		// the session's records are kept.
+		// A settings change only re-reads the ignored list. Saving a record writes
+		// to this plugin's own config group, so running its start-up here would
+		// clear the backpack baseline and the kill credit in the middle of a
+		// fight, and print the "restored" line again on every pickup.
 		add(lootTrackerPlugin, lootTrackerPlugin::startUp, lootTrackerPlugin::shutDown,
-			lootTrackerPlugin::startUp, net.runelite.client.plugins.loottracker.LootTrackerConfig.class,
+			lootTrackerPlugin::reloadSettings, net.runelite.client.plugins.loottracker.LootTrackerConfig.class,
 			lootTrackerPlugin.getPanel());
 
 		net.runelite.client.plugins.tileindicators.TileIndicatorsPlugin tileIndicatorsPlugin =
