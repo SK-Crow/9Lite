@@ -711,6 +711,8 @@ public final class client extends GameShell {
 		LoginManager.mapFlagX = 0;
 		MiniMap.compassAngleOffset = (int) (Math.random() * 120.0D) - 60;
 		Chat.size = 0;
+		// 9Lite: a new session starts with no server debug dump half-dropped.
+		ServerDebugChat.reset();
 		Camera.yawDrift = (int) (Math.random() * 80.0D) - 40;
 		NpcList.size = 0;
 		for (i = 0; i < 2048; i++) {
@@ -1800,7 +1802,12 @@ public final class client extends GameShell {
 		}
 		if (mouseWheel != null) {
 			@Pc(75) int wheelRotation = mouseWheel.getRotation();
-			MouseWheel.wheelRotation = wheelRotation;
+			// 9Lite: add to whatever is still pending rather than replacing it -
+			// see MouseWheel.addRotation for why a replacing read lost notches.
+			MouseWheel.addRotation(wheelRotation);
+			if (wheelRotation != 0 && Boolean.getBoolean("9lite.debugWheel")) {
+				System.out.println("Wheel: read " + wheelRotation + " pending=" + MouseWheel.wheelRotation);
+			}
 		}
 		if (gameState == 0) {
 			this.mainLoad();

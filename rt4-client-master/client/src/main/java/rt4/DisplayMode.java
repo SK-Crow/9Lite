@@ -244,9 +244,12 @@ public final class DisplayMode {
 		/**
 		 * newMode 0 is no mode, so this would be a reset of the canvas and glrenderer
 		 */
-		if (newMode == 0 && currentMode > 0) {
+		if (newMode == 0 && currentMode > 0 && !resizableSD) {
 			// 9Lite: the mode is stored along with the mode that is applied, in both
 			// directions - see the matching write in the HD start below.
+			// Not while resizable SD is on: `resizableSD` makes getWindowMode() report 2,
+			// so an ordinary SD canvas reset (every window resize) looked like an HD -> SD
+			// switch and stored 0, throwing away a saved HD mode (step 324).
 			if (Preferences.windowMode != 0) {
 				Preferences.windowMode = 0;
 				Preferences.write(GameShell.signLink);

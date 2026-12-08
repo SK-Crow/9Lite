@@ -775,3 +775,27 @@ The plugin itself
 item images it recolours, which this client does not have, so the tag is drawn as an
 outline, a fill and an underline inside the slot rectangle the client's own
 inventory hit-test uses.
+
+## Door Kicker plugin
+
+`shell/src/main/java/net/runelite/client/plugins/doorkicker/DoorKickerPlugin.java`
+is Enriath's Door Kicker plugin-hub plugin (Copyright (c) 2020-2022, Enriath
+<ikada@protonmail.ch>, BSD-2-Clause), ported with its copyright header intact.
+The original is not in `../runelite-master`: it lives in the plugin-hub entry's
+repository, `https://github.com/Enriath/external-plugins` at commit
+`9d078ca73f670d14b23bbb776ffd75075bec69f3`, path
+`src/main/java/io/hydrox/doorkicker/DoorKickerPlugin.java`, which is what the
+plugin-hub's `plugins/door-kicker` file names.
+
+What was kept: the whole behaviour. It watches for an **Open** click whose target
+ends in `Door`, keeps the door's scene position, and on the next tick plays the
+kick on the local player once the player is within one tile (`Animation 423`, the
+unarmed kick, which this cache shares with OSRS - the server's
+`WeaponInterface.DEFAULT_ANIMS` has 422 punch, 423 kick, 424 block).
+
+What changed for 2009Lite: the animation is set on `rt4.PlayerList.self` by
+resetting the sequence fields `rt4.Player.animate` resets (the injected
+`net.runelite.api.Player` of the original does not exist here), bypassing its
+priority check exactly as the original's setter does; and the click's plane is
+remembered and compared, because RT4's scene coordinates repeat on every level.
+There are no settings and no drawing in either version.

@@ -37,6 +37,9 @@ public final class JavaMouseWheel extends MouseWheel implements MouseWheelListen
 	public final synchronized void mouseWheelMoved(@OriginalArg(0) MouseWheelEvent event) {
 		this.previousRotation = this.currentRotation;
 		this.currentRotation += event.getWheelRotation();
+		if (Boolean.getBoolean("9lite.debugWheel")) {
+			System.out.println("Wheel: event " + event.getWheelRotation() + " pending=" + this.currentRotation);
+		}
 	}
 
 	@OriginalMember(owner = "client!o", name = "a", descriptor = "(Ljava/awt/Component;I)V")

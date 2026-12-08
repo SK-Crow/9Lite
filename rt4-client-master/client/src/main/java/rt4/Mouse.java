@@ -56,6 +56,11 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	private int dragButton = 0;
 	private int dragX = 0;
 	private int dragY = 0;
+	// 9Lite: the button of a press an overlay claimed (0 when none is held). The
+	// drag and release that follow belong to that overlay, not to the camera or
+	// the walk, so they are reported through the hooks and the press is never
+	// turned into a click.
+	private int overlayButton = 0;
 
 	@OriginalMember(owner = "client!sc", name = "a", descriptor = "(ILjava/awt/Component;)V")
 	public static void stop(@OriginalArg(1) Component component) {
@@ -125,6 +130,9 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	@Override
 	public final synchronized void focusLost(@OriginalArg(0) FocusEvent event) {
 		dragButton = 0;
+		// A press an overlay claimed dies with the focus, or its drag would stay
+		// armed and eat the next press from somewhere else.
+		overlayButton = 0;
 		if (instance != null) {
 			pendingPressedButton = 0;
 		}
@@ -135,6 +143,20 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	public final synchronized void mouseDragged(@OriginalArg(0) MouseEvent event) {
 		int x = event.getX();
 		int y = event.getY();
+
+		// 9Lite: a drag that started on a press an overlay claimed (the infobox
+		// column, when a box is being moved) is the overlay's, not the camera's.
+		if (overlayButton != 0) {
+			if (LiteHooks.mouseDragged(x, y, overlayButton)) {
+				if (instance != null) {
+					idleLoops = 0;
+					currentMouseX = x;
+					currentMouseY = y;
+				}
+				return;
+			}
+			overlayButton = 0;
+		}
 
 		// Drag events report NOBUTTON on some platforms, so the button that
 		// started the drag decides, not the event's own button.
@@ -160,6 +182,10 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	@OriginalMember(owner = "client!ug", name = "mouseReleased", descriptor = "(Ljava/awt/event/MouseEvent;)V")
 	@Override
 	public final synchronized void mouseReleased(@OriginalArg(0) MouseEvent event) {
+		if (overlayButton != 0) {
+			LiteHooks.mouseReleased(event.getX(), event.getY(), overlayButton);
+			overlayButton = 0;
+		}
 		if (event.getButton() == dragButton) {
 			dragButton = 0;
 		}
@@ -229,12 +255,22 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 			// through, so isLeftMouseButton() is false for a real left click; the
 			// button is in the modifiers, exactly as the code below reads it.
 			final boolean left = (event.getModifiersEx() & MouseEvent.BUTTON3_DOWN_MASK) == 0;
-			final boolean claimed = left && LiteHooks.mousePressed(event.getX(), event.getY(), 1);
+			// 9Lite: the compass is a control, not map surface. A single left click on
+			// it points the camera north; the Camera plugin answers through the hook,
+			// and a shell with no answer leaves the press alone.
+			if (left && MiniMap.isOverCompass(event.getX(), event.getY()) && LiteHooks.compassClicked()) {
+				return;
+			}
+			// Both buttons are offered: an overlay that draws its own right-click
+			// menu claims the right press and draws the menu itself (the client has
+			// no way for a plugin to add entries to its own menu yet).
+			final boolean claimed = LiteHooks.mousePressed(event.getX(), event.getY(), left ? 1 : 3);
 			if (Boolean.getBoolean("9lite.debugMouse")) {
 				System.out.println("debugMouse: press " + event.getX() + "," + event.getY()
 					+ " left=" + left + " claimed=" + claimed);
 			}
 			if (claimed) {
+				overlayButton = left ? 1 : 3;
 				return;
 			}
 			idleLoops = 0;

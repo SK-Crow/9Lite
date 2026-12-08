@@ -41,6 +41,16 @@ public final class InventoryBounds {
 	public static final int INVENTORY_COMPONENT_ID = INVENTORY_INTERFACE << 16 | INVENTORY_COMPONENT;
 	/** A slot is 32x32 in this client (see the loop above). */
 	public static final int SLOT_SIZE = 32;
+	/**
+	 * How old a layout stamp may be and still be drawn against, in client cycles
+	 * (600 ms). The interface pass does not run on every cycle - it redraws a
+	 * cached raster - so a stamp is routinely one or two cycles old while the
+	 * backpack is on screen; step 354 (and the item stats panel blinking again
+	 * after step 269) measured `age 2` on single cycles, one frame apart. A stamp
+	 * that keeps falling behind for longer than this means the component is not
+	 * being drawn, and {@code InterfaceList.isHidden} covers the closed tab.
+	 */
+	private static final int MAX_STALE_CYCLES = 30;
 	/** Only the first twenty slots can carry per-slot pixel offsets. */
 	private static final int OFFSET_SLOTS = 20;
 
@@ -153,16 +163,22 @@ public final class InventoryBounds {
 	 * carries the previous cycle's stamp when a painter asks for it. An exact
 	 * {@code rectangleLoop == client.loop} test therefore flickered: true on cycles
 	 * where that component happened to be visited before the game view, false on the
-	 * others, which made the item tooltip and the inventory tags blink. One cycle of
-	 * slack is what being painted mid-pass actually costs; a closed interface is not
-	 * laid out at all any more, so its stamp falls behind and it still reads stale.
+	 * others, which made the item tooltip and the inventory tags blink.
+	 *
+	 * <p>One cycle of slack was not enough: the interface pass redraws a cached
+	 * raster, so it is skipped on some cycles and the stamp reaches two cycles of
+	 * age while the backpack is plainly on screen - measured after step 269, the
+	 * item stats panel vanished on single frames with `age 2` every twenty cycles or
+	 * so. The stamp is now allowed {@link #MAX_STALE_CYCLES} of age, and "on screen"
+	 * is decided by {@code liteDrawValid} and {@code InterfaceList.isHidden} instead:
+	 * a component that was never laid out, or whose tab is closed, still fails.
 	 */
 	public static boolean laidOutThisFrame(Component component) {
-		if (component == null) {
+		if (component == null || !component.liteDrawValid || InterfaceList.isHidden(component)) {
 			return false;
 		}
 		final int age = client.loop - component.rectangleLoop;
-		return age >= 0 && age <= 1;
+		return age >= 0 && age <= MAX_STALE_CYCLES;
 	}
 
 	public static Rectangle absoluteSlotBounds(Component component, int interfaceId, int slot) {

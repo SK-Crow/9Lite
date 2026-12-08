@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Run a command against a headless display whose OpenGL is the real GPU.
+#
+# tools/vx is the normal headless display and it is software-only on purpose:
+# Xvfb renders with llvmpipe. That is fine for SD, and it is why HD could not be
+# tested for a long time - the client's JOGL GLX path crashed on llvmpipe before
+# it drew a frame. This wrapper is the other display: a private weston
+# compositor with the GL renderer on the host GPU, and a rootful Xwayland on top
+# of it, so the client gets a real GLX context on real hardware while nothing
+# appears on the user's desktop and no audio can reach their speakers.
+#
+# Nothing here takes the GPU away from the desktop session: weston's headless
+# backend and VirtualGL-style offscreen rendering are not needed because EGL on
+# the NVIDIA driver works without DRM master. The user's session keeps its own
+# master, output and cursor; this rig only uses the render node.
+#
+# Usage:
+#   tools/vx-gpu glxinfo -B
+#   tools/vx-gpu /path/to/client ... --smoke-test 600000
+#   tools/vx-gpu shot /tmp/hd.png          # screenshot of the whole X screen
+#
+# The capture is stored by weston rotated 180 degrees and mirrored, so the shot
+# subcommand corrects it; do the same by hand for weston-screenshooter output.
+set -euo pipefail
+
+CONTAINER=9lite-hd
+DISPLAY_NUM=:98
+SCREEN=1280x800
+RUNTIME_DIR=/tmp/9lite-hd-run
+SOCKET=wayland-hd
+
+if ! podman container exists "$CONTAINER"; then
+	cat >&2 <<'MSG'
+tools/vx-gpu: container '9lite-hd' is missing. Create it once with:
+
+  podman run -d --name 9lite-hd \
+    --security-opt label=disable --group-add keep-groups \
+    --device nvidia.com/gpu=all --net=host \
+    -v "$HOME":"$HOME" -v /tmp:/tmp \
+    -e XDG_RUNTIME_DIR=/tmp/9lite-hd-run \
+    registry.fedoraproject.org/fedora:latest sleep infinity
+
+  podman exec 9lite-hd dnf install -y weston xorg-x11-server-Xwayland \
+    glx-utils xdotool ImageMagick xwd procps-ng
+
+--security-opt label=disable and --group-add keep-groups are both required on
+SELinux hosts: without them the injected NVIDIA devices fail with
+"Failed to initialize NVML: Insufficient Permissions".
+MSG
+	exit 1
+fi
+
+if [ "$(podman inspect -f '{{.State.Running}}' "$CONTAINER")" != "true" ]; then
+	podman start "$CONTAINER" >/dev/null 2>&1
+fi
+
+podman exec "$CONTAINER" mkdir -p "$RUNTIME_DIR"
+podman exec "$CONTAINER" chmod 700 "$RUNTIME_DIR"
+
+# One compositor per rig, kept alive between calls.
+if ! podman exec "$CONTAINER" pgrep -x weston >/dev/null 2>&1; then
+	podman exec -d "$CONTAINER" env XDG_RUNTIME_DIR="$RUNTIME_DIR" weston \
+		--backend=headless-backend.so --renderer=gl --shell=kiosk-shell.so \
+		--width="${SCREEN%x*}" --height="${SCREEN#*x}" --socket="$SOCKET" \
+		--idle-time=0 --debug --log=/tmp/weston-gpu.log
+	for _ in $(seq 1 100); do
+		podman exec "$CONTAINER" test -S "$RUNTIME_DIR/$SOCKET" && break
+		sleep 0.1
+	done
+fi
+
+display_answers() {
+	podman exec "$CONTAINER" env DISPLAY="$DISPLAY_NUM" xdotool getdisplaygeometry >/dev/null 2>&1
+}
+
+start_xwayland() {
+	podman exec -d "$CONTAINER" env XDG_RUNTIME_DIR="$RUNTIME_DIR" \
+		WAYLAND_DISPLAY="$SOCKET" Xwayland "$DISPLAY_NUM" -geometry "$SCREEN"
+	for _ in $(seq 1 100); do
+		display_answers && return 0
+		sleep 0.1
+	done
+	return 1
+}
+
+# Rootful Xwayland: the whole X screen is one surface, so the compositor shows
+# it and a screenshot of the output contains the client. Rootless Xwayland
+# windows are mapped, report their geometry, and then never appear in the
+# composited output under weston - that cost an hour once, do not go back.
+if ! podman exec "$CONTAINER" pgrep -x Xwayland >/dev/null 2>&1; then
+	# A stopped container leaves Xwayland's socket and lock file behind, and
+	# Xwayland then refuses to start ("Server is already active for display 98")
+	# while the stale socket makes any socket-based check pass instantly. Clear
+	# both, and if weston was a moment from listening, try once more.
+	podman exec "$CONTAINER" rm -f "/tmp/.X11-unix/X${DISPLAY_NUM#:}" "/tmp/.X${DISPLAY_NUM#:}-lock"
+	if ! start_xwayland; then
+		podman exec "$CONTAINER" pkill -x Xwayland >/dev/null 2>&1 || true
+		sleep 0.3
+		podman exec "$CONTAINER" rm -f "/tmp/.X11-unix/X${DISPLAY_NUM#:}" "/tmp/.X${DISPLAY_NUM#:}-lock"
+		start_xwayland || echo "tools/vx-gpu: $DISPLAY_NUM never answered" >&2
+	fi
+fi
+
+# A client started before the display answers dies with "Can't connect to X11
+# window server using ':98'", so this checks the display, not the socket.
+for _ in $(seq 1 100); do
+	display_answers && break
+	sleep 0.1
+done
+
+if [ "${1:-}" = "shot" ]; then
+	out=${2:?usage: tools/vx-gpu shot <out.png>}
+	mkdir -p "$(dirname "$out")"
+	out_abs=$(readlink -f "$(dirname "$out")")/$(basename "$out")
+	# weston-screenshooter writes into the current directory, not /tmp: run it
+	# from /tmp and look in both places, or a session that starts in the
+	# container's root (recreated container, different podman cwd) has its
+	# captures land in / and the wrapper reports a missing file instead.
+	podman exec "$CONTAINER" sh -c "
+		cd /tmp
+		XDG_RUNTIME_DIR=$RUNTIME_DIR WAYLAND_DISPLAY=$SOCKET weston-screenshooter >/dev/null 2>&1
+		sleep 2
+		src=\$(ls -t /tmp/wayland-screenshot-*.png /wayland-screenshot-*.png 2>/dev/null | head -1)
+		if [ -z \"\$src\" ]; then echo 'tools/vx-gpu: no screenshot was written' >&2; exit 1; fi
+		magick \"\$src\" -rotate 180 -flop '$out_abs'
+		echo \"\$src -> $out_abs\""
+	exit 0
+fi
+
+# Audio stays on the null device for the same reason as tools/vx: a test run
+# must never reach the user's real speakers or headset.
+exec podman exec -w "$PWD" "$CONTAINER" \
+	env -u WAYLAND_DISPLAY DISPLAY="$DISPLAY_NUM" \
+	ALSA_CONFIG_PATH="$PWD/tools/headless-alsa.conf" \
+	PULSE_SERVER="unix:/tmp/9lite-headless-no-sound" ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+	"$@"

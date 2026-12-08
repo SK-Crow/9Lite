@@ -3,6 +3,7 @@ package net.runelite.client.plugins.lite;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import rt4.Camera;
 import rt4.GlobalConfig;
 
 @PluginDescriptor(
@@ -10,7 +11,7 @@ import rt4.GlobalConfig;
 	description = "Expands zoom limit, provides vertical camera, and remaps mouse input keys",
 	configName = "camera"
 )
-public final class CameraPlugin extends Plugin {
+public final class CameraPlugin extends Plugin implements LiteCompassLook.Handler {
 	private final ConfigManager configManager;
 
 	public CameraPlugin(ConfigManager configManager) {
@@ -37,9 +38,30 @@ public final class CameraPlugin extends Plugin {
 		GlobalConfig.CAMERA_ZOOM_SMOOTHING = Math.min(100, Math.max(1, config.zoomSmoothingPercent())) / 100.0d;
 		GlobalConfig.CAMERA_MIN_PITCH = Math.min(512, Math.max(64, config.minPitch()));
 		GlobalConfig.CAMERA_MAX_PITCH = Math.min(512, Math.max(GlobalConfig.CAMERA_MIN_PITCH, config.maxPitch()));
+		LiteCompassLook.set(this);
 	}
 
 	@Override
 	public void shutDown() {
+		LiteCompassLook.clear(this);
+	}
+
+	/**
+	 * A single left click on the minimap's compass: the camera turns to face north,
+	 * as it does when the compass is clicked in RuneLite.
+	 *
+	 * Yaw 0 is north here. The scene is drawn at `yawDrift + yawTarget`
+	 * (ScriptRunner.render), the minimap at `compassAngleOffset + yawTarget`, so
+	 * zeroing the target is what turns the view; the drift is the client's own idle
+	 * sway, up to 40 units either way, and zeroing it too is what makes the view
+	 * actually north instead of nearly north. The compass sprite is drawn at
+	 * `yawTarget` alone, so the needle points straight up with it.
+	 */
+	@Override
+	public boolean lookNorth() {
+		Camera.yawTarget = 0.0d;
+		Camera.yawDrift = 0;
+		Camera.clampCameraAngle();
+		return true;
 	}
 }

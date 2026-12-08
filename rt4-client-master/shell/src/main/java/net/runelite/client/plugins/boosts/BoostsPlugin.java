@@ -293,10 +293,9 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		// 9Lite: the game font's y is the BOTTOM of the line box
-		// (Font.render: baseY = y - lineHeight), so the first line starts one
-		// line height down or the whole block bleeds out of the top of the panel.
-		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
+		// The game font's y is the bottom of the line, not its top, or the whole block
+		// bleeds out of the top of the panel.
+		int lineY = graphics.lineBottom(y + PANEL_PADDING);
 		for (int i = 0; i < lines.size(); i++) {
 			final String[] line = lines.get(i);
 			final Color colour = colours.get(i);

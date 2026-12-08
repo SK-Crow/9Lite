@@ -15,8 +15,22 @@
  *
  * Only the top row is touched, and only when it is not already the wanted
  * option, so the menu is not rearranged further than the swap needs.
- */
-package net.runelite.client.plugins.menuentryswapper;
+ *
+ * 9Lite also promotes the "all" row of a production menu (steps 350 and 357).
+ * The smithing interface stacks four invisible buttons on every item and the
+ * client names them "Make 1 Sword", "Make 5 Swords", "Make X Swords" and "Make
+ * All Swords"; the top row is "Make 1", so a left click on a sword spent one
+ * bar. Every skill spells that row its own way, from the game's own label table
+ * (cache script 1111): "Cook All" for cooking, "Roast All", "Bake All", "Cut
+ * All", "Heat All", "Fletch"-style "Make All", and the rest listed in the verb
+ * set below. Any of them is a wanted option while the panel's **Make All**
+ * checkbox is ticked, which is the same interface-option path Deposit-All uses -
+ * the row is run from the click path and the menu keeps the game's own order.
+ *
+ * The bank's items offer "Withdraw-1 / 5 / 10 / All / X" the same way, and the
+ * left click runs "Withdraw-1"; the **Withdraw All** checkbox (step 351) makes
+ * it "Withdraw-All" on the same path, so the menu is untouched.
+ */package net.runelite.client.plugins.menuentryswapper;
 
 import java.util.List;
 import net.runelite.api.events.PostMenuSort;
@@ -47,13 +61,85 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 
 	@Override
 	public void shutDown() {
+		wantedOptions = java.util.Collections.emptyList();
+		makeAllWanted = false;
+		withdrawAllWanted = false;
+	}
+
+	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugClick");
+	private static String lastDebug = "";
+
+	/** The options the last sort wanted, for the client's left-click path. */
+	private static volatile List<String> wantedOptions = java.util.Collections.emptyList();
+
+	/** Whether the next "Make All" production row is a wanted option. */
+	private static volatile boolean makeAllWanted;
+
+	/** Whether the next "Withdraw All" bank row is a wanted option. */
+	private static volatile boolean withdrawAllWanted;
+
+	/**
+	 * The menu row a plain left click should run, or -1 for the top row.
+	 *
+	 * <p>The client will not run an inventory option (action 1003) on a left click
+	 * by itself: it turns that click into a right click and opens the menu, which is
+	 * why a swapped-in "Deposit-All" opened the menu, and why reordering the rows
+	 * under it made the deposit box's entries look like they were rotating. This
+	 * answers the client's own hook instead ({@code LiteHooks.leftClickMenuEntry}):
+	 * the click runs the wanted row where it already is, and the menu, in the game's
+	 * own order, is what a right click shows.</p>
+	 */
+	public static int leftClickMenuEntry() {
+		final List<String> wanted = wantedOptions;
+		if (wanted.isEmpty()) {
+			return -1;
+		}
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (clickableRow(i) && matches(MiniMenu.ops[i], wanted)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Whether a row's click can be pointed at the wanted option.
+	 *
+	 * <p>Two kinds qualify. An interface option ({@link MiniMenu#isInterfaceOption}:
+	 * 1003 and the item actions) is what a deposit box or a shop puts on an item.
+	 * An interface button (action 41) is what the quantity menus are built from -
+	 * "Make All Swords", "Cook All", "Cook 5" - and its click is sent as protocol
+	 * 132 by the client's own click path. Both are run by {@code leftClickIndex}
+	 * when this hook claims them; leaving action 41 out is why a promoted
+	 * "Cook All" row was sorted to the top but a left click still only opened the
+	 * menu (the client opens it for any menu of more than two rows in one-button
+	 * mode unless this hook picks a row).</p>
+	 */
+	private static boolean clickableRow(int index) {
+		if (MiniMenu.isInterfaceOption(index)) {
+			return true;
+		}
+		final int action = MiniMenu.actions[index] >= 2000
+			? MiniMenu.actions[index] - 2000 : MiniMenu.actions[index];
+		return action == MiniMenu.UNKNOWN_41;
 	}
 
 	@Subscribe
 	private void onPostMenuSort(PostMenuSort event) {
 		final MenuEntrySwapperConfig config = configManager.getConfig(MenuEntrySwapperConfig.class);
 		final List<String> wanted = NameList.parse(config.leftClickOptions());
-		if (wanted.isEmpty()) {
+		// The panel's own checkbox, on by default. Matching normalises the hyphen,
+		// so this covers "Deposit-All" and "Deposit All" alike.
+		if (config.depositAll()) {
+			wanted.add("deposit-all");
+		}
+		// The bank spells it "Withdraw-All <item>", so the item name is part of the
+		// option text and the prefix rule below does the matching. "Withdraw-All but
+		// one <item>" starts the same way and is a different option.
+		withdrawAllWanted = config.withdrawAll();
+		makeAllWanted = config.makeAll();
+		wantedOptions = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wanted));
+		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted) {
 			return;
 		}
 		final int top = MiniMenu.size - 1;
@@ -64,10 +150,25 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 			return;
 		}
 		for (int i = top - 1; i >= 0; i--) {
-			if (matches(MiniMenu.ops[i], wanted)) {
-				swap(i, top);
+			if (!matches(MiniMenu.ops[i], wanted)) {
+				continue;
+			}
+			if (DEBUG) {
+				final String line = "row " + i + " " + MiniMenu.ops[i] + " action=" + MiniMenu.actions[i]
+					+ " skipped=" + MiniMenu.isInterfaceOption(i);
+				if (!line.equals(lastDebug)) {
+					lastDebug = line;
+					System.out.println("Swapper: " + line);
+				}
+			}
+			if (MiniMenu.isInterfaceOption(i)) {
+				// An inventory option is left where the game put it: it runs from the
+				// click path (leftClickMenuEntry) and the menu keeps its own order, so a
+				// right click shows the standard list instead of a row the plugin moved.
 				return;
 			}
+			swap(i, top);
+			return;
 		}
 	}
 
@@ -82,12 +183,66 @@ public final class MenuEntrySwapperPlugin extends Plugin {
 		if (text.isEmpty() || text.equals("walk here") || text.equals("cancel")) {
 			return false;
 		}
+		if (makeAllWanted && isProductionAll(text)) {
+			return true;
+		}
+		if (withdrawAllWanted && isWithdrawAll(text)) {
+			return true;
+		}
 		for (String want : wanted) {
 			if (normalise(want).equals(text)) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * The verbs the game's production menus use for their "all" row, from the label
+	 * table in cache script 1111: case 0/9 builds "Make All", 2 "Cook All", 3 "Roast
+	 * All", 4 "Offer All", 5 "Sell All", 6 "Bake All", 7 "Cut All", 10 "Teleport
+	 * All", 11 "Select All", 13 "Take All", 14 "Return All", 15 "Heat All" and 16
+	 * "Add All". Case 8, "Deposit All", is deliberately absent: that is a bank row
+	 * with its own **Deposit-All** checkbox, and claiming it here made that checkbox
+	 * do nothing (measured by the self check below, which went red on it).
+	 */
+	private static final java.util.Set<String> PRODUCTION_ALL_VERBS = java.util.Set.of(
+		"make", "cook", "roast", "offer", "sell", "bake", "cut",
+		"teleport", "select", "take", "return", "heat", "add");
+
+	/**
+	 * Whether an option is a production menu's "all" row. The row reads "Cook All",
+	 * or "Make All Swords" / "Cook All Shrimps" with the item's name appended, so the
+	 * verb is what is matched and any tail is ignored. The quantities - "Cook 5",
+	 * "Make X Swords" - and the bank's "<verb> All but one" are left alone.
+	 *
+	 * <p>Step 350 matched only "Make All", so cooking ("Cook All"), smelting,
+	 * fletching and the rest of the skills were never promoted.</p>
+	 */
+	public static boolean isProductionAll(String normalisedText) {
+		final int at = normalisedText.indexOf(" all");
+		if (at <= 0 || !PRODUCTION_ALL_VERBS.contains(normalisedText.substring(0, at))) {
+			return false;
+		}
+		final String tail = normalisedText.substring(at + 4);
+		// "Deposit All but one" and "Withdraw All but one" are different options.
+		if (tail.startsWith(" but")) {
+			return false;
+		}
+		return tail.isEmpty() || tail.startsWith(" ");
+	}
+
+	/**
+	 * Whether an option is a bank item's "all" row. The client builds them as
+	 * "Withdraw-All <item>", so the tail differs per item; "Withdraw-All but one"
+	 * is a separate option and must not be taken for it.
+	 */
+	public static boolean isWithdrawAll(String normalisedText) {
+		if (normalisedText.equals("withdraw all")) {
+			return true;
+		}
+		return normalisedText.startsWith("withdraw all ")
+			&& !normalisedText.startsWith("withdraw all but");
 	}
 
 	/**

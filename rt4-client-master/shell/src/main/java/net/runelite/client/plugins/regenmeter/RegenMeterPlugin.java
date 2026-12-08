@@ -134,10 +134,13 @@ public final class RegenMeterPlugin extends Plugin implements OverlayPainter
 
 		graphics.fillRect(x, y, PANEL_WIDTH, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, PANEL_WIDTH, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		graphics.drawStringLeft("HP regen", x + PANEL_PADDING, y + PANEL_PADDING, TEXT_COLOR);
+		// The game font's y is the bottom of the line, so the box's top padding is
+		// turned into a line bottom; the text sits inside the box instead of above it.
+		final int lineY = graphics.lineBottom(y + PANEL_PADDING);
+		graphics.drawStringLeft("HP regen", x + PANEL_PADDING, lineY, TEXT_COLOR);
 		final String value = remainingSeconds + "s";
 		graphics.drawStringLeft(value, x + PANEL_WIDTH - PANEL_PADDING - graphics.textWidth(value),
-			y + PANEL_PADDING, HITPOINTS_COLOR);
+			lineY, HITPOINTS_COLOR);
 
 		final int barX = x + PANEL_PADDING;
 		final int barY = y + height - PANEL_PADDING - BAR_HEIGHT;

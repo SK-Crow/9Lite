@@ -95,10 +95,9 @@ public final class CombatLevelPlugin extends Plugin implements OverlayPainter {
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		// The game font draws a line with this y as its bottom, so the padding is
-		// the distance from the box top to the top of the text, not its baseline:
-		// passing y + padding put the line above the box it was meant to sit in.
-		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
+		// The game font's y is the bottom of the line, so the padding alone put the
+		// text above the box it was meant to sit in.
+		int lineY = graphics.lineBottom(y + PANEL_PADDING);
 		for (String line : lines) {
 			graphics.drawStringCentred(line, x + width / 2, lineY, TEXT_COLOR);
 			lineY += lineHeight;

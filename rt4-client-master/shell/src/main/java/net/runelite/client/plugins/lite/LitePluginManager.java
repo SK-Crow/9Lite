@@ -35,8 +35,7 @@ public final class LitePluginManager {
 	private final EventBus eventBus;
 	private final KeyManager keyManager;
 	private final net.runelite.client.ui.LiteNotifier notifier = new net.runelite.client.ui.LiteNotifier();
-	private final net.runelite.client.plugins.infobox.InfoBoxManager infoBoxManager =
-		new net.runelite.client.plugins.infobox.InfoBoxManager();
+	private final net.runelite.client.plugins.infobox.InfoBoxManager infoBoxManager;
 	private final List<PluginEntry> entries = new ArrayList<>();
 	private final List<EnableListener> listeners = new ArrayList<>();
 
@@ -50,6 +49,9 @@ public final class LitePluginManager {
 		this.configManager = configManager;
 		this.eventBus = eventBus;
 		this.keyManager = new KeyManager(null, eventBus);
+		// The infobox columns remember their corners and their flipped state, so the
+		// manager is given the config store the rest of the shell uses.
+		this.infoBoxManager = new net.runelite.client.plugins.infobox.InfoBoxManager(configManager);
 
 		// The infobox column is registered before any panel, so it is painted first
 		// and the panels below it start under it instead of over it. It draws
@@ -58,8 +60,10 @@ public final class LitePluginManager {
 			new net.runelite.client.plugins.infobox.InfoBoxOverlay(infoBoxManager,
 				configManager.getConfig(net.runelite.client.config.RuneLiteConfig.class));
 		overlayLayer.addPainter(infoBoxOverlay);
-		// The column draws clickable boxes, so it also gets the first look at a press.
+		// The column draws clickable boxes, so it also gets the first look at a press,
+		// and its box menu is added to the client's own right-click menu.
 		overlayLayer.addMouseConsumer(infoBoxOverlay);
+		overlayLayer.addMenuProvider(infoBoxOverlay);
 
 		// The GPU settings own the world itself - draw distance, fog and the
 		// renderer switches - so they come first in the list.
@@ -221,7 +225,7 @@ public final class LitePluginManager {
 			dropsPlugin.getPanel());
 
 		net.runelite.client.plugins.questlist.QuestListPlugin questListPlugin =
-			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager);
+			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager, overlayLayer);
 		add(questListPlugin, questListPlugin::startUp, questListPlugin::shutDown,
 			questListPlugin.getPanel()::refresh, net.runelite.client.plugins.questlist.QuestListConfig.class,
 			questListPlugin.getPanel());
@@ -304,6 +308,13 @@ public final class LitePluginManager {
 			new net.runelite.client.plugins.combatlevel.CombatLevelPlugin(configManager, overlayLayer);
 		add(combatLevelPlugin, combatLevelPlugin::startUp, combatLevelPlugin::shutDown,
 			net.runelite.client.plugins.combatlevel.CombatLevelConfig.class, null);
+
+		// Door Kicker is the plugin-hub plugin ported to this client: it watches
+		// the menu click and plays the unarmed kick on the local player once the
+		// door is within a tile. No settings, no panel, nothing drawn.
+		net.runelite.client.plugins.doorkicker.DoorKickerPlugin doorKickerPlugin =
+			new net.runelite.client.plugins.doorkicker.DoorKickerPlugin();
+		add(doorKickerPlugin, doorKickerPlugin::startUp, doorKickerPlugin::shutDown, null, null);
 
 		XpTrackerPlugin xpTrackerPlugin = new XpTrackerPlugin(new Rt4XpSource(), configManager);
 		// Its settings are read as the panel draws, so a settings change only

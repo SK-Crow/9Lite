@@ -4,6 +4,11 @@
 > `idlenotifier` now declare `enabledByDefault = false`, and the shipped AppImage reports
 > **42 descriptors, 32 on, 10 off** on a fresh profile. Recommendations 2 and 3 are still the
 > owner's call; nothing below has been rewritten, so the reasoning still reads as it did.
+>
+> **Updated by step 337:** there are 43 descriptors now (Door Kicker, step 332) and it also ships
+> off — it is a plugin-hub plugin, so no fresh RuneLite has it. `--plugin-toggle-test` reports
+> **43, 32 on, 11 off**, which is the number to quote instead of the 42 above. The eleven below are
+> untouched by that change.
 
 `QUESTIONS.md` #9 is the last open product call in the "match RuneLite" work. The additive half is
 already done (steps 226-227: `minimap`, `combatlevel`, `screenshot`, `playerindicators`, `timers` now

@@ -32,6 +32,12 @@ public class Chat {
 
 	@OriginalMember(owner = "client!md", name = "a", descriptor = "(IILclient!na;Lclient!na;BLclient!na;)V")
 	public static void add(@OriginalArg(0) int phraseId, @OriginalArg(1) int type, @OriginalArg(2) JagString message, @OriginalArg(3) JagString clan, @OriginalArg(5) JagString name) {
+		// 9Lite: the server answers an account with the debug attribute with its
+		// packet dumps ([IF ACTION], [SCENERY INTERACT], ...); a player never sees
+		// those. See ServerDebugChat.
+		if (ServerDebugChat.hide(type, message == null ? null : message.toString())) {
+			return;
+		}
 		// 9Lite: a chat filter can drop the line before it reaches the chat box.
 		if (LiteHooks.suppressChat(type, name == null ? null : name.toString(),
 			message == null ? "" : message.toString())) {

@@ -10,6 +10,10 @@
  * A box is added to the manager once and then asks to be hidden, exactly as
  * RuneLite's plugins do it: the boost boxes live as long as the plugin and draw
  * themselves only while a boost is up.
+ *
+ * Which column the box is drawn in is the manager's business (RuneLite's
+ * InfoBox#layer): the manager records it here when the box is added and when it
+ * is detached into a group of its own.
  */
 package net.runelite.client.plugins.infobox;
 
@@ -19,6 +23,8 @@ import rt4.Sprite;
 public abstract class InfoBox {
 	private String tooltip = "";
 	private InfoBoxPriority priority = InfoBoxPriority.MED;
+	/** The column this box is drawn in, as {@link InfoBoxManager} recorded it. */
+	private String layer;
 
 	/** The icon drawn in the box, or null for a box that is only its text. */
 	public Sprite getImage() {
@@ -38,7 +44,7 @@ public abstract class InfoBox {
 		return true;
 	}
 
-	/** The box's name, for the log and for tooltips. */
+	/** The box's name, for the log, for tooltips and for grouping. */
 	public String getName() {
 		return getClass().getSimpleName();
 	}
@@ -57,5 +63,14 @@ public abstract class InfoBox {
 
 	public void setPriority(InfoBoxPriority priority) {
 		this.priority = priority == null ? InfoBoxPriority.MED : priority;
+	}
+
+	/** The column this box is drawn in, or null while no manager holds it. */
+	public String getLayerName() {
+		return layer;
+	}
+
+	void setLayerName(String layer) {
+		this.layer = layer;
 	}
 }

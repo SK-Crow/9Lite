@@ -17,6 +17,30 @@ public abstract class MouseWheel {
 	// wheel this frame, so camera zoom leaves it alone.
 	public static boolean wheelConsumed = false;
 
+	/**
+	 * 9Lite: adds one read of the wheel to the notches still pending, instead of
+	 * replacing them.
+	 *
+	 * <p>The update loop and the draw loop are decoupled and do not run at the same
+	 * rate, so a replacing read threw away any notch that had arrived since the last
+	 * one the draw had used: the camera zoom skipped notches at random, and the
+	 * faster the wheel was turned the more it lost (measured: 8 notches, 7 reaches of
+	 * the zoom). Accumulating fixes that, and nothing is applied twice because the
+	 * draw drains this every frame ({@code Camera.handleWheelZoom}) and an interface
+	 * that scrolls with the notch clears it on the spot.</p>
+	 *
+	 * <p>Capped so a burst, or a client that was not drawing, cannot queue a whole
+	 * turn of the wheel for one frame.</p>
+	 */
+	public static void addRotation(int rotation) {
+		if (rotation != 0) {
+			wheelRotation = MathUtils.clamp(-MAX_PENDING, MAX_PENDING, wheelRotation + rotation);
+		}
+	}
+
+	/** The most notches a single frame may act on. */
+	public static final int MAX_PENDING = 12;
+
 	@OriginalMember(owner = "client!dh", name = "a", descriptor = "(B)Lclient!uc;")
 	public static MouseWheel create() {
 		try {

@@ -26,4 +26,38 @@ public interface QuestListConfig extends Config
 	{
 		return true;
 	}
+
+	@ConfigItem(
+		position = 4,
+		keyName = "sort",
+		name = "Sort quests by",
+		description = "The order of the rows inside each state group: by name, or by the quest points they are worth."
+	)
+	default QuestSort sort()
+	{
+		return QuestSort.NAME;
+	}
+
+	@ConfigItem(
+		position = 3,
+		keyName = "filter",
+		name = "Quest filter",
+		description = "The last text typed in the panel's filter box. Kept so the filter survives a restart."
+	)
+	default String filter()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+		position = 2,
+		keyName = "markMode",
+		name = "Quest marker",
+		description = "When a quest's start is marked on the minimap: as its journal opens (a click can clear it), "
+			+ "whenever a journal is open, or only when a row or the journal block is clicked."
+	)
+	default QuestMarkMode markMode()
+	{
+		return QuestMarkMode.ON_OPEN;
+	}
 }

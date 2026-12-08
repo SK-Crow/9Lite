@@ -83,12 +83,30 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		return 100;
 	}
 
+	/**
+	 * -D9lite.debugHover=true: print only the frames where the panel appears or
+	 * disappears, with the reason it was left out. Step 269 fixed one cause of a
+	 * blinking panel; this is how a second one is found without guessing.
+	 */
+	private static final boolean DEBUG_HOVER = Boolean.getBoolean("9lite.debugHover");
+	private boolean drawnLastFrame;
+
 	@Override
 	public void paint(OverlayGraphics graphics) {
+		final String skip = paintHover(graphics);
+		if (DEBUG_HOVER && (skip == null) != drawnLastFrame) {
+			System.out.println("Hover: item stats " + (skip == null ? "on" : "off (" + skip + ")")
+				+ " at cycle " + rt4.client.loop);
+		}
+		drawnLastFrame = skip == null;
+	}
+
+	/** Draws the panel, or returns why it was left out this frame. */
+	private String paintHover(OverlayGraphics graphics) {
 		// RuneLite hides its item information while the menu is open, and the
 		// hover fields are not maintained then either.
 		if (Cs1ScriptRunner.isMenuOpen) {
-			return;
+			return "menu open";
 		}
 		// The pointer's inventory has to come from the hit test's own record, not
 		// from InterfaceList.mouseOverInventoryInterface: that field is cleared
@@ -97,25 +115,32 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		// rectangle is checked against the pointer before the panel is drawn.
 		final int slot = MiniMenu.inventoryHoverSlot;
 		if (slot < 0 || MiniMenu.inventoryHoverComponentId < 0) {
-			return;
+			return "no hovered slot";
 		}
 		final Component inventory = InterfaceList.getComponent(MiniMenu.inventoryHoverComponentId);
-		if (inventory == null || inventory.type != 2 || !InventoryBounds.laidOutThisFrame(inventory)) {
-			return;
+		if (inventory == null || inventory.type != 2) {
+			return "inventory gone";
+		}
+		if (!InventoryBounds.laidOutThisFrame(inventory)) {
+			return "backpack hidden or stale (age " + (rt4.client.loop - inventory.rectangleLoop) + ")";
 		}
 		final java.awt.Rectangle hovered = InventoryBounds.absoluteSlotBounds(inventory,
 			inventory.id >> 16, slot);
-		if (hovered == null || !hovered.contains(rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY)) {
-			return;
+		if (hovered == null) {
+			return "no slot bounds";
+		}
+		if (!hovered.contains(rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY)) {
+			return "pointer left the slot (" + hovered.x + "," + hovered.y + " " + hovered.width + "x"
+				+ hovered.height + " at " + rt4.Mouse.lastMouseX + "," + rt4.Mouse.lastMouseY + ")";
 		}
 		final int itemId = InventoryBounds.itemAt(inventory, slot);
 		if (itemId < 0) {
-			return;
+			return "empty slot";
 		}
 		final ItemStatsConfig config = configManager.getConfig(ItemStatsConfig.class);
 		final String[] lines = lines(itemId, config);
 		if (lines.length == 0) {
-			return;
+			return "every line switched off";
 		}
 		// Beside the backpack rather than at the pointer: this pass runs while the
 		// scene is drawn, before the interfaces, so anything painted inside the
@@ -127,7 +152,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		// panel that spilled onto it was never repainted: moving the pointer off a
 		// slot left a smear of the last tooltip on the screen beside the backpack.
 		if (Camera.viewportWidth <= 0 || Camera.viewportHeight <= 0) {
-			return;
+			return "no game view";
 		}
 		final int viewLeft = Camera.viewportX + EDGE_INSET;
 		final int viewTop = Camera.viewportY + EDGE_INSET;
@@ -135,6 +160,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		final int viewBottom = Camera.viewportY + Camera.viewportHeight - EDGE_INSET;
 		final int rightEdge = Math.min(viewRight, Math.max(viewLeft, inventory.liteDrawX - PANEL_GAP));
 		drawPanel(graphics, lines, rightEdge, viewLeft, viewTop, viewBottom);
+		return null;
 	}
 
 	/** The panel's lines: the name, then whichever price lines are switched on. */

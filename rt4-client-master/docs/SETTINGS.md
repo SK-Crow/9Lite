@@ -53,8 +53,8 @@ defaults printed here.
 | Invert yaw | `invertYaw` | false |
 | Invert pitch | `invertPitch` | false |
 | Mouse wheel zoom | `mouseWheelZoom` | true |
-| Closest zoom % | `zoomMinPercent` | 50 |
-| Furthest zoom % | `zoomMaxPercent` | 175 |
+| Closest zoom % | `zoomMinPercent` | 25 |
+| Furthest zoom % | `zoomMaxPercent` | 350 |
 | Zoom step % | `zoomStepPercent` | 15 |
 | Zoom smoothing % | `zoomSmoothingPercent` | 35 |
 | Minimum pitch | `minPitch` | 128 |
@@ -299,6 +299,9 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Setting | Key | Default |
 |---|---|---|
 | Left-click options | `leftClickOptions` | "Bank,Trade with,Use-quickly" |
+| Deposit-All | `depositAll` | true |
+| Make All | `makeAll` | true |
+| Withdraw All | `withdrawAll` | true |
 
 ## Metronome (`metronome`)
 
@@ -364,6 +367,9 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Setting | Key | Default |
 |---|---|---|
 | Show completed quests | `showCompleted` | true |
+| Quest marker | `markMode` | QuestMarkMode.ON_OPEN |
+| Quest filter | `filter` | "" |
+| Sort quests by | `sort` | QuestSort.NAME |
 
 ## Regeneration Meter (`regenmeter`)
 
@@ -484,4 +490,4 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_251 settings in 42 groups._
+_257 settings in 42 groups._

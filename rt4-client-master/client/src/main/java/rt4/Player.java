@@ -88,6 +88,12 @@ public final class Player extends PathingEntity {
 
 	@OriginalMember(owner = "client!pa", name = "a", descriptor = "(IIILclient!e;)V")
 	public static void animate(@OriginalArg(1) int delay, @OriginalArg(2) int seqId, @OriginalArg(3) Player player) {
+		// 9Lite: an animation the shell started on the local player (the Door
+		// Kicker's kick) plays its own length out; the server's reset for the
+		// action it thinks has finished would otherwise drop it mid-frame.
+		if (player == PlayerList.self && SeqHold.blocks(seqId)) {
+			return;
+		}
 		if (seqId == player.seqId && seqId != -1) {
 			@Pc(89) SeqType seqType = SeqTypeList.get(seqId);
 			@Pc(92) int exactmove = seqType.exactmove;

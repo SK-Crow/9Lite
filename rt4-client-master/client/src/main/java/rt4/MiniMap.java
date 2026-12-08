@@ -40,6 +40,38 @@ public class MiniMap {
 		final int dy = y - (liteY + liteHeight / 2);
 		return dx * dx + dy * dy <= radius * radius;
 	}
+
+	/**
+	 * 9Lite: where the compass widget was last drawn, in canvas pixels.
+	 *
+	 * The compass is its own interface component (clientCode 1339) and is drawn by
+	 * `Cs1ScriptRunner.renderCompass`, which is the only place its rectangle on
+	 * screen is known - it rotates the compass sprite by `Camera.yawTarget`, so the
+	 * rectangle travels with the interface layout. A single left click on it asks
+	 * the shell to point the camera north (the Camera plugin answers), and the hit
+	 * test needs this rectangle.
+	 */
+	public static int compassX;
+	public static int compassY;
+	public static int compassWidth;
+	public static int compassHeight;
+	public static long compassDrawnAt;
+	/** False when the widget is drawn as the "no compass" sprite (map open). */
+	public static boolean compassLive;
+
+	/**
+	 * Whether a canvas point is on the compass as drawn this frame. The rectangle
+	 * is only trusted while it is fresh: when the compass stops being drawn (the
+	 * map interface opened, the minimap hidden) the last rectangle would otherwise
+	 * keep taking clicks for a compass that is not on screen.
+	 */
+	public static boolean isOverCompass(int x, int y) {
+		if (!compassLive || compassWidth <= 0 || compassHeight <= 0
+			|| System.currentTimeMillis() - compassDrawnAt > 250L) {
+			return false;
+		}
+		return x >= compassX && y >= compassY && x < compassX + compassWidth && y < compassY + compassHeight;
+	}
 	@OriginalMember(owner = "client!wb", name = "d", descriptor = "I")
 	public static int state = 0;
 	@OriginalMember(owner = "client!we", name = "w", descriptor = "I")

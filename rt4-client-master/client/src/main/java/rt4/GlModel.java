@@ -1832,7 +1832,7 @@ public final class GlModel extends Model {
 							}
 						}
 						if (verts.length > 0) {
-							this.colorBuffer.valid = false;
+							this.invalidateColorBuffer();
 						}
 					}
 				}
@@ -1866,7 +1866,7 @@ public final class GlModel extends Model {
 						}
 					}
 					if (verts.length > 0) {
-						this.colorBuffer.valid = false;
+						this.invalidateColorBuffer();
 					}
 				}
 			}
@@ -2036,7 +2036,7 @@ public final class GlModel extends Model {
 	@OriginalMember(owner = "client!td", name = "f", descriptor = "(I)V")
 	public final void setAmbientIntensity(@OriginalArg(0) int value) {
 		this.ambient = (short) value;
-		this.colorBuffer.valid = false;
+		this.invalidateColorBuffer();
 	}
 
 	@OriginalMember(owner = "client!td", name = "d", descriptor = "()Z")
@@ -2077,7 +2077,7 @@ public final class GlModel extends Model {
 			newSpeed = Rasteriser.textureProvider.getTextureSpeed(newTexture & 0xFFFF);
 		}
 		if (i != newBrightness || oldSpeed != newSpeed) {
-			this.colorBuffer.valid = false;
+			this.invalidateColorBuffer();
 		}
 	}
 
@@ -2140,7 +2140,7 @@ public final class GlModel extends Model {
 				this.triangleColors[i] = newColor;
 			}
 		}
-		this.colorBuffer.valid = false;
+		this.invalidateColorBuffer();
 	}
 
 	@OriginalMember(owner = "client!td", name = "a", descriptor = "(IILclient!td;[[I[[IIII)V")
@@ -2254,6 +2254,24 @@ public final class GlModel extends Model {
 		}
 		this.vertexBuffer.valid = false;
 		this.bounds.valid = false;
+	}
+
+	/** Set once, so a scene full of such models logs the problem a single time. */
+	private static boolean colorRepackSkipped;
+
+	/**
+	 * 9Lite: marks the colour buffer for re-packing, unless this model no longer
+	 * holds the per-triangle colours to rebuild it from. {@code uploadBuffers}
+	 * releases those arrays once the colours are uploaded, and the buffer object
+	 * can be shared with another model, so invalidating it afterwards only makes
+	 * the next frame try to rebuild colours that are gone - the
+	 * {@code error_game_crash} of step 351.
+	 */
+	private void invalidateColorBuffer() {
+		if (this.triangleColors == null || this.triangleAlpha == null) {
+			return;
+		}
+		this.colorBuffer.valid = false;
 	}
 
 	@OriginalMember(owner = "client!td", name = "a", descriptor = "(ZZZZZZZ)V")
@@ -2397,6 +2415,19 @@ public final class GlModel extends Model {
 					}
 				}
 			}
+		}
+		if (packColors && (this.triangleColors == null || this.triangleAlpha == null)) {
+			// 9Lite: the per-triangle colours are released once they are uploaded, so
+			// an invalid colour buffer at this point cannot be rebuilt. Skipping the
+			// re-pack keeps the colours already in the buffer; the NullPointerException
+			// this replaces aborted the frame and shut the client down with
+			// error_game_crash (step 351).
+			if (!colorRepackSkipped) {
+				colorRepackSkipped = true;
+				System.out.println("GlModel: colour arrays were released before the buffer was rebuilt - keeping"
+					+ " the uploaded colours (triangles " + this.triangleCount + ")");
+			}
+			packColors = false;
 		}
 		if (packColors) {
 			if (Preferences.highDetailLighting) {
@@ -3128,7 +3159,7 @@ public final class GlModel extends Model {
 							this.triangleAlpha[j] = (byte) vertIdx;
 						}
 						if (verts.length > 0) {
-							this.colorBuffer.valid = false;
+							this.invalidateColorBuffer();
 						}
 					}
 				}
@@ -3160,7 +3191,7 @@ public final class GlModel extends Model {
 						this.triangleColors[j] = (short) (newHue << 10 | temp << 7 | lookupIdx);
 					}
 					if (verts.length > 0) {
-						this.colorBuffer.valid = false;
+						this.invalidateColorBuffer();
 					}
 				}
 			}
@@ -3253,7 +3284,7 @@ public final class GlModel extends Model {
 					}
 					this.triangleAlpha[i] = (byte) sinAngle;
 				}
-				this.colorBuffer.valid = false;
+				this.invalidateColorBuffer();
 			} else if (transformType == 7) {
 				for (i = 0; i < this.triangleCount; i++) {
 					sinAngle = this.triangleColors[i] & 0xFFFF;
@@ -3275,7 +3306,7 @@ public final class GlModel extends Model {
 					}
 					this.triangleColors[i] = (short) (newHue << 10 | temp << 7 | lightness);
 				}
-				this.colorBuffer.valid = false;
+				this.invalidateColorBuffer();
 			}
 		}
 	}

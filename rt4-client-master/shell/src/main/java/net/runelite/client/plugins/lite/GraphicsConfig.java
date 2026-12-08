@@ -134,7 +134,7 @@ public interface GraphicsConfig extends Config, DynamicRange, ResettableConfig {
 		return false;
 	}
 
-	@ConfigItem(keyName = "statsCorner", name = "Stats corner", description = "Which corner the readout sits in. Top right steps left of the minimap when the gameframe draws the map over that part of the view, and stays in the corner only when there is no room for the step; top left shares the fixed frame's hitpoints block, and bottom left sits over the resizable frame's chatbox.", position = 11)
+	@ConfigItem(keyName = "statsCorner", name = "Stats corner", description = "Which corner the readout sits in. Top right keeps clear of the minimap's whole column - the circle, the health bar under it and the icons around it - by sitting to its left, and stays in the corner only when the view is too narrow for both; top left stacks below the status bars and the other top-left panels; bottom left sits above the tab strip.", position = 11)
 	default StatsCorner statsCorner() {
 		return StatsCorner.TOP_RIGHT;
 	}

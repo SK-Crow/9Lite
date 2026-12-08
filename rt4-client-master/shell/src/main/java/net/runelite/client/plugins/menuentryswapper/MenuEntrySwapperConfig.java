@@ -2,12 +2,13 @@
  * 9Lite menu entry swapper config (not RuneLite code).
  *
  * RuneLite keeps one boolean per swap ("Bank", "Trade", "Pickpocket" ...) plus a
- * free text list for custom swaps. 9Lite has no per-entry reordering menu, so
- * the free text list is the whole feature: the options it names are the ones a
- * left click runs when they are on the menu.
+ * free text list for custom swaps. 9Lite has the free text list for everything
+ * else and a checkbox for the one swap that is on by default: **Deposit-All**,
+ * the bank's deposit button. The text list is lowercase tags, one option per
+ * comma, and is empty out of the box.
  *
- * The default covers the three everyday swaps: the bank booth, the trade and the
- * shop's "Use-quickly". Option text comes from the cache, so it is matched as the
+ * The defaults cover the three everyday swaps: the bank booth, the trade, the
+ * shop's "Use-quickly", and Deposit-All. Option text comes from the cache, so it is matched as the
  * client spells it, case-insensitively and with a hyphen read as a space. That is
  * why the trade is spelled "Trade with" and not RuneLite's "Trade": the client's
  * option text for another player is "Trade with", and matching is exact (step 205).
@@ -29,8 +30,46 @@ public interface MenuEntrySwapperConfig extends Config {
 		keyName = "leftClickOptions",
 		name = "Left-click options",
 		description = "Comma separated menu options that should become the left-click action when they are on the menu, for example Bank,Trade with,Use-quickly. Walk here is never swapped."
-	)
+		) 
 	default String leftClickOptions() {
 		return "Bank,Trade with,Use-quickly";
+	}
+
+	@ConfigItem(
+		position = 1,
+		keyName = "depositAll",
+		name = "Deposit-All",
+		description = "Make Deposit-All the left-click action when it is on the menu."
+	)
+	default boolean depositAll() {
+		return true;
+	}
+
+	// The smithing menu reads "Make 1 Sword / Make 5 Swords / Make X Swords / Make
+	// All Swords", so the left click runs "Make 1" by itself: one bar per click,
+	// which is never what anybody wants. Every production menu has that row under
+	// its own verb - cooking's is "Cook All", roasting's "Roast All" - so this
+	// promotes whichever one the menu offers, and a left click does the batch.
+	@ConfigItem(
+		position = 2,
+		keyName = "makeAll",
+		name = "Make All",
+		description = "Left-click an item in a production menu (smithing, smelting, cooking, fletching and the rest that offer it) to make, cook or cut all of it, instead of one."
+	)
+	default boolean makeAll() {
+		return true;
+	}
+
+	// Bank items offer "Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-All"
+	// and "Withdraw-X", and the left click runs "Withdraw-1" - one item per click
+	// out of a bank that holds thousands. This promotes "Withdraw-All" instead.
+	@ConfigItem(
+		position = 3,
+		keyName = "withdrawAll",
+		name = "Withdraw All",
+		description = "Left-click a bank item to withdraw all of it, instead of one."
+	)
+	default boolean withdrawAll() {
+		return true;
 	}
 }

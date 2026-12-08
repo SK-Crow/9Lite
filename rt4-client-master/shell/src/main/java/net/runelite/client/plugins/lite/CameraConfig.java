@@ -64,14 +64,18 @@ public interface CameraConfig extends Config {
 		return true;
 	}
 
+	// The range is twice 9Lite's first one (50% to 175%), so the wheel reaches as
+	// far in and as far out again as it used to. Past VIEW_DISTANCE - 2 *
+	// VIEW_FADE_DISTANCE the camera cannot see the player any more, so
+	// Camera.calculateRenderPosition stops it there whatever the setting says.
 	@ConfigItem(keyName = "zoomMinPercent", name = "Closest zoom %", description = "Closest camera distance, as a percentage of the default.", position = 21)
 	default int zoomMinPercent() {
-		return 50;
+		return 25;
 	}
 
 	@ConfigItem(keyName = "zoomMaxPercent", name = "Furthest zoom %", description = "Furthest camera distance, as a percentage of the default.", position = 22)
 	default int zoomMaxPercent() {
-		return 175;
+		return 350;
 	}
 
 	@ConfigItem(keyName = "zoomStepPercent", name = "Zoom step %", description = "How much one wheel notch zooms.", position = 23)

@@ -55,6 +55,46 @@ public final class LiteUI {
 			pluginToggleTest();
 			return;
 		}
+		if (hasArg(args, "--doorkicker-test")) {
+			doorKickerTest();
+			return;
+		}
+		if (hasArg(args, "--swapper-test")) {
+			swapperTest();
+			return;
+		}
+		if (hasArg(args, "--server-debug-chat-test")) {
+			serverDebugChatTest();
+			return;
+		}
+		if (hasArg(args, "--quest-sheet-test")) {
+			questSheetTest();
+			return;
+		}
+		if (hasArg(args, "--quest-mark-test")) {
+			questMarkTest();
+			return;
+		}
+		if (hasArg(args, "--quest-sort-test")) {
+			questSortTest();
+			return;
+		}
+		if (hasArg(args, "--quest-filter-test")) {
+			questFilterTest();
+			return;
+		}
+		if (hasArg(args, "--search-escape-test")) {
+			searchEscapeTest();
+			return;
+		}
+		if (hasArg(args, "--quest-place-test")) {
+			questPlaceTest();
+			return;
+		}
+		if (hasArg(args, "--wheel-zoom-test")) {
+			wheelZoomTest();
+			return;
+		}
 		if (hasArg(args, "--xp-tracker-test")) {
 			xpTrackerTest();
 			return;
@@ -159,6 +199,12 @@ public final class LiteUI {
 					public String getText() {
 						return text;
 					}
+
+					@Override
+					public String getName() {
+						// Detach groups boxes by name, and an anonymous box has none.
+						return text;
+					}
 				};
 			box.setTooltip("Preview tooltip " + (i + 1));
 			pluginManager.getInfoBoxManager().addInfoBox(box);
@@ -174,7 +220,7 @@ public final class LiteUI {
 
 		// RT4 has no event bus of its own: the bridge forwards the client's game
 		// tick, game state changes and stat updates onto it.
-		Rt4EventBridge eventBridge = new Rt4EventBridge(eventBus);
+		Rt4EventBridge eventBridge = new Rt4EventBridge(eventBus, configManager);
 		eventBridge.setOverlayLayer(overlayLayer);
 		eventBridge.setOverlayLayer(overlayLayer);
 		eventBridge.setClientThread(clientThread);
@@ -231,6 +277,15 @@ public final class LiteUI {
 			new net.runelite.client.plugins.lite.LitePluginManager(configManager, eventBus,
 				new net.runelite.client.plugins.overlay.OverlayLayer());
 
+		// A just-deleted config file means isEnabled answers with each descriptor's
+		// own default, which is the number a fresh install ships with.
+		int defaultOn = 0;
+		for (net.runelite.client.plugins.lite.LitePluginManager.PluginEntry entry : manager.getEntries()) {
+			if (manager.isEnabled(entry)) {
+				defaultOn++;
+			}
+		}
+
 		java.io.ByteArrayOutputStream errors = new java.io.ByteArrayOutputStream();
 		java.io.PrintStream realErr = System.err;
 		int started = 0;
@@ -255,7 +310,8 @@ public final class LiteUI {
 			}
 		}
 		System.out.println("plugin-toggle-test plugins=" + manager.getEntries().size()
-			+ " started=" + started + " stopped=" + stopped + " failures=" + failures.size());
+			+ " started=" + started + " stopped=" + stopped + " failures=" + failures.size()
+			+ " defaults=on:" + defaultOn + " off:" + (manager.getEntries().size() - defaultOn));
 		for (String failure : failures) {
 			System.out.println("plugin-toggle-test " + failure);
 		}
@@ -293,6 +349,164 @@ public final class LiteUI {
 		System.out.println("plugin-test re-enabled cameraSpeed=" + rt4.GlobalConfig.CAMERA_SPEED);
 		System.out.println("plugin-test persisted enabled=" + manager.isEnabled(camera));
 		file.delete();
+	}
+
+	/**
+	 * Drives the ported Door Kicker through the menu click it listens for, with no
+	 * world: a door here is two scene coordinates and the kick lands on
+	 * {@code rt4.PlayerList.self}, so both can be faked. It checks the rules that
+	 * matter and would have caught step 336's problem before it reached a
+	 * recording: the kick needs the door within a tile, it waits for the player to
+	 * stop (a kick set mid-walk is never drawn), a click older than
+	 * {@code WAIT_TICKS} is dropped, and the option/target match is RuneLite's.
+	 */
+	private static void doorKickerTest() {
+		final rt4.Player self = new rt4.Player();
+		rt4.PlayerList.self = self;
+		rt4.Player.plane = 0;
+		final net.runelite.client.plugins.doorkicker.DoorKickerPlugin plugin =
+			new net.runelite.client.plugins.doorkicker.DoorKickerPlugin();
+		plugin.startUp();
+
+		// Standing beside the door: one tick and the kick is playing.
+		doorKickerStand(self, 50, 50, 0);
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test standing seq=" + self.seqId);
+		expect(self.seqId == 423, "an open door next to a standing player did not play the kick");
+
+		// Mid-walk, as an autowalk door leaves you: nothing yet, then the kick
+		// lands on the tick the queue drains.
+		self.seqId = -1;
+		doorKickerStand(self, 50, 50, 2);
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test walking seq=" + self.seqId);
+		expect(self.seqId == -1, "the kick was set while the walk pose would cover it");
+		doorKickerStand(self, 50, 50, 0);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test walked seq=" + self.seqId);
+		expect(self.seqId == 423, "the deferred kick never played once the player stopped");
+
+		// Out of reach and too late: the click expires instead of kicking a door
+		// dragged into range seconds later.
+		self.seqId = -1;
+		doorKickerStand(self, 53, 50, 0);
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		for (int i = 0; i < 8; i++) {
+			doorKickerTick(plugin);
+		}
+		doorKickerStand(self, 50, 50, 0);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test stale seq=" + self.seqId);
+		expect(self.seqId == -1, "a click from eight ticks ago still kicked the door");
+
+		// A gate's target is "Gate"; "Close" is a different option.
+		doorKickerClick(plugin, "Open", "<col=00ffff>Gate", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test gate seq=" + self.seqId);
+		expect(self.seqId == -1, "a gate was kicked");
+		expect(!rt4.LocChangeDelay.holds(0, 50, 51), "a gate click held a door shut");
+
+		doorKickerClick(plugin, "Close", "<col=00ffff>Door", 50, 51);
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test close seq=" + self.seqId);
+		expect(self.seqId == -1, "closing a door played the kick");
+
+		// A plane change between the click and the tick forgets the door, since
+		// scene coordinates repeat on every level.
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		rt4.Player.plane = 1;
+		doorKickerTick(plugin);
+		System.out.println("doorkicker-test plane seq=" + self.seqId);
+		expect(self.seqId == -1, "a door on another level was kicked");
+
+		rt4.Player.plane = 0;
+
+		// The door gives way at the kick's release frame, not when the server
+		// opens it. The click holds the tile itself - before the click is sent, so
+		// the server's change waits in the queue - and the kick shortens that hold
+		// to its release frame. The neighbour is held too: a double door is two
+		// tiles and the server changes both.
+		rt4.LocChangeDelay.release();
+		plugin.startUp();
+		doorKickerStand(self, 50, 50, 0);
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		System.out.println("doorkicker-test click held=" + rt4.LocChangeDelay.holds(0, 50, 51)
+			+ " neighbour=" + rt4.LocChangeDelay.holds(0, 51, 52)
+			+ " far=" + rt4.LocChangeDelay.holds(0, 53, 51));
+		expect(rt4.LocChangeDelay.holds(0, 50, 51), "the click did not hold the door shut");
+		expect(rt4.LocChangeDelay.holds(0, 51, 52), "the click did not hold the door's other half");
+		expect(!rt4.LocChangeDelay.holds(0, 53, 51), "the click held scenery two tiles away");
+		self.seqId = -1;
+		doorKickerTick(plugin);
+		final int releaseCycles = net.runelite.client.plugins.doorkicker.DoorKickerPlugin.kickReleaseCycles();
+		System.out.println("doorkicker-test kick held=" + rt4.LocChangeDelay.holds(0, 50, 51)
+			+ " releaseCycles=" + releaseCycles + " seq=" + self.seqId);
+		expect(rt4.LocChangeDelay.holds(0, 50, 51), "the kick dropped the door hold");
+		expect(releaseCycles > 0, "the release frame never arrives");
+		int held = 0;
+		while (rt4.LocChangeDelay.holds(0, 50, 51) && held < 1000) {
+			rt4.LocChangeDelay.loop();
+			held++;
+		}
+		System.out.println("doorkicker-test door opened after=" + held);
+		expect(held == releaseCycles, "the door opened at the wrong point in the kick");
+
+		// The kick plays its own length out. The server resets the player's
+		// animation about ten frames in; the hold drops that reset, keeps the
+		// animation, and ends it itself once the last frame has had its time - so
+		// the door opens three quarters of the way through a kick that is still
+		// going, instead of after a kick the server has already cut short.
+		final int totalCycles = net.runelite.client.plugins.doorkicker.DoorKickerPlugin.kickTotalCycles();
+		System.out.println("doorkicker-test kick length=" + totalCycles + " release=" + releaseCycles
+			+ " held=" + rt4.SeqHold.held() + " blocksReset=" + rt4.SeqHold.blocks(-1)
+			+ " allowsSame=" + rt4.SeqHold.blocks(423));
+		expect(releaseCycles == Math.max(1, totalCycles * 3 / 4), "the door does not open three quarters through the kick");
+		expect(rt4.SeqHold.held() && rt4.SeqHold.heldSeqId() == 423, "the kick is not protected from the server's animation reset");
+		expect(rt4.SeqHold.blocks(-1), "the server's animation reset still cuts the kick");
+		expect(!rt4.SeqHold.blocks(423), "a replay of the kick itself was blocked");
+		int keptFor = 0;
+		while (rt4.SeqHold.held() && keptFor < 1000) {
+			rt4.SeqHold.loop();
+			keptFor++;
+		}
+		System.out.println("doorkicker-test kick kept for=" + keptFor + " seqId=" + self.seqId);
+		expect(keptFor == totalCycles, "the kick was not kept for its own length");
+		expect(self.seqId == -1, "the kick was left frozen on its last frame");
+
+		// A click that never reaches a door lets its hold go rather than leaving
+		// the door shut for good.
+		self.seqId = -1;
+		doorKickerStand(self, 53, 50, 0);
+		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
+		for (int i = 0; i < 8; i++) {
+			doorKickerTick(plugin);
+		}
+		System.out.println("doorkicker-test dropped held=" + rt4.LocChangeDelay.holds(0, 50, 51));
+		expect(!rt4.LocChangeDelay.holds(0, 50, 51), "a dropped click left the door held shut");
+
+		plugin.shutDown();
+		rt4.PlayerList.self = null;
+	}
+
+	private static void doorKickerClick(
+		net.runelite.client.plugins.doorkicker.DoorKickerPlugin plugin,
+		String option, String target, int x, int y) {
+		plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(
+			new net.runelite.client.rt4.Rt4MenuEntry(option, target, 0,
+				net.runelite.api.MenuAction.GAME_OBJECT_FIRST_OPTION, x, y)));
+	}
+
+	private static void doorKickerTick(net.runelite.client.plugins.doorkicker.DoorKickerPlugin plugin) {
+		plugin.onGameTick(new net.runelite.api.events.GameTick());
+	}
+
+	/** Puts the local player on a tile, with that many walk steps still queued. */
+	private static void doorKickerStand(rt4.Player self, int x, int y, int queue) {
+		self.xFine = x * 128 + 64;
+		self.yFine = y * 128 + 64;
+		self.movementQueueSize = queue;
 	}
 
 	/**
@@ -366,10 +580,909 @@ public final class LiteUI {
 		System.out.println("camera-test mbMenu dyaw=" + (int) rt4.Camera.yawTarget
 			+ " click=" + rt4.Mouse.pendingClickButton);
 
+		// Compass click (Camera plugin): the press is only a compass click when the
+		// widget was drawn this frame, and the plugin's answer is yaw 0 with the
+		// idle sway cleared, which is the camera facing north.
+		System.out.println("camera-test compassNotDrawn over="
+			+ rt4.MiniMap.isOverCompass(rt4.MiniMap.compassX + 1, rt4.MiniMap.compassY + 1));
+		rt4.MiniMap.compassX = 10;
+		rt4.MiniMap.compassY = 10;
+		rt4.MiniMap.compassWidth = 48;
+		rt4.MiniMap.compassHeight = 48;
+		rt4.MiniMap.compassLive = true;
+		rt4.MiniMap.compassDrawnAt = System.currentTimeMillis();
+		System.out.println("camera-test compassHit inside=" + rt4.MiniMap.isOverCompass(20, 20)
+			+ " outside=" + rt4.MiniMap.isOverCompass(70, 20));
+		net.runelite.client.plugins.lite.CameraPlugin camera =
+			new net.runelite.client.plugins.lite.CameraPlugin(null);
+		net.runelite.client.plugins.lite.LiteCompassLook.set(camera);
+		rt4.Camera.yawTarget = 512.0d;
+		rt4.Camera.yawDrift = 23;
+		boolean answered = net.runelite.client.plugins.lite.LiteCompassLook.click();
+		System.out.println("camera-test compassClick answered=" + answered
+			+ " yaw=" + (int) rt4.Camera.yawTarget + " drift=" + rt4.Camera.yawDrift);
+		net.runelite.client.plugins.lite.LiteCompassLook.clear(camera);
+		System.out.println("camera-test compassNoPlugin answered="
+			+ net.runelite.client.plugins.lite.LiteCompassLook.click());
+		rt4.MiniMap.compassLive = false;
+
+		// Zoom range (step 340): the plugin's own defaults, applied by startUp, and
+		// the wheel stopping at exactly those two numbers.
+		java.io.File zoomFile = new java.io.File("9lite-camera-test.json");
+		zoomFile.delete();
+		net.runelite.client.config.ConfigManager zoomConfig =
+			new net.runelite.client.config.ConfigManager(zoomFile);
+		net.runelite.client.plugins.lite.CameraPlugin zoomPlugin =
+			new net.runelite.client.plugins.lite.CameraPlugin(zoomConfig);
+		zoomPlugin.startUp();
+		System.out.println("camera-test zoomRange min=" + rt4.GlobalConfig.CAMERA_ZOOM_MIN
+			+ " max=" + rt4.GlobalConfig.CAMERA_ZOOM_MAX);
+		rt4.Camera.zoomTarget = 1.0d;
+		rt4.Camera.zoomByWheel(-100);
+		double closest = rt4.Camera.zoomTarget;
+		rt4.Camera.zoomTarget = 1.0d;
+		rt4.Camera.zoomByWheel(100);
+		System.out.println("camera-test zoomWheel closest=" + closest
+			+ " furthest=" + rt4.Camera.zoomTarget);
+		zoomPlugin.shutDown();
+		zoomFile.delete();
+		rt4.Camera.zoomTarget = 1.0d;
+
 		rt4.GlobalConfig.CAMERA_MIDDLE_CLICK_MENU = false;
 		rt4.GlobalConfig.CAMERA_RIGHT_CLICK_MOVES = false;
 		rt4.MiniMenu.size = 0;
 		resetCamera();
+	}
+
+	/**
+	 * 9Lite: the Menu Entry Swapper's Deposit-All checkbox, through the plugin's own
+	 * path - a mini menu with the option off the top row, a PostMenuSort, and the
+	 * option that ends up on the top row, which is the row a left click runs.
+	 */
+	private static void swapperTest() throws Exception {
+		java.io.File file = new java.io.File("9lite-swapper-test.json");
+		file.delete();
+		net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		net.runelite.client.eventbus.EventBus eventBus = new net.runelite.client.eventbus.EventBus();
+		configManager.setEventBus(eventBus);
+		net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin plugin =
+			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(configManager);
+		plugin.startUp();
+		// The bus dispatches through ReflectUtil.privateLookupIn, which only works
+		// for classes loaded by the plugin class loader - a harness class is not, so
+		// the subscriber is called directly. The subscription path is the one the
+		// client uses, and it is what the in-game runs of this plugin exercised.
+		final java.lang.reflect.Method handler = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.class
+			.getDeclaredMethod("onPostMenuSort", net.runelite.api.events.PostMenuSort.class);
+		handler.setAccessible(true);
+
+		final boolean defaultOn = configManager
+			.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
+			.depositAll();
+		final boolean makeAllDefault = configManager
+			.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
+			.makeAll();
+		System.out.println("swapper-test checkboxDefault=" + defaultOn + " makeAllDefault=" + makeAllDefault);
+		if (!defaultOn) {
+			throw new IllegalStateException("swapper-test: the Deposit-All checkbox is off by default");
+		}
+		if (!makeAllDefault) {
+			throw new IllegalStateException("swapper-test: the Make All checkbox is off by default");
+		}
+		swapperMenu("Walk here", "Deposit-All", "Examine");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		swapperCheck("ticked", "Deposit-All");
+
+		configManager.setConfiguration("menuentryswapper", "depositAll", false);
+		swapperMenu("Walk here", "Deposit-All", "Examine");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		swapperCheck("unticked", "Examine");
+
+		configManager.setConfiguration("menuentryswapper", "depositAll", true);
+		swapperMenu("Deposit-All", "Walk here", "Examine");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		swapperCheck("fromBottom", "Deposit-All");
+
+		// A deposit box's menu: the wanted option is an item option inside the
+		// interface (action 9), which the client will not run on a left click by
+		// itself. It has to stay where the game put it - reordering it is what made
+		// the menu's entries look like they were rotating - and the click path has to
+		// find it.
+		swapperMenu(9, "Cancel", "Deposit-All", "Examine", "Deposit-X");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final String inventoryTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+		System.out.println("swapper-test inventoryTop=" + inventoryTop + " entry="
+			+ net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry());
+		if (!"Deposit-X".equals(inventoryTop)) {
+			throw new IllegalStateException("swapper-test: the inventory menu was reordered (" + inventoryTop + ")");
+		}
+		// With the swapper answering the client's hook, a left click runs the
+		// Deposit-All row instead of opening the menu.
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public int leftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+			}
+		});
+		final int leftClickIndex = rt4.MiniMenu.leftClickIndex();
+		final boolean opensMenu = rt4.MiniMenu.leftClickOpensMenu();
+		System.out.println("swapper-test leftClickIndex=" + leftClickIndex + " opensMenu=" + opensMenu);
+		if (leftClickIndex != 1 || opensMenu) {
+			throw new IllegalStateException("swapper-test: leftClickIndex=" + leftClickIndex + " opensMenu=" + opensMenu);
+		}
+		// A production menu: interface 300 stacks four invisible buttons on every
+		// item, which the client names "Make 1/5/X/All <item>". The top row is
+		// "Make 1", so with Make All ticked the left click has to be the "Make All"
+		// row; unticked, nothing is claimed and the top row runs as usual.
+		// The rows in the order the client builds them (its last entry is the top one).
+		swapperMenu(1003, "Cancel", "Make All Swords", "Make X Swords", "Make 5 Swords", "Make 1 Sword");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int makeAllRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final String makeAllOption = makeAllRow < 0 ? "none" : rt4.MiniMenu.ops[makeAllRow].toString();
+		System.out.println("swapper-test makeAll row=" + makeAllRow + " option=" + makeAllOption
+			+ " top=" + rt4.MiniMenu.ops[rt4.MiniMenu.size - 1]);
+		if (!"Make All Swords".equals(makeAllOption)) {
+			throw new IllegalStateException("swapper-test: a smithing left click runs " + makeAllOption);
+		}
+		configManager.setConfiguration("menuentryswapper", "makeAll", false);
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int makeAllOffRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		System.out.println("swapper-test makeAllOff row=" + makeAllOffRow);
+		if (makeAllOffRow != -1) {
+			throw new IllegalStateException("swapper-test: Make All was claimed with the checkbox off");
+		}
+		// "Make X Swords" is a different quantity, and must not be claimed either.
+		if (net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isProductionAll("make x swords")
+			|| !net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isProductionAll("make all swords")) {
+			throw new IllegalStateException("swapper-test: the Make All matcher reads the quantities wrong");
+		}
+
+		// Cooking does not say "Make": cache script 1111 (the game's own label table)
+		// builds "Cook All" for case 2, and step 350 matched only "Make All", so a
+		// cooking menu never had its left click promoted.
+		configManager.setConfiguration("menuentryswapper", "makeAll", true);
+		swapperMenu(1003, "Cancel", "Cook All Shrimps", "Cook X Shrimps", "Cook 5 Shrimps", "Cook 1 Shrimp");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int cookRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final String cookOption = cookRow < 0 ? "none" : rt4.MiniMenu.ops[cookRow].toString();
+		System.out.println("swapper-test cookAll row=" + cookRow + " option=" + cookOption);
+		if (!"Cook All Shrimps".equals(cookOption)) {
+			throw new IllegalStateException("swapper-test: a cooking left click runs " + cookOption);
+		}
+		// The quantity menu's rows are interface *buttons* (action 41), not interface
+		// options (1003): the client sends their click as protocol 132. Before this
+		// the plugin only answered for 1003 rows, so a promoted "Cook All" was sorted
+		// to the top and the left click still opened the menu instead of running it.
+		swapperMenu(41, "Cancel", "Cook All", "Cook X", "Cook 5", "Cook 1");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		rt4.VarpDomain.mouseButtons = 1;
+		final int buttonRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final boolean buttonOpensMenu = rt4.MiniMenu.leftClickOpensMenu();
+		final String buttonOption = buttonRow < 0 ? "none" : rt4.MiniMenu.ops[buttonRow].toString();
+		System.out.println("swapper-test cookButton row=" + buttonRow + " option=" + buttonOption
+			+ " opensMenu=" + buttonOpensMenu);
+		if (!"Cook All".equals(buttonOption) || buttonOpensMenu) {
+			throw new IllegalStateException("swapper-test: a button click runs " + buttonOption
+				+ " and opensMenu=" + buttonOpensMenu);
+		}
+		final java.util.function.Predicate<String> all =
+			net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin::isProductionAll;
+		// Every verb cache script 1111 can build, and the rows it must leave alone.
+		// Keeping the whole table here is the guard against a verb being dropped
+		// from the plugin's set: the rows with an item name after the verb ("Cook
+		// All Shrimps", "Make All Swords") and every bare verb must promote, while
+		// the quantities, the bank's "Withdraw-All", the deposit box's "Deposit
+		// All" and the " but one" rows must not.
+		final String[] promoted = {"make all", "make all swords", "cook all", "cook all shrimps",
+			"roast all", "offer all", "sell all", "bake all", "cut all", "teleport all",
+			"select all", "take all", "return all", "heat all", "add all"};
+		final String[] rejected = {"all", "cook", "make 1 sword", "make x swords", "cook 5",
+			"cook x", "smelt 10 bronze", "take 1", "add 5", "withdraw all",
+			"withdraw all but one", "deposit all", "deposit all but one", "make all but one"};
+		int promotedOk = 0;
+		int rejectedOk = 0;
+		for (String option : promoted) {
+			if (!all.test(option)) {
+				throw new IllegalStateException("swapper-test: \"" + option + "\" is not read as an all row");
+			}
+			promotedOk++;
+		}
+		for (String option : rejected) {
+			if (all.test(option)) {
+				throw new IllegalStateException("swapper-test: \"" + option + "\" is read as an all row");
+			}
+			rejectedOk++;
+		}
+		System.out.println("swapper-test verbs promoted=" + promotedOk + "/" + promoted.length
+			+ " rejected=" + rejectedOk + "/" + rejected.length);
+		// The last check below wants nothing claimed at all, so Make All goes back
+		// off with the Deposit-All checkbox there.
+		configManager.setConfiguration("menuentryswapper", "makeAll", false);
+		// The bank: every item offers Withdraw-1/5/10/All/X, spelled "Withdraw-All
+		// <item>", and the top row is "Withdraw-1". A left click has to run
+		// "Withdraw-All" and not "Withdraw-All but one", and the right-click menu
+		// must keep the order the game built - nothing is reordered.
+		swapperMenu(9, "Cancel", "Withdraw-1 Coins", "Withdraw-50 Coins", "Withdraw-10 Coins",
+			"Withdraw-5 Coins", "Withdraw-X Coins", "Withdraw-All Coins", "Withdraw-All but one Coins");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int bankRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final String bankOption = bankRow < 0 ? "none" : rt4.MiniMenu.ops[bankRow].toString();
+		final String bankTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+		System.out.println("swapper-test withdrawAll row=" + bankRow + " option=" + bankOption
+			+ " top=" + bankTop);
+		if (!"Withdraw-All Coins".equals(bankOption) || !"Withdraw-All but one Coins".equals(bankTop)) {
+			throw new IllegalStateException("swapper-test: a bank click runs " + bankOption
+				+ " with " + bankTop + " on top");
+		}
+		configManager.setConfiguration("menuentryswapper", "withdrawAll", false);
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int bankOffRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		System.out.println("swapper-test withdrawAllOff row=" + bankOffRow);
+		if (bankOffRow != -1) {
+			throw new IllegalStateException("swapper-test: Withdraw-All was claimed with the checkbox off");
+		}
+
+		// The same click path has to know the component's own options (action 1003)
+		// as well as the item options (action 25) the deposit box uses.
+		// The interface's own options (1003) and an inventory item's options inside
+		// one (9 - what a deposit box actually uses) must both be recognised.
+		rt4.MiniMenu.actions[0] = 1003;
+		rt4.MiniMenu.actions[1] = 9;
+		if (!rt4.MiniMenu.isInterfaceOption(0) || !rt4.MiniMenu.isInterfaceOption(1)) {
+			throw new IllegalStateException("swapper-test: interface options are not recognised");
+		}
+		rt4.MiniMenu.cursors[2] = -1;
+		rt4.MiniMenu.actions[2] = 42;
+		if (rt4.MiniMenu.isInterfaceOption(2)) {
+			throw new IllegalStateException("swapper-test: a world option looked like an interface option");
+		}
+		// With the option switched off nothing is claimed, so the plain row runs.
+		configManager.setConfiguration("menuentryswapper", "depositAll", false);
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public int leftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+			}
+		});
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int plainIndex = rt4.MiniMenu.leftClickIndex();
+		System.out.println("swapper-test plainLeftClickIndex=" + plainIndex);
+		if (plainIndex != rt4.MiniMenu.size - 1) {
+			throw new IllegalStateException("swapper-test: an unclaimed click ran row " + plainIndex);
+		}
+		rt4.LiteHooks.setListener(null);
+
+		plugin.shutDown();
+		rt4.MiniMenu.size = 0;
+		file.delete();
+	}
+
+	/**
+	 * Camera wheel zoom. The frame's wheel reads have to add up rather than replace
+	 * each other: the update loop and the draw loop are decoupled, and a replacing
+	 * read dropped whatever notch the draw had not used yet, which is why the zoom
+	 * skipped notches at random (measured live: 8 notches, 7 reaches of the zoom).
+	 * A notch an interface scrolled with must not zoom, a notch with the pointer off
+	 * the game view must not zoom, and the pending count must be capped.
+	 */
+	private static void wheelZoomTest() {
+		final double step = rt4.GlobalConfig.CAMERA_ZOOM_STEP;
+		rt4.GlobalConfig.MOUSEWHEEL_ZOOM = true;
+		rt4.GlobalConfig.CAMERA_ZOOM_MAX = 1000.0d;
+		rt4.Camera.viewportX = 0;
+		rt4.Camera.viewportY = 0;
+		rt4.Camera.viewportWidth = 765;
+		rt4.Camera.viewportHeight = 503;
+		rt4.Mouse.currentMouseX = 400;
+		rt4.Mouse.currentMouseY = 300;
+		rt4.Camera.zoom = 1.0d;
+		rt4.Camera.zoomTarget = 1.0d;
+		rt4.MouseWheel.wheelRotation = 0;
+		rt4.MouseWheel.wheelConsumed = false;
+		// Three reads of one notch each, as the update loop can do before the draw
+		// runs, all have to reach the zoom.
+		rt4.MouseWheel.addRotation(1);
+		rt4.MouseWheel.addRotation(1);
+		rt4.MouseWheel.addRotation(1);
+		rt4.Camera.handleWheelZoom();
+		final double threeNotches = rt4.Camera.zoomTarget;
+		// A notch an interface scrolled with must not zoom.
+		rt4.MouseWheel.addRotation(1);
+		rt4.MouseWheel.wheelConsumed = true;
+		rt4.Camera.handleWheelZoom();
+		final double afterConsumed = rt4.Camera.zoomTarget;
+		// A notch with the pointer off the game view must not zoom either.
+		rt4.Mouse.currentMouseX = -1;
+		rt4.MouseWheel.addRotation(1);
+		rt4.Camera.handleWheelZoom();
+		final double afterOutside = rt4.Camera.zoomTarget;
+		final int pendingAfterOutside = rt4.MouseWheel.wheelRotation;
+		// The pending count is capped, so a burst cannot queue a whole turn.
+		for (int i = 0; i < 40; i++) {
+			rt4.MouseWheel.addRotation(1);
+		}
+		final int capped = rt4.MouseWheel.wheelRotation;
+		System.out.println("wheel-zoom-test threeNotches=" + threeNotches + " consumed=" + afterConsumed
+			+ " outside=" + afterOutside + " pending=" + pendingAfterOutside + " capped=" + capped);
+		final double expected = step * step * step;
+		if (Math.abs(threeNotches - expected) > 1.0e-9d) {
+			throw new IllegalStateException("wheel-zoom-test: three notches gave " + threeNotches
+				+ ", expected " + expected);
+		}
+		if (afterConsumed != threeNotches || afterOutside != threeNotches) {
+			throw new IllegalStateException("wheel-zoom-test: a notch that was not the camera's zoomed anyway ("
+				+ afterConsumed + ", " + afterOutside + ")");
+		}
+		if (pendingAfterOutside != 0) {
+			throw new IllegalStateException("wheel-zoom-test: " + pendingAfterOutside + " notches left pending");
+		}
+		if (capped != rt4.MouseWheel.MAX_PENDING) {
+			throw new IllegalStateException("wheel-zoom-test: 40 notches pending as " + capped);
+		}
+		rt4.MouseWheel.wheelRotation = 0;
+		rt4.Mouse.currentMouseX = -1;
+		rt4.Camera.zoom = 1.0d;
+		rt4.Camera.zoomTarget = 1.0d;
+		rt4.Camera.viewportWidth = 0;
+		rt4.Camera.viewportHeight = 0;
+	}
+
+	/**
+	 * The server answers an account with the debug attribute with its packet dumps
+	 * (`[IF ACTION]`, `[SCENERY INTERACT]`, ...) as ordinary game messages, and a
+	 * player should never see them. The client drops a dump's header, its body and
+	 * its closing line, and nothing else: a one-line dump has no block behind it, a
+	 * dump whose closing line never arrives must not swallow the chat after it, and
+	 * an ordinary message that merely starts with a bracket is kept.
+	 */
+	private static void serverDebugChatTest() {
+		rt4.Chat.size = 0;
+		int dropped = 0;
+		final String[] block = {
+			"[IF ACTION]--------------------------",
+			"Iface: 762, Button: 73",
+			"Slot: 0, ItemID: -1",
+			"RCM Index: 0, Op: 168",
+			"-------------------------------------",
+		};
+		for (String line : block) {
+			debugChat(line, 0, "a dump line");
+			dropped++;
+		}
+		debugChat("You chop some logs.", 1, "a game message after a closed dump");
+		// A header with text after it is a single line, and no closing line follows.
+		debugChat("[SCENERY INTERACT] NULL OPTION", 1, "a one-line dump");
+		dropped++;
+		debugChat("The door is locked.", 2, "a game message after a one-line dump");
+		// A dump whose closing line never arrives: the first real line ends it.
+		debugChat("[NPC INTERACT]-------------------", 2, "a dump header");
+		debugChat("ID: 1, Index: 2", 2, "a dump body line");
+		dropped += 2;
+		debugChat("Welcome to 2009scape.", 3, "a game message ending an unclosed dump");
+		// Not every debug line is a block: the interaction handlers print bare lines.
+		debugChat("Handler=SmithingPlugin, used item=Item id=2349, name=Bronze bar, amount=1", 3,
+			"a use-with handler line");
+		dropped++;
+		debugChat("used with=Scenery 2783", 3, "a use-with handler follow-up");
+		dropped++;
+		debugChat("Received interaction request Smelt", 3, "an interaction request line");
+		dropped++;
+		debugChat("Option handler being used=FurnaceOptionPlugin", 3, "an option handler line");
+		dropped++;
+		debugChat("Using item handler SmithingPlugin", 3, "an item handler line");
+		dropped++;
+		// That family's three lines go together, and the first real line ends it.
+		debugChat("Unhandled use with interaction:", 3, "an unhandled use-with opener");
+		debugChat("Used: Item id=2349", 3, "its first follow-up");
+		debugChat("With: Scenery 2783", 3, "its second follow-up");
+		dropped += 3;
+		debugChat("Nothing interesting happens.", 4, "a game message after that family");
+		// A message that merely starts with one of the dumps' words is kept.
+		debugChat("You have 3 targets left.", 5, "a real message the filter must not take");
+		// The rest of the server's debug vocabulary: bracketed one-liners and the
+		// bare lines its handlers and world code print around the map.
+		debugChat("[MIME_DEBUG] success count 3", 5, "a MIME debug line");
+		debugChat("[AntiMacro] Fired 1.", 5, "an anti-macro line");
+		debugChat("syntax error: id (optional) type rotation or rotation", 5, "a command syntax line");
+		debugChat("Activated SomePlugin", 5, "a plugin activation line");
+		debugChat("Varbit: 123, value 4", 5, "a dump body line with no block");
+		dropped += 5;
+		debugChat("You get some logs.", 6, "a real message after the debug vocabulary");
+		// A bracketed message that is not one of the dumps is ordinary chat.
+		debugChat("[Clan] hi", 7, "a bracketed non-dump line");
+		final String top = rt4.Chat.messages[0].toString();
+		System.out.println("server-debug-chat-test dropped=" + dropped + " kept=" + rt4.Chat.size
+			+ " top=" + top);
+		if (!"[Clan] hi".equals(top)) {
+			throw new IllegalStateException("server-debug-chat-test: top line is " + top);
+		}
+		if (!"You get some logs.".equals(rt4.Chat.messages[1].toString())) {
+			throw new IllegalStateException("server-debug-chat-test: the message after the debug lines was filtered");
+		}
+		if (!"You have 3 targets left.".equals(rt4.Chat.messages[2].toString())) {
+			throw new IllegalStateException("server-debug-chat-test: a real message was filtered");
+		}
+		rt4.Chat.size = 0;
+	}
+
+	/**
+	 * The quest sheet's parsing half: the server's tagged prose in, plain to-do
+	 * lines out, with the crossed-out ones dropped.
+	 */
+	/**
+	 * Every panel that has a search box binds Escape through SearchFields. This
+	 * builds the panels themselves - not a bare JTextField - and checks each box
+	 * they contain, so a panel added without the key is caught here rather than by
+	 * opening it in game.
+	 */
+	private static void searchEscapeTest() {
+		final java.io.File file;
+		try {
+			file = java.io.File.createTempFile("9lite-search-escape-test", ".json");
+			file.deleteOnExit();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException("search-escape-test: no temp config file", e);
+		}
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final javax.swing.JComponent[] panels = {
+			new net.runelite.client.plugins.questlist.QuestListPanel(configManager),
+			new net.runelite.client.plugins.drops.DropsPanel(configManager),
+			new net.runelite.client.plugins.shop.ShopPlugin(configManager).getPanel(),
+		};
+		final int[] expected = {1, 1, 2};
+		int fields = 0;
+		for (int i = 0; i < panels.length; i++) {
+			final java.util.List<javax.swing.JTextField> boxes = new java.util.ArrayList<>();
+			collectTextFields(panels[i], boxes);
+			if (boxes.size() != expected[i]) {
+				throw new IllegalStateException("search-escape-test: " + panels[i].getClass().getSimpleName()
+					+ " has " + boxes.size() + " search boxes, expected " + expected[i]);
+			}
+			for (javax.swing.JTextField box : boxes) {
+				final Object action = box.getInputMap().get(javax.swing.KeyStroke.getKeyStroke(
+					java.awt.event.KeyEvent.VK_ESCAPE, 0));
+				if (!net.runelite.client.ui.SearchFields.CLEAR_ACTION.equals(action)) {
+					throw new IllegalStateException("search-escape-test: a box in "
+						+ panels[i].getClass().getSimpleName() + " does not clear on Escape (bound to " + action + ")");
+				}
+				if (box.getActionMap().get(net.runelite.client.ui.SearchFields.CLEAR_ACTION) == null) {
+					throw new IllegalStateException("search-escape-test: a box in "
+						+ panels[i].getClass().getSimpleName() + " has the key but no clear action");
+				}
+				fields++;
+			}
+		}
+		System.out.println("search-escape-test panels=" + panels.length + " fields=" + fields);
+	}
+
+	/** Every JTextField under this component, in tree order. */
+	private static void collectTextFields(java.awt.Component root, java.util.List<javax.swing.JTextField> out) {
+		if (root instanceof javax.swing.JTextField) {
+			out.add((javax.swing.JTextField) root);
+			return;
+		}
+		if (root instanceof java.awt.Container) {
+			for (java.awt.Component child : ((java.awt.Container) root).getComponents()) {
+				collectTextFields(child, out);
+			}
+		}
+	}
+
+	/**
+	 * The quest list's filter box, as words matched against a quest's name and the
+	 * words of its state. Pure, so it runs without a window or a client.
+	 */
+	private static void questFilterTest() {
+		final String cook = "Cook's Assistant";
+		final String knights = "Black Knights' Fortress";
+		final net.runelite.client.plugins.questlist.QuestData.Status notStarted = net.runelite.client.plugins.questlist.QuestData.Status.NOT_STARTED;
+		final net.runelite.client.plugins.questlist.QuestData.Status progress = net.runelite.client.plugins.questlist.QuestData.Status.IN_PROGRESS;
+		final net.runelite.client.plugins.questlist.QuestData.Status complete = net.runelite.client.plugins.questlist.QuestData.Status.COMPLETE;
+		final Object[][] cases = {
+			{"", cook, notStarted, true},
+			{"   ", cook, notStarted, true},
+			{null, cook, notStarted, true},
+			{"cook", cook, notStarted, true},
+			{"COOK", cook, notStarted, true},
+			{"assistant", cook, notStarted, true},
+			{"progress", knights, progress, true},
+			{"progress", cook, notStarted, false},
+			{"not started", cook, notStarted, true},
+			{"not", knights, progress, false},
+			{"started", cook, notStarted, true},
+			{"started", knights, progress, true},
+			{"complete", knights, progress, false},
+			{"done", knights, progress, false},
+			{"cook progress", cook, notStarted, false},
+			{"knights progress", knights, progress, true},
+			{"zzz", cook, notStarted, false},
+		};
+		for (Object[] c : cases) {
+			final boolean want = (Boolean) c[3];
+			final boolean got = net.runelite.client.plugins.questlist.QuestListPanel.matches(
+				(String) c[0], (String) c[1], (net.runelite.client.plugins.questlist.QuestData.Status) c[2]);
+			if (got != want) {
+				throw new IllegalStateException("quest-filter-test: \"" + c[0] + "\" against " + c[1]
+					+ " (" + c[2] + ") was " + got + ", wanted " + want);
+			}
+		}
+		// The state words the rows show, so a filter matches what the eye reads.
+		for (net.runelite.client.plugins.questlist.QuestData.Status status
+			: new net.runelite.client.plugins.questlist.QuestData.Status[] {notStarted, progress, complete}) {
+			final String words = net.runelite.client.plugins.questlist.QuestListPanel.statusWords(status);
+			if (!net.runelite.client.plugins.questlist.QuestListPanel.matches(words, "Anything", status)) {
+				throw new IllegalStateException("quest-filter-test: " + status + " does not match its own words \"" + words + "\"");
+			}
+		}
+		// The starting place is searchable too: "varrock" finds the quests whose Map
+		// line says Varrock, and a quest without a place is not found by one.
+		final Object[][] places = {
+			{"lumbridge", cook, "the Cook, Lumbridge Castle kitchen", true},
+			{"varrock", "Demon Slayer", "Gypsy Aris, Varrock square", true},
+			{"VARROCK", "Romeo & Juliet", "Romeo, Varrock square", true},
+			{"varrock", "Witch's House", "", false},
+			{"varrock complete", "Shield of Arrav", "Reldo, Varrock library", true},
+			{"cook", "Witch's House", "", false},
+		};
+		for (Object[] c : places) {
+			final boolean want = (Boolean) c[3];
+			final boolean got = net.runelite.client.plugins.questlist.QuestListPanel.matches(
+				(String) c[0], (String) c[1], complete, (String) c[2]);
+			if (got != want) {
+				throw new IllegalStateException("quest-filter-test: \"" + c[0] + "\" against " + c[1]
+					+ " at \"" + c[2] + "\" was " + got + ", wanted " + want);
+			}
+		}
+		if (!net.runelite.client.plugins.questlist.QuestListPanel.placeWords("Demon Slayer")
+				.contains("varrock")
+			|| !net.runelite.client.plugins.questlist.QuestListPanel.placeWords("Witch's House").isEmpty()) {
+			throw new IllegalStateException("quest-filter-test: the place words do not come from QuestPlaces");
+		}
+		// Escape in the filter box empties it, and the box's own listener then
+		// restores the full list and saves "" - checked through the real binding.
+		final javax.swing.JTextField box = new javax.swing.JTextField("knight");
+		net.runelite.client.ui.SearchFields.installClearKey(box);
+		final javax.swing.Action clear = box.getActionMap().get(
+			net.runelite.client.ui.SearchFields.CLEAR_ACTION);
+		if (clear == null || !net.runelite.client.ui.SearchFields.CLEAR_ACTION.equals(box.getInputMap().get(
+				javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0)))) {
+			throw new IllegalStateException("quest-filter-test: the filter box has no Escape binding");
+		}
+		clear.actionPerformed(new java.awt.event.ActionEvent(box, 0,
+			net.runelite.client.ui.SearchFields.CLEAR_ACTION));
+		if (!box.getText().isEmpty()) {
+			throw new IllegalStateException("quest-filter-test: Escape left \"" + box.getText() + "\"");
+		}
+		if (net.runelite.client.plugins.questlist.QuestListPanel.matches("complete", "Anything", complete) != true
+			|| net.runelite.client.plugins.questlist.QuestListPanel.matches("complete", "Anything", notStarted) != false) {
+			throw new IllegalStateException("quest-filter-test: the complete state is not filterable");
+		}
+		// The filter is kept in the quest list's own config group, so a restart
+		// brings it back. Checked through a real ConfigManager and file.
+		final java.io.File file;
+		try {
+			file = java.io.File.createTempFile("9lite-filter-test", ".json");
+			file.deleteOnExit();
+			final net.runelite.client.config.ConfigManager store = new net.runelite.client.config.ConfigManager(file);
+			final String fresh = store.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class).filter();
+			if (!"".equals(fresh)) {
+				throw new IllegalStateException("quest-filter-test: a fresh config has filter \"" + fresh + "\"");
+			}
+			store.setConfiguration(net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "filter", "knight");
+			final net.runelite.client.config.ConfigManager reloaded = new net.runelite.client.config.ConfigManager(file);
+			final String kept = reloaded.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class).filter();
+			if (!"knight".equals(kept)) {
+				throw new IllegalStateException("quest-filter-test: the filter was not kept, read \"" + kept + "\"");
+			}
+			System.out.println("quest-filter-test persisted filter=\"" + kept + "\"");
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException("quest-filter-test: no temp file for the config", e);
+		}
+		System.out.println("quest-filter-test cases=" + cases.length + " places=" + places.length
+			+ " statusWords escape ok");
+	}
+
+	/**
+	 * The quest list's sort orders, applied to the real table: by name, by points
+	 * most first, by points fewest first, each with a name tie-break.
+	 */
+	private static void questSortTest() {
+		final java.util.List<net.runelite.client.plugins.questlist.QuestData.Quest> byName =
+			sorted(net.runelite.client.plugins.questlist.QuestSort.NAME);
+		final java.util.List<net.runelite.client.plugins.questlist.QuestData.Quest> most =
+			sorted(net.runelite.client.plugins.questlist.QuestSort.POINTS_MOST);
+		final java.util.List<net.runelite.client.plugins.questlist.QuestData.Quest> fewest =
+			sorted(net.runelite.client.plugins.questlist.QuestSort.POINTS_FEWEST);
+		if (byName.size() != net.runelite.client.plugins.questlist.QuestData.QUESTS.length) {
+			throw new IllegalStateException("quest-sort-test: a sort lost rows (" + byName.size() + ")");
+		}
+		for (int i = 1; i < byName.size(); i++) {
+			if (byName.get(i - 1).name.compareTo(byName.get(i).name) > 0) {
+				throw new IllegalStateException("quest-sort-test: name order breaks at " + byName.get(i).name);
+			}
+			if (most.get(i - 1).questPoints < most.get(i).questPoints) {
+				throw new IllegalStateException("quest-sort-test: most-points order breaks at " + most.get(i).name);
+			}
+			if (fewest.get(i - 1).questPoints > fewest.get(i).questPoints) {
+				throw new IllegalStateException("quest-sort-test: fewest-points order breaks at " + fewest.get(i).name);
+			}
+		}
+		// Equal-points quests fall back to the name, so the list is stable.
+		for (int i = 1; i < most.size(); i++) {
+			final net.runelite.client.plugins.questlist.QuestData.Quest a = most.get(i - 1);
+			final net.runelite.client.plugins.questlist.QuestData.Quest b = most.get(i);
+			if (a.questPoints == b.questPoints && a.name.compareTo(b.name) > 0) {
+				throw new IllegalStateException("quest-sort-test: the tie break is wrong at " + a.name + " / " + b.name);
+			}
+		}
+		System.out.println("quest-sort-test rows=" + byName.size()
+			+ " name=" + byName.get(0).name
+			+ " most=" + most.get(0).name + " (" + most.get(0).questPoints + "p)"
+			+ " fewest=" + fewest.get(0).name + " (" + fewest.get(0).questPoints + "p)");
+	}
+
+	private static java.util.List<net.runelite.client.plugins.questlist.QuestData.Quest> sorted(
+		net.runelite.client.plugins.questlist.QuestSort sort) {
+		final java.util.List<net.runelite.client.plugins.questlist.QuestData.Quest> list =
+			new java.util.ArrayList<>(java.util.Arrays.asList(net.runelite.client.plugins.questlist.QuestData.QUESTS));
+		list.sort(net.runelite.client.plugins.questlist.QuestListPanel.comparator(sort));
+		return list;
+	}
+
+	/**
+	 * The quest marker policy: when a sheet opening moves the mark, and when it must
+	 * leave a click alone. Pure, so it runs without a window.
+	 */
+	private static void questMarkTest() {
+		final class Case {
+			final net.runelite.client.plugins.questlist.QuestMarkMode mode;
+			final String sheet;
+			final String last;
+			final boolean want;
+
+			Case(net.runelite.client.plugins.questlist.QuestMarkMode mode, String sheet, String last, boolean want) {
+				this.mode = mode;
+				this.sheet = sheet;
+				this.last = last;
+				this.want = want;
+			}
+		}
+		final net.runelite.client.plugins.questlist.QuestMarkMode onOpen =
+			net.runelite.client.plugins.questlist.QuestMarkMode.ON_OPEN;
+		final net.runelite.client.plugins.questlist.QuestMarkMode every =
+			net.runelite.client.plugins.questlist.QuestMarkMode.EVERY_OPEN;
+		final net.runelite.client.plugins.questlist.QuestMarkMode manual =
+			net.runelite.client.plugins.questlist.QuestMarkMode.MANUAL;
+		final Case[] cases = {
+			new Case(onOpen, null, null, false),
+			new Case(onOpen, "", null, false),
+			new Case(onOpen, "Cook's Assistant", null, true),
+			new Case(onOpen, "Cook's Assistant", "Cook's Assistant", false),
+			new Case(onOpen, "Cook's Assistant", "Demon Slayer", true),
+			new Case(every, "Cook's Assistant", "Cook's Assistant", true),
+			new Case(every, "Cook's Assistant", null, true),
+			new Case(every, null, null, false),
+			new Case(manual, "Cook's Assistant", null, false),
+			new Case(manual, "Cook's Assistant", "Cook's Assistant", false),
+			new Case(null, "Cook's Assistant", null, false),
+		};
+		for (Case c : cases) {
+			final boolean got = net.runelite.client.plugins.questlist.QuestListPanel.shouldAutoMark(c.mode, c.sheet, c.last);
+			if (got != c.want) {
+				throw new IllegalStateException("quest-mark-test: " + c.mode + " sheet=" + c.sheet
+					+ " last=" + c.last + " was " + got + ", wanted " + c.want);
+			}
+		}
+		// The option itself: an enum in the quest list's config group, kept in file.
+		final java.io.File file;
+		try {
+			file = java.io.File.createTempFile("9lite-mark-test", ".json");
+			file.deleteOnExit();
+			final net.runelite.client.config.ConfigManager store = new net.runelite.client.config.ConfigManager(file);
+			final net.runelite.client.plugins.questlist.QuestListConfig defaults =
+				store.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class);
+			if (defaults.markMode() != onOpen) {
+				throw new IllegalStateException("quest-mark-test: default mode is " + defaults.markMode());
+			}
+			store.setConfiguration(net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "markMode", "MANUAL");
+			final net.runelite.client.plugins.questlist.QuestListConfig saved =
+				new net.runelite.client.config.ConfigManager(file)
+					.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class);
+			if (saved.markMode() != manual) {
+				throw new IllegalStateException("quest-mark-test: saved mode reads " + saved.markMode());
+			}
+			// The discoverability hint: shown before any sheet, shown while an unmarked
+			// sheet with a place is open, hidden otherwise.
+			final String[][] hints = {
+				{null, "true", "Open a quest's journal sheet and its steps appear here."},
+				{"", "true", "Open a quest's journal sheet and its steps appear here."},
+				{"Cook's Assistant", "true", "Click a row, or this block, to mark that quest on the minimap."},
+				{"Cook's Assistant", "false", ""},
+			};
+			for (String[] h : hints) {
+				final String got = net.runelite.client.plugins.questlist.QuestListPanel.clickHint(
+					h[0], Boolean.parseBoolean(h[1]));
+				if (!h[2].equals(got)) {
+					throw new IllegalStateException("quest-mark-test: hint for " + h[0] + "/" + h[1]
+						+ " reads \"" + got + "\"");
+				}
+			}
+			System.out.println("quest-mark-test cases=" + cases.length + " hints=" + hints.length
+				+ " saved=" + saved.markMode());
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException("quest-mark-test: no temp file for the config", e);
+		}
+	}
+
+	private static void questSheetTest() {
+		final String blue = "<col=0000FF>";
+		final String title = net.runelite.client.plugins.questlist.QuestSheet.strip("<col=8A0808>Cook's Assistant</col>");
+		if (!"Cook's Assistant".equals(title)) {
+			throw new IllegalStateException("quest-sheet-test: title reads " + title);
+		}
+		if (!net.runelite.client.plugins.questlist.QuestSheet.struck("<str>" + blue + "I have given the cook a bucket of milk.</str>")) {
+			throw new IllegalStateException("quest-sheet-test: a crossed line was not seen as done");
+		}
+		if (net.runelite.client.plugins.questlist.QuestSheet.struck(blue + "I need to find a bucket of milk.")) {
+			throw new IllegalStateException("quest-sheet-test: a live line was seen as done");
+		}
+		final String line = net.runelite.client.plugins.questlist.QuestSheet.strip(blue + "I need to find a <col=FF0000>bucket of milk</col>.<br>");
+		if (!"I need to find a bucket of milk.".equals(line)) {
+			throw new IllegalStateException("quest-sheet-test: strip reads " + line);
+		}
+		if (net.runelite.client.plugins.questlist.QuestSheet.isProse("qj7") || !net.runelite.client.plugins.questlist.QuestSheet.isProse(line) || net.runelite.client.plugins.questlist.QuestSheet.isProse("   ")) {
+			throw new IllegalStateException("quest-sheet-test: the placeholder filter is wrong");
+		}
+		final java.util.List<String> lines = java.util.Arrays.asList(
+			"It's the Duke of Lumbridge's birthday.", "I need to find a bucket of milk.");
+		net.runelite.client.plugins.questlist.QuestSheet.remember("Cook's Assistant", lines);
+		if (!lines.equals(net.runelite.client.plugins.questlist.QuestSheet.cached("Cook's Assistant"))) {
+			throw new IllegalStateException("quest-sheet-test: the cache lost the sheet's lines");
+		}
+		// A sheet with two crossed-out steps and three left: the panel's count.
+		final java.util.List<String> sheet = java.util.Arrays.asList(
+			blue + "It's the Duke of Lumbridge's birthday.",
+			"<str>" + blue + "I have given the cook a bucket of milk.</str>",
+			"qj3",
+			blue + "I need to find a bucket of milk.",
+			"<str>" + blue + "I have given him an egg.</str>",
+			"",
+			blue + "I need to find an egg.");
+		final int[] counts = net.runelite.client.plugins.questlist.QuestSheet.counts(sheet);
+		if (counts[0] != 2 || counts[1] != 5) {
+			throw new IllegalStateException("quest-sheet-test: counts read " + counts[0] + " of " + counts[1]);
+		}
+		net.runelite.client.plugins.questlist.QuestSheet.remember("Cook's Assistant", lines, counts[0], counts[1]);
+		if (net.runelite.client.plugins.questlist.QuestSheet.doneCount("Cook's Assistant") != 2
+			|| net.runelite.client.plugins.questlist.QuestSheet.stepCount("Cook's Assistant") != 5) {
+			throw new IllegalStateException("quest-sheet-test: the remembered count is "
+				+ net.runelite.client.plugins.questlist.QuestSheet.doneCount("Cook's Assistant") + " of "
+				+ net.runelite.client.plugins.questlist.QuestSheet.stepCount("Cook's Assistant"));
+		}
+		final java.util.List<String> crossed = java.util.Arrays.asList(
+			"I have given the cook a bucket of milk.", "I have given him an egg.");
+		net.runelite.client.plugins.questlist.QuestSheet.remember("Cook's Assistant", lines, crossed, 2, 5);
+		if (!crossed.equals(net.runelite.client.plugins.questlist.QuestSheet.doneLines("Cook's Assistant"))) {
+			throw new IllegalStateException("quest-sheet-test: the crossed-out lines are "
+				+ net.runelite.client.plugins.questlist.QuestSheet.doneLines("Cook's Assistant"));
+		}
+		final String struck = net.runelite.client.plugins.questlist.QuestListPanel.wrapStruck("I have given him an egg.", 30);
+		if (!struck.equals("<html><s>I have given him an egg.</s></html>")) {
+			throw new IllegalStateException("quest-sheet-test: the struck wrap reads " + struck);
+		}
+		final String progress = net.runelite.client.plugins.questlist.QuestListPanel.progressText("Cook's Assistant");
+		if (!"2 of 5 lines crossed out".equals(progress)) {
+			throw new IllegalStateException("quest-sheet-test: the progress line reads " + progress);
+		}
+		System.out.println("quest-sheet-test counts=" + counts[0] + "/" + counts[1] + " line=\"" + progress
+			+ "\" crossed=" + net.runelite.client.plugins.questlist.QuestSheet.doneLines("Cook's Assistant").size());
+		if (!net.runelite.client.plugins.questlist.QuestSheet.cached("Demon Slayer").isEmpty()) {
+			throw new IllegalStateException("quest-sheet-test: an unread quest has lines");
+		}
+		if (!"Cook's Assistant".equals(net.runelite.client.plugins.questlist.QuestSheet.lastTitle())
+			|| !lines.equals(net.runelite.client.plugins.questlist.QuestSheet.lastLines())) {
+			throw new IllegalStateException("quest-sheet-test: the last sheet was not kept");
+		}
+		System.out.println("quest-sheet-test title=\"" + title + "\" line=\"" + line
+			+ "\" cached=" + net.runelite.client.plugins.questlist.QuestSheet.cachedCount());
+	}
+
+	/**
+	 * The quest places' pure half: the table's own data, the compass words, the
+	 * distance and floor wording, and the mark toggle.
+	 */
+	private static void questPlaceTest() {
+		final net.runelite.client.plugins.questlist.QuestPlaces.Place place =
+			net.runelite.client.plugins.questlist.QuestPlaces.of("Black Knights' Fortress");
+		if (place == null || place.x != 2962 || place.y != 3337 || place.plane != 2) {
+			throw new IllegalStateException("quest-place-test: Sir Amik Varze's spawn is wrong");
+		}
+		if (net.runelite.client.plugins.questlist.QuestPlaces.of("No Such Quest") != null) {
+			throw new IllegalStateException("quest-place-test: an unknown quest has a place");
+		}
+		final String[][] bearings = {
+			{"north", "0", "10"}, {"north-east", "10", "10"}, {"east", "10", "0"},
+			{"south-east", "10", "-10"}, {"south", "0", "-10"}, {"south-west", "-10", "-10"},
+			{"west", "-10", "0"}, {"north-west", "-10", "10"}};
+		for (String[] row : bearings) {
+			final String got = net.runelite.client.plugins.questlist.QuestPlaces.bearing(
+				Integer.parseInt(row[1]), Integer.parseInt(row[2]));
+			if (!row[0].equals(got)) {
+				throw new IllegalStateException("quest-place-test: " + row[1] + "," + row[2]
+					+ " reads " + got + " not " + row[0]);
+			}
+		}
+		if (!"here".equals(net.runelite.client.plugins.questlist.QuestPlaces.whereText(place, 2962, 3337, 2))) {
+			throw new IllegalStateException("quest-place-test: standing on the tile is not 'here'");
+		}
+		if (!"10 tiles east".equals(net.runelite.client.plugins.questlist.QuestPlaces.whereText(place, 2952, 3337, 2))) {
+			throw new IllegalStateException("quest-place-test: the distance wording is wrong");
+		}
+		final String floors = net.runelite.client.plugins.questlist.QuestPlaces.whereText(place, 2962, 3337, 0);
+		if (!floors.contains("2 floors above")) {
+			throw new IllegalStateException("quest-place-test: the floor wording is wrong: " + floors);
+		}
+		net.runelite.client.plugins.questlist.QuestPlaces.select("Black Knights' Fortress");
+		if (!net.runelite.client.plugins.questlist.QuestPlaces.isSelected("Black Knights' Fortress")
+			|| net.runelite.client.plugins.questlist.QuestPlaces.selected() == null) {
+			throw new IllegalStateException("quest-place-test: the mark was not set");
+		}
+		net.runelite.client.plugins.questlist.QuestPlaces.select("Black Knights' Fortress");
+		if (net.runelite.client.plugins.questlist.QuestPlaces.selected() != null) {
+			throw new IllegalStateException("quest-place-test: clicking the mark again did not clear it");
+		}
+		System.out.println("quest-place-test places="
+			+ net.runelite.client.plugins.questlist.QuestPlaces.count()
+			+ " knights=" + place.x + "," + place.y + "," + place.plane + " floors=\"" + floors + "\"");
+	}
+
+	/** Adds one game message and fails unless the chat box holds {@code expected} lines. */
+	private static void debugChat(String line, int expected, String what) {
+		rt4.Chat.add(rt4.JagString.EMPTY, 0, rt4.JagString.parse(line.replace("-", ")2")));
+		if (rt4.Chat.size != expected) {
+			throw new IllegalStateException("server-debug-chat-test: after " + what
+				+ " the chat box holds " + rt4.Chat.size + " lines, expected " + expected);
+		}
+	}
+
+	/** Builds a mini menu from option text, the last one on the top row. */
+	private static void swapperMenu(String... options) {
+		swapperMenu(0, options);
+	}
+
+	/** Builds a mini menu whose rows all use {@code action} (1003 = inventory option). */
+	private static void swapperMenu(int action, String... options) {
+		rt4.MiniMenu.size = options.length;
+		for (int i = 0; i < options.length; i++) {
+			rt4.MiniMenu.ops[i] = swapperOp(options[i]);
+			rt4.MiniMenu.opBases[i] = rt4.JagString.EMPTY;
+			rt4.MiniMenu.actions[i] = (short) action;
+			rt4.MiniMenu.cursors[i] = -1;
+			rt4.MiniMenu.keys[i] = 0L;
+			rt4.MiniMenu.intArgs1[i] = 0;
+			rt4.MiniMenu.intArgs2[i] = 0;
+		}
+	}
+
+	/**
+	 * The option text as the client stores it: JagString.parse() reads bytes 40-45
+	 * as escapes, so a hyphen is the pair {@code )2} - the same pair
+	 * {@code JagString.HYPHEN} uses - and a plain '-' would eat the next letter.
+	 */
+	private static rt4.JagString swapperOp(String text) {
+		return rt4.JagString.parse(text.replace("-", ")2"));
+	}
+
+	/** Prints the top row (the entry a left click runs) and fails on a surprise. */
+	private static void swapperCheck(String label, String expected) {
+		final String leftClick = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+		System.out.println("swapper-test " + label + " leftClick=" + leftClick);
+		if (!expected.equals(leftClick)) {
+			throw new IllegalStateException("swapper-test " + label
+				+ ": expected " + expected + " on top, got " + leftClick);
+		}
 	}
 
 	/**
@@ -508,9 +1621,10 @@ public final class LiteUI {
 		file.delete();
 		net.runelite.client.config.ConfigManager configManager =
 			new net.runelite.client.config.ConfigManager(file);
+		net.runelite.client.plugins.infobox.InfoBoxManager manager =
+			new net.runelite.client.plugins.infobox.InfoBoxManager(configManager);
 		net.runelite.client.plugins.infobox.InfoBoxOverlay overlay =
-			new net.runelite.client.plugins.infobox.InfoBoxOverlay(
-				new net.runelite.client.plugins.infobox.InfoBoxManager(),
+			new net.runelite.client.plugins.infobox.InfoBoxOverlay(manager,
 				configManager.getConfig(net.runelite.client.config.RuneLiteConfig.class));
 
 		final int left = 13;
@@ -551,6 +1665,145 @@ public final class LiteUI {
 		// No boxes: nothing to hit, whatever the point.
 		System.out.println("infobox-click-test empty=" + overlay.indexAt(65, 29, 0, left, top));
 		expect(overlay.indexAt(65, 29, 0, left, top) == -1, "an empty column hit-tested a box");
+
+		// Where a column lands in each corner, for a 512 x 334 view at (4, 4): the
+		// 35 px box is 196 x 35 across three boxes, and the bottom corners keep clear
+		// of the tab strip when the layout draws it over the view.
+		final int[] topLeft = net.runelite.client.plugins.infobox.InfoBoxOverlay.originFor(
+			net.runelite.client.plugins.infobox.InfoboxCorner.TOP_LEFT,
+			4, 4, 512, 334, 106, 35, 0, 15, 0);
+		final int[] topRight = net.runelite.client.plugins.infobox.InfoBoxOverlay.originFor(
+			net.runelite.client.plugins.infobox.InfoboxCorner.TOP_RIGHT,
+			4, 4, 512, 334, 106, 35, 0, 0, 0);
+		final int[] bottomLeft = net.runelite.client.plugins.infobox.InfoBoxOverlay.originFor(
+			net.runelite.client.plugins.infobox.InfoboxCorner.BOTTOM_LEFT,
+			4, 4, 512, 334, 106, 35, 0, 0, 60);
+		final int[] second = net.runelite.client.plugins.infobox.InfoBoxOverlay.originFor(
+			net.runelite.client.plugins.infobox.InfoboxCorner.TOP_RIGHT,
+			4, 4, 512, 334, 106, 35, 36, 0, 0);
+		System.out.println("infobox-click-test corners"
+			+ " topLeft=" + topLeft[0] + "," + topLeft[1]
+			+ " topRight=" + topRight[0] + "," + topRight[1]
+			+ " bottomLeft=" + bottomLeft[0] + "," + bottomLeft[1]
+			+ " secondTopRight=" + second[0] + "," + second[1]);
+		expect(topLeft[0] == 12 && topLeft[1] == 27, "the top left column is not at 12,27");
+		expect(topRight[0] == 402 && topRight[1] == 12, "the top right column is not at 402,12");
+		expect(bottomLeft[0] == 12 && bottomLeft[1] == 235, "the bottom left column did not clear the tab strip");
+		expect(second[1] == 48, "a second column in the same corner did not stack below the first");
+
+		// The corner a drag is dropped nearest to.
+		final net.runelite.client.plugins.infobox.InfoboxCorner drop = net.runelite.client.plugins.infobox.InfoBoxOverlay
+			.nearestCorner(500, 330, 4, 4, 512, 334);
+		System.out.println("infobox-click-test drop=" + drop);
+		expect(drop == net.runelite.client.plugins.infobox.InfoboxCorner.BOTTOM_RIGHT,
+			"a drop in the bottom right corner resolved to " + drop);
+
+		// The box menu RuneLite offers: Detach and Flip on every box, Delete only on
+		// a detached group.
+		System.out.println("infobox-click-test menu"
+			+ " default=" + net.runelite.client.plugins.infobox.InfoBoxOverlay.menuOptions(true)
+			+ " detached=" + net.runelite.client.plugins.infobox.InfoBoxOverlay.menuOptions(false));
+		expect(net.runelite.client.plugins.infobox.InfoBoxOverlay.menuOptions(true).size() == 2,
+			"the default group's menu is not Detach and Flip");
+		expect(net.runelite.client.plugins.infobox.InfoBoxOverlay.menuOptions(false).size() == 3,
+			"a detached group has no Delete");
+
+		// The rows go into the client's own menu, RuneLite's way: straight into its
+		// arrays with an action code the game does not handle, and the row number kept
+		// in the key so the click can come back to the overlay.
+		final int before = rt4.MiniMenu.size;
+		final boolean appended = rt4.MiniMenu.appendOverlayEntry("Detach", "<col=ffffff>InfoBox", 0);
+		final int at = rt4.MiniMenu.size - 1;
+		System.out.println("infobox-click-test rows"
+			+ " added=" + appended + " before=" + before + " after=" + rt4.MiniMenu.size
+			+ " action=" + rt4.MiniMenu.actions[at] + " key=" + rt4.MiniMenu.keys[at]
+			+ " verb=" + rt4.MiniMenu.ops[at] + " target=" + rt4.MiniMenu.opBases[at]);
+		expect(appended && rt4.MiniMenu.size == before + 1, "the menu row was not appended");
+		expect(rt4.MiniMenu.actions[at] == (short) rt4.MiniMenu.LITE_OVERLAY_MENU,
+			"the menu row did not get the overlay action code");
+		expect(rt4.MiniMenu.keys[at] == 0L, "the menu row lost the overlay's index");
+		expect("Detach".equals(rt4.MiniMenu.ops[at].toString()), "the menu row's verb is wrong");
+		expect(rt4.MiniMenu.opBases[at].toString().endsWith("InfoBox"), "the menu row's target is wrong");
+
+		// The group model itself: three boxes in the default column, Detach moves one
+		// group of boxes (RuneLite moves every box with the same name) into a column of
+		// its own, Flip turns that column vertical, Delete merges it back.
+		manager.addInfoBox(new FakeInfoBox("Attack boost"));
+		manager.addInfoBox(new FakeInfoBox("Next buff change"));
+		manager.addInfoBox(new FakeInfoBox("Attack boost"));
+		final net.runelite.client.plugins.infobox.InfoBox first =
+			manager.getInfoBoxes().get(0);
+		System.out.println("infobox-click-test groups"
+			+ " layers=" + manager.getLayers().size()
+			+ " boxes=" + manager.getInfoBoxes().size());
+		expect(manager.getLayers().size() == 1, "three boxes did not share one column");
+
+		manager.detach(first);
+		System.out.println("infobox-click-test detach"
+			+ " layers=" + manager.getLayers().size()
+			+ " default=" + manager.getLayers().get(0).getBoxes().size()
+			+ " detached=" + manager.getLayers().get(1).getBoxes().size());
+		expect(manager.getLayers().size() == 2, "Detach did not make a second column");
+		expect(manager.getLayers().get(0).getBoxes().size() == 1, "Detach left the wrong boxes behind");
+		expect(manager.getLayers().get(1).getBoxes().size() == 2,
+			"Detach did not move both boxes with the same name");
+		expect(!manager.isDefault(first), "a detached box still reports the default column");
+
+		manager.flip(first);
+		System.out.println("infobox-click-test flip="
+			+ manager.getLayers().get(1).getVertical());
+		expect(Boolean.TRUE.equals(manager.getLayers().get(1).getVertical()), "Flip did not go vertical");
+
+		final String detachedLayer = manager.layerNameOf(first);
+		manager.moveLayer(detachedLayer, net.runelite.client.plugins.infobox.InfoboxCorner.BOTTOM_RIGHT);
+		System.out.println("infobox-click-test corner=" + manager.getLayers().get(1).getCorner());
+		expect(manager.getLayers().get(1).getCorner()
+			== net.runelite.client.plugins.infobox.InfoboxCorner.BOTTOM_RIGHT, "the column did not move");
+
+		// A second manager on the same config puts the boxes back in the stored
+		// columns, which is what makes the corner and the flip survive a restart.
+		net.runelite.client.config.ConfigManager reloaded =
+			new net.runelite.client.config.ConfigManager(file);
+		net.runelite.client.plugins.infobox.InfoBoxManager second1 =
+			new net.runelite.client.plugins.infobox.InfoBoxManager(reloaded);
+		second1.addInfoBox(new FakeInfoBox("Attack boost"));
+		System.out.println("infobox-click-test stored"
+			+ " layer=" + second1.layerNameOf(second1.getInfoBoxes().get(0))
+			+ " corner=" + second1.getLayers().get(0).getCorner()
+			+ " vertical=" + second1.getLayers().get(0).getVertical());
+		expect(detachedLayer.equals(second1.layerNameOf(second1.getInfoBoxes().get(0))),
+			"the detached layer was not read back from the config");
+		expect(second1.getLayers().get(0).getCorner()
+			== net.runelite.client.plugins.infobox.InfoboxCorner.BOTTOM_RIGHT, "the corner was not stored");
+		expect(Boolean.TRUE.equals(second1.getLayers().get(0).getVertical()), "the flip was not stored");
+
+		// Delete merges the detached column back into the default one.
+		manager.delete(first);
+		System.out.println("infobox-click-test delete"
+			+ " layers=" + manager.getLayers().size()
+			+ " boxes=" + manager.getInfoBoxes().size());
+		expect(manager.getLayers().size() == 1, "Delete left a column behind");
+		expect(manager.getInfoBoxes().size() == 3, "Delete lost a box");
+		expect(manager.isDefault(first), "a merged box still reports its own column");
+	}
+
+	/** A box for the offline infobox tests: a name and a line of text, nothing drawn. */
+	private static final class FakeInfoBox extends net.runelite.client.plugins.infobox.InfoBox {
+		private final String name;
+
+		FakeInfoBox(String name) {
+			this.name = name;
+		}
+
+		@Override
+		public String getName() {
+			return name;
+		}
+
+		@Override
+		public String getText() {
+			return name;
+		}
 	}
 
 	/**

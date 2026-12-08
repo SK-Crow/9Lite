@@ -28,6 +28,7 @@ import rt4.Camera;
  */
 public final class OverlayLayer {
 	private final Set<OverlayPainter> painters = new CopyOnWriteArraySet<>();
+	private final List<MenuEntryProvider> menuProviders = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private final Set<MinimapPainter> minimapPainters = new CopyOnWriteArraySet<>();
 	private final List<MouseConsumer> mouseConsumers = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -84,10 +85,39 @@ public final class OverlayLayer {
 		return entity == null ? null : modelHulls.get(entity);
 	}
 
+	/**
+	 * Something that adds rows to the client's own right-click menu while the
+	 * pointer rests on what it drew, the way RuneLite's `getMenuEntries` feeds its
+	 * infobox menu. Rows are added by {@link rt4.MiniMenu#appendOverlayEntry} and the
+	 * click comes back through {@link #menuEntryClicked}.
+	 */
+	public interface MenuEntryProvider {
+		/** @return true when rows were added for the pointer position. */
+		boolean appendMenuEntries(int x, int y);
+
+		/** The row the player clicked, numbered by the provider. */
+		default void menuEntryClicked(int index) {
+		}
+	}
+
 	/** Something that can claim a left press over the game view before the client acts. */
 	public interface MouseConsumer {
 		/** @return true when the press was consumed and the client must ignore it. */
 		boolean mousePressed(int x, int y, int button);
+
+		/**
+		 * Called for every drag while a press this consumer claimed is held.
+		 *
+		 * @return true to keep the drag: the camera stays put and the client does
+		 *         not walk.
+		 */
+		default boolean mouseDragged(int x, int y, int button) {
+			return false;
+		}
+
+		/** Called on the release that ends a drag this consumer claimed. */
+		default void mouseReleased(int x, int y, int button) {
+		}
 	}
 
 	/**
@@ -106,6 +136,51 @@ public final class OverlayLayer {
 			}
 		}
 		return false;
+	}
+
+	/** Offers a drag to the consumers; true when one of them took it. */
+	public boolean mouseDragged(int x, int y, int button) {
+		for (MouseConsumer consumer : mouseConsumers) {
+			if (consumer.mouseDragged(x, y, button)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Tells every consumer the press it was given has been released. */
+	public void mouseReleased(int x, int y, int button) {
+		for (MouseConsumer consumer : mouseConsumers) {
+			consumer.mouseReleased(x, y, button);
+		}
+	}
+
+	public void addMenuProvider(MenuEntryProvider provider) {
+		menuProviders.add(provider);
+	}
+
+	/**
+	 * Offers the pointer to the providers, which append their rows to the client's
+	 * menu. Called from {@code LiteHooks.menuChanged}, after the client has sorted
+	 * the game's own entries and before it draws the menu.
+	 */
+	public boolean appendMenuEntries() {
+		final int x = rt4.Mouse.lastMouseX;
+		final int y = rt4.Mouse.lastMouseY;
+		boolean any = false;
+		for (MenuEntryProvider provider : menuProviders) {
+			if (provider.appendMenuEntries(x, y)) {
+				any = true;
+			}
+		}
+		return any;
+	}
+
+	/** Hands a clicked overlay row back to every provider; they ignore rows not theirs. */
+	public void menuEntryClicked(int index) {
+		for (MenuEntryProvider provider : menuProviders) {
+			provider.menuEntryClicked(index);
+		}
 	}
 
 	public void addPainter(OverlayPainter painter) {

@@ -117,18 +117,25 @@ Fog on  vsync off  cap monitor
 ```
 
 Granted values are the point: the panel cannot know what the driver accepted, or
-that the cache clamped the scene. Top right keeps clear of the minimap: a resizable
-gameframe draws the client's own minimap inside the top right of the game view, so
-the box steps left of the map instead of going under it. The map's rectangle is the
-one the client recorded when it last drew it (`MiniMap.lite*`), trusted only while
-it is fresh (250 ms), so a frame with no map yet - the login screen - keeps the
-plain corner. The step is bounded by the layout: in a window too narrow for the box
-and the map side by side it stays in the corner. Top left and bottom left are
-settings because the fixed frame's hitpoints block and the resizable frame's
-chatbox occupy them - the box does not dodge those. Measured in resizable HD at
-1200x760: `stats box at 944,8` before the map had drawn, then `stats box at 785,8`
-`(left of the minimap at 1010,5 152x152)`, and the readout is legible beside the map
-(`docs/screenshots/phase5-stats-corner-clear-of-minimap.png`).
+that the cache clamped the scene. Top right keeps clear of the minimap's whole
+column: a resizable gameframe draws the client's own minimap inside the top right
+of the game view, with its health bar under it and the hitpoints, prayer and run
+icons - numbers and all - in a column to its left, and the box sits left of all of
+it instead of beside or under it. The map's rectangle is the one the client recorded
+when it last drew it (`MiniMap.lite*`), trusted only while it is fresh (250 ms), so
+a frame with no map yet - the login screen - keeps the plain corner. The step
+happens whenever the box's right edge would reach the map's column, whatever the
+two are level with; the readout also stops 56 pixels left of the map's rectangle,
+because the icons and their numbers are drawn outside it. The fixed gameframe draws
+the map outside the 3D view and the box keeps its place there. The step is bounded
+by the layout: in a window too narrow for the box and the map side by side it stays
+in the corner. Top left and bottom left are settings because the fixed frame's
+hitpoints block and the resizable frame's chatbox occupy them - the box does not
+dodge those. Measured in resizable SD at 765x503: `stats box at 354,8`
+`(left of the minimap at 606,5 152x152)`, the readout ending at 790 with the map's
+first icon at 800 (`docs/screenshots/stats_left_of_minimap_346.png`); the same
+frame with the old 8-pixel rule had the box running under the icon numbers
+(`docs/screenshots/stats_before_minimap_346.png`).
 
 The readout anchors to the smaller of the reported viewport and the raster's live
 clip (`OverlayGraphics.getClip()`), so it is never drawn into pixels the raster

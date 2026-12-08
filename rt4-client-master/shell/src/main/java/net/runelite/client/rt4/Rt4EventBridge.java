@@ -55,6 +55,22 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		final net.runelite.client.plugins.overlay.OverlayLayer layer = overlayLayer;
 		return layer != null && layer.mousePressed(x, y, button);
 	}
+
+	/** The drag that follows a press an overlay claimed, e.g. a box being moved. */
+	@Override
+	public boolean mouseDragged(int x, int y, int button) {
+		final net.runelite.client.plugins.overlay.OverlayLayer layer = overlayLayer;
+		return layer != null && layer.mouseDragged(x, y, button);
+	}
+
+	/** The release that ends that drag. */
+	@Override
+	public void mouseReleased(int x, int y, int button) {
+		final net.runelite.client.plugins.overlay.OverlayLayer layer = overlayLayer;
+		if (layer != null) {
+			layer.mouseReleased(x, y, button);
+		}
+	}
 	/** One-shot state for the {@code -D9lite.debugInv=true} inventory probe. */
 	private boolean inventoryProbed;
 	private int inventoryProbeTicks;
@@ -150,8 +166,21 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	private net.runelite.client.plugins.overlay.OverlayLayer overlayLayer;
 	private Rt4ClientThread clientThread;
 
+	/**
+	 * The config group and key the last game tab is saved under, next to the window
+	 * state ClientUI keeps in the same group ("clientSidebarClosed", "clientMaximized").
+	 */
+	private static final String CONFIG_GROUP = "runelite";
+	private static final String CONFIG_CLIENT_TAB = "clientTab";
+	private final net.runelite.client.config.ConfigManager configManager;
+
 	public Rt4EventBridge(EventBus eventBus) {
+		this(eventBus, null);
+	}
+
+	public Rt4EventBridge(EventBus eventBus, net.runelite.client.config.ConfigManager configManager) {
 		this.eventBus = eventBus;
+		this.configManager = configManager;
 	}
 
 	/**
@@ -211,6 +240,26 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	/** Registers with the client. Call once, before the game loop starts. */
 	public void install() {
 		LiteHooks.setListener(this);
+		// The tab the player had open last time, so the first frame after login opens
+		// that one instead of the inventory. InterfaceList only needs the index; a tab
+		// the server never opens falls back to the inventory on its own.
+		if (configManager != null) {
+			final String stored = configManager.getConfiguration(CONFIG_GROUP, CONFIG_CLIENT_TAB);
+			if (stored != null) {
+				try {
+					rt4.InterfaceList.setPreferredTab(Integer.parseInt(stored.trim()));
+				} catch (NumberFormatException ex) {
+					System.err.println("Ignoring stored tab \"" + stored + "\": not a tab index");
+				}
+			}
+		}
+	}
+
+	@Override
+	public void tabSelected(int index) {
+		if (configManager != null) {
+			configManager.setConfiguration(CONFIG_GROUP, CONFIG_CLIENT_TAB, String.valueOf(index));
+		}
 	}
 
 	/**
@@ -429,13 +478,42 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	 * RT4 rebuilds the mini menu every 20 ms cycle, so the entries only become
 	 * events when they change. {@link MenuOpened} is the closed-to-open edge.
 	 */
+	/**
+	 * The row a plain left click should run (see {@link rt4.LiteHooks}). The menu
+	 * swapper answers: it is the only thing that knows which option the player asked
+	 * to left-click, and inventory options are the ones the client will not run by
+	 * itself.
+	 */
+	@Override
+	public int leftClickMenuEntry() {
+		return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+	}
+
 	@Override
 	public void menuChanged() {
 		final boolean open = Cs1ScriptRunner.isMenuOpen;
+		// The game's own rows are sorted by now, and the menu is drawn after this
+		// hook: an overlay's rows go on top of them here, as RuneLite's menu entries
+		// do, and before the menu is read below so the events describe what the
+		// player sees.
+		if (!open && overlayLayer != null) {
+			overlayLayer.appendMenuEntries();
+		}
 		final List<MenuEntry> entries = readMenu();
 		final String signature = menuSignature(entries);
 		if (!signature.equals(lastMenuSignature)) {
 			lastMenuSignature = signature;
+			if (Boolean.getBoolean("9lite.debugMenu")) {
+				// What the game view offers under the pointer, printed when it
+				// changes: a headless run can find an object to click by hovering a
+				// grid of points instead of by reading screenshots.
+				final StringBuilder line = new StringBuilder("Menu: ");
+				line.append(rt4.Mouse.lastMouseX).append(',').append(rt4.Mouse.lastMouseY);
+				for (MenuEntry entry : entries) {
+					line.append(" [").append(entry.getOption()).append(' ').append(entry.getTarget()).append(']');
+				}
+				System.out.println(line);
+			}
 			for (MenuEntry entry : entries) {
 				eventBus.post(new MenuEntryAdded(entry));
 			}
@@ -452,6 +530,15 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 			eventBus.post(event);
 		} else if (!open) {
 			menuOpen = false;
+		}
+	}
+
+	/** A row an overlay added to the client's menu: hand it back, send nothing. */
+	@Override
+	public void overlayMenuClicked(int index) {
+		final net.runelite.client.plugins.overlay.OverlayLayer layer = overlayLayer;
+		if (layer != null) {
+			layer.menuEntryClicked(index);
 		}
 	}
 
@@ -476,6 +563,11 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	@Override
 	public boolean zoomMinimap(int notches) {
 		return net.runelite.client.plugins.lite.LiteMinimapZoom.zoom(notches);
+	}
+
+	@Override
+	public boolean compassClicked() {
+		return net.runelite.client.plugins.lite.LiteCompassLook.click();
 	}
 
 	@Override

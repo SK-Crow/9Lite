@@ -31,8 +31,20 @@ public final class LiteHooks {
 		default void statChanged(int skill, int xp, int baseLevel, int boostedLevel) {
 		}
 
-		/** Called after the mini menu has been rebuilt and sorted, every cycle. */
+		/**
+		 * Called after the mini menu has been rebuilt and sorted, every cycle. An
+		 * overlay with rows of its own appends them here, through
+		 * {@link MiniMenu#appendOverlayEntry}.
+		 */
 		default void menuChanged() {
+		}
+
+		/**
+		 * Called when a row an overlay appended to the client's menu is clicked, with
+		 * the row number the overlay gave it. The client sends nothing to the server,
+		 * which is how the infobox box menu behaves like RuneLite's.
+		 */
+		default void overlayMenuClicked(int index) {
 		}
 
 		/**
@@ -45,8 +57,33 @@ public final class LiteHooks {
 			return false;
 		}
 
+		/**
+		 * Called on every drag while a press an overlay claimed is still held, with
+		 * the pointer in canvas coordinates. Returning true keeps the drag: the
+		 * camera does not turn and the client does not walk. An overlay that draws
+		 * something draggable answers here; one with nothing to move leaves it.
+		 */
+		default boolean mouseDragged(int x, int y, int button) {
+			return false;
+		}
+
+		/** Called on the release that ends a drag an overlay claimed. */
+		default void mouseReleased(int x, int y, int button) {
+		}
+
 		/** Called when entry {@code index} of the mini menu is about to run. */
 		default void menuOptionClicked(int index) {
+		}
+
+		/**
+		 * The menu row a plain left click should run, or -1 for the top row. The
+		 * client will not run an inventory option (action 1003) on a left click by
+		 * itself - it turns that click into a right click and opens the menu - so the
+		 * menu swapper answers here for the options it has been asked to left-click,
+		 * and the click runs one of them without the menu ever opening.
+		 */
+		default int leftClickMenuEntry() {
+			return -1;
 		}
 
 		/**
@@ -107,6 +144,14 @@ public final class LiteHooks {
 		 * Called once per frame, after the interfaces have been drawn and before
 		 * the frame is presented: the shell's plugin overlays draw here.
 		 */
+		/**
+		 * A game tab was selected from the side panel's buttons. The index is the tab
+		 * strip's own order ({@code InterfaceList.TAB_PANES}), which the shell saves so
+		 * the next launch can open the same tab.
+		 */
+		default void tabSelected(int index) {
+		}
+
 		default void drawOverlays() {
 		}
 
@@ -146,6 +191,15 @@ public final class LiteHooks {
 		 * the notch alone.
 		 */
 		default boolean zoomMinimap(int notches) {
+			return false;
+		}
+
+		/**
+		 * A left press on the minimap's compass widget. Returning true consumes the
+		 * press; the Camera plugin answers by pointing the camera north, which is what
+		 * clicking the compass does in RuneLite.
+		 */
+		default boolean compassClicked() {
 			return false;
 		}
 
@@ -208,6 +262,18 @@ public final class LiteHooks {
 		if (current != null) {
 			current.menuOptionClicked(index);
 		}
+	}
+
+	public static void overlayMenuClicked(int index) {
+		Listener current = listener;
+		if (current != null) {
+			current.overlayMenuClicked(index);
+		}
+	}
+
+	public static int leftClickMenuEntry() {
+		Listener current = listener;
+		return current != null ? current.leftClickMenuEntry() : -1;
 	}
 
 	public static boolean suppressChat(int type, String name, String message) {
@@ -290,6 +356,18 @@ public final class LiteHooks {
 		return current != null && current.mousePressed(x, y, button);
 	}
 
+	public static boolean mouseDragged(int x, int y, int button) {
+		Listener current = listener;
+		return current != null && current.mouseDragged(x, y, button);
+	}
+
+	public static void mouseReleased(int x, int y, int button) {
+		Listener current = listener;
+		if (current != null) {
+			current.mouseReleased(x, y, button);
+		}
+	}
+
 	public static boolean hideEntity(Object entity) {
 		Listener current = listener;
 		return current != null && current.hideEntity(entity);
@@ -305,6 +383,11 @@ public final class LiteHooks {
 		return current != null && current.zoomMinimap(notches);
 	}
 
+	public static boolean compassClicked() {
+		Listener current = listener;
+		return current != null && current.compassClicked();
+	}
+
 	public static void modelDrawn(Object entity, Model model, int orientation, int sceneX, int sceneZ,
 		int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
 		Listener current = listener;
@@ -317,6 +400,14 @@ public final class LiteHooks {
 		Listener current = listener;
 		if (current != null) {
 			current.drawOverlays();
+		}
+	}
+
+	/** A side-panel tab was selected, so the shell can save it for the next launch. */
+	public static void tabSelected(int index) {
+		Listener current = listener;
+		if (current != null) {
+			current.tabSelected(index);
 		}
 	}
 

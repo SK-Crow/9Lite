@@ -64,6 +64,7 @@ public final class DropsPanel extends PluginPanel
 		search.setCaretColor(TEXT_COLOR);
 		search.setBorder(new EmptyBorder(4, 6, 4, 6));
 		search.setFont(FontManager.getRunescapeSmallFont());
+		net.runelite.client.ui.SearchFields.installClearKey(search);
 		search.getDocument().addDocumentListener(new DocumentListener()
 		{
 			@Override

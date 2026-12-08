@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 369 |
-| mentioned by a step | 132 |
-| not mentioned anywhere | 237 |
+| screenshots on disk | 486 |
+| mentioned by a step | 217 |
+| not mentioned anywhere | 269 |
 
 ## Screenshots for step 11
 
@@ -377,6 +377,232 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `phase5-tab-strip-no-components.png`
 
+## Screenshots for step 310
+
+* `phase5-fixed-frame-empty-tab-pane.png`
+
+## Screenshots for step 313
+
+* `phase5-options-tab-selected.png`
+* `phase5-tab-strip-hidden-by-flag.png`
+
+## Screenshots for step 315
+
+* `phase5-music-player-in-tab-pane.png`
+* `phase5-slot94-login-art.png`
+
+## Screenshots for step 316
+
+* `phase5-slot94-options-panel.png`
+* `phase5-tabs-combat-styles.png`
+* `phase5-tabs-ingame-graphics-options.png`
+* `phase5-tabs-inventory-default.png`
+* `phase5-tabs-magic-spellbook.png`
+* `phase5-tabs-options-panel.png`
+* `phase5-tabs-quest-list.png`
+
+## Screenshots for step 317
+
+* `phase5-tabs-clan-chat.png`
+* `phase5-tabs-emotes.png`
+* `phase5-tabs-music-player.png`
+* `phase5-tabs-prayer-list.png`
+* `phase5-tabs-worn-equipment.png`
+
+## Screenshots for step 318
+
+* `phase5-tabs-friends-list.png`
+* `phase5-tabs-ignore-list.png`
+* `phase5-tabs-inventory-after-logout.png`
+* `phase5-tabs-logout-panel.png`
+
+## Screenshots for step 320
+
+* `resizable_sd_frame.png`
+* `resizable_sd_tabs.png`
+
+## Screenshots for step 321
+
+* `fixed_frame_friends_pane.png`
+* `resizable_sd_strip_click.png`
+
+## Screenshots for step 322
+
+* `fixed_frame_options_pane.png`
+* `resizable_sd_tab_quest.png`
+* `resizable_sd_tab_worn.png`
+
+## Screenshots for step 323
+
+* `sidebar_collapsed_oversized.png`
+* `sidebar_config_panel.png`
+* `sidebar_open_tabs.png`
+
+## Screenshots for step 324
+
+* `resizable_sd_resize_after_mode_fix.png`
+
+## Screenshots for step 325
+
+* `hd_gpu_login_4090.png`
+* `hd_gpu_world_4090.png`
+
+## Screenshots for step 326
+
+* `fullscreen_exit_step326.png`
+* `hd_to_sd_switch_step326.png`
+
+## Screenshots for step 327
+
+* `perf_hd_1169x760_step327.png`
+
+## Screenshots for step 328
+
+* `stats_corner_stacked_step328.png`
+
+## Screenshots for step 330
+
+* `hd_vs_sd_step330.png`
+* `ingame_graphics_options_step330.png`
+* `ingame_hd_small_step330.png`
+* `ingame_sd_step330.png`
+
+## Screenshots for step 331
+
+* `ingame_display_panel_sd_step331.png`
+* `ingame_hd_fullscreen_step331.png`
+* `ingame_hd_resizable_step331.png`
+* `tutorial_spanner_only_step331.png`
+
+## Screenshots for step 332
+
+* `doorkicker_kick_step332.png`
+
+## Screenshots for step 334
+
+* `doorkicker_kick_hd_step334.png`
+
+## Screenshots for step 335
+
+* `doorkicker_sd_menu_step335.png`
+
+## Screenshots for step 336
+
+* `doorkicker_burst_step336.png`
+
+## Screenshots for step 338
+
+* `doorkicker_kick_step338.png`
+
+## Screenshots for step 340
+
+* `camera_zoom_25_step340.png`
+* `camera_zoom_350_step340.png`
+
+## Screenshots for step 346
+
+* `stats_before_minimap_346.png`
+* `stats_left_of_minimap_346.png`
+
+## Screenshots for step 347
+
+* `infobox_corner_347.png`
+* `infobox_detached_347.png`
+* `infobox_menu_347.png`
+
+## Screenshots for step 348
+
+* `infobox_client_detach_348.png`
+* `infobox_client_group_menu_348.png`
+* `infobox_client_menu_348.png`
+
+## Screenshots for step 350
+
+* `swapper_makeall_hover_step350.png`
+
+## Screenshots for step 351
+
+* `swapper_bank_menu_step351.png`
+
+## Screenshots for step 352
+
+* `serverdebug_filtered_step352.png`
+
+## Screenshots for step 361
+
+* `serverdebug_filtered_step361.png`
+
+## Screenshots for step 362
+
+* `serverdebug_commands_step362.png`
+
+## Screenshots for step 364
+
+* `questjournal_complete_step365.png`
+
+## Screenshots for step 366
+
+* `quest_list_journal_step366.png`
+
+## Screenshots for step 367
+
+* `quest_list_steps_step367.png`
+
+## Screenshots for step 368
+
+* `quest_list_marked_step368.png`
+
+## Screenshots for step 369
+
+* `quest_lines_count_step369.png`
+
+## Screenshots for step 370
+
+* `quest_crossed_out_step370.png`
+
+## Screenshots for step 371
+
+* `quest_filter_step371.png`
+
+## Screenshots for step 372
+
+* `quest_filter_restored_step372.png`
+
+## Screenshots for step 373
+
+* `quest_rows_full_step373.png`
+* `quest_sort_points_step373.png`
+
+## Screenshots for step 374
+
+* `quest_row_click_marked_step374.png`
+
+## Screenshots for step 375
+
+* `quest_block_click_cleared_step375.png`
+
+## Screenshots for step 376
+
+* `quest_mark_manual_step376.png`
+
+## Screenshots for step 377
+
+* `quest_click_hint_step377.png`
+
+## Screenshots for step 378
+
+* `quest_filter_place_step378.png`
+
+## Screenshots for step 379
+
+* `quest_filter_escape_after_step379.png`
+* `quest_filter_escape_before_step379.png`
+
+## Screenshots for step 380
+
+* `plugin_search_escape_cleared_step380.png`
+* `plugin_search_escape_typed_step380.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -400,6 +626,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `config_panel_long_page.png`
 * `config_panel_plugin_list.png`
 * `config_panel_short_page.png`
+* `deposit_after_345.png`
+* `deposit_box_menu_345.png`
+* `deposit_left_click_345.png`
 * `extended-scene-walk-east.png`
 * `fishing_only_current_spot_after.png`
 * `fishing_only_current_spot_before.png`
@@ -427,6 +656,10 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `hd_aa_gameplay.png`
 * `hd_gameplay.png`
 * `hd_with_chat.png`
+* `hover_text_clear_step344.png`
+* `hover_text_none_step344.png`
+* `hover_text_panels_step344.png`
+* `ingame_display_panel_step331.png`
 * `interact_click_npc.png`
 * `interact_highlight_npc_hover_hull.png`
 * `interact_highlight_npc_interact_hull.png`
@@ -439,11 +672,14 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `item-stats-toggle-name-value-only-zoom.png`
 * `item-stats-toggle-name-value-only.png`
 * `item-stats-valuable-zoom.png`
+* `logout_panel_text_step343.png`
 * `loottracker_empty.png`
 * `loottracker_ingame.png`
 * `loottracker_panel.png`
 * `minimap_zoom_in_sd.png`
 * `mining_overlay.png`
+* `mining_panel_step343.png`
+* `mining_panel_text_step343.png`
 * `mining_plugin_list.png`
 * `mining_respawn_timer.png`
 * `mining_respawn_timer_zoom.png`
@@ -545,6 +781,7 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `phase5-login-display-sd.png`
 * `phase5-login-graphics-options-hd.png`
 * `phase5-login-graphics-options-sd.png`
+* `phase5-tabs-appimage-inventory.png`
 * `phase5-walk-after-click.png`
 * `phase5_camera_drag_1_before.png`
 * `phase5_camera_drag_2_after.png`
@@ -592,9 +829,28 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `playerindicators_player_vs_npcs.png`
 * `playerindicators_skippy_crop.png`
 * `playerindicators_tile_closeup.png`
+* `quest_block_click_marked_step375.png`
+* `quest_crossed_out_session_step370.png`
+* `quest_crossed_out_zoom_step370.png`
+* `quest_filter_none_step371.png`
+* `quest_filter_restored_session_step372.png`
+* `quest_filter_saved_step372.png`
+* `quest_filter_session_step371.png`
+* `quest_filter_state_step371.png`
+* `quest_lines_session_step369.png`
+* `quest_list_journal_session_step366.png`
+* `quest_list_marked_minimap_step368.png`
+* `quest_list_marked_session_step368.png`
+* `quest_list_steps_session_step367.png`
+* `quest_row_click_cleared_step374.png`
+* `quest_sort_name_step373.png`
+* `questjournal_inprogress_step365.png`
+* `questjournal_notstarted_step365.png`
 * `scene-north-tele.png`
 * `scene_13_chunks_sd.png`
 * `scene_21_chunks_sd.png`
+* `serverdebug_shown_step352.png`
+* `serverdebug_shown_step361.png`
 * `skill_panels_stacked.png`
 * `soak_01_login.png`
 * `soak_03_login_form.png`
@@ -619,6 +875,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `soak_42_field.png`
 * `soak_47_logout_tab.png`
 * `soak_48_logout_result.png`
+* `swapper_bank_hover_step351.png`
+* `swapper_makeall_step350.png`
 * `wasd_walk_after.png`
 * `woodcutting_nest_notification.png`
 * `woodcutting_nest_off.png`

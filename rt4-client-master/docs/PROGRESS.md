@@ -17245,3 +17245,5247 @@ rectangles - the strip is missing them specifically.
   same interface at 765x503, where step 182's clicks hit Quest List and Inventory) has them, so
   the difference is in how the frame is built for the resizable window mode - a hidden/absent
   child set, not a hit-testing problem.
+
+## Step 310: the tab pane is decoration in the shell-hosted frame, in SD as well as HD (2026-12-04)
+
+Steps 307-309 assumed the missing tab buttons were a resizable-frame problem. This step ran the
+same hover probe headless, in **SD**, in the shell-hosted build, and the strip is empty there
+too - because the shell replaced it.
+
+### What ran
+
+`tools/vx` (Xvfb `:99`, llvmpipe), the AppImage with `-D9lite.debugClick=true`, prefs window mode
+0 (SD), local server. Canvas `765x503`, window `796x503` at `242,149`; the 31 px difference is
+the shell sidebar. Character `lite1litel` logged in on the tutorial island.
+
+### The frame's own buttons, from a 24x16 hover grid
+
+```
+Hover: 744/0 type 0 at 0,0 765x503            <- the fixed game frame
+Hover: 548/64 type 5 at 551,9 152x152         <- minimap
+Hover: 548/66 type 5 at 526,124 34x34         <- an orb
+Hover: 748/1 type 5 at 690,11 57x34           <- three buttons stacked at the
+Hover: 749/1 type 5 at 706,50 57x34              top right, 39 px apart
+Hover: 750/1 type 5 at 706,89 57x34
+Hover: 751/2 type 5 at 5,481 56x22            <- the chat channel row,
+Hover: 751/5 .. 751/28 type 5 at y 481           eight buttons from x 5 to 515
+```
+
+No tab components at any grid point, in a frame that is four times smaller than the HD one. The
+SD strip is as empty as the HD strip.
+
+### Why: the tab pane is a picture
+
+`docs/screenshots/phase5-fixed-frame-empty-tab-pane.png` (a 3x crop of the bottom-right) shows
+the pane the tabs belong in: a stone-bordered panel with a working scrollbar, and **no tab
+icons** - the stones along its top and bottom edges are the border. The icons that are visible
+in the window are the **shell's sidebar** (`net.runelite.client.ui.LiteNavigation`: Configuration,
+Plugins, then one entry per enabled plugin), which sits outside the canvas and therefore has no
+component in 744.
+
+So in the shell-hosted build the game's tab strip is drawn furniture. That is why the tutorial's
+"click the flashing spanner" cannot be completed anywhere, why every strip click is `Cancel`, and
+why Options had to be opened from the login screen in step 306. The step-309 note that this was
+a resizable-frame difference was wrong: it is the same in both modes, and the cause is the shell
+replacing the tabs, not the frame's layout.
+
+### A caveat about the hover line
+
+For nested children the `at x,y` in the line is not screen-absolute: a pointer at canvas
+`620,375` reports `744/226 ... at 285,173 195x256` and `744/167 type 5 at 349,167 138x268`.
+The ids and types are reliable (that is what the line is for), the rectangles are only
+screen-true for the frame's own children.
+
+### Also measured, and unverified
+
+`./gradlew :client:run` (the plain client, no shell) starts headless at `1024x768` with the title
+`2009Scape [Live] - At Login` and **no sidebar**, which is the build that would answer "does the
+stock client draw a working strip". I could not log it in: the same credentials that worked in
+the shell build were rejected with `Invalid username or password`, and re-typing into its fields
+did not change them, so whether the plain client's strip is alive remains **unverified**.
+
+### Question 11 is closed
+
+`docs/QUESTIONS.md` #11 (a dead server says nothing) is already answered by steps 276 and 302 -
+window title plus `LiteErrorDialog` popup naming the host - so there is no work left there; only
+#12's product call remains, and step 279 answered what ships.
+
+### Next
+
+Two product options, for the owner to choose:
+
+1. Give the shell sidebar a **Game options** entry that opens the game's Options interface, so the
+   tutorial step and the display settings are reachable without the tab strip. This matches what
+   the shell already did to every other tab.
+2. Find out why interface 744/746 carry no tab children in this build - the frame's own drawing
+   code is the place to look, and the fixed frame's cache-defined child set can be dumped from
+   `InterfaceList` with the same probe.
+
+Option 1 is the smaller change and fixes the user-visible half today.
+
+## Step 311: a cache dump and a live dump, and no tab slots in the frame's layout (2026-12-04)
+
+Step 310 left two options. Option 1 (a shell sidebar entry that opens Options) turned out not to
+be small: it needs a component to open the interface into, and the frame has none. This step
+added the two probes that settle the second question - **do the tabs exist but stay hidden?** -
+and the answer is no: they are not in the frame's layout at all.
+
+### Two flags
+
+* `-D9lite.debugInterface=<id>` - dumps every child the cache defines for one interface as it
+  loads: index, type, position, size, overlayer, hidden, if3, clientCode, handlers.
+* `-D9lite.debugInterfaceLive=<id>` - while that interface is processed, prints (at most once a
+  second) the children that actually have a width. The cache stores **no geometry**: all 434
+  children of the fixed frame load at `0,0 0x0`, and 66 of them load `hidden true`. The CS2
+  scripts assign the geometry afterwards, so only the live dump shows where anything ends up.
+
+Both are documented in `README_9LITE.md`; both do nothing unless their property is set.
+
+### What they measured
+
+Headless (`tools/vx`, llvmpipe), SD, canvas `765x503`, logged in on the tutorial island, 42 live
+dumps in one session. The last dump has **431 of 434** children with a size. Everything with
+`x >= 600` or `y >= 350` in that dump is:
+
+```
+744/117 type 0 at 610,10 145x100   (minimap box, clientCode 1405)
+744/129 type 3 at 662,97 128x256   (the tab content pane, clientCode 1402)
+744/225 type 0 at 636,30 16x327    (that pane's scrollbar)
+744/116 type 5 at 120,456 514x31   (the chat input row)
+744/120, 744/184 type 5 at y 453   (chat channel buttons)
+```
+
+There is **no column of tab slots** - no run of 22-40 px buttons along the pane's edges, inside
+the pane, or under it. The tab strip is not hidden; it is not in the layout. That matches the
+screenshot in step 310, where the pane is drawn with a border and a scrollbar and nothing else,
+and it means a fix cannot be "un-hide the tabs".
+
+The frame does show that a *single* pane takes tab content: 744/129 is the one slot, and the
+shell's sidebar is where the tabs went (`LiteNavigation`). So the product gap is that the shell
+sidebar has Configuration and Plugins but no game tabs - not a client-side visibility bug.
+
+### State
+
+* `InterfaceList` gained the two debug blocks and two static fields; nothing runs without the
+  properties.
+* Compile exits 0, the AppImage is rebuilt as `5bc3e9087d2a16be26cb6440d44b319b` (60M) - the
+  image now carries the probes.
+* **Next:** the Options interface id. The client has no string or constant naming it (no
+  `GRAPHICS_OPTIONS` in `client/src/main/java/rt4`), because the server opens tab interfaces with
+  `if_opentop` and the shell build never receives those. Two ways to get it: read the ids out of
+  the 2009scape server's tab-open code, or open each candidate interface locally with a
+  one-line probe (`InterfaceList.openInterfaces` plus a redraw) until the Options panel draws.
+  Once the id is known, a sidebar button can put it in 744/129 (and 746's equivalent) and the
+  in-game display settings become reachable again.
+
+## Step 312: Options is interface 261, and the frame has nowhere to draw it (2026-12-04)
+
+Step 311 ended needing the Options interface id. This step found it with a new scanner, and then
+found that finding the id is not the hard part: the shell-hosted frame has no slot a tab
+interface can be drawn into.
+
+### Three more debug tools
+
+* `-D9lite.debugInterfaceText=true` - adds each child's own text to the interface dump. An
+  interface can then be recognised from the log, with no screenshot and no guessing.
+* `-D9lite.debugInterface=all` - dump every interface that loads, not one id.
+* `-D9lite.debugOpenInterface=A-B` - walk a range of interface ids, opening one every two seconds
+  into a tab slot with `Protocol.openTopLevelInterface`, logging `DebugOpen: <id>`;
+  `-D9lite.debugOpenParent=<packed id>` sets the slot (default the fixed frame's 744:129). It
+  ticks from `Protocol.processDefaultAction`, which runs every frame in the login screen and in
+  the world - `client.mainUpdate` does not, and the first attempt silently stopped at login.
+
+### Options is 261
+
+A scan of 180..300 in one headless session, with texts on, printed:
+
+```
+DebugOpen: 261 into 48889985
+Interface: 261/1 type 4 at 0,0 0x0 overlayer 17104896 hidden false if3 true clientCode 0 handlers false text Options
+Interface: 261/3, /4, /5, /6, /7, /8, /16, /18 type 5 ... handlers true
+Interface: 261/13 type 4 ... handlers true text %1%
+```
+
+`261/1` is the panel's title, the `handlers true` type 5 children are its sliders and buttons,
+and `261/13`'s `%1%` is a slider's value label. That is the Options panel the tutorial's spanner
+opens, and its id is **261**.
+
+The same dump explains the earlier confusion about "Graphics Options": interface 744's own
+children include `744/2 text "Graphics Options"`, `744/21 text Brightness`, `744/104 Texture
+detail`, `744/149 High detail`, `744/155 Standard detail` - that is the **login screen's**
+display panel, which is why it is reachable there and not in game.
+
+### The frame still has nowhere to put it
+
+Type 3 (sub-interface container) children of the fixed frame, from the live dump:
+
+```
+744/177 type 3 at 0,0 654x359   clientCode 0     <- the game scene
+744/125 type 3 at 0,0 765x503   clientCode 1403  hidden true
+744/126 type 3 at 0,0 765x503   clientCode 0     handlers true
+744/128 type 3 at -31,97 128x256 clientCode 1402 <- flames, off the left edge
+744/129 type 3 at 662,97 128x256 clientCode 1402 <- flames, the "tab pane" of step 311
+```
+
+`clientCode 1402` renders flames and `continue`s, so 744/129 is a decorative fire slot, not a tab
+pane - opening 261 into it draws nothing (measured: pane unchanged, `DebugOpen: 261 into
+48889985` in the log). Opening 261 into 744/177 instead **blanks the game view**, because 177 is
+the scene container. There is no fourth candidate: the frame has no tab slot at all, which is the
+same conclusion step 311 reached from the other direction.
+
+### What that means for the product
+
+In-game Options cannot be shown by opening 261 into the frame, because the frame has no place to
+draw it and the shell has not implemented game tabs. Reaching it needs the **shell** to render
+interface 261 in a panel of its own (`LiteNavigation` entry + a client hook that hands the shell
+261's component tree, or a Swing re-creation of the panel). The id being known removes the
+guesswork from that work; the drawing is new work, not a fix.
+
+### State
+
+* Debug-only code: `InterfaceList` (dump text, `all`, the scanner) and a three-line call in
+  `Protocol.processDefaultAction`; `README_9LITE.md` documents all of it.
+* Compile exits 0, AppImage rebuilt as `a3305b458c9b4a7326fa4c0b3ada3fd7` (60M; `tools/selfcheck.sh` rebuilds the image, so this is the hash after the check), scanner verified
+  to walk 180..300 and stop.
+* Nothing about user-visible behaviour changed: no tab, menu or panel is affected.
+
+## Step 313: the tab strip exists - in 548, hidden, and one flag from clickable (2026-12-04)
+
+**This corrects steps 309-312.** The strip was not missing: it was mis-identified. Those steps
+looked at interface 744, whose children include the *login screen's* display panel ("Graphics
+Options", "High detail", "Standard detail"), and concluded from its empty tab pane that the frame
+had no tabs. The game's tabs live in **interface 548** - the same interface as the minimap, which
+is why hovering the side panel kept returning `548/...` children.
+
+### The tabs, by their own options
+
+`-D9lite.debugInterface=all` with the new options column printed each tab with its word option:
+
+```
+548/23 [0] Clan Chat        548/38 [0] Combat Styles
+548/24 [0] Options          548/40 [0] Quest List
+548/25 [0] Emotes           548/41 [0] Inventory
+548/26 [0] Music Player     548/42 [0] Worn Equipment
+                            548/43 [0] Prayer List
+                            548/44 [0] Magic Spellbook
+```
+
+All ten have `handlers true`. The resizable frame's copy is the same set in interface 746
+(`746/52 Options`, `746/44 Inventory`, and so on). Steps 310-312 were looking for a column of
+33x36 squares and, in the live dump for 744, were reading a different interface entirely.
+
+### They are hidden, and hiding them was the whole problem
+
+The 548 live dump gives them real geometry - `548/24 Options at 140,0 33x36` inside `548/18`,
+which sits at `519,466` - but every one of them loads and stays **`hidden true`**. Only
+`548/34`, `/35` and `/36` (a 249x37 bar at `516,168`) are visible, which is the stone rule the
+pane's border is drawn from.
+
+`-D9lite.debugShowTabs=true` clears `hidden` on any child whose first option is one of those tab
+names, every frame, and logs `ShowTabs: 548/24 Options`. With it on, the strip is alive:
+
+```
+Click: mouse 530,186 ... action=9 arg1=-1 arg2=35913766 op=Combat
+Click: mouse 610,186 ... action=9 arg1=-1 arg2=35913768 op=Quest
+Click: mouse 650,186 ... action=9 arg1=-1 arg2=35913769 op=Inventory
+Click: mouse 672,186 ... action=9 arg1=-1 arg2=35913770 op=Worn
+Click: mouse 700,186 ... action=9 arg1=-1 arg2=35913771 op=Prayer
+Click: mouse 740,186 ... action=9 arg1=-1 arg2=35913772 op=Magic
+Click: mouse 676,480 ... action=9 arg1=-1 arg2=35913752 op=Options
+```
+
+`arg2` is `548 << 16 | child`, so those are 548/38, /40, /41, /42, /43, /44 and /24 - the tab
+buttons themselves, hit-testable at last. The tutorial's flashing spanner is at canvas
+`676,480` and the client now sees it as the Options tab.
+
+### What is still not right
+
+Two things, both visible in the screenshots:
+
+* **The strip has no icons.** `docs/screenshots/phase5-tab-strip-hidden-by-flag.png` shows the
+  slots as blank stones even with `ShowTabs` on; the tab sprites are set by the scripts that run
+  when the strip is meant to be shown, and un-hiding later does not re-run them.
+* **The panel does not open.** Clicking Options turns its slot red
+  (`docs/screenshots/phase5-options-tab-selected.png`) but no Options panel appears, interface
+  261 never loads, and no `Click: component ... proto 132` line is logged - so the click is
+  handled locally (selection state) and the panel needs whatever the server sends for a tab
+  open.
+
+So the remaining work is two small pieces, not a re-implementation: draw/initialise the tab
+sprites, and make the selected tab put its interface into the frame's slot.
+
+### State
+
+* Debug-only: `InterfaceList.showTabStrip` (behind `-D9lite.debugShowTabs`), the options column
+  in the dump (behind `-D9lite.debugInterfaceText`). `README_9LITE.md` documents both.
+* Compile exits 0; the image carries the flags; `tools/selfcheck.sh` passes.
+* Screenshots: `phase5-tab-strip-hidden-by-flag.png`, `phase5-options-tab-selected.png`.
+* **Next:** the two pieces above - tab sprites, then the selected tab's interface - and, once
+  they work, promote `ShowTabs` from a debug flag to the default so the strip is always live.
+
+## Step 314: the tab click reaches the server, and the server does not answer it (2026-12-04)
+
+Step 313 left two pieces: the tab sprites, and the panel not opening. This step traced the
+second one end to end with two new log lines behind `-D9lite.debugClick`:
+
+* `Button: <interface>/<child> child <slot> op <n> opBase <word>` in
+  `ClientProt.sendButtonClick` - what the client sends for a component op.
+* `Open: interface <id> into <interface>/<child> type <n>` in `Protocol.openTopLevelInterface` -
+  every interface that is opened into a slot, whether the server asked for it (`IF_OPENTOP`) or
+  a script did.
+
+### What the log says
+
+One SD session, `-D9lite.debugShowTabs=true`, logged in, the strip alive, clicking the Options
+tab at canvas `676,480`:
+
+```
+Open: interface 747 into 548/73 type 1
+Open: interface 754 into 548/10 type 1
+Open: interface 192 into 548/89 type 1
+Open: interface 371 into 548/4 type 1
+Open: interface 421 into 752/12 type 0
+Button: 548/24 child -1 op 1 opBase
+```
+
+The four `Open:` lines are the frame's own startup sub-interfaces (548/73, /10, /89, /4) and the
+chatbox (421 into 752/12). The click then produces exactly one `Button:` line - `548/24`, op 1 -
+and **no `Open:` after it**: the client sends the tab click and the server never replies with an
+interface, so nothing is opened and 261 never loads.
+
+That is why the slot goes red (the client marks the selected tab) and the panel never appears:
+the click itself is fine, the response is missing. In this build the server is 2009scape, whose
+tab handling does not recognise `548/24`; the frame interface the client is drawing (548) is not
+the one the server's handlers expect.
+
+### Consequence for the fix
+
+The client cannot wait for the server here. The mapping has to be client-side: on a tab click,
+open the matching interface into the frame's tab slot itself (`Protocol.openTopLevelInterface`
+with the slot the frame uses). `Options` is **261**, already identified in step 312; the other
+ten tabs (Combat Styles, Quest List, Inventory, Worn Equipment, Prayer List, Magic Spellbook,
+Clan Chat, Emotes, Music Player) need the same treatment, and the scanner from step 312 finds
+each id the same way - open a range, read the panel's own title text.
+
+### State
+
+* Debug-only: two `System.out.println` lines, both behind the existing click flag.
+* Compile exits 0; the image carries them; `tools/selfcheck.sh` passes.
+* Nothing user-visible changed. The strip still needs `-D9lite.debugShowTabs=true` to respond,
+  and its sprites are still blank - both from step 313 and both still open.
+* **Next:** find the ten remaining tab interface ids with the scanner, then write the click
+  override: a table of tab child -> interface id, opened into the frame's slot on click, which
+  is what makes the tutorial's spanner work and gives in-game Options without the server.
+
+## Step 315: the frame's tab slots, and the Music Player drawn in one (2026-12-04)
+
+Step 314 ended with the mapping to be done client-side. This step found that the frame already
+has every tab interface loaded, each in its own slot, and that showing a slot **works** - and
+that the slot numbering is not a clean tab list.
+
+### The scanner found the tabs' interfaces
+
+`-D9lite.debugOpenInterface=0-400` at a quarter of a second per id (296 interfaces dumped) matched
+panels by their own title text:
+
+| Panel | Interface | Evidence in the dump |
+|---|---|---|
+| Options | **261** | `261/1 ... text Options` (step 312) |
+| Combat Styles | **267** | `text Attack`, `text Prayer`, `text Magic` |
+| Worn Equipment | **387** | `text Equipment Stats` |
+| Clan Chat | **589** | `text Clan Chat` |
+| Quest List | **274** | 12 matches on `Quest` |
+| Skills | **90** | 45 matches on the skill names |
+| Friends / Ignore | **550 / 551** | `text Friends List` / `text Ignore List` |
+
+Inventory, Prayer List, Magic Spellbook, Emotes and Music Player did not show up by title text -
+their panels carry none, or hide it - so the scan did not settle them.
+
+### The server already puts them in slots
+
+Every login sends the tab interfaces, each into its own slot of the frame, and the `Open:` line
+from step 314 catches all of them:
+
+```
+Open: interface 261 into 548/94 type 1     Open: interface 747 into 548/73 type 1
+Open: interface 464 into 548/95 type 1     Open: interface 754 into 548/10 type 1
+Open: interface 187 into 548/96 type 1     Open: interface 192 into 548/89 type 1
+Open: interface 182 into 548/97 type 1     Open: interface 371 into 548/4  type 1
+```
+
+So the tabs are not opened on click at all - they are opened once at login and the frame shows
+one of them. That is why the click in step 314 got no reply: the server had nothing to send.
+
+### Showing a slot works
+
+`-D9lite.debugShowSlot=<child>` hides the frame's 548/70..97 and shows the chosen one. With
+`94` (the Options slot) the pane changed; with the default the pane shows the **Music Player**:
+
+`docs/screenshots/phase5-music-player-in-tab-pane.png` - a real tab interface rendered inside the
+frame: `Unlocked: 2/974`, the track list `Newbie Melody (62)`, `7th Realm`, `A New Menace`,
+`Adventure`, `The Adventurer`, `Al Kharid`, `Miles' Fancy in Love and War`, a scrollbar and a
+play button. That is the first time a tab's contents have been seen in this build, and it proves
+the slot mechanism (not the click) is the way in.
+
+### But 94 was not the Options panel
+
+`-D9lite.debugShowSlot=94` did **not** produce brightness and volume sliders. The pane showed the
+login screen's parchment art and the game view gained login-screen torch art
+(`docs/screenshots/phase5-slot94-login-art.png`), which means the 70..97 range is not one clean
+list of tab slots - it also carries containers that belong to other panels, and hiding those has
+side effects.
+
+So three things are now known and two are open:
+
+* known: the tabs' frame is 548; the server loads 261, 464, 187, 182, 747, 748, 749, 750, 754,
+  192 and 371 into slots at login; showing a slot renders its interface (Music Player proved it).
+* open: which slot holds 261 (94 does not draw it cleanly), and what draws the Options panel if
+  not 261.
+* open: the tab sprites are still blank (step 313), and the strip still needs the debug flag.
+
+### State
+
+* Debug-only: `InterfaceList.debugShowSlot` (behind `-D9lite.debugShowSlot`), the scanner's
+  interval is now 250 ms, `README_9LITE.md` documents the new flag.
+* Compile exits 0, image rebuilt with the flag; `tools/selfcheck.sh` passes.
+* Screenshots: `phase5-music-player-in-tab-pane.png`, `phase5-slot94-login-art.png`.
+* **Next:** walk the slots one at a time with a screenshot each (70..97), which names every slot
+  from its picture, and then wire the tab clicks to "show that slot" - the client-side fix step
+  314 asked for, without needing the server.
+
+## Step 316: the tab strip works - a click switches the frame's slot (2026-12-06)
+
+**This corrects step 315's open question.** Slot 94 is the Options tab after all. Step 315 saw
+login parchment art there because `debugShowSlot` looped over children 70..97 of *every*
+interface it was handed - `processComponents` runs for every interface's children, and almost all
+of them have more than 97 children - so the flag was hiding unrelated panels as well. The loop is
+now guarded to the frame's own children, and 94 draws the real Options panel
+(`docs/screenshots/phase5-slot94-options-panel.png`).
+
+### The slots, named by the client itself
+
+`-D9lite.debugFrame=true` prints the frame's fifteen tab slots once a second, from
+`openInterfaces`:
+
+```
+Frame: 548/83 ... open 92    Frame: 548/91 ... open 550    Frame: 548/96 ... open 187
+Frame: 548/84 ... open 320   Frame: 548/92 ... open 551    Frame: 548/97 ... open 182
+Frame: 548/85 ... open 274   Frame: 548/93 ... open 589
+Frame: 548/86 ... open 149   Frame: 548/94 ... open 261
+Frame: 548/87 ... open 387   Frame: 548/95 ... open 464
+Frame: 548/88 ... open 271   Frame: 548/90 ... open -1
+Frame: 548/89 ... open 192
+```
+
+That is combat (92), skills (320), quest list (274), inventory (149), worn equipment (387),
+prayer (271), magic (192), summoning (nothing opened), friends (550), ignore (551), clan chat
+(589), options (261), emotes (464), music (187) and logout (182) - the server's own tab order,
+child `83 + tab index` (`InterfaceType.TAB`). The resizable frame is the same list at `93 + n`.
+
+### Switching is the client's job
+
+The server never sent this client a single run-script: a full login and play session logged
+`count=0` `Script:` lines, so the `sendRunScript(115, "i", index)` that `InterfaceManager`
+uses to switch tabs never arrives here. Meanwhile a tab click does reach the server
+(`Button: 548/24 child -1 op 1`) and the server answers nothing, because every tab interface was
+already opened at login.
+
+So the client now does the switch itself, in `InterfaceList`:
+
+* `showTabSlot(frame, slot)` hides the frame's fifteen slots and shows one, then lays the shown
+  tab out and marks the frame dirty - a hidden flag alone marks nothing dirty, and without the
+  repaint the previous tab's pixels stayed on screen for the next screenshot.
+* `selectTab(component)` maps a tab button to its slot by the button's own first option
+  (`Options`, `Combat Styles`, `Quest List`, ...), which is the same word the client already
+  shows in its menu.
+* `showDefaultTab` shows the inventory once the frame's slots are open - the tab 2009scape
+  itself starts on (`InterfaceManager.currentTabIndex = 3`).
+
+Showing a tab also draws the strip: with no `-D9lite.debugShowTabs` anywhere in the run, the
+icons render as soon as a slot is visible, so the debug flag is no longer needed for that.
+
+### Measured (headless Xvfb, llvmpipe, SD, local server)
+
+```
+Tab: Combat Styles -> 548/83      Tab: Quest List -> 548/85
+Tab: Magic Spellbook -> 548/89    Tab: Options -> 548/94
+```
+
+Each switch followed within one frame by the panel it names:
+
+* `docs/screenshots/phase5-tabs-inventory-default.png` - the backpack at login, strip lit.
+* `docs/screenshots/phase5-tabs-combat-styles.png` - `Unarmed / Combat Lvl: 128`, Punch, Kick,
+  Block, Auto Retaliate (On).
+* `docs/screenshots/phase5-tabs-quest-list.png` - `Quest Points: 0` and the free-quest list.
+* `docs/screenshots/phase5-tabs-magic-spellbook.png` - the full spell grid.
+* `docs/screenshots/phase5-tabs-options-panel.png` - the Options panel.
+
+The Options panel's monitor button is the in-game display settings step 306 could not reach:
+`Open: interface 742 into 548/11 type 0`, and `docs/screenshots/phase5-tabs-ingame-graphics-options.png`
+shows *Graphics Settings* drawn over the game view with SD/HD, brightness, ground textures and
+the advanced row.
+
+### State
+
+* Not debug: `InterfaceList.showTabSlot`, `selectTab`, `showDefaultTab`, `tabSlotFor`; the
+  inventory is shown at login and tab clicks switch slots.
+* Debug: `-D9lite.debugFrame` (slot dump), `-D9lite.debugRunScript=<id>[:<int>]` (one cache
+  script after login); `debugShowSlot` is scoped to the frame now. `README_9LITE.md` documents
+  all three and the removal of the `debugShowTabs` requirement.
+* Compile exits 0; `tools/selfcheck.sh` passes; the screenshots above are in the index.
+* **Not measured:** the resizable frame (746) path was written but not exercised - headless runs
+  cannot start HD under llvmpipe, so only the fixed 548 slots were clicked. The strip's own
+  sprites come from the cache's tab interfaces (the inventory icon draws red while the backpack
+  is the open tab); whether the selected sprite follows every tab correctly was not checked.
+* Nothing committed.
+
+## Step 317: every tab verified in the rebuilt AppImage (2026-12-06)
+
+Step 316's tab work was tested from the staged jars, not from the release binary. Checking
+that first turned up something worth knowing: the release AppImage was built at **10:55**, the
+tab code at **13:34**, and `tools/selfcheck.sh` **does not rebuild the image** - it runs the
+shell's offline checks against whatever binary it is handed. So step 316's "selfcheck passes"
+was true but said nothing about the tabs, and anyone running the shipped image would not have
+had them.
+
+Rebuilt with `tools/build-appimage.sh ../9Lite-1.0.0-x86_64.AppImage` (60 MB, 13:39) and ran
+**that** against the local server, headless Xvfb, SD, with only `-D9lite.debugClick` set - no
+`debugShowSlot`, no `debugShowTabs`.
+
+### Measured in the AppImage
+
+Login opens on the backpack with the strip lit (`phase5-tabs-appimage-inventory.png`), and
+every tab button then switches the pane:
+
+```
+Tab: Worn Equipment -> 548/87    Tab: Emotes -> 548/95
+Tab: Prayer List -> 548/88       Tab: Music Player -> 548/96
+Tab: Clan Chat -> 548/93
+```
+
+(Combat 83, Quest 85, Magic 89 and Options 94 were measured the same way in step 316.)
+
+What each panel draws:
+
+* `docs/screenshots/phase5-tabs-worn-equipment.png` - the equipment-slot grid with the weapon
+  slot and the stats/items icons.
+* `docs/screenshots/phase5-tabs-prayer-list.png` - every prayer icon, `99/99` points.
+* `docs/screenshots/phase5-tabs-emotes.png` - the emote grid.
+* `docs/screenshots/phase5-tabs-music-player.png` - `Unlocked: 27/974` and the track list.
+* `docs/screenshots/phase5-tabs-clan-chat.png` - `Talking in: Not in chat`, `Owner: None`,
+  Join Chat / Clan Setup.
+
+### State
+
+* The release AppImage now carries the tab work; `README_9LITE.md` says that `selfcheck` only
+  checks the image it is given, so a client change needs a rebuild first.
+* **Not measured:** the Friends and Ignore tabs (548/91, 548/92) and Logout (548/97, which
+  opens a confirmation dialog) were not clicked; the resizable 746 frame is still untested
+  (HD cannot start under llvmpipe); nothing was run on a real GPU.
+* Nothing committed.
+
+## Step 318: Friends, Ignore and Log Out clicked, and the session survives Log Out (2026-12-06)
+
+The three tabs step 317 left unclicked are the two leftmost buttons of the bottom strip and the
+cross above the minimap:
+
+```
+548/21 at 560,466 38x36   [0] Friends List   548/69 at 742,1 22x21   [0] Log Out
+548/22 at 593,466 33x36   [0] Ignore List
+```
+
+Every frame coordinate is canvas space; the window sat at `+242+149`, so the click points were
+`821,633`, `851,633` and `995,160`.
+
+### What each pane shows
+
+* **Friends** - `Tab: Friends List -> 548/91`, click resolved as
+  `arg2=35913749 op=Friends List`. The pane draws `Friends List - 2009Scape 1` (world 1), an
+  empty list, and `Add Friend` / `Del Friend` buttons
+  (`docs/screenshots/phase5-tabs-friends-list.png`).
+* **Ignore** - `Tab: Ignore List -> 548/92`, `arg2=35913750 op=Ignore List`. `Ignore List` title,
+  empty list, `Add Name` / `Del Name` (`docs/screenshots/phase5-tabs-ignore-list.png`).
+* **Log Out** - the button is **not** one of the fifteen tab slots' buttons: it is 548/69, the
+  red cross at the top right of the minimap, whose option is `Log Out`. Clicking it sends
+  `Button: 548/69 child -1 op 1` and turns the cross red; the sidebar shows interface 182 - the
+  text `When you have finished playing 2009Scape, always use the button below to logout safely.`
+  and a red `Click here to logout` button (`docs/screenshots/phase5-tabs-logout-panel.png`).
+
+**No logout happened.** After the Log Out click the character is still in the world with its
+stats (`Hitpoints 99/99`, `Combat level 128`), the client log has no disconnection, and the tab
+strip still works: clicking the backpack logged `Tab: Inventory -> 548/86` and drew the inventory
+(`docs/screenshots/phase5-tabs-inventory-after-logout.png`). The actual logout is the pane's own
+button (server side: `LogoutTabInterface`, button 6), which was deliberately not pressed.
+
+### How Log Out switches, since the client map does not
+
+`tabSlotFor` has no entry for it, and the run confirms that path is not what shows the pane: no
+`Tab:` line, no `Open: interface 182`, and `count=0` `Script:` packets. The pane appears from the
+click itself - the only thing left in that path is the component's own option script. The two
+dead spellings `Logout`/`Log out` that never match the real option `Log Out` were removed and the
+code says why Log Out is left out on purpose.
+
+Pitfall for future click scripts: a right-click menu left open swallows the next left click (it
+resolves the menu entry, `menuOpen true`, and logs no `Button:` line). Escape did not close it;
+moving the pointer away and clicking the button again did.
+
+### State
+
+* Compile exits 0. The AppImage was rebuilt at 15:03 with this source and **all three clicks above
+  were made on that build**, not on the earlier one.
+* Screenshots: `phase5-tabs-friends-list.png`, `phase5-tabs-ignore-list.png`,
+  `phase5-tabs-logout-panel.png`, `phase5-tabs-inventory-after-logout.png`.
+* **Not measured:** pressing `Click here to logout` (that is the real logout, and the session was
+  left in the world on purpose); the resizable 746 frame; anything on a real GPU.
+* Nothing committed.
+
+## Step 319: resizable SD crashes headless, and 746 does have its tab strip (2026-12-06)
+
+Two questions were on the table: whether the resizable frame (746) can be exercised without a
+GPU, and why step 309 could not find 746's tab buttons. The first answer is no, the second one
+corrects the old note.
+
+### Resizable SD (windowMode 1) segfaults under Xvfb
+
+`Preferences.windowMode` is prefs byte 14 (0 fixed SD, 2 HD), so 1 was tried as "resizable SD".
+Set to 1, the client logs
+
+```
+Canvas: mode 0 -> 1, canvas 765x503, raster 1024x768, SD
+```
+
+and then dies with `SIGSEGV (0xb) at pc=0x0000000000000000` before anything is drawn. The crash
+report names the thread and the call chain:
+
+```
+j  jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0(...)       <- pc 0
+j  jogamp.opengl.x11.glx.GLX.glXQueryDrawable(...)
+j  jogamp.opengl.x11.glx.X11GLXContext.setSwapIntervalImpl2(int)
+j  jogamp.opengl.GLContextImpl.makeCurrentWithinLock(int)
+j  jogamp.opengl.x11.glx.X11GLXDrawableFactory$SharedResourceImplementation.createSharedResource(...)
+```
+
+So resizable mode starts a JOGL shared GL context even while the raster is the software one, and
+under Xvfb that context's GLX entry points are not resolved, so the call goes to address 0.
+Reproduced twice from two fresh launches (`SIGSEGV` once in each log). This is the same wall as
+HD under llvmpipe - it is simply fatal here rather than an error - and it means **746 still cannot
+be rendered, hit-tested or clicked headless**. Whether mode 1 also crashes on real hardware is
+unknown; resizable *HD* works there (steps 303-304), so this is probably llvmpipe/JOGL, not the
+client logic.
+
+One scripting detail: a mode-1 run that crashes leaves byte 14 at 1, while a normal run rewrites
+preferences on the way out and resets it to 0, so the byte has to be set before every attempt.
+
+### 746's tab strip is in the cache, and not hidden
+
+`-D9lite.debugLoadInterface=<id>` (new, debug only) loads one interface after login and dumps it
+with the existing dump code, which is how 746 could be inspected without rendering it. In SD
+`load(746)` returns true and the interface has 112 files; every tab button is there and **not
+hidden**:
+
+```
+746/12  Log Out          746/45 Worn Equipment   746/50 Ignore List
+746/41  Combat Styles    746/46 Prayer List      746/51 Clan Chat
+746/42  Stats            746/47 Magic Spellbook  746/52 Options
+746/43  Quest List       746/48 Follower Details 746/53 Emotes
+746/44  Inventory        746/49 Friends List     746/54 Music Player
+746/110 World Map
+```
+
+All of them are `type 5 ... hidden false ... handlers true`, the same words the fixed frame uses,
+plus `Follower Details` (the 2009 label for the Summoning tab) and `World Map`. So step 309's
+"746's tab buttons are absent" is wrong about the cache: the buttons exist, are not hidden, and
+carry the same options. What was missing in that session was a laid-out, hit-testable strip in the
+rendered frame - the same thing that hid 548's strip until a tab was actually shown (step 316), and
+`showDefaultTab`/`selectTab` already handle the 746 branch.
+
+`tabSlotFor` now maps `Follower Details` to tab 7, which is 746/48 -> slot 100 (and 548/90, which
+has nothing opened in it and is refused).
+
+### Not done
+
+* No click was made in 746: it needs resizable HD on the real GPU.
+* The sidebar-open run was dropped: the toggle is `Ctrl+F11`, which the virtual display never
+  delivers (step 131), and `Ctrl+B` is not bound in a fresh profile. It would only have re-tested
+  coordinate offset, which the fixed-frame clicks already exercise - the 765 px canvas sits inside
+  a 796 px window and clicking at 821,633 lands on the strip.
+
+### State
+
+* Debug only: `-D9lite.debugLoadInterface=<id>`. Not debug: the extra `Follower Details` entry.
+* Compile exits 0, the AppImage is rebuilt, and the 746 dump above was re-taken on that build.
+* **Next:** on the real GPU, pick resizable, check whether 746's strip is drawn and whether
+  clicking Options shows 261 in the pane; and try windowMode 1 there to see whether the crash is
+  llvmpipe-only.
+* Nothing committed.
+
+## Step 320: resizable SD is headless-reachable, and its tabs switch (2026-12-06)
+
+The step before this one concluded that the resizable mode could not be exercised without a GPU.
+That was wrong, and this step corrects it and does the exercise.
+
+### Correction to step 319: byte 14 = 1 is HD, not resizable SD
+
+`DisplayMode.getWindowMode()` returns 3 for fullscreen, 2 when `resizableSD` or the GL renderer in
+resizable mode is on, 1 when the GL renderer is on and not resizable, 0 otherwise. So a stored
+`windowMode` of 1 is **fixed HD**, which is exactly what starts the GL renderer and segfaults under
+Xvfb - the crash step 95 already fixed and documented, not a new mode. Step 319's label and its
+"746 cannot be rendered headless" conclusion are both wrong; only the crash itself stands, and it
+is the known HD-on-llvmpipe one.
+
+### Resizable SD, the supported way, runs headless
+
+Resizable SD is the shell's own option (`graphics.resizableSd` -> `GlobalConfig.RESIZABLE_SD` ->
+`DisplayMode.applyResizableSd`), it applies while logged in, and it stays on the software raster. It
+is turned on by putting it in the config file:
+
+```
+{"graphics": {"resizableSd": "true"}}
+```
+
+and pointing the client at that file with `-D9lite.config=<path>` (the shell's default is
+`9lite-config.json` in the working directory). Measured in a 1000x660 window, local server:
+
+```
+Canvas: mode 0 -> 0 (resizable SD), canvas 765x503, raster 765x503, SD   <- on login
+Canvas: mode 2 -> 2 (resizable SD), canvas 969x660, raster 969x660, SD   <- on resize
+Canvas: mode 2 -> 0 (resizable SD), canvas 969x660, raster 969x660, SD   <- same resize
+```
+
+The game fills the window (`docs/screenshots/resizable_sd_frame.png`), and in this mode the server
+opens interface **746** instead of 548.
+
+### The resizable frame's slot map is not 93 + index
+
+The server's own openings for 746, as logged:
+
+| slot | pane | tab | slot | pane | tab |
+|---|---|---|---|---|---|
+| 93 | 92 | combat | 100 | - | (empty) |
+| 94 | 320 | stats | 101 | - | (empty) |
+| 95 | 274 | quest | 102 | 551 | friends |
+| 96 | 149 | inventory | 103 | 589 | clan |
+| 97 | 387 | worn | 104 | 261 | options |
+| 98 | 271 | prayer | 105 | 464 | emotes |
+| 99 | 192 | magic | 106 | 187 | music |
+| | | | 107 | 182 | logout |
+
+Friends is tab index 8 and lands in slot 102, not 101, and 101 holds nothing - so the `93 + index`
+rule (step 316, and what `selectTab` used) was wrong for the resizable frame from friends upwards.
+Selection now keys on the pane instead: `tabSlotForPane(frame, paneInterface)` finds the slot whose
+opened interface is the tab's pane, and `tabIndexFor(option)` turns a button's first option word
+into the tab index (`TAB_PANES` holds the fourteen pane ids in the server's tab order). The default
+tab uses the same lookup (inventory = 149), so it lands on 96 in 746 and 86 in 548.
+
+### Switching works in 746
+
+With `-D9lite.debugTab=Options,Friends,Clan` (selects a tab every three seconds, waits for a frame
+with its panes open, accepts short names because `JDK_JAVA_OPTIONS` splits on spaces):
+
+```
+DebugTab: Options index 11 frame 548 slot 94 shown true
+DebugTab: Friends index 8 frame 746 slot 102 shown true
+DebugTab: Clan index 10 frame 746 slot 103 shown true
+```
+
+The Options line ran on the fixed frame, before the window had been resized; the next two are 746,
+and `docs/screenshots/resizable_sd_tabs.png` shows the Clan Chat pane inside the resizable frame.
+So tab switching works in 746 the same way it does in 548.
+
+### The strip's own buttons still do not work
+
+They are in the cache, sized, unhidden and with their options:
+
+```
+Frame: 746/41 at 33,0 33x36 ... hidden false if3 true [0] Combat Styles
+...
+Frame: 746/54 at 198,36 33x36 ... hidden false if3 true [0] Music Player
+```
+
+a 7 x 2 grid of 33x36 cells at the frame's top left. But hover sweeps over those cells, over the
+right edge of the frame, and over the two rows of seven icons drawn at the bottom right of the
+resizable frame report only containers (`746/0`, `/3`, `/4`, `/5`, `/6`, `/111`) - never
+`746/41`..`54`. The icons are drawn, the components are not where the client hit-tests, and
+clicking the strip does nothing. That is the same symptom steps 307-309 recorded in HD, now with
+numbers; what remains unknown is where the script-created (`if3`) buttons should be placed for
+their sprites and their rects to agree.
+
+### Not done
+
+* No click on the resizable strip: it does not hit-test (above), so switching was exercised with
+  the debug selector. The click path itself is unchanged code, already proven in 548.
+* HD still cannot run under Xvfb, so only SD and resizable SD were seen.
+* Each resize logs a `mode 2 -> 0` step after the `2 -> 2` one and writes `Preferences.windowMode`
+  = 0, so the saved mode disagrees with the mode in effect while resizable SD is on. The canvas
+  keeps its size, so it looks cosmetic, but it is unexplained.
+
+### State
+
+* Compile exits 0; the AppImage is rebuilt; `tools/selfcheck.sh` passes.
+* New screenshots: `docs/screenshots/resizable_sd_frame.png`, `resizable_sd_tabs.png`.
+* Nothing committed.
+
+## Step 321: the click path re-tested, and the resizable strip does click (2026-12-06)
+
+Step 320 rewrote tab selection (pane-id lookup instead of `83 + index`) and only exercised it with
+the debug selector, so this step re-tested the real click path in both frames. It also settles the
+question step 320 left open: the resizable strip's buttons are clickable; my pointer coordinates
+were wrong, not the client.
+
+### Fixed frame, real clicks, both panes checked
+
+Fixed SD, local server, `-D9lite.debugClick=true`, clicking the strip at its usual places:
+
+```
+Tab: Combat Styles -> 548/83
+Tab: Options -> 548/94
+Tab: Friends List -> 548/92
+Tab: Ignore List -> 548/91
+```
+
+`docs/screenshots/fixed_frame_friends_pane.png` shows the Friends List pane (header
+"Friends List - 2009Scape 1", Add Friend / Del Friend) and the Options pane renders its own panel
+(display, sound, chat, house, controls). So the rewritten path works for clicks, and the default
+tab still lands on the inventory.
+
+**Correction to step 318:** the server opens ignore into `548/91` (550) and friends into `548/92`
+(551); step 318 had the two slots the other way round. That matters because the old `83 + index`
+math would have shown the *ignore* pane for a Friends click - the pane lookup is what makes the
+click land on the tab the user asked for, in the fixed frame as well as the resizable one.
+
+### The resizable strip is clickable
+
+In 746 the buttons sit inside a container that the dump does not show as their parent: **746/55 at
+(738,588) 231x72**, the right place for a 7 x 2 strip, with the buttons hoverable inside it at
+33x36 cells (`746/41` at 771,588 ... `746/45` at 903,588, `746/47` at 738,624, `746/50` at 804,624,
+`746/51` at 837,624, `746/52` at 870,624, `746/53` at 903,624). Clicking those cells switches tabs:
+
+```
+Tab: Stats -> 746/94
+Tab: Quest List -> 746/95
+Tab: Magic Spellbook -> 746/99
+Tab: Clan Chat -> 746/103
+```
+
+So step 320's "clicking the strip does nothing" was an artefact of my sweep - I had been clicking
+at canvas offsets that miss the cells (and at the drawn rows' lower edge). The earlier read of the
+button dump (`at 33,0` etc.) is a position relative to container 55, not to the frame, which is what
+made the geometry look wrong.
+
+### The pane a click switches to is drawn in the wrong place
+
+After one of those clicks the switched pane is not in the frame's pane area: its title is drawn at
+the canvas top left ("Quest List", "Clan Chat" over the overlays) and no panel appears at the right
+(`docs/screenshots/resizable_sd_strip_click.png`). The same pane, selected through
+`-D9lite.debugTab`, renders correctly in the pane area (step 320's screenshot). Every pane reports
+`0,0 190x261` with the hidden flag toggled either way, so the panes' real position comes from an
+offset outside the component, and the click path loses it where the debug path keeps it. That is
+the next thing to chase: compare what runs on a button click (the button's own script and whatever
+the server answers with) against what the debug path does.
+
+One caveat on the hover data: hovering a cell and clicking the same cell did not always name the
+same button (a click at 886,642 reported Quest List, while hover put 51 and 52 around there), so
+the hover log lags or is anchored differently; clicks are the reliable witness.
+
+### Not done
+
+* The pane-placement bug above is not fixed.
+* Nothing HD; nothing on a real GPU.
+* The fixed-frame strip was clicked at its old coordinates only (four tabs).
+
+### State
+
+* No source changes in this step; compile and the AppImage from step 320 stand.
+* New screenshots: `docs/screenshots/fixed_frame_friends_pane.png`,
+  `docs/screenshots/resizable_sd_strip_click.png`.
+* Nothing committed.
+
+## Step 322: the resizable frame's clicked tab now keeps its pane (2026-12-06)
+
+Step 321 left one bug: in the resizable frame a click switched tabs, but the chosen pane was not
+drawn in the pane area (its title showed at the canvas top left and the area stayed empty).
+
+### Cause
+
+The switch was being undone right after it was made. With `-D9lite.debugFrame`, the dump taken after
+a click shows **every** pane of 746 hidden:
+
+```
+Frame: 746/93 ... hidden true open 92      Frame: 746/100 ... hidden true open -1
+Frame: 746/95 ... hidden true open 274     Frame: 746/104 ... hidden true open 261
+... all fifteen hidden true
+```
+
+and the log has no new `Open:` or `Script:` line for the click, so the server is not involved: the
+clicked button's own client script hides the panes of its frame, and because that script runs after
+the click handler, the `showTabSlot` call made inside the handler was overwritten a moment later.
+The debug selector never had the problem because no button script runs for it.
+
+### Fix
+
+`selectTab` now shows the slot as before and records it (`pendingTabOwner`, `pendingTabSlot`), and
+`processComponents` re-applies the same switch for the next four frames of that frame. That wins the
+race with the button's script without depending on the script's order.
+
+### What was measured after the fix (resizable SD, local server, clicks only)
+
+* Clicking the Quest List button renders the Quest List pane in the pane area: "Quest Points: 0",
+  Learning the Rope, Free Quests and the quest list, scrollbar included
+  (`docs/screenshots/resizable_sd_tab_quest.png`).
+* One sweep along the upper row of the strip switched through five tabs in order and each one
+  resolved by pane: `Combat Styles -> 746/93`, `Stats -> 746/94`, `Quest List -> 746/95`,
+  `Inventory -> 746/96`, `Worn Equipment -> 746/97`; the last one draws the equipment pane with its
+  slots and stat icons (`docs/screenshots/resizable_sd_tab_worn.png`).
+* Fixed frame, same build: `Friends List -> 548/92`, `Options -> 548/94`, and the Options panel
+  renders as before (`docs/screenshots/fixed_frame_options_pane.png`), so the re-apply does not
+  disturb the frame that never needed it.
+
+### Still open
+
+* The pane's own title is drawn at the canvas top left in both frames ("Quest List", "Options" over
+  the overlays). It predates this change, appears in the fixed frame too, and is cosmetic.
+* The strip's clickable cells and the hover log disagree by about a cell in places: clicks at
+  y = 606 from x = 745 in 33 px steps hit 41, 42, 43, 44, 45 in order, while hover reported 41 at
+  771. Clicks are what matter and they work; the hover log is not to be trusted for this strip.
+* Nothing HD, nothing on a real GPU.
+
+### State
+
+* Source: `InterfaceList.selectTab` and `processComponents` (pending-tab re-apply).
+* Compile exits 0, the AppImage is rebuilt, `tools/selfcheck.sh` passes.
+* New screenshots: `resizable_sd_tab_quest.png`, `resizable_sd_tab_worn.png`,
+  `fixed_frame_options_pane.png`.
+* Nothing committed.
+
+## Step 323: the sidebar hotkey works headless, and tabs work with it open (2026-12-06)
+
+Step 131 recorded that the sidebar toggle never fired headless and left the panel collapse/expand and
+the tab strip in an oversized window untested. Both are tested now, and the hotkey does fire.
+
+### The hotkey was the binding, not the plumbing
+
+`RuneLiteConfig.sidebarToggleKey` defaults to Ctrl+F11, which never arrived under the virtual display.
+The config file takes RuneLite's own `keyCode:modifiers` form, so
+
+```
+{"runelite": {"sidebarToggleKey": "66:128"}}
+```
+
+bound it to Ctrl+B (66 = B, 128 = ctrl). With `-D9lite.debugKeys=true` the log shows the event
+reaching the shell and matching:
+
+```
+KEY code=66 ext=66 mods=128 focused=true source=GameCanvas
+HOTKEY 'Ctrl+B' match=true
+```
+
+Why Ctrl+F11 did not fire in step 131 is still not established; the event path itself is fine.
+
+### Opening and closing the panel
+
+* Ctrl+B with the panel closed grew the window 765 -> 796 wide and drew the 31 px toolbar strip with
+  the plugin icons.
+* Clicking the wrench icon in that strip opened the Configuration panel: the window grew 796 ->
+  1038 wide (242 px panel plus the strip) and the panel lists **Window settings** with
+  `Game size 765x503`, `Window opacity 100`, and `Sidebar toggle key Ctrl+B` - the config value the
+  file supplied, shown in the UI (`docs/screenshots/sidebar_config_panel.png`).
+* Ctrl+B again shrank the window 1200 -> 927 wide, i.e. by the panel's own width, leaving the game
+  canvas the same size (`docs/screenshots/sidebar_collapsed_oversized.png`).
+
+### Game tabs with the panel open, and in an oversized window
+
+* Panel open, normal size: `Friends List -> 548/92`, `Options -> 548/94` and the Options pane draws
+  inside the game frame with the panel beside it (`docs/screenshots/sidebar_open_tabs.png`).
+* Oversized window (927 x 700 after the resize and collapse): the fixed canvas is placed at
+  `leftMargin = (frameWidth - 765) / 2` and **top margin 0**, so the game is top-aligned, not
+  centred vertically. With the canvas origin at (81, 0) inside the window the strip is where the
+  canvas puts it, and clicks at canvas + origin switched tabs: `Friends List -> 548/92`,
+  `Options -> 548/94`. Step 306's "tab strip and mouse mapping in an oversized window" is therefore
+  answered: the canvas is an AWT component at an offset, canvas-local coordinates are what the client
+  uses, and there is no letterbox correction to apply - my first attempt simply used the wrong y
+  (I had assumed vertical centring).
+
+### Notes
+
+* The pane title drawn at the canvas top left ("Options") is not from this work: older fixed-SD
+  screenshots in `docs/screenshots/` show "View All" in the same place, so it predates the tab work.
+* No source changes in this step; the step 322 build was used.
+
+### State
+
+* Compile and selfcheck from step 322 stand (no code changed).
+* New screenshots: `sidebar_config_panel.png`, `sidebar_open_tabs.png`,
+  `sidebar_collapsed_oversized.png`.
+* Nothing committed.
+
+## Step 324: the stored display mode is no longer reset by a resize (2026-12-06)
+
+Step 320 left one line unexplained: every resize in resizable SD logged `Canvas: mode 2 -> 0
+(resizable SD)` and wrote `Preferences.windowMode = 0`. It is a real bug, it is fixed here, and
+getting to it needed the test setup itself fixed first.
+
+### First: my test preferences file was the wrong size
+
+Step 323's runs (and the first attempt here) used a hand-typed 32-byte preferences file. Version 11
+is **34 bytes** - the version byte plus the 33 fields `Preferences.encode()` writes - and
+`Preferences.decode` bails out when the record is short. The client then wrote its own defaults,
+which made it look as if a byte I had set to 2 was being reset to 0. It was not being read at all.
+Field offsets, for the record: 14 = `windowMode`, 29 = `safeMode`.
+
+Byte 29 also explains something that had been quietly shaping these tests: RT4 arms `safeMode` on a
+start that does not reach an interface and forces SD while it is set (`client.java` load state 150;
+cleared at game state 10). Every client killed with `kill -9` therefore makes the next run start in
+fixed SD. `docs/RUNNING.md` now records both traps.
+
+### The bug
+
+With a valid 34-byte file (`windowMode = 2`, `safeMode = 0`), resizable SD on, logging in left byte
+14 at 2 - but resizing the window turned it into 0. The cause is the "store the mode that is applied"
+block in `DisplayMode.setWindowMode`:
+
+```
+if (newMode == 0 && currentMode > 0) { Preferences.windowMode = 0; ... }
+```
+
+`resizableSD` makes `getWindowMode()` report 2, so an ordinary SD canvas reset - which a resize
+performs - looks like an HD -> SD switch and stores 0. A player who had HD saved would lose that
+setting the first time they resized a resizable-SD window.
+
+### The fix and what was measured
+
+The block is now skipped while `resizableSD` is on (`!resizableSD`), because in that state there is
+no HD mode being left; the stored mode should keep meaning "what to use when resizable SD is off".
+
+* Before: valid file, `windowMode = 2`, resize -> `Canvas: mode 2 -> 0 (resizable SD), canvas
+  969x660` and byte 14 = 0.
+* After (rebuilt image, same sequence): the same log line still prints, the canvas still becomes
+  969x660, and **byte 14 stays 2**, `safeMode` 0
+  (`docs/screenshots/resizable_sd_resize_after_mode_fix.png` shows the filled window).
+
+### Not verified
+
+* A genuine HD -> SD switch still storing 0: HD cannot start under Xvfb, so that path is unchanged
+  by inspection only.
+* The same guard's effect on fullscreen (mode 3) exits was not exercised.
+
+### State
+
+* Source: `DisplayMode.setWindowMode` (one guard plus a comment), `docs/RUNNING.md` (the two
+  preferences traps).
+* Compile exits 0, the AppImage is rebuilt, `tools/selfcheck.sh` passes.
+* Nothing committed.
+
+## Step 325: HD is finally testable headless, on the real GPU (2026-12-06)
+
+Every HD claim until now carried the same caveat: HD cannot start under Xvfb, because
+JOGL's GLX path dies on llvmpipe before drawing. This machine has an RTX 4090, and it
+turns out a headless display can render on it without disturbing the desktop session at
+all. `tools/vx-gpu` is that rig.
+
+### The rig
+
+A `9lite-hd` container started with `--device nvidia.com/gpu=all` runs
+`weston --backend=headless-backend.so --renderer=gl`, whose GL renderer is the host GPU
+via EGL and needs no DRM master, and a **rootful** `Xwayland :98` on top of it. The
+client sees an ordinary X server with hardware GLX. Nothing is mapped on the user's
+KDE/Wayland session, input never leaves the rig, and the client's audio is sent to the
+null device exactly as in `tools/vx`.
+
+Measured on the rig:
+
+```
+OpenGL renderer string: NVIDIA GeForce RTX 4090/PCIe/SSE2
+OpenGL version string: 4.6.0 NVIDIA 620.73.04
+```
+
+and the client itself, after `Canvas: mode 0 -> 2`:
+
+```
+GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+Anisotropy: requested 4x, using 4x (driver max 16x)
+MSAA: requested 4x, using 4x
+```
+
+No SIGSEGV, no fallback, and the session reached the world (`Rebuild: zone ...`,
+in-world frames). `docs/screenshots/hd_gpu_login_4090.png` and
+`docs/screenshots/hd_gpu_world_4090.png` are frames from it.
+
+### What had to be right (each of these was found the hard way)
+
+* The GPU needs `--device nvidia.com/gpu=all` **and** `--security-opt label=disable`
+  **and** `--group-add keep-groups`. With only the device, `nvidia-smi` says "Failed to
+  initialize NVML: Insufficient Permissions".
+* Xwayland must be rootful. Rootless Xwayland maps the window, `xdotool` reports its
+  geometry, and the composited output still shows only the desktop background — and
+  neither `xwd` nor ImageMagick's `import` can read the window back (`BadMatch` from
+  `X_GetImage` on a redirected GL window). Rootful, the whole X screen is one surface
+  and everything works.
+* `weston-screenshooter` only works with weston's `--debug`, writes to
+  `wayland-screenshot-*.png` in its own directory, and stores the frame rotated 180
+  degrees *and* mirrored. `tools/vx-gpu shot` applies `-rotate 180 -flop`.
+* The client's `Canvas: mode 0 -> 2, ... SD` line is misleading: the tag is written
+  before `GlRenderer` exists, so it still says SD on a successful HD start. The `GPU:`
+  line right after it is the reliable signal.
+
+### What this verifies, and what it still does not
+
+Verified on the GPU: HD start from a preferences file with `windowMode = 2`, login
+screen and in-world HD rendering, MSAA 4x and anisotropy 4x accepted by the driver, the
+client's own `readDriverInfo` reporting the 4090, no JOGL crash.
+
+Not verified: monitor-dependent behaviour (refresh rate, vsync, the resolution list),
+anything about the user's real desktop compositor (KWin), and performance numbers worth
+quoting — FPS was logged as the 60 fps cap with the client idle, not benchmarked.
+
+### State
+
+* New: `tools/vx-gpu` (rig + `shot` subcommand). Docs: `docs/RUNNING.md` (new "Testing
+  HD headless on the real GPU" section, and the Xvfb HD note now points at it),
+  `docs/README_9LITE.md` (headless section).
+* The one-time container setup is printed by the wrapper when `9lite-hd` is missing;
+  `podman rm -f 9lite-hd` removes the rig entirely.
+* Screenshot index regenerated, `tools/selfcheck.sh` passes.
+* Nothing committed.
+
+## Step 326: the mode store and fullscreen exits, measured on the GPU rig (2026-12-06)
+
+Step 324 fixed the stored display mode and could verify only the half Xvfb can reach: resizable SD
+no longer writes `windowMode = 0` on every resize. Its two open items - a genuine HD -> SD switch,
+and the same guard's effect on leaving fullscreen - needed a real GPU *and* a real mode switch.
+`tools/vx-gpu` (step 325) does both, so this step measures them.
+
+### How the switches were driven
+
+Sorting out the in-game display-options buttons was not necessary: the shell's `--command` argument
+queues `::` commands that `Rt4EventBridge.requestCommand` runs through `rt4.Cheat.execute` on the
+client thread once the player is in the world, 16 ticks apart. `::wm0` leaves for SD, `::wm3` enters
+fullscreen at 1024x768 - and `Cheat` calls the same `DisplayMode.setWindowMode` the options interface
+does. Login itself still needs clicks, so `xdotool` clicked the fields on the rig's Xwayland.
+
+One trap cost a pass. The preferences file is
+**`<clientHomeOverride>/jagex_runescape_preferences.dat`**, not `/tmp/...`: `SignLink` tries
+`homeDir` first, which is the `-DclientHomeOverride` value, and reaches `/tmp/` only as a late
+fallback. The first launch seeded `/tmp/jagex_runescape_preferences.dat` and started in SD with the
+byte in the wrong file. `docs/RUNNING.md` now says where the file really is.
+
+### 1. A genuine HD -> SD switch still stores 0
+
+Seeded byte 14 = 2, started on the rig (HD start: `Canvas: mode 0 -> 2`, `GPU: NVIDIA GeForce RTX
+4090/PCIe/SSE2 ...`, `MSAA: requested 4x, using 4x`), logged in, and the queued command ran:
+
+```
+Client: running command wm0
+Canvas: mode 2 -> 0, canvas 765x503, raster 512x512, SD
+```
+
+Byte 14 went from **2 to 0** (byte 29, `safeMode`, stayed 0), and the world kept drawing afterwards
+with the interface and tutorial dialogue intact (`docs/screenshots/hd_to_sd_switch_step326.png`).
+That is the store step 324's guard must keep doing, and it still does: the guard only skips it while
+`resizableSD` is on.
+
+### 2. Leaving fullscreen (mode 3) is unaffected: the exit works and still stores 0
+
+Same rig, HD start, `--command "wm3;wm0"`:
+
+```
+Client: running command wm3
+Canvas: mode 2 -> 3, canvas 1024x768, raster 512x512, SD
+MSAA: requested 4x, using 4x
+Client: running command wm0
+Canvas: mode 3 -> 0, canvas 765x503, raster 512x512, SD
+```
+
+The fullscreen frame is created at 1024x768 with a live HD context on the 4090 (the `MSAA` line
+after `mode 2 -> 3`), and leaving it disposes the frame, returns the canvas to 765x503 and keeps
+drawing (`docs/screenshots/fullscreen_exit_step326.png`). Byte 14 was 2 when the session started and
+**0 after the exit**: the 3 -> 0 path runs with `resizableSD` off, so the guard does not skip it and
+the store behaves exactly as before step 324.
+
+### 3. Resizable SD cannot hold fullscreen, so the guard never sees a 3 -> 0
+
+The one combination where the guard's `!resizableSD` could matter is resizable SD plus fullscreen.
+Measured with `"resizableSd": "true"` in the data dir's `9lite-config.json` and `--command "wm3;wm0"`:
+
+```
+Canvas: mode 0 -> 0 (resizable SD), canvas 765x503, raster 765x503, SD
+Client: running command wm3
+Canvas: mode 2 -> 3 (resizable SD), canvas 1024x768, raster 1024x768, SD
+Canvas: mode 2 -> 0 (resizable SD), canvas 765x503, raster 765x503, SD
+Client: running command wm0
+Canvas: mode 2 -> 0 (resizable SD), canvas 765x503, raster 765x503, SD
+```
+
+The fullscreen request never starts the renderer: the three-argument overload decides "is this an HD
+switch?" at `if (replaceCanvas && newMode > 0 && !resizableSD)` - the older resizable-SD guard, not
+the store guard from step 324 - so `useHD` stays false, `GlRenderer.enabled` is false, and the
+`!GlRenderer.enabled && newMode > 0` fallback at the end of the five-argument method drops straight
+back to mode 0. In other words fullscreen is entered and immediately abandoned while resizable SD is
+on, and byte 14 was left alone (0 before and after). A fullscreen *exit* in that state does not
+exist for the step 324 guard to skip.
+
+### What the log's `raster` figure is not
+
+The `raster 512x512` on these switch lines is stale, not a wrong buffer: `SoftwareRaster.width` and
+`.height` are set only when a frame buffer is made the render target (`SoftwareRaster.setSize` from
+`FrameBuffer.makeTarget`), so the line prints the size of the last frame that was rendered. The
+frames themselves are correct at 765x503 in the screenshots, and an ordinary resize logs the real
+`raster 765x503` once the next frame has been drawn. Worth remembering before reading a bad buffer
+into a switch log line.
+
+### Not measured
+
+* The switches were driven through `::wm0` / `::wm3`, not by clicking the in-game **Display** options
+  buttons. That interface writes the same `Preferences.windowMode` opcodes and calls the same
+  `setWindowMode`, but the click path itself was not exercised here.
+* Fullscreen at resolutions other than the cheat's 1024x768, the real monitor's mode list, and the
+  rest of step 325's "still unmeasurable" list stay unmeasured.
+* No frame was captured while fullscreen was actually up (the two commands are 16 ticks apart and the
+  captures missed the window), so fullscreen rendering is evidenced by its log lines, not a picture.
+
+### State
+
+* No client source changed. `tools/vx-gpu` now waits until `:98` answers a request before running the
+  command: the first launch of this step died with `Can't connect to X11 window server using ':98'`
+  because Xwayland's socket exists slightly before it accepts connections, so the old
+  "wait for the socket" loop was not enough.
+* `docs/RUNNING.md`: corrected preferences-file path and byte (14, not 23).
+* Screenshots: `docs/screenshots/hd_to_sd_switch_step326.png`,
+  `docs/screenshots/fullscreen_exit_step326.png`; `docs/SCREENSHOT_INDEX.md` regenerated.
+* Nothing committed.
+
+## Step 327: in-world frame rate and frame pacing, measured on the 4090 (2026-12-06)
+
+The README has carried "in-world FPS needs the real GPU" since Phase 0, and step 304 could only
+read it off the plugin's on-screen box (96-102 fps, in the tutorial hut, by eye). This step measures
+it properly on `tools/vx-gpu` and adds the missing half of the number: the frame-time spread.
+
+### A frame-time line, so pacing can be read from a log
+
+`GameShell.mainRedrawWrapper` already samples one frame a second for the on-screen readout, but that
+readout is `ceil(average of five single-frame samples)` - it cannot say whether the second was smooth
+or spiky, and its rounding is one frame per second optimistic. `-D9lite.debugFps` now collects every
+frame's time and prints one line a second:
+
+```
+FPS: 105.1 fps over 106 frames, frame ms mean 9.5 p50 9.4 p99 11.7 max 11.7
+```
+
+fps here is `1000 / mean frame ms` for that second, not a five-sample average. The property is off by
+default and changes nothing else.
+
+### HD, uncapped, in world (tutorial hut, standing still)
+
+`"fpsLimit": "-1"`, `vsync` off, MSAA 4x, anisotropy 4x, window 796x503 (canvas 765x503):
+
+* 15 consecutive seconds: **105.1 fps median** (min 87.8, max 105.9), mean frame **9.5 ms**, p99
+  **11.7 ms**, worst frame 15.3 ms.
+* Resized the window to 1200x760, which rebuilt the canvas at **1169x760** (mode 2, HD) - 2.3x the
+  pixels - and 74 seconds later: **105.2 fps median** (min 86.9, max 106.8), mean **9.5 ms**, p99
+  **11.8 ms**, worst frame 18.4 ms. `Canvas: container Applet 1169x760, ... mode 2, ... HD`.
+
+That the frame rate does not move when the pixel count more than doubles says the cost is per frame on
+the CPU (the legacy GL2 submission and scene traversal), not fill rate: a 4090 has nothing to do at
+either size. It also means the numbers above are near a ceiling the client imposes, not the GPU's.
+
+For scale, the login screen (a static image, same renderer) ran at **623.6 fps / 1.6 ms**, so the
+loop itself is not capped or sleeping at `-1`; the in-world work is the 9.5 ms.
+
+### HD, capped at 60, in world
+
+`"fpsLimit": "60"`: 44 seconds of **60.0 fps median**, mean/p50/p99 all **16.70 ms**, worst steady
+frame 16.8 ms - one frame per 16.7 ms tick with the cap doing the pacing. The only long frames in the
+session are at login and scene build (656 ms, then 171 ms, then 152 ms in the three seconds around the
+map rebuild), which is the scene being built, not steady-state rendering.
+
+The rig caps at 60 whatever the setting says ("monitor 60 Hz (awt)") because AWT answers 60 Hz for a
+XWayland screen; `MonitorRate` only reads xrandr when it can. So the owner's 144 Hz monitor-rate cap
+is still not reproducible here - the uncapped and fixed-cap numbers above are.
+
+### What step 304 read by eye
+
+The on-screen box showed 96-102 fps in the same hut on the owner's desktop at 1200x760; this measures
+105 with real frame times. That is consistent, and the `ceil` in the readout plus its five-sample
+smoothing is why the by-eye figure was the lower, lumpier one.
+
+### One more wrapper fix
+
+`tools/vx-gpu` start-up still failed on a cold container after step 326's readiness wait: a stopped
+container leaves Xwayland's socket *and* `/tmp/.X98-lock` behind, and Xwayland then refuses to start
+while the stale socket makes any socket check pass instantly. The wrapper now removes both before
+starting Xwayland (only when no Xwayland is running), and retries once if weston was a moment from
+listening. Two cold starts in a row now return `1280 800` and exit 0.
+
+### Evidence
+
+* `docs/screenshots/perf_hd_1169x760_step327.png` - the resized in-world frame; it also shows the
+  stats readout problem step 304 reported: at `statsCorner = TOP_LEFT` the box is drawn straight over
+  the Hitpoints/Prayer/Run energy block and neither is legible.
+* Logs of both runs were read from the client's own output; the numbers above are medians of the
+  per-second lines, computed with a small parser, not a single reading.
+
+### Not measured
+
+* Anything beyond the tutorial hut: no city, cave or water scene, and no running/walking frames (the
+  player stood still, as in step 304), so these are the renderer's cost, not a gameplay average.
+* The 144 Hz cap and real vsync, as in step 325.
+* A GPU-side attribution: the client offers no GPU timings, so "CPU-bound" is inferred from the
+  resolution result, not measured with a profiler.
+
+### State
+
+* Source: `GameShell` only (the `-D9lite.debugFps` sampling and line), `tools/vx-gpu` (stale socket
+  and lock), docs.
+* Compile 0, AppImage rebuilt (60M), `tools/selfcheck.sh` passes; `docs/SCREENSHOT_INDEX.md`
+  regenerated. Nothing committed.
+
+## Step 328: the GPU stats readout stacks instead of covering the status bars (2026-12-06)
+
+Step 304 found that the stats readout has no legible corner in resizable HD, and step 327's
+screenshot reproduced it in the same frame it measured: at `statsCorner = TOP_LEFT` the box and the
+Hitpoints/Prayer/Run energy block were drawn on top of each other, and neither could be read.
+
+### The cause
+
+Two painters in the same corner with nothing between them. `StatusBarsPlugin` draws its three rows
+at `Camera.viewportX + 8, Camera.viewportY + 8 + PanelLayout.place(height)`, and
+`GraphicsPlugin.paint` drew the stats box at the plain corner (`areaLeft + 8, areaTop + 8`) without
+asking `PanelLayout` for a slot. `PanelLayout.place` is what stacks every other top-left panel -
+status bars, boosts, infoboxes, fishing, woodcutting, mining, agility, regen meter - so the stats box
+was the only one that could land on a panel already in the corner. Both `TOP_RIGHT` and
+`BOTTOM_LEFT` were already handled (the minimap step and the tab strip offset).
+
+### The fix
+
+`TOP_LEFT` now asks for its slot the same way the other panels do:
+
+```
+y = top + PanelLayout.place(height);
+if (y + height > areaBottom - TAB_STRIP_HEIGHT) {
+    return;
+}
+```
+
+so the box and the status bars take successive slots, and a tall stack falls back to drawing nothing
+rather than a clipped box. The `Stats corner` option text says what happens now ("top left stacks
+below the status bars and the other top-left panels"), since it previously warned that the corner was
+shared.
+
+### Measured on the rig
+
+HD, `statsCorner = TOP_LEFT`, `showStats = true`, capped at 60, window resized to 1200x760
+(canvas 1169x760):
+
+```
+GPU: stats box at 8,8 in 1169x760 of viewport 0,0 1169x760 (clipped to the drawable area)
+```
+
+and the frame shows the readout (`FPS 60  16.7 ms`, `HD MSAA 4x of 4x  aniso 4x of 16x`,
+`Scene 104 ... draw 74 of 74`, `Fog off  vsync off  cap 60`) in the corner with the status bars
+(`Hitpoints 10/10`, `Prayer 1/1`, `Run energy 100%`) stacked directly beneath it - both legible
+(`docs/screenshots/stats_corner_stacked_step328.png`). Before, the same corner looked like
+`docs/screenshots/perf_hd_1169x760_step327.png`.
+
+The stats box wins the first slot (it paints before the status bars), so in this corner the readout
+is on top and the bars sit below it. The other two corners are unchanged.
+
+### Not measured
+
+* `TOP_RIGHT` and `BOTTOM_LEFT` were not re-measured this step; their placement code did not change.
+* The fixed-SD frame at `TOP_LEFT` was not captured (the resizable HD frame is the layout that was
+  broken); the code path is the same one.
+
+### State
+
+* Source: `GraphicsPlugin` (the `TOP_LEFT` slot), `GraphicsConfig` (option text).
+* Compile 0 (`:client` and `:shell`), AppImage rebuilt, `tools/selfcheck.sh` passes,
+  `docs/SCREENSHOT_INDEX.md` regenerated. Nothing committed.
+
+## Step 329: what F11 and Ctrl+F11 actually do, and what the rig cannot press (2026-12-06)
+
+Step 304 reported two hotkey findings from the owner's desktop: **F11 changes nothing**, and
+**Ctrl+F11 does not visibly toggle the sidebar**. Both were read as bugs. This step looks at the
+code and drives the keys on the rig to see what is really happening.
+
+### F11 is not bound, and that matches RuneLite
+
+`Keyboard.CODE_MAP[KeyEvent.VK_F11] = 11` maps the key into the client's own table, which is why
+step 304 found it "reaching the client", but nothing reads key 11: there is no fullscreen toggle on
+it in `GameShell`, `client` or `DisplayMode`. RuneLite has no F11 binding either - its fullscreen
+story is the gameframe's own option, and its window hotkey is `RuneLiteConfig.sidebarToggleKey`,
+default `Ctrl+F11` (seen in `ClientUI`: `new HotkeyListener(config::sidebarToggleKey) { hotkeyPressed()
+{ toggleSidebar(); } }`). So F11 doing nothing is **correct RuneLite behaviour**, not a regression;
+whether 2009Lite *wants* an F11 fullscreen key is a product decision, not a bug fix.
+
+### The key path itself works in the shell
+
+With `-D9lite.debugKeys=true` on the rig (HD, logged in, canvas focused), a key press arrives at
+`ClientUI.dispatchWindowKeyEvent` and is offered to every registered `HotkeyListener`:
+
+```
+KEY code=122 ext=122 mods=0 focused=true source=GameCanvas
+HOTKEY 'Ctrl+F11' match=false
+HOTKEY 'Ctrl+F12' match=false
+SCREENSHOT-HOTKEY 'Not set' match=false
+```
+
+So the dispatcher fires, the window is focused, the source is the game canvas, and the keybind is
+read from config. Nothing here is broken.
+
+### Ctrl cannot be delivered to the client through this Xwayland
+
+Asking xdotool for Ctrl+F11 does not produce a Ctrl-modified F11 in Java:
+
+```
+KEY code=17 ext=17 mods=128 focused=true source=GameCanvas          (Ctrl down: CTRL mask, correct)
+KEY code=18 ext=18 mods=640 focused=true source=GameCanvas          (the F11 press, reported as ALT+CTRL)
+```
+
+While a modifier is held, the key press that follows also carries `mods=512` (`ALT_DOWN_MASK`):
+`ctrl+F11` arrives as 512, `shift+F11` as 576 (ALT+SHIFT) - so `Keybind(122, CTRL_DOWN_MASK).matches`
+is false and the sidebar toggle can never fire from synthetic input. `xmodmap` is not installed in the rig image and `xev` is not available
+in Fedora's repositories here, so the modifier map itself could not be dumped to say whether Xwayland
+or Java is at fault. Either way this is an **input-synthesis limitation of the rig**, not evidence
+about a real keyboard: the same Ctrl press that mangles the following key is read correctly as
+`mods=128` on its own.
+
+### What this leaves open
+
+* Whether `Ctrl+F11` toggles the sidebar **on a real keyboard** is still unverified. The code path is
+  sound (event, focus, dispatcher, keybind all confirmed), and the only failure seen is the synthetic
+  modifier mask, so this needs one press by the owner rather than more headless work.
+* F11 as a *feature* (a fullscreen hotkey) is not implemented and is not RuneLite behaviour; if it is
+  wanted it should be added deliberately as a 9Lite keybind, not as a bug fix.
+* The in-game **Display** options buttons (the menu path for switching HD/SD) were not exercised in
+  this step; that click path is the other half of step 304's hotkey/menu note and is still open.
+
+### State
+
+* No source changed. The rig container now has no `xorg-x11-utils` (the install failed: no such
+  package), and nothing else was added to it.
+* Screenshots of the two Ctrl+F11 attempts are in `/tmp` only and were not kept: they differ by a
+  cursor and the readout text, and the sidebar did not move (6066 pixels changed out of 1,024,000,
+  0.59%, and the sidebar strip's average colour was identical in both).
+* Nothing committed.
+
+## Step 330: the in-game Display options buttons, clicked on the 4090 (2026-12-07)
+
+Steps 304 and 329 both left the same item open: the **in-game Display options buttons**, the menu
+path a real player uses to change detail mode. Step 326 could only show that the `::wm0`/`::wm3`
+hooks reach the same `DisplayMode.setWindowMode`, and step 307 found the drawn tab strip of the
+*resizable* frame resolving every click to `Cancel`. This step clicks the buttons.
+
+### The path actually exists in the fixed frame, at the bottom
+
+`tools/vx-gpu`, window `796x503` at `242,149` on the 1280x800 screen, local server, SD (mode 0),
+fresh data directory, logged in through character creation to the tutorial room whose first
+instruction is "click on the flashing spanner". The spanner is not the stone row under the minimap
+(drawing only, every click there resolves `Cancel`, as in step 307); the frame's real tab strip is
+the **bottom stone row**, canvas `519,466 246x37`:
+
+```
+Hover: 548/16 type 0 at 519,466 246x37 ...
+Tab: Options -> 548/94
+Click: mouse 696,480 ... op=Options arg2=35913752
+```
+
+then the Options panel's monitor button:
+
+```
+Click: mouse 618,263 ...
+Open: interface 742 into 548/11 type 0
+```
+
+and *Graphics Options* opens over the world with the four display modes along the top (SD,
+HD (High detail (small)), HD (High detail), HD (High detail (fullscreen))), the current one
+ticked, and the Advanced options block under it (`docs/screenshots/ingame_graphics_options_step330.png`).
+
+### Measured: SD -> HD (small) -> SD, all by clicking
+
+Buttons used: SD at canvas `74,86`, HD (small) at canvas `194,86` (screen `318,235` and `436,235`;
+`+52` px in x after the window was resized to 900x620).
+
+```
+Canvas: mode 0 -> 1, canvas 765x503, raster 765x503, SD
+MSAA: driver offers 2,4,8 samples
+GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+Anisotropy: requested 4x, using 4x (driver max 16x)
+MSAA: requested 4x, using 4x
+```
+
+The mode log line is printed before `GlRenderer.init`, so its trailing `SD` is the renderer state at
+that instant, not the mode that follows. That it really was HD was confirmed by resizing the window
+while in it:
+
+```
+Canvas: container Applet 869x620, frame 869x620, canvas 765x503, mode 1, raster 512x512, HD
+Canvas: mode 1 -> 1, canvas 765x503, raster 512x512, HD
+```
+
+`getWindowMode()` returns 1 for `GlRenderer.enabled && !resizable`, so **mode 1 is "HD (High detail
+(small))"**: HD rendering in the classic fixed 765x503 frame, letterboxed inside the larger window.
+Mode 2 (resizable HD) is untouched by this step. Clicking SD then gave:
+
+```
+Canvas: mode 1 -> 0, canvas 765x503, raster 512x512, SD
+```
+
+and a second round trip reproduced `mode 0 -> 1` (with MSAA 4x and anisotropy 4x re-requested, the
+same re-init step 306 saw from the login screen) and `mode 1 -> 0`. The stored mode followed the
+clicks: byte 14 of `jagex_runescape_preferences.dat` read `00` (SD), then `01` after the HD click,
+then `00` again after the SD click - `02` is resizable HD from step 326, so the value stored is the
+mode that was entered.
+
+Both directions are visible in the same view: `docs/screenshots/ingame_hd_small_step330.png` and
+`docs/screenshots/ingame_sd_step330.png`, and side by side as `docs/screenshots/hd_vs_sd_step330.png`
+(HD: smooth carpet gradient, soft shadows; SD: the same carpet dithers into visible bands). The
+chat lines differ between the two captures because a world message arrived in between; the camera
+did not move.
+
+### Two things the click path settles
+
+* **No confirmation prompt in game.** The "Your display has been changed ... Reverting in N seconds"
+  modal of step 306 belongs to the login screen's Graphics Options; from inside the world both
+  directions applied immediately, with the panel still open and its tick moved to the new mode.
+  That is what a player switching detail mode mid-session sees - no Yes/No round trip.
+* **HD (small) keeps the fixed frame's interface.** After switching to mode 1 the Options tab was
+  still `548/94` at the same canvas position (`Tab: Options -> 548/94` again, monitor button
+  `Open: interface 742 into 548/11` again). Only resizable HD uses the 746 frame whose tab strip
+  step 307 could not click, so the click path above is available in modes 0 and 1.
+
+### The debug click line is not the arbiter here
+
+For these two buttons `-D9lite.debugClick` prints `op=Cancel` even when they fire (`Click: mouse
+194,86 ... op=Cancel` immediately followed by `Canvas: mode 0 -> 1`), because the mode switch
+redraws the frame before the line is printed - the same happened on the monitor button, which
+logged `op=Cancel` and then `Open: interface 742`. The mapping from a click position to a button is
+pinned by the panel's own tick, the two preview screenshots and the mode log, not by the op text.
+
+### A rig artifact in both captures, not a client bug
+
+With `xdotool` pointer warps the world's hover text does not follow the pointer on this rig: the
+first option that resolved ("Walk here", or "Combat level: 3" near a player) stays drawn, and the
+option text is painted at the canvas's top-left corner over the Hitpoints/Prayer/Run block. It
+appeared in a **relog where no mode had been switched**, so the switch is not the cause, and clicks
+still resolved to the exact canvas coordinates throughout. The ghost text in
+`ingame_hd_small_step330.png` and `ingame_sd_step330.png` is that; nothing was changed for it.
+
+### Not measured
+
+* The other two display buttons in game - HD (High detail) and HD (High detail (fullscreen)) - were
+  not clicked here; step 306 made the resizable switch from the login screen and step 326 the
+  fullscreen one through `::wm3`. The Advanced options row (anti-aliasing, fog, brightness, ...)
+  was not touched either.
+* On a **relog** of the same character, the tutorial sat on its "Game Options" chatbox step, the
+  right-hand stone panel was empty, and clicking the bottom row resolved `op=Walk here` at
+  canvas `693,480`: the tab strip was not there at all, so the display buttons were unreachable
+  that way. Whether the tutorial only enables the strip at its spanner step is not investigated.
+* Nothing about a real monitor: the rig screen is 1280x800 and its window is the client's own
+  window, so mode 2's resolution list and the owner's 144 Hz cap remain unmeasured (steps 325/327).
+
+### State
+
+* No client source changed. Screenshots added: `ingame_graphics_options_step330.png`,
+  `ingame_hd_small_step330.png`, `ingame_sd_step330.png`, `hd_vs_sd_step330.png`;
+  `docs/SCREENSHOT_INDEX.md` regenerated.
+* Client and server were closed by PID; nothing was written to the real profile (data directory
+  `/tmp/9lite-s330`, removed afterwards). Nothing committed.
+
+## Step 331: the other two display buttons, and why the tutorial's tab strip is empty (2026-12-07)
+
+Step 330 clicked SD and HD (High detail (small)) in game and left two of the four buttons
+unmeasured. This step clicked the other two, and found the cause of the empty tab strip that step
+330 could not explain.
+
+### The click path, on a fresh character
+
+The same path as step 330, walked again from a new account (`modes331`, created this session) so
+that every step is a real click: the flashing spanner at the right end of the bottom strip
+(screen `914,632`) logs `Tab: Options -> 548/94`; the panel's monitor icon (`848,415`) logs
+`Open: interface 742 into 548/11 type 0`; the panel then shows the four display modes at screen
+`316,236` (SD), `436,236` (HD, High detail (small)), `558,236` (HD, High detail) and `679,235`
+(HD, High detail (fullscreen)), with a resolution dropdown reading `800 x 600` under the last one
+(`docs/screenshots/ingame_display_panel_sd_step331.png`).
+
+### HD (High detail), the resizable mode: `mode 0 -> 2`
+
+Clicking `558,236` logged `Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, SD`, then the
+same re-init step 330 saw: `MSAA: driver offers 2,4,8 samples`, `GPU: NVIDIA GeForce
+RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x`,
+`Anisotropy: requested 4x, using 4x (driver max 16x)`, `MSAA: requested 4x, using 4x`.
+Preferences byte 14 became `02`, and on the next start the client came up in that mode on its own
+(`Canvas: mode 0 -> 2` straight from the stored preferences) - so `02` is both what the button
+writes and what the client reads back. The frame is `1024x768` with the resizable `746` interface:
+tab strip along the bottom right, chat box at the bottom left, minimap top right, and the world
+canvas still `765x503` centred (`docs/screenshots/ingame_hd_resizable_step331.png`).
+
+### HD (High detail (fullscreen)): `mode 0 -> 3`
+
+Back in SD, clicking `679,235` logged `Canvas: mode 0 -> 3, canvas 800x600, raster 765x503, SD`
+and preferences byte 14 became `03`. The client took the dropdown's own default resolution:
+`800x600` of the rig's 1280x800 screen, drawn at its top-left, with the same `746` layout and the
+tutorial's chat box still open (`docs/screenshots/ingame_hd_fullscreen_step331.png`). The
+resolution list itself was not exercised, so the sizes beyond this default are still unmeasured.
+
+All four modes have now been entered in game by clicking their button, and each wrote its own value
+to preferences byte 14: `00` SD, `01` HD (small), `02` HD (resizable), `03` HD (fullscreen).
+
+### The Advanced settings column
+
+The same panel carries the advanced rows in two columns, read off the screenshot and **not
+clicked**: Brightness (slider), Visible levels, Remove roofs, Ground decoration, Texture detail,
+Idle animations and Flickering effects on the left; Ground textures, Character shadows, Scenery
+shadows, Lighting detail, Water detail, Fog and Anti-aliasing on the right. Only the first four and
+Brightness name a value or a choice in SD; the rest read `High Detail only`, which is the panel
+telling a SD client they do not apply until HD is selected.
+
+### Why the tutorial's tab strip looked empty (the step 330 question)
+
+The server answers it. `TutorialStage.hideTabs` runs on every tutorial login and, when `login` is
+true, calls `player.interfaceManager.removeTabs(*(0..13))` first; `removeTabs` closes each tab
+component, so the strip's buttons no longer have a tab behind them. It then re-opens only the tabs
+the current stage has unlocked (`openTab(OPTIONS_261)` at stage 1, inventory at stage 5, ...), and
+the button labels only come back with `interfaceManager.restoreTabs()` at stage 71, which sends the
+`sendInterfaceConfig(pane, child, false)` calls that unhide them. On the fresh character this is
+exactly what the tutorial intends: at the "Game options" step the strip holds **one** flashing
+spanner (`docs/screenshots/tutorial_spanner_only_step331.png`, chat box: "Please click on the
+flashing spanner icon found at the bottom right of your screen"), so the strip is not broken, it is
+being used as the step asks.
+
+The relog state from step 330 is the same state after the server has taken the labels away: with
+the client in mode 2 the 746 strip's tiles resolve `Click: mouse 696,481 button 1 ... last
+action=1005 ... op=Cancel` for every position swept along it (`778..1000` at `y=630`), so
+`InterfaceList.selectTab` has no option word to match and the display panel cannot be reopened by
+click from there. Nothing was changed for this: it is the tutorial, not the frame, that removes the
+labels - the same sweep on the fresh character, before any relog, found the spanner and logged
+`Tab: Options -> 548/94`. Step 307's 746 finding is therefore **not** re-opened by this step; what
+is new is the mechanism for the tutorial case.
+
+### Not measured
+
+* 746 with a **non-tutorial** character: every account on this server is created by logging in
+  onto Tutorial Island (`persist_accounts=false`, so an older save cannot be reused without
+  creating the account again), so reaching a labelled 746 strip needs the Skippy/Terrova skip
+  chain first. That is the one gap left in the resizable-mode click path.
+* The fullscreen resolution dropdown, and any size other than its 800x600 default.
+* The advanced settings rows: the panel was read, not clicked.
+* Everything monitor-dependent from steps 325/327 (real 144 Hz cap, vsync, the owner's resolution
+  list) - the rig screen is 1280x800 and this run used the panel's 800x600 default.
+
+### State
+
+* No client source changed. Screenshots added: `ingame_display_panel_sd_step331.png`,
+  `ingame_hd_resizable_step331.png`, `ingame_hd_fullscreen_step331.png`,
+  `tutorial_spanner_only_step331.png`; `docs/SCREENSHOT_INDEX.md` regenerated.
+* Client and server were closed by PID, the rig container was stopped, and the data directory
+  `/tmp/9lite-s331` was removed. Nothing was written to the real profile. Nothing committed.
+
+## Step 332: Door Kicker, ported from Enriath's plugin-hub repo (2026-12-07)
+
+The first plugin-hub plugin brought in as a **port of the original source** rather than a
+behavioural rewrite, at the user's request. It also turned up a testing mistake worth recording
+below.
+
+### Where the source came from
+
+`runelite-master/` has no Door Kicker: the hub entry `plugins/door-kicker` names
+`https://github.com/Enriath/external-plugins.git` at commit
+`9d078ca73f670d14b23bbb776ffd75075bec69f3`, path
+`src/main/java/io/hydrox/doorkicker/DoorKickerPlugin.java`. That file is 17 lines of behaviour:
+on a menu click whose option is `Open` and whose target ends in `Door`, remember the door's two
+scene coordinates; on the next client tick, if the local player is within one tile, set animation
+423 and reset its frame to 0. It is client-side only - no packet is sent, so the door still opens
+exactly as the server makes it.
+
+### What was written
+
+`shell/src/main/java/net/runelite/client/plugins/doorkicker/DoorKickerPlugin.java`, registered in
+`LitePluginManager` with no settings and no panel (`doorkicker` group), so it is on by default like
+every other hub plugin. Enriath's BSD-2 header is kept and the file says what changed; the copy is
+recorded in `THIRD_PARTY.md` and the row in `PLUGINS.md` names it as the one ported plugin.
+
+The port keeps the whole behaviour and changes three things:
+
+* **Animation set.** RuneLite calls `Player#setAnimation` on the injected client's local player,
+  which this client does not have. The port plays the kick on `rt4.PlayerList.self` by resetting
+  the same sequence fields `rt4.Player.animate` resets (`seqNextFrame`, `seqFrame`, `seqDelay`,
+  `seqMovementSteps`, `seqReplayCount`, `seqDelayClock`, `seqId`) and deliberately skips that
+  method's priority check, which is what RuneLite's setter does too.
+* **Animation id.** 423 is RuneLite's own value; it is the unarmed **kick** here as well -
+  2009scape's `WeaponInterface.DEFAULT_ANIMS` is 422 punch, 423 kick, 424 block.
+* **Plane.** The click's plane is remembered and compared, because RT4's scene coordinates repeat
+  on every level but the menu entry does not carry a plane.
+
+The descriptor keeps the plugin's name and its original one-line description, its tags
+(`meme`, `door`, `kick`, `kicker`) and its config group. A kick prints
+`DoorKicker: kicked the door at x,y`, which is how the run below was checked.
+
+### Tested
+
+`JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon -q :shell:compileJava` passes, and the AppImage was
+rebuilt (`./tools/build-appimage.sh`) because the plugin has to be inside the image to run.
+
+In game, headless on the 4090 rig, **against the local server**: a fresh account (`dkdoor`, created
+on Tutorial Island) right-clicked the first room's door, picked **Open Door**, walked to it, and
+the log printed `DoorKicker: kicked the door at 57,51` on arrival. The same door clicked again from
+the outside produced a second identical line, and the door opened both times - so the kick is
+purely cosmetic, as in the original. `docs/screenshots/doorkicker_kick_step332.png` is the frame
+half a second after the second click (the door swinging open; the kick pose itself is behind the
+doorway in this camera angle, and the animation was not captured on camera - the log lines are the
+evidence, not the picture).
+
+Not measured: the animation's look as a player would see it (the pose was never in frame), the
+kick on a door of a different shape (gates, double doors), and behaviour with the plugin switched
+off in the plugin list (untested here, though it is the same register/unregister path every other
+plugin uses).
+
+### Correction: step 331's in-game run used the public test server, not the local one
+
+While chasing "Invalid username or password" and then "Login limit exceeded", the cause turned out
+to be the client's own configuration: the AppImage bundles
+`usr/share/9lite/config.json` with `ip_address` and `ip_management` set to `play.2009scape.org`,
+and the client copies that file into its data directory on first run. The local server was
+listening (43595) but received no login at all; the account the create form made and the session
+that followed were on `play.2009scape.org`.
+
+So **step 331's in-game observations were taken against the public test server**, not the local
+world. What changes: its claim that an existing save cannot be reused because
+`persist_accounts=false` is wrong for that run - the public server's accounts persist, and the
+"Invalid username or password" answer was simply that server not knowing the local test names.
+What does not change: the tab-strip explanation, which is read from `TutorialStage.hideTabs` and
+`InterfaceManager.removeTabs` in the server source, and every log line, preference byte and
+screenshot it quotes - they were taken from whatever server the client was on, and the display
+mode code is the client's own. The tutorial's one-spanner state, the four display buttons and the
+`op=Cancel` strip sweep all stand as measured.
+
+The recipe is fixed for future runs: write the data directory's `config.json` with
+`ip_address`/`ip_management` = `127.0.0.1` before launching, and check the client's log for the
+local server's login lines. That is now in `RUNNING.md`.
+
+`tools/testworld.conf` also had `daily_accounts_per_ip = 3`; it is 20 now, with a comment, because
+a fresh local server cannot reuse a save without creating the account again and a session that
+needs two or three throwaway characters hit the wall.
+
+### State
+
+* Changed: `plugins/doorkicker/DoorKickerPlugin.java` (new), `LitePluginManager` (one entry),
+  `docs/PLUGINS.md`, `docs/THIRD_PARTY.md`, `tools/testworld.conf` (the account limit),
+  `docs/RUNNING.md` (the config.json rule), one screenshot.
+* Client and server closed by PID, rig container stopped, `/tmp` data directories removed.
+  Nothing committed.
+
+## Step 334: Door Kicker in HD, and where its plugin-list row comes from (2026-12-07)
+
+The user asked for the plugin to be confirmed in the plugin list and tested in both display
+modes. No client source changed in this step: the plugin has not been touched since step 332.
+
+### It is in the plugin list, and it always was
+
+Rather than hunt for the row on screen, the list's own code answers it. `LitePluginListPanel`
+builds every row from `LitePluginManager.getEntries()` and sorts them by displayed name; the
+manager's `add()` appends an entry for every registration, and the only conditional inside a row
+is the settings gear, which is hidden when the plugin has no config class - which Door Kicker does
+not. Its `@PluginDescriptor` supplies the name, the description and the search tags (`meme`,
+`door`, `kick`, `kicker`), so it also matches a search for "door". Selfcheck's
+`--plugin-toggle-test` reports 43 plugins with 43 starts and 43 stops, which is the same list. No
+change was needed.
+
+### A tool bug found on the way: the rig could not find its own screenshots
+
+`weston-screenshooter` writes its PNG into the container's *current directory*. Every earlier rig
+session happened to run from `/tmp`; this container's exec directory is `/`, so captures landed in
+`/wayland-screenshot-*.png` while `tools/vx-gpu shot` looked only in `/tmp`, then handed `magick`
+an empty filename ("no decode delegate for this image format"). Two shots were lost to it before
+the directory was checked. `tools/vx-gpu`'s `shot` subcommand now runs the screenshooter from
+`/tmp`, looks in `/tmp` and `/`, and exits with a message when no capture was written. This is the
+wrapper only; no client code is involved.
+
+### HD on the rig
+
+Run: data directory `/tmp/dk8` whose `config.json` was rewritten to `127.0.0.1` (the new rule in
+`RUNNING.md`, so the client cannot quietly log into `play.2009scape.org`), home override
+`/tmp/dk8/home`, `-D9lite.debugClick=true`, launched **in SD** with `--command "wm2"` so the switch
+happens after login. That avoids seeding the preferences byte: the login screen re-applies the
+account's own saved mode anyway, and `wm2` is the client's own display-mode command.
+
+The switch, in the log:
+
+```
+Client: running command wm2
+Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, SD
+MSAA: driver offers 2,4,8 samples
+GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+MSAA: requested 4x, using 4x
+```
+
+(The trailing `SD` is the pre-switch tag, as `RUNNING.md` says.)
+
+A fresh account (`dk8`, created through the login screen's own forms) started in the tutorial. The
+camera was rotated with the arrow keys until the room's gate read **Open Door / 2 more options**,
+and the gate was clicked three times. Each click logged the menu row and then the kick:
+
+```
+Click: mouse 328,271 button 1 menuOpen true menuSize 4 last action=42 arg1=58 arg2=51 op=Open <col=00ffff>Door
+DoorKicker: kicked the door at 57,51
+```
+
+`docs/screenshots/doorkicker_kick_hd_step334.png` is one of a burst of eight captures taken after
+the third click: the HD HUD and tutorial panel, the gate still shut, the hover text "Open Door /
+2 more options", and the player's kick leg visible in the doorway. Three kicks, three lines, no
+error, and the HD renderer drew the pose.
+
+What I did **not** establish: in this HD session the gate never opened - the hover option stayed
+"Open Door" after every click - whereas step 332's SD session saw it swing open on the same
+coordinates and the same server. Same build, different session, and I did not find the cause, so
+neither outcome is written down as how a door behaves; what is established is the plugin's own
+behaviour (one kick on the clicked door's tile, client-side only), which matched exactly.
+
+### SD
+
+Not repeated in this session. Step 332's run, earlier today, is the SD evidence and it is on this
+same plugin code: compile, AppImage, local server, two `DoorKicker: kicked the door at 57,51` lines
+and a screenshot of the door opening. I tried to repeat it here to have both modes in one session
+and did not get a second SD kick: the SD client ended up with the camera outside the room looking
+in over the wall, where none of the hover points on the wall, arch or doorway read "Open Door", and
+the one point that had read "Open Door" during a hover scan walked the player instead once the view
+had shifted. That is a failure of my clicking, not evidence of any difference between the modes, and
+it is the reason the SD side of this step rests on step 332 rather than on a fresh measurement.
+
+### State
+
+* Changed: `tools/vx-gpu` (`shot` finds the capture wherever weston wrote it),
+  `docs/PLUGINS.md` (the row now says SD and HD), `docs/RUNNING.md` (the same note under the HD
+  section), one screenshot, this section.
+* Client and server stopped by PID, `9lite-hd` container stopped, `/tmp` data directories and
+  capture scratch files removed. Nothing committed.
+
+## Step 335: Door Kicker in SD, in a fresh session (2026-12-07)
+
+Step 334 left the SD side resting on step 332. This step measures it again, with the same
+AppImage and the same plugin code, so both display modes have a run in the same day.
+
+### What was run
+
+Data directory `/tmp/dk9` with its `config.json` rewritten to `127.0.0.1` (the step 332 rule),
+`-D9lite.forceSD=true` so the account's saved mode cannot pull the client into HD, and
+`-D9lite.debugClick=true`, on the `tools/vx-gpu` rig - it runs SD as well as HD. Server from
+`2009scape-master/Server` with `tools/testworld.conf`, listening on 43595. A fresh account
+(`dk9a`) was made through the login screen's own wizard and the tutorial dialogs were clicked
+through; the coordinates that took are now in `RUNNING.md`.
+
+### Finding the door, and why a plain click is not enough
+
+The starting room's gate is not in the fixed camera's view. `xdotool key Right` does nothing
+(there is no window manager in the rig's container, so game keystrokes never arrive), but a
+middle-drag on the canvas turns the camera, and the gate then reads **Open Door / 2 more
+options**.
+
+Clicking it once with the left button did **not** send a door action: the log shows the click
+resolving to `op=Talk-to <col=ffff00>RuneScape guide`, because the guide's model covers the same
+pixels and NPCs win the tie. Going through the right-click menu and picking the menu's own
+`Open Door` row is what works:
+
+```
+Click: mouse 188,141 button 1 menuOpen true menuSize 6 last action=42 arg1=58 arg2=51 op=Open <col=00ffff>Door
+DoorKicker: kicked the door at 57,51
+```
+
+That is the SD kick in this session: one line, one tick after the click, on the gate's own tile.
+Later `Open Door` clicks on the same gate were made from three tiles away (the rug) and produced
+no line within the four seconds the frame burst covered, which is the plugin behaving: it only
+kicks within one tile, and the frames show the player still standing on the rug.
+
+### The reach check is the original's, not a port shortcut
+
+The upstream file at the recorded commit compares
+`doorLocation.distanceTo(local.getLocalLocation()) <= Perspective.LOCAL_TILE_SIZE` - Euclidean
+distance in fine units against one tile. The port's `dx * dx + dy * dy > 1` over whole tiles is
+the same test (a diagonal neighbour is `sqrt(2)` and is kicked in neither), so this is not a
+deviation to record, it is just the same rule written in tile units.
+
+### Why the gate still looked shut
+
+Every frame taken more than a second after the click shows the gate closed, in SD as well as in
+step 334's HD run. The server explains why a screenshot is a poor witness: `DoorHelper` restores
+the original scenery after `INTERACT_AGAIN_DELAY` = 2 ticks (1.2 s) for a door that autowalks the
+player through, and after `AUTOCLOSE_DELAY` = 500 ticks otherwise, with `replaceScenery(...,
+forTicks, ...)` scheduling the restore on `GameWorld.ticks`. An autowalk door is therefore open
+for roughly a second, and a capture after that shows it shut whatever the plugin did.
+
+Whether this particular gate is one of the autowalk doors was not established - the player
+stopped one tile short of it (`kicked the door at 57,51` against the door's `58,51`), which is
+what a door that does not autowalk looks like - so the 1.2 s window is recorded as the leading
+explanation for the shut gate in both modes, not as a measurement.
+
+### Not measured
+
+The kick pose in frame, again: the burst around the click shows the player walking and then the
+gate, and no frame landed inside the animation. Doors other than the tutorial gate, and the
+plugin switched off in the plugin list, are still untested.
+
+### State
+
+* Changed: `docs/PLUGINS.md` (the row now names step 335), `docs/RUNNING.md` (the rig-in-SD
+  coordinate table and the camera note), one screenshot, this section. No client, server or
+  plugin source changed in this step.
+* The screenshot, `docs/screenshots/doorkicker_sd_menu_step335.png`, is the gate's own right-click
+  menu in SD - the menu the plugin matches on. It is not a kick; the log lines above are.
+* Client and server killed by PID, `9lite-hd` container stopped, `/tmp/dk9` and the capture
+  scratch files removed. Nothing committed.
+
+## Step 336: The kick's pose, not caught - and why (2026-12-07)
+
+Steps 332, 334 and 335 each saw the plugin's log line and none of them caught the animation in
+frame. This step records the attempt that was built to catch it, what the frames actually show,
+and the reason the tutorial cannot show the pose at all.
+
+### What was run
+
+A fresh data directory `/tmp/dk10` (`config.json` rewritten to `127.0.0.1` by the step 332 rule),
+`-D9lite.forceSD=true -D9lite.debugClick=true`, the same AppImage, and the local server from
+`2009scape-master/Server` with `tools/testworld.conf` on 43595.
+
+The account did **not** go through the wizard: the Log In page's username box is empty on a fresh
+data directory (step 304), so `kickdk10` / `testpass1` were typed straight into the two boxes and
+**Log In** took them. The appearance dialogs were the step 335 coordinates (`2 Button`, `Next`,
+`Male`, `Next` x3, `Yes`). That is now the fastest way to a live tutorial character - four clicks
+and two typed strings instead of the ten-step wizard.
+
+### Catching an animation needs a recording, not a screenshot
+
+`tools/vx import` takes over a second per call, and the kick lives inside a 600 ms tick, so a burst
+of them cannot be aimed at it. `ffmpeg`'s `x11grab` inside the `xvfb` container can:
+
+```sh
+tools/vx sh -c 'nohup ffmpeg -y -loglevel error -f x11grab -video_size 1280x800 \
+  -framerate 15 -i :99.0 -t 8 /tmp/dk10/rec.mkv > /tmp/dk10/ff.log 2>&1 & echo rec'
+sleep 2                                  # the door's menu is already open
+tools/vx xdotool mousemove 466 271 click 1   # the menu's "Open Door" row
+ffmpeg -i rec.mkv -vf crop=796:503:242:149 frames/f%03d.png   # 120 frames, window only
+```
+
+Eight seconds at 15 fps is 120 frames of the client window, which is enough to look at every frame
+of a tick. The log for this run is the same three-line shape as the earlier steps:
+
+```
+Click: mouse 224,122 button 1 menuOpen true menuSize 4 last action=42 arg1=58 arg2=51 op=Open <col=00ffff>Door
+DoorKicker: kicked the door at 57,51
+```
+
+### What the frames show
+
+`docs/screenshots/doorkicker_burst_step336.png` is six of those frames across the click (30, 31,
+33, 36, 40, 50): the open menu, the click landing, then the player walking north towards the door
+with both feet on the ground in every frame, and the door shut again by frame 50. Frames 29-46 -
+the whole window from one second before the click to a second after - are all the same: the walking
+pose, never a raised leg.
+
+### Why: the tutorial's doors are autowalk, and the walk pose is what gets drawn
+
+**1. Every door the tutorial has is an autowalk door.** `TutorialListeners.kt` lists the ids it
+listens on - 3014 (guide's house), 3015/3016 (first gate), 3017 (cook's door), 3018, 3019, 3020/3021
+(combat gates), 3022/3023 (rat gates), 3024 (bank), 3025 (finance), 3026 (church) - and every one of
+them is `"autowalk": "true"` in `Server/data/configs/door_configs.json`. `DoorHelper.handleDoor`
+sends an opening autowalk door to `handleAutowalkDoor`, which stops the player's walk, queues a walk
+to the far side of the door and restores the scenery after `INTERACT_AGAIN_DELAY` = 2 ticks.
+So step 335's open question is answered: the gate the earlier sessions clicked is an autowalk door,
+it re-shuts after about 1.2 s, and a screenshot taken after that **has** to show it shut. The same
+answer explains why the player never walked in through an open door in those sessions: the walk the
+server queued and the walk the client had already started are the same 600 ms.
+
+**2. While the player moves, the walk animation is drawn over the kick.** `Npc.render` - the code
+players use too - hands `Model` two sequences: `movementSeq` as the *primary* and the entity's own
+`seq` as the *secondary*. `NpcType.getBodyModel` applies the secondary's base frame and then the
+primary's frame groups, which are the limbs, and `NpcList.processMovement` keeps
+`movementSeqId` at the walk animation for as long as `movementQueueSize > 0`. So a kick played on a
+player who is walking is a kick whose legs are drawn walking. That is exactly the state an autowalk
+door puts the player in, which is why three sessions of the tutorial's gate have no pose to show.
+
+412 of the 617 door configs have no `autowalk` key (`DoorConfigLoader` defaults it to `false`); on
+those the click opens the door and leaves the player standing, and that is where the pose can be
+seen. None of them is on Tutorial Island.
+
+### Not measured
+
+* The kick pose in frame, still. It needs a non-autowalk door on the mainland with the player
+  already adjacent. The tutorial owns the chat box, so `::tele` cannot be typed; the Commands panel
+  can send it from a panel even there (step 103), but `commands` is off by default (`PLUGINS.md`),
+  so it has to be switched on in the plugin list first, or the Skippy skip has to be done.
+* Doors other than the tutorial's, and the plugin switched off in the plugin list.
+
+### State
+
+* Changed: `docs/PLUGINS.md` (the Door Kicker row now says the pose is masked while walking),
+  `docs/RUNNING.md` (the ffmpeg burst recipe and the typed-login shortcut), one screenshot, this
+  section. No client, server or plugin source changed in this step.
+* The recording, the frames and the data directory were removed; client and server were killed by
+  PID. Nothing committed.
+
+## Step 337: The kick waits for the player to stand, and a test that says so (2026-12-07)
+
+Step 336 ended on a defect rather than a mystery: the kick is set on the tick after the click, and
+on an autowalk door that is the tick the player is walking, so the walk's limb frames are drawn over
+it (`Npc.render` passes `movementSeq` as primary and the entity's `seq` as secondary). Three recorded
+sessions had a kick in the log and none of them had a kick on screen. This step changes the rule
+instead of the recording.
+
+### What changed
+
+* `DoorKickerPlugin` no longer kicks on the tick the door comes into reach. It keeps the clicked
+  door for up to `WAIT_TICKS` = 6 ticks (~3.6 s) and kicks on the first tick the door is within a
+  tile **and** `PlayerList.self.movementQueueSize == 0`. When nothing is walking that is the very
+  next tick, exactly as before; on an autowalk door it is one or two ticks later, once the server's
+  walk has finished and the player is standing. A click that never gets there is dropped, so a walk
+  across the room cannot kick a door behind you - the old code kept the click forever and would have
+  fired it on arrival any number of seconds later.
+* The plane check and the `Open`/`Door` match are untouched.
+* `@PluginDescriptor` now says `enabledByDefault = false`. RuneLite's Door Kicker comes from the
+  plugin hub, so a fresh RuneLite install does not have it; this client ships one list for
+  everything, and the honest equivalent is a fresh profile that does not have it either. It is still
+  in the list, one toggle away.
+* Header note: the deviation is now three items (no injected client, remembered plane, waits for the
+  player to stand), and the reason for the third is written next to the code.
+
+### The test
+
+`--doorkicker-test` (in `tools/selfcheck.sh`'s flag sweep) drives the ported plugin with no world at
+all: `rt4.PlayerList.self` is a plain `new rt4.Player()`, the door is an `Rt4MenuEntry` with
+`GAME_OBJECT_FIRST_OPTION` and the two scene coordinates, and the assertions read `Player.seqId`.
+Six rules, each one a case:
+
+```
+doorkicker-test standing seq=423      (adjacent and standing: kick on the next tick)
+doorkicker-test walking seq=-1        (queue draining: no kick - step 336's defect)
+doorkicker-test walked seq=423        (queue empty on the following tick: kick plays)
+doorkicker-test stale seq=-1          (out of reach for 8 ticks, then adjacent: dropped, not fired)
+doorkicker-test gate seq=-1           (target "Gate": a gate is not a door)
+doorkicker-test close seq=-1          ("Close" on a door: not our option)
+doorkicker-test plane seq=-1          (plane change between click and tick: forgotten)
+```
+
+The first run of it failed on the fixture, not the plugin: the target was written
+`<col=00ffff>Door</col>` and the real menu's target has the colour tag as a prefix only, so
+`endsWith("Door")` was false - which is the client's own format, visible in the `Click:` log line.
+Fixing the fixture made all six pass. That is the cheapest defect the harness has caught so far.
+
+### The live run
+
+A fresh SD session (`/tmp/dk11`, account `kickdk11`, server from `tools/testworld.conf`, AppImage
+rebuilt twice) reached the guide's house, enabled Door Kicker **from the plugin list** - it ships off
+now, and the toggle wrote `"doorkicker": true` into `9lite-config.json` - and opened the door. Log:
+
+```
+Click: mouse 398,151 button 1 menuOpen false menuSize 4 last action=42 arg1=58 arg2=51 op=Open <col=00ffff>Door
+DoorKicker: kicked the door at 57,51
+```
+
+So the plugin still fires after the change, and the off-by-default toggle works from the list. What
+this step did **not** get is the pose in frame. The house door is an autowalk door as well, the
+player ends up behind the wall, and the one rig session where he was standing in the open had the
+right-click menu covering him for the whole capture. Step 336's "not measured" now reads: the rule
+is guarded by a test, and the picture is still owed.
+
+### Counts
+
+`--plugin-toggle-test` now also prints the fresh-profile default, which is what the audit in steps
+226-227 quotes: `plugins=43 started=43 stopped=43 failures=0 defaults=on:32 off:11` (was 42/32/10
+before Door Kicker existed; the eleven in `DEFAULTS_DECISION.md` are unchanged, and Door Kicker is
+the twelfth off).
+
+### State
+
+* Changed: `shell/.../plugins/doorkicker/DoorKickerPlugin.java`, `shell/.../LiteUI.java`
+  (`--doorkicker-test`, default counts in `--plugin-toggle-test`), `tools/selfcheck.sh`,
+  `docs/PLUGINS.md`, `docs/DEFAULTS_DECISION.md`, this section. Rebuilt AppImage.
+* Ran: `:shell:compileJava`, `--doorkicker-test` (6/6), `--plugin-toggle-test` (43/43, defaults
+  32 on / 11 off), `./tools/selfcheck.sh`. Client and server killed by PID, `/tmp/dk11` removed.
+  Nothing committed.
+
+## Step 338: The door gives way three quarters of the way through the kick (2026-12-07)
+
+The request was the missing half of the effect: play the kick, and open the door on the client about
+75% of the way into it, even though the server opens it at once. Step 337 had made the animation
+visible; the door still swung before the foot arrived, because the scenery change is what the server
+sends when it processes the click, and the client applied it the cycle it arrived.
+
+### What changed
+
+* New `client/src/main/java/rt4/LocChangeDelay.java`. It holds **one tile** for a number of client
+  cycles (thirty to a tick, twenty ms each), and can also remember a change to apply when the hold
+  runs out. It is the only new state: `hold(level, x, y, cycles)`, `applyLater(...)`, `release()`,
+  `holds(...)`, `loop()`, plus the `locKey`/`idOf`/`shapeOf`/`angleOf` readers for the scene's packed
+  wall keys, guarded for a scene that is not loaded yet.
+* `ChangeLocRequest.loop()` calls `LocChangeDelay.loop()` first and skips any queued change on the
+  held tile. A change that arrives during the hold stays in the queue, untouched, and is applied by
+  the same loop the cycle the hold ends - `resetLoops`/`setLoops` are not decremented while it
+  waits, so its own timing is not distorted.
+* `DoorKickerPlugin` records the clicked tile's four loc layers at the click (`closedKeys`), and when
+  the kick starts it puts the door back: for every layer whose key changed since the click it pushes
+  the old loc with `ChangeLocRequest.push` (client-side only, nothing is sent) and schedules the
+  current one with `applyLater` for the release cycle. When nothing has changed yet it just holds the
+  tile. `kickReleaseCycles()` reads sequence 423's own `frameDelay` array and returns 75% of its
+  total - 39 cycles of 52, so the door moves 780 ms into a 1.04 s kick. A missing sequence falls back
+  to 12 cycles (240 ms), deliberately short: a door that never reopens would be far worse than one
+  that opens early.
+* Nothing is held between the click and the kick, and that is deliberate. Holding from the click
+  would have been simpler and would have caught the change before it applied, but an autowalk door
+  opens while the player is being pushed **through** it: the door would have been drawn shut as the
+  player walked through the doorway. The hold starts with the kick, so the walk is untouched.
+* Second core-only hook for verification: `-D9lite.debugMenu` in `Rt4EventBridge.menuChanged`, which
+  prints the menu under the pointer when it changes. Finding a door by screenshot took four attempts
+  and a stray oak tree; hovering a grid and grepping the log takes one.
+* Header note in the plugin now lists the door delay as a deviation, with the reason it exists.
+
+### The test
+
+`--doorkicker-test` grew four checks around the new core class, still with no world:
+
+```
+doorkicker-test click held=false        (no hold before the kick: the walk must show the door open)
+doorkicker-test kick held=true releaseCycles=12 seq=423
+doorkicker-test door opened after=12    (the hold releases after exactly its own length)
+doorkicker-test dropped held=false      (a click that never reaches a door lets go)
+```
+
+`releaseCycles` is the 12-cycle fallback there because the self check has no cache and
+`SeqTypeList.archive` is null; the live run below is what measures the real 39. `changeLocRequest`'s
+skip itself cannot be exercised without a built scene (`push` reads the scene's keys), so it is
+covered by the live run instead.
+
+### The live runs
+
+The tutorial's house door is the door this plugin has always used, and it was the wrong target for
+this step: five clicks on it across two sessions produced a kick and **no** scenery change at all,
+because the server cancels the interaction (its log is full of `Interact target ... no longer active,
+can't reach`). Switched to Lumbridge with the client's own `--command "tele 3226 3224 0"` (the test
+world makes new accounts admins; the shell's Commands plugin documents the same path), which put the
+player one tile south of the castle's south-east door.
+
+```
+DoorKicker: kicked the door at 66,64, opening it in 39 cycles (cycle 4681)
+Loc: holding 0,66,63 for 39
+Loc: hold dropped for 66,63 with 0 cycles left
+```
+
+That is the whole feature in three lines: the kick starts, the tile is held for 39 cycles, and the
+hold ends by itself 39 cycles later (`client.loop` 4681 to 4720 - 780 ms). The pose is in
+`docs/screenshots/doorkicker_kick_step338.png`, taken from a 25 fps x11grab capture: the player stands
+at the door with one foot off the ground mid-kick, where step 337 could only show the log line.
+
+An earlier session in the same spot did produce a real door change (`x 66 y 63 layer 0 id 36846 ->
+id -1`, a double door losing its west half) but that build was before the hold had any logging, and
+the change applied in the same cycle chain as the kick, so it says nothing either way. **What is not
+verified: a scenery change that arrives while a hold is active, being applied when the hold ends.**
+The hold's own timing is measured, the skip is one line in `ChangeLocRequest.loop`, and the pinned
+tile is the door's own tile - but the picture of "door shut -> door open 780 ms later" is still owed,
+and so is the restore path, which needs a door that opens before the kick does.
+
+### State
+
+* Changed: `client/.../LocChangeDelay.java` (new), `client/.../ChangeLocRequest.java` (hold check),
+  `shell/.../plugins/doorkicker/DoorKickerPlugin.java` (closed keys, `shutDoor`,
+  `kickReleaseCycles`), `shell/.../rt4/Rt4EventBridge.java` (`-D9lite.debugMenu`),
+  `shell/.../LiteUI.java` (four new checks), `docs/PLUGINS.md`, `docs/SCREENSHOT_INDEX.md`, this
+  section, `docs/screenshots/doorkicker_kick_step338.png`. AppImage rebuilt.
+* Ran: `:shell:compileJava`, `:shell:stageAppImageRuntime`, `--doorkicker-test` (13 checks, all pass),
+  `./tools/selfcheck.sh` (all flags pass after regenerating the screenshot index), two SD sessions
+  against the local server. Client and server killed by PID, `/tmp/dk12` removed. Nothing committed.
+
+## Step 339: A single click on the compass faces north (2026-12-07)
+
+The minimap compass has never done anything in this client. The compass is its own interface
+component (clientCode 1339, drawn by `Cs1ScriptRunner.renderCompass` with the sprite rotated by
+`Camera.yawTarget`), and a press on it lands on the canvas like any other press, so the click fell
+through to the interface and stopped there. Step 166 had written "whether clicking the compass widget
+zeroes `Camera.yawTarget` is still unverified"; this step answers it by making it true.
+
+### What changed
+
+* `MiniMap` records the compass's rectangle each time `renderCompass` draws it - `compassX/Y`,
+  `compassWidth/Height`, `compassDrawnAt` and `compassLive` - and `isOverCompass(x, y)` tests a canvas
+  point against it. Two guards matter: `compassLive` is false when `MiniMap.state >= 3` (the
+  "no compass" sprite the client draws instead), and the rectangle is only trusted for 250 ms, so a
+  compass that stopped being drawn cannot keep swallowing clicks.
+* `LiteHooks.compassClicked()` - a new `Listener` default that returns false, asked on the press.
+* `Mouse.mousePressed`, before the overlay claim: a left press on the compass that the shell answers
+  is consumed, so nothing else sees it. With no plugin the answer is false and the press is left
+  exactly as it was.
+* `plugins/lite/LiteCompassLook` is the gate, the same shape as `LiteMinimapZoom`: the plugin
+  registers a `Handler`, the client asks `click()`, and a gate with no handler returns false.
+  `Rt4EventBridge` forwards it.
+* `CameraPlugin` implements the handler and answers yaw 0 with `yawDrift` zeroed, then
+  `Camera.clampCameraAngle()`. Yaw 0 is north: the scene is drawn at `yawDrift + yawTarget`
+  (`ScriptRunner.render`) and the compass sprite at `yawTarget` alone, so zeroing the target is what
+  turns the view and the needle; the drift is the client's own idle sway of up to 40 units either
+  way, and zeroing it is what makes the view actually north instead of nearly north. The whole thing
+  is one handler, no config item: the plugin is the switch, and with it off the compass stays inert.
+* `GameShell.logPositions` gains a `-D9lite.debugCompass` line with the compass rectangle, so a
+  headless run can click it without aiming from a screenshot.
+
+### The test
+
+Four checks in `--camera-test`, which already drives real AWT events into `rt4.Mouse`:
+
+```
+camera-test compassNotDrawn over=false        (no rectangle yet: the press is not a compass click)
+camera-test compassHit inside=true outside=false
+camera-test compassClick answered=true yaw=0 drift=0   (yaw was 512, drift 23)
+camera-test compassNoPlugin answered=false    (gate cleared: the press goes to the client)
+```
+
+### The live run
+
+SD session against the local server (`/tmp/c339`, account `camdk2`), logged in at 3221,3218, camera
+at `yaw 2040`:
+
+```
+Compass: x 527 y 8 width 33 height 33 live true
+Pos: player world 3221,3218 ... yaw 2040 compass 2018
+   <- one left click at canvas 543,24 (root 785,173)
+Pos: player world 3221,3218 ... yaw 0 compass 2020
+```
+
+The player did not move, so the press was consumed rather than read as a minimap walk, and the view
+snapped to north. What this run does **not** show is the turn on screen - the camera did not have to
+move far, and no frame of it was looked at; the evidence is the yaw the client reported either side
+of the click.
+
+### State
+
+* Changed: `client/.../MiniMap.java` (compass rectangle, `isOverCompass`), `client/.../Cs1ScriptRunner.java`
+  (records it), `client/.../Mouse.java` (claims the press), `client/.../LiteHooks.java`
+  (`compassClicked`), `client/.../GameShell.java` (`-D9lite.debugCompass`),
+  `shell/.../plugins/lite/LiteCompassLook.java` (new), `shell/.../plugins/lite/CameraPlugin.java`
+  (the handler), `shell/.../rt4/Rt4EventBridge.java`, `shell/.../LiteUI.java` (four checks),
+  `docs/PLUGINS.md`, this section. AppImage rebuilt.
+* Ran: `:shell:compileJava`, `--camera-test`, `./tools/selfcheck.sh`, one SD session. Client and
+  server killed by PID, `/tmp/c339` removed. Nothing committed.
+
+## Step 340: The wheel zooms twice as far in and out (2026-12-07)
+
+The Camera plugin's wheel zoom stopped at 50% and 175% of the default camera distance. Asked for
+farther zooming in both directions, doubled.
+
+### What changed
+
+* `CameraConfig.zoomMinPercent` 50 -> **25** and `zoomMaxPercent` 175 -> **350**, so the wheel now
+  reaches twice as far in (a quarter of the default distance instead of a half) and twice as far out
+  (three and a half times instead of one and three quarters). The step (15% a notch) and the
+  smoothing are untouched: nine notches down from the default now reach the new far limit and ten up
+  reach the near one. `CameraPlugin.startUp` already writes both into
+  `GlobalConfig.CAMERA_ZOOM_MIN/MAX` and `Camera.zoomByWheel` clamps to them, so no other wiring.
+* `Camera.calculateRenderPosition` caps the zoomed distance at
+  `VIEW_DISTANCE - 2 * VIEW_FADE_DISTANCE` (6,144 units, 48 tiles) in HD. This is the guard the new
+  range needs: the far plane is 7,168 units from the camera, and at a steep pitch (512) the old 175%
+  already reached 4,672 units while 350% reaches 7,476 - past the far plane, where the player and the
+  terrain around them are clipped and the frame is empty. 6,144 is where the fog band starts, so a
+  full zoom-out puts the player at the near edge of the fog rather than past its end. Below that cap
+  the setting is what decides, and at the default pitch 350% lands at 3,444 units, well inside.
+
+### The test
+
+`--camera-test` gained two checks that go through the plugin's own defaults rather than the numbers
+written here:
+
+```
+camera-test zoomRange min=0.25 max=3.5
+camera-test zoomWheel closest=0.25 furthest=3.5   (100 notches each way from 1.0)
+```
+
+### The live run
+
+SD session (`/tmp/z340`, account `zoomdk1`, tutorial island, camera plugin on from
+`9lite-config.json`), pointer over the 3D view, then the wheel:
+
+* twelve notches down: the courtyard, both castle walls, the banners and the fountain are all in
+  frame at a distance the old 175% limit could not reach - `docs/screenshots/camera_zoom_350_step340.png`;
+* forty notches up: the camera is inside the player's own space, torso and legs filling the view -
+  `docs/screenshots/camera_zoom_25_step340.png`.
+
+Neither end was blank or clipped, and the minimap, chat and sidebar kept drawing normally.
+
+**Not verified:** the far-clip guard in HD. The live run was SD (the only mode that starts reliably
+under software GL here), so the cap is reasoned from the numbers in `GlRenderer` and `FogManager`,
+not seen. Nor was the wheel tried at the maximum pitch, where the cap is what does the work - the
+screen there should show the player at the fog's near edge rather than an empty frame, and that needs
+a real-GPU check.
+
+### State
+
+* Changed: `shell/.../plugins/lite/CameraConfig.java` (the two defaults), `client/.../Camera.java`
+  (the far-clip cap), `shell/.../LiteUI.java` (two checks), `docs/PLUGINS.md`, this section, and the
+  two screenshots. AppImage rebuilt.
+* Ran: `:shell:compileJava`, `--camera-test`, `./tools/selfcheck.sh`, one SD session. Client and
+  server killed by PID, `/tmp/z340` removed. Nothing committed.
+
+## Step 341: Ground clicks reach the whole extended scene (2026-12-07)
+
+The report was that in HD with the GPU plugin's long draw distance, clicking the ground outside
+the area around the player did nothing - no walk flag, no movement.
+
+### Cause
+
+`ScriptRunner.projectToScreen` still had the vanilla scene's cut*off*: it rejected any point whose
+scene fine coordinates were outside 128..13,056. 13,056 is tile 102, the last tile of a 104-tile
+scene. The extended scene is 136 tiles (`SceneGraph.SIZE`, 17 chunks) and the player stands at
+scene tile 70, so anything beyond tile 102 was **unprojectable** - 32 tiles of ground drawn on
+screen that no projection could name.
+
+That matters because the ground pick goes through the same projection:
+`MiniMenu.setWalkAtScreenPoint` -> `SceneGraph.pickGroundTile`, which projects all four corners of
+every tile through `LiteProjection.project` -> `projectToScreen` and rejects a tile when a corner
+comes back null. The click therefore resolved to no tile, and no walk was sent. It is not
+HD-specific in code - the pick is mode-independent - but HD is where it shows, because the GPU
+plugin's default draw distance is 96 tiles while SD draws about 27, so only HD has visible ground
+out there to click on.
+
+### Fix
+
+`projectToScreen` bounds the point by the scene it is in: `(SceneGraph.SIZE - 2) << 7`, with the
+same one-tile margin at each edge the old constant had. For a vanilla 104-tile scene that is
+exactly 13,056, so nothing changes there. The same call draws overhead text, head icons and hint
+arrows, so entities at the new edge project too instead of losing their overheads.
+
+### Measured
+
+SD session (`/tmp/w341`, account `walkdk2`), `-D9lite.forceSD=true -D9lite.debugWalk=true`, local
+server, logged in at world 3222,3218 = **scene 70,66** in a 136-tile scene (`Pos:` line), wheel
+zoomed fully out, then four ground clicks. Log:
+
+```
+Walk: click 178,51 -> scene 59,106 from 70,66
+Walk: click 358,61 -> scene 86,108 from 76,66
+Walk: click 108,111 -> scene 68,79 from 80,69
+```
+
+Two of the three resolved clicks are on tiles **106** and **108** - both past the old 13,056
+bound, which capped every pick at tile 102. The clicks armed the walk cross and the player moved
+(`Pos:` 70,66 -> 76,66 -> 80,69), so the pick now feeds the walk as well as resolving.
+
+**Not verified:** HD itself. JOGL on llvmpipe SIGSEGVs under Xvfb (step 219), so the run is SD with
+the wheel zoomed out to make the far ground visible; the code path the fix touches is the same one
+in both modes, but the report was about HD and that needs a check on the owner's GPU: at the GPU
+plugin's default draw distance, click ground 40-50 tiles away and see the walk flag land there.
+
+### Seen while in there, not changed
+
+`LoginManager`'s scene-rebuild NPC pass still prunes NPCs whose fine coordinates fall outside
+0..13,184 (tile 103). With the 16-tile inset of the extended scene the server's own area reaches
+scene tile 119, so an NPC at the north or east edge can be dropped on a rebuild. Same stale-104
+family, different symptom, and it needs its own test before touching.
+
+### State
+
+* Changed: `client/.../ScriptRunner.java` (the projection bound), this section. AppImage rebuilt.
+* Ran: `:client:compileJava`, `./tools/selfcheck.sh`, one SD session with four ground clicks. Client
+  and server killed by PID, `/tmp/w341` removed. Nothing committed.
+
+## Step 342: Deposit-All is a checkbox, ticked out of the box (2026-12-07)
+
+### Asked for
+
+> Menu Entry Swapper make sure that "Deposit-All" is a checkbox, and it's selected as the default
+> for left click.
+
+### What was there
+
+The swapper had one setting, **Left-click options**: a free text list (`Bank,Trade with,Use-quickly`)
+that `MenuEntrySwapperPlugin.onPostMenuSort` matched against the hovered menu and moved to the top
+row, the row a left click runs. RuneLite names this particular swap as a boolean of its own
+(`ShiftDepositMode.DEPOSIT_ALL("Deposit-All", ...)`), so the ask was for that shape - a tick box,
+ticked.
+
+### What changed
+
+* `MenuEntrySwapperConfig` gains `depositAll()`: `position = 1`, `keyName = "depositAll"`,
+  `name = "Deposit-All"`, `description = "Make Deposit-All the left-click action when it is on the
+  menu."`, `default true`. The settings panel draws a boolean as a checkbox, and a fresh profile has
+  it on.
+* `MenuEntrySwapperPlugin.onPostMenuSort` adds `deposit-all` to the wanted list when the box is
+  ticked, before the existing swap runs. **Left-click options is untouched**, so the text list keeps
+  working and the checkbox is one more entry in the same list rather than a second mechanism.
+* Matching is the existing `normalise` (lower case, `-` read as a space), so "Deposit-All" and
+  "Deposit All" both swap.
+
+The option text is real, not invented: the deposit box's inventory panel is generated server-side
+with `Examine, Deposit-X, Deposit-All, Deposit-10, Deposit-5, Deposit-1`
+(`2009scape .../BankContainer.refreshDepositBoxInterface()`), so the client's menu carries
+"Deposit-All" with the hyphen. That panel is where the swap matters: a left click on an item there
+deposits one, and with the box ticked it deposits the stack.
+
+### Measured
+
+New headless `--swapper-test`, part of `./tools/selfcheck.sh`, which builds a mini menu, calls the
+plugin's handler and asserts the top row:
+
+```
+swapper-test checkboxDefault=true
+swapper-test ticked leftClick=Deposit-All
+swapper-test unticked leftClick=Examine
+swapper-test fromBottom leftClick=Deposit-All
+```
+
+A fresh config reads the box ticked and "Deposit-All" moves from the middle row to the top; unticking
+leaves the menu alone; the entry swaps up from the bottom row too. Each line fails the test (non-zero
+exit) when the top row is not the expected one.
+
+Two harness notes, both learned the hard way:
+
+* The event bus builds its subscriber lambda through `ReflectUtil.privateLookupIn`, which only works
+  for classes loaded by the plugin class loader. A `LiteUI` test class is not, so the test calls
+  `onPostMenuSort` by reflection; the subscription itself is the path the client uses.
+* `JagString.parse()` decodes RT4's escape pairs (bytes 40-45 are prefixes), so a literal `-` eats the
+  next letter: "Deposit-All" parsed naively arrives as "Depositèll", which is why the first run saw
+  no swap. The test writes the escape the client uses, `)2` - the pair `JagString.HYPHEN` is built
+  from.
+
+### Not verified
+
+No in-game click. The run needed for that (items in the inventory, a deposit box opened, an item
+hovered) was not done, so the swap is proven on the plugin's own path and against the real option
+text, not by an actual deposit. The row a left click runs is `MiniMenu.size - 1`, which the client
+itself reads (`Protocol`, `Cs1ScriptRunner`), so the swapped row is the clicked one.
+
+### State
+
+* Changed: `MenuEntrySwapperConfig.java`, `MenuEntrySwapperPlugin.java`, `LiteUI.java` (the test and
+  its `--swapper-test` entry point), `tools/selfcheck.sh`, `docs/PLUGINS.md`, `docs/SETTINGS.md`
+  (regenerated), this section.
+* Ran: `:shell:compileJava`, `--swapper-test`, `./tools/selfcheck.sh`. Nothing committed.
+
+## Step 343: Overlay panel text sits inside its box (2026-12-07)
+
+### Asked for
+
+> Fix the mining plugin's text so it's centered vertically, it's spilling out right now. Please review
+> similar plugins for the same issue.
+
+### Cause
+
+`Font.render` starts at `baseY = y - lineHeight`, so the game font's y is the **bottom** of the
+line, not its top. Every panel that laid itself out from its own top edge drew its first line at
+`panelTop + padding`, which put the whole block one line height too high: the title bled out over the
+top edge of the box and the bottom padding looked empty. Mining, woodcutting, fishing, agility, the
+regen meter, the logout timer and the clue scroll panel all did this. Boosts, status bars, combat
+level and the graphics stats box had each been fixed separately, with `+ graphics.textHeight() + 1`
+worked out inline and the reason repeated in a comment.
+
+### Fix
+
+One helper states the rule once: `OverlayGraphics.lineBottom(int top)` returns the font y for a line
+whose top edge is `top` (`top + textHeight() + 1`). All eleven panels now use it - the seven broken
+ones for their first line, and the four already-correct ones so the tree has one rule instead of five
+copies of the same arithmetic.
+
+### Measured
+
+Headless SD session on the local server (`/tmp/w343`, account `mine343`, Xvfb 1024x768,
+`-D9lite.forceSD=true -D9lite.debugMenu=true`, `--command "item 1265 1; tele 3285 3365 0"`). A grid of
+hovers found a rock by its menu (`Mine <col=00ffff>Rocks` at client 328,201), the click mined
+("Total mined: 1"), and the mining panel drew with "NOT mining" over "Total mined: 1".
+
+Read off `mining_panel_text_step343.png` (6x nearest neighbour, so the rows are exact): the box spans
+163..194, the title 167..175, the value line 179..189 - 4 px between the box top and the first glyph
+row, 5 px between the last glyph row and the box bottom. Before the change the first line's box began
+at `panelTop + padding - textHeight`, i.e. above the panel's own top edge, with the whole gap left at
+the bottom instead.
+
+The logout timer panel (`alwaysShow` seeded in the test `9lite-config.json`, "Logout in 4:59" in
+`logout_panel_text_step343.png`) measures the same way, and the status bars and combat level panels in
+the same frame sit inside their boxes with matching gaps.
+
+### Not verified
+
+Only panels with one and two lines were seen on screen. Woodcutting's and fishing's `.../hr` line,
+agility's three lines and the clue scroll's answers were not: each needs its own session, and their
+layout arithmetic is the same single change mining's is. HD was not run (JOGL SIGSEGVs on llvmpipe,
+step 219).
+
+### State
+
+* Changed: `overlay/OverlayGraphics.java` (the helper), `mining/MiningPlugin.java`,
+  `woodcutting/WoodcuttingPlugin.java`, `fishing/FishingPlugin.java`, `agility/AgilityPlugin.java`,
+  `regenmeter/RegenMeterPlugin.java`, `logouttimer/LogoutTimerPlugin.java`,
+  `cluescroll/ClueScrollPlugin.java`, `boosts/BoostsPlugin.java`, `statusbars/StatusBarsPlugin.java`,
+  `combatlevel/CombatLevelPlugin.java`, `lite/GraphicsPlugin.java`, this section,
+  `docs/SCREENSHOT_INDEX.md` (regenerated).
+* Ran: `:shell:compileJava`, one SD session, `./tools/selfcheck.sh`. AppImage rebuilt with the change
+  before the session. Client and server stopped by PID, `/tmp/w343` removed. Nothing committed.
+
+## Step 344: The panel column starts below the hover text (2026-12-07)
+
+### Asked for
+
+> Change the anchoring at the top left of the screen to take into account the "Walk here" and other
+> text that shows up on hover. You're covering it with plugins right now. Review all plugins that
+> draw on the left upper screen.
+
+### Cause
+
+The game view paints the hover line itself - "Walk here", "Mine Rocks / 3 more options" - across the
+top of the view, 15 pixels tall with its baseline at the bottom of that band (`MiniMenu.renderTooltip`
+with a null component, `Fonts.b12Full`, baseline `y + 15`). The overlay panels started at
+`viewportY + 8`, so their first 7 pixels sat on top of it and the line could not be read while
+hovering. It is `PanelLayout`'s column, so every top-left panel did it at once: status bars, boosts,
+infoboxes, mining, woodcutting, fishing, agility, the regen meter, the clue scroll panel and the
+graphics stats box at TOP_LEFT.
+
+### Fix
+
+* `rt4.MiniMenu` records the band while it draws that line (`hoverTextHeight`, `hoverTextDrawnAt`) and
+  exposes `hoverTextDepth()`, which is 0 unless the line was drawn in the last 250 ms - the same
+  freshness rule the compass rectangle uses (step 339). Nothing being hovered means no line, and a
+  stale band would otherwise keep the column pushed down for good.
+* `PanelLayout.beginFrame()` starts the column at that depth, so the panels keep their usual 8-pixel
+  margin, measured from the bottom of the hover line. Every top-left painter follows from that one
+  place; no painter changed for the offset.
+* `LogoutTimerPlugin` no longer asks `PanelLayout` for a slot. It is anchored to the bottom right, and
+  reserving a slot there both pushed the top-left column down by its height and dragged the box up
+  and down with the hover text.
+
+### Measured
+
+Headless SD session on the local server (`/tmp/w344`, account `mine343`, 1024x768 Xvfb,
+`-D9lite.forceSD=true -D9lite.debugMenu=true`), hovering the same rock with the status bars panel
+visible. Bright-text rows of the first screenshot's top-left corner:
+
+| Frame | Rows |
+|---|---|
+| hovering nothing | 169-175 ("Hitpoints"), 183-187, 195-199 |
+| hovering a rock | 158-167 (the hover line), 184-190, 198-202, 210-214 |
+
+The hover line is drawn 158-167 and nothing else is drawn there; the panel's own text moved down by
+exactly 15 pixels (169 -> 184) and its box with it. The bottom-right boxes read 404-469 in both
+frames, so they no longer move with hover. `hover_text_panels_step344.png` is the two crops stacked;
+`hover_text_clear_step344.png` and `hover_text_none_step344.png` are the full frames.
+
+### Not verified
+
+Panels further down a long column (an infobox row plus several skill panels at once) were not seen;
+they shift by the same 15 pixels because the offset is the column's start. HD was not run (JOGL
+SIGSEGVs on llvmpipe, step 219).
+
+### State
+
+* Changed: `client/.../rt4/MiniMenu.java` (the band and `hoverTextDepth`),
+  `shell/.../overlay/PanelLayout.java` (column start), `shell/.../logouttimer/LogoutTimerPlugin.java`
+  (no column slot), this section, `docs/SCREENSHOT_INDEX.md` (regenerated).
+* Ran: `:client:compileJava`, `:shell:compileJava`, one SD session, `./tools/selfcheck.sh`. AppImage
+  rebuilt with the change. Client and server stopped by PID, `/tmp/w344` removed. Nothing committed.
+
+## Step 345: The swapper leaves the deposit box's menu alone (2026-12-07)
+
+At a deposit box a left click on an item opened the right-click menu instead of depositing, and the
+entries looked like they were rotating every frame. Both had one cause, and it was not the one the
+code suggested.
+
+### What was happening
+
+Measured with `-D9lite.debugMenu -D9lite.debugClick` on a spawned deposit box (`::object 9398`):
+
+* The item rows of a deposit box's inventory are menu entries with action **9**, not the 1003 the
+  client's own `MiniMenu.isComponentOptionAction` looks for:
+  `Click:   [4] Deposit-All action=9` (`[7] ... [0]` are the same menu, index 0 at the bottom).
+* `VarpDomain.mouseButtons == 1` in this client (one-button mouse), so the client turns *every* left
+  click over an interface into the right-click menu before any row can run:
+  `Click: left menu row=-1 size=8 mouseButtons=1`.
+* The plugin moved the wanted row to the top of the array every cycle
+  (`Swapper: row 4 Deposit-All action=9 skipped=false`), and the game rebuilds that array each cycle,
+  so the rows visibly rotated under the cursor - and the left click still only opened the menu.
+
+### Changed
+
+* `MenuEntrySwapperPlugin` no longer swaps interface options. `MiniMenu.isInterfaceOption(index)`
+  (action 1003, or 9 / 25 / 23 / 48 / 13 - the component's own options and an item's options inside a
+  component) is left where the game put it. World options (Bank, Trade, the scene's own) are swapped
+  exactly as before.
+* New hook `LiteHooks.Listener.leftClickMenuEntry()`, answered in `Rt4EventBridge` from
+  `MenuEntrySwapperPlugin.leftClickMenuEntry()`: the wanted row, searched from the top down among the
+  interface options, or -1 when the menu has none.
+* `MiniMenu.leftClickIndex()` picks the row a plain left click runs (shift-click is still the second
+  row) and `MiniMenu.leftClickOpensMenu()` is the client's own "this click opens the menu" rule
+  (one-button mode, or a component option on top) minus a row the swapper has claimed. All three of
+  the client's click sites use them: `Protocol.processDefaultAction`, the interface click release in
+  `Protocol`, and the component drag release in `Cs1ScriptRunner` - the third one is where a
+  deposit-box click actually lands, and it was the one still opening the menu.
+* Debug aid, behind the existing `-D9lite.debugClick`: the click sites print the row they chose and
+  every entry's action code, and the plugin prints the row it decided about (once per change).
+
+### Measured
+
+Headless SD session on the local server (`/tmp/w345`, account `walkdk2`, 1024x768 Xvfb,
+`-D9lite.forceSD=true -D9lite.debugMenu=true -D9lite.debugClick=true`), box opened with its own
+"Deposit" entry, bones in the bag:
+
+| Observation | Result |
+|---|---|
+| plugin's decision | `Swapper: row 4 Deposit-All action=9 skipped=true` - the row is no longer moved |
+| hover menu, top to bottom | Examine, Examine, Deposit-X, Deposit-All, Deposit-10, Deposit-5, Deposit-1 - the game's own order, the same list on every frame |
+| left click on a 20-bone stack | `Click: left menu row=4`, no menu drawn, the stack left the bag |
+
+`deposit_left_click_345.png` is the frame just after that click (box still open, no menu);
+`deposit_after_345.png` is the emptied bag. `deposit_box_menu_345.png` is the deposit box's own
+"Deposit" menu before it opened.
+
+`--swapper-test` (extended for this) prints `inventoryTop=Deposit-X entry=1` (the interface menu is
+not reordered and the row is found), `leftClickIndex=1 opensMenu=false` (the client would run it
+rather than open the menu), and `plainLeftClickIndex=3` (with the option switched off, nothing is
+claimed and the top row runs). It also checks that action 1003 and action 9 both read as interface
+options while a world option (action 42) does not.
+
+### Not verified
+
+The exact quantity that reached the bank was not reconciled: the character's save has bones in
+`core_data.bank`, and the click itself is the client's own component click (`doAction`, the same call
+a menu entry makes), but the deposited counts were not compared against the bag. The right-click menu
+was not screenshotted after the change - its order is the hover list in the table above. HD was not
+run (JOGL SIGSEGVs on llvmpipe, step 219).
+
+### State
+
+* Changed: `client/.../rt4/MiniMenu.java` (`isInterfaceOption`, `leftClickIndex`,
+  `leftClickOpensMenu`, debug print), `client/.../rt4/LiteHooks.java` (the hook),
+  `client/.../rt4/Protocol.java` and `client/.../rt4/Cs1ScriptRunner.java` (all three click sites),
+  `shell/.../rt4/Rt4EventBridge.java` (answers the hook),
+  `shell/.../menuentryswapper/MenuEntrySwapperPlugin.java` (no interface swaps, the static row
+  finder, the debug line), `shell/.../LiteUI.java` (`--swapper-test`), `docs/PLUGINS.md`,
+  `docs/SCREENSHOT_INDEX.md` (regenerated), this section.
+* Ran: `:client:compileJava`, `:shell:compileJava`, `--swapper-test`, one SD session, AppImage rebuilt
+  (60M). Client and server stopped by PID, `/tmp/w345` removed. Nothing committed.
+
+## Step 346: the GPU stats readout sits left of the minimap's whole column (2026-12-07)
+
+The owner reported that `Show GPU stats` drew under the minimap's health bar and asked for it to be
+moved left, clear of the map circle and the icons around it.
+
+### What was happening
+
+Step 328 stepped the box left of the minimap only when the two rectangles *overlapped*, and only by
+the plain 8-pixel margin off the map component's left edge. Two things were wrong with that:
+
+* The map component is just the map. The hitpoints, prayer and run icons are drawn outside it, in a
+  column to its left, with their numbers (the `10`, `1`, `100`) reaching about 50 pixels further left
+  still. A box placed 8 pixels left of the map therefore still ran under the numbers - the frame in
+  `docs/screenshots/stats_before_minimap_346.png` shows the `10` of the hitpoints orb drawn on top of
+  the readout.
+* The overlap test also required the two to share a vertical band, so a box level with the health bar
+  or the icons rather than with the circle was never moved at all.
+
+A first attempt stepped the box off the map column whenever a map was recorded, without a horizontal
+test. In the fixed gameframe the map is drawn *outside* the 3D view, to its right, so "left of the
+map" pushed the box right, past the viewport's right edge, and the raster clipped it
+(`GPU: stats box at 347,12 in 512x334`, right edge 543 against a 516 edge).
+
+### The fix
+
+`GraphicsPlugin` keeps the map's column in mind on one axis only:
+
+```
+final int stepped = MiniMap.liteX - MINIMAP_CLEARANCE - width;                 // 56 px
+if (minimapRecorded() && x + width > MiniMap.liteX - PANEL_MARGIN && stepped >= left) { x = stepped; }
+```
+
+* The trigger is horizontal: the box steps when its right edge would reach the map's column, whatever
+  it is level with. That is what covers the health bar and the icons.
+* The step itself clears 56 pixels, measured off the resizable frame: the icon numbers start about 50
+  pixels left of the map component's edge.
+* The plain corner stays when the view is too narrow to hold both, and for a layout with no map yet
+  (the login screen): the rectangle is still only trusted for 250 ms after the client drew it.
+* The fixed gameframe is untouched: there the map's column is outside the view, the box's right edge
+  never reaches it, so no step happens.
+
+### Measured
+
+Headless SD session on the local server (`/tmp/w346`, account `walkdk2`, 1024x768 Xvfb,
+`graphics.showStats = true`, `graphics.statsCorner = TOP_RIGHT`):
+
+| Layout | Before (8 px, overlap test) | After |
+|---|---|---|
+| resizable SD, 765x503 view, map at 606,5 152x152 | `stats box at 402,8` - right edge 598, under the orb numbers at 558-570 | `stats box at 354,8 (left of the minimap at 606,5 152x152)` - right edge 550, clear of the first icon at 800 on screen (558 in view coordinates) |
+| fixed SD, 512x334 view at 4,4, map at 551,9 (outside the view) | `stats box at 312,12` | `stats box at 312,12` - unchanged |
+
+`docs/screenshots/stats_left_of_minimap_346.png` is the resizable frame after the change (readout,
+then a clear gap, then the orbs and the map); `docs/screenshots/stats_before_minimap_346.png` is the
+same layout before it. The log line is the plugin's own anchor report, which prints when the layout
+changes, not every frame.
+
+`Resizable SD` was switched on for this measurement through the Graphics plugin's own option
+(`graphics.resizableSd = true` in the test config), which is how a resizable gameframe is reached
+without HD (HD crashes on llvmpipe, step 219).
+
+### Not verified
+
+HD was not run (JOGL SIGSEGVs under Xvfb), so the readout's clearance is unmeasured there; the code
+path is the same and the map rectangle comes from the same recording. `TOP_LEFT` and `BOTTOM_LEFT`
+were not re-measured - their code did not change. A window narrower than the box plus the map's
+column was not driven to its fallback; the branch is the `stepped >= left` guard that was already
+there.
+
+### State
+
+* Source: `GraphicsPlugin` (the horizontal trigger, `MINIMAP_CLEARANCE`, `minimapRecorded` replacing
+  `overlapsMinimap`), `GraphicsConfig` (option text), `StatsCorner` (enum javadoc), `docs/GPU.md`.
+* Compile 0 (`:client` and `:shell`), AppImage rebuilt, `docs/SETTINGS.md` regenerated (it also picked
+  up the camera zoom and `depositAll` defaults from steps 340-342, which had not been regenerated),
+  `docs/SCREENSHOT_INDEX.md` regenerated, `tools/selfcheck.sh` passes. Client and server stopped by
+  PID, `/tmp/w346` removed. Nothing committed.
+
+## Step 347: the infobox column moves between corners, and its box menu (2026-12-07)
+
+The gap the overlay's own header named was the last of RuneLite's infobox behaviour missing here:
+"drag and drop of boxes between its two corners and its box menus". Both are in now, on RuneLite's own
+model rather than invented interactions.
+
+### What RuneLite does, and what was ported
+
+`InfoBoxManager` in RuneLite keeps one `InfoBoxOverlay` per *layer*. A box belongs to a layer; the
+layer has an orientation (four across or one per row) and a position the player can drag. Its box menu
+offers three entries, posted to the client's own right-click menu:
+
+* **Detach** - `splitInfobox`: the box, and every box with the same name, move into a new layer.
+* **Flip** - toggles that layer's `ComponentOrientation`.
+* **Delete** - `mergeInfoBoxes`: a detached layer goes back into the default one.
+
+RuneLite's overlay is dragged anywhere and its position is not remembered. This build has one game
+view and four corners the client's furniture leaves clear, so a drop snaps to the nearest corner and
+both the corner and the orientation are stored: `infoboxoverlay` group, `corner_<layer>` and
+`orient_<layer>`, exactly where RuneLite keeps the orientation, plus `infoboxlayer` for which column a
+box is in (RuneLite's key too).
+
+`InfoBoxManager` was rewritten on that model (`Layer` with its boxes, orientation and corner; add,
+remove, detach, flip, delete, moveLayer, setVertical), `InfoBox` gained RuneLite's `layer` field, and
+`InfoBoxOverlay` draws one column per layer and handles the mouse:
+
+* left click on a box dismisses it (unchanged);
+* press-and-drag moves the grabbed column, drawn under the pointer; the release snaps to the nearest
+  corner and saves it (a press that travels less than 3 px is still a click);
+* right click opens the box menu at the pointer in the client's own menu colours - `LoginManager.menuFillColor`,
+  `menuTextColor`, `menuHighlightColor`, `menuHighlightTextColor` and their transparencies - with the
+  row under the pointer highlighted the way the client highlights its own.
+
+The top-left columns reserve one block together through `PanelLayout`, so a detached column sits under
+the other boxes and the panels (status bars, boosts) start below all of them. The other corners are
+measured from the view's edges: top right of the minimap's side, bottom corners above the tab strip
+when the layout draws it over the view (`DisplayMode.resizableSD` or `GlRenderer.enabled`), and the
+fixed gameframe uses the view's own bottom edge.
+
+### Plumbing
+
+Dragging needs drag and release events, which the shell did not receive:
+
+* `LiteHooks.Listener` gained `mouseDragged(x, y, button)` (returns true to keep the drag) and
+  `mouseReleased(...)`, with static forwarders.
+* `Mouse.java` remembers the button of a press an overlay claimed and sends every drag and the release
+  to those hooks instead of the camera or the click path; `focusLost` clears it. Both buttons are now
+  offered to the overlay (`1` for left, `3` for right), where only the left one used to be, because the
+  box menu is a right press.
+* `OverlayLayer.MouseConsumer` gained default `mouseDragged`/`mouseReleased` methods and the layer
+  forwards both; `Rt4EventBridge` passes them through.
+
+### Measured
+
+Offline (`--infobox-click-test`, in `tools/selfcheck.sh`), all passing:
+
+```
+infobox-click-test corners topLeft=12,27 topRight=402,12 bottomLeft=12,235 secondTopRight=402,48
+infobox-click-test drop=BOTTOM_RIGHT
+infobox-click-test menu default=[Detach, Flip] detached=[Detach, Flip, Delete]
+infobox-click-test groups layers=1 boxes=3
+Infobox detached: Attack boost -> Attack boost_1796689489815 (2 box(es))
+infobox-click-test detach layers=2 default=1 detached=2
+Infobox flipped: Attack boost_1796689489815 -> vertical
+infobox-click-test flip=true
+infobox-click-test corner=BOTTOM_RIGHT
+infobox-click-test stored layer=Attack boost_1796689489815 corner=BOTTOM_RIGHT vertical=true
+Infobox group deleted: Attack boost_1796689489815 -> InfoBoxOverlay (2 box(es))
+infobox-click-test delete layers=1 boxes=3
+```
+
+The `stored` line is a **second** `InfoBoxManager` built on the same config file, so it is the restart
+case: the detached layer, its corner and its flip all came back from the config.
+
+Live, headless SD on the local server (`/tmp/w347`, `walkdk2`, `--infobox-preview 3`), in one session
+then a restart on the same data directory:
+
+```
+Infoboxes: drawing 3 box(es) in 1 column(s)
+Infobox menu: Box 3 [Detach, Flip]
+Infobox flipped: InfoBoxOverlay -> vertical
+Infobox menu: Box 1 [Detach, Flip]
+Infobox detached: Box 1 -> Box 1_1796690512360 (1 box(es))
+Infobox column moved: InfoBoxOverlay -> BOTTOM_RIGHT (dropped at 758,551)
+```
+
+and the config it left behind:
+
+```json
+{"infoboxlayer": {"Box 1": "Box 1_1796690512360"},
+ "infoboxoverlay": {"corner_Box 1_1796690512360": "TOP_LEFT",
+                    "corner_InfoBoxOverlay": "BOTTOM_RIGHT",
+                    "orient_Box 1_1796690512360": "false"}}
+```
+
+After a restart on that data directory the same frame drew `1 box(es) in 2 column(s)` with the
+detached Box 1 at the top left and Box 2/Box 3 at the bottom right, untouched
+(`docs/screenshots/infobox_corner_347.png`); a right click on the detached box then logged
+`Infobox menu: Box 1 [Detach, Flip, Delete]` (`docs/screenshots/infobox_menu_347.png`), and the
+detached column sat between the other boxes and the status bars
+(`docs/screenshots/infobox_detached_347.png`).
+
+Two things were measured and fixed on the way: the first version mixed the columns in with the panels
+(PanelLayout reserved per column, so a detached column landed *under* the status bars), and the menu
+was first drawn on the overlay colour, which is too transparent to read over the scene - it now uses
+the client's menu colours.
+
+### Not verified / not ported
+
+* **Dragging one column onto another** (RuneLite's `onDrag` merge) is not ported: a drop only picks a
+  corner.
+* **The menu is drawn by the overlay, not added to the client's right-click menu**, which is where
+  RuneLite's `OverlayMenuEntry` entries go. The shell has no way to inject client menu entries yet
+  (`API.InsertMiniMenuEntry` exists for RT4's own plugins, action codes `9990+n`, but nothing exposes
+  it to 9Lite plugins). That is the next step, and until then the menu's look is copied from the
+  client's colours instead of being the client's menu.
+* The `--infobox-preview` boxes were given names so Detach has a group to move; they are debug boxes,
+  not product behaviour.
+* The client's own hover line ("Walk here / 2 more options") still draws over the top-left column, as
+  it always has (see the known issue); no attempt was made to move it.
+
+### State
+
+* Source: `InfoBoxManager` (rewritten), `InfoBox` (layer), `InfoBoxOverlay` (rewritten, one column per
+  layer, drag, menu, corners), `InfoboxCorner` (new), `OverlayLayer` (drag/release), `Rt4EventBridge`,
+  `client/rt4/LiteHooks.java` and `client/rt4/Mouse.java` (drag and release hooks, right press offered),
+  `LitePluginManager` (manager gets the config), `LiteUI` (`--infobox-click-test` extended, preview boxes
+  named).
+* Compile 0 (`:client`, `:shell`), AppImage rebuilt, `tools/selfcheck.sh` all pass (including the
+extended `--infobox-click-test`), `docs/SCREENSHOT_INDEX.md` regenerated. Nothing committed.
+
+## Step 348: the box menu is the client's own menu (2026-12-07)
+
+Step 347 drew the infobox box menu itself, at the pointer. RuneLite does not: its `OverlayMenuEntry`
+rows go into the client's right-click menu, so the entries read "Detach InfoBox" in the game's own
+menu next to "Walk here". That is done now - the decision recorded at the end of 347 ("that is the next
+step, and it needs the client's menu to accept plugin entries") is carried out.
+
+### The client takes overlay rows
+
+RT4 already has the shape for it: `MiniMenu.LITE_INVENTORY_TAG` (1601) is a row the inventory tags
+plugin appends after the sort, which the game dispatches nothing for. Overlay rows use the same
+pattern, with their own code so the two cannot be confused:
+
+* `MiniMenu.LITE_OVERLAY_MENU = 1602`, and `MiniMenu.appendOverlayEntry(verb, subject, index)` writes
+  one row straight into the arrays - past `add`'s open-menu guard, exactly as
+  `appendInventoryTagEntries` does - with the index in the key.
+* `MiniMenu.doAction` handles `1602` before any game branch: `LiteHooks.overlayMenuClicked(index)` and
+  return, so nothing is sent to the server.
+* `LiteHooks.Listener` gained `overlayMenuClicked(int)` (with a static forwarder), and its `menuChanged`
+  documentation now says where an overlay appends its rows.
+
+### The shell fills them in
+
+* `OverlayLayer.MenuEntryProvider` (`appendMenuEntries(x, y)` and `menuEntryClicked(index)`) is the
+  shell's side of RuneLite's `getMenuEntries`; the layer owns the list of providers.
+  `Rt4EventBridge.menuChanged` calls `appendMenuEntries()` when the menu is closed and *before* it reads
+  the menu for the event bus, so the events describe the menu the player sees.
+  `Rt4EventBridge.overlayMenuClicked` passes the clicked row back.
+* `InfoBoxOverlay` no longer claims right presses and no longer draws a menu: when the pointer is over a
+  box it appends RuneLite's rows - "Detach InfoBox", "Flip InfoBox Group", and "Delete InfoBox Group" on
+  a detached layer - and runs the one that comes back. The rows are appended back to front because the
+  client draws its menu from the last array entry down, which makes them read Detach, Flip, Delete from
+  the top. The drawn-menu code of 347 (menu colours, hit testing, `menuFill` and friends) is gone.
+
+### Measured
+
+Offline (`--infobox-click-test`, in `tools/selfcheck.sh`):
+
+```
+infobox-click-test menu default=[Detach, Flip] detached=[Detach, Flip, Delete]
+infobox-click-test rows added=true before=0 after=1 action=1602 key=0 verb=Detach target=<col=ffffff>InfoBox
+```
+
+Live, headless SD on the local server (`/tmp/w348`, `walkdk2`, `--infobox-preview 3`), right-clicking
+Box 1 at canvas 29,29:
+
+* the client's own menu came up with `Walk here`, then **Detach InfoBox**, then **Flip InfoBox Group**,
+  then `Cancel` (`docs/screenshots/infobox_client_menu_348.png`);
+* clicking Detach logged `Infobox menu: Detach Box 1` and `Infobox detached: Box 1 ->
+  Box 1_1796691548134 (1 box(es))`, and the config gained `infoboxlayer` and `corner_`/`orient_` keys -
+  the two columns are in `docs/screenshots/infobox_client_detach_348.png`;
+* right-clicking the detached box then offered **Delete InfoBox Group** as a third row
+  (`docs/screenshots/infobox_client_group_menu_348.png`); clicking it logged `Infobox menu: Delete Box 1`
+  and `Infobox group deleted: Box 1_1796691548134 -> InfoBoxOverlay (1 box(es))`, and the config went
+  back to `{}`.
+
+So the full round trip runs through the client's menu: add rows, click one, the overlay does the work,
+the game sends nothing.
+
+### Not verified / known differences
+
+* **The rows sit under the game's own first row, not above it.** RuneLite's appear at the very top
+  because OSRS inserts menu entries at the front; RT4 sorts its menu before the hook runs and draws it
+  from the last array entry down, and the game's own hit test adds `Walk here` after ours. Getting them
+  above it needs an insertion during the build rather than after the sort - worth doing if it matters.
+* Only the infobox overlay uses the new provider so far; nothing else has been moved onto it.
+* HD was not run (JOGL segfaults under Xvfb), so the menu is measured in SD only; the menu is the
+  client's own code in both, and the overlay only appends rows to it.
+* The rows are added every frame the pointer is over a box and the menu is closed; the menu arrays are
+  rebuilt each cycle, so no duplicates accumulate (checked in the log: one `Infobox menu:` line per
+  click, not per frame).
+
+### State
+
+* Source: `client/rt4/MiniMenu.java` (constant, `appendOverlayEntry`, dispatch in `doAction`),
+  `client/rt4/LiteHooks.java` (`overlayMenuClicked`), `overlay/OverlayLayer.java` (`MenuEntryProvider`,
+  provider list, append/click forwarding), `rt4/Rt4EventBridge.java` (append on `menuChanged`, forward
+  the click), `infobox/InfoBoxOverlay.java` (provider instead of drawn menu),
+  `lite/LitePluginManager.java` (registers the provider), `LiteUI` (`--infobox-click-test` covers the
+  new row).
+* Compile 0 (`:client`, `:shell`), AppImage rebuilt, `tools/selfcheck.sh` run, `SCREENSHOT_INDEX.md`
+  regenerated. Nothing committed.
+
+## Step 349: The kick plays its whole length, the door still opens at 75% (2026-12-07)
+
+Step 338 was asked for "play the kick and open the door three quarters of the way into it". It did
+delay the door to 75% of sequence 423 - 39 of its 52 cycles - but the kick the player saw was not 52
+cycles long: the server cuts it short. Asked to correct it: do not shorten the kick, delay the door
+instead, so the whole kick plays and the door changes from closed to open 75% of the way through it.
+
+### What was actually happening
+
+The plugin is right about the door and wrong about the animation, and the log says so. Sampled every
+client cycle with `-D9lite.debugKick` (a `KickSample:` line per cycle: sequence, frame, next frame,
+delay clock) on the local server at the Lumbridge castle door:
+
+```
+DoorKicker: kicked the door at 66,63, opening it in 39 cycles (cycle 11101)
+11102 423 0 1 0    ...    11125 423 9 10 3
+11126 -1 0 1 0 0
+```
+
+Ten frames of nineteen, 24 cycles of 52, and then `seqId` is `-1` with `seqFrame` 0, `seqNextFrame` 1
+and `seqDelayClock` 0 - exactly the state `Player.animate(delay, -1, player)` writes. The server has
+finished the door interaction and sends the player's animation reset about half a second in, and
+`Player.animate`'s `else if (seqId == -1 || ...)` branch applies it. So the kick was cut at 46% of its
+length and the door then opened 15 cycles later, into an idle pose: a truncated kick followed by a
+door that moved on its own.
+
+### The fix: hold the animation, not the door
+
+New `client/src/main/java/rt4/SeqHold.java`, the same shape as `LocChangeDelay` one layer up:
+
+* `hold(animationId, cycles)` marks one animation on the local player as kept.
+* `Player.animate` drops an incoming change for the local player while a hold is active and the new
+  sequence is a reset (`-1`) or has the same or lower priority - a higher-priority one (death, say)
+  still gets through, and the held sequence itself is never blocked, so its replay works.
+* `SeqHold.loop()` runs once per cycle, called in `Protocol` right after `PlayerList.processAllPlayers`
+  and `NpcList.processAllNpcs` so the last frame has been drawn, and when the hold runs out it stops
+  the animation itself (`seqId = -1`) - the reset that would have ended it was dropped, so without
+  this the player would be left standing on the final pose.
+* `DoorKickerPlugin` holds the kick for the whole sequence (`kickTotalCycles()`), and the door's
+  release is still `kickReleaseCycles()` = 75% of the same number, so the two cannot drift apart:
+  `kick(self, totalCycles)` then `shutDoor(releasePoint(totalCycles))`. A new click, or the plugin
+  being turned off, clears the hold. The log line now says both numbers:
+  `kicked the door at x,y, kick 52 cycles, opening it in 39 (cycle C)`.
+
+Nothing about the door changed in this step: the hold, the put-back of the closed loc and the delayed
+change are step 338's, untouched.
+
+### Measured
+
+`--doorkicker-test` (in `tools/selfcheck.sh`), with no cache and therefore the fallback length:
+
+```
+doorkicker-test click held=false
+doorkicker-test kick held=true releaseCycles=12 seq=423
+doorkicker-test door opened after=12
+doorkicker-test kick length=16 release=12 held=true blocksReset=true allowsSame=false
+doorkicker-test kick kept for=16 seqId=-1
+```
+
+Live, headless SD on the local server (`/tmp/w349`, `walkdk2`, `-D9lite.debugKick -D9lite.debugLoc
+-D9lite.debugMenu`, right-click on the door and **Open Door**):
+
+```
+Kick: holding sequence 423 for 52 cycles (cycle 6241)
+DoorKicker: kicked the door at 66,63, kick 52 cycles, opening it in 39 (cycle 6241)
+Loc: holding 0,66,63 for 39
+Loc: hold dropped for 66,63 with 0 cycles left
+Loc: delayed change released at cycle 6280 id -1 at 66,63 layer 0
+Kick: sequence 423 finished at cycle 6293, player seq now -1
+```
+
+Five numbers, all from the same kick: the animation runs 6241 to 6293 - 52 cycles, the full sequence,
+frames 0 to 18, no reset applied - while the door's change is released at 6280, which is 6241 + 39,
+75% of the way in, with 13 cycles (0.26 s) of kick still to play. The `KickSample` lines confirm the
+frames keep advancing across 6280 (`6280 423 14`, `6285 423 16`, `6291 423 18`), where the old build
+had already been reset at the tenth frame. This also answers the part step 338 left owed: a scenery
+change arriving **during** a hold, applied when the hold ends, is now in a log.
+
+### Not verified / known limits
+
+* The visual: a 25 fps capture of the same kick was taken, but at SD from the side the pose overlaps
+  the door frame and the still frames read poorly; the numbers above are the evidence, and the pose
+  picture is still step 337's `doorkicker_kick_step338.png`.
+* Only the local player is held, and only for the length of one kick (1.7 s). Anything the server
+  sends in that window that is not a reset and not lower priority still replaces the kick.
+* HD was not run (JOGL segfaults under Xvfb); the animation and the hold are the same code in both
+  renderers, and nothing in this step touches drawing.
+
+### State
+
+* Changed: `client/.../SeqHold.java` (new), `client/.../Player.java` (the guard in `animate`),
+  `client/.../Protocol.java` (`SeqHold.loop()` per cycle), `shell/.../doorkicker/DoorKickerPlugin.java`
+  (`kickTotalCycles`, the hold, the log line, header note), `shell/.../LiteUI.java` (`--doorkicker-test`
+  covers the length, the reset, the replay and the ended animation), `docs/PLUGINS.md`, this section.
+* Ran: `:client:compileJava`, `:shell:compileJava`, `:shell:stageAppImageRuntime`, AppImage rebuilt,
+  `--doorkicker-test` through the AppImage (all lines above), four live SD sessions. Nothing committed.
+
+## Step 351: the HD `error_game_crash` after a scene rebuild is a re-packed colour buffer (2026-12-08)
+
+The popup `The client stopped with error_game_crash` came from a NullPointerException
+in the HD renderer. The journal for the user's AppImage runs has the whole line
+(`journalctl --user | grep error_game_crash`), and the same stack appears four times
+between Dec 3 and Dec 8:
+
+```
+Error: rt4.GlModel.packInterleavedVertexData:2404 rt4.GlModel.ensureBuffersAndDraw:3301
+  rt4.GlModel.render:1134 rt4.SceneGraph.renderTile:2012 rt4.SceneGraph.setShapedTile...
+  rt4.LoginManager.processInterface:1686 rt4.client.mainRedraw:933 ... | java.lang.NullPointerException
+```
+
+Every occurrence is the first frame after a `Rebuild:` line, in HD, rendering a loc
+model (`wall.primary.render`). Line 2404 is
+`packColorToRGBA(this.triangleColors[i], this.triangleTextures[i], ..., this.triangleAlpha[i])`:
+the model has no per-triangle colours any more.
+
+### Why the arrays are gone
+
+`LocType.getStaticEntity` uploads a loc copy with
+`uploadBuffers(..., releaseColors = true, ...)`, and `GlModel.ensureBuffersAndDraw`
+frees `triangleColors`/`triangleAlpha` as soon as the colour data is uploaded
+(deferred release, `GlModel:3313`). From then on `colorBuffer.valid` must stay true:
+the colours cannot be rebuilt. `colorBuffer` is a `GlBuffer` *object*, and copies share
+one (a static loc copy shares the cached model's buffer; `copyToTarget` hands out a
+shared scratch buffer), so another model's "re-pack my colours" marks the buffer
+invalid for a model that no longer has colours to re-pack. The next frame then tries
+to pack nulls.
+
+### Fixed
+
+`client/rt4/GlModel.java`:
+
+* `invalidateColorBuffer()` replaces the nine direct `colorBuffer.valid = false`
+  assignments. It does nothing when the colour arrays have been released: there is
+  nothing to re-pack, and the buffer may be shared.
+* `packInterleavedVertexData` skips colour packing when the arrays are gone instead of
+  dereferencing them, and logs it once per run:
+  `GlModel: colour arrays were released before the buffer was rebuilt - keeping the uploaded colours (triangles 34)`.
+  The model keeps the colours it uploaded before; the change that asked for the re-pack
+  is lost for that one model, which is what already happens to every model in this state.
+
+### Verified
+
+Headless HD on the real GPU (`tools/vx-gpu`, `9lite-hd`, MSAA 4x, 136-tile scene,
+1249x760), logged in on the local server, teleported through the crash area
+(2969 3398; 2944 3248; 2912 3304; 2920 3360; 2904 3328; 2928 3304 - the same rebuilds
+as the crashes) eight times:
+
+* with a diagnostic build that only printed the null arrays, the same 34-triangle loc
+  model produced `colors released but buffer invalid (triangles 34, colors true,
+  alpha true, textures false, vertices true)` - the exact state that throws;
+* with the fix, `0` `Error:` lines over the same route, the one-shot log line above,
+  and the client kept drawing and walking.
+
+Not verified: the user's own 2287x1366 window, and SD (unaffected: SD has no `GlModel`).
+A rebuilt AppImage was produced from this tree.
+
+### Found on the way
+
+`GameShell.shutdown` only calls `System.exit` when `frame != null`. Hosted in the shell
+`frame` is null, so after a fatal error the popup stays, the game thread leaves its loop
+and the JVM stays alive burning a core (`Shutdown complete - clean:true` then 99% CPU).
+That is why a crashed client had to be killed by hand; not fixed here.
+
+## Step 350: A left click in a production menu makes the whole batch (2026-12-07)
+
+Asked for: "left click while smithing should always default to smithing all - 28 inventory slots, or
+whatever - and the same for fletching, herblore, cooking, and every other skill it applies to."
+
+### What the smithing menu actually offers
+
+Interface 300 is built from four **invisible** buttons per item: the server's `SmithingType` gives each
+one a button array whose four ids are the quantities 1, 5, X and all (`TYPE_DAGGER(..., new int[]{24,
+23, 22, 21}, 1)`), and `::listiftext 300` shows those children as empty TEXT components - nothing is
+drawn on them. The client names them anyway, so a hover over the Dagger reads:
+
+```
+Menu: 278,91 [Cancel ] [Make All Swords ] [Make X Swords ] [Make 5 Swords ] [Make 1 Sword ]
+```
+
+The last entry is the top row and the left click, so a left click on a sword meant **one** bar. That is
+the whole defect: the four quantities are there, and the client was picking the wrong one.
+
+### What changed
+
+`MenuEntrySwapperPlugin` gained a **Make All** checkbox (`menuentryswapper` group, `makeAll`, on by
+default). While it is ticked, any menu option whose text starts with `Make All` is a wanted option, so
+it is claimed for the left click. It goes through the interface-option path the Deposit-All row already
+uses: `rt4.LiteHooks.leftClickMenuEntry()` names the row, the click path runs it in place, and the
+right-click menu keeps the game's own order - no rows are reordered. `isMakeAll` is the matcher ("make
+all swords" matches, "make x swords" does not), and it is public so `--swapper-test` can check both.
+
+Nothing in the client changed: the row that runs is the interface's own all-button, which is what the
+server already turns into a whole-batch pulse.
+
+### Measured
+
+`--swapper-test` (in `tools/selfcheck.sh`), on a menu built the way the client builds this one:
+
+```
+swapper-test checkboxDefault=true makeAllDefault=true
+swapper-test makeAll row=1 option=Make All Swords top=Make 1 Sword
+swapper-test makeAllOff row=-1
+swapper-test plainLeftClickIndex=4
+```
+
+Live, headless SD, `walkdk2` on the local server, swapper enabled, `::iface 300`:
+
+```
+Menu: 183,126 [Cancel ] [Make All Swords ] [Make X Swords ] [Make 5 Swords ] [Make 1 Sword ]
+Click: left menu row=1 size=5 mouseButtons=1          (a left click on the sword claimed Make All)
+Click:   [4] Make 1 Sword action=9
+Click:   [1] Make All Swords action=9
+IF ACTION: iface 300, Button: 61, Slot -1, ItemId -1, RCM index 0, Op: 155
+```
+
+Button 61 is the sword's **all** button - the four are 64, 63, 62, 61 for 1/5/X/all - so the client
+sent "make all" and not "make 1". The same click on the Dagger sent `Button: 21`, which is the Dagger's
+all button (24/23/22/21). `docs/screenshots/swapper_makeall_hover_step350.png` is the menu under the
+pointer and `swapper_makeall_step350.png` the interface with that `IF ACTION` line.
+
+### The other skills
+
+* **Smithing (interface 300)**: measured, above.
+* **Smelting (311), leather (154), jewellery (446), spinning (459), sawmill (403), bolt enchanting
+  (432), barbarian spears (309)**: these did not stay open under `::iface <id>` (they need the server
+  to have set up their state), so their option text was not read. The rule is text-based, so any of
+  them whose rows read "Make All ..." is covered without touching the plugin again; anything that spells
+  it differently is not.
+* **Cooking (chatbox 307) and the other chatbox prompts**: their quantities are four **labelled**
+  buttons in the chatbox - the server's `CookingDialogue.getAmount` reads button ids 5/4/3/2 as 1, 5,
+  X and all - so the player already clicks "All" directly and there is no menu row to swap. Not
+  verified in game (the prompt needs a real range and raw food), and nothing was changed for them.
+
+### Not verified
+
+* The bars actually being consumed by the batch: the test character's inventory was full (26 of 28
+  slots) and `::item` could not add bars, so the measured evidence is the **button that was sent**
+  (61 / 21, the all-buttons), not a stack of swords. The server side of that button is untouched by
+  this change.
+* HD not run (JOGL segfaults under Xvfb); the menu and the click path are the same code in SD and HD.
+
+### State
+
+* Changed: `shell/.../menuentryswapper/MenuEntrySwapperConfig.java` (`makeAll`), `MenuEntrySwapperPlugin.java`
+  (the prefix rule, `isMakeAll`, the config read, the reset on shutdown, header note),
+  `shell/.../LiteUI.java` (`--swapper-test` covers the menu, the checkbox off, the matcher and the
+  default), `docs/PLUGINS.md`, `docs/SETTINGS.md` (regenerated), `docs/screenshots/` (two new),
+  this section, `docs/SCREENSHOT_INDEX.md` (regenerated).
+* Ran: `:shell:compileJava`, `:shell:stageAppImageRuntime`, AppImage rebuilt, `--swapper-test` from the
+  staged runtime and from the AppImage, two live SD sessions. Nothing committed.
+
+## Step 351: A left click in the bank withdraws the whole stack (2026-12-07)
+
+Asked for: "change left click in the bank to withdraw all instead of withdraw 1, keep the right click menu
+the same."
+
+### What the bank offers
+
+A bank item's menu, read live off interface 762 (`::bank`, hovering the coins slot):
+
+```
+Menu: 51,104 [Cancel ] [Examine Coins] [Withdraw-All but one Coins] [Withdraw-All Coins]
+             [Withdraw-X Coins] [Withdraw-50 Coins] [Withdraw-10 Coins] [Withdraw-5 Coins] [Withdraw-1 Coins]
+```
+
+The last entry is the top row, so a left click took **one**. The rows are interface options - the quantity
+rows carry action 9 and the two "all" rows action 1003 - so the same claim-the-row path as Deposit-All and
+Make All applies. Note the item name is part of the *displayed* option only: `MiniMenu.ops[i]` holds
+"Withdraw-All" and the `<col=ff981f>Coins` tail comes from the base array.
+
+### What changed
+
+`MenuEntrySwapperPlugin` gained **Withdraw All** (`menuentryswapper` group, `withdrawAll`, on by default).
+While it is ticked, `isWithdrawAll` makes any option that reads "withdraw all" - or starts with
+"withdraw all " - a wanted option. **"Withdraw-All but one" is excluded by name**: it also starts with
+"withdraw all ", so a prefix rule alone would have taken it. `leftClickMenuEntry()` claims the row and the
+click path runs it in place, so the right-click menu keeps the order the game built - nothing is reordered.
+
+### Measured
+
+`--swapper-test` (in `tools/selfcheck.sh`), on a menu built the way the client builds this one:
+
+```
+swapper-test withdrawAll row=6 option=Withdraw-All Coins top=Withdraw-All but one Coins
+swapper-test withdrawAllOff row=-1
+swapper-test plainLeftClickIndex=7
+```
+
+The "all but one" row is deliberately on top there, so a matcher that took the prefix would have failed.
+
+Live, headless SD, `walkdk2`, bank opened with `::bank`, swapper enabled:
+
+* A plain **left click** on the coins slot: `Click: left menu row=3 size=9` (row 3 = "Withdraw-All", the
+  "but one" row above it was left alone) and then
+  `Button: 762/73 child 0 op 6 opBase <col=ff981f>Coins` - op **6** is Withdraw-All.
+* **Control**: picking "Withdraw-1 Coins" from the right-click menu sent `Button: 762/73 child 0 op 1` -
+  same widget, op 1. So the left click really changed which quantity is requested.
+* The right-click popup still reads `Withdraw-1 / 5 / 10 / 50 / X / All / All but one / Examine / Cancel`,
+  top to bottom, exactly as before (`docs/screenshots/swapper_bank_menu_step351.png`), and the hover menu
+  is `swapper_bank_hover_step351.png`.
+
+### Not verified
+
+* Coins actually arriving: the test character's inventory was full, and the server answered "Not enough
+  space in your inventory." to **both** the op-6 and the op-1 request, so the withdrawal itself did not
+  happen in either case. The measured part is the op the client sent (6 instead of 1); the server's
+  handler for op 6 is untouched by this change.
+* The same rule will cover any other interface that spells an "all" option that way (the summoning
+  familiar's storage and the party-room chest both use "Withdraw-All"), but neither was opened here.
+* HD not run (JOGL segfaults under Xvfb); the menu and the click path are the same code in SD and HD.
+
+### State
+
+* Changed: `MenuEntrySwapperConfig.java` (`withdrawAll`), `MenuEntrySwapperPlugin.java` (`isWithdrawAll`,
+  the config read, the reset on shutdown, header note), `LiteUI.java` (`--swapper-test` covers the bank
+  menu, the "but one" exclusion, the checkbox off and the untouched top row), `docs/PLUGINS.md`,
+  `docs/SETTINGS.md` (regenerated), `docs/screenshots/` (two new), this section,
+  `docs/SCREENSHOT_INDEX.md` (regenerated).
+* Ran: `:shell:compileJava`, `:shell:stageAppImageRuntime`, `--swapper-test` from the staged runtime, two
+  live SD sessions. AppImage and the full selfcheck were run after the edit. Nothing committed.
+
+## Step 352: The server's debug dumps no longer reach the chat box (2026-12-07)
+
+Asked for: "For the end user, remove the debug info in the chat (example:
+`[SCENERY INTERACT]---------------`)."
+
+### Where it comes from
+
+Not from the client: 2009scape itself answers an account with the `debug`
+attribute by sending its packet dumps as ordinary game messages
+(`Server/src/main/core/net/packet/PacketProcessor.kt` - `player.debug(...)`, which
+is `packetDispatch.sendMessage` behind `getAttribute("debug")`). The attribute is
+set by `::debug` and saved with the account, so it stays on, and every scenery,
+NPC, item, walk or interface action then prints a block into the chat box:
+
+```
+[IF ACTION]--------------------------
+Iface: 762, Button: 73
+Slot: 0, ItemId: -1
+RCM Index: 0, Op: 168
+-------------------------------------
+```
+
+Headers in the server source: `[IF ACTION]`, `[SCENERY INTERACT]`, `[NPC
+INTERACT]`, `[ITEM INTERACT]`, `[SCENERY]`, `[NPC]`, `[ITEM]`, `[WALK ACTION]`,
+`[CONTINUE OPT]`. Some are one-liners (`[SCENERY INTERACT] NULL OPTION`) with no
+closing dashed line; the rest are blocks that end on a run of dashes.
+
+### What changed
+
+New `client/.../rt4/ServerDebugChat.java`, asked first thing from `Chat.add` (so
+neither the chat box nor the shell's Chat Filter ever sees the line):
+
+* A header whose bracket is one of those names is dropped. If text follows it, it
+  was a one-line dump and nothing else is touched; if only dashes follow, a block
+  is open.
+* Inside a block, a separator (nothing but dashes, 8 or more) closes it, a line
+  starting with one of the dump's labels (`ID:`, `Loc:`, `Dir:`, `Option:`,
+  `WrapperID:`, `SpawnLoc:`, `Iface:`, `Slot:`, `RCM Index:`, `ItemID:`,
+  `Player:`, `Object:`, `Type:`, `Action:`, `Opt:`, `Index:`, `NPC:`) is dropped,
+  and **any other line closes the block and is shown** - so a dump whose closing
+  line never arrives cannot swallow real chat, and a block is capped at 8 body
+  lines for the same reason.
+* A game message that merely starts with a bracket (`[Clan] hi`) is kept.
+* `client.java`'s login reset calls `ServerDebugChat.reset()`, so a new session
+  never starts with a half-open block.
+* `-D9lite.serverDebugChat=true` shows the dumps again for our own sessions.
+
+Nothing is filtered that is not one of these blocks: the "Your debug mode is
+toggled to true." reply, ordinary NPC text and every other game message still
+appear.
+
+### Measured
+
+`--server-debug-chat-test` (new, in `tools/selfcheck.sh`): a five-line `[IF
+ACTION]` block leaves the chat box empty, the message after it is kept, a
+one-line `[SCENERY INTERACT] NULL OPTION` takes only itself, a block whose
+closing line never arrives is ended by the next real line (which is shown), and
+`[Clan] hi` is kept.
+
+```
+server-debug-chat-test dropped=8 kept=4 top=[Clan] hi
+```
+
+Live, headless SD, `walkdk2` (an account whose `debug` attribute is already on),
+local server, bank opened with `::bank`, the same left click on the coins slot
+that printed a block in step 351:
+
+* Filter on (default): the chat reads "Welcome to 2009scape. / Your debug mode is
+  toggled to true. / Not enough space in your inventory." - **no block**
+  (`docs/screenshots/serverdebug_filtered_step352.png`).
+* Filter off (`-D9lite.serverDebugChat=true`), same account, same click: the
+  `[IF ACTION]` block is back (`serverdebug_shown_step352.png`), which shows the
+  server is still sending it and the client is what hides it.
+
+### Not verified
+
+* HD not run (JOGL segfaults under Xvfb); the chat path is identical in SD and HD.
+* Other servers' debug formats: the rule is the 2009scape one, read from its
+  source. A different server's dumps would need their headers added.
+
+### State
+
+* Changed: `client/.../rt4/ServerDebugChat.java` (new), `client/.../rt4/Chat.java`
+  (the filter runs first), `client/.../rt4/client.java` (reset on login),
+  `shell/.../LiteUI.java` (`--server-debug-chat-test`), `tools/selfcheck.sh`,
+  `docs/README_9LITE.md` (Chat section), `docs/screenshots/` (two new), this
+  section, `docs/SCREENSHOT_INDEX.md` (regenerated).
+* Ran: `:client:compileJava`, `:shell:compileJava`, `:shell:stageAppImageRuntime`,
+  the new flag from the staged runtime, two live SD sessions. Nothing committed.
+
+## Step 353: The camera wheel zoom no longer loses notches (2026-12-08)
+
+Reported: "the camera plugin has issues zooming in and out via scroll. It sometimes gets stuck, it
+should always move when a scroll is entered, but sometimes it takes 10 or more attempts to move once."
+
+### What was measured
+
+A `-D9lite.debugWheel=true` print at three points - the AWT event (`JavaMouseWheel.mouseWheelMoved`),
+the frame's read of the accumulated rotation (`client.loop`) and the frame the camera acts on it
+(`Camera.handleWheelZoom`) - in a headless SD session on the local server, 8 notches over the game view:
+
+```
+Wheel: event 1 pending=1        <- notch arrives
+Wheel: read 1 pending=1
+Wheel: event 1 pending=1        <- another one arrives before the draw used the first
+Wheel: read 1 pending=1
+Wheel: handle 1 ... target=1.5208749999999995
+```
+
+8 events, 8 reads, **7 handles**, and the target ended at 1.15^6 instead of 1.15^8: two notches never
+reached the zoom. `client.loop` **assigned** the frame's rotation (`MouseWheel.wheelRotation =
+mouseWheel.getRotation()`), and `getRotation()` clears the pending count, so a notch that arrived
+between one read and the draw that would have used it was overwritten by the next read. The update loop
+and the draw loop are decoupled and do not run at the same rate (the README says so), which is why this
+was intermittent and worse the faster the wheel was turned.
+
+The same overwrite dropped notches for interface scrolling, but that path was not reported and is
+covered by the same fix.
+
+### The fix
+
+* `MouseWheel.addRotation(int)` **adds** a read to the notches still pending (capped at
+  `MAX_PENDING = 12`), and `client.loop` calls it instead of assigning. The draw loop drains the count
+  every frame (`Camera.handleWheelZoom`), so nothing is applied twice.
+* `InterfaceList` clears the count where it actually scrolls - the component `onScroll` path and the
+  scrollbar - so a notch an interface spent cannot scroll again on a later pass now that the count
+  carries over between frames. Both places still set `wheelConsumed`, so the camera still leaves those
+  notches alone.
+
+### Measured after
+
+Same session, same input:
+
+* 8 notches down then 8 up: **16 events, 16 reads, 16 handles**, target walked 1.0 -> 3.06 -> back to
+  exactly 1.0.
+* A fast burst of 12 notches 40 ms apart: **12 events, 12 reads, 12 handles**, target clamped at the
+  3.5 maximum - no loss at speed either.
+* Wheel over the chat box: the notches are read and then consumed by the chat (no `handle` line, so the
+  camera did not zoom and the chat kept the notch).
+
+`--wheel-zoom-test` (new, in `tools/selfcheck.sh`) covers the logic without a game session: three
+separate reads of one notch each must reach the zoom (`step^3`), a notch marked consumed must not zoom,
+a notch with the pointer off the game view must not zoom, and 40 notches must cap at 12:
+
+```
+wheel-zoom-test threeNotches=1.5208749999999998 consumed=1.5208749999999998 outside=1.5208749999999998 pending=0 capped=12
+```
+
+### Not verified
+
+* HD: JOGL segfaults under Xvfb, so every measurement here is SD. The wheel path is the same code in SD
+  and HD; the frame-rate ratio that made this worse is different in HD, so the user should check HD.
+* The real mouse: `xdotool` sends one X button-4/5 event per click. A physical wheel sends the same
+  notches more quickly, which the burst test approximates but does not reproduce exactly.
+
+### State
+
+* Changed: `client/.../rt4/MouseWheel.java` (`addRotation`, `MAX_PENDING`), `client/.../rt4/client.java`
+  (the loop adds instead of assigning, `Wheel: read` under the debug switch), `client/.../rt4/InterfaceList.java`
+  (clear on scroll), `client/.../rt4/JavaMouseWheel.java` (`Wheel: event` under the debug switch),
+  `client/.../rt4/Camera.java` (`Wheel: handle` under the debug switch), `shell/.../LiteUI.java`
+  (`--wheel-zoom-test`), `tools/selfcheck.sh`, `docs/PLUGINS.md`, `docs/README_9LITE.md` (the debug
+  switch), this section.
+* Ran: `:client:compileJava`, `:shell:compileJava`, `:shell:stageAppImageRuntime`, the new flag, three
+  live SD sessions. Nothing committed.
+
+## Step 354: The door stays shut from the click, not from the kick (2026-12-08)
+
+Reported: "Door kicker still doesn't delay the door opening. You can send the server action, but the
+client shouldn't update until the kick animation is nearly complete."
+
+Step 338 held the door only **from the kick**, which starts a tick or two after the click, once the
+player has stopped walking at the door. Everything before that moment was drawn from the server's own
+change, so the door opened at the click and the kick landed on an open doorway - and the fallback that
+was supposed to put the door back could never work.
+
+### What was measured
+
+A live SD session on the local server, Lumbridge castle door at 3226,3223, player standing at
+3226,3224, with `-D9lite.debugLoc=true`:
+
+```
+DoorKicker: kicked the door at 66,64, kick 52 cycles, opening it in 39 (cycle 7231)
+Loc: holding 0,66,63 for 39
+Loc: hold dropped for 66,63 with 0 cycles left
+Loc: queued level 0 x 66 y 63 layer 0 id 36846 shape 0 angle 2 -> id -1 ...     (west half)
+Loc: queued level 0 x 67 y 63 layer 0 id -1 shape 0 angle 0 -> id 36848 ...     (east half)
+Loc: applying new id -1 at 66,63 level 0 layer 0 hd false
+Loc: applying new id 36848 at 67,63 level 0 layer 0 hd false
+```
+
+Two separate faults, both visible in that run:
+
+1. **The restore path could not draw anything.** `shutDoor` put the closed door back with
+   `ChangeLocRequest.push`, but the hold was set in the same call and `ChangeLocRequest.loop` skips
+   any tile the hold covers - so the restore request sat in the queue, was never applied, and the
+   door stayed open for the whole kick whenever its change had arrived before the kick.
+2. **Only the clicked tile was held.** A double door changes two tiles in one tick; the second half
+   (`67,63`) applied immediately, so half the door still opened at the click.
+
+### The fix
+
+* The hold now starts **at the click**, inside `onMenuOptionClicked` and therefore before the click
+  packet leaves the client: the server's change can only ever arrive into an active hold and waits in
+  the queue. `CLICK_HOLD_CYCLES = 120` (2.4 s, four ticks) covers the walk-up; `WAIT_TICKS` (6 ticks)
+  still drops a click that never reaches a door, and the hold's own deadline releases the tile, so a
+  door can never be left stuck shut.
+* `LocChangeDelay` grew `setCycles(...)`, which the kick uses to shorten that click hold to its own
+  release point, and `holds(...)` now covers the tile **and its eight neighbours**, so both halves of
+  a double door wait together and both apply together.
+* The restore fallback in `shutDoor` applies the closed loc to the scene directly
+  (`SceneGraph.addLocModel`) instead of pushing it through the queue the hold is skipping, so a change
+  that did get through before the hold (the click's deadline ran out first) is still put back for the
+  kick.
+* `Loc: applying ...` now prints the client cycle it applied on, which is what makes the release point
+  measurable.
+
+### Measured after
+
+Same door, same session, screenshots taken every ~120 ms after the menu click:
+
+```
+Loc: holding 0,66,63 for 120                                  <- the click, before the packet
+DoorKicker: kicked the door at 66,64, kick 52 cycles, opening it in 39 (cycle 7111)
+Loc: holding 0,66,63 for 39                                   <- the kick's release point
+Loc: queued level 0 x 66 y 63 ... -> id -1                    <- server's change, held
+Loc: queued level 0 x 67 y 63 ... -> id 36848                 <- its other half, held
+Loc: hold dropped for 66,63 with 0 cycles left
+Loc: applying new id -1 at 66,63 level 0 layer 0 hd false at cycle 7150
+Loc: applying new id 36848 at 67,63 level 0 layer 0 hd false at cycle 7150
+```
+
+7150 - 7111 = 39 cycles = 780 ms, and 75% of the kick's 52. Both halves changed on the same cycle,
+after the kick, not at the click.
+
+`--doorkicker-test` changed with the behaviour: a click must now hold its own tile and a neighbour and
+must not hold a tile two away, and the kick must shorten the hold to its release point.
+
+```
+doorkicker-test click held=true neighbour=true far=false
+doorkicker-test kick held=true releaseCycles=12 seq=423
+doorkicker-test door opened after=12
+```
+
+### Not verified
+
+* A screenshot of the door itself: the burst of frames (`/tmp` copies, not kept) shows the kick and the
+  player, but the camera follows the player and the door was not isolated in a crop, so the timing
+  above is from the scene change rather than from pixels.
+* HD, as always: JOGL segfaults under Xvfb.
+* An autowalk door, where the player is pushed through the opening: the door is now drawn shut from
+  the click until the kick's release point instead of opening as the player arrives. That is the
+  requested behaviour, but it has not been watched in game.
+
+### State
+
+* Changed: `client/.../rt4/LocChangeDelay.java` (`setCycles`, neighbour-aware `holds`, docs),
+  `client/.../rt4/ChangeLocRequest.java` (cycle in the `Loc:` line),
+  `shell/.../plugins/doorkicker/DoorKickerPlugin.java` (hold at the click, `setCycles`, direct
+  restore, header note), `shell/.../LiteUI.java` (`--doorkicker-test`), `docs/PLUGINS.md`, this
+  section. Nothing committed.
+
+## Step 355: the item stats panel blinked again - the layout stamp is skipped, not just a cycle behind (2026-12-08)
+
+Reported: "Hovering on items causes that flicker again, which I thought you fixed previously."
+
+Step 269 fixed one cause of this panel blinking (its gate ran mid-layout, so it compared against the
+stamp from the previous cycle) by allowing a stamp **one** cycle old. That allowance was too small.
+
+### What was measured
+
+New `-D9lite.debugHover=true` in `ItemStatsPlugin` prints only the frames where the panel appears or
+disappears, with the reason it was left out. SD, local server, backpack slot 1 held:
+
+```
+Hover: item stats on at cycle 5632
+Hover: item stats off (backpack age 2) at cycle 5647
+Hover: item stats on at cycle 5648
+Hover: item stats off (backpack age 2) at cycle 5668
+Hover: item stats on at cycle 5669
+...
+```
+
+13 transitions in about a second and a half, every one of them `age 2`: the interface pass redraws a
+cached raster, so it is **skipped on some cycles**, and the backpack's `rectangleLoop` stamp is then
+two cycles old while the backpack is plainly on screen. The gate `age <= 1` read that as "not drawn"
+and hid the panel for that frame.
+
+### The fix
+
+`InventoryBounds.laidOutThisFrame` now allows a stamp up to `MAX_STALE_CYCLES = 30` (600 ms) old, and
+decides "on screen" from something that does not depend on the stamp at all: the component must have
+been laid out at least once (`liteDrawValid`) and must not be hidden (`InterfaceList.isHidden`, which
+is the closed tab). Both the item stats panel and the inventory tags use it, so both stop blinking.
+
+The reasons are still logged, so the closed-tab path can be checked: with the prayer or equipment tab
+open, hovering where the backpack was produces no panel and no transitions.
+
+### Measured after
+
+Same slot, held, 8 screenshots ~90 ms apart:
+
+```
+Hover: item stats on at cycle 8683        <- one transition, no "off" after it
+mean luma of the panel region: 55.39 55.39 55.39 55.39 55.39 55.39 55.39 55.39   (spread 0.00)
+```
+
+Before the same measurement was 13 transitions (two of them `off (backpack age 2)`) with the panel
+missing from the frames in between. With the backpack closed (prayer tab open) the panel stays off:
+0 transitions over 6 frames, luma constant at 71.0.
+
+### Not verified
+
+* Inventory tags' half of the same gate: no tagged item was set up, so it is code-only here (as in
+  step 269).
+* HD: JOGL segfaults under Xvfb.
+
+### State
+
+* Changed: `client/.../rt4/InventoryBounds.java` (`laidOutThisFrame` age allowance + hidden/layout
+  checks, docs, `MAX_STALE_CYCLES`), `shell/.../plugins/itemstats/ItemStatsPlugin.java`
+  (`paintHover` split out with a reason per early return, `-D9lite.debugHover` transitions log),
+  `docs/README_9LITE.md` (the flag), this section. Nothing committed.
+
+## Step 356: the side panel opens on the tab you last had open (2026-12-08)
+
+Requested: "Make 9Lite remember the last tab open, and persist between relaunches."
+
+The tab strip is client-side in this tree (`InterfaceList.selectTab`; the server opens every tab into
+its own slot at login and never answers a tab click), and the client always started on the inventory
+(`showDefaultTab` opened tab 3, which is what `InterfaceManager.currentTabIndex` uses server-side).
+
+### What changed
+
+* `InterfaceList.preferredTab` plus `setPreferredTab(int)`: the index the next frame opens on, or -1
+  for the inventory. `showDefaultTab` now tries that tab first and falls back to the inventory when the
+  index is not a real pane (`TAB_PANES[7]` is -1) or the server did not open that tab into a slot.
+  The index is the position in `TAB_PANES`, the server's own tab order, so it means the same thing in
+  the fixed (548) and resizable (746) frames - the slot numbers differ between them.
+* `LiteHooks.tabSelected(int)`: a new hook, called by `InterfaceList.selectTab` after a click actually
+  switched the tab, so the shell hears about it without the core knowing about config.
+* `Rt4EventBridge` takes the shell's `ConfigManager` and stores the index as
+  `runelite/clientTab` (the same group `ClientUI` keeps `clientSidebarClosed` and `clientMaximized`
+  in). `install()` reads it back into `InterfaceList.setPreferredTab` before the first frame lays out.
+* `LiteUI` passes the `ConfigManager` to the bridge.
+
+### Measured
+
+Live SD session on the local server, scratch data dir:
+
+1. Logged in (inventory open, as before), clicked the Prayer tab. `9lite-config.json` then read
+   `"runelite": { "clientTab": "5" }`, and the screenshot shows the prayer icons with "Prayer List"
+   as the hovered tab.
+2. Killed the client, relaunched it from the same data dir, logged in: the Prayer tab was already
+   open, with no click - the screenshot shows the prayer pane straight after login.
+3. Edited the file to `"clientTab": "7"` (summoning, which 2009scape does not open) and relaunched:
+   the inventory opened, so an unavailable saved tab falls back instead of leaving an empty panel.
+
+### Not verified
+
+* HD (JOGL segfaults under Xvfb). The tab code is the same in both renderers.
+* The resizable frame (746) specifically: the same index is resolved through `tabSlotForPane`, which
+  was written for both frames, but only the fixed frame was watched here.
+
+### State
+
+* Changed: `client/.../rt4/InterfaceList.java` (`preferredTab`, `setPreferredTab`, `showTabForIndex`,
+  `selectTab` notifying the shell), `client/.../rt4/LiteHooks.java` (`tabSelected`, static dispatcher),
+  `shell/.../rt4/Rt4EventBridge.java` (config plumbing, save on select, read in `install`),
+  `shell/.../LiteUI.java` (pass the `ConfigManager`), `docs/README_9LITE.md`, this section.
+  Nothing committed.
+
+## Step 357: Make All covers every production skill, cooking included (2026-12-08)
+
+### What was wrong
+
+The **Make All** checkbox (on out of the box) promoted a production menu's "all" row with a
+literal test: `option.startsWith("Make All")`. That is smithing's wording only. Cooking's row
+reads **"Cook All"** - and smelting, fletching, firemaking and the rest use their own verbs - so
+the tick did nothing there and a left click still ran one item.
+
+### Where the wording comes from
+
+The labels are built by the game itself, not by the interface: cache script **1111** (the
+`1111_lookup_table.cs2` dump in `2009scape-master/dumps/scripts/`) switches on the menu's mode
+(`globalint_754`) and returns the verb. The cases are:
+
+| mode | label | mode | label |
+| --- | --- | --- | --- |
+| 0, 9 | Make All | 10 | Teleport All |
+| 2 | Cook All | 11 | Select All |
+| 3 | Roast All | 13 | Take All |
+| 4 | Offer All | 14 | Return All |
+| 5 | Sell All | 15 | Heat All |
+| 6 | Bake All | 16 | Add All |
+| 7 | Cut All | 8 | **Deposit All** |
+
+Script 2047 then writes that string onto the quantity interface's buttons (widgets 905/14 to
+905/24), so the option text a plugin sees is always "<verb> All", sometimes with the item name
+after it ("Make All Swords", "Cook All Shrimps").
+
+### The fix
+
+* `MenuEntrySwapperPlugin.isMakeAll` became `isProductionAll`: the option is split at the first
+  " all", the verb before it must be in `PRODUCTION_ALL_VERBS` (`make`, `cook`, `roast`, `offer`,
+  `sell`, `bake`, `cut`, `teleport`, `select`, `take`, `return`, `heat`, `add`), and the tail is
+  allowed to be empty or to start with a space. The quantities - "Cook 1", "Cook 5", "Cook X" -
+  and the bank's "<verb> All but one" are left alone.
+* **Deposit All (case 8) is deliberately absent.** A bank row with that text already has its own
+  **Deposit-All** checkbox; claiming it here made that checkbox do nothing and turned the
+  `--swapper-test` deposit checks red, so it is matched by the checkbox only.
+* The plugin header and the config description now say production menus generally.
+
+### How it was measured
+
+`--swapper-test` grew a cooking menu (`Cancel`, `Cook All Shrimps`, `Cook X Shrimps`, `Cook 5
+Shrimps`, `Cook 1 Shrimp`) and a verb matrix that lists the whole label table rather than three
+samples: 15 rows must be read as an "all" (every verb in script 1111, bare and with an item name
+after it) and 14 must not (the quantities, `all` on its own, `smelt 10 bronze`, the bank's
+`withdraw all`, the deposit box's `deposit all`, and every `... all but one`). The whole run
+passes, and the new lines are:
+
+```
+swapper-test cookAll row=1 option=Cook All Shrimps
+swapper-test verbs promoted=15/15 rejected=14/14
+```
+
+The smithing, deposit and withdraw lines are unchanged (`makeAll row=1 option=Make All Swords`,
+`makeAllOff row=-1`, `withdrawAll row=6`, `withdrawAllOff row=-1`).
+
+Live, SD, local test world, at the Lumbridge castle kitchen range (cooking range, `::tele 3211
+3214 0`, 10 raw shrimps):
+
+1. Hovering the shrimps on the "How many would you like to cook?" interface built
+   `Menu: 245,398 [Cancel ] [Cook All ] [Cook X ] [Cook 5 ] [Cook 1 ]`, and the plugin logged
+   `Swapper: row 1 Cook All action=41 skipped=false` - the row is claimed by the new matcher.
+   The same menu logged raw in the same session reads `[Cook 1 ] [Cook X ] [Cook 5 ] [Cook All
+   ]`, so the "Cook All" on top is the plugin's sort and not the game's own order.
+2. A left click on the shrimps ran `Cook All`: `Click: mouse 245,398 button 1 menuOpen false
+   menuSize 5 last action=41 arg1=-1 arg2=20119555 op=Cook All`, then `Click: left menu row=-1
+   size=5`. (Cooking rows carry action 41, so `MiniMenu.isInterfaceOption` is false for them and
+   they take the swap path rather than the `leftClickMenuEntry` hook; both paths end at the same
+   row.)
+
+### The next verb tried: fletching (a negative control)
+
+Knife on logs opened "What would you like to make?" at Lumbridge. With 5 logs in the bag the
+product rows offered no "all" at all - hovering the arrow shaft logged
+`Menu: 58,396 [Cancel ] [Make X ] [Make 10 ] [Make 5 ] [Make 1 ]` - and the plugin logged no
+`Swapper:` line, so the menu is left exactly as the game built it. Fletching only shows an "all"
+button once the quantity reaches it, which is why this is not a failure of the matcher: there was
+nothing to promote.
+
+### Does the promoted click actually cook?
+
+The click log says the client sends the game's own row - `Click: mouse 245,398 button 1 menuOpen false
+menuSize 5 last action=41 arg1=-1 arg2=20119555 op=Cook All` - but the bag did not change: six raw
+shrimps before the click, six after, with no cooked or burnt shrimp in any slot.
+
+To rule the swap out, the **game's own** row was used as a control. Right-clicking the shrimps in
+the same interface and picking "Cook 1" logged
+
+```
+Click: mouse 228,464 button 1 menuOpen true menuSize 5 last action=41 arg1=-1 arg2=20119555 op=Cook All
+Click: component 20119558 slot -1 -> proto 132
+```
+
+`20119558` is `307 << 16 | 6`, the Cook-1 button of the same interface (the item sits in `307/2`
+and the four buttons in `307/3` to `307/6`, so "Cook All" took `307/3` and "Cook 1" takes `307/6`),
+and the client sent it as protocol 132, exactly as it sends the promoted click. The bag stayed at
+six raw shrimps. Both quantities therefore behave the same in this test world, so nothing happening
+is not something the sort changed: the client sends the right button either way. What was **not**
+shown is the world turning a shrimp into a cooked one - the character stands next to the castle
+range, the interface opens, both buttons go out as proto 132, and neither converts anything. That
+stays unverified, and it is the world's answer, not the swapper's row choice.
+
+**Followed up in step 358, and the -1 slot was not the reason.** The left click never sent the
+packet at all, and once it did, the server answered: "You need to have completed the Cook's
+Assistant quest in order to use that range." The castle range is quest-locked for this test
+character; on a fire the same click cooked the whole stack of five shrimps (one cooked, four
+burnt), so the row is promoted, run, and the game acts on it.
+
+### The settings panel
+
+The Plugins panel (sidebar, then search "menu entry") lists **Menu Entry Swapper** with its three
+checkboxes ticked - Deposit-All, Make All, Withdraw All - and hovering **Make All** shows the new
+description, so the wording reached the UI, not just the source: "Left-click an item in a
+production menu (smithing, smelting, cooking, fletching and the rest that offer it) to make, cook
+or cut all of it, instead of one."
+
+### The furnace, and why smelting has nothing to promote
+
+A hover scan at the Al Kharid furnace (3276,3186; the object answers `Smelt <col=00ffff>Furnace`)
+opened "What would you like to smelt?" with nine bars, and hovering the bronze bar logged
+
+```
+Menu: 38,396 [Cancel ] [Smelt X <col=ff9040>Bronze ] [Smelt 10 <col=ff9040>Bronze ] [Smelt 5 <col=ff9040>Bronze ] [Smelt 1 <col=ff9040>Bronze ]
+```
+
+There is no "all" row in that menu at all - with 5 copper and 5 tin the game offers X/10/5/1 and
+nothing else - and the plugin logged no `Swapper:` line, so the menu is untouched and "Smelt 10"
+is not mistaken for an "all" option. Smelting therefore exercises the negative side (a production
+menu with no "all") rather than a new verb.
+
+### Not verified
+
+* The other verbs in the table ("Roast All", "Offer All", the shops' "Sell All", "Heat All",
+  "Take All", "Return All", "Add All") are covered by the self check's verb matrix only, never
+  watched live; only smithing (Make), cooking (Cook), fletching (no "all" row) and smelting (no
+  "all" row) were seen in a client.
+* "Offer All" was looked for at the Lumbridge church altar and is not reachable there: using bones
+  on it answered "Unhandled use with interaction ... Nothing interesting happens", so the test
+  world has no bone altar to open that menu on.
+* The shops' "Sell All" was not tried; a shop row's wording has not been seen.
+* HD (JOGL segfaults under Xvfb). The menu is built by the same client code in both renderers.
+
+### State
+
+* Changed: `shell/.../menuentryswapper/MenuEntrySwapperPlugin.java` (`isProductionAll`, verb set,
+  header), `shell/.../menuentryswapper/MenuEntrySwapperConfig.java` (description),
+  `shell/.../LiteUI.java` (cooking check and verb matrix in `swapperTest`), `docs/PLUGINS.md`,
+  this section. Nothing committed.
+
+## Step 358: A promoted quantity row is run by the left click, not just moved (2026-12-08)
+
+### What was still wrong
+
+Step 357 promoted the right row in a cooking menu, but a plain left click on it still opened the
+right-click menu. The client only runs a menu row itself when its swapper hook
+(`LiteHooks.leftClickMenuEntry`) names one; `MenuEntrySwapperPlugin.leftClickMenuEntry` accepted
+only rows that `MiniMenu.isInterfaceOption` recognises - 1003 and the item actions, which is what a
+deposit box or a shop puts on an item. The quantity menus are built from interface **buttons**
+(action 41), so the hook declined, and `MiniMenu.leftClickOpensMenu` then took its one-button rule
+(`mouseButtons == 1 && size > 2`) and opened the menu. Smithing's "Make All Swords" rows are 1003
+and were already run; cooking's are 41 and were not.
+
+### The fix
+
+* `MenuEntrySwapperPlugin.clickableRow(int)` is now the test: an interface option **or** an
+  interface button (action 41). `leftClickMenuEntry` uses it, so a promoted "Cook All" is run from
+  the click path the same way "Deposit-All" is.
+* Nothing else changed: the row is still sorted to the top, and a right click still shows the
+  game's own menu.
+
+### How it was measured
+
+The self check builds a cooking menu out of action-41 rows and asserts both halves:
+
+```
+swapper-test cookButton row=4 option=Cook All opensMenu=false
+```
+
+(before the fix the hook answered -1 and `opensMenu` was true for that menu)
+
+Live, SD, local test world, on the Lumbridge castle range:
+
+```
+Swapper: row 1 Cook All action=41 skipped=false
+Click: mouse 245,398 button 1 menuOpen false menuSize 5 last action=41 arg1=-1 arg2=20119555 op=Cook All
+Click: left menu row=4 size=5 mouseButtons=1
+Click: component 20119555 slot -1 -> proto 132
+```
+
+`row=4` is the hook claiming the row (step 357's build answered `row=-1` here), and the last line is
+the interface button click leaving for the server - component `307/3`, the "Cook All" button. The
+interface closed instead of opening the menu.
+
+The world then refused for its own reason, which also explains the "nothing happens" of step 357:
+
+```
+Child: 3
+Slot: 65535
+------------------------
+You need to have completed the Cook's Assistant quest in order to use that range.
+```
+
+So the packet arrives, the server routes it to child 3 of the interface (the button that was
+clicked), and the slot -1 travels as 65535 without upsetting anything. **The castle range is
+quest-locked for this test character** (Cook's Assistant), which is why nothing cooked there.
+
+### Cooking on a fire: the whole stack goes
+
+The same click on a fire the character may use does cook. Lit one at the Lumbridge fountain with
+tinderbox and logs (`You attempt to light the logs. The fire catches and the logs begin to burn.`),
+used five raw shrimps on it, and left-clicked the item in the "How many would you like to cook?"
+interface:
+
+```
+Swapper: row 1 Cook All action=41 skipped=false
+Click: mouse 245,398 button 1 menuOpen false menuSize 5 last action=41 arg1=-1 arg2=20119555 op=Cook All
+Click: left menu row=4 size=5 mouseButtons=1
+Click: component 20119555 slot -1 -> proto 132
+```
+
+and the world answered five times - `You accidentally burn some shrimps.` / `You manage to cook
+some shrimps.` / burn / burn / burn - so all five shrimps were processed by one click: one cooked,
+four burnt at cooking level 1. The bag afterwards held one cooked shrimp (orange), four burnt
+(dark) and the tinderbox. That is the whole point of the checkbox: one left click, the whole stack.
+
+The fire test also fixed the aiming problem that made earlier attempts look like failures. `::item`
+fills the bag over several ticks, so items move while a script is aiming at them and a click that
+lands on the old slot quietly becomes "Walk here". `-D9lite.debugInv=true` prints the inventory
+geometry - `drawOrigin 563,213`, `slot0 ... Rectangle[x=563,y=213,width=32,height=32]`, pitch
+42 x 36, so slot `n` sits at canvas `563 + 42 * (n % 4), 213 + 36 * (n / 4)` and screen
+`+242, +149` - which is how the right slot was hit every time after that.
+
+### Checked again afterwards: Deposit-All
+
+`clickableRow` only *adds* action-41 rows, so the interface-option path (1003) should be
+untouched. It was checked live anyway, at the Lumbridge castle deposit box: with 10 logs in the
+bag, one left click on a log row went straight to `Deposit Bank deposit box`'s deposit - the menu
+was not opened - and the bank view then listed exactly those 10 logs. The inventory panel itself
+could not be re-read afterwards (the side-panel tab would not switch away from the Friends List
+while the box was open), so "the bag was empty" is inferred from the box's contents, not seen.
+
+### State
+
+* Changed: `shell/.../menuentryswapper/MenuEntrySwapperPlugin.java` (`clickableRow`, header),
+  `shell/.../LiteUI.java` (`cookButton` check in `swapperTest`), this section and the correcting
+  note in step 357. Nothing committed.
+
+## Step 359: smithing's anvil - item on object, and why the test could not finish (2026-12-08)
+
+The 1003 path still has no end-to-end measurement, so the anvil was picked as its test. It turned
+out to need a different interaction from anything measured so far, and the run ended without the
+interface opening, for world reasons rather than client ones.
+
+### The anvil has no options at all
+
+`2009scape-master/dumps/498/498_object_dump.txt` lists every anvil as
+`Anvil - [null, null, null, null, null]`, and the live menu agrees: `[Cancel ] [Examine Anvil]
+[Walk here ]`. Smithing is not started from an object option. The server starts it from an
+**item on object** event instead -
+`Server/src/main/content/global/handlers/item/withobject/SmithingPlugin.java` is a
+`UseWithHandler` for bars and the hammer, registered on scenery `2782, 2783, 4306, 6150, 22725,
+26817, 26822, 37622, 42027`; only `42027` also gets an `option:smith` handler. Using a bar finds
+the bar, using the hammer makes the plugin search the bag for any bar, and both end in
+`new SmithingBuilder(item).build(player)`.
+
+### The client does send that interaction
+
+The first suspicion was that 9Lite cannot do item-on-scenery at all, because the row never
+appeared at the west Varrock anvil. That was wrong: hovering with the hammer in hand *does* build
+`Use <col=ff9040>Hammer<col=ffffff> -> <col=00ffff>Anvil`, and the click dispatches
+`OBJ_LOC_ACTION = 14`, which is handled at `MiniMenu.java:913` and sends proto 134 with
+`selectedObjId`, the tile and the component - the same packet the real client sends. The missing
+row at the west anvil was the server's own Varrock smithing bot: `Zavaren24` stands on the anvil
+tile, and a player under the cursor takes the menu rows, so the only rows offered were
+`[Use Hammer -> Zavaren24]`. (`Server/src/main/content/global/bots/VarrockSmither.kt` is that
+bot.)
+
+Live evidence from this session, at the south-east anvil next to Aubury's shop:
+
+```
+Menu: 38,116 [Cancel ] [Use <col=ff9040>Hammer<col=ffffff> -> <col=00ffff>Anvil]
+Click: mouse 38,116 button 1 menuOpen false menuSize 2 last action=14 arg1=64 arg2=68 op=Use <col=ff9040>Hammer<col=ffffff> -> <col=00ffff>Anvil
+```
+
+and the chat answered `I can't reach that.` twice. That is a pathing answer from the world - the
+character was outside a wall from the anvil - not a client failure, and no code needed changing.
+
+### Where it stopped
+
+The end-to-end "Make All" at an anvil was still unmeasured. West Varrock's anvils are occupied by
+the bot, and the south-east one is indoors: teleports around `3248-3254 / 3397-3402` never landed
+on a tile adjacent to it (the anvil left the hover scan each time) and the outside attempt was
+answered with "I can't reach that.".
+
+**Resolved in step 360**: `::object 2783` spawns an anvil on the player's own tile, and using a
+bronze bar on it opened the smithing interface. One left click then made five daggers from five
+bars.
+
+Other server facts worth keeping for the next such test: smelting on a furnace really is an
+object option (`Smelt <col=00ffff>Furnace`), so the two skills load differently, and the furnace
+menu offers no `all` row (`Smelt X / 10 / 5 / 1`), which is why the swapper leaves it alone.
+
+### State
+
+* Changed: this section only. No client or shell source changed, so the AppImage and
+  `tools/selfcheck.sh` from step 358 still describe the tree. Nothing committed.
+
+## Step 360: Make All's smithing half, proved in game on a spawned anvil (2026-12-08)
+
+Step 359 ended without the smithing interface because no reachable anvil could be found: the
+Varrock ones are bot-occupied or indoors. The way around it is the server's own spawn command -
+`::object <id> [type] [rotation]` (`Server/src/main/.../command/sets/SpawnCommandSet.kt`) puts any
+scenery on the player's tile - so a free anvil is one command away:
+
+```
+::empty
+::item 2347 1      (hammer)
+::item 2349 5      (bronze bars)
+::tele 3222 3218 0
+::object 2783      (an anvil on that tile)
+::tele 3223 3218 0 (step off it)
+```
+
+The anvil then answers the menu `[Cancel ] [Examine <col=00ffff>Anvil] [Walk here ]` like the real
+ones, and using a bar on it opens **Bronze Smithing**. That also confirms, live, what step 359 read
+out of `SmithingPlugin`: an anvil has no menu option of its own and smithing starts from item on
+object.
+
+### The interface-option path, end to end
+
+The smithing interface's items are interface options, not action-41 rows - the menu under the
+dagger read
+
+```
+Menu: 28,76 [Cancel ] [Examine Bronze dagger] [Make All Daggers ] [Make X Daggers ]
+             [Make 5 Daggers ] [Make 1 Dagger ]
+Swapper: row 2 Make All Daggers action=9 skipped=true
+Click: mouse 28,76 button 1 menuOpen false menuSize 6 last action=9 arg1=-1 arg2=19660824 op=Make 1 Dagger
+Click: left menu row=2 size=6 mouseButtons=1
+Click:   [5] Make 1 Dagger action=9
+Click:   [4] Make 5 Daggers action=9
+Click:   [3] Make X Daggers action=9
+Click:   [2] Make All Daggers action=9
+```
+
+`skipped=true` is the plugin saying "not moved in the array, the click hook handles it", and the
+hook did: the left click ran row 2, `Make All Daggers`, though the game's own left-click row is the
+last one (`Make 1 Dagger`). The world answered five times -
+
+```
+You hammer the bronze and make a bronze dagger.   (x5)
+```
+
+- and the bag went from hammer plus five bars to hammer plus **five bronze daggers**, no bars, in
+about twenty seconds. So one click made the whole batch, which is the point of the checkbox on the
+interface-option path as well as on the action-41 one proven in step 358.
+
+A useful side measurement: the same click on the **sword** row was refused by the level gate -
+`You need a Smithing level of 4 to make a Bronze sword.` - which shows the right component reached
+the world even when nothing is produced. A dagger needs level 1, which is why it could be made on
+this character.
+
+### Why the earlier "Use Hammer -> Anvil" click failed
+
+Nothing was wrong with the client: from outside the wall the world answered `I can't reach that.`
+(`OBJ_LOC_ACTION = 14`, proto 134, from `MiniMenu.java:913`). Standing on a spawned anvil, the same
+click opens the interface first time.
+
+### State
+
+* Changed: this section, a pointer in step 359, and the Menu Entry Swapper row in `PLUGINS.md`.
+  No client or shell source changed, so the AppImage and `tools/selfcheck.sh` from step 358 still
+  describe the tree. Nothing committed.
+
+## Step 361: the debug lines that are not blocks - item-on-object no longer talks into the chat (2026-12-08)
+
+### What was wrong
+
+Step 352 stopped the server's packet dumps (`[IF ACTION]` and friends) from reaching the chat box,
+but the filter only knew bracketed blocks. Every interaction that uses an item prints a second,
+unbracketed family, and those lines still appeared. In the smithing run of step 360 the chat box
+read, twice:
+
+```
+Handler=SmithingPlugin, used item=Item id=2349, name=Bronze bar, amount=1, used with=Scenery 2783
+```
+
+They come from `Server/.../core/game/interaction/UseWithHandler.java` (`Handler=...`,
+`Handler=none, used item=...`, `used with=...`, and the three-line `Unhandled use with
+interaction:` / `Used:` / `With:`) and `InteractPlugin.java` (`Received interaction request <opt>`,
+`Option handler being used=<Class>`, `Using item handler <Class>`) - all through `Player.debug`,
+which is `sendMessage` behind the account's `debug` attribute. There is no header and no closing
+dash, so the block rule had nothing to match.
+
+### What changed
+
+`client/.../rt4/ServerDebugChat.java` gained a second rule beside the block one:
+
+* A set of prefixes that are dropped on their own line: `handler=`, `used with=`, `received
+  interaction request `, `option handler being used=`, `using item handler `, `option is: `,
+  `unhandled option: `, `take option used`, `hit: `, `using wrist appearance id `,
+  `inventory slot `.
+* The one family that spans lines - `Unhandled use with interaction:` - opens a two-line window that
+  drops `Used: ` and `With:`, and any other line closes the window and is shown, so it cannot
+  swallow real chat either.
+* Deliberately **not** filtered: `You have ...`, which one debug call site uses
+  (`RangingGuildPlugin`) because that wording is ordinary game chat. A test message
+  `You have 3 targets left.` is kept, on purpose.
+
+The class comment and the Chat section of `docs/README_9LITE.md` now describe both families.
+
+### Measured
+
+`--server-debug-chat-test`, run from the staged AppImage runtime:
+
+```
+server-debug-chat-test dropped=16 kept=6 top=[Clan] hi
+```
+
+with new cases for `Handler=...`, `used with=...`, `Received interaction request ...`, `Option
+handler being used=...`, `Using item handler ...`, the three-line `Unhandled use with
+interaction:` family (all dropped, then a real line kept), and the `You have 3 targets left.`
+control (kept).
+
+Live, headless SD, local world, `walkdk2` (whose `debug` attribute is on), an anvil spawned with
+`::object 2783` and a bronze bar used on it:
+
+* Filter at its default: the chat box reads `A crop circle is active near Northern Ardougne. /
+  Welcome to 2009scape. / Your debug mode is toggled to true. / Mutscateer47: Hey Darnic45!!!!` -
+  **no `Handler=` line**, while the smithing interface opens normally
+  (`docs/screenshots/serverdebug_filtered_step361.png`).
+* Same client, one restart later, with `-D9lite.serverDebugChat=true`: the same action prints
+  `Handler=SmithingPlugin, used item=Item id=2349, name=Bronze bar, amount=1, used`
+  (`serverdebug_shown_step361.png`). So the server is still sending it and the client is what hides
+  it - the same before/after shape step 352 used.
+* Nothing real was lost in the filtered run: the level gate's own message
+  `You need a Smithing level of 4 to make a Bronze sword.` reached the chat box unchanged.
+
+### Not verified
+
+* HD not run (JOGL segfaults under Xvfb); `Chat.add` is the same in both renderers.
+* The filter is the 2009scape wording. A different server's debug lines would need their prefixes
+  added; the block half has the same caveat (step 352).
+
+### State
+
+* Changed: `client/.../rt4/ServerDebugChat.java` (the plain-line rules and the class comment),
+  `shell/.../LiteUI.java` (`serverDebugChatTest` new cases and the kept-message assertion),
+  `docs/README_9LITE.md` (Chat), `docs/screenshots/` (two new), `docs/SCREENSHOT_INDEX.md`
+  (regenerated), this section.
+* Ran: `:client:compileJava`, `:shell:compileJava`, `:shell:stageAppImageRuntime`,
+  `--server-debug-chat-test` (16 dropped, 6 kept), two live SD sessions,
+  `./tools/build-appimage.sh ../9Lite-1.0.0-x86_64.AppImage` (`==> built ../9Lite-1.0.0-x86_64.AppImage
+  (60M)`), then `./tools/selfcheck.sh`: the first run failed on one line - `FAIL
+  docs/SCREENSHOT_INDEX.md current`, which the copied screenshots had made stale - and after
+  `python3 tools/gen_screenshot_index.py` the rerun reported 23 passes and `selfcheck: all checks
+  passed` with exit 0. Nothing committed.
+
+## Step 362: the rest of the server's debug vocabulary - and what is deliberately kept (2026-12-08)
+
+Step 361 taught the filter the interaction handlers' lines. Reading every `debug(...)` call in
+2009scape's source afterwards showed the same channel carries the rest of the server's debug
+vocabulary, so this step covers it - and settles what must *not* be filtered.
+
+### What else the debug channel prints
+
+From `grep -oE '\.debug\(\s*"[^"]{0,60}'` over `Server/src/main`, besides the block dumps and the
+interaction lines of steps 352 and 361:
+
+* Bracketed one-liners with text after the bracket: `[MIME_DEBUG] success count 3`,
+  `[AntiMacro] Fired 1.`, `[AntiMacro] Attempted to spawn random, but spawnLoc was null`,
+  `[HolidayRandom] ...`, `[CropGrowth] Scheduled first growth cycle ...`. The block rule only drops
+  a bracket it knows the name of, so these were shown. `mime_debug`, `antimacro`, `holidayrandom`
+  and `cropgrowth` are in `HEADS` now, which drops the line and nothing else.
+* Bare lines with no header: `Activated <plugin>`, `Adjusting attack style`, `Animation id: 3`,
+  `Graphic id: 3`, `Interface id: 662`, `Child: 14`, `child id: 14`, `Applied frozen immunity for
+  40 ticks.`, `Debug: Penalty time left: 3 seconds.`, `error: object not found in region cache.`,
+  `Error! Type is null.`, `Glove charges: 6`, `Handled in branch 1`, `House location: ...`,
+  `Offset: 1,2`, `lever: 1 2`, `Varbit: 123`, `WrapperID: 456`, `ID: 5`, `INVALID BEACON STATE`,
+  `Invalid component id [id=99, max=...`, `Missing door config for 1234`,
+  `Penguin spawned at:...`, `Unknown bank menu opcode`, `Unknown deposit box menu opcode`,
+  `Unknown inventory menu opcode`, `syntax error: ...` (the raw debug ones),
+  `Trying to handle ball`, `Unhandled emote for button id - 25`, `Botscript Running? ...`,
+  `Interaction Running? ...`, `Delayed? ...`, `PM Pulse Running? ...`. All are in `PLAIN` now.
+* A dump whose closing line is `====...` instead of `---...`: `PacketProcessor`'s scenery dump uses
+  the equals form, and `isSeparator` only knew dashes, so such a block never closed and its body
+  lines were shown as chat. The separator rule now accepts either character, as long as the whole
+  line is that one character.
+
+### What is deliberately kept
+
+* **`You have ...`** - one debug call site (`RangingGuildPlugin`) prints `You have 3 targets left.`,
+  but that wording is ordinary chat, so the prefix is not filtered; the test asserts it survives.
+* **Command feedback.** Typing `::` commands answered two live lines this session -
+  `-->syntax error: id (optional) type rotation or rotation` and `-->Item ID 55555 out of range.` -
+  and they are *kept*. `-->` is not a debug marker: it is what `Commands.kt` and `CommandSet.kt`
+  put in front of a reply to the person who typed the command, so filtering it would leave an admin
+  with no answer at all. No debug call in the server uses it, which is what makes the two channels
+  distinguishable in the first place. (The bare `syntax error: ` prefix is still filtered, because
+  the command sets also print that form through `debug`, with no arrow - a debug account sees it,
+  a normal player never gets either.)
+
+### Measured
+
+`--server-debug-chat-test`:
+
+```
+server-debug-chat-test dropped=21 kept=7 top=[Clan] hi
+```
+
+New cases: `[MIME_DEBUG] success count 3`, `[AntiMacro] Fired 1.`, `syntax error: ...`,
+`Activated SomePlugin` and `Varbit: 123, value 4` are all dropped; `You get some logs.` and
+`[Clan] hi` after them are kept, and the `You have 3 targets left.` control still survives.
+
+Live, headless SD, local world, `walkdk2` (debug attribute on), four commands typed after login
+(`::object`, `::item 55555 1`, `::object 2783 99 99`, `::item 2347 1`):
+the chat box reads `A crop circle is active near the Grand Exchange. / Welcome to 2009scape. / Your
+debug mode is toggled to true. / -->syntax error: id (optional) type rotation or rotation /
+-->Item ID 55555 out of range.` - the command feedback survives, and the `[SCENERY]`/`[ITEM]`
+blocks those commands would otherwise print are gone
+(`docs/screenshots/serverdebug_commands_step362.png`).
+
+### Not verified
+
+* The individual new prefixes were exercised by the test, not seen live: `[MIME_DEBUG]`,
+  `[AntiMacro]`, `Missing door config`, `Activated` and the rest need a random event, a broken
+  door or a plugin load to fire, none of which could be forced in this session. The shapes are read
+  from the server source and matched by the test, and the live run shows the filter leaves real
+  chat and command feedback alone.
+* HD not run (JOGL segfaults under Xvfb); `Chat.add` is the same in both renderers.
+
+### State
+
+* Changed: `client/.../rt4/ServerDebugChat.java` (HEADS, PLAIN, `isSeparator`), `shell/.../LiteUI.java`
+  (five new test cases and the kept-message assertions), `docs/README_9LITE.md` (Chat),
+  `docs/screenshots/serverdebug_commands_step362.png` (new), `docs/SCREENSHOT_INDEX.md`
+  (regenerated), this section.
+* Ran: `:client:compileJava`, `:shell:compileJava`, `:shell:stageAppImageRuntime`,
+  `--server-debug-chat-test` (21 dropped, 7 kept), one live SD session,
+  `./tools/build-appimage.sh ../9Lite-1.0.0-x86_64.AppImage` (`==> built ../9Lite-1.0.0-x86_64.AppImage
+  (60M)`), then `./tools/selfcheck.sh`: 23 passes, `selfcheck: all checks passed`, exit 0 on the
+  first run this time. Nothing committed.
+
+## Step 363: the quest journal question, settled from the source (2026-12-08)
+
+`QUESTIONS.md` #4 has been open since step 203: the quest journal stays red even when the server
+says a quest is complete, while the 9Lite Quest List panel shows the right state. The open half was
+"is the client failing to recolour, or does 2009scape never send the state?". It is the second, and
+the evidence is all static - no new live run was needed, since the runtime half was measured in
+step 204 already.
+
+### What the server does
+
+`grep -rn '\b274\b' Server/src/main` finds only a hairstyle constant (`F_PONYTAIL_SPIKED = 274` in
+`HairDresserInterface.kt`), a hair-id comment and a defensive weapon config id - nothing touches
+interface 274. `QuestRepository.syncronizeTab` (the handler behind the quest tab's `TOPLEVEL`
+button 40) does exactly two things: `setVarp(player, 101, points)` and, per quest,
+`setVarp`/`setVarbit` from `quest.getConfig(...)`, then `quest.updateVarps(player)`. No text, no
+colour, no interface packet in between.
+
+### What the cache and its scripts do
+
+* `2009scape-master/dumps/498/498_interface_dump.txt` lists interface 274 as plain child texts -
+  `[10: Quest Points: 0]`, `[13: Free Quests]`, then one child per quest (`[14: Black Knights'
+  Fortress]`, `[15: Cook's Assistant]`, ...). Static strings, one per row.
+* None of the 5,378 decompiled scripts in `2009scape-master/dumps/scripts/` references widget 274
+  (`grep -rn 274` over the folder, filtered for widget pointers, returns nothing). The one script
+  that writes a quest panel is `2166_quest_points.cs2`, and it writes **widget (190,2)** -
+  `setWidgetText(new WidgetPointer(190,2), "Quest Points: " + ...)` - while this cache's interface
+  190 is an unrelated shape quiz (`[6: Which shape is blue?]`). So that script belongs to another
+  build and colours nothing here.
+
+### What that means
+
+The journal's red list is the cache's static text, and the client has no recolour logic to run -
+there is nothing for the `onVarpTransmit` path to fire on, because no component of 274 has a hook
+and no script sets a colour. The accurate quest state in this tree is the **Quest List** panel,
+which is generated from the server's quest configs. So `QUESTIONS.md` #4 is closed as "not a client
+fault", with the runtime observation of step 204 explained rather than left dangling.
+
+### Next, if the journal should show state
+
+That would be an addition in RuneLite's shape: its `questlist` plugin rewrites the journal rows'
+text with colour tags and a state marker. The pieces are already here - `QuestData` carries each
+quest's varp, varbit and its three stage values, and the journal's child texts are the same quest
+names - so a plugin can map row text to a `QuestData` entry, read the varp, and re-set the row's
+text. Not started; it is a feature, not a repair.
+
+### State
+
+* Changed: `docs/QUESTIONS.md` (item 4 closed with the evidence) and this section. No client or
+  shell source changed, so the step-362 AppImage and its passing `tools/selfcheck.sh` still describe
+  the tree. Nothing committed.
+
+## Step 364: the quest journal shows quest state - coloured from the varps (2026-12-08)
+
+Step 363 settled that the game's quest journal is a list of static texts that nothing recolours:
+the server sends only varps when it syncs the tab, no cs2 script in this cache touches widget 274,
+and every quest is drawn in the same red however far along it is. The accurate state was only in
+9Lite's own Quest List panel. This step colours the journal itself, which is what RuneLite's
+`questlist` plugin does to the OSRS journal - so the game's own tab now agrees with the panel.
+
+### What was added
+
+* `shell/.../plugins/questlist/QuestJournal.java` (new): on every pass it walks interface 274's
+  loaded components, strips any colour tag it wrote earlier, matches the bare row text against
+  `QuestData.QUESTS` by name, reads that quest's varp (or varbit) out of `rt4.VarpDomain`, and
+  rewrites the row as `<col=00c000>Name</col>` when the quest is complete or
+  `<col=ffc000>Name</col>` when it has been started. A quest that is not started is left exactly as
+  the game draws it, and an unknown row (a heading, "Quest Points: ...", a quest the server does not
+  track) is left alone. The colours are the panel's own (`00C000` / `FFC000`).
+* `QuestListPlugin` runs that on a 1 s timer while the plugin is on, because the client rebuilds
+  the interface every time the tab is opened and the tags would be thrown away with it; `shutDown`
+  stops the timer.
+* `QuestListConfig` gained **Colour the quest journal** (`journalColours`, default on), which is
+  listed in `docs/SETTINGS.md` (regenerated: 255 settings in 42 groups).
+
+### Measured
+
+`--quest-journal-test` (new, and now in `tools/selfcheck.sh`): the pure half, with no interface
+open - `byName("The Knight's Sword")` finds the quest, `textFor(quest, COMPLETE)` is
+`<col=00c000>The Knight's Sword</col>`, a not-started quest returns null (so its row is not
+touched), `plain()` strips the tag back to the bare name, and the varp's own three values
+(`0`, `1`, `7` for that quest) map to NOT_STARTED, IN_PROGRESS and COMPLETE:
+
+```
+quest-journal-test quest=The Knight's Sword varp=122 complete="<col=00c000>The Knight's Sword</col>"
+```
+
+Live, headless SD, local world, `walkdk2`, after `::allquest` so the states are unambiguous, the
+quest tab clicked (side-panel tab at x 855, which the client logs as `Tab: Quest List -> 548/85`):
+the journal now draws **Learning the Ropes, Black Knights' Fortress, Cook's Assistant, Demon
+Slayer, Doric's Quest, Dragon Slayer, Ernest the Chicken, Goblin Diplomacy, Imp Catcher, The
+Knight's Sword, Pirate's Treasure, Prince Ali Rescue and The Restless Ghost in green**, with
+`Quest Points: 129` and the `Free Quests` heading in the amber the game gives them
+(`docs/screenshots/questjournal_complete_step365.png` is that panel). **Correction (step 365):** the
+sentence that first stood here - "before this step the same rows were all the journal's red" - was
+wrong. The game draws those rows itself and they were green because the account was complete; step
+365 measured it and removes this step's code as redundant.
+
+### Not verified
+
+* The **amber** (in progress) colour was not seen in game: the only account used here had just been
+  given every quest by `::allquest`, and the server's stage setter only moves forward
+  (`QuestRepository.setStage` refuses a lower stage), so a started-but-unfinished row could not be
+  produced on it. The mapping is covered by the test.
+* Whether the tag survives the client's own interface redraw for more than the second between
+  passes: the screenshot was taken 4 s after the tab was opened with the timer running, and the
+  colours were still there, which is what the re-apply is for.
+* HD not run (JOGL segfaults under Xvfb); interface text is the same path in both renderers.
+
+### State
+
+* Changed: `shell/.../plugins/questlist/QuestJournal.java` (new),
+  `shell/.../plugins/questlist/QuestListPlugin.java` (the timer), `QuestListConfig.java` (the new
+  option), `shell/.../LiteUI.java` (`--quest-journal-test`), `tools/selfcheck.sh`,
+  `docs/SETTINGS.md` (regenerated), `docs/PLUGINS.md` (the Quest List row), two new screenshots,
+  `docs/SCREENSHOT_INDEX.md` (regenerated), this section.
+* Ran: build, `--quest-journal-test`, one live SD session with `::allquest`, then the AppImage
+  rebuild and the full `tools/selfcheck.sh` - recorded in the next paragraph.
+
+### Self check
+
+`--quest-journal-test` passes, and the full `tools/selfcheck.sh` run after the AppImage rebuild was
+**24 PASS, exit 0** (`selfcheck: all checks passed`); the AppImage is 62,585,336 bytes.
+
+One thing the check caught: the first version of the timer was a `javax.swing.Timer`, and
+`--plugin-test` - which starts every enabled-by-default plugin in a bare JVM and then expects to
+exit - hung on it (the shell's own run has a window, so only the test noticed). The timer is a
+daemon `java.util.Timer` now, and both `--plugin-test` and `--quest-journal-test` exit 0 again. It
+also re-taught an ordering rule: `docs/SCREENSHOT_INDEX.md` is generated from the docs that
+reference the screenshots, so it has to be regenerated *after* the last `PROGRESS.md` edit, not
+before it.
+
+## Step 365: step 364 retracted - the quest journal already colours itself (2026-12-08)
+
+Step 364 was re-checked before being built on, and it does not hold up. The journal's rows are not
+permanently red static text: the game draws a quest that has not been started in red and a started
+or finished one in green, on its own, within the same second. All three observations come from one
+headless SD session on the local world (`walkdk2`, 129 quest points) with 9Lite's own journal option
+set to `false` in `9lite-config.json`, so none of the colour can be 9Lite's writing:
+
+* after `::allquest` every row is green - `docs/screenshots/questjournal_complete_step365.png`;
+* `::setqueststage 14 0` turns "Black Knights' Fortress" red at once -
+  `questjournal_notstarted_step365.png`. 9Lite's code only ever wrote green and amber, so a red row
+  can only come from the game;
+* `::setqueststage 14 10` turns it green again - `questjournal_inprogress_step365.png`.
+
+What the game does not distinguish is started from finished: an in-progress quest looks exactly like
+a completed one, which is the gap RuneLite's red/yellow/green fills. **Correction (step 367): that
+sentence is wrong.** Measured on the same rows a session later, an in-progress quest is drawn
+(255,255,0) yellow, a completed one green and an unstarted one red: the game already uses RuneLite's
+three colours. The retraction below still stands for the right reason - there was nothing to add -
+but the motive was miscounted, and step 367 records the colours properly. 9Lite could not fill it safely.
+The game replaces those row texts itself whenever the state changes, so a tag written from the shell
+lasts only until the next sync, and writing plain text back for a reset quest would replace the
+game's own red with the interface default. Duplicating a mechanism the game owns is not worth that
+race, so the code is gone.
+
+### What changed
+
+* `shell/.../plugins/questlist/QuestJournal.java` deleted, along with the `journalColours` option,
+  the plugin's timer, `--quest-journal-test` and its `tools/selfcheck.sh` entry, and the two step 364
+  screenshots. `docs/SETTINGS.md` regenerated: 254 settings in 42 groups (was 255).
+* `QuestListPlugin` is a thin owner of its panel again. It keeps a public `shutDown()` because
+  `LitePluginManager` (another package) wires that method up, and the inherited `Plugin.shutDown`
+  is protected - without the override the shell does not compile.
+* `docs/QUESTIONS.md` #4 corrected; the step 364 paragraph above carries a correction marker;
+  `docs/PLUGINS.md` and `README.md` drop the journal claim.
+
+### What this cost and what it bought
+
+The retracted step was built, run and screenshotted, so the cost was a session; the buy is that the
+journal's own behaviour is now known instead of assumed. Two things follow for the quest helper:
+the detailed per-stage prose does exist, written by 2009scape's `Quest.drawJournal` into interface
+**275** when a quest is opened (Cook's Assistant's includes which ingredients are already handed in),
+so a helper's step text has a real source - but it arrives on opening, not as state the shell can
+read at will. And the journal's own two-colour scheme means the panel, not the journal, is where a
+third state is worth showing.
+
+### State
+
+* Reverted: step 364's code and option. Kept: the three evidence screenshots, this section, the
+  corrections in `QUESTIONS.md` and at step 364.
+* Ran: build (Gradle exit 0), `tools/gen_settings.py`, the AppImage rebuild and `tools/selfcheck.sh`;
+  numbers recorded next.
+
+### Self check
+
+`tools/selfcheck.sh`: **23 PASS, exit 0** (`selfcheck: all checks passed`) - one fewer than step 364's
+24 because `--quest-journal-test` is gone with the code it tested. The AppImage was rebuilt after the
+revert and is 62,597,624 bytes; the shell compiles with the plugin back to its thin form
+(`Plugin.shutDown` is protected, so the public override has to stay for `LitePluginManager`'s method
+reference). `docs/SETTINGS.md` has 254 settings, `docs/SCREENSHOT_INDEX.md` is current.
+
+Note for the next session: `PROGRESS.md` is one of the files the screenshot index is generated from,
+so the index has to be regenerated after the last edit to it, and this file must not name a
+screenshot that is not on disk (the check caught exactly that when step 364's two images were
+deleted).
+
+## Step 366: the quest helper's first slice - the game's own journal prose in the sidebar (2026-12-08)
+
+Step 365 found where quest step text actually lives: 2009scape's `Quest.drawJournal` writes a
+quest's journal prose into interface **275** when its sheet is opened, and a line is struck through
+(`<str>`) once it is done. This step reads that sheet while it is open, keeps the lines that are not
+struck out, and shows them in the Quest List panel - so the next things to do stay visible after the
+sheet is closed, which is the helper's step-guidance half with the game itself as the source.
+
+### What was added
+
+* `shell/.../plugins/questlist/QuestSheet.java` (new): reads `rt4.InterfaceList.components[275]`,
+  takes the title from child 2 ("ifquestname") and prose from child 12 onwards (children 4-11 are the
+  fixed `qj1..qj8` labels), drops anything containing `<str>` (the game has crossed it out), strips
+  the server's colour tags and `<br>`s, and filters the cache's own placeholders (`qj7` and friends)
+  and blank children. The un-struck lines are remembered per quest name and the last sheet read is
+  kept for the panel. Nothing is written to the interface - the sheet stays the game's (step 365).
+* `QuestListPanel` gained a journal block under its header: "Journal: <quest>" and up to four of the
+  remembered lines in the panel's muted colour. It is hidden until a sheet has been opened in the
+  session, because the server only sends this prose on opening.
+* The block wraps prose with its own word wrapper (`wrap`, 30 columns): Swing's HTML wrapping broke
+  words in the middle of a line ("birthday an / to help") when the label was narrower than the style
+  width it was given, which looked like a bug in the text rather than in the layout.
+* `--quest-sheet-test` (in `tools/selfcheck.sh`): the pure half - title stripping, `<str>` detection,
+  tag/`<br>` stripping, the placeholder filter.
+
+### Measured
+
+`--quest-sheet-test`: `title="Cook's Assistant" line="I need to find a bucket of milk."`.
+
+Live, headless SD, local world, `walkdk2` with Cook's Assistant set to stage 10
+(`::setqueststage 15 10`), the journal tab opened and the Cook's Assistant row clicked: the game's
+sheet drew its prose, and the Quest List panel then read out
+
+```
+Journal: Cook's Assistant
+It's the Duke of Lumbridge's
+birthday and I have to help
+his Cook make him a birthday
+cake. To do this I need to
+bring him the following
+ingredients:
+I need to find a bucket of
+milk. There's a cattle field
+east
+```
+
+with the list's own rows still under it (`docs/screenshots/quest_list_journal_step366.png` is the
+sidebar crop, `quest_list_journal_session_step366.png` the whole window). That is the server's own
+text, not written by 9Lite. The first block seen in the session (`PROGRESS` step's earlier attempt)
+also confirmed the tag stripping works on the live strings.
+
+### Limitations, recorded rather than hidden
+
+* **Only on opening.** The prose is not state the shell can poll, so a quest whose sheet has never
+  been opened shows nothing, and the block is one quest's text - the last sheet opened - not a line
+  per row. That is why it is one block under the header rather than per-row: most quests (128 of
+  149) are not in `QuestData` at all, so a per-row block would only ever work for the tracked 21.
+* Lines are shown verbatim, including the situation paragraphs, so the block can be longer than a
+  single instruction. Choosing the actionable line from prose needs a rule the text does not have.
+* One session, one quest (Cook's Assistant). Other quests' sheets use the same `line()` helper, so
+  they should parse the same way, but only Cook's was read live. HD not run (JOGL segfaults under
+  Xvfb).
+
+### State
+
+* Added: `QuestSheet.java`, the panel's journal block and `wrap`, `--quest-sheet-test`, two
+  screenshots. Changed: `QuestListPanel.java`, `LiteUI.java`, `tools/selfcheck.sh`, `PLUGINS.md`,
+  `README.md`, this section.
+* Ran: build, `--quest-sheet-test`, `--plugin-test` (still exits cleanly with the plugin starting),
+  one live SD session, the AppImage rebuild and `tools/selfcheck.sh`.
+
+### Self check
+
+`tools/selfcheck.sh`: **24 PASS, exit 0** (`selfcheck: all checks passed`), with `--quest-sheet-test`
+among them and `--plugin-test` still exiting cleanly while the plugin starts (it reads interface 275
+on a timer, which does not keep a window-less JVM alive - the lesson from step 364). The AppImage was
+rebuilt after the change and is 62,577,144 bytes. `docs/SCREENSHOT_INDEX.md` regenerated after the
+last docs edit, as the check requires.
+
+## Step 367: per-quest steps on the quest rows, and the journal's real colours (2026-12-08)
+
+Step 366 put the open journal sheet's lines in a block under the panel's header. That helped only the
+quest whose sheet was open last, which on this server is usually one of the 128 that have no row of
+their own. This step puts each quest's remembered lines under *its own row* instead, and keeps the
+header block only for sheets whose quest this table does not list.
+
+### What changed
+
+* `QuestListPanel`: a quest row now carries up to two of its remembered journal lines (wrapped, muted,
+  prefixed `- `) plus a `- N more` line when the sheet had more, for every row that is not complete.
+  A finished quest gets none. The header block now appears only when the last sheet read is not one of
+  the tracked quests, so nothing is shown twice.
+* The header gained one hint line while no sheet has been read in the session - "Open a quest's
+  journal sheet and its steps appear here." - because otherwise a bare list looks like the feature is
+  missing rather than waiting for its input.
+* `QuestSheet`: reading now starts at child 4 instead of 12. Quests begin their prose at different
+  children (the server clears 0..310 before drawing, so nothing stale can survive), and starting at 12
+  cut Black Knights' Fortress's opening sentence in half. `remember(title, lines)` was split out of
+  `remember()` so the cache itself is testable.
+* `--quest-sheet-test` now also checks the cache: a remembered sheet is returned for its own name, an
+  unread quest returns nothing, and the last-read sheet is kept.
+
+### Measured
+
+`--quest-sheet-test`: `title="Cook's Assistant" line="I need to find a bucket of milk." cached=1`.
+
+Live, headless SD, local world, `walkdk2`, `::setqueststage 14 10`, the journal tab opened and the
+"Black Knights' Fortress" row clicked. The panel then showed, under that quest's own row:
+
+```
+Black Knights' Fortress
+In progress, 3 quest points
+- Sir Amik Varze has asked
+  me to investigate the Black
+- Knights' Fortress which is
+  located on Ice Mountain.
+- 2 more
+```
+
+(`docs/screenshots/quest_list_steps_step367.png`, whole window `quest_list_steps_session_step367.png`.)
+The first attempt started reading at child 12 and produced a fragment ("Knights' Fortress which is
+located on Ice Mountain.") as the first bullet, which is what led to the child-4 change.
+
+**The journal's colours, measured this time instead of eyeballed.** Sampling the journal list's text
+pixels in the same session: "Black Knights' Fortress" and "Cook's Assistant" (both in progress) are
+(255,255,0) yellow, completed rows are green and unstarted rows red. So the game already draws
+RuneLite's exact three-state scheme. Step 365's claim that started and finished look alike was a
+mis-read of an earlier screenshot; it is corrected in place above, and `QUESTIONS.md` #4 carries the
+measurement. The retraction in step 365 stands - there was nothing for 9Lite to add - but the reason
+was "the game already does it", not "the game cannot tell them apart".
+
+### Limitations
+
+* Still only for sheets opened this session, and only for the tracked 21 by row; the other 128 stay in
+  the header block, one at a time.
+* The lines are the server's own, so a sentence the server splits across two children shows as two
+  bullets, and the situation paragraph is included before the instructions.
+* One quest (Black Knights' Fortress) and one earlier one (Cook's Assistant) were read live; the other
+  tracked quests use the same `line()` helper but were not opened. HD not run (JOGL segfaults).
+
+### State
+
+* Changed: `QuestListPanel.java` (rows, header hint, block scope), `QuestSheet.java` (child 4,
+  `remember(title, lines)`), `LiteUI.java` (test), two screenshots, `PROGRESS.md` step 365 correction,
+  `QUESTIONS.md` #4, `PLUGINS.md`, this section.
+* Ran: build, `--quest-sheet-test`, one live SD session, then the AppImage rebuild and
+  `tools/selfcheck.sh`.
+
+### Self check
+
+`tools/selfcheck.sh`: **24 PASS, exit 0** (`selfcheck: all checks passed`), `--quest-sheet-test`
+included with its new cache assertions. AppImage rebuilt after the change: 62,581,240 bytes.
+`docs/SCREENSHOT_INDEX.md` regenerated after the last docs edit.
+
+## Step 368: the opened quest's start marked on the minimap (2026-12-08)
+
+The quest rows say what to do; this step gives them somewhere to point. Each quest's starting point is
+now a tile in the client, taken from the 2009scape server's own spawn data, and opening that quest's
+journal sheet drops a red marker there on the minimap. The panel's header then reads how far away it
+is and which way.
+
+### What was added
+
+* `shell/.../plugins/questlist/QuestPlaces.java` (new): a 20-entry table of quest -> starting tile,
+  built from `Server/data/configs/npc_configs.json` (the NPC's name) and `npc_spawns.json` (its
+  first spawn): the Cook at 3209,3215, Sir Amik Varze at 2962,3337 plane 2, Gypsy Aris at
+  3203,3424, and so on. Plus the pure maths the panel uses: `distance` (larger axis, the way the game
+  walks), `bearing` (eight compass words from `atan2`), and `whereText` ("2 tiles south-west",
+  "here, 2 floors above").
+* `QuestListPlugin` now implements `MinimapPainter` (the shell's own post-minimap pass, via
+  `OverlayLayer`), and draws a 7 px red square with a black outline through
+  `MinimapProjection.project` when the marked place is on the player's plane and inside the loaded
+  scene.
+* The panel marks the quest whose sheet was read last (option **Mark the opened quest on the
+  minimap**, `markOpenedQuest`, default on) and shows it under the header: "Marked: Cook's Assistant
+  - 2 tiles south-west". The per-quest line changed from a link to a plain statement ("Marked: the
+  Cook, Lumbridge Castle kitchen").
+
+### The interaction that did not work, and why the feature is driven by the sheet
+
+The first design was a clickable "Map:" line. It never fired, and finding out why took three builds:
+
+1. The panel rebuilt its list and journal block every 2 s, so the press and release of a click landed
+   on different label instances and Swing saw no click. Fixed properly: the blocks are now rebuilt
+   only when a signature of their content changes, and the header text is updated in place.
+2. Even then the labels received nothing. `-D9lite.debugQuestList=true` showed the click arriving at
+   the panel itself, with `getDeepestComponentAt` returning a *different* label than the one painted
+   under the pointer (a row label at 6,4 when the pointer was over the journal block). The sidebar is
+   drawn inside the game window and its child geometry does not agree with what is on screen, so
+   per-label hit testing cannot be trusted here.
+3. So activation moved to the event the shell does see reliably: a sheet being read. Opening a quest's
+   journal marks it. That is one click in the game (the journal row, which works) rather than a click
+   in the sidebar, and it needs no new plumbing.
+
+The change-driven rebuild from (1) is kept: it is why the panel no longer throws its rows away twice a
+second.
+
+### Measured
+
+`--quest-place-test` (new, in `tools/selfcheck.sh`): the table's own data, all eight compass words,
+"here"/"10 tiles east"/"2 floors above", and the mark toggle:
+`places=20 knights=2962,3337,2 floors="here, 2 floors above"`.
+
+Live, headless SD, local world, `walkdk2`, `::tele 3211 3216 0` (two tiles from the Cook), the quest
+tab's Cook's Assistant row clicked. The panel read **"Marked: Cook's Assistant - 2 tiles south-west"**
+(3209,3215 from 3211,3216: dx -2, dy -1) and the minimap drew the red marker next to the player's own
+dot - `docs/screenshots/quest_list_marked_step368.png` (panel), `quest_list_marked_minimap_step368.png`
+(minimap), `quest_list_marked_session_step368.png` (whole window).
+
+### Limitations
+
+* Starting points only: a mid-quest objective is usually elsewhere, and the journal prose does not
+  name a tile.
+* The marker only appears when the place is on the player's plane and inside the loaded scene, which
+  is what a red dot on a 2009 minimap can honestly show; when it cannot be drawn, the panel's line
+  still gives the distance and the floor.
+* The table covers 20 of the 149 quests (the tracked ones plus Cook's Assistant); the Tourist Trap has
+  no spawn for Irena in the server's data. The coordinates are the server's spawns, not hand-checked
+  one by one in game - the Cook's was.
+* One live check, one quest, one position. HD not run (JOGL segfaults under Xvfb).
+
+### State
+
+* Added: `QuestPlaces.java`, the minimap painter, the `markOpenedQuest` option, `--quest-place-test`,
+  three screenshots. Changed: `QuestListPlugin.java`, `QuestListPanel.java` (change-driven rebuild,
+  marked line), `QuestListConfig.java`, `LitePluginManager.java` (passes the overlay layer),
+  `LiteUI.java`, `tools/selfcheck.sh`, `docs/SETTINGS.md` (regenerated), `PLUGINS.md`, this section.
+* Ran: build, `--quest-place-test`, `--quest-sheet-test`, `--plugin-test`, one live SD session, then
+  the AppImage rebuild and `tools/selfcheck.sh`.
+
+### Self check
+
+`tools/selfcheck.sh`: **25 PASS, exit 0** (`selfcheck: all checks passed`), with `--quest-place-test`
+added to `--quest-sheet-test` and `--plugin-test` (the plugin now takes an `OverlayLayer` and registers
+a minimap painter; a window-less JVM still exits). AppImage rebuilt: 62,609,912 bytes.
+`docs/SETTINGS.md` regenerated with the new option (255 settings in 42 groups) and
+`docs/SCREENSHOT_INDEX.md` after the last docs edit.
+
+## Step 369: how much of a quest the journal says is done (2026-12-08)
+
+The panel already lists the journal's open lines. This step also counts the ones the game has drawn a
+line through, so a quest shows "7 of 8 lines crossed out" instead of only its remaining steps.
+
+### What was added
+
+* `QuestSheet` counts prose lines while it reads a sheet: `counts(List<String>)` returns {done, total},
+  treating a line as done when it contains `<str>`, and skipping blanks and unfilled `qjN` labels. The
+  count scans the whole sheet, unlike the 4-line cap on remembered to-do lines (`MAX_LINES`).
+  `openCounts()`, `doneCount(name)` and `stepCount(name)` expose it; `remember(title, lines, done,
+  total)` stores it.
+* `QuestListPanel.progressText(name)` renders it, shown under a tracked quest's row (while it is not
+  complete) and under the journal block's heading. Both feed the change signatures, so the row is
+  rebuilt only when the count actually changes.
+
+### Why the wording is "lines crossed out", not "steps done"
+
+The first version said "0 of 11 to-dos done". Reading `CooksAssistant.kt` showed why that misleads:
+the server writes one *step* as one to three `<br>`-wrapped children (the milk instruction alone is
+three lines at stage 10), and it crosses out exactly one line per handed-in ingredient. So the
+denominator is journal lines, not steps, and the label now says so.
+
+### Measured
+
+`--quest-sheet-test` (extended): a made-up sheet of 7 children - two struck, one `qj3`, one blank -
+counts **2 of 5**, and the panel line reads `"2 of 5 lines crossed out"`. Printed by the test:
+`quest-sheet-test counts=2/5 line="2 of 5 lines crossed out"`.
+
+Live, headless SD, local world, `walkdk2`:
+* `::setqueststage 15 60` (Cook's Assistant started, nothing handed in), quest tab, Cook row, panel:
+  the block read **"0 of 11 lines crossed out"** over the open milk/flour/egg instructions, which is
+  the 3 situation lines + 3 + 2 + 3 instruction lines `CooksAssistant.drawJournal` writes at that
+  stage. (Screenshot not kept: it shows the older "to-dos" wording.)
+* `::allquest`, then the same clicks: **"7 of 8 lines crossed out"** above `QUEST COMPLETE!` -
+  `docs/screenshots/quest_lines_count_step369.png`, whole window
+  `quest_lines_session_step369.png`. That matches the source's completed stage exactly: four struck
+  situation lines, three struck reward lines, and the unstruck "QUEST COMPLETE!" line.
+
+### Limitations
+
+* A sheet's prose is only in the client while the sheet is open, so the count appears after a quest's
+  journal has been read once this session; it is remembered per quest after that.
+* Tracked quests show the count under their row only while they are in progress; completed rows keep
+  the state line alone. Untracked quests (the journal block) show it in the block heading.
+* The count is the journal's own marking. It says nothing about steps the journal leaves out (talking
+  to the Cook again, for instance), and it cannot be computed for a quest whose sheet was never read.
+* One live world and one quest; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **25 PASS, exit 0** (`selfcheck: all checks passed`),
+with the extended `--quest-sheet-test` printing `counts=2/5 line="2 of 5 lines crossed out"`.
+AppImage rebuilt: 62,605,816 bytes. `docs/SETTINGS.md` regenerated (no new option, 255 settings in
+42 groups) and `docs/SCREENSHOT_INDEX.md` after the last docs edit.
+
+## Step 370: the journal block shows what is crossed out too (2026-12-08)
+
+Step 369 counted the crossed-out lines; this step prints them. A quest whose sheet has done steps now
+shows the open ones in grey and the finished ones under a **Crossed out:** heading, greyed and struck
+through - the same page the game draws, kept in the sidebar after the sheet closes.
+
+### What was added
+
+* `QuestSheet` keeps the struck lines as well as the open ones: `openDoneLines()` collects the prose
+  children that carry `<str>` (2009scape's `Quest.line` writes a done step as `---text/--`, which
+  `drawJournal` turns into `BLACK + "<str>" + text + BLUE`), capped at `MAX_DONE = 6`; `doneLines(name)`
+  and `lastDoneLines()` expose them, and the new `remember(title, lines, doneLines, done, total)`
+  stores them. The 2- and 4-argument `remember` overloads still work for the tests.
+* `QuestListPanel` gained `wrapStruck(text, columns)` (`<html><s>` around the same word-wrapped body)
+  and an `addDoneLine` that prints each one in the panel's dim grey (0x707070). The block shows the
+  heading, the lines, and "- N more" when the sheet had more struck lines than the cap keeps. The
+  block's change signature now includes the struck lines, so it is rebuilt only when they change.
+* `wrap` was split into `wrap`/`wrapStruck` over a shared `wrapInner` so the escaping and the 30-column
+  breaking are written once.
+
+### Measured
+
+`--quest-sheet-test` (extended): two struck lines are remembered and read back
+(`crossed=2`), and `wrapStruck("I have given him an egg.", 30)` returns exactly
+`<html><s>I have given him an egg.</s></html>`. Printed:
+`quest-sheet-test counts=2/5 line="2 of 5 lines crossed out" crossed=2`.
+
+Live, headless SD, local world, `walkdk2`, `::allquest`, then the quest tab, the Cook's Assistant row
+and the Quest List panel: the block read **"Journal: Cook's Assistant / 7 of 8 lines crossed out /
+QUEST COMPLETE! / Crossed out:"**, then six grey lines each struck through on every wrapped row, then
+**"- 1 more"** (7 struck lines against the 6-line cap). A 200% crop confirms the strike is drawn over
+each wrapped segment, not just the first - `docs/screenshots/quest_crossed_out_step370.png` (block),
+`quest_crossed_out_zoom_step370.png` (200% crop), `quest_crossed_out_session_step370.png` (window).
+
+### Limitations
+
+* The block is the home for untracked quests; a tracked quest still shows only its state line, the
+  count and two open steps under its row, so its crossed-out lines are only visible through the block
+  when its sheet is the last one opened. Adding them to rows would double their height.
+* At most 6 struck lines are kept per quest, with a "- N more" line for the rest.
+* The prose only exists while a sheet is open, so a quest's block appears after its journal has been
+  read once this session.
+* One live world, one quest, one completed state; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **25 PASS, exit 0** (`selfcheck: all checks passed`) with
+the extended `--quest-sheet-test`. AppImage rebuilt: 62,614,008 bytes. `docs/SETTINGS.md` has no new
+option this step; `docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 371: a filter box above the quest list (2026-12-08)
+
+Twenty-one rows is more than the sidebar can show at once, so the panel now has a search field at its
+top. Typing narrows the list as you type, by quest name or by state.
+
+### What was added
+
+* A `JTextField` above the header, styled like the rest of the panel (small font, `DARKER_GRAY_COLOR`,
+  white caret) with a tooltip naming what it accepts. A `DocumentListener` calls `refresh()` on every
+  insert and delete, so filtering is immediate.
+* `QuestListPanel.matches(query, name, status)` - the whole filter rule, kept pure and static: the
+  query is trimmed, lowercased and split on whitespace, and every word must appear either in the quest
+  name or in `statusWords(status)` ("in progress started", "not started", "complete done"). So "cook"
+  filters by name, "progress" by state, "knights progress" by both, and "zzz" by neither.
+* The header gains a line while a filter is active - `2 of 21 match "knight"` - and an empty list
+  prints `No quests match "progress".` instead of a blank panel.
+* The active filter is part of the list's change signature, so typing rebuilds the rows and clearing
+  the field restores them.
+
+### A layout bug the search box exposed
+
+The header used to fill the panel because it was the widest child. With the field above it, `JLabel`'s
+default `alignmentX` of 0.5 (centred) made it shrink to its preferred width and float in the middle,
+wrapping its HTML early - visible in the first live run as an indented, narrow header. Fixed by
+`header.setAlignmentX(LEFT_ALIGNMENT)` plus a full maximum size, and the same alignment on the search's
+holder. Header and list are left-aligned and full width again.
+
+### Measured
+
+`--quest-filter-test` (new, in `tools/selfcheck.sh`): 17 cases against `matches` - empty, spaces and
+null match everything; "cook", "COOK" and "assistant" match Cook's Assistant; "progress" matches a
+started quest but not an unstarted one; "not started", "started" and "complete" match by state;
+"cook progress" does not match an unstarted Cook's Assistant; "zzz" matches nothing - plus a check that
+every state matches its own `statusWords`. Prints `quest-filter-test cases=17 statusWords ok`.
+
+Live, headless SD, local world, `walkdk2`, the Quest List panel open, clicking the field and typing:
+* "knight" -> header `2 of 21 match "knight"`, rows Black Knights' Fortress and The Knight's Sword -
+  `docs/screenshots/quest_filter_step371.png`.
+* "complete" -> `20 of 21 match "complete"` with the completed rows listed -
+  `quest_filter_state_step371.png`.
+* "progress" -> `0 of 21 match "progress"` and `No quests match "progress".`, correct because every
+  tracked quest was already complete on this account - `quest_filter_none_step371.png`.
+* Ctrl+A then Backspace -> the header's count line disappears and all rows return, so clearing works.
+  Whole window: `quest_filter_session_step371.png`.
+
+### Limitations
+
+* Matching is a plain substring per word, so "started" also matches "not started" (both are states
+  with that word) and the apostrophe in "Cook's" has to be typed as it is. There is no fuzzy matching.
+* Only the 21 tracked quests are in the table, so a filter cannot find an untracked quest such as
+  Cook's Assistant even though its journal block can show one.
+* The field is a real Swing text field inside the game window; typing works when it is clicked first
+  (measured), but Tab does not move focus into it.
+* One live session, one account (where 20 of 21 were complete); HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **26 PASS, exit 0** (`selfcheck: all checks passed`) with
+`--quest-filter-test` added, which prints `quest-filter-test cases=17 statusWords ok`. AppImage
+rebuilt: 62,605,816 bytes. `docs/SETTINGS.md` unchanged (no new option this step);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit (847 lines).
+
+## Step 372: the quest filter survives a restart (2026-12-08)
+
+Step 371's filter box emptied itself every time the panel or the client was rebuilt. It now lives in the
+quest list's config group, so what was typed is still there next launch - the way RuneLite's search
+boxes keep their text.
+
+### What was added
+
+* A string option in `QuestListConfig`: **Quest filter** (`filter`), default empty, described as the
+  text last typed in the panel. Because it is a normal config item, it also appears in the
+  configuration panel, which gives the filter a second home if the text field ever misbehaves.
+* The panel fills its field from that option when it is built (`applyingFilter` guards the write-back so
+  loading does not immediately save again) and writes every edit back with
+  `configManager.setConfiguration(GROUP, "filter", text)`; the same call already persists through
+  `9lite-config.json`.
+
+### Measured
+
+`--quest-filter-test` (extended): a real `ConfigManager` on a temporary file reports an empty default,
+saves `"knight"`, and a second manager opened on the same file reads `"knight"` back. Printed:
+`quest-filter-test persisted filter="knight"` before the existing `cases=17 statusWords ok` line.
+
+Live, headless SD, a data directory whose `9lite-config.json` was pre-set to
+`{"questlist":{"filter":"knight"}}`, a fresh client (no login needed for the panel):
+* opening the Quest List panel with no typing at all showed **"knight"** in the field, the header line
+  `2 of 21 match "knight"` and the two knight quests - `docs/screenshots/quest_filter_restored_step372.png`,
+  whole window `quest_filter_restored_session_step372.png`.
+* clicking the field and typing replaced the saved text (the field selects its content when clicked, as
+  measured) and the file became `{"questlist":{"filter":"s"}}` while the header read `21 of 21 match "s"`
+  - `quest_filter_saved_step372.png`. So edits reach the file, not just the panel.
+
+### Limitations
+
+* One string, so a filter is global; there are no saved searches.
+* The field selects its whole content when clicked, so typing replaces the restored filter rather than
+  appending - observed, and left as is because it is the behaviour most searches have.
+* Persisting happens on every keystroke; `ConfigManager` writes the file each time (it is small, and the
+  file was written correctly in the live run, but the write frequency has not been measured).
+* One live session, panel-only (no login); HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **26 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,618,104 bytes. `docs/SETTINGS.md` regenerated with the new option;
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 373: sort the quest rows, and stop clipping them (2026-12-08)
+
+The rows are grouped by state, which is the game's own order. Inside a group they were always
+alphabetical; they can now be ordered by the quest points each row already shows.
+
+### What was added
+
+* `QuestSort` (new enum, this project's own): "Name", "Quest points (most first)", "Quest points
+  (fewest first)", with a `toString` label so the config panel's combo box reads properly (that combo
+  is the vendored panel's existing enum support, the same one the GPU panel's anti-aliasing uses).
+* A **Sort quests by** option in `QuestListConfig` (`sort`, default Name) and
+  `QuestListPanel.comparator(QuestSort)`: name order, points descending, or points ascending, every one
+  of them breaking ties by name so equal quests never swap places between rebuilds. The order is part
+  of the list's change signature, so changing the setting rebuilds the rows.
+* The three state groups still come first (in progress, not started, complete); the setting only orders
+  within them, which is what keeps a started quest at the top where the player expects it.
+
+### A clipping bug the screenshots exposed
+
+Verifying the order showed that every row's third line was cut in half. The row holder had a fixed
+height of "44 pixels plus 20 per shown step", written before the rows grew a crossed-out count line
+(step 369) and the map line (step 368). The height now comes from the box's own preferred size, so a
+row is as tall as the lines it actually has - `docs/screenshots/quest_rows_full_step373.png` shows
+A Soul's Bane's two-line map line and Black Knights' Fortress's in full.
+
+### Measured
+
+`--quest-sort-test` (new, in `tools/selfcheck.sh`): sorts the real 21-quest table three ways and checks
+every adjacent pair (names non-decreasing; points non-increasing for most-first; non-decreasing for
+fewest-first) plus the name tie-break among equal-points quests, and that no sort loses rows. Printed:
+`quest-sort-test rows=21 name=A Soul's Bane most=Merlin's Crystal (6p) fewest=A Soul's Bane (1p)`.
+
+Live, headless SD, panel only (no login), two launches with the setting pre-set in `9lite-config.json`:
+* `{"sort":"POINTS_MOST"}` -> the list starts Merlin's Crystal (6 quest points), Romeo & Juliet (5),
+  Ernest the Chicken (4), Sheep Herder (4) - the two 4-point quests in name order -
+  `docs/screenshots/quest_sort_points_step373.png`.
+* `{"sort":"NAME"}` -> A Soul's Bane, Black Knights' Fortress, Demon Slayer, Ernest the Chicken -
+  `quest_sort_name_step373.png`.
+
+### Limitations
+
+* Three orders only; no "by length", no per-group directions, and no remembering of a different order
+  for completed quests.
+* The order is read when the list is rebuilt (on a stage, filter, sort or presence change), not on a
+  timer of its own.
+* One live session, panel only, no login (so every row was "Not started"); HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **27 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,609,912 bytes. `docs/SETTINGS.md` regenerated (257 settings in 42 groups);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 374: clicking a quest row marks it on the minimap (2026-12-08)
+
+The last suggestion was to open a quest's journal from the panel with `::quest <name>`. That command
+does not do that: `QuestCommandSet.kt:32` defines it as "Displays the currently implemented quests with
+debug information" and calls `sendQuestsDebug`, so it prints stages into the chat box. The journal sheet
+is drawn by the server when the player clicks a row in the game's own quest tab (`Quest.drawJournal`),
+so no client-side command can open it. The feature was dropped rather than faked.
+
+What the click is used for instead: a row click marks that quest on the minimap, and clicking the marked
+row again clears it. That is the marker from step 368, which until now could only be moved by opening a
+journal sheet; this gives it a direct control inside the panel.
+
+### What was added
+
+* `QuestListPanel` registers every row's box in an `IdentityHashMap<Component, String>` when the rows are
+  rebuilt, and handles a click at panel level: `getDeepestComponentAt`, walk up to a registered box, then
+  `QuestPlaces.select(quest)` (which already toggles) and `refresh()`.
+* Rows with a place get a hand cursor. The selection then shows in three places that already existed:
+  the header's "Marked: ... - N tiles north-east", the row's own line ("Marked: Launa, by the rift in
+  Taverley dungeon" instead of "Map: ..."), and the red dot on the minimap.
+
+### Two measured dead ends, both now documented in the code
+
+1. **A double-click never arrives.** Two separate xdotool clicks 120 ms apart, then 40 ms apart, then
+   `click --repeat 2 --delay 40`, all produced no `mouseClicked` with `clickCount == 2` in this window,
+   while single clicks at the header arrived normally. The action is a single click.
+2. **A tooltip on a row swallows its clicks.** With `setToolTipText` on a row box, clicking that row did
+   nothing at all: `ToolTipManager` registers itself as a mouse listener on any tooltipped component, so
+   the row becomes the event target and the panel's handler is never called. Removing the tooltip (the
+   hand cursor stays as the affordance) made the same click arrive immediately. This is also the likely
+   explanation for step 368's "the labels never receive clicks" finding - the click was landing on a
+   child that had claimed the event, not on a panel that cannot see clicks.
+
+### Measured
+
+Live, headless SD, panel only (no login), `-D9lite.debugQuestList=true`:
+* click at (1120,320) on the A Soul's Bane row -> debug `questlist: row click -> A Soul's Bane`; the
+  header gained **"Marked: A Soul's Bane - 3430 tiles north-east"** and the row's line changed to
+  **"Marked: Launa, by the rift in Taverley dungeon"** - `docs/screenshots/quest_row_click_marked_step374.png`.
+  (3430 tiles because nothing was logged in: the pre-login player position is 23,23.)
+* the same row clicked again at its new position -> `row click -> A Soul's Bane`, the header's Marked line
+  disappeared and the row went back to "Map: Launa, ..." -
+  `quest_row_click_cleared_step374.png`. The second click has to move down about two lines because the
+  header grew a line; a click at the old position reported `row click -> null`, i.e. the hit test is
+  working on real geometry.
+* the header area clicked at (1120,220) reported `row click -> null`, so a click outside a row does
+  nothing.
+
+`--quest-place-test` still passes unchanged: `places=20 knights=2962,3337,2 floors="here, 2 floors
+above"`.
+
+### Limitations
+
+* A single click, not a double click (see above), so a click meant to focus the panel marks a quest. The
+  mark is harmless (one red dot, cleared by clicking the row again), but it is not a confirmation flow.
+* No tooltips on rows, by necessity; the hand cursor and the panel's own "Map:"/"Marked:" lines are the
+  only hints.
+* Only the 20 quests with a starting place can be marked; the rest have no tile.
+* One live session, panel only, no login; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **27 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,605,816 bytes. `docs/SETTINGS.md` unchanged (no new option);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 375: the journal block marks and unmarks its quest (2026-12-08)
+
+Step 374 gave the rows a click that marks the quest on the minimap. This step gives the same click to the
+journal block, which is the only place the 128 untracked quests appear.
+
+### What was added
+
+* A click inside the journal block acts on the quest whose sheet it shows: the handler tests
+  `SwingUtilities.isDescendingFrom(deepest, sheetBlock)` and uses `QuestSheet.lastTitle()`, rather than
+  looking a component up in a map. The block's "Map:" line already has a hand cursor.
+* The sheet's automatic mark now fires **once per sheet read** (`lastAutoMarked` remembers the title)
+  instead of on every 2 s refresh. Without that, toggling the mark off in the block was silently undone
+  two seconds later, because the sheet's text stays in interface 275 after the journal closes and the
+  auto-mark re-applied on every refresh. This is a behaviour change for step 368: opening a *different*
+  journal still marks that quest, but clicking a mark away is now respected.
+
+### Why the block is matched by position, not by component
+
+A first version registered each block line in an `IdentityHashMap` beside the rows. The click was
+delivered (a debug build printed the deepest component: a JLabel at 6,68 sized 211x32, showing, with
+exactly one link registered) yet the lookup returned null, i.e. the label under the pointer was not the
+object the map held. The rows never had this problem, but the block is rebuilt often (its signature
+includes the sheet's lines, the count and the mark), so the identity approach was dropped for the block
+in favour of its position.
+
+### Measured
+
+Live, headless SD, logged in as `walkdk2`, `::tele 3211 3216 0`, Cook's Assistant's journal opened from
+the quest tab (its sheet is short at stage 0: "I can start this quest by speaking to the Cook..."), then
+the Quest List panel:
+* the block read "Journal: Cook's Assistant / 0 of 2 lines crossed out / ... / **Marked: the Cook,
+  Lumbridge Castle kitchen**" and the header "Marked: Cook's Assistant - 2 tiles south-west" (the sheet
+  read had auto-marked it).
+* a click at (1120,390) on that line -> debug `questlist: panel click -> Cook's Assistant`; four seconds
+  later (two refreshes) the header's Marked line was **gone** and the line read "**Map:** the Cook, ..."
+  - `docs/screenshots/quest_block_click_cleared_step375.png`.
+* a second click at (1120,355), the line's new position two rows higher -> header "**Marked: Cook's
+  Assistant - 2 tiles south-west**" and "**Marked:** the Cook, ..." again, and it stayed after the next
+  refresh - `quest_block_click_marked_step375.png`.
+
+`--quest-place-test` still passes unchanged. The temporary `deepest=`/`links=` diagnostic print used to
+find all this was removed again; `-D9lite.debugQuestList=true` now logs one line per panel click
+(`questlist: panel click -> <quest or null>`).
+
+### Limitations
+
+* A click anywhere in the block toggles, not only on its "Map:" line: the block is a few hundred pixels
+  and the alternative (component identity) did not hold. Clicking prose therefore marks that quest.
+* The automatic mark now happens once per sheet per session; re-opening the same quest's journal does
+  not re-mark it after the player cleared it. That is the intended trade-off, not a verified preference -
+  it is worth asking whether the option should work that way.
+* Only the 20 quests with a start tile can be marked; for the rest the block's line, and therefore the
+  click, does not exist.
+* One live session, one quest; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **27 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,622,200 bytes. `docs/SETTINGS.md` unchanged (no new option);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 376: the marker follows a setting, not a guess (2026-12-08)
+
+Step 375 made the sheet's automatic mark fire once per journal so a click could clear it, and admitted
+that the trade-off was picked rather than measured. This step turns it into the player's choice.
+
+### What was added
+
+* `QuestMarkMode` (new enum): "Mark when a quest's journal opens" (`ON_OPEN`, the default and what step
+  375 did), "Re-mark whenever a journal is open" (`EVERY_OPEN`, what step 368 did), and "Only when
+  clicked" (`MANUAL`, the row and block clicks and nothing else).
+* The **Quest marker** option replaces the old `markOpenedQuest` boolean: same config group and
+  position, new key `markMode`. A `markOpenedQuest` value saved by an earlier build is ignored and the
+  default applies; `docs/SETTINGS.md` now lists the three choices.
+* `QuestListPanel.shouldAutoMark(mode, openSheet, lastMarked)` holds the whole rule as a pure method -
+  null or empty sheet never marks, MANUAL never marks, EVERY_OPEN always does, ON_OPEN only when the
+  sheet differs from the one that last moved the marker - and `refresh()` calls it. The hand cursor and
+  the row/block clicks are unchanged in every mode.
+
+### Measured
+
+`--quest-mark-test` (new, in `tools/selfcheck.sh`): 11 cases across the three modes and a null mode
+(null/empty sheet, same sheet as last time, a different sheet, EVERY_OPEN twice, MANUAL twice), plus a
+config round trip through a real `ConfigManager`: the default reads `ON_OPEN`, saving `MANUAL` and
+reopening the file reads `Only when clicked` back. Printed: `quest-mark-test cases=11 saved=Only when
+clicked`.
+
+Live, headless SD, `walkdk2`, `9lite-config.json` set to `{"questlist":{"markMode":"MANUAL"}}`,
+`::tele 3211 3216 0`, Cook's Assistant's journal opened from the quest tab, panel opened: the block read
+"Journal: Cook's Assistant / 0 of 2 lines crossed out / ..." with **"Map: the Cook, Lumbridge Castle
+kitchen"** and the header had **no** Marked line, so MANUAL really does suppress the automatic mark in
+game - `docs/screenshots/quest_mark_manual_step376.png`. `ON_OPEN` is the behaviour measured live in
+step 375 (auto-mark on opening, cleared and re-set by clicks); `EVERY_OPEN` is covered by the unit test
+only.
+
+### Limitations
+
+* `EVERY_OPEN` was not run in game; it is the pre-375 behaviour, so it is expected to re-mark every two
+  seconds while a sheet is open, which would make a click-to-clear last at most that long.
+* An old `markOpenedQuest` setting is dropped rather than migrated; the default (ON_OPEN) is what that
+  option nearly always meant.
+* One live session per mode at most; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **28 PASS, exit 0** with the new flag. AppImage rebuilt
+from the new `shell.jar`: 62,614,008 bytes. `docs/SETTINGS.md` regenerated with the new option;
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 377: the panel says what is clickable (2026-12-08)
+
+Steps 374-376 made rows, the journal block and a three-way option move the minimap marker, but nothing
+in the panel said so: the only clue was the hand cursor on a row, which appears only once the pointer is
+already there. This step adds the missing sentence.
+
+### What was added
+
+* `QuestListPanel.clickHint(openSheet, hasPlace)` - one line, no new mechanism:
+  * before any sheet has been read: "Open a quest's journal sheet and its steps appear here." (the
+    sentence the header already carried, now owned by one method);
+  * with a sheet open whose quest has a start tile: "Click a row, or this block, to mark that quest on
+    the minimap.";
+  * with a sheet open whose quest has no tile: nothing, because there is nothing to mark.
+  It is placed under the summary lines and above the block, and it disappears as soon as the quest is
+  marked because the "Marked: ..." line replaces it in the header.
+* The mark-mode option's description already spells the three behaviours out; it is unchanged.
+
+### Measured
+
+`--quest-mark-test` (extended): four hint cases - null sheet, empty sheet, a sheet with a place, a sheet
+without one - each compared to the exact sentence. Printed:
+`quest-mark-test cases=11 hints=4 saved=Only when clicked`. `--quest-filter-test` still passes.
+
+Live, headless SD, `walkdk2`, `{"questlist":{"markMode":"MANUAL"}}`, `::tele 3211 3216 0`, Cook's
+Assistant's journal opened, panel opened: the header read "20 of 21 done, 48 quest points / 128 more
+quests have no progress in this server build / **Click a row, or this block, to mark that quest on the
+minimap.**" over the block showing "Journal: Cook's Assistant / 0 of 2 lines crossed out /
+Map: the Cook, Lumbridge Castle kitchen" - `docs/screenshots/quest_click_hint_step377.png`. The sentence
+wraps to two lines at the sidebar's width and touches neither the block nor the rows.
+
+### Limitations
+
+* One sentence, so it is the same for rows and for the block; it does not say that a second click clears
+  the mark (the "Marked:" line and the cursor are the only hints for that).
+* It is absent in MANUAL mode until a sheet has been opened once, because the panel has no other event
+  to learn a quest exists.
+* One live session, one quest; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **28 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,626,296 bytes. `docs/SETTINGS.md` regenerated (option text unchanged);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 378: the filter can be asked where a quest starts (2026-12-08)
+
+The recommendation going in was to give tracked rows the block's crossed-out treatment. Checking it
+first showed there is nothing to show, so it was dropped before any code was written, and the step went
+to the panel's search box instead.
+
+### Why the row idea was dropped
+
+2009scape draws a crossed-out journal line only where a quest's own prose says so: `Quest.line` turns
+`---` into `<str>`. Grepping the server's content for `---` leaves **Cook's Assistant**,
+**Elemental Workshop I/II** and **The Fremennik Trials** - none of the 21 quests `QuestData` tracks - plus
+**A Soul's Bane**, whose only `---` is `"--- QUEST COMPLETE ---"` on its stage-100 page
+(`ASoulsBane.java:98`), and a completed row has no step lines at all. So no tracked quest row can ever
+carry a crossed-out line: the code would have been unreachable, and the block's struck section stays a
+thing you see for the sheet you actually opened.
+
+### What was added
+
+* `QuestListPanel.matches(query, name, status, placeText)` also matches the quest's starting place, using
+  the same words the row's "Map" line shows (`placeWords(name)` reads `QuestPlaces` and lower cases the
+  label). Searching **varrock** now finds the four Varrock quests even though none is named that, and a
+  quest with no tile on file is not found by one. The three-argument `matches` still exists and means
+  "name and state only", so the earlier cases keep their meaning.
+* The header's "N of 21 match ..." and the "No quests match ..." line are unchanged; only what counts as
+  a match grew.
+
+### Measured
+
+`--quest-filter-test` grew by six place cases (a place word, upper case, a quest without a place, a place
+word combined with a state word, and a name word that is not in the place) plus a check that
+`placeWords("Demon Slayer")` really reads `Varrock` and that `placeWords("Witch's House")` is empty -
+a guard against the filter passing because of the test's own strings. Printed:
+`quest-filter-test cases=17 places=6 statusWords ok`, `filter_exit=0`; `--quest-mark-test` still prints
+`cases=11 hints=4`. The first run failed on the un-lowercased place text the test passes in
+("lumbridge" against "Lumbridge Castle kitchen"), which is why `matches` now lower cases the place itself
+rather than trusting the caller.
+
+Live, headless SD, `walkdk2`, panel opened, **varrock** typed into the search box: the header read
+**"4 of 21 match "varrock""** and the rows were Demon Slayer, Gertrude's Cat, Romeo & Juliet and Shield of
+Arrav - all four matched by their Map line, never by their names - with Witch's House (no tile on file)
+absent - `docs/screenshots/quest_filter_place_step378.png`.
+
+### Limitations
+
+* Only the place's own words match; the coordinates and the plane do not, and "lumbridge" does not find a
+  quest whose steps merely mention Lumbridge.
+* A quest with no tile on file (Tourist Trap, Witch's House among the tracked ones) stays unfindable by
+  place, because nothing is known about where it starts.
+* One live session, one query; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **28 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,609,912 bytes. `docs/QUESTIONS.md` entry 14 records the crossed-out finding;
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 379: Escape empties the filter box (2026-12-08)
+
+The search box could be filled with one click and one word, but emptying it meant selecting the text
+and deleting it. RuneLite's own search fields clear on Escape; this one now does too.
+
+### What was added
+
+* `QuestListPanel.installClearKey(JTextField)` binds Escape to a `"clear-filter"` action that sets the
+  field's text to `""`. Nothing else is needed: the box's existing document listener rebuilds the list
+  and stores the empty text in `QuestListConfig.filter`, so the clear survives a restart like any other
+  edit. The box's tooltip now also says Escape clears it.
+* No new setting, no new mechanism, and the three-argument and four-argument `matches` are untouched.
+
+### Measured
+
+`--quest-filter-test` builds a real `JTextField` holding "knight", installs the binding through the same
+method the panel calls, checks that Escape maps to `"clear-filter"`, invokes the action and asserts the
+text is empty. Printed: `quest-filter-test cases=17 places=6 statusWords escape ok`, `filter_exit=0`;
+`--quest-mark-test` still prints `cases=11 hints=4`.
+
+Live, headless SD, `walkdk2`, `9lite-config.json` pre-set to `{"questlist":{"filter":"knight"}}`, panel
+opened: the box held "knight", the header read **"2 of 21 match "knight""** and the rows were Black
+Knights' Fortress and The Knight's Sword
+(`docs/screenshots/quest_filter_escape_before_step379.png`). One click in the box, then **Escape**: the
+box emptied, the "match" line disappeared and the full list started again at A Soul's Bane
+(`docs/screenshots/quest_filter_escape_after_step379.png`); the saved config then read `"filter": ""`,
+so the clear was stored, not just shown.
+
+The first run of the test failed on my own assertion: `getInputMap().keys()` on a `JTextField` lists the
+component's default bindings too, so equality with a one-entry set can never hold. The check now asks the
+input map what Escape is bound to, which is what the behaviour actually depends on.
+
+### Limitations
+
+* Escape works only while the box has focus, which is the usual case after typing in it; pressing it with
+  the list focused does nothing (it does not clear the filter from elsewhere).
+* The tooltip says Escape clears it, but there is no visible "X" in the box for a mouse-only player.
+* One live session, one query; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **28 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,626,296 bytes. `docs/SETTINGS.md` regenerated (no option change);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 380: every search box clears on Escape (2026-12-08)
+
+The recommendation going in was to show the marker state on a quest row's Map line ("Marked: ...").
+Reading `addMapLine` first showed step 375 had already done exactly that, so the step went to the other
+search boxes instead: only the quest list had the Escape key.
+
+### What was added
+
+* `net.runelite.client.ui.SearchFields` - one `installClearKey(JTextField)` that maps Escape to
+  `"clear-search"` and empties the field, with `CLEAR_ACTION` exposed so a test can name it. The panels
+  all rebuild from the field's own document listener, so clearing the text is the whole behaviour.
+* Wired into the four boxes that were missing it: the plugin list's search (`LitePluginListPanel`), the
+  drops panel's NPC search (`DropsPanel`), and both of the shop panel's boxes (`ShopPanel`: the shop
+  search and the item filter, the latter also persisted by its plugin).
+* `QuestListPanel` now calls the shared helper instead of holding its own copy, so all five boxes behave
+  alike and there is one place to change.
+
+### Measured
+
+`--quest-filter-test` was retargeted to the shared helper - it still builds a real `JTextField` holding
+"knight", installs the binding, asks the input map what Escape maps to, invokes the action and asserts the
+text is empty - and prints `quest-filter-test cases=17 places=6 statusWords escape ok`, `filter_exit=0`.
+
+Live, headless SD, `walkdk2`, after login: the Plugins icon (second toolbar button) opened the plugin
+list; **quest** typed into its search left the single row "Quest List"
+(`docs/screenshots/plugin_search_escape_typed_step380.png`); **Escape** emptied the box and the full list
+came back starting at Agility (`docs/screenshots/plugin_search_escape_cleared_step380.png`).
+
+Driving the sidebar took three attempts and is worth writing down: with no panel open the toolbar sits at
+x about 1020, with a panel open it moves to about 1262 (the panel takes the space to its left), so clicks
+at the closed-state coordinates land inside the open panel and scroll it. The icons are, in order,
+Configuration, Plugins, then one button per enabled plugin that has a panel.
+
+### Limitations
+
+* The drops and shop boxes were wired and compiled but not exercised in game (they need a drop or a shop
+  open first); only the plugin list and the quest list were seen working.
+* Escape acts only while the box has focus; nothing clears a filter from elsewhere.
+* One live session; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **28 PASS, exit 0**. AppImage rebuilt from the new
+`shell.jar`: 62,614,008 bytes. `docs/SETTINGS.md` regenerated (no option change);
+`docs/SCREENSHOT_INDEX.md` regenerated after this edit.
+
+## Step 381: a test that every search box really clears (2026-12-08)
+
+The recommendation going in was toolbar tooltips; `ClientToolbarPanel` already sets
+`jb.setToolTipText(nb.getTooltip())`, so every button has had one since the toolbar was vendored. That
+left the limitation step 380 admitted: the drops and shop boxes were wired but never exercised. This step
+closes it with a test rather than a longer game session.
+
+### What was added
+
+* `--search-escape-test` (in `tools/selfcheck.sh`) builds the **panels themselves** - `QuestListPanel`,
+  `DropsPanel` and `ShopPlugin(configManager).getPanel()` - against a temporary `ConfigManager`, walks
+  each component tree for every `JTextField` (`collectTextFields`), asserts the count (1, 1 and 2, so a
+  panel that grows or loses a box is noticed) and asserts each box maps Escape to `SearchFields.CLEAR_ACTION`
+  and has that action installed. Prints `search-escape-test panels=3 fields=4`.
+
+### Measured
+
+`search-escape-test panels=3 fields=4`, exit 0. To prove the test is not vacuous I removed
+`SearchFields.installClearKey(search)` from `DropsPanel`, rebuilt and ran it: it failed with
+`search-escape-test: a box in DropsPanel does not clear on Escape (bound to null)`, exit 1; with the line
+restored it passed again.
+
+That first attempt at the proof passed when it should have failed, and the reason matters for every later
+test run: the test launches from `shell/build/appimage/lib/*`, and `:shell:compileJava` alone does not
+refresh those jars - `:shell:stageAppImageRuntime` does. The bite run only compiled, so the JVM loaded the
+previous jar. Tests are only as fresh as the staged runtime.
+
+### Limitations
+
+* The plugin list's box is not in the test: `LitePluginListPanel` needs a `LitePluginManager`, which wants
+  an `EventBus` and the overlay layer. It was verified live in step 380 instead.
+* The test checks the binding and the action's presence, not that a keystroke reaches the box; that still
+  needs a window (done live for two of the five boxes).
+* No live session this step; HD not run.
+
+### Self check
+
+Build: `gradle_exit=0`. `tools/selfcheck.sh`: **29 PASS, exit 0** (one more than step 380). AppImage
+rebuilt from the new `shell.jar`: 62,618,104 bytes. `docs/SCREENSHOT_INDEX.md` regenerated after this edit.

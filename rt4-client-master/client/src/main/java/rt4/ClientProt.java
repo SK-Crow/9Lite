@@ -35,9 +35,17 @@ public class ClientProt {
 
 	@OriginalMember(owner = "client!vg", name = "a", descriptor = "(Lclient!na;IIBI)V")
 	public static void sendButtonClick(@OriginalArg(0) JagString opBase, @OriginalArg(1) int childId, @OriginalArg(2) int op, @OriginalArg(4) int componentId) {
+		if (Boolean.getBoolean("9lite.debugClick")) {
+			System.out.println("Button: " + (componentId >> 16) + "/" + (componentId & 0xffff) + " child " + childId + " op " + op + " opBase " + opBase.toString());
+		}
 		@Pc(8) Component component = InterfaceList.getComponent(componentId, childId);
 		if (component == null) {
 			return;
+		}
+		if (InterfaceList.selectTab(component) && Boolean.getBoolean("9lite.debugClick")) {
+			// The tab strip is client-side: this click shows the tab's frame slot instead of
+			// waiting for a server reply that 2009scape never sends for a tab.
+			System.out.println("Tab: " + component.ops[0].toString() + " -> " + InterfaceList.selectedTabOwner + "/" + InterfaceList.selectedTabSlot);
 		}
 		if (component.onOptionClick != null) {
 			@Pc(19) HookRequest hookRequest = new HookRequest();

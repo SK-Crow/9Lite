@@ -45,6 +45,37 @@ test character, `::quest sword` reported The Knight's Sword index 22 stage 0,
    2009scape never sends per-quest text for interface 274 at all. Settling which needs
    the interface's script disassembled. The panel and the journal disagree because the
    journal never updates, not because they read different varps.
+   **Answered by source in step 363: there is no colour logic to run.** The
+   2009scape server has no code for interface 274 at all (`grep -rn "274"` over
+   `Server/src/main` finds only a hairstyle constant and two unrelated ids), and
+   `QuestRepository.syncronizeTab` sends nothing but varps and varbits - no text,
+   no colour. On the client side, `dumps/498/498_interface_dump.txt` shows 274 as
+   a list of static child texts ("Quest Points: 0", "Free Quests", then one child
+   per quest name), and none of the 5,378 cs2 scripts in
+   `2009scape-master/dumps/scripts/` mentions widget 274 - the only script that
+   writes a quest panel is `2166_quest_points`, and it writes widget (190,2),
+   which in this cache is an unrelated shape quiz. So the journal's red list is
+   its static text, not a colour the client failed to update, and the accurate
+   view of quest state in this tree is the 9Lite **Quest List** panel, which is
+   generated from the server's own quest configs. Colouring the journal itself
+   would be an addition, not a repair: the next step for it is RuneLite's
+   `questlist` behaviour, rewriting the row text from `QuestData` (the journal
+   rows are the same names, and `QuestData` already carries each quest's varp,
+   varbit and its three stage values), which is recorded in `PROGRESS.md` step
+   363.
+   **Corrected by observation in step 365: the list does recolour, by itself.** With 9Lite's
+   own journal code switched off, one headless session showed the whole list green after
+   `::allquest`, ``::setqueststage 14 0`` turning "Black Knights' Fortress" red within the
+   same second, and ``::setqueststage 14 10`` turning it green again
+   (`docs/screenshots/questjournal_{complete,notstarted,inprogress}_step365.png`). 9Lite writes
+   only green and amber, so the red row can only be the game's. So the step 363 reasoning -
+   "static text, no script, nothing recolours" - was wrong somewhere: the rows do change with
+   the state. (Step 367 measured the three colours: red when unstarted, (255,255,0) yellow when in
+   progress, green when complete - so the journal already uses RuneLite's scheme and there is
+   nothing for 9Lite to add there.) What still is not known is
+   the mechanism (no cs2 script in the dump references widget 274 and the server sends no text
+   for it), so a helper should not try to drive those rows. The per-stage journal prose does
+   exist, though: `Quest.drawJournal` writes it into interface 275 when a quest is opened.
 
 5. **The local test character is back on Tutorial Island.** — Resolved (step
    103). The Commands panel sends `::` commands without the chat line, so a
@@ -279,3 +310,14 @@ waiting for an answer rather than being changed.
 > chunks (504 tiles)` built; the default 17 -> no gate line at all. The default is exempt so a small
 > machine never gets less than today, and the stored setting is not rewritten, so a later launch on a
 > bigger heap can use the size asked for.
+
+## 14. (answered) Can a tracked quest's row ever show crossed-out lines?
+
+No, so the row does not try. The Quest List's journal block prints the crossed-out lines it reads off
+interface 275, and step 378 was going to give the rows the same treatment. 2009scape only strikes a
+journal line where the quest's own prose asks for it: `Quest.line` turns `---` into `<str>`, and grepping
+the server content for `---` finds Cook's Assistant, Elemental Workshop I and II and The Fremennik Trials
+(none of them tracked by `QuestData`), plus A Soul's Bane's `"--- QUEST COMPLETE ---"` on its stage-100
+page. A completed row shows no steps at all, so no tracked quest can produce one: a struck line in a row
+would be unreachable code. The block keeps the feature, because it is shown for whichever sheet the
+player opened, tracked or not.

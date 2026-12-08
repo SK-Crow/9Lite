@@ -270,6 +270,21 @@ public final class OverlayGraphics {
 		return LiteOverlay.textHeight();
 	}
 
+	/**
+	 * The y to draw a line at so that its top edge is {@code top} pixels down the
+	 * panel.
+	 *
+	 * <p>The game font positions a line by the <em>bottom</em> of its line box
+	 * ({@code Font.render} starts at {@code y - lineHeight}), so a panel that lays
+	 * itself out from its own top edge has to add the line height. Passing the
+	 * padding alone draws the whole block one line too high: it bleeds out over the
+	 * top edge of the box and leaves the bottom of the box empty. Use this for the
+	 * first line, then add the line spacing for each line after it.</p>
+	 */
+	public int lineBottom(int top) {
+		return top + textHeight() + 1;
+	}
+
 	/** Limits drawing to the game view, so overlays never paint over interfaces. */
 	/**
 	 * Drops the game-view clip, so a painter can draw where the interfaces are -

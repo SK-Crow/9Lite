@@ -8,6 +8,31 @@ import plugin.api.API;
 import plugin.api.MiniMenuEntry;
 
 public class MiniMenu {
+	/**
+	 * 9Lite: the band the game view's hover text occupies - "Walk here", "Mine
+	 * Rocks / 3 more options" - in game-frame pixels, and when it was last painted.
+	 *
+	 * <p>{@link #renderTooltip} draws that line across the top of the view, 15 pixels
+	 * tall with its baseline at the bottom of that band, so the overlay panels that
+	 * stack down the top left have to start under it: the first panel used to cover
+	 * it exactly. Like the compass rectangle it is only trusted while fresh, because
+	 * the line stops being drawn the moment nothing is hovered and the last band
+	 * would otherwise keep the panels pushed down.</p>
+	 */
+	public static int hoverTextHeight;
+	public static long hoverTextDrawnAt;
+
+	/**
+	 * How far below the game view's top edge the hover text reaches, or 0 when no
+	 * hover text is being drawn. Panel painters add this to their own margin.
+	 */
+	public static int hoverTextDepth() {
+		if (hoverTextHeight <= 0 || System.currentTimeMillis() - hoverTextDrawnAt > 250L) {
+			return 0;
+		}
+		return hoverTextHeight;
+	}
+
 	@OriginalMember(owner = "client!df", name = "l", descriptor = "Lclient!na;")
 	public static final JagString COLOR_GREEN = JagString.parse("<col=00ff00>");
 	@OriginalMember(owner = "client!sc", name = "g", descriptor = "Lclient!na;")
@@ -226,6 +251,14 @@ public class MiniMenu {
 	 * click, the same way the tile mark entry works.
 	 */
 	public static final int LITE_INVENTORY_TAG = 1601;
+
+	/**
+	 * 9Lite: a row an overlay added to the client's own menu (the infobox box menu's
+	 * Detach / Flip / Delete). The key holds the row's index in the overlay's list, so
+	 * the client hands the click back to the shell, which runs the option and sends
+	 * nothing to the server - RuneLite does the same with MenuAction.RUNELITE_INFOBOX.
+	 */
+	public static final int LITE_OVERLAY_MENU = 1602;
 
 	/**
 	 * 9Lite: what the inventory tags plugin wants on a backpack item's menu - 0 for
@@ -480,6 +513,32 @@ public class MiniMenu {
 		}
 	}
 
+	/**
+	 * 9Lite: appends a row an overlay asked for, exactly as
+	 * {@link #appendInventoryTagEntries} does it - straight into the arrays, past
+	 * {@link #add}'s open-menu guard, and only while the menu is closed. The overlay
+	 * is asked again on the next build, so a player moving off the box takes its rows
+	 * with them.
+	 *
+	 * @param index the overlay's own row number, handed back on the click
+	 * @return false when the menu is full or already built for this frame
+	 */
+	public static boolean appendOverlayEntry(String verb, String subject, int index) {
+		if (size >= ops.length) {
+			return false;
+		}
+		final int at = size;
+		ops[at] = JagString.parse(verb);
+		opBases[at] = subject == null ? JagString.EMPTY : JagString.parse(subject);
+		cursors[at] = defaultCursorId;
+		actions[at] = (short) LITE_OVERLAY_MENU;
+		keys[at] = index;
+		intArgs1[at] = 0;
+		intArgs2[at] = 0;
+		size = at + 1;
+		return true;
+	}
+
 	/** One entry written straight into the arrays, past {@link #add}'s open-menu guard. */
 	private static void appendEntry(JagString option, int itemId, int slot) {
 		if (size >= ops.length) {
@@ -576,6 +635,11 @@ public class MiniMenu {
 			&& ChatInput.clickFocusesChat(intArgs2[actionIndex], (int) keys[actionIndex])) {
 			// 9Lite: a left click on the chatbox line focuses the text line instead
 			// of opening quick chat.
+			return;
+		}
+		if (clickAction == LITE_OVERLAY_MENU) {
+			// An overlay's own row: the shell runs it, the game sends nothing.
+			LiteHooks.overlayMenuClicked((int) keys[actionIndex]);
 			return;
 		}
 		LiteHooks.menuOptionClicked(actionIndex);
@@ -1862,6 +1926,30 @@ public class MiniMenu {
 		return action == 1003;
 	}
 
+	/**
+	 * 9Lite: whether entry {@code index} belongs to an interface component rather
+	 * than to the world - the component's own options (1003), an inventory item's
+	 * options inside an interface (9, and 25/23/48/13 for the item actions) like
+	 * "Deposit-All" in a deposit box or "Sell" in a shop. The client will not run
+	 * one of these on a left click by itself: it turns the click into the
+	 * right-click menu instead (always, in one-button mouse mode). That is the menu
+	 * the swapper has to leave alone - reordering these rows under the cursor made
+	 * the deposit box's entries look like they were rotating, and the option it had
+	 * been asked to left-click could never run - so it stays in the game's own order
+	 * and {@link #leftClickIndex} runs the wanted row from the click path instead.
+	 */
+	public static boolean isInterfaceOption(@OriginalArg(0) int index) {
+		if (index < 0 || index >= size) {
+			return false;
+		}
+		@Pc(12) int action = actions[index];
+		if (action >= 2000) {
+			action -= 2000;
+		}
+		return action == 1003 || action == UNKNOWN_9 || action == OBJ_IN_COMPONENT_ACTION_1
+			|| action == OBJ_OPERATE_ACTION || action == UNKNOWN_48 || action == UNKNOWN_13;
+	}
+
 	@OriginalMember(owner = "client!ud", name = "a", descriptor = "(ILclient!be;)Z")
 	public static boolean handleSpecialButtonAction(@OriginalArg(1) Component component) {
 		if (component.clientCode == 205) {
@@ -1917,6 +2005,9 @@ public class MiniMenu {
 		if (component == null) {
 			@Pc(40) int wavyWidth = Fonts.b12Full.renderWavyText(tooltipText, x + 4, y - -15, client.aRandom1, gregorianDateSeed);
 			InterfaceList.redrawScreen(x + 4, Fonts.b12Full.getStringWidth(tooltipText) + wavyWidth, y, 15);
+			// 9Lite: the band that line occupies, so the overlay panels stack below it.
+			hoverTextHeight = 15;
+			hoverTextDrawnAt = System.currentTimeMillis();
 			return;
 		}
 		@Pc(59) Font font = component.getFont(Sprites.nameIcons);
@@ -1927,24 +2018,52 @@ public class MiniMenu {
 		InterfaceList.redrawScreen(tooltipBounds[0], tooltipBounds[2], tooltipBounds[1], tooltipBounds[3]);
 	}
 
+	/**
+	 * 9Lite: the row a plain left click runs. Shift-click still runs the second row,
+	 * as it always has; otherwise this is the row the menu swapper named for the
+	 * left click, falling back to the top row.
+	 */
+	public static int leftClickIndex() {
+		if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
+			return size - 2;
+		}
+		final int swapped = LiteHooks.leftClickMenuEntry();
+		return swapped >= 0 && swapped < size ? swapped : size - 1;
+	}
+
+	/**
+	 * 9Lite: whether a left click opens this menu instead of running a row. An
+	 * inventory option on top is the client's own reason for opening it, but a row
+	 * the menu swapper assigned to the left click is run directly instead - that is
+	 * what keeps "Deposit-All" to a single click and leaves the menu, in the game's
+	 * own order, to the right click.
+	 */
+	public static boolean leftClickOpensMenu() {
+		final int swapped = LiteHooks.leftClickMenuEntry();
+		if (Boolean.getBoolean("9lite.debugClick")) {
+			// Why a left click opened the menu instead of running a row.
+			System.out.println("Click: left menu row=" + swapped + " size=" + size + " mouseButtons=" + VarpDomain.mouseButtons);
+			for (int i = size - 1; i >= 0; i--) {
+				System.out.println("Click:   [" + i + "] " + ops[i] + " action=" + actions[i]);
+			}
+		}
+		if (swapped >= 0 && swapped < size) {
+			return false;
+		}
+		return VarpDomain.mouseButtons == 1 && size > 2 || isComponentOptionAction(size - 1);
+	}
+
 	@OriginalMember(owner = "client!ej", name = "h", descriptor = "(I)V")
 	public static void processClick() {
 		if (clickProcessingState == 2) {
 			if (ScriptRunner.interfaceMouseX == Mouse.lastHandledClickX && ScriptRunner.interfaceMouseY == Mouse.lastHandledClickY) {
 				clickProcessingState = 0;
-				if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
-					doAction(size - 2, false);
-				} else {
-					doAction(size - 1, false);
-				}
+				// 9Lite: which row a left click runs (see leftClickIndex).
+				doAction(leftClickIndex(), false);
 			}
 		} else if (ScriptRunner.interfaceMouseX == Mouse.clickX && ScriptRunner.interfaceMouseY == Mouse.clickY) {
 			clickProcessingState = 0;
-			if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
-				doAction(size - 2, false);
-			} else {
-				doAction(size - 1, false);
-			}
+			doAction(leftClickIndex(), false);
 		} else {
 			Mouse.lastHandledClickY = Mouse.clickY;
 			clickProcessingState = 2;

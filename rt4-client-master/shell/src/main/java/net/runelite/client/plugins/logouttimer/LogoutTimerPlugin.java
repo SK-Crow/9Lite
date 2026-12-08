@@ -21,7 +21,6 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
-import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import plugin.api.API;
 import rt4.Camera;
@@ -90,10 +89,16 @@ public final class LogoutTimerPlugin extends Plugin implements OverlayPainter {
 		final int width = graphics.textWidth(text) + PANEL_PADDING * 2;
 		final int height = graphics.textHeight() + PANEL_PADDING * 2;
 		final int x = Camera.viewportX + Camera.viewportWidth - PANEL_MARGIN - width;
-		final int y = Camera.viewportY + Camera.viewportHeight - PANEL_MARGIN - height - PanelLayout.place(height);
+		// Not in the top-left column: PanelLayout stacks the panels down the top left,
+		// so asking it for a slot here pushed those panels down by this box's height,
+		// and the hover text's offset moved a bottom-right box with it. It sits on the
+		// bottom edge, above nothing.
+		final int y = Camera.viewportY + Camera.viewportHeight - PANEL_MARGIN - height;
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		graphics.drawStringLeft(text, x + PANEL_PADDING, y + PANEL_PADDING,
+		// lineBottom, not y + PANEL_PADDING: the game font's y is the bottom of the
+		// line, so the padding alone would draw the text above the box.
+		graphics.drawStringLeft(text, x + PANEL_PADDING, graphics.lineBottom(y + PANEL_PADDING),
 			seconds <= 15 ? WARNING_COLOR : TEXT_COLOR);
 	}
 

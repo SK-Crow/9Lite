@@ -66,6 +66,7 @@ public final class ShopPanel extends PluginPanel {
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 
 		styleField(search);
+		net.runelite.client.ui.SearchFields.installClearKey(search);
 		search.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent event) {
@@ -92,6 +93,7 @@ public final class ShopPanel extends PluginPanel {
 		itemLabel.setBorder(new EmptyBorder(4, 6, 0, 6));
 		styleField(itemSearch);
 		itemSearch.setText(plugin.getItemFilter());
+		net.runelite.client.ui.SearchFields.installClearKey(itemSearch);
 		itemSearch.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent event) {

@@ -178,8 +178,12 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 
 		graphics.fillRect(x, y, width, height, BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		graphics.drawStringCentred(title, x + width / 2, y + PADDING, titleColour);
-		int lineY = y + PADDING + lineHeight;
+		// lineBottom, not y + PADDING: the game font's y is the bottom of the line,
+		// so the box's top padding has to be turned into a line bottom or the text
+		// rides a line high and spills out over the top of the panel.
+		final int titleY = graphics.lineBottom(y + PADDING);
+		graphics.drawStringCentred(title, x + width / 2, titleY, titleColour);
+		int lineY = titleY + lineHeight;
 		for (String[] line : lines) {
 			graphics.drawStringLeft(line[0], x + PADDING, lineY, TEXT_COLOR);
 			graphics.drawStringLeft(line[1], x + width - PADDING - graphics.textWidth(line[1]), lineY, TEXT_COLOR);

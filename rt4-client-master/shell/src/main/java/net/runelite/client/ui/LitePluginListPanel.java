@@ -95,6 +95,7 @@ public final class LitePluginListPanel extends PluginPanel {
 		lens.setBorder(new EmptyBorder(0, 6, 0, 5));
 		field.add(lens, BorderLayout.WEST);
 
+		SearchFields.installClearKey(search);
 		search.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		search.setForeground(Color.WHITE);
 		search.setCaretColor(Color.WHITE);

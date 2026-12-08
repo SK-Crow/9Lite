@@ -49,7 +49,14 @@ public final class ChangeLocRequest extends Node {
 
 	@OriginalMember(owner = "client!ug", name = "a", descriptor = "(B)V")
 	public static void loop() {
+		// 9Lite: a tile the shell is holding keeps its scenery, so the server's
+		// change waits in the queue instead of being applied before the animation
+		// that opens the door has played (see LocChangeDelay).
+		LocChangeDelay.loop();
 		for (@Pc(10) ChangeLocRequest request = (ChangeLocRequest) queue.head(); request != null; request = (ChangeLocRequest) queue.next()) {
+			if (LocChangeDelay.holds(request.level, request.x, request.y)) {
+				continue;
+			}
 			if (request.resetLoops > 0) {
 				request.resetLoops--;
 			}
@@ -64,7 +71,8 @@ public final class ChangeLocRequest extends Node {
 							if (request.setLoops == 0 && request.x >= 1 && request.y >= 1 && request.x <= SceneGraph.SIZE - 2 && request.y <= SceneGraph.SIZE - 2 && (request.newId < 0 || isLocModelReady(request.newId, request.newShape))) {
 					if (Boolean.getBoolean("9lite.debugLoc")) {
 						System.out.println("Loc: applying new id " + request.newId + " at " + request.x + "," + request.y
-							+ " level " + request.level + " layer " + request.layer + " hd " + GlRenderer.enabled);
+							+ " level " + request.level + " layer " + request.layer + " hd " + GlRenderer.enabled
+							+ " at cycle " + client.loop);
 					}
 					SceneGraph.addLocModel(request.newId, request.x, request.level, request.newAngle, request.y, request.newShape, request.layer);
 					request.setLoops = -1;

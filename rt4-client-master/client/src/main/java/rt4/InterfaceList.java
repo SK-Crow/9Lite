@@ -9,6 +9,47 @@ import java.awt.*;
 public class InterfaceList {
 	/** Last component printed by the hover half of -D9lite.debugClick, so it logs once per component. */
 	static String lastHoverDebug;
+	/** State of the -D9lite.debugOpenInterface scanner: when it last opened one, and where it is. */
+	static long lastDebugOpen;
+	static int[] debugOpenIds;
+	static int debugOpenPosition;
+
+	/**
+	 * Opens candidate interfaces one at a time into a tab slot, so the one that draws the panel you
+	 * are looking for can be found by picture instead of guessed from the cache.
+	 * <p>
+	 * `-D9lite.debugOpenInterface=A-B` (or a single id) walks the range, one every 250 ms,
+	 * logging "DebugOpen: id" as it goes; `-D9lite.debugOpenParent` sets the slot, defaulting to
+	 * the fixed frame's tab pane (744:129). Debug only: nothing runs without the property.
+	 */
+	public static void debugOpenTick(@OriginalArg(0) String spec) {
+		if (debugOpenIds == null) {
+			@Pc(-1) int dash = spec.indexOf('-');
+			@Pc(-1) int low;
+			@Pc(-1) int high;
+			if (dash > 0) {
+				low = Integer.parseInt(spec.substring(0, dash).trim());
+				high = Integer.parseInt(spec.substring(dash + 1).trim());
+			} else {
+				low = high = Integer.parseInt(spec.trim());
+			}
+			@Pc(-1) int[] ids = new int[Math.max(0, high - low + 1)];
+			for (@Pc(-1) int i = 0; i < ids.length; i++) {
+				ids[i] = low + i;
+			}
+			debugOpenIds = ids;
+			System.out.println("DebugOpen: scanning " + low + ".." + high + ", one every 250 ms");
+		}
+		@Pc(-1) long now = System.currentTimeMillis();
+		if (now - lastDebugOpen < 250L || debugOpenPosition >= debugOpenIds.length) {
+			return;
+		}
+		lastDebugOpen = now;
+		@Pc(-1) int interfaceId = debugOpenIds[debugOpenPosition++];
+		@Pc(-1) String parentSpec = System.getProperty("9lite.debugOpenParent", "48889985");
+		System.out.println("DebugOpen: " + interfaceId + " into " + parentSpec);
+		Protocol.openTopLevelInterface(interfaceId, Integer.parseInt(parentSpec.trim()), 0);
+	}
 	@OriginalMember(owner = "client!p", name = "c", descriptor = "Lclient!ih;")
 	public static final LinkedList lowPriorityRequests = new LinkedList();
 	@OriginalMember(owner = "client!ch", name = "y", descriptor = "[Z")
@@ -190,6 +231,10 @@ public class InterfaceList {
 					}
 				}
 			}
+			@Pc(-1) String debugInterface = System.getProperty("9lite.debugInterface");
+			if (debugInterface != null && (debugInterface.equals("all") || debugInterface.equals(Integer.toString(interfaceId)))) {
+				debugDumpInterface(interfaceId);
+			}
 			interfaceLoaded[interfaceId] = true;
 			return true;
 		} else {
@@ -197,10 +242,452 @@ public class InterfaceList {
 		}
 	}
 
+	/** Wall clock of the last -D9lite.debugFrame dump, so it prints once a second. */
+	static long lastFrameDump;
+	/** The interface -D9lite.debugLoadInterface already loaded, so it runs once. */
+	static int debugLoadedInterface = -1;
+
+	/**
+	 * Loads one interface from the cache after login and dumps it
+	 * (`-D9lite.debugLoadInterface=<id>`, add `-D9lite.debugInterfaceText=true` for text and
+	 * options). The resizable frame 746 is only ever loaded by the server in resizable mode, so
+	 * this inspects any interface without needing the mode that opens it. Debug only.
+	 */
+	public static void debugLoadInterface(@OriginalArg(0) int interfaceId) {
+		if (debugLoadedInterface == interfaceId || getComponent((548 << 16) | 94) == null) {
+			return;
+		}
+		debugLoadedInterface = interfaceId;
+		System.out.println("LoadInterface: " + interfaceId + " loaded " + load(interfaceId));
+		debugDumpInterface(interfaceId);
+	}
+	/** The -D9lite.debugRunScript spec already run, so the script only runs once. */
+	static String lastDebugScript;
+
+	/** The interface a children array belongs to, or -1 when every slot is empty. */
+	static int ownerInterface(@OriginalArg(0) Component[] children) {
+		for (@Pc(-1) int i = 0; i < children.length; i++) {
+			if (children[i] != null) {
+				return children[i].id >> 16;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Shows one of the frame's tab slots and hides the rest (-D9lite.debugShowSlot=<child>).
+	 * <p>
+	 * Only the frame's own children are touched. {@code processComponents} runs for every
+	 * interface's children and most of them have more than 83 slots, so an unguarded loop hid
+	 * children of unrelated interfaces too, which is why showing 548/94 in step 315 drew the login
+	 * parchment and torch art instead of the Options panel.
+	 */
+	static void debugShowSlot(@OriginalArg(0) Component[] children, @OriginalArg(1) int slot) {
+		@Pc(-1) int owner = ownerInterface(children);
+		if (owner != 548 && owner != 746) {
+			return;
+		}
+		// 2009scape opens tab n into child 83 + tab index of the fixed frame and 93 + tab index of
+		// the resizable one (InterfaceType.TAB), so those fifteen slots are the tab pane.
+		@Pc(-1) int first = owner == 746 ? 93 : 83;
+		for (@Pc(-1) int i = first; i < first + 15 && i < children.length; i++) {
+			@Pc(-1) Component child = children[i];
+			if (child != null) {
+				@Pc(-1) boolean wanted = i == slot;
+				if (child.hidden == wanted) {
+					child.hidden = !wanted;
+					System.out.println("ShowSlot: " + (child.id >> 16) + "/" + i + (wanted ? " shown" : " hidden"));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Prints the frame's fifteen tab slots, their visibility and the interface opened in each
+	 * (-D9lite.debugFrame). That names every slot from the client's own state instead of from a
+	 * picture, which is what step 315 was missing.
+	 */
+	static void debugFrame(@OriginalArg(0) Component[] children) {
+		@Pc(-1) int owner = ownerInterface(children);
+		if (owner != 548 && owner != 746) {
+			return;
+		}
+		@Pc(-1) long now = System.currentTimeMillis();
+		if (now - lastFrameDump < 1000L) {
+			return;
+		}
+		lastFrameDump = now;
+		@Pc(-1) int first = owner == 746 ? 93 : 83;
+		System.out.println("Frame: " + owner + " tab slots:");
+		for (@Pc(-1) int i = first; i < first + 15 && i < children.length; i++) {
+			@Pc(-1) Component child = children[i];
+			if (child == null) {
+				System.out.println("Frame: " + owner + "/" + i + " empty");
+				continue;
+			}
+			@Pc(-1) ComponentPointer ptr = (ComponentPointer) openInterfaces.get(child.id);
+			System.out.println("Frame: " + owner + "/" + i + " at " + child.x + "," + child.y + " " + child.width + "x" + child.height + " hidden " + child.hidden + " if3 " + child.if3 + " open " + (ptr == null ? -1 : ptr.interfaceId) + debugOps(child));
+		}
+		if (owner == 746) {
+			// The resizable frame's tab buttons: 41..54 are Combat Styles..Music Player. They load at
+			// 0,0 0x0 and are laid out by the interface's scripts, so their live geometry is what
+			// decides whether the strip can be clicked at all.
+			System.out.println("Frame: 746 tab buttons:");
+			for (@Pc(-1) int i = 41; i <= 54 && i < children.length; i++) {
+				@Pc(-1) Component child = children[i];
+				if (child == null) {
+					System.out.println("Frame: 746/" + i + " empty");
+					continue;
+				}
+				System.out.println("Frame: 746/" + i + " at " + child.x + "," + child.y + " " + child.width + "x" + child.height + " base " + child.baseX + "," + child.baseY + " " + child.baseWidth + "x" + child.baseHeight + " dyn " + child.dynamicWidthValue + "/" + child.dynamicHeightValue + " hidden " + child.hidden + " if3 " + child.if3 + debugOps(child));
+			}
+		}
+	}
+
+	/**
+	 * Runs one cache client script once, with integer arguments, after the frame's tabs are open:
+	 * `-D9lite.debugRunScript=115:11` runs script 115 with 11. 2009scape switches tabs by sending
+	 * client script 115 with the tab index (`InterfaceManager.setViewedTab`), so this exercises the
+	 * client's own tab-switch script without needing a server reply. Debug only.
+	 */
+	public static void debugRunScript(@OriginalArg(0) String spec) {
+		if (spec.equals(lastDebugScript) || getComponent((548 << 16) | 94) == null) {
+			return;
+		}
+		lastDebugScript = spec;
+		@Pc(-1) String[] parts = spec.split(":");
+		@Pc(-1) Object[] arguments = new Object[parts.length];
+		for (@Pc(-1) int i = 0; i < parts.length; i++) {
+			arguments[i] = Integer.parseInt(parts[i].trim());
+		}
+		System.out.println("RunScript: " + spec);
+		@Pc(-1) HookRequest request = new HookRequest();
+		request.arguments = arguments;
+		ScriptRunner.run(request);
+		System.out.println("RunScript: done " + spec);
+	}
+
+	/** The frame whose tab slot was last selected, and the slot, so a click can be logged. */
+	static int selectedTabOwner = -1;
+	static int selectedTabSlot = -1;
+	/** The frame that already had its default tab shown, so it happens once. */
+	static int defaultTabOwner = -1;
+	/** The tab 2009scape itself starts on: the inventory. */
+	static final int DEFAULT_TAB = 3;
+	/**
+	 * The tab to open on the next login, from the shell's saved state, or -1 for the
+	 * default. A tab index is a position in {@link #TAB_PANES}, which is the server's
+	 * own order and does not move between the fixed and resizable frames.
+	 */
+	static int preferredTab = -1;
+	/**
+	 * A tab switch a click asked for, re-applied over the next few frames. The clicked button's own
+	 * script runs after the click handler and hides every pane of the frame, so a switch made
+	 * inside the handler was undone in the resizable frame and left no pane at all (step 322).
+	 */
+	static int pendingTabOwner = -1;
+	static int pendingTabSlot = -1;
+	static int pendingTabFrames;
+
+	/** The -D9lite.debugTab list already started, its next entry and when it last ran. */
+	static String lastDebugTab;
+	static int debugTabStep;
+	static long lastDebugTabTime;
+
+	/**
+	 * The interface each tab opens, in the server's tab order: combat, stats, quest, inventory,
+	 * worn, prayer, magic, follower, friends, ignore, clan, options, emotes, music. Follower has
+	 * no interface in this cache, so its entry is -1.
+	 */
+	static final int[] TAB_PANES = {92, 320, 274, 149, 387, 271, 192, -1, 551, 550, 589, 261, 464, 187};
+
+	/**
+	 * The slot of a frame's tab panes that holds the given interface, or -1.
+	 * <p>
+	 * Slots cannot be counted off from the tab index in both frames: 2009scape opens the fixed
+	 * frame's tabs into 83 + n, but in the resizable frame it opens friends into 746/102 and
+	 * 746/101 stays empty, so from friends upwards the index and the slot differ. The pane each
+	 * slot already holds is the server's own statement of which tab it is, so that is the key
+	 * (-D9lite.debugTab prints what it finds).
+	 */
+	static int tabSlotForPane(@OriginalArg(0) int owner, @OriginalArg(1) int paneInterface) {
+		@Pc(-1) Component[] frame = components[owner];
+		if (frame == null || paneInterface < 0) {
+			return -1;
+		}
+		@Pc(-1) int first = owner == 746 ? 93 : 83;
+		for (@Pc(-1) int i = first; i < first + 15 && i < frame.length; i++) {
+			@Pc(-1) Component child = frame[i];
+			if (child == null) {
+				continue;
+			}
+			@Pc(-1) ComponentPointer ptr = (ComponentPointer) openInterfaces.get(child.id);
+			if (ptr != null && ptr.interfaceId == paneInterface) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * The tab index a frame's tab button opens, or -1.
+	 * <p>
+	 * Each tab button names its tab in its first option, so the option word is the key, and the
+	 * index is a position in {@link #TAB_PANES}. The order is the server's own tab order
+	 * ({@code InterfaceManager.restoreTabs}).
+	 * <p>
+	 * Log Out is deliberately absent: its button is 548/69 (the cross above the minimap), not one
+	 * of the fifteen slots' buttons, and clicking it shows the logout pane (548/97, interface 182)
+	 * without any help from here - measured in step 318.
+	 */
+	static int tabIndexFor(@OriginalArg(0) String op) {
+		@Pc(-1) int index;
+		if (op.equals("Combat Styles")) {
+			index = 0;
+		} else if (op.equals("Stats") || op.equals("Skills")) {
+			index = 1;
+		} else if (op.equals("Quest List")) {
+			index = 2;
+		} else if (op.equals("Inventory")) {
+			index = 3;
+		} else if (op.equals("Worn Equipment")) {
+			index = 4;
+		} else if (op.equals("Prayer List")) {
+			index = 5;
+		} else if (op.equals("Magic Spellbook")) {
+			index = 6;
+		} else if (op.equals("Summoning") || op.equals("Follower Details")) {
+			// The fixed frame's Summoning button uses the family name; the resizable frame's button
+			// (746/48) says Follower Details, the 2009 label for the same tab.
+			index = 7;
+		} else if (op.equals("Friends List")) {
+			index = 8;
+		} else if (op.equals("Ignore List")) {
+			index = 9;
+		} else if (op.equals("Clan Chat")) {
+			index = 10;
+		} else if (op.equals("Options")) {
+			index = 11;
+		} else if (op.equals("Emotes")) {
+			index = 12;
+		} else if (op.equals("Music Player")) {
+			index = 13;
+		} else {
+			return -1;
+		}
+		return index;
+	}
+
+	/**
+	 * Shows one of a frame's fifteen tab slots and hides the rest, the switch the server makes
+	 * with client script 115 ({@code InterfaceManager.setViewedTab}). Returns true when it acted.
+	 */
+	static boolean showTabSlot(@OriginalArg(0) int owner, @OriginalArg(1) int slot) {
+		if (owner != 548 && owner != 746) {
+			return false;
+		}
+		@Pc(-1) Component[] frame = components[owner];
+		if (frame == null) {
+			return false;
+		}
+		@Pc(-1) int first = owner == 746 ? 93 : 83;
+		if (slot < first || slot >= first + 15) {
+			return false;
+		}
+		// Nothing opened in that slot means the tab is not available (Summoning, 548/90).
+		if (slot >= frame.length || frame[slot] == null || openInterfaces.get(frame[slot].id) == null) {
+			return false;
+		}
+		for (@Pc(-1) int i = first; i < first + 15 && i < frame.length; i++) {
+			@Pc(-1) Component child = frame[i];
+			if (child != null) {
+				child.hidden = i != slot;
+			}
+		}
+		// Laying the tab out and repainting the frame is what makes the switch visible now rather
+		// than on the next unrelated redraw: a hidden flag alone marks nothing dirty.
+		layoutComponent(frame[slot], false);
+		for (@Pc(-1) int r = 0; r < rectangles; r++) {
+			rectangleDirty[r] = true;
+		}
+		selectedTabOwner = owner;
+		selectedTabSlot = slot;
+		return true;
+	}
+
+	/**
+	 * Handles a click on one of the frame's tab buttons by showing that tab's slot. The server
+	 * opens every tab into its own slot at login and never answers a tab click, so switching
+	 * between them is the client's job.
+	 */
+	public static boolean selectTab(@OriginalArg(0) Component button) {
+		if (button.ops == null || button.ops.length == 0 || button.ops[0] == null) {
+			return false;
+		}
+		@Pc(-1) int owner = button.id >> 16;
+		@Pc(-1) int index = tabIndexFor(button.ops[0].toString().trim());
+		if (index < 0) {
+			return false;
+		}
+		@Pc(-1) int slot = tabSlotForPane(owner, TAB_PANES[index]);
+		if (slot < 0) {
+			// The server has not opened that tab into any slot yet; the fixed frame's order is
+			// 83 + n, which is where it will appear.
+			slot = (owner == 746 ? 93 : 83) + index;
+		}
+		if (!showTabSlot(owner, slot)) {
+			return false;
+		}
+		pendingTabOwner = owner;
+		pendingTabSlot = slot;
+		pendingTabFrames = 4;
+		// The shell saves this, so the next launch opens the same tab.
+		LiteHooks.tabSelected(index);
+		return true;
+	}
+
+	/**
+	 * Selects tabs the way a click on their buttons does, one every three seconds from a comma
+	 * separated list (`-D9lite.debugTab=Options,Friends`), and prints the index, the slot it
+	 * resolved to and whether the slot was shown. Debug only.
+	 */
+	public static void debugSelectTab(@OriginalArg(0) String spec) {
+		if (!spec.equals(lastDebugTab)) {
+			lastDebugTab = spec;
+			debugTabStep = 0;
+		}
+		@Pc(-1) String[] parts = spec.split(",");
+		if (debugTabStep >= parts.length) {
+			return;
+		}
+		// Wait for a frame that has its tabs open: the login screen loads 548 too, but with no
+		// panes in it, and a step spent there is a step lost.
+		@Pc(-1) int owner = tabSlotForPane(746, 149) >= 0 ? 746 : (tabSlotForPane(548, 149) >= 0 ? 548 : -1);
+		if (owner < 0) {
+			return;
+		}
+		@Pc(-1) long now = System.currentTimeMillis();
+		if (now - lastDebugTabTime < 3000L) {
+			return;
+		}
+		lastDebugTabTime = now;
+		@Pc(-1) String op = parts[debugTabStep++].trim();
+		@Pc(-1) int index = tabIndexFor(op);
+		if (index < 0) {
+			// A short name is easier to pass through JDK_JAVA_OPTIONS, which splits on spaces.
+			index = tabIndexFor(op + " List");
+		}
+		if (index < 0) {
+			index = tabIndexFor(op + " Chat");
+		}
+		@Pc(-1) int slot = index < 0 ? -1 : tabSlotForPane(owner, TAB_PANES[index]);
+		@Pc(-1) boolean shown = slot >= 0 && showTabSlot(owner, slot);
+		System.out.println("DebugTab: " + op + " index " + index + " frame " + owner + " slot " + slot + " shown " + shown);
+	}
+
+	/**
+	 * Shows the default tab once the frame's slots are open - the inventory, which is the tab
+	 * 2009scape itself starts on ({@code InterfaceManager.currentTabIndex = 3}).
+	 */
+	static void showDefaultTab(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children) {
+		if (defaultTabOwner == owner || owner != 548 && owner != 746) {
+			return;
+		}
+		if (showTabForIndex(owner, children, preferredTab)) {
+			defaultTabOwner = owner;
+		}
+	}
+
+	/**
+	 * Opens the tab at a {@link #TAB_PANES} index, or the inventory when that one is not
+	 * open in this frame - a tab the server did not send has no slot to show.
+	 */
+	private static boolean showTabForIndex(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children, @OriginalArg(2) int wanted) {
+		final int index = wanted >= 0 && wanted < TAB_PANES.length && TAB_PANES[wanted] >= 0 ? wanted : DEFAULT_TAB;
+		final int first = owner == 746 ? 93 : 83;
+		for (int attempt = 0; attempt < 2; attempt++) {
+			final int tab = attempt == 0 ? index : DEFAULT_TAB;
+			@Pc(-1) int slot = tabSlotForPane(owner, TAB_PANES[tab]);
+			if (slot < 0) {
+				slot = first + tab;
+			}
+			if (slot < children.length && children[slot] != null && openInterfaces.get(children[slot].id) != null) {
+				if (showTabSlot(owner, slot)) {
+					return true;
+				}
+			}
+			if (index == DEFAULT_TAB) {
+				break;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The tab to open when the next frame first lays out: a {@link #TAB_PANES} index, or -1
+	 * for the inventory. Set by the shell from the tab the player last had open, so a
+	 * relaunch comes back to it.
+	 */
+	public static void setPreferredTab(@OriginalArg(0) int index) {
+		preferredTab = index;
+		if (Boolean.getBoolean("9lite.debugTab")) {
+			System.out.println("PreferredTab: " + index);
+		}
+	}
+
+	/** Clears `hidden` on the children that are game tabs (-D9lite.debugShowTabs). */
+	static void showTabStrip(@OriginalArg(0) Component[] children) {
+		for (@Pc(-1) int i = 0; i < children.length; i++) {
+			@Pc(-1) Component child = children[i];
+			if (child != null && child.hidden && child.ops != null && child.ops.length > 0 && child.ops[0] != null) {
+				@Pc(-1) String op = child.ops[0].toString();
+				if (op.equals("Options") || op.equals("Inventory") || op.equals("Combat Styles") || op.equals("Quest List") || op.equals("Worn Equipment") || op.equals("Prayer List") || op.equals("Magic Spellbook") || op.equals("Clan Chat") || op.equals("Emotes") || op.equals("Music Player")) {
+					child.hidden = false;
+					System.out.println("ShowTabs: " + (child.id >> 16) + "/" + (child.id & 0xffff) + " " + op);
+				}
+			}
+		}
+	}
+
+	/** The right-click options of one child, for -D9lite.debugInterfaceText: `[0] Options [1] Close`. */
+	static String debugOps(@OriginalArg(0) Component component) {
+		if (component.ops == null) {
+			return "";
+		}
+		@Pc(-1) StringBuilder ops = new StringBuilder();
+		for (@Pc(-1) int i = 0; i < component.ops.length; i++) {
+			if (component.ops[i] != null) {
+				ops.append(" [").append(i).append("] ").append(component.ops[i].toString());
+			}
+		}
+		return ops.toString();
+	}
+
+	/** Prints every child the cache defines for one interface (-D9lite.debugInterface=<id>). */
+	static void debugDumpInterface(@OriginalArg(0) int interfaceId) {
+		@Pc(-1) Component[] children = components[interfaceId];
+		if (children == null) {
+			System.out.println("Interface: " + interfaceId + " has no components");
+			return;
+		}
+		System.out.println("Interface: " + interfaceId + ", " + children.length + " files");
+		for (@Pc(-1) int i = 0; i < children.length; i++) {
+			@Pc(-1) Component child = children[i];
+			if (child == null) {
+				System.out.println("Interface: " + interfaceId + "/" + i + " empty");
+				continue;
+			}
+			System.out.println("Interface: " + interfaceId + "/" + i + " type " + child.type + " at " + child.x + "," + child.y + " " + child.width + "x" + child.height + " overlayer " + child.overlayer + " hidden " + child.hidden + " if3 " + child.if3 + " clientCode " + child.clientCode + " handlers " + child.hasEventHandlers + (System.getProperty("9lite.debugInterfaceText") != null ? " text " + child.text.toString() + debugOps(child) : ""));
+		}
+	}
+
 	@OriginalMember(owner = "client!eb", name = "d", descriptor = "(I)V")
 	public static void reset() {
 		components = new Component[interfaceProvider.capacity()][];
 		interfaceLoaded = new boolean[interfaceProvider.capacity()];
+		defaultTabOwner = -1;
+		selectedTabOwner = -1;
+		selectedTabSlot = -1;
 	}
 
 	@OriginalMember(owner = "client!i", name = "i", descriptor = "(Z)V")
@@ -634,7 +1121,65 @@ public class InterfaceList {
 	}
 
 	@OriginalMember(owner = "client!client", name = "a", descriptor = "([Lclient!be;IIIIIII)V")
+	/** Wall clock of the last -D9lite.debugInterfaceLive dump, so it prints once a second. */
+	static long lastLiveInterfaceDump;
+
 	public static void processComponents(@OriginalArg(0) Component[] children, @OriginalArg(1) int overlayerId, @OriginalArg(2) int clipLeft, @OriginalArg(3) int clipTop, @OriginalArg(4) int clipRight, @OriginalArg(5) int clipBottom, @OriginalArg(6) int parentX, @OriginalArg(7) int parentY) {
+		@Pc(-1) String liveInterface = System.getProperty("9lite.debugInterfaceLive");
+		if (liveInterface != null) {
+			// The cache loads these children at 0,0 0x0 and CS2 scripts position them, so the
+			// load-time dump cannot say where a tab ends up. This one prints - once a second -
+			// only the children that have a size, which is what a click could ever reach.
+			@Pc(-1) Component anyChild = null;
+			for (@Pc(-1) int i = 0; i < children.length && anyChild == null; i++) {
+				anyChild = children[i];
+			}
+			if (anyChild != null && liveInterface.equals(Integer.toString(anyChild.id >> 16))) {
+				@Pc(-1) long now = System.currentTimeMillis();
+				if (now - lastLiveInterfaceDump > 1000L) {
+					lastLiveInterfaceDump = now;
+					System.out.println("LiveInterface: " + liveInterface + " sized children:");
+					for (@Pc(-1) int i = 0; i < children.length; i++) {
+						@Pc(-1) Component sized = children[i];
+						if (sized != null && sized.width > 0) {
+							System.out.println("LiveInterface: " + liveInterface + "/" + i + " type " + sized.type + " at " + sized.x + "," + sized.y + " " + sized.width + "x" + sized.height + " overlayer " + sized.overlayer + " hidden " + sized.hidden + " if3 " + sized.if3 + " clientCode " + sized.clientCode + " handlers " + sized.hasEventHandlers);
+						}
+					}
+				}
+			}
+		}
+		if (Boolean.getBoolean("9lite.debugShowTabs")) {
+			// The tab strip of the fixed frame (548) and the resizable one (746) ships hidden; this
+			// clears the flag on every child whose first option is a tab name. Debug only, and
+			// idempotent, so it can run every frame.
+			showTabStrip(children);
+		}
+		showDefaultTab(ownerInterface(children), children);
+		if (pendingTabFrames > 0 && ownerInterface(children) == pendingTabOwner) {
+			pendingTabFrames--;
+			showTabSlot(pendingTabOwner, pendingTabSlot);
+		}
+		@Pc(-1) String debugSlot = System.getProperty("9lite.debugShowSlot");
+		if (debugSlot != null) {
+			// The frame gets every tab interface opened into its own slot (548/83..97) and shows
+			// one of them; this shows a chosen slot instead. -D9lite.debugShowSlot=94 is Options.
+			debugShowSlot(children, Integer.parseInt(debugSlot.trim()));
+		}
+		if (Boolean.getBoolean("9lite.debugFrame")) {
+			debugFrame(children);
+		}
+		@Pc(-1) String debugScript = System.getProperty("9lite.debugRunScript");
+		if (debugScript != null) {
+			debugRunScript(debugScript.trim());
+		}
+		@Pc(-1) String debugLoad = System.getProperty("9lite.debugLoadInterface");
+		if (debugLoad != null) {
+			debugLoadInterface(Integer.parseInt(debugLoad.trim()));
+		}
+		@Pc(-1) String debugTab = System.getProperty("9lite.debugTab");
+		if (debugTab != null) {
+			debugSelectTab(debugTab.trim());
+		}
 		for (@Pc(1) int i = 0; i < children.length; i++) {
 			@Pc(9) Component component = children[i];
 			if (component != null && component.overlayer == overlayerId && (!component.if3 || component.type == 0 || component.hasEventHandlers || getServerActiveProperties(component).events != 0 || component == Cs1ScriptRunner.dragParentComponent || component.clientCode == 1338) && (!component.if3 || !isHidden(component))) {
@@ -746,6 +1291,10 @@ public class InterfaceList {
 								request.mouseY = MouseWheel.wheelRotation;
 								request.arguments = component.onScroll;
 								lowPriorityRequests.addTail(request);
+								// 9Lite: the notch is spent, so the pending count starts again from
+								// zero - otherwise the same one would scroll this interface again on
+								// the next pass (the count now carries over between frames).
+								MouseWheel.wheelRotation = 0;
 							}
 							if (Cs1ScriptRunner.draggedComponent != null || clickedInventoryComponent != null || Cs1ScriptRunner.isMenuOpen || component.clientCode != 1400 && worldMapDragState > 0) {
 								isClicked = false;
@@ -1248,6 +1797,8 @@ public class InterfaceList {
 			component.scrollY += MouseWheel.wheelRotation * 45;
 			redraw(component);
 			MouseWheel.wheelConsumed = true;
+			// 9Lite: spent, so it cannot scroll again on the next pass (see client.loop).
+			MouseWheel.wheelRotation = 0;
 		}
 	}
 

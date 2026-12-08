@@ -49,6 +49,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
+import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.FogManager;
@@ -74,6 +75,15 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 	private static final int TAB_STRIP_HEIGHT = 60;
 	/** How old the minimap's recorded rectangle may be; the client writes it every frame it draws. */
 	private static final long MINIMAP_FRESH_MS = 250L;
+	/**
+	 * How far left of the minimap's own rectangle the readout stops. The map's
+	 * hitpoints, prayer and run icons are drawn outside that rectangle in a column
+	 * to its left, and their numbers reach about 50 pixels further left still (the
+	 * map component is only the map), so the plain 8-pixel margin left the box under
+	 * the numbers. 56 clears the whole column and keeps the readout visibly separate
+	 * from the map and its icons.
+	 */
+	private static final int MINIMAP_CLEARANCE = 56;
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
@@ -253,15 +263,30 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 		int x = left;
 		int y = corner == StatsCorner.TOP_LEFT ? top : bottom;
 		boolean leftOfMinimap = false;
-		if (corner == StatsCorner.TOP_RIGHT) {
+		// Every other top-left panel asks PanelLayout for its slot, so the status bars,
+		// boosts and infoboxes stack down the corner instead of over each other. This
+		// box anchored at the corner itself and landed exactly on the status bars (both
+		// at viewport + 8), which made both unreadable in every layout - step 304 saw it
+		// at TOP_LEFT in resizable HD and step 328 reproduces it.
+		if (corner == StatsCorner.TOP_LEFT) {
+			y = top + PanelLayout.place(height);
+			if (y + height > areaBottom - TAB_STRIP_HEIGHT) {
+				return;
+			}
+		} else if (corner == StatsCorner.TOP_RIGHT) {
 			x = right;
 			y = top;
-			// A resizable gameframe draws the minimap inside the view at the top right,
-			// over this box (step 304). Step left of it instead of under it, but only
-			// when that leaves the box inside the view: in a window too narrow for both,
-			// the plain corner is still the least bad place.
-			final int stepped = MiniMap.liteX - PANEL_MARGIN - width;
-			if (overlapsMinimap(x, y, width, height) && stepped >= left) {
+			// The minimap's column - the circle, the health bar under it and the icons
+			// around it - is the gameframe's own furniture, and a box sharing the corner
+			// reads as part of it even where the two only just miss each other (steps
+			// 304 and 328 both put it there). Sit left of the whole column instead,
+			// whether or not the rectangles touch, and keep the plain corner only when
+			// the view is too narrow to hold both.
+			final int stepped = MiniMap.liteX - MINIMAP_CLEARANCE - width;
+			// The box only steps when it would actually share the map's corner: the
+			// fixed gameframe draws the map outside the 3D view, and the box keeps its
+			// place there rather than jumping left for a map it never meets.
+			if (minimapRecorded() && x + width > MiniMap.liteX - PANEL_MARGIN && stepped >= left) {
 				x = stepped;
 				leftOfMinimap = true;
 			}
@@ -270,9 +295,9 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
-		// The game font draws a line with this y as its bottom, so the padding is
-		// the distance from the box top to the top of the text.
-		int lineY = y + PANEL_PADDING + graphics.textHeight() + 1;
+		// The game font's y is the bottom of the line, so the padding is turned into
+		// a line bottom.
+		int lineY = graphics.lineBottom(y + PANEL_PADDING);
 		for (String line : lines) {
 			graphics.drawStringLeft(line, x + PANEL_PADDING, lineY, TEXT_COLOR);
 			lineY += lineHeight;
@@ -301,21 +326,21 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 	}
 
 	/**
-	 * Whether the box would sit on the minimap. The rectangle is the one the client
-	 * recorded when it last drew the map, and it is only trusted while it is fresh,
-	 * so a layout with no minimap - the login screen, or a frame that has not drawn
-	 * one yet - is left alone. The map's bounding square is used rather than its
-	 * circle: that misses the four corners of the square but never the map itself.
+	 * Whether the client has recorded where it last drew the minimap. The rectangle
+	 * is the map component's own, and it is only trusted while it is fresh, so a
+	 * layout with no minimap - the login screen, or a frame that has not drawn one
+	 * yet - is left alone.
+	 *
+	 * <p>The step off the map is decided on the horizontal band alone: the box only
+	 * crowds the minimap when its right edge reaches the map's column, and where the
+	 * two are in that column - level with the circle, or level with the health bar
+	 * and the buttons under it - does not matter. The earlier test also required the
+	 * vertical bands to overlap, so a box sitting level with the health bar was left
+	 * in place and drew under it (step 346).</p>
 	 */
-	private static boolean overlapsMinimap(int x, int y, int width, int height) {
-		if (MiniMap.liteWidth <= 0 || MiniMap.liteHeight <= 0
-			|| System.currentTimeMillis() - MiniMap.liteDrawnAt > MINIMAP_FRESH_MS) {
-			return false;
-		}
-		return x < MiniMap.liteX + MiniMap.liteWidth + PANEL_MARGIN
-			&& x + width > MiniMap.liteX - PANEL_MARGIN
-			&& y < MiniMap.liteY + MiniMap.liteHeight + PANEL_MARGIN
-			&& y + height > MiniMap.liteY - PANEL_MARGIN;
+	private static boolean minimapRecorded() {
+		return MiniMap.liteWidth > 0 && MiniMap.liteHeight > 0
+			&& System.currentTimeMillis() - MiniMap.liteDrawnAt <= MINIMAP_FRESH_MS;
 	}
 
 	/**

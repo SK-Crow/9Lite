@@ -106,6 +106,11 @@ It needs a JDK 11 at `.tools/jdk-11` (or `NINE_LITE_JDK`). The first build
 downloads appimagetool into `.tools/appimagetool` and runs it extracted, so FUSE
 is not required to build.
 
+`tools/selfcheck.sh <image>` runs the shell's offline checks against the image you hand
+it - it does **not** rebuild it. Rebuild after any client or shell change, or the checks
+pass on a binary that predates it: measured in step 317, the 10:55 image carried none of
+the 13:34 tab work and `selfcheck` passed anyway.
+
 The AppImage runs from `~/.9lite`: on first start it creates that directory and
 copies the bundled `config.json` and `xteas.json` into it, and the client keeps
 `9lite-config.json` and plugin data beside them. Verified from an empty `$HOME`:
@@ -137,7 +142,14 @@ tools/vx import -window root shot.png     # screenshots
 ```
 
 Never run `xdotool` or `import` outside `tools/vx`: that would drive the real
-desktop. Software GL cannot answer GPU questions (see "Known issues").
+desktop. Software GL cannot answer GPU questions (see "Known issues"); for those,
+`tools/vx-gpu` runs the same kind of command against a headless compositor that
+renders on the host GPU, with nothing shown on the desktop:
+
+```bash
+tools/vx-gpu glxinfo -B        # OpenGL renderer: NVIDIA GeForce RTX 4090
+tools/vx-gpu shot /tmp/hd.png  # whole X screen, already rotated upright
+```
 
 The shell also runs offline checks with no window, which print what they measure
 and exit 0 when they pass. All fifteen checks were run against the release AppImage and
@@ -186,11 +198,49 @@ recoverable, so it normally prints one `Js5: group N would not unpack` line and
 carries on with an empty file for that region. `-D9lite.debugClick=true` prints
 what each click resolves to - pointer position, the menu it built, and the chosen
 entry's action and component id - and any component click the client sends to the
-server. A click that lands on nothing shows as `menuSize 1 ... op=Cancel`. The same
+server. A click that lands on nothing shows as `menuSize 1 ... op=Cancel`. It also prints, per
+component op, `Button: <interface>/<child> child <slot> op <n> opBase <word>` for what is sent
+to the server, and `Open: interface <id> into <interface>/<child> type <n>` whenever an interface
+is opened into a slot - so a click that ends up opening nothing shows as a `Button:` line with
+no `Open:` after it. The same
 flag prints `Hover: <interface>/<child> type <t> at <x>,<y> <w>x<h> clipped ... active`,
 once per component, for whatever the pointer is over: that is how a component can be
 named and located without guessing coordinates (a working button is `type 5`, while a
 container is `type 0`).
+The side panel opens on the tab you last had open: the tab is saved in `9lite-config.json` under `runelite/clientTab` (a tab index in the game's own tab order) and read back at startup, so it survives a relaunch. A saved tab the server does not open - summoning on 2009scape - falls back to the inventory.
+`-D9lite.debugHover=true` prints only the frames where the item stats panel appears or disappears, with the reason it was left out (`Hover: item stats off (backpack age 2) at cycle 5647`) - how the second cause of its flicker was found in step 355. `-D9lite.debugWheel=true` prints every wheel notch the client receives, every read of it and every frame the camera acts on it (`Wheel: event 1 pending=1`, `Wheel: read 1 pending=1`, `Wheel: handle 1 consumed=false mouse=158,151 over=true zoom=1.0 target=1.0` - the handle line shows the state *before* the notch is applied), which is how the lost notches in step 353 were measured.
+`-D9lite.debugInterface=<id>` (or `=all`) dumps every child the cache defines for one interface
+when it loads (`Interface: 744/129 type 3 at 0,0 0x0 overlayer ... hidden ... if3 ... clientCode ...
+handlers ...`), and `-D9lite.debugInterfaceLive=<id>` prints the children that actually have a
+size - once a second - while that interface is being processed. The cache stores no geometry
+for a frame's children (all 434 of interface 744 load at `0,0 0x0`), so the live dump is the one that shows where a component ends up after the CS2 scripts have laid it out.
+`-D9lite.debugInterfaceText=true` adds each child's own text and each child's own options
+(`text ... [0] Options [1] Close ...`) to those lines, which is how an interface is recognised
+without a screenshot. `-D9lite.debugShowTabs=true` clears the `hidden` flag on the game's tab
+buttons (interface 548 in fixed mode, 746 in resizable), which is what made the strip clickable
+while the tab slots were still unmapped - measured: the Options tab at canvas `676,480` resolves
+to `op=Options`, `arg2=35913752` (`548:24`). It is no longer needed: showing a tab slot draws the
+strip. `-D9lite.debugShowSlot=<child>` shows one of the frame's fifteen tab slots and hides the
+rest, and only touches the frame's own children (fixed `548/83..97`, resizable `746/93..107`).
+`-D9lite.debugFrame=true` prints those slots once a second,
+`Frame: 548/94 at 0,0 190x261 hidden false if3 true open 261 [0] Options`, which names every slot
+from the client's own state instead of from a picture; the server opens tab *n* into child
+`83 + n` (`InterfaceType.TAB`). `-D9lite.debugRunScript=<id>[:<int>]` runs one cache client script
+once after login (`115:11`, for example), which is the script 2009scape uses to switch tabs
+server-side (`InterfaceManager.setViewedTab`). `-D9lite.debugLoadInterface=<id>` loads one
+interface after login and dumps it, so an interface the server only opens in another window mode
+can still be inspected - `746` is the resizable frame. `-D9lite.debugTab=<option>` selects tabs
+the way a click on their buttons does (`Options,Friends`, one every three seconds) and prints the
+slot each resolves to; resizable mode is reachable headless with `{"graphics":{"resizableSd":
+"true"}}` in the config file given to `-D9lite.config` (`docs/PROGRESS.md` step 320).
+
+Tab clicks are handled by the client, not the server: a click on a tab button shows that tab's
+frame slot (`Tab: Options -> 548/94` under `-D9lite.debugClick`), and the client opens on the
+inventory, the tab the server itself starts on. A tab click produces no `Open:` line because
+2009scape never answers one - all of the tab interfaces are opened into their slots at login. `-D9lite.debugOpenInterface=A-B` walks candidate
+interfaces into a tab slot one every two seconds, logging `DebugOpen: <id>`, and
+`-D9lite.debugOpenParent` sets that slot (a packed interface/child id, default `48889985`); the
+scanner is how `Options` was found to be interface 261.
 `-D9lite.debugGround=true` reports the ground-items plugin's lifecycle (start, painter
 registered, shut down), its collected item count whenever that count changes, the
 first item's tile in the same line, and - at most once a second - every label it
@@ -318,6 +368,26 @@ menu on that line ("Public Quick Chat" / "Clan Quick Chat"). With `textChat`
 off, the game's own behaviour is back: Enter opens quick chat, and the line's
 click is left to the game.
 
+The server's own debug dumps never reach the chat box. An account with the
+test world's `debug` attribute (`::debug`) is answered with the server's packet
+dumps - `[IF ACTION]`/`[SCENERY INTERACT]`/`[NPC INTERACT]`/`[ITEM INTERACT]`
+header, a few body lines, a dashed close - and `rt4.ServerDebugChat` drops those
+blocks in `Chat.add` before any chat filter or plugin sees them (step 352). A
+one-line dump loses only its line, and any other line ends a block, so a dump
+that never closes cannot hide real chat (step 352). Not every debug line comes in
+a block, though: the interaction handlers also print bare lines with no header -
+`Handler=SmithingPlugin, used item=...`, `Received interaction request Smelt`,
+`Option handler being used=...`, `Using item handler ...` - and the three-line
+`Unhandled use with interaction:` / `Used:` / `With:` family. Those are dropped by
+their own prefixes as well (step 361), along with the rest of the vocabulary the
+server's debug calls use around the map - a scenery lookup that failed, a handler
+that fell through, a pulse or bot line, `[MIME_DEBUG]`, `[AntiMacro]` - and the
+block rule now also closes on a `====` divider, which a couple of dumps use.
+Messages such as `You have 3 targets left.` are kept, and so is the command
+system's own feedback: a line your `::` command produced arrives with a `-->`
+marker, which no debug call uses, so it still reaches the chat box (step 362).
+For our own sessions, `-D9lite.serverDebugChat=true` shows everything again.
+
 ### Graphics and camera notes
 
 The options themselves are in `docs/SETTINGS.md`; what they mean in this client:
@@ -352,7 +422,15 @@ Software GL under Xvfb cannot answer any of this; it must be run on the real
 display:
 
 1. **HD** - Graphics Options on the login screen -> "High detail". The login
-   scene should render with lighting, shadows, fog and water, and no crash.
+   scene should render with lighting, shadows, fog and water, and no crash. The
+   same screen is in game, behind the Options tab's monitor button, and switching
+   there needs no confirmation (measured, `docs/PROGRESS.md` step 330). All four
+   buttons - SD, HD (High detail (small)), HD (High detail) and HD (High detail
+   (fullscreen)) - were clicked in game on the 4090 rig (step 331) and each stored
+   its mode in preferences byte 14 as `00`, `01`, `02`, `03`; fullscreen took the
+   panel's 800x600 default. In the tutorial the side-panel button strip is empty
+   except the step's own tab, because the server removes the tabs on login
+   (`hideTabs`, step 331), so open Graphics Options from a finished character.
 2. **Anti-aliasing** - set 0/4/8/16 and look for stair-stepping on roof edges and
    fences. The log prints `MSAA: driver offers ...` and `MSAA: requested Nx,
    granted Mx`.
@@ -457,8 +535,31 @@ display:
   RuneLite's *Tooltip position* setting (step 291), the text a plugin set with `InfoBox.setTooltip`, in a
   small panel under the right of the pointer on the box background colour - the same thing RuneLite's
   `TooltipOverlay` does. Three plugins set one today: *Boosts* ("Attack boost"), the stat-change timer
-  ("Next buff change") and *Item charges* (the item name). Drag and drop between corners and the box
-  right-click menu are still not ported.
+  ("Next buff change") and *Item charges* (the item name).
+
+* **Infobox columns move and have their menu** (step 347). RuneLite's box menu is ported as far as this
+  build allows: a right click on a box opens **Detach** and **Flip**, and a detached group also gets
+  **Delete** - the same three entries RuneLite's `InfoBoxManager` puts in the client's menu. Detach moves
+  the box, plus every box with the same name, into a column of its own; Flip switches that column between
+  four across and one per row; Delete merges it back. Dragging a box moves its whole column, and the drop
+  snaps to the nearest corner of the game view - top left, top right, bottom left, bottom right - clear of
+  the minimap's column at the top right and of the tab strip at the bottom. Each column's corner and
+  orientation are kept in the config (`infoboxoverlay` group, `corner_<layer>` and `orient_<layer>`, and
+  `infoboxlayer` for which column a box belongs to) and restored on the next launch, which RuneLite does
+  not do - it keeps no infobox position at all.
+
+* **The box menu is in the client's own right-click menu** (step 348), which is where RuneLite puts its
+  `OverlayMenuEntry` rows: right-clicking a box shows **Detach InfoBox**, **Flip InfoBox Group** and, on a
+  detached group, **Delete InfoBox Group** above the game's own options, and clicking one runs it without
+  anything being sent to the server (`rt4.MiniMenu.LITE_OVERLAY_MENU`, an action code the game does not
+  handle; the row's number comes back through `LiteHooks.overlayMenuClicked`). The rows are added by
+  `OverlayLayer.MenuEntryProvider` from `LiteHooks.menuChanged`, after the client has sorted the game's
+  entries and before it draws the menu, so a player who moves the pointer off a box takes the rows with
+  them. The client draws its menu from the last array entry down, so the rows are added back to front to
+  read Detach, Flip, Delete; they sit under the game's own first row rather than above it, because the
+  client's own sort has already run (`docs/screenshots/infobox_client_menu_348.png`,
+  `...infobox_client_group_menu_348.png`, and the columns after a Detach from that menu,
+  `...infobox_client_detach_348.png`). Step 347's overlay-drawn menu is gone.
 
 * **The stock RT4 plugins are off everywhere, including a `:client:run`** (step 302). `loadPlugins`
   now defaults to `false`, in `GlobalJsonConfig` and in the shipped `client/config.json`, so
@@ -492,19 +593,25 @@ display:
   reports 32x). Anisotropy is `requested 4x, using 4x (driver max 16x)`. Resizing HD to
   1569x900 and back to 993x700 rebuilds the canvas with no exception and the overlays stay
   anchored, unscaled (`docs/screenshots/phase5-hd-start-rtx4090.png`,
-  `...-hd-resize-1569x900.png`). Still unverified on real hardware: in-world FPS, the HD
-  tooltip smear, F11 fullscreen and switching HD/SD from the in-game menu - all need input
-  at the desktop, which headless runs avoid.
+  `...-hd-resize-1569x900.png`). In-world FPS is measured now (step 327): **105 fps median,
+  9.5 ms mean frame, p99 11.7 ms** uncapped in the tutorial hut, unchanged when the canvas is
+  resized from 765x503 to 1169x760, and **60.0 fps / 16.7 ms every frame** with the cap at 60.
+  Still unverified on real hardware: the HD tooltip smear, F11 fullscreen and switching HD/SD
+  from the in-game menu - all need input at the desktop, which headless runs avoid.
 * **In world on the real GPU (step 304).** Logged in by hand-driven input on the desktop
   (`lite1litel` against the local server) and read the graphics readout: **96-102 fps** at
   1169x760 and 1200x760, HD, MSAA 4x of 4x, anisotropy 4x of 16x, 144 Hz cap, vsync off, in
   the tutorial hut; the status bars draw over the 3D view. Two findings: **F11 changes
   nothing** (no mode change, no log line, even with the canvas focused) and **Ctrl+F11 does
   not visibly toggle the sidebar**, so hotkeys do not act on the real display either; and the
-  **GPU stats readout has no legible corner in resizable HD** - top right is under the
-  minimap, top left is under the hitpoints block, bottom left is over the chatbox
-  (`docs/screenshots/phase5-stats-corner-overlap.png`), while its setting's description claims
-  top right is clear in both layouts. Switching HD/SD from the in-game menu was not tested.
+  GPU stats readout had **no legible corner in resizable HD** - top right was under the
+  minimap, top left under the hitpoints block, bottom left over the chatbox
+  (`docs/screenshots/phase5-stats-corner-overlap.png`). Fixed in step 328: `TOP_LEFT` now asks
+  `PanelLayout` for a slot like every other top-left panel, so the readout and the status bars
+  stack instead of covering each other (`docs/screenshots/stats_corner_stacked_step328.png`).
+  `TOP_RIGHT` was still crowded by the minimap's health bar and its icon column; step 346 moved the
+  readout left of all of it (`docs/screenshots/stats_left_of_minimap_346.png`).
+  Switching HD/SD from the in-game menu was not tested.
 * **No plugin discovery.** `LitePluginManager` is still a hardcoded registry of
   the plugins this tree ships; dropping a jar into `~/.9lite` does not load it.
   The overlay layer exists (`plugins/overlay/OverlayLayer`, drawn from

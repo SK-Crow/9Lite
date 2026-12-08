@@ -269,6 +269,12 @@ public class Camera {
 	 * scroll. Only a wheel notch no interface wanted, over the 3D view, zooms.
 	 */
 	public static void handleWheelZoom() {
+		if (MouseWheel.wheelRotation != 0 && Boolean.getBoolean("9lite.debugWheel")) {
+			System.out.println("Wheel: handle " + MouseWheel.wheelRotation + " consumed=" + MouseWheel.wheelConsumed
+				+ " mouse=" + Mouse.currentMouseX + "," + Mouse.currentMouseY
+				+ " over=" + isOverGameView(Mouse.currentMouseX, Mouse.currentMouseY)
+				+ " zoom=" + zoom + " target=" + zoomTarget);
+		}
 		if (MouseWheel.wheelRotation != 0) {
 			// 9Lite: the minimap gets the notch first - it sits over the view, so
 			// otherwise the camera would zoom behind it - and only if the shell's
@@ -598,6 +604,18 @@ public class Camera {
 		}
 		if (GlobalConfig.MOUSEWHEEL_ZOOM && zoom != 1.0d) {
 			distance = (int) Math.round((double) distance * zoom);
+		}
+		if (GlRenderer.enabled) {
+			// 9Lite: the far plane is VIEW_DISTANCE (56 tiles) from the camera, so a
+			// camera pulled back further than that looks at nothing at all - at a
+			// steep pitch a full zoom-out lands 58 tiles from the player. The fog
+			// band starts at VIEW_DISTANCE - 2 * VIEW_FADE_DISTANCE, and the cap is
+			// there: zoomed all the way out the player is at the near edge of the
+			// fog, not past its far edge, so the view still shows the world.
+			final int maxDistance = GlobalConfig.VIEW_DISTANCE - 2 * (int) GlobalConfig.VIEW_FADE_DISTANCE;
+			if (distance > maxDistance) {
+				distance = maxDistance;
+			}
 		}
 		if (distance < 128) {
 			distance = 128;

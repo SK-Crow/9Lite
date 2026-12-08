@@ -1296,7 +1296,16 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!q", name = "a", descriptor = "(IIIIIIBI)V")
 	public static void projectToScreen(@OriginalArg(0) int halfWidth, @OriginalArg(1) int zoomH, @OriginalArg(2) int yFine, @OriginalArg(3) int projHeight, @OriginalArg(4) int halfHeight, @OriginalArg(5) int xFine, @OriginalArg(7) int zoomV) {
-		if (xFine < 128 || yFine < 128 || xFine > 13056 || yFine > 13056) {
+		// 9Lite: the bound is the loaded scene's, not the vanilla 104-tile one. It
+		// was 13,056 - tile 102 - so every point past it projected to nothing. With
+		// the extended scene (SceneGraph.SIZE, 136 tiles at the GPU plugin's Far draw
+		// distance) the ground out there is drawn but cannot be picked:
+		// SceneGraph.pickGroundTile puts a tile's four corners through here, so a
+		// click on the far half of the screen walked nowhere. One tile of margin at
+		// each edge, the same margin the 104-tile bound had, so a vanilla scene
+		// projects exactly as before.
+		final int maxFine = (SceneGraph.SIZE - 2) << 7;
+		if (xFine < 128 || yFine < 128 || xFine > maxFine || yFine > maxFine) {
 			screenY = -1;
 			screenX = -1;
 			return;

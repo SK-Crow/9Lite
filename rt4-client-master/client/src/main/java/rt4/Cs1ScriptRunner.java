@@ -1168,6 +1168,16 @@ public class Cs1ScriptRunner {
 
 	@OriginalMember(owner = "client!mj", name = "a", descriptor = "(IILclient!be;IB)V")
 	public static void renderCompass(@OriginalArg(0) int x, @OriginalArg(1) int y, @OriginalArg(2) Component component, @OriginalArg(3) int rectangle) {
+		// 9Lite: the compass is the only clickable thing drawn here, so its
+		// rectangle is recorded for MiniMap.isOverCompass (a click on it points the
+		// camera north). `state >= 3` draws the "no compass" sprite instead, which
+		// is not a compass to click.
+		MiniMap.compassX = x;
+		MiniMap.compassY = y;
+		MiniMap.compassWidth = component.width;
+		MiniMap.compassHeight = component.height;
+		MiniMap.compassLive = MiniMap.state < 3;
+		MiniMap.compassDrawnAt = System.currentTimeMillis();
 		if (GlRenderer.enabled) {
 			GlRaster.setClip(x, y, component.width + x, component.height + y);
 		}
@@ -1424,7 +1434,9 @@ public class Cs1ScriptRunner {
 						Protocol.outboundBuffer.p4(InterfaceList.dragTargetComponent.id);
 						Protocol.outboundBuffer.ip2(draggedComponent.createdComponentId);
 					}
-				} else if ((VarpDomain.mouseButtons == 1 || MiniMenu.isComponentOptionAction(MiniMenu.size - 1)) && MiniMenu.size > 2) {
+				} else if (MiniMenu.size > 2 && MiniMenu.leftClickOpensMenu()) {
+					// 9Lite: the client's own rule, unless the menu swapper has named a row
+					// for the left click (see MiniMenu.leftClickOpensMenu).
 					ScriptRunner.layoutMiniMenu();
 				} else if (MiniMenu.size > 0) {
 					MiniMenu.processClick();

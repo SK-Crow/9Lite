@@ -278,24 +278,98 @@ click, the headless pointer was `(640,400)` on `:99`, and `xdotool search
 --name 2009Scape` on `DISPLAY=:0` returned 0 windows.
 
 **The saved display mode lives in the preferences file**, not in
-`client/config.json`: `${TMPDIR:-/tmp}/jagex_runescape_preferences.dat`, byte `0x17`
-(23 decimal), where `2` is HD and `0` is fixed SD. It has to be `0` before a
-headless launch; `version` is byte 0 and the fields are `brightness`, the
-booleans, `sceneryShadowsType`, `highDetailLighting`, `highWaterDetail`, `fog`,
-then the mode. Writing `0` there makes the client log through
+`client/config.json`: `jagex_runescape_preferences.dat` in the client's home -
+`-DclientHomeOverride=<dir>` when that is set, otherwise `$XDG_DATA_HOME/2009scape/`
+or `~/.local/share/2009scape/`. `/tmp/` is only the seventh entry in
+`SignLink.openPreferencesInternal`'s search list, used when the home directory does
+not exist, so a file seeded in `/tmp` is normally ignored (step 326 lost a run to
+this). It is a 34-byte version-11 record and **byte 14** is the mode (`2` HD, `0`
+fixed SD; byte 29 is `safeMode`). Writing `0` there makes the client log through
 `client.mainLoad` with `setWindowMode replace=false new=0 useHD=false`, which is
-the SD path. (Byte 28 is not the mode; it is somewhere in the sound volumes.)
+the SD path.
 
-Writing `2` at byte 23 does **not** by itself give HD. Step 212 checked this with `od`
-(byte 23 really was `2`) and the client still logged `Canvas: mode 0 -> 0`: the login
-screen's display script re-applies the *account's* saved mode on top of the file. The
-mode has to be picked at the login screen, with the `HD` tile at `(671,315)`, and that is
-the click that crashes.
+Byte 23 is **not** the mode: step 212's `od` check wrote it there, and step 324's
+working file put the mode at 14. Byte 14 = `2` does start HD on the real GPU
+(step 325), but the login screen's display script re-applies the *account's*
+saved mode on top of the file, so a character last played in SD pulls it back to
+`0` after login.
 
 HD does **not** start under Xvfb on this machine. Selecting HD gives a native
 SIGSEGV at `pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` via
 `X11GLXContext.setSwapIntervalImpl2` during context creation
-(`client/hs_err_pid*.log`). Use SD headless; HD behaviour needs the real GPU.
+(`client/hs_err_pid*.log`). Use SD headless on `tools/vx`; HD needs the real GPU,
+which `tools/vx-gpu` now provides — see below.
+
+### Testing HD headless on the real GPU (step 325)
+
+HD is testable without a window appearing on the desktop. `tools/vx-gpu` runs one
+command against a private weston compositor whose GL renderer is the host GPU,
+with a rootful Xwayland on top of it, in a `9lite-hd` container (the wrapper prints
+the one-time `podman run` and `dnf install` if it is missing). The user's session
+keeps the GPU's DRM master; this rig only renders with it, nothing is drawn on
+their screen, and audio still goes to the null device.
+
+```bash
+tools/vx-gpu glxinfo -B                       # OpenGL renderer: NVIDIA GeForce RTX 4090
+tools/vx-gpu shot /tmp/hd.png                 # screenshot of the whole X screen
+tools/vx-gpu env NINE_LITE_DATA_DIR=/tmp/d ../9Lite-1.0.0-x86_64.AppImage --smoke-test 600000
+```
+
+A working HD start prints these two lines (step 325):
+
+    Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, SD
+    GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.73.04, driver max MSAA 32x
+
+The trailing `SD` on the first line is stale, not a fallback: the line is written
+before the renderer exists, so its tag still describes the pre-switch state.
+
+Three things cost real time in step 325 and are worth knowing before repeating it:
+
+* Xwayland must be **rootful**. Rootless Xwayland windows are mapped and report
+  their geometry through `xdotool`, but never appear in the composited output, and
+  neither `xwd` nor `import` can read them back (`BadMatch` from `X_GetImage`).
+  `tools/vx-gpu` starts Xwayland without `-rootless` for this reason.
+* `weston-screenshooter` stores its capture rotated 180 degrees and mirrored;
+  `tools/vx-gpu shot` corrects it (`-rotate 180 -flop`), so do the same by hand if
+  you call the screenshooter directly. It also writes into the current directory,
+  which is `/` rather than `/tmp` in a recreated container, so the wrapper now
+  looks in both places and says so when nothing was written (step 334).
+* A container needs `--device nvidia.com/gpu=all` **and** `--security-opt
+  label=disable --group-add keep-groups`; without the last two the GPU is injected
+  but unusable ("Failed to initialize NVML: Insufficient Permissions").
+
+Still unmeasurable there: anything that depends on a real monitor (refresh rate,
+vsync behaviour, the resolution list in the options pane) and interaction on the
+user's own desktop.
+
+**The rig in SD, and a fresh account on it (step 335).** `tools/vx-gpu` runs SD as
+well as HD. A fresh AppImage window on its 1280x800 screen is a `796x503` client at
+`242,149` with no decorations, so a click coordinate is that offset plus the window
+pixel; the game canvas inside it is `765x503` at `240,149`. The account wizard and the
+tutorial dialogs are all reachable at that size, and these are the coordinates step
+335 used end to end (canvas pixel = screen - (240,149) for the `Click:` log lines):
+
+| step | what to click | screen |
+|---|---|---|
+| 1 | `Create Account (New User)` | 615,364 |
+| 2 | `Next` (intro), then `Next` again - the date of birth defaults are accepted | 700,569 |
+| 3 | the `Username:` box, then type | 621,406 |
+| 4 | `Next`, then `I Agree` | 700,569 then 700,572 |
+| 5 | `Password:`, `Confirm Password:` | 621,489 and 621,529 |
+| 6 | `Create`, then `Log In` on the success page | 697,571 then 693,571 |
+| 7 | the `Password:` box on the Log In page, then its `Log In` button | 621,488 then 615,527 |
+| 8 | tutorial: `2 Button`, `Next` | 377,298 then 633,451 |
+| 9 | `Male`, then `Next` through the three appearance pages | 387,298 then 633,451 x3 |
+| 10 | `Accept settings?` -> `Yes` | 411,343 |
+
+The camera cannot be turned from the keyboard on the rig either - there is no window
+manager in the container, so `xdotool key Right` reaches nothing (the note under
+`tools/vx` above applies here too). A middle-drag on the canvas does turn it, and one is
+needed before the tutorial's starting gate is in view at all:
+
+```sh
+tools/vx-gpu xdotool mousemove 600 300 mousedown 2 mousemove 750 300 mousemove 900 300 mouseup 2
+```
 
 With `GALLIUM_DRIVER=softpipe` the failure changes shape rather than going away: JOGL
 picks **EGL** instead of GLX, EGL finds no display in the container, and the result is a
@@ -303,6 +377,26 @@ picks **EGL** instead of GLX, EGL finds no display in the container, and the res
 a crash. The client survives and falls back to resizable SD (`Canvas: mode 0 -> 2 ...
 SD`). Neither path renders HD; softpipe is the gentler of the two if the HD tile is ever
 clicked by accident.
+
+### A live character in two minutes, and catching an animation (step 336)
+
+On a fresh data directory the Log In page's username box is empty and accepts typing (step 304),
+so the wizard is not needed: click the box at `633,424`, type the name, click `633,487`, type a
+password, then `615,527`. The appearance dialogs follow (`2 Button` `383,299`, `Next` `633,451`,
+`Male` `387,298`, `Next` three times, `Yes` `411,343`).
+
+A screenshot cannot land inside a 600 ms tick - `tools/vx import` alone takes about a second - so
+record instead. `ffmpeg` is installed in the `xvfb` container and grabs the whole virtual screen:
+
+```sh
+tools/vx sh -c 'nohup ffmpeg -y -loglevel error -f x11grab -video_size 1280x800 \
+  -framerate 15 -i :99.0 -t 8 /tmp/rec.mkv > /tmp/ff.log 2>&1 & echo rec'
+# ... do the click two seconds later, then wait for the recording to finish
+ffmpeg -y -loglevel error -i /tmp/rec.mkv -vf crop=796:503:242:149 /tmp/frames/f%03d.png
+```
+
+That is 120 frames of the client window for an eight-second window, which is every frame of the
+tick around a click. `magick montage` a run of them to read a sequence of poses at a glance.
 
 ## Getting past the tutorial
 
@@ -368,6 +462,21 @@ On first start it copies the bundled `client/config.json` to
 and the AppImage mount stays read-only. `NINE_LITE_DATA_DIR` overrides the
 directory. `APPIMAGE_EXTRACT_AND_RUN=1` runs the AppImage without FUSE.
 
+**The image's own config points at the public test world.** The bundled
+`client/config.json` has `ip_address` and `ip_management` set to
+`play.2009scape.org`, and the first start copies it into the data directory. A
+run against the local server therefore has to write that file itself before
+launching, or the client quietly logs into the public server and the local one
+never sees a login (step 332 spent a session on exactly that):
+
+    mkdir -p /tmp/t
+    sed 's/"play\.2009scape\.org"/"127.0.0.1"/g' client/config.json > /tmp/t/config.json
+    NINE_LITE_DATA_DIR=/tmp/t tools/vx-gpu env APPIMAGE_EXTRACT_AND_RUN=1 \
+        ../9Lite-1.0.0-x86_64.AppImage --smoke-test 3600000
+
+The data directory's `config.json` is read as-is, so this is also how to point a
+run at another port pair without touching the tracked `client/config.json`.
+
 HD under Xvfb software GL sometimes dies during JOGL context creation:
 
     SIGSEGV ... Problematic frame: C 0x0000000000000000
@@ -379,8 +488,8 @@ current, before any 9Lite code runs, and it happens on a minority of launches
 (two of nine in one session). Relaunching the same command started the client
 on the next attempt, and HD then renders on llvmpipe. Treat it as an old JOGL
 2.4.0 against this container's Mesa rather than a client fault: retry, and only
-investigate if every launch crashes. FPS and sample counts still need the real
-GPU.
+investigate if every launch crashes. FPS and sample counts on real hardware come
+from `tools/vx-gpu` (step 325), not from this display.
 
 ## Troubleshooting: "Login limit exceeded" on the local server
 
@@ -594,7 +703,15 @@ a click on the login screen's **HD** button:
   AppRun launcher execs `java` itself).
 * The preferences file is `jagex_runescape_preferences.dat`, a 34-byte version-11
   record; **byte 14 is `windowMode`** (`0` SD, `2` HD resizable). The rest of the
-  defaults are what `Preferences.encode()` writes.
+  defaults are what `Preferences.encode()` writes. Two traps:
+  * It has to be the full 34 bytes (the version byte plus the 33 fields of
+    `Preferences.encode`). A shorter file is ignored outright (`Preferences.decode`
+    bails when the record is short) and the client then writes its defaults, which
+    looks exactly like "the byte I set was reset" - check the file size first.
+  * Byte 29 is `safeMode`. RT4 forces SD and re-arms it when a start does not reach an
+    interface (`client.java` load state 150; cleared at game state 10), so after a
+    client that was killed with `kill -9` the next run always begins in fixed SD no
+    matter what byte 14 says. That is vanilla behaviour, not a bug.
 * Audio still has to go to the null device: copy the `ALSA_CONFIG_PATH`,
   `PULSE_SERVER`, `ALSOFT_DRIVERS` and `SDL_AUDIODRIVER` settings from `tools/vx` into
   the command, and never run this without them.

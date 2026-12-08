@@ -1053,6 +1053,15 @@ public class Protocol {
 				}
 			}
 			scriptArgs[0] = inboundBuffer.g4();
+			if (Boolean.getBoolean("9lite.debugClick")) {
+				// Servers drive tabs and other client-side state with this packet; if the server never
+				// sends it, nothing the client can see explains a click that "does nothing".
+				@Pc(-1) StringBuilder logged = new StringBuilder("Script: " + scriptArgs[0] + " types " + argTypes.toString());
+				for (@Pc(-1) int i = 1; i < scriptArgs.length; i++) {
+					logged.append(" ").append(scriptArgs[i]);
+				}
+				System.out.println(logged.toString());
+			}
 			setVerifyId(tracknum);
 			@Pc(226) HookRequest request = new HookRequest();
 			request.arguments = scriptArgs;
@@ -2664,6 +2673,9 @@ public class Protocol {
 		}
 		PlayerList.processAllPlayers();
 		NpcList.processAllNpcs();
+		// After the players have had their cycle, so a held animation's last frame
+		// is drawn before the hold ends it (see SeqHold).
+		SeqHold.loop();
 		OverheadChat.loop();
 		if (WorldMap.component != null) {
 			WorldMap.updateZoomAndScroll();
@@ -2858,7 +2870,9 @@ public class Protocol {
 						outboundBuffer.p2add(MiniMenu.clickedInventoryIndex);
 						outboundBuffer.p1sub(inserting);
 					}
-				} else if ((VarpDomain.mouseButtons == 1 || MiniMenu.isComponentOptionAction(MiniMenu.size - 1)) && MiniMenu.size > 2) {
+				} else if (MiniMenu.size > 2 && MiniMenu.leftClickOpensMenu()) {
+					// 9Lite: the client's own rule, unless the menu swapper has named a row
+					// for the left click (see MiniMenu.leftClickOpensMenu).
 					ScriptRunner.layoutMiniMenu();
 				} else if (MiniMenu.size > 0) {
 					MiniMenu.processClick();
@@ -3592,6 +3606,11 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!dh", name = "a", descriptor = "(IIII)Lclient!wk;")
 	public static ComponentPointer openTopLevelInterface(@OriginalArg(1) int interfaceId, @OriginalArg(2) int parentComponentId, @OriginalArg(3) int type) {
+		if (Boolean.getBoolean("9lite.debugClick")) {
+			// Both the server's IF_OPENTOP and any script-driven open land here, which is how a
+			// click that "does nothing" is told apart from one that opens an unrendered interface.
+			System.out.println("Open: interface " + interfaceId + " into " + (parentComponentId >> 16) + "/" + (parentComponentId & 0xffff) + " type " + type);
+		}
 		@Pc(9) ComponentPointer ptr = new ComponentPointer();
 		ptr.type = type;
 		ptr.interfaceId = interfaceId;
@@ -3639,6 +3658,12 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!ah", name = "b", descriptor = "(I)V")
 	public static void processDefaultAction() {
+		@Pc(-1) String debugOpenSpec = System.getProperty("9lite.debugOpenInterface");
+		if (debugOpenSpec != null) {
+			// -D9lite.debugOpenInterface walks candidate interfaces into a tab slot; this method
+			// runs every frame in the login screen and in the world alike. Debug only.
+			InterfaceList.debugOpenTick(debugOpenSpec);
+		}
 		if (Mouse.clickButton != 0 && Boolean.getBoolean("9lite.debugClick")) {
 			// What a click resolves to before anything acts on it: the pointer, the
 			// menu it built and the entry the client would run. A click that lands
@@ -3679,7 +3704,10 @@ public class Protocol {
 					}
 				}
 			}
-			if (button == 1 && (VarpDomain.mouseButtons == 1 && MiniMenu.size > 2 || MiniMenu.isComponentOptionAction(MiniMenu.size - 1))) {
+			if (button == 1 && MiniMenu.leftClickOpensMenu()) {
+				// 9Lite: the client's own rule - one-button mode, or an inventory option on
+				// top opens the menu instead of running it - except that a row the menu
+				// swapper picked for the left click is run rather than opened.
 				button = 2;
 			}
 			if (button == 2 && MiniMenu.size > 0 || MiniMenu.clickProcessingState == 1) {

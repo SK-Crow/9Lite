@@ -23,7 +23,11 @@ public final class PanelLayout {
 
 	/** Called by the overlay layer before it paints the plugins. */
 	public static void beginFrame() {
-		nextY = 0;
+		// The game view paints its own hover line - "Walk here", "Mine Rocks / 3 more
+		// options" - across the top of the view, and the column used to start on top
+		// of it. Start under it instead, so the panels keep their usual margin
+		// measured from the bottom of that line rather than covering it.
+		nextY = rt4.MiniMenu.hoverTextDepth();
 	}
 
 	/** The viewport-relative top for a panel of this height, then reserves it. */

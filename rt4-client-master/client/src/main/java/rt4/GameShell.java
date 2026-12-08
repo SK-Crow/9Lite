@@ -580,9 +580,46 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	double[] lastFps = new double[5];
 	int lastFpsIndex = 0;
 
+	/**
+	 * 9Lite: {@code -D9lite.debugFps} prints one line a second with the frame times of
+	 * that second. The on-screen readout only shows a five-sample average of one frame
+	 * each, which cannot say whether a run was smooth or spiky; this can, and it lands
+	 * in the log next to the GPU and MSAA lines (docs/PROGRESS.md step 327).
+	 */
+	private final double[] debugFrameMs = new double[4096];
+	private int debugFrameCount;
+
+	private void debugFpsSample() {
+		if (renderDelta > 0L && debugFrameCount < debugFrameMs.length) {
+			debugFrameMs[debugFrameCount++] = renderDelta / 1_000_000.0d;
+		}
+	}
+
+	private void debugFpsLine() {
+		if (debugFrameCount == 0) {
+			return;
+		}
+		final double[] frames = java.util.Arrays.copyOf(debugFrameMs, debugFrameCount);
+		debugFrameCount = 0;
+		double total = 0.0d;
+		for (int i = 0; i < frames.length; i++) {
+			total += frames[i];
+		}
+		final double mean = total / frames.length;
+		java.util.Arrays.sort(frames);
+		final double p50 = frames[frames.length / 2];
+		final double p99 = frames[Math.min(frames.length - 1, (int) Math.round(frames.length * 0.99d))];
+		System.out.println(String.format("FPS: %.1f fps over %d frames, frame ms mean %.1f p50 %.1f p99 %.1f max %.1f",
+			mean > 0.0d ? 1000.0d / mean : 0.0d, frames.length, mean, p50, p99, frames[frames.length - 1]));
+	}
+
 	@OriginalMember(owner = "client!rc", name = "e", descriptor = "(I)V")
 	private void mainRedrawWrapper() {
 		long now = System.currentTimeMillis();
+		final boolean debugFps = Boolean.getBoolean("9lite.debugFps");
+		if (debugFps) {
+			debugFpsSample();
+		}
 		if (now - lastFpsUpdate > 1000) {
 			lastFps[lastFpsIndex++] = 1_000_000_000.0d / (double) renderDelta;
 			double total = 0.0d;
@@ -594,6 +631,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			}
 			framesPerSecond = Math.ceil(total / 5);
 			lastFpsUpdate = now;
+			if (debugFps) {
+				debugFpsLine();
+			}
 		}
 
 		if (partialRedraws++ > 50) {
@@ -679,6 +719,13 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			+ " size " + SceneGraph.SIZE + " inset " + SceneGraph.TILE_OFFSET
 			+ " yaw " + ((int) Camera.yawTarget & 0x7FF) + " compass " + (MiniMap.compassAngleOffset & 0x7FF)
 			+ "; npc " + npcText);
+		// 9Lite: the compass widget's rectangle, for a headless run that has to
+		// click it without a screenshot to aim from.
+		if (Boolean.getBoolean("9lite.debugCompass")) {
+			System.out.println("Compass: x " + MiniMap.compassX + " y " + MiniMap.compassY
+				+ " width " + MiniMap.compassWidth + " height " + MiniMap.compassHeight
+				+ " live " + MiniMap.compassLive);
+		}
 	}
 
 	public void mainInputLoop() {

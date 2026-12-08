@@ -179,7 +179,9 @@ public final class ClueScrollPlugin extends Plugin implements OverlayPainter
 		graphics.fillRect(x, y, width, height, PANEL_BACKGROUND);
 		graphics.drawRect(x, y, width, height, ColorScheme.MEDIUM_GRAY_COLOR);
 
-		int lineY = y + PANEL_PADDING;
+		// The game font's y is the bottom of the line, so the box's top padding is
+		// turned into a line bottom; the text sits inside the box instead of above it.
+		int lineY = graphics.lineBottom(y + PANEL_PADDING);
 		graphics.drawStringLeft(clue.getLevel() + " clue", x + PANEL_PADDING, lineY, TITLE_COLOR);
 		for (String line : lines)
 		{
