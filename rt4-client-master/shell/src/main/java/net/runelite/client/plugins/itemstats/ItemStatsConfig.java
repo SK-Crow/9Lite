@@ -3,10 +3,11 @@
  *
  * RuneLite's ItemStatConfig is the naming reference for what an item is worth
  * being shown at all; its three price lines are "Value", "High alch" and the
- * Grand Exchange price, so the keys and labels here follow them. Only the price
- * half of RuneLite's Item Stats plugin exists in 9Lite: the consumable and
- * equipment halves need the food, potion and equipment tables RuneLite derives
- * from the OSRS cache, which this client does not have.
+ * Grand Exchange price, so the keys and labels here follow them. The equipment
+ * half follows its "Enable equipment stats", "Show weight" and "Always show
+ * base stats" switches; the consumable half (food and potion effects) still has
+ * no table here, because 2009scape's item configs do not carry the heal and
+ * boost amounts RuneLite reads from the OSRS cache.
  */
 package net.runelite.client.plugins.itemstats;
 
@@ -59,6 +60,39 @@ public interface ItemStatsConfig extends Config
 		description = "Show the item's Grand Exchange price, when the bundled price table knows it."
 	)
 	default boolean showPrice()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 4,
+		keyName = "showEquipmentStats",
+		name = "Show equipment stats",
+		description = "Compare a wearable item's attack, defence, strength, prayer and speed bonuses with the item you have in that slot."
+	)
+	default boolean showEquipmentStats()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 5,
+		keyName = "alwaysShowBaseStats",
+		name = "Always show base stats",
+		description = "Show every bonus the item has, with the change in brackets, instead of only the bonuses that change."
+	)
+	default boolean alwaysShowBaseStats()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		position = 6,
+		keyName = "showWeight",
+		name = "Show weight",
+		description = "Show how the item changes your weight."
+	)
+	default boolean showWeight()
 	{
 		return true;
 	}

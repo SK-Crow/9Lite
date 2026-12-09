@@ -89,6 +89,7 @@ public final class QuestListPanel extends PluginPanel
 	private final JPanel list = new JPanel();
 	private final JLabel header = new JLabel();
 	private final JPanel sheetBlock = new JPanel();
+	private final JPanel guideBlock = new JPanel();
 
 	/**
 	 * What the panel last drew. The list and the journal block are only rebuilt
@@ -103,8 +104,22 @@ public final class QuestListPanel extends PluginPanel
 	 */
 	private final Map<Component, String> rowQuests = new IdentityHashMap<>();
 
+	/** The guide's Back/Done/Mark/Hide links by component, for the same reason. */
+	private final Map<Component, String> guideActions = new IdentityHashMap<>();
+
+	/** The quest whose guide block is showing, or null. */
+	private String guideQuest;
+
+	/** The last journal that picked a guide, so a hidden guide stays hidden. */
+	private String lastAutoGuide;
+	private String lastGuideSignature = "";
+
 	/** The sheet whose opening last moved the marker, so a manual toggle stays put. */
 	private String lastAutoMarked;
+
+	/** The guide and game value after a Done or Back, so the auto-advance waits for the next stage. */
+	private String heldGuide;
+	private int heldWatched = -1;
 
 	/** Set while the field is being filled from the config, so that is not saved back. */
 	private boolean applyingFilter;
@@ -136,6 +151,14 @@ public final class QuestListPanel extends PluginPanel
 		sheetBlock.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		sheetBlock.setBorder(new EmptyBorder(4, 6, 6, 6));
 		sheetBlock.setVisible(false);
+
+		guideBlock.setLayout(new BoxLayout(guideBlock, BoxLayout.Y_AXIS));
+		guideBlock.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		// The bottom gap keeps the links away from the first quest row, whose click
+		// toggles the marker.
+		guideBlock.setBorder(new EmptyBorder(6, 8, 10, 8));
+		guideBlock.setVisible(false);
+		guideBlock.setAlignmentX(LEFT_ALIGNMENT);
 
 		search.setFont(FontManager.getRunescapeSmallFont());
 		search.setBackground(ColorScheme.DARKER_GRAY_COLOR);
@@ -182,6 +205,7 @@ public final class QuestListPanel extends PluginPanel
 		north.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		north.add(searchHolder);
 		north.add(header);
+		north.add(guideBlock);
 		north.add(sheetBlock);
 
 		add(north, BorderLayout.NORTH);
@@ -201,6 +225,12 @@ public final class QuestListPanel extends PluginPanel
 				}
 				final Component deepest = SwingUtilities.getDeepestComponentAt(
 					QuestListPanel.this, event.getX(), event.getY());
+				final String action = guideActionAt(deepest);
+				if (action != null)
+				{
+					handleGuideAction(action);
+					return;
+				}
 				String quest = rowAt(deepest);
 				// The journal block has no row to register: a label there was not
 				// always the one the map held (measured, step 375), so the block is
@@ -217,6 +247,9 @@ public final class QuestListPanel extends PluginPanel
 				}
 				if (quest != null)
 				{
+					// A row opens the quest's guide and marks its start, so one click
+					// gives both the steps and the place.
+					guideQuest = quest;
 					QuestPlaces.select(quest);
 					refresh();
 				}
@@ -265,6 +298,341 @@ public final class QuestListPanel extends PluginPanel
 		return null;
 	}
 
+	/** The guide action for this component, or null when it is not a guide link. */
+	private String guideActionAt(Component component)
+	{
+		for (Component c = component; c != null && c != this; c = c.getParent())
+		{
+			final String action = guideActions.get(c);
+			if (action != null)
+			{
+				return action;
+			}
+		}
+		return null;
+	}
+
+	/** Opens a quest's guide in the block above the list. */
+	public void selectGuide(String quest)
+	{
+		guideQuest = quest;
+		lastGuideSignature = "";
+		refresh();
+	}
+
+	/** Whether the guide block is showing; used by the self test. */
+	public boolean isGuideVisible()
+	{
+		return guideBlock.isVisible();
+	}
+
+	/** The number of labels in the guide block; used by the self test. */
+	public int guideLineCount()
+	{
+		return guideBlock.getComponentCount();
+	}
+
+	/** Back, Done, Mark and Hide, from the saved step. */
+	private void handleGuideAction(String action)
+	{
+		if ("hide".equals(action))
+		{
+			guideQuest = null;
+			lastGuideSignature = "";
+			refresh();
+			return;
+		}
+		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
+		if (guide == null)
+		{
+			return;
+		}
+		final int total = guide.steps.size();
+		final String progress = configManager.getConfig(QuestListConfig.class).progress();
+		final int step = Math.min(QuestGuides.current(progress, guideQuest), total);
+		if ("back".equals(action))
+		{
+			saveGuideStep(step - 1);
+		}
+		else if ("done".equals(action))
+		{
+			saveGuideStep(step + 1);
+		}
+		else if ("mark".equals(action))
+		{
+			final QuestGuides.Step at = step < total ? guide.steps.get(step) : null;
+			final boolean hasStepPlace = at != null && at.hasPlace;
+			if (!hasStepPlace && !guide.hasStart)
+			{
+				return;
+			}
+			final int x = hasStepPlace ? at.x : guide.startX;
+			final int y = hasStepPlace ? at.y : guide.startY;
+			final int plane = hasStepPlace ? at.plane : guide.startPlane;
+			// A step place wins over the quest start; the label says which step it is.
+			QuestPlaces.setSelected(new QuestPlaces.Place(guideQuest, x, y, plane,
+				"step " + (step + 1) + " of " + guideQuest));
+			refresh();
+		}
+	}
+
+	private void saveGuideStep(int step)
+	{
+		final String progress = configManager.getConfig(QuestListConfig.class).progress();
+		configManager.setConfiguration(QuestListConfig.GROUP, "progress",
+			QuestGuides.withStep(progress, guideQuest, step));
+		// A click outranks the game's stage until the stage moves on, or Back would
+		// jump forward again on the next two-second refresh.
+		heldGuide = guideQuest;
+		heldWatched = watchedValue(QuestGuides.of(guideQuest), guideQuest);
+		refresh();
+	}
+
+	/**
+	 * The value a guide watches: its own varp or varbit when it names one, else the
+	 * quest's progress config. -1 when nothing can be read, so nothing advances.
+	 */
+	private static int watchedValue(QuestGuides.Guide guide, String questName)
+	{
+		if (guide != null)
+		{
+			if (guide.watchVarbit >= 0)
+			{
+				return VarpDomain.getVarbit(guide.watchVarbit);
+			}
+			if (guide.watchVarp >= 0)
+			{
+				return guide.watchVarp < VarpDomain.activeVarps.length
+					? VarpDomain.activeVarps[guide.watchVarp] : -1;
+			}
+		}
+		for (QuestData.Quest quest : QuestData.QUESTS)
+		{
+			if (quest.name.equals(questName))
+			{
+				if (quest.varbit >= 0)
+				{
+					return VarpDomain.getVarbit(quest.varbit);
+				}
+				return quest.varp >= 0 && quest.varp < VarpDomain.activeVarps.length
+					? VarpDomain.activeVarps[quest.varp] : -1;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Moves the guide on when the game's own value names a later step. It never
+	 * moves the guide back (a jailing or a repeated value must not undo progress)
+	 * and waits after a Done or Back until the game's value changes.
+	 */
+	private void autoAdvanceGuide()
+	{
+		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
+		if (guide == null || !guide.hasStages())
+		{
+			return;
+		}
+		final int watched = watchedValue(guide, guideQuest);
+		if (watched < 0 || (guideQuest.equals(heldGuide) && watched == heldWatched))
+		{
+			return;
+		}
+		final String progress = configManager.getConfig(QuestListConfig.class).progress();
+		final int saved = Math.min(QuestGuides.current(progress, guideQuest), guide.steps.size());
+		final int fromStage = guide.stepForStage(watched);
+		if (fromStage > saved)
+		{
+			configManager.setConfiguration(QuestListConfig.GROUP, "progress",
+				QuestGuides.withStep(progress, guideQuest, fromStage));
+		}
+	}
+
+	/**
+	 * Draws the guide block: the quest, the current step, its items and the links.
+	 * It is rebuilt only when its text or the carried items change, so the links do
+	 * not move under the pointer between press and release.
+	 */
+	private void renderGuide()
+	{
+		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
+		final QuestData.Status status = guide == null ? null : statusFor(guideQuest);
+		final String progress = configManager.getConfig(QuestListConfig.class).progress();
+		final int total = guide == null ? 0 : guide.steps.size();
+		final int step = guide == null ? 0 : Math.min(QuestGuides.current(progress, guideQuest), total);
+		// True when the game's own value put the guide on this step.
+		final boolean fromStage = guide != null && step < total
+			&& guide.stepForStage(watchedValue(guide, guideQuest)) == step;
+		final Set<String> carried = guide == null
+			? java.util.Collections.<String>emptySet() : QuestGuides.carriedNames();
+		final String signature = guideQuest + "|" + step + "|" + status + "|" + carried
+			+ "|" + (guide == null);
+		if (signature.equals(lastGuideSignature))
+		{
+			return;
+		}
+		lastGuideSignature = signature;
+		guideBlock.removeAll();
+		guideActions.clear();
+		if (guideQuest == null)
+		{
+			guideBlock.setVisible(false);
+			guideBlock.revalidate();
+			guideBlock.repaint();
+			return;
+		}
+		guideBlock.setVisible(true);
+
+		if (guide == null)
+		{
+			addGuideTitle("Guide: " + guideQuest, MUTED_COLOR);
+			addGuideLine("No written guide for this quest yet.", TEXT_COLOR);
+			addGuideLine("Open its journal to read the game's own steps for now.", MUTED_COLOR);
+			addGuideNav("hide");
+			finishGuideBlock();
+			return;
+		}
+
+		addGuideTitle("Guide: " + guide.quest, status == QuestData.Status.COMPLETE
+			? COMPLETE_COLOR : IN_PROGRESS_COLOR);
+		if (!guide.requirements.isEmpty())
+		{
+			addGuideLine("Needs: " + guide.requirements, MUTED_COLOR);
+		}
+		if (status == QuestData.Status.COMPLETE)
+		{
+			addGuideLine("Quest complete.", TEXT_COLOR);
+			addGuideNav("hide");
+		}
+		else if (step >= total)
+		{
+			addGuideLine("All steps done. Go back to the quest giver to finish and get the reward.", TEXT_COLOR);
+			addGuideNav("back", "hide");
+		}
+		else
+		{
+			addGuideLine("Step " + (step + 1) + " of " + total, LINK_COLOR);
+			if (fromStage)
+			{
+				addGuideLine("Your quest stage set this step.", MUTED_COLOR);
+			}
+			addGuideLine(guide.steps.get(step).text, TEXT_COLOR);
+			final List<String> items = guide.steps.get(step).items;
+			if (!items.isEmpty())
+			{
+				addGuideLine("Items:", MUTED_COLOR);
+				for (String item : items)
+				{
+					addGuideItem(item, carried.contains(item.toLowerCase(java.util.Locale.ROOT)));
+				}
+			}
+			if (step + 1 < total)
+			{
+				addGuideLine("Next: " + guide.steps.get(step + 1).text, DIM_COLOR);
+			}
+			final boolean canMark = guide.steps.get(step).hasPlace || guide.hasStart;
+			addGuideNav(step > 0 ? "back" : null, "done", canMark ? "mark" : null, "hide");
+		}
+		finishGuideBlock();
+	}
+
+	private void finishGuideBlock()
+	{
+		guideBlock.revalidate();
+		guideBlock.repaint();
+		guideBlock.setMaximumSize(new Dimension(Integer.MAX_VALUE, guideBlock.getPreferredSize().height));
+	}
+
+	private void addGuideTitle(String text, Color colour)
+	{
+		final JLabel title = new JLabel("<html>" + escape(text) + "</html>");
+		title.setFont(FontManager.getRunescapeSmallFont());
+		title.setForeground(colour);
+		// A vertical BoxLayout centres a label narrower than the block, which
+		// starts short lines further right than long ones (measured, step 402).
+		title.setAlignmentX(LEFT_ALIGNMENT);
+		guideBlock.add(title);
+	}
+
+	private void addGuideLine(String text, Color colour)
+	{
+		final JLabel line = new JLabel(wrap(text, SHEET_COLS - 4));
+		line.setFont(FontManager.getRunescapeSmallFont());
+		line.setForeground(colour);
+		line.setAlignmentX(LEFT_ALIGNMENT);
+		guideBlock.add(line);
+	}
+
+	private void addGuideItem(String item, boolean have)
+	{
+		final JLabel line = new JLabel(wrap("- " + item + (have ? " (have)" : " (missing)"), SHEET_COLS - 6));
+		line.setFont(FontManager.getRunescapeSmallFont());
+		line.setForeground(have ? COMPLETE_COLOR : NOT_STARTED_COLOR);
+		line.setAlignmentX(LEFT_ALIGNMENT);
+		guideBlock.add(line);
+	}
+
+	/** The Back / Done / Mark / Hide row; a null action is left out. */
+	private void addGuideNav(String... actions)
+	{
+		final JPanel nav = new JPanel();
+		nav.setLayout(new BoxLayout(nav, BoxLayout.X_AXIS));
+		nav.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		nav.setAlignmentX(LEFT_ALIGNMENT);
+		nav.setBorder(new EmptyBorder(4, 0, 0, 0));
+		for (String action : actions)
+		{
+			if (action == null)
+			{
+				continue;
+			}
+			addGuideLink(nav, action);
+		}
+		guideBlock.add(nav);
+	}
+
+	private void addGuideLink(JPanel nav, String action)
+	{
+		final String text;
+		switch (action)
+		{
+			case "back":
+				text = "Back";
+				break;
+			case "done":
+				text = "Done";
+				break;
+			case "mark":
+				text = "Mark step";
+				break;
+			default:
+				text = "Hide guide";
+				break;
+		}
+		final JLabel link = new JLabel(text);
+		link.setFont(FontManager.getRunescapeSmallFont());
+		link.setForeground(LINK_COLOR);
+		link.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		// The label is only as tall as its text, so a one or two pixel miss hit
+		// the quest row underneath and toggled the marker instead (measured,
+		// step 402). The padding and the row's top gap give the link a real hit area.
+		link.setBorder(new EmptyBorder(3, 0, 3, 10));
+		guideActions.put(link, action);
+		nav.add(link);
+	}
+
+	private static QuestData.Status statusFor(String questName)
+	{
+		for (QuestData.Quest quest : QuestData.QUESTS)
+		{
+			if (quest.name.equals(questName))
+			{
+				return statusOf(quest);
+			}
+		}
+		return QuestData.Status.UNKNOWN;
+	}
+
 	/** Saves the typed filter and rebuilds the list with it. */
 	private void filterChanged()
 	{
@@ -291,6 +659,13 @@ public final class QuestListPanel extends PluginPanel
 		// click on the panel would be nicer, but this window does not deliver
 		// clicks to the panel's labels (PROGRESS step 368).
 		final String openSheet = QuestSheet.lastTitle();
+		if (openSheet != null && !openSheet.equals(lastAutoGuide) && QuestGuides.has(openSheet))
+		{
+			// Opening a quest's journal is the game's own "this is the quest I am
+			// on" event, so the helper follows it until the player hides it.
+			lastAutoGuide = openSheet;
+			guideQuest = openSheet;
+		}
 		final QuestMarkMode markMode = configManager.getConfig(QuestListConfig.class).markMode();
 		if (shouldAutoMark(markMode, openSheet, lastAutoMarked))
 		{
@@ -300,7 +675,9 @@ public final class QuestListPanel extends PluginPanel
 				QuestPlaces.setSelected(QuestPlaces.of(openSheet));
 			}
 		}
+		autoAdvanceGuide();
 		renderSheet();
+		renderGuide();
 
 		final QuestListConfig config = configManager.getConfig(QuestListConfig.class);
 		final List<Row> inProgress = new ArrayList<>();
@@ -444,10 +821,12 @@ public final class QuestListPanel extends PluginPanel
 		final JLabel name = new JLabel(row.quest.name);
 		name.setFont(FontManager.getRunescapeSmallFont());
 		name.setForeground(row.colour);
+		name.setAlignmentX(LEFT_ALIGNMENT);
 
 		final JLabel state = new JLabel(stateText(row));
 		state.setFont(FontManager.getRunescapeSmallFont());
 		state.setForeground(TEXT_COLOR);
+		state.setAlignmentX(LEFT_ALIGNMENT);
 
 		box.add(name);
 		box.add(state);
@@ -460,6 +839,7 @@ public final class QuestListPanel extends PluginPanel
 			final JLabel count = new JLabel(progress);
 			count.setFont(FontManager.getRunescapeSmallFont());
 			count.setForeground(LINK_COLOR);
+			count.setAlignmentX(LEFT_ALIGNMENT);
 			box.add(count);
 		}
 
@@ -692,6 +1072,7 @@ public final class QuestListPanel extends PluginPanel
 		final JLabel label = new JLabel(wrapStruck(text, SHEET_COLS));
 		label.setFont(FontManager.getRunescapeSmallFont());
 		label.setForeground(DIM_COLOR);
+		label.setAlignmentX(LEFT_ALIGNMENT);
 		sheetBlock.add(label);
 	}
 
@@ -702,6 +1083,7 @@ public final class QuestListPanel extends PluginPanel
 			: wrap(text, SHEET_COLS));
 		label.setFont(FontManager.getRunescapeSmallFont());
 		label.setForeground(colour);
+		label.setAlignmentX(LEFT_ALIGNMENT);
 		sheetBlock.add(label);
 	}
 
@@ -750,8 +1132,8 @@ public final class QuestListPanel extends PluginPanel
 
 	/**
 	 * The panel's one-line hint about what is clickable. Without it nothing in the
-	 * panel says that rows and the journal block put a quest on the minimap - the
-	 * only other clue is the hand cursor.
+	 * panel says that rows and the journal block mark a quest on the ground and the
+	 * minimap - the only other clue is the hand cursor.
 	 */
 	public static String clickHint(String openSheet, boolean hasPlace)
 	{
@@ -763,7 +1145,7 @@ public final class QuestListPanel extends PluginPanel
 		{
 			return "";
 		}
-		return "Click a row, or this block, to mark that quest on the minimap.";
+		return "Click a row, or this block, to mark that quest on the ground and the minimap.";
 	}
 
 	/** The line naming a quest's starting place on the map. */
@@ -776,6 +1158,7 @@ public final class QuestListPanel extends PluginPanel
 		link.setFont(FontManager.getRunescapeSmallFont());
 		link.setForeground(LINK_COLOR);
 		link.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		link.setAlignmentX(LEFT_ALIGNMENT);
 		parent.add(link);
 		if (DEBUG)
 		{
@@ -809,6 +1192,7 @@ public final class QuestListPanel extends PluginPanel
 		final JLabel step = new JLabel(wrap(text, SHEET_COLS - 2));
 		step.setFont(FontManager.getRunescapeSmallFont());
 		step.setForeground(MUTED_COLOR);
+		step.setAlignmentX(LEFT_ALIGNMENT);
 		box.add(step);
 	}
 

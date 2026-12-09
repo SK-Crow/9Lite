@@ -1,0 +1,26 @@
+# Romeo & Juliet
+start: 3212,3424,0
+requirements: none
+
+step: Talk to Romeo by the fountain in Varrock square. He asks you to tell Juliet how he feels.
+at: 3211,3425,0
+---
+step: Find Juliet in the house on the west edge of Varrock and tell her about Romeo.
+at: 3158,3425,1
+---
+step: Return to Romeo with Juliet's message.
+at: 3211,3425,0
+---
+step: Talk to Father Lawrence in the church north-east of Varrock square. He suggests a cadava potion.
+at: 3253,3487,0
+---
+step: Bring cadava berries to the Apothecary in south-west Varrock and ask for the cadava potion.
+at: 3195,3404,0
+items: Cadava berries
+---
+step: Take the cadava potion to Juliet.
+at: 3158,3425,1
+items: Cadava potion
+---
+step: Tell Romeo what Juliet plans to do. The quest ends when you speak to him.
+at: 3211,3425,0

@@ -162,6 +162,9 @@ public class ClientUI
 	private boolean withTitleBar;
 
 	private ContainableFrame frame;
+	/** 9Lite: resizable standard detail forced on by fullscreen, and what it was. */
+	private boolean forcedResizableSd;
+	private boolean resizableSdBeforeFullscreen;
 	private JPanel content;
 	private ClientPanel clientPanel;
 	private JButton sidebarNavBtn;
@@ -503,6 +506,15 @@ public class ClientUI
 					public void hotkeyPressed()
 					{
 						togglePluginPanel();
+					}
+				},
+				// 9Lite: F11, the game's own fullscreen key (see Fullscreen).
+				new HotkeyListener(config::fullscreenKey)
+				{
+					@Override
+					public void hotkeyPressed()
+					{
+						toggleFullscreen();
 					}
 				});
 			KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::dispatchWindowKeyEvent);
@@ -1118,6 +1130,48 @@ public class ClientUI
 		{
 			sidebarNavBtn.setIcon(new ImageIcon(open ? sidebarCloseIcon : sidebarOpenIcon));
 			sidebarNavBtn.setToolTipText(open ? "Close sidebar" : "Open sidebar");
+		}
+	}
+
+	/**
+	 * 9Lite: the fullscreen key (F11 by default, see {@link Fullscreen}). The
+	 * game keeps running in the same canvas; only the window changes.
+	 */
+	public void toggleFullscreen()
+	{
+		if (frame == null)
+		{
+			return;
+		}
+		try
+		{
+			final boolean fullscreen = Fullscreen.toggle(frame);
+			// A bigger window is not a bigger game: in fixed standard detail the
+			// canvas stays 765x503 in the middle of the screen. The game's own
+			// resizable standard detail is what makes it fill the window, so it is
+			// switched on for the fullscreen only and the player's own setting comes
+			// back with the window. HD always fills the window, so it needs nothing.
+			if (fullscreen)
+			{
+				if (!forcedResizableSd)
+				{
+					resizableSdBeforeFullscreen = rt4.GlobalConfig.RESIZABLE_SD;
+					forcedResizableSd = !resizableSdBeforeFullscreen;
+					if (forcedResizableSd)
+					{
+						rt4.GlobalConfig.RESIZABLE_SD = true;
+					}
+				}
+			}
+			else if (forcedResizableSd)
+			{
+				rt4.GlobalConfig.RESIZABLE_SD = resizableSdBeforeFullscreen;
+				forcedResizableSd = false;
+			}
+		}
+		catch (RuntimeException e)
+		{
+			log.warn("Could not change the fullscreen state", e);
 		}
 	}
 

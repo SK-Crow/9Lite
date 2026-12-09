@@ -1,26 +1,29 @@
 /*
  * 9Lite loot tracker panel (not RuneLite code).
  *
- * Same shape as RuneLite's LootTrackerPanel: an overall box with the session's
- * value, number of loots and number of kills, and one box per record headed by
- * the NPC the loot came from, each row showing the item's own icon, how many
- * were taken, its name and its value, newest first.
+ * Same shape as RuneLite's LootTrackerPanel: a dark striped list of boxes, not a
+ * list of timestamps. The top box sums the session (count and value), and under
+ * it each source gets one box: the NPC's name in white, "x 2" when more than one
+ * pickup is folded in, the value grey on the right, and the items below as the
+ * game's own sprites in a five-a-row grid. A stack shows the amount written on
+ * the sprite itself, exactly like RuneLite's item image and like the backpack -
+ * there is no "3 x Coins (6 gp)" line anywhere.
  *
  * <p>The icons are RuneLite's look and RT4's picture: the image is the item's
- * inventory sprite, drawn by {@link net.runelite.client.item.ItemIcons} on the
- * client thread and read here. A row whose icon has not been drawn yet is
- * still listed, just without a picture, so the panel never blocks on the
- * renderer.</p>
+ * inventory sprite at that quantity, drawn by {@link net.runelite.client.item.ItemIcons}
+ * on the client thread and read here. A cell whose icon has not been drawn yet
+ * stays empty, so the panel never blocks on the renderer.</p>
  */
 package net.runelite.client.plugins.loottracker;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.awt.image.BufferedImage;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -34,21 +37,35 @@ import net.runelite.client.item.ItemIcons;
 import net.runelite.client.item.ItemPrices;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
+import net.runelite.client.ui.LiteIcons;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.components.PluginErrorPanel;
+import net.runelite.client.util.QuantityFormatter;
 
 public final class LootTrackerPanel extends PluginPanel {
-	/** Records drawn at once; the rest stay in the plugin, so a long session stays smooth. */
-	private static final int VISIBLE_RECORDS = 50;
-
-	private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm:ss");
+	/** RuneLite packs five item sprites into a row of boxes. */
+	private static final int ITEMS_PER_ROW = 5;
+	/** One inventory sprite's slot, so the grid lines up whatever the item's size. */
+	private static final int CELL_WIDTH = 36;
+	private static final int CELL_HEIGHT = 32;
+	private static final int TITLE_PADDING = 5;
+	/** Coins carry their own value; RuneLite draws no price line for them. */
+	private static final int COINS = 995;
 
 	private final JLabel overallValue = new JLabel();
 	private final JLabel overallCount = new JLabel();
-	private final JLabel overallKills = new JLabel();
 	private final JPanel overallPanel = new JPanel();
-	private final JPanel recordPanel = new JPanel();
+	private final JPanel boxPanel = new JPanel();
+	private final JPanel layoutPanel = new JPanel();
 	private final PluginErrorPanel errorPanel = new PluginErrorPanel();
+
+	/**
+	 * {@code -D9lite.lootPanelShot=<file>} writes the panel to that PNG once, the
+	 * first time it has all its icons. It is how the panel is checked and
+	 * photographed without a display: the sidebar is 225 px wide there too.
+	 */
+	private static final String SHOT_PATH = System.getProperty("9lite.lootPanelShot");
+	private boolean shotWritten;
 
 	private final LootTrackerPlugin plugin;
 
@@ -60,15 +77,32 @@ public final class LootTrackerPanel extends PluginPanel {
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 		setLayout(new BorderLayout());
 
-		final JPanel layoutPanel = new JPanel();
 		layoutPanel.setLayout(new BoxLayout(layoutPanel, BoxLayout.Y_AXIS));
 		layoutPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		add(layoutPanel, BorderLayout.NORTH);
 
-		overallPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+		// RuneLite's top box: a sprite on the left, two lines of totals beside it.
 		overallPanel.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		overallPanel.setLayout(new BorderLayout());
+		overallPanel.setBorder(new EmptyBorder(8, 10, 8, 10));
 		overallPanel.setVisible(false);
+
+		final JLabel icon = new JLabel(new ImageIcon(
+			LiteIcons.forPlugin("loottracker", "/net/runelite/client/plugins/loottracker/panel_icon.png")));
+		icon.setBorder(new EmptyBorder(0, 0, 0, 10));
+
+		final JPanel overallInfo = new JPanel();
+		overallInfo.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		overallInfo.setLayout(new GridLayout(2, 1));
+		overallInfo.setBorder(new EmptyBorder(2, 0, 2, 0));
+
+		overallCount.setFont(FontManager.getRunescapeSmallFont());
+		overallValue.setFont(FontManager.getRunescapeSmallFont());
+		overallInfo.add(overallCount);
+		overallInfo.add(overallValue);
+
+		overallPanel.add(icon, BorderLayout.WEST);
+		overallPanel.add(overallInfo, BorderLayout.CENTER);
 
 		final JMenuItem reset = new JMenuItem("Reset");
 		reset.addActionListener(e -> plugin.reset());
@@ -77,34 +111,13 @@ public final class LootTrackerPanel extends PluginPanel {
 		popupMenu.add(reset);
 		overallPanel.setComponentPopupMenu(popupMenu);
 
-		final JPanel overallInfo = new JPanel();
-		overallInfo.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		overallInfo.setLayout(new java.awt.GridLayout(3, 1));
-		overallInfo.setBorder(new EmptyBorder(0, 10, 0, 0));
-
-		overallValue.setFont(FontManager.getRunescapeSmallFont());
-		overallCount.setFont(FontManager.getRunescapeSmallFont());
-		overallKills.setFont(FontManager.getRunescapeSmallFont());
-		overallInfo.add(overallValue);
-		overallInfo.add(overallCount);
-		overallInfo.add(overallKills);
-
-		// The icon column keeps the text lined up with RuneLite's box, which has
-		// the item sprite there.
-		final JLabel spacer = new JLabel();
-		spacer.setPreferredSize(new Dimension(35, 35));
-		spacer.setHorizontalAlignment(SwingConstants.CENTER);
-
-		overallPanel.add(spacer, BorderLayout.WEST);
-		overallPanel.add(overallInfo, BorderLayout.CENTER);
-
-		recordPanel.setLayout(new BoxLayout(recordPanel, BoxLayout.Y_AXIS));
-		recordPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		boxPanel.setLayout(new BoxLayout(boxPanel, BoxLayout.Y_AXIS));
+		boxPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
 		layoutPanel.add(overallPanel);
-		layoutPanel.add(recordPanel);
+		layoutPanel.add(boxPanel);
 
-		errorPanel.setContent("Loot Tracker", "You have not picked anything up yet.");
+		errorPanel.setContent("Loot tracker", "You have not received any loot yet.");
 		add(errorPanel, BorderLayout.CENTER);
 
 		refresh();
@@ -121,8 +134,8 @@ public final class LootTrackerPanel extends PluginPanel {
 	}
 
 	private void rebuild() {
-		final List<LootRecord> records = plugin.getRecords();
-		final boolean empty = records.isEmpty();
+		final List<LootGroup> groups = LootGroup.group(plugin.getRecords(), LootGroup.PANEL_GROUPS);
+		final boolean empty = groups.isEmpty();
 		// Both directions are unconditional: a rebuild can arrive before the panel
 		// is first shown, when the flags still say nothing has changed.
 		overallPanel.setVisible(!empty);
@@ -134,95 +147,173 @@ public final class LootTrackerPanel extends PluginPanel {
 			remove(errorPanel);
 		}
 
-		overallValue.setText(valueLabel("Value: ", plugin.getTotalValue()));
-		overallCount.setText(valueLabel("Loots: ", plugin.getLootCount()));
-		overallKills.setText(valueLabel("Kills: ", plugin.getKillCount()));
+		overallCount.setText(label("Total count: ", plugin.getKillCount()));
+		overallValue.setText(label("Total GE value: ", plugin.getTotalValue()));
+		overallPanel.setToolTipText("<html>Loots picked up: " + QuantityFormatter.formatNumber(plugin.getLootCount())
+			+ "<br>Kills with loot: " + QuantityFormatter.formatNumber(plugin.getKillCount())
+			+ "<br>Total GE value: " + QuantityFormatter.formatNumber(plugin.getTotalValue()) + " gp</html>");
 
-		final int shown = Math.min(records.size(), VISIBLE_RECORDS);
-		recordPanel.removeAll();
-		for (int i = 0; i < shown; i++) {
-			recordPanel.add(recordBox(records.get(i)));
+		boxPanel.removeAll();
+		for (LootGroup group : groups) {
+			boxPanel.add(lootBox(group));
 		}
-		if (records.size() > shown) {
-			final JLabel more = new JLabel("and " + (records.size() - shown) + " older");
-			more.setFont(FontManager.getRunescapeSmallFont());
-			more.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-			more.setBorder(new EmptyBorder(2, 4, 2, 4));
-			recordPanel.add(more);
-		}
-		recordPanel.revalidate();
-		recordPanel.repaint();
+		boxPanel.revalidate();
+		boxPanel.repaint();
 		revalidate();
 		repaint();
+		writeShot(groups);
 	}
 
-	private JPanel recordBox(LootRecord record) {
-		final JPanel box = new JPanel();
-		box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
-		box.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		box.setBorder(new EmptyBorder(6, 8, 6, 8));
+	/**
+	 * One box: a darker title strip with the source, its kills and its value, then
+	 * the item grid. RuneLite draws the same three things in the same places.
+	 */
+	private JPanel lootBox(LootGroup group) {
+		final JPanel box = new JPanel(new BorderLayout(0, 1));
+		box.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		box.setBorder(new EmptyBorder(5, 0, 0, 0));
 
-		final JPanel header = new JPanel(new BorderLayout());
-		header.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		final JPanel title = new JPanel();
+		title.setLayout(new BoxLayout(title, BoxLayout.X_AXIS));
+		title.setBackground(ColorScheme.DARKER_GRAY_COLOR.darker());
+		title.setBorder(new EmptyBorder(7, 7, 7, 7));
 
-		// RuneLite titles a record with the NPC it came from; the time moves to
-		// the line under it, and a pickup with no kill behind it keeps "Loot".
-		final JLabel title = new JLabel(record.getSource() == null ? "Loot" : record.getSource());
-		title.setFont(FontManager.getRunescapeSmallFont());
-		title.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		final JLabel name = new JLabel(group.getSource() == null ? "Loot" : group.getSource());
+		name.setFont(FontManager.getRunescapeSmallFont());
+		name.setForeground(java.awt.Color.WHITE);
+		// A minimum size of one pixel lets BoxLayout cut a long name short
+		// instead of pushing the value off the box, as RuneLite does.
+		name.setMinimumSize(new Dimension(1, name.getPreferredSize().height));
+		title.add(name);
 
-		final JLabel value = new JLabel(String.format("%,d gp", record.getTotalValue()));
-		value.setFont(FontManager.getRunescapeSmallFont());
-		value.setForeground(ColorScheme.PROGRESS_COMPLETE_COLOR);
-
-		header.add(title, BorderLayout.WEST);
-		header.add(value, BorderLayout.EAST);
-		box.add(header);
-
-		final JLabel time = new JLabel(TIME.format(new Date(record.getTimeMillis())));
-		time.setFont(FontManager.getRunescapeSmallFont());
-		time.setForeground(ColorScheme.MEDIUM_GRAY_COLOR);
-		time.setBorder(new EmptyBorder(0, 0, 2, 0));
-		box.add(time);
-
-		for (Map.Entry<Integer, Integer> entry : record.getItems().entrySet()) {
-			box.add(itemRow(entry.getKey(), entry.getValue()));
+		title.add(Box.createRigidArea(new Dimension(TITLE_PADDING, 0)));
+		if (group.getKills() > 1) {
+			final JLabel kills = new JLabel("x " + group.getKills());
+			kills.setFont(FontManager.getRunescapeSmallFont());
+			kills.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+			kills.setToolTipText("Average " + QuantityFormatter.formatNumber(group.getTotalValue() / group.getKills())
+				+ " gp per pickup");
+			title.add(kills);
 		}
+		title.add(Box.createHorizontalGlue());
+		title.add(Box.createRigidArea(new Dimension(TITLE_PADDING, 0)));
+
+		final int value = group.getTotalValue();
+		final JLabel price = new JLabel("GE: " + QuantityFormatter.quantityToStackSize(value) + " gp");
+		price.setFont(FontManager.getRunescapeSmallFont());
+		price.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		price.setToolTipText(QuantityFormatter.formatNumber(value) + " gp");
+		title.add(price);
+
+		box.add(title, BorderLayout.NORTH);
+		box.add(itemGrid(group.getItems()), BorderLayout.CENTER);
 		box.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.getPreferredSize().height));
 		return box;
 	}
 
 	/**
-	 * One item of a record: its inventory sprite, then "3 x Coins (6 gp)". The
-	 * picture is RuneLite's row layout; the sprite is the same one the game draws
-	 * in the backpack, so the panel needs no icon sheet of its own.
+	 * The items of a box: RuneLite's grid, five cells a row, one pixel apart, each
+	 * cell the size of an inventory slot. The icon already carries the amount, so
+	 * a cell is only a label with a picture and a tooltip.
 	 */
-	private static JPanel itemRow(int itemId, int quantity) {
-		final JPanel row = new JPanel(new BorderLayout());
-		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+	private static JPanel itemGrid(Map<Integer, Integer> items) {
+		final int rows = items.size() / ITEMS_PER_ROW + (items.size() % ITEMS_PER_ROW == 0 ? 0 : 1);
+		final JPanel grid = new JPanel(new GridLayout(rows, ITEMS_PER_ROW, 1, 1));
+		grid.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 
-		final BufferedImage icon = ItemIcons.get(itemId);
-		if (icon != null) {
-			final JLabel iconLabel = new JLabel(new ImageIcon(icon));
-			iconLabel.setBorder(new EmptyBorder(0, 0, 0, 4));
-			row.add(iconLabel, BorderLayout.WEST);
+		final Iterator<Map.Entry<Integer, Integer>> iterator = items.entrySet().iterator();
+		for (int i = 0; i < rows * ITEMS_PER_ROW; i++) {
+			final JPanel slot = new JPanel();
+			slot.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+			if (iterator.hasNext()) {
+				final Map.Entry<Integer, Integer> entry = iterator.next();
+				final JLabel icon = new JLabel();
+				icon.setPreferredSize(new Dimension(CELL_WIDTH, CELL_HEIGHT));
+				icon.setHorizontalAlignment(SwingConstants.CENTER);
+				icon.setVerticalAlignment(SwingConstants.CENTER);
+				final BufferedImage image = ItemIcons.get(entry.getKey(), entry.getValue());
+				if (image != null) {
+					icon.setIcon(new ImageIcon(image));
+				}
+				icon.setToolTipText(toolTip(entry.getKey(), entry.getValue()));
+				slot.add(icon);
+			}
+			grid.add(slot);
 		}
-
-		final String name = LootTrackerPlugin.itemName(itemId);
-		final int itemValue = ItemPrices.value(itemId) * quantity;
-		// Plain text rather than HTML: an HTML label's preferred width is
-		// measured before the panel width is known and used to clip the row.
-		final JLabel text = new JLabel(quantity + " x "
-			+ (name == null ? "item " + itemId : name)
-			+ " (" + String.format("%,d", itemValue) + " gp)");
-		text.setFont(FontManager.getRunescapeSmallFont());
-		text.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-		row.add(text, BorderLayout.CENTER);
-		return row;
+		return grid;
 	}
 
-	private static String valueLabel(String prefix, int value) {
-		return "<html><font color=#a0a0a0>" + prefix + "</font><font color=#ffffff>"
-			+ String.format("%,d", value) + "</font></html>";
+	/** RuneLite's item tooltip: the name and count, then the GE and alchemy totals. */
+	private static String toolTip(int itemId, int quantity) {
+		final String name = LootTrackerPlugin.itemName(itemId);
+		final StringBuilder text = new StringBuilder("<html>");
+		text.append(name == null ? "item " + itemId : name)
+			.append(" x ").append(QuantityFormatter.formatNumber(quantity));
+		if (itemId != COINS) {
+			final int unit = ItemPrices.value(itemId);
+			text.append("<br>GE: ").append(QuantityFormatter.quantityToStackSize((long) unit * quantity));
+			if (quantity > 1) {
+				text.append(" (").append(QuantityFormatter.quantityToStackSize(unit)).append(" ea)");
+			}
+			final int alch = ItemPrices.highAlchemy(itemId);
+			if (alch > 0) {
+				text.append("<br>HA: ").append(QuantityFormatter.quantityToStackSize((long) alch * quantity));
+				if (quantity > 1) {
+					text.append(" (").append(QuantityFormatter.quantityToStackSize(alch)).append(" ea)");
+				}
+			}
+		}
+		return text.append("</html>").toString();
+	}
+
+	/** RuneLite's two-tone label: grey for what the number is, white for the number. */
+	private static String label(String prefix, int value) {
+		return "<html><font color=#a5a5a5>" + prefix + "</font><font color=#ffffff>"
+			+ QuantityFormatter.formatNumber(value) + "</font></html>";
+	}
+
+	/**
+	 * Writes the panel to the PNG named by {@code -D9lite.lootPanelShot}, once,
+	 * and only when every cell has its icon - a picture of empty slots would not
+	 * show what the panel looks like. The panel is laid out by hand at the
+	 * sidebar's width because it may not be on screen at all.
+	 */
+	private void writeShot(List<LootGroup> groups) {
+		if (SHOT_PATH == null || shotWritten || groups.isEmpty()) {
+			return;
+		}
+		for (LootGroup group : groups) {
+			for (Map.Entry<Integer, Integer> entry : group.getItems().entrySet()) {
+				if (ItemIcons.get(entry.getKey(), entry.getValue()) == null) {
+					return;
+				}
+			}
+		}
+		shotWritten = true;
+		final int width = 225;
+		layoutPanel.setSize(width, layoutPanel.getPreferredSize().height);
+		layoutTree(layoutPanel);
+		final java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(
+			width, layoutPanel.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+		final java.awt.Graphics2D graphics = image.createGraphics();
+		layoutPanel.printAll(graphics);
+		graphics.dispose();
+		try {
+			javax.imageio.ImageIO.write(image, "png", new java.io.File(SHOT_PATH));
+			System.out.println("loot-panel-shot: " + SHOT_PATH + " " + width + "x" + layoutPanel.getHeight()
+				+ " boxes=" + groups.size() + " value=" + plugin.getTotalValue());
+		} catch (java.io.IOException ex) {
+			System.out.println("loot-panel-shot: could not write " + SHOT_PATH + ": " + ex);
+		}
+	}
+
+	/** Lays out a container and everything inside it, without a window. */
+	private static void layoutTree(java.awt.Container container) {
+		container.doLayout();
+		for (java.awt.Component child : container.getComponents()) {
+			if (child instanceof java.awt.Container) {
+				layoutTree((java.awt.Container) child);
+			}
+		}
 	}
 }

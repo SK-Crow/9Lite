@@ -113,6 +113,7 @@ public final class LiteIcons {
 			case "keyremapping":
 				return key();
 			case "xptracker":
+			case "xpdrop":
 				return skills();
 			case "questlist":
 				return questList();

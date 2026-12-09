@@ -26,6 +26,16 @@
  * <p>Item icons are drawn for the panel the way RuneLite shows them: from the
  * item's own model, through the client's inventory sprite renderer
  * ({@link net.runelite.client.item.ItemIcons}).</p>
+ *
+ * <p><b>Drops.</b> A pickup is not the only way an item is loot. A ground stack
+ * appearing near the player ({@code ItemSpawned}) is a drop: it is credited to
+ * the NPC the player just killed, and an item the player dropped themselves
+ * (the backpack went down by that amount as the stack appeared) is recorded
+ * under the source "Dropped". A ground spawn waits two ticks before it is
+ * credited, because the server sends a kill's drops before the NPC is removed,
+ * so the kill that explains them is not known yet when they arrive. To keep the
+ * books straight, a drop that is later picked up is not counted twice: a
+ * recorded kill drop leaves a credit that the matching backpack gain spends.</p>
  */
 package net.runelite.client.plugins.loottracker;
 
@@ -34,9 +44,11 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.Map;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemDespawned;
+import net.runelite.api.events.ItemSpawned;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -52,7 +64,7 @@ import rt4.client;
 
 @PluginDescriptor(
 	name = "Loot Tracker",
-	description = "Records the items you pick up, and the NPC they came from.",
+	description = "Records the items you pick up, the items that drop around you, and the NPC they came from.",
 	configName = "loottracker",
 	tags = {"loot", "drops", "value", "kill"},
 	icon = "/net/runelite/client/plugins/loottracker/panel_icon.png"
@@ -93,8 +105,23 @@ public final class LootTrackerPlugin extends Plugin {
 	 */
 	private static final int TARGET_TICKS = 6;
 
-	/** Records kept, bounded so the panel and the config value stay small. */
-	private static final int MAX_RECORDS = 250;
+	/**
+	 * How long a ground spawn waits before it is credited. The server sends a
+	 * kill's drops before the NPC is removed, so one or two ticks are needed for
+	 * the kill to be known.
+	 */
+	private static final int SPAWN_DELAY_TICKS = 2;
+
+	/**
+	 * How long a recorded kill drop is remembered, so picking it up later is not
+	 * counted a second time as a pickup.
+	 */
+	private static final int DROP_CREDIT_TICKS = 100;
+
+	/** The source an item the player dropped themselves is recorded under. */
+	private static final String DROPPED = "Dropped";
+
+	/** Records kept, bounded so the panel and the config value stay small. */	private static final int MAX_RECORDS = 250;
 	/** Where the history is persisted, in the plugin's own config group. */
 	private static final String CONFIG_GROUP = "loottracker";
 	private static final String RECORDS_KEY = "records";
@@ -111,6 +138,17 @@ public final class LootTrackerPlugin extends Plugin {
 	 * and ground updates in either order, so a pickup can be seen bag-first.
 	 */
 	private final Map<Integer, Pending> earlyGains = new HashMap<>();
+	/**
+	 * Bag losses seen lately. A ground spawn matched to one of them is the item
+	 * the player dropped, not a monster's drop.
+	 */
+	private final Map<Integer, Pending> backpackLosses = new HashMap<>();
+	/** Ground spawns seen but not credited yet, in arrival order. */
+	private final List<Candidate> candidates = new ArrayList<>();
+	/** Amount of an item already recorded as a drop, still waiting to be picked up. */
+	private final Map<Integer, Pending> dropCredits = new HashMap<>();
+	/** Ground stack amounts, by tile and item id, so a re-sent stack is only its increase. */
+	private final Map<Long, Integer> groundStacks = new HashMap<>();
 	/** Newest first. */
 	private final List<LootRecord> records = new ArrayList<>();
 
@@ -139,6 +177,11 @@ public final class LootTrackerPlugin extends Plugin {
 		loggedIn = false;
 		snapshot.clear();
 		pending.clear();
+		earlyGains.clear();
+		backpackLosses.clear();
+		candidates.clear();
+		dropCredits.clear();
+		groundStacks.clear();
 		activeSource = null;
 		activeSourceExpiry = 0;
 		loadRecords();
@@ -254,6 +297,10 @@ public final class LootTrackerPlugin extends Plugin {
 		loggedIn = false;
 		pending.clear();
 		earlyGains.clear();
+		backpackLosses.clear();
+		candidates.clear();
+		dropCredits.clear();
+		groundStacks.clear();
 		activeSource = null;
 		panel.refresh();
 	}
@@ -292,6 +339,8 @@ public final class LootTrackerPlugin extends Plugin {
 
 		pending.values().removeIf(entry -> tick - entry.tick > MATCH_TICKS);
 		earlyGains.values().removeIf(entry -> tick - entry.tick > MATCH_TICKS);
+		backpackLosses.values().removeIf(entry -> tick - entry.tick > MATCH_TICKS);
+		dropCredits.values().removeIf(entry -> tick - entry.tick > DROP_CREDIT_TICKS);
 
 		final Map<Integer, Integer> looted = new LinkedHashMap<>();
 		for (Map.Entry<Integer, Integer> entry : now.entrySet()) {
@@ -326,18 +375,145 @@ public final class LootTrackerPlugin extends Plugin {
 				}
 			}
 		}
+		recordLosses(now);
 		replaceSnapshot(now);
 		prepareIcons();
+		// A ground spawn of a kill's drop arrives before the kill does, so it is
+		// credited a couple of ticks later, here.
+		flushCandidates();
 
 		if (looted.isEmpty()) {
 			return;
 		}
-		finishLoot(looted);
+		final Map<Integer, Integer> fresh = withoutRecordedDrops(looted);
+		if (!fresh.isEmpty()) {
+			finishLoot(fresh, currentSource());
+		}
+	}
+
+	/**
+	 * Remembers what the backpack lost this tick. A ground spawn of that item
+	 * within the next couple of ticks is the player's own drop.
+	 */
+	private void recordLosses(Map<Integer, Integer> now) {
+		for (Map.Entry<Integer, Integer> entry : snapshot.entrySet()) {
+			final int left = entry.getValue() - now.getOrDefault(entry.getKey(), 0);
+			if (left <= 0) {
+				continue;
+			}
+			final Pending loss = backpackLosses.get(entry.getKey());
+			if (loss == null || tick - loss.tick > MATCH_TICKS) {
+				backpackLosses.put(entry.getKey(), new Pending(left, tick));
+			} else {
+				loss.remaining += left;
+				loss.tick = tick;
+			}
+		}
+	}
+
+	/**
+	 * Credits the ground spawns seen a couple of ticks ago. A spawn waits, because
+	 * the server sends a kill's drops before the NPC is removed, so the kill that
+	 * explains them is not known when they arrive. A spawn that matches a backpack
+	 * loss is the player's own drop; one inside an active kill's window is that
+	 * NPC's drop; anything else (another player's drop, the scene filling in at
+	 * login) is forgotten.
+	 */
+	private void flushCandidates() {
+		if (candidates.isEmpty()) {
+			return;
+		}
+		final Iterator<Candidate> iterator = candidates.iterator();
+		while (iterator.hasNext()) {
+			final Candidate candidate = iterator.next();
+			if (tick - candidate.tick < SPAWN_DELAY_TICKS) {
+				continue;
+			}
+			iterator.remove();
+			if (tick - candidate.tick > MATCH_TICKS + SPAWN_DELAY_TICKS) {
+				continue;
+			}
+			final int lost = claimLoss(candidate.itemId, candidate.quantity);
+			if (lost > 0) {
+				if (DEBUG) {
+					System.out.println("loot-debug drop " + candidate.itemId + " x" + lost + " by the player");
+				}
+				finishLoot(Collections.singletonMap(candidate.itemId, lost), DROPPED);
+				continue;
+			}
+			if (activeSource == null || tick > activeSourceExpiry) {
+				continue;
+			}
+			final String source = currentSource();
+			if (source == null) {
+				continue;
+			}
+			if (DEBUG) {
+				System.out.println("loot-debug drop " + candidate.itemId + " x" + candidate.quantity
+					+ " from " + source);
+			}
+			// Recorded now, so picking it up later is not a second record.
+			addCredit(candidate.itemId, candidate.quantity);
+			finishLoot(Collections.singletonMap(candidate.itemId, candidate.quantity), source);
+		}
+	}
+
+	/** Takes up to {@code quantity} from this item's backpack losses, and says how much it took. */
+	private int claimLoss(int itemId, int quantity) {
+		final Pending loss = backpackLosses.get(itemId);
+		if (loss == null || tick - loss.tick > MATCH_TICKS) {
+			return 0;
+		}
+		final int used = Math.min(quantity, loss.remaining);
+		loss.remaining -= used;
+		if (loss.remaining <= 0) {
+			backpackLosses.remove(itemId);
+		}
+		return used;
+	}
+
+	/** Remembers that a recorded drop of this item is still on the floor. */
+	private void addCredit(int itemId, int quantity) {
+		final Pending credit = dropCredits.get(itemId);
+		if (credit == null || tick - credit.tick > DROP_CREDIT_TICKS) {
+			dropCredits.put(itemId, new Pending(quantity, tick));
+		} else {
+			credit.remaining += quantity;
+			credit.tick = tick;
+		}
+	}
+
+	/**
+	 * Removes from a backpack gain the amount already recorded as a drop, so the
+	 * same item is not counted once when it falls and again when it is taken.
+	 */
+	private Map<Integer, Integer> withoutRecordedDrops(Map<Integer, Integer> items) {
+		final Map<Integer, Integer> out = new LinkedHashMap<>();
+		for (Map.Entry<Integer, Integer> entry : items.entrySet()) {
+			int quantity = entry.getValue();
+			final Pending credit = dropCredits.get(entry.getKey());
+			if (credit != null && tick - credit.tick <= DROP_CREDIT_TICKS) {
+				final int used = Math.min(quantity, credit.remaining);
+				credit.remaining -= used;
+				quantity -= used;
+				if (credit.remaining <= 0) {
+					dropCredits.remove(entry.getKey());
+				}
+			}
+			if (quantity > 0) {
+				out.put(entry.getKey(), quantity);
+			}
+		}
+		return out;
 	}
 
 	/** Adds one finished pickup to the history, the totals and the panel. */
 	private void finishLoot(Map<Integer, Integer> items) {
-		final String source = currentSource();
+		finishLoot(items, currentSource());
+	}
+
+	/** Adds one finished pickup or drop to the history, the totals and the panel. */
+	private void finishLoot(Map<Integer, Integer> items, String source) {
 		final LootRecord record = new LootRecord(System.currentTimeMillis(), source, items);
 		records.add(0, record);
 		while (records.size() > MAX_RECORDS) {
@@ -351,6 +527,53 @@ public final class LootTrackerPlugin extends Plugin {
 		}
 		saveRecords();
 		panel.refresh();
+	}
+
+	/**
+	 * An item landed on the ground near the player. It is only a candidate until
+	 * its source is known: a kill's drops arrive before the NPC is removed, and a
+	 * drop of the player's own arrives beside a backpack that just went down.
+	 */
+	@Subscribe
+	private void onItemSpawned(ItemSpawned event) {
+		if (!loggedIn || event.getItem() == null || event.getTile() == null || PlayerList.self == null) {
+			if (DEBUG) {
+				System.out.println("loot-debug ground spawn ignored: not in a session yet");
+			}
+			return;
+		}
+		if (!configManager.getConfig(LootTrackerConfig.class).recordDrops()) {
+			if (DEBUG) {
+				System.out.println("loot-debug ground spawn ignored: Record drops is off");
+			}
+			return;
+		}
+		final int id = event.getItem().getId();
+		if (id < 0 || isIgnored(id)) {
+			return;
+		}
+		final net.runelite.api.Point scene = event.getTile().getSceneLocation();
+		final int level = event.getTile().getPlane();
+		final int x = scene.getX();
+		final int y = scene.getY();
+		if (distanceTiles(x, y) > KILL_RANGE_TILES) {
+			return;
+		}
+		// The client reports the whole stack, not the increase: the scene filling
+		// in at login and a stack sent again both look like drops without this.
+		final long key = groundKey(level, x, y, id);
+		final int amount = Math.max(1, event.getItem().getQuantity());
+		final int previous = groundStacks.getOrDefault(key, 0);
+		groundStacks.put(key, amount);
+		final int added = amount - previous;
+		if (DEBUG) {
+			System.out.println("loot-debug ground spawn " + id + " x" + amount + " (was " + previous
+				+ ") at " + level + ":" + x + "," + y + " dist=" + distanceTiles(x, y));
+		}
+		if (added <= 0) {
+			return;
+		}
+		candidates.add(new Candidate(key, id, added, tick));
 	}
 
 	@Subscribe
@@ -368,6 +591,19 @@ public final class LootTrackerPlugin extends Plugin {
 				+ " at " + (event.getTile() == null ? "?" : event.getTile().getPlane()
 					+ ":" + event.getTile().getSceneLocation()));
 		}
+		// Keep the ledger of what lies on each tile, and forget a candidate of this
+		// item there: it left the floor, so the pickup is what gets recorded.
+		if (event.getTile() != null) {
+			final net.runelite.api.Point scene = event.getTile().getSceneLocation();
+			final long key = groundKey(event.getTile().getPlane(), scene.getX(), scene.getY(), id);
+			final int left = Math.max(0, groundStacks.getOrDefault(key, 0) - quantity);
+			if (left == 0) {
+				groundStacks.remove(key);
+			} else {
+				groundStacks.put(key, left);
+			}
+			candidates.removeIf(candidate -> candidate.key == key);
+		}
 		// A bag gain of this item that no removal claimed yet is the other half of
 		// this pickup: the backpack packet reached the client first.
 		final Pending early = earlyGains.get(id);
@@ -381,8 +617,9 @@ public final class LootTrackerPlugin extends Plugin {
 			if (DEBUG) {
 				System.out.println("loot-debug removal claimed waiting gain " + id + " x" + matched);
 			}
-			if (!isIgnored(id)) {
-				finishLoot(Collections.singletonMap(id, matched));
+			final Map<Integer, Integer> fresh = withoutRecordedDrops(Collections.singletonMap(id, matched));
+			if (!fresh.isEmpty()) {
+				finishLoot(fresh, currentSource());
 			}
 		}
 		if (quantity <= 0) {
@@ -476,6 +713,22 @@ public final class LootTrackerPlugin extends Plugin {
 		return false;
 	}
 
+	/**
+	 * A key for the ground stack ledger: the plane, the scene tile and the item
+	 * id packed into one long. Ids reach five figures and scene coordinates four,
+	 * so the fields get 16 bits each above the plane.
+	 */
+	private static long groundKey(int level, int x, int y, int itemId) {
+		return ((long) (level & 3) << 44) | ((long) (x & 0x3FFF) << 30) | ((long) (y & 0x3FFF) << 16)
+			| (itemId & 0xFFFF);
+	}
+
+	/** Chebyshev distance from the player to a scene tile, in tiles. */
+	private static int distanceTiles(int x, int y) {
+		return Math.max(Math.abs(x * 128 + 64 - PlayerList.self.xFine),
+			Math.abs(y * 128 + 64 - PlayerList.self.yFine)) / 128;
+	}
+
 	/** Chebyshev distance from the player, in tiles. */
 	private static int distanceTiles(rt4.Npc npc) {
 		return Math.max(Math.abs(npc.xFine - PlayerList.self.xFine),
@@ -515,18 +768,23 @@ public final class LootTrackerPlugin extends Plugin {
 	 * Draws any item icon the panel is missing. The client thread is the only
 	 * place the inventory sprite renderer may run, so this happens here rather
 	 * than in the panel, and the panel is redrawn once the icons exist.
+	 *
+	 * <p>The panel shows folded boxes, not records, so what it needs is one icon
+	 * per item <em>and quantity</em>: the amount is drawn into the sprite, and a
+	 * box that merged three pickups of 27 coins needs the "81" sprite, not the
+	 * "27" one. The same grouping the panel draws is run here to find them.</p>
 	 */
 	private void prepareIcons() {
 		if (!iconsPending) {
 			return;
 		}
 		boolean missing = false;
-		for (LootRecord record : records) {
-			for (Integer itemId : record.getItems().keySet()) {
-				if (ItemIcons.get(itemId) != null) {
+		for (LootGroup group : LootGroup.group(records, LootGroup.PANEL_GROUPS)) {
+			for (Map.Entry<Integer, Integer> entry : group.getItems().entrySet()) {
+				if (ItemIcons.get(entry.getKey(), entry.getValue()) != null) {
 					continue;
 				}
-				if (ItemIcons.prepare(itemId) == null) {
+				if (ItemIcons.prepare(entry.getKey(), entry.getValue()) == null) {
 					missing = true;
 				}
 			}
@@ -611,6 +869,21 @@ public final class LootTrackerPlugin extends Plugin {
 
 	public LootTrackerPanel getPanel() {
 		return panel;
+	}
+
+	/** A ground spawn that may be a drop, waiting for its source to be known. */
+	private static final class Candidate {
+		private final long key;
+		private final int itemId;
+		private final int quantity;
+		private final long tick;
+
+		private Candidate(long key, int itemId, int quantity, long tick) {
+			this.key = key;
+			this.itemId = itemId;
+			this.quantity = quantity;
+			this.tick = tick;
+		}
 	}
 
 	/** A ground stack that left the floor, and how much of it is still unmatched. */

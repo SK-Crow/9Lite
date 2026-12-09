@@ -1,0 +1,22 @@
+# Vampire Slayer
+start: 3100,3268,0
+requirements: Able to kill a level 34 vampire. Bring a stake and a hammer.
+
+step: Talk to Morgan in Draynor Village. He tells you a vampire is attacking the village.
+at: 3100,3268,0
+---
+step: Buy a beer at the Blue Moon Inn in Varrock and give it to Dr Harlow. Talk to him about vampires.
+at: 3222,3398,0
+items: Beer
+---
+step: Take a stake and a hammer, and take a clove of garlic from the cupboard in Draynor Manor.
+at: 3115,3356,0
+items: Stake, Hammer
+---
+step: Go down to the basement of Draynor Manor and open Count Draynor's coffin with the stake and hammer in your pack.
+at: 3077,9770,0
+items: Stake, Hammer, Garlic
+---
+step: Kill Count Draynor. The stake is driven into him when he dies and the quest ends.
+at: 3077,9770,0
+items: Stake, Hammer, Garlic

@@ -50,6 +50,30 @@ public interface QuestListConfig extends Config
 	}
 
 	@ConfigItem(
+		position = 5,
+		keyName = "progress",
+		name = "Guide progress",
+		description = "Which step of each quest guide is showing. The guide's Back and Done links write this; "
+			+ "you do not need to edit it."
+	)
+	default String progress()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+		position = 6,
+		keyName = "worldMarker",
+		name = "Highlight the marked tile in the game view",
+		description = "Draw the place the panel marked - the quest's start or a guide step - as a "
+			+ "red tile on the ground, as well as its dot on the minimap."
+	)
+	default boolean worldMarker()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		position = 2,
 		keyName = "markMode",
 		name = "Quest marker",

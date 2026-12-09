@@ -448,6 +448,18 @@ public interface RuneLiteConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "fullscreenKey",
+		name = "Fullscreen toggle key",
+		description = "The key that fills the screen with the game, and puts the window back (accepts modifiers).",
+		position = 47,
+		section = windowSettings
+	)
+	default Keybind fullscreenKey()
+	{
+		return new Keybind(KeyEvent.VK_F11, 0);
+	}
+
+	@ConfigItem(
 		keyName = "panelToggleKey",
 		name = "Plugin panel toggle key",
 		description = "The key that will toggle the current or last opened plugin panel (accepts modifiers).",

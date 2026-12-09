@@ -243,6 +243,20 @@ public final class PlayerAppearance {
 		}
 	}
 
+	/**
+	 * 9Lite: the item worn in an appearance part (0 hat, 1 cape, 2 amulet, 3 weapon,
+	 * 4 chest, 5 shield, 7 legs, 9 hands, 10 feet), or -1 for a body part. The
+	 * equipment container is the full picture; this is the fallback for the tab
+	 * interface not being loaded yet.
+	 */
+	public int wornItem(@OriginalArg(0) int part) {
+		if (this.identikit == null || part < 0 || part >= this.identikit.length) {
+			return -1;
+		}
+		final int value = this.identikit[part];
+		return (value & 0x40000000) != 0 ? value & 0x3FFFFFFF : -1;
+	}
+
 	@OriginalMember(owner = "client!hh", name = "a", descriptor = "([Lclient!ub;ILclient!tk;Lclient!tk;IIIIZII)Lclient!ak;")
 	public final Model getBodyModel(@OriginalArg(0) SlotAnimation[] slotAnims, @OriginalArg(1) int seqNextFrame, @OriginalArg(2) SeqType movementSeq, @OriginalArg(3) SeqType seq, @OriginalArg(4) int movementDelayClock, @OriginalArg(5) int seqTweenFrame, @OriginalArg(7) int seqDelayClock, @OriginalArg(9) int seqFrame, @OriginalArg(10) int movementFrame) {
 		if (this.npcId != -1) {

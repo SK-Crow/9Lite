@@ -30,15 +30,27 @@
  * The bank's items offer "Withdraw-1 / 5 / 10 / All / X" the same way, and the
  * left click runs "Withdraw-1"; the **Withdraw All** checkbox (step 351) makes
  * it "Withdraw-All" on the same path, so the menu is untouched.
+ *
+ * The same plugin also owns the dialogue keys (step 403): **Space** continues a
+ * chat dialogue and **1 to 5** choose an option, through {@link rt4.DialogueKeys}.
+ * Both are menu clicks a keyboard can make, which is why they belong to this
+ * plugin rather than to a new one.
  */package net.runelite.client.plugins.menuentryswapper;
 
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.util.List;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.input.KeyListener;
+import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.lite.NameList;
+import rt4.ChatInput;
+import rt4.DialogueKeys;
+import rt4.InterfaceKeys;
 import rt4.JagString;
 import rt4.MiniMenu;
 
@@ -48,22 +60,92 @@ import rt4.MiniMenu;
 	tags = {"menu", "swap", "bank", "trade"},
 	configName = "menuentryswapper"
 )
-public final class MenuEntrySwapperPlugin extends Plugin {
+public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener {
+	private final KeyManager keyManager;
 	private final ConfigManager configManager;
 
-	public MenuEntrySwapperPlugin(ConfigManager configManager) {
+	public MenuEntrySwapperPlugin(KeyManager keyManager, ConfigManager configManager) {
+		this.keyManager = keyManager;
 		this.configManager = configManager;
 	}
 
 	@Override
 	public void startUp() {
+		// The dialogue keys are menu clicks, so they live here; the listener is
+		// registered last among the key plugins, after Movement and Key Remapping,
+		// because Space and the number keys belong to no other one of them.
+		keyManager.registerKeyListener(this);
 	}
 
 	@Override
 	public void shutDown() {
+		keyManager.unregisterKeyListener(this);
 		wantedOptions = java.util.Collections.emptyList();
 		makeAllWanted = false;
 		withdrawAllWanted = false;
+	}
+
+	/**
+	 * The dialogue keys: Space continues a chat dialogue, 1 to 5 choose an option.
+	 *
+	 * <p>A key is swallowed only when it actually pressed a dialogue button, so
+	 * Space still does whatever else it does when no dialogue is showing, and a
+	 * number key is left to the game's own menus and interfaces. The chat line and
+	 * the "Enter the amount" box keep their keys: {@link ChatInput#isFocused()}
+	 * answers while either of them has the keyboard.</p>
+	 */
+	@Override
+	public void keyPressed(KeyEvent event) {
+		if (ChatInput.isFocused()) {
+			return;
+		}
+		// Ctrl, Alt and Meta are other things: the shell's own shortcuts, the
+		// window manager, menus.
+		if ((event.getModifiersEx() & (InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK
+			| InputEvent.META_DOWN_MASK)) != 0) {
+			return;
+		}
+		final MenuEntrySwapperConfig config = configManager.getConfig(MenuEntrySwapperConfig.class);
+		final int code = event.getKeyCode();
+		if (code == KeyEvent.VK_SPACE) {
+			if (config.spaceContinues() && DialogueKeys.continueDialogue()) {
+				event.consume();
+				return;
+			}
+			// A make menu (cook, fletch, smith) has no dialogue button, so after
+			// the dialogue case Space does what a left click on the pointer would.
+			if (config.spaceClicksMenus() && InterfaceKeys.activateHovered()) {
+				event.consume();
+			}
+			return;
+		}
+		final int number = optionNumber(code);
+		if (number > 0 && config.numberKeys() && DialogueKeys.chooseOption(number)) {
+			event.consume();
+		}
+	}
+
+	/** The option a key chooses, from 1 to 5, or 0 for any other key. */
+	private static int optionNumber(int keyCode) {
+		if (keyCode >= KeyEvent.VK_1 && keyCode <= KeyEvent.VK_5) {
+			return keyCode - KeyEvent.VK_1 + 1;
+		}
+		if (keyCode >= KeyEvent.VK_NUMPAD1 && keyCode <= KeyEvent.VK_NUMPAD5) {
+			return keyCode - KeyEvent.VK_NUMPAD1 + 1;
+		}
+		return 0;
+	}
+
+	@Override
+	public void keyReleased(KeyEvent event) {
+	}
+
+	@Override
+	public void keyTyped(KeyEvent event) {
+	}
+
+	@Override
+	public void focusLost() {
 	}
 
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugClick");

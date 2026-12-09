@@ -1,0 +1,23 @@
+# The Restless Ghost
+start: 3244,3205,0
+requirements: none
+# The server sets varp 728 to 5 when the altar gives up the skull
+# (RestlessGhostPlugin.searchAltar), so the coffin step can follow the game.
+watch: varp 728
+
+step: Talk to Father Aereck in the church next to Lumbridge Castle. He asks you to deal with the ghost in the graveyard.
+at: 3244,3205,0
+---
+step: Talk to Father Urhney in his shack in Lumbridge Swamp, south of Lumbridge. He gives you an amulet of ghostspeak.
+at: 3148,3175,0
+---
+step: Wear the amulet and talk to the ghost in the graveyard south of the church. A warlock stole his skull.
+at: 3241,3193,0
+items: Ghostspeak amulet
+---
+step: Climb down the ladder in the Wizards' Tower south of Draynor and search the altar in the basement. A skeleton attacks; take the skull.
+items: Ghostspeak amulet
+---
+step: Open the ghost's coffin in the graveyard and use the skull on it. The ghost is freed and the quest ends.
+items: Skull
+stage: 5

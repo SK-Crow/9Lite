@@ -571,6 +571,9 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!se", name = "a", descriptor = "(Lclient!na;Lclient!na;IB)V")
 	public static void startLogin(@OriginalArg(0) JagString username, @OriginalArg(1) JagString password, @OriginalArg(2) int authType) {
+		// 9Lite: the account plugin keeps the last login it saw here, so the next
+		// launch can send it again without the player typing it.
+		LiteHooks.loginAttempted(username.toString(), password.toString());
 		Player.password = password;
 		loginType = authType;
 		Player.usernameInput = username;

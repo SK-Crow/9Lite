@@ -1,0 +1,13 @@
+# Imp Catcher
+start: 3103,3163,2
+requirements: none
+
+step: Talk to Wizard Mizgog on the top floor of the Wizards' Tower.
+at: 3103,3163,2
+---
+step: Kill imps for the four beads: black, red, white and yellow.
+---
+step: Keep killing imps until you have all four beads.
+items: Black bead, Red bead, White bead, Yellow bead
+---
+step: Give the four beads to Wizard Mizgog.

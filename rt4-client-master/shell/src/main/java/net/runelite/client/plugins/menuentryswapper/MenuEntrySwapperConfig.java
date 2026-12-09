@@ -85,4 +85,43 @@ public interface MenuEntrySwapperConfig extends Config {
 	default boolean lightLogs() {
 		return true;
 	}
+
+	// A dialogue line answers the mouse and nothing else, so a quest is a run of
+	// clicks on "Click here to continue". This makes Space press that button, and
+	// it is pressed once: the key is swallowed, so the game's own scripts never
+	// see it as well.
+	@ConfigItem(
+		position = 5,
+		keyName = "spaceContinues",
+		name = "Space continues",
+		description = "Press Space to continue a chat dialogue, such as a quest's, instead of clicking the line."
+	)
+	default boolean spaceContinues() {
+		return true;
+	}
+
+	// A dialogue with options has one button per option, and the mouse picks one.
+	// The number keys pick the same buttons, from 1 (the top option) to 5.
+	@ConfigItem(
+		position = 6,
+		keyName = "numberKeys",
+		name = "Number keys choose options",
+		description = "Press 1 to 5 on a chat dialogue with options to choose the first to fifth option."
+	)
+	default boolean numberKeys() {
+		return true;
+	}
+
+	// The make menus (cooking's "How many?", the fletching list, the smithing
+	// anvil) answer a click on the option and nothing else. Space does that click
+	// for the option under the pointer, through the same path the mouse uses.
+	@ConfigItem(
+		position = 7,
+		keyName = "spaceClicksMenus",
+		name = "Space clicks menus",
+		description = "Press Space in a make menu (cooking, fletching, smithing and any other interface option) to do what a left click on the thing under the pointer does."
+	)
+	default boolean spaceClicksMenus() {
+		return true;
+	}
 }

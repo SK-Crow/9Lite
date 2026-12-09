@@ -15,6 +15,16 @@
  * rectangles in rt4.InventoryBounds). Prices come from rt4.ItemPrices, which
  * knows the bundled market table and falls back to the alchemy value.
  *
+ * The equipment half follows RuneLite's ItemStatOverlay as well: when the
+ * hovered item is worn in a slot, its attack, defence, strength, prayer, speed
+ * and weight rows are compared with the item already in that slot and only the
+ * change is shown, coloured green for better and red for worse. A two-handed
+ * weapon also takes the shield off the comparison, and a shield over a
+ * two-handed weapon takes the weapon off. The numbers come from
+ * {@link EquipmentStats}, which tools/gen_equipment.py makes from the local
+ * 2009scape item configs; the worn item comes from the equipment container
+ * (interface 387), with the visible appearance as the fallback.
+ *
  * The panel follows the pointer, both ways round, the way a tooltip does. That
  * is why it is painted in {@link OverlayPainter#paintTop}: the scene pass runs
  * before the interfaces, so a panel drawn there inside the backpack was covered
@@ -44,9 +54,9 @@ import rt4.ObjTypeList;
 
 @PluginDescriptor(
 	name = "Item Stats",
-	description = "Show an item's value and price when you hover it in your inventory",
+	description = "Show an item's value, price and equipment bonuses when you hover it",
 	configName = "itemstats",
-	tags = {"price", "value", "alch", "ge", "tooltip"}
+	tags = {"price", "value", "alch", "ge", "tooltip", "equipment", "bonus", "stats"}
 )
 public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	private static final Color BACKGROUND = new Color(0, 0, 0, 190);
@@ -154,6 +164,16 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			slot = inventory == null ? -1 : InventoryBounds.slotAtScreen(inventory,
 				inventory.id >> 16, rt4.Mouse.lastMouseX, rt4.Mouse.lastMouseY);
 		}
+		// 9Lite: the backpack component keeps its last drawn rectangle while a
+		// different tab (spellbook, prayer, options) is the one on screen, so the
+		// fallback above can find slots at the place the backpack would occupy and
+		// the panel used to appear over the spellbook. Only trust the backpack when
+		// its own tab is the showing one; a bank, shop or trade inventory is a modal
+		// window and has no tab to check.
+		if (inventory != null && (inventory.id >> 16) == BACKPACK_INTERFACE
+			&& !InterfaceList.isTabPaneShown(BACKPACK_INTERFACE)) {
+			return "backpack tab hidden";
+		}
 		if (slot < 0 || inventory == null || inventory.type != 2) {
 			// 9Lite: bank, shop and trade slots are not reachable through the
 			// inventory hit test at all. They are listed as a component's own options
@@ -195,20 +215,20 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	 */
 	private boolean drawForItem(OverlayGraphics graphics, int itemId) {
 		final ItemStatsConfig config = configManager.getConfig(ItemStatsConfig.class);
-		final String[] lines = lines(itemId, config);
-		if (lines.length == 0) {
+		final java.util.List<EquipmentStats.Row> rows = rows(itemId, config);
+		if (rows.isEmpty()) {
 			return false;
 		}
 		int width = 0;
-		for (String line : lines) {
-			width = Math.max(width, graphics.textWidth(line));
+		for (EquipmentStats.Row row : rows) {
+			width = Math.max(width, graphics.textWidth(row.text));
 		}
 		final int lineHeight = graphics.textHeight() + LINE_GAP;
 		final int boxWidth = width + PADDING * 2;
-		final int boxHeight = lines.length * lineHeight + PADDING * 2 - LINE_GAP;
+		final int boxHeight = rows.size() * lineHeight + PADDING * 2 - LINE_GAP;
 		final int[] origin = origin(graphics.getMouseX(), graphics.getMouseY(), boxWidth, boxHeight,
 			rt4.LiteOverlay.width(), rt4.LiteOverlay.height());
-		drawPanel(graphics, lines, origin[0], origin[1], boxWidth, boxHeight);
+		drawPanel(graphics, rows, origin[0], origin[1], boxWidth, boxHeight);
 		// The area is marked so the next frame rebuilds the interface under the box
 		// and blits the box itself (in SD only redrawn rectangles reach the canvas).
 		InterfaceList.redrawScreen(origin[0], boxWidth, origin[1], boxHeight);
@@ -240,28 +260,105 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		return new int[]{x, y};
 	}
 
-	/** The panel's lines: the name, then whichever price lines are switched on. */
-	private static String[] lines(int itemId, ItemStatsConfig config) {
-		final java.util.List<String> lines = new java.util.ArrayList<>(4);
+	/**
+	 * The panel's lines: the name, the price lines that are switched on, and the
+	 * equipment comparison when the item can be worn.
+	 */
+	private static java.util.List<EquipmentStats.Row> rows(int itemId, ItemStatsConfig config) {
+		final java.util.List<EquipmentStats.Row> rows = new java.util.ArrayList<>(20);
 		if (config.showItemName()) {
-			lines.add(name(itemId));
+			rows.add(new EquipmentStats.Row(name(itemId), NAME_COLOR));
 		}
 		if (config.showValue()) {
-			lines.add("Value: " + format(shopValue(itemId)));
+			rows.add(new EquipmentStats.Row("Value: " + format(shopValue(itemId)), TEXT_COLOR));
 		}
 		if (config.showHighAlchemy()) {
-			lines.add("High alch: " + format(ItemPrices.highAlchemy(itemId)));
+			rows.add(new EquipmentStats.Row("High alch: " + format(ItemPrices.highAlchemy(itemId)), TEXT_COLOR));
 		}
 		if (config.showPrice()) {
 			final int price = ItemPrices.price(itemId);
 			// A zero means the bundled table does not know the item; saying
 			// "GE: 0" would read as a price rather than as "unknown".
 			if (price > 0) {
-				lines.add("GE: " + format(price));
+				rows.add(new EquipmentStats.Row("GE: " + format(price), TEXT_COLOR));
 			}
 		}
-		return lines.toArray(new String[0]);
+		if (config.showEquipmentStats()) {
+			rows.addAll(equipmentRows(itemId, config));
+		}
+		return rows;
 	}
+
+	/** The backpack interface, the one whose tab has to be showing for a slot hover. */
+	private static final int BACKPACK_INTERFACE = InventoryBounds.INVENTORY_COMPONENT_ID >> 16;
+	/** The equipment container (interface 387, child 28) and its fourteen slots. */
+	private static final int EQUIPMENT_COMPONENT = (387 << 16) | 28;
+	/** Equipment slot -> the appearance part that shows it, or -1 (ring, arrows). */
+	private static final int[] APPEARANCE_PART =
+		{0, 1, 2, 3, 4, 5, -1, 7, -1, 9, 10, -1, -1, -1};
+
+	/**
+	 * The item worn in an equipment slot, or -1. The container is the server's
+	 * own fourteen-slot picture and includes the ring and the arrows; before it
+	 * has been built the visible appearance carries the other ten slots.
+	 */
+	private static int wornItem(int slot) {
+		final Component container = InterfaceList.getComponent(EQUIPMENT_COMPONENT);
+		if (container != null && container.objTypes != null && slot >= 0 && slot < container.objTypes.length) {
+			// Container slots hold one past the item id, 0 when empty.
+			final int raw = container.objTypes[slot];
+			return raw > 0 ? raw - 1 : -1;
+		}
+		final rt4.Player self = rt4.PlayerList.self;
+		if (self == null || self.appearance == null || slot < 0 || slot >= APPEARANCE_PART.length) {
+			return -1;
+		}
+		final int part = APPEARANCE_PART[slot];
+		return part < 0 ? -1 : self.appearance.wornItem(part);
+	}
+
+	/**
+	 * The buff or debuff from wearing the hovered item: its numbers against the
+	 * item in the same slot, plus the shield a two-handed weapon displaces (or
+	 * the two-handed weapon a shield displaces).
+	 */
+	private static java.util.List<EquipmentStats.Row> equipmentRows(int itemId, ItemStatsConfig config) {
+		final EquipmentStats.Stats hovered = EquipmentStats.get(itemId);
+		if (hovered == null || hovered.slot < 0) {
+			return java.util.Collections.emptyList();
+		}
+		final int worn = wornItem(hovered.slot);
+		EquipmentStats.Stats current = null;
+		EquipmentStats.Stats extra = null;
+		if (hovered.slot == EquipmentStats.SLOT_WEAPON) {
+			current = worn < 0 ? EquipmentStats.UNARMED : EquipmentStats.get(worn);
+			if (hovered.twoHanded) {
+				final int shield = wornItem(EquipmentStats.SLOT_SHIELD);
+				extra = shield < 0 ? null : EquipmentStats.get(shield);
+			}
+		} else if (hovered.slot == EquipmentStats.SLOT_SHIELD) {
+			current = worn < 0 ? null : EquipmentStats.get(worn);
+			final int weapon = wornItem(EquipmentStats.SLOT_WEAPON);
+			final EquipmentStats.Stats weaponStats = weapon < 0 ? null : EquipmentStats.get(weapon);
+			if (weaponStats != null && weaponStats.twoHanded) {
+				extra = weaponStats;
+			}
+		} else {
+			current = worn < 0 ? null : EquipmentStats.get(worn);
+		}
+		if (DEBUG_HOVER) {
+			final String key = "worn " + worn + " in " + hovered.slot + " for item " + itemId
+				+ (extra == null ? "" : ", extra " + extra.slot);
+			if (!key.equals(lastEquipmentKey)) {
+				System.out.println("Hover: equipment " + key);
+				lastEquipmentKey = key;
+			}
+		}
+		return EquipmentStats.compare(hovered, current, extra, config.showWeight(), config.alwaysShowBaseStats());
+	}
+
+	/** Last equipment line printed, so -D9lite.debugHover does not repeat it. */
+	private static String lastEquipmentKey;
 
 	/**
 	 * Item ids by lower-case name, built once from the client's cache table. The
@@ -359,7 +456,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	}
 
 	/** A dark box at {@code x, y}. */
-	private static void drawPanel(OverlayGraphics graphics, String[] lines, int x, int y,
+	private static void drawPanel(OverlayGraphics graphics, java.util.List<EquipmentStats.Row> rows, int x, int y,
 		int boxWidth, int boxHeight) {
 		graphics.beginCanvasDrawing();
 		try {
@@ -369,8 +466,8 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			// (Font.render: baseY = y - lineHeight), so the first line starts one
 			// line height down or the block bleeds out of the top of the box.
 			int lineY = y + PADDING + graphics.textHeight() + 1;
-			for (int i = 0; i < lines.length; i++) {
-				graphics.drawStringLeft(lines[i], x + PADDING, lineY, i == 0 ? NAME_COLOR : TEXT_COLOR);
+			for (EquipmentStats.Row row : rows) {
+				graphics.drawStringLeft(row.text, x + PADDING, lineY, row.color);
 				lineY += graphics.textHeight() + LINE_GAP;
 			}
 		} finally {

@@ -1,0 +1,25 @@
+# Sheep Herder
+start: 2616,3302,0
+requirements: 100 coins for the protective clothing.
+
+step: Talk to Councillor Halgrive near the East Ardougne zoo.
+at: 2616,3302,0
+items: Sheep feed
+---
+step: Buy the protective clothing from Doctor Orbon in the chapel just north of the zoo.
+at: 2614,3306,0
+items: Coins
+---
+step: Put on the plague jacket and trousers, then take a cattle prod from the sheep enclosure north of Ardougne.
+items: Plague jacket, Plague trousers, Cattleprod
+---
+step: Prod the red, green, blue and yellow plague sheep into the enclosure and close the gate.
+items: Cattleprod
+---
+step: Use the sheep feed on the sheep in the enclosure to poison them.
+items: Sheep feed
+---
+step: Incinerate the four sheep's remains in the incinerator beside the enclosure.
+---
+step: Return to Councillor Halgrive for the reward.
+at: 2616,3302,0

@@ -1,0 +1,25 @@
+# Prince Ali Rescue
+start: 3302,3163,0
+requirements: none
+
+step: Talk to Hassan in the Al Kharid palace.
+at: 3302,3163,0
+---
+step: Talk to Osman, the spymaster, in the palace.
+---
+step: Talk to Leela at her house near Draynor Village.
+---
+step: Get a pink skirt, a blonde wig and skin paste. Aggie in Draynor makes the paste.
+items: Pink skirt, Blonde wig, Skin paste
+---
+step: Use soft clay on Lady Keli to copy her key, then take the print and a bronze bar to Osman.
+items: Soft clay, Bronze bar
+---
+step: Get 3 beers and give them to Joe the guard so he gets drunk.
+items: Beer
+---
+step: Use the rope on Lady Keli, unlock the cell and give Prince Ali the disguise.
+items: Rope, Bronze key, Pink skirt, Blonde wig, Skin paste
+---
+step: Talk to Hassan for the reward.
+at: 3302,3163,0

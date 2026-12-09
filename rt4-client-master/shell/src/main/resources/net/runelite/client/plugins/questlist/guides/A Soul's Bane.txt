@@ -1,0 +1,22 @@
+# A Soul's Bane
+start: 3309,3453,0
+requirements: none.
+
+step: Talk to Launa at the rift entrance north-west of the dig site.
+at: 3309,3453,0
+---
+step: Enter the rift, follow Tolna's voice, and defeat the anger beasts.
+at: 3297,9824,0
+---
+step: Go on to the fear room and defeat the fear beasts.
+---
+step: Go on to the confusion room and defeat the confusion beasts.
+---
+step: Go on to the hopelessness room and overcome it.
+---
+step: Find Tolna's physical form and his father in the deepest room.
+---
+step: Fight Tolna until he returns to his human form.
+---
+step: Return to Launa at the rift entrance.
+at: 3309,3453,0

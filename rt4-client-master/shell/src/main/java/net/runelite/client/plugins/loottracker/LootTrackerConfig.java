@@ -39,4 +39,15 @@ public interface LootTrackerConfig extends Config
 	{
 		return true;
 	}
+
+	@ConfigItem(
+		position = 2,
+		keyName = "recordDrops",
+		name = "Record drops",
+		description = "Also record items that land on the ground: a killed NPC's drops are credited to it, and items you drop yourself are recorded under 'Dropped'. An item that is then picked up is not counted twice."
+	)
+	default boolean recordDrops()
+	{
+		return true;
+	}
 }

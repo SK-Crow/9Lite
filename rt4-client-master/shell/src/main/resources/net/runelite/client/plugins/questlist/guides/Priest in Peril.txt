@@ -1,0 +1,24 @@
+# Priest in Peril
+start: 3220,3471,0
+requirements: Be able to defeat a level 30 enemy.
+
+step: Talk to King Roald in Varrock Palace.
+at: 3220,3471,0
+---
+step: Go east to the temple and knock at the door. Talk to Drezel through it.
+---
+step: Climb down through the trapdoor and kill the guard dog under the temple.
+at: 3405,9906,0
+---
+step: Return to King Roald and tell him what happened.
+---
+step: Return to the temple, go upstairs, and find the real Drezel locked in a cell guarded by a vampire's coffin.
+---
+step: Kill the Monk of Zamorak for the golden key, swap it at the monument for the iron key, and unlock the cell.
+items: Golden key, Iron key
+---
+step: Fill a bucket from the well, ask Drezel to bless the water, and pour it over the vampire's coffin.
+items: Bucket, Bucket of water
+---
+step: Talk to Drezel, then meet him at the monument below the temple and bring 50 rune essence.
+items: Rune essence

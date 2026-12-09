@@ -1,16 +1,19 @@
 /*
  * 9Lite item icons (not RuneLite code).
  *
- * RuneLite draws an item's icon with ItemManager.getImage(id), which renders the
- * item's model once and hands back a BufferedImage. RT4 has the same drawing
- * code under another name: Inv.getObjectSprite is what fills a backpack slot,
- * a 36x32 SoftwareSprite of the item's model in its inventory pose. This class
- * runs that renderer and copies the pixels out, so a Swing panel can show the
- * same picture the game does.
+ * RuneLite draws an item's icon with ItemManager.getImage(id, quantity, stackable),
+ * which renders the item's model once - with the amount written into the picture -
+ * and hands back a BufferedImage. RT4 has the same drawing code under another
+ * name: Inv.getObjectSprite is what fills a backpack slot, a 36x32 SoftwareSprite
+ * of the item's model in its inventory pose. Given a quantity it also draws the
+ * amount in the game's own font and colours at the top left of the icon (yellow
+ * under 100K, white "12K", green "12M"), which is the number RuneLite shows on a
+ * stack. This class runs that renderer and copies the pixels out, so a Swing
+ * panel can show the same picture the game does.
  *
  * <p>Inv.getObjectSprite draws through the client's shared software raster, so
  * it may only be called from the client thread - a GameTick handler is the place.
- * Panels read the finished image with {@link #get(int)} and never render.</p>
+ * Panels read the finished image with {@link #get(int, int)} and never render.</p>
  */
 package net.runelite.client.item;
 
@@ -24,39 +27,62 @@ import rt4.SoftwareSprite;
 import rt4.Sprite;
 
 public final class ItemIcons {
-	/** Finished icons, item id to image. Read from the Swing thread, filled from the client thread. */
-	private static final Map<Integer, BufferedImage> ICONS = new ConcurrentHashMap<>();
+	/** Quantity an icon is drawn for when the caller has none. */
+	public static final int NO_QUANTITY = 1;
+
+	/**
+	 * Finished icons, keyed by item id and the quantity written on the picture.
+	 * Read from the Swing thread, filled from the client thread.
+	 */
+	private static final Map<Long, BufferedImage> ICONS = new ConcurrentHashMap<>();
 
 	private ItemIcons() {
 	}
 
-	/** The icon if it has been drawn, else null. Safe from any thread. */
+	/** The icon with no amount on it, if it has been drawn, else null. */
 	public static BufferedImage get(int itemId) {
-		return ICONS.get(itemId);
+		return get(itemId, NO_QUANTITY);
+	}
+
+	/** The icon drawn for this quantity, if it has been drawn, else null. Any thread. */
+	public static BufferedImage get(int itemId, int quantity) {
+		return ICONS.get(key(itemId, quantity));
+	}
+
+	/** Draws the icon with no amount on it if it is not cached yet. Client thread only. */
+	public static BufferedImage prepare(int itemId) {
+		return prepare(itemId, NO_QUANTITY);
 	}
 
 	/**
-	 * Draws the item's icon if it is not cached yet. Client thread only: the
-	 * renderer writes through the same raster the game draws its frame with.
-	 * Answers the cached image, or null when the cache is not loaded or the item
-	 * has no model (item 0, a broken id).
+	 * Draws the item's icon for this quantity if it is not cached yet. Client
+	 * thread only: the renderer writes through the same raster the game draws its
+	 * frame with. Answers the cached image, or null when the cache is not loaded
+	 * or the item has no model (item 0, a broken id).
+	 *
+	 * <p>Above one the client writes the amount onto the picture, the same call
+	 * the backpack makes, so the icon carries RuneLite's "item sprite + number"
+	 * exactly as the game draws it: no separate label, and the game's own
+	 * yellow/white/green by size.</p>
 	 */
-	public static BufferedImage prepare(int itemId) {
-		final BufferedImage cached = ICONS.get(itemId);
+	public static BufferedImage prepare(int itemId, int quantity) {
+		final int amount = Math.max(NO_QUANTITY, quantity);
+		final long key = key(itemId, amount);
+		final BufferedImage cached = ICONS.get(key);
 		if (cached != null) {
 			return cached;
 		}
 		if (itemId < 0 || ObjTypeList.archive == null) {
 			return null;
 		}
-		final BufferedImage image = render(itemId);
+		final BufferedImage image = render(itemId, amount);
 		if (image != null) {
-			ICONS.put(itemId, image);
+			ICONS.put(key, image);
 		}
 		return image;
 	}
 
-	/** Draws every missing icon of a record's items. Client thread only. */
+	/** Draws every missing icon of an item collection, with no amount on it. Client thread only. */
 	public static void prepareAll(Collection<Integer> itemIds) {
 		for (Integer itemId : itemIds) {
 			if (itemId != null) {
@@ -65,13 +91,18 @@ public final class ItemIcons {
 		}
 	}
 
+	private static long key(int itemId, int quantity) {
+		return ((long) itemId << 32) | (quantity & 0xFFFFFFFFL);
+	}
+
 	/**
 	 * The item's inventory sprite as an ARGB image. State 0 and no shadow is what
-	 * the backpack draws, so the icon matches the one in the player's inventory;
-	 * the stack overlay is left off because the panel prints the quantity itself.
+	 * the backpack draws; the amount is drawn by the client when there is more
+	 * than one, as in the backpack. Its count forms are used too (a pile of coins
+	 * grows with the stack), because the same call picks them by quantity.
 	 */
-	private static BufferedImage render(int itemId) {
-		final Sprite sprite = Inv.getObjectSprite(0, itemId, false, 1, 0);
+	private static BufferedImage render(int itemId, int quantity) {
+		final Sprite sprite = Inv.getObjectSprite(0, itemId, quantity > 1, quantity, 0);
 		if (!(sprite instanceof SoftwareSprite)) {
 			return null;
 		}

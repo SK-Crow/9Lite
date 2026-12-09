@@ -1,0 +1,22 @@
+# Quest names with a guide file, in the order the panel lists them.
+Black Knights' Fortress
+Demon Slayer
+Ernest the Chicken
+Imp Catcher
+The Knight's Sword
+Pirate's Treasure
+Prince Ali Rescue
+The Restless Ghost
+Romeo & Juliet
+Rune Mysteries
+Shield of Arrav
+Vampire Slayer
+Fishing Contest
+Gertrude's Cat
+Merlin's Crystal
+Priest in Peril
+Roving Elves
+Sheep Herder
+A Soul's Bane
+The Tourist Trap
+Witch's House

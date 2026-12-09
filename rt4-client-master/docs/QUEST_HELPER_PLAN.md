@@ -1,0 +1,136 @@
+# Quest Helper: source review and build plan
+
+This note records the review of the RuneLite Quest Helper source, the feature
+list it offers, and the plan for the 9Lite version that guides the 21 quests
+this server tracks. The source was read at `/tmp/questhelper` (a temporary
+clone, not part of this repository).
+
+## The source
+
+* Repository: `Zoinkwiz/quest-helper`, BSD-2-Clause, copyright Zoinkwiz and
+  contributors, 2020.
+* Size: 718 Java files, about 15 MB including images, 189 quest directories.
+* It is a RuneLite plugin: `@PluginDescriptor` on `QuestHelperPlugin`, a Swing
+  sidebar panel, and `Overlay` classes that draw on the game canvas.
+
+### How it is put together
+
+| Part | What it does |
+|---|---|
+| `QuestHelperPlugin` | Registers the config, panel, overlays and menus; rebuilds the current quest's state every tick. |
+| `questhelpers/QuestHelper` | Base class for every quest: requirements, steps, sections, rewards. `BasicQuestHelper` is the common form. |
+| `helpers/quests/<quest>` | One class per quest. Each builds its steps and requirements in Java: `new NpcStep(...)`, `new ObjectStep(...)`, `new ItemRequirement(...)`. |
+| `steps/` | Step types: NPC, object, item, dialogue, puzzle, emote, dig, ship, and conditional/multi variants. |
+| `requirements/` | Item, skill, quest, quest point, varbit/varp, zone, dialogue and manual requirements. Items can be checked in the bank, inventory or equipment. |
+| `overlays/` | World arrow, world line, tile highlight, minimap dot, widget highlight, tooltip. |
+| `panel/` | Quest overview, requirement list with have/missing, rewards, step list, manual skip. |
+| `QuestHelperConfig` | About 40 options: hide hints, compact mode, bank highlights, step text size, item overlays, and more. |
+| `managers/`, `statemanagement/` | Quest state from varps/varbits and dialogue, bank and container caches, overlay selection. |
+
+Feature list, in the order a player meets it:
+
+1. Pick a quest from a searchable, filterable list with its state.
+2. See quest requirements (items, skills, quests, quest points) and which are met.
+3. See the current step, the steps already done, and the next ones.
+4. See the exact place to go: a marker on the minimap, a tile in the world,
+   an arrow and line to the target, and a highlight on the NPC or object.
+5. See item requirements for the step, marked have or missing, and highlighted
+   in the inventory and bank.
+6. Step through manually when the game state cannot tell, with skip and back.
+7. See dialogue options and the expected chat lines for a step.
+8. See rewards, and whether the quest is complete.
+
+## What 9Lite has, and what this build will do
+
+9Lite already has: the tracked quest table with states from varps
+(`QuestData`), the quest start places (`QuestPlaces`), the minimap painter, the
+quest journal reader (`QuestSheet`), and a sidebar panel with search, rows and
+a journal block. It does not have: a step database, step progress, item checks
+for a step, or world markers.
+
+This build adds, in one phase:
+
+* A step database, one text file per quest, in
+  `shell/src/main/resources/net/runelite/client/plugins/questlist/guides/`,
+  listed by `index.txt`. The parser is strict and the self test reads every
+  file.
+* A guide block at the top of the panel: the quest, step number, step text, the
+  items for the step with have/missing, Back and Done links, a link to mark the
+  step on the minimap, and a link to hide the guide.
+* Progress saved per quest in the plugin's config (`QuestListConfig.progress`),
+  so Done and Back survive a restart. A finished quest is shown as complete
+  from its varp, whatever the saved step says.
+* Item checks from the backpack. Item names are resolved through the cache
+  table the same way the Item Stats plugin does it.
+* The Open Journal event selects that quest's guide, like RuneLite's helper.
+* The plugin is renamed "Quest Helper" (group stays `questlist`, so saved
+  settings keep working).
+
+Not in this phase, and why:
+
+* World arrow and line: the arrow model and a per-quest line path are not
+  built. The tile highlight landed in step 400, in `QuestListPlugin.paint`,
+  using the overlay layer's scene projection.
+* Stage-driven auto-advance is in from step 401, but only where the server
+  writes a finer value to the client. A quest's progress varp holds just
+  not stated/started/complete for every quest here; 3 of the 21 also write
+  a bit mask or a counter the client can read, and those 3 carry `watch:`
+  and `stage:` lines. The other 18 keep manual Done/Back.
+* Bank checks and inventory highlights: the shell has no bank API and the
+  inventory highlight painter is a separate change.
+* The other 128 quests have no progress varp in this server build, so the
+  panel does not list them and the helper has nothing to track.
+
+## Data format
+
+One file per quest, named exactly like the quest (`Witch's House.txt`). The
+loader reads `index.txt` (one quest name per line) and then each file.
+
+```
+# Witch's House
+start: 2897,3373,0
+requirements: none
+
+step: Talk to the boy outside the witch's house.
+at: 2900,3374,0
+---
+step: Pick up the ball in the garden.
+items: Ball
+at: 2903,3376,0
+stage: 16
+---
+```
+
+* `# Name` on the first line, matching the quest exactly.
+* `start: x,y,plane` optional; `requirements:` is free text, `none` for none.
+* Each step starts with `step:`; `items:` is a comma list of item names the
+  player needs for that step (counts go in the text); `at: x,y,plane` is the
+  place to mark. `---` ends a step.
+* `watch: varp N` (or `watch: varbit N`) is optional and names the value the
+  guide follows; without it the guide watches the quest's own progress config
+  from `QuestData`. It needs at least one `stage:` line.
+* `stage: N` on a step is an exact value of the watched config that means
+  "this is the step to do". A value may appear on one step only. The server
+  writes bit masks and counters (Demon Slayer's varp 222, The Tourist Trap's
+  varp 907), so the values are the composites the server itself writes.
+* 4 to 8 steps per quest, one action per step, plain ASCII text.
+
+The step content comes from the 2009scape server's own quest class (its
+journal lines and dialogue), not from the OSRS wiki or the RuneLite helper's
+wording, so the guide matches this server build. The Quest Helper source is
+used for the shape of the feature only; no code or step text is copied.
+
+## Build order
+
+1. Parser, model, progress store and item check (this step).
+2. The panel block and the plugin rename (this step).
+3. The 21 quest files, written in parallel by three agents against the server's
+   quest classes (this step).
+4. The self test (`--quest-helper-test`) reads every file, walks the progress
+   store and checks the item line.
+5. The world tile highlight (step 400), from the same Mark step place the
+   minimap dot uses.
+6. Stage-driven auto-advance (step 401), from the values the server writes to
+   the client.
+7. Later: the world arrow and line, bank checks, then the remaining quests
+   once they gain a progress varp.

@@ -1,0 +1,22 @@
+# Black Knights' Fortress
+start: 2962,3337,2
+requirements: 12 Quest Points
+
+step: Talk to Sir Amik Varze in Falador Castle.
+at: 2962,3337,2
+---
+step: Wear a bronze med helm and an iron chainbody as a disguise.
+items: Bronze med helm, Iron chainbody
+---
+step: Take a cabbage from the patch near the fortress.
+items: Cabbage
+---
+step: Enter the fortress on Ice Mountain through the east door and climb the ladder.
+---
+step: Listen at the grill on the top floor to hear the witch and the captain.
+---
+step: Go down to the witch's room and use the cabbage on the potion.
+items: Cabbage
+---
+step: Return to Sir Amik Varze for the reward.
+at: 2962,3337,2

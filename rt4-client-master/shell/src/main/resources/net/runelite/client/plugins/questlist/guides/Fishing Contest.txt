@@ -1,0 +1,24 @@
+# Fishing Contest
+start: 2875,3482,0
+requirements: Level 10 Fishing. Bring a fishing rod.
+
+step: Talk to a dwarf at one of the tunnel entrances on either side of White Wolf Mountain. He gives you a fishing contest pass.
+at: 2875,3482,0
+---
+step: Show the pass to Morris at the gate to the Hemenster fishing area. He lets you through.
+items: Fishing pass
+---
+step: Get a clove of garlic from a kitchen nearby and use it on the pipe by the fishing spots. This scares off the Sinister Stranger.
+at: 2638,3446,0
+items: Garlic
+---
+step: Talk to Bonzo and pay him 5 coins to enter the contest. Then fish at the willow spot with a fishing rod and red vine worms.
+at: 2641,3437,0
+items: 5 coins, Fishing rod, Red vine worm
+---
+step: After the contest, talk to Bonzo to collect the fishing trophy.
+at: 2641,3437,0
+---
+step: Take the trophy back to the dwarf at the tunnel to finish the quest.
+at: 2875,3482,0
+items: Fishing trophy

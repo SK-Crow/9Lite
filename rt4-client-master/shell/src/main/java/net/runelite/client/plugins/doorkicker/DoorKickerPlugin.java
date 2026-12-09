@@ -41,7 +41,11 @@
  * kicked thin air. The clicked tile - and its neighbours, since a double door is
  * two tiles - is held shut by rt4.LocChangeDelay from the click itself: the hold
  * is set before the click leaves the client, so the server's change waits in the
- * queue instead of being drawn. The kick then shortens that hold to its own
+ * queue instead of being drawn. A gate holds two tiles out: its opened leaves are
+ * drawn on tiles two away from the closed ones, and a change on one of those was
+ * otherwise drawn before the kick (measured on the Lumbridge cow-field gate,
+ * whose opened leaf at 61,83 arrived at cycle 77595 while the gate gave way at
+ * 77637). The kick then shortens that hold to its own
  * release point, half way in, so the door swings on the kick and not on the
  * click; if the hold's deadline runs out first, the tile is put back from the
  * scenery remembered at the click. Only the client's drawing is delayed:
@@ -136,12 +140,27 @@ public final class DoorKickerPlugin extends Plugin
 	private int doorY = -1;
 	private int doorPlane = -1;
 	private int waitedTicks;
+	/** How far a gate's hold waits: its opened leaves can be two tiles away. */
+	private static final int GATE_HOLD_RADIUS = 2;
+	/** How far a door's word waits: the tile and its eight neighbours. */
+	private static final int DOOR_HOLD_RADIUS = 1;
+	/** The most tiles one click snapshots: the 5x5 block of a gate. */
+	private static final int MAX_CLOSED_TILES = 25;
+
 	/**
-	 * The clicked tile's four loc layers as they were before the server replaced
-	 * the door. Read at the click because by the kick the door is nearly always
-	 * open already, and the closed one is what has to be drawn again.
+	 * The clicked tile and the tiles around it, four loc layers each, as they
+	 * were before the server replaced the door. Read at the click because by the
+	 * kick the door is nearly always open already, and the closed one is what has
+	 * to be drawn again. A door keeps 3x3 tiles and a gate 5x5, because a gate is
+	 * two tiles and its opened leaves sit up to two tiles from the clicked one:
+	 * the server changes every part in the same tick, and any part may be the one
+	 * that was drawn early.
 	 */
-	private final long[] closedKeys = new long[4];
+	private final int[] closedX = new int[MAX_CLOSED_TILES];
+	private final int[] closedY = new int[MAX_CLOSED_TILES];
+	private final long[][] closedKeys = new long[MAX_CLOSED_TILES][4];
+	private int closedTiles;
+	private int holdRadius = DOOR_HOLD_RADIUS;
 	private boolean hasClosed;
 
 	public void startUp()
@@ -181,15 +200,30 @@ public final class DoorKickerPlugin extends Plugin
 		doorPlane = Player.plane;
 		waitedTicks = 0;
 		hasClosed = false;
-		for (int layer = 0; layer < closedKeys.length; layer++)
+		closedTiles = 0;
+		// A gate's opened leaves lie farther out than a door's other half.
+		holdRadius = entry.getTarget().endsWith("Gate") ? GATE_HOLD_RADIUS : DOOR_HOLD_RADIUS;
+		// The clicked tile and the block around it, since a double door is two
+		// tiles and the server changes every part in the same tick. Nothing else
+		// is read from the scene here.
+		for (int dy = -holdRadius; dy <= holdRadius; dy++)
 		{
-			closedKeys[layer] = LocChangeDelay.locKey(doorPlane, doorX, doorY, layer);
-			hasClosed |= closedKeys[layer] != 0L;
+			for (int dx = -holdRadius; dx <= holdRadius; dx++)
+			{
+				final int tile = closedTiles++;
+				closedX[tile] = doorX + dx;
+				closedY[tile] = doorY + dy;
+				for (int layer = 0; layer < 4; layer++)
+				{
+					closedKeys[tile][layer] = LocChangeDelay.locKey(doorPlane, closedX[tile], closedY[tile], layer);
+					hasClosed |= closedKeys[tile][layer] != 0L;
+				}
+			}
 		}
 		// The hold starts here, before the click is sent, so the door the server
 		// opens the moment it gets the click waits in the queue instead of being
 		// drawn open ahead of the kick. The kick tightens it to the release frame.
-		LocChangeDelay.hold(doorPlane, doorX, doorY, CLICK_HOLD_CYCLES);
+		LocChangeDelay.hold(doorPlane, doorX, doorY, CLICK_HOLD_CYCLES, holdRadius);
 	}
 
 	@Subscribe
@@ -228,7 +262,7 @@ public final class DoorKickerPlugin extends Plugin
 		// deadline ran out while the player was still walking.
 		if (!LocChangeDelay.holds(doorPlane, doorX, doorY))
 		{
-			LocChangeDelay.hold(doorPlane, doorX, doorY, releaseCycles);
+			LocChangeDelay.hold(doorPlane, doorX, doorY, releaseCycles, holdRadius);
 		}
 		LocChangeDelay.setCycles(releaseCycles);
 		shutDoor(releaseCycles);
@@ -246,32 +280,42 @@ public final class DoorKickerPlugin extends Plugin
 	private void shutDoor(int releaseCycles)
 	{
 		boolean restored = false;
-		for (int layer = 0; hasClosed && layer < closedKeys.length; layer++)
+		// Every changed layer of every tile of the group, not just the clicked
+		// one: a gate's other half was being left open through the kick whenever
+		// its change got through before the hold.
+		for (int tile = 0; hasClosed && tile < closedTiles; tile++)
 		{
-			final long closed = closedKeys[layer];
-			final long now = LocChangeDelay.locKey(doorPlane, doorX, doorY, layer);
-			if (now == closed)
+			for (int layer = 0; layer < 4; layer++)
 			{
-				continue;
+				final long closed = closedKeys[tile][layer];
+				if (closed == 0L)
+				{
+					continue;
+				}
+				final long now = LocChangeDelay.locKey(doorPlane, closedX[tile], closedY[tile], layer);
+				if (now == closed)
+				{
+					continue;
+				}
+				// The door as it was, drawn again for the kick, then whatever is there
+				// now - the server's open door - once the kick has played. Nothing is
+				// sent: this is the client's copy of a change it has already been sent.
+				//
+				// This is applied to the scene directly rather than pushed through
+				// ChangeLocRequest: that queue skips any tile the hold covers, and the
+				// hold is already on, so a pushed restore was never drawn and the door
+				// stayed open through the kick (measured at Lumbridge: "Loc: queued" for
+				// the closed door with no "Loc: applying" after it).
+				SceneGraph.addLocModel(LocChangeDelay.idOf(closed), closedX[tile], doorPlane,
+					LocChangeDelay.angleOf(closed), closedY[tile], LocChangeDelay.shapeOf(closed), layer);
+				LocChangeDelay.applyLater(doorPlane, closedX[tile], closedY[tile], layer, LocChangeDelay.idOf(now),
+					LocChangeDelay.shapeOf(now), LocChangeDelay.angleOf(now), releaseCycles);
+				restored = true;
 			}
-			// The door as it was, drawn again for the kick, then whatever is there
-			// now - the server's open door - once the kick has played. Nothing is
-			// sent: this is the client's copy of a change it has already been sent.
-			//
-			// This is applied to the scene directly rather than pushed through
-			// ChangeLocRequest: that queue skips any tile the hold covers, and the
-			// hold is already on, so a pushed restore was never drawn and the door
-			// stayed open through the kick (measured at Lumbridge: "Loc: queued" for
-			// the closed door with no "Loc: applying" after it).
-			SceneGraph.addLocModel(LocChangeDelay.idOf(closed), doorX, doorPlane,
-				LocChangeDelay.angleOf(closed), doorY, LocChangeDelay.shapeOf(closed), layer);
-			LocChangeDelay.applyLater(doorPlane, doorX, doorY, layer, LocChangeDelay.idOf(now),
-				LocChangeDelay.shapeOf(now), LocChangeDelay.angleOf(now), releaseCycles);
-			restored = true;
 		}
 		if (!restored)
 		{
-			LocChangeDelay.hold(doorPlane, doorX, doorY, releaseCycles);
+			LocChangeDelay.hold(doorPlane, doorX, doorY, releaseCycles, holdRadius);
 		}
 	}
 

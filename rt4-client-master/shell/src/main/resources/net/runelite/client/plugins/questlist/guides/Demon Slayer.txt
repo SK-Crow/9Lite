@@ -1,0 +1,28 @@
+# Demon Slayer
+start: 3203,3424,0
+requirements: none
+
+step: Talk to Gypsy Aris in her tent in Varrock square.
+at: 3203,3424,0
+---
+step: Talk to Sir Prysin in Varrock Palace about Silverlight.
+stage: 1
+---
+step: Pour a bucket of water down the drain in the palace kitchen, then take the key from the sewer.
+items: Bucket of water
+stage: 2660610
+---
+step: Get the second key from Captain Rovin upstairs in the palace.
+stage: 4757762
+---
+step: Bring 25 bones to Wizard Traiborn in the Wizards' Tower for the third key.
+items: Bones
+---
+step: Give Sir Prysin all three keys and take Silverlight.
+---
+step: Go to the stone circle south of Varrock, wield Silverlight and attack Delrith.
+items: Silverlight
+stage: 5653570
+---
+step: Say the incantation to banish Delrith.
+stage: 14194946

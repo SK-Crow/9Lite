@@ -42,6 +42,7 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
+import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
@@ -545,10 +546,26 @@ public final class LiteConfigPanel extends PluginPanel {
 		}
 
 		if (type == String.class) {
+			final String saved = current == null ? "" : current.toString();
+			if (item.secret()) {
+				// A secret item is a password: the box shows dots, and the value
+				// is still saved as typed. RuneLite has no secret string item, so
+				// the flag is 9Lite's own ConfigItem.secret and the Account plugin
+				// uses it for the stored password.
+				final JPasswordField secret = new JPasswordField(saved, 20);
+				secret.setFont(FontManager.getRunescapeSmallFont());
+				secret.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+				secret.setForeground(Color.WHITE);
+				secret.setCaretColor(Color.WHITE);
+				secret.setBorder(new EmptyBorder(2, 4, 2, 4));
+				secret.setToolTipText("The saved password, shown as dots. Clear the box and type a new one to change it.");
+				saveAsTyped(secret,
+					() -> configManager.setConfiguration(group, item.keyName(), new String(secret.getPassword())));
+				return secret;
+			}
 			// RuneLite edits string items in a wrapping text area and saves it
 			// when it loses focus. The item and hidden lists are comma
 			// separated, so a single line would hide most of a long list.
-			final String saved = current == null ? "" : current.toString();
 			final JTextArea area = new JTextArea(saved, 2, 20);
 			area.setLineWrap(true);
 			area.setWrapStyleWord(true);
@@ -557,47 +574,7 @@ public final class LiteConfigPanel extends PluginPanel {
 			area.setForeground(Color.WHITE);
 			area.setCaretColor(Color.WHITE);
 			area.setBorder(new EmptyBorder(2, 4, 2, 4));
-			final Runnable save = () ->
-				configManager.setConfiguration(group, item.keyName(), area.getText());
-
-			// Save as the user types (after a pause) as well as on focus loss.
-			// The Back link is a label and takes no focus, so leaving the panel
-			// that way would otherwise drop the edit.
-			final javax.swing.Timer saveTimer = new javax.swing.Timer(400, event -> save.run());
-			saveTimer.setRepeats(false);
-			area.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-				@Override
-				public void insertUpdate(javax.swing.event.DocumentEvent event) {
-					saveTimer.restart();
-				}
-
-				@Override
-				public void removeUpdate(javax.swing.event.DocumentEvent event) {
-					saveTimer.restart();
-				}
-
-				@Override
-				public void changedUpdate(javax.swing.event.DocumentEvent event) {
-					saveTimer.restart();
-				}
-			});
-
-			area.addFocusListener(new FocusAdapter() {
-				@Override
-				public void focusLost(FocusEvent event) {
-					saveTimer.stop();
-					save.run();
-				}
-			});
-			// Leaving the settings card hides the box without necessarily moving
-			// focus, so save then too rather than losing the edit.
-			area.addComponentListener(new java.awt.event.ComponentAdapter() {
-				@Override
-				public void componentHidden(java.awt.event.ComponentEvent event) {
-					saveTimer.stop();
-					save.run();
-				}
-			});
+			saveAsTyped(area, () -> configManager.setConfiguration(group, item.keyName(), area.getText()));
 			return area;
 		}
 
@@ -689,6 +666,46 @@ public final class LiteConfigPanel extends PluginPanel {
 			alpha ? slider.getValue() : 255);
 	}
 
+	/**
+	 * Saves a text control as the user types (after a pause), on focus loss and
+	 * when its card is hidden. The Back link is a label and takes no focus, so
+	 * leaving the panel that way would otherwise drop the edit.
+	 */
+	private static void saveAsTyped(javax.swing.text.JTextComponent control, Runnable save) {
+		final javax.swing.Timer saveTimer = new javax.swing.Timer(400, event -> save.run());
+		saveTimer.setRepeats(false);
+		control.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+			@Override
+			public void insertUpdate(javax.swing.event.DocumentEvent event) {
+				saveTimer.restart();
+			}
+
+			@Override
+			public void removeUpdate(javax.swing.event.DocumentEvent event) {
+				saveTimer.restart();
+			}
+
+			@Override
+			public void changedUpdate(javax.swing.event.DocumentEvent event) {
+				saveTimer.restart();
+			}
+		});
+		control.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusLost(FocusEvent event) {
+				saveTimer.stop();
+				save.run();
+			}
+		});
+		control.addComponentListener(new java.awt.event.ComponentAdapter() {
+			@Override
+			public void componentHidden(java.awt.event.ComponentEvent event) {
+				saveTimer.stop();
+				save.run();
+			}
+		});
+	}
+
 	private static JPanel row(ConfigItem item, JComponent control) {
 		return row(item, control, false);
 	}
@@ -699,7 +716,8 @@ public final class LiteConfigPanel extends PluginPanel {
 	 * fit at RuneLite's own 225 px sidebar width.
 	 */
 	private static boolean isWide(JComponent control) {
-		return control instanceof JTextArea || control instanceof JComboBox || control instanceof JSpinner;
+		return control instanceof JTextArea || control instanceof JPasswordField || control instanceof JComboBox
+			|| control instanceof JSpinner;
 	}
 
 	private static JPanel row(ConfigItem item, JComponent control, boolean stacked) {

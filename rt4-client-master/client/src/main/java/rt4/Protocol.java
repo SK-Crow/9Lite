@@ -3662,6 +3662,13 @@ public class Protocol {
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.runScripts(1, InterfaceList.topLevelInterface);
 		}
+		if (Boolean.getBoolean("9lite.debugLogin")) {
+			// Which screens the login flow opens, and what is on them: the account
+			// plugin fills the two text fields by component id.
+			System.out.println("Open: interface " + interfaceId + " into "
+				+ (parentComponentId >> 16) + "/" + (parentComponentId & 0xffff));
+			InterfaceList.debugInterface(interfaceId);
+		}
 		return ptr;
 	}
 

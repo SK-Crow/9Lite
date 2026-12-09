@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 518 |
-| mentioned by a step | 242 |
-| not mentioned anywhere | 276 |
+| screenshots on disk | 537 |
+| mentioned by a step | 260 |
+| not mentioned anywhere | 277 |
 
 ## Screenshots for step 11
 
@@ -658,6 +658,54 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `bank_item_stats_bones_392.png`
 * `bank_item_stats_coins_392.png`
 
+## Screenshots for step 393
+
+* `fullscreen_off_393.png`
+* `fullscreen_on_393.png`
+
+## Screenshots for step 394
+
+* `loot-panel-394.png`
+
+## Screenshots for step 399
+
+* `quest_helper_step399.png`
+
+## Screenshots for step 400
+
+* `quest_world_marker_step400.png`
+
+## Screenshots for step 402
+
+* `quest_panel_links_step402.png`
+* `quest_panel_minimap_step402.png`
+
+## Screenshots for step 403
+
+* `dialogue_keys_options_step403.png`
+* `dialogue_keys_space_step403.png`
+
+## Screenshots for step 404
+
+* `account_autologin_step404.png`
+* `account_login_step404.png`
+* `account_remember_off_step404.png`
+
+## Screenshots for step 405
+
+* `account_invalid_step405.png`
+* `account_relogin_step405.png`
+* `account_settings_step405.png`
+
+## Screenshots for step 406
+
+* `loot_chicken_drops_step406.png`
+* `loot_drops_panel_step406.png`
+
+## Screenshots for step 407
+
+* `farming_icon_step407.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -734,6 +782,7 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `item-stats-toggle-name-value-only-zoom.png`
 * `item-stats-toggle-name-value-only.png`
 * `item-stats-valuable-zoom.png`
+* `itemstats_equipment_step397.png`
 * `logout_panel_text_step343.png`
 * `loottracker_empty.png`
 * `loottracker_ingame.png`

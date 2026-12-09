@@ -459,6 +459,9 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 
 	@Override
 	public void gameStateChanged(int state) {
+		// The account plugin's auto-login needs to know the world was reached, so a
+		// later logout can log in again (rt4.AutoLogin).
+		rt4.AutoLogin.gameStateChanged(state);
 		final GameState gameState = gameState(state);
 		if (gameState == lastState) {
 			return;
@@ -495,6 +498,20 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	@Override
 	public int leftClickMenuEntry() {
 		return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+	}
+
+	/**
+	 * The account plugin keeps the name and password the login screen sent, and
+	 * hands them back while the login screen is up (see {@link rt4.AutoLogin}).
+	 */
+	@Override
+	public void loginAttempted(String username, String password) {
+		net.runelite.client.plugins.account.AccountPlugin.loginAttempted(username, password);
+	}
+
+	@Override
+	public LiteHooks.Account rememberedAccount() {
+		return net.runelite.client.plugins.account.AccountPlugin.rememberedAccount();
 	}
 
 	@Override

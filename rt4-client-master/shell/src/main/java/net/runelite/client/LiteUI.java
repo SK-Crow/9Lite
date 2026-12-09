@@ -99,6 +99,10 @@ public final class LiteUI {
 			questPlaceTest();
 			return;
 		}
+		if (hasArg(args, "--quest-helper-test")) {
+			questHelperTest();
+			return;
+		}
 		if (hasArg(args, "--wheel-zoom-test")) {
 			wheelZoomTest();
 			return;
@@ -133,6 +137,10 @@ public final class LiteUI {
 		}
 		if (hasArg(args, "--icons-test")) {
 			iconsTest();
+			return;
+		}
+		if (hasArg(args, "--fullscreen-test")) {
+			fullscreenTest();
 			return;
 		}
 		if (hasArg(args, "--tile-test")) {
@@ -419,6 +427,40 @@ public final class LiteUI {
 		System.out.println("doorkicker-test gate seq=" + self.seqId);
 		expect(self.seqId == 423, "an open gate next to a standing player did not play the kick");
 
+		// A gate is two tiles, and its opened leaves lie up to two tiles from the
+		// clicked one. Every part waits with the clicked tile, and all of them are
+		// put back and released in the same cycle, so the gate swings as one gate
+		// and not as two halves a moment apart.
+		rt4.LocChangeDelay.release();
+		doorKickerClick(plugin, "Open", "<col=00ffff>Gate", 50, 51);
+		rt4.LocChangeDelay.applyLater(0, 50, 51, 2, 100, 0, 0, 12);
+		rt4.LocChangeDelay.applyLater(0, 51, 51, 2, 101, 0, 0, 12);
+		rt4.LocChangeDelay.applyLater(0, 51, 53, 2, 102, 0, 0, 12);
+		System.out.println("doorkicker-test gate halves held=" + rt4.LocChangeDelay.holds(0, 50, 51)
+			+ "," + rt4.LocChangeDelay.holds(0, 51, 51)
+			+ "," + rt4.LocChangeDelay.holds(0, 51, 53)
+			+ " far=" + rt4.LocChangeDelay.holds(0, 51, 54)
+			+ " waiting=" + rt4.LocChangeDelay.pendingCount());
+		expect(rt4.LocChangeDelay.holds(0, 50, 51) && rt4.LocChangeDelay.holds(0, 51, 51),
+			"a gate's other half was not held with the clicked tile");
+		expect(rt4.LocChangeDelay.holds(0, 51, 53), "a gate's opened leaf two tiles out was not held");
+		expect(!rt4.LocChangeDelay.holds(0, 51, 54), "a gate held scenery three tiles away");
+		expect(rt4.LocChangeDelay.pendingCount() == 3, "a part of the gate was not put back");
+		int gateCycles = 0;
+		while (rt4.LocChangeDelay.holds(0, 51, 51) && gateCycles < 100)
+		{
+			rt4.LocChangeDelay.loop();
+			gateCycles++;
+		}
+		System.out.println("doorkicker-test gate opened after=" + gateCycles
+			+ " waiting=" + rt4.LocChangeDelay.pendingCount()
+			+ " clickedHalf=" + rt4.LocChangeDelay.holds(0, 50, 51));
+		expect(gateCycles == 12, "the gate's parts did not give way together");
+		expect(!rt4.LocChangeDelay.holds(0, 50, 51), "the clicked half of the gate was left held");
+		expect(rt4.LocChangeDelay.pendingCount() == 0, "the gate's changes were left waiting");
+		rt4.LocChangeDelay.release();
+		self.seqId = -1;
+
 		// Anything else that opens is left alone, and a floor hatch whose name
 		// ends in a lower-case "door" is not a door on the tile in front.
 		self.seqId = -1;
@@ -458,9 +500,11 @@ public final class LiteUI {
 		doorKickerClick(plugin, "Open", "<col=00ffff>Door", 50, 51);
 		System.out.println("doorkicker-test click held=" + rt4.LocChangeDelay.holds(0, 50, 51)
 			+ " neighbour=" + rt4.LocChangeDelay.holds(0, 51, 52)
+			+ " two=" + rt4.LocChangeDelay.holds(0, 51, 53)
 			+ " far=" + rt4.LocChangeDelay.holds(0, 53, 51));
 		expect(rt4.LocChangeDelay.holds(0, 50, 51), "the click did not hold the door shut");
 		expect(rt4.LocChangeDelay.holds(0, 51, 52), "the click did not hold the door's other half");
+		expect(!rt4.LocChangeDelay.holds(0, 51, 53), "a door held scenery two tiles away");
 		expect(!rt4.LocChangeDelay.holds(0, 53, 51), "the click held scenery two tiles away");
 		self.seqId = -1;
 		doorKickerTick(plugin);
@@ -671,7 +715,8 @@ public final class LiteUI {
 		net.runelite.client.eventbus.EventBus eventBus = new net.runelite.client.eventbus.EventBus();
 		configManager.setEventBus(eventBus);
 		net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin plugin =
-			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(configManager);
+			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(
+				new net.runelite.client.input.KeyManager(null, eventBus), configManager);
 		plugin.startUp();
 		// The bus dispatches through ReflectUtil.privateLookupIn, which only works
 		// for classes loaded by the plugin class loader - a harness class is not, so
@@ -1040,6 +1085,160 @@ public final class LiteUI {
 	 * they contain, so a panel added without the key is caught here rather than by
 	 * opening it in game.
 	 */
+	/**
+	 * The Quest Helper's data and saved progress: every guide file parses, every
+	 * guide is a tracked quest, the progress string round-trips and clamps, the
+	 * item line reads right, and the panel shows a guide when one is selected.
+	 */
+	private static void questHelperTest() {
+		final java.util.List<String> problems = net.runelite.client.plugins.questlist.QuestGuides.problems();
+		if (!problems.isEmpty()) {
+			throw new IllegalStateException("quest-helper-test: " + problems);
+		}
+		final int count = net.runelite.client.plugins.questlist.QuestGuides.count();
+		if (count != net.runelite.client.plugins.questlist.QuestData.QUESTS.length) {
+			throw new IllegalStateException("quest-helper-test: " + count + " guides for "
+				+ net.runelite.client.plugins.questlist.QuestData.QUESTS.length + " tracked quests");
+		}
+		int steps = 0;
+		int marked = 0;
+		int staged = 0;
+		for (net.runelite.client.plugins.questlist.QuestData.Quest quest
+			: net.runelite.client.plugins.questlist.QuestData.QUESTS) {
+			final net.runelite.client.plugins.questlist.QuestGuides.Guide guide =
+				net.runelite.client.plugins.questlist.QuestGuides.of(quest.name);
+			if (guide == null) {
+				throw new IllegalStateException("quest-helper-test: no guide for " + quest.name);
+			}
+			if (guide.steps.size() < 3 || guide.steps.size() > 12) {
+				throw new IllegalStateException("quest-helper-test: " + quest.name + " has "
+					+ guide.steps.size() + " steps");
+			}
+			for (int index = 0; index < guide.steps.size(); index++) {
+				final net.runelite.client.plugins.questlist.QuestGuides.Step step = guide.steps.get(index);
+				if (step.text.trim().isEmpty()) {
+					throw new IllegalStateException("quest-helper-test: an empty step in " + quest.name);
+				}
+				// A world marker stands on one tile, so a step's place has to be a
+				// real map tile and a real plane, or the tile highlight can never draw.
+				if (step.hasPlace && (step.x < 0 || step.x > 16383 || step.y < 0 || step.y > 16383
+					|| step.plane < 0 || step.plane > 3)) {
+					throw new IllegalStateException("quest-helper-test: " + quest.name
+						+ " has a step place that is not a map tile: " + step.x + "," + step.y
+						+ "," + step.plane);
+				}
+				if (step.hasPlace) {
+					marked++;
+				}
+				// A server stage value names exactly one step, or the auto-advance
+				// could not pick one when the client reads that value.
+				if (step.stage >= 0 && guide.stepForStage(step.stage) != index) {
+					throw new IllegalStateException("quest-helper-test: stage " + step.stage
+						+ " in " + quest.name + " does not name step " + (index + 1));
+				}
+				steps++;
+			}
+			if (guide.hasStages()) {
+				staged++;
+				if (guide.stepForStage(-2) != -1) {
+					throw new IllegalStateException("quest-helper-test: " + quest.name
+						+ " matched a value no step names");
+				}
+			}
+		}
+		// The saved step, clamped to the guide, survives a config write and read.
+		final String written = net.runelite.client.plugins.questlist.QuestGuides.withStep("", "Witch's House", 3);
+		if (net.runelite.client.plugins.questlist.QuestGuides.current(written, "Witch's House") != 3) {
+			throw new IllegalStateException("quest-helper-test: saved step does not read back: " + written);
+		}
+		final String clamped = net.runelite.client.plugins.questlist.QuestGuides.withStep(
+			"Witch's House=99", "Witch's House", 99);
+		if (net.runelite.client.plugins.questlist.QuestGuides.current(clamped, "Witch's House")
+			!= net.runelite.client.plugins.questlist.QuestGuides.of("Witch's House").steps.size()) {
+			throw new IllegalStateException("quest-helper-test: the step was not clamped: " + clamped);
+		}
+		final java.util.Set<String> carried = new java.util.HashSet<>(java.util.Set.of("egg"));
+		final String line = net.runelite.client.plugins.questlist.QuestGuides.itemLine(
+			java.util.List.of("Egg", "Bucket of milk"), carried);
+		if (!line.equals("Egg (have), Bucket of milk (missing)")) {
+			throw new IllegalStateException("quest-helper-test: item line is \"" + line + "\"");
+		}
+		// The panel builds, shows the selected guide and hides it again.
+		final java.io.File file;
+		try {
+			file = java.io.File.createTempFile("9lite-quest-helper-test", ".json");
+			file.deleteOnExit();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException("quest-helper-test: no temp config file", e);
+		}
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		// The tile highlight is a saved option and is on for a fresh profile.
+		if (!configManager.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class)
+			.worldMarker()) {
+			throw new IllegalStateException("quest-helper-test: the world tile marker is off by default");
+		}
+		final net.runelite.client.plugins.questlist.QuestListPanel panel =
+			new net.runelite.client.plugins.questlist.QuestListPanel(configManager);
+		panel.selectGuide("Witch's House");
+		// The panel renders on the event thread, so the test waits for that queue.
+		try {
+			javax.swing.SwingUtilities.invokeAndWait(() -> { });
+		} catch (Exception e) {
+			throw new IllegalStateException("quest-helper-test: the event thread did not run", e);
+		}
+		if (!panel.isGuideVisible() || panel.guideLineCount() < 3) {
+			throw new IllegalStateException("quest-helper-test: the guide block did not show (visible="
+				+ panel.isGuideVisible() + " lines=" + panel.guideLineCount() + ")");
+		}
+		panel.selectGuide(null);
+		try {
+			javax.swing.SwingUtilities.invokeAndWait(() -> { });
+		} catch (Exception e) {
+			throw new IllegalStateException("quest-helper-test: the event thread did not run", e);
+		}
+		if (panel.isGuideVisible()) {
+			throw new IllegalStateException("quest-helper-test: the guide block did not hide");
+		}
+		// The guide follows the game's own value. Varp 907 is the Tourist Trap's
+		// sub-progress and 6160 is what the server writes when the barrel goes on
+		// the cart; 16 is written again when the player is jailed, so it must not
+		// move the guide back.
+		boolean autoChecked = false;
+		if (rt4.VarpDomain.activeVarps.length > 907) {
+			final int before = rt4.VarpDomain.activeVarps[907];
+			rt4.VarpDomain.activeVarps[907] = 6160;
+			panel.selectGuide("The Tourist Trap");
+			try {
+				javax.swing.SwingUtilities.invokeAndWait(() -> { });
+			} catch (Exception e) {
+				throw new IllegalStateException("quest-helper-test: the event thread did not run", e);
+			}
+			String progress = configManager.getConfig(
+				net.runelite.client.plugins.questlist.QuestListConfig.class).progress();
+			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 7) {
+				throw new IllegalStateException("quest-helper-test: stage 6160 left the guide at " + progress);
+			}
+			rt4.VarpDomain.activeVarps[907] = 16;
+			try {
+				javax.swing.SwingUtilities.invokeAndWait(() -> { });
+			} catch (Exception e) {
+				throw new IllegalStateException("quest-helper-test: the event thread did not run", e);
+			}
+			progress = configManager.getConfig(
+				net.runelite.client.plugins.questlist.QuestListConfig.class).progress();
+			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 7) {
+				throw new IllegalStateException(
+					"quest-helper-test: a repeated older value moved the guide back: " + progress);
+			}
+			rt4.VarpDomain.activeVarps[907] = before;
+			autoChecked = true;
+		}
+		System.out.println("quest-helper-test guides=" + count + " steps=" + steps
+			+ " marked=" + marked + " staged=" + staged
+			+ " auto=" + (autoChecked ? "varp907" : "skipped"));
+	}
+
 	private static void searchEscapeTest() {
 		final java.io.File file;
 		try {
@@ -1322,7 +1521,7 @@ public final class LiteUI {
 			final String[][] hints = {
 				{null, "true", "Open a quest's journal sheet and its steps appear here."},
 				{"", "true", "Open a quest's journal sheet and its steps appear here."},
-				{"Cook's Assistant", "true", "Click a row, or this block, to mark that quest on the minimap."},
+				{"Cook's Assistant", "true", "Click a row, or this block, to mark that quest on the ground and the minimap."},
 				{"Cook's Assistant", "false", ""},
 			};
 			for (String[] h : hints) {
@@ -1511,6 +1710,76 @@ public final class LiteUI {
 		itemStatsOrigin("right edge", 1250, 400, 1280, 800, 1138, 412);
 		itemStatsOrigin("bottom edge", 500, 780, 1280, 800, 512, 708);
 		itemStatsOrigin("corner", 1279, 799, 1280, 800, 1167, 727);
+		itemStatsEquipment();
+	}
+
+	/**
+	 * 9Lite: the equipment comparison inside the Item Stats panel. The table is
+	 * the one tools/gen_equipment.py bakes in, so these are real items: 35
+	 * Excalibur, 1203 Iron dagger, 1307 Bronze 2h sword and 1171 Wooden shield.
+	 */
+	private static void itemStatsEquipment() {
+		final net.runelite.client.plugins.itemstats.EquipmentStats.Stats excalibur =
+			net.runelite.client.plugins.itemstats.EquipmentStats.get(35);
+		final net.runelite.client.plugins.itemstats.EquipmentStats.Stats dagger =
+			net.runelite.client.plugins.itemstats.EquipmentStats.get(1203);
+		final net.runelite.client.plugins.itemstats.EquipmentStats.Stats bronze2h =
+			net.runelite.client.plugins.itemstats.EquipmentStats.get(1307);
+		final net.runelite.client.plugins.itemstats.EquipmentStats.Stats shield =
+			net.runelite.client.plugins.itemstats.EquipmentStats.get(1171);
+		expect(excalibur != null && dagger != null && bronze2h != null && shield != null,
+			"itemstats-test equipment: table entries missing");
+		expect(excalibur.slot == 3 && !excalibur.twoHanded && excalibur.speed == 5,
+			"itemstats-test equipment: Excalibur read wrong (slot " + excalibur.slot + ")");
+
+		final String worn = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(excalibur, dagger, null, true, false));
+		expect(worn.contains("Stab: +15") && worn.contains("Slash: +26")
+			&& worn.contains("Melee strength: +21") && worn.contains("Speed: +1")
+			&& worn.contains("Weight: +1.8") && worn.contains("Attack Bonus")
+			&& worn.contains("Defence Bonus") && !worn.contains("Prayer:"),
+			"itemstats-test equipment: dagger comparison wrong: " + worn);
+
+		final String unarmed = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(excalibur, net.runelite.client.plugins.itemstats.EquipmentStats.UNARMED, null, true, false));
+		expect(unarmed.contains("Stab: +20") && unarmed.contains("Speed: +1")
+			&& unarmed.contains("Weight: +2.2"),
+			"itemstats-test equipment: unarmed comparison wrong: " + unarmed);
+
+		final String twoHanded = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(bronze2h, net.runelite.client.plugins.itemstats.EquipmentStats.UNARMED, shield, true, false));
+		expect(twoHanded.contains("Stab: -4") && twoHanded.contains("Range: -5")
+			&& twoHanded.contains("Defence Bonus"),
+			"itemstats-test equipment: 2h shield removal wrong: " + twoHanded);
+
+		final String overTwoHanded = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(shield, null, bronze2h, true, false));
+		expect(overTwoHanded.contains("Weight: -3.6") && overTwoHanded.contains("Stab: +4"),
+			"itemstats-test equipment: shield over 2h wrong: " + overTwoHanded);
+
+		expect(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(net.runelite.client.plugins.itemstats.EquipmentStats.get(2), null, null, true, false).isEmpty(),
+			"itemstats-test equipment: a non-equippable item produced rows");
+
+		final String base = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
+			.compare(excalibur, dagger, null, false, true));
+		expect(base.contains("Stab: 20 (+15)"),
+			"itemstats-test equipment: base stats line wrong: " + base);
+
+		System.out.println("itemstats-test equipment rows=6 worn=" + worn.length()
+			+ " unarmed=" + unarmed.length() + " twoHanded=" + twoHanded.length());
+	}
+
+	private static String itemStatsRows(
+		java.util.List<net.runelite.client.plugins.itemstats.EquipmentStats.Row> rows) {
+		final StringBuilder text = new StringBuilder();
+		for (net.runelite.client.plugins.itemstats.EquipmentStats.Row row : rows) {
+			if (text.length() > 0) {
+				text.append(" | ");
+			}
+			text.append(row.text);
+		}
+		return text.toString();
 	}
 
 	private static void itemStatsOrigin(String label, int mouseX, int mouseY, int canvasWidth,
@@ -1617,6 +1886,72 @@ public final class LiteUI {
 			net.runelite.client.ui.LiteIcons.forPlugin("xptracker", "/skill_icons/overall.png"));
 		printIcon("xptracker (missing path)",
 			net.runelite.client.ui.LiteIcons.forPlugin("xptracker", "/icons/does-not-exist.png"));
+	}
+
+	/**
+	 * Checks the F11 fullscreen toggle on a real window under the virtual display:
+	 * the frame covers the screen, then the saved bounds come back with the title
+	 * bar on. This proves the window work only - the virtual display never
+	 * delivers F11 to the toolkit (step 131), so pressing the key is the owner's
+	 * check, through the same hotkey path the sidebar already uses.
+	 */
+	private static void fullscreenTest() throws Exception {
+		final java.awt.Rectangle screen = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+			.getDefaultScreenDevice().getDefaultConfiguration().getBounds();
+		final javax.swing.JFrame frame = new net.runelite.client.ui.ContainableFrame();
+		javax.swing.SwingUtilities.invokeAndWait(() -> {
+			frame.setTitle("fullscreen-test");
+			frame.setSize(800, 600);
+			frame.setLocation(10, 10);
+			frame.setVisible(true);
+		});
+		Thread.sleep(500);
+		final java.awt.Rectangle before = frame.getBounds();
+		final boolean on = net.runelite.client.ui.Fullscreen.toggle(frame);
+		Thread.sleep(500);
+		final boolean deviceOn = net.runelite.client.ui.Fullscreen.isFullscreen(frame);
+		final java.awt.Rectangle full = frame.getBounds();
+		final boolean off = net.runelite.client.ui.Fullscreen.toggle(frame);
+		Thread.sleep(500);
+		final boolean deviceOff = net.runelite.client.ui.Fullscreen.isFullscreen(frame);
+		final java.awt.Rectangle after = frame.getBounds();
+		javax.swing.SwingUtilities.invokeAndWait(frame::dispose);
+
+		// A window manager can report the frame with its decoration insets added
+		// even while it fills the screen (measured with openbox: 1282x827 on a
+		// 1280x800 screen), so the size is checked with a small tolerance and the
+		// display's own full-screen window is checked as well.
+		final boolean fills = Math.abs(full.width - screen.width) <= 32
+			&& Math.abs(full.height - screen.height) <= 32;
+		final boolean restored = after.width == before.width && after.height == before.height;
+		System.out.println("fullscreen-test on=" + on + " " + full.width + "x" + full.height
+			+ " device=" + deviceOn + ", off=" + off + " " + after.width + "x" + after.height
+			+ " device=" + deviceOff + " screen=" + screen.width + "x" + screen.height);
+		if (!on || !deviceOn || !fills) {
+			throw new IllegalStateException("fullscreen-test: the window did not fill the screen ("
+				+ full.width + "x" + full.height + " wanted " + screen.width + "x" + screen.height + ")");
+		}
+		if (off || deviceOff || !restored) {
+			throw new IllegalStateException("fullscreen-test: the window did not come back ("
+				+ after.width + "x" + after.height + " wanted " + before.width + "x" + before.height + ")");
+		}
+		// The binding itself: the default key has to be plain F11, and it must not be
+		// the sidebar's Ctrl+F11. A live press cannot check this under the virtual
+		// display - every function key arrives with a Ctrl bit set there (measured
+		// in step 393), so the whole combo reads as Ctrl+F11 - but the values the
+		// listener is built from are checked here.
+		final net.runelite.client.config.RuneLiteConfig defaults =
+			new net.runelite.client.config.RuneLiteConfig()
+			{
+			};
+		final String fullscreenKey = defaults.fullscreenKey().toString();
+		final String sidebarKey = defaults.sidebarToggleKey().toString();
+		System.out.println("fullscreen-test: key " + fullscreenKey + ", sidebar key " + sidebarKey);
+		if (!"F11".equals(fullscreenKey) || fullscreenKey.equals(sidebarKey)) {
+			throw new IllegalStateException("fullscreen-test: the fullscreen key is \"" + fullscreenKey
+				+ "\" (sidebar \"" + sidebarKey + "\")");
+		}
+		System.out.println("fullscreen-test: ok");
 	}
 
 	private static void printIcon(String name, java.awt.image.BufferedImage image) {

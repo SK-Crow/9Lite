@@ -1,0 +1,19 @@
+# Pirate's Treasure
+start: 3053,3249,0
+requirements: none
+
+step: Talk to Redbeard Frank in Port Sarim.
+at: 3053,3249,0
+---
+step: Buy a Karamjan rum on Karamja and smuggle it to Wydin's shop in Port Sarim.
+items: Karamjan rum
+---
+step: Give the rum to Redbeard Frank for the key.
+items: Karamjan rum
+---
+step: Open the chest upstairs in the Blue Moon Inn in Varrock and read the note.
+items: Key
+---
+step: Dig in the park in Falador where the statue points, with a spade.
+items: Spade
+at: 2999,3383,0

@@ -537,6 +537,26 @@ public class InterfaceList {
 		return tabFrameOwner() >= 0;
 	}
 
+	/**
+	 * 9Lite: whether the tab pane that holds {@code paneInterface} is the one on
+	 * screen. The server switches tabs by hiding every other slot's pane, so the
+	 * pane's own frame child carries the answer. A screen with no tab strip, or a
+	 * pane that is not open at all, answers true; callers only use this to reject
+	 * a pane that is open but hidden.
+	 */
+	public static boolean isTabPaneShown(@OriginalArg(0) int paneInterface) {
+		final int owner = tabFrameOwner();
+		if (owner < 0) {
+			return true;
+		}
+		final int slot = tabSlotForPane(owner, paneInterface);
+		if (slot < 0 || components[owner] == null || slot >= components[owner].length) {
+			return true;
+		}
+		final Component pane = components[owner][slot];
+		return pane != null && !pane.hidden;
+	}
+
 	/** 9Lite: the slot the inventory tab occupies, or -1. */
 	public static int inventoryTabSlot() {
 		final int owner = tabFrameOwner();
@@ -1711,6 +1731,9 @@ public class InterfaceList {
 			layoutTopLevel(false);
 			ScriptRunner.forceRedrawAllRectangles();
 			runOnLoadScripts(topLevelInterface);
+			if (Boolean.getBoolean("9lite.debugLogin")) {
+				dumpLoginScreen();
+			}
 		}
 		MiniMenu.defaultCursorId = -1;
 		setCursor(ScriptRunner.scriptCursorId);
@@ -1733,6 +1756,59 @@ public class InterfaceList {
 		client.setGameState(28);
 	}
 
+	/** Frames since the last login dump, for {@code -D9lite.debugLogin=true}. */
+	private static int debugLoginTicks = 0;
+
+	/**
+	 * {@code -D9lite.debugLogin=true} prints every component of the login screen.
+	 *
+	 * <p>The two fields a player types into are components of the cache's login
+	 * interface, and the account plugin fills them by id, so the ids have to be
+	 * readable from a plain run.</p>
+	 */
+	private static void dumpLoginScreen() {
+		debugInterface(topLevelInterface);
+	}
+
+	/**
+	 * Prints the parts of an interface that carry text or keys, which is what the
+	 * login screen's two fields are.
+	 */
+	private static void debugInterfaceText(int interfaceId) {
+		final Component[] children = components[interfaceId];
+		if (children == null) {
+			return;
+		}
+		for (Component child : children) {
+			if (child == null || (!visibleText(child) && child.onKey == null)) {
+				continue;
+			}
+			System.out.println("Login: " + (child.id >> 16) + ":" + (child.id & 0xFFFF)
+				+ " hidden " + child.hidden + " key " + (child.onKey != null) + " text " + child.text);
+		}
+	}
+
+	private static boolean visibleText(Component component) {
+		return component.text != null && component.text.toString().trim().length() > 0;
+	}
+
+	/** Prints every component of an interface, for the debug flags above. */
+	public static void debugInterface(int interfaceId) {
+		final Component[] children = components[interfaceId];
+		if (children == null) {
+			System.out.println("Login: interface " + interfaceId + " has no components");
+			return;
+		}
+		for (Component child : children) {
+			if (child == null) {
+				continue;
+			}
+			System.out.println("Login: " + (child.id >> 16) + ":" + (child.id & 0xFFFF)
+				+ " type " + child.type + " hidden " + child.hidden
+				+ " key " + (child.onKey != null) + " text " + child.text);
+		}
+	}
+
 	@OriginalMember(owner = "client!jg", name = "a", descriptor = "(IBIII)V")
 	public static void forceRedrawScreen(@OriginalArg(0) int x, @OriginalArg(2) int y, @OriginalArg(3) int h, @OriginalArg(4) int w) {
 		for (@Pc(3) int i = 0; i < rectangles; i++) {
@@ -1744,6 +1820,15 @@ public class InterfaceList {
 
 	@OriginalMember(owner = "client!jm", name = "a", descriptor = "(Z)V")
 	public static void updateLoginScreen() {
+		// 9Lite: the account plugin's saved account is sent from here, which is
+		// once per frame while the login screens are drawn.
+		AutoLogin.check();
+		if (Boolean.getBoolean("9lite.debugLogin") && ++debugLoginTicks % 150 == 0) {
+			// The title, log in and main menu screens are all interface 744, swapped
+			// by its scripts, so the dump repeats and shows the text a field holds.
+			System.out.println("Login: screen interface " + topLevelInterface);
+			debugInterfaceText(topLevelInterface);
+		}
 		if (topLevelInterface != -1) {
 			updateAnimations(topLevelInterface);
 		}

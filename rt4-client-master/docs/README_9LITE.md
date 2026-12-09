@@ -180,7 +180,7 @@ passed:
 | `--shiftdrop-test` | the row a shift click runs is the menu's own Drop (food lists Eat, Use, Drop), the tooltip and cursor follow it, and a menu with no Drop keeps the old second row |
 | `--itemstats-test` | where the item tooltip goes: beside the pointer both ways, flipped and clamped at the canvas edges |
 | `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
-| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (42 plugins, 0 failures) |
+| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (44 plugins, 0 failures) |
 
 `tools/selfcheck.sh` runs all fifteen in one command, plus the four documentation
 checks, and exits non-zero if any fails. Those four are
@@ -284,7 +284,7 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-42 plugins are registered by `LitePluginManager` (counted by
+44 plugins are registered by `LitePluginManager` (counted by
 `--plugin-toggle-test`) and listed with their
 panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
 Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, Item
@@ -599,14 +599,20 @@ display:
   title keeps the one-line reason, and the log keeps the host, the port and `error_game_<name>`.
   `--error-popup-test` builds the popup offline and prints its headline and size.
 
-* **Hotkeys: `Ctrl+F11` works, `F11` does not.** The owner measured both on 2026-12-08: the default
-  `Sidebar toggle key` hides and shows the sidebar, while `F11` does nothing at all. Under the
-  virtual display neither could be pressed (the toolkit never delivers F11 there), so step 131
-  proved the path with `Ctrl+B` instead; step 304 read `Ctrl+F11` as not visibly working, which the
-  owner's test corrects. **`F11` fullscreen is therefore genuinely unimplemented**, not merely
-  unverified - nothing in the shell asks the window to go fullscreen. A `Keybind` is stored as
-  `keyCode:modifiers` (`122:128` for `Ctrl+F11`), so hand-editing `9lite-config.json` needs that
-  format or the default silently wins.
+* **`F11` fullscreen works since step 393.** It was genuinely unimplemented before that: nothing in
+  the shell asked the window to go fullscreen. `F11` now fills the screen, and while it is on the
+  game's own resizable standard detail is switched on so the game fills the screen too (a bigger
+  window alone left the canvas at 765x503 in the middle of black); your setting comes back with the
+  window. The key is the new `Fullscreen toggle key` in the Window settings, plain `F11` by default,
+  and `Ctrl+F11` stays the sidebar's. Measured headless: `--fullscreen-test` fills the screen and
+  restores the bounds, and the live client went `fullscreen: on, display full-screen window,
+  1280x800` then `fullscreen: off, back to 798x530` with the game drawn full-screen in between
+  (`docs/screenshots/fullscreen_on_393.png`, `docs/screenshots/fullscreen_off_393.png`). A `Keybind`
+  is stored as `keyCode:modifiers` (`122:0` for `F11`, `122:128` for `Ctrl+F11`), so hand-editing
+  `9lite-config.json` needs that format or the default silently wins. **Not proved headless: a real
+  `F11` press.** The virtual display reports a Ctrl bit on every function key (measured: `KEY
+  code=122 mods=512`), so the live run used the same binding with the Ctrl bit written into the
+  config; your desktop is the check for the plain key.
 
 * **HD on a real GPU was measured on 2026-12-04** (step 303, RTX 4090, driver 620.73.04):
   HD starts from a seeded profile (`Canvas: mode 0 -> 2`), the context reports

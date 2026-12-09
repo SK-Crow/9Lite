@@ -561,9 +561,9 @@ The panel's own overall icon is drawn in code by `SkillIcons.getOverall()`; the
 copy of RuneLite's `skill_icons/overall.png` in this tree (below) is used for
 the plugin's sidebar button and list row, not by the panel.
 
-### RuneLite sidebar icons (4 files, 2026-11-30 and 2026-12-01)
+### RuneLite sidebar icons (5 files, 2026-11-30, 2026-12-01 and 2026-12-09)
 
-Four RuneLite-authored images, copied byte-for-byte, so the sidebar buttons are
+Five RuneLite-authored images, copied byte-for-byte, so the sidebar buttons are
 RuneLite's own artwork instead of lookalikes:
 
 * `shell/src/main/resources/skill_icons/overall.png` (23x22, 20 colours) - the
@@ -578,8 +578,18 @@ RuneLite's own artwork instead of lookalikes:
 * `shell/src/main/resources/net/runelite/client/plugins/loottracker/panel_icon.png`
   (20x20, 41 colours) - the Loot Tracker's coin pile, named by
   `@PluginDescriptor(icon = "/net/runelite/client/plugins/loottracker/panel_icon.png")`
-  on the 9Lite loot tracker. RuneLite ships no `timetracking` panel icon in this
-  checkout, so the Farming panel keeps the drawn plug.
+  on the 9Lite loot tracker.
+* `shell/src/main/resources/net/runelite/client/plugins/farming/watch.png`
+  (16x16 RGBA, md5 `56b19866caf0a2fefdb8eb2cd9bff687`) - the watch that is
+  RuneLite's button for its Time Tracking panel, which is where RuneLite keeps
+  farming. Copied from
+  `runelite-client/src/main/resources/net/runelite/client/plugins/timetracking/watch.png`
+  and named by
+  `@PluginDescriptor(icon = "/net/runelite/client/plugins/farming/watch.png")`
+  on the 9Lite farming plugin, which used to draw the plug (step 407). RuneLite's
+  farming tabs themselves take their icons from the game's item images (an
+  unidentified ranarr for herbs, a cabbage for allotments), so no item sprite is
+  copied here.
 
 All are RuneLite's own drawings under the BSD-2-Clause licence recorded at the
 top of this file; none is Jagex art. No skill sprite PNGs are copied: the

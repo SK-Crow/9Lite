@@ -277,9 +277,16 @@ public final class LitePluginManager {
 			net.runelite.client.plugins.groundmarkers.GroundMarkerConfig.class, null);
 
 		net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin menuEntrySwapperPlugin =
-			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(configManager);
+			new net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin(keyManager, configManager);
 		add(menuEntrySwapperPlugin, menuEntrySwapperPlugin::startUp, menuEntrySwapperPlugin::shutDown,
 			net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class, null);
+
+		// The account plugin runs while the login screens are up, before anything
+		// in the world, so it sits near the top of the list.
+		net.runelite.client.plugins.account.AccountPlugin accountPlugin =
+			new net.runelite.client.plugins.account.AccountPlugin(configManager);
+		add(accountPlugin, accountPlugin::startUp, accountPlugin::shutDown,
+			net.runelite.client.plugins.account.AccountConfig.class, null);
 
 		net.runelite.client.plugins.chatfilter.ChatFilterPlugin chatFilterPlugin =
 			new net.runelite.client.plugins.chatfilter.ChatFilterPlugin(configManager);
@@ -324,6 +331,15 @@ public final class LitePluginManager {
 		// away the experience gained so far.
 		add(xpTrackerPlugin, xpTrackerPlugin::startUp, xpTrackerPlugin::shutDown,
 			xpTrackerPlugin.getPanel()::refresh, XpTrackerConfig.class, xpTrackerPlugin.getPanel());
+
+		// RuneLite's "XP Drop" plugin look, drawn by 9Lite because this client
+		// draws no experience drops of its own. Start-up only registers the
+		// painter, and a settings change re-runs it, so the drops on screen are
+		// kept rather than cleared.
+		net.runelite.client.plugins.xpdrop.XpDropPlugin xpDropPlugin =
+			new net.runelite.client.plugins.xpdrop.XpDropPlugin(configManager, overlayLayer);
+		add(xpDropPlugin, xpDropPlugin::startUp, xpDropPlugin::shutDown,
+			net.runelite.client.plugins.xpdrop.XpDropConfig.class, null);
 
 		// Notifications are always on: they are how a plugin reports something
 		// the player should not miss, and RuneLite's own notifier is always

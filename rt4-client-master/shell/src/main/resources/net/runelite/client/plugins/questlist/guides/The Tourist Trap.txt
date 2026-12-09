@@ -1,0 +1,27 @@
+# The Tourist Trap
+requirements: 10 Fletching and 20 Smithing.
+watch: varp 907
+
+step: Talk to Irena outside the Shantay Pass, south of Al Kharid. Her daughter Ana is missing.
+---
+step: Go through the pass and south to the desert mining camp. The gate guard asks for a Tenti pineapple.
+---
+step: Go west to the Bedabin camp and talk to Al Shabim. He wants the technical plans from Captain Siad.
+---
+step: Get some slave clothes and the key to the chest, enter the mining camp, distract Captain Siad, and take the technical plans.
+items: Technical plans
+stage: 16
+---
+step: Give the plans to Al Shabim, follow them to make the prototype dart, and hand it over for the Tenti pineapple.
+items: Prototype dart, Tenti pineapple
+---
+step: Give the pineapple to the gate guard and enter the camp. Find Ana in the jail and get the cell door key.
+at: 3285,3034,0
+items: Cell door key
+---
+step: Free Ana, put her in a barrel, and use the winch to lift the barrel out of the mine.
+items: Barrel
+stage: 2064
+---
+step: Load the barrel on the mine cart, pay the driver to smuggle you out, then talk to Irena.
+stage: 6160

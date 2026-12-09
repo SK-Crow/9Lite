@@ -222,6 +222,33 @@ public final class LiteHooks {
 		default void modelDrawn(Object entity, Model model, int orientation, int sceneX, int sceneZ,
 			int sceneY, int sinPitch, int cosPitch, int sinYaw, int cosYaw) {
 		}
+
+		/**
+		 * Called when the login screen submits a username and a password, before
+		 * anything is sent: the account plugin saves what the player typed here.
+		 */
+		default void loginAttempted(String username, String password) {
+		}
+
+		/**
+		 * The account the login screen should use on its own, or null. Answered only
+		 * while the "Please Log In" screen is showing, and only when the account
+		 * plugin has both a username and a password saved.
+		 */
+		default Account rememberedAccount() {
+			return null;
+		}
+	}
+
+	/** A login name and password the account plugin can fill in. */
+	public static final class Account {
+		public final String username;
+		public final String password;
+
+		public Account(String username, String password) {
+			this.username = username;
+			this.password = password;
+		}
 	}
 
 	private static volatile Listener listener;
@@ -231,6 +258,18 @@ public final class LiteHooks {
 
 	public static void setListener(Listener listener) {
 		LiteHooks.listener = listener;
+	}
+
+	public static void loginAttempted(String username, String password) {
+		Listener current = listener;
+		if (current != null) {
+			current.loginAttempted(username, password);
+		}
+	}
+
+	public static Account rememberedAccount() {
+		Listener current = listener;
+		return current == null ? null : current.rememberedAccount();
 	}
 
 	public static void gameTick() {

@@ -23255,3 +23255,989 @@ all, only the name ("Coins"), and the hover text shows the last entry after sort
 Build `gradle_exit=0` for `:shell:stageAppImageRuntime`; `docs/PLUGINS.md` and `docs/README_9LITE.md`
 updated; `docs/SCREENSHOT_INDEX.md` regenerated; `tools/selfcheck.sh` and the AppImage rebuild are
 reported in the message that follows this entry.
+
+## Step 393 - F11 fullscreen
+
+The known-issues list said it plainly: `F11` did nothing, and not because it was untested - nothing
+in the shell asked the window to go fullscreen. The sidebar's `Ctrl+F11` worked because that key had
+a handler; the plain key had none. The RT4 client this shell hosts is the 2009scape one, where `F11`
+is the fullscreen key, and the owner asked for it.
+
+### The change
+
+* `net.runelite.client.ui.Fullscreen` (new, 9Lite code): puts the frame on the display's own
+  full-screen window and puts it back, remembering the bounds. If the display refuses a decorated
+  window it hides the frame, drops the decoration and asks again; if the display has no full-screen
+  windows at all it maximises instead. Toggling is decided by its own record, so a window the player
+  had already maximised is not read as fullscreen on the first press.
+* `RuneLiteConfig.fullscreenKey`, Window settings, plain `F11` by default (stored `122:0`).
+  `Ctrl+F11` stays the sidebar's, `Ctrl+F12` the plugin panel's.
+* `ClientUI`: a `HotkeyListener` beside the two that were already there, and `toggleFullscreen()`.
+  Fullscreen also switches the game's own resizable standard detail on, and puts the player's
+  setting back when the window returns: a full-screen window alone still drew the game in a 765x503
+  frame in the middle of black.
+* `LiteUI --fullscreen-test` (in `tools/selfcheck.sh`): a real window fills the screen on the
+  display's full-screen window, then comes back to its saved bounds, and the default key is checked
+  to be plain `F11` and not the sidebar's.
+
+### Measured, headless SD, `walkdk2`, local server
+
+* `--fullscreen-test`: `on=true 1280x800 device=true, off=false 800x600 device=false
+  screen=1280x800`, `key F11, sidebar key Ctrl+F11`, `fullscreen-test: ok`.
+* Live client, bank of Draynor (the character was left there): F11 printed
+  `fullscreen: on, display full-screen window, 1280x800`, the game then filled all 1280x800 with the
+  sidebar strip still at the right edge (`docs/screenshots/fullscreen_on_393.png`), and the next
+  press printed `fullscreen: off, back to 798x530 at 242,149` with the window and the game back
+  (`docs/screenshots/fullscreen_off_393.png`). The player stayed logged in through both.
+* A window manager complicates only the numbers: with `openbox` running, `--fullscreen-test` saw the
+  frame reported as 1282x827 (decoration insets added to a 1280x800 screen), so the test allows 32 px
+  there and checks the display's full-screen window as well.
+
+### What was not seen, and why
+
+* **A plain `F11` press.** Under the virtual display every function key arrives with the Ctrl bit
+  set (`KEY code=18 mods=512` then `KEY code=122 mods=512` for one `xdotool key F11`), so the live
+  run used the same binding with `122:512` written into the config - the listener path is the
+  shipped one, the key value is not. The owner's desktop is the check for the plain key.
+* HD fullscreen: HD cannot run headless here. `DisplayMode.applyResizableSd` returns early in HD
+  because a GL canvas already fills the window, so the game already fills; unverified.
+* Escape leaving fullscreen: not implemented. F11 toggles back, and losing focus is left to the
+  window manager.
+
+### Self check
+
+Build `gradle_exit=0` for `:shell:stageAppImageRuntime`; `docs/SETTINGS.md` regenerated (the new
+key is row 422); `docs/README_9LITE.md` known issues rewritten; `docs/SCREENSHOT_INDEX.md`
+regenerated; `tools/selfcheck.sh` (now 32 checks) and the AppImage rebuild are reported in the
+message that follows this entry.
+
+## Step 394 - the Loot Tracker panel is RuneLite's panel
+
+The owner's words: 9Lite had made a timed log, "when it should be an icon of the item + a number".
+That was true. The panel listed one row per record, each row a clock, a name and the text
+`3 x Coins (6 gp)`, with the item sprite as a decoration beside the text. RuneLite's panel is not a
+list at all: it is a stack of boxes, one per source, each headed by the name and the value, with the
+loot under it as a grid of item sprites that carry their own amount. The difference is not cosmetic -
+the amount *is* the picture, so the panel reads like the backpack does.
+
+### What RuneLite does, read from its source
+
+`LootTrackerBox` (`runelite-master/.../loottracker/`): a `BorderLayout(0, 1)` with a 5 px top gap; a
+title strip (`BoxLayout.X_AXIS`, 7 px padding, `DARKER_GRAY_COLOR.darker()`) holding the name in
+white, `x <kills>` in grey when more than one kill is folded in, a glue, and `GE: 1.2K gp` in grey;
+then a `GridLayout(rows, 5, 1, 1)` of 36x32 slots, items sorted by value, one sprite per item. The
+sprite comes from `ItemManager.getImage(id, quantity, stackable)`, which renders the item *with the
+amount in the picture* - the number is part of the icon, drawn at its top left.
+
+RT4 can draw that same picture. `rt4.Inv.getObjectSprite(selected, id, drawText, count, shadow)`
+is what fills a backpack slot, and with `drawText` it calls
+`ObjTypeList.font.renderLeft(formatObjAmount(stack), 0, 9, 16776960, 1)` - the game's own number,
+yellow under 100K, white `12K`, green `12M`, with the game's shadow, and the count forms (`countobj`)
+so a coin pile grows with the stack. So no font, colour or offset had to be invented here.
+
+### The change
+
+* `ItemIcons` now caches by item id *and* quantity and renders with `drawText` when the quantity is
+  above one (`get(id, qty)`, `prepare(id, qty)`); quantity one still renders the plain sprite, as the
+  backpack does for a single item.
+* New `LootGroup`: folds the newest-first record list by source, summing quantities and values, with
+  `x N` the number of pickups folded in and the items ordered by value, like RuneLite's grouped view.
+  `PANEL_GROUPS` is 50 boxes; older history stays in the config.
+* `LootTrackerPanel` rebuilt to RuneLite's shape: the top box (`Total count: 3`, `Total GE value:
+  27,522`, the loot sprite on the left), then one box per source with the value on the right and the
+  five-a-row grid under it. A cell is 36x32, centred, with a tooltip of `name x 12`, `GE: 1.2K (100
+  ea)` and `HA: 300 (25 ea)` - coins get no price lines, as in RuneLite. No clock and no "n x Name"
+  text is left anywhere in the panel. `Reset` stays on the top box's right-click menu.
+* `LootTrackerPlugin.prepareIcons` now runs the same grouping and draws `(id, quantity)` pairs, so a
+  box that merged three pickups of 27 coins asks for the `81` sprite, not the `27` one.
+* `-D9lite.lootPanelShot=<file>` writes the panel to a PNG once, when every cell has its icon, at the
+  sidebar's 225 px width. It exists because the panel cannot be reached reliably by clicking under
+  the virtual display (the sidebar collapses on the window edge), and a picture is the only honest
+  check of a layout.
+
+### Measured
+
+Seeded history in a scratch data dir (`995:27,526:1` and `556:13,199:1` credited to `Goblin`;
+`995:3` to `Man`; `995:12000,1333:1` with no source), live client, SD, `walkdk2`, local server:
+
+```
+loot-panel-shot: /tmp/w394_panel.png 225x286 boxes=3 value=27522
+```
+
+`docs/screenshots/loot-panel-394.png` is that picture. It shows the top box with the loot sprite,
+`Total count: 3` and `Total GE value: 27,522`; `Goblin x 2` with `GE: 159 gp` and four cells - air
+runes with `13` on the sprite, coins with `27`, bones and a guam leaf with no number (quantity one);
+`Man` with `GE: 3 gp` and coins with `3`; and `Loot` with `GE: 27.3K gp`, a rune scimitar and coins
+carrying `12000` in the game's yellow. The numbers are drawn by the client, not by Swing.
+
+### Not done, and why
+
+* RuneLite's view controls: the single/grouped toggle, the collapse-all button, the hidden-items
+  view, `Reset` per box, the delete-one-kill menu, and the HA/GE price-type switch. The panel now
+  draws RuneLite's view; these are its controls, and they are a separate step.
+* Loot notifications and the lootbeam are the Ground Items and Chat Notification plugins' business.
+* HD: the panel is Swing, so HD changes nothing for it, but HD was not run (it cannot run headless).
+
+### Self check
+
+Build exit 0 for `:shell:stageAppImageRuntime`; `tools/selfcheck.sh` and the AppImage rebuild are
+reported in the message that follows this entry.
+
+## Step 395 - a gate opens as one gate
+
+The owner's report: a door that takes two tiles instead of one, gates for example, does not move as
+one. Both halves have to swing on the kick, together, and delayed like an ordinary door.
+
+### What was wrong
+
+Two things, both in the restore half of the door kicker:
+
+* The click already held the clicked tile and its eight neighbours shut (step 383), so the server's
+  change to either half waited in the queue. But the *put back* step - the part that draws the door
+  as it was while the kick plays - read and restored **only the clicked tile's** four loc layers. If
+  the other half's change had already been drawn (the `Loc: applying` line lands before the hold in
+  some cases), that half stayed open for the whole kick and popped to open again at the release.
+* `rt4.LocChangeDelay` could keep **one** change for the end. A gate needs two, one per tile, and
+  each `applyLater` overwrote the last, so even when both halves were restored only one was
+  re-applied at the release point. The half whose change was dropped stayed closed until the server's
+  next update.
+
+### The change
+
+* `LocChangeDelay` keeps a **list** of pending changes (`applyLater` adds, `hold` from a new click
+  clears, `release` clears) and pushes all of them in the one cycle the hold runs out, so every half
+  of a gate is drawn open on the same frame. `pendingCount()` exposes the list to the check. The
+  push is skipped when no scene is loaded, which is the case in the self check and before login.
+* `DoorKickerPlugin` reads the four loc layers of **all nine tiles** around the click, and
+  `shutDoor` walks all of them: every layer that changed since the click is put back with
+  `SceneGraph.addLocModel` and scheduled with `applyLater` at the same release cycle. A one-tile door
+  behaves exactly as before (same tile, same eight cycles of a 16-cycle kick).
+* `--doorkicker-test` grew the two-tile case: click a `Gate`, put two changes on it (one per half),
+  then run the hold down. It asserts both halves are held, both are waiting, both give way in the
+  same cycle (the 12 they were armed with), and nothing is left held or waiting.
+
+### Measured, headless
+
+```
+doorkicker-test gate halves held=true,true waiting=2
+doorkicker-test gate opened after=12 waiting=0 clickedHalf=false
+doorkicker-test click held=true neighbour=true far=false
+doorkicker-test door opened after=8
+```
+
+The last two are the one-tile door, unchanged. The first two are the new gate case.
+
+### Not measured
+
+No live gate was tried. The change reaches the world through the same two calls the one-tile door
+uses (`LocChangeDelay.locKey` at the click, `SceneGraph.addLocModel` and `applyLater` at the kick),
+just over nine tiles instead of one, and the release push is the same call as before. A gate in game
+is the check for the timing: catch it half way through a kick and both halves must be shut, then open
+on the same frame. `-D9lite.debugLoc` prints one `Loc: delayed change released` line per half, so the
+log will show them in the same cycle.
+
+### Self check
+
+Build exit 0; `--doorkicker-test` passes every line above; `tools/selfcheck.sh` and the AppImage
+rebuild are reported in the message that follows.
+
+## Step 396 - a live two-tile gate, and the leaf two tiles out
+
+The owner asked for the door kicker to be tested on a real two-tile gate in the world, with the log
+showing that both halves open in the same cycle.
+
+### The gate
+
+The cow-field gate at Lumbridge, west of the sheep pen: two closed halves (loc 36917 and 36919) on
+the tiles (3197,3281) and (3198,3281), and two opened leaves (loc 36918 and 36916) one and two tiles
+north of them. The account `walkdk2` stood one tile south, right-clicked the gate and chose **Open**.
+
+### What the first live kick showed
+
+With step 395's build (a 3x3 hold, radius one) the two closed halves were held and gave way together,
+but the opened leaf two tiles out was **not** held:
+
+```
+Loc: holding 0,62,81 for 120
+Loc: applying new id 36916 at 61,83 level 0 layer 0 hd false at cycle 77595
+DoorKicker: kicked the door at 62,81, kick 52 cycles, opening it in 26 (cycle 77611)
+...
+Loc: applying new id -1 at 61,81 level 0 layer 0 hd false at cycle 77637
+Loc: applying new id 36918 at 61,82 level 0 layer 0 hd false at cycle 77637
+Loc: applying new id -1 at 62,81 level 0 layer 0 hd false at cycle 77637
+```
+
+The closed halves both changed at 77637, but the second opened leaf at 61,83 was drawn at 77595, 16
+cycles (0.32 s) before the kick even started. The 3x3 block around the clicked tile does not reach
+two tiles out, so that one part of the gate was not delayed. One half of the opened gate appeared
+early. Step 395 was therefore incomplete for this gate.
+
+### The change
+
+* `rt4.LocChangeDelay` has a **radius**: one tile for a door, two for a gate. `holds` uses it, and
+  `hold` gained an overload that takes it. `applyLater` no longer moves the hold to each change's
+  tile: the block stays anchored on the clicked tile, otherwise the last change slid the block off
+  the far corner and that corner's change slipped through (measured by `--doorkicker-test`: with the
+  hold moved to (51,53), `holds(0, 51, 54)` was true).
+* `DoorKickerPlugin` reads a 5x5 block (25 tiles, four loc layers each) when the target ends in
+  `Gate`, and keeps the 3x3 block for doors, then passes the same radius to `hold`, `setCycles` and
+  the restore. The click is still the hold that keeps the gate shut.
+* `--doorkicker-test` now puts a third change two tiles out, checks it is held, checks a tile three
+  tiles away is not, and expects all three parts to give way on the same cycle. The door case also
+  checks that a door still holds only its 3x3 block.
+
+### Measured, headless
+
+```
+doorkicker-test gate halves held=true,true,true far=false waiting=3
+doorkicker-test gate opened after=12 waiting=0 clickedHalf=false
+doorkicker-test click held=true neighbour=true two=false far=false
+doorkicker-test kick held=true releaseCycles=8 seq=423
+doorkicker-test door opened after=8
+```
+
+The gate's three parts are put back and released in one cycle; the door is unchanged.
+
+### Measured, live
+
+Same gate, same account, after the rebuild and a fresh login (scene origin 3128,3216):
+
+```
+Loc: holding 0,69,65 for 120 radius 2
+Loc: queued level 0 x 69 y 65 layer 0 id 36917 shape 0 angle 1 -> id -1 ...
+Loc: queued level 0 x 69 y 66 layer 0 id -1 shape 0 angle 0 -> id 36918 ...
+Loc: queued level 0 x 70 y 65 layer 0 id 36919 shape 0 angle 1 -> id -1 ...
+Loc: queued level 0 x 69 y 67 layer 0 id -1 shape 0 angle 0 -> id 36916 ...
+Kick: holding sequence 423 for 52 cycles (cycle 9031)
+DoorKicker: kicked the door at 69,65, kick 52 cycles, opening it in 26 (cycle 9031)
+Loc: holding 0,69,65 for 26 radius 2
+Loc: hold dropped for 69,65 with 0 cycles left
+Loc: applying new id -1 at 69,65 level 0 layer 0 hd false at cycle 9057
+Loc: applying new id 36918 at 69,66 level 0 layer 0 hd false at cycle 9057
+Loc: applying new id -1 at 70,65 level 0 layer 0 hd false at cycle 9057
+Loc: applying new id 36916 at 69,67 level 0 layer 0 hd false at cycle 9057
+Kick: sequence 423 finished at cycle 9083, player seq now -1
+```
+
+Every part of the gate - both closed halves and both opened leaves - is applied at **cycle 9057**,
+26 cycles into a 52-cycle kick. Nothing is drawn earlier: the click's queued changes all wait, the
+hold is shortened to the release frame, and the four lines name the same cycle. The kick itself runs
+from 9031 to 9083, the full animation.
+
+### Limits
+
+* SD only: HD cannot run headless here (JOGL segfaults under Xvfb), so the same code is unverified in
+  HD. Nothing in this step touches drawing.
+* The click must land on a tile the server pairs. The 5x5 block is a heuristic for any gate whose
+  leaves fall within two tiles; a gate whose opened leaves went farther would still show one early.
+  The cow-field gate is the measured case.
+* Screenshots were not added: the evidence for this step is the log's cycle numbers, not a picture.
+
+### Self check
+
+Build exit 0; `--doorkicker-test` passes every line above; `tools/selfcheck.sh` and the AppImage
+rebuild are reported in the message that follows this entry.
+
+## Step 397 - the item tooltip compares equipment
+
+The owner asked for the Item Stats plugin to show the stats an item would give,
+compared with what is equipped, the way RuneLite's Item Stats plugin does. Until
+this step the 9Lite panel showed only the name, value, high alchemy and GE price.
+
+### The numbers
+
+RuneLite reads equipment bonuses from its own API; this client's cache has none
+in the item definitions. The 2009scape server has them all in
+`Server/data/configs/item_configs.json` (`bonuses`, `equipment_slot`,
+`two_handed`, `attack_speed`, `weight`), and its equipment screen is drawn from
+the same values, so that table is the source.
+
+* `tools/gen_equipment.py` writes `shell/src/main/resources/net/runelite/client/plugins/itemstats/equipment.txt`:
+  one item per line, `id|slot|two handed|attack speed|weight|attack 5,defence 5,strength,prayer`.
+  3192 equippable items. The server's summoning value (index 10 of its 15) is
+  dropped: the tooltip does not show it.
+* `EquipmentStats` loads the table and holds the comparison. It is a pure
+  function of the hovered item, the item worn in that slot and the item that
+  comes off as well, so `--itemstats-test` checks it without a client.
+
+### The comparison
+
+`ItemStatsPlugin` now adds these rows to the panel for a wearable item:
+
+* weight, prayer, speed (weapons only) and melee strength;
+* an **Attack Bonus** section: stab, slash, crush, magic, range;
+* a **Defence Bonus** section: the same five.
+
+With **Show equipment stats** on (the default) only the stats that move are
+listed, as `Stab: +13`, green for better and red for worse; speed and weight
+are inverted, because a lower number is the better one. **Always show base
+stats** lists every non-zero stat as `Stab: 20 (+13)`. **Show weight** turns the
+weight row off. The comparison follows RuneLite's rules: a two-handed weapon
+also subtracts the equipped shield, a shield over a two-handed weapon also
+subtracts the weapon, and an empty weapon slot compares against unarmed
+(speed 4, no bonuses). The three switches are in the `itemstats` group.
+
+The worn item is read from the equipment container (`(387 << 16) | 28`, the
+server's own fourteen slots), so the ring and the arrows are included. If that
+interface has not been built yet, the ten visible slots come from the local
+player's appearance through a new `PlayerAppearance.wornItem`.
+
+### Measured, headless
+
+```
+itemstats-test equipment rows=6 worn=150 unarmed=150 twoHanded=183
+```
+
+The test uses real table entries: Excalibur (35) against an Iron dagger (1203)
+checks `Stab: +15`, `Slash: +26`, `Melee strength: +21`, `Speed: +1`,
+`Weight: +1.8`; unarmed checks `Stab: +20` and `Weight: +2.2`; a Bronze 2h
+sword (1307) with a Wooden shield (1171) checks the shield's defence comes off
+(`Stab: -4`, `Range: -5`); the shield over the 2h sword checks the weapon comes
+off (`Weight: -3.6`); a non-equippable item gives no rows; and base mode checks
+`Stab: 20 (+15)`.
+
+### Measured, live
+
+Local 2009scape server, `walkdk2`, SD, headless. A Rune scimitar (1333) was
+spawned and wielded, then an Excalibur (35) was spawned and hovered. The debug
+line shows the worn slot was read:
+
+```
+Hover: equipment worn -1 in 3 for item 1333
+Hover: equipment worn 1333 in 3 for item 35
+```
+
+and `itemstats_equipment_step397.png` shows the panel beside the pointer:
+
+```
+Excalibur
+Value: 200
+High alch: 120
+Weight: +0.4          (red: heavier)
+Speed: +1             (red: slower)
+Melee strength: -19   (red)
+Attack Bonus
+Stab: +13             (green)
+Slash: -16            (red)
+Crush: +2             (green)
+Defence Bonus
+Slash: +2
+Crush: +2
+Magic: +1
+```
+
+Every row matches the two items' config values (Excalibur 20/29/-2, strength
+25, speed 5, weight 2.2 against the scimitar's 7/45/-2, 44, 4, 1.8). The two
+rows with a zero change (crush, magic attack) are left out, as intended.
+
+### Limits
+
+* The consumable half of RuneLite's plugin (food and potion heals and boosts)
+  is still absent: the 2009scape item configs do not carry those amounts, so
+  there is nothing to read. It would need a hand-written table.
+* The summoning bonus the 2009 equipment screen shows is not in the tooltip.
+* HD was not tried (JOGL crashes headless); SD only. The panel is drawn in the
+  same painter as before, so nothing here is HD-specific.
+* A ring or an arrow is compared only once the equipment container exists; the
+  appearance fallback has no slot for them.
+
+### Self check
+
+Build exit 0, `--itemstats-test` passes, `docs/SETTINGS.md` regenerated (262
+settings, 42 groups). `tools/selfcheck.sh` and the AppImage rebuild follow.
+
+## Step 398 - the item tooltip stops at the backpack's tab
+
+The owner reported that with the backpack not showing (the spellbook, the clan
+chat, any other tab), hovering where the backpack would be still showed the item
+stats for the items underneath.
+
+### What was wrong
+
+The panel finds the item under the pointer through two paths: the game's own
+inventory hit test, and `InventoryBounds.typeTwoUnder`, which scans every type-2
+component for one whose slot rectangle holds the pointer. The second path exists
+for the bank, shop and trade windows, whose own inventory copy is the only one
+drawn.
+
+The backpack's component keeps its last drawn position (`liteDrawValid` and
+`liteDrawX/Y`) while another tab is the one on screen, and its own `hidden` flag
+stays false: the server hides the tab **pane** in the frame (548/85 and its
+siblings, or 746/93 and its siblings), not the components inside interface 149.
+`laidOutThisFrame` only checks the component's own flag, so the fallback accepted
+the backpack's old rectangle and the panel appeared over the spellbook.
+
+### The fix
+
+* `InterfaceList.isTabPaneShown(paneInterface)` finds the frame's tab slot that
+  holds the given pane and reports whether that slot's pane is the showing one.
+  It answers true when there is no tab strip or the pane is not open, so callers
+  can use it as a rejection test only.
+* `ItemStatsPlugin` rejects a backpack hover when `isTabPaneShown(149)` is
+  false, before the slot and menu-subject paths. A bank, shop or trade inventory
+  is a modal window with no tab of its own, so those keep working as before.
+
+### Measured, live
+
+Local server, `walkdk2`, SD, headless, `-D9lite.debugHover=true`. With the clan
+chat tab open, the pointer at the old backpack slot printed:
+
+```
+Hover: item stats off (pointer left the slot (605,393 32x32 at 757,466)) at cycle 16951
+Hover: item stats off (backpack tab hidden) at cycle 16952
+```
+
+and no panel was drawn. With the backpack tab showing, the same slot printed
+`Hover: item stats on at cycle 15048` and the panel appeared. The tab switch was
+made by clicking the game's own tab strip; the item under the pointer was the
+Excalibur spawned in step 397.
+
+### Limits
+
+The guard is the backpack's tab only. The inventory tags overlay reads the
+backpack through the same bounds helper and may draw over another tab in the same
+way; that was not changed here (not reported, and not checked live).
+
+## Step 399 - the Quest Helper
+
+The owner asked for the RuneLite Quest Helper, built for this server's quest
+list. The source was read at `/tmp/questhelper` (Zoinkwiz/quest-helper,
+BSD-2-Clause, 718 files, 189 quests), reviewed and written down in
+`docs/QUEST_HELPER_PLAN.md` with its feature list and the parts this build can
+and cannot do. No code or step text was copied from it.
+
+### What was built
+
+* `QuestGuides.java`: a strict loader and model for one text file per quest
+  (`shell/src/main/resources/net/runelite/client/plugins/questlist/guides/`,
+  listed by `index.txt`), plus the saved-progress string (`Quest=step;...`) and
+  the item line.
+* 21 guide files, 140 steps, one for every quest this server tracks. Three
+  subagents read each quest's own class under `2009scape-master/Server` (journal
+  text, dialogue, item checks, NPC spawn tiles) and wrote them; the files were
+  then parsed by the loader, which rejects a wrong title, an unknown key, a bad
+  tile or a guide with fewer than 3 steps.
+* The panel grew a guide block above the list: the quest, its requirements, the
+  current step, the step's items as have or missing from the backpack, a preview
+  of the next step, and Back / Done / Mark step / Hide links. A row click opens
+  the guide; opening a quest's journal selects it too. Done and Back write the
+  step to `QuestListConfig.progress`, so it survives a restart. A quest whose
+  varp says complete is shown as complete whatever the saved step says.
+* The plugin is renamed **Quest Helper** (the config group stays `questlist`,
+  so old settings and the Escape-clear checks keep working).
+
+### Tested
+
+* `--quest-helper-test` (new, in `tools/selfcheck.sh`): every guide parses with
+  no problems, there are 21 guides for 21 tracked quests, every step has text,
+  the progress string round-trips and clamps at the last step, the item line
+  reads "Egg (have), Bucket of milk (missing)", and the panel shows a guide for
+  Witch's House and hides it again.
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* The test printed `quest-helper-test guides=21 steps=140`.
+
+### Not done, and why
+
+* World arrow, line and tile highlight: the shell has no 3D-to-2D projection to
+  place them. The Mark step link puts the step's tile on the minimap instead.
+* Auto-advance from varps: the server stores 0, 1 or complete for most of the
+  21 quests; the stage numbers do not name the step. Manual Done/Back until a
+  per-quest stage map is written.
+* Bank checks and inventory highlights; the other 128 quests (no progress varp
+  in this build) have no guide.
+* The panel was rendered offscreen with a guide selected
+  (`docs/screenshots/quest_helper_step399.png`): the title, the requirements, "Step
+  2 of 8", the step text, "Door key (missing)" in red, the next-step preview and
+  the Back / Done / Mark step / Hide guide links all draw. The header hint line
+  above the guide is clipped at the panel's width in that render; it is a header
+  layout question, not the guide's, and was not chased.
+* The live sidebar was not opened in this step, so clicking the links, the mark on
+  the minimap and the look inside the client window are unverified and need a user
+  check.
+
+Next: open the panel in game and look at one guide, then add the world marker.
+
+## Step 400 - the world marker for the marked quest or step
+
+The owner asked for a tile highlight in the scene at the step's `at:` tile, next
+to the existing minimap dot, worked out from the shell's camera and scene data
+and kept optional.
+
+### What was built
+
+* `QuestListPlugin` now paints in the scene as well as on the minimap
+  (`OverlayPainter`, registered beside the minimap painter). Its `paint` reads
+  the same place the dot uses - the quest start, or the `at:` tile of the step
+  the panel marked - and calls `OverlayGraphics.drawTile` on it: a 2 px red
+  outline with a see-through red fill.
+* The projection was already there: `OverlayGraphics.project`/
+  `projectTileQuad` use the client's own `LiteProjection`, which is what its
+  overhead text and hint arrows use, so the tile follows the ground at any
+  camera angle, height and window size. Step 399's note that the shell has no
+  3D-to-2D projection was wrong; `TileIndicators` and `Ground Markers` already
+  draw tiles with it.
+* The same culls as the dot: another plane, outside the loaded scene (104 x
+  104) or off the game view draws nothing.
+* New option `worldMarker` (**Highlight the marked tile in the game view**, on by
+  default) in the `questlist` group. Off leaves the minimap dot only.
+* The panel's hint line now reads "mark that quest on the ground and the
+  minimap", and `--quest-mark-test` checks the new wording.
+* `--quest-helper-test` also checks that the option is on for a fresh profile
+  and that every step `at:` tile is a real map tile and plane.
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* `--quest-helper-test` printed `quest-helper-test guides=21 steps=140 marked=65`:
+  65 of the 140 steps carry a place, and all of them are valid tiles.
+* Live, headless SD (Xvfb, local server, throwaway data dir): logged in, `::to
+  lumbridge`, opened the Quest Helper panel, clicked The Restless Ghost's row.
+  The header read "Marked: The Restless Ghost - 7 tiles north"; `::tele 3244 3198
+  0` put the player south of the church, and the game view drew a red tile
+  outline with a red fill 7 tiles north, on the grass by the church wall -
+  `docs/screenshots/quest_world_marker_step400.png`. No overlay exception was
+  logged. The minimap dot stayed.
+
+### Not done, and why
+
+* Turning the option off in a live session was not checked; the option is read
+  the same way every other plugin option is, and the self test checks its
+  default.
+* The world arrow and the line to the tile are still missing.
+* Rotating the camera in the harness was slow and erratic (middle-drag rotates,
+  the compass click did nothing), so the marker was brought into view by
+  teleporting, not by turning.
+
+## Step 401 - the guide follows the server's own stage values
+
+The owner asked for the guide to advance itself from the server's quest stage
+values where a quest has real stage numbers, with Done/Back as the fallback,
+and for the mapping to be read from the server's quest classes.
+
+### What the server actually sends (read from the source)
+
+`Quest.getConfig` (`core/game/node/entity/player/link/quest/Quest.java`) writes
+only three values to the client for any stage: cold, the one in-progress value,
+and complete. So a quest's own varp cannot name a step, and `setStage` numbers
+like 10/20/30 never reach the client. A few quests also write a finer value to a
+varp the client can read, and those are the only ones that can advance the guide:
+
+| Quest | Watched config | Values the server writes |
+|---|---|---|
+| Demon Slayer | varp 222 (its own) | 2660610, 4757762, 5653570, 14194946 |
+| The Restless Ghost | varp 728 | 5 when the altar gives up the skull |
+| The Tourist Trap | varp 907 | 16, 2064, 6160 |
+
+### What was built
+
+* The guide format grew two optional keys: `watch: varp N` (or `watch: varbit N`)
+naming the config to follow, and `stage: N` on a step, an exact value of that
+config that means "this is the step to do". Without `watch:` the guide follows
+the quest's own progress config from `QuestData`. The parser rejects a duplicate
+stage value, a watch line with no stage, a bad id or a stage before its step.
+* `QuestListPanel` reads the watched value, maps it with
+  `QuestGuides.Guide.stepForStage` and saves the mapped step to the same
+  `progress` config Done uses, so the step text, items, Mark step and the world
+  marker all follow it. It only ever moves the guide **forward** (a jailing or a
+  repeated value must not undo progress) and waits after a Done or Back until
+  the watched value changes, so the links stay in charge between stages.
+* A guide on a step the game chose shows "Your quest stage set this step."
+  under the step count.
+* `QuestData.statusOf` (and `tools/gen_quests.py`, which writes it) now treats
+  any value above the cold value as in progress. Before, a bit mask such as
+  Demon Slayer's 5653570 came out "State unknown" because it is larger than the
+  complete value 3.
+* Guide data: three subagents read the server's quest classes, dialogues and
+  plugins, and added lines only where a value is really written to the client:
+  Demon Slayer (5 values), The Restless Ghost (`watch: varp 728`, stage 5) and
+  The Tourist Trap (`watch: varp 907`, stages 16, 2064, 6160). The other 18
+  guides stayed manual; their quests write nothing finer than cold/started/
+  complete (checked per quest, and A Soul's Bane's quest class is commented out
+  in this build).
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* `--quest-helper-test` printed
+  `quest-helper-test guides=21 steps=140 marked=65 staged=3 auto=varp907`: every
+  stage value names its own step, an unlisted value names none, and with varp 907
+  set to 6160 the panel moved The Tourist Trap from step 1 to step 8; setting
+  the varp to 16 afterwards left it on step 8.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all 33 checks pass,
+  including the new `auto=varp907` line above.
+
+### Not done, and why
+
+* No live varp change: the headless character has every quest complete, and
+  `::setconfig 197 1` / `::setvarp 197 0 1` in the chat line changed nothing the
+  panel could see (no reply in the chat either), so the live path is unverified
+  and the proof above is the injected-varp test. A real quest run is the next
+  check.
+* The 3 mapped quests are mapped only where the server writes a value; a step
+  between two values still needs Done.
+
+Next: play one of the three staged quests and watch the guide move, and hold
+Back once to confirm it stays.
+
+## Step 402 - the panel checked in the live game
+
+The owner asked for the Quest Helper panel to be opened in the live game
+(headless) and checked: the clipped header line, the Back, Done, Mark step and
+Hide guide links, and the minimap mark after Mark step.
+
+### What was checked, and what it showed
+
+Live, headless SD (Xvfb, local server, throwaway data dir), character walkdk2 at
+the Lumbridge church:
+
+* **Header line**: not clipped. The four paragraphs wrap inside the 225 px panel
+  and end short of its right edge ("0 of 21 done, 0 quest points" / "128 more
+  quests have no progress in this server build" / the hint / "Marked: ...").
+  Nothing to fix; the clipped hint in step 399's offscreen render does not happen
+  in the live panel.
+* **Done**: clicked on step 1 of A Soul's Bane, the block moved to "Step 2 of 8"
+  and `progress` in `9lite-config.json` went from `A Soul's Bane=0` to `=1`.
+* **Back**: clicked on step 2, the block went back to the links row of step 1 and
+  the saved value went to `=0`.
+* **Mark step**: set the marker from a row click's off state back to on, the
+  header read "Marked: The Restless Ghost - 16 tiles north", and a black bordered
+  red square appeared on the minimap 16 tiles north of the player's white square
+  (`docs/screenshots/quest_panel_minimap_step402.png`).
+* **Hide guide**: the block closed, the list moved up under the header and the
+  "Marked:" line stayed.
+* The full panel with the guide, the four links and the marked header is
+  `docs/screenshots/quest_panel_links_step402.png`.
+
+### What looked wrong, and the fix
+
+* **The links were hard to hit.** A click two pixels below "Back" (on the text
+  baseline plus two) hit the quest row under the links and toggled its marker
+  instead of stepping. `addGuideLink` now gives every link 3 px of top and
+  bottom padding, and the guide block's bottom border grew from 6 to 10 px, so
+  the row starts further from the links. The same click position then hit Back
+  and changed the saved step, checked in the config file.
+* **Labels were not explicitly left aligned.** A vertical `BoxLayout` centres a
+  child narrower than the block, so a short quest name and its longer state line
+  could start at different x. Every label added to the rows, the guide block and
+  the journal block now sets `alignmentX(LEFT_ALIGNMENT)`. A 4x crop of a row
+  shows the name, the state and the Map line starting on the same pixel.
+
+### Also found
+
+Step 401 recorded that `::setconfig` and `::setvarp` did not change anything in
+the headless run. That did not reproduce: on walkdk2, `::setvarp 107 0 4` set The
+Restless Ghost's varp, the panel's header changed from "20 of 21 done" to "19 of
+21 done, 47 quest points", and its row changed from Complete to In progress. The
+step 401 attempt was most likely a dropped chat line; the live varp path works.
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* The panel checks above, in the live client, with the config file read after
+  each link click.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass after the
+  changes.
+
+### Not done
+
+The guide text, the step item check and the auto-advance were not re-checked in
+this run; they were covered in steps 399 and 401.
+
+## Step 403 - dialogue keys: Space continues, 1 to 5 choose an option
+
+The owner asked for the Menu Entry Swapper to let a player press Space to
+continue a chat (a quest's, for example) and 1, 2, 3, 4 or 5 to pick the first
+to fifth option of a dialogue with different options.
+
+### What was built
+
+* `rt4.DialogueKeys` (new, client module): finds the dialogue's own buttons and
+  clicks them the way a mouse does. The 2009 scripts know nothing about keys
+  here, so the class looks up the interface the server opens, finds the
+  resume-pause button (the "Click here to continue" of a message, or the option
+  button itself) and sends what `MiniMenu.doAction` sends for the click: protocol
+  132 with the component, the please-wait marker and the redraw. The interface
+  ids are 2009scape's own, from `DialogueInterpreter`: 241 to 244 for a one to
+  four line NPC dialogue (245 to 248 with the continue hidden), 64 to 67 for the
+  player's own lines, 209 to 212 for a plain message and 228, 230, 232 or 234 for
+  two to five options, where the title is child 1 and option `n` is child
+  `n + 2`.
+* `MenuEntrySwapperConfig`: two options, both on out of the box - **Space
+  continues** and **Number keys choose options**.
+* `MenuEntrySwapperPlugin` implements `KeyListener` and owns both keys, which is
+  what the owner asked for: they are menu clicks a keyboard can make. A key is
+  swallowed only when it pressed a button, so Space and the digits keep their
+  normal meaning everywhere else. Ctrl, Alt and Meta are left alone, and the
+  keys do nothing while the chat line has the keyboard, while a menu is open or
+  while the last click still waits for the server.
+
+### Found on the way
+
+* A dialogue click was also possible on the login screen: interface 228 is the
+  login's own two-button interface, so typing a password with digits in it sent
+  option clicks for them (measured: "option 2 on 228 child 3" before the world
+  was entered). `PlayerList.self` is made by the client before login finishes,
+  so the check is now `client.gameState == 30`, the world itself. After that,
+  typing `walkdk2` and `test123` at the login screen produced no dialogue lines
+  at all.
+* `-D9lite.debugDialogue=true` prints which interface and child a key found.
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* Live, headless SD, local server, character walkdk2 at Lumbridge, talking to a
+  Man: Space moved "Hello, how's it going?" on to "Very well thank you." (one
+  press, one click, no double advance), with "Dialogue: continue on 64 child 5"
+  in the log (`docs/screenshots/dialogue_keys_space_step403.png`).
+* Interface 228 opened with `::inter 228` (the server's own two-option dialogue
+  interface, drawn in the chatbox with "option1" and "option2"): pressing 2
+  logged "Dialogue: option 2 on 228 child 3" and sent "Click: component
+  14942211 slot -1 -> proto 132", and a mouse click on the same line sent the
+  identical packet. The key therefore presses exactly the button the mouse
+  presses (`docs/screenshots/dialogue_keys_options_step403.png`).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass.
+
+### Not verified
+
+* No server-backed options dialogue was reached in this run: the Lumbridge
+  shopkeeper (NPC 520 at 3217,3241) was too far to walk to headless before the
+  test ran out, so a number key has been shown to send the mouse's exact packet,
+  but the server's answer to it (a shop opening, for example) was not seen.
+* Esc, the numpad digits and the "Space continues" box being switched off are
+  wired but only the keyboard digits and bare Space were exercised.
+
+### Next
+
+* Reach the Lumbridge shopkeeper and pick option 1 to see the shop open, which
+  closes the server-side half of the number keys.
+
+## Step 404 - the Account plugin: the login is remembered and sent
+
+The owner asked whether a plugin remembers the account name and password and
+asked for one to be built if not. There was none: 9Lite had no login storage at
+all, and RuneLite has no such plugin because it signs in through the Jagex
+client.
+
+### What was built
+
+* `AccountPlugin` and `AccountConfig` in the shell, group `account`: **Remember
+  account** (on out of the box), **Username** and **Password** (secret, so the
+  settings panel hides it).
+* Saving: `LoginManager.startLogin` reports the pair through
+  `LiteHooks.loginAttempted`, and the plugin writes it to `9lite-config.json`
+  when it differs from what is stored, so the file is not rewritten on every
+  login.
+* Sending: `rt4.AutoLogin` runs on the login screens and calls `startLogin` with
+  the saved pair. It is the same call the screen's own Log In button makes
+  through the cache's `directlogin` opcode, with the same guards, once per visit.
+  A failed login is not retried (the screen keeps its error and the player can
+  correct the password); leaving the world arms it again, so a logout logs in
+  next time.
+* The two boxes cannot be filled in: the login screen is interface 744 and its
+  scripts own the typed text. Typing `walkdk2` was measured with the debug dump
+  of the screen's components: the only key-hooked component is 744:134 and its
+  text stayed empty, so the text lives in the script's own state. Sending the
+  login is the closest the client can get, and it is what the owner asked for -
+  the account is ready with one click.
+* `-D9lite.debugLogin=true` now dumps the login screens' components (ids, text,
+  hidden, key hook) and any top-level interface they open, which is how the ids
+  above were found.
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0.
+* Live, headless SD, local server: typed `walkdk2` and `test123` by hand and
+  clicked Log In; `9lite-config.json` then held
+  `"account": {"username": "walkdk2", "password": "test123"}`
+  (`docs/screenshots/account_login_step404.png`).
+* After a restart: one click on **Log In** on the main menu, and the client went
+  to the "WELCOME TO 2009SCAPE" screen with "You last logged in earlier today"
+  and into the world without a single typed character
+  (`docs/screenshots/account_autologin_step404.png`).
+* With `remember` set to false in the same file and a restart: the login screen
+  stayed empty and waited for the player
+  (`docs/screenshots/account_remember_off_step404.png`).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass.
+
+### Not verified
+
+* The settings panel's own drawing of the two fields and the tick box: the panel
+  was not opened in this run.
+* Auto-login after a logout: the code arms it on the way out of the world
+  (`lastState == 30`), which a restart does not exercise.
+* A wrong stored password: the code is written not to retry, which was reasoned
+  from the guards but not tried.
+
+### Security
+
+The password is kept as plain text in `9lite-config.json` in the client's folder.
+Anyone who can read that file can read the password, and the setting's own
+description says so. There is no encryption, because a key kept beside the file
+would not protect it.
+
+## Step 405 - the Account plugin's checks, and the two fixes they found
+
+The three items step 404 left unverified were each taken on with the headless
+client and the local test world.
+
+### What was checked, and how
+
+* **The settings panel.** Plugins, then the Account row, shows **Remember
+  account** ticked, **Username** `walkdk2` and **Password** as dots. The password
+  was changed from `test123` to `newpass` and back through the panel, and
+  `9lite-config.json` followed both times
+  (`screenshots/account_settings_step405.png`).
+* **A login the server refuses.** The client was pointed at
+  `test.2009scape.org`, which answered "Invalid username or password". The screen
+  stayed up with that line, and the debug line printed **once** in 35 s
+  (`screenshots/account_invalid_step405.png`).
+* **A logout.** In the world: Log Out, then one click on **Log In** on the main
+  menu, and the welcome screen came back with no typing
+  (`screenshots/account_relogin_step405.png`).
+
+### Two bugs the checks found, and the fixes
+
+1. **A refused login was retried, about once a second.** The first version armed
+   itself again whenever the login screen was not detected for a frame, and the
+   refused login's own error state hides its two labels. Measured against the
+   public test server: **73 logins in about 40 s**, each with `openSocket` and a
+   new `AutoLogin: sending`. Now only two things arm an attempt: the shell
+   reporting game state 30 (the player was in the world, so a logout happened),
+   and no attempt inside the last 10 s. Measured after the fix: 1 attempt in 35 s
+   against the refusing server, and 2 attempts over a logout and a re-login.
+   `AutoLogin.gameStateChanged` is wired in `Rt4EventBridge`, because the login
+   screen's own tick never runs while the player is in the world, so the logout
+   was invisible to the old code.
+2. **The password was shown in clear in the settings panel.** `ConfigItem.secret`
+   existed and nothing read it. `LiteConfigPanel` now draws a secret string item
+   as a `JPasswordField`, full width, and saves it the same way as the text area;
+   the save-on-typing wiring the two share moved into one helper,
+   `saveAsTyped`.
+
+Also learned: the config store keeps every value as a string, so a hand-written
+JSON `true` comes back as `"true"` after the panel saves; `ConfigManager.convert`
+reads both spellings, and anything else falls back to the item's default.
+
+### Tested
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew :shell:stageAppImageRuntime`: build 0, after
+  each of the two code changes.
+* The three runs above, headless SD, local server, `-D9lite.debugLogin=true` to
+  count the attempts.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass, and the
+  AppImage is rebuilt.
+
+### Not verified
+
+* The refused login was measured against the public test server, not the local
+  one: `use_auth = false` in the local world accepts any password, so a refused
+  login cannot be made there without changing the server configuration.
+
+### Next
+
+* The plugin defaults decision (`DEFAULTS_DECISION.md`) and the Quest Helper's
+  world arrow, both still open.
+
+## Step 406 - the Loot Tracker records drops, not only pickups
+
+The owner asked for dropped items to be tracked as well as picked-up ones, with
+pictures of the items and how many dropped.
+
+### What was built
+
+* A new **Record drops** setting in the `loottracker` group, on by default.
+* A ground stack that appears near the player is a candidate. The client reports
+  every ground stack it draws (`rt4.LiteHooks.itemSpawned` from
+  `SceneGraph.setObjStack`), and the bridge posts it as `ItemSpawned`.
+* A candidate waits two ticks, because the server sends a kill's drops before the
+  NPC is removed, so the kill that explains them is not known when they arrive.
+  Then the first match wins:
+  * the backpack went down by that item in the last 4 ticks - the player dropped
+    it, and it is recorded under **Dropped**;
+  * a kill is still open (the existing 25-tick window) - the drop is credited to
+    that NPC, so a Man's bones appear as `Man` before anyone picks them up;
+  * neither - another player's drop or the scene filling in at login, and it is
+    forgotten.
+* A recorded kill drop leaves a credit that the matching backpack gain spends,
+  so taking it afterwards is not recorded a second time.
+* A ledger of the ground stack on each tile and item means a re-sent stack counts
+  only as its increase.
+* Pictures and counts were already in the panel: one box per source, the item's
+  own sprite with the game's amount drawn into it. The new part is that a kill's
+  box fills with its drops as they fall, and the player's own drops get a
+  `Dropped` box.
+
+### Tested
+
+* Build 0.
+* Live, headless SD, local server, `-D9lite.debugLoot=true`: one Logs dropped by
+  hand gave `drop 1511 x1 by the player` and the record
+  `Dropped: 1 x Logs (2 gp)`.
+* A Chicken spawned with `::npc 41` and killed gave `kill Chicken #3072`, then
+  three records before any pickup: `Chicken: 1 x Bones (1 gp)`,
+  `Chicken: 1 x Raw chicken (5 gp)` and `Chicken: 5 x Feather (20 gp)`.
+* The panel PNG shows `Total count: 4`, `Total GE value: 28`, a `Chicken x 3`
+  box with the feather, raw chicken and bone sprites (the 5 written on the
+  feathers) and a `Dropped` box with the logs sprite
+  (`screenshots/loot_drops_panel_step406.png`); the kill itself and the
+  backpack (`screenshots/loot_chicken_drops_step406.png`).
+* The four records survived a restart: `Loot Tracker: restored 4 records worth
+  28 gp`.
+* Other ground spawns in the scene (11 to 15 tiles away, other players' drops)
+  were seen by the debug line and correctly not recorded.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass, and the
+  AppImage is rebuilt.
+
+### Not verified
+
+* The no-double-count credit: a recorded drop was not actually picked up in this
+  run (the headless clicks could not take a ground item that sat under the
+  player), so that path is written and reasoned from the debug lines, not
+  measured.
+* A drop that lands more than 15 tiles away is not recorded (the kill range), and
+  a drop counted for one kill while another kill is open is not separated: both
+  are limits of the inference, not tested.
+
+### Next
+
+* Pick up a just-dropped item once in a live session and confirm no second
+  record appears.
+
+## Step 407 - the Farming button gets RuneLite's watch
+
+The owner asked for the farming plugin's side tab to stop showing the drawn plug
+and show what RuneLite uses.
+
+### What was done
+
+* The Farming descriptor had no `icon`, so `LitePluginManager.getIcon` fell back to
+  `LiteIcons.drawn`, which draws a plug for a plugin with no icon of its own.
+* RuneLite keeps farming inside its Time Tracking panel, and the sidebar button
+  for that panel is `watch.png`, loaded by `TimeTrackingPlugin` with
+  `ImageUtil.loadImageResource(getClass(), "watch.png")`. Its farming tabs take
+  their tab icons from game item images (an unidentified ranarr for herbs, a
+  cabbage for allotments), so no item sprite is copied into this tree.
+* `timetracking/watch.png` (16x16 RGBA, md5 `56b19866caf0a2fefdb8eb2cd9bff687`)
+  is copied byte-for-byte to
+  `shell/src/main/resources/net/runelite/client/plugins/farming/watch.png`, and
+  the descriptor names it:
+  `icon = "/net/runelite/client/plugins/farming/watch.png"`.
+* Recorded in `docs/THIRD_PARTY.md`, whose sidebar icon section now lists five
+  files, and `docs/PLUGINS.md`'s icon note no longer says Farming gets the plug.
+
+### Tested
+
+* Build 0, and `shell.jar` carries `net/runelite/client/plugins/farming/watch.png`.
+* Headless client, SD: the sidebar button that opens the Farming panel now draws
+  the small clock, and hovering it reads "Farming"
+  (`screenshots/farming_icon_step407.png`); before the change it was the drawn
+  plug.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks pass, and the
+  AppImage is rebuilt.
+
+### Not verified
+
+* The button on the real display, and at a display scale other than 1x: the icon
+  is 16x16 and RuneLite ships no larger version of it, so 2x scaling will smooth
+  it.
+

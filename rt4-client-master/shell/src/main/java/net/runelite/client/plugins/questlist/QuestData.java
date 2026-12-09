@@ -217,10 +217,10 @@ public final class QuestData
 			{
 				return Status.NOT_STARTED;
 			}
-			// Everything else is a stage between the two, as the server's
-			// own stage numbers are: 1 to 99 while the quest is under way.
-			return raw == inProgress || (raw > notStarted && raw < complete && raw > 0)
-				? Status.IN_PROGRESS : Status.UNKNOWN;
+			// Everything else is under way. Some quests write a bit mask to
+			// their varp, which can be larger than the complete value, so only
+			// the two exact values decide the ends.
+			return raw > notStarted ? Status.IN_PROGRESS : Status.UNKNOWN;
 		}
 	}
 

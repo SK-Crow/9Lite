@@ -1,0 +1,20 @@
+# Ernest the Chicken
+start: 3110,3330,0
+requirements: none
+
+step: Talk to Veronica outside Draynor Manor.
+at: 3110,3330,0
+---
+step: Talk to Dr Oddenstein inside the manor.
+---
+step: Find the oil can in the fountain room on the ground floor.
+items: Oil can
+---
+step: Find the pressure gauge in the piranha room upstairs. Use fish food to distract the piranhas.
+items: Fish food, Pressure gauge
+---
+step: Find the rubber tube in the room with the killerwatt upstairs.
+items: Rubber tube
+---
+step: Give the oil can, pressure gauge and rubber tube to Dr Oddenstein.
+items: Oil can, Pressure gauge, Rubber tube

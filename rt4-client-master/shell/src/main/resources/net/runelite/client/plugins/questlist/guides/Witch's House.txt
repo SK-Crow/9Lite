@@ -1,0 +1,28 @@
+# Witch's House
+start: 2929,3456,0
+requirements: Be able to defeat a level 53 enemy.
+
+step: Talk to the boy outside the garden north of Taverley. He kicked his ball into the witch's garden.
+at: 2929,3456,0
+---
+step: Look under the flower pot by the front door for the door key, then unlock the door and go in.
+items: Door key
+---
+step: Search the boxes in the house for a pair of leather gloves.
+items: Leather gloves
+---
+step: Read the witch's diary to learn where the shed key is hidden.
+items: Diary
+---
+step: Put on the gloves, open the gate into the back garden, and check the fountain for the key.
+items: Leather gloves, Key
+---
+step: Use cheese on the mouse hole, attach the magnet to the mouse, then open the back door.
+items: Cheese, Magnet
+---
+step: Go down into the cellar and defeat the experiment.
+at: 2936,3463,0
+---
+step: Take the ball and return it to the boy.
+items: Ball
+at: 2929,3456,0

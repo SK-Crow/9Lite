@@ -1,0 +1,20 @@
+# Gertrude's Cat
+start: 3151,3410,0
+requirements: none
+
+step: Talk to Gertrude west of Varrock. Her cat Fluffs is missing.
+at: 3151,3410,0
+---
+step: Talk to her sons Shilop and Wilough in Varrock market square. They say where they play.
+at: 3221,3434,0
+---
+step: Go to the lumber yard south-east of Varrock and find Fluffs.
+---
+step: Use a bucket of milk on Fluffs.
+items: Bucket of milk
+---
+step: Use a seasoned sardine on Fluffs. She runs home to Gertrude.
+items: Doogle sardine
+---
+step: Return to Gertrude to finish the quest and collect your kitten.
+at: 3151,3410,0

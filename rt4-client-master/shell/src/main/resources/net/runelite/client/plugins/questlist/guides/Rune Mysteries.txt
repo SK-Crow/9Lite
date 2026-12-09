@@ -1,0 +1,21 @@
+# Rune Mysteries
+start: 3212,3220,1
+requirements: none
+
+step: Talk to Duke Horacio upstairs in Lumbridge Castle. He gives you an air talisman found by one of his people.
+at: 3212,3220,1
+---
+step: Take the talisman to Sedridor, the head wizard in the basement of the Wizards' Tower south-west of Lumbridge. Agree to help his research.
+at: 3105,9569,0
+items: Air talisman
+---
+step: Take the research package from Sedridor to Aubury in the rune shop in Varrock.
+at: 3253,3403,0
+items: Research package
+---
+step: Talk to Aubury again to collect his research notes.
+at: 3253,3403,0
+---
+step: Return the notes to Sedridor in the Wizards' Tower basement to finish the quest.
+at: 3105,9569,0
+items: Research notes

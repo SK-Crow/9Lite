@@ -27,7 +27,13 @@ import net.runelite.client.plugins.PluginDescriptor;
 	name = "Farming",
 	description = "Show the crops in your farming patches and when they grow",
 	tags = {"farming", "patches", "crops", "timers"},
-	configName = FarmingConfig.GROUP
+	configName = FarmingConfig.GROUP,
+	// RuneLite keeps farming in its Time Tracking panel, and the button for that
+	// panel is this watch. Copied byte-for-byte from
+	// runelite-master/.../timetracking/watch.png (BSD-2-Clause, recorded in
+	// docs/THIRD_PARTY.md), so the sidebar button is RuneLite's artwork instead
+	// of the drawn plug.
+	icon = "/net/runelite/client/plugins/farming/watch.png"
 )
 public final class FarmingPlugin extends Plugin {
 	private final FarmingPanel panel;

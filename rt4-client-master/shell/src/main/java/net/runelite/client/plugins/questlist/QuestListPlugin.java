@@ -21,20 +21,27 @@ import net.runelite.client.plugins.overlay.MinimapPainter;
 import net.runelite.client.plugins.overlay.MinimapProjection;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayLayer;
+import net.runelite.client.plugins.overlay.OverlayPainter;
 import rt4.Camera;
 import rt4.Player;
 import rt4.PlayerList;
 
 @PluginDescriptor(
-	name = "Quest List",
-	description = "Lists the quests this server tracks and how far along each is",
-	tags = {"quest", "journal", "progress", "points"},
+	name = "Quest Helper",
+	description = "Lists the quests this server tracks, how far along each is, and the steps of the quest you pick",
+	tags = {"quest", "guide", "helper", "steps", "journal", "progress", "points"},
 	configName = QuestListConfig.GROUP
 )
-public final class QuestListPlugin extends Plugin implements MinimapPainter
+public final class QuestListPlugin extends Plugin implements MinimapPainter, OverlayPainter
 {
-	/** The marker's colour on the minimap; RuneLite marks a destination in red. */
+	/** The marker's colour on the minimap and around the marked tile; RuneLite marks a destination in red. */
 	private static final Color MARKER_COLOR = new Color(0xFF3030);
+
+	/** The see-through fill inside the marked tile's outline, so the ground shows through. */
+	private static final Color MARKER_FILL = new Color(0xFF3030 | 0x40000000, true);
+
+	/** The marked tile's outline width, in canvas pixels. */
+	private static final double MARKER_BORDER = 2.0;
 
 	private final ConfigManager configManager;
 	private final QuestListPanel panel;
@@ -52,12 +59,13 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter
 	{
 		panel.refresh();
 		overlayLayer.addMinimapPainter(this);
+		overlayLayer.addPainter(this);
 	}
 
 	/**
-	 * Marks the selected quest's starting tile on the minimap. Only the tile the
-	 * minimap can show is drawn - same plane, inside the loaded scene, inside the
-	 * circle - and the panel's line carries the distance when it cannot be.
+	 * Marks the selected place on the minimap. Only the tile the minimap can show
+	 * is drawn - same plane, inside the loaded scene, inside the circle - and the
+	 * panel's line carries the distance when it cannot be.
 	 */
 	@Override
 	public void paintMinimap(OverlayGraphics graphics)
@@ -82,12 +90,42 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter
 		graphics.fillRect(dot[0] - 3, dot[1] - 3, 7, 7, MARKER_COLOR);
 	}
 
+	/**
+	 * Draws the marked place as a highlighted tile in the game view, the world
+	 * half of the minimap dot. The overlay layer hands over the client's own
+	 * scene projection, so the tile sits on the ground at any camera angle,
+	 * height or window size. A place on another plane, outside the loaded scene
+	 * or off the game view draws nothing. The option turns this off and leaves
+	 * only the dot; the minimap is drawn whether it is on or off.
+	 */
+	@Override
+	public void paint(OverlayGraphics graphics)
+	{
+		if (!configManager.getConfig(QuestListConfig.class).worldMarker())
+		{
+			return;
+		}
+		final QuestPlaces.Place place = QuestPlaces.selected();
+		if (place == null || PlayerList.self == null || place.plane != Player.plane)
+		{
+			return;
+		}
+		final int sceneX = place.x - Camera.originX;
+		final int sceneY = place.y - Camera.originY;
+		if (sceneX < 0 || sceneY < 0 || sceneX > 103 || sceneY > 103)
+		{
+			return;
+		}
+		graphics.drawTile(sceneX, sceneY, MARKER_COLOR, MARKER_BORDER, MARKER_FILL);
+	}
+
 	/** Nothing to undo: the panel's own timer stops with the process. Public because the
 	 *  plugin manager in another package wires this method up. */
 	@Override
 	public void shutDown()
 	{
 		overlayLayer.removeMinimapPainter(this);
+		overlayLayer.removePainter(this);
 	}
 
 	/** The sidebar panel this plugin puts the quests in. */

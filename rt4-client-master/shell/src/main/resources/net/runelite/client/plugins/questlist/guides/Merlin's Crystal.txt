@@ -1,0 +1,27 @@
+# Merlin's Crystal
+start: 2761,3512,0
+requirements: Be able to defeat a level 37 enemy.
+
+step: Talk to King Arthur in Camelot Castle about Merlin.
+at: 2761,3512,0
+---
+step: Ask Sir Gawain and Sir Lancelot for advice, then talk to Arhein in Catherby and hide in his candle crate.
+at: 2801,3442,0
+---
+step: Defeat Sir Mordred in Keep Le Faye. Morgan Le Faye then tells you how to free Merlin.
+---
+step: Ask the Lady of the Lake for Excalibur, then meet her upstairs in the Port Sarim jewellery shop.
+at: 3013,3245,1
+---
+step: Clear the beehives with insect repellent, fill a bucket with wax, and trade it to the Catherby candle maker for a black candle.
+items: Insect repellent, Bucket, Bucket of wax
+---
+step: Read the incantation at the Chaos altar and get some bat bones.
+items: Bat bones
+---
+step: Drop the bat bones on the magic symbol north-east of Camelot while holding a lit black candle, and defeat Thrantax.
+items: Bat bones, Black candle, Tinderbox
+---
+step: Use Excalibur on the crystal to free Merlin, then talk to King Arthur.
+items: Excalibur
+at: 2767,3493,2

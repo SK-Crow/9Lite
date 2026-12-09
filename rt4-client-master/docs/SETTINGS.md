@@ -12,6 +12,14 @@ Settings live in the config file the client keeps next to `config.json`
 (`9lite-config.json`, group by group). Deleting a group resets it to the
 defaults printed here.
 
+## Account (`account`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Remember account | `remember` | true |
+| Username | `username` | "" |
+| Password | `password` | "" |
+
 ## Agility (`agility`)
 
 | Setting | Key | Default |
@@ -253,6 +261,9 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show value | `showValue` | true |
 | Show high alch | `showHighAlchemy` | true |
 | Show GE price | `showPrice` | true |
+| Show equipment stats | `showEquipmentStats` | true |
+| Always show base stats | `alwaysShowBaseStats` | false |
+| Show weight | `showWeight` | true |
 
 ## Key Remapping (`keyremapping`)
 
@@ -293,6 +304,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 |---|---|---|
 | Ignored items | `ignoredItems` | "" |
 | Log loot to console | `logToConsole` | true |
+| Record drops | `recordDrops` | true |
 
 ## Menu Entry Swapper (`menuentryswapper`)
 
@@ -303,6 +315,8 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Make All | `makeAll` | true |
 | Withdraw All | `withdrawAll` | true |
 | Light logs | `lightLogs` | true |
+| Space continues | `spaceContinues` | true |
+| Number keys choose options | `numberKeys` | true |
 
 ## Metronome (`metronome`)
 
@@ -371,6 +385,8 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Quest marker | `markMode` | QuestMarkMode.ON_OPEN |
 | Quest filter | `filter` | "" |
 | Sort quests by | `sort` | QuestSort.NAME |
+| Guide progress | `progress` | "" |
+| Highlight the marked tile in the game view | `worldMarker` | true |
 
 ## Regeneration Meter (`regenmeter`)
 
@@ -419,6 +435,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Overlay color | `overlayBackgroundColor` | ComponentConstants.STANDARD_BACKGROUND_COLOR |
 | Sidebar toggle key | `sidebarToggleKey` | new Keybind(KeyEvent.VK_F11, InputEvent.CTRL_DOWN_MASK) |
 | Plugin panel toggle key | `panelToggleKey` | new Keybind(KeyEvent.VK_F12, InputEvent.CTRL_DOWN_MASK) |
+| Fullscreen toggle key | `fullscreenKey` | new Keybind(KeyEvent.VK_F11, 0) |
 | Block extra mouse buttons | `blockExtraMouseButtons` | true |
 | Use actively traded price | `useWikiItemPrices` | true (hidden: not implemented) |
 | Drag hotkey | `dragHotkey` | Alt (hidden: not implemented) |
@@ -491,4 +508,4 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_258 settings in 42 groups._
+_270 settings in 43 groups._
