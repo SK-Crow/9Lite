@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 537 |
-| mentioned by a step | 260 |
+| screenshots on disk | 540 |
+| mentioned by a step | 263 |
 | not mentioned anywhere | 277 |
 
 ## Screenshots for step 11
@@ -705,6 +705,15 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 407
 
 * `farming_icon_step407.png`
+
+## Screenshots for step 409
+
+* `xp_drops_step409.png`
+
+## Screenshots for step 411
+
+* `xp_drops_hd_step411.png`
+* `xp_drops_resizable_sd_step411.png`
 
 ## Referenced outside a numbered step
 

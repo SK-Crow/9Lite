@@ -345,3 +345,54 @@ and the HD preview branch was not touched, so the owner still has to look at it 
 
 **Owner's answer (2026-12-08): deferred.** The remaining five defaults stay as they are; the item is struck from the
 working list until the owner decides what should start on. Nothing changed in the code.
+
+## Using one item on another does not work from a left click
+
+**Found in step 412 while trying to open a fletching menu headless.** With a knife
+in the inventory and the menu entry swapper's **Left-click options** set to `Use`,
+a left click on the knife runs "Use Knife" (the hover text and the log both say
+so), but the next left click on a stack of logs runs "Use Logs" instead of using
+the knife on the logs, so the fletching menu (interface 309) never opens. Choosing
+Use from the knife's right-click menu behaves the same way.
+
+How it is meant to work: the client's "Use" action sets `MiniMenu.itemTargetMode`,
+and the next click on another inventory item should send the item-on-item packet.
+Either the mode is cleared between the two clicks, or the click path for an
+inventory component runs the item's own "Use" row before it checks the mode.
+
+Why it matters: every make menu that is opened by using an item on another item
+or on an object needs this - fletching (knife on logs), cooking (food on a range),
+smithing (bar on an anvil), smelting (ore on a furnace), and the crafting menus.
+The production menus that open on their own (the anvil after a bar is used) are the
+same path.
+
+Measured in step 412 (`docs/PROGRESS.md`), one client, one account, two knives lost
+to the attempt. Not fixed: step 412 only removed a guard that stopped Space from
+running at all, and the owner's request was to test that key, not this.
+
+## An attack click on an NPC starts no fight
+
+**Found in step 413 while trying to kill a cow to check the XP tracker's kill
+count.** Every click that selected `Attack Cow (level: 2)` (a left click over the
+cow, and the same row of the cow's right-click menu) logged
+`Click: mouse ... last action=16 ... op=Attack Cow` and nothing else happened: the
+player did not step towards the cow or swing, no hitsplat appeared, no experience
+arrived and the cow never despawned. The clicks that missed an NPC logged
+`op=Walk here` and did walk, so the click itself reaches the client.
+
+Tried at the cow field south of Lumbridge (`::tele 3253 3270`) with cows two to
+twelve tiles away, and in the Lumbridge cow pen with a cow behind the fence, on
+the SD client (`-D9lite.forceSD=true`) at the fixed 765x503 frame. Nothing in the
+chat box said why (no "I can't reach that!").
+
+How it is meant to work: the client's menu action for an NPC carries the NPC
+index, and the attack packet sends it. The debug line shows `arg1=0 arg2=0` for
+the attack row where a walk row shows its scene pixel, so the index may not be
+reaching the action at all, or the packet may be dropped later.
+
+Why it matters: the XP tracker's kills-to-level figure for the combat skills needs
+a real kill (step 413), the Loot Tracker's kill detection needs one, and so does
+any check of combat XP drops.
+
+Not fixed, not measured beyond the above. The arithmetic of the kill count is
+covered by `--xp-tracker-test` (`xp-tracker-test kills first=19 second=37 done=2`).

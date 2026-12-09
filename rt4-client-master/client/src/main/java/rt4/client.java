@@ -735,6 +735,9 @@ public final class client extends GameShell {
 				}
 			}
 		}
+		// The stacks were just dropped, so the amounts last reported to the shell
+		// are meaningless: a new session starts from an empty floor.
+		SceneGraph.clearGroundAmounts();
 		ChangeLocRequest.queue = new LinkedList();
 		FriendsList.state = 0;
 		FriendsList.size = 0;

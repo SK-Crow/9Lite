@@ -317,6 +317,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Light logs | `lightLogs` | true |
 | Space continues | `spaceContinues` | true |
 | Number keys choose options | `numberKeys` | true |
+| Space clicks menus | `spaceClicksMenus` | true |
 
 ## Metronome (`metronome`)
 
@@ -494,6 +495,13 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Show session stats | `showWoodcuttingStats` | true |
 | Bird nest notification | `showNestNotification` | true |
 
+## Xpdrop (`xpdrop`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Hide skill icons | `hideSkillIcons` | false |
+| Display time | `dropLifetime` | 8 |
+
 ## XP Tracker (`xptracker`)
 
 | Setting | Key | Default |
@@ -508,4 +516,4 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_270 settings in 43 groups._
+_273 settings in 44 groups._

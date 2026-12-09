@@ -218,6 +218,17 @@ class XpStateSingle
 
 	boolean update(long currentXp)
 	{
+		return update(currentXp, true);
+	}
+
+	/**
+	 * Records experience gained. {@code countAction} is false for a combat skill,
+	 * where one action is a whole kill: the gain is still counted in the session
+	 * totals here, and {@link #recordKill} adds the kill's experience as the
+	 * action when the NPC dies.
+	 */
+	boolean update(long currentXp, boolean countAction)
+	{
 		long originalXp = getTotalXpGained() + startXp;
 		int actionExp = (int) (currentXp - originalXp);
 
@@ -227,6 +238,20 @@ class XpStateSingle
 			return false;
 		}
 
+		if (countAction)
+		{
+			pushAction(actionExp);
+		}
+
+		// Calculate experience gained
+		xpGainedSinceReset = (int) (currentXp - (startXp + xpGainedBeforeReset));
+
+		return true;
+	}
+
+	/** Adds one action worth {@code actionExp} to the history the panel averages. */
+	private void pushAction(int actionExp)
+	{
 		if (actionsHistoryInitialized)
 		{
 			actionExps[actionExpIndex] = actionExp;
@@ -242,11 +267,24 @@ class XpStateSingle
 		actionExpIndex = (actionExpIndex + 1) % actionExps.length;
 		actions++;
 		actionsSinceReset++;
+	}
 
-		// Calculate experience gained
-		xpGainedSinceReset = (int) (currentXp - (startXp + xpGainedBeforeReset));
-
-		return true;
+	/**
+	 * Counts one kill. The whole action history becomes this kill's experience,
+	 * so the panel's "Actions" figure is the experience left divided by the last
+	 * kill's experience: the number of kills to the next level.
+	 */
+	void recordKill(int actionExp)
+	{
+		if (actionExp <= 0)
+		{
+			return;
+		}
+		Arrays.fill(actionExps, actionExp);
+		actionsHistoryInitialized = true;
+		actionExpIndex = 0;
+		actions++;
+		actionsSinceReset++;
 	}
 
 	/**

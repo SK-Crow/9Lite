@@ -96,7 +96,10 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	 */
 	@Override
 	public void keyPressed(KeyEvent event) {
-		if (ChatInput.isFocused()) {
+		// The chatbox is visible the whole time, so ask whether it is taking
+		// characters: isFocused() is true even with "Press Enter to Chat..."
+		// showing, which kept every key below from running in the world.
+		if (ChatInput.isTyping() || ChatInput.isDialogOpen()) {
 			return;
 		}
 		// Ctrl, Alt and Meta are other things: the shell's own shortcuts, the

@@ -46,8 +46,11 @@ final class XpInfoBox extends JPanel {
 		"<html>%s Actions done<br/>"
 			+ "%s Actions/hr<br/>"
 			+ "%s %s</html>";
-	private static final String PROGRESS_BAR_TOOLTIP_NO_ACTIONS =
-		"<html>%s %s</html>";
+	/** For a combat skill one action is one kill, so the labels say kills. */
+	private static final String PROGRESS_BAR_TOOLTIP_KILLS =
+		"<html>%s Kills<br/>"
+			+ "%s Kills/hr<br/>"
+			+ "%s %s</html>";
 	private static final String HTML_LABEL_TEMPLATE =
 		"<html><body style='color:%s'>%s<span style='color:white'>%s</span></body></html>";
 
@@ -229,19 +232,12 @@ final class XpInfoBox extends JPanel {
 		}
 
 		XpProgressBarLabel tooltipLabel = config.progressBarTooltipLabel();
-		if (isCombatSkill(skill)) {
-			progressBar.setToolTipText(String.format(
-				PROGRESS_BAR_TOOLTIP_NO_ACTIONS,
-				tooltipLabel.getValueFunc().apply(snapshot),
-				tooltipLabel == XpProgressBarLabel.PERCENTAGE ? "of goal" : "till goal lvl"));
-		} else {
-			progressBar.setToolTipText(String.format(
-				PROGRESS_BAR_TOOLTIP,
-				snapshot.getActionsInSession(),
-				snapshot.getActionsPerHour(),
-				tooltipLabel.getValueFunc().apply(snapshot),
-				tooltipLabel == XpProgressBarLabel.PERCENTAGE ? "of goal" : "till goal lvl"));
-		}
+		progressBar.setToolTipText(String.format(
+			isKillSkill(skill) ? PROGRESS_BAR_TOOLTIP_KILLS : PROGRESS_BAR_TOOLTIP,
+			snapshot.getActionsInSession(),
+			snapshot.getActionsPerHour(),
+			tooltipLabel.getValueFunc().apply(snapshot),
+			tooltipLabel == XpProgressBarLabel.PERCENTAGE ? "of goal" : "till goal lvl"));
 
 		progressBar.setDimmed(skillPaused);
 		setCompactView(snapshot.isCompactView());
@@ -253,14 +249,14 @@ final class XpInfoBox extends JPanel {
 	}
 
 	private String htmlLabel(XpPanelLabel panelLabel, XpSnapshotSingle snapshot) {
-		// hide action counters for combat skills
-		if (isActions(panelLabel) && isCombatSkill(skill)) {
-			return "";
+		String key = panelLabel.getKey();
+		// One action of a combat skill is one kill, so that is what the count is.
+		if (isActions(panelLabel) && isKillSkill(skill)) {
+			key = key.replace("Action", "Kill");
 		}
 
-		String key = panelLabel.getKey() + ": ";
 		String value = panelLabel.getValueFunc().apply(snapshot);
-		return htmlLabel(key, value);
+		return htmlLabel(key + ": ", value);
 	}
 
 	private static boolean isActions(XpPanelLabel panelLabel) {
@@ -269,9 +265,14 @@ final class XpInfoBox extends JPanel {
 			|| panelLabel == XpPanelLabel.ACTIONS_DONE;
 	}
 
-	private static boolean isCombatSkill(Skill skill) {
+	/**
+	 * The skills whose experience comes from kills. The XP tracker counts one
+	 * action per kill for these and shows the count as kills, not as hits.
+	 */
+	static boolean isKillSkill(Skill skill) {
 		return skill == Skill.ATTACK || skill == Skill.STRENGTH || skill == Skill.DEFENCE
-			|| skill == Skill.HITPOINTS || skill == Skill.RANGED;
+			|| skill == Skill.HITPOINTS || skill == Skill.RANGED || skill == Skill.MAGIC
+			|| skill == Skill.SLAYER;
 	}
 
 	static String htmlLabel(String key, int value) {

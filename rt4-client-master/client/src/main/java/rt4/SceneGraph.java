@@ -1778,8 +1778,10 @@ public class SceneGraph {
 		} else {
 			@Pc(14) ObjStackEntity entity = tile.objStack;
 			tile.objStack = null;
-			if (entity != null && entity.primary instanceof ObjStack) {
-				LiteHooks.itemDespawned(level, x, y, ((ObjStack) entity.primary).type, ((ObjStack) entity.primary).amount);
+			if (entity != null) {
+				// The whole stack left the floor: report what the shell was last told
+				// this tile held, so every item type on it is despawned.
+				reportGroundAmounts(level, x, y, null);
 			}
 			return entity;
 		}
@@ -3421,62 +3423,149 @@ public class SceneGraph {
 		if (tiles[level][x][y] == null) {
 			tiles[level][x][y] = new Tile(level, x, y);
 		}
-		final ObjStackEntity previousStack = tiles[level][x][y].objStack;
 		tiles[level][x][y].objStack = entity;
-		if (primary instanceof ObjStack) {
-			LiteHooks.itemSpawned(level, x, y, ((ObjStack) primary).type, ((ObjStack) primary).amount);
-		}
-		// 9Lite: a tile's stack is replaced whole, so an item taken off a tile that
-		// still holds something else (a bone from a tile that also had fishing
-		// bait, say) used to leave no trace - removeObjStack only runs when the
-		// tile empties. Every ground consumer that follows items leaving the
-		// floor (the loot tracker, the ground items list) needs the removal, so
-		// the old stack is compared with the new one and the difference is
-		// reported as despawned.
-		if (previousStack != null) {
-			reportStackRemovals(level, x, y, previousStack, entity);
-		}
+		// 9Lite: the shell is told what changed in this tile's stack, as an amount
+		// added or removed per item type - what RuneLite's ItemSpawned and
+		// ItemDespawned carry. See reportGroundAmounts for why the last reported
+		// amounts are kept rather than comparing the stacks.
+		reportGroundAmounts(level, x, y, entity);
 	}
 
-	/** The amount of {@code type} in one of the three slots of a ground stack, or 0. */
-	private static int stackAmount(ObjStackEntity stack, int type) {
-		if (stack == null) {
-			return 0;
-		}
-		int amount = 0;
-		if (stack.primary instanceof ObjStack && ((ObjStack) stack.primary).type == type) {
-			amount += ((ObjStack) stack.primary).amount;
-		}
-		if (stack.secondary instanceof ObjStack && ((ObjStack) stack.secondary).type == type) {
-			amount += ((ObjStack) stack.secondary).amount;
-		}
-		if (stack.tertiary instanceof ObjStack && ((ObjStack) stack.tertiary).type == type) {
-			amount += ((ObjStack) stack.tertiary).amount;
-		}
-		return amount;
+	/**
+	 * 9Lite: what the shell was last told each tile's ground stack holds, as type,
+	 * amount pairs.
+	 *
+	 * <p>The client rewrites an {@code ObjStack.amount} in place when the server
+	 * changes a stack (OBJ_COUNT), and a rebuilt stack model holds those same
+	 * objects, so the old and the new stack cannot be compared after the change:
+	 * both would read the new amount. Keeping the amounts that were last
+	 * reported is what makes the difference visible. Without it, taking one item
+	 * from a stack of two reported the whole remaining stack as a new spawn, and
+	 * the ground items label read three.</p>
+	 */
+	private static final java.util.HashMap<Long, int[]> reportedGroundAmounts = new java.util.HashMap<>();
+
+	/** A tile as one key: planes and scene positions are all far inside these bits. */
+	private static long groundAmountKey(int level, int x, int y) {
+		return ((long) level << 42) | ((long) x << 21) | y;
 	}
 
-	/** Reports each item type whose amount fell between two versions of a tile's stack. */
-	private static void reportStackRemovals(int level, int x, int y, ObjStackEntity before, ObjStackEntity after) {
-		final int[] types = new int[]{-1, -1, -1};
+	/** The amounts in a built stack, as type, amount pairs, summed per type. */
+	private static int[] groundAmounts(ObjStackEntity stack) {
+		final int[] pairs = new int[6];
 		int count = 0;
-		if (before.primary instanceof ObjStack) {
-			types[count++] = ((ObjStack) before.primary).type;
+		if (stack == null) {
+			return new int[0];
 		}
-		if (before.secondary instanceof ObjStack && count < types.length) {
-			types[count++] = ((ObjStack) before.secondary).type;
-		}
-		if (before.tertiary instanceof ObjStack && count < types.length) {
-			types[count++] = ((ObjStack) before.tertiary).type;
-		}
-		for (int i = 0; i < count; i++) {
-			final int type = types[i];
-			final int was = stackAmount(before, type);
-			final int now = stackAmount(after, type);
-			if (was > now) {
-				LiteHooks.itemDespawned(level, x, y, type, was - now);
+		for (Entity entity : new Entity[]{stack.primary, stack.secondary, stack.tertiary}) {
+			if (!(entity instanceof ObjStack)) {
+				continue;
+			}
+			final int type = ((ObjStack) entity).type;
+			final int amount = ((ObjStack) entity).amount;
+			int found = -1;
+			for (int i = 0; i < count; i++) {
+				if (pairs[i * 2] == type) {
+					found = i;
+					break;
+				}
+			}
+			if (found >= 0) {
+				pairs[found * 2 + 1] += amount;
+			} else if (count < pairs.length / 2) {
+				pairs[count * 2] = type;
+				pairs[count * 2 + 1] = amount;
+				count++;
 			}
 		}
+		final int[] amounts = new int[count * 2];
+		System.arraycopy(pairs, 0, amounts, 0, amounts.length);
+		return amounts;
+	}
+
+	/** The amount of {@code type} in a type, amount pairs array, or 0. */
+	private static int groundAmount(int[] amounts, int type) {
+		for (int i = 0; i < amounts.length; i += 2) {
+			if (amounts[i] == type) {
+				return amounts[i + 1];
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Reports the difference between a tile's last reported stack and this one: a
+	 * type whose amount grew is a spawn of that amount, a type whose amount fell
+	 * is a despawn of the difference. A null stack means the tile is now empty.
+	 */
+	private static void reportGroundAmounts(int level, int x, int y, ObjStackEntity stack) {
+		final long key = groundAmountKey(level, x, y);
+		final int[] before = reportedGroundAmounts.get(key);
+		final int[] after = groundAmounts(stack);
+
+		if (before != null) {
+			for (int i = 0; i < before.length; i += 2) {
+				final int type = before[i];
+				final int was = before[i + 1];
+				final int now = groundAmount(after, type);
+				if (was > now) {
+					LiteHooks.itemDespawned(level, x, y, type, was - now);
+				}
+			}
+		}
+		for (int i = 0; i < after.length; i += 2) {
+			final int type = after[i];
+			final int now = after[i + 1];
+			final int was = before == null ? 0 : groundAmount(before, type);
+			if (now > was) {
+				LiteHooks.itemSpawned(level, x, y, type, now - was);
+			}
+		}
+
+		if (after.length == 0) {
+			reportedGroundAmounts.remove(key);
+		} else {
+			reportedGroundAmounts.put(key, after);
+		}
+	}
+
+	/**
+	 * 9Lite: the reporting path above, for the headless self-test. It takes a
+	 * stack the caller built, so the test needs no cache and no models.
+	 */
+	public static void reportGroundAmountsForTest(int level, int x, int y, ObjStackEntity stack) {
+		reportGroundAmounts(level, x, y, stack);
+	}
+
+	/** Drops every reported amount, for the session clear that empties the ground. */
+	public static void clearGroundAmounts() {
+		reportedGroundAmounts.clear();
+	}
+
+	/**
+	 * Moves the reported amounts with the scene when a new map region loads, the
+	 * same way the stacks themselves are moved, so the rebuild that follows does
+	 * not report every item already on the ground as a new spawn.
+	 */
+	public static void shiftGroundAmounts(int shiftX, int shiftY) {
+		if (shiftX == 0 && shiftY == 0) {
+			return;
+		}
+		final java.util.HashMap<Long, int[]> moved = new java.util.HashMap<>();
+		for (java.util.Map.Entry<Long, int[]> entry : reportedGroundAmounts.entrySet()) {
+			final long key = entry.getKey();
+			final int y = (int) (key & 0x1FFFFF);
+			final int x = (int) ((key >> 21) & 0x1FFFFF);
+			final int level = (int) (key >> 42);
+			final int movedX = x + shiftX;
+			final int movedY = y + shiftY;
+			if (movedX < 0 || movedY < 0 || movedX >= SIZE || movedY >= SIZE) {
+				continue;
+			}
+			moved.put(groundAmountKey(level, movedX, movedY), entry.getValue());
+		}
+		reportedGroundAmounts.clear();
+		reportedGroundAmounts.putAll(moved);
 	}
 
 	@OriginalMember(owner = "client!fh", name = "a", descriptor = "(Lclient!th;IIIII)V")

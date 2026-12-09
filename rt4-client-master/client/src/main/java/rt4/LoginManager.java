@@ -690,6 +690,11 @@ public class LoginManager {
 				}
 			}
 		}
+		// 9Lite: the stacks just went with the session, so the amounts last
+		// reported to the shell go with them. Login clears them too (see
+		// client.resetGameSessionState); clearing here as well means a session
+		// that ends never leaves a snapshot behind for anything to compare with.
+		SceneGraph.clearGroundAmounts();
 		Camera.resetCameraEffects();
 		Protocol.verifyId = 0;
 		VarpDomain.reset();
@@ -818,6 +823,9 @@ public class LoginManager {
 				}
 			}
 		}
+		// The amounts last reported to the shell move with the stacks, or the
+		// rebuild would report every item on the ground as a new spawn again.
+		SceneGraph.shiftGroundAmounts(-deltaX, -deltaY);
 		for (@Pc(451) ChangeLocRequest locRequest = (ChangeLocRequest) ChangeLocRequest.queue.head(); locRequest != null; locRequest = (ChangeLocRequest) ChangeLocRequest.queue.next()) {
 			locRequest.y -= deltaY;
 			locRequest.x -= deltaX;

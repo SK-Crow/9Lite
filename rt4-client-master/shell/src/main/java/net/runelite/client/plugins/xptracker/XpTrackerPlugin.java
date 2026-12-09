@@ -19,11 +19,15 @@ import net.runelite.api.GameState;
 import net.runelite.api.Skill;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import rt4.NpcList;
+import rt4.PlayerList;
+import rt4.client;
 
 @PluginDescriptor(
 	name = "XP Tracker",
@@ -43,6 +47,11 @@ public final class XpTrackerPlugin extends Plugin {
 	/** {@code -D9lite.debugXp=true} prints why a session or a gain is or is not taken. */
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugXp");
 
+	/** How long the NPC the player faced still counts as the target, in ticks. */
+	private static final int TARGET_TICKS = 6;
+	/** How far from the player a dead NPC can be and still count as this kill. */
+	private static final int KILL_RANGE_TILES = 15;
+
 	private final XpSource xpSource;
 	private final ConfigManager configManager;
 	private final XpTrackerPanel panel;
@@ -60,6 +69,13 @@ public final class XpTrackerPlugin extends Plugin {
 	private boolean sessionStarted;
 	/** The account the session belongs to; 0 until the client knows it. */
 	private long sessionAccount;
+
+	/** Experience each combat skill has gained since the last kill. */
+	private final Map<Skill, Integer> xpSinceKill = new EnumMap<>(Skill.class);
+	/** The NPC the player last faced, and the tick, for telling a kill from an unload. */
+	private int lastTargetIndex = -1;
+	private long lastTargetTick;
+	private long tick;
 
 	public XpTrackerPlugin(XpSource xpSource, ConfigManager configManager) {
 		this.xpSource = xpSource;
@@ -97,6 +113,8 @@ public final class XpTrackerPlugin extends Plugin {
 		loggedIn = false;
 		sessionStarted = false;
 		sessionAccount = 0L;
+		xpSinceKill.clear();
+		lastTargetIndex = -1;
 		if (xpSource.loggedIn()) {
 			// Started (or reset) in the middle of a session: the current
 			// experience is the baseline, so the first gain is the next one.
@@ -117,6 +135,8 @@ public final class XpTrackerPlugin extends Plugin {
 		rateStartMillis = 0L;
 		sessionStarted = true;
 		sessionAccount = account;
+		xpSinceKill.clear();
+		lastTargetIndex = -1;
 		baselineSkills();
 	}
 
@@ -193,7 +213,17 @@ public final class XpTrackerPlugin extends Plugin {
 
 		final int previousLevel = Math.min(Experience.MAX_REAL_LEVEL,
 			Experience.getLevelForXp((int) state.getCurrentXp()));
-		if (!state.update(xp)) {
+		// One action of a kill skill is one kill, not one hit.
+		final boolean killSkill = XpInfoBox.isKillSkill(skill);
+		if (killSkill) {
+			// A combat gain is part of a kill, not an action of its own: it is
+			// banked here and becomes one kill when the NPC dies.
+			final int gained = xp - (int) state.getCurrentXp();
+			if (gained > 0) {
+				xpSinceKill.merge(skill, gained, Integer::sum);
+			}
+		}
+		if (!state.update(xp, !killSkill)) {
 			return;
 		}
 
@@ -210,8 +240,19 @@ public final class XpTrackerPlugin extends Plugin {
 
 	@Subscribe
 	private void onGameTick(GameTick event) {
+		tick++;
 		if (!loggedIn) {
 			return;
+		}
+		// Remember what the player is facing: an attack sets this to the NPC's
+		// index, and the server clears it when the NPC dies, one packet before
+		// the removal the despawn handler sees.
+		if (PlayerList.self != null) {
+			final int facing = PlayerList.self.faceEntity;
+			if (facing >= 0 && facing < 32768) {
+				lastTargetIndex = facing;
+				lastTargetTick = tick;
+			}
 		}
 		// Tick every tracked skill, as RuneLite does, so xp/hr keeps decaying once
 		// training stops. A paused skill stops ticking: time spent paused is not
@@ -221,6 +262,72 @@ public final class XpTrackerPlugin extends Plugin {
 				entry.getValue().tick(TICK_MILLIS);
 			}
 		}
+	}
+
+	/**
+	 * An NPC left the scene. When it was this player's kill, the experience banked
+	 * since the last kill becomes one action per combat skill it went to, so the
+	 * panel's "Actions" figure is the number of kills to the next level.
+	 */
+	@Subscribe
+	private void onNpcDespawned(NpcDespawned event) {
+		if (!loggedIn || PlayerList.self == null || event.getNpc() == null) {
+			return;
+		}
+		final int index = event.getNpc().getIndex();
+		if (index < 0 || index >= NpcList.npcs.length) {
+			return;
+		}
+		final rt4.Npc npc = NpcList.npcs[index];
+		if (npc == null || npc.type == null || !isKill(index, npc)) {
+			return;
+		}
+		if (DEBUG) {
+			System.out.println("xp-debug kill " + index + " " + npc.type.name + " xp=" + xpSinceKill);
+		}
+		for (Map.Entry<Skill, Integer> entry : xpSinceKill.entrySet()) {
+			final XpStateSingle state = states.get(entry.getKey());
+			if (state != null) {
+				state.recordKill(entry.getValue());
+			}
+		}
+		xpSinceKill.clear();
+		panel.refresh();
+	}
+
+	/**
+	 * Whether a despawned NPC was killed rather than unloaded. The server never
+	 * says so: the NPC facing the player, the player facing the NPC, a target the
+	 * player attacked in the last few ticks, or a hitsplat still on screen all
+	 * mean a fight, and any one of them is enough. An NPC that walked out of the
+	 * loaded scene faces where it is going and has none of them. The distance limit
+	 * keeps an NPC across the map out of it.
+	 */
+	private boolean isKill(int index, rt4.Npc npc) {
+		if (npc.type == null || npc.type.combatLevel <= 0) {
+			return false;
+		}
+		final int distance = Math.max(Math.abs(npc.xFine - PlayerList.self.xFine),
+			Math.abs(npc.yFine - PlayerList.self.yFine)) / 128;
+		if (distance > KILL_RANGE_TILES) {
+			return false;
+		}
+		if (lastTargetIndex == index && tick - lastTargetTick <= TARGET_TICKS) {
+			return true;
+		}
+		if (npc.faceEntity == 32768 + PlayerList.selfId) {
+			return true;
+		}
+		if (npc.faceEntity >= 0 && npc.faceEntity < 32768
+			&& PlayerList.self.faceEntity == npc.faceEntity) {
+			return true;
+		}
+		for (int i = 0; i < npc.hitVisibleUntil.length; i++) {
+			if (npc.hitVisibleUntil[i] > client.loop) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private void baselineSkills() {
@@ -407,6 +514,32 @@ public final class XpTrackerPlugin extends Plugin {
 	/** A copy of the display order, safe to read off the tick thread. */
 	List<Skill> getOrder() {
 		return new ArrayList<>(order);
+	}
+
+	/**
+	 * The kill arithmetic, for the headless self-test: a combat skill at level 40
+	 * where one kill is 200 experience, then a kill worth 100. The number the
+	 * panel's "Actions" label shows is the kills left, worked out from the last
+	 * kill's experience, not from an average of hits.
+	 */
+	public static String killTestSummary() {
+		final int startXp = Experience.getXpForLevel(40);
+		final XpStateSingle state = new XpStateSingle(startXp);
+		state.updateGoals(startXp, startXp, Experience.getXpForLevel(41));
+		// Two hits of a fight (120 then 80) end in one kill worth 200.
+		state.update(startXp + 120, false);
+		state.update(startXp + 200, false);
+		state.recordKill(200);
+		final XpSnapshotSingle first = state.snapshot();
+		// A second kill worth 100 replaces the whole history: the figure follows
+		// the last kill rather than an average of the earlier ones.
+		state.update(startXp + 300, false);
+		state.recordKill(100);
+		final XpSnapshotSingle second = state.snapshot();
+		return "first=" + first.getActionsRemainingToGoal()
+			+ " second=" + second.getActionsRemainingToGoal()
+			+ " done=" + second.getActionsInSession()
+			+ " xpLeft=" + second.getXpRemainingToGoal();
 	}
 
 	public XpTrackerConfig getConfig() {

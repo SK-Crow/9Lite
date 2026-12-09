@@ -5,10 +5,10 @@ sidebar, config system and plugin base, rebranded **9Lite**. Camera and
 graphics quality are exposed as RuneLite-style plugin settings.
 
 Status: playable. SD and HD render, login and logout work, the camera works
-inside the shell, and the GPU options are wired through to RT4's renderer. About
-thirty plugins are in, with their panels, settings and overlays; `docs/PLUGINS.md`
-has each one's state and `docs/SETTINGS.md` every option. Known gaps are listed at
-the end, and unanswered questions in `docs/QUESTIONS.md`.
+inside the shell, and the GPU options are wired through to RT4's renderer. 45
+plugins are in, with their panels, settings and overlays; `docs/PLUGINS.md` has
+each one's state and `docs/SETTINGS.md` every option. Known gaps are listed at the
+end, and unanswered questions in `docs/QUESTIONS.md`.
 
 ## Branding
 
@@ -158,7 +158,7 @@ tools/vx-gpu shot /tmp/hd.png  # whole X screen, already rotated upright
 ```
 
 The shell also runs offline checks with no window, which print what they measure
-and exit 0 when they pass. All fifteen checks were run against the release AppImage and
+and exit 0 when they pass. All thirty checks were run against the release AppImage and
 passed:
 
 | flag | what it asserts |
@@ -177,22 +177,35 @@ passed:
 | `--infobox-preview [n]` | not a test: puts `n` (default 3) synthetic boxes in the infobox column and keeps running, so the column's geometry and colours can be measured on a screenshot (step 288) |
 | `--icons-test` | each plugin's sidebar icon and its pixel size and colour count |
 | `--tile-test` | the tile indicators' resolved settings, and that a fight drops the destination flag |
+| `--ground-items-test` | the ground item amounts the shell is told: two chickens on one tile, one taken, an amount rewritten in place, a second item type, an emptied tile, a region shift and a new session (step 410) |
 | `--shiftdrop-test` | the row a shift click runs is the menu's own Drop (food lists Eat, Use, Drop), the tooltip and cursor follow it, and a menu with no Drop keeps the old second row |
 | `--itemstats-test` | where the item tooltip goes: beside the pointer both ways, flipped and clamped at the canvas edges |
 | `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
-| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (44 plugins, 0 failures) |
+| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (45 plugins, 0 failures) |
+| `--fullscreen-test` | F11 fullscreen fills the screen and restores the window bounds |
+| `--doorkicker-test` | the door kicker's held state after a kick |
+| `--swapper-test` | the menu entry swapper's chosen left-click row |
+| `--server-debug-chat-test` | the server's debug dumps are dropped from chat and real lines are kept |
+| `--quest-sheet-test` | the quest sheet's title and step text |
+| `--quest-place-test` | quest place names and the floors they are on |
+| `--quest-filter-test` | the quest list's filters and status words |
+| `--quest-sort-test` | the quest list's sort orders |
+| `--quest-mark-test` | the quest helper's marked steps |
+| `--quest-helper-test` | the quest helper's guides, steps and auto-steps |
+| `--search-escape-test` | Escape closes the search panels |
+| `--wheel-zoom-test` | the wheel zoom's notches and the camera target they move |
 
-`tools/selfcheck.sh` runs all fifteen in one command, plus the four documentation
+`tools/selfcheck.sh` runs all thirty in one command, plus the four documentation
 checks, and exits non-zero if any fails. Those four are
 gen_settings.py --check (`SETTINGS.md` is generated), check_plugins.py (every registered plugin
 appears in `PLUGINS.md`), check_screenshots.py (every `screenshots/*.png` the docs name is on
 disk - one historical reference is allowed for, see step 298) and gen_screenshot_index.py
 --check (keeps `docs/SCREENSHOT_INDEX.md` in step order). **Pass the AppImage** - `tools/selfcheck.sh
-../9Lite-1.0.0-x86_64.AppImage` - or the fifteen shell checks are skipped with
+../9Lite-1.0.0-x86_64.AppImage` - or the thirty shell checks are skipped with
 `shell checks skipped: no AppImage given and none at the repo root`, because the
 script looks at its own repo root and the release AppImage sits one level above
-it. The last full run was eighteen for eighteen against that artifact
-(`docs/PROGRESS.md` step 294). Write it that way: run the script from the repo root
+it. The last full run was thirty for thirty against that artifact
+(`docs/PROGRESS.md` step 410). Write it that way: run the script from the repo root
 and *do not* wrap it in `tools/vx` - it wraps each check itself, and a nested
 `tools/vx` makes every one of them fail. They assert plumbing, not rendering: a
 passing check says a setting reaches the client or that a rectangle was computed,
@@ -284,10 +297,10 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-44 plugins are registered by `LitePluginManager` (counted by
+45 plugins are registered by `LitePluginManager` (counted by
 `--plugin-toggle-test`) and listed with their
 panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
-Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, Item
+Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, XP Drops, Item
 Charges, Boosts, Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
 Regeneration Meter, Custom Cursor, Minimap zoom, Combat Level, NPC and Player
 Indicators, Chat Filter, Chat Notifications, Loot Tracker, Mining, Fishing,
@@ -324,7 +337,9 @@ point behind the camera or outside the game view.
 Two limits of what the client can supply, not of the primitives: there is no
 price table, so Ground Items has high-alchemy values (`ObjType.cost`) and no GE
 prices, and the 2009 protocol carries no item ownership or despawn timer, so
-those settings exist but cannot change what is drawn. Tile Indicators still
+those settings exist but cannot change what is drawn. The amounts it counts are
+the client's own per-tile deltas, so taking one item from a stack of two leaves
+one (step 410). Tile Indicators still
 draws an outline without RuneLite's translucent fill (no polygon fill yet).
 
 ## Settings

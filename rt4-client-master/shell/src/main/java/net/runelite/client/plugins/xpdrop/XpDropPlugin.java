@@ -64,13 +64,16 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	/** Vertical room a new drop starts below the last one, so drops do not overlap. */
 	private static final int STACK_GAP = 18;
 	/** How fast a drop rises, in pixels per second. */
-	private static final double RISE_PIXELS_PER_SECOND = 40.0;
+	private static final double RISE_PIXELS_PER_SECOND = 30.0;
 	/** A frame longer than this (a stall or a world load) moves the drops no further. */
 	private static final double MAX_FRAME_SECONDS = 0.1;
 	/** Only the newest drops are kept, so a burst cannot fill the view. */
 	private static final int MAX_DROPS = 12;
-	/** Where the drop column starts, as a fraction of the game view's height. */
-	private static final double SPAWN_HEIGHT_FRACTION = 0.34;
+	/**
+	 * Where the drop column starts, a little past half the game view's height, so
+	 * a drop is on screen for several seconds before it floats off the top.
+	 */
+	private static final double SPAWN_HEIGHT_FRACTION = 0.55;
 	/** Range the display time is held to, so a stored value cannot hide every drop. */
 	private static final int MIN_LIFETIME = 2;
 	private static final int MAX_LIFETIME = 30;
@@ -103,6 +106,9 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	}
 
 	private void reset() {
+		if (DEBUG && !drops.isEmpty()) {
+			System.out.println("xp-drop: reset, dropping " + drops.size() + " drop(s)");
+		}
 		for (int i = 0; i < lastXp.length; i++) {
 			lastXp[i] = -1;
 		}
@@ -147,10 +153,12 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	}
 
 	private void addDrop(Skill skill, int gained) {
-		final int spawnY = spawnY();
-		int y = spawnY;
+		// The newest drop starts below the last one, so gains close together read as
+		// a column instead of landing on each other; the first one starts at the
+		// spawn point.
+		int y = spawnY();
 		if (!drops.isEmpty()) {
-			y = Math.max(spawnY, (int) Math.round(drops.get(drops.size() - 1).y) + STACK_GAP);
+			y = (int) Math.round(drops.get(drops.size() - 1).y) + STACK_GAP;
 		}
 		final int bottom = Camera.viewportY + Camera.viewportHeight - 4;
 		if (Camera.viewportHeight > 0 && y > bottom) {
@@ -167,7 +175,7 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 		}
 	}
 
-	/** Where a new drop starts: a third of the way down the game view. */
+	/** Where a new drop starts: a little past half way down the game view. */
 	private static int spawnY() {
 		if (Camera.viewportHeight <= 0) {
 			return 0;
@@ -178,6 +186,9 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	@Override
 	public void paint(OverlayGraphics graphics) {
 		if (PlayerList.self == null) {
+			if (DEBUG && !drops.isEmpty()) {
+				System.out.println("xp-drop: no local player, dropping " + drops.size() + " drop(s)");
+			}
 			drops.clear();
 			return;
 		}
@@ -206,6 +217,11 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 			final Drop drop = iterator.next();
 			drop.y -= rise;
 			if (drop.y < top || nowMillis - drop.born > lifetime) {
+				if (DEBUG) {
+					System.out.println("xp-drop: removed " + drop.skill + " +" + drop.gained + " y="
+						+ Math.round(drop.y) + " top=" + top + " age=" + (nowMillis - drop.born)
+						+ " lifetime=" + lifetime);
+				}
 				iterator.remove();
 				continue;
 			}

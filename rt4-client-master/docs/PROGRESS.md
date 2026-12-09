@@ -24241,3 +24241,311 @@ and show what RuneLite uses.
   is 16x16 and RuneLite ships no larger version of it, so 2x scaling will smooth
   it.
 
+
+## Step 408 - Space runs the row a make menu's left click would run
+
+The owner asked for the Cook, Fletch and Smith "make" menus - the ones a left
+click uses - to work with Space too.
+
+### What was done
+
+* `client/src/main/java/rt4/InterfaceKeys.java` (new): `activateHovered()` takes
+  `MiniMenu.leftClickIndex()`, refuses a row whose id is not a visible component
+  (`InterfaceList.getComponent` plus `ChatInput.isVisible`), refuses while the
+  client is busy (`gameState != 30`, `Cs1ScriptRunner.pleaseWaitComponent`,
+  `Cs1ScriptRunner.isMenuOpen`), then runs `MiniMenu.doAction(index, false)` -
+  the same call a left click makes.
+* The Menu Entry Swapper plugin calls it from its Space branch, after the
+  dialogue keys, behind a new **Space clicks menus** setting (on by default).
+* A debug line prints each press under `-D9lite.debugDialogue`.
+
+### Tested
+
+* `:shell:stageAppImageRuntime` builds clean.
+
+### Not verified
+
+* No live press in a real cook, fletch or smith menu: no such menu was opened in
+  this session, so the feature is built and reasoned from `MiniMenu`'s own paths,
+  not measured. Pressing Space in a make menu, over the world and in the chat box
+  is still to do.
+
+### Next
+
+* Open a make menu headless and press Space over one of its rows.
+
+## Step 409 - XP drops: the skill icon and the amount float up
+
+The owner asked for RuneLite's XP drops - the skill icon and the amount floating
+up the screen.
+
+### What was done
+
+* New plugin `plugins/xpdrop` (`XpDropPlugin`, `XpDropConfig`, `xpdrop` group),
+  registered in `LitePluginManager` after the XP tracker and on by default.
+  RuneLite's own XP Drop plugin only recolours and hides the drops the OSRS
+  client draws; this client draws none, so 9Lite draws them.
+* Each `StatChanged` gain becomes a drop: the skill's own cache sprite from
+  `SkillSprites` and the amount in white, comma formatted, centred in the game
+  view. A new drop starts 18 px below the last one; all of them rise 30 px a
+  second with the frame time (capped at 0.1 s a frame); a drop goes when it
+  reaches the top of the game view or when **Display time** (8 s) ends. Only the
+  newest 12 drops are kept.
+* The first packet per skill after a login is the baseline, so a login shows no
+  drop. The baseline clears on the login screen, a hop and a connection loss, not
+  on the `LOGGED_IN` a region load sends again. Skills past Construction are
+  ignored. **Hide skill icons** draws the amount alone.
+* `-D9lite.debugXpDrop=true` prints each baseline, each drop (skill, amount, y,
+  viewport) and each removal with its reason.
+* `LiteIcons` gives the plugin the skills glyph for its sidebar button, so no art
+  is added.
+
+### Tested (headless, SD, local server, `-D9lite.debugXpDrop=true`)
+
+* 45 descriptors, XP Drops on with the shipped defaults (`-D9lite.debugPlugins=true`).
+* On login the log showed 23 `baseline` lines and no drop, so a login does not
+  print a session's experience.
+* `::addxp firemaking 500` drew the firemaking flame and "500".
+  `screenshots/xp_drops_step409.png` shows `::addxp firemaking 4700` drawing the
+  flame and "4,700" at mid screen.
+* `::addxp firemaking 12345` drew "12,345", so the comma grouping works.
+* Two gains in a row (`800`, then `1600`) drew two drops 18 px apart; the first
+  was removed at the top of the view 2.8 s after it started at y=188, and the
+  next drop then started at y=188 again.
+* A drop was still on screen 1 s after its gain and gone 9 s later.
+* With `"xpdrop": {"hideSkillIcons": "true"}` in `9lite-config.json` the same
+  gain drew "900" with no icon, so the stored setting is read.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passes and the AppImage is
+  rebuilt.
+
+### Not verified
+
+* HD: the run was SD only (`-D9lite.forceSD=true`). The icon goes through the
+  same `SkillSprites.overlay` path the infoboxes already use in HD, but no HD
+  screenshot of a drop was taken.
+* A tall resizable game view, where **Display time** ends a drop before it
+  reaches the top, was not run: in the fixed 512x334 view the top edge always
+  comes first (about 6 s).
+* The settings panel rows themselves were not opened; the stored value was
+  tested through the config file.
+
+### Next
+
+* Look at a drop in HD and in a resizable window.
+
+## Step 410: Ground items count after a pickup
+
+* Bug: two raw chickens on one tile read `(2)`, and taking one up made the label
+  read `(3)`.
+* Cause: the client told the shell that a tile's whole new stack amount was an
+  addition. `OBJ_COUNT` rewrites `ObjStack.amount` in place and the rebuilt
+  stack holds those same objects, so the old stack could not be compared with
+  the new one: taking one from two reported the remaining one as a spawn, and
+  the plugin added it to the two it already had.
+* Fix: `SceneGraph` keeps the amounts it last reported for each tile
+  (`reportedGroundAmounts`) and reports only the difference. A type whose amount
+  grew is an `ItemSpawned` of the difference, a type whose amount fell is an
+  `ItemDespawned` of the difference. `setObjStack` and `removeObjStack` both go
+  through `reportGroundAmounts`.
+* The snapshot moves with the scene: `LoginManager.loadRegion` calls
+  `SceneGraph.shiftGroundAmounts(-deltaX, -deltaY)` beside the `objStacks` shift,
+  so a region load does not report the items already on the ground again, and
+  `client` clears it where a new session empties the ground.
+* `--ground-items-test` drives the client's reporting path with plain stacks (no
+  cache, no models) and checks the amounts the shell is told.
+
+### Tested (headless, `--ground-items-test`)
+
+* Two chickens on one tile: `spawn 2138 x2`.
+* A rebuild of the same stack: no events.
+* One taken (a node removed): `despawn 2138 x1`.
+* An amount rewritten in place from 1 to 3: `spawn 2138 x2`.
+* Bones added beside three chickens: `spawn 526 x1` only.
+* The tile emptied: `despawn 2138 x3`, `despawn 526 x1`.
+* A region shift, then a rebuild at the moved tile: no events.
+* A new session (clear), then the same stack: `spawn 2138 x1`.
+* `tools/selfcheck.sh` passes with the new flag.
+
+### Not verified
+
+* The label on screen after a real pickup was not seen. The headless client's
+  inventory menu could not be driven reliably: a click on the drawn "Drop" row
+  ran "Use" instead, so no chicken could be dropped. The check above is the
+  client's reported amounts, which is what the plugin counts.
+
+## Step 411: XP drops in HD and in a resizable window
+
+* Ran the client on the headless GPU rig (`tools/vx-gpu`: weston and a rootful
+  Xwayland on the RTX 4090, nothing on the desktop, audio on the null device)
+  against the local server, with `-D9lite.debugXpDrop=true`.
+* HD: the client started in HD from the account's saved mode
+  (`Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, HD`), then the window
+  was resized to 1239x770 (`Canvas: container Applet 1239x770, frame 1239x770,
+  canvas 1239x770, mode 2, raster 512x512, HD`).
+* `::addxp firemaking 500` logged `xp-drop: FIREMAKING +500 at y=424 (viewport
+  0,0 1239x770)` - the spawn point is 55% of the view height - and drew the
+  firemaking flame and "500" at the middle of the view
+  (`screenshots/xp_drops_hd_step411.png`).
+* Resizable SD: `{"graphics":{"resizableSd":"true"}}` with
+  `-D9lite.forceSD=true`, window 1239x770 (`Canvas: mode 2 -> 0 (resizable SD),
+  canvas 1239x770, raster 1239x770, SD`). `::addxp firemaking 12345` drew the
+  flame and "12,345" (`screenshots/xp_drops_resizable_sd_step411.png`).
+* **Display time ends a drop when the view is tall.** In both runs the drop was
+  removed at `age=8020` and `age=8006` ms with `lifetime=8000` while it was
+  still 182 px below the top edge (`removed FIREMAKING +500 y=184 top=2`), so
+  the timer ended it, not the top edge. A screenshot 9 s after each gain shows
+  no drop.
+* Not verified: HD on the user's own desktop (the rig is headless, though it
+  renders on the same GPU), and a view taller than 770 px (the rig's screen is
+  1280x800).
+
+## Step 412 - Space in a make menu: the guard that stopped it running
+
+The owner asked to finish step 408: open a cook or fletch menu headless, press
+Space over a row, confirm the action runs, then check that Space still types in
+chat and does nothing over the world.
+
+### What was found
+
+* Space in the chat line types a space, as it should: after Enter, Space and "x"
+  the line read `Walkdk2:  x` (`chat-dump ... text=[Walkdk2: <col=0000ff> x*]`).
+* Space over the world ran nothing, but for the wrong reason. The Menu Entry
+  Swapper's key handler returned early on `ChatInput.isFocused()`, and that is
+  true the whole time the chatbox is drawn - the "Press Enter to Chat..." prompt
+  is the same listening component. So the Space branch below it, and the dialogue
+  and number keys that share the guard, never ran anywhere. Step 408's feature was
+  dead, not merely untested.
+* Fix: `ChatInput.isTyping()` answers whether the line is really taking
+  characters (text chat on: the unlocked line; text chat off: `isFocused()`, which
+  is then the game's own listener), and the plugin now returns early on
+  `ChatInput.isTyping() || ChatInput.isDialogOpen()`.
+
+### Tested (headless, SD, local server, `-D9lite.debugDialogue -D9lite.debugClick -D9lite.debugChat`)
+
+* Chat: Enter, Space, "x" left the line as ` x`, so the space still types.
+* World: Space over a grass tile printed `Interface: Space found no component
+  under the pointer (row 0, action 1005)` and nothing ran - no walk, no menu.
+* `:shell:stageAppImageRuntime` builds clean.
+
+### Not verified
+
+* **A Space press over a row of a real cook, fletch or smith menu.** No make menu
+  could be opened in this session. The item-on-item click that opens them does not
+  work here: with the swapper's left-click option set to `Use`, a left click on the
+  knife runs `Use Knife`, but the next left click on the logs runs `Use Logs` and
+  replaces the selection, so interface 309 never opens. The same happens when Use
+  is taken from the knife's own right-click menu. Written up in `docs/QUESTIONS.md`;
+  the two knives used were lost to it.
+* The menu was also reached for with the client's `-D9lite.debugLoadInterface=309`
+  loader, which dumps the interface's children but does not display it.
+
+### Next
+
+* Fix item-on-item, then press Space over a fletch, cook or smith row.
+
+## Step 413 - Combat skills count kills in the XP tracker
+
+The owner asked for the number of kills left in the XP tracker for the combat
+skills (Slayer, Hitpoints, Attack, Strength, Defence, Magic, Ranged), worked out
+from the experience the last kill gave.
+
+### Why the panel showed nothing
+
+`XpInfoBox` threw the action labels away for combat skills (RuneLite does this,
+because a hit is not a useful action), so the bottom-right label was blank even
+when the arithmetic existed. And `XpStateSingle.update` counted one action per
+experience drop, so any figure would have been hits, not kills.
+
+### What changed
+
+* `XpStateSingle.update(long, boolean countAction)` records the gain and the
+  session totals but pushes no action when `countAction` is false, which is how
+  the tracker now feeds a combat skill. `update(long)` keeps the old behaviour
+  for the other skills.
+* `XpStateSingle.recordKill(int actionExp)` counts one action and sets the whole
+  ten-entry action history to that kill's experience, so
+  `getActionsRemainingToGoal` divides the experience left by the last kill's
+  experience: the number of kills to the next level.
+* `XpTrackerPlugin` banks each combat gain in `xpSinceKill`. On
+  `NpcDespawned`, if the NPC was killed (`isKill`: combat level above zero, within
+  15 tiles, and the NPC facing the player, the player facing it, a target faced
+  in the last six ticks, or a hitsplat still showing - the same signals the Loot
+  Tracker uses for a kill), the bank becomes one action per skill that gained and
+  is cleared. The bank and the target memory are cleared with a new session and
+  with Reset All.
+* `XpInfoBox.isKillSkill` is the one list of the seven skills, and the panel now
+  shows their action labels as `Kills`, `Kills/hr` and `Kills Done`, with the
+  progress bar tooltip on kills instead of dropping those lines. Slayer and Magic
+  are in the list; RuneLite's own combat list left them out.
+* `-D9lite.debugXp=true` prints each kill it counts and the experience it went to.
+
+### Tested
+
+* `:shell:stageAppImageRuntime` builds clean.
+* `--xp-tracker-test` gained a kills case through `XpTrackerPlugin.killTestSummary()`:
+  a skill at level 40 (3,947 experience to level 41) with two hits of 120 and 80
+  then a kill of 200 reads `first=19` (3,747 / 200), a second kill of 100 makes
+  the whole history 100 and reads `second=37` (3,647 / 100, rounded up), with
+  `done=2` actions in the session and `xpLeft=3647`. The check is part of the
+  `--xp-tracker-test` self-check.
+
+### Not verified
+
+* **A kill in game.** Headless, on the cow field and in the Lumbridge cow pen,
+  clicks selected `Attack Cow (level: 2)` (the click log shows `action=16` and the
+  menu entry), but no fight started: the player did not walk or swing, no
+  experience arrived and no NPC despawned, so the despawn path never ran. The
+  same happens with the pen's cow behind a fence and with one two tiles away.
+  Written up in `docs/QUESTIONS.md`.
+* The `Kills` labels have not been seen on screen, because a combat box only
+  appears after a combat gain and a gain needs a fight. The strings are a
+  three-line change in `XpInfoBox.htmlLabel` and the build covers them.
+
+### Next
+
+* Find why an attack click starts no fight headless, then kill one cow and check
+  the Attack box reads `Kills: ...` and the debug line prints the kill.
+
+## Step 414 - The ground item snapshot is cleared at logout as well as login
+
+The owner asked to make sure the ground item snapshot is cleared on every login
+and logout, not only in the headless test, and to prove it by logging out and in
+again.
+
+### What changed
+
+* Login already cleared it: `client.resetGameSessionState` drops the ground
+  amount snapshot (`SceneGraph.clearGroundAmounts`) right after it drops the
+  stacks, before the rebuild packet that refills the scene.
+* Logout did not. `LoginManager.processLogout` emptied `SceneGraph.objStacks`
+  and left the snapshot holding what the shell had last been told. It now calls
+  `SceneGraph.clearGroundAmounts` beside that loop, so a session that ends leaves
+  no snapshot behind for anything to compare against.
+
+### Tested headless (SD, local world, `-D9lite.debugGroundItems`)
+
+* Log in as `walkdk2` in the Lumbridge cow pen: 26 `ground-items: spawn` lines,
+  for example `spawn 877 x2 at (61,31)`, `spawn 526 x1 at (63,35)`,
+  `spawn 1925 x1 at (33,70)`. The items near the player are reported from an
+  empty snapshot, as they should be.
+* Log out with the real button: the red cross above the minimap (548/69, at
+  996,160), then `Click here to logout` in the pane (885,516). The client went
+  back to the welcome screen.
+* Log in again: 15 `ground-items: spawn` lines, the same item ids at the same
+  scene tiles as the first login (`spawn 1925 x1 at (33,70)`,
+  `spawn 1944 x1 at (37,75)`, `spawn 526 x1 at (61,31)`, `spawn 877 x2 at
+  (61,31)`, `spawn 554 x1 at (111,87)` and so on). Nothing was suppressed: with a
+  stale snapshot every one of those would have compared equal and no spawn would
+  have been reported.
+* `:shell:stageAppImageRuntime` builds clean, and the client jar used for the test
+  was the one built after the change.
+
+### Not verified
+
+* The relog was not watched at other planes or in a region with no items, and the
+  extra spawn lines that appeared while playing (new tiles for items the world
+  already had elsewhere) were not traced to their source.
+
+### Next
+
+* Nothing for this item.

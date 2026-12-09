@@ -147,6 +147,10 @@ public final class LiteUI {
 			tileConfigTest();
 			return;
 		}
+		if (hasArg(args, "--ground-items-test")) {
+			groundItemsTest();
+			return;
+		}
 		if (hasArg(args, "--error-popup-test")) {
 			errorPopupTest();
 			return;
@@ -2069,6 +2073,110 @@ public final class LiteUI {
 	}
 
 	/**
+	 * The ground items count bug: two raw chickens on one tile read as three after
+	 * one was taken. The client rewrote a stack's amount in place and then
+	 * reported the whole remaining stack as a new spawn, which the shell added to
+	 * what it already had. This drives the client's own reporting path with plain
+	 * stacks (no cache, no models) and checks the amounts the shell is told.
+	 */
+	private static void groundItemsTest() {
+		final java.util.List<String> events = new java.util.ArrayList<>();
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public void itemSpawned(int level, int x, int y, int itemId, int quantity) {
+				events.add("spawn " + itemId + " x" + quantity);
+			}
+
+			@Override
+			public void itemDespawned(int level, int x, int y, int itemId, int quantity) {
+				events.add("despawn " + itemId + " x" + quantity);
+			}
+		});
+		rt4.SceneGraph.clearGroundAmounts();
+
+		// Two chickens dropped on one tile are two nodes of one each.
+		rt4.ObjStackEntity two = groundStack(2138, 1, 2138, 1);
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, two);
+		System.out.println("ground-items-test two chickens: " + events);
+		expect(events.equals(java.util.List.of("spawn 2138 x2")),
+			"two chickens on one tile were not reported as a spawn of two");
+
+		// A redraw of the same stack reports nothing.
+		events.clear();
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, two);
+		System.out.println("ground-items-test unchanged rebuild: " + events);
+		expect(events.isEmpty(), "an unchanged stack was reported again");
+
+		// Taking one up: the server removes a node, so one chicken is left.
+		events.clear();
+		two.secondary = null;
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, two);
+		System.out.println("ground-items-test one taken: " + events);
+		expect(events.equals(java.util.List.of("despawn 2138 x1")),
+			"taking one chicken from two was not reported as a despawn of one");
+
+		// OBJ_COUNT rewrites the amount in place; the difference still shows.
+		events.clear();
+		((rt4.ObjStack) two.primary).amount = 3;
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, two);
+		System.out.println("ground-items-test amount rewritten to three: " + events);
+		expect(events.equals(java.util.List.of("spawn 2138 x2")),
+			"an amount rewritten in place was not reported as a spawn of the difference");
+
+		// A second item type on the same tile keeps its own count.
+		events.clear();
+		rt4.ObjStackEntity mixed = groundStack(2138, 3, 526, 1);
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, mixed);
+		System.out.println("ground-items-test bones added: " + events);
+		expect(events.equals(java.util.List.of("spawn 526 x1")),
+			"a second item type on the tile was not reported on its own");
+
+		// The tile empties.
+		events.clear();
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, null);
+		System.out.println("ground-items-test tile emptied: " + events);
+		expect(events.equals(java.util.List.of("despawn 2138 x3", "despawn 526 x1")),
+			"emptying the tile did not report both stacks gone");
+
+		// A region load moves the stacks and the reported amounts together.
+		events.clear();
+		rt4.ObjStackEntity one = groundStack(2138, 1);
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, one);
+		events.clear();
+		rt4.SceneGraph.shiftGroundAmounts(-1, -1);
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 99, 99, one);
+		System.out.println("ground-items-test after a region shift: " + events);
+		expect(events.isEmpty(), "a region load reported the items already on the ground again");
+
+		// A new session starts from an empty floor.
+		events.clear();
+		rt4.SceneGraph.clearGroundAmounts();
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 99, 99, one);
+		System.out.println("ground-items-test new session: " + events);
+		expect(events.equals(java.util.List.of("spawn 2138 x1")),
+			"a new session did not report the ground it starts with");
+
+		rt4.SceneGraph.clearGroundAmounts();
+		rt4.LiteHooks.setListener(null);
+	}
+
+	/** A ground stack of type, amount pairs, as the client builds one for a tile. */
+	private static rt4.ObjStackEntity groundStack(int... typeAmountPairs) {
+		rt4.ObjStackEntity stack = new rt4.ObjStackEntity();
+		rt4.Entity[] slots = new rt4.Entity[3];
+		for (int i = 0; i < typeAmountPairs.length / 2 && i < slots.length; i++) {
+			rt4.ObjStack obj = new rt4.ObjStack();
+			obj.type = typeAmountPairs[i * 2];
+			obj.amount = typeAmountPairs[i * 2 + 1];
+			slots[i] = obj;
+		}
+		stack.primary = slots[0];
+		stack.secondary = slots[1];
+		stack.tertiary = slots[2];
+		return stack;
+	}
+
+	/**
 	 * Prints what the infobox overlay resolves its settings to: the box size
 	 * (RuneLiteConfig#infoBoxSize, held to the overlay's range), the text outline, the
 	 * vertical layout and the box background (RuneLiteConfig#overlayBackgroundColor),
@@ -2718,6 +2826,13 @@ public final class LiteUI {
 		source.xp[untrained.ordinal()] = 300;
 		eventBus.post(new StatChanged(untrained, 300, 1, 1));
 		System.out.println("xp-tracker-test from-zero=" + plugin.getGained(untrained));
+
+		// Combat: one action is a kill, and the figure follows the last kill's
+		// experience rather than an average of hits.
+		final String kills = net.runelite.client.plugins.xptracker.XpTrackerPlugin.killTestSummary();
+		System.out.println("xp-tracker-test kills " + kills);
+		expect(kills.contains("first=19") && kills.contains("second=37") && kills.contains("done=2"),
+			"the kills-to-level figure is not the experience left divided by the last kill");
 
 		file.delete();
 	}

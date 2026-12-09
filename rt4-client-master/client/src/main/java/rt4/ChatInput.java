@@ -267,6 +267,24 @@ public final class ChatInput {
 	}
 
 	/**
+	 * Whether characters typed now go into the chat line.
+	 *
+	 * <p>{@link #isFocused()} answers whether the chatbox line is on screen and
+	 * listening, which it is the whole time the chatbox is drawn - the prompt
+	 * "Press Enter to Chat..." is that same listening line. The line takes
+	 * characters only after Enter unlocked it, so a key handler that wants to know
+	 * whether the player is typing has to ask this instead.</p>
+	 */
+	public static boolean isTyping() {
+		if (!enabled) {
+			// Text chat off: the game's own line listens only while it is open,
+			// which is exactly what isFocused answers.
+			return isFocused();
+		}
+		return !locked;
+	}
+
+	/**
 	 * Whether some other visible component is taking keys, which is how a chat
 	 * dialog, the "Enter the amount" box, or a keyboard-listening overlay shows up
 	 * in RT4.
