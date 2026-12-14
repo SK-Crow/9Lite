@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 540 |
-| mentioned by a step | 263 |
-| not mentioned anywhere | 277 |
+| screenshots on disk | 589 |
+| mentioned by a step | 307 |
+| not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
 
@@ -715,6 +715,152 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `xp_drops_hd_step411.png`
 * `xp_drops_resizable_sd_step411.png`
 
+## Screenshots for step 415
+
+* `ground_items_stack_label_crop_step415.png`
+* `ground_items_stack_label_step415.png`
+
+## Screenshots for step 416
+
+* `ground_items_coins_label_step416.png`
+
+## Screenshots for step 417
+
+* `xp_drops_bottom_step418.png`
+
+## Screenshots for step 419
+
+* `loot_tracker_panel_step419.png`
+
+## Screenshots for step 421
+
+* `bigbeefdick_headless_login_step421.png`
+
+## Screenshots for step 425
+
+* `bigbeefdick_character_step425.png`
+* `bigbeefdick_design_done_step425.png`
+
+## Screenshots for step 426
+
+* `bigbeefdick_panel_step426.png`
+
+## Screenshots for step 427
+
+* `bigbeefdick_panel_gear_step427.png`
+
+## Screenshots for step 434
+
+* `bigbeefdick_panel_brain_step434.png`
+
+## Screenshots for step 454
+
+* `bigbeefdick_panel_doing_step454.png`
+
+## Screenshots for step 458
+
+* `bigbeefdick_panel_not_bot_step458.png`
+
+## Screenshots for step 475
+
+* `bigbeefdick_panel_owner_step475.png`
+
+## Screenshots for step 479
+
+* `bigbeefdick_portrait_45_step479.png`
+
+## Screenshots for step 480
+
+* `bigbeefdick_thinking_step480.png`
+* `bigbeefdick_window_step480.png`
+
+## Screenshots for step 482
+
+* `bigbeefdick_tutorial_step482.png`
+
+## Screenshots for step 483
+
+* `bigbeefdick_side_panel_empty_step483.png`
+* `bigbeefdick_side_panel_stats_step483.png`
+
+## Screenshots for step 484
+
+* `tut_debug2.png`
+
+## Screenshots for step 540
+
+* `bigbeefdick_panel_step540.png`
+
+## Screenshots for step 541
+
+* `bigbeefdick_panel_step541.png`
+
+## Screenshots for step 612
+
+* `quest-helper-step-mark-scene.png`
+* `quest-helper-step-mark.png`
+
+## Screenshots for step 615
+
+* `quest-helper-panel-guide.png`
+* `quest-helper-panel-sidebar.png`
+
+## Screenshots for step 616
+
+* `quest-helper-journal-note-scene.png`
+* `quest-helper-journal-note.png`
+
+## Screenshots for step 618
+
+* `quest-helper-stage-note-scene.png`
+* `quest-helper-stage-note.png`
+
+## Screenshots for step 619
+
+* `quest-helper-done-link.png`
+* `quest-helper-items-missing.png`
+
+## Screenshots for step 620
+
+* `quest-helper-no-tile-mark.png`
+
+## Screenshots for step 621
+
+* `quest-helper-basement-mark.png`
+
+## Screenshots for step 622
+
+* `quest-helper-far-mark.png`
+
+## Screenshots for step 623
+
+* `tab-reply-no-message.png`
+
+## Screenshots for step 629
+
+* `hd_1869x1000_draw56_scenery40.png`
+* `hd_1869x1000_draw96.png`
+
+## Screenshots for step 630
+
+* `hd_1869x1000_defaults.png`
+
+## Screenshots for step 632
+
+* `hd_2489x1360_defaults.png`
+
+## Screenshots for step 634
+
+* `attack_row_step634.png`
+
+## Screenshots for step 636
+
+* `item_on_item_step636.png`
+
+## Screenshots for step 637
+
+* `gpu_walls_step637.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -997,6 +1143,11 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `soak_48_logout_result.png`
 * `swapper_bank_hover_step351.png`
 * `swapper_makeall_step350.png`
+* `tut_debug1.png`
+* `tut_debug3.png`
+* `tut_fire_step484.png`
+* `tut_fire_step484b.png`
+* `tut_fire_step485.png`
 * `wasd_walk_after.png`
 * `woodcutting_nest_notification.png`
 * `woodcutting_nest_off.png`

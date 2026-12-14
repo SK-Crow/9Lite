@@ -103,8 +103,24 @@ public final class LiteUI {
 			questHelperTest();
 			return;
 		}
+		if (hasArg(args, "--press-text-test")) {
+			pressTextTest();
+			return;
+		}
 		if (hasArg(args, "--wheel-zoom-test")) {
 			wheelZoomTest();
+			return;
+		}
+		if (hasArg(args, "--tab-reply-test")) {
+			tabReplyTest();
+			return;
+		}
+		if (hasArg(args, "--bot-guard-test")) {
+			botGuardTest();
+			return;
+		}
+		if (hasArg(args, "--bot-reach-test")) {
+			botReachTest();
 			return;
 		}
 		if (hasArg(args, "--xp-tracker-test")) {
@@ -939,6 +955,100 @@ public final class LiteUI {
 	 * A notch an interface scrolled with must not zoom, a notch with the pointer off
 	 * the game view must not zoom, and the pending count must be capped.
 	 */
+	/**
+	 * Step 625: the bot's map of where it can walk. The search now covers the whole loaded scene,
+	 * not forty tiles, and a water or rock tile is refused before a leg is asked for. The check
+	 * hands the search a map of its own: a band of water, and a wall of one-way block bits.
+	 */
+	private static void botReachTest() {
+		final int size = 104;
+		final int[][] flags = new int[size][size];
+		// Water from x 60 to 70: a solid tile, which is what the client writes for water.
+		for (int x = 60; x <= 70; x++) {
+			for (int y = 0; y < size; y++) {
+				flags[x][y] = 0x100;
+			}
+		}
+		// x 55 is 45 tiles from the start: the old 40-tile search never answered about it.
+		final boolean[][] narrow = rt4.BotReach.flood(flags, 10, 52, 40);
+		final boolean[][] wide = rt4.BotReach.flood(flags, 10, 52, 102);
+		expect(!narrow[55][52] && wide[55][52],
+			"bot-reach-test: the wider search did not reach further: at 45 tiles narrow="
+				+ narrow[55][52] + " wide=" + wide[55][52]);
+		expect(wide[59][52] && !wide[60][52] && !wide[65][52],
+			"bot-reach-test: the search crossed the water or stopped too early");
+		expect(!rt4.BotReach.standable(0x100) && rt4.BotReach.standable(0)
+			&& rt4.BotReach.standable(0x2),
+			"bot-reach-test: a solid tile and a wall bit are read the wrong way");
+		// A wall of one-way block bits on column 20: east is shut, and a walk goes the long way.
+		final int[][] walled = new int[size][size];
+		for (int y = 0; y < size; y++) {
+			walled[20][y] = 0x8;
+		}
+		final boolean[][] step = rt4.BotReach.flood(walled, 10, 52, 102);
+		expect(step[20][52] && !step[21][52],
+			"bot-reach-test: the wall bits did not stop the step: before=" + step[20][52]
+				+ " after=" + step[21][52]);
+		System.out.println("bot-reach-test wide=true water=false step=true solid=true");
+	}
+
+	/**
+	 * Step 624: the bot's two chat guards. A crude line is never said privately and at most once
+	 * in fifteen minutes publicly, and a line that only copies the player is not said at all.
+	 * The owner measured "hop retard get rekt or get fucked" as an answer to "to do what", and a
+	 * question answered with the same question.
+	 */
+	private static void botGuardTest() {
+		expect(rt4.BotChat.isRude("hop retard get rekt or get fucked")
+			&& rt4.BotChat.isRude("Hop Idiot")
+			&& !rt4.BotChat.isRude("nice drop mate"),
+			"bot-guard-test: the crude words are not recognised");
+		expect(!rt4.BotChat.rudeAllowed(true, 0L, 900000L),
+			"bot-guard-test: a private reply may carry a crude line");
+		expect(rt4.BotChat.rudeAllowed(false, 0L, 900000L)
+			&& !rt4.BotChat.rudeAllowed(false, 1000L, 61000L)
+			&& rt4.BotChat.rudeAllowed(false, 1000L, 1000L + rt4.BotChat.RUDE_MS),
+			"bot-guard-test: a public crude line is not held to one in fifteen minutes");
+		expect(rt4.BotChat.sameWords("What are you doing today?", "what   are you doing today")
+			&& !rt4.BotChat.sameWords("smashing cows mate", "what are you doing today"),
+			"bot-guard-test: a copy of the player's line would be said");
+		System.out.println("bot-guard-test rude=true private=false gap=" + rt4.BotChat.RUDE_MS
+			+ " copy=true");
+	}
+
+	/**
+	 * Step 623: the Tab key replies to the last private message, and does nothing when there
+	 * is no message to reply to. Two halves: the decision the listener makes, and the client's
+	 * own record of who wrote, which is what the decision reads.
+	 */
+	private static void tabReplyTest() {
+		expect(net.runelite.client.plugins.keyremapping.KeyRemappingPlugin.tabReplyCommand(null) == null
+			&& net.runelite.client.plugins.keyremapping.KeyRemappingPlugin.tabReplyCommand("") == null,
+			"tab-reply-test: Tab answered with no private message to reply to");
+		expect("::reply".equals(net.runelite.client.plugins.keyremapping.KeyRemappingPlugin
+			.tabReplyCommand("Zezima")),
+			"tab-reply-test: Tab did not ask for a reply to a sender");
+		rt4.Chat.size = 0;
+		rt4.Chat.clearPrivateSender();
+		rt4.Chat.add(rt4.JagString.of("Zezima"), 3, rt4.JagString.of("hello"));
+		final String fromPlayer = rt4.Chat.lastPrivateSender;
+		// The player's own sent message is type 6 and must not become the reply target.
+		rt4.Chat.clearPrivateSender();
+		rt4.Chat.add(rt4.JagString.of("Zezima"), 6, rt4.JagString.of("my own message"));
+		final String afterOwn = rt4.Chat.lastPrivateSender;
+		rt4.Chat.add(rt4.JagString.of("Bob"), 3, rt4.JagString.of("second"));
+		final String afterSecond = rt4.Chat.lastPrivateSender;
+		rt4.Chat.clearPrivateSender();
+		final String afterLogout = rt4.Chat.lastPrivateSender;
+		rt4.Chat.size = 0;
+		expect("Zezima".equals(fromPlayer) && afterOwn.isEmpty() && "Bob".equals(afterSecond)
+			&& afterLogout.isEmpty(),
+			"tab-reply-test: the client remembered \"" + fromPlayer + "\" then \"" + afterOwn
+				+ "\" then \"" + afterSecond + "\", and after a logout \"" + afterLogout + "\"");
+		System.out.println("tab-reply-test none=true sender=" + fromPlayer + " own=" + afterOwn
+			+ " next=" + afterSecond + " logout=\"" + afterLogout + "\"");
+	}
+
 	private static void wheelZoomTest() {
 		final double step = rt4.GlobalConfig.CAMERA_ZOOM_STEP;
 		rt4.GlobalConfig.MOUSEWHEEL_ZOOM = true;
@@ -1094,6 +1204,25 @@ public final class LiteUI {
 	 * guide is a tracked quest, the progress string round-trips and clamps, the
 	 * item line reads right, and the panel shows a guide when one is selected.
 	 */
+	/**
+	 * The press tool's word rules, as pure functions: the two things live runs got
+	 * wrong (step 599) are a `|` split by the shell and a space that a JVM flag cannot
+	 * carry, plus the two-line label that a plain substring match missed.
+	 */
+	private static void pressTextTest() {
+		final java.util.List<String> words = rt4.PressText.wordsOf("Log_In_(Existing_User)|Quest_List");
+		expect(words.size() == 2 && "log in (existing user)".equals(words.get(0))
+			&& "quest list".equals(words.get(1)),
+			"press-text-test: the words read " + words);
+		expect(rt4.PressText.wordsOf(null).isEmpty() && rt4.PressText.wordsOf("   ").isEmpty()
+			&& rt4.PressText.wordsOf("a||").size() == 1,
+			"press-text-test: an empty value must give no words, and a gap must be skipped");
+		expect("log in (existing user)".equals(rt4.PressText.fold("Log In\n(Existing User)"))
+			&& "a b".equals(rt4.PressText.fold("  A\t\tB  ")),
+			"press-text-test: the fold reads \"" + rt4.PressText.fold("Log In\n(Existing User)") + "\"");
+		System.out.println("press-text-test words=" + words.size() + " first=" + words.get(0));
+	}
+
 	private static void questHelperTest() {
 		final java.util.List<String> problems = net.runelite.client.plugins.questlist.QuestGuides.problems();
 		if (!problems.isEmpty()) {
@@ -1107,6 +1236,7 @@ public final class LiteUI {
 		int steps = 0;
 		int marked = 0;
 		int staged = 0;
+		int lined = 0;
 		for (net.runelite.client.plugins.questlist.QuestData.Quest quest
 			: net.runelite.client.plugins.questlist.QuestData.QUESTS) {
 			final net.runelite.client.plugins.questlist.QuestGuides.Guide guide =
@@ -1142,6 +1272,9 @@ public final class LiteUI {
 				}
 				steps++;
 			}
+			if (guide.hasJournalLines()) {
+				lined++;
+			}
 			if (guide.hasStages()) {
 				staged++;
 				if (guide.stepForStage(-2) != -1) {
@@ -1150,6 +1283,144 @@ public final class LiteUI {
 				}
 			}
 		}
+		// Step 582: every journal phrase lands on its own step, in every guide. A phrase
+		// that names the wrong step would move the player to a step they have not reached
+		// or skip one, and the guides are checked one phrase at a time here, not only in
+		// the two quests the tests below use.
+		int phrases = 0;
+		for (String guideName : net.runelite.client.plugins.questlist.QuestGuides.names()) {
+			final net.runelite.client.plugins.questlist.QuestGuides.Guide named =
+				net.runelite.client.plugins.questlist.QuestGuides.of(guideName);
+			for (int index = 0; index < named.steps.size(); index++) {
+				final String phrase = named.steps.get(index).line;
+				if (phrase.isEmpty()) {
+					continue;
+				}
+				phrases++;
+				final java.util.List<String> earlier = new java.util.ArrayList<>();
+				for (int before = 0; before < index; before++) {
+					final String line = named.steps.get(before).line;
+					if (!line.isEmpty()) {
+						earlier.add("<str>" + line + ".");
+					}
+				}
+				final int toDoStep = named.stepForJournal(
+					java.util.List.of(phrase + "."), earlier);
+				expect(toDoStep == index, "quest-helper-test: " + guideName + " phrase \"" + phrase
+					+ "\" names step " + (toDoStep + 1) + ", not " + (index + 1));
+				if (index + 1 < named.steps.size()) {
+					final int struckStep = named.stepForJournal(
+						java.util.Collections.emptyList(), java.util.List.of("<str>" + phrase + "."));
+					expect(struckStep == index + 1, "quest-helper-test: " + guideName + " struck phrase \""
+						+ phrase + "\" names step " + (struckStep + 1) + ", not " + (index + 2));
+				}
+			}
+		}
+		System.out.println("quest-helper-test phrases=" + phrases + " land on their own step");
+		// Step 608: a phrase that spans one of the server's own breaks must still match.
+		// This is the sheet a live client read for The Restless Ghost at stage 30.
+		final int acrossBreak = net.runelite.client.plugins.questlist.QuestGuides
+			.of("The Restless Ghost")
+			.stepForJournal(java.util.Arrays.asList("I should go and search the",
+				"Wizard's Tower South West of", "Lumbridge", "for the", "Ghost's Skull."),
+				java.util.Collections.<String>emptyList());
+		expect(acrossBreak == 4, "quest-helper-test: a phrase split by the server's breaks named step "
+			+ (acrossBreak + 1) + ", not 5");
+		System.out.println("quest-helper-test across-break step=" + (acrossBreak + 1) + " of=7");
+		// Step 609: a sheet that says "QUEST COMPLETE!" ends the guide, even when the quest
+		// value still says in progress. This is the sheet a live client read at stage 100.
+		final int doneSheet = net.runelite.client.plugins.questlist.QuestGuides
+			.of("The Restless Ghost")
+			.stepForJournal(java.util.Collections.singletonList("QUEST COMPLETE!"),
+				java.util.Collections.<String>emptyList());
+		expect(doneSheet == 7, "quest-helper-test: a complete sheet named step " + doneSheet
+			+ ", not the guide's end of 7");
+		System.out.println("quest-helper-test complete-sheet step=" + doneSheet + " of=7");
+		// Step 568: the automatic mark takes its place from one function, so a step's
+		// own tile wins and a step without one falls back to the quest's start.
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide ghost =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost");
+		final net.runelite.client.plugins.questlist.QuestPlaces.Place firstStep =
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghost, 0);
+		final net.runelite.client.plugins.questlist.QuestGuides.Step step0 = ghost.steps.get(0);
+		expect(firstStep != null && firstStep.x == step0.x && firstStep.y == step0.y
+			&& firstStep.plane == step0.plane && firstStep.label.startsWith("step 1 of "),
+			"quest-helper-test: the first step's mark is not its own tile: " + firstStep);
+		final net.runelite.client.plugins.questlist.QuestPlaces.Place atEnd =
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghost, ghost.steps.size());
+		expect(atEnd != null && atEnd.x == ghost.startX && atEnd.y == ghost.startY
+			&& atEnd.label.startsWith("start of "),
+			"quest-helper-test: a guide with no step left does not fall back to its start");
+		// Step 620: a step with no tile says so in the mark's label, so the fallback to the
+		// quest's start is not read as this step's own place. Imp Catcher's step 2 is a step
+		// with no tile.
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide impForMark =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Imp Catcher");
+		final net.runelite.client.plugins.questlist.QuestPlaces.Place noTile =
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(impForMark, 1);
+		expect(noTile != null && noTile.label.endsWith(", this step has no tile")
+			&& atEnd.label.endsWith(ghost.quest),
+			"quest-helper-test: the mark's label is \"" + (noTile == null ? "none" : noTile.label)
+				+ "\" for a step with no tile, and \"" + atEnd.label + "\" at the end");
+		// Step 621: a basement tile is a separate map far north in tile numbers, so the header
+		// must say where it is, not how far the numbers are apart. The Restless Ghost's step 6
+		// is the Wizards' Tower basement at 3120,9566.
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide ghostWhere =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost");
+		final String under = net.runelite.client.plugins.questlist.QuestPlaces.whereText(
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghostWhere, 5), 3244, 3205, 0);
+		final String surface = net.runelite.client.plugins.questlist.QuestPlaces.whereText(
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghostWhere, 0), 3120, 9566, 0);
+		expect("in a cave or basement".equals(under) && "on the surface".equals(surface),
+			"quest-helper-test: the header says \"" + under + "\" and \"" + surface
+				+ "\" across the surface and the underground");
+		// Step 622: a long walk on the surface reads "far to the south-east", not a count of a
+		// thousand tiles, and a short walk keeps its count.
+		final String far = net.runelite.client.plugins.questlist.QuestPlaces.whereText(
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghostWhere, 0), 3244, 1205, 0);
+		final String near = net.runelite.client.plugins.questlist.QuestPlaces.whereText(
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghostWhere, 0), 3232, 3205, 0);
+		expect("far to the north".equals(far) && "12 tiles east".equals(near),
+			"quest-helper-test: the header says \"" + far + "\" far away and \"" + near + "\" nearby");
+		System.out.println("quest-helper-test marks step1=" + firstStep.x + "," + firstStep.y
+			+ " end=" + atEnd.x + "," + atEnd.y + " no-tile=\"" + (noTile == null ? "none" : noTile.label)
+			+ "\" under=\"" + under + "\" surface=\"" + surface + "\" far=\"" + far + "\"");
+
+		// Step 570: the quest journal's own words name the step, which is the only
+		// per-step signal a plain quest has. The text is Imp Catcher's own, copied
+		// from ImpCatcher.drawJournal in the server.
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide imp =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Imp Catcher");
+		final int startSheet = imp.stepForJournal(java.util.List.of(
+			"I can start this quest by speaking to Wizard Mizgog who is", "in the Wizard's Tower",
+			"There are no requirements for this quest."), java.util.List.<String>of());
+		final int beadsSheet = imp.stepForJournal(java.util.List.of(
+			"I need to collect some items by killing Imps.", "1 Black Bead", "1 Red Bead"),
+			java.util.List.of("I have spoken to Wizard Mizgog."));
+		final int allBeads = imp.stepForJournal(java.util.List.of(
+			"I have collected all the missing beads and need to return them to Wizard Mizgog."),
+			java.util.List.<String>of());
+		expect(startSheet == 0 && beadsSheet == 1 && allBeads == 3,
+			"quest-helper-test: the journal rule gives " + startSheet + ", " + beadsSheet
+				+ ", " + allBeads + " for Imp Catcher steps 1, 2 and 4");
+		System.out.println("quest-helper-test journal start=" + startSheet + " beads=" + beadsSheet
+			+ " all=" + allBeads);
+		// A child that holds a crossed-out sentence and a to-do sentence is split, so the
+		// to-do line can still name a step: The Tourist Trap writes its journal that way.
+		final java.util.List<String> mixed = net.runelite.client.plugins.questlist.QuestSheet.pieces(
+			"<str>I have paid the dwarfs.</str> I should take the metal key to the dwarf.");
+		expect(mixed.size() == 2 && mixed.get(0).startsWith("<str>")
+			&& !mixed.get(1).contains("<str>") && mixed.get(1).startsWith("I should take"),
+			"quest-helper-test: a mixed journal child is not split: " + mixed);
+		// A struck run ends at the next tag, which is how the game's font draws it, so a
+		// to-do sentence after a struck one in the same child stays a to-do line.
+		final java.util.List<String> reset = net.runelite.client.plugins.questlist.QuestSheet.pieces(
+			"Stop. <str>Done sentence <col=FF0000>To-do sentence");
+		expect(reset.size() == 3 && reset.get(1).startsWith("<str>")
+			&& !reset.get(2).contains("<str>"),
+			"quest-helper-test: a colour tag does not end the strike: " + reset);
+		System.out.println("quest-helper-test journal mixed=" + mixed.size() + " reset=" + reset.size());
+
 		// The saved step, clamped to the guide, survives a config write and read.
 		final String written = net.runelite.client.plugins.questlist.QuestGuides.withStep("", "Witch's House", 3);
 		if (net.runelite.client.plugins.questlist.QuestGuides.current(written, "Witch's House") != 3) {
@@ -1238,8 +1509,502 @@ public final class LiteUI {
 			rt4.VarpDomain.activeVarps[907] = before;
 			autoChecked = true;
 		}
+		// Step 581: the panel's own refresh takes the step the journal's words name. The
+		// sheet goes into interface 275, the panel reads it on its next refresh, and the
+		// saved step must land on the step whose phrase the sheet carries.
+		final rt4.Component[][] beforePanelSheet = rt4.InterfaceList.components;
+		final rt4.Component[][] panelSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = panelSheets;
+		final int journalStep2;
+		final int journalStep4;
+		try {
+			panel.selectGuide(null);
+			setSheet(panelSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			journalStep2 = panel.guideStep();
+			setSheet(panelSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"<str>I need to collect some items by killing Imps.",
+				"I have collected all the missing beads");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			journalStep4 = panel.guideStep();
+		} finally {
+			rt4.InterfaceList.components = beforePanelSheet;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(journalStep2 == 2 && journalStep4 == 4,
+			"quest-helper-test: the panel took the journal to step " + journalStep2
+				+ " then " + journalStep4 + ", not 2 then 4");
+		System.out.println("quest-helper-test panel journal step=" + journalStep2 + " then=" + journalStep4);
+		// Step 613: the guide block says which signal moved it. The sheet names step 4 and
+		// the quest value names nothing, so the words are what moved it, and the block must
+		// say so rather than claim the quest stage did.
+		final rt4.Component[][] beforeNote = rt4.InterfaceList.components;
+		final rt4.Component[][] noteSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = noteSheets;
+		final String noteBlock;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			setSheet(noteSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.",
+				"I have collected all the missing beads");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			noteBlock = String.join(" | ", panel.guideText());
+		} finally {
+			rt4.InterfaceList.components = beforeNote;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(noteBlock.contains("Your quest journal set this step")
+			&& !noteBlock.contains("Your quest stage set this step"),
+			"quest-helper-test: the block said \"" + noteBlock + "\"");
+		System.out.println("quest-helper-test journal-note words="
+			+ noteBlock.contains("Your quest journal set this step"));
+		// Step 617: the note is not stuck on the journal. With no sheet at all and the quest
+		// value naming a later step, the block must say the stage set it, so a player who
+		// plays on sees the line change when the other signal takes over.
+		final rt4.Component[][] beforeStageNote = rt4.InterfaceList.components;
+		final rt4.Component[][] blankSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = blankSheets;
+		final int beforeStageVarp = rt4.VarpDomain.activeVarps[107];
+		final String stageBlock;
+		final int stageStep;
+		int stageValue = -1;
+		int stageWanted = -1;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			// A quest whose journal was never read: no cached words at all, so only the value
+			// can name a step. The Restless Ghost's value is 107.
+			final net.runelite.client.plugins.questlist.QuestGuides.Guide cat =
+				net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost");
+			// The value that names the first step, so the guide cannot have got there by
+			// holding an earlier step: the block can only credit the stage.
+			for (int v = 0; v <= 20 && cat != null && stageValue < 0; v++) {
+				if (cat.stepForStage(v) == 0) {
+					stageValue = v;
+					stageWanted = 0;
+				}
+			}
+			rt4.VarpDomain.activeVarps[107] = stageValue;
+			panel.selectGuide(null);
+			pumpEdt();
+			panel.selectGuide("The Restless Ghost");
+			pumpEdt();
+			stageStep = panel.guideStep();
+			stageBlock = String.join(" | ", panel.guideText());
+		} finally {
+			rt4.VarpDomain.activeVarps[107] = beforeStageVarp;
+			rt4.InterfaceList.components = beforeStageNote;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect((stageValue < 0 || stageStep == stageWanted + 1)
+			&& !stageBlock.contains("Your quest journal set this step"),
+			"quest-helper-test: with the sheet blank and the value on step " + (stageWanted + 1)
+				+ " the block said \"" + stageBlock + "\"");
+		expect(stageValue < 0 || stageBlock.contains("Your quest stage set this step"),
+			"quest-helper-test: the value " + stageValue + " named step " + (stageWanted + 1)
+				+ " but the block did not credit the stage: \"" + stageBlock + "\"");
+		System.out.println("quest-helper-test stage-note step=" + stageStep + " value=" + stageValue
+			+ " stage=" + stageBlock.contains("Your quest stage set this step")
+			+ " words=" + stageBlock.contains("Your quest journal set this step"));
+		// Step 584: the automatic advance has an off switch, and it must win. With it off
+		// the sheet names step 2 and the guide stays at step 1; with it on the same sheet
+		// moves the guide, so the switch, not a broken rule, is what stopped it.
+		final rt4.Component[][] beforeSwitch = rt4.InterfaceList.components;
+		final rt4.Component[][] switchSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = switchSheets;
+		final int withOff;
+		final int withOn;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "false");
+			panel.selectGuide(null);
+			setSheet(switchSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			panel.refresh();
+			pumpEdt();
+			withOff = panel.guideStep();
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "true");
+			panel.refresh();
+			pumpEdt();
+			withOn = panel.guideStep();
+		} finally {
+			rt4.InterfaceList.components = beforeSwitch;
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "true");
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(withOff == 1 && withOn == 2,
+			"quest-helper-test: with the switch off the guide moved to " + withOff
+				+ " and with it on to " + withOn + "; expected 1 then 2");
+		System.out.println("quest-helper-test switch off=" + withOff + " on=" + withOn);
+		// Step 583: a Done click outranks the journal until the journal changes. The sheet
+		// still names step 2, so without the hold the rule would pull the guide back to 2
+		// on the next refresh and the button would look broken.
+		final rt4.Component[][] beforeHold = rt4.InterfaceList.components;
+		final rt4.Component[][] holdSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = holdSheets;
+		final int afterDone;
+		final int afterHeldRefresh;
+		final int afterNewSheet;
+		final int afterBack;
+		final int afterBackHeld;
+		try {
+			// Start from the first step: the check above left this quest at step 4.
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			panel.selectGuide(null);
+			setSheet(holdSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			panel.guideAction("done");
+			pumpEdt();
+			afterDone = panel.guideStep();
+			panel.refresh();
+			pumpEdt();
+			afterHeldRefresh = panel.guideStep();
+			setSheet(holdSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"<str>I need to collect some items by killing Imps.",
+				"I have collected all the missing beads");
+			panel.refresh();
+			pumpEdt();
+			afterNewSheet = panel.guideStep();
+			panel.guideAction("back");
+			pumpEdt();
+			afterBack = panel.guideStep();
+			panel.refresh();
+			pumpEdt();
+			afterBackHeld = panel.guideStep();
+		} finally {
+			rt4.InterfaceList.components = beforeHold;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(afterDone == 3 && afterHeldRefresh == 3 && afterNewSheet == 4 && afterBack == 3
+			&& afterBackHeld == 3,
+			"quest-helper-test: Done gave " + afterDone + " and held " + afterHeldRefresh
+				+ ", the new sheet gave " + afterNewSheet + ", Back gave " + afterBack
+				+ " and held " + afterBackHeld + "; expected 3, 3, 4, 3, 3");
+		System.out.println("quest-helper-test hold done=" + afterDone + "/" + afterHeldRefresh
+			+ " sheet=" + afterNewSheet + " back=" + afterBack + "/" + afterBackHeld);
+		// Step 580: the plugin's overlay reads the open sheet itself, so a journal opened
+		// while another plugin's panel shows is still seen. The test puts a made-up sheet
+		// in interface 275 and calls the plugin's own read, not the panel's refresh.
+		final rt4.Component[] sheet = new rt4.Component[12];
+		for (int index = 0; index < sheet.length; index++) {
+			sheet[index] = new rt4.Component();
+		}
+		sheet[2].text = rt4.JagString.parse("Imp Catcher");
+		sheet[4].text = rt4.JagString.parse("<str>I have spoken to Wizard Mizgog.");
+		sheet[5].text = rt4.JagString.parse("I need to collect some items by killing Imps.");
+		final rt4.Component[][] interfaces = new rt4.Component[276][];
+		interfaces[net.runelite.client.plugins.questlist.QuestSheet.INTERFACE] = sheet;
+		final rt4.Component[][] beforeInterfaces = rt4.InterfaceList.components;
+		rt4.InterfaceList.components = interfaces;
+		try {
+			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager,
+				new net.runelite.client.plugins.overlay.OverlayLayer()).readSheet();
+		} finally {
+			rt4.InterfaceList.components = beforeInterfaces;
+		}
+		final String readTitle = net.runelite.client.plugins.questlist.QuestSheet.lastTitle();
+		final java.util.List<String> readLines =
+			net.runelite.client.plugins.questlist.QuestSheet.cached("Imp Catcher");
+		final java.util.List<String> readDone =
+			net.runelite.client.plugins.questlist.QuestSheet.doneLines("Imp Catcher");
+		expect("Imp Catcher".equals(readTitle) && readLines.size() == 1 && readDone.size() == 1
+			&& readLines.get(0).startsWith("I need to collect"),
+			"quest-helper-test: the plugin's overlay read \"" + readTitle + "\" to do "
+				+ readLines + " done " + readDone);
+		System.out.println("quest-helper-test sheet read title=" + readTitle + " todo="
+			+ readLines.size() + " done=" + readDone.size());
+		// Step 585: the saved step survives a restart. A new config manager on the same
+		// file and a new panel must open the quest at the step the old one saved, which is
+		// what makes closing the client harmless.
+		final rt4.Component[][] beforeRestart = rt4.InterfaceList.components;
+		final rt4.Component[][] restartSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = restartSheets;
+		final int savedStep;
+		final int restartedStep;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "true");
+			panel.selectGuide(null);
+			setSheet(restartSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			panel.guideAction("done");
+			pumpEdt();
+			savedStep = panel.guideStep();
+			final net.runelite.client.plugins.questlist.QuestListPanel restarted =
+				new net.runelite.client.plugins.questlist.QuestListPanel(
+					new net.runelite.client.config.ConfigManager(file));
+			restarted.selectGuide("Imp Catcher");
+			pumpEdt();
+			restartedStep = restarted.guideStep();
+			restarted.selectGuide(null);
+		} finally {
+			rt4.InterfaceList.components = beforeRestart;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(savedStep == 3 && restartedStep == 3,
+			"quest-helper-test: the guide saved step " + savedStep + " but a new panel opened at "
+				+ restartedStep + "; expected 3 and 3");
+		System.out.println("quest-helper-test restart saved=" + savedStep + " reopened="
+			+ restartedStep);
+		// Step 586: the automatic mark follows a step change and nothing else, so a
+		// player who clears it keeps it clear until the guide really moves. With the
+		// switch off, a step change must not mark anything.
+		final boolean markOnStart;
+		final boolean markAfterClear;
+		final boolean markAfterStep;
+		final boolean markWithSwitchOff;
+		try {
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(null);
+			panel.selectGuide("The Restless Ghost");
+			pumpEdt();
+			markOnStart = net.runelite.client.plugins.questlist.QuestPlaces.selected() != null;
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(null);
+			panel.refresh();
+			pumpEdt();
+			markAfterClear = net.runelite.client.plugins.questlist.QuestPlaces.selected() != null;
+			panel.guideAction("done");
+			pumpEdt();
+			markAfterStep = net.runelite.client.plugins.questlist.QuestPlaces.selected() != null;
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoMarkStep", "false");
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(null);
+			panel.guideAction("done");
+			pumpEdt();
+			markWithSwitchOff = net.runelite.client.plugins.questlist.QuestPlaces.selected() != null;
+		} finally {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoMarkStep", "true");
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(null);
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(markOnStart && !markAfterClear && markAfterStep && !markWithSwitchOff,
+			"quest-helper-test: the automatic mark was on=" + markOnStart + " cleared="
+				+ markAfterClear + " moved=" + markAfterStep + " off=" + markWithSwitchOff
+				+ "; expected true, false, true, false");
+		System.out.println("quest-helper-test automark on=" + markOnStart + " cleared="
+			+ markAfterClear + " moved=" + markAfterStep + " off=" + markWithSwitchOff);
+		// Step 587: a finished quest puts the guide at its end, whatever its steps say.
+		// Imp Catcher's varp 160 reads 2 when the quest is complete.
+		final int impTotal = net.runelite.client.plugins.questlist.QuestGuides.of("Imp Catcher")
+			.steps.size();
+		String completeStep;
+		String completeLine = "skipped";
+		if (rt4.VarpDomain.activeVarps.length > 160) {
+			final int beforeVarp = rt4.VarpDomain.activeVarps[160];
+			final int completeAtEnd;
+			try {
+				configManager.setConfiguration(
+					net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+				rt4.VarpDomain.activeVarps[160] = 2;
+				panel.selectGuide("Imp Catcher");
+				pumpEdt();
+				completeAtEnd = panel.guideStep();
+				// Step 603: the report line must not name a step past the end. A live run
+				// printed "step=8" for a seven-step guide when the quest was complete.
+				completeLine = panel.journalLine();
+			} finally {
+				rt4.VarpDomain.activeVarps[160] = beforeVarp;
+				panel.selectGuide(null);
+				pumpEdt();
+			}
+			expect(completeAtEnd == impTotal + 1, "quest-helper-test: a complete quest left the guide at "
+				+ completeAtEnd + ", not " + (impTotal + 1));
+			completeStep = String.valueOf(completeAtEnd);
+		} else {
+			completeStep = "skipped";
+		}
+		expect(completeLine.contains(" step=done")
+			&& completeLine.contains(" steps=" + impTotal),
+			"quest-helper-test: a complete quest's report line was \"" + completeLine
+				+ "\"; expected step=done and steps=" + impTotal);
+		System.out.println("quest-helper-test complete step=" + completeStep + " of=" + (impTotal + 1));
+		// Step 588: the guide never moves back on its own, and Done on the end stays at
+		// the end. A player who opens an old journal sheet, or clicks Done one time too
+		// many, must not lose their place.
+		final rt4.Component[][] beforeClamp = rt4.InterfaceList.components;
+		final rt4.Component[][] clampSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = clampSheets;
+		final int reachedStep;
+		final int afterOldSheet;
+		final int doneAtEnd;
+		final int doneAgain;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "true");
+			panel.selectGuide(null);
+			setSheet(clampSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"<str>I need to collect some items by killing Imps.",
+				"I have collected all the missing beads");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			reachedStep = panel.guideStep();
+			// The same player opens an older sheet: the rule must not pull the guide back.
+			setSheet(clampSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.refresh();
+			pumpEdt();
+			afterOldSheet = panel.guideStep();
+			panel.guideAction("done");
+			pumpEdt();
+			doneAtEnd = panel.guideStep();
+			panel.guideAction("done");
+			pumpEdt();
+			doneAgain = panel.guideStep();
+		} finally {
+			rt4.InterfaceList.components = beforeClamp;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(reachedStep == 4 && afterOldSheet == 4 && doneAtEnd == 5 && doneAgain == 5,
+			"quest-helper-test: the guide reached " + reachedStep + ", an old sheet gave "
+				+ afterOldSheet + ", Done at the end gave " + doneAtEnd + " then " + doneAgain
+				+ "; expected 4, 4, 5, 5");
+		System.out.println("quest-helper-test clamp reached=" + reachedStep + " old=" + afterOldSheet
+			+ " done=" + doneAtEnd + "/" + doneAgain);
+		// Step 589: a guide reads its own quest's journal, not whichever sheet is open.
+		// The cache is keyed by the sheet's title, so a sheet for another quest must
+		// leave the guide alone even when it carries this quest's words.
+		final String[] foreign = {"<str>I can start this quest by speaking to",
+			"<str>I need to find the", "I should take this"};
+		final rt4.Component[][] beforeForeign = rt4.InterfaceList.components;
+		final rt4.Component[][] foreignSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = foreignSheets;
+		final int withForeignSheet;
+		final int withOwnSheet;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "autoAdvance", "true");
+			panel.selectGuide(null);
+			setSheet(foreignSheets, "Cook's Assistant", foreign);
+			panel.selectGuide("Rune Mysteries");
+			pumpEdt();
+			withForeignSheet = panel.guideStep();
+			setSheet(foreignSheets, "Rune Mysteries", foreign);
+			panel.refresh();
+			pumpEdt();
+			withOwnSheet = panel.guideStep();
+		} finally {
+			rt4.InterfaceList.components = beforeForeign;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(withForeignSheet == 1 && withOwnSheet == 3,
+			"quest-helper-test: another quest's sheet gave step " + withForeignSheet
+				+ " and its own gave " + withOwnSheet + "; expected 1 then 3");
+		System.out.println("quest-helper-test foreign sheet=" + withForeignSheet + " own="
+			+ withOwnSheet);
+		// Step 590: the line an owner sends back with -D9lite.journalDump=true carries the
+		// sheet and the step, so the report names both.
+		final rt4.Component[][] beforeDump = rt4.InterfaceList.components;
+		final rt4.Component[][] dumpSheets = new rt4.Component[276][];
+		rt4.InterfaceList.components = dumpSheets;
+		final String dumpLine;
+		try {
+			// The saved step is set by hand here: this check is about the text of the line,
+			// and an earlier check left the panel holding a step of its own.
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress",
+				net.runelite.client.plugins.questlist.QuestGuides.withStep("", "Imp Catcher", 1));
+			panel.selectGuide(null);
+			setSheet(dumpSheets, "Imp Catcher",
+				"<str>I can start this quest by speaking to Wizard Mizgog.",
+				"I need to collect some items by killing Imps.");
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			dumpLine = panel.journalLine();
+		} finally {
+			rt4.InterfaceList.components = beforeDump;
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		expect(dumpLine.contains("journal-dump title=Imp Catcher")
+			&& dumpLine.contains("todo=I need to collect some items by killing Imps")
+			&& dumpLine.contains("done=I can start this quest by speaking to Wizard Mizgog")
+			&& dumpLine.contains("guide=Imp Catcher step=2"),
+			"quest-helper-test: the journal dump reads \"" + dumpLine + "\"");
+		System.out.println("quest-helper-test " + dumpLine);
+		// Step 592: the block shows the step the panel saved, not another one. Everything
+		// above reads the saved number; this reads the words on the panel.
+		final java.util.List<String> shown;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress",
+				net.runelite.client.plugins.questlist.QuestGuides.withStep("", "Imp Catcher", 1));
+			panel.selectGuide("Imp Catcher");
+			pumpEdt();
+			shown = panel.guideText();
+		} finally {
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		final String blockText = String.join(" | ", shown);
+		expect(shown.size() >= 3 && shown.get(0).contains("Guide: Imp Catcher")
+			&& blockText.contains("Step 2 of 4")
+			&& blockText.contains("Kill imps for the four beads")
+			&& blockText.contains("Next: Keep killing imps"),
+			"quest-helper-test: the block shows \"" + blockText + "\"");
+		System.out.println("quest-helper-test block lines=" + shown.size() + " step2="
+			+ blockText.contains("Step 2 of 4"));
+		// Step 593: a step that hands over or needs items lists them, and with the backpack
+		// unheard of - no game, so nothing is carried - each one reads "(missing)".
+		final java.util.List<String> itemBlock;
+		try {
+			configManager.setConfiguration(
+				net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress",
+				net.runelite.client.plugins.questlist.QuestGuides.withStep("", "Ernest the Chicken", 2));
+			panel.selectGuide("Ernest the Chicken");
+			pumpEdt();
+			itemBlock = panel.guideText();
+		} finally {
+			panel.selectGuide(null);
+			pumpEdt();
+		}
+		final String itemsShown = String.join(" | ", itemBlock);
+		expect(itemsShown.contains("Items:") && itemsShown.contains("- Oil can (missing)")
+			&& itemsShown.contains("Step 3 of"),
+			"quest-helper-test: the item block reads \"" + itemsShown + "\"");
+		System.out.println("quest-helper-test items listed=" + itemsShown.contains("Items:")
+			+ " missing=" + itemsShown.contains("- Oil can (missing)"));
 		System.out.println("quest-helper-test guides=" + count + " steps=" + steps
-			+ " marked=" + marked + " staged=" + staged
+			+ " marked=" + marked + " staged=" + staged + " lined=" + lined
 			+ " auto=" + (autoChecked ? "varp907" : "skipped"));
 	}
 
@@ -1715,6 +2480,52 @@ public final class LiteUI {
 		itemStatsOrigin("bottom edge", 500, 780, 1280, 800, 512, 708);
 		itemStatsOrigin("corner", 1279, 799, 1280, 800, 1167, 727);
 		itemStatsEquipment();
+		itemStatsConsumables();
+	}
+
+	/**
+	 * 9Lite: the food and potion lines. Their numbers are 2009scape's own and grow
+	 * with the level, so they are worked out for a fixed set of levels here: the
+	 * real panel reads the player's base levels. Ids: 315 shrimps, 2428 attack
+	 * potion, 2434 prayer potion, 3008 energy potion, 3024 super restore, 2450
+	 * Zamorak brew and 1203 iron dagger (not a consumable).
+	 */
+	private static void itemStatsConsumables() {
+		final int[] levels = new int[24];
+		for (int i = 0; i < levels.length; i++) {
+			levels[i] = 1;
+		}
+		levels[0] = 40;
+		levels[1] = 40;
+		levels[2] = 40;
+		levels[5] = 50;
+		levels[23] = 60;
+		final String shrimp = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects.rows(315, levels));
+		expect("Heals 3".equals(shrimp), "itemstats-test consumables: shrimps read \"" + shrimp + "\"");
+		final String attack = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects.rows(2428, levels));
+		expect("Attack +7".equals(attack), "itemstats-test consumables: attack potion read \"" + attack + "\"");
+		final String prayer = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects.rows(2434, levels));
+		expect("Prayer +19".equals(prayer), "itemstats-test consumables: prayer potion read \"" + prayer + "\"");
+		final String energy = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects.rows(3008, levels));
+		expect("Run energy +10".equals(energy), "itemstats-test consumables: energy potion read \"" + energy + "\"");
+		final String restore = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects
+			.rows(3024, levels));
+		expect(restore.contains("Restores 8 + 25% of level (every skill)"),
+			"itemstats-test consumables: super restore read \"" + restore + "\"");
+		final String zammy = itemStatsRows(net.runelite.client.plugins.itemstats.ConsumableEffects
+			.rows(2450, levels));
+		// The server works each boost out as (int)(base + bonus * static level) at level 40:
+		// attack 2 + 20%, strength 2 + 12% (6.8 cut to 6), defence -2 - 10%, prayer 0 + 10%
+		// of level 50 rounded up.
+		expect(zammy.contains("Damage 10") && zammy.contains("Attack +10")
+			&& zammy.contains("Strength +6") && zammy.contains("Defence -6")
+			&& zammy.contains("Prayer +5"),
+			"itemstats-test consumables: Zamorak brew read \"" + zammy + "\"");
+		expect(net.runelite.client.plugins.itemstats.ConsumableEffects
+			.rows(1203, levels).isEmpty(),
+			"itemstats-test consumables: a dagger was given a food line");
+		System.out.println("itemstats-test consumables rows=6 shrimps=" + shrimp + " attack=" + attack
+			+ " prayer=" + prayer + " zammy=" + zammy);
 	}
 
 	/**
@@ -2101,6 +2912,41 @@ public final class LiteUI {
 		expect(events.equals(java.util.List.of("spawn 2138 x2")),
 			"two chickens on one tile were not reported as a spawn of two");
 
+		// Step 481: the shape the client really makes. OBJ_ADD appends a node even
+		// when the tile already holds that item, and the drawn stack carries only
+		// one node per type, so two drops of one item are two nodes and one drawn
+		// item. The report must count the nodes, or the panel shows (1) for two.
+		rt4.LinkedList list = new rt4.LinkedList();
+		list.addTail(new rt4.ObjStackNode(objStack(2138, 1)));
+		list.addTail(new rt4.ObjStackNode(objStack(2138, 1)));
+		rt4.SceneGraph.objStacks[0][101][100] = list;
+		events.clear();
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 101, 100, null);
+		System.out.println("ground-items-test two nodes on one tile: " + events);
+		expect(events.equals(java.util.List.of("spawn 2138 x2")),
+			"two nodes of one item on one tile were not reported as a spawn of two");
+
+		// A third chicken lands: only the new one is a spawn.
+		events.clear();
+		list.addTail(new rt4.ObjStackNode(objStack(2138, 1)));
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 101, 100, null);
+		System.out.println("ground-items-test third node added: " + events);
+		expect(events.equals(java.util.List.of("spawn 2138 x1")),
+			"a third node on the tile was not reported as a spawn of one");
+
+		// One is taken: one node leaves, and one is a despawn.
+		events.clear();
+		rt4.Node last = list.tail();
+		if (last != null) {
+			last.unlink();
+		}
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 101, 100, null);
+		System.out.println("ground-items-test one node taken: " + events);
+		expect(events.equals(java.util.List.of("despawn 2138 x1")),
+			"taking one node from three was not reported as a despawn of one");
+
+		rt4.SceneGraph.objStacks[0][101][100] = null;
+
 		// A redraw of the same stack reports nothing.
 		events.clear();
 		rt4.SceneGraph.reportGroundAmountsForTest(0, 100, 100, two);
@@ -2158,6 +3004,14 @@ public final class LiteUI {
 
 		rt4.SceneGraph.clearGroundAmounts();
 		rt4.LiteHooks.setListener(null);
+	}
+
+	/** One ground item object, as a tile's node list holds it. */
+	private static rt4.ObjStack objStack(int type, int amount) {
+		rt4.ObjStack obj = new rt4.ObjStack();
+		obj.type = type;
+		obj.amount = amount;
+		return obj;
 	}
 
 	/** A ground stack of type, amount pairs, as the client builds one for a tile. */
@@ -2734,6 +3588,23 @@ public final class LiteUI {
 	 * be checked without a logged-in game. Expected: 500 woodcutting xp and one
 	 * level up from levels 10 to 11.
 	 */
+	/**
+	 * Puts a made-up quest sheet into interface 275: the title, then the sheet's prose
+	 * lines. A line wrapped in {@code <str>} is struck through, which is how the game
+	 * marks a finished step. Used by the journal checks in {@link #questHelperTest}.
+	 */
+	private static void setSheet(rt4.Component[][] all, String title, String... lines) {
+		final rt4.Component[] sheet = new rt4.Component[12];
+		for (int index = 0; index < sheet.length; index++) {
+			sheet[index] = new rt4.Component();
+		}
+		sheet[2].text = rt4.JagString.parse(title);
+		for (int index = 0; index < lines.length; index++) {
+			sheet[4 + index].text = rt4.JagString.parse(lines[index]);
+		}
+		all[net.runelite.client.plugins.questlist.QuestSheet.INTERFACE] = sheet;
+	}
+
 	private static void pumpEdt() {
 		try {
 			javax.swing.SwingUtilities.invokeAndWait(() -> {

@@ -1,11 +1,11 @@
 /*
  * 9Lite loot tracker config (not RuneLite code).
  *
- * RuneLite's LootTrackerConfig is the behavioural reference, reduced to what
- * this client can feed: RuneLite learns loot from NPC drop events, which the
- * RT4 protocol does not send, so 9Lite records what the player picks up from
- * the ground. The price-type, lootbeam and notification options are left out
- * with it.
+ * RuneLite's LootTrackerConfig is the reference, reduced to the options this
+ * client can honour: RuneLite learns loot from the server's own NPC-drop event,
+ * which the RT4 protocol does not send, so 9Lite records what the player picks up
+ * after a kill. The price-type, lootbeam, notification and sync options belong to
+ * that event feed and are left out.
  */
 package net.runelite.client.plugins.loottracker;
 
@@ -36,17 +36,6 @@ public interface LootTrackerConfig extends Config
 		description = "Print each recorded loot, with its value, to the client console."
 	)
 	default boolean logToConsole()
-	{
-		return true;
-	}
-
-	@ConfigItem(
-		position = 2,
-		keyName = "recordDrops",
-		name = "Record drops",
-		description = "Also record items that land on the ground: a killed NPC's drops are credited to it, and items you drop yourself are recorded under 'Dropped'. An item that is then picked up is not counted twice."
-	)
-	default boolean recordDrops()
 	{
 		return true;
 	}

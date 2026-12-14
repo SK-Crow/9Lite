@@ -30,6 +30,18 @@ public class Chat {
 	@OriginalMember(owner = "client!ug", name = "e", descriptor = "I")
 	public static int messageCounter = 0;
 
+	/**
+	 * Step 623: the name that last sent this player a private message, so the Tab key can
+	 * open a reply to it. Empty until one arrives, and cleared when the player logs out, so a
+	 * reply is never offered to a name from an earlier session.
+	 */
+	public static String lastPrivateSender = "";
+
+	/** Forgets who last wrote, which a logout does. */
+	public static void clearPrivateSender() {
+		lastPrivateSender = "";
+	}
+
 	@OriginalMember(owner = "client!md", name = "a", descriptor = "(IILclient!na;Lclient!na;BLclient!na;)V")
 	public static void add(@OriginalArg(0) int phraseId, @OriginalArg(1) int type, @OriginalArg(2) JagString message, @OriginalArg(3) JagString clan, @OriginalArg(5) JagString name) {
 		// 9Lite: the server answers an account with the debug attribute with its
@@ -57,6 +69,11 @@ public class Chat {
 		phraseIds[0] = phraseId;
 		messages[0] = message;
 		clans[0] = clan;
+		// Step 623: types 3 and 7 are a private message from another player, so Tab can reply
+		// to the newest one. Type 6 is the player's own sent message and is not counted.
+		if ((type == 3 || type == 7) && name != null) {
+			lastPrivateSender = name.toString();
+		}
 		LiteHooks.chatMessage(type, name == null ? null : name.toString(), message == null ? "" : message.toString(), clan == null ? null : clan.toString());
 	}
 

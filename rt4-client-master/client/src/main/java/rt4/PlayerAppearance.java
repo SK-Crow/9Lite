@@ -91,6 +91,14 @@ public final class PlayerAppearance {
 	@OriginalMember(owner = "client!hh", name = "l", descriptor = "[I")
 	private int[] identikit;
 
+	/**
+	 * 9Lite: the identikit array itself, which is where an equipped item sits
+	 * with the top bit set. The bot's gear list reads it (see {@code BotPortrait}).
+	 */
+	public int[] getIdentikit() {
+		return identikit;
+	}
+
 	@OriginalMember(owner = "client!hh", name = "m", descriptor = "I")
 	private int basId;
 

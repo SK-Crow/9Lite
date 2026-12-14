@@ -398,8 +398,14 @@ public class InterfaceList {
 	 * The interface each tab opens, in the server's tab order: combat, stats, quest, inventory,
 	 * worn, prayer, magic, follower, friends, ignore, clan, options, emotes, music. Follower has
 	 * no interface in this cache, so its entry is -1.
+	 *
+	 * <p>Step 542: friends and ignore were the other way round, so a click on the Friends tab
+	 * opened the ignore list and a click on Ignore opened the friends list. The server's own
+	 * table is the authority: {@code InterfaceManager.DEFAULT_TABS} is {@code {92, 320, 274, 149,
+	 * 387, 271, 192, 662, FRIENDS2_550, IGNORE2_551, 589, 261, 464, 187, 182}}, and
+	 * {@code FriendsListInterface} is a {@code Component(FRIENDS2_550)}.</p>
 	 */
-	static final int[] TAB_PANES = {92, 320, 274, 149, 387, 271, 192, -1, 551, 550, 589, 261, 464, 187};
+	static final int[] TAB_PANES = {92, 320, 274, 149, 387, 271, 192, -1, 550, 551, 589, 261, 464, 187};
 
 	/**
 	 * The slot of a frame's tab panes that holds the given interface, or -1.
@@ -576,6 +582,29 @@ public class InterfaceList {
 	}
 
 	/**
+	 * 9Lite: the tab strip button that opens the tab at a {@link #TAB_PANES} index, or
+	 * null. Each tab button names its tab in its first option, which is the same key
+	 * {@link #selectTab} uses, so a bot can find the button for the tab the game is
+	 * flashing ({@link VarpDomain} varbit 3756) and press the button itself - which is
+	 * the click a player makes, and the one the server's tutorial reads (step 484).
+	 */
+	public static Component tabButton(@OriginalArg(0) int index) {
+		final int owner = tabFrameOwner();
+		if (owner < 0 || components[owner] == null) {
+			return null;
+		}
+		for (Component child : components[owner]) {
+			if (child == null || child.ops == null || child.ops.length == 0 || child.ops[0] == null) {
+				continue;
+			}
+			if (tabIndexFor(child.ops[0].toString().trim()) == index) {
+				return child;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Handles a click on one of the frame's tab buttons by showing that tab's slot. The server
 	 * opens every tab into its own slot at login and never answers a tab click, so switching
 	 * between them is the client's job.
@@ -693,6 +722,137 @@ public class InterfaceList {
 		if (Boolean.getBoolean("9lite.debugTab")) {
 			System.out.println("PreferredTab: " + index);
 		}
+	}
+
+	/** Set once by -D9lite.debugHidePanes, so the panes are hidden only once. */
+	static boolean debugPanesHidden;
+	/** When the "every pane hidden" line was last printed, to keep it rare. */
+	static long lastKeepLog;
+
+	/**
+	 * 9Lite: a tab frame must always show one pane.
+	 *
+	 * <p>A clicked tab button's own script hides all fifteen panes after the click
+	 * handler has run; the pending switch covers the next four frames. Measured in
+	 * step 483, the inventory and skills frames still went blank after a few tab
+	 * presses back and forth, which is the same all-hidden state arriving later. So
+	 * every frame, if no slot of the frame shows a pane while slots hold open
+	 * interfaces, the last selected one is shown again (the inventory when nothing
+	 * was selected yet).</p>
+	 */
+	static void keepTabShown(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children) {
+		if (owner != 548 && owner != 746 || children == null || client.gameState != 30) {
+			return;
+		}
+		// The inventory is the frame's own default tab: when it is gone, the server
+		// has closed the panes, even if one or two (Options, Logout) are left open.
+		if (tabSlotForPane(owner, TAB_PANES[DEFAULT_TAB]) < 0 && restoreTabPanes(owner, children)) {
+			return;
+		}
+		final int first = owner == 746 ? 93 : 83;
+		boolean anyOpen = false;
+		for (int i = first; i < first + 15 && i < children.length; i++) {
+			final Component child = children[i];
+			if (child == null || openInterfaces.get(child.id) == null) {
+				continue;
+			}
+			anyOpen = true;
+			if (!child.hidden) {
+				return;
+			}
+		}
+		if (!anyOpen) {
+			return;
+		}
+		int slot = selectedTabOwner == owner && selectedTabSlot >= first && selectedTabSlot < first + 15
+			? selectedTabSlot
+			: first + DEFAULT_TAB;
+		if (showTabSlot(owner, slot)) {
+			final long now = System.currentTimeMillis();
+			if (now - lastKeepLog > 5000L) {
+				lastKeepLog = now;
+				System.out.println("Tab: every pane of " + owner + " was hidden, showed slot " + slot + " again");
+			}
+		}
+	}
+
+	/** Prints a frame's fifteen tab slots once a second (-D9lite.debugSlots). */
+	static long lastSlotDump;
+
+	static void debugSlots(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children) {
+		if (owner != 548 && owner != 746) {
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		if (now - lastSlotDump < 1000L) {
+			return;
+		}
+		lastSlotDump = now;
+		final int first = owner == 746 ? 93 : 83;
+		for (int i = first; i < first + 15 && i < children.length; i++) {
+			final Component child = children[i];
+			if (child == null) {
+				System.out.println("Slots: " + owner + "/" + i + " empty");
+				continue;
+			}
+			final ComponentPointer ptr = (ComponentPointer) openInterfaces.get(child.id);
+			System.out.println("Slots: " + owner + "/" + i + " pane " + (ptr == null ? -1 : ptr.interfaceId)
+				+ " hidden " + child.hidden + " at " + child.x + "," + child.y + " " + child.width + "x" + child.height);
+		}
+	}
+
+	/** When the panes were last reopened, so a server that closes them again is not fought every frame. */
+	static long lastRestoreLog;
+
+	/** True when at least one of the frame's fifteen slots holds an open interface. */
+	static boolean anyPaneOpen(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children) {
+		final int first = owner == 746 ? 93 : 83;
+		for (int i = first; i < first + 15 && i < children.length; i++) {
+			final Component child = children[i];
+			if (child != null && openInterfaces.get(child.id) != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * 9Lite: opens the tab panes the frame has lost, into their own slots.
+	 *
+	 * <p>The server opens all fifteen tabs at login, but it also closes them again
+	 * in some places - measured in step 483 on tutorial island, where the frame kept
+	 * its size and its background and every slot's interface was gone, so the
+	 * inventory, skills and the other panes drew nothing at all. The tab interfaces
+	 * are client-side views of data the server keeps sending (inventory, skills,
+	 * prayers), so opening them again here gives the player the panel back without
+	 * any packet. Called at most once every five seconds.</p>
+	 */
+	static boolean restoreTabPanes(@OriginalArg(0) int owner, @OriginalArg(1) Component[] children) {
+		final long now = System.currentTimeMillis();
+		if (now - lastRestoreLog < 5000L) {
+			return false;
+		}
+		final int first = owner == 746 ? 93 : 83;
+		int opened = 0;
+		for (int i = 0; i < TAB_PANES.length; i++) {
+			final int pane = TAB_PANES[i];
+			final int slot = first + i;
+			if (pane < 0 || slot >= children.length || children[slot] == null || openInterfaces.get(children[slot].id) != null) {
+				continue;
+			}
+			// The server unloaded the interface when it closed it, so load it again first:
+			// an open pointer with no loaded components draws nothing.
+			load(pane);
+			Protocol.openTopLevelInterface(pane, children[slot].id, 0);
+			opened++;
+		}
+		if (opened == 0) {
+			return false;
+		}
+		lastRestoreLog = now;
+		System.out.println("Tab: the frame had no panes, opened " + opened + " again");
+		showTabForIndex(owner, children, preferredTab);
+		return true;
 	}
 
 	/** Clears `hidden` on the children that are game tabs (-D9lite.debugShowTabs). */
@@ -1202,7 +1362,10 @@ public class InterfaceList {
 					for (@Pc(-1) int i = 0; i < children.length; i++) {
 						@Pc(-1) Component sized = children[i];
 						if (sized != null && sized.width > 0) {
-							System.out.println("LiveInterface: " + liveInterface + "/" + i + " type " + sized.type + " at " + sized.x + "," + sized.y + " " + sized.width + "x" + sized.height + " overlayer " + sized.overlayer + " hidden " + sized.hidden + " if3 " + sized.if3 + " clientCode " + sized.clientCode + " handlers " + sized.hasEventHandlers);
+							// Step 601: with -D9lite.debugInterfaceText the dump also says what the part
+							// holds and its first option, which is how a run finds the child to press.
+							final @Pc(-1) boolean text = System.getProperty("9lite.debugInterfaceText") != null;
+							System.out.println("LiveInterface: " + liveInterface + "/" + i + " type " + sized.type + " at " + sized.x + "," + sized.y + " " + sized.width + "x" + sized.height + " overlayer " + sized.overlayer + " hidden " + sized.hidden + " if3 " + sized.if3 + " clientCode " + sized.clientCode + " handlers " + sized.hasEventHandlers + (text ? " text \"" + (sized.text == null ? "" : sized.text.toString().replace('\n', ' ')) + "\" op \"" + (sized.ops != null && sized.ops.length > 0 && sized.ops[0] != null ? sized.ops[0].toString() : "") + "\"" : ""));
 						}
 					}
 				}
@@ -1219,6 +1382,20 @@ public class InterfaceList {
 			pendingTabFrames--;
 			showTabSlot(pendingTabOwner, pendingTabSlot);
 		}
+		// -D9lite.debugHidePanes=true hides every pane once, so the guard below can be
+		// seen working in a run.
+		if (Boolean.getBoolean("9lite.debugHidePanes") && !debugPanesHidden) {
+			debugPanesHidden = true;
+			final int debugOwner = ownerInterface(children);
+			final int debugFirst = debugOwner == 746 ? 93 : 83;
+			for (int i = debugFirst; i < debugFirst + 15 && i < children.length; i++) {
+				if (children[i] != null) {
+					children[i].hidden = true;
+				}
+			}
+			System.out.println("Tab: debug hid every pane of " + debugOwner);
+		}
+		keepTabShown(ownerInterface(children), children);
 		@Pc(-1) String debugSlot = System.getProperty("9lite.debugShowSlot");
 		if (debugSlot != null) {
 			// The frame gets every tab interface opened into its own slot (548/83..97) and shows
@@ -1227,6 +1404,9 @@ public class InterfaceList {
 		}
 		if (Boolean.getBoolean("9lite.debugFrame")) {
 			debugFrame(children);
+		}
+		if (Boolean.getBoolean("9lite.debugSlots")) {
+			debugSlots(ownerInterface(children), children);
 		}
 		@Pc(-1) String debugScript = System.getProperty("9lite.debugRunScript");
 		if (debugScript != null) {

@@ -216,6 +216,15 @@ class KeyRemappingListener implements KeyListener
 					plugin.setTyping(true);
 					plugin.unlockChat();
 					break;
+				case KeyEvent.VK_TAB:
+					// Step 623: Tab opens a reply to the last private message. With no message
+					// to reply to it does nothing at all, and the key is left to the game.
+					if (KeyRemappingPlugin.tabReplyCommand(rt4.Chat.lastPrivateSender) != null)
+					{
+						KeyRemappingPlugin.tabReply();
+						e.consume();
+					}
+					break;
 			}
 		}
 		else

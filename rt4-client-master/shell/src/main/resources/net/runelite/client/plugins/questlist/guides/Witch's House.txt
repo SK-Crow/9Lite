@@ -1,12 +1,17 @@
 # Witch's House
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 2929,3456,0
 requirements: Be able to defeat a level 53 enemy.
 
 step: Talk to the boy outside the garden north of Taverley. He kicked his ball into the witch's garden.
 at: 2929,3456,0
+line: I can start this quest by speaking to the
+stage: 0
 ---
 step: Look under the flower pot by the front door for the door key, then unlock the door and go in.
 items: Door key
+line: I should find a way into the
+stage: 1
 ---
 step: Search the boxes in the house for a pair of leather gloves.
 items: Leather gloves

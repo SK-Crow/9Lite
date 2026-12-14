@@ -1,0 +1,66 @@
+#!/bin/sh
+# Kills this checkout's test clients and test servers - and nothing else.
+#
+# Why this exists: the owner's own game is the same program as a test client.
+# Both run `net.runelite.client.LiteUI`, so `pkill -f net.runelite.client.LiteUI`
+# stopped the owner's live game on the owner's display every time a test session
+# was cleaned up. Measured by the owner, twice.
+#
+# So a test run is tagged instead of named:
+#
+#   java -D9lite.testRun=<name> ... net.runelite.client.LiteUI
+#   java -D9lite.testRun=<name> -jar server.jar ...
+#
+# and this script kills only processes that carry that tag. It also refuses any
+# process whose command line holds the AppImage mount (`.mount_9Lite`): that is
+# the owner's own window by construction.
+#
+#   tools/killtest            kill every tagged test process
+#   tools/killtest --list     show them, kill nothing
+set -eu
+
+TAG='9lite.testRun='
+
+list_only=0
+if [ "${1:-}" = "--list" ]; then
+	list_only=1
+fi
+
+found=0
+for dir in /proc/[0-9]*; do
+	pid=${dir#/proc/}
+	[ "$pid" = "$$" ] && continue
+	cmd=$(cat "$dir/cmdline" 2>/dev/null | tr '\0' ' ' || true)
+	[ -n "$cmd" ] || continue
+	case "$cmd" in
+	*"$TAG"*) ;;
+	*) continue ;;
+	esac
+	# Only a Java test run: a shell or an editor that merely names the tag is not one.
+	case "$cmd" in
+	*java*) ;;
+	*) continue ;;
+	esac
+	# Never a shell. A tool command line that starts a tagged client names both
+	# `java` and the tag, so a session was killed by its own cleanup (step 525).
+	case "$cmd" in
+	*bash*|*sh\ -c*) continue ;;
+	esac
+	# The owner's window, whatever else its command line says.
+	case "$cmd" in
+	*'.mount_9Lite'*) continue ;;
+	esac
+	found=$((found + 1))
+	name=$(printf '%s' "$cmd" | sed 's/.*\(9lite\.testRun=[^ ]*\).*/\1/')
+	if [ "$list_only" = 1 ]; then
+		echo "$pid $name"
+		continue
+	fi
+	kill "$pid" 2>/dev/null || true
+	echo "killed $pid $name"
+done
+
+if [ "$found" = 0 ] && [ "$list_only" = 1 ]; then
+	echo "no test process is running"
+fi
+exit 0

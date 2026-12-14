@@ -18,7 +18,7 @@ context is created; the rest are read every frame or when the scene next loads.
 | FPS limit | `fpsLimit` | `0` | Immediately |
 | VSync | `vsync` | `false` | Immediately |
 | Resizable SD | `resizableSd` | `false` | Immediately, logged in |
-| Draw distance | `drawDistance` | `96` | Immediately (HD) |
+| Draw distance | `drawDistance` | `97` | Immediately (HD) |
 | Scene size (chunks) | `sceneChunks` | `17` | Next login |
 | Extended draw distance | `extendedScene` | `true` | Next scene load |
 | Remove fog | `removeFog` | `true` | Immediately |

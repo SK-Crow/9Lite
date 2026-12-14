@@ -25,7 +25,10 @@ set -euo pipefail
 
 CONTAINER=9lite-hd
 DISPLAY_NUM=:98
-SCREEN=1280x800
+# VX_GPU_SCREEN lets a run use the owner's window size: the panel fault of step 525
+# only shows on a canvas as wide as theirs (2529x1366), and a smaller screen crops
+# the client instead of showing it.
+SCREEN=${VX_GPU_SCREEN:-1280x800}
 RUNTIME_DIR=/tmp/9lite-hd-run
 SOCKET=wayland-hd
 

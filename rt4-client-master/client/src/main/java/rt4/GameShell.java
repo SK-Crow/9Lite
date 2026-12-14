@@ -95,6 +95,21 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	// applyFpsConfig falls back to it when the device is not available yet.
 	private static volatile int lastMonitorRate = 0;
 
+	/**
+	 * 9Lite: {@code -D9lite.botHeadless=true} runs this client with no window at
+	 * all - no frame, no display, an offscreen canvas. It is the mode the
+	 * BigBeefDick bot process uses (docs/BIGBEEFDICK_PLAN.md). The game loop,
+	 * rendering, interfaces, input queues and packets are the same as a windowed
+	 * client; only the frame and the peer are missing.
+	 */
+	public static final boolean BOT_HEADLESS = Boolean.getBoolean("9lite.botHeadless");
+
+	// -D9lite.botShot=<file> writes the offscreen frame every few seconds, so a
+	// headless run can be checked by looking at what it drew: there is no window
+	// to screenshot.
+	private static final String BOT_SHOT = System.getProperty("9lite.botShot");
+	private static long lastBotShot = 0L;
+
 	@OriginalMember(owner = "client!cm", name = "b", descriptor = "Ljava/lang/Thread;")
 	public static Thread thread;
 
@@ -243,10 +258,17 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		} else {
 			container = frame;
 		}
-		frameWidth = container.getSize().width;
-		frameHeight = container.getSize().height;
+		if (BOT_HEADLESS) {
+			// There is no container to measure. The bot renders at the fixed SD
+			// frame unless it was told another size.
+			frameWidth = Integer.getInteger("9lite.botWidth", 765);
+			frameHeight = Integer.getInteger("9lite.botHeight", 503);
+		} else {
+			frameWidth = container.getSize().width;
+			frameHeight = container.getSize().height;
+		}
 		@Pc(35) Insets insets;
-		if (container == frame) {
+		if (container != null && container == frame) {
 			insets = frame.getInsets();
 			frameHeight -= insets.bottom + insets.top;
 			frameWidth -= insets.right + insets.left;
@@ -284,11 +306,12 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		// to fill the window: the container the client measures, the canvas it sized,
 		// the mode, and the raster it draws into. When they disagree the world is
 		// letterboxed and overlays are clipped, so this is the line to ask for.
-		System.out.println("Canvas: container " + container.getClass().getSimpleName() + " " + container.getSize().width
-			+ "x" + container.getSize().height + ", frame " + frameWidth + "x" + frameHeight + ", canvas "
+		System.out.println("Canvas: " + (BOT_HEADLESS ? "headless, no window"
+			: "container " + container.getClass().getSimpleName() + " " + container.getSize().width + "x" + container.getSize().height)
+			+ ", frame " + frameWidth + "x" + frameHeight + ", canvas "
 			+ canvasWidth + "x" + canvasHeight + ", mode " + DisplayMode.getWindowMode() + ", raster "
 			+ SoftwareRaster.width + "x" + SoftwareRaster.height + (GlRenderer.enabled ? ", HD" : ", SD"));
-		if (container == frame) {
+		if (container != null && container == frame) {
 			insets = frame.getInsets();
 			canvas.setLocation(insets.left + leftMargin, topMargin + insets.top);
 		} else {
@@ -397,9 +420,27 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	@OriginalMember(owner = "client!rc", name = "b", descriptor = "(B)V")
 	public final synchronized void addCanvas() {
+		if (BOT_HEADLESS) {
+			// Offscreen canvas: no parent, no peer, and getGraphics() draws into
+			// an image (OffscreenCanvas).
+			if (canvas != null) {
+				canvas.removeFocusListener(this);
+			}
+			canvas = new OffscreenCanvas();
+			canvas.setSize(canvasWidth, canvasHeight);
+			focusIn = true;
+			fullRedraw = true;
+			focus = true;
+			replaceCanvas = false;
+			lastCanvasReplace = MonotonicClock.currentTimeMillis();
+			System.out.println("Canvas: offscreen " + canvasWidth + "x" + canvasHeight + " (headless)");
+			return;
+		}
 		if (canvas != null) {
 			canvas.removeFocusListener(this);
-			canvas.getParent().remove(canvas);
+			if (canvas.getParent() != null) {
+				canvas.getParent().remove(canvas);
+			}
 		}
 		@Pc(19) Container container;
 		if (fullScreenFrame != null) {
@@ -653,6 +694,25 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			}
 		}
 		this.mainRedraw();
+		saveBotShot();
+	}
+
+	/**
+	 * 9Lite: -D9lite.botShot=&lt;file&gt; writes the offscreen frame every five
+	 * seconds. A headless run has no window to screenshot, so this is how its
+	 * rendering is checked (docs/PROGRESS.md step 421).
+	 */
+	private static void saveBotShot() {
+		if (!BOT_HEADLESS || BOT_SHOT == null || !(canvas instanceof OffscreenCanvas)) {
+			return;
+		}
+		long now = MonotonicClock.currentTimeMillis();
+		if (now - lastBotShot < 5000L) {
+			return;
+		}
+		lastBotShot = now;
+		((OffscreenCanvas) canvas).save(BOT_SHOT);
+		System.out.println("Headless: wrote " + BOT_SHOT + " (" + canvasWidth + "x" + canvasHeight + ")");
 	}
 
 	@OriginalMember(owner = "client!rc", name = "f", descriptor = "(I)V")
@@ -893,16 +953,22 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			canvasHeight = frameHeight;
 			topMargin = 0;
 			instance = this;
-			frame = new Frame();
-			frame.setTitle("Jagex");
-			frame.setResizable(true);
-			frame.addWindowListener(this);
-			frame.setVisible(true);
-			frame.setBackground(Color.black);
-			frame.toFront();
-                        frame.setIconImage(new javax.swing.ImageIcon(getClass().getResource("/saradomin.png")).getImage());
-			@Pc(44) Insets insets = frame.getInsets();
-			frame.setSize(insets.left + frameWidth + insets.right, insets.top + frameHeight + insets.bottom);
+			if (BOT_HEADLESS) {
+				// A headless client gets no frame: nothing may appear on the display.
+				// The offscreen canvas is created in addCanvas.
+				System.out.println("Headless: no window (-D9lite.botHeadless), " + frameWidth + "x" + frameHeight);
+			} else {
+				frame = new Frame();
+				frame.setTitle("Jagex");
+				frame.setResizable(true);
+				frame.addWindowListener(this);
+				frame.setVisible(true);
+				frame.setBackground(Color.black);
+				frame.toFront();
+				frame.setIconImage(new javax.swing.ImageIcon(getClass().getResource("/saradomin.png")).getImage());
+				@Pc(44) Insets insets = frame.getInsets();
+				frame.setSize(insets.left + frameWidth + insets.right, insets.top + frameHeight + insets.bottom);
+			}
                         configureTargetFPS();
 			signLink2 = signLink = new SignLink(null, cacheId, cacheSubDir, 28);
 			@Pc(76) PrivilegedRequest request = signLink.startThread(1, this);

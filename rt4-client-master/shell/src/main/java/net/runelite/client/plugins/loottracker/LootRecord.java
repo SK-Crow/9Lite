@@ -1,11 +1,12 @@
 /*
  * 9Lite loot record (not RuneLite code).
  *
- * RuneLite keeps one record per kill, keyed by the NPC's name. The RT4 protocol
- * sends no drop events, so a 9Lite record is what the player picked up, plus the
- * NPC the client saw die just before it: RuneLite's record shape (a time, the
- * source, the items and their total value) with the source inferred rather than
- * sent by the server.
+ * RuneLite's {@code LootTrackerRecord} is one loot event: a title (the NPC's
+ * name), a subtitle (its combat level, or "(pickpocket)"), the items it dropped
+ * and how many kills the record stands for. The RT4 protocol sends no drop
+ * event, so 9Lite builds the same record from what it can see: the kill, and the
+ * items the player then picks up. The shape is RuneLite's, so the panel can draw
+ * it the same way.
  */
 package net.runelite.client.plugins.loottracker;
 
@@ -16,39 +17,55 @@ import net.runelite.client.item.ItemPrices;
 
 final class LootRecord {
 	private final long timeMillis;
-	/** The NPC the loot is credited to, or null when no kill preceded it. */
-	private final String source;
-	/** Item id to quantity, in the order the items were seen. */
-	private final Map<Integer, Integer> items;
-	private final int totalValue;
+	/** The NPC's name, as RuneLite's record title. */
+	private final String title;
+	/** "(lvl-2)", like RuneLite's subtitle, or null when the level is not known. */
+	private final String subTitle;
+	/** Item id to quantity, in the order the items were picked up. Grows per pickup. */
+	private final Map<Integer, Integer> items = new LinkedHashMap<>();
+	/** One kill. RuneLite's grouped view adds these up per NPC. */
+	private final int kills = 1;
 
-	LootRecord(long timeMillis, String source, Map<Integer, Integer> items) {
+	LootRecord(long timeMillis, String title, String subTitle, Map<Integer, Integer> items) {
 		this.timeMillis = timeMillis;
-		this.source = source == null || source.isEmpty() ? null : source;
-		this.items = Collections.unmodifiableMap(new LinkedHashMap<>(items));
-		int value = 0;
-		for (Map.Entry<Integer, Integer> entry : this.items.entrySet()) {
-			// The market price when the shipped table knows the item, else its
-			// alchemy value; `ItemPrices.value` owns that rule.
-			value += ItemPrices.value(entry.getKey()) * entry.getValue();
+		this.title = title;
+		this.subTitle = subTitle;
+		addItems(items);
+	}
+
+	/** Adds a pickup's items to this kill, as RuneLite's record holds all of a kill's drops. */
+	void addItems(Map<Integer, Integer> more) {
+		for (Map.Entry<Integer, Integer> entry : more.entrySet()) {
+			items.merge(entry.getKey(), entry.getValue(), Integer::sum);
 		}
-		this.totalValue = value;
 	}
 
 	long getTimeMillis() {
 		return timeMillis;
 	}
 
-	/** The NPC this loot came from, or null when it was not picked up after a kill. */
-	String getSource() {
-		return source;
+	String getTitle() {
+		return title;
+	}
+
+	String getSubTitle() {
+		return subTitle;
 	}
 
 	Map<Integer, Integer> getItems() {
-		return items;
+		return Collections.unmodifiableMap(items);
 	}
 
+	int getKills() {
+		return kills;
+	}
+
+	/** The record's value, with `ItemPrices.value` owning the price rule. */
 	int getTotalValue() {
-		return totalValue;
+		int value = 0;
+		for (Map.Entry<Integer, Integer> entry : items.entrySet()) {
+			value += ItemPrices.value(entry.getKey()) * entry.getValue();
+		}
+		return value;
 	}
 }

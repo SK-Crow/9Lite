@@ -346,7 +346,15 @@ and the HD preview branch was not touched, so the owner still has to look at it 
 **Owner's answer (2026-12-08): deferred.** The remaining five defaults stay as they are; the item is struck from the
 working list until the owner decides what should start on. Nothing changed in the code.
 
-## Using one item on another does not work from a left click
+## (answered) Using one item on another does not work from a left click
+
+**Answered in step 636: it works; the step-412 clicks were between two icons.** On `hdtab1` a
+left click on the Tinderbox ran "Use", the hover over the Logs said "Use Tinderbox -> Logs", and
+one left click there lit a fire ("The fire catches and the logs begin to burn."). A Knife on two
+logs opened the fletching menu (interface 309, "What would you like to make?") on the first
+click. The bag's first-row icon centres sit 41 px apart (screen x 815, 857, 897, 939), and a
+click in the gap between two icons has no row at all - its right-click menu holds only "Cancel",
+and the left click runs nothing, which looks like a lost mode. See `docs/PROGRESS.md` step 636.
 
 **Found in step 412 while trying to open a fletching menu headless.** With a knife
 in the inventory and the menu entry swapper's **Left-click options** set to `Use`,
@@ -370,7 +378,23 @@ Measured in step 412 (`docs/PROGRESS.md`), one client, one account, two knives l
 to the attempt. Not fixed: step 412 only removed a guard that stopped Space from
 running at all, and the owner's request was to test that key, not this.
 
-## An attack click on an NPC starts no fight
+## (answered) An attack click on an NPC starts no fight
+
+**Answered in step 634: the row and the packet are fine; the character was in the tutorial.**
+The cutting character's save held `tutorial:stage` 1, and the server lets a tutorial character
+take damage but deal none (the same cause step 437 found for the bot). On `hdtab1`, whose save
+has `tutorial:stage` 71 with `tutorial:complete`, the client's own attack row (action 16,
+`MiniMenu.NPC_ACTION_2`) starts a real fight: `Click: action 16 id 0 key 6203 arg1 0 arg2 0
+player 3257,3276 menu`, Attack experience 40 -> 84, Hitpoints 1175 -> 1189, and the chat
+reported `You've just advanced an Attack level! You have reached level 2.`
+(`docs/screenshots/attack_row_step634.png`).
+
+The `arg1=0 arg2=0` in the old log was not a fault: an NPC row keeps its NPC index in `key`,
+and only the walk row uses the two integer arguments for a scene pixel. **Still unverified:** a
+mouse click on a walking cow from this build - every attempt here landed on the tile or a
+thistle and walked instead, which is a limit of the test, not of the client.
+
+The original note follows.
 
 **Found in step 413 while trying to kill a cow to check the XP tracker's kill
 count.** Every click that selected `Attack Cow (level: 2)` (a left click over the
@@ -396,3 +420,449 @@ any check of combat XP drops.
 
 Not fixed, not measured beyond the above. The arithmetic of the kill count is
 covered by `--xp-tracker-test` (`xp-tracker-test kills first=19 second=37 done=2`).
+
+## Mini-menu rows cannot be clicked where they are drawn
+
+**Found in step 415** while trying to take one item from a ground stack. With the
+coins menu drawn at title y 450 and rows at 469, 485, 501 and 517 after a
+right-click at (808,445), a click at 485 ran the first row (`Use Coins`) and a
+click at 501 ran the second (`Drop Coins`): the click lands on the row drawn one
+place above it, about 16 px offset. The same probe on the bones menu
+(`Bury`, `Use`, `Drop`, `Examine`, `Cancel`) ran `Bury Bones` for every y from
+426 to 465, so one constant offset does not describe both menus.
+
+Why it matters: any headless script that uses a right-click menu (drop an item,
+take an item, use an item on another) has to guess the hit row, and a wrong guess
+runs the wrong option (`Bury Bones`, `Light Logs`, `Eat Shark`). The same
+mismatch probably explains why item-on-item (`docs/QUESTIONS.md`, step 412) and
+an attack click (step 413) go nowhere: the row that runs is not the row that was
+aimed at.
+
+**Re-tested in step 633: it does not reproduce.** The drawn row and the clicked row come
+from one expression - `menuY + 31 + 15 * (size - 1 - index)`, and its band
+`entryY - 13 .. entryY + 3` - and the glyphs fill that band (`Font.render` draws up from
+`y - lineHeight`). Measured on the local world, SD, canvas `765x503` at screen `242,149`:
+the title and rows of three menus sat exactly where the formula puts them, a click on the
+`Cancel` row of the ground menu cancelled and did **not** climb the ladder or walk to the
+tile behind it, and a click on the top row of a 5-row item menu ran that row (`Wield`).
+
+What the step 415 note most likely read is the canvas offset: rows read from a window-relative
+capture and clicked in screen coordinates are off by that offset, and one row is 15 px. A
+probe of this must print the menu rectangle, each row's band and the click in **canvas**
+pixels - step 633 built that line but the client's in-world prints stopped at the login
+screen, so it is not kept.
+
+Still open from the same area: the middle rows of a many-row menu were not clicked by their
+own action, and the styled menu (`useStyledMenu = true`) was not run. Item-on-item and the
+attack click therefore need their own probe; the row geometry is not the reason they fail.
+The attack half is since answered by step 634: the row works on a character past the tutorial.
+
+## (answered) BigBeefDick: four decisions for the owner
+
+Answered 2026-12-10:
+
+1. **Model on disk:** bundle it. The AppImage grows to about 450 MB.
+2. **Where the bot plays:** the same server as the player, as a normal account.
+3. **How crude:** the owner allows slurs, sexual content and harassment, but not
+gay content, and clarified that the bot is a straight man who is not interested
+in men. **The slurs, the sexual content and the harassment are not built** (see
+`BIGBEEFDICK_PLAN.md` section 1.5). The bot is crude and profane and talks trash;
+it does not use slurs, does not produce sexual content and does not target a
+player. That is a hard rule in the prompt and a filter in code, not a setting.
+The prompt is the owner's file and he rewrote it on 2026-12-10:
+`shell/src/main/resources/net/runelite/client/plugins/bigbeefdick/personality.txt`
+(including "you are straight, not attracted to men"). A `chat-filter.txt` was
+written next to it and the owner deleted it; the chat phase will therefore carry
+a small fixed check in code for two things only, a line about a player's race or
+sexuality and a real-life threat, which are dropped before sending.
+4. **Appearance:** bald, orange beard, muscular, black shirt, blue pants, black
+shoes.
+
+## The headless bot client still needs a display server
+
+**Measured in step 421.** `-D9lite.botHeadless=true` was designed to run with no
+display at all, and it cannot: `GameShell` extends `java.applet.Applet`, whose
+constructor throws `java.awt.HeadlessException` when the JVM runs with
+`-Djava.awt.headless=true`. Without `DISPLAY` the JVM sets that flag by itself,
+so the first thing the client does is fail.
+
+What the mode does guarantee, measured: no `Frame` is created, the canvas is an
+offscreen `BufferedImage`, the game loop renders the title screen and the world
+into it at the configured frame rate, and `xdotool search --name 9Lite` finds no
+window on the display that is running. So on Linux the bot process needs an X
+server but shows nothing on it - a private `Xvfb` screen is enough, and the
+plugin can start one.
+
+Open: whether to bundle `Xvfb` in the AppImage (about 300 KB plus its
+libraries), require it, or fall back to the user's own display when it is
+missing. This is a packaging decision for Phase 6, not a blocker now.
+
+## What is the separate "Loot" part the owner sees?
+
+**Asked in step 424, not yet answered.** The owner reported a separate part
+called `Loot` that "shouldn't be a thing". No panel, plugin, tooltip, header or
+nav label with the name `Loot` exists: `shell/src` and the resources hold the
+name only inside the Loot Tracker's own class names and its `loot`/`drops` tags,
+and the only other tracker of ground items is the Ground Items plugin, whose
+label is `Ground Items` and whose colour overlay is the one drawn over the
+items on the floor. The loot history is a single list, `loottracker.history`,
+and nothing writes a second one.
+
+So the answer needs one detail from the owner: where the word appears (a sidebar
+button's tooltip, a box inside the loot panel, a corner of the game screen, or
+another program), and what it shows. Until then it cannot be removed, because
+every candidate removal would be a guess.
+
+## Open - a cow's Bones cannot be taken, but a dropped item can
+
+The bot takes an item it dropped itself (backpack 7 -> 8), but the Bones a cow
+leaves cannot be taken, even standing on the tile, over 200 seconds. Reading
+`GroundItemManager.get` and `GroundItem.isPrivate`, an NPC drop created with a
+null looter is private with no owner until it turns public, and a private item
+is only returned to the player whose uid matches `dropperUid`.
+
+Is that the intended behaviour of this server build, and should the bot wait for
+a drop to turn public, or is the client sending the take in a way the server
+rejects? No action taken either way.
+
+## Why does a delivered attack never damage the monster? (step 435) - ANSWERED, step 437
+
+The bot sends the Attack packet (ClientProt 3 with the NPC index), the server
+accepts it - the player's face-entity becomes that NPC, and the panel line says
+"you are already in a fight" - but Attack experience stays at 175 for the whole
+run, while Hitpoints experience rises, so only the monster lands hits.
+
+Reproduced three ways, all with the same result:
+- the planner (`-D9lite.botAuto=true`) at a cow field, after walking to the cow;
+- `-D9lite.botAttackNearest=3` at 3253,3270;
+- `-D9lite.botAttackNearest=2` at 3238,3299 (chickens), 60 seconds.
+
+Step 427 measured three kills with the same attack code, so either something
+between step 427 and now changed the fight, or this character's saved state does.
+
+Step 436 ruled out the easy answers: the attack now goes through the client's own
+menu row (not a hand-written packet), the player stands next to the monster's body
+(the log prints both tiles and the monster's size), the experience rate is the
+default, and the equipment id is a real item (1291, bronze longsword, slot 3).
+The key clue: a second account at the same spot gained Attack experience from
+being attacked (32 to 36) while its own attack never fired. So a fight the monster
+starts gives experience, and a fight the client starts does not.
+
+**Answered, step 437:** the character's save still had `tutorial:stage` 1, and a
+character the server counts as being in the tutorial takes damage but deals none.
+Setting `tutorial:stage` past 71 together with `tutorial:complete` made the same
+character fight normally (Attack experience 207 -> 211, then 263 -> 291 under the
+planner). The client was right all along.
+
+## Why does using raw beef on the Lumbridge range not cook it? - ANSWERED, step 456; quest done by the bot in step 477
+
+Step 477: the bot now does Cook's Assistant itself and the server confirms it (cooking
+300 xp, quest certificate). Cooking still fails afterwards: five uses on the range and
+its neighbours, no cook, and the server log shows
+`Skipping packet 135 because already received more than 10` during the run. So the
+remaining problem is the use packet, not the quest: either its opcode is not the one
+this server's decoder expects (`Decoders530.kt`, `USEWITH_SCENERY`) or it is sent too
+often. Settle it with a server-side print of the decoded scenery id and tile, or by
+sending one use with a one-tick gap and watching the same log.
+
+## Old answer
+
+The owner answered it: that range needs the Cook's Assistant quest done. The server
+answers a use on it with silence for that reason, and nothing in the client is wrong.
+So the server print this question asked for is not needed, and the request is
+withdrawn. The cooking code stays as it is; it will work once the bot has done the
+quest or finds a range that has no requirement.
+
+## Old: why does using raw beef on the Lumbridge range not cook it? (needs server print)
+
+Client side is clean: step 443 showed the use packet carries raw beef 2132, slot 0,
+the backpack component and object 114 at world 3212,3215. Step 452 tried the same use
+on that tile and its four neighbours - five sends, five misses, nothing cooked and no
+dialogue.
+
+With correct values on five tiles, the remaining suspect is the server's own lookup,
+`RegionManager.getObject(x, y, z, 114, null)` in `PacketProcessor.processUseWith`: a
+miss there is answered with silence. One temporary print in that function (or in
+`RegionManager.getObject`) would settle it. The server folder is read-only here, so
+that print needs the user's approval.
+
+## Old: why does using raw beef on the Lumbridge range not cook it?
+
+Answered on the client side (step 443): the use packet does leave the client, with
+item 2132, slot 0, component 9764864 and object 114 at world 3212,3215. The fault is
+on the server, which answers with silence - `PacketProcessor.processUseWith` sends
+`sendClearMinimap` and stops when any of its four lookups fails: the inventory slot,
+`RegionManager.getObject(x, y, z, 114, null)`, `item.id != itemId` or
+`node.id != nodeId`.
+
+The next check needs one temporary print in the server's `processUseWith` (the
+server is read-only here, so this needs the user's permission). The alternative is
+a client-side examine of the same object, which shows whether the server knows
+object 114 at that tile.
+
+## Why does a shop buy click not reach the till? (answered, step 471)
+
+Answered in part by step 449. The shelf is not lost: the server fills container 92
+and interface 620 draws from it, so `Inv.getItemType(92, slot)` lists the stock -
+the Lumbridge general store sells pots, jugs, shears, buckets, a bowl, a cake tin, a
+tinderbox, a chisel, a hammer, a map and Stronghold notes, and no food at all.
+
+The buy packet itself is right. Measured in step 469, the server answers every
+buy click with its own message ("That item doesn't appear to be there anymore. Please
+try again."), which only its shop code sends. So the click reaches the till; the
+server's stock lookup finds an empty container for slots 0 to 33 while the client
+shows the real shelf from `shops.json`. That fault is inside the server (read-only
+here), and the character also had 0 coins.
+
+Answered in step 470: the attribute is set by the shop's own main stock tab.
+`Shop.showTab(player, true)` runs `sendInterfaceConfig(620, 23, !main)`, and the server
+reads the main tab from that setting, which is false until the player clicks child 25 of
+interface 620 (or the shop sets it on open, which this one did not). `BotShop.selectMainTab`
+sends that click, and the same buy click then takes the coins.
+
+One more trap came out of the same work (step 471): the shelf container holds the plain
+item id, not the id plus one, so reading it with `+ 1` names the neighbour and hides every
+food option. See `PROGRESS.md` step 471.
+
+Second answer from step 471: not every keeper opens a shelf from the Trade row. Aemad
+answers with a talk box, Wydin opens interface 623 instead, and Karim only has Talk-to.
+`BotShop.waitForShop` continues the dialogue and picks the wares option, which opens 620.
+
+## Old: why does the shop stock grid (620/23) hold no items in this client?
+
+The server opens the shop with a run script that fills component 23 of interface
+620, and the shop screen opens (see step 447). But in the client that component has
+no item array, its 34 slot children are empty, and a buy click on any slot sends
+nothing: 34 Buy 1 clicks left the coin count at exactly 2957 (step 448).
+
+Either the fork does not apply the server's stock to that container, or the items
+arrive for a different component id. A player using this build would see an empty
+shelf, so this is worth checking on the real display as well.
+
+## Why does a cooking range ignore the use-on-object click? (open, step 474)
+
+Measured at the Lumbridge castle range (client tile 68,63 = world 3212,3215, object 114
+"Cooking range"). The bot stands next to it and sends packet 134 with item 317 (raw
+shrimps), inventory slot 24, component 149:0 and the object id. The server's own
+decoder for 134 (`Decoders530.kt`, `USEWITH_SCENERY`) reads exactly those fields, then
+`PacketProcessor` looks the object up with `RegionManager.getObject(x, y, z, id, null)`
+and returns without a word when the object is not there. The client's `debugBot` log
+shows the packet leaving with the right values, and it was sent for the range's own
+tile and its four neighbours. The raw shrimps stayed in the bag, and no server message
+came back, so the lookup failed for all five tiles.
+
+So the client and the server disagree about which object stands on that tile, or about
+its id. The server's map is read-only here. Until that is understood, cooking stays
+behind `-D9lite.botFishFood=true` and the bot buys its food. A check on the real display
+is worth doing: use raw shrimps on the Lumbridge range by hand and see whether the
+character cooks.
+
+**Why does the owner's client log out after walking away from the shop?** - **Open,
+needs the owner's server log.** Step 476 found and fixed the walking: the food
+shopping loop ran in every client and walked the character to a shop keeper. The
+logout did not happen in either local test run, and the owner's client connects to
+`192.168.0.16`, not the local test world, so its server decides that. The log of
+that server at the moment of the disconnect (idle logout, its own movement check, or
+a second login on the same account) would name the cause. The AppImage rebuild with
+the fix is what to try first.
+
+## Does the bot get off Tutorial Island by itself?
+
+**Open, step 480.** The bot can read a dialogue's written lines, pick an answer
+with the model, talk to the nearest person and use the nearest door, gate, stair
+or ladder. Those are the moves the tutorial asks for, and it did talk to the Cook
+and answer him twice without any quest code. What is not measured: a fresh
+character walking the island from the first guide to the mainland. The risk is the
+model: Qwen2.5-0.5B reads the answer texts, but it is a weak reasoner and a wrong
+click costs a tutorial step. A run needs a new account, a window, and enough time
+to watch the log; `-D9lite.botTalkNow=true` starts the conversations for such a
+test.
+
+## Why does the design screen's Next button do nothing?
+
+**Measured, step 482.** Clicking 771/47 sends the button click, but the server's
+`CharacterDesign.handleButtons` has no case for 47, so it answers nothing and the
+client's please-wait marker stays on the button. Three presses that change nothing
+make `BotDesign` press Confirm (771/362, which the server does handle), and the
+screen closes. Whether the real client switches pages through a client-side script
+that a bot click does not run is not settled; it does not block getting past the
+screen.
+
+## Why does the tutorial's fire not light?
+
+**Measured, step 484.** On `TutBot1`, stage 9 ("Cooking your shrimp ... First
+light a fire: chop down a tree and then use the tinderbox on the logs") the
+follower has a log in the backpack, presses Use on the tinderbox (action 22), then
+sends item on item (protocol 27) with the tinderbox's slot and the log's slot, on
+a clear tile, every five seconds. The client log says `Bot: used Tinderbox on Logs
+in slot 4` each time, and the log stays in the bag; no fire appears and the keep-
+alive stage never moves.
+
+What is known:
+
+* The same packet at stage 8 was enough for the tutorial's own receiver
+  (`TutorialUseWithReceiver`, `event.used == TINDERBOX_590 && event.with ==
+  LOGS_1511`) to move the stage to 9, so the fields arrive with the right ids.
+* Stage 9 moves only on `LitFireEvent`, which `FireMakingPulse.createFire` sends.
+* The pulse's own gates are `checkFreeTileForFire`, a tinderbox in the bag, a
+  firemaking level, and `success()`; the bot has the tinderbox and the level, and
+  it now steps off a wall before lighting, so the free tile is the first suspect.
+
+What is not settled: which gate refuses, because the server in this tree logs
+nothing for it and the client only sees "no change". A next run should watch the
+server's own messages (the chat box is hidden on the island during this stage) or
+step the follower through tiles until `checkFreeTileForFire` passes.
+
+## Why does cooking more than one fish do nothing? - ANSWERED, step 513
+
+The menu reaches the client, and the bot answers it. It is chatbox interface **307**: children
+3, 4, 5 and 6 are four buttons with no words of their own, child 7 says "How many would you
+like to cook?", and a press on child 6 cooks the whole bag. `DialogueKeys.pressChild` sends the
+press, `BotCook.answerCookMenu` presses it once and then watches the bag. Measured: five raw
+beef became a Cooked meat in the bag, with the game's line "You manage to cook some beef."
+
+The rest of the step-512 silence was a different fault, measured in step 513: the bot stood four
+tiles short of the Lumbridge range and the server answered "I can't reach that", so no menu ever
+opened. See `docs/PROGRESS.md` step 513.
+
+**The old measurement, kept:** the same use-on-object click that gets an answer with one raw
+shrimp gets no answer at all with five:
+
+```
+1 shrimp:  Bot: use send item 317 slot 4 component 9764864 object 114 at 3212,3215
+           Bot: chat 0 : You need to have completed the Cook's Assistant quest ...
+5 shrimps: Bot: use send item 317 slot 4 component 9764864 object 114 at 3212,3215
+           (no chat line, no dialogue, the raw count stays 5)
+```
+
+The server's own code says why the two differ: `CookingRewrite` opens `CookingDialogue`
+when `amountInInventory(player, item.id) > 1`, and that dialogue asks how many to cook.
+The client never shows such a dialogue (the open interfaces after the click are the
+default client tree only, and no options interface is up), so the bot cannot answer it,
+and every later use is dropped while it waits. One raw fish in the bag cooks with no
+menu.
+
+The open question this entry ended with - which interface and which button is "cook all" -
+is answered above: interface 307, child 6, and the client does draw it. What is still open is
+the live plan run that cooks a whole bag and then eats: `-D9lite.botFishFood` stays off until
+that is measured. A level-1 cook burns about half of what it puts on the fire, which is the
+game's own rule, so "has food" needs a few cooking levels before it is reliable.
+
+## What interrupts the cook job in the Lumbridge kitchen? - OPEN, step 515
+
+Measured, headless, local server, `TutBot1` standing in the kitchen (3211,3214) with three raw
+beef and no logs, so cooking has to use the range:
+
+```
+Bot: cook raw Raw beef 3 in the bag
+Bot: cook found Cooking range at 68,71 options none
+Bot: cook use Cooking range object 114 at tile 68,71 from slot 0
+Bot: the game says "Dialogue opening - LumbridgeCookDialogue, key=278"
+Bot: cook walking to 68,71 dist=2
+...
+Bot: cook walking to 68,71 dist=3
+```
+
+The use-on-range packet went out from two tiles away, then the Cook's dialogue opened, and for
+the next two minutes the bot only walked between distance 2 and 3 of the same range without a
+cook, so no beef was cooked and no refusal was ever heard.
+
+Two candidates, neither measured yet:
+
+* the plan's own "ask" action won a choice in between and talked to the Cook, and the dialogue
+  in progress then eats the use;
+* the cook job's walk is restarted every frame, so the character never stands still long enough
+  for the use to land.
+
+An earlier live run in the same kitchen (step 512) had the bot four tiles short and the server
+answered "I can't reach that.", which step 513 fixed by walking closer. This looks like a
+different fault: the use is sent, then something else takes the character away.
+
+## What interrupts the cook job in the Lumbridge kitchen? - ANSWERED, step 516
+
+Two jobs were driving the character at once. The food trip (`BotShop`) took the **Cook** for a
+shop keeper - a Talk-to row is all that npc has - walked to him, opened his dialogue and chose a
+line, while the cook job asked for a walk to the range every 1.2 s. Each walk cancelled the
+other, so the bot stood at distance 2 and 3 and nothing cooked. After that was fixed, a second
+run showed the shop's `busy()` holding the plan for its whole 90 s cap even with no keeper in
+sight.
+
+Both are fixed in step 516: the shop only takes a Talk-to npc for a seller when the name sounds
+like one, and it stands aside while the cook job runs. The same run then reached the range, used
+it, answered the count menu, heard the server's "You need to have completed the Cook's Assistant
+quest in order to use that range." and lit its own fire.
+
+Answered in step 517: the whole fire path was measured in one plan run (lit, fire found, use,
+count menu answered, every beef gone from the bag).
+
+## Why does the server answer "I can't reach that!" for a Net from one tile away? - OPEN, step 519
+
+Measured, headless, local server. `TutBot1` stands on the bank beside a net spot with a small
+net in the bag and fishing level 1:
+
+```
+Bot: fish spot #3182 type 323 options Net/Bait world 3248,3161 plane 0 self 3248,3160 level 1
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 30 xp, raw 0
+Bot: fish Net caught nothing yet, fishing 30 xp, raw 0
+Bot: chat 0 : I can't reach that!
+```
+
+The same happens at the Draynor spot (3086,3227 from 3086,3226), forty times in three minutes,
+and the server never sends its own "You cast out your net...". Its `FishingListener` allows
+`allowedDistance = 1`, so the client and the server disagree about where the spot is, or the
+player is still moving when the click arrives.
+
+Cheapest next test, which needs the real display: stand on the same tile by hand and click Net.
+If the character fishes, the fault is in how the bot sends the row; if not, the spot cannot be
+fished from that tile in this test world, and the bot has to stand somewhere else.
+
+## Why did the bot never ask Skippy? - ANSWERED, step 520
+
+Inside `BotFollow.skipTutorial()` the dialogue check came before the search for Skippy, and the
+tutorial's own instruction pages count as a dialogue, so the method returned "continue" on page
+after page and never reached the Skippy search. The order is now: options menu, Skippy, a
+dialogue's continue, a person called instructor.
+
+Measured on a fresh character with the final build: the bot walks to Skippy, talks to him, takes
+"Yes, I'd like to skip the tutorial.", then "Yes, I'm ready." at the Magic instructor, and plays
+in Lumbridge about 40 seconds after login.
+
+Still open: the tinderbox-on-logs lesson is never reached now, so the two-tile step aside in
+`clearUnderfoot()` (added because flowers sit on the ground beside the tree) is built but unrun.
+
+## Why does the HD side panel lose its background after a tab switch? - OPEN, step 522
+
+The owner's HD client (real GPU) shows the panel rectangle filled with a magnified, blurred copy
+of world art after a tab switch; the icons on top are correct. SD tab switching is correct
+(measured, six panes).
+
+HD **can** be run in this workspace after all: `tools/vx-gpu` renders on the real GPU headless
+(step 325), and step 525 ran the owner's own sequence there - SD, log in, switch to HD in game,
+resize to their `2529x1366`, then click through the tab strip - with both the bot client and a
+normal client. The panel drew correctly in every screenshot, so the fault is **not** simply
+"HD plus a tab switch", and it is still not reproduced.
+
+Two candidate paths remain, both HD-only: the minimap's scene pass drawing into a panel
+rectangle, or a sprite drawn with another sprite's texture (the `GlRenderer.textureId` cache).
+`-D9lite.debugMinimap` answers the first; `-D9lite.debugTextures` answers the second (it prints
+when two live sprites hold one GL id). The minimap's per-rebuild 1 MB texture, the most likely
+source of a reused id, is gone as of step 525.
+
+To settle it, the owner's next run should say: does the panel come back by itself, by clicking the
+tab again, or by resizing the window? And a screenshot of the whole window, not a crop.
+
+The exact run the answer needs (the launcher passes `JAVA_TOOL_OPTIONS` to its own Java, and the
+`-D` switches reach the client that way):
+
+```
+JAVA_TOOL_OPTIONS="-D9lite.debugTextures=true -D9lite.debugMinimap=true -D9lite.debugSlots=true" \
+  ~/Applications/9Lite-1.0.0-x86_64.AppImage > ~/9lite-panel.log 2>&1
+```
+
+then break the panel, and send `~/9lite-panel.log` with the picture. The lines to look at are
+`Texture: id N is now <sprite>, was <sprite>` (a GL id handed to a second live sprite) and
+`Minimap: component ... at x,y w x h` (the map drawn somewhere other than `551,9 152x152`).
+
+First, though, the same steps on the current AppImage: step 525 removed the minimap's 1 MB
+texture churn, which is the most likely source of a reused GL id, and nobody has tested the
+owner's sequence since.

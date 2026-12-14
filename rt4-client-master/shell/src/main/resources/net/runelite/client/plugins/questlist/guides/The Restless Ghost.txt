@@ -1,23 +1,62 @@
 # The Restless Ghost
 start: 3244,3205,0
 requirements: none
-# The server sets varp 728 to 5 when the altar gives up the skull
-# (RestlessGhostPlugin.searchAltar), so the coffin step can follow the game.
-watch: varp 728
+# Varp 107 is the quest's own config: 0 not started, 4 in progress, 5 done
+# (RestlessGhost.java: super(..., 107, 0, 4, 5)). The server keeps the finer
+# stage 10/20/30/40/100 to itself, so the client cannot tell steps 2 to 4 apart;
+# the amulet at step 3 and the skull flag at step 4 are the extra signals, and
+# varp 728 is 5 once the altar gives up the skull and 31 at the end.
+watch: varp 107
 
+# npc: names the person to talk to. A person walks about, so the tile above is only
+# where he usually stands; the bot looks for him by name near that tile.
 step: Talk to Father Aereck in the church next to Lumbridge Castle. He asks you to deal with the ghost in the graveyard.
 at: 3244,3205,0
+npc: Father Aereck
+line: I can start this quest by speaking to Father Aereck
+stage: 0
 ---
 step: Talk to Father Urhney in his shack in Lumbridge Swamp, south of Lumbridge. He gives you an amulet of ghostspeak.
 at: 3148,3175,0
+npc: Father Urhney
+gives: Ghostspeak amulet
+line: I should find Father Urhney
+stage: 4
+---
+# Measured in steps 562 and 563: this server puts no ghost in the graveyard until a coffin
+# there is opened. RestlessGhostPlugin creates him at 3250,3195 when the first coffin option
+# is used, so the coffin is opened first, and then the ghost is talked to where he stands.
+# object: names the scenery a step uses; the bot walks beside it and clicks its own Open or
+# Search, and takes the step as done when that thing changes.
+step: Open the coffin in the graveyard south of the church, so the ghost of the monk shows himself.
+at: 3247,3193,0
+object: Coffin
+option: Open
 ---
 step: Wear the amulet and talk to the ghost in the graveyard south of the church. A warlock stole his skull.
-at: 3241,3193,0
+at: 3250,3195,0
+npc: Restless ghost
 items: Ghostspeak amulet
+line: to find out why it is haunting the
 ---
-step: Climb down the ladder in the Wizards' Tower south of Draynor and search the altar in the basement. A skeleton attacks; take the skull.
+# Measured with -D9lite.botFind in step 564: the tower's ladder offers Climb-down and stands
+# at 3104,3162; the basement altar at 3120,9566 offers Search, and the basement is at y 9500+.
+# option: names the word to click when the thing's first option would be the wrong one.
+step: Climb down the ladder in the Wizards' Tower south of Draynor, then search the altar in the basement. A skeleton attacks; take the skull.
+at: 3104,3162,0
+object: Ladder
+option: Climb-down
+line: I should go and search the Wizard's Tower
+---
+step: Search the altar in the Wizards' Tower basement. The skeleton in the corner comes to life when the skull is taken.
+at: 3120,9566,0
+object: Altar
 items: Ghostspeak amulet
 ---
 step: Open the ghost's coffin in the graveyard and use the skull on it. The ghost is freed and the quest ends.
+at: 3247,3193,0
+object: Coffin
+option: Open
 items: Skull
+line: back to the Ghost so it can rest
 stage: 5

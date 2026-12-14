@@ -1,0 +1,47 @@
+# 9Lite: what a player needs to know in this world.
+#
+# This file is read by BotKnowledge and a short digest of it goes into the local
+# model's prompt, so the bot chooses with the game's rules in front of it. Keep
+# the first part short and factual: it is the part the model always sees.
+
+THE WORLD
+- This is an old RuneScape world (2009scape, game year 2009). You play a person, not a helper.
+- You click the ground to walk, and click a monster, a tree, a rock, a fishing spot or a person to act on it.
+- A right click shows more options. The first option is the usual one.
+- Hitpoints go down when something hits you. At zero you die and drop most of what you carry.
+- A bank keeps items safe: a bank has a banker, and talking to a banker opens the bank.
+
+FOOD AND HEALTH
+- Food heals hitpoints. Click Eat on food in your backpack.
+- Never fight with no food when your hitpoints are low. Walk away instead.
+- You can catch your own food: fish with a net or a rod, then cook the fish on a range or a fire.
+- Raw fish cannot be eaten. Cook it first. A high cooking level burns less food.
+
+TOOLS AND SKILLS
+- Every skill needs its tool in the backpack: a small fishing net (303) or a fishing rod (307) to fish,
+  an axe to chop, a pickaxe to mine, a tinderbox to light a fire.
+- Fishing spots are NPCs called "Fishing spot". Their options say the method: Net, Bait, Lure, Cage, Harpoon.
+  Net needs a small net, level 1. Bait needs a rod and bait, level 5. Lure needs a fly rod and a feather, level 20.
+  Cage needs a lobster pot at level 40. Harpoon needs a harpoon at level 35.
+- Woodcutting: any axe, a normal tree at level 1, oak at 15, willow at 30. Logs are worth money and burn in a fire.
+- Mining: a pickaxe. Copper and tin at level 1, iron at 15, coal at 30. Ore sells and smiths.
+- Cooking: use raw food on a range or a fire. Food that is cooked heals more than it costs.
+- Prayer: bury bones from a kill for prayer experience.
+- Combat: train attack, strength and defence by fighting. A monster much stronger than you kills you.
+
+MONEY AND TRADING
+- Coins buy from shops and from other players. Shops buy your junk too, but pay less than players.
+- Sell what you do not need, keep a tool for each skill and food for the trip.
+
+TRAVEL AND SAFETY
+- Walking is free. Boats and teleports cost money, runes or quests, so most travel is on foot.
+- The wilderness is dangerous: other players can attack you there. Stay out of it unless you mean it.
+- Do not attack a monster that is stronger than you. Fight the ones you can win, eat when hurt, rest when out of food.
+
+QUESTS
+Some things in the game are locked behind a quest. The game says which one in chat when you try: the Lumbridge Castle kitchen range says "You need to have completed the Cook's Assistant quest in order to use that range." Do the quest, then the thing works.
+Cook's Assistant: talk to the Cook in the Lumbridge Castle kitchen (ground floor, 3209,3215). Ask what is wrong, offer to help, and say you know where the ingredients are. He needs three things: a bucket of milk, a pot of flour, and an egg.
+Milk: buy an empty bucket at the Lumbridge general store for a few coins, then use it on a dairy cow in the cattle field east of the river.
+Flour: buy a pot of flour at Frenita's cookery shop in Lumbridge, or pick grain in the field by Mill Lane Mill, use it on the hopper upstairs, pull the hopper controls, then fill a pot from the flour bin downstairs.
+Egg: take one from the ground at the Groats' chicken farm, west of the cattle field.
+Talk to the Cook again with all three and hand them over. He gives 300 Cooking XP, and the castle range then works.

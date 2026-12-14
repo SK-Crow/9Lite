@@ -183,6 +183,27 @@ tools/vx env JAVA_HOME="$PWD/.tools/jdk-11" \
   ./gradlew --no-daemon run > logs/phase1c-client.log 2>&1
 ```
 
+### Stopping a test client without stopping the owner's game
+
+**Never kill by program name.** A test client and the owner's own game are the same
+program, `net.runelite.client.LiteUI`, so `pkill -f LiteUI` (or `killall java`) stops the
+owner's live game on the owner's display. That happened in steps 522 and 523, twice.
+
+A test client carries a tag instead, and `tools/killtest` kills only tagged processes:
+
+```sh
+# start
+java -D9lite.testRun=<name> ... net.runelite.client.LiteUI
+java -D9lite.testRun=<name> -jar ../builddir/server.jar ... instrumentation
+
+# stop
+tools/killtest           # kill every tagged test process
+tools/killtest --list    # show them, kill nothing
+```
+
+The script also skips any process whose command line holds `.mount_9Lite`, which is the
+AppImage the owner plays in. The test server can carry the same tag; it costs nothing.
+
 Screenshots: `tools/vx import -window root shot.png` (root is 1280x800). The SD
 canvas is 765x503 at window offset +129+28; the window has no WM decorations in
 Xvfb. There is no audio device, so `SourceDataLine` warnings on login are
@@ -198,6 +219,16 @@ on X11 only takes keyboard focus from a window manager, so chat commands such as
 distrobox enter xvfb -- sudo -n dnf install -y openbox
 podman exec -d xvfb env DISPLAY=:99 openbox
 ```
+
+The GPU rig needs the same thing for any click-driven run (step 573): it has no window manager by
+default, so the client never gets focus and `xdotool` clicks do nothing. `openbox` and `xdotool` are
+installed in the `9lite-hd` container now; start it with
+`podman exec -d 9lite-hd env DISPLAY=:98 openbox` before a run that clicks.
+
+**A window manager is required.** Without openbox the title screen ignores clicks at every coordinate. Start
+it once per session: `podman exec -d 9lite-hd env DISPLAY=:98 openbox`. Measured in step 602: with openbox
+running, the title screen, the login form, the welcome screen and the quest journal all take clicks, and
+`xdotool type` puts text in the login fields.
 
 With openbox running, the window opens maximized: title bar across the top, canvas
 at screen `x 241-1135`, `y 26-700`. Screen coordinates are what `xdotool` takes.
@@ -301,6 +332,11 @@ SIGSEGV at `pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` via
 which `tools/vx-gpu` now provides — see below.
 
 ### Testing HD headless on the real GPU (step 325)
+
+`-D9lite.journalDump=true` prints what the quest sheet gave the panel and the step the guide is on,
+one line per change (`journal-dump title=... todo=... done=... guide=... step=...`). Step 572 added
+it so a headless run can show the journal rule working without anyone looking at the window. It only
+prints while the Quest List panel is the one showing.
 
 HD is testable without a window appearing on the desktop. `tools/vx-gpu` runs one
 command against a private weston compositor whose GL renderer is the host GPU,
@@ -539,8 +575,16 @@ which is why it exists. Three ways out, none of them touching server source:
      `attributes` - the value must be a JSON boolean, a string fails the login
      with `ClassCastException: String cannot be cast to Boolean`;
    * set the `tutorial:stage` attribute to `72`;
-   * set `core_data.location` to `"x,y,plane"` (for example `"3226,3145,0"` for
-     the Lumbridge Swamp mine).
+   	* set `core_data.location` to `"x,y,plane"` (for example `"3226,3145,0"` for
+	  the Lumbridge Swamp mine).
+
+   **Both tutorial attributes are needed.** A save with `tutorial:complete` but
+   `tutorial:stage` still at 1 plays normally, walks and teleports, but its
+   attacks never damage a monster: the character takes damage and deals none, and
+   Attack experience stays put. Measured on step 437; setting `tutorial:stage` to
+   72 (or 1000) fixed it, and the same character then fought cows and gained
+   Attack experience. The server writes `tutorial:stage` back into the save, so
+   check both values after any tutorial edit.
 
    `TutorialLoginCheck` then skips the tutorial entirely. Start the server again
    and log in. This is a test-only convenience for a throwaway account; it is
@@ -584,6 +628,36 @@ or an NPC.
 Useful test commands (the account is an admin via `noauth_default_admin`):
 `::item 1265` for a bronze pickaxe, `::tele <x> <y> <0>` or the jagged
 `::tele 0,regionX,regionY,localX,localY` form.
+
+## Pressing a screen's buttons with no mouse
+
+The headless rigs cannot click every screen (PROGRESS steps 573 to 577: the world list takes no clicks at
+any mapping tried). A button press is a packet, not a pointer, so the client can send one itself:
+
+```sh
+tools/vx-gpu ... -D9lite.pressText="Quest List|Imp Catcher" -D9lite.journalDump=true
+```
+
+`-D9lite.pressText` looks through every loaded interface once a second and presses the first visible part
+whose text or first option contains the words, then waits a second and takes the next word. Each word is
+pressed once. It prints one line per press, `Press: "Quest List" -> 548/63 op ...`, so the log says what was
+pressed. Use it to open the quest tab, then a quest's journal, and read the `journal-dump` line.
+
+A part can also be pressed by number, which is the only way when no single child holds the words alone:
+
+```sh
+tools/vx-gpu ... -D9lite.pressId=744/250 -D9lite.debugInterfaceLive=744 -D9lite.debugInterfaceText=true
+```
+
+`-D9lite.pressId` takes `interface/child` pairs separated by `|` and presses each one when it is loaded, once.
+`-D9lite.debugInterfaceText=true` adds the part's text and first option to the `LiveInterface:` dump, so the
+number to use can be read off the log. Measured on the title screen: the menu entry is two children,
+`744/250` text `Log In` and `744/251` text `(Existing User)`, so no single child holds
+`Log In (Existing User)` and a word match on that phrase can never land.
+
+Some parts cannot be pressed at all from outside: the title screen's `Log In` entry runs a client script, so
+the packet goes out and nothing happens (measured, PROGRESS step 601). `BotLogin` gets past it with
+`InterfaceList.resetToLoginScreen(true)`, which is only safe once the load has finished.
 
 ## Capturing the mouse pointer headless
 
@@ -737,3 +811,64 @@ DISPLAY=:0 JDK_JAVA_OPTIONS="-DclientHomeOverride=<dir>" \
 display - the opposite of `tools/vx`, which is why this recipe also spells out the
 audio variables `tools/vx` would have set. `xdotool windowsize <id> <w> <h>` resizes
 the window without clicks or keystrokes, which is enough to exercise the HD resize path.
+
+## Headless screenshots show the sidebar only
+
+`tools/vx import -window root` on a headless run captures the 2009Lite sidebar and a
+black game canvas: the SD drawing does not reach the X server that way. So a
+screenshot proves the shell, not the game world - a shop, a range or a monster has to
+be checked in the log or on the real display.
+
+## Starting the bot from the client
+
+The bot is a second 9Lite client with its own window, so you can watch it play,
+and with its audio muted (`-D9lite.mute=true`) so it cannot be heard next to your
+own client. You start it from the client you are sitting in; it never starts on
+its own.
+
+1. Open the BigBeefDick panel in the sidebar.
+2. Under **Status** press **Start bot**. The button reads **Stop bot** while a bot
+   runs, and the rows show where the bot is, what it is doing, what it is
+   thinking, its last trained skill, its character, its gear, the model and its
+   last chat line.
+3. Press **Stop bot** to end it. The bot leaves the world on its next frame.
+4. Press **Stuck** when the bot is caught in a loop, for example walking between
+   two rocks or looking for a shop keeper that is not there. The bot drops every
+   job it is on - trip, bank, shop, cook, fishing, the rock it sticks to, the tiles
+   it gave up on - and plans again from where it stands. The character stays in
+   the world and keeps everything in its bag. The button does nothing while no bot
+   runs. It writes `botstuck.txt` in the same folder as `botstop.txt`, and the bot
+   deletes that file when it has acted.
+
+The account the bot logs in with is in the folder you already know:
+
+```
+~/.9lite/botaccount.txt
+```
+
+Two lines: the name, then the password. The first press writes a template with
+the name `BigBeefDick` and an empty password; fill the password in and press
+**Start bot** again. The same folder holds `botpanel.txt` (the status the panel
+reads), `botpanel.png` (the bot's picture), `botstop.txt` (the stop request),
+`botstuck.txt` (the start-again request) and `botlog.txt` (what the bot prints). With `-DclientHomeOverride=<dir>` the folder
+is that directory instead, and `-D9lite.botHome=<dir>` overrides both. The bot's
+cache stays in the client home; only these five files are shared here.
+
+**Flags go to the JVM since step 596.** The launcher used to hand every argument to the client, so
+`-D9lite.journalDump=true` did nothing on an AppImage run. Any argument that starts with `-D` now goes to the
+JVM (through `JAVA_TOOL_OPTIONS`), so the documented commands work as written:
+
+```sh
+APPIMAGE_EXTRACT_AND_RUN=1 ../9Lite-1.0.0-x86_64.AppImage -D9lite.journalDump=true
+```
+
+Before this fix, the same flag only worked as `JAVA_TOOL_OPTIONS="-D9lite.journalDump=true" ...`.
+
+Two limits found on the rig (step 597). A word with a space in it breaks the flag, because the launcher
+hands the flag to the JVM through `JAVA_TOOL_OPTIONS`, which splits on spaces: write `_` for a space, as in
+`-D9lite.pressText=Log_In_(Existing_User)`. And quote the whole flag in your shell, or the `|` between words
+becomes a pipe.
+
+The tool matches a part by its text or first option. On the title screen it pressed `744/254`, a label with
+no option, so nothing happened; a part that really does something has an option and is pressed as a click.
+`-D9lite.debugPress=true` prints what was looked at and what was pressed.

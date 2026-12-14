@@ -35,8 +35,16 @@ report "docs/PLUGINS.md covers every plugin" $? "$(echo "$out" | tail -1)"
 out=$(python3 tools/check_screenshots.py 2>&1)
 report "every screenshot the docs name exists" $? "$(echo "$out" | tail -1)"
 
+out=$(python3 tools/check_guide_lines.py 2>&1)
+report "every guide journal phrase is in the server's text" $? "$(echo "$out" | tail -1)"
+
 out=$(python3 tools/gen_screenshot_index.py --check 2>&1)
 report "docs/SCREENSHOT_INDEX.md current" $? "$(echo "$out" | tail -1)"
+
+# The only killer a test session may use: it finds a test run by its own tag and
+# skips the AppImage the owner plays in. --list must always work and kill nothing.
+out=$(tools/killtest --list 2>&1)
+report "tools/killtest works and kills nothing with --list" $? "$(echo "$out" | tail -1)"
 
 # The offline checks need a binary; skip them with a clear line when there is none.
 appimage="${1:-}"
@@ -62,7 +70,7 @@ else
 	for flag in --xp-tracker-test --keyremap-test --progress-bar-test --camera-test \
 		--config-panel-test --config-self-test --config-items-test --infobox-test --overlay-mouse-test --infobox-click-test --icons-test \
 		--tile-test --ground-items-test --error-popup-test --fullscreen-test --plugin-test --plugin-toggle-test --doorkicker-test \
-		--swapper-test --shiftdrop-test --itemstats-test --server-debug-chat-test --quest-sheet-test --quest-place-test --quest-filter-test --quest-sort-test --quest-mark-test --search-escape-test --quest-helper-test --wheel-zoom-test; do
+		--swapper-test --shiftdrop-test --itemstats-test --server-debug-chat-test --quest-sheet-test --quest-place-test --quest-filter-test --quest-sort-test --quest-mark-test --search-escape-test --quest-helper-test --press-text-test --wheel-zoom-test --tab-reply-test --bot-guard-test --bot-reach-test; do
 		out=$(timeout 180 tools/vx env NINE_LITE_DATA_DIR="$work/data" HOME="$work/home" \
 			APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" "$flag" 2>&1)
 		status=$?

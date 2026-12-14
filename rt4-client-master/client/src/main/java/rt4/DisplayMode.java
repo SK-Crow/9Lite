@@ -88,6 +88,9 @@ public final class DisplayMode {
 		}
 	}
 
+	/** Starts the client in HD wherever it would stay in SD, for test runs. */
+	private static final boolean USE_HD = Boolean.getBoolean("9lite.useHD");
+
 	@OriginalMember(owner = "client!th", name = "a", descriptor = "(ZIIII)V")
 	public static void setWindowMode(@OriginalArg(0) boolean replaceCanvas, @OriginalArg(1) int newMode, @OriginalArg(3) int width, @OriginalArg(4) int height) {
 		// 9Lite: -D9lite.forceSD=true pins the client to SD. Headless runs need it:
@@ -97,6 +100,13 @@ public final class DisplayMode {
 		// context creation SIGSEGVs on llvmpipe before the login screen is even usable.
 		if (newMode > 0 && Boolean.getBoolean("9lite.forceSD")) {
 			newMode = 0;
+		}
+		// 9Lite: -D9lite.useHD=true asks for HD wherever the client would stay in
+		// SD. It exists for test runs: the login screen's display script keeps the
+		// account's saved SD mode, and there is no other way to reach HD without
+		// clicking that screen.
+		if (newMode == 0 && USE_HD) {
+			newMode = 1;
 		}
 		canvasReplaceTime = 0L;
 		@Pc(4) int currentMode = getWindowMode();
@@ -156,21 +166,28 @@ public final class DisplayMode {
 			setWindowMode(true, Preferences.windowMode == 3 ? 2 : Preferences.windowMode, true, currentMode, -1, -1);
 			return;
 		}
-		@Pc(85) Container container;
-		if (GameShell.fullScreenFrame != null) {
-			container = GameShell.fullScreenFrame;
-		} else if (GameShell.frame == null) {
-			container = GameShell.signLink.applet;
-		} else {
-			container = GameShell.frame;
-		}
-		GameShell.frameWidth = container.getSize().width;
-		GameShell.frameHeight = container.getSize().height;
+		@Pc(85) Container container = null;
 		@Pc(109) Insets insets;
-		if (GameShell.frame == container) {
-			insets = GameShell.frame.getInsets();
-			GameShell.frameWidth -= insets.right + insets.left;
-			GameShell.frameHeight -= insets.bottom + insets.top;
+		if (GameShell.BOT_HEADLESS) {
+			// 9Lite: a headless client has no window to measure; the bot keeps the
+			// fixed SD size (docs/PROGRESS.md step 421).
+			GameShell.frameWidth = Integer.getInteger("9lite.botWidth", 765);
+			GameShell.frameHeight = Integer.getInteger("9lite.botHeight", 503);
+		} else {
+			if (GameShell.fullScreenFrame != null) {
+				container = GameShell.fullScreenFrame;
+			} else if (GameShell.frame == null) {
+				container = GameShell.signLink.applet;
+			} else {
+				container = GameShell.frame;
+			}
+			GameShell.frameWidth = container.getSize().width;
+			GameShell.frameHeight = container.getSize().height;
+			if (GameShell.frame == container) {
+				insets = GameShell.frame.getInsets();
+				GameShell.frameWidth -= insets.right + insets.left;
+				GameShell.frameHeight -= insets.bottom + insets.top;
+			}
 		}
 		if (newMode >= 2 || resizableSD) {
 			GameShell.canvasWidth = GameShell.frameWidth;
@@ -213,7 +230,7 @@ public final class DisplayMode {
 				GlRenderer.setCanvasSize(GameShell.canvasWidth, GameShell.canvasHeight);
 			}
 			GameShell.canvas.setSize(GameShell.canvasWidth, GameShell.canvasHeight);
-			if (GameShell.frame == container) {
+			if (container != null && GameShell.frame == container) {
 				insets = GameShell.frame.getInsets();
 				GameShell.canvas.setLocation(insets.left + GameShell.leftMargin, insets.top + GameShell.topMargin);
 			} else {

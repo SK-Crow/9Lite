@@ -2235,7 +2235,7 @@ public class SceneGraph {
 												bestIndex = -1;
 												for (k = 0; k < var10; k++) {
 													@Pc(1628) Scenery candidate = sceneryBuffer[k];
-													if (candidate.drawCycle != drawCycle) {
+																											if (candidate.drawCycle != drawCycle) {
 														if (candidate.drawPriority > i) {
 															i = candidate.drawPriority;
 															bestIndex = k;
@@ -3450,6 +3450,52 @@ public class SceneGraph {
 		return ((long) level << 42) | ((long) x << 21) | y;
 	}
 
+	/**
+	 * The amounts on a tile, summed per type, from the tile's own node list.
+	 *
+	 * <p>The list is the truth, not the drawn stack: {@code spawnGroundObject}
+	 * puts only one node of each type into the {@link ObjStackEntity} it builds
+	 * (its three slots are the best-value item and two other types), and
+	 * {@code Protocol.OBJ_ADD} appends a new node even when the tile already
+	 * holds that item. So two of one item dropped on one tile are two nodes and
+	 * one entity, and counting the entity said one instead of two. Falls back to
+	 * the entity only when the tile has no list, which is the headless test's
+	 * shape (step 481).
+	 */
+	private static int[] groundAmounts(int level, int x, int y, ObjStackEntity stack) {
+		if (level >= 0 && level < objStacks.length && x >= 0 && y >= 0
+			&& x < objStacks[level].length && y < objStacks[level][x].length) {
+			final LinkedList list = objStacks[level][x][y];
+			if (list != null) {
+				return groundAmounts(list);
+			}
+		}
+		return groundAmounts(stack);
+	}
+
+	/** The amounts in a tile's node list, as type, amount pairs, summed per type. */
+	private static int[] groundAmounts(LinkedList list) {
+		final java.util.LinkedHashMap<Integer, Integer> sums = new java.util.LinkedHashMap<>();
+		for (Node node = list.head(); node != null; node = list.next()) {
+			if (!(node instanceof ObjStackNode)) {
+				continue;
+			}
+			final ObjStack obj = ((ObjStackNode) node).value;
+			if (obj == null) {
+				continue;
+			}
+			final Integer was = sums.get(obj.type);
+			sums.put(obj.type, was == null ? obj.amount : was + obj.amount);
+		}
+		final int[] amounts = new int[sums.size() * 2];
+		int at = 0;
+		for (java.util.Map.Entry<Integer, Integer> entry : sums.entrySet()) {
+			amounts[at++] = entry.getKey();
+			amounts[at++] = entry.getValue();
+		}
+		return amounts;
+	}
+
 	/** The amounts in a built stack, as type, amount pairs, summed per type. */
 	private static int[] groundAmounts(ObjStackEntity stack) {
 		final int[] pairs = new int[6];
@@ -3501,7 +3547,7 @@ public class SceneGraph {
 	private static void reportGroundAmounts(int level, int x, int y, ObjStackEntity stack) {
 		final long key = groundAmountKey(level, x, y);
 		final int[] before = reportedGroundAmounts.get(key);
-		final int[] after = groundAmounts(stack);
+		final int[] after = groundAmounts(level, x, y, stack);
 
 		if (before != null) {
 			for (int i = 0; i < before.length; i += 2) {

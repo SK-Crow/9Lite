@@ -320,6 +320,19 @@ public final class client extends GameShell {
 				frame.setLocationRelativeTo(null);
 				frame.setSize(1024, 768); // set a reasonable size by default
 			}
+			if (GameShell.BOT_HEADLESS) {
+				// 9Lite: the game thread is a daemon (SignLink.startThread), and a
+				// headless client has no AWT window whose event thread would keep the
+				// JVM alive, so this thread waits for the game thread instead of
+				// returning (docs/PROGRESS.md step 421).
+				@Pc(1) Thread gameThread = GameShell.thread;
+				if (gameThread != null) {
+					try {
+						gameThread.join();
+					} catch (@Pc(1) InterruptedException ignored) {
+					}
+				}
+			}
 		} catch (@Pc(167) Exception ex) {
 			TracingException.report(null, ex);
 		}
@@ -712,6 +725,8 @@ public final class client extends GameShell {
 		WalkFlag.reset();
 		MiniMap.compassAngleOffset = (int) (Math.random() * 120.0D) - 60;
 		Chat.size = 0;
+		// 9Lite: a new session offers no reply to a name from the last one.
+		Chat.clearPrivateSender();
 		// 9Lite: a new session starts with no server debug dump half-dropped.
 		ServerDebugChat.reset();
 		Camera.yawDrift = (int) (Math.random() * 80.0D) - 40;
@@ -868,7 +883,9 @@ public final class client extends GameShell {
 		}
 		@Pc(80) int w;
 		@Pc(84) int h;
-		if (GameShell.fullScreenFrame == null) {
+		// 9Lite: a headless client has no container to measure - its size is fixed
+		// by GameShell.updateCanvasSize (docs/PROGRESS.md step 421).
+		if (GameShell.fullScreenFrame == null && !GameShell.BOT_HEADLESS) {
 			@Pc(65) Container container;
 			if (GameShell.fullScreenFrame != null) {
 				container = GameShell.fullScreenFrame;
@@ -1824,6 +1841,44 @@ public final class client extends GameShell {
 				System.out.println("Wheel: read " + wheelRotation + " pending=" + MouseWheel.wheelRotation);
 			}
 		}
+		// 9Lite: the headless bot client has no keyboard, so it drives the login
+		// screens itself: title screen -> login screen -> login.
+		BotLogin.loop();
+		// 9Lite: a run with no working mouse presses a screen's own buttons by their
+		// words (-D9lite.pressText="Quest List|Imp Catcher"), step 595.
+		PressText.loop();
+		// 9Lite: the bot's first actions - a one-off command and "attack the
+		// nearest NPC" - both off unless asked for on the command line.
+		BotAttack.loop();
+		// 9Lite: the bot's item actions - equip, eat, pick up - the same way.
+		BotActions.loop();
+		// 9Lite: and putting on what it carries, every few seconds (step 530).
+		BotGear.loop();
+		// 9Lite: cooking, so the bot can turn what it kills into food.
+		BotCook.loop();
+		// 9Lite: the quests it needs for the things the game locks behind them.
+		BotQuest.loop();
+		// 9Lite: fishing, which is where its own food comes from.
+		BotFish.loop();
+		// 9Lite: and the shop, which is the other way to food.
+		BotShop.loop();
+		// 9Lite: the bank, which keeps the bag from filling with spare things.
+		BotBank.loop();
+		// 9Lite: the bot's other work - burying bones, chopping a tree - when asked to.
+		BotPlay.loop();
+		// 9Lite: and the model choosing the bot's next move, when asked to.
+		BotPlan.loop();
+		// 9Lite: a stop asked for from the panel ends a headless bot here.
+		BotStatus.loop();
+		// 9Lite: the bot's chat, reading the chat box and sending its own lines.
+		BotChat.loop();
+		// 9Lite: and what the game itself answers, so a refused action is not repeated.
+		BotFeedback.loop();
+		// 9Lite: and the character design screen, which blocks a new account.
+		BotDesign.loop();
+		// 9Lite: and doing what the game's own words ask, which is how a new player
+		// gets through the tutorial on its own.
+		BotFollow.loop();
 		if (gameState == 0) {
 			this.mainLoad();
 			GameShell.resetTimer();

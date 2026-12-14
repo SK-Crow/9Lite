@@ -662,6 +662,14 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 
 	private boolean isHidden(GroundItem groundItem)
 	{
+		// Coins stay visible whatever the lists say: the amount of money on the
+		// floor is what a player wants from the overlay, and a saved hidden list
+		// that carried "Coins" used to make it disappear.
+		if (groundItem.getId() == COINS)
+		{
+			return false;
+		}
+
 		final int hiddenOrHighlighted = isHiddenOrHighlighted(groundItem);
 		final boolean canBeHidden = groundItem.getGePrice() > 0 || groundItem.isTradeable() || !config.dontHideUntradeables();
 		final boolean underGe = groundItem.getGePrice() < config.getHideUnderValue();

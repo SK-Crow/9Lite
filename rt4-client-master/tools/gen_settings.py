@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes docs/SETTINGS.md from the plugin config interfaces.
+"""Writes docs/SETTINGS.md from the plugin config interfaces, and the bot's
+start-up switches from the classes that read them.
 
 Every settable option in 9Lite is a `@ConfigItem` in a `@ConfigGroup` interface
 under shell/src/main/java/net/runelite/client/plugins. This reads those files so
@@ -228,6 +229,103 @@ def collect():
     return groups
 
 
+# The bot's own switches are Java system properties (-D9lite....), not config items, so
+# the walk above cannot see them. They are read from the source, with the comment above
+# each declaration as the note, so this table cannot drift either.
+BOT_SOURCES = [
+    os.path.join(ROOT, "client", "src", "main", "java", "rt4"),
+    os.path.join(ROOT, "shell", "src", "main", "java", "net", "runelite", "client", "plugins", "bigbeefdick"),
+]
+SWITCH = re.compile(
+    r'(?:System\.getProperty|Boolean\.getBoolean|Integer\.getInteger)\(\s*"(9lite\.[A-Za-z]+)"\s*(?:,\s*([^;]+))?', re.S)
+# Prefixes that belong to the bot, not to a debugging aid for the client.
+BOT_PREFIX = ("9lite.bot", "9lite.mute", "9lite.llm", "9lite.personality")
+# Notes for the bot switches whose comment sits somewhere the walk cannot see.
+BOT_NOTES = {
+    "9lite.botActionRadius": "How far the bot looks for a monster to attack.",
+    "9lite.botAsOwner": "Test: make a bot-flagged client behave like the owner's, so the bot switches can be checked headless.",
+    "9lite.botAttackNearest": "Test: attack the nearest monster once, for this many ticks.",
+    "9lite.botChatLog": "Print every chat line the client receives.",
+    "9lite.botCommand": "Commands the bot types into chat once it is logged in, e.g. `::tele 3253 3270`.",
+    "9lite.botCookItem": "The raw food the cooking test uses (2132 is raw beef).",
+    "9lite.botCookNow": "Test: walk to a range and try to cook once.",
+    "9lite.botCookedItem": "What the cooking test looks for in the backpack (2142 is cooked meat).",
+    "9lite.botDesign": "Gets the bot past the tutorial character design screen.",
+    "9lite.botEatNow": "Test: eat one item from the backpack.",
+    "9lite.botEquipSlot": "Test: equip what is in that backpack slot.",
+    "9lite.botHeadless": "Run this client with no window at all: no frame, no display, an offscreen canvas.",
+    "9lite.botHome": "Folder for the bot's shared files (status, stop, account, log); `~/.9lite` on Linux.",
+    "9lite.mute": "Write silence to the audio line: the bot's own window makes no sound next to the owner's game.",
+    "9lite.useHD": "Start the client in HD wherever it would stay in SD, for test runs.",
+    "9lite.debugMinimap": "Print where the minimap is drawn, once every two seconds.",
+    "9lite.botHeight": "Height of the offscreen game canvas in a headless run.",
+    "9lite.botKeepFood": "How much food the bot keeps back instead of eating the last piece.",
+    "9lite.botPass": "Password the headless bot logs in with.",
+    "9lite.botPickUp": "Test: take the item on this scene tile, as `x,y`.",
+    "9lite.botQuestNow": "Test: do one quest, e.g. `cooksassistant`.",
+    "9lite.botSay": "A line the bot says in public chat, to test talking.",
+    "9lite.botShopNow": "Test: walk to a shop keeper and open the shop.",
+    "9lite.botTakeNow": "Test: keep taking what is on the ground for this many milliseconds.",
+    "9lite.botUser": "Name the headless bot logs in with.",
+    "9lite.botWalk": "Test: walk to this world tile, as `x,y`.",
+    "9lite.botWidth": "Width of the offscreen game canvas in a headless run.",
+    "9lite.debugBrain": "Print each exchange with the model.",
+    "9lite.debugChat": "Print what the chat reader sees.",
+    "9lite.debugPortrait": "Print how the panel portrait is built.",
+    "9lite.llmDir": "Folder holding the bundled `llama-server` and the model folder.",
+    "9lite.llmPort": "Port the model server listens on, on 127.0.0.1.",
+    "9lite.personality": "File used instead of the bundled `personality.txt`.",
+}
+
+
+def note_above(lines, index):
+    """The comment block just above a declaration, as one line of prose."""
+    at = index - 1
+    while at >= 0 and not lines[at].strip():
+        at -= 1
+    if at < 0:
+        return ""
+    if lines[at].strip().endswith("*/"):
+        start = at
+        while start >= 0 and "/**" not in lines[start] and "/*" not in lines[start]:
+            start -= 1
+        text = " ".join(part.strip().lstrip("/*").strip() for part in lines[start:at + 1])
+    elif lines[at].strip().startswith("//"):
+        parts = []
+        while at >= 0 and lines[at].strip().startswith("//"):
+            parts.insert(0, lines[at].strip()[2:].strip())
+            at -= 1
+        text = " ".join(parts)
+    else:
+        return ""
+    text = re.sub(r"\{@\w+\s+([^}]+)\}", r"\1", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    first = re.split(r"(?<=[.;])\s", text)[0].strip()
+    return first.replace("|", "/")
+
+
+def bot_switches():
+    """(switch, default, note, file) for every -D9lite.* the bot reads."""
+    found = {}
+    for folder in BOT_SOURCES:
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".java"):
+                continue
+            path = os.path.join(folder, name)
+            lines = read(path).splitlines()
+            for index, line in enumerate(lines):
+                for key, default in SWITCH.findall(line):
+                    if key in found:
+                        continue
+                    value = " ".join(default.split()).rstrip(")").strip()
+                    if not value or value == "null":
+                        value = "(empty)"
+                    elif "(" in value:
+                        value = "(set in code)"
+                    found[key] = (value, BOT_NOTES.get(key) or note_above(lines, index), name)
+    return [(key,) + found[key] for key in sorted(found)]
+
+
 def render(groups):
     lines = [
         "# 9Lite settings",
@@ -267,6 +365,40 @@ def render(groups):
             lines.append(f"| {name} | `{option_key}` | {value or '(empty)'}{marker} |")
         lines.append("")
     lines.append(f"_{total} settings in {len([g for g in groups if groups[g]])} groups._")
+    lines.append("")
+    switches = bot_switches()
+    bot = [row for row in switches if row[0].startswith(BOT_PREFIX)]
+    debug = [row for row in switches if not row[0].startswith(BOT_PREFIX)]
+    if bot:
+        lines.append("## BigBeefDick start-up switches (`-D`)")
+        lines.append("")
+        lines.append("These are not panel settings. They are Java system properties given on the")
+        lines.append("command line when the bot client starts, for example `-D9lite.botAuto=true`.")
+        lines.append("A client without any of them runs the normal 9Lite client. The test-only")
+        lines.append("switches (`...Now`, `botPickUp`, `botWalk`, `botEquipSlot`, `botDropSlot`,")
+        lines.append("`botSay`) prove one action in a headless run and are not needed to let the bot")
+        lines.append("play.")
+        lines.append("")
+        lines.append("| Switch | Default | What it does | Source |")
+        lines.append("|---|---|---|---|")
+        for key, value, note, name in bot:
+            lines.append(f"| `-D{key}` | {value} | {note or '(no note)'} | `{name}` |")
+        lines.append("")
+        lines.append(f"_{len(bot)} switches._")
+        lines.append("")
+    if debug:
+        lines.append("## Debug switches (`-D`)")
+        lines.append("")
+        lines.append("The rest of the `-D9lite.*` switches, for finding faults in the client. Each one")
+        lines.append("turns on a print or a test hook in the class named on the right.")
+        lines.append("")
+        lines.append("| Switch | Default | Source |")
+        lines.append("|---|---|---|")
+        for key, value, note, name in debug:
+            lines.append(f"| `-D{key}` | {value} | `{name}` |")
+        lines.append("")
+        lines.append(f"_{len(debug)} switches._")
+        lines.append("")
     lines.append("")
     return "\n".join(lines)
 

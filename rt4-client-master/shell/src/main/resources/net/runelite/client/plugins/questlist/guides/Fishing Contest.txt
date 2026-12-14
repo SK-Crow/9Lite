@@ -1,12 +1,17 @@
 # Fishing Contest
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 2875,3482,0
 requirements: Level 10 Fishing. Bring a fishing rod.
 
 step: Talk to a dwarf at one of the tunnel entrances on either side of White Wolf Mountain. He gives you a fishing contest pass.
 at: 2875,3482,0
+line: I can start this quest by speaking to the Dwarves
+stage: 0
 ---
 step: Show the pass to Morris at the gate to the Hemenster fishing area. He lets you through.
 items: Fishing pass
+line: They gave me a Fishing Contest Pass to enter the contest
+stage: 1
 ---
 step: Get a clove of garlic from a kitchen nearby and use it on the pipe by the fishing spots. This scares off the Sinister Stranger.
 at: 2638,3446,0
@@ -18,7 +23,9 @@ items: 5 coins, Fishing rod, Red vine worm
 ---
 step: After the contest, talk to Bonzo to collect the fishing trophy.
 at: 2641,3437,0
+line: I easily won the contest by catching some Giant Carp
 ---
 step: Take the trophy back to the dwarf at the tunnel to finish the quest.
 at: 2875,3482,0
 items: Fishing trophy
+line: I should take back the

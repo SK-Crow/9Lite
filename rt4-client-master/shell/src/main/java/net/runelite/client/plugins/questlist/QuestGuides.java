@@ -47,8 +47,15 @@ public final class QuestGuides
 		public final boolean hasPlace;
 		/** The watched value that means this step is the one to do, or -1. */
 		public final int stage;
+		/**
+		 * Step 570: a phrase of the quest journal's own line for this step, lower case,
+		 * or "". The journal is the server's prose for the quest's inner stage, so it
+		 * names steps the quest's varp cannot - but it is only on screen while the
+		 * sheet is open, which is why it is a second signal and not the first.
+		 */
+		public final String line;
 
-		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage)
+		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage, String line)
 		{
 			this.text = text;
 			this.items = Collections.unmodifiableList(new ArrayList<>(items));
@@ -57,6 +64,7 @@ public final class QuestGuides
 			this.plane = plane;
 			this.hasPlace = hasPlace;
 			this.stage = stage;
+			this.line = line == null ? "" : line;
 		}
 	}
 
@@ -113,6 +121,97 @@ public final class QuestGuides
 				}
 			}
 			return -1;
+		}
+
+		/** Whether any step names a journal phrase, which is how a plain quest advances. */
+		public boolean hasJournalLines()
+		{
+			for (Step step : steps)
+			{
+				if (!step.line.isEmpty())
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/**
+		 * The furthest step the journal's own words name. A step's phrase on a to-do
+		 * line means that step is the one to do; on a crossed-out line it means the
+		 * step is done, so the next one is. -1 when no phrase matches.
+		 */
+		public int stepForJournal(List<String> toDo, List<String> struck)
+		{
+			// Step 609: the server writes "QUEST COMPLETE!" as the whole to-do list when a
+			// quest is finished, and the quest value does not always say so (a stage set by
+			// command left it on "in progress" while the sheet already said complete). The
+			// sheet's own word wins: the guide's end, which is how a finished quest reads.
+			if (holds(toDo, "quest complete"))
+			{
+				return steps.size();
+			}
+			int best = -1;
+			for (int i = 0; i < steps.size(); i++)
+			{
+				final String phrase = steps.get(i).line;
+				if (phrase.isEmpty())
+				{
+					continue;
+				}
+				if (holds(toDo, phrase) && i > best)
+				{
+					best = i;
+				}
+				// A crossed-out line that names this step pushes to the next one, but
+				// never past the end of the guide.
+				if (holds(struck, phrase) && i + 1 < steps.size() && i + 1 > best)
+				{
+					best = i + 1;
+				}
+			}
+			return best;
+		}
+
+		/**
+		 * True when one of the lines contains the phrase, ignoring case. Step 608: the
+		 * server splits a sentence at its own breaks, and a phrase can span two of them -
+		 * the live sheet read "I should go and search the | Wizard's Tower South West of",
+		 * which never matched "...search the Wizard's Tower" - so the lines joined in order
+		 * are tested as well.
+		 */
+		private static boolean holds(List<String> lines, String phrase)
+		{
+			if (lines == null || phrase == null || phrase.isEmpty())
+			{
+				return false;
+			}
+			final String wanted = folded(phrase);
+			final StringBuilder joined = new StringBuilder();
+			for (String line : lines)
+			{
+				if (line == null)
+				{
+					continue;
+				}
+				final String one = folded(line);
+				if (one.contains(wanted))
+				{
+					return true;
+				}
+				if (joined.length() > 0)
+				{
+					joined.append(' ');
+				}
+				joined.append(one);
+			}
+			return joined.indexOf(wanted) >= 0;
+		}
+
+		/** Lower case, with every run of whitespace as one space. */
+		private static String folded(String text)
+		{
+			return text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
 		}
 	}
 
@@ -232,6 +331,7 @@ public final class QuestGuides
 		int plane = 0;
 		boolean hasPlace = false;
 		int stage = -1;
+		String stepLine = "";
 
 		int number = 1;
 		while ((line = in.readLine()) != null)
@@ -250,11 +350,12 @@ public final class QuestGuides
 			{
 				if (text != null)
 				{
-					steps.add(new Step(text, items, x, y, plane, hasPlace, stage));
+					steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
 					text = null;
 					items = new ArrayList<>();
 					hasPlace = false;
 					stage = -1;
+					stepLine = "";
 				}
 				continue;
 			}
@@ -282,16 +383,52 @@ public final class QuestGuides
 				case "step":
 					if (text != null)
 					{
-						steps.add(new Step(text, items, x, y, plane, hasPlace, stage));
+						steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
 						items = new ArrayList<>();
 						hasPlace = false;
 						stage = -1;
+						stepLine = "";
 					}
 					if (value.isEmpty())
 					{
 						throw new IllegalArgumentException("line " + number + " has an empty step");
 					}
 					text = value;
+					break;
+				case "option":
+					// Step 564: the word of the thing's own option to click, for a step whose
+					// first option is not the one meant (a ladder offers Climb-up and Climb-down).
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty option");
+					}
+					break;
+				case "gives":
+					// Step 563: the items a step hands over. The bot reads it, so a talk that
+					// gives an amulet is done when the amulet is in hand; the panel shows the
+					// step's own words, so it needs no more than a check that the line is there.
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty gives");
+					}
+					break;
+				case "object":
+					// Step 563: the thing a step uses. The bot reads it, so a step that names a
+					// coffin or an altar is clicked instead of talked to; the panel shows the
+					// step's own words, so it needs no more than a check that the name is there.
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty object");
+					}
+					break;
+				case "npc":
+					// Step 562: the person a step talks to. The bot reads it, so a step that names
+					// someone is walked to that person where he stands; the panel shows the step's
+					// own words, so it needs no more than a check that the name is there.
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty npc");
+					}
 					break;
 				case "items":
 					items = new ArrayList<>();
@@ -351,6 +488,19 @@ public final class QuestGuides
 					}
 					break;
 				}
+				case "line":
+					// Step 570: a phrase from the quest journal's own line for this step. The
+					// panel matches it against the sheet's to-do and crossed-out lines.
+					if (text == null)
+					{
+						throw new IllegalArgumentException("line " + number + ": line comes before its step");
+					}
+					if (value.length() < 8)
+					{
+						throw new IllegalArgumentException("line " + number + ": the journal phrase is too short");
+					}
+					stepLine = value.toLowerCase(Locale.ROOT);
+					break;
 				case "stage":
 					if (text == null)
 					{
@@ -375,7 +525,7 @@ public final class QuestGuides
 		}
 		if (text != null)
 		{
-			steps.add(new Step(text, items, x, y, plane, hasPlace, stage));
+			steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
 		}
 		if (steps.size() < 3)
 		{
@@ -399,6 +549,17 @@ public final class QuestGuides
 		if (!staged && (watchVarp >= 0 || watchVarbit >= 0))
 		{
 			throw new IllegalArgumentException("a watch line needs at least one stage");
+		}
+		// Step 571: a journal phrase names one step. Two steps with the same words would
+		// always pick the later one and skip the earlier, so the file is wrong.
+		final Set<String> lines = new HashSet<>();
+		for (Step step : steps)
+		{
+			if (!step.line.isEmpty() && !lines.add(step.line))
+			{
+				throw new IllegalArgumentException("the journal phrase \"" + step.line
+					+ "\" is on two steps");
+			}
 		}
 		return new Guide(expectedName, startX, startY, startPlane, hasStart, requirements, steps,
 			watchVarp, watchVarbit);

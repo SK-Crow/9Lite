@@ -14,6 +14,19 @@ CONTAINER=xvfb
 DISPLAY_NUM=:99
 SCREEN=1280x800x24
 
+# A test client must carry its own tag. tools/killtest finds a test run by
+# -D9lite.testRun=<name> and never by program name, because the owner's own game is
+# the same program (net.runelite.client.LiteUI) and a name-based kill stopped it.
+# Refusing an untagged launch here is what keeps that rule true.
+if printf '%s\n' "$@" | grep -q 'net\.runelite\.client\.LiteUI'; then
+	if ! printf '%s\n' "$@" | grep -q '9lite\.testRun='; then
+		echo "tools/vx: give this test client a tag: -D9lite.testRun=<name>" >&2
+		echo "Without it the client can only be stopped by program name, which also" >&2
+		echo "stops the owner's own game. See docs/RUNNING.md, 'Stopping a test client'." >&2
+		exit 2
+	fi
+fi
+
 if ! podman container exists "$CONTAINER"; then
 	echo "tools/vx: distrobox container '$CONTAINER' is missing." >&2
 	echo "Create it with:" >&2

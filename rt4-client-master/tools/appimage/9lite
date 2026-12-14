@@ -24,7 +24,25 @@ fi
 # Where the client looks for that file when the data directory has no copy.
 NINE_LITE_HOME="$APPDIR/usr/share/9lite"
 export NINE_LITE_HOME
+# rt4.BotBrain looks for its model and model server under APPDIR.
+export APPDIR
 cd "$DATA_DIR"
+
+# Step 596: -D options are the JVM's, not the app's. They used to be handed to
+# LiteUI as plain arguments, so `-D9lite.journalDump=true` did nothing and every
+# documented flag was silently ignored (measured: PressText read no words until
+# the run was given JAVA_TOOL_OPTIONS instead). They now go to the JVM through
+# JAVA_TOOL_OPTIONS, which needs no re-quoting of the app's own arguments.
+JVM_ARGS=""
+for arg in "$@"; do
+	case "$arg" in
+	-D*) JVM_ARGS="$JVM_ARGS $arg" ;;
+	esac
+done
+if [ -n "$JVM_ARGS" ]; then
+	JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-}$JVM_ARGS"
+	export JAVA_TOOL_OPTIONS
+fi
 
 exec "$APPDIR/usr/lib/9lite/jre/bin/java" \
 	-cp "$APPDIR/usr/lib/9lite/lib/*" \

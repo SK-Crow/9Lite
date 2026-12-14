@@ -26,6 +26,12 @@ public class ObjTypeList {
 	@OriginalMember(owner = "client!nd", name = "n", descriptor = "Lclient!ve;")
 	public static Js5 archive;
 
+	/** 9Lite: set when an empty item file was seen, so its note is printed once. */
+	private static boolean emptyObjectSeen;
+
+	/** 9Lite: how many item files in this cache carry no bytes at all. */
+	public static int emptyObjectCount;
+
 	@OriginalMember(owner = "client!th", name = "a", descriptor = "(ZBLclient!ve;Lclient!dd;Lclient!ve;)V")
 	public static void init(@OriginalArg(2) Js5 objArchive, @OriginalArg(3) SoftwareFont softwareFont, @OriginalArg(4) Js5 modelsJs5) {
 		allowMembers = true;
@@ -47,8 +53,31 @@ public class ObjTypeList {
 		@Pc(25) byte[] data = archive.fetchFile(getGroupId(id), getFileId(id));
 		obj = new ObjType();
 		obj.id = id;
+		// 9Lite: an item file with no bytes is not a definition. Measured in step 502: the
+		// last group of the object archive (ids 4608 to 4863, 256 of them) holds empty
+		// files, and decoding one read past its end in Buffer.g1, which stopped the client
+		// at startup from Equipment.init. Whether those files have arrived when that walk
+		// runs decides if it stops, which is why a kill changed the timing.
+		if (data != null && data.length == 0) {
+			emptyObjectCount++;
+			if (!emptyObjectSeen) {
+				emptyObjectSeen = true;
+				System.out.println("ObjType: item " + id
+					+ " is an empty item file, taken as empty (the count follows the item walk)");
+			}
+			data = null;
+		}
 		if (data != null) {
-			obj.decode(new Buffer(data));
+			// A definition that still ends before its last field must not stop the client
+			// either; it is taken as empty and the id and byte count are printed.
+			try {
+				obj.decode(new Buffer(data));
+			} catch (RuntimeException ex) {
+				System.out.println("ObjType: item " + id + " has " + data.length
+					+ " bytes and its definition ends early (" + ex + "), taken as empty");
+				obj = new ObjType();
+				obj.id = id;
+			}
 		}
 		obj.postDecode();
 		if (obj.certtemplate != -1) {
@@ -77,6 +106,7 @@ public class ObjTypeList {
 
 	@OriginalMember(owner = "client!ob", name = "a", descriptor = "(B)V")
 	public static void clear() {
+		emptyObjectCount = 0;
 		types.clear();
 		models.clear();
 		objectSpriteCache.clear();

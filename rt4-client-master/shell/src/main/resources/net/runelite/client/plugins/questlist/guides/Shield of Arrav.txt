@@ -1,25 +1,34 @@
 # Shield of Arrav
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 3208,3496,0
 requirements: A second player in the other gang (or a second account). Some combat for the Phoenix path.
 
 step: Talk to Reldo in the palace library in Varrock and ask about the Shield of Arrav.
 at: 3208,3496,0
+line: I can start this quest by speaking to
+stage: 0
 ---
 step: Search the bookcases in the library for the book about the shield, then talk to Reldo again.
 at: 3208,3496,0
+line: hidden in one of the books in
+stage: 1
 ---
 step: Talk to Baraek the fur trader in Varrock square and pay him for the Phoenix Gang hideout.
 at: 3217,3435,0
+line: knows about the
 ---
 step: Join the Phoenix Gang: kill Jonny the Beard in the Blue Moon Inn, take his intel report to Straven in the hideout.
 at: 3223,3401,0
 items: Intel report
+line: have a hideout in
 ---
 step: Search the Phoenix Gang hideout for one half of the shield.
 at: 3247,9781,0
+line: to find half
 ---
 step: Your friend joins the Black Arm Gang by stealing two Phoenix crossbows, then searches that hideout for the other half. Trade the halves.
 items: Phoenix crossbow
+line: friend's help
 ---
 step: Show both halves to Curator Haig Halen in the Varrock Museum to get a certificate.
 at: 3257,3447,0

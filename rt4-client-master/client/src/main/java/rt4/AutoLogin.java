@@ -51,6 +51,11 @@ public final class AutoLogin {
 	}
 
 	public static void check() {
+		// Step 521: the bot signs in from its own account file, never from the
+		// account the owner's client remembers.
+		if (BotMode.isBot()) {
+			return;
+		}
 		if (inWorld) {
 			// A logout, or the world was left some other way: the next visit to
 			// the login screen may log in again. Nothing else arms it, because a

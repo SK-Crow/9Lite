@@ -4,24 +4,31 @@ requirements: none
 
 step: Talk to Gypsy Aris in her tent in Varrock square.
 at: 3203,3424,0
+line: I can start this quest by speaking to the
 ---
 step: Talk to Sir Prysin in Varrock Palace about Silverlight.
+line: I should ask Sir Prysin
 stage: 1
 ---
 step: Pour a bucket of water down the drain in the palace kitchen, then take the key from the sewer.
 items: Bucket of water
+line: was dropped down the palace kitchen drains
 stage: 2660610
 ---
 step: Get the second key from Captain Rovin upstairs in the palace.
+line: is with Captain Rovin in Varrock Palace
 stage: 4757762
 ---
 step: Bring 25 bones to Wizard Traiborn in the Wizards' Tower for the third key.
 items: Bones
+line: Traiborn needs 25
 ---
 step: Give Sir Prysin all three keys and take Silverlight.
+line: Now I have all 3 keys I should go and speak to
 ---
 step: Go to the stone circle south of Varrock, wield Silverlight and attack Delrith.
 items: Silverlight
+line: Now I should go to the stone circle south of the city
 stage: 5653570
 ---
 step: Say the incantation to banish Delrith.

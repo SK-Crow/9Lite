@@ -278,7 +278,14 @@ public class MiniMap {
 					glPixels[j] = 1;
 				}
 			}
-			sprite = new GlSprite(softwareSprite);
+			// Step 525: one texture for the whole session. A new sprite on every rebuild
+			// made a new 512x512 texture (1 MB) each time, and every freed id is one a
+			// later sprite can be handed while an older holder still draws with it.
+			if (sprite instanceof GlSprite && sprite.width == GL_MAP_SIZE && sprite.height == GL_MAP_SIZE) {
+				((GlSprite) sprite).reupload(softwareSprite.pixels);
+			} else {
+				sprite = new GlSprite(softwareSprite);
+			}
 		} else {
 			sprite = softwareSprite;
 		}
@@ -291,6 +298,37 @@ public class MiniMap {
 		return true;
 	}
 
+	/** Says where the map is drawn, once every two seconds. */
+	private static final boolean DEBUG_MINIMAP = Boolean.getBoolean("9lite.debugMinimap");
+
+	/** The size of the map picture in HD, which is what one reused texture is sized for. */
+	private static final int GL_MAP_SIZE = 512;
+
+	/** When the map rect was last printed, for -D9lite.debugMinimap. */
+	private static long lastRectLog;
+
+	/**
+	 * 9Lite: says where the map is drawn, once every two seconds, for
+	 * {@code -D9lite.debugMinimap}. Step 522: in HD the side panel showed a
+	 * magnified picture of the map after a tab switch. This line tells whether the
+	 * map was drawn into the panel's rectangle (the component id and rect) or
+	 * whether the panel drew with the map's texture.
+	 */
+	private static void debugRect(Component component, int x, int y) {
+		if (!DEBUG_MINIMAP) {
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		if (now - lastRectLog < 2000L) {
+			return;
+		}
+		lastRectLog = now;
+		System.out.println("Minimap: component " + (component.id >> 16) + "/" + (component.id & 0xFFFF)
+			+ " code " + component.clientCode + " at " + x + "," + y + " " + component.width + "x"
+			+ component.height + ", hd " + GlRenderer.enabled + ", canvas "
+			+ GlRenderer.canvasWidth + "x" + GlRenderer.canvasHeight);
+	}
+
 	@OriginalMember(owner = "client!ed", name = "a", descriptor = "(IBIILclient!be;)V")
 	public static void render(@OriginalArg(0) int mapAngle, @OriginalArg(2) int y, @OriginalArg(3) int x, @OriginalArg(4) Component component) {
 		client.audioLoop();
@@ -301,6 +339,7 @@ public class MiniMap {
 		liteAngle = compassAngleOffset + (int) Camera.yawTarget & 0x7FF;
 		liteZoom = zoomOffset + 256;
 		liteDrawnAt = System.currentTimeMillis();
+		debugRect(component, x, y);
 		if (GlRenderer.enabled) {
 			GlRaster.setClip(x, y, x + component.width, y + component.height);
 		} else {

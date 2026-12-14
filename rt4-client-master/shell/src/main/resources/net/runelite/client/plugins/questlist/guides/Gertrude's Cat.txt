@@ -1,20 +1,29 @@
 # Gertrude's Cat
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 3151,3410,0
 requirements: none
 
 step: Talk to Gertrude west of Varrock. Her cat Fluffs is missing.
 at: 3151,3410,0
+line: I can start this quest by speaking to
+stage: 0
 ---
 step: Talk to her sons Shilop and Wilough in Varrock market square. They say where they play.
 at: 3221,3434,0
+line: to speak to Shilop and Wilough
+stage: 1
 ---
 step: Go to the lumber yard south-east of Varrock and find Fluffs.
+line: go to their play area
 ---
 step: Use a bucket of milk on Fluffs.
 items: Bucket of milk
+line: get her to follow me home
 ---
 step: Use a seasoned sardine on Fluffs. She runs home to Gertrude.
 items: Doogle sardine
+line: I gave the cat milk and sardines
 ---
 step: Return to Gertrude to finish the quest and collect your kitten.
 at: 3151,3410,0
+line: She ran off home

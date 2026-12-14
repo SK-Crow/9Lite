@@ -24,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import rt4.Inv;
 import rt4.ObjTypeList;
 import rt4.SoftwareSprite;
-import rt4.Sprite;
 
 public final class ItemIcons {
 	/** Quantity an icon is drawn for when the caller has none. */
@@ -102,11 +101,13 @@ public final class ItemIcons {
 	 * grows with the stack), because the same call picks them by quantity.
 	 */
 	private static BufferedImage render(int itemId, int quantity) {
-		final Sprite sprite = Inv.getObjectSprite(0, itemId, quantity > 1, quantity, 0);
-		if (!(sprite instanceof SoftwareSprite)) {
+		// The software sprite itself, never the HD wrapper: getObjectSprite hands
+		// back a GlSprite in HD, which has no readable picture, so the loot panel
+		// drew no icons at all in HD (docs/PROGRESS.md step 424).
+		final SoftwareSprite software = Inv.renderSoftwareSprite(0, false, itemId, quantity > 1, 0, quantity, false);
+		if (software == null) {
 			return null;
 		}
-		final SoftwareSprite software = (SoftwareSprite) sprite;
 		final int width = software.innerWidth;
 		final int height = software.innerHeight;
 		if (width <= 0 || height <= 0 || software.pixels.length < width * height) {

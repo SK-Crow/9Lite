@@ -30,6 +30,6 @@ public interface XpDropConfig extends Config {
 		position = 1
 	)
 	default int dropLifetime() {
-		return 8;
+		return 3;
 	}
 }

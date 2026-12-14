@@ -283,10 +283,23 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 				rows.add(new EquipmentStats.Row("GE: " + format(price), TEXT_COLOR));
 			}
 		}
+		if (config.showConsumableEffects()) {
+			rows.addAll(ConsumableEffects.rows(ItemPrices.canonicalItemId(itemId), levels()));
+		}
 		if (config.showEquipmentStats()) {
 			rows.addAll(equipmentRows(itemId, config));
 		}
 		return rows;
+	}
+
+	/**
+	 * The player's base levels, which is what a potion's boost is worked out from
+	 * (the server uses the static level, not the boosted one). A bot logging in or
+	 * a frame before the levels arrive reads as level 1, so a boost shows its flat
+	 * part alone rather than a wrong number.
+	 */
+	private static int[] levels() {
+		return rt4.PlayerSkillXpTable.baseLevels;
 	}
 
 	/** The backpack interface, the one whose tab has to be showing for a slot hover. */

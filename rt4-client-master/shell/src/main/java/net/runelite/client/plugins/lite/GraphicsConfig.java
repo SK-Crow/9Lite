@@ -68,14 +68,16 @@ public interface GraphicsConfig extends Config, DynamicRange, ResettableConfig {
 	 * scene was a no-op). The bounds follow "Scene size (chunks)" and are taken
 	 * when the panel is built, so change the scene size first, then reopen it.
 	 *
-	 * The default 96 is the corner of the default 17-chunk scene (68 * sqrt 2,
-	 * rounded down from 97): the whole scene that loads, not just the vanilla 52
-	 * tile radius. It was 74, the 13-chunk corner.
+	 * The default 97 is the far corner of the default 17-chunk scene (68 * sqrt 2
+	 * is 96.2, rounded up): every tile that loads is drawn. Step 629 measured that
+	 * corner at 1869x1000: 37.2 ms a frame at the whole scene against 20.1 ms at 40
+	 * tiles, so the far tiles are where the time goes. Raise it for a bigger scene,
+	 * lower it for the frame rate.
 	 */
 	@Range(min = GlobalConfig.MIN_DRAW_DISTANCE, max = 4096)
 	@ConfigItem(keyName = "drawDistance", name = "Draw distance", description = "How far the HD renderer draws, in tiles: one tile per step, up to the far corner of the scene that is actually loaded - a smaller scene than asked for (where the cache has no map data) lowers this on its own. Applied immediately in HD.", position = 5)
 	default int drawDistance() {
-		return 96;
+		return 97;
 	}
 
 	@Override

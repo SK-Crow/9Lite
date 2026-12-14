@@ -202,12 +202,45 @@ public final class GlRenderer {
 		gl.glMatrixMode(GL2.GL_MODELVIEW);
 	}
 
+	/**
+	 * 9Lite step 626: true when something asked for the next frame's pixels on the CPU.
+	 * The owner reported extreme lag while running from Lumbridge to Draynor in HD, zoomed
+	 * out: the route loads new chunks every few tiles, so the GPU has work queued on every
+	 * frame, and a read-back of the whole frame waits for all of it.
+	 */
+	private static boolean captureFrame;
+
+	/**
+	 * {@code -D9lite.captureEveryFrame=true} keeps the old read-back on every frame, so the
+	 * cost of it can be measured against the default on the same build.
+	 */
+	private static final boolean CAPTURE_EVERY_FRAME = Boolean.getBoolean("9lite.captureEveryFrame");
+
+	/**
+	 * 9Lite step 626: asks for the next frame to be read back into {@link #pixelData}.
+	 *
+	 * <p>Before this, {@link #swapBuffers} read the whole frame back to the CPU on every
+	 * frame, with no reader in the client at all: {@code pixelData} was written 60 times a
+	 * second, {@code canvasWidth * canvasHeight} pixels at a time, and nothing ever looked at
+	 * it. A full-frame {@code glReadPixels} is a pipeline stall - it waits for every draw
+	 * queued so far - so its cost is paid on the frames that are already the busiest. The
+	 * only reader in the tree is KondoKit's {@code AltCanvas}, which is in the playground and
+	 * not loaded by this client; it asks for the frame itself now.</p>
+	 */
+	public static void requestFrameCapture() {
+		captureFrame = true;
+	}
+
 	@OriginalMember(owner = "client!tf", name = "d", descriptor = "()V")
 	public static void swapBuffers() {
 		try {
 			applyPendingSwapInterval();
 			drawable.swapBuffers();
-			readPixels();
+			// 9Lite step 626: the read-back is done only for a caller that asked for it.
+			if (captureFrame || CAPTURE_EVERY_FRAME) {
+				captureFrame = false;
+				readPixels();
+			}
 		} catch (@Pc(3) Exception ex) {
 		}
 	}

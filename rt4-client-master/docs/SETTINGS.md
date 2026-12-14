@@ -147,7 +147,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | FPS limit | `fpsLimit` | 0 |
 | VSync | `vsync` | false |
 | Resizable SD | `resizableSd` | false |
-| Draw distance | `drawDistance` | 96 |
+| Draw distance | `drawDistance` | 97 |
 | Scene size (chunks) | `sceneChunks` | 17 |
 | Extended draw distance | `extendedScene` | true |
 | Remove fog | `removeFog` | true |
@@ -264,6 +264,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show equipment stats | `showEquipmentStats` | true |
 | Always show base stats | `alwaysShowBaseStats` | false |
 | Show weight | `showWeight` | true |
+| Show food and potion effects | `showConsumableEffects` | true |
 
 ## Key Remapping (`keyremapping`)
 
@@ -304,7 +305,6 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 |---|---|---|
 | Ignored items | `ignoredItems` | "" |
 | Log loot to console | `logToConsole` | true |
-| Record drops | `recordDrops` | true |
 
 ## Menu Entry Swapper (`menuentryswapper`)
 
@@ -388,6 +388,8 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Sort quests by | `sort` | QuestSort.NAME |
 | Guide progress | `progress` | "" |
 | Highlight the marked tile in the game view | `worldMarker` | true |
+| Auto-advance the guide | `autoAdvance` | true |
+| Always mark the current step | `autoMarkStep` | true |
 
 ## Regeneration Meter (`regenmeter`)
 
@@ -500,7 +502,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Setting | Key | Default |
 |---|---|---|
 | Hide skill icons | `hideSkillIcons` | false |
-| Display time | `dropLifetime` | 8 |
+| Display time | `dropLifetime` | 3 |
 
 ## XP Tracker (`xptracker`)
 
@@ -516,4 +518,148 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_273 settings in 44 groups._
+_275 settings in 44 groups._
+
+## BigBeefDick start-up switches (`-D`)
+
+These are not panel settings. They are Java system properties given on the
+command line when the bot client starts, for example `-D9lite.botAuto=true`.
+A client without any of them runs the normal 9Lite client. The test-only
+switches (`...Now`, `botPickUp`, `botWalk`, `botEquipSlot`, `botDropSlot`,
+`botSay`) prove one action in a headless run and are not needed to let the bot
+play.
+
+| Switch | Default | What it does | Source |
+|---|---|---|---|
+| `-D9lite.botActionRadius` | 8 | How far the bot looks for a monster to attack. | `BotPlan.java` |
+| `-D9lite.botAnyTree` | (empty) | (no note) | `BotPlay.java` |
+| `-D9lite.botAsOwner` | (empty) | Test: make a bot-flagged client behave like the owner's, so the bot switches can be checked headless. | `BotMode.java` |
+| `-D9lite.botAskNow` | (empty) | -D9lite.botAskNow=true talks to the nearest person, for a test (step 529). | `BotPlay.java` |
+| `-D9lite.botAttackNearest` | 0 | Test: attack the nearest monster once, for this many ticks. | `BotAttack.java` |
+| `-D9lite.botAuto` | (empty) | (no note) | `BotMode.java` |
+| `-D9lite.botBankNow` | (empty) | (no note) | `BotBank.java` |
+| `-D9lite.botBuryNow` | (empty) | -D9lite.botBuryNow=true buries one bone, for a test. | `BotPlay.java` |
+| `-D9lite.botChatLog` | (empty) | Print every chat line the client receives. | `BotChat.java` |
+| `-D9lite.botChopNow` | (empty) | -D9lite.botChopNow=true chops the nearest tree once, for a test. | `BotPlay.java` |
+| `-D9lite.botCombatMargin` | 5 | How far above the character's own level a monster may be. | `BotAttack.java` |
+| `-D9lite.botCommand` | (empty) | Commands the bot types into chat once it is logged in, e.g. `::tele 3253 3270`. | `BotAttack.java` |
+| `-D9lite.botCookItem` | -1 | The raw food the cooking test uses (2132 is raw beef). | `BotCook.java` |
+| `-D9lite.botCookMenuChild` | -1 | -D9lite.botCookMenuChild=<n> presses one child of that menu, for a test. | `BotCook.java` |
+| `-D9lite.botCookNow` | (empty) | Test: walk to a range and try to cook once. | `BotCook.java` |
+| `-D9lite.botDesign` | (empty) | Gets the bot past the tutorial character design screen. | `BotDesign.java` |
+| `-D9lite.botDropSlot` | -1 | -D9lite.botDropSlot=<0-27> drops what is in that slot, for a test. | `BotActions.java` |
+| `-D9lite.botEatNow` | (empty) | Test: eat one item from the backpack. | `BotActions.java` |
+| `-D9lite.botEmptyBag` | (empty) | -D9lite.botEmptyBag=true drops every slot, for a test with a clear bag, and it also drops what a take has just picked up, so never test a take with it on. | `BotActions.java` |
+| `-D9lite.botEquipSlot` | -1 | Test: equip what is in that backpack slot. | `BotActions.java` |
+| `-D9lite.botFind` | (empty) | Words of a debug search, from -D9lite.botFind. | `BotQuest.java` |
+| `-D9lite.botFishFood` | (empty) | -D9lite.botFishFood=true lets normal play fish for its own food. | `BotFish.java` |
+| `-D9lite.botFishNow` | (empty) | (no note) | `BotFish.java` |
+| `-D9lite.botFishTarget` | 5 | How many raw fish one trip wants before it stops. | `BotFish.java` |
+| `-D9lite.botFleeNow` | (empty) | -D9lite.botFleeNow=true walks away once, for a test with food. | `BotPlan.java` |
+| `-D9lite.botFoodTarget` | 5 | -D9lite.botFoodTarget=N keeps N food in the backpack during normal play: the bot walks to a shop and buys what it lacks. | `BotShop.java` |
+| `-D9lite.botGoalNow` | (empty) | -D9lite.botGoalNow=fish starts that row once, for a test of one goal. | `BotPlan.java` |
+| `-D9lite.botGoalOnly` | (empty) | Step 562: a test hook, so one row can be watched from start to finish without the model or the table picking another goal halfway through. | `BotGoals.java` |
+| `-D9lite.botHeadless` | (empty) | Run this client with no window at all: no frame, no display, an offscreen canvas. | `BotMode.java` |
+| `-D9lite.botHeight` | 503 | Height of the offscreen game canvas in a headless run. | `DisplayMode.java` |
+| `-D9lite.botHome` | (empty) | Folder for the bot's shared files (status, stop, account, log); `~/.9lite` on Linux. | `BotStatus.java` |
+| `-D9lite.botItemProbe` | -1 | -D9lite.botItemProbe=<slot> sends the five item-action packets for that slot, one every three seconds, and prints the bag and the worn items after each. | `BotActions.java` |
+| `-D9lite.botKeepFood` | 1 | How much food the bot keeps back instead of eating the last piece. | `BotActions.java` |
+| `-D9lite.botMap` | (empty) | -D9lite.botMap=true prints the tiles around the player as a small map every few seconds: # solid, * the bot can walk there, . | `BotReach.java` |
+| `-D9lite.botMaxCombat` | 0 | 0 means "the character's own combat level". | `BotAttack.java` |
+| `-D9lite.botMineNow` | (empty) | -D9lite.botMineNow=true mines the nearest rock once, for a test (step 534). | `BotPlay.java` |
+| `-D9lite.botOpenToward` | (empty) | -D9lite.botOpenToward=x,y opens the door on the way to a tile, for a test (step 529). | `BotPlay.java` |
+| `-D9lite.botPanelShot` | (empty) | -D9lite.botPanelShot=<file> writes the panel to that PNG once. | `BigBeefDickPanel.java` |
+| `-D9lite.botPanelShotAfterChat` | (empty) | -D9lite.botPanelShotAfterChat=true waits for a model reply first. | `BigBeefDickPanel.java` |
+| `-D9lite.botPanelStart` | (empty) | -D9lite.botPanelStart=true presses the start button once, for a test. | `BigBeefDickPlugin.java` |
+| `-D9lite.botPass` | "" | Password the headless bot logs in with. | `BotLogin.java` |
+| `-D9lite.botPassFile` | (empty) | The file whose second line is the bot's password: the account file the panel writes. | `BotLogin.java` |
+| `-D9lite.botPickUp` | 0 | Test: take the item on this scene tile, as `x,y`. | `BotActions.java` |
+| `-D9lite.botQuestNow` | (empty) | Test: do one quest, e.g. `cooksassistant`. | `BotQuest.java` |
+| `-D9lite.botSay` | (empty) | A line the bot says in public chat, to test talking. | `BotChat.java` |
+| `-D9lite.botSearchRadius` | 22 | How far the bot walks toward a monster that is out of attack range. | `BotPlan.java` |
+| `-D9lite.botShopNow` | (empty) | Test: walk to a shop keeper and open the shop. | `BotShop.java` |
+| `-D9lite.botShot` | (empty) | -D9lite.botShot=<file> writes the offscreen frame every few seconds, so a headless run can be checked by looking at what it drew: there is no window to screenshot. | `GameShell.java` |
+| `-D9lite.botTakeAllOps` | (empty) | Test switch: send the same pile one option at a time, so the working option is found by measurement instead of by reading the cache. | `BotActions.java` |
+| `-D9lite.botTakeMirror` | (empty) | Test switch: send the take for the mirrored tile, to find out which index order the scene really stores a pile in. | `BotActions.java` |
+| `-D9lite.botTakeNow` | -1 | Test: keep taking what is on the ground for this many milliseconds. | `BotActions.java` |
+| `-D9lite.botTalk` | "true" | Answers chat with a line from the local model. | `BotChat.java` |
+| `-D9lite.botTalkNow` | (empty) | -D9lite.botTalkNow=true starts one conversation, for a test. | `BotThink.java` |
+| `-D9lite.botTell` | (empty) | -D9lite.botTell="<name>/<text>" sends one private message 8 s after login, so the private half can be measured with a second test client as the receiver. | `BotChat.java` |
+| `-D9lite.botThinkMs` | 20000 | How soon the model is asked again after it gave nothing, and how far the bot looks. | `BotPlan.java` |
+| `-D9lite.botUser` | (empty) | Name the headless bot logs in with. | `BotChat.java` |
+| `-D9lite.botWalk` | (empty) | Test: walk to this world tile, as `x,y`. | `BotActions.java` |
+| `-D9lite.botWalkBlocked` | (empty) | -D9lite.botWalkBlocked=true walks beside a tile no walk reaches, for a test. | `BotPlay.java` |
+| `-D9lite.botWidth` | 765 | Width of the offscreen game canvas in a headless run. | `DisplayMode.java` |
+| `-D9lite.llmDir` | (empty) | Folder holding the bundled `llama-server` and the model folder. | `BotBrain.java` |
+| `-D9lite.llmPort` | 8099 | Port the model server listens on, on 127.0.0.1. | `BotBrain.java` |
+| `-D9lite.mute` | (empty) | Write silence to the audio line: the bot's own window makes no sound next to the owner's game. | `JavaAudioChannel.java` |
+| `-D9lite.personality` | (set in code) | File used instead of the bundled `personality.txt`. | `BotBrain.java` |
+
+_63 switches._
+
+## Debug switches (`-D`)
+
+The rest of the `-D9lite.*` switches, for finding faults in the client. Each one
+turns on a print or a test hook in the class named on the right.
+
+| Switch | Default | Source |
+|---|---|---|
+| `-D9lite.captureEveryFrame` | (empty) | `GlRenderer.java` |
+| `-D9lite.debugBot` | (empty) | `BotAttack.java` |
+| `-D9lite.debugBrain` | (empty) | `BotBrain.java` |
+| `-D9lite.debugChat` | (empty) | `BotChat.java` |
+| `-D9lite.debugClick` | (empty) | `ClientProt.java` |
+| `-D9lite.debugClicks` | (empty) | `MiniMenu.java` |
+| `-D9lite.debugCompass` | (empty) | `GameShell.java` |
+| `-D9lite.debugDesign` | (empty) | `BotDesign.java` |
+| `-D9lite.debugDialogue` | (empty) | `DialogueKeys.java` |
+| `-D9lite.debugEscape` | (empty) | `EscapeClose.java` |
+| `-D9lite.debugFollow` | (empty) | `BotFollow.java` |
+| `-D9lite.debugFps` | (empty) | `GameShell.java` |
+| `-D9lite.debugFrame` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugGear` | (empty) | `BotGear.java` |
+| `-D9lite.debugGraphics` | (empty) | `DisplayMode.java` |
+| `-D9lite.debugHidePanes` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugInterface` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugInterfaceLive` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugInterfaceText` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugInv` | (empty) | `Protocol.java` |
+| `-D9lite.debugKick` | (empty) | `SeqHold.java` |
+| `-D9lite.debugLoadInterface` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugLoc` | (empty) | `ChangeLocRequest.java` |
+| `-D9lite.debugLogin` | (empty) | `AutoLogin.java` |
+| `-D9lite.debugMenu` | (empty) | `MiniMenu.java` |
+| `-D9lite.debugMinimap` | (empty) | `MiniMap.java` |
+| `-D9lite.debugMouse` | (empty) | `Mouse.java` |
+| `-D9lite.debugOpenInterface` | (empty) | `Protocol.java` |
+| `-D9lite.debugOpenParent` | "48889985" | `InterfaceList.java` |
+| `-D9lite.debugOut` | (empty) | `Packet.java` |
+| `-D9lite.debugPortrait` | (empty) | `BotPortrait.java` |
+| `-D9lite.debugPress` | (empty) | `PressText.java` |
+| `-D9lite.debugReach` | (empty) | `BotReach.java` |
+| `-D9lite.debugRebuild` | (empty) | `LoginManager.java` |
+| `-D9lite.debugRunScript` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugShowSlot` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugShowTabs` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugSlots` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugTab` | (empty) | `InterfaceList.java` |
+| `-D9lite.debugTags` | (empty) | `MiniMenu.java` |
+| `-D9lite.debugTake` | (empty) | `BotActions.java` |
+| `-D9lite.debugTextures` | (empty) | `GlSprite.java` |
+| `-D9lite.debugWalk` | (empty) | `ClientProt.java` |
+| `-D9lite.debugWheel` | (empty) | `Camera.java` |
+| `-D9lite.fakeHurt` | -1 | `BotPlan.java` |
+| `-D9lite.forceSD` | (empty) | `DisplayMode.java` |
+| `-D9lite.handsBreak` | 0 | `BotHands.java` |
+| `-D9lite.hangWatch` | (empty) | `HangWatch.java` |
+| `-D9lite.portraitPitch` | 200 | `BotPortrait.java` |
+| `-D9lite.portraitYaw` | 1792 | `BotPortrait.java` |
+| `-D9lite.portraitZoom` | 520 | `BotPortrait.java` |
+| `-D9lite.pressId` | (empty) | `PressText.java` |
+| `-D9lite.pressText` | (empty) | `PressText.java` |
+| `-D9lite.reachDump` | (empty) | `BotReach.java` |
+| `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
+| `-D9lite.useHD` | (empty) | `DisplayMode.java` |
+
+_56 switches._
+

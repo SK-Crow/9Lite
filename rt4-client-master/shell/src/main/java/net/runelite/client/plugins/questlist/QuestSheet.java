@@ -32,11 +32,16 @@ public final class QuestSheet
 	/** The interface 2009scape draws a quest's journal sheet into (`Quest.JOURNAL_COMPONENT`). */
 	public static final int INTERFACE = 275;
 
-	/** How many un-struck lines are kept per quest. */
-	private static final int MAX_LINES = 4;
+	/**
+	 * How many un-struck lines are kept per quest. Step 571 raised this from 4: a guide
+	 * step whose journal line came later than the first four could carry no phrase, and
+	 * the sheet block only shows for quests the panel does not list, so nothing on
+	 * screen changed for the tracked quests.
+	 */
+	private static final int MAX_LINES = 12;
 
-	/** How many struck-out lines are kept per quest, for the journal block. */
-	private static final int MAX_DONE = 6;
+	/** How many struck-out lines are kept per quest, for the journal block. 571: 6 to 12. */
+	private static final int MAX_DONE = 12;
 
 	/** The sheet's title child ("ifquestname"). */
 	private static final int TITLE_CHILD = 2;
@@ -225,18 +230,70 @@ public final class QuestSheet
 			{
 				continue;
 			}
-			final String raw = child.text.toString();
-			if (struck(raw))
+			for (String piece : pieces(child.text.toString()))
 			{
-				continue;
-			}
-			final String line = strip(raw);
-			if (isProse(line))
-			{
-				out.add(line);
+				if (out.size() >= MAX_LINES)
+				{
+					break;
+				}
+				if (!struck(piece))
+				{
+					out.add(piece);
+				}
 			}
 		}
 		return out;
+	}
+
+	/**
+	 * Splits one child's text into its sentences, each tagged `<str>` when the game
+	 * drew it through. Step 570: a child can hold both a crossed-out sentence and a
+	 * to-do one - The Tourist Trap writes its whole journal in one call - so judging
+	 * the whole child as struck put its to-do lines on the wrong side and made the
+	 * journal rule skip a step.
+	 */
+	public static List<String> pieces(String tagged)
+	{
+		final List<String> out = new ArrayList<>();
+		if (tagged == null)
+		{
+			return out;
+		}
+		boolean through = false;
+		int from = 0;
+		int i = 0;
+		while (i < tagged.length())
+		{
+			if (tagged.charAt(i) == '<')
+			{
+				final int close = tagged.indexOf('>', i);
+				if (close < 0)
+				{
+					break;
+				}
+				final String tag = tagged.substring(i, close + 1);
+				// The game's font starts a strike at <str> and clears it at the next
+				// colour or effect tag, so a struck run ends at any other tag. That is
+				// how a to-do sentence after a crossed-out one stays a to-do line.
+				addPiece(out, tagged.substring(from, i), through);
+				through = tag.equals("<str>");
+				i = close + 1;
+				from = i;
+				continue;
+			}
+			i++;
+		}
+		addPiece(out, tagged.substring(from), through);
+		return out;
+	}
+
+	private static void addPiece(List<String> out, String piece, boolean through)
+	{
+		final String line = strip(piece);
+		if (isProse(line))
+		{
+			out.add(through ? "<str>" + line : line);
+		}
 	}
 
 	/** The open sheet's crossed-out prose lines, in order, up to {@link #MAX_DONE}. */
@@ -255,11 +312,16 @@ public final class QuestSheet
 			{
 				continue;
 			}
-			final String raw = child.text.toString();
-			final String line = strip(raw);
-			if (struck(raw) && isProse(line))
+			for (String piece : pieces(child.text.toString()))
 			{
-				out.add(line);
+				if (out.size() >= MAX_DONE)
+				{
+					break;
+				}
+				if (struck(piece))
+				{
+					out.add(strip(piece));
+				}
 			}
 		}
 		return out;
@@ -280,7 +342,7 @@ public final class QuestSheet
 			{
 				if (sheet[i] != null && sheet[i].text != null)
 				{
-					raw.add(sheet[i].text.toString());
+					raw.addAll(pieces(sheet[i].text.toString()));
 				}
 			}
 		}

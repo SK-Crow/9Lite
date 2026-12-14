@@ -63,8 +63,14 @@ public final class Packet extends Buffer {
 		return byteLength * 8 - this.bitOffset;
 	}
 
+	/** Set -D9lite.debugOut=true to log every opcode the client puts on the wire. */
+	private static final boolean DEBUG_OUT = Boolean.getBoolean("9lite.debugOut");
+
 	@OriginalMember(owner = "client!i", name = "r", descriptor = "(II)V")
 	public final void p1isaac(@OriginalArg(1) int value) {
+		if (DEBUG_OUT) {
+			System.out.println("Out: op " + value + " at " + this.offset + " t " + System.currentTimeMillis());
+		}
 		this.data[this.offset++] = (byte) (value + this.isaac.getNextKey());
 	}
 

@@ -15,6 +15,16 @@ import java.awt.Component;
 @OriginalClass("client!qa")
 public final class JavaAudioChannel extends AudioChannel {
 
+	/**
+	 * 9Lite: {@code -D9lite.mute=true} silences this client. The bot is a second
+	 * client with a real window (the owner watches it play), and its music and
+	 * sound effects would otherwise come out of the owner's speakers next to the
+	 * owner's own game. Everything the client plays goes through this one line,
+	 * so one flag is enough: the samples are replaced by silence, the device stays
+	 * open and nothing else in the sound code changes. Measured in step 480.
+	 */
+	private static final boolean MUTED = Boolean.getBoolean("9lite.mute");
+
 	@OriginalMember(owner = "client!qa", name = "L", descriptor = "I")
 	private int bufferSize;
 
@@ -56,6 +66,9 @@ public final class JavaAudioChannel extends AudioChannel {
 		}
 		this.audioFormat = new AudioFormat((float) AudioChannel.sampleRate, 16, AudioChannel.stereo ? 2 : 1, true, false);
 		this.outputBuffer = new byte[0x100 << (AudioChannel.stereo ? 2 : 1)];
+		if (MUTED) {
+			System.out.println("Audio: muted (-D9lite.mute), the device is open but every sample is silence");
+		}
 	}
 
 	@OriginalMember(owner = "client!qa", name = "a", descriptor = "(I)V")
@@ -112,6 +125,11 @@ public final class JavaAudioChannel extends AudioChannel {
 			}
 			this.outputBuffer[i * 2] = (byte) (sample >> 8);
 			this.outputBuffer[i * 2 + 1] = (byte) (sample >> 16);
+		}
+		if (MUTED) {
+			// Silence, not a closed line: a paused line makes the audio thread
+			// spin, and a null one throws on the next write.
+			java.util.Arrays.fill(this.outputBuffer, 0, sampleCount << 1, (byte) 0);
 		}
 		this.dataLine.write(this.outputBuffer, 0, sampleCount << 1);
 	}

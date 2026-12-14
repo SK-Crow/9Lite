@@ -70,89 +70,10 @@ public final class ReflectionCheck extends Node {
 			if (pending) {
 				return;
 			}
-			out.p1isaac(163);
-			out.p1(0);
-			i = out.offset;
-			out.p4(check.id);
-			for (@Pc(121) int j = 0; j < check.size; j++) {
-				if (check.errors[j] == 0) {
-					try {
-						@Pc(151) int type = check.types[j];
-						@Pc(168) Field field;
-						@Pc(195) int value;
-						if (type == 0) {
-							field = (Field) check.fieldRequests[j].result;
-							value = field.getInt(null);
-							out.p1(0);
-							out.p4(value);
-						} else if (type == 1) {
-							field = (Field) check.fieldRequests[j].result;
-							field.setInt(null, check.fieldValues[j]);
-							out.p1(0);
-						} else if (type == 2) {
-							field = (Field) check.fieldRequests[j].result;
-							value = field.getModifiers();
-							out.p1(0);
-							out.p4(value);
-						}
-						@Pc(234) Method method;
-						if (type == 3) {
-							method = (Method) check.methodRequests[j].result;
-							@Pc(239) byte[][] args = check.methodArguments[j];
-							@Pc(243) Object[] params = new Object[args.length];
-							for (@Pc(245) int k = 0; k < args.length; k++) {
-								@Pc(259) ObjectInputStream stream = new ObjectInputStream(new ByteArrayInputStream(args[k]));
-								params[k] = stream.readObject();
-							}
-							@Pc(272) Object result = method.invoke(null, params);
-							if (result == null) {
-								out.p1(0);
-							} else if (result instanceof Number) {
-								out.p1(1);
-								out.p8(((Number) result).longValue());
-							} else if (result instanceof JagString) {
-								out.p1(2);
-								out.pjstr((JagString) result);
-							} else {
-								out.p1(4);
-							}
-						} else if (type == 4) {
-							method = (Method) check.methodRequests[j].result;
-							value = method.getModifiers();
-							out.p1(0);
-							out.p4(value);
-						}
-					} catch (@Pc(338) ClassNotFoundException ex) {
-						out.p1(-10);
-					} catch (@Pc(344) InvalidClassException ex) {
-						out.p1(-11);
-					} catch (@Pc(350) StreamCorruptedException ex) {
-						out.p1(-12);
-					} catch (@Pc(356) OptionalDataException ex) {
-						out.p1(-13);
-					} catch (@Pc(362) IllegalAccessException ex) {
-						out.p1(-14);
-					} catch (@Pc(368) IllegalArgumentException ex) {
-						out.p1(-15);
-					} catch (@Pc(374) InvocationTargetException ex) {
-						out.p1(-16);
-					} catch (@Pc(380) SecurityException ex) {
-						out.p1(-17);
-					} catch (@Pc(386) IOException ex) {
-						out.p1(-18);
-					} catch (@Pc(392) NullPointerException ex) {
-						out.p1(-19);
-					} catch (@Pc(398) Exception ex) {
-						out.p1(-20);
-					} catch (@Pc(404) Throwable ex) {
-						out.p1(-21);
-					}
-				} else {
-					out.p1(check.errors[j]);
-				}
-			}
-			out.addcrc(i);
-			out.psize1(out.offset - i);
+			// 9Lite, step 488: the result is not sent. Opcode 163 is -3 in the server's
+			// packet size table, so every result counted as an invalid packet (five of
+			// those drop the connection), and 2009scape never answers a reflection check
+			// anyway. A finished check is simply dropped.
 			check.unlink();
 		}
 	}

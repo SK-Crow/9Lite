@@ -1,12 +1,17 @@
 # Black Knights' Fortress
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 2962,3337,2
 requirements: 12 Quest Points
 
 step: Talk to Sir Amik Varze in Falador Castle.
 at: 2962,3337,2
+line: I can start this quest by speaking to the Sir Amik Varze
+stage: 0
 ---
 step: Wear a bronze med helm and an iron chainbody as a disguise.
 items: Bronze med helm, Iron chainbody
+line: I need to disguise myself to gain entry to the Black
+stage: 1
 ---
 step: Take a cabbage from the patch near the fortress.
 items: Cabbage
@@ -17,6 +22,8 @@ step: Listen at the grill on the top floor to hear the witch and the captain.
 ---
 step: Go down to the witch's room and use the cabbage on the potion.
 items: Cabbage
+line: destroyed with a normal cabbage
 ---
 step: Return to Sir Amik Varze for the reward.
 at: 2962,3337,2
+line: Now that I have sabotaged the witch's potion

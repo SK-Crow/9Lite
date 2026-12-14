@@ -172,6 +172,21 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(IBZIZIIZ)Lclient!qf;")
 	public static Sprite renderObjectSprite(@OriginalArg(0) int shadow, @OriginalArg(2) boolean linked, @OriginalArg(3) int id, @OriginalArg(4) boolean drawText, @OriginalArg(5) int state, @OriginalArg(6) int stack, @OriginalArg(7) boolean cert) {
+		final SoftwareSprite sprite = renderSoftwareSprite(shadow, linked, id, drawText, state, stack, cert);
+		if (sprite == null) {
+			return null;
+		}
+		return GlRenderer.enabled && !linked ? new GlSprite(sprite) : sprite;
+	}
+
+	/**
+	 * 9Lite: the same drawing, always as a {@link SoftwareSprite} even in HD. A
+	 * panel that copies the pixels out ({@code ItemIcons}) needs this: this method
+	 * otherwise hands back a {@code GlSprite}, which has no readable image, and
+	 * building one outside the render thread would upload a texture from the wrong
+	 * thread. Step 424 fixed the loot panel's missing pictures in HD with this.
+	 */
+	public static SoftwareSprite renderSoftwareSprite(@OriginalArg(0) int shadow, @OriginalArg(2) boolean linked, @OriginalArg(3) int id, @OriginalArg(4) boolean drawText, @OriginalArg(5) int state, @OriginalArg(6) int stack, @OriginalArg(7) boolean cert) {
 		@Pc(5) ObjType objType = ObjTypeList.get(id);
 		if (stack > 1 && objType.countobj != null) {
 			@Pc(15) int stackId = -1;
@@ -257,7 +272,7 @@ public final class Inv extends Node {
 		SoftwareRaster.restoreClip(clip);
 		Rasteriser.prepare();
 		Rasteriser.jagged = true;
-		return GlRenderer.enabled && !linked ? new GlSprite(canvas) : canvas;
+		return canvas;
 	}
 
 	@OriginalMember(owner = "client!eb", name = "b", descriptor = "(II)Lclient!na;")

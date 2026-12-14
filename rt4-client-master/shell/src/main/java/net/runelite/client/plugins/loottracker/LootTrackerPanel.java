@@ -1,18 +1,14 @@
 /*
  * 9Lite loot tracker panel (not RuneLite code).
  *
- * Same shape as RuneLite's LootTrackerPanel: a dark striped list of boxes, not a
- * list of timestamps. The top box sums the session (count and value), and under
- * it each source gets one box: the NPC's name in white, "x 2" when more than one
- * pickup is folded in, the value grey on the right, and the items below as the
- * game's own sprites in a five-a-row grid. A stack shows the amount written on
- * the sprite itself, exactly like RuneLite's item image and like the backpack -
- * there is no "3 x Coins (6 gp)" line anywhere.
- *
- * <p>The icons are RuneLite's look and RT4's picture: the image is the item's
- * inventory sprite at that quantity, drawn by {@link net.runelite.client.item.ItemIcons}
- * on the client thread and read here. A cell whose icon has not been drawn yet
- * stays empty, so the panel never blocks on the renderer.</p>
+ * The layout is RuneLite's LootTrackerPanel with RuneLite's LootTrackerBox: a top
+ * box with the loot sprite and two lines, "Total count: N" and "Total value: X",
+ * then one box per loot source - the NPC's name in white, its level ("(lvl-2)")
+ * or "x 3" when several kills are folded into the box, the value in grey on the
+ * right - and under it the items in a five-a-row grid, each cell the item's own
+ * sprite with the amount drawn on it, exactly as RuneLite's `ItemManager` image
+ * carries the quantity. There is no item text line and no second source name:
+ * one box per NPC, the way RuneLite draws it.
  */
 package net.runelite.client.plugins.loottracker;
 
@@ -43,17 +39,17 @@ import net.runelite.client.ui.components.PluginErrorPanel;
 import net.runelite.client.util.QuantityFormatter;
 
 public final class LootTrackerPanel extends PluginPanel {
-	/** RuneLite packs five item sprites into a row of boxes. */
+	/** RuneLite's LootTrackerBox packs five item sprites into a row. */
 	private static final int ITEMS_PER_ROW = 5;
 	/** One inventory sprite's slot, so the grid lines up whatever the item's size. */
 	private static final int CELL_WIDTH = 36;
 	private static final int CELL_HEIGHT = 32;
 	private static final int TITLE_PADDING = 5;
-	/** Coins carry their own value; RuneLite draws no price line for them. */
+	/** Coins carry their own value; RuneLite draws no price lines for them. */
 	private static final int COINS = 995;
 
-	private final JLabel overallValue = new JLabel();
 	private final JLabel overallCount = new JLabel();
+	private final JLabel overallValue = new JLabel();
 	private final JPanel overallPanel = new JPanel();
 	private final JPanel boxPanel = new JPanel();
 	private final JPanel layoutPanel = new JPanel();
@@ -147,11 +143,10 @@ public final class LootTrackerPanel extends PluginPanel {
 			remove(errorPanel);
 		}
 
+		// RuneLite's overall box: the kills behind the loot, and what it is worth.
 		overallCount.setText(label("Total count: ", plugin.getKillCount()));
-		overallValue.setText(label("Total GE value: ", plugin.getTotalValue()));
-		overallPanel.setToolTipText("<html>Loots picked up: " + QuantityFormatter.formatNumber(plugin.getLootCount())
-			+ "<br>Kills with loot: " + QuantityFormatter.formatNumber(plugin.getKillCount())
-			+ "<br>Total GE value: " + QuantityFormatter.formatNumber(plugin.getTotalValue()) + " gp</html>");
+		overallValue.setText(label("Total value: ", plugin.getTotalValue()));
+		overallValue.setToolTipText(QuantityFormatter.formatNumber(plugin.getTotalValue()) + " gp");
 
 		boxPanel.removeAll();
 		for (LootGroup group : groups) {
@@ -165,8 +160,8 @@ public final class LootTrackerPanel extends PluginPanel {
 	}
 
 	/**
-	 * One box: a darker title strip with the source, its kills and its value, then
-	 * the item grid. RuneLite draws the same three things in the same places.
+	 * One box, as RuneLite's LootTrackerBox draws it: a darker title strip with
+	 * the source, its level or kill count, and its value, then the item grid.
 	 */
 	private JPanel lootBox(LootGroup group) {
 		final JPanel box = new JPanel(new BorderLayout(0, 1));
@@ -178,7 +173,7 @@ public final class LootTrackerPanel extends PluginPanel {
 		title.setBackground(ColorScheme.DARKER_GRAY_COLOR.darker());
 		title.setBorder(new EmptyBorder(7, 7, 7, 7));
 
-		final JLabel name = new JLabel(group.getSource() == null ? "Loot" : group.getSource());
+		final JLabel name = new JLabel(group.getTitle());
 		name.setFont(FontManager.getRunescapeSmallFont());
 		name.setForeground(java.awt.Color.WHITE);
 		// A minimum size of one pixel lets BoxLayout cut a long name short
@@ -187,22 +182,26 @@ public final class LootTrackerPanel extends PluginPanel {
 		title.add(name);
 
 		title.add(Box.createRigidArea(new Dimension(TITLE_PADDING, 0)));
+		final JLabel subTitle = new JLabel();
+		subTitle.setFont(FontManager.getRunescapeSmallFont());
+		subTitle.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
 		if (group.getKills() > 1) {
-			final JLabel kills = new JLabel("x " + group.getKills());
-			kills.setFont(FontManager.getRunescapeSmallFont());
-			kills.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-			kills.setToolTipText("Average " + QuantityFormatter.formatNumber(group.getTotalValue() / group.getKills())
-				+ " gp per pickup");
-			title.add(kills);
+			subTitle.setText("x " + group.getKills());
+			subTitle.setToolTipText(QuantityFormatter.formatNumber(group.getTotalValue() / group.getKills())
+				+ " gp (average)");
+		} else if (group.getSubTitle() != null) {
+			subTitle.setText(group.getSubTitle());
 		}
+		title.add(subTitle);
 		title.add(Box.createHorizontalGlue());
 		title.add(Box.createRigidArea(new Dimension(TITLE_PADDING, 0)));
 
-		final int value = group.getTotalValue();
-		final JLabel price = new JLabel("GE: " + QuantityFormatter.quantityToStackSize(value) + " gp");
+		// RuneLite draws the value alone ("1.2K gp"); the GE: prefix is off by
+		// default there and there is no switch for it here.
+		final JLabel price = new JLabel(QuantityFormatter.quantityToStackSize(group.getTotalValue()) + " gp");
 		price.setFont(FontManager.getRunescapeSmallFont());
 		price.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-		price.setToolTipText(QuantityFormatter.formatNumber(value) + " gp");
+		price.setToolTipText(QuantityFormatter.formatNumber(group.getTotalValue()) + " gp");
 		title.add(price);
 
 		box.add(title, BorderLayout.NORTH);
@@ -217,7 +216,9 @@ public final class LootTrackerPanel extends PluginPanel {
 	 * a cell is only a label with a picture and a tooltip.
 	 */
 	private static JPanel itemGrid(Map<Integer, Integer> items) {
-		final int rows = items.size() / ITEMS_PER_ROW + (items.size() % ITEMS_PER_ROW == 0 ? 0 : 1);
+		// A kill that dropped nothing still gets its box, so the grid keeps one
+		// empty row rather than a zero-height panel.
+		final int rows = Math.max(1, items.size() / ITEMS_PER_ROW + (items.size() % ITEMS_PER_ROW == 0 ? 0 : 1));
 		final JPanel grid = new JPanel(new GridLayout(rows, ITEMS_PER_ROW, 1, 1));
 		grid.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 
@@ -269,7 +270,7 @@ public final class LootTrackerPanel extends PluginPanel {
 	/** RuneLite's two-tone label: grey for what the number is, white for the number. */
 	private static String label(String prefix, int value) {
 		return "<html><font color=#a5a5a5>" + prefix + "</font><font color=#ffffff>"
-			+ QuantityFormatter.formatNumber(value) + "</font></html>";
+			+ QuantityFormatter.quantityToStackSize(value) + "</font></html>";
 	}
 
 	/**

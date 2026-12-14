@@ -41,6 +41,9 @@ public final class Js5 {
 	/** 9Lite: group ids this archive could not decode, so the note is printed once. */
 	private final java.util.Set<Integer> failedGroups = new java.util.HashSet<Integer>();
 
+	/** 9Lite: group ids whose bytes were thrown away once to be fetched again. */
+	private final java.util.Set<Integer> retriedGroups = new java.util.HashSet<Integer>();
+
 	@OriginalMember(owner = "client!ve", name = "<init>", descriptor = "(Lclient!v;ZZ)V")
 	public Js5(@OriginalArg(0) Js5ResourceProvider provider, @OriginalArg(1) boolean discardPacked, @OriginalArg(2) boolean discardUnpacked) {
 		this.provider = provider;
@@ -315,6 +318,15 @@ public final class Js5 {
 			try {
 				uncompressed = Js5Compression.uncompress(compressed);
 			} catch (@Pc(142) RuntimeException ex) {
+				// 9Lite: throw the bytes away once and fetch the group again before giving up
+				// on it. Measured in step 504: every item group in the game's own cache
+				// unpacks with a plain gzip reader, so a group that will not unpack here is a
+				// bad copy, not a bad cache. The old code turned such a group into empty
+				// files at once, and an empty item definition stopped the client (step 503).
+				if (retriedGroups.add(group)) {
+					this.packed[group] = null;
+					return false;
+				}
 				// A group the cache cannot unpack is recoverable: the caller gets an
 				// empty file and the region is skipped, so this is a one-line note
 				// rather than a stack trace. The checksum line is for chasing a real

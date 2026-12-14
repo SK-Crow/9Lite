@@ -1,4 +1,7 @@
 # A Soul's Bane
+# No stage lines: this server never starts this quest - its class
+# (misthalin/quest/asoulsbane/ASoulsBane.java) is inside a /* */ block, so varp 709 stays 0
+# and nothing in the client can say the guide has moved on.
 start: 3309,3453,0
 requirements: none.
 

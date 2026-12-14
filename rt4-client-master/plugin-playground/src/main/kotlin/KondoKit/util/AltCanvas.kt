@@ -137,7 +137,11 @@ class AltCanvas : Canvas() {
         val width = gameImage!!.width
         val height = gameImage!!.height
 
-        bufferImage.setRGB(0, 0, width, height, GlRenderer.pixelData, 0, width)
+        		// 9Lite step 626: the renderer reads a frame back only when it is asked to, so ask
+		// before the pixels are used; before this the client read every frame back and
+		// nobody looked at it, which stalled the pipeline on the busiest frames.
+		GlRenderer.requestFrameCapture()
+		bufferImage.setRGB(0, 0, width, height, GlRenderer.pixelData, 0, width)
 
         if (width != lastImageWidth || height != lastImageHeight) {
             transform = AffineTransform.getScaleInstance(1.0, -1.0).apply {

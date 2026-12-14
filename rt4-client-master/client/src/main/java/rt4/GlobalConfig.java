@@ -68,6 +68,7 @@ public class GlobalConfig {
 	 * then culled at {@link #SCENE_RADIUS} instead of at the draw distance.
 	 */
 	public static boolean EXTENDED_SCENE = true;
+
 	/**
 	 * 9Lite: force the fog off, whatever the in-game brightness and fog option
 	 * say. The fog is what hides the edge of the loaded scene; with it off the
@@ -224,8 +225,12 @@ public class GlobalConfig {
 	/** The nearest draw distance the GPU plugin offers, in tiles. */
 	public static final int MIN_DRAW_DISTANCE = 25;
 
-	/** The draw distance before the scene's own limit is applied to it. */
-	private static int REQUESTED_DRAW_DISTANCE = 56;
+	/**
+	 * The draw distance before the scene's own limit is applied to it. It starts at the far corner
+	 * of the default 17-chunk scene (97 tiles), so the whole loaded scene is drawn even before the
+	 * GPU plugin runs, and a smaller scene still clamps it down.
+	 */
+	private static int REQUESTED_DRAW_DISTANCE = 97;
 
 	/**
 	 * The farthest tile that exists in the loaded scene: the corner of the square

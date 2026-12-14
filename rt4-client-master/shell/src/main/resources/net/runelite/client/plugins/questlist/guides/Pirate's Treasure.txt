@@ -1,19 +1,27 @@
 # Pirate's Treasure
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 3053,3249,0
 requirements: none
 
 step: Talk to Redbeard Frank in Port Sarim.
 at: 3053,3249,0
+line: I can start this quest by speaking to Redbeard Frank
+stage: 0
 ---
 step: Buy a Karamjan rum on Karamja and smuggle it to Wydin's shop in Port Sarim.
 items: Karamjan rum
+line: I have smuggled some rum off Karamja
+stage: 1
 ---
 step: Give the rum to Redbeard Frank for the key.
 items: Karamjan rum
+line: I have given the rum to Redbeard Frank
 ---
 step: Open the chest upstairs in the Blue Moon Inn in Varrock and read the note.
 items: Key
+line: that can be used to unlock the chest that
 ---
 step: Dig in the park in Falador where the statue points, with a spade.
 items: Spade
+line: Visit the city of the White Knights. In the
 at: 2999,3383,0

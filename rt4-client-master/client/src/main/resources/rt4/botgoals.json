@@ -1,0 +1,47 @@
+{
+  "note": [
+    "9Lite: what the bot can feel like doing. One row is one goal.",
+    "Add a goal by adding a row, not by editing BotPlan.",
+    "needs: checked before the row is offered. A row with a false need is not shown.",
+    "    monster, healthy, bones, tree, axe, rock, pickaxe, fishing, foodRoom,",
+    "    rawfish, fire, place, npc, use, quest",
+    "minutes: the window the goal runs for, drawn between the two numbers.",
+    "until: how the goal ends early. time, or fullBag (no free backpack slot).",
+    "then: tasks that run after it, in order. cook, bank, bury.",
+    "says: lines the bot may say when it starts the goal."
+  ],
+  "goals": [
+    {"id": "fight", "minutes": [1, 3], "until": "time", "needs": ["monster", "healthy"],
+     "then": [], "says": ["a fight", "something to kill", "a bit of fighting"]},
+
+    {"id": "chop", "minutes": [3, 7], "until": "fullBag", "needs": ["tree", "axe"],
+     "then": [], "says": ["chopping some logs", "that tree will do", "some wood"]},
+
+    {"id": "mine", "minutes": [3, 7], "until": "fullBag", "needs": ["rock", "pickaxe"],
+     "then": [], "says": ["a bit of mining", "some ore"]},
+
+    {"id": "fish", "minutes": [3, 6], "until": "fullBag", "needs": ["fishing"],
+     "then": ["cook"], "says": ["fishing for a bit", "one more trip", "some fishing"]},
+
+    {"id": "cook", "minutes": [1, 2], "until": "time", "needs": ["rawfish", "fire"],
+     "then": [], "says": ["cooking those fish", "cooking the fish"]},
+
+    {"id": "bury", "minutes": [1, 1], "until": "time", "needs": ["bones"],
+     "then": [], "says": ["burying those bones"]},
+
+    {"id": "ask", "minutes": [1, 2], "until": "time", "needs": ["npc"],
+     "then": [], "says": ["a word with someone", "talking to a stranger"]},
+
+    {"id": "open", "minutes": [1, 1], "until": "time", "needs": ["use"],
+     "then": [], "says": ["a look through that door", "seeing what is behind that door"]},
+
+    {"id": "explore", "minutes": [2, 4], "until": "time", "needs": ["place"],
+     "then": [], "says": ["a walk", "a look around", "seeing somewhere new"]},
+
+    {"id": "quest", "minutes": [6, 15], "until": "time", "needs": ["quest"],
+     "then": [], "says": ["a quest", "a job for someone", "something to do for the priest"]},
+
+    {"id": "wander", "minutes": [1, 1], "until": "time", "needs": [],
+     "then": [], "says": ["a wander", "just walking about"]}
+  ]
+}

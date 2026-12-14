@@ -187,6 +187,10 @@ public class MiniMenu {
 	public static final int PLAYER_ACTION_5 = 57;
 	/* Objects */
 	public static final int OBJ_ACTION_1 = 47;
+	private static final boolean DEBUG_BOT_USE = Boolean.getBoolean("9lite.debugBot");
+
+	/** {@code -D9lite.debugClicks=true} prints every click a player makes (step 508). */
+	private static final boolean DEBUG_CLICKS = Boolean.getBoolean("9lite.debugClicks");
 	public static final int OBJ_EQUIP_ACTION = 5;
 	public static final int OBJ_ACTION_4 = 35;
 	public static final int OBJ_OPERATE_ACTION = 23;
@@ -642,6 +646,117 @@ public class MiniMenu {
 		}
 	}
 
+	/**
+	 * 9Lite: a menu row a bot action builds for itself, so the action runs through
+	 * the same dispatcher a player's click uses ({@link #doAction}). The name and
+	 * cursor are empty because nobody sees the row.
+	 *
+	 * <p>{@link #add} refuses rows once a menu is open, which is right for clicks
+	 * and wrong here: a bot acts when nothing is open, and its row is removed the
+	 * moment the action is sent.</p>
+	 *
+	 * @return the row's index, or -1 when the menu is full
+	 */
+	public static int addBotRow(long key, int intArg1, int action, int intArg2) {
+		if (size >= 500) {
+			return -1;
+		}
+		ops[size] = JagString.EMPTY;
+		opBases[size] = JagString.EMPTY;
+		cursors[size] = defaultCursorId;
+		actions[size] = (short) action;
+		keys[size] = key;
+		intArgs1[size] = intArg1;
+		intArgs2[size] = intArg2;
+		return size++;
+	}
+
+	/**
+	 * 9Lite: clicks a backpack item with the row a player's own right-click makes.
+	 *
+	 * <p>Measured in step 499: a row built by hand sent nothing. The log said "Wield
+	 * Shortbow from slot 17" every two seconds and the bow stayed in the bag, with
+	 * both option codes tried. The row a player's hover builds goes through
+	 * {@link #addComponentEntries}, which takes the action code from the option's own
+	 * place and writes the item id, the slot and the component id in the order the
+	 * server's decoder reads them. This method runs that builder for one slot and
+	 * clicks the row it made, so the packet is the player's packet and not a copy.</p>
+	 *
+	 * <p>Rows are only built while no menu is open, and every row this made is removed
+	 * again, so the player's own menu is left as it was.</p>
+	 *
+	 * @param verb the option's own text ("Wield", "Eat", "Use"), or null for the
+	 *             first item option the builder makes
+	 * @return true when such a row was built and its action sent
+	 */
+	public static boolean clickBagItem(Component component, int slot, String verb) {
+		if (component == null || component.objTypes == null || component.baseWidth <= 0
+			|| slot < 0 || slot >= component.objTypes.length) {
+			return false;
+		}
+		final ServerActiveProperties props = InterfaceList.getServerActiveProperties(component);
+		if (DEBUG_BOT_USE) {
+			// Step 500 measures this line: it says whether the client builds item rows at
+			// all for this bag, or whether the server's active properties switch them off.
+			System.out.println("menu build: type=" + component.type + " w=" + component.baseWidth
+				+ " h=" + component.baseHeight + " item=" + (component.objTypes[slot] - 1)
+				+ " objOps=" + props.isObjOpsEnabled() + " useOps=" + props.isObjUseEnabled()
+				+ " open=" + Cs1ScriptRunner.isMenuOpen + " size=" + size);
+		}
+		if (Cs1ScriptRunner.isMenuOpen || size >= 400) {
+			return false;
+		}
+		final int col = slot % component.baseWidth;
+		final int row = slot / component.baseWidth;
+		int x = (component.invMarginX + 32) * col;
+		int y = (component.invMarginY + 32) * row;
+		if (slot < 20 && component.invOffsetX != null && component.invOffsetY != null) {
+			x += component.invOffsetX[slot];
+			y += component.invOffsetY[slot];
+		}
+		final int start = size;
+		// A player's pointer sits in the middle of the slot; the hit test is local.
+		addComponentEntries(y + 16, x + 16, component);
+		if (DEBUG_BOT_USE) {
+			for (int i = start; i < size; i++) {
+				System.out.println("menu row " + i + ": " + ops[i] + "/" + keys[i] + " slot "
+					+ intArgs1[i] + " component " + intArgs2[i] + " action " + actions[i]);
+			}
+		}
+		int found = -1;
+		for (int i = start; i < size; i++) {
+			if (intArgs1[i] != slot || intArgs2[i] != component.id || actions[i] >= 1000) {
+				continue;
+			}
+			if (verb != null) {
+				final String op = ops[i] == null ? "" : ops[i].toString();
+				if (!op.equalsIgnoreCase(verb)) {
+					continue;
+				}
+			}
+			found = i;
+			break;
+		}
+		if (found >= 0) {
+			if (DEBUG_BOT_USE) {
+				System.out.println("menu item: " + ops[found] + " item " + keys[found] + " slot "
+					+ intArgs1[found] + " component " + intArgs2[found] + " action " + actions[found]);
+			}
+			doAction(found, true);
+		}
+		while (size > start) {
+			remove(size - 1);
+		}
+		return found >= 0;
+	}
+
+	/** 9Lite: throws away a row {@link #addBotRow} made. */
+	public static void removeBotRow(int index) {
+		if (index >= 0 && index < size) {
+			remove(index);
+		}
+	}
+
 	@OriginalMember(owner = "client!qe", name = "b", descriptor = "(II)V")
 	public static void remove(@OriginalArg(1) int i) {
 		size--;
@@ -702,6 +817,18 @@ public class MiniMenu {
 		@Pc(23) int actionCode = actions[actionIndex];
 		if (actionCode >= 2000) {
 			actionCode -= 2000;
+		}
+		if (DEBUG_CLICKS) {
+			// The owner's own clicks, so a run of the tutorial shows which row a player
+			// uses at each step (step 508). No bot code reads this line.
+			final long clickKey = keys[actionIndex];
+			final String where = PlayerList.self == null ? "?"
+				: (Camera.originX + (PlayerList.self.xFine >> 7)) + ","
+				+ (Camera.originY + (PlayerList.self.yFine >> 7));
+			System.out.println("Click: action " + actionCode + " id " + (clickKey >>> 32)
+				+ " key " + clickKey + " arg1 " + intArgs1[actionIndex]
+				+ " arg2 " + intArgs2[actionIndex] + " player " + where
+				+ (fromMenu ? " menu" : " left"));
 		}
 		if (actionCode != WALK_HERE) {
 			// 9Lite: any other click gives up a far walk.
@@ -880,17 +1007,11 @@ public class MiniMenu {
 					if (API.IsRoofVisibilityActive()) {
 						API.SetDestinationRoofTarget(menuArg1, menuArg2);
 					}
-					Protocol.outboundBuffer.p1(InterfaceList.clickOffsetX);
-					Protocol.outboundBuffer.p1(clickOffsetY);
-					Protocol.outboundBuffer.p2((int) Camera.yawTarget);
-					Protocol.outboundBuffer.p1(57);
-					Protocol.outboundBuffer.p1(MiniMap.compassAngleOffset);
-					Protocol.outboundBuffer.p1(MiniMap.zoomOffset);
-					Protocol.outboundBuffer.p1(89);
-					Protocol.outboundBuffer.p2(PlayerList.self.xFine);
-					Protocol.outboundBuffer.p2(PlayerList.self.yFine);
-					Protocol.outboundBuffer.p1(PathFinder.approximateDestination);
-					Protocol.outboundBuffer.p1(63);
+					// 9Lite, step 488: the 14 bytes a minimap walk carries after its path
+					// are written inside sendMovePacket now. Written here they landed after
+					// whatever else the frame had queued, and the server read them as
+					// packets of their own: the ISAAC stream lost step and the server
+					// dropped the client for "a high rate of invalid packets".
 				}
 			}
 		}
@@ -964,14 +1085,34 @@ public class MiniMenu {
 			pressedInventoryComponent = InterfaceList.getComponent(menuArg2);
 			pressedSlotIndex = menuArg1;
 		}
-		if (actionCode == OBJ_LOC_ACTION && PathFinder.findPathToLoc(key, menuArg2, menuArg1)) {
-			Protocol.outboundBuffer.p1isaac(134);
-			Protocol.outboundBuffer.p2add(Camera.originX + menuArg1);
-			Protocol.outboundBuffer.p2(selectedObjId);
-			Protocol.outboundBuffer.ip2(menuArg2 + Camera.originY);
-			Protocol.outboundBuffer.p2(selectedObjSlot);
-			Protocol.outboundBuffer.mp4(MiniMap.selectedComponentId);
-			Protocol.outboundBuffer.p2add((int) (key >>> 32) & Integer.MAX_VALUE);
+		if (actionCode == OBJ_LOC_ACTION) {
+			// Step 550: the path find is the gate in front of this packet. When it answers
+			// false the click sends nothing at all, which looks exactly like the server
+			// refusing the use. Measured in step 548 at the Lumbridge range, five use clicks
+			// left no trace; this line says which half refused.
+			final boolean reachable = PathFinder.findPathToLoc(key, menuArg2, menuArg1);
+			if (DEBUG_BOT_USE) {
+				System.out.println("Bot: use on loc " + ((int) (key >>> 32) & Integer.MAX_VALUE) + " at "
+					+ (Camera.originX + menuArg1) + "," + (Camera.originY + menuArg2) + " item "
+					+ selectedObjId + " slot " + selectedObjSlot + " path=" + reachable);
+			}
+			if (reachable) {
+				if (DEBUG_BOT_USE) {
+					// 9Lite: proof that a use-on-object packet leaves the client, and what
+					// it carries, for the bot's cooking test.
+					System.out.println("Bot: use send item " + selectedObjId + " slot " + selectedObjSlot
+						+ " component " + MiniMap.selectedComponentId + " object "
+						+ ((int) (key >>> 32) & Integer.MAX_VALUE) + " at " + (Camera.originX + menuArg1)
+						+ "," + (Camera.originY + menuArg2));
+				}
+				Protocol.outboundBuffer.p1isaac(134);
+				Protocol.outboundBuffer.p2add(Camera.originX + menuArg1);
+				Protocol.outboundBuffer.p2(selectedObjId);
+				Protocol.outboundBuffer.ip2(menuArg2 + Camera.originY);
+				Protocol.outboundBuffer.p2(selectedObjSlot);
+				Protocol.outboundBuffer.mp4(MiniMap.selectedComponentId);
+				Protocol.outboundBuffer.p2add((int) (key >>> 32) & Integer.MAX_VALUE);
+			}
 		}
 		if (actionCode == PLAYER_REQ_ASSIST_ACTION) {
 			player = PlayerList.players[keyInt];
@@ -1278,6 +1419,26 @@ public class MiniMenu {
 				Protocol.outboundBuffer.p1isaac(175);
 				Protocol.outboundBuffer.p2add(keyInt);
 			}
+		}
+		if (actionCode == OBJ_OBJ_ACTION) {
+			// 9Lite, step 484: an item used on another item. The row this action stands
+			// for is built where the pointer is over the second item while an item is in
+			// hand (addComponentEntries), and nothing dispatched it, so using one item on
+			// another sent no packet at all (docs/QUESTIONS.md, step 412). The server's
+			// decoder for it (Decoders530 USEWITH_ITEM, opcode 27) reads the used slot and
+			// interface, the second item's slot and interface, then the two item ids.
+			// Step 484: the first field is read as a plain short (big endian), the other
+			// three as little endian; with the slot written little endian the item in hand
+			// never reached a log, and the tinderbox had to be used on it again and again.
+			Protocol.outboundBuffer.p1isaac(27);
+			Protocol.outboundBuffer.p2(selectedObjSlot);
+			Protocol.outboundBuffer.ip4(MiniMap.selectedComponentId);
+			Protocol.outboundBuffer.ip2(menuArg1);
+			Protocol.outboundBuffer.ip4(menuArg2);
+			Protocol.outboundBuffer.ip2add(selectedObjId);
+			Protocol.outboundBuffer.ip2add(keyInt);
+			pressedInventoryComponent = InterfaceList.getComponent(menuArg2);
+			pressedSlotIndex = menuArg1;
 		}
 		if (actionCode == UNKNOWN_22) {
 			cancelTargeting();

@@ -166,6 +166,26 @@ public class ClientProt {
 			Protocol.outboundBuffer.p1add(PathFinder.queueX[pathLength] - startX);
 			Protocol.outboundBuffer.p1sub(PathFinder.queueY[pathLength] - startY);
 		}
+		if (moveType == 1) {
+			// Measured, step 487: MINIMAP_WALK (39) carries 14 bytes after the path -
+			// clicked x, clicked y, the view rotation, and values the server reads and
+			// ignores. The client wrote none of them but declared them in the length,
+			// so the server took 14 bytes of the next packet, the ISAAC stream lost
+			// sync, and every minimap walk cost invalid packets. Five of those and the
+			// server dropped the client for "a high rate of invalid packets", which is
+			// what stopped every walk from being heard at stage 26.
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p2((int) Camera.yawTarget);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p2(0);
+			Protocol.outboundBuffer.p2(0);
+			Protocol.outboundBuffer.p1(0);
+			Protocol.outboundBuffer.p1(0);
+		}
 	}
 
 	@OriginalMember(owner = "client!mc", name = "f", descriptor = "(B)V")

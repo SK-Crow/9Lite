@@ -22,5 +22,12 @@ public class Equipment {
 		for (i = 0; i < j; i++) {
 			objIds[i] = ids[i];
 		}
+		// 9Lite: measured in step 502. The object archive holds empty item files
+		// (ids 4608 to 4863 in one group, 10496 in another). They are skipped, and this
+		// line says how many the cache holds, so an empty item file is never a surprise.
+		if (ObjTypeList.emptyObjectCount > 0) {
+			System.out.println("ObjType: " + ObjTypeList.emptyObjectCount
+				+ " of " + ObjTypeList.capacity + " item ids hold no bytes, left empty");
+		}
 	}
 }

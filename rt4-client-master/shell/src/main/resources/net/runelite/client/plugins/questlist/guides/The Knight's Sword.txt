@@ -1,22 +1,32 @@
 # The Knight's Sword
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 2974,3343,0
 requirements: 10 Mining
 
 step: Talk to the Squire in Falador Castle.
 at: 2974,3343,0
+line: I can start this quest by speaking to the
+stage: 0
 ---
 step: Talk to Reldo in the Varrock Palace library.
+line: The Squire suggests I speak to
+stage: 1
 ---
 step: Bring a redberry pie to Thurgo in his hut south of Falador.
 items: Redberry pie
+line: Reldo couldn't give me much information about the
 ---
 step: Take the portrait of the sword from Sir Vyvin's room in Falador Castle.
 items: Portrait
+line: which has a picture of the sword
 ---
 step: Show the portrait to Thurgo.
 items: Portrait
+line: I now have a picture of the
 ---
 step: Bring Thurgo 2 iron bars and a blurite ore from the cave below his hut.
 items: Iron bar, Blurite ore
+line: deep in the caves below Thurgo's house
 ---
 step: Return the sword to the Squire.
+line: I should return it to the

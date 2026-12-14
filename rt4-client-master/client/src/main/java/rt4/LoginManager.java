@@ -457,6 +457,9 @@ public class LoginManager {
 					Protocol.socket = null;
 					return;
 				} else {
+					if (Boolean.getBoolean("9lite.debugBot")) {
+						System.out.println("Bot: login reply from the server " + reply);
+					}
 					LoginManager.reply = reply;
 					step = 0;
 					Protocol.socket.close();
@@ -572,13 +575,21 @@ public class LoginManager {
 	@OriginalMember(owner = "client!se", name = "a", descriptor = "(Lclient!na;Lclient!na;IB)V")
 	public static void startLogin(@OriginalArg(0) JagString username, @OriginalArg(1) JagString password, @OriginalArg(2) int authType) {
 		// 9Lite: the account plugin keeps the last login it saw here, so the next
-		// launch can send it again without the player typing it.
-		LiteHooks.loginAttempted(username.toString(), password.toString());
+		// launch can send it again without the player typing it. Step 521: never for
+		// the bot - its password lives in its own account file, and the account the
+		// owner's client remembers must not hold the bot's name and password.
+		if (!BotMode.isBot()) {
+			LiteHooks.loginAttempted(username.toString(), password.toString());
+		}
 		Player.password = password;
 		loginType = authType;
 		Player.usernameInput = username;
 		if (Player.usernameInput.strEquals(JagString.EMPTY) || Player.password.strEquals(JagString.EMPTY)) {
 			reply = 3;
+			if (Boolean.getBoolean("9lite.debugBot")) {
+				System.out.println("Bot: login has an empty field, user='" + Player.usernameInput
+					+ "' pass=" + Player.password.length() + " chars");
+			}
 		} else if (Player.worldId == -1) {
 			hopLoops = 0;
 			hopErrors = 0;

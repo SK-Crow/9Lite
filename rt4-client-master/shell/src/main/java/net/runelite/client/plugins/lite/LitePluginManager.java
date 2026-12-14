@@ -28,8 +28,15 @@ import net.runelite.client.plugins.xptracker.XpTrackerPlugin;
 import net.runelite.client.ui.LiteIcons;
 import net.runelite.client.ui.PluginPanel;
 
-public final class LitePluginManager {
+	public final class LitePluginManager {
 	private static final String GROUP = "liteplugins";
+	/**
+	 * The one plugin the bot's client runs: its own panel. Step 523: the panel
+	 * plugin is also what writes the status file the owner's window reads, so
+	 * turning every plugin off in the bot left the owner looking at "not running"
+	 * while the bot played.
+	 */
+	private static final String BOT_PLUGIN_ID = "bigbeefdick";
 
 	private final ConfigManager configManager;
 	private final EventBus eventBus;
@@ -226,6 +233,13 @@ public final class LitePluginManager {
 			dropsPlugin.getPanel()::refresh, net.runelite.client.plugins.drops.DropsConfig.class,
 			dropsPlugin.getPanel());
 
+		// BigBeefDick's own panel: the bot's position, login state, last trained
+		// skill and its character with the gear it wears (step 426).
+		net.runelite.client.plugins.bigbeefdick.BigBeefDickPlugin bigBeefDickPlugin =
+			new net.runelite.client.plugins.bigbeefdick.BigBeefDickPlugin();
+		add(bigBeefDickPlugin, bigBeefDickPlugin::startUp, bigBeefDickPlugin::shutDown,
+			null, bigBeefDickPlugin.getPanel());
+
 		net.runelite.client.plugins.questlist.QuestListPlugin questListPlugin =
 			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager, overlayLayer);
 		add(questListPlugin, questListPlugin::startUp, questListPlugin::shutDown,
@@ -412,6 +426,22 @@ public final class LitePluginManager {
 	}
 
 	public void applyEnabled() {
+		// Steps 521 and 523: the bot's client runs one plugin and no other - its own
+		// panel, which writes the status file the owner's window reads. Every other
+		// plugin is made for a player to look at or click, and the bot has none.
+		if (rt4.BotMode.isBot()) {
+			int started = 0;
+			for (PluginEntry entry : entries) {
+				if (BOT_PLUGIN_ID.equals(entry.id)) {
+					eventBus.register(entry.plugin);
+					entry.apply.run();
+					started++;
+				}
+			}
+			System.out.println("Bot: this client runs its own panel plugin and no other ("
+				+ started + " started, " + (entries.size() - started) + " left off)");
+			return;
+		}
 		int on = 0;
 		final StringBuilder off = new StringBuilder();
 		for (PluginEntry entry : entries) {

@@ -98,6 +98,43 @@ public final class DialogueKeys {
 		return false;
 	}
 
+	/** The words of option {@code number}, counting from 1, or null when it is not there. */
+	public static String optionText(int number) {
+		if (number < 1 || number > 5) {
+			return null;
+		}
+		for (int interfaceId : OPTION_INTERFACES) {
+			final Component option = optionButton(interfaceId, number);
+			if (option != null) {
+				return option.text.toString();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Presses one child of an interface the server has open, with the packet a
+	 * mouse press sends. Some chatbox menus are drawn as buttons that carry no
+	 * words of their own - the "how many" menu a cook opens is one - so a bot
+	 * cannot find them by text and has to name the child itself.
+	 *
+	 * @return true when the interface was open and the press was sent
+	 */
+	public static boolean pressChild(int interfaceId, int childId) {
+		if (busy() || !open(interfaceId)) {
+			return false;
+		}
+		final Component component = InterfaceList.getComponent(interfaceId << 16 | childId);
+		if (component == null) {
+			return false;
+		}
+		if (DEBUG) {
+			System.out.println("Dialogue: press " + interfaceId + " child " + childId);
+		}
+		click(component);
+		return true;
+	}
+
 	/** Whether an options dialogue is showing, so a number key means an option. */
 	public static boolean optionsShowing() {
 		for (int interfaceId : OPTION_INTERFACES) {
@@ -133,6 +170,9 @@ public final class DialogueKeys {
 	 * title and the lines, and these have no server buttons behind them.</p>
 	 */
 	private static Component continueButton(int interfaceId) {
+		if (!open(interfaceId)) {
+			return null;
+		}
 		final Component[] children = InterfaceList.components[interfaceId];
 		if (children == null) {
 			return null;
@@ -154,6 +194,14 @@ public final class DialogueKeys {
 	 * key that belongs to the game's menu.</p>
 	 */
 	private static Component optionButton(int interfaceId, int number) {
+		// 9Lite, step 484: an interface that is no longer open keeps its children and
+		// their "visible" flags, so a stale options dialogue looked open for ever. The
+		// tutorial's own message boxes are written over the chatbox too, and that is
+		// how the bot came to answer an option that was not on the screen. Only an
+		// interface the server still has open can offer an option.
+		if (!open(interfaceId)) {
+			return null;
+		}
 		// child 1 is the title, so option 1 is child 2
 		final Component option = InterfaceList.getComponent(interfaceId << 16 | (number + 1));
 		if (option == null || option.text == null || option.text.toString().trim().isEmpty()
@@ -161,6 +209,20 @@ public final class DialogueKeys {
 			return null;
 		}
 		return option;
+	}
+
+	/** Whether the server still has this interface open in the frame. */
+	private static boolean open(int interfaceId) {
+		if (InterfaceList.openInterfaces == null) {
+			return false;
+		}
+		final HashTableIterator iterator = new HashTableIterator(InterfaceList.openInterfaces);
+		for (Node node = iterator.first(); node != null; node = iterator.next()) {
+			if (((ComponentPointer) node).interfaceId == interfaceId) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

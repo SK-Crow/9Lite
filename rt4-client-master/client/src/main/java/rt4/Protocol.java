@@ -9,12 +9,18 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 public class Protocol {
+
+	/** Set -D9lite.debugOut=true to log what is put on the wire and when. */
+	public static final boolean DEBUG_OUT = Boolean.getBoolean("9lite.debugOut");
 	@OriginalMember(owner = "client!eg", name = "e", descriptor = "Lclient!i;")
 	public static final Packet inboundBuffer = new Packet(65536);
 	@OriginalMember(owner = "client!wb", name = "f", descriptor = "Lclient!wa;")
 	public static final Buffer chatBuffer = new Buffer(new byte[5000]);
 	@OriginalMember(owner = "client!ag", name = "P", descriptor = "Lclient!i;")
 	public static final Packet outboundBuffer = new Packet(5000);
+
+	/** {@code -D9lite.debugInv=true}: one line per inventory slot update the server sends. */
+	private static final boolean DEBUG_INV = Boolean.getBoolean("9lite.debugInv");
 	@OriginalMember(owner = "client!eb", name = "p", descriptor = "[I")
 	public static final int[] removedIds = new int[1000];
 	@OriginalMember(owner = "client!dh", name = "d", descriptor = "[I")
@@ -2221,6 +2227,13 @@ public class Protocol {
 					component.objTypes[slot] = amount;
 					component.objCounts[slot] = id;
 				}
+				if (DEBUG_INV) {
+					// Step 500 measures this: the bag keeps the bow after the server has taken
+					// it, so the question is whether the slot update arrives at all.
+					System.out.println("Inv: partial hash " + componentHash + " container " + containerId
+						+ " slot " + slot + " id " + (amount - 1) + " count " + id + " component "
+						+ (component == null ? "null" : component.id));
+				}
 				Inv.updateContainer(amount - 1, slot, id, containerId);
 			}
 			if (component != null) {
@@ -3108,6 +3121,9 @@ public class Protocol {
 											}
 											try {
 												if (socket != null && outboundBuffer.offset > 0) {
+													if (DEBUG_OUT) {
+														System.out.println("Out: flush " + outboundBuffer.offset + " t " + System.currentTimeMillis());
+													}
 													socket.write(outboundBuffer.data, outboundBuffer.offset);
 													ticksSinceWrite = 0;
 													outboundBuffer.offset = 0;

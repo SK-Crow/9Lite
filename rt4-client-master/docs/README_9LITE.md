@@ -5,7 +5,7 @@ sidebar, config system and plugin base, rebranded **9Lite**. Camera and
 graphics quality are exposed as RuneLite-style plugin settings.
 
 Status: playable. SD and HD render, login and logout work, the camera works
-inside the shell, and the GPU options are wired through to RT4's renderer. 45
+inside the shell, and the GPU options are wired through to RT4's renderer. 46
 plugins are in, with their panels, settings and overlays; `docs/PLUGINS.md` has
 each one's state and `docs/SETTINGS.md` every option. Known gaps are listed at the
 end, and unanswered questions in `docs/QUESTIONS.md`.
@@ -181,7 +181,7 @@ passed:
 | `--shiftdrop-test` | the row a shift click runs is the menu's own Drop (food lists Eat, Use, Drop), the tooltip and cursor follow it, and a menu with no Drop keeps the old second row |
 | `--itemstats-test` | where the item tooltip goes: beside the pointer both ways, flipped and clamped at the canvas edges |
 | `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
-| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (45 plugins, 0 failures) |
+| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (46 plugins, 35 on and 11 off by default, 0 failures) |
 | `--fullscreen-test` | F11 fullscreen fills the screen and restores the window bounds |
 | `--doorkicker-test` | the door kicker's held state after a kick |
 | `--swapper-test` | the menu entry swapper's chosen left-click row |
@@ -297,16 +297,16 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-45 plugins are registered by `LitePluginManager` (counted by
+46 plugins are registered by `LitePluginManager` (counted by
 `--plugin-toggle-test`) and listed with their
 panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
 Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, XP Drops, Item
 Charges, Boosts, Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
 Regeneration Meter, Custom Cursor, Minimap zoom, Combat Level, NPC and Player
 Indicators, Chat Filter, Chat Notifications, Loot Tracker, Mining, Fishing,
-Woodcutting, Farming, Quest List, Drops, Shop Stock, Commands, Notes, Screenshot,
-Idle Notifier, Logout Timer, Key Remapping, Menu Entry Swapper, WASD movement,
-Ground Markers and the Metronome.
+Woodcutting, Farming, Quest List with its Quest Helper guide, XP Drops, Drops, Shop
+Stock, Commands, Notes, Screenshot, Idle Notifier, Logout Timer, Key Remapping, Menu
+Entry Swapper, WASD movement, Ground Markers and the Metronome.
 
 The **Commands** panel sends the server's own `::` commands from the sidebar. It
 matters because the chat line is not always there: the tutorial and dialogs

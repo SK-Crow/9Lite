@@ -66,6 +66,20 @@ echo "==> bundling the Java 11 runtime"
 	--strip-debug --no-header-files --no-man-pages --compress=2 \
 	--output "$APPDIR/usr/lib/9lite/jre"
 
+echo "==> bundling the bot's model server"
+# llama.cpp's llama-server only (MIT, see docs/THIRD_PARTY.md), about 30 MB. The
+# model weights stay out of the image: they are a 490 MB one-time download into
+# ~/.local/share/9lite/llm by tools/fetch-llm-model.sh, so a rebuild stays quick.
+SERVER_SRC="$(find "$ROOT/tools/llm" -maxdepth 2 -type d -name 'llama-b*' 2>/dev/null | head -n 1)"
+if [ -n "$SERVER_SRC" ] && [ -x "$SERVER_SRC/llama-server" ]; then
+	install -d "$APPDIR/usr/lib/9lite/llm/bin"
+	install -m755 "$SERVER_SRC/llama-server" "$APPDIR/usr/lib/9lite/llm/bin/"
+	cp -P "$SERVER_SRC"/lib*.so* "$APPDIR/usr/lib/9lite/llm/bin/"
+	echo "    llama-server from $(basename "$SERVER_SRC") ($(du -sh "$APPDIR/usr/lib/9lite/llm" | cut -f1))"
+else
+	echo "    WARNING: no llama.cpp build in tools/llm; the bot will not talk" >&2
+fi
+
 install -m755 "$ROOT/tools/appimage/9lite" "$APPDIR/usr/bin/9lite"
 install -m755 "$ROOT/tools/appimage/AppRun" "$APPDIR/AppRun"
 

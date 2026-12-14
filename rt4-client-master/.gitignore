@@ -12,3 +12,16 @@ dump/
 # Generated on demand from the local 2009scape economy; never shipped by default.
 # tools/gen_prices.py writes this file.
 shell/src/main/resources/net/runelite/client/item/prices.json
+
+# BigBeefDick bot - TEMPORARY: kept out of commits until the owner is ready to ship
+# it. The files stay on disk and the client still builds; only git ignores them.
+# Delete this whole block to track the bot again.
+client/src/main/java/rt4/Bot*.java
+shell/src/main/java/net/runelite/client/plugins/bigbeefdick/
+shell/src/main/resources/net/runelite/client/plugins/bigbeefdick/
+docs/BIGBEEFDICK_PLAN.md
+docs/BOT_PLAN.md
+docs/screenshots/bigbeefdick_*.png
+tools/llm/
+tools/fetch-llm-model.sh
+tools/gen_botplaces.py

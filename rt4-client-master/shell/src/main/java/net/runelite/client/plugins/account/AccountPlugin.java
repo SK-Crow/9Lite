@@ -79,6 +79,29 @@ public final class AccountPlugin extends Plugin {
 	}
 
 	/**
+	 * Removes a saved account, but only when it is that name. Step 521: the owner
+	 * asked that the bot's account is never kept here, so the owner's own client
+	 * does not sign in as the bot on the next launch.
+	 *
+	 * @param username the name to drop, or null
+	 */
+	public static void forget(String username) {
+		final AccountPlugin plugin = instance;
+		if (plugin == null || username == null || username.trim().isEmpty()) {
+			return;
+		}
+		final String user = username.trim();
+		final AccountConfig config = plugin.configManager.getConfig(AccountConfig.class);
+		final String saved = config.username() == null ? "" : config.username().trim();
+		if (!user.equalsIgnoreCase(saved)) {
+			return;
+		}
+		plugin.configManager.setConfiguration(GROUP, "username", "");
+		plugin.configManager.setConfiguration(GROUP, "password", "");
+		System.out.println("Account: forgot the bot account " + user);
+	}
+
+	/**
 	 * The account to send while the login screen is up, or null when the plugin
 	 * is off, the setting is off, or one of the two halves is empty.
 	 */

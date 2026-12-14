@@ -184,7 +184,9 @@ final class GroundItemsOverlay
 
 			itemStringBuilder.append(item.getName());
 
-			if (item.getQuantity() > 1)
+			// Coins always carry their amount, even a single coin: the label exists
+			// to say how much money is on the floor.
+			if (item.getQuantity() > 1 || item.getId() == GroundItemsPlugin.COINS)
 			{
 				itemStringBuilder.append(" (")
 					.append(QuantityFormatter.quantityToStackSize(item.getQuantity()))

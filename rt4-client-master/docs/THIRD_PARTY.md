@@ -809,3 +809,26 @@ resetting the sequence fields `rt4.Player.animate` resets (the injected
 priority check exactly as the original's setter does; and the click's plane is
 remembered and compared, because RT4's scene coordinates repeat on every level.
 There are no settings and no drawing in either version.
+
+## llama.cpp and Qwen2.5-0.5B-Instruct (the bot's language model)
+
+The bot's chat replies come from a small model that runs on the player's own
+machine. Two things are shipped for it in `tools/llm/`, both downloadable again
+with the same commands:
+
+- **llama.cpp**, release `b13132` of `https://github.com/ggml-org/llama.cpp`, the
+  `llama-b13132-bin-ubuntu-x64.tar.gz` build. MIT License, Copyright (c) 2023-2026
+  The ggml authors. Unpacked to `tools/llm/llama-b13132/`; only `llama-server`
+  and the shared objects it needs are used. No source was copied or changed.
+- **Qwen2.5-0.5B-Instruct GGUF**, quantised Q4_K_M,
+  `https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF`, file
+  `qwen2.5-0.5b-instruct-q4_k_m.gguf`. Apache License 2.0, Copyright (c) 2024
+  Alibaba Cloud. Not modified.
+
+The `llama-server` binary and the shared libraries it needs are copied into the
+AppImage under `usr/lib/9lite/llm/bin`; the 490 MB weights are not in the image
+and are installed into the user's own folder by `tools/fetch-llm-model.sh`.
+Neither is part of the client code: the client only talks to `llama-server` on
+`127.0.0.1:8099`. `rt4.BotBrain` starts it, and nothing is sent off the machine.
+The personality text (`personality.txt`) was written by the project owner and is
+not from either project.

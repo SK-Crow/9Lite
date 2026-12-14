@@ -43,9 +43,15 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	/** The marked tile's outline width, in canvas pixels. */
 	private static final double MARKER_BORDER = 2.0;
 
+	/** How often the open quest sheet is read, in milliseconds. */
+	private static final long SHEET_READ_MS = 500;
+
 	private final ConfigManager configManager;
 	private final QuestListPanel panel;
 	private final OverlayLayer overlayLayer;
+
+	/** When the sheet was last read, so the overlay's frame rate does not drive it. */
+	private long lastSheetRead;
 
 	public QuestListPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
 	{
@@ -101,6 +107,10 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	@Override
 	public void paint(OverlayGraphics graphics)
 	{
+		// Step 579: read the sheet here, not only in the panel's refresh. The panel is
+		// hidden while another plugin's panel shows, and a journal opened then was never
+		// seen, so the journal rule had nothing to match when the panel came back.
+		readSheet();
 		if (!configManager.getConfig(QuestListConfig.class).worldMarker())
 		{
 			return;
@@ -117,6 +127,22 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 			return;
 		}
 		graphics.drawTile(sceneX, sceneY, MARKER_COLOR, MARKER_BORDER, MARKER_FILL);
+	}
+
+	/**
+	 * Reads the open quest sheet at most every {@link #SHEET_READ_MS}, whatever panel is
+	 * showing. The panel's refresh still reads it too, so a sheet opened while the panel
+	 * is up is seen at once.
+	 */
+	public void readSheet()
+	{
+		final long now = System.currentTimeMillis();
+		if (now - lastSheetRead < SHEET_READ_MS)
+		{
+			return;
+		}
+		lastSheetRead = now;
+		QuestSheet.remember();
 	}
 
 	/** Nothing to undo: the panel's own timer stops with the process. Public because the

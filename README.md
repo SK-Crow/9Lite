@@ -10,8 +10,10 @@ ordinary plugin settings. The name, logo and artwork are 9Lite's own.
 * Camera that behaves like OSRS: middle-mouse drag, wheel zoom, wider pitch range.
 * Graphics options on top of RT4's existing HD renderer: MSAA, anisotropic filtering,
   draw distance, scene size, FPS cap and VSync, all with safe fallbacks.
-* 43 plugins with RuneLite-style `@ConfigGroup` / `@ConfigItem` settings that persist;
-  32 are on out of the box and 11 ship off, the way RuneLite ships its hub plugins.
+* 46 plugins with RuneLite-style `@ConfigGroup` / `@ConfigItem` settings that persist;
+  35 are on out of the box and 11 ship off, the way RuneLite ships its hub plugins. The
+tables below describe 45 of them: the 46th is still being built and is listed, with what
+is done so far, in [`rt4-client-master/docs/PLUGINS.md`](rt4-client-master/docs/PLUGINS.md).
 * Overlays drawn inside the client's own frame (ground items, tile indicators, XP
   tracker, skilling panels).
 * No phone-home: no update checks, telemetry, account sync, plugin hub or world list
@@ -60,9 +62,10 @@ marked "(off)" is switched off by default.
 | Item Charges | Charges left in the charged items carried |
 | Regeneration Meter | Hitpoints regeneration timer |
 | Combat Level | Own combat level, and the level of the NPC under the cursor |
-| Item Stats | Value, high-alchemy value and GE price of the hovered backpack item |
+| Item Stats | Value, high-alchemy value and GE price of the hovered item, how it compares with the one you wear, and what food heals or a potion boosts - worked out for your level |
 | Inventory Tags (off) | Tag item / Remove tag on the backpack menu, drawn as an outline, underline or fill |
 | XP Tracker | Session XP: overall and per-skill gains per hour, progress bars, pause/reset/compact |
+| XP Drops | Each gain floats up the game view with the skill's icon and the amount, in RuneLite's XP Drop look |
 | Loot Tracker | Loot picked up, valued, one panel entry per pickup |
 
 ### Skilling
@@ -81,6 +84,7 @@ marked "(off)" is switched off by default.
 |---|---|
 | Notes | Free-form sidebar notes, saved as you type and kept across restarts |
 | Quest List | The quests this server tracks with how far along each is, filtered by a search box that takes names, states or starting places, clears on Escape (as every 9Lite search box does) and remembers its text across restarts, sorted by name or quest points, the open quest journal's own to-do lines, its crossed-out count and struck-through done lines in the sidebar, and the opened quest's start marked on the minimap (by opening its journal, by clicking its row or its journal block, and only when the Quest marker option says so) |
+| Quest Helper | The written guide under the Quest List rows: one step at a time with the items it needs and Back/Done saved per quest. The step is always marked on the minimap and on the ground, and the guide moves on by itself when the game says so: step by step on the three quests whose own value changes per step, and at quest start and quest end on the rest, because the server sends only those three values. Both can be switched off |
 | Shop Stock | Search a shop to see what it stocks, with prices behind a toggle |
 | Drops | An NPC's drop table and drop rates |
 | Clue Scroll | The answer to the clue scroll being carried |

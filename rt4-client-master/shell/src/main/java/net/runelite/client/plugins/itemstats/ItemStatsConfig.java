@@ -5,9 +5,10 @@
  * being shown at all; its three price lines are "Value", "High alch" and the
  * Grand Exchange price, so the keys and labels here follow them. The equipment
  * half follows its "Enable equipment stats", "Show weight" and "Always show
- * base stats" switches; the consumable half (food and potion effects) still has
- * no table here, because 2009scape's item configs do not carry the heal and
- * boost amounts RuneLite reads from the OSRS cache.
+ * base stats" switches. The consumable half (what food heals, what a potion
+ * boosts, prayer and run energy included) is 9Lite's own: the amounts are the
+ * server's, generated into {@link ConsumableEffects}, because 2009scape's item
+ * configs do not carry the numbers RuneLite reads from the OSRS cache.
  */
 package net.runelite.client.plugins.itemstats;
 
@@ -93,6 +94,17 @@ public interface ItemStatsConfig extends Config
 		description = "Show how the item changes your weight."
 	)
 	default boolean showWeight()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 7,
+		keyName = "showConsumableEffects",
+		name = "Show food and potion effects",
+		description = "Show what eating or drinking the item does: how much it heals, the skill boosts, prayer points, run energy and any immunity, worked out for your level."
+	)
+	default boolean showConsumableEffects()
 	{
 		return true;
 	}

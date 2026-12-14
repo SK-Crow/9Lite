@@ -80,6 +80,8 @@ public final class QuestListPanel extends PluginPanel
 	private static final Color MUTED_COLOR = new Color(0xA0A0A0);
 	private static final Color LINK_COLOR = new Color(0xFFA030);
 	private static final Color DIM_COLOR = new Color(0x707070);
+	/** Step 620: the tail of a mark's label when the step has no tile of its own. */
+	private static final String NO_TILE = ", this step has no tile";
 
 	/** `-D9lite.debugQuestList=true` logs the panel's own mouse hits. */
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugQuestList");
@@ -120,6 +122,20 @@ public final class QuestListPanel extends PluginPanel
 	/** The guide and game value after a Done or Back, so the auto-advance waits for the next stage. */
 	private String heldGuide;
 	private int heldWatched = -1;
+
+	/** Step 570: the journal text after a Done or Back, so the journal rule waits for a change too. */
+	private String heldJournal = "";
+
+	/**
+	 * {@code -D9lite.journalDump=true} prints what the quest sheet gave the panel and
+	 * the step the guide is on, once per change. Step 572: a way to see the journal
+	 * rule work in a live client without looking at the window.
+	 */
+	private static final boolean JOURNAL_DUMP = Boolean.getBoolean("9lite.journalDump");
+	private String lastJournalDump = "";
+
+	/** The step the marker was last moved to by itself, so a click that clears it stays cleared. */
+	private String lastAutoStepMark = "";
 
 	/** Set while the field is being filled from the config, so that is not saved back. */
 	private boolean applyingFilter;
@@ -332,6 +348,42 @@ public final class QuestListPanel extends PluginPanel
 		return guideBlock.getComponentCount();
 	}
 
+	/** The text of every label in the guide block, top to bottom, as plain words: the
+	 *  block's labels are HTML with forced breaks, so the tags go and a break becomes
+	 *  a space. Used by the self test to check what the block shows. */
+	public java.util.List<String> guideText()
+	{
+		final java.util.List<String> out = new java.util.ArrayList<>();
+		for (java.awt.Component child : guideBlock.getComponents())
+		{
+			if (child instanceof javax.swing.JLabel)
+			{
+				out.add(((javax.swing.JLabel) child).getText().replace("<br>", " ")
+					.replaceAll("<[^>]*>", "").replace('\n', ' ').trim());
+			}
+		}
+		return out;
+	}
+
+	/** The saved step of the selected guide, counting from 1; 0 when none is selected.
+	 *  Used by the self test to see where the journal rule left the guide. */
+	public int guideStep()
+	{
+		if (guideQuest == null)
+		{
+			return 0;
+		}
+		return QuestGuides.current(configManager.getConfig(QuestListConfig.class).progress(),
+			guideQuest) + 1;
+	}
+
+	/** Runs one of the guide's own buttons: "back", "done", "mark" or "hide". For the
+	 *  self test, which clicks the same handler the mouse does. */
+	public void guideAction(String action)
+	{
+		handleGuideAction(action);
+	}
+
 	/** Back, Done, Mark and Hide, from the saved step. */
 	private void handleGuideAction(String action)
 	{
@@ -360,18 +412,15 @@ public final class QuestListPanel extends PluginPanel
 		}
 		else if ("mark".equals(action))
 		{
-			final QuestGuides.Step at = step < total ? guide.steps.get(step) : null;
-			final boolean hasStepPlace = at != null && at.hasPlace;
-			if (!hasStepPlace && !guide.hasStart)
+			final QuestPlaces.Place place = stepPlace(guide, step);
+			if (place == null)
 			{
 				return;
 			}
-			final int x = hasStepPlace ? at.x : guide.startX;
-			final int y = hasStepPlace ? at.y : guide.startY;
-			final int plane = hasStepPlace ? at.plane : guide.startPlane;
-			// A step place wins over the quest start; the label says which step it is.
-			QuestPlaces.setSelected(new QuestPlaces.Place(guideQuest, x, y, plane,
-				"step " + (step + 1) + " of " + guideQuest));
+			QuestPlaces.setSelected(place);
+			// The click asked for this step's mark, so the automatic one does not move it
+			// again until the step changes.
+			lastAutoStepMark = guideQuest + "|" + step;
 			refresh();
 		}
 	}
@@ -385,6 +434,7 @@ public final class QuestListPanel extends PluginPanel
 		// jump forward again on the next two-second refresh.
 		heldGuide = guideQuest;
 		heldWatched = watchedValue(QuestGuides.of(guideQuest), guideQuest);
+		heldJournal = journalNow();
 		refresh();
 	}
 
@@ -429,23 +479,208 @@ public final class QuestListPanel extends PluginPanel
 	private void autoAdvanceGuide()
 	{
 		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
-		if (guide == null || !guide.hasStages())
+		if (guide == null)
 		{
 			return;
 		}
-		final int watched = watchedValue(guide, guideQuest);
-		if (watched < 0 || (guideQuest.equals(heldGuide) && watched == heldWatched))
+		final QuestListConfig config = configManager.getConfig(QuestListConfig.class);
+		if (!config.autoAdvance())
 		{
 			return;
 		}
-		final String progress = configManager.getConfig(QuestListConfig.class).progress();
-		final int saved = Math.min(QuestGuides.current(progress, guideQuest), guide.steps.size());
-		final int fromStage = guide.stepForStage(watched);
-		if (fromStage > saved)
+		final String progress = config.progress();
+		final int total = guide.steps.size();
+		final int saved = Math.min(QuestGuides.current(progress, guideQuest), total);
+		int target = saved;
+		// Step 568: a finished quest puts the guide at its end, whatever its steps say.
+		if (statusFor(guideQuest) == QuestData.Status.COMPLETE)
+		{
+			target = total;
+		}
+		// The game's own stage value, where the guide carries one. It never moves the
+		// guide back, and a Done or Back waits here until that value changes.
+		if (guide.hasStages())
+		{
+			final int watched = watchedValue(guide, guideQuest);
+			if (watched >= 0 && !(guideQuest.equals(heldGuide) && watched == heldWatched))
+			{
+				final int fromStage = guide.stepForStage(watched);
+				if (fromStage > target)
+				{
+					target = fromStage;
+				}
+			}
+		}
+		// Step 570: the quest journal's own words, which name the steps the quest's varp
+		// cannot. They are only on screen while the sheet is open, so this is the second
+		// signal: it can move the guide on when the player reads the journal.
+		if (guide.hasJournalLines() && !(guideQuest.equals(heldGuide) && heldJournal.equals(journalNow())))
+		{
+			final int fromJournal = guide.stepForJournal(QuestSheet.cached(guideQuest),
+				QuestSheet.doneLines(guideQuest));
+			if (fromJournal > target)
+			{
+				target = fromJournal;
+			}
+		}
+		if (target > saved)
 		{
 			configManager.setConfiguration(QuestListConfig.GROUP, "progress",
-				QuestGuides.withStep(progress, guideQuest, fromStage));
+				QuestGuides.withStep(progress, guideQuest, target));
 		}
+	}
+
+	/**
+	 * The line {@code -D9lite.journalDump=true} prints: the sheet the client last read
+	 * and the step the guide is on. Step 590 made it public so the self test can read
+	 * it; an owner whose guide took the wrong step sends this line back.
+	 */
+	public String journalLine()
+	{
+		final QuestGuides.Guide guide = guideQuest == null ? null : QuestGuides.of(guideQuest);
+		// Step 603: a finished quest stores one past the last step, so a live run printed
+		// "step=8" for a seven-step guide. Say what it means, and name the step count.
+		// Step 610: a stored step at or past the end reads as done whether or not the
+		// quest value agrees - a run printed step=8 with the value still on "in progress".
+		final boolean finished = guideQuest != null
+			&& (statusFor(guideQuest) == QuestData.Status.COMPLETE
+				|| (guide != null && QuestGuides.current(
+					configManager.getConfig(QuestListConfig.class).progress(), guideQuest)
+					>= guide.steps.size()));
+		final String step = guideQuest == null ? "none"
+			: finished ? "done"
+			: String.valueOf(QuestGuides.current(
+				configManager.getConfig(QuestListConfig.class).progress(), guideQuest) + 1);
+		// Step 605: the saved number and the game's own value beside the step, so a run
+		// can tell a click from a stage change when the step moves.
+		final String saved = guideQuest == null ? "none"
+			: String.valueOf(QuestGuides.current(
+				configManager.getConfig(QuestListConfig.class).progress(), guideQuest));
+		final String watched = guide == null ? "none" : String.valueOf(watchedValue(guide, guideQuest));
+		// Step 617: which signal put the guide where it is, as the same word the block
+		// shows, so a run can tell a stage move from a journal move without a screenshot.
+		final int index = guide == null || finished ? -1
+			: QuestGuides.current(
+				configManager.getConfig(QuestListConfig.class).progress(), guideQuest);
+		final String note = noteKind(guide, index, guide == null ? 0 : guide.steps.size(),
+			guide == null ? -1 : watchedValue(guide, guideQuest),
+			QuestSheet.cached(guideQuest), QuestSheet.doneLines(guideQuest));
+		return "journal-dump title=" + QuestSheet.lastTitle()
+			+ " todo=" + String.join(" | ", QuestSheet.lastLines())
+			+ " done=" + String.join(" | ", QuestSheet.lastDoneLines())
+			+ " guide=" + guideQuest + " step=" + step
+			+ (guide == null ? "" : " steps=" + guide.steps.size())
+			+ " saved=" + saved + " varp=" + watched
+			// Step 610: what is marked on the map, so a run can see the mark follow the
+			// step it is meant to mark instead of trusting the panel to look right.
+			+ " mark=" + (QuestPlaces.selected() == null ? "none" : QuestPlaces.selected().label)
+			+ " note=" + note;
+	}
+
+	/**
+	 * Step 617: which of the two signals put the guide on this step, as one word:
+	 * {@code stage} when the quest value names it, {@code journal} when only the
+	 * journal's words do, {@code none} when neither does. The block and the dump both
+	 * call it, so what the player sees and what a run prints cannot drift apart, and the
+	 * value keeps its precedence: when both agree, the value is what moved it.
+	 */
+	public static String noteKind(QuestGuides.Guide guide, int step, int total, int value,
+		java.util.List<String> toDo, java.util.List<String> struck)
+	{
+		if (guide == null || step < 0 || step >= total)
+		{
+			return "none";
+		}
+		if (guide.stepForStage(value) == step)
+		{
+			return "stage";
+		}
+		return guide.stepForJournal(toDo, struck) == step ? "journal" : "none";
+	}
+
+	/** Prints the sheet and the guide's step once per change, when the dump flag is on. */
+	private void journalDump()
+	{
+		if (!JOURNAL_DUMP)
+		{
+			return;
+		}
+		final String line = journalLine();
+		if (line.equals(lastJournalDump))
+		{
+			return;
+		}
+		lastJournalDump = line;
+		System.out.println(line);
+	}
+
+	/** The guided quest's journal text at it stands, so a Done click can hold until it changes. */
+	private String journalNow()
+	{
+		return QuestSheet.cached(guideQuest) + "|" + QuestSheet.doneLines(guideQuest);
+	}
+
+	/**
+	 * Where the panel marks a step: its own place, else the quest's start, else
+	 * nothing. One function, so the Mark step link, the automatic mark and the
+	 * self test all agree what a step's place is.
+	 */
+	public static QuestPlaces.Place stepPlace(QuestGuides.Guide guide, int step)
+	{
+		if (guide == null)
+		{
+			return null;
+		}
+		final int total = guide.steps.size();
+		final QuestGuides.Step at = step >= 0 && step < total ? guide.steps.get(step) : null;
+		if (at != null && at.hasPlace)
+		{
+			return new QuestPlaces.Place(guide.quest, at.x, at.y, at.plane,
+				"step " + (step + 1) + " of " + guide.quest);
+		}
+		if (guide.hasStart)
+		{
+			// Step 620: a step with no tile of its own falls back to the quest's start. Say so
+			// in the label, so the panel does not send the player to the start as if that were
+			// the way through this step. The end of a guide keeps the plain label.
+			final boolean noTile = at != null && !at.hasPlace;
+			return new QuestPlaces.Place(guide.quest, guide.startX, guide.startY, guide.startPlane,
+				"start of " + guide.quest + (noTile ? NO_TILE : ""));
+		}
+		return null;
+	}
+
+	/**
+	 * Step 568: the owner asked for the current step to be marked without asking.
+	 * The mark follows a step change and nothing else, so a click that clears it (or
+	 * a mark the player sets elsewhere) stays put until the guide really moves.
+	 */
+	private void autoMarkStep()
+	{
+		final QuestListConfig config = configManager.getConfig(QuestListConfig.class);
+		if (!config.autoMarkStep())
+		{
+			lastAutoStepMark = "";
+			return;
+		}
+		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
+		if (guide == null)
+		{
+			return;
+		}
+		final int step = Math.min(QuestGuides.current(config.progress(), guideQuest), guide.steps.size());
+		final String key = guideQuest + "|" + step;
+		if (key.equals(lastAutoStepMark))
+		{
+			return;
+		}
+		final QuestPlaces.Place place = stepPlace(guide, step);
+		if (place == null)
+		{
+			return;
+		}
+		lastAutoStepMark = key;
+		QuestPlaces.setSelected(place);
 	}
 
 	/**
@@ -460,13 +695,16 @@ public final class QuestListPanel extends PluginPanel
 		final String progress = configManager.getConfig(QuestListConfig.class).progress();
 		final int total = guide == null ? 0 : guide.steps.size();
 		final int step = guide == null ? 0 : Math.min(QuestGuides.current(progress, guideQuest), total);
-		// True when the game's own value put the guide on this step.
-		final boolean fromStage = guide != null && step < total
-			&& guide.stepForStage(watchedValue(guide, guideQuest)) == step;
+		// Step 613: the block tells the player which signal moved the guide. Step 617
+		// moved the choice into noteKind, which the dump reads too; the value keeps
+		// precedence, so a step both signals agree on reads as the value's.
+		final String note = noteKind(guide, step, total,
+			guide == null ? -1 : watchedValue(guide, guideQuest),
+			QuestSheet.cached(guideQuest), QuestSheet.doneLines(guideQuest));
 		final Set<String> carried = guide == null
 			? java.util.Collections.<String>emptySet() : QuestGuides.carriedNames();
 		final String signature = guideQuest + "|" + step + "|" + status + "|" + carried
-			+ "|" + (guide == null);
+			+ "|" + note + "|" + (guide == null);
 		if (signature.equals(lastGuideSignature))
 		{
 			return;
@@ -512,9 +750,13 @@ public final class QuestListPanel extends PluginPanel
 		else
 		{
 			addGuideLine("Step " + (step + 1) + " of " + total, LINK_COLOR);
-			if (fromStage)
+			if ("stage".equals(note))
 			{
 				addGuideLine("Your quest stage set this step.", MUTED_COLOR);
+			}
+			else if ("journal".equals(note))
+			{
+				addGuideLine("Your quest journal set this step.", MUTED_COLOR);
 			}
 			addGuideLine(guide.steps.get(step).text, TEXT_COLOR);
 			final List<String> items = guide.steps.get(step).items;
@@ -676,8 +918,10 @@ public final class QuestListPanel extends PluginPanel
 			}
 		}
 		autoAdvanceGuide();
+		autoMarkStep();
 		renderSheet();
 		renderGuide();
+		journalDump();
 
 		final QuestListConfig config = configManager.getConfig(QuestListConfig.class);
 		final List<Row> inProgress = new ArrayList<>();
@@ -1176,14 +1420,19 @@ public final class QuestListPanel extends PluginPanel
 		{
 			return "";
 		}
+		// Step 620: when the mark fell back to the quest's start because this step has no
+		// tile of its own, the header says so, so the player is not sent to the start as if
+		// that were where this step happens.
+		final String noTile = place.label != null && place.label.endsWith(NO_TILE)
+			? " (this step has no tile)" : "";
 		if (PlayerList.self == null)
 		{
-			return "<br><br>Marked: " + place.quest;
+			return "<br><br>Marked: " + place.quest + noTile;
 		}
 		final int playerX = Camera.originX + (PlayerList.self.xFine >> 7);
 		final int playerY = Camera.originY + (PlayerList.self.yFine >> 7);
 		return "<br><br>Marked: " + place.quest + " - "
-			+ escape(QuestPlaces.whereText(place, playerX, playerY, Player.plane));
+			+ escape(QuestPlaces.whereText(place, playerX, playerY, Player.plane)) + noTile;
 	}
 
 	/** One journal line under a quest's row, wrapped and muted. */

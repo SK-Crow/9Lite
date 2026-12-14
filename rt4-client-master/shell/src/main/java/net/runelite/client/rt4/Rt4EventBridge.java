@@ -626,6 +626,9 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	@Override
 	public void npcDespawned(int npcIndex) {
 		final Rt4Npc npc = npcAt(npcIndex);
+		if (Boolean.getBoolean("9lite.debugLoot")) {
+			System.out.println("loot-debug bridge despawn #" + npcIndex + " " + (npc == null ? "(no snapshot)" : npc.getName()));
+		}
 		if (npc != null) {
 			eventBus.post(new NpcDespawned(npc));
 		}

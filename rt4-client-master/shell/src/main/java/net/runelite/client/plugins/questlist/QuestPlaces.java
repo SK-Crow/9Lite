@@ -113,6 +113,18 @@ public final class QuestPlaces
 		return selected != null && selected.quest.equals(questName);
 	}
 
+	/**
+	 * Step 621: the first tile row of the underground maps. The Wizards' Tower basement sits at
+	 * y 9566 and the rest of the underground is above that, while the surface stays below 4000.
+	 */
+	public static final int UNDERGROUND_Y = 9000;
+
+	/**
+	 * Step 622: past this many tiles the exact count stops helping, so the header says "far to
+	 * the south-east" instead of "1234 tiles south-east". The world is about 4000 tiles across.
+	 */
+	public static final int FAR_TILES = 200;
+
 	/** Tiles between two points, counted the way the game walks: the larger axis. */
 	public static int distance(int dx, int dy)
 	{
@@ -148,9 +160,23 @@ public final class QuestPlaces
 		final int dy = place.y - playerY;
 		final int tiles = distance(dx, dy);
 		final StringBuilder out = new StringBuilder();
-		if (tiles == 0)
+		// Step 621: a basement or cave is a separate map far to the north in tile numbers, so a
+		// plain count reads "6369 tiles north" for the Wizards' Tower basement. Say where it is
+		// instead of how far the numbers are apart.
+		final boolean placeUnder = place.y >= UNDERGROUND_Y;
+		final boolean playerUnder = playerY >= UNDERGROUND_Y;
+		if (placeUnder != playerUnder)
+		{
+			out.append(placeUnder ? "in a cave or basement" : "on the surface");
+		}
+		else if (tiles == 0)
 		{
 			out.append("here");
+		}
+		else if (tiles > FAR_TILES)
+		{
+			// Step 622: a count of a thousand tiles is no help to a player walking there.
+			out.append("far to the ").append(bearing(dx, dy));
 		}
 		else
 		{

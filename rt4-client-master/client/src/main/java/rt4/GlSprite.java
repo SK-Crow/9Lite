@@ -335,6 +335,7 @@ public class GlSprite extends Sprite {
 	@Override
 	public final void finalize() throws Throwable {
 		if (this.textureId != -1) {
+			unregisterTexture(this.textureId);
 			GlCleaner.deleteTexture2d(this.textureId, this.textureDataSize, this.contextId);
 			this.textureId = -1;
 			this.textureDataSize = 0;
@@ -446,6 +447,53 @@ public class GlSprite extends Sprite {
 		gl.glEnd();
 	}
 
+	/**
+	 * 9Lite: which live sprite owns each texture id, for {@code -D9lite.debugTextures}.
+	 *
+	 * <p>Step 525: an HD run showed the side panel drawn with another picture's
+	 * texture after a tab switch, which happens when two live sprites hold one GL
+	 * id - the id is freed for one of them and a later upload of the other fills the
+	 * same name. This table names the second owner the moment it appears.</p>
+	 */
+	private static final java.util.Map<Integer, String> LIVE_TEXTURES = new java.util.HashMap<>();
+	private static final boolean DEBUG_TEXTURES = Boolean.getBoolean("9lite.debugTextures");
+
+	/** Says whether a GL id is already held by a live sprite, and records this one. */
+	private void registerTexture(@OriginalArg(0) int id) {
+		if (!DEBUG_TEXTURES) {
+			return;
+		}
+		final String owner = getClass().getSimpleName() + " " + this.width + "x" + this.height;
+		final String other;
+		synchronized (LIVE_TEXTURES) {
+			other = LIVE_TEXTURES.put(id, owner);
+		}
+		if (other != null) {
+			System.out.println("Texture: id " + id + " is now " + owner + ", was " + other);
+		}
+	}
+
+	/** Forgets a GL id a sprite is about to give up. */
+	private void unregisterTexture(@OriginalArg(0) int id) {
+		if (!DEBUG_TEXTURES) {
+			return;
+		}
+		synchronized (LIVE_TEXTURES) {
+			LIVE_TEXTURES.remove(id);
+		}
+	}
+
+	/**
+	 * 9Lite: puts new pixels into the same texture. The minimap is rebuilt several
+	 * times a minute, and a new sprite each time left a 512x512 texture (1 MB) for
+	 * the garbage collector to free on every rebuild - and each freed id is one a
+	 * later sprite can be given while an old holder still draws with it.
+	 */
+	public final void reupload(@OriginalArg(0) int[] pixels) {
+		this.pixels = pixels;
+		this.uploadPixels(pixels);
+	}
+
 	@OriginalMember(owner = "client!cf", name = "a", descriptor = "([I)V")
 	protected void uploadPixels(@OriginalArg(0) int[] srcPixels) {
 		this.powerOfTwoWidth = IntUtils.clp2(this.width);
@@ -475,6 +523,7 @@ public class GlSprite extends Sprite {
 			gl.glGenTextures(1, texIds, 0);
 			this.textureId = texIds[0];
 			this.contextId = GlCleaner.contextId;
+			this.registerTexture(this.textureId);
 		}
 		GlRenderer.setTextureId(this.textureId);
 		gl.glTexImage2D(GL2.GL_TEXTURE_2D, 0, GL2.GL_RGBA, this.powerOfTwoWidth, this.powerOfTwoHeight, 0, GL2.GL_RGBA, GL2.GL_UNSIGNED_BYTE, buffer);

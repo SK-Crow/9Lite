@@ -74,6 +74,31 @@ public interface QuestListConfig extends Config
 	}
 
 	@ConfigItem(
+		position = 7,
+		keyName = "autoAdvance",
+		name = "Auto-advance the guide",
+		description = "Move the guide on by itself when the game says the step is done: the quest's own "
+			+ "stage value where the guide carries one, and the end of the guide once the quest is "
+			+ "complete. It never moves the guide back."
+	)
+	default boolean autoAdvance()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 8,
+		keyName = "autoMarkStep",
+		name = "Always mark the current step",
+		description = "Keep the step you are on marked on the minimap and on the ground, and move the "
+			+ "mark along as the step changes. A step with no place of its own uses the quest's start."
+	)
+	default boolean autoMarkStep()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		position = 2,
 		keyName = "markMode",
 		name = "Quest marker",

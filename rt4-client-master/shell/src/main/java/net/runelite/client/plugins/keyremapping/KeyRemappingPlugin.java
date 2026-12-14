@@ -142,6 +142,26 @@ public class KeyRemappingPlugin extends Plugin
 		return false;
 	}
 
+	/**
+	 * Step 623: the command the Tab key sends, or null when there is no private message to
+	 * reply to. The server's own ::reply opens a reply prompt to the last sender, and it says
+	 * so when there is none; the check here is what keeps Tab quiet in that case.
+	 */
+	public static String tabReplyCommand(String lastSender)
+	{
+		return lastSender == null || lastSender.isEmpty() ? null : "::reply";
+	}
+
+	/** Sends that command through the client, the way a typed cheat line goes. */
+	static void tabReply()
+	{
+		final String command = tabReplyCommand(rt4.Chat.lastPrivateSender);
+		if (command != null)
+		{
+			rt4.Cheat.sendCheatPacket(rt4.JagString.of(command));
+		}
+	}
+
 	void lockChat()
 	{
 		ChatInput.lock();

@@ -9618,7 +9618,9 @@ bytes`. The packet is well formed and must not be "fixed".
 That count matters more than it looks: `decodeWalkInformation` computes
 `steps = (remaining - 14) / 2` for minimap walks, so if those bytes really were
 missing the server would over-read and derive a garbage destination. They are
-not missing.
+not missing. (Step 488 later moved those fourteen bytes out of `MiniMenu` and into
+`sendMovePacket`, right behind the path: the caller's copy landed after whatever
+else the frame had queued. The count was still right; only the place was wrong.)
 
 **Result: no mismatch.** Every variable-length packet the client writes
 (117, 167, 178, 201, 215, 237, 39, 77) either writes its length byte directly
@@ -24549,3 +24551,9755 @@ again.
 ### Next
 
 * Nothing for this item.
+
+## Step 415 - The ground item label seen in game, and where taking one item stuck
+
+The owner asked for a live headless check of the ground item label: find a stack
+of several items, screenshot the label, take one item, and see the count fall by
+one. The client test passes; the label itself had not been looked at.
+
+### What was seen
+
+* SD client, local world, `-D9lite.debugGroundItems -D9lite.debugClick`. Logged
+  in as `walkdk2` at the Lumbridge cow pen.
+* Dropped the 13 bronze bolts from the inventory (right-click on the slot, then
+  the Drop row). The client reported `ground-items: spawn 877 x13 at (70,67)` and
+  the label was drawn over the pile: **`Bronze bolts (13) (GE: 26 gp) (HA: 26
+  gp)`** (`screenshots/ground_items_stack_label_step415.png`, and the game view
+  alone in `screenshots/ground_items_stack_label_crop_step415.png`). A single
+  dropped log read `Logs (GE: 2 gp) (HA: 2 gp)`, so the count is only shown above
+  one.
+* A dropped stack of coins read `Coins` in the same place and the debug line said
+  `ground-items: spawn 995 x3 at (69,42)`.
+
+### Where it stuck
+
+The count was not seen falling by one. Taking an item needs the client's
+mini-menu, and its rows cannot be clicked where they are drawn in this run:
+
+* Right-clicking the coins slot at (808,445) drew the menu with the title at 450
+  and the rows `Use Coins` 469, `Drop Coins` 485, `Examine Coins` 501,
+  `Cancel` 517. A click at 485 ran `Use Coins` and a click at 501 ran
+  `Drop Coins`: the click hits the row drawn one place above it, about 16 px
+  offset.
+* The same test on the bones menu (`Bury`, `Use`, `Drop`, `Examine`, `Cancel`)
+  hit `Bury Bones` at every y from 426 to 465, so the 16 px rule does not hold
+  there.
+* A left click on a pile the player was standing on always ran `Walk here`, and
+  clicking a pile two tiles away missed the sprite.
+
+Because the same item could not be dropped twice onto one tile, no pile of a
+stackable item could be built and then taken from one at a time. The menu
+difficulty is written up in `docs/QUESTIONS.md`.
+
+### State
+
+* No code changed in this step. The screenshots above are added and
+  `docs/SCREENSHOT_INDEX.md` regenerated.
+
+## Step 416 - Coins are never hidden and always show their amount
+
+The owner asked to unhide coins in the Ground Items plugin, to see how much
+money is on the ground without picking it up.
+
+### What changed
+
+* `GroundItemsPlugin.isHidden` answers false for coins before any list is read:
+  a saved hidden list that carried `Coins` (an old default of this port hid
+  `Ashes, Coins, Bones, Bucket, Jug, Seaweed`) can no longer make the money on
+  the floor vanish.
+* `GroundItemsOverlay` writes the amount for coins whenever they are drawn, not
+  only above one, so a single coin reads `Coins (1)` as well.
+
+### Tested headless (SD, local world, `-D9lite.debugGround -D9lite.debugGroundItems`)
+
+* Withdrew 25 coins from the bank, dropped them, and the pile under the player
+  read **`Coins (25)`** (`screenshots/ground_items_coins_label_step416.png`). The
+  client reported `ground-items: spawn 995 x25 at (69,68)`.
+* No exception in the client log; `:shell:stageAppImageRuntime` builds clean.
+
+### Not verified
+
+* A pile of exactly one coin was not photographed, so `Coins (1)` is read from
+  the code and not seen on screen.
+
+### Left as it was
+
+* The hidden lists still work for every other item; only coins ignore them.
+
+## Step 417 - XP drops move to the bottom centre, as in the original
+
+The owner reported that in fullscreen HD the XP drops appear in the middle of
+the screen. They are now placed where the original drops appear, and they keep
+the original rise and lifetime.
+
+### What changed (`plugins/xpdrop/XpDropPlugin` and its config)
+
+* **Position.** A new drop starts at the bottom centre of the game view,
+  `20 px` above the bottom edge at the 503 px reference height (the 765x503
+  fixed view these drops were made for), scaled with the view height. It used
+  to start at 55% of the view height, which is the middle of a tall HD window.
+* **Stacking.** A new drop arrives at the bottom and the older drops move up by
+  `18 px`, so the column grows upward from the anchor like the original. The
+  newest drop used to start below the previous one and could be clamped at the
+  bottom edge.
+* **Rise.** `60 px/s` at the reference height (the speed a plugin that mimics
+  the vanilla drops uses by default), scaled with the view height. It was a flat
+  `30 px/s`.
+* **Distance and time.** A drop travels `120 px` at the reference height (two
+  seconds of the rise above), scaled with the view, and then goes; **Display
+  time** is now the second limit only, and its default is `3` s instead of
+  `8` s. Before, a drop floated from the middle of the view to its top edge and
+  could live 8 s.
+* The top of the view is still a safety limit, so a drop can never leave it.
+
+### Tested (headless HD on `tools/vx-gpu`, RTX 4090, local server, `-D9lite.debugXpDrop=true`)
+
+* Fixed view (`Canvas: ... 765x503, HD`): `::addxp firemaking 2500` logged
+  `xp-drop: FIREMAKING +2500 at y=483 travel=120 rise=60 px/s (viewport 0,0 765x503)`.
+* Window resized to 969x600: `::addxp firemaking 12345` logged
+  `at y=576 travel=143 rise=72 px/s (viewport 0,0 969x600)`, the firemaking icon
+  and `12,345` drew at the bottom centre with the chat box below them
+  (`screenshots/xp_drops_bottom_step418.png`), and it was removed at
+  `travelled=143/143 age=2027 lifetime=3000` - the travel ended it, at the
+  original two seconds.
+* Window 1208x770: `at y=739 travel=184 rise=92 px/s`, removed at
+  `travelled=184/184 age=2029`, so the scaling holds on a tall view.
+
+### Not verified
+
+* The user's own fullscreen window on their desktop (the rig is headless, but it
+  renders on the same GPU and the tall 1208x770 view was covered).
+* A view taller than the rig's 800 px screen.
+
+### Next
+
+* None for this item; the display time and the two sizes above are the limits.
+
+## Step 418 - Respawn timers queued (not started)
+
+The owner asked for a respawn timers plugin. It is on the todo list - row 29 of
+"The requested set" in `PLUGINS.md` - and no code was started.
+
+The reference is RuneLite's `bosstimer`: a table of boss ids with their spawn
+time, and a countdown infobox drawn when one of them despawns. What this client
+already has for it: the despawn and respawn events the other timers use, the
+infobox chassis (steps 84 and 92) and the measurer in
+`plugins/overlay/RespawnTimers.java` that times stumps and rocks (steps 60 and
+61). What is missing: the client is sent no spawn times, so the boss table must
+be measured or read from 2009scape's NPC data.
+
+### Next
+
+* Build it when the owner asks; the NPC Indicators' own respawn timer
+  (`showRespawnTimer`, step 70) already covers one tagged NPC.
+
+## Step 419 - the Loot Tracker is RuneLite's record again, with the item pictures
+
+The owner said the panel was still wrong: it separated "Loot" from "Dropped",
+and the items had no pictures with their amounts. Both are fixed by rebuilding
+the plugin around RuneLite's own record shape.
+
+### What RuneLite does (read from `runelite-master/.../plugins/loottracker`)
+
+* `LootTrackerPlugin.addLoot` makes **one record per loot event**: the NPC's
+  name as the title, `(lvl-N)` as the subtitle, every dropped item at once, and
+  `kills = 1`. `getLootTrackerPanel().add` then either merges it into the
+  aggregate record for that name or adds it.
+* `LootTrackerPanel` draws the box's title with the name and subtitle, and
+  `x N` replaces the subtitle when the grouped box holds several kills.
+* `LootTrackerBox.buildItems` sorts the items by total price, folds item ids
+  that map to the same item, lays them out five a row, and shows each one as
+  `itemManager.getImage(id, quantity, quantity > 1)` - the sprite **with the
+  amount drawn on it**. There is no text line per item.
+* The overall box reads `Total count` (kills) and `Total value` (the price type
+  prefix is off by default, so the value stands alone).
+
+### What changed in 9Lite
+
+* `LootRecord` is now RuneLite's record: a title, a subtitle, the items and a
+  kill count, with the items growing as the kill's drops are picked up.
+* `LootTrackerPlugin` makes **one record per kill**. A kill (unchanged
+  detection) opens the next record; the first pickup of that kill creates it and
+  every later pickup within the 25-tick window goes into the same record, so
+  bones and coins read as one kill, not two pickups.
+* **No more sources of its own.** The `Dropped` source, the own-drop detection,
+  the ground-spawn ledger and the "Record drops" option are deleted. Items the
+  player drops, bank withdrawals, trades and shop purchases are not loot and are
+  not recorded - as in RuneLite, where only the server's drop event is loot. A
+  pickup with no kill behind it is dropped (logged under `-D9lite.debugLoot`).
+* `LootGroup` folds records by NPC name and sums the kills, which is RuneLite's
+  grouped box.
+* `LootTrackerPanel` draws RuneLite's box: the name in white, `(lvl-2)` or
+  `x 3`, the value in grey on the right (`1.2K gp`, no `GE:` prefix - that is
+  RuneLite's default), the top box `Total count` and `Total value`, and the
+  items five a row in 36x32 cells with the game's own sprite **and the amount
+  drawn on it**, plus RuneLite's tooltip (name, count, GE, HA, coins only).
+* The history format is `time|name|level|item:qty,...`; the old pickup-only
+  `records` value is deleted on start so no "Loot"/"Dropped" row can come back.
+
+### Tested
+
+* `:shell:compileJava` and `:shell:stageAppImageRuntime` pass.
+* Headless SD client against the local server, history seeded with three
+  records (two `Man`, one `Cow`) before login: the plugin logged
+  `Loot Tracker: restored 3 records worth 38 gp`, and
+  `-D9lite.lootPanelShot` wrote the panel at 225x208 with 2 boxes, value 38.
+  The picture shows `Total count: 3` / `Total value: 38`, a `Man` box with
+  `x 2` and `17 gp` holding the coins sprite labelled 15 beside the bones
+  sprite labelled 2, and a `Cow (lvl-2)` box with `21 gp` holding the bolts
+  sprite labelled 10 and one bone (`screenshots/loot_tracker_panel_step419.png`).
+  So the grouping, the subtitles, the pictures and the amounts on them are seen.
+
+### Not seen
+
+* A live kill feeding its record in this session: the account used here is not
+  an admin, so `::npc 1` spawned nothing and no fight could be started
+  headless. The kill-to-record path is the unchanged detection of step 391 with
+  the record made on the kill's first pickup instead of a record per pickup; it
+  was read, not run. Step 391's live run of the same detection is what the
+  change builds on.
+* A box with an ignored item hidden, and the 250-record cap.
+
+## Step 420 - the BigBeefDick plan
+
+The owner asked for an AI bot player plugin: a plugin named BigBeefDick that
+drives a second, headless game client with a small local LLM, plays the game for
+real, talks to players it meets, remembers them, and shows its state and its
+resource use on a sidebar tab. The plan was written; no code was started.
+
+* `docs/BIGBEEFDICK_PLAN.md` is the plan: the architecture (a second headless
+  9Lite process over a loopback JSON link, not a script player), the headless
+  mode and why it needs no Xvfb, the LLM choice (llama.cpp with
+  Qwen2.5-0.5B-Instruct Q4, under 1 GB, JSON grammar for the action output), the
+  action table the model chooses from, the three memory layers, the panel
+  layout with the character render and the 5-second resource box, the phases,
+  what can run in parallel, the risks, and four questions for the owner.
+* `PLUGINS.md` row 30 records the request as planned and not started.
+
+Nothing was built, so nothing is verified beyond the reading this plan rests on:
+the client creates its own `Frame` in `GameShell.startApplication`, the chat
+line is a varcstr driven by the chatbox script, and the player model can be
+drawn from `PlayerAppearance`/`SoftwareModel` the way item icons already are.
+
+## Step 421 - BigBeefDick Phase 0: a headless client logs itself in
+
+The owner answered the four plan questions (bundle the model, a real account on
+the same server, the look: bald, orange beard, muscular, black shirt, blue pants,
+black shoes). Spikes 1 and 2 of `docs/BIGBEEFDICK_PLAN.md` were then run: a
+second 9Lite client with no window, and an account the server has never seen.
+
+**What changed.**
+
+* New `OffscreenCanvas` (client): a real `java.awt.Canvas` with no peer and no
+  parent whose `getGraphics()` returns the graphics of a `BufferedImage`, plus
+  `createImage`, `getFontMetrics` and no-op `repaint`/`requestFocus`. Every
+  `GameShell.canvas.getGraphics()` call in the render path therefore draws into
+  memory.
+* `GameShell`: `BOT_HEADLESS` (`-D9lite.botHeadless=true`), a `startApplication`
+  that creates no `Frame` in that mode, an `addCanvas` that makes the offscreen
+  canvas, `updateCanvasSize` sized from `-D9lite.botWidth`/`-D9lite.botHeight`
+  (default 765x503 instead of measuring a container), and
+  `-D9lite.botShot=<file>` which writes the offscreen frame every 5 s.
+* `DisplayMode.setWindowMode` and `client.mainRedraw`: no container to measure in
+  headless mode, so the fixed size is kept instead of dereferencing a null applet.
+  The canvas-location branch also guards a null container.
+* `client.main`: in headless mode the main thread joins the game thread. The game
+  thread is a daemon, and without a window's event thread the JVM exited straight
+  after startup.
+* New `BotLogin`: `-D9lite.botUser` / `-D9lite.botPass`. On the title screen it
+  calls `InterfaceList.resetToLoginScreen(true)` (only once `mainLoadState` is
+  160, else the interface is not built yet), then calls `LoginManager.startLogin`
+  - the same call the screen's Log In button makes - every 15 s, at most 3 times.
+  `-D9lite.debugBot=true` prints state, load state, top-level interface and login
+  reply every 5 s.
+
+**Measured**, local world on 43595, under `tools/vx` (Xvfb :99), no window:
+
+```
+Headless: no window (-D9lite.botHeadless), 1024x768
+Canvas: offscreen 1024x768 (headless)
+Canvas: headless, no window, frame 765x503, canvas 765x503, mode 0, raster 1024x768, SD
+Bot: state=0 load=0 top=-1 self=false reply=-2 step=0
+Bot: title screen -> login screen
+Bot: login attempt 1 as BigBeefDick
+Rebuild: zone 402,402 origin 3168,3168 ... player 54,50
+Bot: state=30 load=160 top=548 self=true reply=2 step=0
+FPS: 10.0 fps over 11 frames, frame ms mean 100.0 p50 100.0 p99 100.0 max 100.0
+```
+
+`xdotool search --name 9Lite` on that display returned nothing for the whole
+run. The offscreen frame was `docs/screenshots/bigbeefdick_headless_login_step421.png`
+(765x503): the world, the minimap and the tutorial's character-design interface
+548. The name had never been used, so the server made the account on first login
+and no registration step was needed. `-D9lite.forceSD=true` and a 10 fps cap were
+used for the run.
+
+**Correction to the plan, and the one limit.** `-Djava.awt.headless=true` does
+not work: `GameShell` extends `Applet`, whose constructor throws
+`HeadlessException` in that JVM, and a JVM with no `DISPLAY` sets the flag by
+itself. So the bot needs an X server but no window; see `QUESTIONS.md`. The
+owner's answer allowed slurs, sexual content and harassment of players; that part
+is not built, and `BIGBEEFDICK_PLAN.md` section 1.5 says what the bot does
+instead.
+
+**Not done:** character creation (the new character sits on the design screen),
+chat, the LLM, the plugin itself.
+
+The AppImage was rebuilt (60 MB) and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; `gen_settings.py` and `gen_screenshot_index.py`
+were run. The local world was stopped afterwards. `/tmp/bbd1` was kept: it holds
+the bot's downloaded cache and its account state, which the character-creation
+step continues from.
+
+## Step 422 - the bot's prompt and filter files, and who he is
+
+The owner clarified that BigBeefDick is a straight man, not interested in men,
+and asked where the filter is so he can adjust it. Nothing in the chat path is
+built yet, so the two files the plugin will read were written now, in their final
+place, so they can be edited before the code that uses them exists:
+
+* `shell/src/main/resources/net/runelite/client/plugins/bigbeefdick/personality.txt`
+  - the system prompt. Identity ("a man, straight, not attracted to men, never
+  talks about men that way"), tone, slang, the hard rules, and the one-action
+  rule. `#` lines are comments and are not sent.
+* `shell/src/main/resources/net/runelite/client/plugins/bigbeefdick/chat-filter.txt`
+  - one blocked term per line, matched anywhere in the line; a matching line is
+  dropped. The `[slurs]` list is left empty on purpose: I did not write terms for
+  it and will not.
+
+Both are resources, so no code reads them yet and a run cannot show them working.
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed` after the files were added. `BIGBEEFDICK_PLAN.md`
+section 1.5 and `QUESTIONS.md` answer 3 now carry the clarification and the two
+paths.
+
+## Step 423 - BigBeefDick Phase 0 spike 3: the character design screen is interface 771
+
+The new account logs in onto tutorial island's character design screen. This
+step mapped that screen; no code was written yet.
+
+Found by running the headless client with `-D9lite.debugInterface=all` and
+`-D9lite.debugInterfaceText=1` and grepping the dump. The design screen is
+**interface 771**, not 548: 548 is the side-panel container (its children 20-26
+are the Follower Details/Friends/Ignore/Clan/Options/Emotes/Music tabs), which is
+what `top=548` in the bot's state line means. 771 has 430 components in the
+cache; these are the ones that matter:
+
+| Component | Op text | What it does |
+|---|---|---|
+| 771/37 | Select 2-button mouse | mouse page, 2 buttons |
+| 771/46 | Select next | mouse page -> gender page |
+| 771/49 | Select male gender | male |
+| 771/58 | Select next | gender page -> colour/head page |
+| 771/61, 771/62 | Select skin colour, Select hair colour | head colours |
+| 771/92, 771/93 | Select previous/next hair style | hair |
+| 771/97, 771/98 | Select previous/next facial hair style | beard |
+| 771/100-105 | Select colour | the swatches |
+| 771/362 | Confirm changes | opens the confirm page |
+| 771/364 | (text) Do you want to accept these character settings? | |
+| 771/377, 771/394 | Yes - I want a random selection / Confirm changes | final accept |
+
+Page labels confirm the order: `Mouse`, `Please select your character gender`,
+`Colour` + `Hair` + `Skin`, then `Torso`, `Arms`, `Legs`, `Feet` on the body page.
+
+The click path a bot can use is `ClientProt.sendButtonClick(opBase, childId, op,
+componentId)` - the same method a real click runs: it runs the component's
+`onOptionClick` script and then sends the packet. A component id is
+`(interfaceId << 16) | index`, so the male button is `(771 << 16) | 49`.
+
+Not measured yet: which hair id is bald, which facial-hair id is the orange beard,
+and the index of each colour in the palettes (`PlayerAppearance`'s
+`GAME0_DESTINATION_BODY_COLORS` rows). Those are the next facts to read, then a
+`BotDesign` state machine presses the buttons in order and the account is out of
+the design screen.
+
+The server was stopped and the temporary probe screenshots deleted. `/tmp/bbd1`
+still holds the account, which is still on the design screen, so the next run
+continues from there.
+
+## Step 424 - Loot Tracker records the drops on the ground, and the icons work in HD
+
+The owner reported three faults: the panel had no item pictures in HD, a separate
+thing called `Loot` existed that should not, and killing a chicken recorded
+nothing. This step rebuilt the recording half and removed the picture fault. The
+`Loot` report is still open: no panel, plugin, tooltip or label with that name
+exists in `shell/src` or the resources, so it cannot be removed until it is
+identified (`QUESTIONS.md` answer 9).
+
+**The pictures in HD.** `rt4.Inv.getObjectSprite` returns a `GlSprite` when the
+GL renderer is on (`Inv.java`, the last line of `renderObjectSprite`), and
+`ItemIcons.render` accepted only a `SoftwareSprite`, so in HD every cell had no
+image. `renderObjectSprite` is now a thin wrapper over a new
+`Inv.renderSoftwareSprite`, which always returns the `SoftwareSprite` that the
+panel needs; `ItemIcons` calls it, so the picture does not depend on the renderer
+at all, and no `GlSprite` (which uploads a texture) is built outside the render
+thread. Measured headless: the panel shot is written with every cell filled
+(`loot-panel-shot: /tmp/loots2/panel.png 225x208 boxes=2 value=70`), and the PNG
+shows raw beef, bones and cowhide. Not measured: HD itself, which cannot run
+headless here (a GL context needs a GPU); the change removes the renderer from
+the path rather than adding an HD branch.
+
+**Drops, not pickups.** The tracker used to open a record on a kill and fill it
+from ground-item removals matched to backpack gains, which is the pickup, and it
+missed kills entirely. It now takes the loot when the server puts it on the
+floor: `ItemSpawned` inside the open kill's window (8 ticks) and within 2 tiles
+of the corpse, on its plane. Spawns seen up to 3 ticks before the death packet
+are held and adopted, because the two packets can arrive either way round.
+Nothing reads the backpack any more, so a withdrawal, a trade or a shop purchase
+cannot look like loot. A kill with no loot still counts: its record is made at
+the death and persists with an empty item list (written as `.` in the history
+line, so the line keeps its fourth field).
+
+**The kill, in a real fight.** Two hooks made this measurable, both off unless a
+system property asks: `-D9lite.botCommand="::tele x y"` sends one cheat command
+once the world is up, and `-D9lite.botAttackNearest=<radius>` attacks the nearest
+NPC with a combat level, with the packet the Attack row sends
+(`MiniMenu.NPC_ACTION_2`, `ClientProt` 3). The headless client also had to press
+the welcome screen's play button: the server's own handler
+(`2009scape-master/Server/src/main/content/global/handlers/iface/LoginInterface.kt`)
+shows interface 378 and starts the game on button 140, so `BotLogin` sends that
+button click when container 549 is up.
+
+Measured, headless, against the local server, `walkdk2` at the cow field:
+
+```
+loot-debug despawn Cow #1101 lvl=2 face=-1 selfFace=-1 hit=false dist=1 target=true kill=true
+loot-debug kill Cow (lvl-2) at 3257,3273 plane 0
+loot-debug ground spawn 526 x1 at 3258,3260 plane 0 kill=Cow window=true
+loot-debug ground spawn 1739 x1 at 3258,3260 plane 0 kill=Cow window=true
+loot-debug ground spawn 2132 x1 at 3258,3260 plane 0 kill=Cow window=true
+Loot Tracker: Cow: 1 x Bones, 1 x Cowhide, 1 x Raw beef (7 gp)
+```
+
+13 kills were recorded in one run, 10 with their drops, and the history in
+`9lite-config.json` reads `...|Cow|2|526:1,1739:1,2132:1`. Restored on the next
+start: `Loot Tracker: restored 13 records worth 70 gp`, drawn as a `Cow x 12`
+box and a `Cow calf (lvl-2)` box. A chicken was not killed in this test; the same
+path applies, and the owner's own kill is what proves it.
+
+The server was stopped, the probe screenshots deleted, and the AppImage rebuilt
+(`tools/selfcheck.sh`: `selfcheck: all checks passed`).
+
+## Step 425 - BigBeefDick Phase 0: past the character design screen, in the world, with the right look
+
+The new account stopped on tutorial island's design screen and could not move
+until it was confirmed. This step pressed it through and checked the result on a
+screenshot.
+
+**The click plan.** The screen is interface **771**, drawn inside the 548
+container, so `topLevelInterface` stays 548 and cannot be the "is it open" test;
+`InterfaceList.components[771] != null` is. `BotDesign` presses one button per
+700 ms, in this order: 37 (2-button mouse), 46 (next), 49 (male), 58 (next), then
+the hair arrow 93 **25 times**, the beard arrow 98 **3 times**, the colour
+buttons 104 (orange hair), 216 (black shirt), 265 (navy trousers), 310 (black
+shoes) and 152 (skin), then Confirm 362.
+
+The counts come from the server's own handler
+(`Server/src/main/content/region/misc/tutisland/handlers/iface/CharacterDesign.java`):
+the first press of 93 and of 98 is swallowed on purpose, and the walk starts at
+index 0 of the style list whatever the account wears. So index `t` needs `t + 1`
+presses and index 0 needs a full lap plus one. Bald is `MALE_HEAD_IDS[0] = 0`
+(24 styles, so 25 presses) and a medium beard is `MALE_JAW_IDS[2] = 12` (3
+presses).
+
+**The colours.** The server's colour tables are indexes into the client's own
+palette, so the button is the position in the server table plus the table's first
+button. The palette was decoded from `PlayerAppearance.GAME0_DESTINATION_BODY_COLORS`
+with Jagex's HSL packing: orange is 4 `#c5662d`, black is 1 `#171717`, navy is 8
+`#1d3d59`, the feet table's black is 3 `#171717`.
+
+**One correction found by looking at the screenshot.** The trousers came out
+brick red, not navy: the legs read the *second* body palette, where index 7 is
+`#77241b`, while index 7 of the first palette (which the shirt uses) is the navy.
+So the trouser button is 265 (index 8) and not 255 (index 7). The test account
+had already confirmed its appearance by then, so its save's leg colour was set
+from 7 to 8 by hand (`Server/data/players/bigbeefdick.json`, backup kept at
+`/tmp/bigbeefdick-backup.json`); the plan itself now presses 265, so the next new
+account gets navy trousers without that edit.
+
+**Measured, headless.** `Bot: design press 38/38 -> 771/362`,
+`Bot: design Confirm pressed`, `Bot: design screen closed after 38 presses`, then
+`-D9lite.botCommand="::tele 3222 3218"` put the account at Lumbridge:
+`Pos: player world 3222,3218`. The cropped screenshot
+(`docs/screenshots/bigbeefdick_character_step425.png`) shows the character bald,
+with an orange beard, a black shirt, navy trousers and black shoes, and
+`docs/screenshots/bigbeefdick_design_done_step425.png` is the same frame uncropped.
+
+**Still open on this account:** it keeps the tutorial's "Tutorial Island
+Progress" bar and its 1% state, because the design screen is only step 0 of the
+tutorial. Teleporting works around it (the account is an admin under
+`noauth_default_admin`), but the tutorial itself was not completed. Also note
+that the local test server saves players to `Server/data/players/<name>.json`
+even with `persist_accounts = false`, which is why the appearance survived a
+server restart.
+
+Next: the bot's side panel - position, logged-in state, last trained skill and
+the character model with gear - then the chat.
+
+## Step 426 - BigBeefDick's own side panel
+
+A new plugin, `plugins/bigbeefdick/BigBeefDickPlugin` with its own
+`BigBeefDickPanel`, is in the sidebar as **BigBeefDick**. It reads the client and
+changes nothing: no input, no packets.
+
+What it shows, and where the value comes from:
+
+| Row | Source |
+|---|---|
+| Status | `rt4.PlayerList.self` is null between logins, so its presence is the logged-in state. Green "Logged in", grey "Offline". |
+| Position | the player's fine coordinates divided by 128 are the scene tile; `Camera.originX/Y` turns that into a world tile, and `Player.plane` gives the floor. |
+| Last trained skill | the last `StatChanged` the shell published for which experience went up. The client sends one event per skill at login, which made the row read `Construction` (the last skill in the list), so the first value per skill is stored and ignored. |
+| Character | `rt4.BotPortrait` builds the player's own model with its gear (`PlayerAppearance.getBodyModel`) and draws it with the software rasteriser on the client thread, once every 20 ticks. |
+| Gear | the item ids in the player's appearance; the client keeps a worn item in its identikit array with the top bit set. |
+
+**The picture took three fixes, all found by looking at the shot.** The first
+render drew nothing: `setCamera` (not `Model.render`) is the call that draws, as
+`Inv.renderObjectSprite` shows, and its camera needs the item renderer's own
+formula, `pitchsin - minY/2` and `pitchcos` from a zoom, or the model lands
+behind the near clip plane. Then the image was fully transparent: raster pixels
+carry no alpha, so they have to go into the ARGB image as `0xFF000000 | pixel`.
+Finally the camera was wrong: yaw 1024 shows the model's back, yaw 0 its front,
+and zoom 420 fills the 200x150 slot. Those three are system properties
+(`9lite.portraitYaw`, `9lite.portraitPitch`, `9lite.portraitZoom`) so the next
+adjustment needs no rebuild.
+
+**Measured, headless, against the local server:**
+`bot-panel-shot: /tmp/bbd9run/final.png 225x400`, saved as
+`docs/screenshots/bigbeefdick_panel_step426.png`. It reads `Logged in` in green,
+`3222, 3218, plane 0`, the character drawn with its bald head, orange beard,
+black shirt and blue trousers, and `nothing worn`.
+
+**Not verified:** the Last trained skill row with a real experience gain. The
+attacks the bot sent in these runs did not produce experience (the fight did not
+start, the same fault as `PROGRESS.md` step 413), and the last attempt did not
+get past the cache load. Also unverified: the Gear row with something worn, for
+the same reason - the bot cannot equip anything yet. Both are code-read only.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+screenshots deleted.
+
+Next: the bot's action layer (equip, pick up, eat) so those two rows can be seen
+working, then the chat and the LLM.
+
+## Step 427 - the bot's action layer: fight fixed, equip works, walking not yet
+
+The bot's first real actions, `rt4.BotActions`, plus the fix that made fighting
+work at all.
+
+**The fight never landed because every attack cancelled the one before it.** The
+attack loop sent its Attack packet once a second whether or not a fight was
+running, and a second Attack on the same NPC restarts the fight (the chatbox
+says "You're already under attack!"), so no damage was ever dealt. The loop now
+skips the packet while the player still faces that NPC. Measured on the cow
+field: `loot-debug kill Cow` three times, `Bot: stat Attack xp=140 ... xp=160`,
+and the last trained skill row moved off its login value.
+
+**The tutorial no longer loads.** A level-1 account with `tutorial:stage` 1 got
+the whole tutorial on every login. The login check skips it when
+`tutorial:complete` is true, so that attribute was set on the test account's
+save. This is a hand edit of one test account, not a client change.
+
+**Equip works, through the client's own menu dispatcher.** `MiniMenu.addBotRow`
+builds the row a click would build and `MiniMenu.doAction` runs it, so the packet
+and the bookkeeping are the client's. `-D9lite.botEquipSlot=0` wears what is in
+that backpack slot, with the item's own second option, so the same call eats
+food. Measured: `Bot: Wield Bronze longsword from slot 0`, the panel's Gear row
+changed from `nothing worn` to `Bronze longsword`, the portrait drew the sword in
+the hand (`docs/screenshots/bigbeefdick_panel_gear_step427.png`), and the
+server's save kept it in equipment slot 3.
+
+`-D9lite.botCommand` now takes several `::` commands separated by semicolons, so
+one run can teleport and then spawn an item.
+
+**Pick up does not work yet.** `-D9lite.botPickUp=<item id>` does find the drop:
+`Bot: pickup 526 at 62,69 dist=7 walking`, from a scan of
+`SceneGraph.objStacks`. The walk it sends first, the minimap row (action
+`WALK_HERE`, key 1, argument = scene tile), does not move the player, and the
+take row (action 33) leaves the item on the ground even when the bot stands on
+it. Both rows go through `doAction` like the equip row that does work, so the
+fault is in the argument order or in what those two dispatch branches need, not
+in the dispatcher. This is open, and the bot cannot yet walk anywhere on its own.
+
+**Not verified:** the walk fix, food (equip row on food is code-read only).
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+screenshots deleted. Next: make the walk row move the player, then the chat and
+the LLM.
+
+## Step 428 - the bot walks, and the take packet that was never a take
+
+Walking worked on the first try once it was tested on its own; the take did not,
+and the reason was one wrong action code.
+
+**Walking.** `-D9lite.botWalk="<world x> <world y>"` walks to one world tile
+through the row a minimap click builds (action `WALK_HERE`, key 1, arguments =
+scene tile). Measured: `Bot: walk to 74,68 path=true`, then the position print
+ran `69,70 -> 71,70 -> 72,69 -> 74,68`, and the client's own line read
+`Pos: player world 3258,3268 scene 74,68`. So the bot can move.
+
+The earlier runs that reported "walking" and never moved were the same bug as
+this one: the loop returned before the walk while only `botPickUp` was set, so
+the walk row was sent from `pickUp` with an item that had just appeared, not
+from a tested path.
+
+**The take packet was wrong.** `MiniMenu.OBJ_OBJSTACK_ACTION` (33) is not
+"Take": the client's own dispatcher sends packet 101 for it, and the server's
+`Decoders530` shows 101 is `USEWITH_GROUNDITEM` (use an item on a ground item).
+It was sending that with a null selected item, so the server dropped it. The
+first ground item option is action 21, which sends packet 66, and the server's
+`OBJSTACK_ACTION_1(66)` reads it as take. Both were read from the source, not
+guessed.
+
+**Measured with a controlled drop** (`-D9lite.botDropSlot=0` drops a backpack
+item, `-D9lite.botPickUp=526` takes it): `Bot: drop item 526 from slot 0`, then
+after the walk `Bot: pickup 526 at 70,66 taking`, and the next second
+`Bot: pickup 526 gone from 66,70, backpack has 3` - the two bones were in the
+backpack after the take. The step also added the backpack count to each take
+line.
+
+**Not verified:** picking up a cow's own drop. Attempts next to a fresh Bones
+print `taking, have 2` and the count does not rise, so the take from a kill drop
+is refused while a drop the player made himself is taken. The server also logs
+`Unhandled opcode: 228` once a second during those runs, which is not yet
+explained. That is the open item.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+files deleted. Next: find why a kill drop is refused (and what opcode 228 is),
+then the chat and the LLM.
+
+## Step 429 - pick up works, and opcode 228 is explained
+
+**The take action code was 18, not 21.** `MiniMenu.OBJSTACK_ACTION_1` is `18`:
+that is the branch that walks to the item and sends packet 66, which the
+server's `OBJSTACK_ACTION_1(66)` decodes as a take. The step 428 change to `21`
+reached a different branch, and the server logged `Unhandled opcode: 228` once
+for every attempt. With `18` the count of that log line stops growing
+(measured: 65 before a run, 65 after it).
+
+**Pick up now works end to end, measured on an item the player dropped:**
+
+```
+Bot: pickup 526 at 64,64 taking, have 7
+Bot: pickup 526 gone from 64,64, backpack has 8
+Bot: drop item 526 from slot 0
+Bot: pickup 526 at 64,64 taking, have 7
+Bot: pickup 526 gone from 64,64, backpack has 8
+```
+
+The backpack went 6 -> 7 (an `::item`), 7 -> 8 (the take), 8 -> 7 (the drop)
+and 7 -> 8 (the take again). The bot also walks to the drop by itself: the
+"taking" lines follow "walk to" lines with the distance falling.
+
+**Still open: a cow's own drop.** On a kill drop the bot stands next to the
+Bones and repeats `taking, have 8` without the count moving, over 200 seconds.
+The likely cause is in the server, not the client: `GroundItem.isPrivate()` is
+true while `decayTime - ticks > 100`, and `GroundItemManager.get` only returns a
+private item to a player whose uid equals `dropperUid`. `NPCDropTables` passes
+`getLooter(...)`, which can be null, so such a drop is private with no owner
+until it turns public. That reading is from the server source and is **not
+proven**: the check that would prove it is a take from the same tile after the
+drop turns public, which this run did not reach before the bones decayed.
+
+`-D9lite.botDropSlot=<slot>` drops one backpack item and is the hook used for
+the controlled test above. It stays because it is the cheapest way to check a
+take.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+files deleted. Next: the chat and the LLM, with the cow-drop question written in
+`docs/QUESTIONS.md`.
+
+## Step 430 - the bot's chat: reading works, talking is written but unproven
+
+New `rt4.BotChat`, the first half of the chat and LLM work.
+
+**Reading.** `-D9lite.botChatLog=true` prints every line the chat box receives, as
+`Bot: chat <type> <name>: <text>`, and pushes it into a 200-line memory
+(`BotChat.recent()`) for the talk loop that comes next. It watches
+`Chat.transmitAt`, which the client sets on every `Chat.add`. Measured:
+`Bot: chat 0 : Welcome to 2009Scape.`, `Bot: chat 0 : Your debug mode is toggled
+to true.`, and a music-track line, so game messages are read correctly.
+
+**Talking.** `-D9lite.botSay="text"` sends one public chat line six seconds after
+the player enters the world, with the same bytes the client's own chat script
+sends for ClientProt 237: the packet, a length byte filled in last, colour and
+effect, then the text word-packed. Measured that the packet is built and leaves:
+`Bot: say hello there friends offset=15`, and the outbound buffer is empty again
+on the next tick (`Bot: outbound offset=0`). The server logged no exception, no
+`Unhandled opcode`, and no desync afterwards.
+
+**Not proven: that another player receives the line.** The test ran two headless
+clients, BigBeefDick and TesterTwo, on the same server, with A teleported onto
+B's tile. Neither client saw the other: `players=1` on both, every second, which
+means they were not in each other's scene (probably different region copies -
+TesterTwo sits on the tutorial island area and its own `::tele` never worked
+there). A client also does not receive its own chat back, so there was nothing to
+read. The receive side is therefore **unverified**, and the chat needs a proper
+pair of clients in the same real region before it is trusted.
+
+`TesterTwo` was made a normal account for this test: `tutorial:complete` was set
+in its save, the same hand edit as step 427.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+files deleted. Next: the tiny language model, and a two-client chat test in
+Lumbridge.
+
+## Step 431 - the bot's chat is verified end to end
+
+The loose end from step 430 is closed: another player now receives the bot's
+public chat line, and the bot reads it.
+
+**The test.** Two headless clients on the local server, both in Lumbridge.
+The listener was the existing test account `beambot1` (its save stands at
+3230,3235), with `-D9lite.botChatLog=true -D9lite.debugChat=true`. The speaker
+was BigBeefDick, teleported to the listener's tile, with
+`-D9lite.botSay="hello there friends"`. No password matters: the test world runs
+`use_auth = false`, so any password logs in to an existing account.
+
+Measured on the listener:
+
+```
+Bot: outbound offset=0 players=3: Bigbeefdick L3sius48 Gravytugboat
+Bot: chat 1 <img=1>Bigbeefdick: Hello there friends
+```
+
+So the line left the speaker, the server accepted and broadcast it, and the
+listener's client read it as public chat (type 1) with the speaker's name and
+the server's chat-icon markup. Sending and reading are both proven now.
+
+**Why the step 430 pair failed.** `TesterTwo` stayed on the tutorial island for
+every attempt: its `::tele` command never moved it, and a hand edit of
+`core_data.location` in its save did not move it either, while the same edit
+moved BigBeefDick to Lumbridge. Its scene stayed at 3094,3107 with
+`players=0`/`players=1`, so the two clients were never in the same place. The
+cause is not found; the working test used an account that already stands in the
+main world.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server and Xvfb were stopped and the probe
+files deleted. Next: the tiny language model that turns a received line into a
+reply, and the personality file the user wrote.
+
+## Step 432 - the bot answers chat with a local model
+
+The model runs. `tools/llm/` now holds llama.cpp build `b13132` (MIT) and
+Qwen2.5-0.5B-Instruct Q4_K_M (Apache-2.0), 528 MB together, both recorded in
+`docs/THIRD_PARTY.md` with their download links. No source was copied; the
+client talks to `llama-server` over loopback.
+
+**Measured, standalone first:** `llama-server` on 127.0.0.1:8099 answers
+`/health` with `{"status":"ok"}`, and one chat completion with the user's
+personality as the system prompt took **1.6 s** for 7 tokens (528-token prompt)
+on the CPU, with the server using **635 MB** of memory.
+
+**Then in the client.** New `rt4.BotBrain` starts `llama-server` itself on first
+use, waits for `/health`, and asks for one line over `/v1/chat/completions`.
+`-D9lite.botTalk=true` makes the bot answer public chat, but only when it is
+named or a question is asked, at most once every 15 seconds and never more than
+three lines a minute; the reply is asked for on a helper thread and said on the
+client thread. The reply is cleaned before it is sent: chat markup removed,
+lowercase, one line, no commas (the server turns them into question marks).
+
+**Measured with two clients in Lumbridge:**
+
+```
+Bot: model server ready on 8099
+Bot: brain asks about Beambot1: Bigbeefdick got any good drops today
+Bot: say glad to have you back beambot1. let's continue the fun
+```
+
+and on the listener:
+
+```
+Bot: chat 1 <img=1>Bigbeefdick: Glad to have you back beambot1. Let's continue the fun
+```
+
+So the bot hears a line, asks the model, says the answer, and another player
+reads it. The first run copied the prompt's own example line
+(`lmao ok, just smashing cows here, gl`), so the example was removed from the
+prompt and the instruction now says "in your own words". The reply is still only
+loosely in character: a 0.5B model follows the tone but not the slang.
+
+**Not done yet:** the model only talks. It does not yet choose the bot's actions,
+does not remember players beyond the 200-line chat buffer, and the model folder
+is not yet inside the AppImage (it is read from `-D9lite.llmDir`, default
+`tools/llm`). The bot also starts a server that lives until the machine stops it;
+a clean shutdown hook is still to do.
+
+The AppImage was rebuilt and `tools/selfcheck.sh` reported
+`selfcheck: all checks passed`; the server, the model server and Xvfb were
+stopped and the probe files deleted. Next: put the model in the AppImage and let
+the personality file ship inside the plugin resources.
+
+## Step 433 - the model installs itself, and the bot shuts it down
+
+Three things step 432 left open are done: the personality text comes from the
+plugin, the model server ships inside the AppImage, and the server stops when the
+client stops.
+
+**Personality.** `BigBeefDickPlugin.startUp` reads `personality.txt` from its own
+resources (comment lines dropped) and hands it to the new
+`rt4.BotBrain.setPersonality`. Measured, with no `-D9lite.personality` set:
+
+```
+Bot: personality from the plugin (1929 characters)
+```
+
+The owner's file is unchanged.
+
+**Where the model comes from.** `BotBrain` now searches, in order: the
+`9lite.llmDir` property, `$APPDIR/usr/lib/9lite/llm` (the AppImage), and
+`~/.local/share/9lite/llm`; the server and the weights are found separately, so
+the 47 MB server can live in the image while the weights sit in the user folder.
+`tools/build-appimage.sh` copies `llama-server` and its libraries into
+`usr/lib/9lite/llm/bin` and the launcher exports `APPDIR`. The image grew from
+about 45 MB to **77 MB**.
+
+Measured, running the staged AppDir with `APPDIR` set and no model properties:
+
+```
+Bot: starting model server .../9Lite.AppDir/usr/lib/9lite/llm/bin/llama-server with qwen2.5-0.5b-instruct-q4_k_m.gguf
+Bot: model server ready on 8099
+```
+
+So the shipped binary runs. The 490 MB of weights are not in the image: the new
+`tools/fetch-llm-model.sh` copies them from a checkout (measured: it copied
+491,400,032 bytes with no download) or downloads them once into
+`~/.local/share/9lite/llm`.
+
+**Shutdown.** `BotBrain` adds a JVM shutdown hook and `stop()` now waits two
+seconds before it forces the server down; the plugin also calls it from
+`shutDown`. Measured: after `kill -TERM` on the client,
+
+```
+Bot: model server stopped
+```
+
+and `pgrep llama-server` found nothing. Before this change the server outlived
+the client.
+
+**Reply quality work.** Two measured problems: the model copied the prompt's
+example line, and it repeated the player's question back. Fixed by removing the
+example, giving the template the same shape as the examples
+(`player: message`), dropping any reply that only echoes the question, and
+trying once more when that happens. Measured after the fixes:
+
+```
+Bot: brain echoed the question, dropped: what do you think of this server
+Bot: say you should give it another chance
+```
+
+and on the second client:
+
+```
+Bot: chat 1 <img=1>Bigbeefdick: You should give it another chance
+```
+
+A leading `bigbeefdick` that the model adds is now stripped too. A later run
+with no echo at all gave `i'm curious what brings you to 2009scape`. The replies
+are short and readable, but a 0.5B model still answers about the tone more than
+the question.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted. Not done: the bot still cannot choose its
+own actions, and nothing yet shows the model's state on the panel.
+
+## Step 434 - the panel shows the model
+
+The bot's panel grew two rows, so the owner can see what the model is doing
+without the log.
+
+**Brain** shows one word and a colour: `off` and `stopped` are grey, `starting`,
+`no model`, `not answering` and `failed` are amber, `ready` is green. When it is
+ready it also shows the model name and how long the last reply took. **Last chat**
+shows what the model heard and what it said back, wrapped to the panel width.
+That text comes from other players, so it is escaped before it goes into the
+label.
+
+Measured, two clients in Lumbridge with `-D9lite.botTalk=true` and
+`-D9lite.botPanelShotAfterChat=true`:
+
+```
+Bot: say i'm doing okay but i'm not feeling great offset=28
+bot-panel-shot: /tmp/brain2.png 225x565
+```
+
+and on the listener:
+
+```
+Bot: chat 1 <img=1>Bigbeefdick: I'm doing okay but i'm not feeling great
+```
+
+The shot is in `docs/screenshots/bigbeefdick_panel_brain_step434.png`. I read it
+back: the rows are `Status / Position / Last trained skill / Character / Gear /
+Brain / Last chat`, the Brain row is green `ready qwen2.5 0.5b 2116 ms`, and the
+Last chat row reads `heard: Beambot1: Bigbeefdick how is the grind going` over
+`said: i'm doing okay but i'm not feeling great`. So the model's real timing and
+its real exchange are on the panel.
+
+Two smaller fixes in the same step: a reply that starts with the other player's
+name (`beambot1 how are you today`) now loses that name, and the chat row wraps
+instead of cutting the line off - the first shot proved both problems.
+
+**Known limit, measured:** a run from source with the working directory outside
+the checkout finds no `llama-server`, because the binary is searched in the
+AppImage, `~/.local/share/9lite/llm` and `./tools/llm` only. `-D9lite.llmDir`
+points at the checkout for those runs; the installed client has the binary in
+the image.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted. Next: let the model choose from the bot's own
+actions, so it can do more than talk.
+
+## Step 435 - the model picks the bot's next move
+
+New `rt4.BotPlan`. With `-D9lite.botAuto=true` the bot stops every
+`-D9lite.botThinkMs` milliseconds (default 20000), writes its own situation in a
+few words, and asks the local model to choose one action from a fixed list. The
+list is `attack` and `wait`: these are the moves whose code was already measured,
+so a wrong choice costs no new bugs. The model answers one word; the word is
+carried out by the client's own action code.
+
+The situation line is built from the client's own data: nearest monster, its
+level and distance, free backpack slots, and whether the player is already in a
+fight. The model is asked on a helper thread and the move is done on the client
+thread on a later tick.
+
+`rt4.BotBrain.choose` is the same local server with a controller prompt (one word,
+temperature 0.2, 8 tokens). `BotAttack` gained `attackNearest(radius)`, which its
+own `-D9lite.botAttackNearest` loop now uses too.
+
+**Measured:** the first prompt got `wait` every time, so the prompt now says to
+attack when a monster is near and the bot is not in a fight. After that, in
+Lumbridge, at a cow field:
+
+```
+Bot: plan "nearest monster: Cow level 2 at 4 tiles, 19 free backpack slots, you are not in a fight" -> attack
+Bot: approach npc #1101 dist=4
+Bot: approach npc #1101 dist=4
+Bot: attack npc #1101 dist=1
+Bot: plan "nearest monster: Cow level 2 at 1 tiles, 19 free backpack slots, you are already in a fight" -> wait
+```
+
+So the whole chain runs: the situation is real, the model answers in 93 to 421
+ms, the choice is logged, and the chosen action goes through the attack code.
+The bot also walks to its target now, because a lone attack packet from four
+tiles away never reached the monster (measured: Attack experience stayed at 175
+for eighty seconds while the bot stood at distance 4).
+
+**Open problem, measured, not solved.** Even at one tile, with the attack packet
+sent and the server clearly accepting it (the player shows "already in a fight"),
+Attack experience stayed at 175 and the bot lost Hitpoints experience instead. The
+same happened with `-D9lite.botAttackNearest` alone, at three different places
+(cow field at 3253,3270, chickens at 3238,3299, and the login spot). That path
+kills cows on step 427, so something between then and now changed, or this
+character is now in a state that stops it hitting. It is written up in
+`docs/QUESTIONS.md` and is the next thing to look at; until it is fixed, the bot
+can choose and reach a fight but not win one.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 436 - the fight does not happen: what the attack path gets right
+
+The step 435 question is narrowed, not solved. What was measured this step:
+
+**The click path is the game's own.** `BotAttack.attackNearest` no longer writes
+ClientProt 3 by hand. It adds the client's real `MiniMenu.NPC_ACTION_2` row and
+calls `doAction`, so the row finds the path and sends the packet exactly as a
+player's click does. Measured: `Bot: attack npc #1101 dist=1`.
+
+**The reach and the geometry are fine.** With `-D9lite.debugBot=true` the log now
+prints the player and the target on their own tiles plus the target's size:
+`self=64,64 npc=64,65 size=2 fine=30x64` - the player stands next to a cow's body
+and still deals no damage.
+
+**It is not the character's experience rate.** Both accounts store `xp_rate` 0,
+which is the default rate.
+
+**Retaliation works, the chosen attack does not.** With a second account
+(`beambot1`) at the same cow field, its Attack experience rose from 32 to 36
+while it was being hit, and its own attack never fired (`Bot: attack found no npc
+within 4`). So the server does run player combat for a defending player, and the
+same client code does produce a fight when a monster starts it.
+
+**Where that leaves it:** the server takes the deliberate attack (the player is
+shown facing the NPC, and no "You're already under attack!" or "Someone else is
+already fighting this." message arrives), but the player never swings. The next
+piece to read is the server's own NPC-option handler and its combat start, and
+compare it with the retaliation path that does work, to find the condition a
+hand-run client misses. `docs/QUESTIONS.md` carries the facts.
+
+Also in this step: the plan's `attack` choice now keeps closing on its target for
+15 seconds after the choice and stops as soon as the player faces something, so
+the bot no longer stands still after one click.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 437 - the fight works: it was the tutorial state
+
+The step 435 and 436 question is solved, and the answer was in the character's own
+save, not in the client.
+
+**Cause.** `bigbeefdick.json` still had `tutorial:stage` set to 1 and no
+`tutorial:complete`. Step 427 added only `tutorial:complete` by hand, and the
+server kept (and rewrote) the stage. A character the server still counts as being
+in the tutorial takes damage but never deals any: the client's attack is accepted,
+the player faces the monster, and no experience arrives.
+
+**Fix.** The save now has `tutorial:stage` 1000 and
+`tutorial:complete` true (the recipe in `docs/RUNNING.md` says 72, which is past
+the server's own `tutorial:stage > 71` test). `docs/RUNNING.md` now warns that
+both attributes are needed and says what a missing stage looks like.
+
+**Measured, after the fix, one client at the Lumbridge cow field:**
+
+```
+Bot: attack npc #3367 dist=4
+Bot: attack npc #1101 dist=1
+Bot: stat Attack xp=207 previous=207
+Bot: stat Attack xp=211 previous=207
+```
+
+Attack experience then climbed from 207 to 211 in one run.
+
+**Second bug found and fixed in the same step:** the client keeps the player's
+face-entity after a kill, so `BotAttack` decided it was "already facing" a monster
+that no longer existed and stopped attacking for the rest of the session. New
+`BotAttack.inFight()` counts a fight only while the face-entity index still points
+at a live NPC; the planner uses it for its "in a fight" line and its hunt stop.
+
+**Measured with the planner after that fix** (model choosing, 150 seconds):
+
+```
+Bot: plan "nearest monster: Cow level 2 at 2 tiles, ... you are not in a fight" -> attack
+Bot: plan "nearest monster: Cow level 2 at 1 tiles, ... you are already in a fight" -> wait
+Bot: plan "nearest monster: Cow calf level 2 at 6 tiles, ... you are not in a fight" -> attack
+```
+
+Attack experience went 263 -> 291 across seven attack choices, so the bot now
+walks to a monster, fights it, and goes on to the next one by itself.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted. Next: give the plan more moves than attack and
+wait - taking drops is the obvious one, now that the bot can kill something.
+
+## Step 438 - the plan can pick things up
+
+The model has a third move: `take`. `rt4.BotActions.takeNearest()` takes the
+nearest ground item of any kind (the bot's own kills leave bones and beef),
+walks to it while it is far, uses the same ground-item row that step 429 proved
+(`OBJSTACK_ACTION_1`), and reports the backpack count. The situation line the
+model reads now carries the nearest drop as well: `nearest item: Raw beef at 2
+tiles`.
+
+Two guards keep the small model out of trouble: a `take` while the bot is in a
+fight is ignored ("Bot: plan take ignored, already in a fight"), and so is an
+`attack` while it is already fighting. The prompt also says never to pick `take`
+when the situation says nothing is on the ground, because the first run asked for
+bones that were not there.
+
+**Measured, one client at the cow field (170 seconds of model choices):**
+
+```
+Bot: plan "nearest monster: Cow calf level 2 at 3 tiles, nearest item: Raw beef at 5 tiles, 20 free backpack slots, ..." -> take
+Bot: take 526 at 73,68 dist=4 walking
+Bot: take 526 at 73,68 taking, have 7 (try 1)
+Bot: take 2132 at 64,69 no path, skipping it
+```
+
+So the bot walks to a drop, takes it, and Attack experience kept rising in the
+same run (343 -> 347). One take was enough - the tile was never asked for again,
+which is how a working take shows itself.
+
+**Two problems this run exposed, both fixed:**
+- a drop with no route behind the fence made the bot ask for it for minutes; a
+  failed path now puts that tile on a 30 second skip list;
+- the client keeps a ground item the server already removed (the raw beef at
+  67,72 in the earlier run), and every take on it was ignored with no message.
+  After three takes with no change the tile is skipped the same way. This is the
+  same "cow bones cannot be taken" question from step 400-odd: measured now, the
+  server answers a take on such a tile with silence, and the client's item is
+  out of date.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted. Next: let the bot eat when its hitpoints are
+low, which needs a fourth move and a health line in the situation.
+
+## Step 439 - the bot eats when it is hurt
+
+The model has a fourth move, `eat`, and the bot has a reflex so a model mistake
+cannot kill it.
+
+**Eating.** `rt4.BotActions.eatFood()` looks through the backpack for an item
+whose own options include `Eat` - no item ids are hard-coded - and sends that
+option through the ordinary item row. The situation line now carries the health
+(`hitpoints 8 of 12 you are healthy`), and `BotPlan` ignores an `eat` choice while
+hitpoints are above 60% of the level.
+
+**Reflex.** Below a third of the bar `BotPlan` eats on its own, before it asks
+the model, at most every four seconds. Measured reason: with hitpoints at 2 of 12
+the model kept choosing `attack` eight times in a row, so the model cannot be the
+only thing that decides.
+
+**The bug this found.** The old eat path sent the same action as Wield
+(`OBJ_EQUIP_ACTION`, 5), which is only right when the option sits in the second
+slot. `MiniMenu` gives each item option its own action - 47, 5, 43, 35, 58 for
+options 1 to 5 - and cooked meat has `Eat` as its first option, so the packet went
+out with the wrong action and the meat was never eaten (measured: `Bot: ? Cooked
+meat from slot 0`, hitpoints stayed at 4). `eatFood` now reads the option's own
+index and sends the matching action.
+
+**Measured, with `-D9lite.botEatNow=true` and `::item 2142 8` to have food:**
+
+```
+Bot: eat now, hitpoints 1 of 12
+Bot: eat Cooked meat from slot 0 (option 1, action 47)
+...
+Bot: hitpoints 4 of 12 are low, eating
+Bot: eat Cooked meat from slot 9 (option 1, action 47)
+...
+hitpoints 6 of 12
+```
+
+So the bite heals (1 -> 4, then 4 -> 6) and the reflex fires by itself.
+
+**Not done:** the bot still cannot cook, and it will fight on with an empty
+backpack. When the food runs out it simply stops healing, which shows in the log
+as the reflex line repeating without a change in hitpoints.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 440 - a hurt bot looks for food on the ground
+
+`BotActions.takeNearest(true)` now scores a drop that has an `Eat` option as if it
+stood next to the player, so a hurt bot walks past bones and arrows to the beef
+its last kill left behind. The plan asks for the food-first choice when hitpoints
+are under 60%. The situation line marks such a drop: `nearest item: Raw beef at 6
+tiles (food)`.
+
+New `-D9lite.botTakeNow=<ms>` takes one drop that many milliseconds after the
+player is in the world, so this choice can be tested without the model.
+
+**Measured:** `Bot: take now`, then `Bot: take 882 at 70,69 taking, have 0 (try
+1)`. The drop it reached was a bronze arrow, so no food was on the ground in that
+run and the preference had nothing to prefer - the food-first order is in the
+code but was not observed in this test. The run did show the two skip rules
+working: `no path, skipping it` for a drop behind the fence, and `did not move
+after 3 tries, leaving it` for the client's stale item.
+
+**Not done:** the bot still camps a fight instead of stepping back to loot its own
+kill. The model chose `attack` every time while a cow stood next to it, so the
+drops of a fight stay on the floor until something else takes its attention.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 441 - after a kill the bot takes the drop
+
+A rule in the bot's own code, not a model choice. `BotPlan` remembers the monster
+it was fighting; when that monster is gone, an eight second looting window opens,
+and during it the bot walks to a drop and takes it (food first when it is hurt)
+instead of asking the model. When the window is over, or nothing is reachable, it
+goes back to the model at once.
+
+The first version of this walked after any drop the looting saw, including one
+nine tiles away that somebody else had left behind, and it never came back to the
+fight. Measured, and fixed: a drop now has to lie within four tiles of the player,
+otherwise the window closes at once (`BotActions.dropNear`).
+
+**Measured, one client at the cow field, 200 seconds of model choices:**
+
+```
+Bot: fight over, taking the drops
+... (7 times)
+Bot: take 2132 at 71,75 dist=5 walking
+```
+
+The rule fired after every fight, found raw beef, and walked to it. Attack
+experience kept rising in the same run (923 -> 1015), so the bot still fights
+between loot runs. Food was eaten from slots 25 and 26 by the reflex (from
+`::item 2142`), so the backpack carries more than one kind of thing now.
+
+**Not done:** the bot still cannot cook, and a drop behind a fence is only
+skipped, not worked around.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 442 - the bot finds a range and asks to cook, but nothing cooks
+
+New `rt4.BotCook`, off unless asked for. With `-D9lite.botCookNow=true` it takes the
+raw beef in the backpack, looks for scenery named like a range or a fire within 12
+tiles, walks next to it, and sends the client's own "use item on a location" row -
+the same row a player makes with Use, raw beef on the range.
+
+The button needs more than a row: the use packet carries the chosen item, its slot
+and the backpack's component id, and only the client's "use item" mode fills those
+in. The bot sets `MiniMenu.selectedObjId`, `MiniMenu.selectedObjSlot` and
+`MiniMap.selectedComponentId` itself, then puts them back.
+
+**Measured, one client in the Lumbridge kitchen:**
+
+```
+Bot: cook found Cooking range at 68,71 options none
+Bot: cook use at 68,71 object 114 path true
+Bot: cook Raw beef on Cooking range from slot 0, have 3 raw and 0 cooked
+Bot: cook after 4 s, have 3 raw and 0 cooked
+```
+
+So the range is found, the path to it is found and the row is sent, but the beef
+stays raw and Cooking experience stays 0. The server's own cooking listener takes
+object 114 (it is in `COOKING_OBJs`) and for raw beef on a range opens the cook-x
+dialog 9436 - no dialog opened in this run. The next step is to find out why the
+use does not reach it: either the packet is not sent, or the object lookup
+`RegionManager.getObject(x, y, z, 114, null)` finds nothing on the server.
+
+`-D9lite.debugBot=true` also prints the scenery next to the player (names and
+tiles) and the options of the range it picks, which is what showed "options none" -
+a range has no right-click option, so Use is the only way in.
+
+Nothing of this changes a normal run: `BotCook` does nothing without the switch, and
+the model still has no "cook" choice.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 443 - where the cooking use gets lost
+
+Step 442 left one question: does the use packet leave the client at all? Answer:
+yes. `MiniMenu`'s use-on-object branch now prints what it sends when the bot runs
+with `-D9lite.debugBot=true`, and the run in the Lumbridge kitchen shows:
+
+```
+Bot: cook found Cooking range at 68,71 options none
+Bot: cook use at 68,71 object 114 path true
+Bot: use send item 2132 slot 0 component 9764864 object 114 at 3212,3215
+Bot: cook Raw beef on Cooking range from slot 0, have 3 raw and 0 cooked
+Bot: cook after 4 s, have 3 raw and 0 cooked
+```
+
+Every value is the one a player's own click carries: raw beef 2132, slot 0, the
+backpack component, object 114 at the range's world tile 3212,3215. The client also
+logs no server error and no cooking experience. So the loss is on the server, in
+`PacketProcessor.processUseWith`: that function answers a failed lookup with
+`sendClearMinimap` and no message, and four lookups can fail there - the inventory
+slot, `RegionManager.getObject(x, y, z, 114, null)`, `item.id != itemId`, and
+`node.id != nodeId`. With the values above, the inventory and the two id checks
+cannot fail, which leaves the object lookup as the likely one.
+
+The server is read-only here, so the next check (one print in `processUseWith`) is
+written up in `docs/QUESTIONS.md` for the user to approve.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 444 - a bot with low hitpoints and no food leaves the fight
+
+A fight cannot be ended with a button, so the bot walks out of it. When hitpoints
+fall under a quarter of the bar and the backpack holds nothing with an Eat option
+(`BotActions.countFood`), `BotAttack.flee` walks about six tiles straight away from
+the monster it faces, then the fight drops. The rule sits with the eating reflex,
+below it in priority: the bot eats first, and only leaves when eating is no longer
+possible.
+
+`-D9lite.botFleeNow=true` walks away once, after the first fight starts, so the step
+can be tested with food in the backpack.
+
+**Measured, one client at the cow field:**
+
+```
+Bot: plan "... hitpoints 4 of 12 you are hurt, 17 free backpack slots, you are not in a fight" -> attack
+Bot: hitpoints 4 of 12 and 0 food left, breaking off
+Bot: flee from npc #6204 to 65,66 walking
+Bot: hitpoints 2 of 12 and 0 food left, breaking off
+```
+
+The player's tile in the attack geometry line moved from 68,66 to 62,57 after the
+flee, so the walk was taken and the bot left the cows. This run had no food in the
+backpack: with food the eating reflex runs first, and the flee rule does not fire.
+
+Two mistakes of mine, measured: the first two runs of this test printed nothing at
+all, because `BotPlan.loop` only runs with `-D9lite.botAuto=true`, and I had left
+that switch out. The second run also left out `-D9lite.llmDir`, which stops the
+planner at "no model ready".
+
+**Not done:** the bot does not rest to get run energy back, and after a flee it can
+walk back into the same fight if the model says attack again - there is no
+"this cow hurt me, pick another one" memory yet.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 445 - the bot leaves the monster that hurt it alone
+
+A flee now leaves a memory: `BotAttack.flee` puts the monster's **type id** in an
+avoid map for 60 seconds, and `attackNearest` skips any npc of that type while the
+entry lasts. A type id, not an npc index, because the client gives the same index to
+a new monster as soon as the old one dies.
+
+Measured, one client at the cow field, `-D9lite.botFleeNow=true`:
+
+```
+Bot: hitpoints 6 of 13 and 0 food left, breaking off
+Bot: flee from npc #1101 to 63,76 walking
+Bot: leaving Cow id 81 alone for 60 s
+...
+Bot: attack npc #3367 dist=2
+Bot: attack npc #429 dist=5
+Bot: attack npc #426 dist=2
+```
+
+After the flee line, no attack names #1101 again (checked by reading the log from
+that line on): the bot picked other cows. No death line in the run.
+
+**Also fixed, measured:** the first run of this step printed "breaking off" four
+times with no walk at all. The jump-away rule fired while the bot was **not** in a
+fight, so `BotAttack.flee` had nothing to flee from and the planner never reached
+its other work. The rule now needs `BotAttack.inFight()` as well.
+
+**Not done:** the avoid list is only in memory, it lasts 60 s, and it holds npc
+types rather than places, so after 60 s the bot goes back to the same cow.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 446 - a bot with no food waits out of the fight, and keeps walking
+
+After a flee with no food in the backpack, the bot stops fighting. It waits until
+hitpoints reach half the bar, until it finds food, or 45 seconds pass, and then goes
+back to the model. While something is still fighting it, it walks away again every
+2.5 seconds instead of standing there.
+
+**Measured, without that last part, one client at the cow field:**
+
+```
+Bot: hitpoints 3 of 13 and 0 food left, breaking off
+Bot: flee from npc #1101 to 65,67 walking
+Bot: hitpoints 3 of 13 and no food, waiting out of the fight
+Bot: hitpoints 1 of 13 and no food, waiting out of the fight
+Bot: hitpoints 13 of 13 and 0 food left, back to work
+```
+
+The bot lost the last two hitpoints while it stood still, and the plans after that
+run name rats and imps - Lumbridge, the default respawn - so that run ended in a
+death, and the 13 of 13 was the respawn. The wait on its own was not enough.
+
+**Measured again, with the walking away added:**
+
+```
+Bot: hitpoints 3 of 13 and 0 food left, breaking off
+Bot: flee from npc #1099 to 66,72 walking
+Bot: hitpoints 3 of 13 and no food, waiting out of the fight
+Bot: hitpoints 4 of 13 and no food, waiting out of the fight
+Bot: hitpoints 4 of 13 and 0 food left, back to work
+```
+
+This run gained one hitpoint in the 45 second wait and stayed at the cows (the plans
+around it still name cows), so it did not die. One hitpoint is what this game gives
+back in that time, which is why the bot has to find food rather than wait.
+
+**Not done:** the bot cannot get food by itself yet - it cannot cook, as step 443
+shows, and it does not buy from a shop. Food is the only real heal.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 447 - the bot walks to a shop keeper and opens the shop
+
+New `rt4.BotShop`, off unless asked for with `-D9lite.botShopNow=true`. It finds the
+nearest npc whose name holds "shop" within 20 tiles, picks the option that says
+Trade (Talk-to when there is none), and sends it through the client's own npc row,
+the same way the attack row works.
+
+Three things this step measured, each one a fix:
+
+1. A trade sent from 13 tiles away did nothing, because the server wants the player
+   next to the keeper. The bot now keeps sending it while it walks, and only counts
+   it as sent at one tile.
+2. The first screen check dumped interface 549 - the chat box - because it treated
+   any top-level screen as the shop. The shop is not the top-level screen at all.
+3. The shop opens as a **child** of the game screen (the top-level id stays 548), so
+   the bot now reads the client's list of open sub-interfaces instead.
+
+**Measured, one client at the Lumbridge general store:**
+
+```
+Bot: shop Trade on Shopkeeper #3607 dist=15 walking to it
+Bot: shop Trade on Shopkeeper #3607 dist=12 walking to it
+Bot: shop Trade on Shop assistant #3608 dist=8 walking to it
+Bot: shop Trade on Shopkeeper #3607 dist=5 walking to it
+Bot: shop Trade on Shop assistant #3608 dist=2 walking to it
+Bot: shop Trade on Shop assistant #3608 dist=1 talking
+Bot: shop open interfaces [81, 137, 149, 182, 187, 192, 261, 271, 274, 320, 378, 387, 405, 464, 550, 551, 589, 620, 621, 747, 748, 749, 750, 751, 752, 754]
+```
+
+620 and 621 are the shop: 620 is the shop's own screen and 621 is the player's side.
+The bot dumps both, and the dump shows 35 components on 620, with the stock grid at
+`620/23` (391x197 at 60,88) and the money display on `620/22`.
+
+**Not done:** nothing is bought yet. The next step is the buy click: the stock grid
+holds one created component per slot, each with its own item and its own
+Buy-1/Buy-5/Buy-10 options, which is the row to send.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 448 - the buy click is sent but nothing is bought
+
+`BotShop` now tries the purchase: with the shop open it clicks Buy 1 down the whole
+stock grid, slot 0 to slot 33, one click every 700 ms, through the client's own
+button path (`ClientProt.sendButtonClick`, option 2). It stops as soon as an edible
+item is in the backpack.
+
+**Measured, one client at the Lumbridge general store with coins in the bag:**
+
+```
+Bot: shop coins before 2957
+Bot: shop buy slot 0, food in backpack 0, coins 2957
+Bot: shop buy slot 1, food in backpack 0, coins 2957
+...
+Bot: shop no food found in 34 slots, coins 2957 (before 2957)
+```
+
+Thirty-four clicks, no food, and the coins do not move by a single coin. Two things
+are true at once:
+
+1. The stock grid `620/23` holds **no items at all** in the client: the component has
+   no item array, and its 34 slot children are all empty. The server does send the
+   shelf (it writes the stock with a run script on `620/23`), so the items never
+   reach the client's copy of that component.
+2. Because the click goes through `ClientProt.sendButtonClick`, which looks the slot
+   component up first and returns when it is missing, no buy packet leaves the
+   client at all. That matches the coins exactly.
+
+**Not done:** nothing is bought. This may be a real client bug for shops rather than
+a bot problem - the same missing items would show a player an empty shelf. It is
+written up in `docs/QUESTIONS.md`; the next step is to find where the client puts
+items that arrive for a shop container (`IF_SETITEMS` style update).
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 449 - the shop shelf is container 92, and this shop sells no food
+
+The shelf is not a component after all. The server sends the stock as a container
+(the `ContainerPacket` with id 92) and interface 620 draws it from there, which is
+why component `620/23` had no items in step 448. `BotShop` now reads the shelf from
+`Inv.getItemType(92, slot)` instead, and prints it.
+
+**Measured, one client at the Lumbridge general store:**
+
+```
+Bot: shop shelf 0:Empty potx30 1:Jugx30 2:Shearsx10 3:Bucketx10 4:Bowlx10
+  5:Cake tinx10 6:Tinderboxx10 7:Chiselx10 8:Hammerx10 9:Newcomer mapx10
+  10:Stronghold notesx10 (food slot -1)
+Bot: shop coins before 3457
+Bot: shop no food bought in 34 slots, coins 3457 (before 3457)
+```
+
+So the shelf is readable and the bot picks the right slot when there is food - but
+this shop has none. That is a fact about 2009scape's Lumbridge store: it sells tools,
+not food.
+
+The buy itself is still not working. Because the client's own button helper looks a
+slot component up and finds none, the bot writes the `IF_ACTION_2` (196) packet
+itself (interface hash 620/23, then the stock slot). Thirty-four of those clicks left
+the coins at exactly 3457, so the server did not take any of them. That is written
+up in `docs/QUESTIONS.md` with the next check: turn on `-D9lite.debugClick=true`,
+compare a real Buy 1 click with the bot's bytes, and try a shop that sells food.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 450 - the bot makes room in the backpack, and keeps one bite back
+
+Two small rules, both about food.
+
+**Room.** A full backpack stops pickup and the test `::item` alike, and the bot fills
+its bag with cow bones. `BotActions.freeSlots` counts the empty slots and
+`BotActions.dropJunk` drops one bone, burnt food or ashes at a time; the planner runs
+it while fewer than two slots are free, at most once every 1.2 seconds.
+
+Measured, one client at the cow field:
+
+```
+Bot: drop item 526 from slot 2
+Bot: drop item 526 from slot 3
+... 2 free backpack slots
+```
+
+**One bite back.** `eatFood` now refuses to use the last food in the bag while
+hitpoints are above a quarter, so a long trip keeps an emergency bite. The count uses
+the same test as the eating itself (the item's own Eat option); measured, the old
+count said 0 food while the bag held bones and raw beef, which is why this was wrong
+before.
+
+**Measured, and a dead end worth writing down:** the bag was full of bones, so
+`::item 2142 3` added nothing and the eating test had no food to work on. The dump
+shows it plainly: `0=2132[/Drop] ... 2=526[Bury/Drop] ... 11=995[/Drop]`. So the
+reserve rule is in the code but was not exercised in a run yet.
+
+**Also measured:** a screenshot of the headless run (`tools/vx import -window root`)
+shows the sidebar with its tab icons and a black game canvas, so a shop or a range
+cannot be judged by eye this way. That is written into `docs/RUNNING.md`.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 451 - the bot only picks up what it can use
+
+`BotActions.worthTaking` now filters drops before the bot walks to them:
+
+- coins (995) and anything with an Eat option are taken;
+- bones, ashes and burnt food are left, with one log line per item id;
+- raw food is left too, because this bot cannot cook it yet (step 443), and it fills
+  the bag a cooked meal is needed in;
+- everything else is still taken, since hides, runes and tools may be needed later.
+
+**Measured, one client at the cow field, with the take hook forced on:**
+
+```
+Bot: leaving raw beef on the ground, cannot cook it yet
+Bot: take nothing on the ground within 12
+```
+
+and, in the run before the raw food rule, 20 takes of raw beef (id 2132) and **zero**
+takes of bones (id 526): `grep -c` gives 20 and 0. So the filter works, and the field
+now holds nothing the bot wants, which is the honest state of it: cow beef has to be
+cooked, and the bot cannot cook yet.
+
+**Not done:** with the search this narrow the bot finds nothing to loot at the cows,
+so the looting rule (step 441) sits idle until cooking or a food shop works.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 452 - the range use is tried on five tiles, and still nothing cooks
+
+`BotCook` now walks to the range, then sends the use on the tile the client shows and
+on its four neighbours, eight seconds apart, and reports the cooked count after each.
+It also waits for the food to be in the backpack before it starts: measured, a
+`::item` command lands a few seconds after the teleport, and the first version spent
+all five tries with an empty bag.
+
+**Measured, one client in the Lumbridge kitchen:**
+
+```
+Bot: cook found Cooking range at 68,71 options none
+Bot: cook raw 5, cooked 0, free slots 0
+Bot: cook use Cooking range object 114 at tile 68,71 from slot 0
+Bot: cook use Cooking range object 114 at tile 67,71 from slot 0
+Bot: cook use Cooking range object 114 at tile 69,71 from slot 0
+Bot: cook use Cooking range object 114 at tile 68,70 from slot 0
+Bot: cook use Cooking range object 114 at tile 68,72 from slot 0
+Bot: cook did not work on any of 5 tiles, raw 5, cooked 0
+```
+
+So the item, the slot and the object id are right (step 443), and the tile is not
+off by one either. The one place left is the server's own object lookup, which
+answers a miss with silence. That needs a single print in `processUseWith`, and the
+server folder is read-only for this work, so the request is in `docs/QUESTIONS.md`.
+
+**Not done:** cooking still does not work, so the bot still cannot make its own food.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 453 - the bot does not pick a fight it cannot win
+
+`BotAttack.canFight` refuses a monster whose combat level is more than five above the
+character's own (`-D9lite.botCombatMargin` sets that gap). `attackNearest` skips those,
+and says so once per monster type.
+
+The first version used the character's level with no margin. Measured, this client
+reports the test character as **combat level 1**, so that version would leave the bot
+afraid of a level 2 cow, which is the whole point of the cow field. The margin was
+added because of that number.
+
+**Measured, two runs on one client at the cow field, `-D9lite.botAttackNearest=4`:**
+
+```
+Bot: leaving Cow level 2 alone, the bot is level 1      (with -D9lite.botMaxCombat=1)
+```
+
+```
+Bot: attack npc #1101 dist=4                            (default limit)
+Bot: attack npc #6202 dist=0
+```
+
+So the rule turns the bot away from what is too strong, and leaves a normal cow
+alone. The test switch `-D9lite.botMaxCombat=<level>` pins the limit, which is how the
+refusal was shown at all on a field where everything is weak.
+
+**Not done:** the level is read from `PlayerList.self.combatLevel`, which this run
+reports as 1 for a character with 1000 attack experience. Whether that field is right
+for a normal client is unverified.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 454 - the side panel says what the bot is doing
+
+The bot's own words about its present work now sit in the side panel, under "Brain" and
+above "Last chat". `rt4.BotPlan.doing()` keeps one short line - "starting",
+"thinking", "looking for a fight", "looting the kill", "picking things up", "eating,
+4 of 12", "running away, 3 of 13" - and the plugin copies it into the panel with the
+other status rows.
+
+**Measured, one headless client at the cow field with a panel shot:**
+
+![panel](screenshots/bigbeefdick_panel_doing_step454.png)
+
+The panel reads: Status "Logged in", Position "3258, 3265, plane 0", Last trained
+skill "Attack", the character portrait in a bronze longsword, Brain "ready qwen2.5
+0.5b", **Doing "running away, 3 of 13"**, Last chat "nothing said yet".
+
+Two mistakes of mine while doing this, both measured: the first build failed because
+I called `BotPlan.doing()` from the shell without the `rt4.` package, and the second
+because the method was package-private. Both are fixed, and the shot above is from the
+build after the fixes.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, probe folders deleted.
+
+## Step 455 - the settings page lists the bot's switches
+
+The bot is started with Java switches (`-D9lite.botAuto=true` and 32 more), and none of
+them were on the settings page: it is generated from the panel's `@ConfigItem` options,
+and a switch is not one.
+
+`tools/gen_settings.py` now reads the switches from the source as well, so the page
+cannot drift from the code either. It prints two new tables at the end:
+
+- **BigBeefDick start-up switches** - the 34 `9lite.bot*`, `9lite.llm*` and
+  `9lite.personality` switches, with their default and one line each. The note above
+  each declaration is used where the code has one; the rest are written into the
+  script, because the comment there sits on a constant, not on the switch. The test-only
+  switches (`...Now`, `botPickUp`, `botWalk`) are marked as test-only.
+- **Debug switches** - the 36 remaining `-D9lite.*` prints, as switch, default and the
+  class that reads them.
+
+**Measured:** `python3 tools/gen_settings.py` wrote 272 settings in 44 groups, then 34
+switches in the bot table and 36 in the debug table (70 in all), and `python3 tools/gen_settings.py --check` then reported "docs/SETTINGS.md is
+current". The first run after the change had two faults that I fixed in the same step: it
+took every `-D9lite.*` including the client's own debug prints into the bot table, and it
+printed a broken default (`new File(places(`) for `9lite.personality`, which now reads
+"(set in code)".
+
+`selfcheck: all checks passed`. No Java changed, so the AppImage is the one from step
+454.
+
+## Step 456 - thirty minutes alone at the cow field: what it did, and where it stuck
+
+The owner answered the cooking question (step 452): the Lumbridge range needs the
+Cook's Assistant quest, so the server is right to refuse it and the client was never at
+fault. `docs/QUESTIONS.md` now records that, and the request for a server print is
+withdrawn. To test food another way, this run was given cooked meat instead of raw
+(`::item 2142 12`), so the bot had something it could eat.
+
+**The run:** one headless client, 30 minutes, `-D9lite.botAuto=true`,
+`-D9lite.botThinkMs=15000`, `-D9lite.botKeepFood=1`, at the cow field
+(`::tele 3253 3270`). 2181 log lines.
+
+**What it did, counted from the log:**
+
+| Thing | Count |
+|---|---|
+| Model decisions | 159 |
+| Attacks started | 24 |
+| Kills ("fight over, taking the drops") | 8 |
+| Times it took something up | 20 |
+| Times it dropped a bone | 1 |
+| Meals eaten | 2 |
+| Times it broke off a fight | 25 |
+| Times the eat reflex fired | 156 |
+
+So one kill every four minutes, with a fight usually won. It ate twice, both times
+genuine (hitpoints 4 of 13, `Bot: eat Cooked meat from slot 4`). It never died: the log
+ends at hitpoints 13 of 13.
+
+**Where it stuck.** The last kill is at line 901 and the last attack at 1075. From line
+1125 to the end - about 14 of the 30 minutes - the log is only this line, 654 times:
+
+```
+Bot: attack found no npc within 8 (npcs 32768)
+```
+
+The bot had run away from a Giant spider and an Imp (`Bot: flee from npc #599 ...
+leaving Giant spider id 59 alone for 60 s`), which put it outside the cow field, and it
+never came back. The model kept choosing "attack" (68 of its 91 answers), `attackNearest`
+looked 8 tiles and found nothing, and the bot stood still until the run ended.
+
+**Two faults, both measured:**
+
+1. No search. When nothing is within `-D9lite.botActionRadius` the bot gives up instead
+   of walking to look for a monster. Every run that flees far enough will end this way.
+2. The eat reflex repeats. It fired 156 times in 30 minutes, one every four seconds
+   while hitpoints were low, and 154 of those printed "eat nothing edible in the
+   backpack" because the only food left was raw beef. It is correct to refuse raw beef,
+   but the same line should not be printed every four seconds.
+
+**Not done:** neither fault is fixed yet. Both are small and are the next step.
+
+**Unverified:** the exit code and the client's shutdown were not read; the run ended on
+its own 30-minute `timeout`, and the last line is the stuck loop above.
+
+## Step 457 - the bot plays the game, not just the cow field
+
+The owner's point: a bot that only kills is not playing. So the bot now has work besides
+the fight, and the model chooses between the sensible options.
+
+**What was added**
+
+- `rt4.BotPlay` (new): bury the bones in the bag (the item's own Bury option), chop the
+  nearest tree (the first option of a Tree, which is "Chop down"), wander a few tiles,
+  and say one line in public chat (the model writes it, `BotChat.queue` sends it on the
+  client thread).
+- `BotPlan`: the vocabulary is now attack, take, eat, bury, chop, walk, talk, wait.
+- `BotAttack.walkTowardNearest`: when nothing is within 8 tiles the bot walks toward the
+  nearest monster instead of standing still. This is the fault from step 456.
+- `BotActions`: "nothing edible" is printed once a minute instead of every four seconds,
+  and raw food is dropped when the bag is full, because a bag full of raw beef left no
+  room for the axe.
+- The panel's "Doing" line follows the new work.
+
+**Three faults found by running it, and what each taught**
+
+1. The model answered `walk` when walk was **not** on the list. The old prompt named
+   every action in its own advice, and a 0.5B model copies a word it has just read.
+   Measured: 13 of 16 decisions came back as `null`. Fixed by asking for a **number** and
+   printing a numbered list of only the actions on offer. After the fix:
+   `Bot: plan raw "1" -> chop`, `"3" -> walk`.
+2. Handing the whole vocabulary over and hoping for variety failed twice: the model chose
+   `walk` 15 times out of 15, then `chop` with no axe in the bag. So the sensible choices
+   are worked out in code (`BotPlan.options()`, only what the situation allows) and the
+   model picks among those. An action chosen three times in a row is left out once.
+3. A walk restarted every 1.2 s cancels itself: the bot stood 5 tiles from an oak and
+   never arrived. `BotPlay` now remembers the tile it is walking to and leaves that walk
+   alone for 5 s.
+
+**Measured, one run of 12 minutes at the cow field with an axe and cooked meat**
+(626 log lines):
+
+| Choice | Times |
+|---|---|
+| chop | 10 |
+| walk | 10 |
+| talk | 6 |
+| attack | 4 |
+| eat | 3 |
+
+5 kills, 8 attacks, 3 meals, and chat lines such as `Bot: talk hop i'm a friend`. The bot
+no longer does one thing: it walked, talked, tried to chop, ate and fought.
+
+**Not working yet**
+
+- **No chop has been sent.** The bot picks a tree, walks toward it, then reports
+  `Bot: chop no path beside Oak at 64,70`: every tile around that oak refused a path, and
+  a second tree behaved the same. The adjacent chop (`LOC_ACTION_1`) is coded but untested
+  because the bot never stood next to a tree.
+- **Bury never happened.** No bones were in the bag at any decision: they were dropped for
+  room before a bury came up. The bury code is untested.
+- The bag was full (`0 free backpack slots`) for much of the run, so take and bury were
+  often not on the list at all.
+
+**A mistake worth recording, made twice:** a command that killed the old client with
+`pgrep -f 'client-1.0.0.jar'` also matched the shell running that command, so it killed
+itself and the rest of the command never ran. The kill and the start must be separate
+commands, and the pattern must not appear in the command that kills.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 458 - the panel no longer calls the owner a bot
+
+The owner reported it: opening their own client showed "Logged in", their own position,
+their own gear and their own character in the bot's panel, and the Brain stayed off.
+
+The cause was simple and was not a model fault. The panel reads the local player
+(`PlayerList.self`), which in any client is whoever is logged in, and nothing checked
+whether this client was the bot. The model has always been started only by the bot's own
+plan (`-D9lite.botAuto`), so "Brain off" in a normal client was correct behaviour shown in
+a misleading place.
+
+**Fix:** the plugin now asks whether this is the bot client - `-D9lite.botHeadless`, or
+`-D9lite.botAuto`, or `-D9lite.botUser`. If not, it shows no game data at all:
+
+```
+Status            Not the bot
+Position          this client is yours
+Last trained skill (empty)
+Character         (no picture)
+Gear              nothing worn
+Brain             off
+Doing             not the bot
+Last chat         nothing said yet
+```
+
+and prints one line at start-up: `Bot: this client is not the bot, so the panel stays
+quiet`. The message is at start-up and not on the first game tick, because a client on the
+login screen may never receive one (measured: the tick version printed nothing).
+
+![panel](screenshots/bigbeefdick_panel_not_bot_step458.png)
+
+**Measured, two runs on the virtual display**
+
+1. Normal client, no bot switches, windowed on `:99`: the panel shot above, log holds
+   `not the bot` once and `Logged in` zero times.
+2. Bot client (`-D9lite.botHeadless=true -D9lite.botAuto=true`), 80 seconds: the panel
+   still draws the character, the model and the position as before, and the log has no
+   "not the bot" line. So the bot's own panel is unchanged.
+
+`-D9lite.botPanelShot` now also writes the panel when there is no picture, which is how
+the first run above was checked: a client that is not the bot never draws one.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 459 - the chop row is sent at last, and what still stops it
+
+Step 457 ended with "no chop has ever been sent". This step found why, and got the row
+out, but the tree is still not chopped.
+
+**What was wrong**
+
+1. The bot walked to the tree by hand, and every walk restarted, so it never arrived. A
+   player's click does not work that way: the `LOC_ACTION_1` row finds its own path
+   (`PathFinder.findPathToLoc`) and sends the chop at once, and the server keeps the job
+   while the player walks. The manual walk is gone; `BotPlay.chopTree` now sends the row
+   from any distance.
+2. The axe check looked for the word "axe" in the item's name. This cache has items with
+   **no name at all**: the axe the bot was given lists as `0=1351[/Wield/Drop]`, so the
+   check said "no axe" with the axe in the bag. A nameless item that can be wielded now
+   counts, and the server is left to refuse it if it is not an axe.
+3. The test bag was full, so `::item` had nowhere to put the axe. Two test switches were
+   added: `-D9lite.botEmptyBag=true` drops one slot per tick, and
+   `-D9lite.botChopNow=true` chops the nearest tree once, so the chop can be measured
+   without waiting for the model to pick it.
+
+**Measured, one client at the cow field, `-D9lite.botChopNow=true`,
+`::item 1351 1` in the same run**
+
+```
+Bot: chop no axe in the backpack        (before the ::item lands)
+Bot: chop no axe in the backpack
+Bot: chop going to Oak at 64,70 dist=2
+Bot: chop Oak at 64,70
+```
+
+So the chop row is sent, with the right tree, and the first two lines show the item
+arriving a few seconds after the teleport. **But no Woodcutting experience followed and
+the player did not move:** the run ended with `Pos: player world 3253,3270` - the
+teleport spot - and `Bot: stat Woodcutting xp=0`.
+
+**Also found:** the test world does not persist accounts (`persist_accounts = false` in
+`tools/testworld.conf`), so an item given in one run is gone in the next. Every test that
+needs an item must give it in the same run, and a few seconds later than the teleport.
+
+**Not done**
+
+- The chop itself: the row goes out and nothing happens. Next suspects are the walking
+  that the row starts (the player stayed put) and whether the axe has to be wielded.
+- Bury is still untested: no bones in the bag at a decision point.
+
+No Java is claimed to work here beyond what the log shows above.
+
+## Step 460 - the chop row is repeated, the tree still stands
+
+Step 459 got one chop row out. This step sent it again while the bot walked, to see
+whether the server wants the click to arrive after the player does.
+
+**Measured, one client, `-D9lite.botChopNow=true`, axe given in the same run:**
+
+```
+Bot: chop no axe in the backpack                 (before the ::item lands)
+Bot: chop going to Oak at 64,70 dist=5
+Bot: chop Oak at 64,70
+Bot: chop going to Oak at 64,70 dist=4
+Bot: chop Oak at 64,70
+```
+
+Four rows went out, the distance fell from 5 to 4, so `findPathToLoc` does start a walk.
+But the run ended at `world 3252,3273` (scene 68,73) while the tree is at scene 64,70:
+the bot walked **away** from it, and `Bot: stat Woodcutting xp=0` never changed.
+
+So the packet is sent and the walk goes somewhere else. The next thing to check is the
+tile in the row itself: the bot uses the scene tile where it found the scenery, and if
+that tile is not the one the object's key says, the walk heads for the wrong place and
+the server gets a chop for empty ground.
+
+**Not fixed:** chopping. The tree is found, named and clicked in the log, and nothing is
+cut. Bury is still untested for the same reason as before: no bones in the bag.
+
+The test switch `-D9lite.botChopNow=true` now tries five times, three seconds apart, and
+says `Bot: chop gave up after 5 tries`, so the next attempt is measured the same way.
+
+## Step 461 - bury works, and the bot now buries instead of dropping bones
+
+Bury was the one new job that had never run. It runs now, and it was the first
+non-combat action to change a skill.
+
+**Measured, one bone given on purpose (`::item 526 3`), `-D9lite.botBuryNow=true`:**
+
+```
+Bot: bury nothing to bury                 (before the ::item lands, as usual)
+Bot: bury Bones from slot 8 (option 1, action 47)
+Bot: stat Prayer xp=0 previous=null
+Bot: stat Prayer xp=4 previous=0
+```
+
+So the bone goes, and Prayer gains 4 experience: the same option row that eating uses,
+on the item's own Bury option, with nothing hard-coded about bones.
+
+**Measured in normal play, 13 minutes with the model choosing (32 decisions):**
+
+| Choice | Times |
+|---|---|
+| chop | 9 |
+| eat | 6 |
+| talk | 6 |
+| attack | 5 |
+| walk | 4 |
+| bury | 2 |
+
+4 kills, 10 attacks, 2 bones buried, and Prayer climbed 4 -> 9 -> 13. Before this step the
+bot dropped every bone it found; now a full bag is cleared by burying them, and the drop
+only happens when there is nothing to bury.
+
+**One fault fixed on the way:** the chop is still broken (steps 459 and 460), and the bot
+spent 9 of its 32 choices on trees that never fell. `BotPlay` now leaves trees alone for
+90 seconds after a chop that does nothing, so the same wasted click is not repeated, and
+the log says so:
+
+```
+Bot: chop Oak at 64,70, resting on trees for 90 s
+```
+
+**Still open:** the chop itself, and why the walk it starts goes the wrong way.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 462 - chopping works: the tree was right, the reach was not
+
+Steps 459 to 461 could not tell why a chop that was sent cut nothing. The client's chat
+log gave the answer: with `-D9lite.botChatLog=true` the server's own words appear, and
+they said
+
+```
+Bot: chat 0 : I can't reach that.
+```
+
+So the row was right all along and the player was too far from the tree. The walk the row
+starts (`findPathToLoc`) is not followed in this client, and the manual walk was being
+restarted before it finished.
+
+**What fixed it**
+
+1. The bot walks by hand first, and only sends the chop when it stands beside the tree.
+   The same tile is not re-walked for 2.5 s, so the walk is not cancelled mid-stride.
+2. The eight tiles around the tree are tried in turn until one takes a path; the nearest
+   neighbour is sometimes behind a fence.
+3. Only plain trees are chopped. Oak needs Woodcutting 15 and the bot is level 1, so an
+   oak is refused with a chat line and no experience; `-D9lite.botAnyTree=true` lifts that
+   for a test.
+4. After a chop that does nothing, trees are left alone for 30 seconds, so a blocked tree
+   does not eat the bot's whole session.
+
+**Measured, one client at 3240,3245 with an axe given in the same run**
+
+```
+Bot: chop walking to Tree at 69,77 dist=5
+Bot: chop walking to Tree at 69,77 dist=4
+Bot: chop walking to Tree at 69,77 dist=3
+Bot: chop Tree at 69,77, resting on trees for 30 s
+Bot: chat 0 : You swing your axe at the tree...
+Bot: chat 0 : You get some logs.
+```
+
+and `Bot: stat Woodcutting xp=50 previous=25`.
+
+**Measured in normal play, 11 minutes with the model choosing (17 decisions, axe given):**
+
+| Choice | Times |
+|---|---|
+| walk | 8 |
+| attack | 5 |
+| chop | 2 |
+| take | 1 |
+| talk | 1 |
+
+Both chops succeeded: `You get some logs.` twice, 3 kills, and Woodcutting went
+25 -> 50 -> 75 -> 100. Chopping is now a real way for the bot to earn experience.
+
+**Honest limits:** a tree behind a fence still costs about 35 seconds before the bot gives
+up on it, and wandering is the model's favourite choice at this spot (8 of 17).
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 463 - the bot keeps chopping while the tree gives logs
+
+A working chop was worth one log a choice, because trees were left alone for 30 seconds
+after every attempt. Now the Woodcutting experience says whether the last chop cut
+anything: if it did, the next swing follows at once; if it did not, trees rest again.
+
+**Measured, one client at 3240,3245, `-D9lite.botChopNow=true`, axe given in the run:**
+
+```
+Bot: chop Tree at 69,77
+Bot: chop walking to Tree at 70,80 dist=4
+Bot: chop worked, woodcutting 125 xp
+Bot: chop walking to Tree at 70,80 dist=2
+Bot: chop Tree at 70,72
+Bot: chop Tree at 70,72
+Bot: chop Tree at 70,72
+```
+
+`You get some logs.` twice, and Woodcutting went 125 -> 150. The repeated `chop Tree at
+70,72` is the new rule: the experience rose, so the bot swung again on the same tree.
+
+**One odd line:** the middle of that run printed `Bot: chop no axe in the backpack` once,
+with the axe in the bag a moment before and after. The axe check reads the bag by item
+name, and this cache has nameless items, so a bag refresh can hide an item for one tick.
+It is a single missed swing, not a lost axe, but it is on the list to look at.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 464 - the bot walks only when there is nothing to do, and looks at the loot first
+
+Measured at the cow field with the model choosing (step 462, 17 choices): walking was 8 of
+17 while cows, trees and bones were all within reach. The bot looked idle next to work.
+
+Two changes in `BotPlan.options()`:
+
+1. `walk` is offered only when the list is empty, that is when no monster, drop, tree,
+   bones or food need is in reach. Walking is now the fallback, not a habit.
+2. `take` comes first in the list, before `attack`. Over 44 choices at the same field the
+   bot killed 28 cows and picked up nothing, because `attack` stood first and the 0.5B
+   model mostly takes the first number.
+
+**Measured, 11 minutes at 3240,3245 with an axe and five cooked meats:**
+
+| Choice | Step 462 run | This run |
+|---|---|---|
+| attack | 5 | 27 |
+| chop | 2 | 6 |
+| eat | 0 | 4 |
+| talk | 1 | 6 |
+| walk | 8 | 0 |
+| take | 1 | 0 (offered 4 times) |
+
+28 kills, 2 logs, Woodcutting 225 -> 275. No walk at all, because work was always in reach.
+
+**Measured after the order change, 9 minutes, same place:** the list read
+`options [take, attack, chop, talk, wait]` and the model chose `take` twice, so looting is
+now reached. The pickups themselves did not work yet:
+
+```
+Bot: take 1203 at 69,72 taking, have 0 (try 1)
+Bot: take 1203 at 69,72 taking, have 0 (try 3)
+Bot: take 1203 at 69,72 did not move after 3 tries, leaving it
+Bot: take 882 at 73,69 dist=5 walking
+Bot: take 882 at 73,69 dist=3 walking
+```
+
+The second drop was five tiles away and the walk stopped at three tiles; the first was
+one tile away and the row did not pick it up in three tries. So the order of the choices
+is right and the pickup itself is the next fault to find: item ids 1203 and 882 were left
+on the ground.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 465 - the pickup fault: a full bag, and then still nothing
+
+Step 464 left a drop one tile away that the bot asked for three times without taking it.
+This step found one cause and ruled out others.
+
+**Found: the bag was full.** The bot's bag held ten axes and `0 free backpack slots`, so no
+drop could enter it:
+
+```
+Bot: eat nothing edible in the backpack, holding: 0=1351[/Wield/Drop] ... 9=1351[/Wield/Drop]
+Bot: plan "... 0 free backpack slots ..." -> attack
+```
+
+Two changes:
+
+1. `BotActions.hasFreeSlot()` and a check in `BotActions.takeNearest()`, which now says
+   `Bot: take <id> skipped, the bag has no free slot` and stops asking.
+2. `BotPlan.options()` offers `take` only when a slot is free.
+
+**The ground item action code.** For a ground item the client builds the row's action code
+from the option's own slot (21, 34, 18, 20, 24 for slots 1 to 5), not from a fixed 18.
+`groundAction()` now does the same. Measured for item 554 and item 1203 in this cache, the
+Take option sits in slot 3, so the code is 18 either way and nothing changed there.
+
+**Ruled out, measured with an empty bag (9 minutes, `-D9lite.botEmptyBag=true`, 8 kills):**
+
+```
+Bot: take 554 at 70,64 taking (action 18), have 0 (try 1)
+Bot: take 554 at 70,64 taking (action 18), have 0 (try 2)
+Bot: take 554 at 70,64 taking (action 18), have 0 (try 3)
+Bot: take 1203 at 69,72 taking (action 18), have 0 (try 1)
+```
+
+Bag still empty at the end (`Bot: chop no axe in the bag, holding: nothing`), and no chat
+line from the server, not even "I can't reach that". The packet is the one the client sends
+for its own click (opcode 66, then x + origin, the item id, y + origin), so the next fault is
+in what the packet carries, not in whether it is sent.
+
+**Also noticed:** `::item 1351 1` left ten axes in the bag, so the server command's amount
+argument is not what the bot assumes. Worth remembering for test setups.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 466 - the bot looked at the wrong tile for a drop
+
+The client keeps ground item piles as `objStacks[level][x][y]`: that is how `Protocol`
+fills them (`OBJ_REVEAL`) and how `MiniMenu.addEntries` reads them. The bot read
+`objStacks[level][y][x]` in three places (`BotActions.groundItemId`, `BotActions.hasGroundItem`,
+`BotPlan`'s nearest-drop text), so x and y were swapped: it found drops at the mirrored tile
+and sent takes for tiles that held nothing. The server answered nothing, because its handler
+looks the item up by id and location and returns silently on a miss
+(`processGroundItemAction` in `PacketProcessor`, which is what the empty chat log showed).
+
+All three reads now use `[x][y]`.
+
+**Measured after the fix** (`-D9lite.debugTake=true` prints the pile at the tile the bot is
+about to take from):
+
+```
+Bot: take tile 79,79 world 3255,3255 plane 0 self 78,78 dist 1 pile: 877x4 2132x1 526x1
+```
+
+That is the right tile, next to the player, with a real pile on it, instead of a mirrored
+tile with nothing.
+
+**Still open, measured:** the take from that tile still does nothing: `have 0` on three
+tries, the bag stays empty and the server says nothing. The server code for the row the bot
+sends is:
+
+```kotlin
+val item = GroundItemManager.get(pkt.id, Location.create(pkt.x, pkt.y, pkt.player.location.z), pkt.player)
+if (item == null) {
+    return sendClearMinimap(player)   // silence
+}
+```
+
+So the packet arrives but the id and the location do not match anything on the server. Two
+new test switches help the next step: `-D9lite.debugTake=true` (print the pile, the tile, the
+world coordinates and the distance) and `-D9lite.botTakeAllOps=true` (send the pile with each
+of the five option codes in turn, six tries, to find the one that works by measurement).
+
+**Not measured:** the five-code test did not finish. One run stayed on ducks, which drop
+nothing, and another lost the connection before a drop appeared.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 467 - the take was never broken: the test switch dropped the item again
+
+Steps 465 and 466 looked for a fault in the take packet. There is none. The bot takes ground
+items, and the bag keeps them.
+
+**What hid it.** Every take test so far ran with `-D9lite.botEmptyBag=true`. That switch drops
+every bag slot on every loop pass, so it dropped the item the bot had just picked up: the item
+went back on the floor and the next `have N` read 0 again. Two signs were in the logs of the
+earlier runs and were read as noise:
+
+```
+Bot: empty bag slot 0
+Bot: drop item 882 from slot 0
+```
+
+**Measured with the switch off** (`-D9lite.debugTake=true`, cow field at `::tele 3253 3255`,
+360 s):
+
+```
+Bot: take tile 71,71 world 3255,3255 plane 0 self 71,71 dist 0 pile: 882x2 882x1 526x1 2132x1
+Bot: take 882 at 71,71 taking (action 18), have 0 (try 1)
+Bot: take tile 71,71 world 3255,3255 plane 0 self 71,71 dist 0 pile: 882x1 526x1 2132x1
+Bot: take 882 at 71,71 taking (action 18), have 1 (try 2)
+Bot: take 882 at 70,73 taking (action 18), have 3 (try 1)
+Bot: take 882 at 70,75 taking (action 18), have 6 (try 1)
+Bot: take 882 at 69,76 taking (action 18), have 7 (try 1)
+```
+
+The bag goes 0, 1, 3, 6, 7 bronze arrows, and the pile of two arrows leaves the tile after the
+first take. So the opcode 66 row the bot builds is the row a click builds, and the server takes
+the item.
+
+**Settled on the way:** the mirrored tile. `-D9lite.botTakeMirror=true` sends the take with the
+x and y swapped, and `debugTake` now prints both piles:
+
+```
+Bot: take tile 72,69 world 3248,3245 plane 0 self 73,69 dist 1 pile: 1203x1 mirrored: empty
+```
+
+A pile can be on one tile only, and the mirrored tile is empty, so `objStacks[level][x][y]` is
+the right order for the three reads step 466 changed.
+
+**Also settled:** only the option-slot-2 code (18) sends anything. `MiniMenu.doAction` sends
+opcode 66 for that code alone, so the five-code test in step 466 could never have found a
+second working code: codes 21, 34, 20 and 24 reach no handler.
+
+**Changed:** `-D9lite.botEmptyBag=true` now says so in the log when a take is sent with it on,
+and both switches are written down in `docs/SETTINGS.md`.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 468 - the plan stopped naming loot the bot will not take
+
+Now that the take works (step 467), two faults showed up in a normal run.
+
+**Measured, 600 s at `::tele 3253 3255` with a normal bag:** the bot took drops again and again.
+The bag held `882`, `558` and `877`, and free slots went 28 -> 25. It never reached
+`no free slot`, so the bury-then-drop rule in `BotPlan` was not needed in this run.
+
+**Fault 1: the plan named bones.** The model was told "nearest item: Bones at 1 tiles", chose
+take, and `takeNearest` refused the bones (`worthTaking`), so the choice did nothing:
+
+```
+Bot: plan "nearest monster: Rat level 1 at 4 tiles, nearest item: Bones at 1 tiles, ..." -> take
+Bot: leaving bones on the ground, not worth a slot
+```
+
+`BotPlan.nearestDrop()` now skips anything `BotActions.worthTaking` refuses, so the text names
+only what a take will go for. Measured after the change: the text reads "nearest item: Bronze
+bolts at 0 tiles" while bolts lie around, and "nothing on the ground" when only bones do.
+
+**Fault 2: a diagonal stand can be out of reach.** The bot stood next to the item and the
+server answered `I can't reach that.`:
+
+```
+Bot: take 1935 at 59,60 taking (action 18), have 0 (try 1)
+Bot: chat 0 : I can't reach that.
+```
+
+A player steps onto the item, so `takeNearest` now walks onto the drop once per tile when it
+stands diagonally next to it, and takes from where it stands only if the walk finds no path.
+**Unverified:** no run since the change had a take from a diagonal tile with a blocked corner,
+so this walk has not been seen to happen. It is a fallback that changes nothing else.
+
+**Also seen:** the client went back to the login screen after about seven minutes
+(`state=10 top=744 reply=-2`). That is the server connection fault from earlier steps, not the
+bot.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 469 - the shop buy click reaches the server: the shelf lookup is empty there
+
+The open question in `docs/QUESTIONS.md` was whether the bot's `IF_ACTION_2` (196) bytes are what
+2009scape reads, or whether the click has to come from the client's own menu row. Measured: the
+bytes are right. The server now answers every buy click with its own message.
+
+**The run** (`-D9lite.botShopNow=true -D9lite.botChatLog=true -D9lite.debugBot=true`, Lumbridge
+general store, `::tele 3210 3246`):
+
+```
+Bot: shop open interfaces [..., 620, 621, ...]
+Bot: shop shelf 0:Empty potx30 1:Jugx30 2:Shearsx10 3:Bucketx10 4:Bowlx10 5:Cake tinx10
+               6:Tinderboxx10 7:Chiselx10 8:Hammerx10 9:Newcomer mapx10 10:Stronghold notesx10
+Bot: shop coins before 0
+Bot: shop buy slot 0, food 0, coins 0
+Bot: chat 0 : That item doesn't appear to be there anymore. Please try again.
+Bot: shop buy slot 1, food 0, coins 0
+Bot: chat 0 : That item doesn't appear to be there anymore. Please try again.
+```
+
+One answer per click, for slots 0 to 33. Step 448 saw no answer at all, so its 34 quiet clicks were
+read as "the packet never arrives". It does arrive: that message is sent by the server's shop code
+alone, from `Shop.getBuyPrice`, when the slot it looks at holds nothing.
+
+**Why the slots hold nothing.** The shelf the client shows is the real stock: `data/configs/shops.json`
+lists `{1931,30,100}-{1935,30,100}-{1735,10,100}...` for this shop, which is the pot, jug, shears
+and the rest the client draws. On the server, the buy path reads the container named by the
+`shop-main` attribute - the stock when it is true, the player's sold items when it is false - and
+both were empty for every slot. So the buy stops inside the server's own state, not in the client.
+
+**Two things the bot needs that this run showed:**
+
+* the character has **0 coins**, so even a working shelf could not be bought from;
+* the Lumbridge general store sells **no food** (step 449), so it is the wrong shop for healing
+  whatever the cause of the stock fault.
+
+The client is not changed for this. The server is read-only here, so the stock fault is written down
+in `docs/QUESTIONS.md` instead of being patched.
+
+Docs updated, `selfcheck: all checks passed`.
+
+## Step 470 - the shop buys, and food shops are still out of reach
+
+**Fixed: the buy.** Step 469 stopped at "the server says the slot is empty". The cause is the
+shop's own tab state: the server picks which container a click reads from with the `shop-main`
+attribute, and it was false. Clicking the main stock tab (interface 620, child 25) sets it, and
+the same click then buys.
+
+Measured at the Lumbridge general store with 5000 coins in the bag:
+
+```
+Bot: shop clicked the main stock tab
+Bot: shop shelf 0:Empty potx30 1:Jugx30 2:Shearsx10 ...      (before the fix)
+Bot: chat 0 : That item doesn't appear to be there anymore.  (before the fix)
+
+Bot: shop coins before 5000
+Bot: shop buy slot 0, food 0, coins 5000
+Bot: shop buy slot 2, food 0, coins 4999
+Bot: shop buy slot 3, food 0, coins 4998
+Bot: shop buy slot 4, food 0, coins 4996
+Bot: shop buy slot 5, food 0, coins 4992
+Bot: shop buy slot 6, food 0, coins 4982
+```
+
+The coins fall, so items are bought and paid for. `BotShop` now sends that tab click before the
+first buy.
+
+**Changed with it:** the bot buys only the slot that holds food, five of it, instead of walking
+every slot (the walk spent 5000 coins on pots and pans). An empty shelf is read again up to three
+times, a second apart, because the shelf packet arrives after the shop opens.
+
+**Not fixed: no food shop is reachable yet.** Three sellers were tried and measured:
+
+| Seller | What happened |
+|---|---|
+| Karim, Al Kharid (3272,3182) | his only option is **Talk-to**; the kebab shop opens through his dialogue, so no shop window |
+| Wydin, Port Sarim (3012,3203) | Trade opens **interface 623**, a different shop layout; `BotShop` knows only the general store layout 620/621, so it read no shelf |
+| Aemad, East Ardougne (2613,3294) | Trade was clicked at dist=1 but no shop interface opened |
+
+Both the coins and the food now depend on one next step: teach `BotShop` a second shop layout
+(623) and the dialogue-opened kebab shop, then buy food there and let the plan use it.
+
+**Operational note, for the next headless run:** a killed client or server process that survives
+leaves the account "already online" (`reply=5`), which looks like a login fault. Check
+`ss -ltn | grep 4359` and `pgrep -f 'net\.runelite'` before blaming the login. Two stale server
+processes were the cause of three wasted runs here.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 471 - the bot buys its own food, and the shelf ids were off by one
+
+**Verdict: the bot can shop for food by itself.** Measured twice, with no test switch
+for the second one.
+
+**A dialogue, not always a Trade.** Step 470 ended with three sellers that answer the
+Trade row with something other than a shelf. `BotShop.waitForShop` now waits for
+interface 620 and, while it is not there, continues a talk box and picks the option that
+speaks about wares ("shop", "trade", "buy", "wares", "yes"), up to 14 clicks. Aemad then
+opens the shop normally:
+
+```
+Bot: shop Trade on Aemad #3677 dist=1 talking
+Bot: shop open interfaces [17, 81, ..., 620, 621, ..., 754]
+Bot: shop clicked the main stock tab
+```
+
+**The shelf ids were one too high.** `logShelf` read the shelf with the item id plus one,
+but `Protocol` UPDATE_INV_FULL gives the component the id plus one and the container
+(`Inv`) the plain id, so the shelf printed every item's neighbour. The names still looked
+right (cooked meat's neighbour is also called "Cooked meat"), which is why this hid: the
+options gave it away. Before the fix every shelf line was `[/Drop|/Take]`, and no item
+had an Eat option. After the fix:
+
+```
+3:Cooked meatx10[Eat/Drop|/Take]
+```
+
+`BotActions.isFood` now also looks in both option arrays and compares the text without
+case or spaces, because the two arrays are written by different opcodes.
+
+**Measured, test switch `-D9lite.botShopNow=true` at Aemad's (2614,3293):**
+
+```
+Bot: shop coins before 4976
+Bot: shop buy slot 3, food 0, coins 4976
+Bot: shop buy slot 3, food 1, coins 4972
+Bot: shop buy slot 3, food 2, coins 4967
+Bot: shop buy slot 3, food 3, coins 4962
+Bot: shop buy slot 3, food 4, coins 4957
+Bot: shop food in the backpack: 5, coins 4952 (before 4976)
+```
+
+Five cooked meat bought for 24 coins.
+
+**Measured, normal play, `-D9lite.botFoodTarget=7` and no other switch:**
+
+```
+Bot: shop Trade on Aemad #3677 dist=1 talking
+Bot: shop buy slot 3, food 6, coins 4948
+Bot: shop food in the backpack: 7, coins 4944 (before 4948)
+Bot: shop left the window
+```
+
+`BotShop.loop` now runs by itself when the bag holds fewer food items than
+`-D9lite.botFoodTarget` and at least 5 coins: it walks to the keeper when it is farther
+than one tile, opens the shop, buys the food slot, and closes the window with
+`ClientProt.closeWidget` (the same packet as Escape). One trip a minute at most, so a shop
+with nothing to sell cannot spin. The target is 0 by default, so no other run changes.
+
+**Two bugs found by these runs and fixed:** the loop closed the trip as soon as the food
+count reached the target, then quit before it printed anything and left the shop window
+open over the game; and the shelf's off-by-one hid the Eat option from every food test.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 472 - shopping and fighting now take turns
+
+**Verdict: during normal play the bot walks to a shop, buys food, closes the window and
+then goes back to fighting.** Measured with `-D9lite.botAuto=true -D9lite.botFoodTarget=8`.
+
+**Food shopping is on by default.** `-D9lite.botFoodTarget` now defaults to 5, so every
+normal run keeps five food items and restocks when it eats them. 0 turns it off.
+
+**Two actors, one keyboard.** With the plan and the shop both running, the bot clicked
+Trade on Aemad and then walked away to attack a wolf in the middle of the trade, and the
+shop never opened. `BotShop.busy()` now tells the plan to stand aside while a trip is
+under way. Before the trade it only holds back when a trader is within the 20 tile search
+radius, so a bot far from any shop keeps fighting instead of standing still.
+
+**Villagers are not shop keepers.** `optionFor` prefers a real Trade row and only falls
+back to Talk-to; a keeper that answers a click but shows no shelf for 8 dialogue clicks or
+10 seconds is added to a skip list for the rest of the session. Measured failure that led
+to it: the bot walked to a passing **Man**, clicked Talk-to, and sat in the talk box.
+
+**Measured run:**
+
+```
+Bot: shop Trade on Aemad #3677 dist=1 talking
+Bot: shop buy slot 3, food 7, coins 4944
+Bot: shop food in the backpack: 8, coins 4940 (before 4944)
+Bot: shop left the window
+Bot: plan "nearest monster: Man level 2 at 7 tiles, ... you are not in a fight" -> attack
+Bot: attack npc #163 dist=7
+```
+
+No plan line appears between the trade and `left the window`, and the attack resumes in
+the next second, so the two halves no longer collide.
+
+**Also seen:** Kortan in East Ardougne has a Trade row and no shop. Before the 10 second
+limit he froze the character and the plan stood aside forever. He is now dropped from the
+list after one trip.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 473 - Wydin's food shop, the eat-and-restock cycle, and less idle chat
+
+**Wydin's shop works, and layout 623 was never needed.** Step 470 recorded Wydin as a
+dead end because his Trade opened interface 623 and no 620. That was before the dialogue
+handling of step 471: with it in place the same click goes through his talk box and the
+shop opens as usual. Measured at Port Sarim (3013,3204), `-D9lite.botShopNow=true`:
+
+```
+Bot: shop Trade on Wydin #3644 dist=1 talking
+Bot: shop open interfaces [81, ..., 620, 621, 623, ..., 754]
+Bot: shop shelf 0:Pot of flourx500 1:Raw beefx10 2:Raw chickenx10 3:Cabbagex10[Eat/Drop|/Take]
+     4:Bananax0 5:Redberriesx0 6:Breadx10[Eat/Drop|/Take] 7:Chocolate barx10 8:Cheesex10
+     9:Tomatox10 10:Garlicx10 (food slot 3)
+```
+
+It bought nothing in that run only because the bag already held 8 food and the trip target
+was the test value of 5.
+
+**The whole cycle, measured in one run.** `-D9lite.botAuto=true -D9lite.botEatNow=true
+-D9lite.botFoodTarget=8`:
+
+```
+Bot: eat now, hitpoints 15 of 15
+Bot: eat Cooked meat from slot 14 (option 1, action 47)
+Bot: shop Trade on Wydin #3644 dist=1 talking
+Bot: shop buy slot 3, food 7, coins 4940
+Bot: shop food in the backpack: 8, coins 4939 (before 4940)
+Bot: shop left the window
+```
+
+So the bot ate one food, walked to the food shop, bought one back, and closed the window.
+
+**Idle chat cut back.** In the run above the model answered "talk" four times in a row with
+a goblin standing on the bot's own tile, and once while the bot was already fighting. With
+a monster within 2 tiles and half the bar or more, "talk" and "wait" are now left out of
+the choice, and "talk" is left out of a fight. Measured after the change, over 150 seconds
+of play at Port Sarim:
+
+```
+Bot: plan "nearest monster: Goblin level 2 at 1 tiles, ... you are already in a fight" -> wait
+```
+
+and no line chose talk while a monster was within reach or while fighting. The same style
+of run before the change had a goblin at 0 tiles and the bot chatting.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 474 - the bot knows the world, and it caught its first fish
+
+**Verdict: the bot now carries a guide to this game and a list of every fishing spot,
+bank and shop in the world, and it can walk to a fishing spot it has never seen and
+catch fish. Cooking is still blocked: the server ignores the use-on-range packet, so
+the catch is raw and the shop still feeds the bot.**
+
+### Knowledge, in two files
+
+`tools/gen_botplaces.py` builds `client/src/main/resources/rt4/botplaces.txt` from the
+server's own data (`npc_spawns.json`, `npc_configs.json`, `shops.json`,
+`item_configs.json`, all read-only). One line per place: kind, name, world tile, plane,
+what it offers. It wrote **321 places: 59 fishing spots, 49 bankers, 213 shops**, and
+each shop line says what is on the shelf, so a food shop is recognisable.
+
+`client/src/main/resources/rt4/botguide.txt` is the game's rules in plain words: food
+and hitpoints, the tool and level each skill needs, what a bank does, when a fight is
+too big, what the wilderness is. `BotKnowledge` loads both, falls back to a short
+built-in fishing list if the place file cannot be read, and hands the model the first
+1200 characters of the guide in the controller prompt. The situation line now also
+ends with what the bot knows near it:
+
+```
+, skills: cooking 1 woodcutting 1 fletching 1 fishing 1, you know: Draynor fishing at
+  14 tiles (net), Draynor bank at 12 tiles (banker), ..., you are not in a fight
+```
+
+Both files ship inside the client jar; `BotKnowledge` logs one line at load:
+
+```
+Bot: knowledge 321 places (fish 59, bank 49, shop 213), guide 2281 characters
+```
+
+### Fishing
+
+`BotFish` reads the spot's own options (**Net, Bait, Lure, Cage, Harpoon**) and picks
+one the bag can pay for: small net (303) at level 1, rod (307) and bait (313) at 5,
+fly rod (309) and a feather at 20, lobster pot (301) at 40, harpoon (311) at 35. It
+walks beside the spot, sends the client's own NPC option row, and reads the catch from
+Fishing experience and the raw fish count. With no spot in the loaded scene it walks
+toward the nearest area from `BotKnowledge`, fifteen tiles at a time, so a trip works
+from anywhere on the map.
+
+**Measured** at Draynor (3087,3230), `-D9lite.botFishNow=true -D9lite.botFishTarget=3`:
+
+```
+Bot: knowledge 321 places (fish 59, bank 49, shop 213), guide 2281 characters
+Bot: fish start, fishing level 0, raw fish 0, food 0
+Bot: fish walking to the spot at 69,70 dist=2
+Bot: fish spot #3167 type 316 options Net/Bait world 3085,3235 plane 0 self 3087,3230 level 1
+Bot: stat Fishing xp=40 previous=null
+Bot: fish done, enough raw fish, 4, fishing 40 xp
+```
+
+Four raw shrimps for 40 experience, caught with the net the run gave the bot.
+
+**The bug that hid this:** the bot's NPC option table started with
+`OBJ_NPC_ACTION` (26, an item used on an NPC) instead of `NPC_ACTION_1` (17, ClientProt
+78). Trade is usually option 2, which is why shops worked; Net is option 1, and every
+click sent nothing. The first two runs of this step logged `Net on Fishing spot` with
+`fishing 0 xp` and no catch. The table is fixed in `BotFish` and `BotShop`.
+
+### Cooking is still blocked
+
+`BotCook` was rebuilt to cook the first raw fish in the bag and to be callable from the
+plan, and a test gate that made it wait on itself is fixed (it cooked nothing for 100
+seconds before that). At the Lumbridge castle range the bot found the range, walked to
+it, and sent the use-on-object packet with the right item, slot, component and object:
+
+```
+Bot: cook found Cooking range at 68,63 options none
+Bot: use send item 317 slot 24 component 9764864 object 114 at 3212,3215
+```
+
+The server's decoder for packet 134 reads those fields, then looks the object up with
+`RegionManager.getObject(x, y, plane, id, null)` and answers a miss with silence. Five
+tiles were tried (the client tile and its four neighbours) and the raw count stayed at
+4. So the client and the server disagree about the object at that tile, or about the
+id, and the server is read-only. The reason is written into `docs/QUESTIONS.md`.
+
+Because raw fish cannot be eaten, normal play does **not** fish for food yet: the plan's
+`fish` and `cook` choices sit behind `-D9lite.botFishFood=true`, and the shop still
+feeds the bot. The fishing test switch works without it.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 475 - the panel shows the bot from your own client, and has Start and Stop
+
+**Verdict: measured in one run. The owner's client started the bot with the panel
+button, the bot logged in and played, and the panel showed its position and what it was
+doing. The stop request ended the bot. The bot never starts on its own.**
+
+The owner reported two things: their own client's panel said "Not the bot / this client
+is yours" and told them nothing about the bot, and the bot should have a button instead
+of starting by itself.
+
+### Why it read "this client is yours"
+
+The panel read `PlayerList.self`, which is whoever is logged in *in that client*. The bot
+is a second client without a window, so its memory cannot be read from the first one.
+Step 458 made the owner's panel say "not the bot" to avoid showing the owner's own
+character; that was honest but useless.
+
+### The fix: one shared status file
+
+`rt4.BotStatus` writes the bot's status to the client home (`botpanel.txt`:
+`loggedin`, `position`, `doing`, `skill`, `gear`, `brain`, `heard`, `said`, `millis`,
+`pid`) and the bot's character picture to `botpanel.png`. The panel in either client
+reads the same file every two seconds; a file older than 15 seconds counts as "not
+running", so a killed bot does not leave a live-looking panel.
+
+Under **Status** the panel now has one button: **Start bot** when nothing runs, **Stop
+bot** when something does. Start launches the bot as a second client with this JVM's
+java and class path (`-D9lite.botHeadless=true -D9lite.botAuto=true`), appending its
+output to `botlog.txt`. Stop writes `botstop.txt`; the bot answers it on its next frame
+and exits. The account comes from `botaccount.txt` in the same folder (two lines: name,
+password); the first press writes a template if it is missing. A stop request left by an
+older bot is ignored, which was measured: a stale file made the new bot exit at once.
+
+### Measured
+
+Owner's client on the virtual display, `-D9lite.botPanelStart=true` (a test switch that
+presses the button without a mouse) and `-D9lite.botPanelShot=<file>`:
+
+```
+Bot: this client shows the bot panel of the other client (/tmp/b476)
+Bot: panel start pressed by the test switch
+Bot: started as pid 734567, log /tmp/b476/botlog.txt
+Bot: model server ready on 8099
+Bot: knowledge 321 places (fish 59, bank 49, shop 213), guide 2281 characters
+Bot: login attempt 1 as BigBeefDick
+```
+
+and the status the panel read at that moment:
+
+```
+loggedin=true
+position=3208, 3212, plane 0
+doing=looking for a fight
+gear=Bronze longsword
+brain=ready
+```
+
+![owner panel](screenshots/bigbeefdick_panel_owner_step475.png)
+
+The shot above is the earlier pass of the same run, taken the moment the bot logged in:
+Status reads **Bot: logged in**, the button reads **Stop bot**, Position shows the bot's
+tile, Brain shows `ready qwen2.5 0.5b`, and Doing reads `thinking`. The live panel follows
+the file, so it changes as the bot works.
+
+**Stop, measured** on a direct headless bot run: writing `botstop.txt` made the client
+print `Bot: stop asked for from the panel, leaving the world` and exit, and the model
+server stopped with it.
+
+The panel's picture arrives with the bot's first portrait, about twelve seconds after
+login, so a shot taken in the first seconds has an empty Character box.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated.
+
+## Step 476: the bot's shopping was walking the owner's character
+
+**Problem.** In the owner's own client, logged in as Nicholas, the character walked
+to a shop keeper and into a wall "without a click", always ending on the same tile;
+walking away far enough was followed by a logout.
+
+**Cause.** `BotShop.loop()` had no bot check. It acts when the bag holds fewer food
+items than `-D9lite.botFoodTarget` (5 by default) and there are 5 or more coins -
+true in an ordinary client - then walks to the nearest shop keeper within 20 tiles
+and opens the shop. Nothing else in the bot ran in that client, so the shop trip was
+the only thing that moved the character; the tile it always ended on was the keeper's.
+
+**Fix.** New `rt4.BotMode`: one place that decides whether this client is the bot
+(any of `-D9lite.botHeadless`, `-D9lite.botAuto`, `-D9lite.botUser`), with
+`-D9lite.botAsOwner=true` as a test switch that makes a flagged client behave like
+the owner's. Every bot loop now returns unless it is the bot's own client:
+`BotPlan`, `BotShop`, `BotFish`, `BotCook`, `BotPlay`, `BotActions`, `BotAttack`,
+and `BotStatus.loop`; the BigBeefDick plugin's bot/owner choice uses it too. The shop
+also says once in an owner's client, when the bag is low on food:
+`Bot: no bot switches on this client, so no bot action runs here`.
+
+**Measured**, local test world, both runs at Aemad's Adventuring Supplies
+(`::tele 2613 3295`) with `-D9lite.botFoodTarget=10`, so the bag (8 cooked meat,
+4939 coins) is short:
+
+- bot client, no `botAsOwner`: `Bot: shop Trade on Aemad #3677 dist=1 talking`, then
+  the shelf, `Bot: shop buy slot 3, food 8, coins 4939`, `Bot: shop left the window`,
+  twice in 55 s.
+- the same flags plus `-D9lite.botAsOwner=true`: `grep -c 'Bot: shop'` = 0; the log
+  holds only the personality, panel, login and welcome lines, and the character stays
+  on the tile it logged in on.
+
+**Not measured:** the logout after walking away. It did not happen in either run, and
+the owner's client talks to `192.168.0.16`, not the local test world, so that server's
+behaviour cannot be reproduced here. Recorded in `docs/QUESTIONS.md`.
+
+## Step 477: the bot does Cook's Assistant
+
+**Why.** The castle kitchen range refuses every use until Cook's Assistant is done
+(`StandardCookingPulse`: "You need to have completed the Cook's Assistant quest in
+order to use that range."). The owner's point was that the game says so in chat, so
+the bot only had to know the quest. It does now.
+
+**Knowledge.** `botguide.txt` gained a QUESTS section: the range's own chat line, the
+Cook's place and dialogue, the three ingredients and where each comes from, and the
+reward (300 Cooking XP, then the range works).
+
+**Code.** New `rt4.BotQuest`. It walks to the Cook (3209,3215), takes his Talk-to
+option, answers the dialogue and hands the ingredients over. Three measured details
+went into it:
+
+- a chatbox dialogue does not change `InterfaceList.topLevelInterface` (it stays 548),
+  and component visibility stays true after the dialogue closes, so the bot reads the
+  interfaces the server opened (`241`..`248`, `228`..`234`, `277`) instead;
+- this cache sends the option text as a placeholder ("option1"), so the option to take
+  is decided by the count: two options take the first, four take the fourth ("Actually,
+  I know where to find this stuff.");
+- the login and welcome screens carry option buttons too (interface 228 again), so a
+  dialogue is only answered while the bot's own Talk-to is the one on screen.
+
+`-D9lite.botQuestNow=cooksassistant` runs it for a test; the bag is checked first and
+the bot names what it still lacks instead of talking without the ingredients.
+
+**Measured**, local test world, bag holding milk 1927, flour 1933 and egg 1944:
+
+```
+Bot: quest talked to the Cook at 67,69 ops Talk-to top=548
+Bot: quest clicked continue 1
+Bot: quest chose option 1
+Bot: quest chose option 1
+Bot: quest complete panel closed
+Bot: Cook's Assistant done, cooking 300 xp, the range works now
+```
+
+The bag lost 1927, then 1933, then 1944 as the dialogue went on, and interface 277
+(the quest complete certificate) opened at click 9.
+
+**Still not cooking.** The cooking test in the same session sent the use on the range
+and four neighbour tiles and nothing cooked. The server log during that run shows
+`Skipping packet 135 because already received more than 10`, so the next step is to
+check the use packet's opcode and its rate against this server's decoder; the quest is
+no longer in the way. The raw shrimps stayed in the bag.
+
+## Step 478: the bot's files live in .9lite
+
+The owner could not find `botaccount.txt`: it was written into the client's data home
+(`~/.local/share/2009scape`), not next to the client's own `config.json` in `~/.9lite`.
+All five shared files now use one easy folder.
+
+`BotStatus.home()` is the shared folder: `-D9lite.botHome`, else
+`-DclientHomeOverride` (tests and custom homes), else `~/.9lite` on Linux. The bot's
+own client cache stays in `clientHome()`, which keeps the old rule
+(`-DclientHomeOverride`, else the XDG data folder). `start()` passes both switches to
+the bot. The panel's "set the bot account" notice now prints the full path.
+
+Measured:
+
+- a small program on the client jar, with no switches: `default=/home/nicholas/.9lite`,
+  `client=/home/nicholas/.local/share/2009scape`; with `-DclientHomeOverride=/tmp/abc`
+  both are `/tmp/abc`;
+- owner client with `-DclientHomeOverride=/tmp/b478 -D9lite.botPanelStart=true`: the
+  panel read `/tmp/b478/botaccount.txt`, logged `Bot: started as pid 791743, log
+  /tmp/b478/botlog.txt`, the bot logged in as BigBeefDick, and the folder held
+  `botaccount.txt`, `botlog.txt`, `botpanel.png` and `botpanel.txt` with
+  `loggedin=true position=3211, 3215, plane 0`.
+
+The owner's existing `botaccount.txt` was moved from
+`~/.local/share/2009scape/botaccount.txt` to `~/.9lite/botaccount.txt`; it holds the
+template name `BigBeefDick` and an empty password, so the password still has to be
+filled in.
+
+## Step 479: a front view for the panel, and only the bot's skill
+
+**Portrait.** The picture was drawn with camera pitch 320, near the top of the client's
+range, so it looked down on the character. It now uses pitch 200 and yaw 1792, which is
+45 degrees to the player's left in this client's 2048-step circle: full frontal, turned
+to his left, face to our right. Measured, bot logged in at Lumbridge:
+
+![portrait](screenshots/bigbeefdick_portrait_45_step479.png)
+
+**Last trained skill.** The owner's client is subscribed to `StatChanged` too, and its
+handler updated the panel at once, so the owner's own training showed for a moment
+until the two-second read of the bot's status file put the bot's value back.
+`onStatChanged` now returns at once unless this client is the bot, so the owner's panel
+only ever shows what the bot wrote. This half is a code guard; it is not measured live,
+because that needs a skill trained in the owner's client while the bot runs. The next
+time the owner trains something, the line should stay on the bot's skill.
+
+## Step 480: the bot has a window, a mute, and reads the game's words
+
+**A window, not a blank one.** The start button launched the bot with
+`-D9lite.botHeadless=true`, which makes no frame at all (step 421). The launch no
+longer passes it: the bot is a normal second client, and the owner can watch it
+play. It also passes `-D9lite.mute=true` and `-DclientFps=10`.
+
+Measured on Xvfb :99: the window draws the Lumbridge kitchen, the Cook and the
+inventory; the log says `Audio: muted (-D9lite.mute), the device is open but every
+sample is silence` twice (one line per audio channel). The mute is one check in
+`JavaAudioChannel.write`, where every sound and every music note ends, and the
+samples it writes are zeros. Not heard: the run was on Xvfb, so the silence is
+code and log, not ears.
+
+![bot window](screenshots/bigbeefdick_window_step480.png)
+
+**Login in a window.** `BotLogin` ran only when the client was headless, so a
+windowed bot sat on the login screen. It now runs whenever the client is the bot
+(`BotMode.isBot()`). Measured: `Bot: login attempt 1 as BigBeefDick`, then the
+welcome screen pressed its own play button and the bot stood in the kitchen.
+
+**Thinking in the panel.** A new row, Thinking, shows what the bot is looking at
+and what it chose. In the bot's client it is live (`BotBrain.thought()`); in the
+owner's panel it is the `thinking=` line of `botpanel.txt`. Examples from the
+runs: `I picked wait: nearest monster: Rat level 1 at 3 tiles ...` and `the game
+says: Cook Hello friend, how is the adventuring going? -> I answered 1: I am
+getting strong and mighty`.
+
+![thinking row](screenshots/bigbeefdick_thinking_step480.png)
+
+That picture is the owner's view, taken with a test status file so every row shows
+at once; the values are lines from the runs above.
+
+**A conversation is read, not scripted.** `BotThink` answers any dialogue the game
+opens: the written lines are read from the dialogue interfaces, the model picks
+among the written answers (`BotBrain.pickOption`), and the click is the client's
+own dialogue click. Nothing about the tutorial or about a quest is in it.
+Measured with the Cook: `Bot: ask talked to Cook at 66,72`, `Bot: reading the
+game's words, 2 answers to choose from`, `Bot: dialogue answered 1 to: Cook Hello
+friend, how is the adventuring going?`, then continues until the conversation
+ended. It talked to him again and the second conversation ran the same way.
+
+**Two general moves.** The plan can now `ask` (walk to the nearest person and talk
+to them) and `open` (use the nearest door, gate, stair or ladder by its own
+option). Both are offered only when something is in reach and both are named in
+the situation. Measured: the situation line shows `a person to talk to: Cook at 1
+tiles, something to use: Staircase at 7 tiles`, and the model picked `open` once.
+A monster is not offered as somebody to talk to any more: the first run said
+`a person to talk to: Rat` and the model went for it.
+
+**The freeze.** The owner saw `buying food` for ever. Two causes: `BotShop.busy()`
+held the plan while any talkable NPC stood within 20 tiles, even with no coins to
+buy with, and any dialogue stopped the plan on every frame with nothing to close
+it. Now a trip also needs 5 coins, a keeper that opens no shelf for 90 s loses the
+character for a minute, and a dialogue is answered instead of skipped.
+
+**Not measured: the tutorial itself.** The new pieces are the parts a tutorial
+needs - read the words, answer them, talk to people, use doors - but no run has
+walked the island from start to finish, and a 0.5B model is a weak reasoner. The
+open question is in QUESTIONS.md.
+
+## Step 481: two of one item on one tile count as two
+
+**The bug.** Two ground items of the same kind, dropped on one tile, showed
+`(1)` in the ground items panel. The tile held both, but the count said one.
+
+**The cause.** The client hands the shell an amount per item type when a tile's
+stack changes (`SceneGraph.reportGroundAmounts`). It read that amount from the
+drawn stack, `tile.objStack`, and `Protocol.spawnGroundObject` puts only one node
+of each type into the three slots it builds: the best-value item, then two other
+types. `Protocol.OBJ_ADD` appends a new node even when the tile already holds that
+item, so a second chicken is a second node that the drawn stack never carries -
+and the report never saw it.
+
+**The fix.** `reportGroundAmounts` now sums the tile's own node list
+(`SceneGraph.objStacks[level][x][y]`) per item type, which is what the server
+actually sent. It falls back to the drawn stack only when a tile has no list,
+which is the shape the headless test builds. Nothing in the panel changed; it
+already prints `(2)` for a quantity above one.
+
+**Measured.** `LiteUI --ground-items-test`, which drives the client's real
+reporting path, now has the real shape as a case - a tile list with two nodes of
+one item - and all eleven cases pass:
+
+```
+ground-items-test two chickens: [spawn 2138 x2]
+ground-items-test two nodes on one tile: [spawn 2138 x2]
+ground-items-test third node added: [spawn 2138 x1]
+ground-items-test one node taken: [despawn 2138 x1]
+ground-items-test unchanged rebuild: []
+ground-items-test one taken: [despawn 2138 x1]
+ground-items-test amount rewritten to three: [spawn 2138 x2]
+ground-items-test bones added: [spawn 526 x1]
+ground-items-test tile emptied: [despawn 2138 x3, despawn 526 x1]
+ground-items-test after a region shift: []
+ground-items-test new session: [spawn 2138 x1]
+```
+
+**Not measured.** An actual second drop seen in the running client: the label
+line is drawn by the same panel code as before and is fed by these events, but no
+run has watched a `(2)` appear on screen.
+
+## Step 482: off the character design screen, and onto tutorial island
+
+**The freeze.** The bot sat on the design screen (interface 771, the "Mouse"
+page) for ever and clicked nothing. Three causes:
+
+1. `BotDesign` ran only with `-D9lite.botDesign=true`, which the panel's start
+   button never passed. The bot the owner starts now runs it always
+   (`BotMode.isBot()`).
+2. Its plan was a fixed list of button ids written for another page order. The
+   screen the server sends has `[38] 2 Button`, `[42] 1 Button` and `[47] Next`,
+   not the ids in that list.
+3. The click itself. The server's own handler for 771
+   (`CharacterDesign.handleButtons`) has no case for the Next button, so a click
+   on it is answered by nothing, and the client's please-wait marker stays on the
+   button for ever. The old code then refused to click again.
+
+**The fix.** `BotDesign` now reads the screen: it finds the visible component
+whose text is "Next", "Confirm" and so on, and clicks it through the client's own
+menu row (`MiniMenu.UNKNOWN_41`), which is what a mouse click runs. An
+unanswered click no longer freezes it: after 6 s the marker is cleared and the
+next press is sent. When three presses of the forward button leave the screen's
+words unchanged, it presses Confirm (button 362, which the server does handle)
+and the screen closes.
+
+**Measured**, new account `DesignBot44` on the local world:
+
+```
+Bot: login attempt 1 as DesignBot44
+Bot: design screen says: [13] Mouse | ... | [38] 2 Button | [42] 1 Button | ... | [47] Next |
+Bot: design clicked "Next" (1)
+Bot: design clicked "Next" (2)
+Bot: design click was not answered in 6 s, trying the next one
+Bot: design Next changes nothing, pressed Confirm to get past it
+Bot: design screen closed after 3 presses
+Bot: dialogue answered 1 to: RuneScape guide Greetings! Please follow the onscreen instructions!
+```
+
+The bot then stood in the tutorial's first room, the guide greeted it, and the
+Tutorial Island Progress bar read 1%:
+
+![tutorial](screenshots/bigbeefdick_tutorial_step482.png)
+
+**Not done.** The tutorial as a whole is not finished: the next instruction is on
+the screen ("click the flashing spanner"), and the bot has the pieces to act on
+such words (ask a person, open a door, answer a dialogue) but no run has walked
+the island to the mainland. The character is confirmed with the account's default
+look, not a chosen one, because the Next pages do not answer.
+
+## Step 483: a side panel with nothing in it, and the fix
+
+Requested: "Still missing the inventory frame and skill frame and such ... I thought
+you fixed that, but it is still missing."
+
+**What the client actually had.** The bot's client at the tutorial: the side panel
+drew its frame and its tab icons, and every slot under them was empty. A new dump
+(`-D9lite.debugSlots`) named the state:
+
+```
+Slots: 548/83 pane -1 hidden true at 0,0 190x261
+Slots: 548/86 pane -1 hidden true at 0,0 190x261
+...
+```
+
+The first dump after login still had every pane open (92, 320, 274, 149, 387, 271,
+192, 550, 551, 589, 261, 464, 187, 182), the inventory shown. Then the server closed
+all of them; only Options (261) came back in some runs. An open slot with no
+interface draws nothing, so inventory, skills and the rest were gone. The same
+frame also goes all-hidden for a moment after a tab button's own script runs
+(step 322), which is the "after a few presses" the owner saw.
+
+**The fix**, all in `client/.../InterfaceList.java`:
+
+* `keepTabShown` runs on every frame of 548 and 746 and does two things.
+  * If the frame's own default tab (the inventory, `TAB_PANES[3]`) is not open in
+    any slot, `restoreTabPanes` loads each tab interface the server closed and
+    opens it again into its own slot (`Protocol.openTopLevelInterface`). The
+    interfaces are client-side views of data the server keeps sending, so this
+    needs no packet. It is tried at most once every 5 s.
+  * If every slot that holds an open interface is hidden, the last selected slot
+    is shown again (the inventory when none was selected).
+* `-D9lite.debugSlots` prints the fifteen slots with their pane, hidden flag and
+  size, once a second. `-D9lite.debugHidePanes=true` hides every pane once, so the
+  guard can be seen working.
+
+**Measured**, account `DesignBot44` on the local world:
+
+```
+Tab: the frame had no panes, opened 12 again
+Slots: 548/86 pane 149 hidden false at 0,0 190x261
+Slots: 548/86 pane 149 hidden false at 0,0 190x261
+```
+
+and with the skills pane selected (`-D9lite.debugShowSlot=84`) the panel drew the
+skill icons and "Total level: 33":
+
+![skills](screenshots/bigbeefdick_side_panel_stats_step483.png)
+
+before the fix the same panel was an empty frame
+(`screenshots/bigbeefdick_side_panel_empty_step483.png`).
+
+**Not verified:** a run long enough to see a tab clicked by the mouse back and
+forth, and any client on the owner's own server. The gate for the user's report
+is the tutorial frame above, which is the state the bot was in.
+
+## Step 484: the outfit, and the follower that reads the tutorial
+
+**What the owner said.** The character kept the account's default look: the style
+pages did not answer, so the bot confirmed the look it had. The whole tutorial was
+not done either: the next page said "click on the flashing spanner", which the bot
+can read and act on, but the island was never run to the mainland.
+
+**The outfit** (`client/.../BotDesign.java`). The pages of the design screen are
+not server buttons; the style and colour arrows are. The plan is pressed straight
+off the design screen, 900 ms apart, with Confirm last:
+
+| what | buttons |
+| --- | --- |
+| male | 49 |
+| beard, orange | 98 three times |
+| torso, muscular | 342 twice |
+| arms | 346 |
+| wrists | 350 |
+| legs | 354 twice |
+| feet | 358 |
+| colours | 104, 216, 265, 310, 152 |
+| confirm | 362 |
+
+Measured on `TutBot1`: "design screen closed after 17 presses", and the character
+on the island is bald with an orange beard, a black shirt, blue trousers and black
+shoes (`screenshots/tut_debug2.png`). The look survived a relog. The owner's
+choices are in `QUESTIONS.md`.
+
+**The follower** (`client/.../BotFollow.java`). It is not a list of tutorial
+steps. Every 1.4 s it reads the words the game is showing, picks the button and
+the thing those words name, and clicks it the way a player does. No tutorial
+stage number, interface id or object id is in it.
+
+* The flashing tab comes from the game's own signal, varbit 3756 (tab index + 1),
+  and the tab button is pressed as protocol 155.
+* The words come first; a tab named only in passing is the last resort. Measured:
+  a page that said "you can click on the backpack icon at any time ... use the
+  axe on a tree" made the bot press the backpack for ever instead of chopping.
+* A named thing is found by its own name in the words, in the order the words say
+  them. Measured: "you have caught some shrimp ... use the tinderbox on the logs"
+  made the bot use the shrimp on the tinderbox, and "chop down a tree and then use
+  the tinderbox on the logs" put the tinderbox on the tree, because both were
+  said first.
+* Use is not one of an item's own options in this cache (a tinderbox lists Drop,
+  a log lists Drop); the client adds Use to every item, as action 22, and the
+  follower sends it that way.
+* Item on item is protocol 27. Its first field is a big-endian short, the other
+  three little-endian; written little-endian the tinderbox never reached a log.
+* The game's hint arrow (protocol 217, `MiniMap.hintMapMarkers`) is followed when
+  the words match nothing: the arrow names the guide, the door, the gate, the
+  ladder. The guide house's door has no name in this cache at all, and a door or a
+  gate stands in a wall, which `SceneGraph` keeps apart from the tile's locations,
+  so both were needed.
+* After an item goes onto another item the follower is quiet for 5 s, because the
+  game does that work over several ticks and every new use started it again.
+* A thing it cannot walk to (a tree behind a fence) is left alone for 30 s and
+  another one is tried.
+* A fire needs a clear tile: standing on a wall makes the server refuse the light,
+  so the follower steps off first.
+* A disconnect gives the next login a full budget (30 tries). The server in this
+  tree drops a client that reads five packets as malformed, and a partial read
+  counts, so a long run is dropped every minute or two; the tutorial's stage is
+  kept on the server, so coming back is how the run goes on.
+
+**Measured run**, `TutBot1` on the local world, headless (`tools/vx`): design
+screen, Options tab, the RuneScape guide's dialogue answered, the door opened and
+the guide house left, a tree chopped (3 logs), the Survival expert talked to
+through the axe and tinderbox, fishing at the spot (3 raw shrimps), the logs lit
+by the follower's item-on-item ... and there it stands: the fire does not light.
+
+**Not done:** the tutorial is not run to the mainland. The follower stops at
+"Making a fire": it uses the tinderbox on the logs every five seconds, on a clear
+tile, and no fire appears, so the stage never reaches cooking. The server side of
+that step is in `content/global/skill/firemaking/FireMakingPulse.java`
+(`checkFreeTileForFire`, then `success()`), and nothing in the client's log says
+which of its checks refuses. That is where the run ended.
+
+## Step 485: the fire waits, and the island's cooking lesson
+
+The owner said the fire lights on its own and the bot must wait for it, not press
+again: "fires will auto light. bot must use tinderbox and wait for fire to appear,
+not retry again and again. 5 seconds too short. many actions take a while."
+
+**The wait.** The follower kept 5 s of quiet after an item went onto another, then
+pressed again. The server's `FireMakingPulse` (`content/global/skill/firemaking/
+FireMakingPulse.java`) rolls for success every three ticks (`success()`), and every
+new use starts a new pulse, so pressing again kept starting the work over. The
+quiet after an item-on-item is now 15 s, and it doubles (to 30 s) each time a try
+brings nothing. It ends early the moment the game's words change, which is how a
+player sees the fire catch.
+
+**Measured**: `TutBot1` on the local world, headless (`tools/vx`), SD. Tinderbox on
+logs, then the wait: two fires were on screen next to the character and the stage
+left 9. The old note that "the fire does not light" was wrong.
+
+**The rest of the cooking lesson**, each stall another misreading of the words:
+
+* The page after fishing says "Cooking your shrimp ... let's cook it. First light a
+  fire: chop down a tree and then use the tinderbox on the logs." It never says the
+  second half, so the bot lit fire after fire. It now reads "cook" with a fire in
+  the words and an item in the words as an instruction to put that item on that
+  fire. Measured: burnt shrimp (stage 15), then a cooked one, "Well done, you've
+  just cooked your first 2009Scape meal" (stage 16).
+* A burnt shrimp was picked to cook, because its name matched the words. An item
+  whose own name says it is done (burnt, cooked) is left out of that choice.
+* The word "fire" picked a "Fireplace" inside the guide's house and the bot walked
+  at its wall for minutes. A heat source now has to be named by the words as a
+  whole (a burning "Fire" is, a "Fireplace" is not), and one it cannot get beside
+  in three tries is left alone for a minute.
+* "If you'd like a recap ... speak to the Survival Expert" made the bot talk to her
+  for ever instead of walking to the gate on the same page. A person the page only
+  offers is not the task. Measured: the hint arrow then took it to the gate and the
+  chef.
+* A page that ends in "Click here to continue" is the game asking for a click on
+  itself; the follower leaves it to `BotThink`, which presses it.
+* A door opened again and again and the bot never moved. After an Open it now walks
+  through on the next turn, not the same one (the client still had the door shut).
+
+**Measured run**: design screen, options, the guide, the house door, a tree, the
+fishing spot, the fire (waited for, no re-press), cooking (burnt then cooked), the
+gate, the chef (flour and water into dough, dough on the range into bread), and the
+music player page. The saved character was at tutorial stage 22 of that run.
+
+**Not done**: the bot does not yet pass the chef's door ("use the next door to
+continue"). It opens the nearest door named in the words; that door is the one it
+came in by, and the client will not path a character through a door tile, so the
+run stops there. The game's hint arrow for that stage (a location at 3073,3090) is
+not in `MiniMap.hintMapMarkers` at that moment, so the arrow cannot settle it. The
+rest of the island (combat, mining, smithing, the rat, the bank, prayer, magic,
+Terrova) and the mainland are still unmeasured.
+
+## Step 486: the chef's door, the emotes and the run button
+
+The owner said the bot still could not leave the chef's room: "Make it find the
+right door and get the character through it, then keep the tutorial run going."
+
+**What was wrong.** The page said "use the next door to continue". The follower took
+the *nearest* door whose name the words say, which was the door the bot had just
+come in by. The game also points at the right door with its hint arrow, but the
+follower tried the named door first, so it never looked at the arrow.
+
+**The fix**, all word driven:
+
+* When the words say "next", the game's own hint arrow is followed first: "next"
+  means the game picks which one.
+* A hint arrow that points at a door is now followed into the wall as well: a door
+  stands in a wall, and the client keeps walls apart from the tiles' locations, so
+  the first look found nothing there.
+* After an Open, the door is walked through on the *next* turn, not the same one:
+  measured, the path was asked for in the same turn as the click and the client
+  still had the door shut, so every path came back false.
+* "the next door" also rules out the door just used.
+
+**Measured**: "the arrow points at Door at 48,58" then "Open the Door the arrow
+points at" - stage 22 became 23 (Emotes). The bot then:
+
+* pressed the Emotes tab when the game flashed it, and pressed the first emote
+  button (464/2) when the page said "Go ahead try one out!" (stage 24 -> 25);
+* pressed the run icon (261/3) when the page said "click on the run icon", after
+  opening the Options tab it lives in (stage 25 -> 26).
+
+Two client facts were measured on the way: the buttons inside a tab carry
+`buttonType 0` and a server event count, not the button types a dialog uses, and a
+click is dropped before it is sent when the option it names is not one the server
+enabled. `BotFollow.clickComponent` now picks the first enabled option.
+
+**Still open**: stage 26 ("Run to the next guide ... Click on the door to pass
+through it"). The game's hint names an NPC (`type 1`, index 4137) that this client
+has not loaded, so the arrow cannot be followed (`MiniMap` draws an NPC hint only
+when that NPC is in `NpcList`), and no door the words name is within the 12-tile
+look. The bot swings between the door it came in by and standing still. A wide look
+for objects (52 tiles) was tried and made it wander to far doors, so it was taken
+out again.
+## Step 487 - the run page (stage 26) and a packet that was never in step
+
+The owner said the bot was still stuck at stage 26: "the page says run to the next
+guide and click on the door, but the hint names an NPC this client has not loaded
+and no named door is in range."
+
+**What the bot did with the page.** The page says "follow the path until you come
+to the end", so the follower now looks further: when the words ask for a path and
+nothing in sight matches, it walks a few tiles and looks again. It keeps one
+heading for several steps instead of taking the nearest fresh tile every step, and
+it drops a thing it has already tried twice and the words did not change.
+
+**Measured**: after a few minutes of that walk the quest guide was in sight -
+`Pos: player world 3086,3118 ...; npc 3086,3122 (id 949)` - and the follower began
+"The bot sees Quest guide at 54,58" walks toward it. A wide look for a person
+(52 tiles) is what found it; the 12-tile look never could. The run icon is no
+longer pressed again at stage 26: the words there only *tell* about the run button
+("Now that you have the run button turned on"), so a screen button now needs the
+word "click" shortly before its name.
+
+**What stopped the walk.** Every attempt to reach the guide failed at the door and
+the player never moved. The server log showed why:
+
+`Disconnecting tutbot1 for having a high rate of invalid packets`
+
+every 12 to 15 seconds. `Player.incrementInvalidPacketCount` drops the player at
+the fifth bad packet, so the client was losing its packet stream about every few
+seconds. With `-D9lite.debugOut=true` the client showed what it put on the wire:
+its minimap walks are opcode 39, and the server's `MINIMAP_WALK(39)` decoder reads
+the walk path and then **14 more bytes** (clicked x, clicked y, rotation, and
+values it reads and ignores). The client did write those 14 bytes, but from
+`MiniMenu` at the end of the frame's buffer instead of inside the packet, so
+anything the frame queued after the walk landed between the two. The server took
+those bytes as packets, the ISAAC stream lost step and everything after that
+decoded as nonsense (the server logged "Unhandled opcode: 4"). Step 488 moved the
+14 bytes into `ClientProt.sendMovePacket`, behind the path. Note that the claim in
+this step as first written - that the client "declared 14 bytes it never wrote" -
+was wrong; the bytes were written in the wrong place, not left out.
+
+**Still open**: the disconnects were still coming after that fix (09:51:56,
+09:52:13, 09:52:27 in the test log), so at least one more packet is out of step.
+The stage stayed at 26. The next step is to log each packet's declared length next
+to the bytes written and find the one that does not match; until the stream holds,
+no walk on the run page can arrive.
+## Step 488 - the packet that never matched its length, and stages 26 to 31
+
+The owner said the client was still disconnected every 12-15 seconds for invalid
+packets, and asked for the remaining packet whose declared size does not match the
+bytes written, then a run of stage 26.
+
+**The cause.** The minimap walk (opcode 39) carries its path and then 14 more bytes
+(clicked x, clicked y, rotation, four ignored bytes, two shorts, two bytes). The
+client declared those 14 bytes in the length but wrote them from `MiniMenu`, at the
+end of the frame's buffer. Anything the frame queued after the walk - a mouse click
+(75), a camera angle (21), the verify id (177) - landed between the walk and its 14
+bytes, so the server read those bytes as packets of their own. The ISAAC stream lost
+step, every later opcode decoded as nonsense ("Unhandled opcode: 4") and five bad
+packets dropped the player. That is why it struck at random, about every 12-15 s.
+
+**The fix.** The 14 bytes are now written inside `ClientProt.sendMovePacket`, right
+after the path, and `MiniMenu` no longer appends them. `ReflectionCheck` also sent
+opcode 163, which is -3 in the server's size table (counted invalid every time); it
+is dropped now, because 2009scape answers no reflection check.
+
+**Proof.** With `-D9lite.debugOut=true` the client logged every opcode and its
+buffer offset for 60 s: 140 packets, and every fixed-size one matched the server's
+table byte for byte (only opcode 39 is variable, always 21 bytes for a one-step
+walk). The server logged **0** "high rate of invalid packets", 0 "Unhandled opcode"
+and 0 decode errors in the same window, and the client logged 1 login, not 12.
+
+**The run.** With the stream holding, stage 26 fell at once: the page says "Click on
+the door to pass through it", so a named door is now tried before a named person,
+and a person the bot cannot walk to is left alone for 20 s. Stage 26 -> 27 -> ...
+-> 31, where the bot talked to the Mining instructor and stands in the mine.
+
+**Still open (stage 31).** "Prospecting ... select the 'prospect rock' option." The
+bot now picks Prospect (the option in the page's quotes wins over "mine" in "the
+type of ore you can mine from it"), but after 130 prospecting clicks on the rocks at
+53,53 and 54,53 the page has not changed. The next step is to log the scenery action
+code the click sends and what the server answers for that rock.
+## Step 489 - the mining pages, and stages 31 to 38
+
+The owner said the bot prospected the rocks 130 times and the page did not change,
+and asked for the action code the click sends and the server's answer.
+
+**Measured, stage 31 ("Try it now on one of the rocks indicated").** The click log
+now prints the whole click, and with `-D9lite.debugOut=true` the wire agrees:
+
+`Bot: click Prospect on Rocks at 53,53 id 3042 option 1 action 50`
+`Out: op 77 at 0` then `Out: op 194 at 7`, `Out: flush 14`
+
+So the packet is 6 bytes of payload after opcode 194 (SCENERY_ACTION_2): y, x and
+the object id, which is exactly what the server's decoder reads. The packet is not
+the problem. The object is: id **3042** is `COPPER_ROCK`, and the server's
+`TutorialListeners` only moves stage 31 on `TIN_ROCK`, which is **3043**. Every
+prospect was aimed at a copper rock, so the server did what the tutorial says and
+did nothing. No chat answer came back, which is why the client showed nothing.
+
+**Why the bot picked copper every time.** Both rocks are called "Rocks", so the
+name in the page matched both, and the follower took the nearest one for ever.
+
+**The fixes**, all word driven:
+* Rocks of another kind next: the follower counts how often it has clicked each
+  object id for the current page and picks the least clicked one, so two rocks of
+  different kinds take turns. A player who gets the wrong ore from one rock mines
+  another one. Measured: 3042 then 3043, and the page moved.
+* A page that says "click on", "right click" or "select" now tries the object it
+  names before a person. Measured: "right click on the rock and select 'mine'"
+  walked the bot to the Mining instructor, because "mining" is his trade as well.
+* Slow actions wait: after a click on an object the follower waits four seconds and
+  does not click the same object again inside five. Measured: a click every frame
+  restarted the swing and no ore ever came.
+
+**The run**: stage 26 -> 38 in one session with no disconnects (server log: 0
+"invalid packets"). Stage 31 -> 32 (prospect tin) -> 33 -> 34 (prospect copper) ->
+35 -> 36 (mine tin) -> 37 -> 38 (mine copper).
+
+**Still open (stage 38).** "Smelting ... right click on either tin or copper ore
+and select use then left click on the furnace." The bot has stood there four
+minutes. The next step is to log the item-on-object click the same way and see
+whether the use packet (opcode 27) or the furnace click is refused.
+## Step 490 - smelting, and stages 38 to 41
+
+The owner said to take the next step after stage 38, which is the smelting page.
+
+**Measured, stage 38.** "Smelting ... right click on either tin or copper ore and
+select use then left click on the furnace." With the new debug line the follower
+said:
+
+`Follow: no click on either tin or copper  in sight within 24 tiles: Furnace@2 Anvil@2 ...`
+`Follow: why not: Furnace[Use/-/-/-/-/] match=191/119 opt=0`
+
+So the furnace was two tiles away, its only option is Use, and the option was
+found. Two things were wrong:
+
+* The follower used the *bag item* branch first: after "tin ore" the same page
+  names "copper ore", which was in the bag, so the bot put tin ore onto its own
+  pickaxe - "Bot: used Tin ore on Bronze pickaxe in slot 7" - over and over.
+* Even after the object was asked for first, the furnace was in `blockedKey` from
+  two earlier clicks and was skipped for 45 s at a time.
+
+**The fixes**:
+* A page that says "click on" something with the item in hand goes to that object
+  before any bag item. The item-on-object click is the same row the client builds
+  for a real click (OBJ_LOC_ACTION), and the wait is the same growing wait.
+* A page that names the object clears `blockedKey` first: the words ask for it, so
+  an earlier dead click is not a reason to refuse it.
+
+**The run**: stage 38 -> 39 -> 40 -> 41. The bar was smelted, the Mining
+instructor gave the hammer, and "Smithing a dagger" appeared. Server log: 0
+disconnects.
+
+**Still open (stage 41).** "use the bar on one of the anvils." The follower takes
+the *hammer* as the item to use, because "hammer" is said before "bar" on the page,
+and then reports "no object the words name after it is in sight within 12 tiles"
+for the anvil. It also falls back to following the page's "arrow" hint and calls
+"Prospect the Rocks the arrow points at". The next step is to make the item that
+follows the word "use" the one in hand ("use the bar"), and to check the anvil is
+in sight when the item is chosen.
+## Step 491 - the bar in hand (stage 41)
+
+The owner said to take the next step after stage 38's fix, which was the smithing
+page at stage 41: "To start the process, use the bar on one of the anvils."
+
+**Measured before the fix.** The follower tapped the **hammer**, not the bar:
+`Follow: tap the named item, slot 11, id 2347 ...` and then
+`Bot: used Hammer on Bronze bar in slot 8`. The page names the bar after the word
+"use", but the bag search threw "bar" away: a word of three letters was ignored
+(`matchPos` needed four), and a later fallback took the hammer, which the same page
+names first.
+
+**The fixes**, word driven:
+* A three-letter word counts when the item's own name holds it, so "the bar" finds
+  "Bronze bar" (and "ore" finds "Tin ore"). Measured: `Bot: Use Bronze bar from
+  slot 8`.
+* The fallback that taps any item named on the page is skipped when the page says
+  "use this on that": the hand item is the one after "use".
+* When the object to use it on is not in sight, the follower walks to the game's
+  own arrow (the page says "an anvil like the one with the arrow over it") with the
+  item still in hand, and looks again. It does not click the things beside the arrow
+  any more.
+
+**Still open (stage 41).** The arrow is at scene 51,51 and the bot stands at 51,52.
+The tile between them does not walk: `Pos: player world 3083,9500 ... npc ...` at
+every second sample, and no Anvil is within 24 tiles from there. The next step is to
+find how the smithing area is entered - the anvil is behind something - and to walk
+round it rather than at the arrow.
+## Step 492 - the anvil, the smithing menu, and stage 48
+
+The owner said to continue with the next step, which was to find how the smithing
+area is entered at stage 41.
+
+**Measured, stage 41 to stage 42.** The bar now goes on the anvil:
+`Bot: used Bronze bar on Anvil at 51,51`, then the game moved to stage 42 and the
+page asked for the dagger in the menu. Three causes were found and fixed, each
+from a measurement:
+
+* `Follow: ... why not: Anvil[-/-/-/-/-/] match=104/236 opt=-1`. The anvil has **no
+  menu options**, and the object search threw away every object with no option, so
+  the anvil eight tiles away was invisible to it. The item-on-object search now
+  accepts an object with no options, because the packet it sends carries the item,
+  not an option.
+* `match=104/236`: the first place the words say "anvil" comes before the item in
+  hand, so the search refused it. A new `matchPosAfter` reads the words from the
+  item onwards, which is where "on one of the anvils" sits.
+* A three-letter word now counts when it is a whole word of the item's name. The
+  first try at this matched "all" inside "Small fishing net" (`Follow: tap the named
+  item, slot 20, id 303`); the whole-word rule gives "bar" in "Bronze bar" and
+  nothing from "all".
+
+**Measured, stage 42 to stage 48.** The menu page says "you'll need to select the
+dagger to continue." A new `pressMenuThing` reads the word after "select", looks in
+the menus the server opened (never in the frame or the tabs) for the button that
+shows that name or carries that item, and presses it with the same click a player
+makes. Measured: the game went from stage 42 to stage 48, through the smithing menu,
+the dagger, the combat guide and the sword and shield pages.
+
+**Fixed on the way.** On the stage 48 page the word "option" in "select the remove
+option" pressed "Open House Options" over and over. The frame, the tabs and the
+options pane are always open, so they are no longer searched: measured afterwards,
+zero such presses in two minutes.
+
+**Still open (stage 48).** The page says "right click on the dagger and select the
+remove option from the drop down list. After you've unequipped the dagger, wield the
+sword and shield." The bot has no way to act on a **worn** item: it wields the
+dagger and the sword from the bag in turn (`Bot: Wield Bronze dagger from slot 8`,
+`Bot: Wield Bronze sword from slot 8`) and never takes the dagger off. The next step
+is a reading of the worn equipment panel: find the worn thing the words name and
+click its Remove option.
+## Step 493 - the worn panel, and stage 50
+
+The owner said to continue with the next step, which was the worn equipment panel at
+stage 48: "right click on the dagger and select the remove option from the drop down
+list. After you've unequipped the dagger, wield the sword and shield."
+
+**What the client already had.** The worn panel is one component whose slots hold the
+worn items, and each slot carries the panel's own option word ("Remove") instead of
+the item's own options (`MiniMenu.addComponentEntries`, `component.invOptions`). Its
+first option is sent as the item-in-component click, action 25, opcode 81. So nothing
+new was needed in `MiniMenu`: the bot builds the same row a right click builds.
+
+**The reading**, all from the page's words:
+* The worn panel is found by the tab name the client already knows
+  (`InterfaceList.tabIndexFor("Worn Equipment")`), and the tab is opened first if it
+  is closed, because a player opens it.
+* The thing to take off is the worn item the words name near the word "remove" or
+  "unequip". Measured: `Bot: took the Bronze dagger off (worn slot 3, option 0)`, and
+  the game went from stage 48 to stage 49.
+* A thing the same page asks to put on is never taken off: "After you've unequipped
+  the dagger, wield the sword and shield." Measured before that rule: the bot put the
+  sword on and took it off again, `Bot: Wield Bronze sword from slot 8` then
+  `Bot: took the Bronze sword off`.
+* The item to put on is the one after the word "wield", not the first item the page
+  names (`searchFrom`). Measured after: `Bot: Wield Wooden shield from slot 15`, and
+  the game went on to stage 50.
+
+**Result.** Stage 48 -> stage 50 in one run, measured in the save file.
+
+**Still open (stage 50).** The page is now the combat interface: "This is your combat
+interface. From this interface you can select the type of attack your character will
+use." The bot does not pick an attack style. It walks at the pen gates and opens them
+back and forth (`Bot: Open the Gate at 38,46`, `Bot: going through the door to 37,46`,
+`Bot: click Open on Gate at 38,47`), which looks like the game's arrow leading it to
+the next lesson while the page wants a click in the combat tab. The next step is to
+read that page: select an attack style in the combat tab when the words say to select
+the type of attack.
+## Step 494 - the indicated gate, the rat, and stage 55
+
+The owner asked for the next step, which was the combat page at stage 50.
+
+**What the page really asks.** Read in the server's own words
+(`TutorialDialogs.kt`, stage 50): "Now you have the tools needed for battle why not
+slay some rats. Click on the gates indicated to continue." It names no attack style,
+so nothing is clicked in the combat tab. The lesson moves on when the player goes
+through the gate the game's arrow shows.
+
+**Measured before the fixes.** The bot opened the two leaves of a pen in the west in
+turn, walked in and out again (`Bot: click Open on Gate at 54,54`, `Bot: going
+through the door to 55,56`, `Bot: click Open on Gate at 54,55`), for minutes. The
+arrow was at world 3111,9518, 26 tiles east, out of the search's 12 tiles.
+
+**The fixes**, all from the words:
+* "the gates indicated" makes the object nearest the game's arrow win, instead of the
+  least clicked one (`findNamedScenery`).
+* When the arrow is more than 8 tiles off, the bot walks to the arrow first and only
+  opens a gate when it is near (`touchNamedScenery`).
+* The same for the hint path: a far arrow is walked to, not clicked from afar
+  (`followHint`).
+
+**Measured after.** `Bot: the arrow points at 3111,9518, walking there (16 tiles)`,
+then `Bot: click Open on Gate at 70,70`, and the game moved to stage 51.
+
+**Stage 51 - the rat.** The page says "To attack the rat, click it and select the
+attack option." A person was only ever talked to before, so a new reading
+(`touchNamedNpc`) finds the person the words name and the option they name, walks
+beside him, and clicks. Measured: `Bot: Attack the Giant rat at 57,41 (option 1)`,
+and the game went 51 -> 52 -> ... -> 55 in one run.
+
+**Also added, not yet measured.** `pickAttackStyle`: when a page names an attack
+style ("controlled", "aggressive", ...), the bot opens the combat tab and clicks that
+style. The stage 50 page names none, so it did nothing there. It is unverified.
+
+**Still open (stage 55).** The page says "Moving on. You have completed the tasks
+here. To move on, click on the ladder shown." The bot stands at scene 60,50 and every
+path to the ladder at 63,54 fails: `Bot: walk to 62,55 path=false`,
+`Bot: walk to 64,55 path=false`. The next step is to learn why the ladder cannot be
+reached from that side (fence, floor or a wall in the way) and to walk round it.
+## Step 495 - the ladder at stage 55, and what a walk really does
+
+The owner asked for the next step, which was the stage 55 page: "Moving on. You have
+completed the tasks here. To move on, click on the ladder shown."
+
+**Measured.** The game's arrow is at world 3111,9526, the ladder the page means. The
+bot stands at world 3108,9521 (scene 52,49). Every tile beside the ladder answers
+`path=false` from there, so the bot asked again and again:
+`Bot: walk to 55,53 path=false`, `Bot: walk to 54,53 path=false`, and so on.
+
+**Two additions**, both from the game, not from a step list:
+* `walkRound`: when there is no way to a tile beside the thing, the bot walks to the
+  nearest tile that *is* reachable and closer to it, as a player goes round a wall.
+  Measured: `Bot: no way straight to 55,54, going round by 56,52`.
+* `openGateNear`: a gate or door within 12 tiles of the place the arrow marks is
+  opened first, because the client finds a path through a shut gate and the server
+  then refuses the walk. Measured: `Bot: the Gate at 54,47 stands in the way, walking
+  to it`.
+
+**Still open, and the important finding.** The bot does not get in. Two things were
+observed that do not fit together:
+* `Bot: walk to 55,53 path=true` is sent and the player stays at 52,49 - the server
+  does not carry the walk out.
+* Single-tile moves do happen (the player went 53,49 -> 52,49), and the same walking
+  code carried the bot 16 tiles to a gate at stage 50.
+
+So the next step is not more reading of the page: it is to compare one walk the bot
+sends with one walk the user's own mouse makes, on this same tile. Log the walk
+packet (`-D9lite.debugOut=true`) and the server's answer, and find out why the server
+drops this route. Until that is known, the ladder at stage 55 cannot be reached.
+## Step 496 - why the bot stood still at stage 55
+
+The owner asked for the next step, which was to log a walk packet and compare it with
+a real one. That was done, and the cause was found.
+
+**Measured with `-D9lite.debugOut=true`.** The bot's walk goes out as
+`Out: op 39 at 0` (MINIMAP_WALK) with the 14 bytes the fix of step 488 adds, and the
+server decodes it (it moves the player). So the packet is right.
+
+**The real cause was in the bot.** The log shows one walk, then a different walk
+1.4 s later, for minutes:
+`Bot: walk to 55,53 path=true`, then `Bot: walk to 54,48 path=true`, and again. Each
+new walk cancels the one that is still running, so the player moved one tile and back
+and never arrived anywhere.
+
+**Fixes, each measured:**
+* A walk that is still running is left to finish (`stillWalking`,
+  `PlayerList.self.movementQueueSize`), so two goals can no longer cancel each other.
+* `walkStep`: a long walk is answered by the server one tile at a time in this place,
+  and a one-tile walk always works, so the bot steps tile by tile toward the place.
+  Measured: the player now walks around (54,48 -> 53,49 -> 54,48).
+* `openGateNear` no longer has a waiting period of its own, so a gate beside the bot is
+  opened at once instead of after a wait in which another goal pulled it away.
+  Measured: `Bot: opened the Gate at 54,46, it stands in the way`.
+
+**What the last run taught us about the page.** The ladder the arrow marks at world
+3111,9526 is inside the rat pen. The bot opened a pen gate, and the game answered:
+"Combat instructor: Oi, get away from there! Don't enter my rat pen unless I say so!"
+So the pen entrance the bot found is not the way the lesson means.
+
+**Still open (stage 55).** The bot stays at stage 55 and stands at world 3110,9518.
+The next step is to read how the tutorial unlocks the pen at this stage: either the
+instructor must allow the entry first, or the ladder is reached from the other side.
+That is a reading of `TutorialListeners.kt` / `TutorialStage.kt` around stage 55, not
+a walk or a click.
+
+**Also seen, not caused by this change:** one client start crashed in
+`Equipment.init` -> `Js5.fetchFile` (`Error: rt4.Buffer.g4:302 ... error_game_crash`,
+log `s65`). The next start with the same build was clean, so it looks like a cache
+read that failed at startup, not the walking code. It is unverified.
+## Step 497 - the ladder at stage 55 comes from the inside
+
+The owner asked for the next step, which was to read how the tutorial lets the player
+reach the ladder at stage 55. The server's own code answers it.
+
+**Read from `TutorialListeners.kt`:**
+* The rat pen gate `RAT_GATES` answers the "open" option only at stages 50 to 53:
+  `if (stage !in 50..53) { openDialogue(player, RatPenDialogue(), ...); return }`. At
+  any other stage the instructor says "Don't enter my rat pen unless I say so" and the
+  gate does not open. That is the line the bot met in step 496.
+* The ladder the page means is `COMBAT_EXIT` (3030) with "climb-up": at stage 55 it
+  moves the tutorial to 56. So the player must climb it **from inside** the pen, where
+  the rat fights happen, and never needs to enter again.
+
+**What the bot does now.** It walks to the ladder step by step and does not arrive:
+`Bot: walking to Ladder at 55,54, step by step`, and the player stays around world
+3108,9521 while the ladder is at world 3111,9526. The reason is now known: the pen
+door refuses it, and the ladder is on the far side of that door. There is nothing for
+the page reader to fix - the bot has to be inside the pen when stage 55 starts.
+
+**Changes made in this step, each measured:**
+* `walkStep` now runs before the gate rule, so a step that the server carries out
+  always has its turn first (measured: the player walks again).
+* The thing the bot is already walking to is kept until it arrives
+  (`matchScore + 100` for `walkKey`), because two ladders a tile apart took turns and
+  the player stepped east and west between them.
+
+**Still open (stage 55).** The test character is outside the rat pen at stage 55, and
+the game will not let it back in. The next step is to put the test character back at
+stage 50, let the bot walk the rats through again, and stop it leaving the pen before
+it climbs the `climb-up` ladder at 55 - the leaving is what broke this run, not the
+reading of the page.
+
+## Step 498 - the rat lesson replayed from stage 50, and stage 55 again
+
+The owner asked for the test character to be put back at stage 50, the rat lesson
+played again, and the bot kept in the pen so that it climbs the ladder at 55. The
+stage in `2009scape-master/Server/data/players/tutbot1.json` was set back to 50 and
+the client run headless again, seven times, each run measured in `r*.log` and in the
+save file after the client was stopped.
+
+**What the replay measured, run after run:**
+
+* Stage 50 to 51: the bot opened the rat pen gate that the arrow marks and went in.
+* Stage 51 to 52: it clicked the rat. The page then says "Sit back and watch".
+* Stage 52 to 53: the server moves the stage on a kill by this player
+  (`TutorialKillReceiver`, stage 52 and stage 54), so the fight had to be left alone
+  until the rat died. It did, and the page said "Well done, you've made your first
+  kill!".
+* Stage 53 to 54: the bot walked to the Combat Instructor the arrow marks, talked,
+  and the page for stage 54 arrived.
+* Stage 54 to 55: the page says "you'll need to equip them" and the bot could not
+  equip the bow at first. After the fix below it did, and the page said "Moving on.
+  You have completed the tasks here. To move on, click on the ladder shown."
+* Stage 55: the ladder is at world 3111,9526. The bot stands at world 3107,9522 and
+  cannot reach it. Every path to the ladder and to the eight tiles beside it answers
+  `path=false`, and a step to any neighbour that the client accepts only moves the
+  player inside a pen of about three tiles. The rat pen gate answers "Oi, get away
+  from there! Don't enter my rat pen unless I say so!" at stage 55, because
+  `RAT_GATES` opens only at stages 50 to 53.
+
+**Changes made in this step, each one measured in a run:**
+
+* A fight is kept to one rat (`fightIndex`, `fightOption`). Measured before the fix:
+  the bot clicked a new rat every few seconds and none died.
+* A second Attack on the rat the player already faces is not sent. Measured:
+  `BotAttack` records that a second Attack on the same NPC cancels the fight, and
+  with the click every four seconds no kill could ever finish.
+* A walk still running is not replaced by a walk to another rat. Measured: the bot
+  sent a new walk every second and the rat was never reached.
+* `walkStep` counts tiles the short way (sideways plus up or down). Measured: with the
+  longer count a step west lowered the count as much as a step south, and the bot
+  walked away from the ladder and back.
+* A chase goes through a gate: when no step toward a rat is possible, `openGateNear`
+  is tried. Measured: the rats stood inside the pen, every walk to them answered
+  `path=false`, and after the change the bot opened the gate and killed a rat.
+* `openGateNear` reaches twelve tiles instead of three, and only opens a gate that
+  lies closer to the place than the bot does. Measured: the three-tile reach found no
+  gate, and the wider reach alone opened the pen gate at stage 55 while the ladder
+  stood the other way.
+* A page that says "wield" or "equip" is not answered on a person. Measured: the bow
+  page says "you'll need to equip them" and the bot ran at a rat with the sword on.
+* When everything else fails, `walkRound` steps to a free neighbour before it looks
+  for a way round, and the debug line names what stands where. Measured: the bot
+  stepped between 51,50, 52,49 and 53,49 without leaving the pen.
+
+**What is still open (stage 55).** The bot replays 50 to 55 in about twenty minutes
+and then stands in a pen of about three tiles beside the spear wall, while the ladder
+is five tiles away at world 3111,9526. The page, the arrow and the objects are read
+correctly: `Bot: walking to Ladder at 55,54, step by step` and
+`Follow: no way to the Ladder at 55,54 from 53,49 ... in sight: ... Spear wall@5
+Ladder@5`. The next step is to find how a player leaves that pocket - the client says
+there is no path from any tile the bot can stand on, so the pocket is probably closed
+by the spear wall and the way out is an object that must be clicked, not walked to.
+
+**Also seen twice:** the client stopped at startup with
+`Error: rt4.Buffer.g1 ... rt4.ObjType.decode ... rt4.Equipment.init ... error_game_crash`.
+The next start with the same build was clean. The cause is not known yet.
+
+**Added after the first write of this step:** the bot now clicks the ground on the
+ladder tile with no route find at all (`BotActions.walkDirect`, the `WALK_HERE` row
+sent as it is), because the client's route find refused every tile in the pen. The
+log shows `Bot: clicked the ground at 55,54 without a route` and the player stays at
+world 3108,9522. So the server cannot route to the ladder from there either, and the
+wall is real: the ladder cannot be reached from the pocket the bot stands in. The
+next step is to find the opening in the spear wall and walk to it, or to keep the bot
+outside the pen at stage 54 and look at the ladder from there.
+
+## Step 499 - the way to the ladder at stage 55
+
+The owner asked how a player gets to the ladder at 3111,9526 from the pocket by the
+spear wall, and for the bot to take that way.
+
+**Read from the collision grid the client walks on** (`PathFinder.collisionMaps`, the
+same grid the walk uses, dumped by `showBlocked` / `showScenery`):
+- The bot stood at scene 52,50 (world 3108,9522) inside the rat pen. The pen is a ring
+  of walls with a gap only at the gate on its north-east side.
+- The ladder is at scene 55,54 (world 3111,9526), **outside** that ring, in a second
+  area east of the pen. A breadth-first search over the grid finds **no route** from
+  the bot to the ladder or to any of the eight tiles beside it.
+- The gate between the two areas is the pen gate at world 3111,9518 (scene 54-55,46).
+  The server opens it only at stages 50 to 53 (`RAT_GATES`), and at stage 55 it says
+  "Oi, get away from there!".
+
+**So the way to the ladder is:** leave the pen at stage 53, through that gate, before
+talking to the Combat Instructor. The stage 53 page says exactly that: "Pass through
+the gate and talk to the Combat Instructor". The player then talks outside, gets the
+bow, kills a rat from outside the fence at stage 54, and at stage 55 the ladder is on
+his own side of the wall.
+
+**What was measured after the change:**
+- A rule was added: when the page says "gate", the bot opens and uses the gate before
+  it touches any person (`openGateNear` on the arrow's place). Before this the bot
+  talked to the instructor through the fence and stayed inside the pen.
+- Measured in run `m4.log`: the bot opened the gate, left the pen (world 3105,9511),
+  talked to the instructor outside, and the page for stage 54 arrived.
+- Also added: `routeStep` walks the collision grid (wall by wall, one tile at a time,
+  diagonal only when both sides are open) and `BotActions.walkDirect` clicks the
+  ground with no route find, for the case where the client's route find refuses.
+
+**Still open:** stage 54 does not finish. The page says "you'll need to equip them",
+and the bot cannot put the shortbow on: the log shows `Bot: Wield Shortbow from slot
+17` (and the other option code, `Bot: option 0 Shortbow from slot 17`) every two
+seconds, and the bow stays in the bag. Both item option codes were sent; the backpack
+was confirmed open by the client's own test. Without the bow the bot cannot kill a rat
+from outside the fence, so it never reaches 55 from the outside and `routeStep` is
+**unverified** for the ladder.
+
+**Also seen:** the client stopped at startup with `ObjType.decode` from
+`Equipment.init` five times; each time a new start with the same build was clean.
+
+
+## Step 500 - the bow goes on, and stage 55 arrives; the ladder is blocked by the pen
+
+The owner asked for the click a player's right-click on the bow really makes, and for
+the bot to climb the ladder at stage 55.
+
+**The click a player makes, measured, not guessed.** `MiniMenu.clickBagItem` now runs
+the client's own entry builder (`addComponentEntries`) for one bag slot and clicks the
+row it made. The log prints every row that builder makes:
+
+```
+menu row 2: Drop/841 slot 17 component 9764864 action 58
+menu row 3: Use/841 slot 17 component 9764864 action 22
+menu row 4: Wield/841 slot 17 component 9764864 action 5
+menu row 5: Examine/841 slot 17 component 9764864 action 1006
+menu item: Wield item 882 slot 15 component 9764864 action 5
+```
+
+So a player's "Wield" is action 5 with the item id as the key, the slot as the first
+argument and the component id `9764864` as the second, and the bot now sends exactly
+that row.
+
+**The wield works; the bag was not the problem.** `-D9lite.botItemProbe=<slot>` sends
+the five item-action packets for a slot and prints the bag and the worn panel after
+each. Measured in run `m504.log`: `Bot: probe component 387/28: 3=841` after the first
+packet, and the server's own save then held `{'slot': '3', 'id': '841'}` in
+`core_data.equipment`. The arrows followed the same way (`Wield item 882 slot 15`,
+server equipment slot 13).
+
+**What actually kept the bow in the bag:** the bag view was right, the bot was wrong.
+`findBagItem` now skips a thing the player already wears (read from the Worn Equipment
+panel by its tab name), so a page that says "equip them" no longer means the spare bow
+in the bag. The page names "arrows" and the bag holds "Bronze arrow", so
+`partialItemPos` now also matches a plural.
+
+**Stage 54 to 55, measured.** With the bow and arrows on, the bot clicked Attack on a
+rat from where it stood (`holdingABow`, up to 7 tiles, no walk): `Bot: Attack the Giant
+rat at 46,59 (option 1)`, `Bot: stat Ranged xp=4 ... 8 ... 16 ... 48`, and the save
+went to `tutorial:stage` 55 with the page "Moving on. You have completed the tasks
+here. To move on, click on the ladder shown."
+
+**The ladder is still not climbed, and why.** The bot ends inside the rat pen when the
+kill happens, and at stage 55 the pen gate no longer opens. From that tile the game
+refuses every walk: `Bot: walk to 54,54 path=false` for all eight tiles beside the
+ladder, a raw ground click on the ladder's own tile, and a raw click on an open tile
+beside it at `55,53` all leave the player at world 3108,9522. The collision map printed
+by `showMap` (new, `-D9lite.debugFollow`) shows the pen ring and the second area with
+the ladder, with no way between them from where the bot stands. So the ladder click
+itself is **unverified**; the way there has to keep the bot outside the pen, as the
+stage 53 page says ("Pass through the gate and talk to the Combat Instructor").
+
+Also changed this step: `canStep` uses the client's own per-direction wall masks
+(`0x12C0108`, `0x12C0180`, `0x12C0102`, `0x12C0120`) for the grid search instead of one
+blanket mask, and `openNeighbour` clicks the ground on an open tile beside a place that
+cannot be stood on.
+
+Next: start at stage 54 outside the pen (save set to `3105,9511`), shoot the rat from
+the fence so the kill happens outside, then the ladder is reachable and `routeStep` /
+`climb` can be measured.
+
+
+## Step 501 - the ranging page is finished from outside; the way to the ladder is still open
+
+The owner said the wall-by-wall search had never run from outside the pen and asked
+for the ladder walk and the climb, measured.
+
+**Two more bugs were found and fixed on the way:**
+1. A player with a bow chased a rat behind the fence and walked in through the open pen
+   gate, and the gate shuts at the last ranging page. Now a bow-user clicks the rat from
+   where he stands and does not walk at a rat unless an open line of tiles runs to it
+   (`clearLine`, the collision grid in a straight line). Measured in `n3.log`/`n5.log`:
+   the bot stood at world 3105,9511 and shot the rat from there.
+2. The bot clicked a different rat on the same tile every four seconds, so the arrows
+   only wounded them and no rat died (`Ranged xp` 120 to 128, then nothing, and the 30
+   arrows of the page were used up). Now one rat is fought for eight seconds before the
+   bot may pick another. Measured in `n5.log`: `Ranged xp` 128, 132, 144, 148, 152,
+   `Hitpoints xp` rose with it, and a rat died.
+
+**Stage 54 to 55, measured from outside the pen:** `n5.log` line 221 carries the page
+"Moving on. You have completed the tasks here. To move on, click on the ladder shown.",
+and the save shows `tutorial:stage` 55 while the player was still at world 3105,9514.
+
+**The ladder is still not reached, and the climb is unproven.** What the logs show:
+- The hint icon of stage 55 is at world 3111,9526 (`TutorialStage.kt` line 405,
+  `registerHintIcon(... 3111,9526 ...)`), and the ladders the client can see are 20
+  tiles away (`Follow: ... in sight: ... Ladder@20`), so no ladder object stands within
+  three tiles of the icon and `sceneryNear` returns none.
+- The bot then clicks open ground beside the icon: `Bot: clicked the ground beside the
+  Ladder at 55,69, the server picks the way` and `Bot: clicked the ground at 55,69
+  without a route`. The player does not move.
+- `Follow: no way to the Ladder at 55,70 from 52,66; ... around me: 51,65[null][null]
+  [null] 52,65[null][null][null] 53,65[null][null][null] 51,66[null][null][null]
+  53,66[null][null][null] 51,67[null][null][null] 52,67[Standard][null][null]
+  53,67[null][null][null]` - the eight tiles beside the bot hold no way through, so
+  the client's route find has nothing to take.
+- Walking there tile by tile before the click reached scene 54,64 and then every tile
+  to the south and east answered `path=false`, so the bot stood in a closed corner of
+  the ranging area.
+
+So the bot does finish the ranging page from outside the pen, but it arrives at the
+ladder page in a corner from which neither the client's route find nor a raw ground
+click moves it. The wall-by-wall search (`routeStep`) therefore ran only from inside
+that corner, and the ladder's own `climb-up` option (server object `COMBAT_EXIT` 3030,
+`TutorialListeners.kt` line 193) has still never been clicked. **The climb to 56 is not
+proven.**
+
+Next: before the last rat dies, keep the player on the open ground north of the pen -
+do not let him walk south past scene y 60 - so the ladder page opens where the walk to
+the icon is open. The debug print added this step (`Follow: ladders in the scene:
+name@sceneX,sceneY[ops]`, under `-D9lite.debugFollow`) gives the ladder's real tile as
+soon as one is in the scene.
+
+
+## Step 502 - the startup ObjType crash: what it is, and what I could not prove
+
+The owner asked for the cause of the startup stop `rt4.Buffer.g1` -> `Equipment.init`
+-> `client.mainLoad`, seen on the first start after a kill five times, with every next
+start clean.
+
+**What the code says.** `client.mainLoad` runs `Equipment.init()` (line 1673) after all
+the config archives report ready. `Equipment.init` walks every item id and calls
+`ObjTypeList.get(id)`, which takes the item's bytes from archive 19 and runs
+`ObjType.decode`. `Buffer.g1` is `data[offset++] & 0xFF`, so the stop means a
+definition ended before its last field: the bytes were shorter than the definition
+needs. `mainLoad` is before login, so the state of the player or the bot cannot
+shorten those bytes.
+
+**The disk cache is not the cause.** The client keeps a JS5 cache in
+`~/.runite_rs/runescape/main_file_cache.dat2`. Its date was `Jun 30 17:54` after all of
+today's runs, so today's client did not write it: this build reads the cache from the
+game server each start and keeps it only in memory. A half-written file on disk
+therefore cannot be the reason, and nothing a kill leaves on disk can be either.
+
+**What I tried to reproduce it (3 rounds, none crashed).**
+1. Start, let the title screen show, `kill -9`, start again: clean (`k1.log`, `k2.log`).
+2. Start, `kill -9` nine seconds in, during the cache load, start again: clean.
+3. Start, `SIGTERM` four seconds in, `kill -9` the remains, start again: clean.
+
+**So I cannot say it only follows an abrupt kill.** It did follow kills in the owner's
+runs, but a hard kill on its own did not bring it back here, and I will not claim a
+cause I did not see.
+
+**What changed.** `ObjTypeList.get` now catches a failed decode, prints the item id and
+the byte count, and uses an empty definition for that item. Measured: the client builds
+with the guard, and three starts after it were clean (so the guard did not change a
+normal start). The next start that hits the fault will say
+`ObjType: item <id> has <n> bytes and its definition ends early (<exception>), taken as
+empty` instead of stopping, and that line names the cause.
+
+Next: keep that line in the logs of the first start after every kill. When it appears,
+the item id and the byte count show which archive 19 group came back short, and the
+cause can be proved from there.
+
+
+## Step 503 - the cause of the startup ObjType stop, measured
+
+Step 502 said the cause was unproven. It is proven now. The guard added there printed
+the item id and the size of every definition it could not read, and a start after a
+hard kill of a playing client showed this (`c2.log`):
+
+```
+ObjType: item 4608 has 0 bytes and its definition ends early
+	(java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0), taken as empty
+...
+ObjType: item 4863 has 0 bytes and its definition ends early, taken as empty
+```
+
+**256 lines, ids 4608 to 4863, every one with 0 bytes.** Item 4608 is group 18, file 0
+of archive 19, so the whole group is empty. A later start (`c3.log`) hit the same thing
+in another group, first at item 10496 (group 41, file 0). So the object archive carries
+empty item files in more than one group.
+
+**This is the cause.** `ObjTypeList.get` took the bytes and ran `ObjType.decode` whenever
+they were not null, and `Buffer.g1` reads `data[offset++]`. On a 0-byte definition that
+read is past the end, so the exception came from `Equipment.init`, which walks every
+item id at startup.
+
+**Why it only showed on some starts.** `client.mainLoad` runs `Equipment.init` when the
+sum of the archive percentages reaches 1100, and an item group that has not arrived yet
+makes `fetchFile` return null, which is safe. The stop only happens when an empty group
+has already arrived by the time of that walk. A kill changes the timing of the download,
+which is why it followed kills and why the next start was clean.
+
+**The fix.** An item file with no bytes is not a definition: `ObjTypeList.get` now skips
+it and keeps the id empty, and a short definition that still fails is caught too. Two
+lines report it, so the next cache that holds empty files says so instead of dying:
+
+```
+ObjType: item 4608 is an empty item file, taken as empty (the count follows the item walk)
+ObjType: 256 of 4864 item ids hold no bytes, left empty
+```
+
+Measured: with the empty group loaded (`c3.log`, the fault that used to stop the client),
+the client started, logged in and played. Four starts with the new code were clean, and
+none of them printed `Buffer.g1` or reached `error_game_crash`.
+
+**Unverified:** the total count line was not seen yet. The empty group did not arrive
+before the item walk in the last three starts (the same timing that made the fault
+intermittent), so the count is unproven; the per-item line and the survival are proven.
+
+
+## Step 504 - the empty item ids do not come from the stored cache
+
+The next step from 503 was to count the empty item definitions without waiting on the
+client's timing. I read the game's own cache instead, read-only, with a throwaway
+script (no file added to the project).
+
+**Method.** `2009scape-master/Server/data/cache` is a `main_file_cache` store.
+`main_file_cache.idx19` lists 58 groups for the item archive. For each group I read its
+sector chain from `main_file_cache.dat2`, then its container as the client does
+(`Js5Compression.uncompress`: type byte, 4-byte stored length, 4-byte full length, then
+the stream).
+
+**Result.** All 58 groups are type 2 (gzip) and every one unpacks with the right length:
+
+```
+group  0: clen 3839, full 10342, stream used 3839, leftover 0
+group 18: clen 4639, full 11064, stream used 4639, leftover 0
+group 41: clen 6458, full 15814, stream used 6458, leftover 0
+```
+
+Every container carries exactly 2 bytes after the stream, the version bytes. **So the
+stored cache holds no empty or broken item group**, and group 18 (items 4608 to 4863)
+holds 11,064 bytes of data, not 256 empty files.
+
+**What that means.** The 0-byte definitions seen at runtime are made by the client, not
+by the cache. `Js5.unpackGroup` replaces a group it cannot unpack with the one byte
+`{0}`; with that byte the member table is empty, so *every* file in the group comes back
+as 0 bytes, which is exactly the 256 ids 4608 to 4863 seen in `c2.log`. The guard from
+503 handles that, so the client no longer stops.
+
+**Still open.** Why the client refuses to unpack a group whose stored bytes are valid
+gzip. The client prints `Js5: archive 19 group N would not unpack (...)` when it
+happens, and that line names the group. I did not capture it: six further starts
+(`d1.log`, `d2.log` with `-D9lite.debugJs5=true`) were clean and printed no `Js5:` line
+at all, because the timing that loads the item groups before the item walk did not come
+back. So the failing group number is unproven.
+
+Next: keep `-D9lite.debugJs5=true` on the start after a hard kill, and read the
+`Js5: archive 19 group N would not unpack` line. That group number is the last fact
+needed; the crash itself is already stopped.
+
+
+## Step 505 - a group that will not unpack is fetched again before it is thrown away
+
+Step 504 left one open question: why the client refuses a group whose stored bytes are
+valid gzip. The client's decompressor is a plain raw inflate (`GzipDecompressor` makes
+`new Inflater(true)` and starts after the 10-byte gzip header), and all 58 item groups
+are plain gzip members with `FLG=0x00`, so a refusal is not explained by the stream
+format. It points at a bad copy of the bytes rather than a bad cache.
+
+**The change.** `Js5.unpackGroup` now throws the bytes away once and asks for the group
+again before it falls back to empty files. `fetchFile` already re-fetches when the unpack
+returns false, so the order is: first failure -> drop the copy, fetch again; a second
+failure for the same group -> the old empty-file recovery and the `Js5: archive N group
+M would not unpack` note. `retriedGroups` keeps it to one extra fetch per group per
+session, so there is no loop.
+
+**Measured (`e1.log`, `-D9lite.debugJs5=true`):** the client builds with the change,
+starts, logs in and plays. The log holds no `Js5:` line, no empty-item line and no
+`Buffer.g1`, so a normal start is unchanged.
+
+**Unverified:** the retry itself. It only runs when a group fails to unpack, and no start
+has failed since the change. The crash path it protects is already covered by the step
+503 guard, so this is a second line of defence, not the only one.
+
+
+## Step 506 - the ranging page ends outside the pen; the ladder walk still ends in the corner
+
+The next step from 505 was to open the stage 55 page on open ground, so the walk to the
+ladder is open.
+
+**Change 1, the bow waits.** A player with a bow now stays at the fence and waits for a
+rat to come inside the seven-tile range; he walks a single step toward it only after
+twelve seconds out of range, and only on a rat with an open line of tiles (so the step
+cannot go through the pen gate). Measured in `f1.log`: the bot stood at world 3105,9511,
+shot from where it stood, took the rat's loot, and the page "Moving on ... click on the
+ladder shown" arrived while the player was at world 3103,9513 - **north-west of the pen,
+outside it**.
+
+**Change 2, the route keeps off gates.** `routeStep` has a gate-avoiding form
+(`gateTile`, `avoidGates`), and the hint walk tries it first. The idea comes from
+`f1.log`: from 3103,9513 the client's own walk to the hint tile answered
+`Bot: walk to 55,70 path=true`, and that route took the player into the pen's corner,
+where every later walk is `path=false`.
+
+**What happened in both runs.** `f1.log` and `f2.log` both end at world 3108,9522
+(scene 52,66) at `tutorial:stage` 55, clicking
+`Bot: clicked the ground beside the Ladder at 55,69, the server picks the way` and never
+moving. In `f2.log` the gate-avoiding route found nothing (`no "gates goes by"` line), so
+the old fallback ran and put the player in the same corner. The ladder climb and stage
+56 are **still not reached**.
+
+**What is new and proven:** the ranging page finishes with the player outside the pen,
+which was the point of the last recommendation. The trap at 3108,9522 is not caused by
+the ranging work; the walks toward the hint tile from both the north and the west end
+there, and the client's own route to the hint tile is accepted (`path=true`) even though
+it leads into that corner.
+
+Next: the corner at 3108,9522 is the one thing to solve. Read the collision map printed
+by `showMap` from that tile (`-D9lite.debugFollow`) together with the objects named by
+`namedPlaces("gate", 40)`, and find the tile beside the ladder that the server will take
+a walk to. The hint icon at 3111,9526 is 3 east and 4 south of the corner, so the answer
+is likely a doorway or a wall gap just south-east of it.
+
+
+## Step 507 - the corner and the ladder are two rooms joined only by the pen gate
+
+The next step from 506 was to read the collision map at the corner. I added that print
+(`showMap` before the `Follow: no way to the ...` line) and a `gates in the scene` line,
+then started the client at stage 55 on the saved corner.
+
+**The map (`g2.log`, `-D9lite.debugFollow`), player 52,50, ladder 55,54:**
+
+```
+.......###...####
+...#.....##.#####
+.........##..####
+..........##.####
+..........##..###
+..#.......##..###
+#.........##...##
+.........##...###
+......##@##..####
+##..#####...#####
+##..#####....####
+##########...####
+##########.L.####
+###########...###
+##########....###
+##########....###
+#########..##.###
+```
+
+`@` is the player, `L` the ladder, `#` a blocked tile. Read from it:
+
+- The player stands in a room on the west side, open from about x 44 to x 52 and y 42 to
+  y 51, with walls east of it at x 53 and 54 and a wall along its north edge.
+- The ladder sits in a separate open area with no wall gap to the player's room: the two
+  are joined by a gate, which is the `Gate` the log lists in sight, and the server shuts
+  that gate at stage 55 (`RAT_GATES` opens only at stages 50 to 53, and outside those it
+  answers with a dialogue).
+- So a player who is in the west room when stage 55 opens cannot reach the ladder. That
+  is the trap: `Follow: no way to the Ladder at 55,54 from 52,50`, for every tile.
+
+**This also explains the earlier runs.** World 3108,9522 was scene 52,66 with origin
+9456 and is scene 52,50 with origin 9472: the same tile, the west room. In `f1.log` the
+player stood outside at world 3103,9513 and the client accepted `Bot: walk to 55,70
+path=true`; that route went through the open gate into the west room, the gate shut, and
+the player was left there. The gate is open at stage 54 and shut at 55, so the walk must
+not use it.
+
+**Consequence for the bot.** The walk to the ladder cannot be fixed by better routing
+from the west room; there is no route. The player must be in the ladder's area before
+the gate shuts, that is before the ranging page ends. The gate-avoiding `routeStep` from
+506 is correct and must be used to check the side: at stage 54, if a gate-avoiding route
+from the player to a tile beside the ladder does not exist, cross the gate first, then
+fight the last rat from the ladder's side.
+
+**Measured:** the map above, the `no way` line with its neighbours, and the gate line.
+**Not reached:** the ladder climb and stage 56, for the reason above.
+
+
+## Step 508 - the pen gate is a click to pass, and the owner's clicks can now be read
+
+**Correction from the owner.** The pen gate is not a door that opens and shuts. It is a
+pass through: a player clicks the gate and the server moves him through it. The bot code
+treated a gate as something to open (`openGateNear`) and then walk through, which is why
+its gate handling never matched what a player does. The real row it needs is in the
+owner's own log, not guessed.
+
+**What was added.** `MiniMenu.doAction` now prints every click a player makes when
+`-D9lite.debugClicks=true`:
+
+```
+Click: action 47 id <thing> key <key> arg1 <n> arg2 <n> player <worldX>,<worldY> menu
+```
+
+`action` is the row's code, `id` the object, item or npc, `player` the world tile the
+player stood on, and the last word says whether it was a right-click row or a left click.
+`tools/run-logged.sh` starts the client on the owner's own screen with that flag and with
+`-D9lite.debugFollow=true`, and copies everything to `logs/player-<date>.log`.
+
+**Measured:** the client builds with the print, the AppImage is rebuilt (77M) and
+`tools/selfcheck.sh` passes all checks. The print itself was not seen in a session yet;
+it runs only when a player clicks, and the next session is the owner's own tutorial run.
+
+Next: read the owner's log, take the gate row (action, id and arguments) and the ladder
+row from it, and change the bot to click the gate once to pass through it, then walk to
+3111,9526 and climb.
+
+
+## Step 509 - the tutorial is left through Skippy, not followed
+
+**The owner's correction.** After the character is made and its look is chosen, a player can
+talk to Skippy in the first room and leave the whole tutorial at once. So the bot does that
+now, and the pen gate, the ladder and the rat lessons are not part of its way any more. The
+lesson code stays in `BotFollow` as a fallback for a room where Skippy is not there, but the
+bot does not use it.
+
+**What it does.** `BotFollow.skipTutorial` runs while `Player.inTutorialIsland == 1`, before
+any lesson. It finds Skippy by the name the game gives him, takes his "Talk-to" row, clicks
+through his line, and chooses an answer by its own words: the one that says "skip" first,
+then one that starts with "yes" or says "ready". The client stores the words, so nothing here
+is a stage number or an interface id. The same rule then answers Terrova in the last room
+("Yes, I'm ready."), and the character leaves to Lumbridge with the starter pack.
+
+Two smaller fixes were needed for the bot to play after that:
+
+* `BotFollow.loop` returns when the character is not on the tutorial island, because the plan
+  owns it there. Measured: the follower went on with the island's last page in Lumbridge and
+  walked to the tutors while the plan fought and chopped at the same time.
+* `BotThink` remembers the answer it just gave. When the same answer is offered again within
+  a minute, the talk is going round, so it chooses a "goodbye" answer instead. Measured: the
+  Prayer Tutor in Lumbridge asks his three questions again after his tips, and the bot
+  answered the same one 13 times.
+
+**Measured, headless (`tools/vx`), from a save reset to `tutorial:stage` 0 at 3094,3107:**
+
+| Time | What the log shows |
+|---|---|
+| 0 s | `Bot: walking to Skippy at 56,52`, then `Bot: talking to Skippy at 56,52` |
+| 1 s | `Bot: the answer "Yes, I'd like to skip the tutorial." is the way out of the tutorial` |
+| 2 s | page "You have almost completed the tutorial!" then `Bot: the arrow points at Magic instructor, talking to it` |
+| 30 s | `Bot: the answer "Yes, I'm ready." is the way out of the tutorial` |
+| 31 s | player at 3229,3227 (Lumbridge), plan "nearest monster: Rat level 1 ... -> attack" |
+
+The save then reads `tutorial:complete` true at 3230,3229, and 105 s of the run holds only
+rat fights and one chop attempt: no repeated conversation and no walk to a tutor. The client
+builds, the AppImage is rebuilt (77M), `tools/selfcheck.sh` passes all checks, and
+`tools/gen_settings.py` and `tools/gen_screenshot_index.py` ran.
+
+**Not measured:** a character made from the very first screen (the name, the look and
+Confirm) in one run; this run started from a save at stage 0. The look screen itself is
+`BotDesign`'s work from step 482 and was not touched.
+
+
+## Step 510 - one hour alone in Lumbridge: no freeze, but a narrow plan
+
+**What was run.** The bot played alone for 73 minutes (19:03 to 20:16 local) with no help:
+headless (`tools/vx`, SD, 10 fps), local server, `-D9lite.botAuto=true`, the same character
+that skipped the tutorial in step 509. A watchdog read the log once a minute and wrote down
+any minute with no new line, and any four quiet minutes in a row.
+
+**Result: no freeze and no lost session.** The log grew every minute of the run (4,501 lines),
+the four-minute watchdog found nothing, and the client stayed at `gameState 30` with the
+player loaded the whole time. There were no disconnects, no error dialogs and no joined
+`error_game_` page. The only exceptions are the four audio start-up lines that every headless
+run has (no sound device in the container, the client is muted).
+
+**What it did in the hour**
+
+| Measure | Count |
+|---|---|
+| Fights finished ("fight over, taking the drops") | 147 |
+| Plan choices: attack / chop / ask / wait | 137 / 30 / 19 / 7 |
+| Different world tiles the player stood on | 76 |
+| Conversations answered | 1 (the tutorial skip at the start), 0 after |
+| "no model ready" | 1, in the first seconds ("starting"), never again |
+
+It gathered the drops (logs and bronze bolts in the pack at the end) and its levels rose from
+the tutorial's start: Attack 4 to 10, Hitpoints 10 to 12, Woodcutting 3 to 5. It ended in
+Lumbridge at 3228,3227 with 12 of 12 hitpoints.
+
+**The one real weakness: the plan is narrow.** For the whole hour the bot stayed around the
+castle and the chicken pen: every plan found a rat or a tree within a few tiles, so it never
+went to fish, bank or explore. That is not a freeze, and nothing in the log shows a wait, but
+a player would have left that corner. The model picked "attack" 137 times out of 193 choices,
+which is the part to improve next: the plan offers only what is in sight, and a rat in sight
+always wins.
+
+**Not measured:** the screen was not watched (headless, log only), so this says what the client
+reported, not what a player would see. Headless SD is also not the user's GPU.
+
+
+## Step 511 - the bot takes trips, so it leaves its corner
+
+**Why.** Step 510 found the fault: an hour in one corner of Lumbridge, because every plan
+found a rat within eight tiles and the rat always won. `wander()` only stepped six tiles, so
+the "walk" choice could not take the bot anywhere either.
+
+**What changed.**
+
+* `BotPlan` has a trip. Every four minutes, when the bot is not in a fight and has at least
+  40% of its hitpoints, it picks a place it already knows from `BotKnowledge` (`botplaces.txt`,
+  built from the server's own data) that is 20 to 70 tiles away, walks there, and says what it
+  is doing. Water comes first when the bag holds no food, then a shop, then a bank. A place is
+  picked at random among those in reach, and the place just visited is passed over while
+  another is in reach, so the trips do not repeat the same two rivers.
+* The walk asks for a tile toward the place again every 1.2 s, because the scene origin moves
+  as the player walks. A place outside the loaded scene is walked to one clamped tile at a
+  time, toward it.
+* The trip ends when the place is within 5 tiles, when the bot has not moved for four steps
+  (the way is blocked), or when the hard limit of five minutes runs out. Each end says which.
+* `BotPlay.wander()` now walks 10 to 20 tiles instead of 6, so the "walk" choice is a walk.
+
+**Measured, headless, with the local server:**
+
+| Run | What the log shows |
+|---|---|
+| 1 | 26 tiles to Lumbridge river, then 69 tiles to the Lumbridge marsh (3173,3274), both "is over (arrived)" |
+| 2 | Al Kharid fishing 24 tiles, then Lumbridge river 44 tiles, then Al Kharid 36 tiles, all arrived |
+| 3 | 31 tiles to Al Kharid, arrived at 3254,3210, plan carries on with the rats there |
+
+Between trips the bot still fights, chops and buries as before: 19 fights in the 10 minutes of
+run 2. The bot now stands in different parts of the map at the end of each run, not in one
+corner.
+
+**Three faults the tests found and fixed**
+
+1. The arrival distance was measured from the scene origin instead of from the bot, so
+   standing next to the place read as 75 tiles away and no trip ever ended (run 1).
+2. A trip whose last tile was water asked for the same tile for a minute and a half, because
+   that tile was the one the bot stood on. A trip now also ends when four steps change nothing.
+3. A gap after a fight is short, so the trip waited fifteen seconds at a time and started once
+   in nine minutes. It now looks for the gap every five seconds and starts at 40% hitpoints.
+
+**Not measured:** the trips are log-verified only; nobody watched the screen. The bot does not
+fish or buy on arrival, because fishing for food is still off (`-D9lite.botFishFood`, step 474)
+and this character has few coins. A trip is a look around and a change of place, not a job.
+
+
+## Step 512 - the bot lights its own fire, and finds the wall in cooking
+
+**Goal.** The first of the ranked food items: give the bot a food supply of its own. Step 474
+left it with "the server ignores the use-on-range packet", and this step measured what that
+really was.
+
+### What was wrong in the old note
+
+The use-on-object packet is fine. With the Lumbridge kitchen range and **one** raw shrimp the
+server answered, in its own words:
+
+```
+Bot: use send item 317 slot 4 component 9764864 object 114 at 3212,3215
+Bot: chat 0 : You need to have completed the Cook's Assistant quest in order to use that range.
+```
+
+So the packet arrives and the object is found; that range simply wants Cook's Assistant first
+(server: `StandardCookingPulse.checkRequirements`, object 114 only). Step 474 tried five tiles
+and saw no answer because five raw shrimps were in the bag, which is the next finding.
+
+### The wall: more than one fish
+
+With **five** shrimps in one slot the same click leaves the client and the server says nothing:
+no chat line, no dialogue in the client, the raw count stays 5.
+
+```
+Bot: cook did not work on any of 5 tiles, raw 5 top=548 options=false open=[92, 137, ...754]
+```
+
+The server's own cooking code explains it: `CookingRewrite` opens `CookingDialogue` when
+`amountInInventory > 1`, and that dialogue asks how many. This client never shows it, so a
+second use is dropped as well. One fish in the bag cooks with no menu. That is the wall for
+multi-fish cooking, and it is written into `docs/QUESTIONS.md`.
+
+### What the bot does now (measured)
+
+* **A fire of its own.** `BotCook.lightFire` uses the tinderbox on a log when no range will take
+the fish, waits 15 s for the fire's own roll (30 s after a try that brought nothing), and then
+cooks on the fire the game created.
+* **Steps off the fire.** Measured: the fire catches under the bot's feet and the use on the
+tile underfoot sends nothing. The bot now steps to a free neighbour first, like a player.
+* **Reads the refusal.** A range that answers with a quest line is not walked to and clicked
+again; the bot lights a fire instead.
+* **Cooking is a rule, not a choice.** Measured in the 30 plans of one run: five raw shrimps in
+the bag, a range in sight, and not one plan chose "cook" - it chose take, attack and open. So
+the plan now starts cooking when the bag has raw fish and no food, the same way it eats below
+35% hitpoints.
+
+**Measured, headless, local server, `TutBot1` at the Lumbridge kitchen:**
+
+```
+Bot: cook raw Raw shrimps 5 in the bag
+Bot: cook lit a fire with Tinderbox on Logs from slot 5, waiting 15 s for it (1)
+Bot: chat 0 : You attempt to light the logs..
+Bot: chat 0 : The fire catches and the logs begin to burn.
+Bot: cook found Fire at 66,69 options none
+Bot: cook stepping off the Fire at 66,69
+Bot: use send item 317 slot 8 component 9764864 object 2732 at 3177,3245
+```
+
+**Not measured: a cooked fish in the bag.** No run ended with cooked food. Single-fish cooking
+is the next step, and the bag cannot be held at one fish while fishing.
+
+**Also found:** this character's bag was full (0 free slots), so no fishing, no looting and no
+cooking could start at all until items were taken out. That is the bank item on the list, and
+it now blocks food work directly.
+
+**Test setup, said plainly.** To test cooking at all, spare items (arrows, runes, spare weapons,
+extra logs) were taken out of `TutBot1`'s save by hand: two logs, the tinderbox, the net, the axe
+and food were left. That is a test character change, not bot behaviour; a real player would have
+banked the spare items.
+
+`BotFish` food fishing stays off by default (a bag of raw fish it cannot cook is dead weight).
+AppImage rebuilt (77 MB), `selfcheck: all checks passed`, docs regenerated.
+
+## Step 513 - the cook asks "how many", and the bot answers
+
+**Goal.** The wall step 512 left behind: the server opens a cook-amount menu when the bag
+holds more than one raw item, and the client never seemed to show it.
+
+### The menu does reach the client
+
+It is a chatbox interface, and the bot sees it as soon as its use goes through:
+
+```
+Bot: cook menu 307: 3=button 4=button 5=button 6=br  br  br  br Raw beef 7=How many would you like to cook?
+```
+
+So interface **307** is the menu. Children 3, 4, 5 and 6 are four buttons and none of them says
+a word (they are drawn as sprites), child 7 is the game's own line "How many would you like to
+cook?", and the item name sits in child 6. A press on child 6 cooked every raw item in the bag
+in one go, which is the count the bot wants: five raw shrimps went to five burnt ones with one
+press.
+
+`DialogueKeys.pressChild(307, 6)` sends the press as protocol 132 with the component id, the
+same packet and the same please-wait marker the mouse path uses; `BotCook.answerCookMenu`
+reads the menu, presses it once, and then watches the bag instead of pressing again.
+
+### The other half of step 512 was a walk, not a menu
+
+Step 512 saw "five uses, no answer" from the Lumbridge kitchen. This step saw the same silence
+and the server's own line beside it:
+
+```
+Bot: use send item 317 slot 5 component 9764864 object 114 at 3212,3215
+Bot: chat 0 : I can't reach that.
+```
+
+The bot was walking to the range and standing four tiles short, so every use was refused before
+the menu could open. A raw beef test on open ground, where the bot lights its own fire, reached
+the menu on the first use. Step 512's "one fish cooks, five do not" was therefore two different
+faults, and only the second was the menu.
+
+### Fixed on the way
+
+* `lightFire` no longer answers "no fire to light" while it is still stepping to a clear tile.
+  Measured: the step-aside used up the try timer and the one-shot test gave up before the
+  tinderbox was ever used (`Bot: cook no range within 12 and no fire to light` one line after
+  the step).
+* `BotCook.pickItem` uses the cache's own name rule (`raw ...`), so raw beef from a cow counts
+  as something to cook, not just fish. `BotFish.firstRawFish` already read names this way.
+
+### Measured, headless, local server, `TutBot1` in the cow field
+
+```
+Bot: cook standing on something, stepping to 68,63 to light a fire
+Bot: cook lit a fire with Tinderbox on Logs from slot 1, waiting 15 s for it (1)
+Bot: chat 0 : The fire catches and the logs begin to burn.
+Bot: cook found Fire at 70,62 options none
+Bot: cook stepping off the Fire at 70,62
+Bot: cook use Fire object 2732 at tile 70,62 from slot 2
+Bot: cook menu 307: 3=button 4=button 5=button 6=br  br  br  br Raw beef 7=How many would you like to cook?
+Bot: cook chose the count on child 6 (br  br  br  br Raw beef)
+Bot: chat 0 : You manage to cook some beef.
+Bot: cook worked, Raw beef 5 -> 4 raw left
+Bot: cook test done, the bag holds  0:Tinderbox 1:Cooked meat 3:Raw beef 4:Raw beef 5:Raw beef 6:Raw beef 7:Bronze axe
+```
+
+**Cooked food in the bag, measured.** The bot lit its own fire, answered the game's count menu
+and held a Cooked meat afterwards. Eating it is the next check, and is not measured here.
+
+### What a level-1 cook does
+
+Five raw shrimps on the fire, five burnt shrimp in the bag, one press. That is the game's own
+rule, not a fault: `RandomFunction.getSkillSuccessChance` gives raw shrimps and raw beef on a
+fire a success chance of 129/256 at cooking level 1, about one half. The bot will burn food
+until its level rises, exactly as a player does.
+
+### Test-save facts worth keeping
+
+* A save item needs its `slot`, `id`, `amount` and `charge`; without `slot` and `charge` the
+  server throws in `Container.parse` and the client hangs on "Connecting" with no message.
+* Five raw beef in **one** slot is not a state the game makes: the server cooked one burnt meat
+  and dropped the other four. Test saves put one raw item per slot.
+* A fresh client home has no `config.json`, and the bundled default host is
+  `test.2009scape.org`. The client then logs into the public test server and reports
+  `reply=3` (invalid credentials). Write the home's `config.json` from `client/config.json`
+  with both addresses set to `127.0.0.1` before a local run.
+* `LoginManager.startLogin` now prints the empty field it found, and the login reply byte it
+  read, under `-D9lite.debugBot`. That line is what told the public server apart from a broken
+  password in the runs above.
+
+### Not done
+
+* Eating the cooked food and seeing hitpoints rise (the plan's eat rule is separate).
+* A live plan run that cooks a whole bag and then eats. `BotPlan` already starts cooking when
+  the bag holds raw food and no food is left.
+* `-D9lite.botFishFood` stays off by default pending that plan run.
+
+AppImage rebuilt (77 MB, 80005624 bytes) and `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks); `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. No client or server was left running, and the temp
+logs and client home were removed.
+
+## Step 514 - the bot uses a bank, so its bag stops filling
+
+**Goal.** The next item on the ranked list: a full bag blocked food, fishing and looting. A
+player banks the spare things instead of dropping them, so the bot now does the same.
+
+### What it does
+
+`BotBank` walks to the nearest npc with a Bank option, picks that option through the client's
+own npc row, waits for the bank window, deposits every item that is not something it works
+with, and closes the window. The things it keeps are read from the cache's own names: a
+tinderbox, an axe, a knife, a net, a rod, a harpoon, a pickaxe, a chisel, coins, logs, anything
+that is food, and anything whose name starts with "raw" (so a catch can still be cooked).
+
+The bank is a rule in the plan, like cooking: when the bag has fewer than three free slots, a
+banker is in sight and the bot is not in a fight, the plan starts the job and stands aside until
+it is done. That means the bot only banks at a bank it can see. A trip from step 511 already
+takes it to a known bank place every few minutes, and the rule fires when it arrives.
+
+### How the bank works, from the server's own source
+
+* The window is interface **762**; the copy of the backpack it draws is a type-2 component of
+  interface **763**. With the bank open, interface 149 is not drawn, so the bot reads the bag
+  from 763's copy and not from the fixed backpack.
+* One "Deposit-All" is protocol **168** with the component id and the backpack slot, which is
+  the packet the client sends for an item's sixth right-click option
+  (`ClientProt.sendButtonClick`). The server treats it as `BANK_V2_SIDE_763` with the slot.
+
+### Measured, headless, local server, `TutBot1` at the Al Kharid bank
+
+Bag before: tinderbox, axe, knife, 25 coins, cooked meat, logs, 3 cowhides, 3 bones, a jug, a
+bowl, an empty pot and a raw beef (16 items, 12 free slots).
+
+```
+Bot: bank Bank on Banker dist=0, waiting for the window
+Bot: bank window open, interfaces [..., 762, 763]
+Bot: bank deposit all of Cowhide in slot 6, free slots 12
+...
+Bot: bank deposit all of Bones in slot 9, free slots 15
+Bot: bank deposit all of Jug in slot 12, free slots 18
+Bot: bank deposit all of Bowl in slot 13, free slots 19
+Bot: bank deposit all of Empty pot in slot 14, free slots 20
+Bot: bank closed the window after 4 deposits
+Bot: bank test done, 21 free slots, 4 deposits
+```
+
+The save afterwards, read from the server's own file:
+
+```
+bag:  590 tinderbox, 1351 axe, 946 knife, 995 coins x25, 2142 cooked meat, 1511 logs, 2132 raw beef
+bank: 1739 cowhide x3, 526 bones x3, 1935 jug, 1923 bowl, 1931 empty pot (and 25 coins left from an older test)
+```
+
+**Everything the bot works with stayed; everything else went to the bank.** Free slots went from
+12 to 21 with no item destroyed.
+
+### The fault found on the way
+
+The first run deposited one cowhide and then stopped. The food trip (`BotShop`) had taken the
+same banker for a shop keeper - a banker has Talk-to as well as Bank, and the shop asks the
+nearest Talk-to npc when it finds no trader - talked to it, and the server closed the bank
+window. Two fixes:
+
+* `BotShop` now skips any npc whose options contain Bank, in both its keeper search and its
+  own walk, so a banker is never a food shop.
+* `BotBank` checks that the window is still open before every deposit and ends the job with
+  `the bank window closed under the bot` instead of clicking into a closed window.
+
+### Not done
+
+* Withdrawing from the bank. The bot only puts things in for now; a quest or a shop that needs
+  an item would need the other half.
+* A live `botAuto` run that fills the bag, banks, and keeps playing. The one-shot test was
+  measured; the plan rule that starts it is built but not yet seen in a long run.
+
+AppImage rebuilt and `selfcheck` run at the end of the step; the test character was left at
+Al Kharid with the banked items above.
+
+AppImage rebuilt (77 MB, 80013816 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` now lists
+`-D9lite.botBankNow`, and `docs/SCREENSHOT_INDEX.md` was regenerated. Client and server
+stopped, temp logs and client home removed.
+
+## Step 515 - the bot hears the game and stops a refused action
+
+**Goal.** The next item on the ranked list: the bot had no idea what the game answered it.
+It repeated a refused action until something else in the plan happened to win, which reads as a
+bot stuck on one spot. A player reads the chat box and changes what they do.
+
+### What it does
+
+`BotFeedback` reads only the game's own lines. `BotChat.recent()` stores every line as
+`name: text`, and a game message has no name, so its line starts with `": "`; other players'
+lines carry a name and are left to `BotChat`. The newest game line is kept, and the game's
+words are matched to the actions they refuse:
+
+| The game says | Actions left out | For |
+| --- | --- | --- |
+| "I can't reach that.", "you're too far" | take, cook, open, attack | 20 s |
+| "you need a net" | fish | 60 s |
+| "you need an axe" | chop | 60 s |
+| "... completed ... quest" about cooking or a range | cook | 60 s |
+| "you need a ... level" | fish, chop, cook | 60 s |
+
+A refused action is filtered out of `BotPlan.options()` with the game's own sentence in the log,
+and `BotPlan.doAction` refuses to carry it out if the model picked it anyway. The game's last
+line is also added to the situation text the small model reads, while it is under 30 seconds
+old, so the model can answer the game as well.
+
+### Measured
+
+**Live, headless, local server, `TutBot1` in the Lumbridge kitchen** (raw beef x3, no logs, so
+cooking has to use the range):
+
+```
+Bot: chat 0 : A crop circle is active near Northern Lumbridge.
+Bot: the game says "A crop circle is active near Northern Lumbridge."
+Bot: the game says "Your debug mode is toggled to true."
+Bot: the game says "Dialogue opening - LumbridgeCookDialogue, key=278"
+```
+
+Four game lines were read and printed, and no refusal word came up in a music, welcome, debug or
+dialogue line, so nothing was left out by mistake.
+
+**The word matching, checked against the game's own sentences** (a scratch class in the same
+package, fed the exact lines the server sends):
+
+```
+Bot: the game says "You need to have completed the Cook's Assistant quest in order to use that range.", so [cook] are left out for a while
+quest range: cook refused=true
+Bot: the game says "I can't reach that.", so [take, cook, open, attack] are left out for a while
+reach: take refused=true
+Bot: the game says "You need a Woodcutting level of 15 to chop this tree.", so [fish, chop, cook] are left out for a while
+level: chop refused=true
+plain line: cook still refused=true
+```
+
+### Not measured
+
+A live refusal inside a plan run. The kitchen run opened the Cook's dialogue before the range
+was used, so the game never refused anything and the "left out of the choice" line did not
+print. The matching itself is checked above with the server's own sentences; the plan's filter
+has only been seen to leave a working list alone.
+
+### Wall found on the way
+
+The same run shows a real fault, not this step's item: `Bot: cook use Cooking range object 114
+at tile 68,71 from slot 0` was sent, and then the Cook's dialogue opened and the bot walked
+back and forth to the range at distance 2 and 3 without cooking. Next step should look at what
+interrupts the cook job in the kitchen (the plan's "ask" action or the walk) - recorded in
+`docs/QUESTIONS.md`.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80001528 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, temp logs, client home and
+the scratch check class removed.
+
+## Step 516 - the kitchen wall: the food trip was fighting the cook job
+
+**Goal.** Step 515 left a measured wall: in the Lumbridge kitchen the bot sent the Use on the
+range, then only walked between distance 2 and 3 of it for minutes and no beef was cooked.
+
+### What the log said
+
+With `-D9lite.debugBot=true` and a step line in the plan's cook block, the same run showed
+two separate jobs driving the character:
+
+```
+Bot: shop walking to Cook #3088 at 64,69 dist=2
+Bot: walk to 64,69 path=true
+Bot: shop Talk-to on Cook #3088 dist=0 talking
+Bot: chat 0 : Dialogue opening - LumbridgeCookDialogue, key=278
+Bot: shop clicked continue 1 ... 4
+Bot: shop chose option 1 from the keeper
+Bot: walk to 68,71 path=true
+Bot: cook walking to 68,71 dist=2
+Bot: shop walking to Man #50 at 72,63 dist=6
+```
+
+The food trip had taken the **Cook** for a shop keeper - a Cook has Talk-to and nothing else -
+walked to him, opened his dialogue and chose a line, while the cook job kept asking to walk to
+the range. Every walk from one job cancelled the other, so the character stood still.
+
+A second run, after the shop was kept away from the cook, showed the other half: the plan's
+`BotShop.busy()` check held the cook job for the shop's whole 90 s cap (`shop gave up after 90 s
+with no shelf`), because a trip that has found no keeper still counts as busy.
+
+### What changed
+
+* `BotShop` only treats a Talk-to row as a shop when the npc's own name sounds like a seller
+  (`shop`, `keeper`, `merchant`, `trader`, `dealer`, `seller`, `barman`, `barmaid`, `barkeep`,
+  `store`, `vendor`). A Cook, a Man and a banker are not sellers any more. A real Trade row is
+  unchanged.
+* `BotShop.busy()` and `BotShop.loop()` stand aside while `BotCook.jobRunning()` is true, so a
+  cook job on its way to a range owns the character.
+* `BotCook` presses Continue on a dialogue that is in the way (there is a `clearDialogue` step
+  before every walk and use), so a chat line cannot stop the job.
+* `BotCook` no longer takes a **Fireplace** for a fire: `place`, `grate`, `boiler` and `furnace`
+  are in its not-a-cooker list. Measured in the kitchen, "Fireplace" matched the "fire" word and
+  the bot walked at a grate behind a wall.
+* `BotCook` stops asking for a cooking place after two walks in a row find no route, and looks
+  again, instead of asking every 1.2 s for minutes.
+
+### Measured, headless, local server, `TutBot1` in the Lumbridge kitchen
+
+Three raw beef, tinderbox and logs, `-D9lite.botAuto=true`:
+
+```
+Bot: shop found no trader within 20
+Bot: cook raw Raw beef 3 in the bag
+Bot: cook found Cooking range at 68,71 options none
+Bot: cook use Cooking range object 114 at tile 68,71 from slot 0
+Bot: cook menu 307: 3=button 4=button 5=button 6=br  br  br  br Raw beef 7=How many would you like to cook?
+Bot: cook chose the count on child 6 (br  br  br  br Raw beef)
+Bot: the game says "You need to have completed the Cook's Assistant quest in order to use that range.", so [cook] are left out for a while
+Bot: cook did not work on any of 5 tiles, raw 3 (: You need to have completed the Cook's Assistant quest in order to use that range.)
+Bot: plan cook found nothing to do
+...
+Bot: cook lit a fire with Tinderbox on Logs from slot 2, waiting 15 s for it (1)
+Bot: the game says "The fire catches and the logs begin to burn."
+```
+
+So, in one run: the shop no longer goes to the Cook; the range is walked to and used; the count
+menu is answered; the server's refusal is **heard by the step-515 feedback layer and cook is left
+out** (its first live refusal); the refused range is dropped; and the bot then lights its own
+fire, which the game confirms with "The fire catches and the logs begin to burn."
+
+### Not measured
+
+Cooking the beef on that lit fire. Both long runs ended about 15 to 35 s after the fire caught,
+before a beef left the bag, so the fire half is still only measured from step 513 (a fire, one
+beef, "You manage to cook some beef."). The kitchen range itself stays refused until Cook's
+Assistant is done, which is a quest, not a client fault.
+
+### Next
+
+* Finish the fire path: light, wait for the roll, walk beside, use, and see the beef leave the
+  bag in one `botAuto` run.
+* Then Cook's Assistant, so the castle range stops refusing (its milk, flour and egg are all one
+  shop and one cow away).
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80005624 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/tut4` and `/tmp/sc.log`
+removed.
+
+## Step 517 - the fire cook path, end to end in one plan run
+
+**Goal.** Step 516 left one thing unmeasured: cooking on the bot's own fire after it lights one.
+
+### Measured, headless, local server, `TutBot1` at the cow field (3259,3271)
+
+Three raw beef, a tinderbox and five logs, `-D9lite.botAuto=true`:
+
+```
+Bot: cook raw Raw beef 3 in the bag
+Bot: cook lit a fire with Tinderbox on Logs from slot 2, waiting 15 s for it (1)
+Bot: the game says "You attempt to light the logs.."
+Bot: the game says "The fire catches and the logs begin to burn."
+Bot: cook found Fire at 67,71 options none
+Bot: cook use Fire object 2732 at tile 67,71 from slot 0
+Bot: cook menu 307: 3=button 4=button 5=button 6=br  br  br  br Raw beef 7=How many would you like to cook?
+Bot: cook chose the count on child 6 (br  br  br  br Raw beef)
+Bot: the game says "You accidentally burn some beef."
+Bot: cook worked, Raw beef 3 -> 0 raw left
+Bot: plan cooked a fish
+```
+
+The whole path runs on the plan's own rule, with no test switch: tinderbox on logs, the wait for
+the server's roll, the fire found in the scene, the use from the tile beside it, the count menu
+answered, and every beef gone from the bag. The bag afterwards held one `Burnt meat` and no raw
+beef. That is the game's own dice at Cooking level 1, not a client fault.
+
+The model's situation text also carried the game's answer, as step 515 designed:
+
+```
+Bot: plan "... a range is in sight, skills: cooking 1 ... the game last said: You accidentally burn some beef." -> take
+```
+
+### What this proves and what it does not
+
+* Proven: the plan lights a fire and cooks a whole stack on it by itself.
+* Not proven: that the food is edible. At Cooking level 1 most beef burns, so "the bot feeds
+  itself" still needs a few Cooking levels. The ranked list should count Cooking levels and the
+  Cook's Assistant quest as one item, because both the fire and the castle range turn on them.
+
+### Next
+
+Cooking levels and Cook's Assistant: the quest wants a bucket of milk, a pot of flour and an egg,
+and the Lumbridge general store is 40 tiles away. Then the castle range stops refusing and the
+bot can cook in the kitchen it already walks to.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80001528 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/tut5` and `/tmp/sc.log`
+removed.
+
+## Step 518 - the bot cooks and then eats its own food
+
+**Goal.** Step 517 proved the fire cook path but left "the bot feeds itself" open: the food it
+cooked had burnt. This step watches a whole loop - fight, cook, eat - in one `botAuto` run.
+
+### Measured, headless, local server, `TutBot1` at the cow field
+
+Bag: ten raw beef in one slot, a tinderbox and ten logs. `-D9lite.botAuto=true`.
+
+```
+Bot: cook raw Raw beef 10 in the bag
+Bot: cook lit a fire with Tinderbox on Logs from slot 2, waiting 15 s for it (1)
+Bot: chat 0 : The fire catches and the logs begin to burn.
+Bot: cook use Fire object 2732 at tile 67,71 from slot 0
+Bot: cook chose the count on child 6 (br  br  br  br Raw beef)
+Bot: stat Cooking xp=60 previous=30
+Bot: chat 0 : You manage to cook some beef.
+Bot: cook worked, Raw beef 10 -> 0 raw left
+...            (the plan then fought a cow and took damage)
+Bot: ... hitpoints 5 of 13 you are hurt ... -> eat
+Bot: eat skipped, keeping 1 food for an emergency
+Bot: eat Cooked meat from slot 0 (option 1, action 47)
+```
+
+So the bot cooked beef on the fire it lit, and when the cow had taken it down to 5 of 13 it
+**ate the meat it had cooked itself**, through the item's own Eat option. It keeps one bite back
+for an emergency before it eats the last one, which is the reserve rule from step 456.
+
+### The stack loss is my test save, not the bot
+
+The run ends with one `Burnt meat` and no raw beef, and cooking experience went up by one cook
+(30 xp) only. The same happened in step 517 (three raw beef, one burnt meat). This is the
+hand-written save: ten beef written as one slot with `amount 10` is not a stack the server makes
+itself, and it treats that slot as one item. The note from step 513 says the same thing - item
+JSON that is written by hand needs **one raw item per slot**. A stack the game made itself cooks
+whole; step 513 measured five raw shrimps becoming five burnt ones in one go.
+
+Nothing in the client or the bot is wrong here, and the save must not be read as evidence about
+stacks again.
+
+### What is still open for food
+
+* At Cooking level 1 most food burns. The loop works; the dice do not.
+* The castle range still wants Cook's Assistant. No shop near Lumbridge sells milk, flour or an
+  egg (`shops.json`: milk is at Arnold's, the Grand Tree and Miscellania; flour at Wydin's,
+  Frenita's and the Grand Tree; eggs at the Culinaromancer's chest and Sigmund), so the quest
+  needs a bucket and a dairy cow, a pot and the windmill, and a chicken farm.
+
+### Next
+
+Cooking levels: keep the bot cooking what it catches, so the burn chance falls and the EAT rule
+has food to work with. The quest is a longer chain and comes after that.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80017912 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/tut6`, `/tmp/tut7` and
+`/tmp/sc.log` removed.
+
+## Step 519 - fishing for the bot's own food: one click per cast, and a wall
+
+**Goal.** Cooking levels, the next item on the list. The bot does not cook enough to climb, so
+it should catch its own food: fish, cook the catch, eat it.
+
+### What changed
+
+`BotFish` now sends **one** Net click and waits for that click's result before it clicks again
+(`if (sentAt != 0L) return;`). Measured at the Al Kharid net spot before the change, the log had
+`Bot: fish Net on Fishing spot #3182` twenty times in twenty-five seconds and the raw count was
+0: every click starts the fishing action again, so a click every 1.2 s is a character that never
+finishes a cast.
+
+### Found the real spots
+
+The fishing places in `botplaces.txt` are aims, not the spots. The server spawns its net spots at
+fixed tiles (`npc_spawns.json`, spot ids 952, 316, 319, 320, 323, 325, 326, 327, 330, 332): near
+Lumbridge and Al Kharid they are 3242,3148 - 3267,3148 - 3245,3152 - 3246,3156 - 3248,3161 -
+3275,3140 and at Draynor 3086,3227 and 3085,3230. The place the bot knew, 3259,3206, has no spot
+at all, which is why the first run waited two minutes for one.
+
+### Measured, headless, local server, `TutBot1` on the bank beside a spot
+
+* Al Kharid, spot #3182 at 3248,3161, bot at 3248,3160, small net in the bag, level 1:
+  `Bot: fish Net on Fishing spot #3182 dist=1, fishing 30 xp, raw 0`, then
+  `Bot: fish Net caught nothing yet, fishing 30 xp, raw 0` and, in chat,
+  **`I can't reach that!`** - forty times in three minutes.
+* Draynor, spot #3166 at 3086,3227, bot at 3086,3226: the same. `Bot: fish spot #3166 type 316
+  options Net/Bait ... self 3086,3226 level 1`, then the same "caught nothing yet" and the same
+  `I can't reach that!` in chat.
+
+The server never said `You cast out your net...` (its own line from
+`content/global/skill/gather/fishing/FishingListener.kt`), so the Net option never got as far as
+the catch roll. The client measures one tile of distance and the server answers "I can't reach
+that!", so the two do not agree about where the spot is.
+
+### Not measured
+
+A catch. Nothing was fished, so nothing was cooked from a catch and none was eaten. The
+fish-cook-eat route is still the step-513 by-hand measurement plus the step-518 eat.
+
+### Next, in order
+
+1. Find out why the server refuses a Net from one tile away. Two candidates: the client's copy of
+   a moving fishing spot is a tile or two behind the server's, or the player is still walking
+   when the click arrives. The cheap test is a **user check on the real client**: stand on the
+   same bank tile and click Net by hand; if the character fishes, the fault is in how the bot
+   sends the row, if it does not, the spot in this test world is out of reach from that tile.
+2. Then the fish-cook-eat loop, and the cooking levels.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80009720 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/tut8` to `/tmp/tut11`
+and `/tmp/sc.log` removed.
+
+## Step 520 - the bot never asked Skippy, and why the tinderbox did nothing
+
+**Report from the owner.** On BigBeefDick the bot walked past Skippy and played the tutorial: it
+cut two logs and then stood clicking the tinderbox, with nothing after.
+
+### The cause, measured on a new character
+
+A new account (`TutBot2`, `-D9lite.botAuto=true`) showed the same picture:
+
+```
+Follow: press 548/24 (Ok)
+Bot: talking to RuneScape guide at 53,51
+... "Interacting with scenery" ... "Moving around" ...
+Bot: talking to Survival expert at 63,40
+... "Cut down a tree" ... "Please wait. Your character is now attempting to cut down the tree."
+```
+
+No line about Skippy at all. The reason is the order inside `BotFollow.skipTutorial()`: it looked
+for a dialogue before it looked for Skippy, and the island's own instruction pages count as a
+dialogue (`BotThink.dialogueShowing()`), so the method answered "continue" on page after page and
+returned before the Skippy search ever ran. The character walked past him by following the pages.
+
+### The fix
+
+`skipTutorial()` now asks, in this order: an open options menu, then **Skippy**, then a dialogue's
+continue, then a person called instructor. Nothing about tutorial stages or interface ids is used;
+Skippy is found by the name the game gives him (server npc 2796, the first room).
+
+Two small additions: a `-D9lite.debugBot` line that lists the people around the bot when nobody
+offers the way out, and a two-tile search in `clearUnderfoot()` before the tinderbox-on-logs click,
+because the island's flowers and daisies sit on every tile beside the tree the lesson uses.
+
+### Measured, headless, local server, a fresh character (`TutBot5`, final build)
+
+```
+Bot: walking to Skippy at 56,52
+Bot: talking to Skippy at 56,52
+Bot: the game says: Skippy Hey, would you like to skip to the end? Choose wisely! This is the only time you get this choice.
+Bot: the answer "Yes, I'd like to skip the tutorial." is the way out of the tutorial
+Bot: the arrow points at Magic instructor, talking to it
+Bot: the answer "Yes, I'm ready." is the way out of the tutorial
+Bot: talking to Magic instructor at 53,50
+Bot: plan "nearest monster: Rat level 1 at 2 tiles ... Lumbridge Guide at 4 tiles ..." -> attack
+```
+
+The character skips the whole island in about 40 seconds and the plan takes over in Lumbridge: it
+fought a Rat and chopped a tree in the same run.
+
+The same run shows fishing working with the step-519 click-wait: after the skip, `TutBot4` walked
+to the Al Kharid net spot and the log has `Bot: fish Net caught something, fishing 40 xp (+10),
+raw 4` and `You cast out your net...` four times. The "I can't reach that!" of step 519 came from
+the teleported test save standing on a tile the server would not reach, not from the spot.
+
+### Not measured
+
+The tinderbox-on-logs step itself. A fresh character now never reaches that lesson, so the
+two-tile step aside is built but unrun; the owner's own character, already past Skippy, is the
+case where it would show.
+
+### For the owner's character
+
+BigBeefDick is in the woodcutting room, which is past Skippy. The bot now looks for Skippy first
+and walks back to him if a route exists. If the gate back is closed, it falls back to the pages
+and the last room's instructor, whose own answer "Yes, I'm ready." leaves the island. Starting a
+new character is the sure way to see the skip.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+AppImage rebuilt (77 MB, 80009720 bytes); `tools/selfcheck.sh` reports
+`selfcheck: all checks passed` (34 checks). `docs/SETTINGS.md` and
+`docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/tut12` to `/tmp/tut15`
+and `/tmp/sc.log` removed.
+
+## Step 521 - the bot client is its own client: no plugins, no saved password
+
+**The owner's request.** Do not keep BigBeefDick's name and password in the auto-login. The
+client the bot plays in must run no plugins except any it needs, and it must be separate from
+the standard 9Lite.
+
+### What was wrong
+
+* `LoginManager.startLogin` told the Account plugin every login, and the plugin wrote the name
+  and password to `9lite-config.json` in plain text. The bot logs in through that same call, so
+  the bot's password was saved there, and the owner's client would sign in as the bot next time.
+* `AutoLogin` sent the saved account on the login screen in every client, the bot's included.
+* `LitePluginManager.applyEnabled()` started every enabled plugin in every client. The bot's
+  window therefore ran the owner's plugins - the same settings, the same overlays.
+* `BotStatus.start()` passed `-D9lite.botPass=<password>` on the command line, where any process
+  on the machine can read it in `ps`, and gave the bot the owner's client home, so its config and
+  cache were the owner's.
+
+### What changed
+
+* `LoginManager.startLogin`: the Account plugin is told only when `BotMode.isBot()` is false.
+* `AutoLogin.check`: does nothing in the bot's client; `BotLogin` signs the bot in.
+* `AccountPlugin.forget(name)`: drops the saved pair when the name is the bot's. The panel and
+  the test switch call it just before the bot starts, so an account saved by an older build is
+  removed from the owner's config.
+* `LitePluginManager.applyEnabled`: in the bot's client no plugin starts at all, and one line
+  says so. The bot's own code is in the client, not in a plugin, so nothing it needs is lost.
+* `BotStatus`: the bot gets its own client home, `~/.9lite/bot-client`, seeded with a copy of the
+  owner's `config.json` (that file names the server). The password is no longer a command-line
+  switch: `-D9lite.botPassFile=~/.9lite/botaccount.txt` points at the file the owner already
+  writes, and `BotLogin` reads the second line.
+
+### Measured, headless, local server, bot client (`TutBot6`, final build)
+
+```
+Bot: this client runs no plugins (46 left off)
+Bot: login attempt 1 as TutBot6
+Bot: walking to Skippy at 56,52
+```
+
+The password came from the file (no `-D9lite.botPass` on the command line) and the login worked.
+`grep -c tutbot6\|testpass1 config.json` in that client home returns `0`: nothing of the bot is
+saved. The bot went on to talk to Skippy in the same run.
+
+### Not measured
+
+The panel's own start (`BotStatus.start()`), because it needs the owner's window and a click.
+The new client home and the `-D9lite.botPassFile` switch are built and the switch was measured
+by hand; the panel path is the same code, but it is unrun.
+
+AppImage rebuilt and `selfcheck` run at the end of the step.
+
+## Step 522 - the HD side panel after a tab switch: what was found, and why it is not fixed
+
+**The report.** On the HD client (the owner's own build, real GPU) the side panel's frame
+disappears after switching to another tab; the inventory was the example. Two cropped screenshots
+came with it: the panel rectangle filled with a magnified, blurred picture whose top is stone
+paving and whose bottom is grass and foliage, with the tinderbox icon drawn on top at normal size.
+
+**What was measured here**
+
+* SD, same server, same build: switching tabs is correct. Clicks on the tab strip at
+  `786..910,335` opened the combat, skills, quests, inventory, equipment and prayer panes and each
+  one drew its own background, icons and text (`/tmp/hd1/t_810.png` shows the skills pane).
+* HD **cannot be run in this workspace**: `-D9lite.forceSD` off and an HD request reaches
+  `Canvas: mode 0 -> 1` and then the JVM dies in JOGL:
+
+```
+SIGSEGV at pc=0x0000000000000000
+j  jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0(...)+0
+j  jogamp.opengl.x11.glx.GLX.glXQueryDrawable(...)+68
+j  jogamp.opengl.x11.glx.X11GLXContext.setSwapIntervalImpl2(I)...+80
+j  jogamp.opengl.x11.glx.X11GLXContext.createImpl(J)Z+908
+```
+
+  That is the same JOGL/Xvfb crash step 219 recorded, now located: a **null drawable** passed to
+  `glXQueryDrawable` while JOGL applies the swap interval during context creation. llvmpipe and
+  softpipe both crash, so the virtual display cannot show HD at all.
+
+**So the bug was not reproduced, and nothing here claims to fix it.** What was done instead:
+
+1. **`-D9lite.useHD=true`** (new, `DisplayMode`): asks for HD wherever the client would stay in SD.
+   It exists because the login screen's own display script keeps the account's saved SD mode, so
+   there was no way to reach HD in a test run. Same shape as the existing `-D9lite.forceSD`.
+2. **`-D9lite.debugMinimap=true`** (new, `MiniMap`): once every two seconds it prints where the map
+   is drawn: `Minimap: component 548/64 code 1338 at 551,9 152x152, hd false, canvas 0x0` in SD.
+
+**What the two screenshots say.** The picture inside the panel has the panel's own rounded frame
+around it, and the item icons draw correctly on top, so the pane is being drawn; only its
+background is wrong, and that background is a **magnified** copy of world-looking art. Two code
+paths can put world art inside a panel rectangle in HD and neither exists in SD:
+
+* the minimap's scene pass (`MiniMap.render` -> `ScriptRunner.renderScene(..., minimapOnly)`),
+  which clears the whole canvas with the fog colour and draws the 3D scene into a rectangle;
+* a sprite drawn with the texture of another sprite, which needs `GlRenderer.textureId` to be
+  stale - `setTextureId` skips the GL bind when its cached id matches, and several material
+  renderers bind unit 0 and unit 1 textures directly without telling it.
+
+`-D9lite.debugMinimap` separates the two on the owner's machine: if the line shows the pane's own
+component (`548/83`..`548/97`) or a rectangle at the panel's position, the map is being drawn
+into the panel; if it keeps showing `548/64 at 551,9 152x152` while the panel is wrong, the panel
+is drawing with the map's texture and the texture-id cache is the place to look.
+
+**Not verified.** Everything about HD: the fix, the cause, and whether `-D9lite.useHD` starts HD
+on a real GPU (it reached the mode switch here and then the driver crashed).
+
+**Next step.** One HD run with `-D9lite.debugMinimap=true`, tab switched two or three times, and
+the `Minimap:` lines from the log. Then the cause is one of the two paths above and the fix is
+small.
+
+Checks: `:client:jar` builds; the SD run above used the new build and logged the `Minimap:` line
+every two seconds (30 lines in 60 s). AppImage rebuilt and `selfcheck` run at the end of the step.
+
+## Step 523 - the owner's panel said "not running" while the bot played
+
+**The report.** The panel in the owner's client showed `Bot: not running`, `Position: not logged
+in`, `Brain: off` and `Last trained skill: none yet`, while the bot was logged in and working.
+
+**The cause.** The link between the two clients is one small file, `botpanel.txt`. The bot writes
+it from `BigBeefDickPlugin.refresh()` every two seconds (`rt4.BotStatus.write`), and the owner's
+client reads it (`rt4.BotStatus.readLive`; a file older than 15 s counts as gone). Step 521 turned
+every plugin off in the bot's client, for a good reason - and that included this one. Nothing wrote
+the file, so the owner's panel had nothing to show. The "starting, log in botlog.txt" line under
+the button is just the last thing the button said; it is not live state.
+
+**The fix.** `LitePluginManager.applyEnabled` now starts exactly one plugin in the bot's client:
+`bigbeefdick`, the bot's own panel. It is not a player's plugin - it is the link to the owner's
+window - so it is the one the bot needs. Every other plugin stays off, and the log line says so.
+
+**Measured**, headless, local server, bot client with `-D9lite.botHome=/tmp/st1`:
+
+```
+Bot: this client runs its own panel plugin and no other (1 started, 45 left off)
+```
+
+and `/tmp/st1/botpanel.txt`, two seconds old:
+
+```
+loggedin=true
+position=3249, 3229, plane 0
+doing=walking to Lumbridge fishing
+thinking=reading what the game says: Statbot1 I'm ready to go now, thank you. Click here to continue
+brain=ready
+```
+
+That is the file the owner's panel reads, so its four lines have data again. The portrait PNG is
+written by the same plugin, so the character picture returns with it.
+
+**Not measured.** The owner's own window reading the file, because that needs the owner's client
+and a click; the file it reads is the one above, in the folder the panel passes with
+`-D9lite.botHome`.
+
+Checks: `:client:jar` and `:shell:jar` build; the run above is the new build. AppImage rebuilt and
+`selfcheck` run at the end of the step.
+
+## Step 524 - a test cleanup stopped the owner's own game
+
+**The report.** The owner boots their game from the AppImage. My cleanups killed it twice: the
+cleanup was `pkill -f 'net.runelite.client.LiteUI'`, and a test client and the owner's game are
+the same program with the same command line, so both matched. The owner's client runs from
+`/tmp/.mount_9Lite-*/usr/lib/9lite/` and mine from this checkout - the two are told apart by the
+command line, not by the name.
+
+**The fix, three parts.**
+
+1. **A tag on every test run.** Test clients and test servers now start with
+   `-D9lite.testRun=<name>`. Nothing reads it; it is the handle a cleanup holds.
+2. **`tools/killtest`** (new): walks `/proc`, keeps only processes whose command line holds
+   `9lite.testRun=` *and* `java`, and **skips any command line holding `.mount_9Lite`** - that is
+   the AppImage by construction. `tools/killtest` kills them; `tools/killtest --list` shows them.
+3. **`tools/vx` refuses an untagged client.** If the command is a `net.runelite.client.LiteUI`
+   launch without `-D9lite.testRun=`, it stops with exit 2 and says why. So a test client that
+   cannot be found by the tag cannot be started in the first place.
+
+`docs/RUNNING.md` has the rule and the three commands, and `tools/selfcheck.sh` now runs
+`tools/killtest --list`.
+
+**Measured**, with the owner's AppImage client running (pid 2165322):
+
+* `tools/killtest --list` -> `no test process is running`, and the owner's client kept running
+  (elapsed time 1:39, 2:23, 2:58, 3:52 across the checks below).
+* A tagged test client (`-D9lite.testRun=killcheck`, 4 processes: the java, its timeout wrapper,
+  the `tools/vx` shell and the container exec): `tools/killtest` killed all four, then `--list`
+  said `no test process is running`.
+* An untagged dev-jar launch is refused:
+  `tools/vx: give this test client a tag: -D9lite.testRun=<name>` with exit 2.
+* `tools/selfcheck.sh`: `PASS  tools/killtest works and kills nothing with --list`, all checks
+  passed.
+
+The user's own client was never touched by any of the checks. No client code changed, so the
+AppImage is the step-523 build; nothing was rebuilt.
+
+## Step 525 - HD on the GPU rig: the panel fault did not reproduce (2026-12-12)
+
+**Step 522 was wrong about one thing.** It said HD cannot be run in this workspace. It can:
+`tools/vx-gpu` (step 325) runs the client on the real RTX 4090 behind a private weston
+compositor, with nothing on the owner's screen. So the owner's HD fault can be chased here
+instead of asking them to run again.
+
+### What was run
+
+The owner's own sequence, on the rig, with a fresh client home and a 34-byte preferences file
+holding `windowMode = 2`:
+
+1. Log in, then switch **SD -> HD in game** (Options tab -> the monitor icon -> the HD button),
+   which is what they did: "You had me launch it in SD and I had to change it to HD first."
+2. Resize the window to `2498x1366`, their `2529x1366` minus the window border.
+3. Click through the tab strip: combat, stats, quest, inventory, worn, prayer, magic, options.
+
+Two clients were run: the bot client (its own panel plugin and no other) and a normal client with
+the 9Lite sidebar. **In every screenshot the panel drew correctly** - background, icons, tab
+strip, minimap, chatbox - at `765x503` and at `2498x1366`, in HD, after the in-game switch and
+after the resize. The fault did not reproduce.
+
+### Two traps that cost the first attempts
+
+* **A window wider than the virtual screen is cropped by the compositor.** A `1270`-wide window
+  at `x=242` on a `1280`-wide screen put the whole panel past the right edge, and the screenshot
+  showed the world with no panel - which looks exactly like the owner's fault and is not. Move
+  the window to `0,0` before reading a screenshot.
+* The rig screen was fixed at `1280x800`. `tools/vx-gpu` now takes `VX_GPU_SCREEN`, so a run can
+  use the owner's size (`VX_GPU_SCREEN=2560x1440`); weston and Xwayland are restarted at it.
+
+### Fixed on the way
+
+* **`tools/killtest` killed the assistant's own shell, twice.** A tool command line that starts a
+  tagged client names both `java` and `9lite.testRun=`, so the cleanup matched the shell that ran
+  it. It now skips any command line holding `bash` or `sh -c`; only the Java process is killed.
+* **The minimap made a new 512x512 texture (1 MB) on every rebuild**, several times a minute, and
+  every freed GL id is one a later sprite can be handed while an older holder still draws with
+  it - the "sprite drawn with another sprite's texture" path of step 522. `MiniMap.renderMap` now
+  re-uploads into the same texture (`GlSprite.reupload`). Seen working in HD on the rig: the map
+  drew in every screenshot above.
+* `-D9lite.debugTextures=true` prints `Texture: id N is now <sprite>, was <sprite>` the moment two
+  live sprites hold one GL id, which is the direct test for that path.
+
+### Still open
+
+The owner's fault is not reproduced, so it is not fixed. What is left to tell them apart:
+whether the panel comes back by itself, by switching tab again, or by resizing; and a screenshot
+of the **whole window** (their crops hid the tab strip and the sidebar) with the log lines from
+the same second. `docs/QUESTIONS.md` carries this.
+
+## Step 526 - the model picks who to talk to, from the names in sight (2026-12-12)
+
+**The change.** The tutorial's way out was a rule that named Skippy. Now the model reads the
+game's own sentence and chooses a person from the names the bot can see, and the rules are only
+the fallback:
+
+* `BotBrain.pickTarget(words, names)` - the same numbered-list prompt as `pickOption`, with the
+  people in sight as the list. It answers a number, never a name it invented.
+* `BotThink.targetNow(words, names)` - asks on its own thread, never on the client thread, and
+  hands the answer back on a later step. A model that has not answered in 9 s is given up on, so
+  the rules take over; the same sentence is not asked again for 20 s.
+* `BotFollow.nearbyNames()` - the people within sight, nearest first, each name once, at most 8.
+* `BotFollow.talkToChosen()` - asks the model, then walks to the person it named and talks to them
+  by whole name (`talkToExact`). A page that only says "Click here to continue" and names nobody
+  in sight is left to the continue branch, so the bot does not walk away from a page it should
+  press.
+* `BotFollow.skipTutorial()` - the model's choice runs first; `talkToNamed("skippy")`,
+  `talkToNamed("instructor")` and the "skip"/"yes"/"ready" answer rule stay as the fallback.
+
+**Measured** on a fresh character (`TutBot7`, local server, SD, `-D9lite.debugBrain=true`):
+
+```
+Bot: asking the model who to talk to, 3 people in sight
+Bot: target model answered 1 (RuneScape guide) to "Interacting with scenery ..."
+Bot: the model says to talk to RuneScape guide
+Bot: talking to RuneScape guide at 53,51
+...
+Bot: target model answered 1 (Magic instructor) to "You have almost completed the tutorial! ...
+     Just speak with Terrova and he'll tell you how to do that."
+Bot: the model says to talk to Magic instructor
+Bot: talking to Magic instructor at 53,50
+Bot: the answer "Yes, I'm ready." is the way out of the tutorial
+```
+
+The first line the game gave ("Talk to the RuneScape Guide") was answered by the model with the
+guide, with no rule naming him; the last one ("speak with Terrova") was answered with the Magic
+instructor, who is Terrova in this cache, and the character left the tutorial and played in
+Lumbridge. The skip rule still fired once, on the "Interacting with scenery" page, which is not a
+talk instruction - that is the fallback doing its job.
+
+**Unverified:** the same choice outside the tutorial (the plan still picks its own actions), and
+how the model behaves when more than 8 people are in sight.
+
+## Step 527 - BigBeefDick keeps score (2026-12-12)
+
+**What was asked.** The panel said where the bot was and what it was doing at that moment, but
+nothing added it up. The owner wants the numbers: how many kills, how many actions, how long the
+bot has been logged in.
+
+**The counter.** New `rt4.BotStats`, a plain set of counters for one run of the bot:
+
+* `tick(online)` is called by the panel's own two-second timer. It starts the session clock when
+  the bot first reports logged in, stops it when it logs out, and adds up across logins.
+* `action(kind)` is called once per action the plan carries out (`BotPlan.doAction`, after the
+  refused-action check, so work that never started is not counted), and by the talk and dialogue
+  paths: `talk` for a person the bot speaks to, `answer` for a dialogue answer.
+* `kill()` - see below.
+* `sessionText()` prints `45s`, `12m 30s` or `1h 12m`; `kindsText()` prints the busiest four kinds,
+  as in `attack 12, chop 3`.
+
+**Counting a kill took two tries, and the first one is the lesson.** The obvious rule is "the
+fight ended, is the monster still there?". Measured, that never counted a kill: the dead monster
+is still in the scene on the frame the fight ends, so the slot is not empty yet. The plan now
+remembers the monster a fight ended with and watches its slot for 2.5 s: if the slot empties it
+is a kill, and if the monster is still standing the fight was broken off and is not counted. Both
+outcomes log a line.
+
+**Measured** on one bot session at Lumbridge (SD, local server, `TutBot8`):
+
+```
+Bot: fight over, taking the drops
+Bot: the monster is gone, kill 1 (1 kills, 1 actions (attack 1), logged in 4m 32s)
+Bot: the monster is gone, kill 2 (2 kills, 2 actions (attack 2), logged in 4m 50s)
+Bot: the monster is gone, kill 3 (3 kills, 3 actions (attack 3), logged in 5m 11s)
+```
+
+and `botpanel.txt` at the same time:
+
+```
+kills=3
+actions=4
+session=5m 30s
+kinds=attack 3, chop 1
+```
+
+The panel shot (`-D9lite.botPanelShot`) shows the three new rows under **Last chat**: **Kills**,
+**Actions** with the kinds in grey after the number, and **Logged in**.
+
+**What the numbers mean.** They are for this run of the bot, not the character's whole life; the
+panel's Start button begins a new run with zeroes. An action is counted when the plan starts it,
+so a walk, a bite or a bury is one each; a refused action is not counted. The kill counter misses
+a kill if the server gives the same scene slot to another monster within 2.5 s of the fight.
+
+**Not measured:** the owner's own window reading these three rows from the file (the file above is
+what it reads); and any run long enough to show an hour-long session.
+
+## Step 528 - the bot talks to the players around it (2026-12-12)
+
+**The report.** The owner noticed the bot never talks to players and never interacts with them.
+
+**Three faults, all found by measuring.**
+
+1. **The bot the panel started had chatting switched off.** Answering players needed
+   `-D9lite.botTalk=true`, and `BotStatus.start()` never passed it. Talking is now the default
+   (`Boolean.parseBoolean(System.getProperty("9lite.botTalk", "true"))`), the panel passes
+   `-D9lite.botTalk=true` and `-D9lite.botChatLog=true` explicitly so the exchange also lands in
+   `botlog.txt`, and `-D9lite.botTalk=false` still turns it off.
+2. **A queued line was never sent.** Only the talking branch emptied `BotChat`'s outgoing queue,
+   so the plan's own `talk` action - which asks the model for a line and queues it - went nowhere.
+   The queue is now sent on every frame, whichever code filled it.
+3. **The bot answered its own lines.** A player line arrives with the speaker's icon tag in front
+   of the name (`<img=1>Tutbot8`), so the "is this me?" test never matched. The tag is stripped
+   before the compare, and the name comes from `-D9lite.botUser` first (the name it logs in with),
+   then the account file. Measured: with the account file missing, reading only that file made the
+   bot answer itself again.
+
+The filter also changed: any public line from another player is worth an answer, not only a line
+that contains the bot's name or a question mark. Cooldowns stay: at most one line every 15 s, and
+no more than three in a minute.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.botChatLog=true`):
+
+```
+Bot: say hey there offset=10
+Bot: chat 1 <img=1>Tutbot8: Hey there
+```
+
+its own line comes back and is skipped - no answer. With the same client's account file naming
+somebody else, so that the line looked like another player's, the whole chain ran:
+
+```
+Bot: chat 1 <img=1>Tutbot8: Hey there
+Bot: brain echoed the question, dropped: hey there
+Bot: say hello what can i do for you today offset=23
+Bot: chat 1 <img=1>Tutbot8: Hello what can i do for you today
+```
+
+so a player line is read, the model is asked, the answer is queued, sent, and comes back.
+
+**Not measured:** a real second player speaking next to the bot (the line above is the bot's own,
+made to look like somebody else's, and the chat box path is the same); and the model's answer
+being sensible - one reply in an earlier run copied a game line ("you get some logs") instead of
+answering, which is the 0.5B model, not the wiring.
+
+**Not done:** private messages (chat type 2) are not answered - they need a different packet - and
+the bot neither accepts nor sends trades.
+
+## Step 529 - the bot knows what it cannot reach (2026-12-12)
+
+**The report.** The bot walked at things on the far side of a door or a fence, clicked them
+again and again, and stood at the nearest tile it could reach. It compared tile distance and
+never asked whether a way round existed.
+
+**The cause.** Nothing in the bot asked the collision map a question. `PathFinder.findPath`
+cannot be asked: it sends the walk packet as it finds a path. Every target picker
+(`BotAttack.attackNearest`, `BotAttack.walkTowardNearest`, `BotPlay.askNearest`,
+`BotFollow.talkToNpc`) used `max(|dx|,|dy|)` alone, so a guard one tile away across a fence
+looked as close as a guard in the open.
+
+**The fix.** New `rt4/BotReach.java`:
+
+* a flood fill from the player's tile over `PathFinder.collisionMaps[plane]`, using the step
+  bits a wall writes on the tile it leaves (`0x2` blocks +y, `0x20` blocks -y, `0x8` blocks +x,
+  `0x80` blocks -x), and `0x100` as a solid object. It sends nothing. One search is reused for
+  700 ms and is redone when the player changes tile or plane.
+* `canStandBeside(x, y)` is the question the pickers now ask. A target with no reachable
+  neighbouring tile is logged, left alone for 25 s (`lost`, `markLost`), and the bot moves on.
+* `openDoorToward(x, y)` looks 8 tiles around for a location whose option is "Open", nearer the
+  target than the bot is (or at the same distance), walks to it, and clicks it. An open door is
+  skipped: its option is "Close", and closing it would shut the bot in.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.debugReach=true`):
+
+* the search reaches real ground: `Bot: reach 4926 tiles from 54,50 plane 0`;
+* people behind walls are found: `Bot: reach dump Man at 63,39 CANNOT be reached` next to the
+  same list showing `Hans at 50,45 can be reached`;
+* the bot stops chasing them:
+  `Bot: Man at 63,40 is behind a wall, a fence or a door, so the bot cannot reach it`
+  followed by `Bot: door at 66,39 is on the way to 63,40, walking to it first`;
+* the door is opened:
+  ```
+  Bot: door at 51,39 is on the way to 3239,3209, walking to it first
+  Bot: opened door at 51,39 to get to 3239,3209
+  ```
+  and the player then stands on that tile (3235,3199 after 3235,3200), so the way through is open.
+
+**Test switches added:** `-D9lite.reachDump=true` lists the people around with reachable or not
+and the doors around with their offset from the bot; `-D9lite.botAskNow=true` talks to the
+nearest person every 3 s; `-D9lite.botOpenToward=x,y` opens the door on the way to a tile every
+3 s. All three do nothing in a normal client.
+
+**Not covered:** the same question is not asked by the plan's other walks (a tree, a fishing
+spot, a shop counter behind a wall); it is asked by attacking, walking toward a monster,
+talking to the nearest person and talking to a named person. Private messages and trades are
+still not implemented.
+
+## Step 530 - the bot puts its gear on (2026-12-12)
+
+**The report.** The bot never equipped anything. Its gear sat in the backpack for a whole run.
+
+**The cause.** Only the tutorial's own pages made it wield a bow (steps 493 and 500), through
+`BotFollow`. Nothing else ever looked in the bag, and `BotActions` only wears a slot when
+`-D9lite.botEquipSlot` is passed on the command line.
+
+**The fix.** New `rt4/BotGear.java`, called from `client.loop()` after `BotActions.loop()`:
+
+* every 6 s, while the player is in the world and no other interface is open, it reads the
+  backpack and the worn-equipment panel (every slot container except the bag, the same reading
+  `BotActions.dumpWorn` prints);
+* the first item that is not worn yet and whose own options say "Wield", "Wear" or "Equip" is
+  clicked with `MiniMenu.clickBagItem`, the row a player's right-click builds - the packet that
+  step 500 measured to work. No item ids and no slot numbers are hard-coded;
+* food is left alone (it would be eaten), and an item that does not go on is not asked for again
+  for ten minutes;
+* an item the bot has worn is never put on again in the same session. Without that rule, wearing
+  a second weapon puts the first back in the bag, and the bot would swap the two for ever.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.debugGear=true`, a full bag of spare gear):
+
+```
+Bot: wield Wooden shield from slot 0, worn before: Shortbow Bronze bolts
+Bot: wield Shortbow from slot 0, worn before: Wooden shield Bronze bolts
+Bot: wield Bronze axe from slot 7, worn before: Shortbow Bronze bolts
+Bot: wield Bronze pickaxe from slot 8, worn before: Bronze axe Bronze bolts
+Bot: wield Bronze dagger from slot 9, worn before: Bronze pickaxe Bronze bolts
+Bot: wield Bronze sword from slot 11, worn before: Bronze dagger Bronze bolts
+Bot: wield Bronze arrow from slot 22, worn before: Bronze sword Bronze bolts
+Bot: wield Bronze bolts from slot 22, worn before: Bronze arrow Bronze sword
+Bot: gear nothing in the bag to put on, worn: Bronze sword Bronze bolts
+```
+
+so the bag is emptied into the worn panel and the bot stops: no item is clicked twice, and the
+last line shows a weapon and ammo on.
+
+**Not covered:** the bot does not choose the *best* item - this cache's item definitions carry no
+combat stats, so "first worth wearing, once" is the rule. It also never takes anything off.
+
+**Test switch:** `-D9lite.debugGear=true` prints the "nothing to put on" line and a failed click.
+
+## Step 531 - every walk asks whether it can get there (2026-12-12)
+
+**What step 529 left open.** Attacking, walking toward a monster, talking to the nearest person and
+talking to a named person asked `BotReach` whether a way round existed. The plan's other walks -
+a tree, a fishing spot, a cooking range, a door - went through `BotPlay.walkBeside` and still walked
+at the wall.
+
+**The fix.** `BotPlay.walkBeside` asks the same question first. When no tile beside the target can
+be walked to, it says so once every 5 s and returns false, which every caller already handles as
+"no route" (the tree search picks another tree, the fishing code prints "no path to the spot", the
+cook gives up on that range).
+
+**A wrong answer found and fixed while measuring.** The first run refused a walk toward Al Kharid,
+48 tiles away: one search reaches 40 tiles, and a tile outside that was read as blocked. `BotReach`
+now answers "cannot tell" for anything farther than one search, and only "blocked" for tiles the
+search actually covered.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.reachDump=true -D9lite.botWalkBlocked=true`):
+
+```
+Bot: reach dump Man at 62,39 CANNOT be reached
+Bot: cannot get beside 62,40 from here - a wall, a fence or a closed door is in the way
+Bot: walk-blocked test asked for 62,40, walkBeside=false
+```
+
+and the far case is no longer refused: the Al Kharid shop trip ran on with no "cannot get beside"
+line. Ordinary walks still work in the same run: `Bot: walk to 61,34 path=true`, and the player
+moved from world 3232,3204 to 3229,3202.
+
+**Test switch:** `-D9lite.botWalkBlocked=true` asks `walkBeside` for the first tile the reach dump
+found unreachable, every 4 s, and prints the answer.
+
+**Not covered:** the same check is not in `BotActions.takeNearest` (a drop behind a wall is handled
+by its own "no path, skipping it" rule) and not in `BotShop`'s counter walk, which uses its own
+route code.
+
+## Step 532 - the shop walk asks the same question (2026-12-12)
+
+**What step 531 left open.** `BotShop` picks a keeper and walks to the keeper's own tile with
+`BotActions.walkTo`, so a keeper behind a counter wall or a closed door made the bot walk at the
+wall, exactly as the guards did before step 529.
+
+**The fix.** When the keeper is chosen, the shop code asks `BotReach.canStandBeside` for his tile
+first. A keeper with no walkable tile beside him is logged once ("a wall or a counter is in the
+way"), left alone for 25 s like every other unreachable target, and the search goes on to the next
+keeper. Nothing else in the shop changed: the trade row, the shelf reading and the buying are the
+same.
+
+**Measured** (SD, local server, `TutBot8`):
+
+```
+Bot: shop walking to Shopkeeper #3607 at 49,57 dist=10
+Bot: shop Trade on Shopkeeper #3607 dist=0 talking
+Bot: shop shelf 0:Empty potx30 1:Jugx30 ... (food slot -1)
+Bot: shop has no food on the shelf, nothing bought, coins 5
+Bot: shop left the window
+```
+
+so the new question does not refuse a shop the bot can walk to, and the Lumbridge shop trip still
+finishes: walk, trade, read the shelf, leave. The same run had no "cannot get beside" line, so the
+gate was not hit on a reachable keeper.
+
+**Not measured:** a keeper who really stands behind a wall. That refusal path is the same
+`BotReach.canStandBeside` call that is measured in steps 529 and 531
+(`Bot: walk-blocked test asked for 62,40, walkBeside=false`); only the shop's own log line is not.
+
+**Test output for the shelf:** the Lumbridge general store stocked no food in this run, which is
+the known shop gap (it has an empty-pot shelf, no cooked food).
+
+## Step 533 - the bot learns which shops sell no food (2026-12-12)
+
+**What step 532 found.** The Lumbridge general store stocked no food at all
+(`Bot: shop shelf 0:Empty potx30 1:Jugx30 ... (food slot -1)`), yet the plan kept sending the bot
+there on a food trip. The walk was wasted every time.
+
+**The fix.** Three small parts:
+
+* `BotKnowledge` keeps a set of shop places that had nothing edible on the shelf, keyed by the
+  place's own world tile, and says so once:
+  `Bot: Lumbridge General Store (Lumbridge) sells no food, so a food trip will not go there again`;
+* `BotShop` records the place when a shelf comes back with no food. The place is found from the
+  player's own tile (`BotKnowledge.nearest("shop", ...)` within 10 tiles), so it works for a trip
+  and for a shop opened without one;
+* `BotPlan.findTrip` passes over those places when the bag holds no food.
+
+**A wrong record found while measuring.** The first version keyed the shop by the name of the trip
+that was running, and marked the *fishing* place instead
+(`Bot: fishing spot sells no food`): a shop can be opened while a fish trip is running, and the trip
+name was all the shop code could see. The key is the place's tile now, found from the player, and
+a trip's kind is no longer used.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.botShopNow=true`, teleported next to the
+Lumbridge general store):
+
+```
+Bot: shop Trade on Shop assistant #3608 dist=1 talking
+Bot: Lumbridge General Store (Lumbridge) sells no food, so a food trip will not go there again
+Bot: shop has no food on the shelf, nothing bought, coins 5
+...
+Bot: shop Trade on Shop assistant #3608 dist=1 talking
+Bot: shop has no food on the shelf, nothing bought, coins 5
+```
+
+so the place is learned once (the second visit says the shelf line but not the "sells no food" line
+again), which is the "said once" rule working.
+
+**Not measured:** the plan skipping that shop on a later food trip. The skip reads the same
+tile-keyed set with the same place objects, and the trip it would replace is a random choice, so a
+run that happens to pick another shop does not prove the skip. The next food trip with an empty bag
+toward Lumbridge is the check.
+
+**Also not covered:** shops other than food are still not chosen on purpose; the bot only shops when
+it is short of food.
+
+## Step 534 - the bot mines (2026-12-12)
+
+**Why.** Step 530 taught the bot to wear the pickaxe it carries, and then it never swung it: the
+plan had no mining action at all, so rocks were scenery.
+
+**What was added.**
+
+* `BotPlay` gained `nearestRock`, `hasPickaxe` and `mineNearest`, next to the tree code. A rock is
+  a location whose name holds "rock", "ore", "clay", "granite" or "limestone" and whose own options
+  hold "Mine"; the option index is taken from the location, so "Rocks", "Copper rock" and the rest
+  work with no list of ids. The click goes through `MiniMenu` with that option's own action, the way
+  a door is opened.
+* `BotReach` asks the same "can I stand beside it" question, so a rock behind a wall is passed over.
+* A rock the server refused with a level is left out for the same time as every other refused
+  action.
+* `BotPlan` has a `mine` action: it is offered when a rock is in reach and a pickaxe is in the bag or
+  the hand, it runs for 30 s like the chop, and the model is told it means "mine the nearest rock".
+* One click per 12 s on the same rock. Measured: a click every 1.2 s sent a Mine packet every
+  second, and each one restarts the swing, so no swing ever finished.
+
+**Measured** (SD, local server, `TutBot8`):
+
+```
+Bot: plan "nearest monster: Black bear level 19 at 9 tiles, ... nearest tree: Tree at 1 tiles ..." -> mine
+Bot: mine walking to Rocks at 58,50
+Bot: mine Rocks at 56,54 (option 1), mining 0 xp
+Bot: the game says "You swing your pickaxe at the rock."
+```
+
+so the plan chooses mining by itself, the bot walks to the rock and the server accepts the click.
+At the Al Kharid mine the rock was too high a level, and that answer is now recorded for the right
+action:
+
+```
+Bot: mine Rocks at 53,51 (option 1), mining 0 xp
+Bot: the game says "You need a mining level of 30 to mine this rock.", so [mine] are left out for a while
+```
+
+**A wrong answer fixed on the way.** The level rule in `BotFeedback` left out fish, chop and cook for
+any "you need a level" line, so a mining refusal stopped fishing. It now reads the skill in the line
+(`[mine]` above) and a "need a pickaxe" line blocks mining.
+
+**Not measured:** an ore in the bag and mining xp above 0. The swings were accepted, but the
+backpack had one free slot and the rock's reward never arrived inside the runs. Mining xp stayed 0
+in every log.
+
+**Test switch:** `-D9lite.botMineNow=true` mines the nearest rock once, for a test.
+
+## Step 535 - a rock the bot cannot mine is left alone, not all rocks (2026-12-12)
+
+**What step 534 left.** The mining action worked at Varrock east (the server answered "You swing
+your pickaxe at the rock."), but at higher rocks the bot was refused
+("You need a mining level of 15 to mine this rock.") and that line blocked the whole `mine` action.
+It then walked back to the same rock, which is not what a player does: the copper rocks beside it
+are level 1.
+
+**The fix.** `BotPlay` remembers the tile of its last mine click and keeps a list of rocks the
+server refused for level, for 120 s. `nearestRock` passes those over, and `BotFeedback` now calls
+`BotPlay.rockLevelRefused()` instead of blocking `mine`, so the search moves to the next rock.
+
+**Measured** (SD, local server, `TutBot8`, empty bag, Al Kharid mine):
+
+```
+Bot: mine Rocks at 60,54 (option 1), mining 0 xp
+Bot: the rock at 60,54 needs a higher mining level, looking for another one
+Bot: mine walking to Rocks at 60,55
+Bot: mine Rocks at 60,55 (option 1), mining 0 xp     (x9 over about two minutes)
+```
+
+so the refused rock is dropped and another one is chosen.
+
+**Still not measured, and what the logs say.** An ore in the bag and mining xp above 0. The second
+rock took nine clicks with no answer at all from the server: no swing, no refusal, no ore. That is
+the same silence the first mine run showed, and it points at the *rock*, not the click: those
+"Rocks" in the Al Kharid wall may not be in the server's mining node list. The click itself is
+proven twice, at Varrock east ("You swing your pickaxe at the rock.") and at the level-locked rocks
+("You need a mining level of 30").
+
+**Next for mining:** pick the rock by what the server answers, not by distance - when a rock is
+silent twice, remember it as a rock with nothing in it and try another, the way a player learns
+which rocks are worth standing at.
+
+## Step 536 - the bot mines ore, and leaves rocks that say nothing (2026-12-12)
+
+**What step 535 left.** An ore in the bag and mining experience above 0 were still missing, and a
+run at the Varrock east mine showed the bot walking to 50,53, then 50,52, then 50,53 for three
+minutes without reaching either rock.
+
+**Three causes, three fixes.**
+
+1. *A rock that answers nothing was clicked forever.* `BotPlay` now gives each click 30 s to draw a
+   line from the game. A click with no answer counts as silence; after two silences the rock is
+   passed over for 5 minutes and the search takes the next one. `BotFeedback` tells
+   `BotPlay.rockAnswered()` about any line that names mining, so a rock that answers keeps its turn.
+   A click on the same rock does not restart the 30 s wait - measured, the first try at this never
+   counted a silence because the rock was clicked again every 12 s.
+2. *The bot turned around between two rocks.* Each frame picked the nearer of two rocks one tile
+   apart, so the walk was replaced before it finished. The chosen rock is now remembered in world
+   tiles for 15 s and asked for first, whatever the distance.
+3. *A full bag hid the ore.* The test account's bag was emptied first (`-D9lite.botEmptyBag=true`,
+   1799 slots freed over 80 s), and a bronze pickaxe was given back with `::item 1265 1`.
+
+**Measured** (SD, local server, `TutBot8`, empty bag, then a pickaxe, Varrock east mine):
+
+```
+Bot: mine Rocks at 50,56 (option 1), mining 35 xp
+Bot: the game says "You swing your pickaxe at the rock."
+Bot: the game says "You manage to mine some copper."
+Bot: mine Rocks at 50,56 (option 1), mining 52 xp
+Bot: the game says "You manage to mine some copper."
+mining 70 xp     (backpack slots 24 -> 22, so two copper ore are carried)
+```
+
+so an ore arrives, the experience rises, and the swing rest is right.
+
+**Measured, silence** (Al Kharid mine wall, same account):
+
+```
+Bot: the rock at 60,55 said nothing twice, leaving it alone and looking for another one
+Bot: mine walking to Rocks at 56,55
+Bot: the rock at 40,55 said nothing twice, leaving it alone and looking for another one
+Bot: mine walking to Rocks at 36,67
+```
+
+**Not measured.** The 15 s rock memory against a walk that used to turn around. After the change the
+bot went straight to its rock and clicked it, but no run was made to a rock pair with the old
+oscillation on purpose.
+
+## Step 537 - a hurt bot with no food does not start a fight (2026-12-12)
+
+**The problem.** In the step 536 runs the bot chose "attack" while the plan line read
+"hitpoints 3 of 10 you are hurt" and the bag held no food. It only broke off a fight once it was
+already in one, and only below a quarter of the bar. A player that low with nothing to eat stops
+looking for a fight.
+
+**The fix.** `BotPlan.tooHurtToFight()` is true below `FLEE_BELOW` (a quarter of the bar) with no
+food in the bag. While it is true, "attack" is not put in the choice list, and the bot says once
+every twenty seconds that it is too hurt. The safe jobs stay: chop, mine, fish, bury, cook, talk,
+wait. A new test switch `-D9lite.fakeHurt=N` makes the plan read N hitpoints, so this can be tested
+without waiting for a monster. It changes nothing the game sees.
+
+**Measured** (SD, local server, `TutBot8`, empty bag, cows at Lumbridge, `-D9lite.fakeHurt=2`):
+
+```
+Bot: hitpoints 2 of 10 and no food, not starting a fight
+Bot: options [chop, talk, wait]
+Bot: plan "... nearest monster: Cow level 2 at 1 tiles ... hitpoints 2 of 10 you are hurt ..." -> chop
+```
+
+with a cow one tile away, and again with a cow calf and a cow. "attack" was never in the list.
+
+**Measured, the normal case** (same account, no switch, hitpoints full):
+
+```
+Bot: options [attack, chop]
+```
+
+and no "not starting a fight" line in the run.
+
+**Not measured.** `-D9lite.fakeHurt=3` was tried first and did nothing, which is correct: three of ten
+is above the quarter. The switch only moves what the plan reads, so a run with a real wound is still
+the case to watch. The bot does not yet go *looking* for food at low hitpoints; it rests and works at
+the safe jobs. That is the next step.
+
+## Step 538 - a hurt bot with no food goes to a shop and buys a bite
+
+Step 537 stopped the bot from starting a fight at 2 of 10 hitpoints with an empty bag, but it only
+waited. A player walks to the shop instead, so the plan now starts a food trip of its own.
+
+**The rule.** `BotPlan.startFoodTrip` runs when `tooHurtToFight()` is true, the bot is not in a
+fight, no trip and no job owns the character, and the last food trip is a minute old. It takes the
+nearest shop in `BotKnowledge` that did not sell an empty shelf (up to 160 tiles, not the 20 to 70
+of the every-few-minutes trip), and walks to it through the same `stepTrip` the other trips use.
+`beginTrip` is the half both trips share. When the walk ends at a shop the trip says so and
+`BotShop` opens the trade, because a keeper in sight is what its own check waits for. The low
+hitpoint reflex then eats the food.
+
+**Three faults found by the first two runs and fixed.**
+
+* A keeper with a Trade row held the character while `openShop` refused to trade with it. Measured
+  in East Ardougne, the bot stood in the market with `shop found no trader within 20` while a food
+  shop was in reach, because `keeperNear()` did not know the food filter that `openShop()` uses.
+  Both now ask one question, `BotShop.chooseKeeper()`, which is also cached for 400 ms because the
+  plan asks it on every frame and its answer needs a reach check per keeper.
+* A shelf with no food was tried again and again. Measured in Al Kharid, the bot traded with a Gem
+  trader, found uncut sapphires and coins that never moved, and went back to it after the minute.
+  A keeper whose shelf holds no food is now skipped for the rest of the session, and with an empty
+  bag only a keeper near a known food shop is taken at all (`FOOD_SHOP_RADIUS` = 12).
+* A first look that found no coins waited a full minute for the next one, which is how the first
+  run missed the `::item` that landed a moment later. The wait is now 10 s when there were no coins
+  and 30 s when no food shop is known.
+
+**The test hurt value is spent with the bite.** `-D9lite.fakeHurt=2` changed only what the plan
+reads, so after a healed bite the plan read 2 of 10 again and a food trip never had a reason to
+stop. `BotActions.eatFood` now calls `BotPlan.eaten()`, and the test value ends with the first
+bite.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.fakeHurt=2`, `::tele 2635 3300` and
+`::item 995 100`, 19 tiles from Aemad's in East Ardougne):
+
+```
+Bot: hitpoints 2 of 10 and no food, not starting a fight
+Bot: hitpoints 2 of 10 and no food, so a food trip to Aemad's Adventuring Supplies (Ardougne) at 2613,3294, 19 tiles away, 198 coins in the bag
+Bot: trip step at 48,50 target 2613,3294 scene 29,46 distance 19   (the walk, 19 tiles, no fight)
+Bot: shop Trade on Aemad #3677 dist=1 talking
+Bot: shop shelf 0:Vial of waterx10 ... 3:Cooked meatx10[Eat/Drop|/Take] ... (food slot 3)
+Bot: shop buy slot 3, food 1, coins 294
+Bot: shop food in the backpack: 5, coins 274 (before 298)
+Bot: the trip to Aemad's Adventuring Supplies (Ardougne) is over (arrived) at 2613,3293
+Bot: eat Cooked meat from slot 11 (option 1, action 47)
+Bot: a bite was eaten, so the test hurt value is spent and the real hitpoints are read again (10 of 10)
+```
+
+After that the plan read `hitpoints 10 of 10 you are healthy` and went back to its own choices
+(`-> ask`, then `chop`). Five cooked meat cost 24 coins.
+
+**Not measured.** A real wound, so the rise from 2 to 10 hitpoints is shown only through the game's
+own "You eat the cooked meat." and the real table, not through a monster's damage. The no-coin path
+says `and 0 coins, so no shop trip: resting instead` (seen in the first run, before its `::item`)
+and the fishing path is still behind `-D9lite.botFishFood`, which is off. The Al Kharid shops were
+left alone after the Gem trader failed: whether their keepers can be traded with at all is open.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped, test
+folder deleted.
+
+**The first selfcheck run said FAILED.** Step 541 found the reason: the check
+`docs/SCREENSHOT_INDEX.md current` ran before `python3 tools/gen_screenshot_index.py` in the same
+command, and this step added a screenshot. Run after the generators, `selfcheck: all checks passed`
+(35 `PASS`, exit code 0).
+
+## Step 539 - the bot eats from the bag in a fight it has already started (2026-12-12)
+
+**The problem.** Step 538 taught the bot to walk to a food shop when it is hurt with an empty
+bag. With food in the bag it still did not heal in a fight: the only eating rules were the
+low-bar reflex below a third of the bar, which kept the last bite back, and the break-off at a
+quarter of the bar, which only ran with an empty bag. So food in the bag was carried, not used,
+while a cow knocked the bot down.
+
+**The fix.** `BotPlan.loop` has a fight rule before the low-bar reflex. While the player faces a
+monster that still exists, hitpoints below `FIGHT_EAT_BELOW` (half the bar) and food in the bag,
+the bot eats a bite every `FIGHT_EAT_MS` (1.5 s) and stays in the fight. `BotActions.eatFood(boolean)`
+takes a `noReserve` flag and the fight rule passes `true`: the last bite is eaten as well, because
+a bite kept back while a monster hits is a death. The old call `eatFood()` keeps the reserve.
+
+The bite goes out as the backpack's own Eat row (option 1, action 47), the same row step 500
+measured, so the fight is not cancelled and the next attack follows the bite.
+
+**Measured** (SD, local server, `TutBot8`, cow field south of Lumbridge, `::tele 3253 3270` and
+`::item 2142 5`, `-D9lite.botAttackNearest=6`, real cow damage, no fake hurt):
+
+```
+Bot: attack npc #1098 dist=1
+Bot: hitpoints 4 of 10 in a fight with 10 food, eating a bite to stay in it
+Bot: eat Cooked meat from slot 11 (option 1, action 47)
+Bot: attack npc #1098 dist=1
+Bot: the game says "It heals some health."
+```
+
+The bite did not end the fight: the next `attack npc #1098` came two lines later, and the plan
+then read `hitpoints 7 of 10`. The same rule ran again later in the same run:
+
+```
+Bot: hitpoints 4 of 10 in a fight with 9 food, eating a bite to stay in it
+Bot: eat Cooked meat from slot 12 (option 1, action 47)
+Bot: the game says "It heals some health."
+...
+Bot: hitpoints 4 of 10 in a fight with 5 food, eating a bite to stay in it
+Bot: eat Cooked meat from slot 16 (option 1, action 47)
+Bot: the game says "It heals some health."
+```
+
+Five cooked meat went from the bag in one 8-minute run, and the character never went below 4 of
+10. The break-off never ran in this run (`grep -n "breaking off" bot.log` found nothing).
+
+**Also seen.** The model chose `eat` by itself twice, from the option list `[eat, chop, wait]` at
+5 of 10 in a fight, and that path healed too. So both eating paths work in a fight.
+
+**Not measured.** A fight that starts when the bot is already below half: the cow field run went
+down from full. Food that runs out mid-fight with the monster still hitting - the bot then falls
+back on the quarter-bar break-off, which was measured in step 536 and not again here.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped, test
+folder deleted.
+
+## Step 540 - a Stuck button in the BigBeefDick panel (2026-12-12)
+
+**The problem.** The panel could start and stop the bot, but not break a loop. When the bot walked
+between two rocks, or looked for a shop keeper that was not there, the owner had one option: stop it
+and start it again, which costs a logout, a login and the walk back.
+
+**The button.** `BigBeefDickPanel` has a second button under **Status**, called **Stuck**, under
+**Start bot** / **Stop bot**. It is greyed out while no bot runs. A press calls
+`rt4.BotStatus.requestStuck()`, which writes `botstuck.txt` next to `botstop.txt`, and the panel says
+"stuck: the bot was asked to start again". The start deletes a request left from an older bot, the
+same way it deletes an old stop request.
+
+**What the bot does with it.** `BotStatus.loop` answers the request on the next frame and calls
+`BotPlan.stuck()`. That drops every job that can hold the character:
+
+* `BotBank.cancel`, `BotFish.cancel`, `BotShop.cancel`, `BotCook.cancel` - the four jobs that own
+  the character while they run;
+* `BotPlay.cancel` - the rock the bot sticks to and the walk it repeats;
+* `BotReach.forget` - every tile it gave up on;
+* the plan's own windows: the trip, the hunt, the loot, chop, mine, cook, the food trip, the eat and
+  flee gates, the last action and the recovering flag.
+
+Then the bot plans again from where it stands. It does not leave the world and it keeps its bag.
+
+**Measured, the request was answered** (SD, local server, `TutBot8`, cow field, `::tele 3253 3270`):
+
+```
+Bot: stuck asked for from the panel, so every job lets go and the bot starts again
+Bot: starting again at 3253,3255, every job let go of the character
+```
+
+and in the same run the bot went on to new decisions (`options [chop, wait]`, a food trip, a walk).
+
+**Measured, a real loop ends** (same account, second run): the bot was caught with an empty bag and
+coins, so it looked for a shop keeper at the cow field and printed `Bot: shop found no trader within
+20` 40 times. The request was written by hand to `botstuck.txt`, the same file the button writes.
+The count stayed at 40 for the next 35 s, and the log shows the two lines above at that moment.
+
+**A fault found by the first run and fixed.** `BotShop.cancel` first only called the shop's own
+`reset()`, and the loop did not stop: measured, the plan still wanted food, so `BotShop.loop` looked
+for a keeper again two seconds later and printed the same line. `cancel` now sets `done = true` as
+well, which sends the loop down its retry path, and the minute that `reset()` sets is obeyed.
+
+**Measured, the button is drawn**: the panel writes itself to `-D9lite.botPanelShot`, and the picture
+shows **Stop bot** and **Stuck** under Status (`docs/screenshots/bigbeefdick_panel_step540.png`).
+
+**Not measured.** A real mouse click on the button in the owner's client. The request path the button
+calls was measured end to end, but the click itself was not tried.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped, test
+folder deleted.
+
+**A flaky check.** The first `selfcheck` run straight after the rebuild ended with `selfcheck:
+FAILED` and no failing CHECK line in the tail that was printed; it was not kept. The next two runs
+printed every `PASS` and `selfcheck: all checks passed` with exit code 0. What the first run saw is
+not known, so it is written here rather than dropped.
+
+## Step 541 - the panel picture shows the whole character, head to feet (2026-12-12)
+
+**The problem.** The character picture in the BigBeefDick panel was cut at the knees. Step 479 had
+guessed one camera zoom (`9lite.portraitZoom`, 520) for a box of 200x150, and the model did not fit
+it: the feet were drawn below the bottom edge of the canvas.
+
+**The fix.** `BotPortrait.render` now measures the model and fits it to the box. It draws the model on
+a canvas twice the box, finds the box of every drawn pixel (`imageBounds`), and corrects the zoom by
+the ratio of that size to the free space, until the model is within 2 per cent. A model that touches
+the edge of the measure canvas is too close, so the zoom goes out 1.6 times and the fit tries again.
+The last draw places the model's own middle in the middle of the box, so the margins are even. The
+camera yaw and pitch are unchanged, and the zoom the fit starts from is still a property.
+
+**Two faults found by measuring.**
+
+* Measuring on the 200x150 canvas itself hid the cut part: the first try reported 143 px of a model
+  that was really taller, decided it nearly fitted, and stayed cut at the knees
+  (`portrait-debug zoom=365 box=57,7 to 139,149 of 200x150`).
+* The origin of the measure canvas was near its bottom, and the model's own origin sits about its
+  middle, so the legs were cut on every try. The fit then zoomed out until the character was 7 px
+  wide (`portrait-debug zoom=4000 drawn=97,65 to 103,85 of 200x150`). The measure origin is now the
+  middle of that canvas.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.debugPortrait=true`, `-D9lite.botPanelShot`):
+
+```
+portrait-debug zoom=667 drawn=75,7 to 125,144 of 200x150 minY=-194 yaw=1792 pitch=200
+```
+
+The drawn character is 138 px tall in a 150 px box, 7 px from the top and 5 px from the bottom, and
+51 px wide (75 to 125), centred. The panel picture shows the head, the body, both arms and both feet
+(`docs/screenshots/bigbeefdick_panel_step541.png`), where step 540's picture stopped at the knees.
+
+**Not measured.** The owner's own client: the picture there is the bot's PNG file, which this run
+writes, so the same image is shown; the panel itself was only seen through `-D9lite.botPanelShot`.
+Other camera yaws and pitches were not tried, and the fit is done again every 20 ticks, so a change of
+gear that changes the model's height is fitted on the next draw.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped, test
+folder deleted.
+
+## Step 542 - the Friends and Ignore tabs were the other way round (2026-12-12)
+
+**The report.** The owner clicked the Friends tab and the ignore list opened, and the other way
+round. It was my fault: the tab table is 9Lite's own code, not the client's.
+
+**The cause.** The server never answers a tab click - it opens every tab into its own slot at login
+and leaves the switching to the client - so 9Lite added `InterfaceList.selectTab`: it reads the
+clicked button's own first option ("Friends List"), turns that into a tab index
+(`tabIndexFor`), and shows the slot that holds that tab's interface (`TAB_PANES[index]`). The table
+had friends and ignore swapped:
+
+```
+before: {92, 320, 274, 149, 387, 271, 192, -1, 551, 550, 589, 261, 464, 187}
+after:  {92, 320, 274, 149, 387, 271, 192, -1, 550, 551, 589, 261, 464, 187}
+```
+
+Index 8 is "Friends List" and index 9 is "Ignore List" in `tabIndexFor`, so a Friends click looked
+up 551 and showed the ignore pane. The server's own table is the authority, and it is the other way
+round: `InterfaceManager.DEFAULT_TABS` is `{92, 320, 274, 149, 387, 271, 192, 662,
+FRIENDS2_550, IGNORE2_551, 589, 261, 464, 187, 182}` and `FriendsListInterface` is a
+`Component(FRIENDS2_550)`.
+
+**The same fault had a second effect.** `BotFollow.tabIndexForPane` maps a pane interface back to
+an index, so pane 550 answered 9 while `tabIndexFor("Friends List")` answered 8: a flash of either
+of those two tabs could have clicked the other one.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.debugTab=Friends,Ignore`,
+`-D9lite.debugSlots=true`, fixed frame 548):
+
+```
+DebugTab: Friends index 8 frame 548 slot 91 shown true
+Slots: 548/90 pane -1 hidden true
+Slots: 548/91 pane 550 hidden false      <- friends, shown
+Slots: 548/92 pane 551 hidden true       <- ignore, hidden
+...
+DebugTab: Ignore index 9 frame 548 slot 92 shown true
+Slots: 548/91 pane 550 hidden true
+Slots: 548/92 pane 551 hidden false      <- ignore, shown
+```
+
+So a Friends click now shows interface 550 and an Ignore click shows 551, and each hides the other.
+Before the change the same click asked for slot 92 and showed 551.
+
+**Not measured.** A real mouse click on the two buttons in the owner's window, and the resizable
+frame (746), which finds its slots by pane rather than by number and is unchanged by this. A
+second tab-index reader, the tutorial's tab flash, is fixed by the same table but was not run.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped, test
+folder deleted.
+
+## Step 543 - The bot answers a private message and a line that names it first (2026-12-12)
+
+The owner reported that BigBeefDick "very rarely speaks" and will not answer a
+direct message. Two faults were behind it.
+
+**One: the model's silence became the bot's silence.** `BotBrain.reply` throws a
+reply away when the model only repeats the question back, and it can also give
+nothing at all; the bot then said nothing, even to a player who had named it.
+`BotChat.ask` now sends a short hello ("hey, what's up", or "yeah? what's up
+<name>" in public) when the model gives nothing for a line that is owed an
+answer, and prints `Bot: the model gave nothing for <name>, so it says a short
+hello`.
+
+**Two: the chat had no order.** Every line was first come, first served, and a
+plain "sit" from a passing player could spend the model's time before the
+owner's question. `BotChat` now keeps one queue of `Waiting` lines with a
+`called` flag and answers in this order.
+
+* A private message (type 3 or 7) and a public line that names the bot or says
+  "bot" are **owed** an answer. A whole-word match only, so "robotics" is not
+  "bot". Lines from the bot itself are never filed.
+* An owed line is said even in a fight, and even while a job that uses the
+  mouse is running, once it has waited `WAIT_MS` (20 s). A plain line waits for
+  a calm moment (`Bot: chat waits, the bot is busy (...)`) and is dropped at
+  `STALE_MS` (90 s) if nobody gets to it.
+* `busy` counts running away, buying food, banking, looting, starting again,
+  the bank, shop, fishing and cooking jobs, and, only for a plain line, a
+  fight. Thinking is not busy: the model call is on its own thread.
+* Two rates: an owed line at most every `PRIORITY_GAP_MS` (4 s) and 12 a
+  minute; a plain line at most every `CROWD_GAP_MS` (15 s) and 3 a minute. A
+  line the rate refuses goes back to the head of the queue, not out.
+* A private answer is sent with the client's own packet 201
+  (`ScriptRunner` opcode 5009, `p8(encode37(name))` then `WordPack`), the same
+  one the private message button uses, so the server accepts it.
+* Both say paths count as `BotStats.action("say")`.
+
+`BotChat.openPublicChat` also checks the bot's own public chat setting once per
+10 s and turns it to On when the account has Friends or Off, because a player
+with that setting does not receive other players' public lines at all and so
+can never hear its name. It logs `Bot: public chat is On, so players can be
+heard`, or `Bot: public chat was <n>, which hides other players' lines; set it
+to On so the bot can hear them`. On the test account the setting was already
+On, so this path was not seen to change anything.
+
+`-D9lite.botTell="<name>|<text>"` was added for the test: it sends one private
+message 8 s after login, so a second test client can be the player who speaks.
+
+**Measured** (SD, local server, two clients at the cow field: `TutBot8` as
+the bot, `TutBot7` as the player, `-D9lite.botAuto=true -D9lite.botChatLog=true`):
+
+```
+Bot: public chat is On, so players can be heard
+Bot: say bigbeefdick mate how are you offset=22                 (player, public)
+Bot: chat 1 <img=1>Tutbot7: Bigbeefdick mate how are you        (bot hears it)
+Bot: heard Tutbot7, it names me: Bigbeefdick mate how are you
+Bot: answering Tutbot7 now
+Bot: say you have a funny way with words offset=23
+Bot: tell TutBot8: hi bigbeefdick whats up                      (player, private)
+Bot: heard Tutbot7 privately, it names me: Hi bigbeefdick whats up
+Bot: answering Tutbot7 privately now
+Bot: tell Tutbot7: hop idiot
+Bot: say hello bigbeefdick how are you today                    (reply to a public name)
+Bot: chat waits, the bot is busy (looking for a fight)          (a plain line waits)
+Bot: tell Tutbot7: hey, what's up                               (the short-hello fallback)
+```
+
+The player's client saw the bot's lines: `Bot: chat 1 <img=1>Tutbot8: You have a
+funny way with words`, `Bot: chat 1 <img=1>Tutbot8: Hello bigbeefdick how are
+you today` and `Bot: chat 1 <img=1>Tutbot8: Yeah? What's up Tutbot7`.
+
+**Not measured.** The owner's own client and account, a reply while the bot is
+running away or inside the bank or shop (only the "busy" log line was seen), the
+line-that-names-the-bot path with a name other than the bot's own, and whether
+the public chat setting path changes anything, because the test account was
+already On.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and
+Xvfb stopped, test folder deleted.
+
+## Step 544 - Goals, not actions: the bot picks something to do and does it (2026-12-13)
+
+The owner's second report was not about chat. "Everything about it feels robotic. It doesn't
+explore and have fun, it just does random actions. Punches rats and men and goblins."
+
+**The cause was the plan's own shape.** The model was asked for one action from `ACTIONS` every
+`THINK_MS` (20 s), chosen only from what stood within eight tiles. `options()` put `attack` near
+the front whenever a monster was in reach, and the small model mostly takes the first word it
+sees, so the nearest rat won nearly every decision. The trips that were meant to break that
+were on a four-minute clock of their own, and a fight blocked them, so they almost never ran.
+That is a behaviour that reads as a script: one word, one click, the same spot.
+
+**What the plan does now.** The model chooses a *goal* instead of an action, and the goal owns
+the character for `GOAL_MS` (110 s, spread 70 s, `-D9lite.botGoalMs`). `goalOptions()` offers
+only what the bot can really do where it stands: `fight`, `chop`, `mine`, `fish`, `cook`,
+`explore`, `bury`, `ask` a person, `open` a door or a gate, and `wander`. The goal just
+finished is left out while another choice remains, and the list is **shuffled** before the
+model sees it, because a 0.5B model mostly answers with the first word; a person picks what
+they feel like. Every goal starts with one log line, `Bot: I feel like <goal> for <n> s`.
+
+* `fight` opens the hunt for the goal's whole length, not for 15 s.
+* `chop`, `mine`, `cook` open their job's window for the goal; when the job finds nothing the
+  goal ends at once and the bot picks another one, instead of standing in a dead window.
+* `explore` starts a walk to a known place (river, shop, bank) 20 to 70 tiles away, and the
+  goal ends when the walk does.
+* `wander` is a stroll: a step every 5 s while the goal lasts.
+* Between two goals the bot stands about for 2 to 8 s (`Bot: standing about`), so it is not a
+  machine that never stops.
+* A fight pauses the choosing completely (`BotAttack.inFight()` returns before the model is
+  asked). Measured in this step without that guard: every mid-fight decision offered nothing
+  but `wait`, so the bot chose "wait for 114 s" and stood in the middle of a fight.
+
+The four-minute timed trip is gone; going somewhere is the `explore` goal now. The action
+vocabulary still exists, but only as the steps a goal takes.
+
+**The walk got three fixes, because exploring needed them.** All three were found by watching
+this step's runs:
+
+1. A trip now walks in legs of at most ten tiles, the way a player clicks, and asks again as
+   the scene moves. The client's long walk (`FarWalk`) was measured to stall when the bot asked
+   it for a 60-tile leg: `FarWalk: leg of 10 tiles ... after 0 ticks`, then the same tile for
+   the rest of the run.
+2. When the exact leg tile is bad, the trip tries the tiles around it and takes the one nearest
+   the place, instead of giving up on the spot.
+3. When no leg can be walked, the trip asks `BotReach.openDoorToward` for a gate or a door on
+   the way and carries on: `Bot: opened gate at 53,50 to get to 39,27`.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.botAuto=true -D9lite.debugBot=true`, two
+runs of about seven minutes each at the cow field):
+
+```
+Bot: goals on offer [fight, chop, ask, explore]
+Bot: I feel like fight for 139 s
+Bot: I feel like ask for 101 s
+Bot: I feel like explore for 121 s
+Bot: a trip to Lumbridge fishing (fish) at 3239,3243, 29 tiles away
+Bot: opened gate at 53,50 to get to 39,27
+Bot: the trip to Lumbridge fishing is over (arrived) at 3240,3248
+Bot: that is enough explore for now (the time is up)
+Bot: I feel like wander for 116 s
+Bot: that is enough chop for now (no tree to chop from here)
+```
+
+Two runs walked to the Lumbridge river and arrived, one opened the field gate on the way, and
+`Bot: wait` no longer appears at all.
+
+**Still robotic, and next.** Chopping and mining end at once when the nearest tree or rock has
+no path from where the bot stands - it picks one tree and gives up on it, where a player walks
+to the next one. `ask` often fails the same way. The goal itself is still a word from a small
+model: it picks among valid options, it does not want anything. A later step should give each
+goal a small plan of its own (walk, work, rest) and let the bot hold a goal it cannot finish
+yet, rather than the fixed 110 s.
+
+AppImage rebuilt, `selfcheck: all checks passed`, docs regenerated, server and Xvfb stopped,
+test folder deleted.
+
+## Step 545 - Phase A of the plan: the bot has senses, and an interrupt pauses a goal instead of ending it (2026-12-13)
+
+**What the plan asked for.** `docs/BOT_PLAN.md` starts with senses and interrupts, because they
+cost little and change how the bot reads. The fault was measured in step 544: a fight in the middle
+of a chop, a mine, a cook or a walk **ended** the goal (`chopUntil = 0`, `tripUntil = 0`, and the
+run said `Bot: a fight stops the trip to ...`), and the bot then picked something else. A player
+kills the cow, takes the bones, and walks back to the tree.
+
+**New `BotEvents.java` - one list of the things the bot notices.** It is read every 500 ms from
+`BotPlan.loop`, and a fight, a bite or the Stuck button still come first, above it:
+
+1. **A level up.** The base levels are copied once and compared after that. A rise prints
+   `Bot: level up, [attack 10] (looking for a fight)` and queues one short line
+   (`Bot: say woo, attack 10!`), at most one every 20 s and never while running away.
+2. **A player within four tiles.** Greeted once per name per session, at most one greeting a
+   minute, never while running away and never for the bot's own name:
+   `Bot: Chilly7 is 4 tiles away, saying hello`, then `Bot: say hey Chilly7`.
+3. **Something worth taking within three tiles**, with three or more free slots and no fight on:
+   `Bot: something is on the ground here, so I pick it up and go back to explore`. The take is one
+   step every 1.2 s for up to 6 s, and the goal waits for those seconds instead of ending.
+4. **No step for 15 s** while a goal is running: `Bot: no step for 15 s at 66,69 while chopping a
+   tree, so I try another way`, then one `BotPlay.wander()` step. This is the plan's repair rule;
+   the Stuck button and the trip's own stuck check stay as they were.
+
+**Pause and resume, in `BotPlan`.** `pause(now, why)` keeps the goal and the time each job had
+left (`pauseChopLeft`, `pauseMineLeft`, `pauseCookLeft`, `pauseHuntLeft`, `pauseTripLeft`), sets
+the windows to zero, and says `Bot: a fight holds me up, so chop waits instead of being dropped`.
+`resume(now)` gives every window its time back, moves `goalUntil` on by the length of the pause,
+and says `Bot: back to chop, 63 s of it left`. The three fight clears (`cookUntil = 0`,
+`mineUntil = 0L`, `chopUntil = 0`) and the trip's `tripUntil = 0` now call `pause`. `endGoal`
+clears the pause, so a goal that really ends does not come back. `suspend(ms)` holds a goal for a
+fixed time and is what the drop event uses.
+
+**Chat, changed in step 543's code.** A private message or a line that names the bot used to wait
+up to 20 s for a calm moment. Typing is one packet, not a click, so it now goes out at once unless
+the bot is running from a fight; a plain line still waits for a calm moment.
+
+**Measured** (SD, local server, `TutBot8`, `-D9lite.botAuto=true -D9lite.debugBot=true`, headless):
+
+Run A, 17 min at the cow field (`::tele 3253 3270`): **43 goals** (ask 10, wander 8, chop 7, open 6,
+fight 6, explore 6), **8 greetings**, **1 level up**, **5 kills**, **7 stuck steps**, **0 pauses**.
+
+```
+Bot: Chilly7 is 4 tiles away, saying hello
+Bot: say hey Chilly7
+Bot: level up, [attack 10] (was nothing)
+Bot: no step for 15 s at 71,34 while looking for a fight, so I try another way
+```
+
+The bracket after the levels was `(was nothing)`, because the bot had no goal at that moment and
+`goalText()` says `nothing`; it now prints what the bot is doing (`BotPlan.doing()`), which reads
+better and needs no extra meaning.
+
+Run C, about 12 min at the Lumbridge swamp and then west (`::tele 2994 3194`): **25 goals**
+(ask 7, open 5, chop 5, explore 4, wander 2, fight 2), **3 greetings**, **5 drops picked up**,
+**9 stuck steps**, 1 kill, and every take ended with the goal back:
+
+```
+Bot: something is on the ground here, so I pick it up and go back to explore
+Bot: back to explore
+Bot: no step for 15 s at 67,58 while going to talk to someone, so I try another way
+Bot: the trip to Rimmington General Store (Rimmington) is over (arrived) at 2952,3214
+```
+
+**Not measured, and why.**
+
+* **The fight pause was never seen.** `Bot: holds me up` does not appear in either run. Cows do
+  not attack a passing player, so every fight in these runs was the bot's own `fight` goal, and a
+  fight goal opens `huntUntil`, not a work window. The path needs a monster that attacks during a
+  chop, mine, cook or walk; the plan's scenario 2 (a monster placed next to the fishing spot) is
+  the test for it, and that harness does not exist yet. The code is in place and compiled, and it
+  is unverified.
+* **A greeting mid-job was not timed.** The greeting goes out as a packet and was seen while
+  walking and fighting, but no reply time was taken, so no claim is made that it is under 4 s.
+* **The level up line was queued, not confirmed on screen.** Run A shows the log line and the
+  queued `Bot: say`; no screenshot of the chatbox was taken.
+* `::npc 86 3` sent in the same command string as `::tele` spawned nothing useful: both commands
+  reach the server in one batch, so the NPCs are placed at the tile the bot stood on before the
+  teleport. Spawn a monster after the teleport, not with it.
+
+**Next, per the plan:** Phase B, goals as data (`bot_goals.json` and a task runner), which also
+gives the fight pause a natural test (a fish goal that is interrupted has something to resume).
+
+AppImage rebuilt (77M), `gen_settings.py` (272 settings in 44 groups), `gen_screenshot_index.py`,
+`selfcheck: all checks passed` (35 `PASS`, exit code 0), server, model server and Xvfb stopped,
+test folders deleted.
+
+---
+
+## Step 546 - Phase B of the plan: the goals are a table now, not a ladder of branches (2026-12-13)
+
+`docs/BOT_PLAN.md` phase B: goals as data, and one planner. The goal, its window and its
+conditions used to live in three places in `BotPlan`; now they live in one JSON row.
+
+**What changed.**
+
+* New `client/src/main/resources/rt4/botgoals.json`, shipped inside the client jar: ten rows
+  (fight, chop, mine, fish, cook, bury, ask, open, explore, wander). Each row has `id`, `minutes`
+  (a window), `until` (`time` or `fullBag`), `needs`, `then` (tasks that follow) and `says` (the
+  words the bot starts the goal with).
+* New `BotGoals.java`: reads the table with Gson, checks each need against the job code that
+  already exists (`BotPlay.hasAxe`, `BotFish.hasUsableTool`, `BotAttack.monsterWithin`, and so
+  on), draws the window, and holds the row's task list. A missing file falls back to a built-in
+  copy of the same ten rows; an unknown need leaves its row out and says so once.
+* `BotPlan`: `goalOptions()` now asks the table instead of a hand-written list of `if`s, and
+  `startGoal` takes the window from the row. The old `GOAL_MS` (110 s plus a 70 s spread) and the
+  20 s action vocabulary (`ACTIONS`) are gone. A new `openJob` opens the job for a goal or a task,
+  and `nextTask` runs the row's tasks (cook, bank, bury) before the goal ends.
+* `-D9lite.botGoalNow=<row>` starts one row once, for a test, the same way `botQuestNow` starts
+  the Cook's Assistant run.
+
+**Measured, headless, SD, one local server, model on 127.0.0.1:8099.**
+
+Run D, about 7 min, no forced goal (`::tele 3239 3243`, Lumbridge river): the table loads and the
+log says so:
+
+```
+Bot: goals 10 rows from the table
+Bot: goals table fight(1-3m) chop(3-7m) mine(3-7m) fish(3-6m) cook(1-2m) bury(1-1m) ask(1-2m) open(1-1m) explore(2-4m) wander(1-1m)
+Bot: goal fight waits for monster
+Bot: goal cook waits for rawfish
+Bot: goals on offer [explore, fish, wander] of 10 in the table
+Bot: I feel like a look around for 183 s
+```
+
+Run F, about 13 min, `::tele 3275 3140` (Al Kharid river) with a small net and
+`-D9lite.botGoalNow=fish`: **9 goals**, one of them the forced fish row, the other eight chosen
+from the table: 4 of them ran their full window (215 s, 343 s, 139 s, 166 s) and 4 ended early
+(`nothing came of it` twice, `the row is done` twice). Windows came from the rows and not from a
+constant: 60, 71, 73, 79, 93, 139, 166, 215 and 343 s. 3 stuck steps, 0 kills, 0 level ups, no
+death.
+
+**Not measured, and why.**
+
+* **The task chain never ran.** `then: ["cook"]` on the fish row is coded and compiled, but the
+  fish job caught nothing, so `nextTask` found no raw fish and the goal ended instead. Fishing
+  itself is the block here, not the chain: the bot clicked Net on a spot at distance 0 and 1 for
+  two minutes and the fishing XP stayed at 40. Fishing is off in normal play
+  (`-D9lite.botFishFood`) for exactly this reason, and step 477's note still stands.
+* **The 60-minute run of the plan's pass was not done.** The longest run here was about 13 min.
+* **The fight pause of step 545 is still unverified.** No run yet has had a monster attack during
+  a chop, mine, cook or walk.
+* **The model still picks the odd goal.** `fish` was on offer in run F and the model took explore
+  and ask instead; the table only decides what is possible, the choice is still the 0.5B model
+  until phase D.
+
+**A machine problem found on the way, and fixed.** `/tmp` was 81% full and writes there failed
+with `Disk quota exceeded`, which stopped the game server (a SQLite native library could not be
+extracted) and the bot's panel file. The cause was 237 stale `/tmp/appimage_extracted_*` folders,
+25.8 GB, left by AppImage runs; no AppImage was running, so they were removed. `/tmp` is now 2%
+used. The old run folders in `/tmp` are gone as well.
+
+**Files.** `client/src/main/resources/rt4/botgoals.json` (new),
+`client/src/main/java/rt4/BotGoals.java` (new), `client/src/main/java/rt4/BotPlan.java`.
+
+**Next:** the rest of phase B - a real task chain (a fish run that catches fish, or a chop row
+with a bank task), then the 60-minute run of the pass, then phase G's quests.
+
+AppImage rebuilt (77M), `gen_settings.py` (272 settings in 44 groups), `gen_screenshot_index.py`,
+`selfcheck: all checks passed` (exit code 0), test client, server, model server and Xvfb stopped,
+test folders deleted.
+
+---
+
+## Step 547 - The task chain of a row runs: fishing, then the cook (2026-12-13)
+
+Step 546 left the row's tasks coded but never seen. This step found why, fixed it, and measured
+the chain.
+
+**The fault.** `openJob` gave the fish goal a second clock of 45 s (`goalFailAt = now + 45000L`)
+from the days when fishing was one action. While the trip runs, `BotFish.busy()` returns from the
+plan before the goal's end check, so the trip itself is safe; but the moment the trip ended with
+five fish, that 45 s clock was long past, the plan ended the goal with `nothing came of it`, and
+the row's `then` task was thrown away. Two changes:
+
+1. The fail path now asks `nextTask` first, so a goal that failed its work still runs the tasks
+   its row lists.
+2. The fish goal's own 45 s clock is gone. The trip has its own 180 s deadline and the row its
+   window; a third clock only decided things twice.
+
+**Measured, headless, SD, one local server, model on 127.0.0.1:8099, `::tele 3275 3140` (Al
+Kharid net spot) with a small net.**
+
+Run 1, before the fix, forced `-D9lite.botGoalNow=fish`, window 297 s:
+
+```
+Bot: fish start, fishing level 1, raw fish 0, food 1
+Bot: fish Net caught something, fishing 70 xp (+10), raw 3
+Bot: fish done, enough raw fish, 5, fishing 90 xp
+Bot: that is enough fish for now (nothing came of it)
+```
+
+So fishing works: five raw shrimps, fishing 40 to 90 xp, level 1 to 2. The cook never came.
+
+Run 2, after the fix, same place, raw fish already in the bag:
+
+```
+Bot: the fish are raw, so they get cooked after the fish
+Bot: cook raw Raw shrimps 5 in the bag
+Bot: cook no range within 12 and no fire to light
+```
+
+The chain fires and hands the character to the cook. The cook itself failed honestly: there is no
+range within twelve tiles of the Al Kharid net spot, and the logs and tinderbox never reached the
+bag - the bag was down to two free slots, and the bot dropped a raw shrimp (`Bot: drop item 317
+from slot 19`) before the task ran.
+
+**A second fault, found by the long run: the bank walked at a counter.** The first long run at the
+Al Kharid river spent its whole time in the bank rule. The log said
+`Bot: bank walking to Banker at 43,76 dist=2` for ninety seconds, then the job gave up, the 60 s
+rule started it again, and the plan stood aside each time: **one goal in seven minutes**. A banker
+stands behind a counter, so a walk to the tile beside it never arrives; a player picks Bank from
+two tiles away. `BotBank` now counts steps that do not get the bot closer, and when three of them
+have passed within five tiles it uses the Bank option from where it stands:
+
+```
+Bot: bank the walk to Banker gets no closer than 2 tiles, so the Bank option is used from here
+Bot: bank window open, interfaces [18, 83, ...]
+Bot: bank deposit all of Copper ore in slot 2, free slots 2
+Bot: bank deposit all of Silk in slot 10, free slots 9
+Bot: bank deposit all of Bronze arrow in slot 21, free slots 11
+Bot: bank closed the window after 3 deposits
+Bot: bank done, 3 deposits this time
+```
+
+**The goal-shape run.** About 20 minutes, default settings (fishing off), `::tele 3253 3270` at the
+cow field: **25 goals**, every window from the table, none from a constant: 60, 60, 60, 60, 60, 60,
+60, 60, 60, 79, 80, 90, 100, 117, 131, 151, 184, 195, 197, 226, 231, 307, 313, 363 and 404 s.
+The mix was wander 9, explore 7, ask 3, chop 2, fight 2, mine 1. Also: 7 walks to other places,
+2 kills, 1 level up, 8 drops picked up, 0 greetings (a local server has no other players).
+
+**Not measured, and why.**
+
+* **A cook task that finishes.** It needs a range, or logs and a tinderbox in a bag with room.
+* **The 60-minute run of phase B's pass.** This was about 20 minutes, and the two runs before it
+  were cut short by the two faults above.
+* **Stuck steps went up:** 13 `no step for 15 s` lines in 20 minutes, against 9 in 12 minutes in
+  step 545. Most came after a drop or a walk that had to stop, and the repair worked each time,
+  but the rate is not better and is worth a look in phase C.
+
+**Files.** `client/src/main/java/rt4/BotPlan.java`, `client/src/main/java/rt4/BotBank.java`.
+
+**Next:** the 60-minute run of the pass in default settings, then a fish row at a place with a
+range (Lumbridge castle kitchen) so the whole row - fish, then cook - is seen end to end, then
+phase G's quests.
+
+AppImage rebuilt (77M), `gen_settings.py` (272 settings in 44 groups), `gen_screenshot_index.py`,
+`selfcheck: all checks passed` (exit code 0), test client, server, model server and Xvfb stopped,
+test folders deleted.
+
+---
+
+## Step 548 - A cook that finishes: not yet, and the reason is the range click (2026-12-13)
+
+The last open item of the task chain is a cook task that actually cooks. Two runs at the Lumbridge
+castle kitchen (`::tele 3209 3216`, a range in sight, three raw shrimps added with `::item 317`)
+say why it does not happen.
+
+**Run 1: the bag was full.** The first `::item 317` did not reach the bag, because the character
+carried 28 items and the bank rule had not taken them away ("0 free backpack slots"). The cook goal
+asked for raw fish it never got: `Bot: goal cook waits for rawfish`.
+
+**The bank emptied some of it.** `-D9lite.botBankNow=true` at Al Kharid deposited one stack (tin
+ore) and left 8 free slots.
+
+**Run 2: the click does not land.** With three raw shrimps in the bag and a range in sight:
+
+```
+Bot: cook walking to 38,52 dist=9 top=548 options=false
+Bot: cook walking to 38,52 dist=2 top=548 options=false
+Bot: cook did not work on any of 5 tiles, raw 3 top=548 options=false open=[...] menu= no menu
+Bot: that is enough fight for now (no fire or range to cook on)
+```
+
+The cook job walks to the range on its own and the distance falls from 9 to 2, so the tile search
+works. The interaction does not: `menu= no menu` says the click left no menu target, so no use
+packet was sent. Two things to note:
+
+* The same shape was measured at a fire in step 512 ("five tiles tried, the raw count stayed at
+  5"), so this is not new to the table.
+* The cook rule can run inside another goal, and the log then reads
+  `that is enough fight for now (no fire or range to cook on)`, which names the wrong subject. The
+  row did not fail; a rule did.
+
+**What this means for phase B.** The table, the needs check, the windows and the task chain are all
+measured. A cook *task* is handed the character correctly (step 547). Cooking itself is a separate
+fault in the range interaction, and it is now the first item of the next step.
+
+**Not measured.** Cooking experience from a bot cook: the character still has 0 cooking experience
+from any bot action.
+
+**Files.** None this step; it is a measurement and a fault report.
+
+**Next:** find the range interaction in `BotCook` (the menu target the click needs), then the
+60-minute run of phase B's pass.
+
+---
+
+## Step 549 - Phase B's pass run: 60 minutes, 113 goals, and a stuck rate that fails trait 5 (2026-12-13)
+
+**Setup.** Default settings (fishing off), one local server, the model on 127.0.0.1:8099, SD, headless,
+`::tele 3253 3270` at the cow field. 10:31 to 11:33, so 62 minutes of play.
+
+**What the plan asks of phase B:** the 60-minute run keeps its goal shape, and eat, flee and loot do
+not regress.
+
+| Count | Value |
+|-------|-------|
+| goals | **113** |
+| goal window, smallest and largest | **60 s and 418 s**, every one drawn from a row |
+| walks to another place | 27 |
+| kills | 1 |
+| level ups | 2 |
+| drops picked up | 3 |
+| bank trips | 0 (no banker in sight at the cow field) |
+| `no step for 15 s` repairs | **30** |
+| deaths | 0 |
+
+Goal mix, by the row's own words: wander 26, explore 27 (a walk 14, a look around 7, somewhere new
+6), ask 19, open 11, chop 14, fight 12, mine 4.
+
+**What this proves.** The goal shape holds for an hour: every window comes from the table, none from
+a constant, and the bot never ran out of goals or stalled in the chooser. No death and no crash.
+
+**What it does not prove, and the one clear fail.**
+
+* **Stuck repairs: 30 in 62 minutes.** The plan's trait 5 asks for 0 events over 20 s per hour. Each
+  repair worked (a wander step), and the rate is about one every two minutes, so the bot still reads
+  as something that walks into walls. This is the first item for phase C.
+* **Only one kill.** The fight goal ends with its window whether or not a monster was found, and the
+  cow field holds few aggressive ones. Not a regression, but it makes the hour look quiet.
+* **Three drops** were taken, so the drop event still fires, but the kill loot path had one kill to
+  work with.
+* **Cooking is still blocked** by the range click of step 548, so the fish row stays off in default
+  settings.
+
+**Files.** None; this step is a run and its numbers. No code changed in steps 548 and 549, so the
+AppImage and the selfcheck of step 547 are still current.
+
+**Next:** the range click in `BotCook`, so a cook task can finish, then phase C (hands: timing,
+hesitation, lost click, camera, breaks), which is where the stuck rate belongs.
+
+---
+
+## Step 550 - A cook that finishes: the fire works, and the count menu is answered (2026-12-13)
+
+Step 548 found that five use clicks on the Lumbridge castle range left no trace. The click goes
+through `MiniMenu`'s `OBJ_LOC_ACTION`, whose packet sits behind one gate:
+`PathFinder.findPathToLoc(key, y, x)`. When that answers false the packet is never built, and the
+log said nothing at all, so the silence looked like the server refusing the use.
+
+**The change.** `MiniMenu` now asks the path find once, prints its answer under `9lite.debugBot`
+(`Bot: use on loc 2732 at 3249,3215 item 317 slot 10 path=true`), and sends the packet only when the
+answer is true. Behaviour is the same as before; the click is no longer silent about why it did
+nothing. One line, and the answer to "which half refused" is in the log.
+
+**Measured: cooking at a fire works end to end.** A fresh character (`TutBot9`, empty bag), a
+forced `-D9lite.botGoalNow=cook`, logs and a tinderbox added with `::item 590;::item 1511`, raw
+shrimps in the bag:
+
+```
+Bot: cook standing on something, stepping to 49,47 to light a fire
+Bot: cook lit a fire with Tinderbox on Logs from slot 25, waiting 30 s for it (2)
+Bot: the game says "The fire catches and the logs begin to burn."
+Bot: cook found Fire at 49,47 options none
+Bot: use on loc 2732 at 3249,3215 item 317 slot 10 path=true
+Bot: use send item 317 slot 10 component 9764864 object 2732 at 3249,3215
+Bot: cook chose the count on child 6 (br  br  br  br Raw shrimps)
+Bot: stat Cooking xp=30 previous=0
+Bot: cook worked, Raw shrimps 7 -> 6 raw left
+Bot: plan cooked a fish
+```
+
+So a cook task can finish: it lights its own fire, the use packet leaves the client with
+`path=true`, the count menu is answered, and cooking experience goes from 0 to 30. One shrimp left
+the bag, because the count the menu offered was one; the rest stayed raw, and the next cook goal can
+take them.
+
+**Also measured, and worth knowing:** a character created in the same run as a `::tele` command never
+gets the teleport. The command is sent before the character exists, the same batching fault as
+`::npc` after `::tele` (step 545). A second run with the same name works.
+
+**Not measured.** The castle range itself. It is still the one place that refused, and its log said
+nothing because the gate was silent; the new line will say `path=false` or a sent packet that the
+server ignored. That is the next check at that range, not a blocker for the row: the fish row's
+`then: ["cook"]` now has a working cook behind it when the bag holds logs and a tinderbox.
+
+**Files.** `client/src/main/java/rt4/MiniMenu.java`.
+
+**Next:** phase C (hands: click timing, hesitation, a lost click now and then, the camera, breaks),
+which is also where the 30 stuck repairs an hour belong.
+
+---
+
+## Step 551 - The hands: a pause, a missed click and a break (2026-12-13)
+
+Every bot click went straight to `MiniMenu.doAction(row, true)`, so every job clicked on its own
+fixed beat: 1.2 s for a chop, 0.9 s for a cook, 0.7 s for a deposit. A viewer sees a metronome.
+
+**The change.** A new `BotHands` is now the one place a click goes through: all 32 call sites in
+the `Bot*` jobs were rewritten to `BotHands.click(row)`. It adds three things, all drawn at random
+so two sessions do not click alike:
+
+* **a hesitation**, one click in 12: the bot does not click and says "let me look at that again
+  before I click", then the job's own timer tries again 0.4 to 1.2 s later;
+* **a missed click**, one in 40: the same, with 0.3 to 0.6 s and "my hand slipped, so that click
+  missed";
+* **no two clicks closer than 200 ms**, because a job that asks every frame turned the pause into a
+  busy loop (first try: 179 hesitations in ten minutes);
+* **a break**: after 25 to 40 minutes of play the bot stands about for 1 to 3 minutes, the plan
+  waits with it, and the hands do not click. A fight or a bar below half is not interrupted, so a
+  break can never cost the character.
+
+Everything is skipped in a fight, because a slow click there is a bite the character does not get.
+The click counts go to the log every five minutes, so a run measures itself.
+
+**Measured**, a 15-minute run at the cow field with `-D9lite.handsBreak=45` (the test hook, see
+below):
+
+```
+Bot: hands ready, the first break is in 45 s
+Bot: I have been at this a while, so I stand about for 168 s
+Bot: break over, back to it
+Bot: hands 86 clicks, 7 hesitations, 1 misses in 5 min
+```
+
+86 clicks in five minutes is 17 a minute, against the ~21 a minute a player manages, and the
+hesitations land near the 1 in 12 the code asks for. The break held the character for the 168 s it
+said.
+
+**Two faults found on the way, both mine.** The rewrite also replaced the call inside `BotHands`
+itself, so `click` called itself: 179 hesitation lines in ten minutes, one per stack level, until
+the client's handler cut it. And the session clock first sat behind the block that a job can own,
+so a whole seven-minute run never reached it and printed no counts; it now runs on every frame,
+near the top of `BotPlan.loop`.
+
+**Not done, and named in the plan as phase C too:** the cursor path (a hand that moves across the
+screen in 80 to 250 ms before the click), the camera drifting as a player's does, and the click
+intervals inside a second. The 25 to 40 minute break itself was not seen - only the test hook's 45
+second one - because no run here lasted that long.
+
+**Files.** `client/src/main/java/rt4/BotHands.java` (new), `BotPlan.java`, and the 32 click sites
+in `BotActions`, `BotAttack`, `BotBank`, `BotCook`, `BotFish`, `BotFollow`, `BotPlay`, `BotQuest`,
+`BotReach`, `BotShop`.
+
+**Next:** the cursor path and the camera (rest of phase C), then the 30 stuck repairs an hour.
+AppImage and selfcheck rebuilt with this step.
+
+---
+
+## Step 552 - The eye: a glance now and then (2026-12-13)
+
+Step 551 gave the bot uneven clicks, but its camera never moved on its own: it held whatever
+angle the last click left it at, and an hour of that reads as a screenshot.
+
+**The change.** A new `BotLook` asks for a look every 30 to 110 s, and eases the request in over
+0.6 to 1.6 s by writing `Camera.yawTarget` and `Camera.pitchTarget` - the two fields the arrow
+keys write in `GameShell.mainInputLoop`. So the game's own smoothing turns the camera and nothing
+in the camera or render code is bypassed. A look is 60 to 180 of the 2048 units in a full turn
+(10 to 32 degrees) plus up to 20 units of pitch: a glance, not a spin. No look starts in a fight
+or in a conversation.
+
+**Measured**, a 10-minute run at the cow field:
+
+```
+Bot: looking about, yaw 19 to 2006, pitch 128 to 128
+Bot: done looking, yaw now 2036, pitch 128
+Bot: looking about, yaw 2038 to 1970, pitch 128 to 128
+Bot: done looking, yaw now 2005, pitch 128
+Bot: looking about, yaw 2006 to 121, pitch 128 to 128
+Bot: done looking, yaw now 153, pitch 128
+Bot: looking about, yaw 160 to 47, pitch 128 to 143
+```
+
+Four looks in ten minutes, and the camera arrives at the angle asked for. The overshoot (2006
+to 2036) is the game's own smoothing, which is the point: the camera is turned by the same code
+that turns it for a player's arrow key.
+
+**Two things worth knowing.** The pitch stays at the 128 floor unless a look asks for more, so the
+bot plays at eye level and glances up now and then, which is what the log shows. And the glance
+often lands on a spot the bot then walks away from: the look is not yet aimed at where it is
+going, which the plan asks for ("a drift to where the bot is going").
+
+**The cursor path is dropped, with a reason.** The plan asks for 80 to 250 ms of aim on a short
+curve before a click. The bot's clicks are menu rows (`MiniMenu.addBotRow` for a tile or an
+object), not screen points, and the packets carry no click position, so there is no cursor to
+move: drawing one would be an animation for the viewer with no click behind it. What a viewer
+does see - an uneven hand and a camera that moves - is step 551 and this step. If the owner wants
+a cursor on screen, that is a display decision, not a hand decision, and it should be asked for.
+
+**Files.** `client/src/main/java/rt4/BotLook.java` (new), `BotPlan.java` (one call per frame).
+
+**Next:** the 30 stuck repairs an hour, then phase G's first quest. AppImage and selfcheck rebuilt
+with this step.
+
+---
+
+## Step 553 - A stall is a walk that did not happen (2026-12-13)
+
+The 60-minute run in step 549 repaired the walk 30 times: every 15 s that the bot's tile did not
+change, it clicked elsewhere and said "no step ... so I try another way". Most of those were not
+stalls at all. A fishing rod, a range, a tree and a cow all hold a character on one tile for a
+minute at a time, and every one of them was counted as a fault. The repair then clicked the bot
+off the spot it was working at.
+
+**The change.** A tile that does not change is now only a stall when the bot asked to walk. Both
+walk functions in `BotActions` - `walkTo` and `walkDirect`, the only two that build a `WALK_HERE`
+row - call `BotEvents.askedToMove(x, y)`, and the stall check needs an ask no older than 5 s.
+With no ask, the timer is kept fresh and nothing happens. The log line now names the tile that was
+asked for: `asked for 3253,3267`.
+
+**Measured**, a 25-minute run at the cow field, the same place and the same account as the hour in
+step 549:
+
+```
+Bot: hands ready, the first break is in 2029 s
+Bot: hands 98 clicks, 6 hesitations, 1 misses in 5 min
+unstuck repairs: 0
+```
+
+Against 30 an hour (7 or 8 in 25 minutes) before, that is no repair at all, and the bot was not
+idle: 8 goals, 188 walks and about 20 clicks a minute. So the repairs that were counted before
+were the bot standing where it meant to stand.
+
+**Not verified.** The repair path itself. No real stall happened in these 25 minutes, so the code
+that fires when a walk is asked for and the tile does not change was not seen to run. It is one
+condition in front of the old behaviour, which is unchanged. And a walk made by clicking an object
+(a tree across the grass) is not an ask, so a stall on that route is not repaired; the chop and
+mine jobs retry by themselves, which is the behaviour a person has next to a tree.
+
+**Files.** `BotEvents.java` (the ask, the check, the log line), `BotActions.java` (two calls).
+
+**Next:** phase G's first quest, a small one the bot already meets (Cook's Assistant or Sheep
+Shearer), or the session plan of phase D if the owner prefers. AppImage and selfcheck rebuilt with
+this step.
+
+---
+
+## Step 554 - A stroll has a heading, and the roofs are always gone (2026-12-13)
+
+The owner asked for two things: a wander that goes somewhere instead of walking back and forth,
+and "Remove roofs" always on.
+
+**1. A stroll has a heading.** `BotPlay.wander` used to pick a fresh random point 10 to 20 tiles
+away on every call, and the plan calls it every 5 s during a wander goal, so the walks cancelled
+each other out. Now a stroll picks one of eight headings, keeps it for two minutes, and walks 10 to
+18 tiles along it each time, with two tiles of jitter so the line is not a ruler. A blocked way or
+the edge of the loaded scene turns the stroll a quarter, and `BotPlan.startGoal` asks for a new
+heading at the start of each wander goal. The plan also stopped ending a 60 s stroll at 20 s: while
+a step goes through, the goal keeps its time.
+
+Measured, a 4-minute run at Lumbridge with the test hook `-D9lite.botGoalNow=wander`:
+
+```
+Bot: my stroll heads north-west for a while, from 55,25
+Bot: stroll step 1 to the north-west, 46,34 from 55,25
+Bot: stroll step 2 to the north-west, 34,48 from 49,31
+Bot: stroll step 3 to the north-west, 29,52 from 46,39
+Bot: stroll step 4 to the north-west, 20,63 from 38,46
+Bot: stroll step 5 to the north-west, 26,66 from 37,55
+Bot: stroll step 6 to the north-west, 26,72 from 37,59
+Bot: stroll step 7 to the north-west, 21,75 from 37,59
+```
+
+Seven steps on one heading, and the bot's tile walked from 55,25 to 37,59: it goes somewhere. In
+the earlier run at the cow field the same code turned twice and walked on, which is the blocked-way
+case.
+
+**2. Remove roofs is always on.** The bot sets `Preferences.removeRoofsSelectively = false`, which
+`ScriptRunner.getRoofRemovalMode` reads as mode 1: every roof hidden. It also clears
+`neverRemoveRoofs`, refreshes the roof layer, and writes the setting to the settings file and to
+the server the way the options screen does, so it stays set after a restart. It runs once, in the
+bot's client only, and says what it did.
+
+Measured at the start of each run:
+
+```
+Bot: remove roofs set to always (mode 1)
+```
+
+The second run of the same account said the same line again, because the settings file the client
+loads is the test folder's own; on the owner's client the value is already stored once it is
+written.
+
+**Not verified.** Nobody looked at the screen, so "no roofs are drawn" is a mode number and a log
+line, not a picture. The owner should look at a roofed building once and confirm. And a stroll is
+still interrupted by a fight, a bite or a drop, so a 60 s goal gives 5 to 8 steps rather than 12.
+
+**Files.** `BotPlay.java`, `BotPlan.java`.
+
+---
+
+## Step 555 - Chat that answers, and a panel that tells the truth (2026-12-13)
+
+The owner saw two faults: a plain "hi" was answered "$11", and the answers repeated the
+game's own words ("you cast out your net", "i'll catch some shrimps") instead of talking. The
+panel's **Last chat** also read wrong: "heard" showed something the bot said, and "said" showed
+another line of the bot's.
+
+**Why the chat was bad.** Two causes, both read from the code and then seen in a run.
+
+1. The model was given the whole chat box as context, including the game's own lines and the
+   bot's own lines. A 0.5B model copies what it is shown, so it answered a question with the
+   game's fishing lines. `BotChat` now keeps only lines from other players in its memory: a line
+   is kept when it is a player line, the speaker is not empty, and the speaker is not the bot.
+2. Greetings and one-line questions were left to the model, which has nothing to say about
+   "hi". `BotBrain` now answers those from a small table: seven groups (greetings, how are you,
+   what are you doing, why, where are you, what will it catch, who are you), each with four or
+   five answers, one picked at random and never the same twice. Each group asks the player
+   something back, which is what keeps a conversation going.
+
+Two guards were added for the model's own answers: a line with no words in it is dropped
+("$11"), and a line that copies the game's words is dropped ("you cast out your net"). A run
+that leaves nothing says the short hello that was already there.
+
+**Why the panel was wrong.** The bot's own public line comes back to the client with a name tag,
+and the "is this me?" check compared it with the login switch only. In a client where the two did
+not match, the bot read its own line as a question, answered itself, and `heard`/`said` became the
+bot's line and its answer. `BotChat.isOwn` now compares against the login switch **and** the
+character on screen (`PlayerList.self.username`), and only real player lines reach the memory.
+
+**Measured.** A second test client (`TutBot11`) said "hi bigbeefdick" two tiles from the bot, in a
+run with three other players about:
+
+```
+Bot: answering Tutbot11 now
+Bot: say hi how is it going          <- from the greeting table
+Bot: answering Quickshot343 now
+Bot: say great how's your game going <- the model, with a question back
+```
+
+And the panel file the plugin reads:
+
+```
+heard=Quickshot343: Don't forget to save game before logging out
+said=great how's your game going
+```
+
+which is a player's line in "heard" and the bot's answer in "said", as the labels say.
+
+**Also checked, without a server.** The table and the guards were called directly against the
+built jar: `hi -> yo, what are you up to`, `Why'd you say that -> dunno, felt right`,
+`what will it catch -> whatever bites`, `can you give me 10k -> null` (the model handles it),
+`$11 -> null`, `You cast out your net -> null`.
+
+**Not fixed.** The model itself is still 0.5B and still says odd things when the line is not small
+talk. A larger model is the answer there, not more rules. And the owner has not yet played with
+this build: the table's wording is his to change, in `BotBrain.SMALL_TALK`.
+
+**Files.** `BotChat.java` (memory, own-line check), `BotBrain.java` (table, guards, prompt rule).
+
+---
+
+## Step 556 - "I can't reach that" is now an answer, not a loop (2026-12-13)
+
+The owner saw the bot stand at a wall and click the same thing for ever, with the game answering
+"I can't reach that". Three faults together, all read from the code and two of them observed in a
+run.
+
+**1. The bot had stopped hearing the game.** Step 555 took the game's own lines out of the chat
+memory, which is what made the model stop copying them - and that also left `BotFeedback` reading a
+list that no longer held them. It heard nothing, so no refusal could help. The game's newest line
+now has its own memory (`BotChat.lastGameLine`), and `BotFeedback` reads that.
+
+**2. The refusal was never used.** `BotFeedback.refused()` had no caller anywhere: the table of
+refused actions was written and logged, and nothing consulted it. Gates are now in the four jobs
+that click at a thing - `takeNearest`, `chopTree`, `mineNearest`, `attackNearest` - so a refused
+job stops for the 20 or 60 seconds the game's answer lasts.
+
+**3. A repeated refusal now means the way is wrong, not the aim.** Two reach refusals within 20 s
+drop the goal and walk three tiles aside (`BotPlan.reachFailed`, `BotPlay.stepAside`), which is what
+a player does at a wall.
+
+**And the loop the owner saw, which was elsewhere.** A monster the bot cannot stand beside was
+marked as given up only when no door could be found; when a door was found the mark was *cleared*,
+so the bot opened the same door and answered the same refusal for ever. Now every such target is
+left alone - 8 s after a door was opened, 30 s when there is no way in at all - and it is named in
+the log once every 10 s instead of once per scan.
+
+**Measured**, the same place and account before and after, 7 and 14 minutes at Lumbridge:
+
+```
+before: 27 "is behind a wall" lines for 12 targets, up to 4 times each, 0 doors opened
+after:   0 lines in 14 minutes, 23 goals, and 4 "the game says ..." lines
+```
+
+The four `the game says` lines are the proof that the bot hears the game again; before this step
+the count was zero for the same code path.
+
+**Not verified.** The two-strike repair never fired in 14 minutes, so `reachFailed` and `stepAside`
+are unrun code: the bot met no walled-off target it had to give up on in that window. The owner's
+own account is the place to see it, and the log line to look for is `i keep failing to reach that`,
+followed by `stepping aside to x,y`.
+
+**Files.** `BotChat.java`, `BotFeedback.java`, `BotPlan.java`, `BotPlay.java`, `BotActions.java`,
+`BotAttack.java`, `BotReach.java`.
+
+---
+
+## Step 557 - The chat is the bot's client's business only (2026-12-13)
+
+The owner typed "what's up bigbeefdick" in his own client and every line after it was sent by his
+own character: "nicholas: yeah? what's up nicholas" is the bot's own fallback line
+(`yeah? what's up <name>`), said out of the owner's character.
+
+**The cause.** `client.java` calls `BotChat.loop()` in every client, and that loop starts the model,
+reads the chat box and answers in it. Nothing in it asked "am I the bot?". `BotPlan`, `BotEvents`
+and `BotFeedback` all have that check; the chat was the one place without it. In the owner's client
+the chat therefore read the owner's own line, answered it with the bot's fallback line, then read
+the bot's line and answered that too - all from the owner's character.
+
+**The change.** One gate at the top of `BotChat.loop()`: when `BotMode.isBot()` is false, the loop
+returns before it reads a line, starts a model or sends anything. The test switches that say one
+line (`-D9lite.botSay`, `-D9lite.botTell`) were moved in front of the gate, into `testSay`, so a
+test's talker client can still speak.
+
+**Measured, partly.** A second client started as an owner's client (`-D9lite.botAsOwner=true`) sent
+no chat at all: 0 `Bot: say` lines, 0 `Bot: answering` lines. But that client also stays at the
+login screen in a test, because the auto-login belongs to the bot, so this run could not watch an
+owner's character in the world and answer in their window - the exact case the owner saw. The gate
+is one early return and the bot's own client still answers (step 555's run), but the owner's case
+is **unverified** here. The owner can confirm in one line of chat.
+
+**Side effect, worth knowing.** The owner's client no longer starts a model server, which two
+clients used to race for on port 8099.
+
+**Files.** `BotChat.java`.
+
+---
+
+## Step 558 - The route is checked before every interaction (2026-12-13)
+
+The owner asked for a path check in front of every click: if a drop or a tree is behind a
+door, the bot must open the door first and only then take the thing, and never grab through a
+wall.
+
+**The change.** One new test in `BotReach`, `readyToInteract(x, y)`, and every job that clicks at
+something now asks it first:
+
+* the bot can stand beside the tile: the click goes out;
+* a door, gate or ladder is between the two: that is clicked instead (or walked to), and the
+  answer is false this time, so the next click is a walk through the way in;
+* nothing at all reaches it: the target is left alone for 30 seconds and named once in the log.
+
+It is in use at `takeNearest`, `chopTree`, `mineNearest`, `cookRawFish`, and the two NPC jobs
+(`attackNearest`, `askNearest`) already had their own copy of the same test, which they keep. The
+ground-item chooser no longer even considers a drop it cannot walk up to.
+
+**Measured.** A run at the Lumbridge castle, with two bones dropped inside the kitchen and the bot
+sent outside:
+
+```
+Bot: opened door at 47,57 to get to 37,49
+Bot: 37,49 is shut off, so the way in is opened first
+```
+
+The bot found a tree it could not stand beside, opened the door on the way to it, and left the tree
+for 8 seconds - which gives the walk through the door time to happen. Before this the same tree was
+clicked through the wall, and the game answered "I can't reach that".
+
+A second run of 5 minutes at Lumbridge had 12 goals, 7 chops and a fishing trip, no door to open,
+and no reach refusal from the game at all.
+
+**Not measured.** The full loop - door opened, bot walks through, then takes the item - was not
+watched from the item's side, because a test cannot place a drop in a room and stand outside it at
+the same time. The two lines above are the proof of the new step; the take after it is the same
+take that was measured in step 468.
+
+**Files.** `BotReach.java` (the check), `BotActions.java`, `BotPlay.java`, `BotCook.java`.
+
+---
+
+## Step 559 - Private messages: answered once, in private (2026-12-13)
+
+The owner asked for the bot to answer private messages properly. The private half existed since step
+543 (a private line is answered before a public one, and even in a fight), so the first job was to
+test it end to end. A second client sent one private message with `-D9lite.botTell`:
+
+```
+Bot: heard Tutbot11 privately, it names me: Hello there mate
+Bot: answering Tutbot11 privately now
+Bot: tell Tutbot11: yo what are you up to
+```
+
+and the sender's own chat box showed `Tutbot9: Yo what are you up to` as a private line. That part
+worked. But the bot then read its own reply and answered itself, three times in a row.
+
+**The cause.** The server sends the sender a copy of its own private line, and in that copy the name
+is the person the message went TO. So the bot saw `Tutbot11 privately: yo what are you up to` - its
+own words with someone else's name on them - and took it for a new question. The "is it me?" check
+cannot help there, because the name really is someone else's.
+
+**The change.** Every line the bot sends is noted for twenty seconds (`BotChat.noteSent`), and a
+heard line that matches one of them is not a question. That covers the private copy and the public
+echo in one place.
+
+**Measured**, same test after the change:
+
+```
+Bot: heard Tutbot11 privately, it names me: Hello there mate
+Bot: tell Tutbot11: hey nice to see you
+```
+
+One message in, one private answer out, `privately now` counted once, and the sender's chat box
+showed one private line. The answer came from the small-talk table, because "hello there mate" is a
+greeting; a line that is not small talk still goes to the model, as step 555 measured.
+
+**Files.** `BotChat.java`.
+
+---
+
+## Step 560 - The bot takes a quest from the guide files (2026-12-13)
+
+Phase G of `docs/BOT_PLAN.md` (§17): a quest becomes a goal row, and the bot takes one only when
+the requirements check true. The owner asked for this on 2026-12-13.
+
+**What is new.**
+
+* `BotGuide` reads the guide files the quest panel already ships, inside the shell jar
+  (`/net/runelite/client/plugins/questlist/guides/`): the `start:` tile, the `requirements:` line, the
+  `watch:` varp or varbit, and every `step:` with its `at:` tile and `items:`. One quest is on the
+  bot's safe list - The Restless Ghost - and the others wait for a measured run.
+* The requirements check reads the skills from `PlayerSkillXpTable`, the quest points from varp 101,
+  and the quest's own value: a quest whose watched value is not 0 is already started or done, so it is
+  not offered. A requirement it cannot check is refused, with one log line.
+* A `quest` row in `botgoals.json` (6-15 minutes, need `quest`) and a `quest` job in `BotPlan` with its
+  own clock, held like the cook's clock while a fight or another interrupt runs.
+* `BotQuest` drives the guide: walk to the step's tile in short legs, talk to the npc there, answer the
+  dialogue, and move on when the game's own value changes. A step the file gives no tile for ends the
+  run with a reason, and so does a route that does not move the bot.
+
+**Measured, headless, one bot against the local server.**
+
+First the table:
+
+```
+Bot: goals 11 rows from the table
+Bot: goals table fight(1-3m) chop(3-7m) mine(3-7m) fish(3-6m) cook(1-2m) bury(1-1m) ask(1-2m) open(1-1m) explore(2-4m) quest(6-15m) wander(1-1m)
+Bot: the quest is The Restless Ghost with 5 steps, start 3244,3205, game stage 0, 0 quest points
+Bot: goals on offer [explore, quest, wander, open, fight] of 11 in the table
+```
+
+Then the talk. The bot walked to 3244,3205, took Father Aereck's Talk-to, and answered his four
+answers by their words:
+
+```
+Bot: The Restless Ghost dialogue option 4 clicked=true count=4 texts Can you change my gravestone now?|Who's Saradomin?|Nice place you've got here.|I'm looking for a quest.|null
+Bot: the The Restless Ghost step 1 is done (game stage 4), so step 2 is next
+```
+
+That is the quest started: the game's own value went 0 to 4, and the bot moved to step 2 by itself.
+
+**Four faults this step found and fixed.**
+
+1. `BotThink` answered the priest's dialogue first, with option 1, so the bot talked about gravestones.
+   A guided quest's dialogue is now the quest's, as `BotShop` and the Cook's already had it.
+2. The option count read two for a menu of four, because a closed interface keeps its children. The
+   count and the words now come from `DialogueKeys`, which only reads what is on the screen.
+3. The words come first now, not the count: "I'm looking for a quest" is the fourth of four.
+4. One look for an npc at login was enough to drop the quest, because the scene had not loaded its
+   npcs yet. The look is tried three times, and the npc may stand within two tiles of the tile.
+
+**What is not done, and why.**
+
+* **The guide follows one change only.** Varp 107 is the quest's own config and holds 0 (not started),
+  4 (in progress) or 5 (done); the server keeps its finer stages 10/20/30/40 to itself. So the client
+  cannot tell steps 2, 3 and 4 apart by the varp, and the guide file now says so. Varp 728 (5 once the
+  altar gives up the skull) and the carried amulet are the next signals to use.
+* **A step 130 tiles away is not walked.** Step 2 is Father Urhney in the swamp. The bot walked about
+  26 tiles west and then stopped at the river bank east of the swamp, asking for the same leg again.
+  A route to a place outside the loaded scene is the next step. A guard now ends the quest with
+  "the way to x,y is blocked at a,b" after eight legs without a move, but no run has reached it yet.
+* **A started quest is not offered again** is written, but not measured: the test account's quest value
+  read 0 again on the next login, so every run of this test started the quest from the top.
+
+**Files.** `BotGuide.java` (new), `BotQuest.java`, `BotGoals.java`, `BotPlan.java`, `botgoals.json`,
+`guides/The Restless Ghost.txt` (the watch line and the honest stage values).
+
+---
+
+## Step 561 - A walk that turns, and a quest that is picked up where it stopped (2026-12-13)
+
+Step 560 left the quest at the river bank: Father Urhney lives in Lumbridge swamp, about a hundred
+tiles from the church, and the bot asked for the same leg for ten minutes. This step gives the bot
+one walk for any place on the map, and a quest it can pick up half done.
+
+**`BotWalk` (new).** One leg of at most ten tiles toward the place, then the next leg from where the
+bot now stands. Two rules come from what the test showed:
+
+* **The reach check comes first.** The client's own path finder answered "found" for every leg, even
+the ones a wall stopped, so the bot asked fifty-two times and took no step. The flood fill
+(`BotPlay.walkBeside`) says no to a tile the bot cannot stand on, and then the leg is not used.
+* **A walk that stops getting closer turns.** The straight bearing is tried first; when the distance
+has not improved for two calls, the bearings 40 degrees to either side are tried, twenty degrees at
+a time, and the side that worked is kept.
+
+A leg every two seconds, not every 900 ms: measured, a new leg interrupted the walk before it took a
+step (410 asks, no progress).
+
+**A quest picked up half done.** `BotGuide.freeToTake` offers a quest that is not started, or one in
+progress at a step the guide names, and `BotQuest.startGuide` starts at that step. A quest whose
+value names no step, or the guide's last step, is not offered.
+
+**Three more faults from the test.**
+
+1. A dialogue that opened while a fight had the quest on hold was answered by `BotThink` instead of
+   the guide, so the priest's errand was answered with a stranger's first line.
+2. Father Urhney stands inside his shack, and seven Talk-to clicks through his wall opened nothing.
+   The way in is now opened first (`BotReach.readyToInteract`), and the log says so.
+3. His menu offers "Well, that's friendly.", "Father Aereck sent me to talk to you." and "I've come to
+   repossess your house."; the bot took the first. The words of the errand are now in the option
+   list, and the bag's items count as a step's end: the amulet is what the next step is for.
+
+**Measured, headless, one bot.**
+
+```
+Bot: The Restless Ghost talks to Father Aereck at 52,53
+Bot: the The Restless Ghost step 1 is done (game stage 4), so step 2 is next
+Bot: the way to 3148,3175 has stopped getting closer at 3237,3206 (89 tiles), so the walk turns
+Bot: the way to 3148,3175 turns 40 degrees right at 3231,3202
+... fourteen turns along the river bank ...
+Bot: the walk to 3148,3175 has arrived from 3148,3171
+Bot: The Restless Ghost talks to Father Urhney at 34,63
+Bot: 35,63 is shut off, so the way in is opened first
+Bot: The Restless Ghost dialogue option 1 clicked=true count=3 texts Well, that's friendly.|Father Aereck sent me to talk to you.|I've come to repossess your house.|null|null
+```
+
+The walk covered about a hundred tiles from the church to the swamp shack, turned at the river on its
+own, and the bot opened the shack's door before it spoke to the man inside.
+
+**What is not done, and is not claimed.**
+
+* **The amulet and step 2 are not measured as done.** The run that opened Urhney's dialogue took
+  "Well, that's friendly." before the errand words were added. After the fix the last run reached the
+  shack again but found no npc within two tiles of the guide's tile, so the talk was not made and the
+  run ended with "nothing to talk to at 3148,3175". Whether the amulet then counts as the end of step
+  2 through the bag is written but not seen.
+* **The npc is found by standing near the guide's tile**, not by his name. Urhney walks about inside
+  his shack, and one run missed him. Naming the person in the guide file is the next change.
+* **Steps 3 to 5 are not reached.** The ghost, the altar and the coffin are all past this point.
+
+**Files.** `BotWalk.java` (new), `BotGuide.java`, `BotQuest.java`, `BotPlan.java`.
+
+---
+
+## Step 562 - A named person, the amulet in hand, and two faults under it (2026-12-13)
+
+Step 561 ended a run with `nothing to talk to at 3148,3175`: the bot looked for any npc within two
+tiles of the guide's tile, and Father Urhney had walked away from it. This step names the person in
+the guide file, and it fixes two faults that the named lookup uncovered one after the other.
+
+**The person is a line in the guide.** A step can now carry `npc: Father Urhney`. The panel's own
+parser (`QuestGuides`) accepts the key, so one file still feeds both the panel and the bot, and a
+step that names somebody is not read as the tile's npc. `BotQuest.npcAt(x, y, name)` then looks for
+that name within 20 tiles of the tile and takes the nearest, and the bot walks to the tile the person
+stands on now, not to the guide's hint. A step with no name keeps the old rule: any npc within two
+tiles.
+
+**Two faults under it, both measured.**
+
+1. **A talk was read as a fight.** Talking turns the player to the person he speaks to, and
+   `BotAttack.inFight()` was `faceEntity` pointing at any living npc. So every Talk-to to Father
+   Urhney made the quest pause as "a fight holds me up" on the dialogue it had just opened, and the
+   menu was never answered. Only an npc with a combat level is a fight now. The same run answered
+   the menu afterwards.
+2. **A worn item left the bag.** The bot put the ghostspeak amulet on for the ghost (`BotGear`), the
+   amulet left the bag for the body, and step 2's bag rule then waited for an amulet in plain sight.
+   `BotQuest.hasItem` counts the bag and the body.
+
+A third, smaller rule came from the same run: Father Urhney offers "I've lost the Amulet of
+Ghostspeak." once the quest has given one before. The bot said that line with the amulet on its neck.
+The words are now in the option list, and they are refused while the bot still holds an amulet.
+
+**Measured, headless, one bot against the local server.** `-D9lite.botGoalNow=quest` starts the row
+once; the new test switch `-D9lite.botGoalOnly=quest` keeps the plan on that row so a quest can be
+watched from start to finish.
+
+```
+Bot: the test keeps only the quest goal, 1 row(s)
+Bot: the The Restless Ghost step 1 is done (game stage 4), so step 2 is next
+Bot: The Restless Ghost dialogue option 1 clicked=true count=3 texts Well, that's friendly.|I've lost the Amulet of Ghostspeak.|I've come to repossess your house.|null|null
+Bot: the The Restless Ghost step 2 is done, the bag has Ghostspeak amulet
+Bot: the The Restless Ghost step 2 is done (game stage 4), so step 3 is next
+Bot: the walk to 3241,3193 has arrived from 3239,3190
+Bot: that is enough quest for now (nothing to talk to at 3241,3193 (no Restless ghost there))
+```
+
+Step 2 is the step the last two steps could not finish: the amulet is in hand, the bag rule says so,
+and the guide moves to step 3. Before the change the same talk ended on "step 2 did not move the
+game" for as long as the run lasted.
+
+**What step 3 showed, and is not done.** The bot walked about 110 tiles from the swamp back to the
+graveyard and arrived 2 tiles from the guide's tile, and then found no ghost there. The server is the
+reason: `RestlessGhostPlugin` keeps no ghost in the graveyard until a coffin there is opened. It
+creates him at `3250,3195` on the first coffin option. So the graveyard steps cannot be done by
+walking and talking alone: the coffin has to be opened first, and the guide's tile for the ghost is
+now his own tile, with the fact written above the step. Steps 3, 4 and 5 are not measured as done.
+
+**Also not done.** A quest job that ends and starts again resumes at the step the *game* value names,
+which for this quest is step 2 for the whole quest, so the bot walked back to the swamp after step 3
+failed. The step reached in one session is the next thing to keep.
+
+**Files.** `BotGuide.java` (the `npc:` key), `BotQuest.java` (`npcAt` by name, `hasItem`, the lost
+amulet answer), `BotAttack.java` (`inFight`), `BotGoals.java` (`botGoalOnly`), `QuestGuides.java`
+(the panel accepts `npc:`), `guides/The Restless Ghost.txt`, `docs/SETTINGS.md`.
+
+---
+
+## Step 563 - A step that uses a thing, and the step a quest keeps (2026-12-13)
+
+Step 562 ended on "no Restless ghost there": this server keeps no ghost in the graveyard until a
+coffin there is opened. So the graveyard steps need a click on a thing, not a talk. This step adds
+that, and it keeps the step a quest has reached so the bot stops walking back across the map.
+
+**A step can name a thing.** `object: Coffin` on a step makes it a scenery step: the bot looks for
+that name within 20 tiles of the step's tile, walks beside it, and clicks its own `Open` or `Search`
+(the thing's own option list is read, so no name is in the code). The step ends when that thing
+changes: the coffin the bot clicked is not the coffin that stands there a moment later.
+
+**A step can hand something over.** `gives: Ghostspeak amulet` ends a talk step when the gift is in
+hand. Measured in this step: putting the coffin step after the amulet step silenced the old rule (it
+looked at the *next* step's items, and the coffin asks for none), so the bot asked Father Urhney for
+the amulet it already carried, for minutes.
+
+**A quest keeps the step it reached.** A quest job that ends and starts again inside one session goes
+on at the step the guide reached, and only a fresh client falls back to the game's own value. Measured
+in step 562: the game's value stays at 4 for the whole quest, so every restart walked a hundred tiles
+back to the swamp.
+
+**Two faults found and fixed.**
+
+1. **The amulet ended step 2 while the priest was still talking.** The guide moved to the coffin step
+   and `BotThink` answered the last of Father Urhney's lines with "Well, that's friendly." A guided
+   quest now finishes any conversation that is on the screen first, and it owns that conversation.
+2. **The scene search crashed the client.** It was bounded by `SceneGraph.MAX` (512, the room the
+   arrays were given) instead of `SceneGraph.SIZE` (104, the scene), so it asked for scene tile 115:
+   `java.lang.ArrayIndexOutOfBoundsException: Index 115 out of bounds for length 104`, then
+   `error_game_crash`. Both `BotWalk` and the new search use `SIZE` now.
+
+**Measured, headless, one bot, `-D9lite.botGoalOnly=quest`.**
+
+```
+Bot: the The Restless Ghost step 2 is done, the bag has Ghostspeak amulet
+Bot: the The Restless Ghost guide goes on at step 3
+Bot: the Coffin at 3249,3192 is opened
+Bot: the Coffin at 3249,3192 changed, so step 3 is done
+Bot: The Restless Ghost talks to Restless ghost at 74,59
+Bot: the The Restless Ghost step 4 is done, the bag has Ghostspeak amulet
+Bot: that is enough quest for now (the guide step 5 has no place in the file, so the bot cannot walk it)
+```
+
+The coffin opened, the ghost appeared and was talked to, and the guide went on by itself from step 2
+to step 5, with 21 log lines of `guide goes on at step 3` showing that the quest no longer walked back
+to the swamp between job windows.
+
+**What is not proven, and not done.**
+
+* **Step 4's end is the amulet rule, not the ghost.** The next step (the altar) asks for the amulet,
+  which the bot carries anyway, so step 4 is marked done as soon as the talk closes. That the ghost's
+  own words moved the quest is **not** shown.
+* **Steps 5 and 6 are not reached.** The altar step has no tile in the guide file, so the run ends
+  with "the guide step 5 has no place in the file". The ladder, the altar search, the skeleton and the
+  skull on the coffin are all past this point.
+* **The quest is offered again at once** when its job ends while its steps are unfinished, and the
+  next window ends in a single line. A finished step list per quest, kept beside the resume step, is
+  the next thing to add.
+
+**Files.** `BotGuide.java` (`object:`, `gives:`), `BotQuest.java` (the scenery step, the gift rule,
+resume, `busy`), `BotWalk.java` (the scene bound), `QuestGuides.java` (the panel accepts both keys),
+`guides/The Restless Ghost.txt` (the coffin step, the amulet's gift), `BotGoals.java` unchanged.
+
+---
+
+## Step 564 - The tiles the guide was missing, and three rules the run taught it (2026-12-13)
+
+Step 563 stopped at "the guide step 5 has no place in the file": the altar's tile was unknown, and the
+ladder down to it is a thing, not a walk. This step reads those tiles from the game and teaches the
+scenery step what a ladder does.
+
+**A tool that reads the scene.** `-D9lite.botFind=altar,ladder` prints every thing whose name or own
+options hold one of the words, once each, with its world tile, its options and its distance from the
+bot. It found what the guide needed:
+
+```
+Bot: find Altar at 3120,9566 [Search] 2 tiles from 3120,9568 plane 0
+Bot: find Ladder at 3103,9576 [Climb-up] 17 tiles from 3120,9568 plane 0
+Bot: find Ladder at 3104,3162 [Climb-down] 14 tiles from 3103,3176 plane 0
+```
+
+So the Wizards' Tower ladder is at `3104,3162` and offers **Climb-down**, and the basement altar is at
+`3120,9566` and offers **Search**. Both are in the guide now, with a note saying how they were read.
+
+**A step can name the word to click.** `option: Climb-down`, because a ladder's first option can be
+Climb-up and "open, then search" means nothing to it. `option: Open` also went on the coffin steps.
+
+**Three rules, each from a fault the run showed.**
+
+1. **Walk first, count the tries when close.** The object search ended the run with "no Coffin within
+   20 tiles of 3247,3193" after three looks while the bot was fifty tiles away. It now walks to the
+   tile and only counts tries there. Measured: `the Coffin at 3249,3192 is clicked, menu row 42,
+   options [Open,Search]`, then `changed, so step 3 is done`.
+2. **A talk with nothing to hand over ends when the talk does.** The ghost's words move the server's own
+   stage, which the client cannot see, and the game's value stays at 4, so the bot asked the ghost the
+   same question for minutes. Measured: `step 4 is done, the talk with Restless ghost is over (game
+   stage 4)`.
+3. **A thing already in the wanted state needs no click.** The coffin stays open between runs, so its
+   Open option is gone, and the bot searched it over and over. Measured: `the Coffin at 3249,3192 has
+   no open option, so it is already open and step 3 is done`.
+
+A ladder's own signal is also written: it does not change, it moves the bot, so a scenery step ends
+when the bot stands more than three tiles from the thing it clicked. **That one is not measured** - the
+run never reached the ladder.
+
+**What the run showed that is not done.** The walk from the graveyard west to the Wizards' Tower does
+not cross the River Lum: the bot stopped at `3137,3187` and turned left and right until the goal ran
+out (`the way to 3104,3162 turns 40 degrees left at 3137,3187`, forty times). A walk that finds a bridge
+for a river is the next thing: the ladder, the altar, the skeleton and the skull are all past it.
+
+**Also seen.** Twice in this step the client died on startup with a SIGSEGV in native GLX code
+(`jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0`) under the headless Mesa driver; the next
+launch was clean both times, so it is not the bot code.
+
+**Files.** `BotQuest.java` (`findNearby`, the three rules, the moved rule, `option`), `BotGuide.java`
+(`option:`), `BotPlan.java` (the debug call), `QuestGuides.java` (the panel accepts `option:`),
+`guides/The Restless Ghost.txt` (the ladder and altar steps, `option: Open`).
+
+---
+
+## Step 565 - A crossing for the walk: tried, and the river is not the thing in the way (2026-12-13)
+
+Step 564 stopped with the bot on the south bank of the Lum, at `3137,3187`, turning left and right
+until the goal ran out. This step taught the walk to look for a bridge when it is held up. **The fault is
+not solved:** the measurement says the bridge is not what blocks the way.
+
+**What ran.** A full cold start of the quest, from Father Aereck, with one bot and `-D9lite.botGoalOnly=quest`:
+
+```
+Bot: the The Restless Ghost step 2 is done, the bag has Ghostspeak amulet
+Bot: the Coffin at 3249,3192 has no open option, so it is already open and step 3 is done
+Bot: the The Restless Ghost step 4 is done, the talk with Restless ghost is over (game stage 4)
+Bot: the crossing search from 3142,3169 saw 2 bridge tiles in the scene, 0 of them a walk reaches
+Bot: the way to 3104,3162 is held up at 3142,3169, so the crossing at 3115,3172 is used first
+```
+
+Steps 1 to 4 of the guide ran on their own in about four minutes, which is the first time the whole
+quest start has been seen end to end. The walk to the Wizards' Tower ladder then stopped on the bank,
+as in step 564.
+
+**The crossing rule, as it stands.** After six turned legs in a row (the distance count resets on every
+wobble of one tile, so it could not be used) `BotWalk.findCrossing` looks 46 tiles around the bot for
+scenery whose name holds "bridge", keeps the ones a walk can reach, and takes the one nearest the place
+at the end as a waypoint to pass.
+
+**The measurement that matters.** From `3142,3169` the scene holds only **two** bridge tiles, and a walk
+reaches **neither**. The named crossing `3115,3172` stands on the far bank, and the first version that
+walked to it sent the bot away down the bank (`3136,3192` then `3137,3197`). So the code now refuses a
+bridge it cannot reach, and this fault is left open.
+
+**Two changes tried and taken out again.**
+
+* A leg of forty tiles instead of ten, to give the route room to go round a building. The bot circled
+  the graveyard in an eight-tile box for four minutes and got no further.
+* A tighter gate: a leg is only clicked when the tile itself is reachable, not just one beside it. The
+  same circling. Both were reverted, and the walk is as step 561 left it.
+
+**What is left to find.** The two bridges in the scene are `3112,3172` / `3115,3172` and `3112,3208` /
+`3115,3208`, and neither is reachable from the east bank at `3137,3187`. So the way on is not a named
+bridge. The next step should dump what stands between the bot and the tower (`-D9lite.botFind` with
+`gate,fence,stile,door`) and see whether the block is water at all. The same run crashed on startup once
+with the GLX SIGSEGV from step 564 and started cleanly on the second try.
+
+**Files.** `BotWalk.java` (the crossing search, the turned-leg count, the two reverted trials).
+
+---
+
+## Step 566 - A map of the tiles, and the river is not in the way (2026-12-13)
+
+Step 565 guessed that a river held the walk up and could not see what actually did. This step adds a
+tool that prints the tiles themselves, and the answer is not water.
+
+**The tool.** `-D9lite.botMap=true` prints, every eight seconds, a 61-by-61 tile map around the player:
+
+```
+Bot: map 30 tiles around 3137,3187 plane 0
+Bot: map 3187 ******************************@*****************************#
+Bot: map 3177 *********#***************************######..*#**************
+Bot: map 3175 *************************************........******#*********
+Bot: map 3166 .....#*******************************************************
+Bot: map 3162 #..#.....****************************************************
+```
+
+`#` is a tile something solid stands on, `*` a tile a walk reaches from where the bot stands, `.` an
+open tile no walk reaches, `@` the bot, `?` past the loaded scene. The rows are world y and each line is
+61 tiles wide, so a tile can be read off by counting from the left (x = 3137 - 30 + column).
+
+**What it shows at `3137,3187`, where the walk to the Wizards' Tower stops.**
+
+* No water. Every tile from `3107` to `3169` and `3157` to `3217` is walkable, and the bot's own flood
+  fill reaches all of it but one pocket. A river would read as a band of `#` with `.` behind it, and
+  there is none, so the bridge rule from step 565 was aimed at the wrong thing.
+* The pocket is `x 3107..3114, y 3157..3166`: the Wizards' Tower ground floor, open tiles behind walls
+  and a closed door. The ladder at `3104,3162` is inside it, which is why no walk reaches the ladder.
+* `-D9lite.botFind=gate,fence,stile,door,bridge` at the same spot found four things: `Door` at
+  `3107,3162` with the option Open, `Bridge` at `3112,3172` and `3115,3172`, `Bridge` at `3112,3208`
+  and `3115,3208`, and `Trapdoor` at `3118,3244`. The two `Bridge` objects stand beside the tower and
+  are decoration, not a crossing: their options are empty, so they cannot be clicked at all.
+
+**What is still wrong.** The bot does not walk the twenty tiles that are plainly open: a single walk to
+`3127,3185` in the open ground moved it east instead (`Bot: walk to -1,41 path=true`, then
+`walk pos=49,51 world=3137,3187` to `54,54 world=3142,3190`). So two faults are left, and the second is
+in the bot's own choice of leg, not in the map: it must go to the tower door, and it must open it
+(`BotReach.openDoorToward` only looks eight tiles around the bot, and the bot never gets that close).
+
+**Files.** `BotReach.java` (the map dump only; nothing else changed).
+
+---
+
+## Step 567 - What food heals and what a potion does, in the Item Stats panel (2026-12-14)
+
+The owner asked the Item Stats panel to say what a food heals and what a potion boosts, as well as
+its price. RuneLite reads those numbers from the OSRS cache; this client's cache has none, and
+2009scape's item configs do not carry them either. The server's own consumable table does.
+
+**Where the numbers come from.** `2009scape-master/.../content/data/consumables/Consumables.java`
+lists every consumable as an enum constant, with the item ids of each dose and an effect object:
+
+```
+SHRIMPS(new Food(new int[] {315}, new HealingEffect(3))),
+ATTACK(new Potion(new int[] {2428, 121, 123, 125}, new SkillEffect(Skills.ATTACK, 3, 0.1))),
+PRAYER(new Potion(new int[] {2434, 139, 141, 143}, new PrayerEffect(7, 0.25))),
+```
+
+`tools/gen_consumables.py` reads that file, flattens each effect into a token, and writes
+`shell/.../itemstats/consumables.txt`: **531 item ids**, one line each, every dose included. The
+tokens are `heal`, `heal:A-B`, `healpct`, `damage`, `skill:name:base:bonus`, `skillr`, `restore`,
+`prayer`, `prayerr`, `energy`, `summon`, `timer:name:seconds` and `cure`, so the client never has to
+read Java.
+
+**What the panel does with them.** `ConsumableEffects` turns a line into panel rows, and a boost is
+worked out for the player's **base level** the way the server does it (`(int)(base + bonus * level)`; a
+prayer potion rounds up), so the number is what the next dose will give. Green for a number that goes
+up, red for one that goes down. Switch: **Show food and potion effects** (`showConsumableEffects`, on).
+
+**Measured, headless, `--itemstats-test`** (fixed levels: attack, defence and strength 40, prayer 50):
+
+```
+itemstats-test consumables rows=6 shrimps=Heals 3 attack=Attack +7 prayer=Prayer +19
+  zammy=Damage 10 | Attack +10 | Strength +6 | Defence -6 | Prayer +5
+```
+
+Super restore reads `Restores 8 + 25% of level (every skill)`, an energy potion `Run energy +10`, and an
+antifreeze line is `Dragonfire immunity for 300 s`. A dagger gets no such line. The first run of that
+test failed on the Zamorak brew rows (`Strength +2` and `Defence -2` instead of `+6` and `-6`) because
+the test had set only the attack level; the numbers were right for the levels it gave, and the test was
+wrong, so the test now sets those levels too.
+
+**Not described, on purpose.** Thirteen bespoke effects have no numbers to show - kebab, the rock
+cake, Wizard's Mind Bomb, the mature drinks and the achievement-diary effects among them. Those drinks
+get no line rather than a guess; the generator names them when it runs.
+
+**Files.** `tools/gen_consumables.py` (new), `shell/.../itemstats/consumables.txt` (new, generated),
+`shell/.../itemstats/ConsumableEffects.java` (new), `ItemStatsConfig.java` (the switch),
+`ItemStatsPlugin.java` (the rows), `LiteUI.java` (`--itemstats-test`), `docs/PLUGINS.md`,
+`docs/SETTINGS.md` (generated), `README.md`.
+
+---
+
+## Step 568 - The quest guide marks its step by itself and advances on its own (2026-12-14)
+
+The owner asked for the quest guide to move on by itself when the conditions are met, and to keep
+the step marked without asking. Both are switches in the Quest List config, on by default.
+
+**Always mark the current step** (`autoMarkStep`). Every refresh puts the current step's place on the
+minimap and on the ground, and moves the mark when the step changes. A step with no place of its own
+uses the quest's start. The mark is set once per step, not every two seconds, so clearing it by hand
+or marking another quest stays put until the guide really moves - the Mark step link is only needed
+after such a clear, and it too resets that memory. One function, `QuestListPanel.stepPlace`, decides
+what a step's place is, and the link, the automatic mark and the self test all use it.
+
+**Auto-advance the guide** (`autoAdvance`). The guide moves forward when the game says the step is
+done: the quest's own stage value, where the guide file carries one (`watch:` and `stage:`, three of
+the 21 guides), and to the end of the guide once the quest itself is complete. It never moves back,
+and a Done or Back still holds until the game's value changes.
+
+**What this cannot do yet.** On the 18 guides with no stage lines nothing in the client says which step
+is done, so the guide will not skip a step there: the switch has nothing to act on. Fixing that is data
+work - a measured stage value per step, quest by quest - not more code, and the same measurement is
+what the bot's quest runner needs.
+
+**Measured, headless, `--quest-helper-test`** (from `--quest-helper-test` output on the built AppImage):
+
+```
+quest-helper-test marks step1=3244,3205 end=3244,3205
+```
+
+The first step of The Restless Ghost marks its own tile `3244,3205`, and the index past the last step
+falls back to the quest's start instead of marking nothing.
+
+**Files.** `QuestListConfig.java` (two switches), `QuestListPanel.java` (`autoMarkStep`, `stepPlace`,
+the advanced rule), `LiteUI.java` (`--quest-helper-test`), `docs/PLUGINS.md`, `docs/SETTINGS.md`
+(generated), `README.md`.
+
+---
+
+## Step 569 - The stage measurement: what the server really sends, and a line on every guide (2026-12-14)
+
+The owner asked to measure the server's own quest stage value for every step of the 18 guides that
+had no line, so that every guide advances by itself. The measurement says that cannot be done as asked,
+and why - see below. Every guide now carries the lines that measurement does support.
+
+**The measurement.** `Quest.getConfig` (`core/game/node/entity/player/link/quest/Quest.java:257`) turns
+the quest's internal stage into one of three values and `QuestRepository.syncronizeTab` writes that to the
+quest's varp: 0 not started, the quest's own "in progress" value, and the "complete" value. The internal
+stages (`setStage(player, 10/20/30/40/50/60)`) stay in the player's save on the server and never reach
+the client. So for a plain quest the client sees two numbers, and a `stage:` line for 20 or 30 can never
+match - it would only make the guide look automatic when it is not.
+
+**The three exceptions**, found by grepping `src/main/content` for `setVarp(player, N)` against the 21
+quests' varps: Demon Slayer (writes 222 as bit masks: 2660610, 4757762, 5653570, 14194946), The Restless
+Ghost (writes 728: 5 at the altar, 31 at the end) and The Tourist Trap (writes 907). Those three guides
+already advanced step by step from steps 401 and 562 and are unchanged here.
+
+The other 18 quests' `super(...)` calls were read one by one; 17 of them are
+`super(Quests.X, id, id2, members, varp, 0, 1, complete)` - not started 0, in progress 1, complete as
+listed. Each of those 17 guides got exactly two lines: `stage: 0` on step 1 and `stage: 1` on step 2.
+The guide now moves to step 2 when the quest starts and to the end when it is complete, and no further:
+that is every automatic move this server can prove.
+
+**A Soul's Bane has no line.** Its quest class `misthalin/quest/asoulsbane/ASoulsBane.java` is inside a
+`/* */` block, so no code starts the quest and varp 709 stays 0. The guide says so in its own comment.
+
+**What this means for the owner's request.** Step-by-step advance for all 21 guides needs the server to
+publish a per-step value. It does not, except through the three `setVarp` sets above. The client cannot
+read what the server keeps in the player's save. Closing the gap is server work (write the stage to a
+varbit in each quest), not guide or client work.
+
+**Measured, headless, `--quest-helper-test` on the rebuilt AppImage:**
+
+```
+quest-helper-test guides=21 steps=142 marked=69 staged=20 auto=varp907
+```
+
+`staged=20` is every guide but A Soul's Bane, up from 3 before this step.
+
+**Files.** 17 guide files under `shell/.../questlist/guides/` (two stage lines each, notes corrected),
+`guides/A Soul's Bane.txt` (the reason it has none), `docs/PLUGINS.md`, `README.md`.
+
+---
+
+## Step 570 - The quest journal moves the guide, step by step (2026-12-14)
+
+Step 569 ended with a limit: the quest's varp holds three values, so a plain guide can only jump at
+the start and the end of its quest. The client already reads a finer signal - the quest journal. The
+server draws interface 275 from the quest's inner stage (`Quest.drawJournal`), and that prose names
+the step the player is on. This step matches guide steps against that prose.
+
+**The guide format.** A step may now carry `line:` - a phrase of that step's own journal line, copied
+from the server's text. `QuestGuides.Step` holds it, `Guide.hasJournalLines()` and
+`Guide.stepForJournal(toDo, struck)` do the work: a phrase on a to-do line means "this step is the one
+to do", a phrase on a crossed-out line means "this step is done, go on". The rule only moves the guide
+forward, and never past the last step.
+
+**The panel.** `QuestListPanel.autoAdvanceGuide` applies the journal rule after the value rule and takes
+whichever is further. A Done or Back still holds until the journal text itself changes, through a new
+`heldJournal` field, so a click is not undone on the next two-second refresh.
+
+**A bug the work found.** `QuestSheet` judged a whole interface child as crossed out if the child held
+`<str>` anywhere. The Tourist Trap writes its entire journal in one call, so its to-do sentences were
+counted as done. `QuestSheet.pieces` now splits a child on `<str>` and `</str>` and tags each sentence,
+and the to-do list, crossed-out list and counts all use it.
+
+**The phrases.** 89 `line:` keys (81 distinct phrases) in 18 guides; The Tourist Trap and A Soul's Bane
+have none. The Tourist Trap needs the split above before its text can be matched, and A Soul's Bane has
+no journal because the server never starts it. Every phrase was checked against the server's own source
+text: each server file's string literals were joined, colour tags stripped, and the phrase had to appear
+- 81 of 81 found. That check reads text, not a live journal.
+
+**Measured, headless, `--quest-helper-test` on the rebuilt AppImage:**
+
+```
+quest-helper-test journal start=0 beads=1 all=3
+quest-helper-test journal mixed=2
+quest-helper-test guides=21 steps=142 marked=69 staged=20 lined=18 auto=varp907
+```
+
+`start=0 beads=1 all=3` is Imp Catcher's own journal text, copied from `ImpCatcher.drawJournal`, picking
+steps 1, 2 and 4. `mixed=2` is one child holding a crossed-out sentence and a to-do sentence, split into
+two. `lined=18` guides now carry journal phrases.
+
+**What this needs, and what it does not do.** The journal prose is sent only when the sheet is drawn, so
+the rule acts after the player opens that quest's journal; the panel remembers the sheet after that.
+`QuestSheet` keeps 4 to-do and 6 crossed-out lines per quest, so a step whose phrase falls later than
+those cannot match yet - raising those caps is the next data step, not a new signal.
+
+**Files.** `QuestGuides.java` (`line:` key, `stepForJournal`, `hasJournalLines`), `QuestSheet.java`
+(`pieces`), `QuestListPanel.java` (journal rule, `heldJournal`, `journalNow`), `LiteUI.java`
+(`--quest-helper-test`), 18 guide files, `docs/PLUGINS.md`.
+
+---
+
+## Step 571 - More journal lines, and every guide but one follows its journal (2026-12-14)
+
+Step 570 left two gaps: the panel kept only the first four to-do and six crossed-out journal lines, so a
+step whose line came later had no phrase; and The Tourist Trap had no phrases at all.
+
+**The caps.** `QuestSheet.MAX_LINES` 4 to 12 and `MAX_DONE` 6 to 12. The sheet block only shows for quests
+the table does not list, so nothing on screen changed for the 21 tracked quests; the guide's own "to do"
+lines can now be a little longer, which is the point.
+
+**The strike rule.** The server turns `---` into `BLACK + "<str>"` inside a sentence (`Quest.line`, line 194),
+so a strike can start in the middle of a child. `QuestSheet.pieces` now ends a struck run at the next tag,
+which is what the game's font does, instead of only at `</str>` - that tag is not written here.
+
+**The phrases.** 106 `line:` keys (96 distinct) in 20 guides; only A Soul's Bane has none, because that
+quest never starts. Each one was added only where the server's text for that stage names the step, so a
+phrase cannot skip a step. Every phrase was checked against the server's source: all 96 found after
+joining each file's literals and stripping tags. A new parser rule rejects the same phrase on two steps of
+one guide, since that would always pick the later one.
+
+**What could not be done, and why.** Several steps stay without a phrase because the journal has no line
+for them at the right stage: Black Knights' Fortress 3-5 (no line for the cabbage or the ladder), Ernest
+the Chicken 3 and 6 (the server never sets stage 20, so its parts list never shows), Prince Ali Rescue
+3-5 (one journal line covers three steps, so any phrase would skip), Merlin's Crystal 5, Shield of Arrav
+7-8 (one line covers both), Vampire Slayer 5, Demon Slayer 8, The Restless Ghost 3 and 6. Their guides
+still advance on the value and on the surrounding journal lines, one step at a time at worst.
+
+**Measured, headless, `--quest-helper-test` on the rebuilt AppImage:**
+
+```
+quest-helper-test journal start=0 beads=1 all=3
+quest-helper-test journal mixed=2 reset=3
+quest-helper-test guides=21 steps=142 marked=69 staged=20 lined=20 auto=varp907
+```
+
+`reset=3` is a child with a plain sentence, a struck sentence and a colour-tagged to-do sentence, read as
+three lines. `lined` went 18 to 20.
+
+**Files.** `QuestSheet.java` (caps, strike reset), `QuestGuides.java` (one phrase per step check),
+`LiteUI.java` (`--quest-helper-test`), 19 guide files, `docs/PLUGINS.md`.
+
+---
+
+## Step 572 - A live check of the journal rule: the flag works, the run did not get there (2026-12-14)
+
+Step 570 and 571 proved the journal rule with text taken from the server, not with a live sheet. This
+step tried to close that gap and did not finish it. What was built is a way to see the rule without
+looking at the window.
+
+**The flag.** `-D9lite.journalDump=true` makes the panel print one line per change:
+
+```
+journal-dump title=<sheet title> todo=<its to-do lines> done=<its crossed-out lines> guide=<quest> step=<n>
+```
+
+It only prints while the Quest List panel is the one showing, because that is when the panel refreshes.
+
+**The run.** The local server started from `2009scape-master/Server` (`../builddir/server.jar`, JDK 11) and
+listened on 43595. The client started headless on `tools/vx`, logged in as a new character `journal572`
+after the expected clicks, was standing in the tutorial at 3094,3107, and opened the game's quest list.
+The dump flag printed, which proves it works in a live client:
+
+```
+journal-dump title=null todo= done= guide=null step=none
+```
+
+The sheet was empty at that moment (login screen), and the run never got further: the next start died in
+the same native fault this project already knows, `SIGSEGV at pc=0` in
+`jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0` during GL context creation under Xvfb (see
+`docs/RUNNING.md`; HD cannot start there, and it takes SD runs down now and then). So no live journal was
+read this step, and the journal rule is still **unverified in a running client**.
+
+**What was learned about the UI, which matters for the next attempt.** Clicking the game's quest tab opens
+the Quest List panel, and that panel covers the game's own quest list; clicking a quest in the game's list
+needs the panel switched to another plugin first. The sheet stays drawn after that, so the next attempt
+should: open the game's list with another panel showing, click the quest, then switch the Quest List panel
+back on and read the dump.
+
+**Measured.** Build OK; `selfcheck`: 35 PASS, "all checks passed"; the dump line above is from the live
+client. Nothing left running: the client, the server and Xvfb were stopped and the temp data directory
+removed.
+
+**Files.** `QuestListPanel.java` (the dump), `docs/RUNNING.md` (the flag), `docs/PROGRESS.md`.
+
+---
+
+## Step 573 - The live journal check on the GPU rig: input, not graphics, is the blocker (2026-12-14)
+
+Step 572 could not read a live journal because the Xvfb client died in JOGL. This step moved the same
+check to `tools/vx-gpu`, where the GL context is the real GPU and that fault does not happen.
+
+**What was run.** The local server (`../builddir/server.jar`, JDK 11) listened on 43595. The client
+started on the rig (`tools/vx-gpu`, screen 1280x800, `-D9lite.journalDump=true`, data directory with
+`127.0.0.1`). It reached the login screen and drew it correctly - the rig's GLX is real
+(`glxinfo -B`: NVIDIA, direct rendering).
+
+**Where it stopped.** Clicks did nothing on the rig. `xdotool mousemove ... click 1`, and a separate
+mousedown/mouseup after `windowfocus`, both left the login screen unchanged. The rig has no window
+manager, so the client never gets focus or the pointer; the earlier rig work only used automated flags
+(`--smoke-test`), never clicks. `openbox` and `xdotool` are now installed in the `9lite-hd` container and
+openbox starts on `:98`, but the run after that ended before the login clicks were made, so the check is
+still not done.
+
+**The Xvfb rig got worse, not better.** Two of the three SD starts in steps 572 and 573 died in the same
+native fault (`SIGSEGV at pc=0` in `jogamp.opengl.x11.glx.GLX.dispatch_glXQueryDrawable0`), so it cannot
+be relied on for a click-driven run.
+
+**Measured.** `glxinfo -B` on the rig: `direct rendering: Yes`, NVIDIA, 24564 MB. The client drew the
+login screen on the rig (screenshot read). No journal line was read, so the journal rule is still
+**unverified in a running client**. Nothing left running: client, server, Xvfb and openbox stopped, temp
+directories removed.
+
+**Next.** One more rig run with openbox up, then the click order from step 572: open the game's quest list
+with another plugin panel showing, click the quest, switch the Quest List panel back on, read the dump.
+
+**Files.** `docs/PROGRESS.md` only; no client code changed in this step.
+
+---
+
+## Step 574 - The rig takes clicks now; the tutorial blocks the quest tab (2026-12-14)
+
+Step 573 stopped because the GPU rig had no window manager, so nothing took focus. This step fixed that
+and got further.
+
+**What worked.** `openbox` on `:98` made the rig accept input. With the window moved to `0,0` and sized
+1024x768, the run did all of this on the real GPU:
+
+* the login screen drew, and `Log In (Existing User)` opened the form;
+* the username and password fields took typed text;
+* `Return` in the password field logged in, and the character stood in the tutorial at the House design
+  screen (the client log shows the scene, the tabs and the player).
+
+**Where it stopped.** The tutorial's House design screen is a modal, and clicks on its `1 Button` and
+`Next` did nothing, so the run never reached a state where the quest tab could be opened. The dump flag
+printed once, at the login screen:
+
+```
+journal-dump title=null todo= done= guide=null step=none
+```
+
+So no live journal was read, and the journal rule is still **unverified in a running client**.
+
+**What the next run needs.** One of these, before any quest click:
+
+1. Skip the tutorial in the run: finish the design screen, then right-click Skippy and take
+   `Yes, I'd like to skip the tutorial.` (the steps are in `docs/RUNNING.md`, "Getting past the tutorial").
+   The design screen's own buttons did not answer clicks on the rig, so this needs the click mapping
+   checked first - the canvas is 765x503 inside a 1024x768 window, and the modal may sit at an offset.
+2. Or start from the owner's existing test character, whose tutorial is already done, by copying
+   `~/.9lite` to a temp data directory (read-only copy) and pointing `ip_management` at `127.0.0.1`.
+
+**Measured.** The client logged in on the rig and drew the tutorial (screenshots read). `glxinfo -B` on
+the rig: NVIDIA, direct rendering. Nothing left running: client, server and openbox stopped, temp
+directories removed.
+
+**Files.** `docs/PROGRESS.md` only; no client code changed.
+
+---
+
+## Step 575 - The owner's character copy on the rig: the window came up black (2026-12-14)
+
+Step 574's next option was to start from a character whose tutorial is done. This step tried it.
+
+**What was run.** `~/.9lite` was copied to `/tmp/j575/data` (a copy; the original was not touched), its
+`ip_management` and `ip_address` set to `127.0.0.1`, and the client started on the rig with
+`-D9lite.journalDump=true`. The local server listened on 43595 and openbox ran on `:98`.
+
+**What happened.** The client started and reached the login screen (its log shows the canvas at 765x503,
+SD, and the login position lines). The window, however, came up at 2560x1440 - the rig screen is 2560x1440,
+not the 1280x800 the wrapper's default suggests - and every screenshot of it was black, including after
+`windowmap` and `windowraise`. The window also had no name, so it could not be found the way step 574
+found it. No click could be placed, no journal was read, and the dump flag printed nothing this time.
+
+**Why this matters.** The rig's screen size is not fixed at 1280x800: `VX_GPU_SCREEN` was not set, and the
+weston output is 2560x1440. A run that clicks must pin the screen size and the window size first, or the
+coordinates from `docs/RUNNING.md` do not apply.
+
+**Measured.** The client started and logged its login-screen lines; the screenshots were black. The journal
+rule is still **unverified in a running client**. Nothing left running: client, server and openbox stopped,
+the copied data directory removed.
+
+**Next.** Set `VX_GPU_SCREEN=1280x800` for the rig run, keep the window at 1024x768 at `0,0`, and repeat
+step 574's click order. If the window is still black, the rig's weston output size is the thing to fix
+before any click work.
+
+**Files.** `docs/PROGRESS.md` only; no client code changed.
+
+---
+
+## Step 577 - The world list: the canvas-coordinate guess was wrong, and the client exited (2026-12-14)
+
+Step 576 left one question: why the world list drops clicks on the rig. This step tested the most likely
+answer and did not find it.
+
+**The guess.** The game canvas is 765x503 inside a 1024x768 window. If the interface's hit test uses canvas
+coordinates while the picture is stretched to the window, a click must be scaled by 765/1024 and 503/768.
+The run clicked the `World 1` row at `187,100` (the scaled position) instead of `251,152`.
+
+**The result.** The world list stayed. A second attempt with the other plausible mapping - canvas centred
+in the window, so the click lands at `329,252` - was made in the same session, and the client then exited
+(`X11Util: Shutdown` in its log) before the screenshot could be taken. So neither mapping is confirmed,
+and the run ended without a journal.
+
+**What is known now, and what is not.** The login screen takes clicks and typed text on the rig; the world
+list does not take clicks at either mapping tried; `Escape` closes it. The cause is still unknown. It is
+not a quest-helper problem: the same list is a game interface the client draws, and it is the gate to
+every click-driven live test.
+
+**Measured.** The client reached the world list and stayed there after the scaled click (screenshot read);
+the second session ended with the client exiting. The journal rule is still **unverified in a running
+client**. Nothing left running: client, server and openbox stopped, temp directories removed.
+
+**Decision.** Stop spending runs on this. The owner has a working client and can check the journal rule in
+one minute; the headless rig has cost six steps and has not produced a single live journal line. The next
+step should be a short check list for the owner, and the rig work should wait until someone wants to fix
+its input path.
+
+**Files.** `docs/PROGRESS.md` only; no client code changed.
+
+**Step 577 addendum.** `docs/QUEST_HELPER_CHECK.md` (new) is the owner's five-minute check: open a quest
+journal, watch the guide move to the step the journal names, then to the last step, then to the end. It
+also says which steps stay manual and how to send a `-D9lite.journalDump` line if something is wrong.
+
+---
+
+## Step 578 - The journal phrases are checked on every selfcheck (2026-12-14)
+
+Steps 570 and 571 added 96 journal phrases to the guides and checked them once, by hand, against the
+server's source. A phrase that the server never writes can never match, so a wrong one would make a guide
+look automatic while it is not. This step makes that check permanent.
+
+**`tools/check_guide_lines.py` (new).** It reads every guide's `line:` phrase, joins each server source
+file's string literals the way the client sees them (colour tags stripped, `!!` and `??` markers removed),
+and fails on any phrase no file contains. It also fails when one guide uses the same phrase on two steps,
+because the panel picks the later step and the earlier one would be skipped.
+
+**`tools/selfcheck.sh`** runs it as a documentation check, so a bad phrase fails the build's self test.
+
+**Measured.**
+
+```
+guide-lines: 96 phrases in 20 guides, all found in the server's text
+```
+
+and with a made-up phrase added to `Imp Catcher.txt`:
+
+```
+guide-lines: no server text has "this phrase is not in the server at all" (Imp Catcher)
+```
+
+exit 1, so the check does catch a wrong phrase; the file was restored and the check passed again.
+`selfcheck`: 36 PASS (one more than before), "all checks passed".
+
+**Files.** `tools/check_guide_lines.py` (new), `tools/selfcheck.sh`, `docs/PROGRESS.md`.
+
+---
+
+## Step 579 - The quest sheet is read even when another panel is showing (2026-12-14)
+
+The journal loop (`tools/check_guide_lines.py`, step 578) made the phrases safe, but one weakness was left
+in the code that reads the sheet: `QuestSheet.remember()` was called only from `QuestListPanel.refresh()`,
+so a sheet was read only while the Quest List panel was the one showing. Step 572's live run hit exactly
+that - the journal was opened while another plugin's panel was up, and the rule had nothing to match.
+
+**The change.** `QuestListPlugin.paint` now calls a new `readSheet()`, which reads the open sheet at most
+every 500 ms (`SHEET_READ_MS`) whatever panel is showing. The panel's refresh still reads it too, so a
+sheet opened while the panel is up is seen at once; the overlay is only the backstop. The rate limit keeps
+the per-frame overlay from reading the interface tree 60 times a second.
+
+**Measured.** `:shell:compileJava` builds; the AppImage was rebuilt; `--quest-helper-test` passes with the
+same numbers as step 571:
+
+```
+quest-helper-test journal start=0 beads=1 all=3
+quest-helper-test journal mixed=2 reset=3
+quest-helper-test guides=21 steps=142 marked=69 staged=20 lined=20 auto=varp907
+```
+
+`selfcheck`: 36 PASS, "all checks passed".
+
+**Not measured.** That the sheet is now read while the panel is hidden. That needs a live client, and the
+rigs are still blocked at the world list (steps 573 to 577). The owner's check list in
+`docs/QUEST_HELPER_CHECK.md` covers the behaviour end to end.
+
+**Files.** `QuestListPlugin.java` (the read, the rate limit), `docs/PROGRESS.md`.
+
+---
+
+## Step 580 - The test proves the plugin reads the sheet itself (2026-12-14)
+
+Step 579 moved the sheet read into the plugin's overlay but left it unproven, because it needs a client at
+the world. This step proves it without one: the self test writes a made-up quest sheet into interface 275
+and calls the plugin's own read, then checks the cache.
+
+**The test.** `LiteUI.questHelperTest` builds a 12-slot component array for interface 275 with the title
+"Imp Catcher", one struck line and one to-do line, sets `rt4.InterfaceList.components[275]` to it, creates a
+real `QuestListPlugin` (config in a temporary file, its own `OverlayLayer`) and calls the new public
+`readSheet()`. It checks `QuestSheet.lastTitle()`, `cached("Imp Catcher")` and `doneLines("Imp Catcher")`,
+then puts the old `components` array back. `readSheet()` is public only so the test can call it; it is still
+rate limited and still called by `paint` first, before the marker's early returns.
+
+**Measured.**
+
+```
+quest-helper-test sheet read title=Imp Catcher todo=1 done=1
+```
+
+so the plugin's own read found the title, the one to-do line and the one done line, with no panel refresh.
+
+**A failure this found.** The plugin builds its own panel, and that panel's timer picked "Imp Catcher" up
+from the cached sheet and saved it as saved progress, which broke the next check ("stage 6160 left the
+guide at Imp Catcher=1"). The read block now runs last in the self test, after the value check, so it
+cannot change what an earlier check reads. This is a test order fix only; no product behaviour changed.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, all five `--quest-helper-test` lines pass
+(start=0 beads=1 all=3, mixed=2 reset=3, marks, sheet read, guides=21 steps=142 marked=69 staged=20
+lined=20 auto=varp907), and `selfcheck` is 36 PASS, "all checks passed".
+
+**Files.** `LiteUI.java` (the read test, at the end of `questHelperTest`), `QuestListPlugin.java`
+(`readSheet()` is public), `docs/PROGRESS.md`.
+
+---
+
+## Step 581 - The panel takes the journal's step, end to end (2026-12-14)
+
+Until now the journal rule was checked in two halves: `Guide.stepForJournal` was called by hand, and step
+580 proved the plugin reads the sheet. Nothing ran the two together through `QuestListPanel.refresh`, which
+is the path a player's client uses. This step runs that path.
+
+**The test.** `LiteUI.questHelperTest` puts a made-up Imp Catcher sheet into interface 275 (title, one
+struck line, one live line), selects the quest in the panel, and lets the panel refresh. The panel's own
+`autoAdvanceGuide` reads the sheet from interface 275 and must save step 2, because the sheet carries
+imp step 1 as done and step 2's phrase live. It then rewrites the sheet with both lines struck and imp
+step 4's phrase live, refreshes again, and must save step 4. A new `QuestListPanel.guideStep()` (1-based,
+0 when no guide is selected) and a new `setSheet(...)` helper in `LiteUI` carry this.
+
+**Measured.**
+
+```
+quest-helper-test panel journal step=2 then=4
+```
+
+so the full path works: interface 275 -> `QuestSheet` cache -> `Guide.stepForJournal` -> saved step ->
+marked step. The found phrases come from the guides' `line:` keys, which `tools/check_guide_lines.py`
+checks against the server's text on every selfcheck.
+
+**All five `--quest-helper-test` lines.** start=0 beads=1 all=3; mixed=2 reset=3; marks step1=3244,3205
+end=3244,3205; panel journal step=2 then=4; sheet read title=Imp Catcher todo=1 done=1; guides=21
+steps=142 marked=69 staged=20 lined=20 auto=varp907.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `selfcheck` is 36 PASS, "all checks
+passed", and nothing was left running.
+
+**Still unverified.** That the game draws the sheet that these tests imitate. That needs a live client,
+blocked at the world list since step 573. `docs/QUEST_HELPER_CHECK.md` is the owner's four-step check.
+
+**Files.** `QuestListPanel.java` (`guideStep()`), `LiteUI.java` (the panel-journal block and `setSheet`),
+`docs/PROGRESS.md`.
+
+---
+
+## Step 582 - Every journal phrase lands on its own step (2026-12-14)
+
+Steps 570 and 571 checked two quests' phrases by hand. A phrase that sits on the wrong step, or a short
+phrase that a longer phrase also contains, would move the player to a step they have not reached or skip
+one, in any of the other 18 guides. This step checks all of them in the self test.
+
+**The test.** `LiteUI.questHelperTest` walks every guide and every step that names a phrase (106 in 21
+guides). For each one it builds the sheet the game would show: every earlier step's phrase struck through,
+this step's phrase live. `stepForJournal` must return this step's index. It then strikes this one phrase
+alone and expects the next step, which is what a done line means. A new line reports the count.
+
+**Measured.**
+
+```
+quest-helper-test phrases=106 land on their own step
+```
+
+**A failure it catches.** I put a short phrase (`line: I need to collect`) on Imp Catcher step 3 while step
+2's phrase already contains those words, rebuilt, and ran the test:
+
+```
+quest-helper-test: Imp Catcher phrase "i need to collect some items by killing imps" names step 3, not 2
+```
+
+exit 1, so the check does catch a phrase that makes the guide skip a step. I restored the guide, rebuilt,
+and the run was clean again (106 phrases, all six other lines unchanged).
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt twice (once for the failure, once for the
+restore), `--quest-helper-test` exits 0 with all lines, `tools/check_guide_lines.py` prints 96 phrases in
+20 guides, and `selfcheck` is 36 PASS, "all checks passed". Nothing was left running.
+
+**Files.** `LiteUI.java` (the all-guides phrase walk), `docs/PROGRESS.md`.
+
+---
+
+## Step 583 - Done and Back outrank the journal until it changes (2026-12-14)
+
+`saveGuideStep` records the journal as it stood at the click, so the rule does not pull the guide back on the
+next two-second refresh. That hold was in the code but never measured: a player who clicks Done on a step
+whose journal line is still live would see the guide jump back, and the button would look broken. This step
+measures the hold, and Back, at panel level.
+
+**The test.** With the sheet naming Imp Catcher step 2, the guide takes step 2. `guideAction("done")` gives 3,
+and a second refresh with the same sheet keeps 3. A new sheet (steps 1 and 2 struck, step 4's phrase live)
+gives 4, and `guideAction("back")` gives 3 and holds 3 across another refresh. A new public
+`QuestListPanel.guideAction(String)` calls the same handler the mouse click uses.
+
+**Measured.**
+
+```
+quest-helper-test hold done=3/3 sheet=4 back=3/3
+```
+
+**A failure this found.** The first run gave `Done gave 5 and held 5` because step 581 left the quest at
+step 4, so Done moved to 5 - the test was reading an old saved step, not a broken hold. The block now
+clears `progress` first and starts from the first step. Only the test changed.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 with all
+eight lines, `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `QuestListPanel.java` (`guideAction`), `LiteUI.java` (the hold block), `docs/PROGRESS.md`.
+
+---
+
+## Step 584 - The automatic advance switch wins (2026-12-14)
+
+The panel has an automatic advance switch (`autoAdvance`, on by default). The rule checked it, but no test
+proved the switch is what stops the guide: a rule that silently did nothing would pass every check above.
+This step measures both settings of the switch with the same sheet.
+
+**The test.** The saved step is cleared, the switch is set to off, and a sheet that names Imp Catcher step 2
+is put into interface 275. After two refreshes the guide must still be at step 1. The switch is then set to
+on, one more refresh runs, and the guide must move to step 2 on the same sheet. The switch is turned back on
+at the end, in a `finally`, so no later check reads it as off.
+
+**Measured.**
+
+```
+quest-helper-test switch off=1 on=2
+```
+
+so the switch is what stopped the guide, and the journal rule itself still works with it on.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all nine
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the switch block), `docs/PROGRESS.md`.
+
+---
+
+## Step 585 - The guide keeps its step when the client restarts (2026-12-14)
+
+The step is saved in the plugin's config, so closing the client must not lose it. Nothing measured that end
+to end: the existing checks round-trip a different key (`markMode`) and read progress inside one panel.
+
+**The test.** With a sheet that names Imp Catcher step 2, the guide takes step 2, Done saves 3, and the panel
+reports 3. A second `QuestListPanel` on a new `ConfigManager` for the same file then selects the same quest
+and must open at step 3. The sheet is unmounted first, so the new panel cannot advance itself: the number it
+reads comes from the saved setting alone.
+
+**Measured.**
+
+```
+quest-helper-test restart saved=3 reopened=3
+```
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all ten
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the restart block), `docs/PROGRESS.md`.
+
+---
+
+## Step 586 - The automatic mark follows a step change and nothing else (2026-12-14)
+
+Step 568 made the current step mark itself, and gave the click a hold: a mark the player clears stays clear
+until the guide moves. The self test checked `stepPlace` but never the automatic mark or its switch.
+
+**The test.** With the Restless Ghost guide selected and both switches on, the mark appears. The test then
+clears it and refreshes twice: it must stay clear, because the step did not change. A Done click moves the
+guide, and the next refresh must mark again. Finally the `autoMarkStep` switch is set to off, the mark is
+cleared, and Done must not mark anything.
+
+**Measured.**
+
+```
+quest-helper-test automark on=true cleared=false moved=true off=false
+```
+
+so the mark appears, holds a clear, comes back on a new step, and stays off with the switch off.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all eleven
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the automatic-mark block), `docs/PROGRESS.md`.
+
+---
+
+## Step 587 - A finished quest puts the guide at its end (2026-12-14)
+
+Step 568 added the rule that a complete quest shows the guide's end, whatever the step says. It was in the
+code but never run, and it is the one rule that reads the game's own quest value instead of the journal.
+
+**The test.** Imp Catcher's varp 160 is set to 2, which is the value the server writes when the quest is
+complete. The guide is selected and the panel refreshes; it must land past the last step (5 of 4 steps, so
+the block shows the end and no step). The old varp value goes back in a `finally`.
+
+**Measured.**
+
+```
+quest-helper-test complete step=5 of=5
+```
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all twelve
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the complete-quest block), `docs/PROGRESS.md`.
+
+---
+
+## Step 588 - The guide never moves back on its own, and the end holds (2026-12-14)
+
+Two clamp rules were in the code with no check: the journal rule only moves the guide forward
+(`fromJournal > target`), and Done on the last step must not walk past the end. A player who reopens an old
+journal sheet, or clicks Done once too often, would lose their place if either were wrong.
+
+**The test.** With a sheet naming Imp Catcher step 4 the guide reaches 4. The sheet is then replaced by an
+older one that names step 2, and a refresh must keep 4. Done takes the guide to 5, the end, and a second
+Done must leave it at 5.
+
+**Measured.**
+
+```
+quest-helper-test clamp reached=4 old=4 done=5/5
+```
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all thirteen
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the clamp block), `docs/PROGRESS.md`.
+
+---
+
+## Step 589 - A guide reads only its own quest's journal (2026-12-14)
+
+`QuestSheet` caches the last sheet under its title, and the rule reads `cached(guideQuest)`. No test checked
+that boundary: if the panel read the last sheet instead of this quest's, any journal page would move any
+guide.
+
+**The test.** A sheet titled "Cook's Assistant" carries Rune Mysteries' own lines (its first two struck, its
+third live). With the Rune Mysteries guide selected, the guide must stay at step 1 - the words match, but the
+sheet belongs to another quest. The same lines under the title "Rune Mysteries" must then take the guide to
+step 3, which shows the words really do match when the title is right.
+
+**Measured.**
+
+```
+quest-helper-test foreign sheet=1 own=3
+```
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all fourteen
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the foreign-sheet block), `docs/PROGRESS.md`.
+
+---
+
+## Step 590 - The journal dump line is checked (2026-12-14)
+
+Step 572 added `-D9lite.journalDump=true`, and `docs/QUEST_HELPER_CHECK.md` asks the owner to send that line
+back when a step goes wrong. Nothing checked what the line says, so the report the owner sends could have
+been missing the part that matters.
+
+**The change.** The text is now built by a public `QuestListPanel.journalLine()`, which `journalDump()` prints
+when the flag is on and the line changed. The self test reads that text directly.
+
+**The test.** Imp Catcher's saved step is set to 2 and a sheet is put in interface 275 with step 1 struck and
+step 2 live. The line must carry the title, the live line, the struck line, the guide's name and the step.
+
+**Measured.**
+
+```
+journal-dump title=Imp Catcher todo=I need to collect some items by killing Imps.
+done=I can start this quest by speaking to Wizard Mizgog. guide=Imp Catcher step=2
+```
+
+**A failure this found.** The first run read `step=1`, because an earlier check had left the panel holding
+its own step and the hold is by design. The block now sets the saved step by hand, since this check is about
+the text. Only the test changed.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all fifteen
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `QuestListPanel.java` (`journalLine`), `LiteUI.java` (the dump check), `docs/PROGRESS.md`.
+
+---
+
+## Step 591 - The docs say what the journal rule now does (2026-12-14)
+
+Steps 578 to 590 changed how the rule is read and how it is tested, and neither document was updated.
+`docs/PLUGINS.md` stopped at step 571, and `docs/QUEST_HELPER_CHECK.md` opened by saying the rule was
+unproven without saying how much of it the self test now covers.
+
+**The change.** The Quest Helper row in `docs/PLUGINS.md` now names `tools/check_guide_lines.py`, the
+plugin's own sheet read, and the ten checks in `--quest-helper-test`, and it says plainly that the one
+unverified part is the game drawing the sheet. The check list now starts with what the tests already prove,
+so the owner does not repeat work, and keeps the four steps for the part only a real client can show.
+
+**Checks.** `check_plugins.py`: 46 plugins, all documented. `check_screenshots.py`: 287 references, all
+present. `gen_settings.py --check`, `gen_screenshot_index.py --check` and `check_guide_lines.py`: clean.
+The full `selfcheck` was not rerun for a text-only change.
+
+**Files.** `docs/PLUGINS.md`, `docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 592 - The block shows the step the panel saved (2026-12-14)
+
+Every check above reads the saved step number. Nothing read the words on the panel, so a mismatch between
+the saved step and the step drawn - a wrong index, a stale block - would have passed all of them.
+
+**The change.** `QuestListPanel.guideText()` returns the guide block's labels as plain words: the labels are
+HTML with forced breaks, so the tags go and a break becomes a space. The self test reads them.
+
+**The test.** Imp Catcher's saved step is set to 2, the guide is selected, and the block must show the
+quest's title, "Step 2 of 4", that step's own words and a "Next:" line naming step 3.
+
+**Measured.**
+
+```
+quest-helper-test block lines=4 step2=true
+```
+
+**A failure this found.** The first run failed on the HTML itself - the label text was
+`<html>Kill imps for the four<br>beads: black, red, white<br>and yellow.</html>`, so a plain-text search
+missed it. The accessor now strips the tags, which is also what a reader of the panel sees.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all sixteen
+lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `QuestListPanel.java` (`guideText`), `LiteUI.java` (the block check), `docs/PROGRESS.md`.
+
+---
+
+## Step 593 - The step's items are listed, and read as missing (2026-12-14)
+
+A step that hands over or needs items shows them under "Items:", marked "(have)" or "(missing)" from the
+backpack. Only the pure `itemLine` was checked, never what the block draws, and never the backpack read.
+
+**The test.** Ernest the Chicken's saved step is set to 3, the oil-can step, and the guide is selected. The
+block must show "Items:" and "- Oil can (missing)" - the backpack is read from the game's own inventory
+component, which a test has no game for, so every item reads as missing.
+
+**Measured.**
+
+```
+quest-helper-test items listed=true missing=true
+```
+
+The "(have)" half of the line is still only checked in `itemLine` (step 1256's check), because naming a
+carried item needs the game's object names from the cache.
+
+**A failure this found.** The first run read step 2, because I counted the oil-can step as 2 when it is 3
+("Talk to Dr Oddenstein" comes first). The check now names the right step; only the test changed.
+
+**Checks.** `:shell:compileJava` builds, the AppImage was rebuilt, `--quest-helper-test` exits 0 (all
+seventeen lines), `selfcheck` is 36 PASS, "all checks passed". Nothing left running.
+
+**Files.** `LiteUI.java` (the item block check), `docs/PROGRESS.md`.
+
+---
+
+## Step 594 - Every self-test line is written down (2026-12-14)
+
+`--quest-helper-test` now prints 17 lines, and the docs did not say what any of them means. A line that
+starts failing would tell the owner nothing.
+
+**The change.** `docs/QUEST_HELPER_CHECK.md` gains a table: each printed line, what it proves, and the step
+that added it. The four owner steps and the manual-step list stay unchanged below it.
+
+**Checks.** `check_plugins.py`: 46 plugins, all documented. `check_screenshots.py`: 287 references, all
+present. A text-only change, so the full selfcheck was not rerun.
+
+**Files.** `docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 595 - A run can press a screen's own buttons with no mouse (2026-12-14)
+
+Every live check since step 573 has died on the same thing: some screens take no clicks on the headless rigs,
+and the world list is one of them. A button press, however, is a packet, not a pointer. `ClientProt
+.sendButtonClick` already exists and step 481's bot uses it to press the welcome screen's play button, so the
+client can open its own screens.
+
+**The tool.** New `client/src/main/java/rt4/PressText.java`, called once per frame from `client.java` next to
+`BotLogin.loop()`. With `-D9lite.pressText="Quest List|Imp Catcher"` it looks through every loaded interface
+once a second, presses the first visible part whose text or first option contains the words (same packet a
+click sends, so a tab also switches client-side), waits a second, then takes the next word. Each word is
+pressed once and it prints `Press: "Quest List" -> 548/63 op ...` per press. It does nothing unless the
+property is set, so the owner's client is untouched.
+
+**Documented.** `docs/RUNNING.md` has a short section with the command, and the regenerated
+`docs/SETTINGS.md` lists the switch with the other debug switches.
+
+**Measured.** `:client:compileJava` and `:shell:compileJava` build; the AppImage was rebuilt; `selfcheck` is
+36 PASS, "all checks passed". Nothing left running.
+
+**Not measured.** That it opens the quest journal on the rig: no live run was made in this step, and the
+words have to be checked against the real screens. The next run is one rig launch with
+`-D9lite.pressText="Quest List|Imp Catcher" -D9lite.journalDump=true`; its log will show both presses and the
+journal line, which is the live verification steps 573 to 577 could not get. If a word matches nothing, the
+log shows no press for it, and the words can be changed without touching the code.
+
+**Files.** `PressText.java` (new), `client.java` (the call), `docs/RUNNING.md`, `docs/SETTINGS.md`,
+`docs/PROGRESS.md`.
+
+---
+
+## Step 596 - The AppImage threw away every -D flag, and the rig run found it (2026-12-14)
+
+A live attempt at the press tool turned into a bigger finding: on an AppImage run, **no** `-D` flag ever
+reached the JVM. The launcher (`tools/appimage/9lite`) passes everything to `net.runelite.client.LiteUI` as
+program arguments, and a `-D` argument is not a JVM option there, so `-D9lite.journalDump=true`,
+`-DJAVA_TOOL_OPTIONS`-less debug flags and `-D9lite.pressText=...` were all silently ignored.
+
+**How it was found.** The rig ran the client with `-D9lite.pressText="Quit" -D9lite.debugPress=true` and the
+new report line never printed, which meant the words list was empty - the property was not set. The same run
+with `JAVA_TOOL_OPTIONS="-D9lite.pressText=Quit"` printed `Press: looked at ... words "quit"`, which proved
+the property was the difference.
+
+**The fix.** `tools/appimage/9lite` collects the `-D` arguments, exports them as `JAVA_TOOL_OPTIONS`, and
+still passes the whole argument list to the client, so `--quest-helper-test`, `--smoke-test` and the other
+app switches behave as before. `sh -n` passes.
+
+**Second finding.** `PressText` runs and reads `InterfaceList.components`, but on the title screen it reports
+`looked at 0 parts`: the title menu is not in that array at that moment, so the press tool cannot reach it
+(and cannot press the login link). The in-game tabs are a different matter and are not yet measured.
+
+**Measured.** A rebuilt AppImage run with a plain `-D9lite.pressText=Quit -D9lite.debugPress=true` prints
+`Press: looked at 0 parts, 0 visible, words "quit"`, so the flags now arrive. `selfcheck`: 36 PASS, "all
+checks passed". The rig, the local server and every temp directory were stopped and removed.
+
+**Also changed.** `PressText` gains `-D9lite.debugPress`: one line every five seconds with how many parts it
+looked at and how many were visible, which is what settled this. `docs/RUNNING.md` says flags work as
+written and why.
+
+**Still unverified.** The live quest journal: no run has yet read one. The title screen needs one real click
+(a click opens the login form, and the screen is fine for that), then the tool can press the in-game tabs.
+
+**Files.** `tools/appimage/9lite`, `PressText.java`, `docs/RUNNING.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 597 - The press tool works on a real screen, and it crashed the client once (2026-12-14)
+
+Step 596 made the AppImage pass `-D` flags to the JVM, so the press tool could finally be tried on the rig
+against the local server.
+
+**The crash it found.** The first rig run crashed the client: `Error: rt4.PressText.find:110 ... NullPointer
+Exception`, then `error_game_crash`. `InterfaceList.components` is null before the first interface loads, and
+the scan read it. `find` now returns nothing in that case. This was a live-only fault: the self test never
+runs the tool.
+
+**Measured after the fix.** A rig run with
+`-D9lite.pressText='World_1|Quest_List|Imp_Catcher' -D9lite.debugPress=true -D9lite.journalDump=true`
+printed, in order:
+
+```
+Press: looked at 0 parts, 0 visible, words "world 1|quest list|imp catcher"
+Press: "world 1" -> 744/254 op
+Press: looked at 111359 parts, 11431 visible, words "world 1|quest list|imp catcher"
+```
+
+so the tool runs, reads the loaded interfaces (111 359 parts on the title screen) and sends a real button
+press for a part it matched. The client stayed up, drew the title screen over the world view, and its
+`Pos:` lines kept printing.
+
+**Two limits measured.** The match hit `744/254`, a label with no option, so pressing it did nothing: a part
+that acts has an option and only those should be pressed. And a word with a space cannot go through the
+JVM flag - `JAVA_TOOL_OPTIONS` splits on spaces, which gave `Unrecognized option: 1|Quest` and no client at
+all - so `PressText` now reads `_` as a space (`Log_In_(Existing_User)`) and `docs/RUNNING.md` says so.
+
+**Checks.** `:client:compileJava` builds, the AppImage was rebuilt, `selfcheck` is 36 PASS, "all checks
+passed". The rig, the local server and every temp directory were stopped and removed; port 43595 is free.
+
+**Still unverified.** The live quest journal. What is left is one login on the rig (the login form needs
+typed text, which works there), then `Quest_List` and `Imp_Catcher` can be pressed and the `journal-dump`
+line read.
+
+**Files.** `PressText.java` (the null guard, `_` as space), `docs/RUNNING.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 599 - Live run: the fold missed two-line labels, and a login shortcut crashed (2026-12-14)
+
+Two more rig runs against the local server, both about reaching a screen the mouse cannot.
+
+**What the run showed.** On the title screen the press tool looked at 325 500 parts, 33 132 of them visible,
+and never matched `log_in_(existing_user)`. The menu's label is two lines ("Log In" over "(Existing User)"),
+and the match was a raw substring on the text, so a phrase written with a space could never find a text with
+a line break in it. `holds` now folds both the text and the options first: lower case, every run of
+whitespace as one space. This is unverified live - the fold was written after that run, and the next run did
+not reach the title screen again.
+
+**The shortcut that crashed.** To skip the unreachable link I added `-D9lite.showLogin`, which calls
+`InterfaceList.resetToLoginScreen(true)` - what the bot's login does. Called on the first frame it crashed:
+`Error: rt4.InterfaceList.reset:906 ... resetToLoginScreen:1906 ... NullPointerException`, then
+`error_game_crash`, because the cache's interface provider does not exist yet. Guarded with the bot's own
+conditions (`gameState == 5`, `mainLoadState == 160`, no top-level interface) it printed
+`Press: asked for the login screen` and did not crash, but the screen did not change either, so the switch
+was **removed** rather than shipped as a tool that does nothing.
+
+**Checks.** `:client:compileJava` builds, the AppImage was rebuilt after the removal, `selfcheck` is 36 PASS,
+"all checks passed". The rig, the local server and every temp directory were stopped and removed; port 43595
+is free and no test client is running.
+
+**Where live verification stands.** The press tool works on a real screen (step 597) and reads the loaded
+interfaces. The remaining gap is the login form: the client must be logged in before the quest tab exists.
+The form needs typed text, which works on the rig, and the only step that failed was opening it without a
+mouse. That is the next thing to fix: press the form open by component id (744 and the label's own child
+number, found with `-D9lite.debugInterfaceLive=744`), not by its text.
+
+**Files.** `PressText.java` (the fold), `docs/PROGRESS.md`.
+
+---
+
+## Step 600 - The press tool's word rules are a test now (2026-12-14)
+
+Steps 597 and 599 each found a fault in the press tool on the rig - a word split by the shell, a space a
+JVM flag cannot carry, a two-line label a plain substring match missed - and none of them could fail a
+build, because the tool is only exercised by a live run.
+
+**The change.** The two pure parts of `PressText` are public: `wordsOf(String)` (split on `|`, trimmed, `_`
+as a space, folded) and `fold(String)` (lower case, every run of whitespace as one space). A new self test,
+`--press-text-test`, checks them: two words from `Log_In_(Existing_User)|Quest_List`, nothing from null or
+blank, a gap between `|` skipped, `Log In\n(Existing User)` folded to one line, and runs of spaces and tabs
+folded to one space. `tools/selfcheck.sh` runs it with the other shell checks.
+
+**Measured.**
+
+```
+press-text-test words=2 first=log in (existing user)
+```
+
+`selfcheck`: 37 PASS (one more than before), "all checks passed". The AppImage was rebuilt and nothing is
+left running.
+
+**Not measured.** The pressing itself still needs a live client (steps 597 and 599), and the live quest
+journal is still unverified.
+
+**Files.** `PressText.java` (`wordsOf`, `fold` public), `LiteUI.java` (`pressTextTest`), `tools/selfcheck.sh`,
+`docs/PROGRESS.md`.
+
+---
+
+## Step 601 - Why the title screen takes no press, measured (2026-12-14)
+
+Steps 573 to 599 tried to click the title screen's Log In entry with the mouse and with a word match, and
+both failed with no reason. This step found the reason.
+
+**Two new switches.** `-D9lite.pressId=744/250|744/347` presses parts by number, `interface/child`, each one
+once, as soon as it is loaded. `-D9lite.debugInterfaceText=true` adds the text and first option of every part
+to the existing `LiveInterface:` dump.
+
+**Measured on the title screen** (`-D9lite.debugInterfaceLive=744 -D9lite.debugInterfaceText=true`):
+39 221 dump lines, and the menu entry is two separate children -
+
+```
+LiveInterface: 744/250 type 4 ... handlers true text "Log In" op ""
+LiveInterface: 744/251 type 4 ... handlers false text "(Existing User)" op ""
+```
+
+so no single child holds the phrase `Log In (Existing User)`, and a word match on that phrase can never land.
+That is the real cause of the step 599 miss, not the line break.
+
+**The press itself does nothing.** With `-D9lite.pressId=744/250` the log says
+
+```
+Press: id 744/250 op
+```
+
+and the screen stays on the title menu (screenshot taken 5 s later). `BotLogin` explains it in its own
+comment: that entry runs a client script, so a button packet is not the thing it listens for. The bot gets
+past the title screen with `InterfaceList.resetToLoginScreen(true)`, which is safe only after
+`mainLoadState == 160` - the unguarded call crashed the client in step 599.
+
+**So the live quest-journal run needs one more piece**: a way to reach the login form without a mouse. The
+next attempt is to call `resetToLoginScreen(true)` under the bot's own conditions and then press the client's
+frames on, because the screen did not change in step 599 even though the call ran without an error.
+
+**Checks.** `:client:compileJava` builds, the AppImage was rebuilt, `selfcheck` is 37 PASS, "all checks
+passed". Server, rig and temp folders stopped and removed.
+
+**Files.** `PressText.java` (`pressId`), `InterfaceList.java` (dump text), `docs/RUNNING.md`,
+`docs/PROGRESS.md`.
+
+---
+
+## Step 602 - The live quest journal works (2026-12-14)
+
+The last open item since step 570 was live proof: the helper had never read a real quest journal. This step
+got it, and the whole chain ran on a real client.
+
+**What made the difference.** The rig needs a window manager. `podman exec -d 9lite-hd env DISPLAY=:98
+openbox` was running for this session, and with it the title screen takes clicks at the coordinates recorded
+in `docs/RUNNING.md` (step 288). Earlier runs after step 573 had no window manager, which is why every click
+went nowhere.
+
+**The run.** Local server on 43595, `-D9lite.journalDump=true '-D9lite.pressText=Quest_List|Imp_Catcher'`,
+fresh data dir. The login form took typed text: `xdotool type` put `lite1litelit` and `test` in the two
+fields, `Return` logged in, and the welcome screen's `Click Here To Play` started the game. The press tool
+then pressed the sidebar button `548/40 op Quest List` and the Quest List panel opened.
+
+**The journal itself.** The panel's own rows are drawn by the plugin, not by game parts, so the press tool
+cannot reach them; a mouse click on a row opens that quest's journal. Two clicks gave two dumps:
+
+```
+journal-dump title=Cook's Assistant todo=I can start this quest by speaking to the | Cook | in the | Kitchen | on the ground floor of | Lumbridge Castle. done= guide=null step=none
+journal-dump title=Pirate's Treasure todo=I can start this quest by speaking to | Redbeard Frank | who | is at | Port Sarim. | There aren't any requirements for this quest. done= guide=Pirate's Treasure step=1
+```
+
+So on a real client: interface 275 is read, the title is matched to the sheet, the journal's lines are split
+at the server's own `|` breaks, the guide is looked up, and its step is reported. `guide=null` on the first
+line is correct - that quest's journal was open but its guide had not been started.
+
+**Not measured yet.** The guide moving itself on the journal's words (the step 570 signal). Both quests read
+here were on their first step, so the journal named step 1 and nothing could move. The next run should open a
+journal whose text names a later step (a quest with progress, or one whose to-do list is empty and whose
+done list has lines) and compare `step=` before and after.
+
+**Checks.** No code changed in this step. `selfcheck` from the step 601 build is 37 PASS. Client, server,
+window manager and temp dirs stopped and removed; port 43595 is free.
+
+**Files.** `docs/RUNNING.md` (the openbox note), `docs/PROGRESS.md`.
+
+---
+
+## Step 603 - The guide advanced itself on a live client (2026-12-14)
+
+This is the measurement the whole quest helper was built for: with a quest journal open in a real client,
+the guide moved when the game's own quest value changed, and it moved nowhere else.
+
+**The run.** Local server, `-D9lite.journalDump=true '-D9lite.pressText=Quest_List'`, window manager running,
+logged in as `lite1litelit`, welcome screen clicked. The Quest List panel opened by itself, the list was
+scrolled with the wheel, and a click on `The Restless Ghost` opened its journal.
+
+**What it printed, in order.**
+
+```
+journal-dump ... title=The Restless Ghost ... guide=The Restless Ghost step=1
+::setvarp 107 0 4          (the quest is now in progress)
+journal-dump ... title=The Restless Ghost ... guide=The Restless Ghost step=2
+::setvarp 107 0 5          (the quest is now complete)
+journal-dump ... title=The Restless Ghost ... guide=The Restless Ghost step=8
+```
+
+The journal's own text stayed on its first line through both changes, so the step came from the quest value
+alone, not from the words on screen. That is the auto-advance working, and it is why the guide cannot run
+ahead of the game.
+
+**The bug it found.** The Restless Ghost has seven steps; the last line said `step=8`. A finished quest
+stores one step past the last one on purpose (it is how the panel knows to show "Quest complete."), and the
+report line added one again. `journalLine()` now prints `step=done` for a finished quest and adds `steps=N`,
+so the number can be read against the guide's real length.
+
+**Checks.** The self test that already covered a finished quest now also asserts the report line:
+`quest-helper-test complete step=5 of=5`, and `selfcheck` is 37 PASS, "all checks passed" on the rebuilt
+AppImage. Client, server, window manager and temp folders stopped and removed; port 43595 is free.
+
+**Still unverified.** The journal-words signal has not moved a guide on a live client. The words are read
+correctly (steps 602 and 603 both show the journal's lines), but no live quest was part-way through with a
+journal naming a later step. The headless checks (steps 581, 582) cover that rule.
+
+**Files.** `QuestListPanel.java` (`journalLine`), `LiteUI.java` (the assertion), `docs/QUEST_HELPER_CHECK.md`,
+`docs/PROGRESS.md`.
+
+---
+
+## Step 604 - A second guide advanced live, and a one-tick wobble (2026-12-14)
+
+Step 603 proved the auto-advance with The Restless Ghost. This step repeated it with Imp Catcher, whose guide
+has four steps and reads varp 160, and looked at what happens when the game's value goes backwards.
+
+**Measured.** Journal open, no guide started, then:
+
+```
+journal-dump ... title=Imp Catcher ... guide=Imp Catcher step=1 steps=4
+::setvarp 160 0 1      (quest in progress)
+journal-dump ... guide=Imp Catcher step=2 steps=4
+```
+
+So a second guide moved on the game's own value, and the new `steps=4` field was printed live.
+
+**The wobble.** With the quest value put back to 0, the next dump line read `step=1`, and the line after it
+read `step=2` again, half a second later. The saved step has only two writers - a Back or Done click and the
+auto-advance, which writes only when the new step is further on - so nothing should move back. The most
+likely cause is the panel printing the step while its config read was still empty, and the next refresh
+putting it right. The headless check from step 588 (a guide that is sent back to an earlier stage stays
+where it was) still passes, so this is not reproduced without a live client. It needs a targeted live run
+before it is called a bug.
+
+**Checks.** No code changed in this step; `selfcheck` from the step 603 build is 37 PASS. Client, server,
+window manager and temp folders stopped and removed; port 43595 is free.
+
+**Next.** Either chase the one-tick wobble with a live run that logs the saved config at the same moment, or
+prove the journal-words rule live. The words rule needs a quest whose journal text is further on than its
+quest value, which only a real mid-quest save has.
+
+**Files.** `docs/PROGRESS.md`.
+
+---
+
+## Step 605 - The report line shows the saved step and the quest value (2026-12-14)
+
+Step 604 saw a step go back for one refresh and could not say why, because the report line did not show
+what was saved. This step added that, and the wobble did not happen again.
+
+**The change.** `journalLine()` now ends with `saved=<n> varp=<n>`: the number stored in the guide progress
+setting, and the game's own quest value the guide watches. With both on the line, a run can tell a click from
+a stage change, and a step that moves back cannot hide.
+
+**Live run, Imp Catcher, journal open.**
+
+```
+journal-dump ... guide=Imp Catcher step=1 steps=4 saved=0 varp=0
+::setvarp 160 0 1
+journal-dump ... guide=Imp Catcher step=2 steps=4 saved=1 varp=1
+::setvarp 160 0 0
+journal-dump ... guide=Imp Catcher step=2 steps=4 saved=1 varp=0
+```
+
+The quest value went back to 0 and the guide held at step 2: it does not move backwards. Two clicks on the
+journal row at the same place then gave the same line twice, so the one-refresh dip of step 604 did not
+reproduce, and nothing wrote a smaller number.
+
+**What is still open.** The dip is unexplained but unrepeated. If an owner sees `step` fall while `saved`
+stays the same, that is the display side; if `saved` falls, something wrote it and the two writers are a Back
+click and the forward-only auto-advance.
+
+**Checks.** AppImage rebuilt, `selfcheck` 37 PASS, "all checks passed". Client, server, window manager and
+temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestListPanel.java` (`journalLine`), `docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 606 - The journal text does not follow a command, so the words rule stays headless (2026-12-14)
+
+Step 605 left one thing open: the journal-words signal had never moved a guide on a live client. This step
+tried to force it, and found out why it cannot be forced.
+
+**Live run, The Restless Ghost.** Journal open, then the quest value was set three times and the journal was
+re-clicked after each change:
+
+```
+varp=0  guide=... step=1 steps=7 saved=0   todo=I can start this quest by speaking to | Father Aereck | ...
+varp=4  guide=... step=2 steps=7 saved=1   todo=I can start this quest by speaking to | Father Aereck | ...
+varp=5  guide=... step=done steps=7 saved=7 todo=I can start this quest by speaking to | Father Aereck | ...
+```
+
+Two results.
+
+**The step 603 fix works live.** A finished quest now reports `step=done saved=7`, not a step number past the
+end. That wording was only checked headlessly until now.
+
+**The journal text never changed.** All three lines carry the same to-do text, the one for a quest that has
+not started, even though the quest value said started and then complete, and the journal was closed and
+reopened between changes. `::setvarp` changes the stored value but does not make the server rebuild the quest
+journal screen, so the words on interface 275 stay as they were when the screen was last built. The words
+rule therefore cannot be exercised with admin commands at all: it needs a real quest action (a dialogue or a
+pickup) that makes the server write the journal again.
+
+**Decision.** The words rule stays covered by the headless checks of steps 581 and 582, which feed it journal
+lines directly. A live proof would need a character part-way through a quest, which is a bot run, not a test
+run. This is recorded in `docs/QUEST_HELPER_CHECK.md` so the owner knows which signal they are testing.
+
+**Checks.** No code changed; `selfcheck` from the step 605 build is 37 PASS. Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/PROGRESS.md`, `docs/QUEST_HELPER_CHECK.md`.
+
+---
+
+## Step 607 - The owner's check list matches what the tests now prove (2026-12-14)
+
+`docs/QUEST_HELPER_CHECK.md` is the page the owner uses to settle the helper in their own client. It had
+gone stale in three ways, and one of them was broken layout.
+
+**What was wrong.**
+
+* Its opening paragraph still said "no run has yet read a live quest journal" and gave steps 572 to 577 as the
+  reason. Steps 602 to 606 have read one, so the page understated the work and sent the owner after a problem
+  that no longer exists.
+* The paragraph added in step 606 sat inside the table of test lines, which split the table in two and left the
+  `block lines=4` and `items listed` rows outside it.
+* The report line was described as three fields. It has five since steps 603 and 605.
+
+**What it says now.** The page opens with which signal is proven where: both signals headless, the quest value
+live, the journal words not yet live, and one line saying why a command cannot force the words. The table is
+whole and has all 17 self-test lines, including `press-text-test` from step 600 and `step=done` from step 603.
+The report line is explained field by field, so a wrong phrase, a wrong rule and a stale screen can be told
+apart from one line of output.
+
+**Checks.** No code changed, so no build or self test was needed; the edit was read back and the table counted
+(17 rows, matching the "17 lines" sentence). `docs/SETTINGS.md` already lists `pressId`, `pressText`,
+`debugInterfaceLive` and `debugInterfaceText` because it is generated from the code, so it needed no edit.
+Nothing is left running.
+
+**Files.** `docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 608 - The journal words moved the guide on a live client, and a phrase split by the server (2026-12-14)
+
+Step 606 concluded the journal-words rule could not be forced, because `::setvarp` does not rebuild the quest
+journal. That was right about the value, and wrong about the tools: 2009scape also has
+`::setqueststage <quest-index> <stage>`, which rewrites the journal from the server's own stage table.
+
+**The run.** The Restless Ghost is quest index 25 (`super(Quests.THE_RESTLESS_GHOST, 25, 24, 1, 107, 0, 4,
+5)`). With its journal open and nothing started, `::setqueststage 25 30` was sent, then the journal was
+reopened. The client read:
+
+```
+journal-dump title=The Restless Ghost todo=I should go and search the | Wizard's Tower South West of | Lumbridge | for the | Ghost's Skull. done=Father Aereck asked me to help him deal with the Ghost in | ... guide=The Restless Ghost step=1 steps=7 saved=0 varp=0
+```
+
+The journal now names the Wizard's Tower, and the guide did **not** move. That was a real fault.
+
+**The fault.** The server splits a sentence at its own breaks, and the phrase in the guide file is
+`I should go and search the Wizard's Tower`, which in the live sheet runs across two of them: `...search the |
+Wizard's Tower South West of`. `holds()` compared the phrase against one line at a time, so a phrase that
+spanned a break could never match. The headless checks fed whole sentences, which is why they passed.
+
+**The fix.** `holds()` folds both sides (lower case, whitespace as one space) and tests the sheet's lines
+joined in order as well as one at a time. A new check feeds the exact lines the live client read and expects
+step 5: `across-break step=5 of=7`.
+
+**Measured after the fix, same live sequence:**
+
+```
+journal-dump ... todo=I should go and search the | Wizard's Tower South West of | ... guide=The Restless Ghost step=5 steps=7 saved=4 varp=4
+```
+
+The quest value alone says step 2 (stage 4), so the guide moved three steps on the journal's own words. That
+closes the last unproven signal.
+
+**Checks.** AppImage rebuilt, `selfcheck` 37 PASS, "all checks passed", `quest-helper-test` prints
+`phrases=106 land on their own step` and `across-break step=5 of=7`. Client, server, window manager and temp
+folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestGuides.java` (`holds`, `folded`), `LiteUI.java` (the new check),
+`docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 609 - A finished quest's sheet ends the guide, whatever the value says (2026-12-14)
+
+Step 608 fixed the phrase that spans a server break. This step checked the fixed rule against two further
+stages of the same quest, and found the last case it could not read.
+
+**Stage 40 and stage 100, live.** Same quest (index 25), journal reopened after each change:
+
+```
+stage 40   todo=I should take the | Skull | back to the | Ghost | so it can rest.    guide=... step=7 steps=7 saved=6
+stage 100  todo=QUEST COMPLETE!  done=... I placed the Skull in the Ghost's coffin ...  guide=... step=7 steps=7 saved=6
+```
+
+Stage 40 is right: the sheet names the last step, the guide is on 7 of 7, and it did not overshoot, which is
+what the joined-lines match of step 608 could have caused.
+
+Stage 100 is wrong: the sheet's whole to-do list reads `QUEST COMPLETE!`, and that is the server saying the
+quest is over, but the quest value still said in progress, so the guide stayed where it was. On a longer guide
+the player would sit on an old step after finishing the quest.
+
+**The fix.** `stepForJournal` now reads the sheet's own word first: a to-do list that says `QUEST COMPLETE`
+returns the guide's end (`steps.size()`, the same value a finished quest stores), whatever the quest value
+says. The check `complete-sheet step=7 of=7` feeds exactly that list.
+
+**Measured live, after the fix, fresh data dir, quest already at stage 100:**
+
+```
+journal-dump ... todo=QUEST COMPLETE! ... guide=The Restless Ghost step=done steps=7 saved=7 varp=5
+```
+
+**Checks.** AppImage rebuilt, `selfcheck` 37 PASS, "all checks passed"; `quest-helper-test` prints
+`phrases=106 land on their own step`, `across-break step=5 of=7` and `complete-sheet step=7 of=7`. Client,
+server, window manager and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestGuides.java` (`stepForJournal`), `LiteUI.java` (the new check),
+`docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 610 - The report line says what is marked, and a stored end reads as done (2026-12-14)
+
+The owner's first requirement is that the guide moves by itself; the second is that the current step stays
+marked. Moves were measured, the mark was not, because the report line did not mention it.
+
+**The change.** `journalLine()` now ends with `mark=<label>`, the place the panel has marked on the map
+(`none` when nothing is, `start of <quest>` when the guide is at its end and falls back to the quest's start).
+
+**A fault it caught.** With a fresh settings file and the quest at stage 30, the panel reported
+
+```
+guide=The Restless Ghost step=8 steps=7 saved=7 varp=4 mark=start of The Restless Ghost
+```
+
+`step=8` is the wording step 603 meant to remove. It only said `done` when the quest *value* said complete, and
+here the value said in progress (stage 4) while the stored step was already the guide's length, because the
+character had finished the quest earlier in the same session. The stored number at or past the length now
+reads as done whatever the value says.
+
+**Measured after the fix, same state, same data dir:**
+
+```
+guide=The Restless Ghost step=done steps=7 saved=7 varp=4 mark=start of The Restless Ghost
+```
+
+Two more things this run shows and that are correct by design: the guide stayed at its end when the journal
+went back to naming step 5 (it never moves back), and the mark falls back to the quest's start when the guide
+is at its end.
+
+**Not measured.** `mark=step 5 of ...` was never seen live: every words-jump in these runs landed on the
+guide's end, which falls back to the start. That needs a quest part-way through with a later step that has its
+own tile.
+
+**Checks.** AppImage rebuilt, `selfcheck` 37 PASS, "all checks passed". Client, server, window manager and temp
+folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestListPanel.java` (`journalLine`), `docs/QUEST_HELPER_CHECK.md`, `docs/PROGRESS.md`.
+
+---
+
+## Step 611 - The mark follows the step the journal named (2026-12-14)
+
+Step 610 could not show `mark=step N of ...`, because every words-jump in those runs landed on the guide's
+end, where the mark falls back to the quest's start. This step reached the missing state by doing nothing new:
+the character was still at stage 30 of The Restless Ghost, and a fresh settings file made the words rule jump
+from zero.
+
+**Measured.** Fresh data dir, journal opened once:
+
+```
+todo=I should go and search the | Wizard's Tower South West of | Lumbridge | for the | Ghost's Skull.
+guide=The Restless Ghost step=5 steps=7 saved=4 varp=4 mark=step 5 of The Restless Ghost
+```
+
+`saved` started at 0 and is now 4, `varp` is 4, which on its own names step 2. So the journal's words moved
+the guide three steps, and the mark moved with it: `mark=step 5 of The Restless Ghost`. Both owner
+requirements - the guide advances by itself, and the current step is marked - are now measured on one live
+client in one line.
+
+**Screenshot.** `docs/screenshots` was not written to this step; the map shot shows the quest markers, but at
+that distance the step marker cannot be told apart from the quest-start markers of the same quest, so the log
+line is the evidence and the picture is not.
+
+**Checks.** No code changed; `selfcheck` from the step 610 build is 37 PASS. Client, server, window manager and
+temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/PROGRESS.md`.
+
+---
+
+## Step 612 - The marked step, seen on the ground (2026-12-14)
+
+Step 611 proved the mark by log line. A line does not show that the player can see where to go, so this step
+looked at it.
+
+**What was done.** Same state as step 611 (The Restless Ghost, stage 30, fresh settings, journal opened once:
+`guide=The Restless Ghost step=5 steps=7 saved=4 varp=4 mark=step 5 of The Restless Ghost`). The character
+was put beside the step's tile with the admin teleport `::tele 3101 3160 0`, three tiles from the mark, and
+the screen was captured.
+
+**What the picture shows.** The marked tile is drawn as a square on the floor with a red outline and a red
+tint, laid over the floor tiles of the Wizards' Tower ground floor, with the player standing on the next
+tile. It is a single tile, it lines up with the floor grid, and nothing else on the floor looks like it. The
+minimap's own quest markers are separate icons and do not hide it.
+
+Pictures: `docs/screenshots/quest-helper-step-mark.png` (the tile, close up) and
+`docs/screenshots/quest-helper-step-mark-scene.png` (the whole window, with the panel list on the right).
+
+**What this settles.** The guide's step is marked where the player has to go, not only in the panel: the two
+owner requirements - the guide moves by itself and the current step stays marked - are both now seen, not just
+logged.
+
+**Checks.** No code changed; `selfcheck` from the step 610 build is 37 PASS. Client, server, window manager and
+temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/screenshots/quest-helper-step-mark.png`,
+`docs/screenshots/quest-helper-step-mark-scene.png`, `docs/PROGRESS.md`.
+
+---
+
+## Step 613 - The panel says which signal moved the guide (2026-12-14)
+
+The guide moves on two signals now, and the panel already told the player when the quest stage did it
+("Your quest stage set this step."). When the journal's words did it, it said nothing, so a player could not
+tell a guess from the game's own value.
+
+**The change.** The block also checks whether the sheet's own words name the step the guide is on. If they do
+and the quest value does not, it adds "Your quest journal set this step." in the same muted style. The two
+lines cannot both appear.
+
+**Check.** `journal-note words=true`: the headless test writes a sheet whose to-do lines name step 4 of Imp
+Catcher, with no quest value behind it, and reads the block back. It must contain the journal line and must not
+contain the stage line.
+
+**Not measured.** The line was not seen in a live window: the panel's block sits above the quest list, and
+scrolling in the rig did not bring it into view within the run. The block text is the same one the check reads
+(`guideText()`), so the wording is confirmed, but the place it appears on screen is not.
+
+**Checks.** AppImage rebuilt, `selfcheck` 37 PASS, "all checks passed"; `quest-helper-test` prints
+`journal-note words=true` and the check list now has 20 rows. Client, server, window manager and temp folders
+stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestListPanel.java` (the block), `LiteUI.java` (the check), `docs/QUEST_HELPER_CHECK.md`,
+`docs/PROGRESS.md`.
+
+---
+
+## Step 614 - The brown list in the rig is the game's, not the panel (2026-12-14)
+
+Step 613 could not show the new note in a window. This step tried to find the panel and found a mistake of my
+own instead.
+
+**What I thought.** The rig showed a brown list of quests named "Quest Points: 0" with the quests in red,
+"Free Quests" and "Members' Quests" headings, and clicking a quest opened its journal. I read it as the Quest
+Helper's own panel, and when its guide block did not appear above it I changed the panel's layout, on the
+theory that the unbounded header height squeezed the block to nothing.
+
+**Why that was wrong.** The press tool's line says what it opened: `Press: "quest list" -> 548/40 op Quest
+List`. Interface 548 is the game's own quest list, drawn by the server, and the plugin only reads the journal
+that the game opens from it (which is why `guide=` follows along without the panel being involved). The
+panel is a Swing component in the client's own sidebar, and it was never on screen in any of these runs.
+
+**What I did about it.** The layout change was reverted and the AppImage rebuilt from the reverted source, so
+nothing unverified is in the build.
+
+**What the sidebar does now, measured.** Eight clicks down the button column at x 1035, y 250 to 425, each
+followed by a screenshot, all show the same game canvas: no panel opened. So the sidebar buttons are not where
+that column is, or they do not take synthetic clicks, and the panel's look is still unverified.
+
+**What is still unverified.** The guide block's appearance, the new journal note, the search box, and the
+sheet block. Their text is covered by the headless checks (steps 592, 593 and 613), but no picture exists.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Next.** Find the sidebar's real geometry (its window is separate from the game canvas, so `xdotool
+search --name` and `getwindowgeometry` give it), then open the panel and photograph it.
+
+**Files.** `docs/PROGRESS.md`.
+
+---
+
+## Step 615 - The panel seen at last: guide block, search box and note line all draw (2026-12-14)
+
+Step 614 could not find the panel. This step found it, and the block that step 613 added now has a picture.
+
+**Where the panel is.** The sidebar is not at the left of the game. It sits at the right edge of the client
+window, and the gauges and the game's own tabs are the column at x 1035 that I was clicking. Measured with
+`xdotool search --onlyvisible --name "9Lite"` and `getwindowgeometry`: the window is 1046x506 at 234,156 once
+the game is in the world, and its buttons are a column at x 1260. The window is only 804x506 at the login
+screen, so the same offsets do not work before login.
+
+**How to reach it.** Click the button at (1260, 353). The sidebar then shows the Quest Helper, and a click on a
+quest's name in its list selects that guide. The buttons above it are Plugins (198), Loot tracker (292),
+Drops (317) and Exp trackers (402); the ones in between are the notes and shops panels.
+
+**What the picture shows.** `docs/screenshots/quest-helper-panel-guide.png`, taken in the world at Burthorpe,
+reads top to bottom: a search field, "0 of 21 done, 0 quest points", "128 more quests have no progress in this
+server build", "Open a quest's journal sheet and its steps appear here.", "Marked: A Soul's Bane - 1858 tiles
+south", then the guide block "Guide: A Soul's Bane", "Needs: none.", "Step 1 of 8", "Talk to Launa at the rift
+entrance north-west of the dig site.", "Next: Enter the rift, follow Tolna's voice, and defeat the anger
+beasts.", and the three links "Done  Mark step  Hide guide". Below that the list starts with "A Soul's Bane,
+Not started, 1 quest point, Marked: Launa, by the rift in Taverley dungeon".
+
+So the search box, the journal line, the guide block with its step and its next step, and the three links all
+draw in a real window. Step 614's layout change was not needed and stays reverted.
+
+**What this does not show.** The journal note line ("Your quest journal set this step.") is absent here, and
+absent is correct: this guide was picked by a click in the panel, not by the journal. It still needs a picture
+from a journal-driven step, and the other two screenshots `quest-helper-panel-sidebar.png` show the window as
+a whole for the coordinates above.
+
+**Checks.** `selfcheck` on the current AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/quest-helper-panel-guide.png`,
+`docs/screenshots/quest-helper-panel-sidebar.png`.
+
+---
+
+## Step 616 - The journal note is on screen, on a step the journal words set (2026-12-14)
+
+Step 615 proved the panel draws. This step proves the new note line draws, and only when the journal's words
+set the step.
+
+**How I got a journal-driven step.** The Restless Ghost, quest 25. I logged in, pressed the game's Quest List,
+clicked The Restless Ghost in the game's list to open its journal sheet, then typed
+`::setqueststage 25 30` into the chat box. The chat box takes the command at real (450, 585) when the window
+is 1046 wide; clicking the chat line first is needed, or the text goes nowhere. The dump then read
+`title=The Restless Ghost ... guide=The Restless Ghost step=5 steps=7 saved=4 varp=4 mark=step 5 of The
+Restless Ghost`: the quest value still said step 4, and the journal's line about the Wizard's Tower moved the
+guide to step 5.
+
+**What the panel shows.** `docs/screenshots/quest-helper-journal-note.png`, and the whole window in
+`quest-helper-journal-note-scene.png`. Top to bottom: "0 of 21 done, 0 quest points", "128 more quests have
+no progress in this server build", "Click a row, or this block, to mark that quest on the ground and the
+minimap.", "Marked: The Restless Ghost - 43 tiles south-west", "Guide: The Restless Ghost", "Step 5 of 7",
+**"Your quest journal set this step."**, the step text "Climb down the ladder in the Wizards' Tower south of
+Draynor, then search the altar in the basement. A skeleton attacks; take the skull.", the "Next: Search the
+altar in the Wizards' Tower basement. The skeleton in the corner comes to life when the skull is taken." line,
+and the links "Done  Mark step  Hide guide".
+
+So the note appears exactly when the journal words, not the quest value, picked the step: the value said 4 and
+the panel says step 5 with the note.
+
+**A correction to step 615's coordinates.** The sidebar's icon column moves when the sidebar collapses: with
+the panel closed it is at x 1027, and the Quest Helper is the sixth icon down, at (1027, 345). With the panel
+open the column sits at x 1260 and the same icon is at (1260, 353), which matches step 615. Clicking x 1260
+while the sidebar is closed hits the game, not the sidebar, which is why the first try in this step did
+nothing.
+
+**What is still unverified.** Nothing in this note's behaviour is now unseen. The guide block's look on a real
+desktop (fonts and scaling on the user's own screen) still needs the user's eye.
+
+**Checks.** `selfcheck` on the current AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/quest-helper-journal-note.png`,
+`docs/screenshots/quest-helper-journal-note-scene.png`.
+
+---
+
+## Step 617 - One rule for the note, and the stage case proves it is not stuck (2026-12-14)
+
+Step 616 showed the journal line on screen. This step makes sure the other line still exists, and that the
+screen and the dump cannot disagree.
+
+**The change.** The block used to pick its line from two booleans built in its own draw code. That choice is
+now one function, `QuestListPanel.noteKind`, which answers `stage`, `journal` or `none` and keeps the old
+precedence: when both signals agree the value is credited. The block reads it, and the `-D9lite.journalDump`
+line prints it as `note=`. The step is also part of the block's redraw key, so a change from one line to the
+other redraws even when the step does not move.
+
+**The new check.** `stage-note`: the sheet is blank, so no words can name a step, and The Restless Ghost's
+quest value is set to the value that names step 1. The block must say "Your quest stage set this step" and
+must not say "Your quest journal set this step", and the guide must be on step 1. This also pins the case that
+matters in play: a quest whose journal the player has not read is credited to the value.
+
+Two earlier attempts at this check failed, and both reasons are worth keeping: the guide never moves back, so
+a check that starts from step 4 cannot measure a value that names step 2; and the panel keeps the last journal
+text it read, so blanking the interface does not blank the words the block sees. The passing check starts a
+quest's guide from nothing.
+
+**Measured.** `quest-helper-test stage-note step=1 value=0 stage=true words=false`, and the older
+`journal-note words=true` still holds. Full `selfcheck` on the rebuilt AppImage: 37 PASS, "all checks passed".
+
+**Unverified.** The new `note=` field in the dump line. The code path is the one the checks now cover, but I
+have not printed the line in a live client since adding it. To see it: launch with
+`-D9lite.journalDump=true`, open a journal, and read `note=journal` or `note=stage` at the end of the line.
+
+**Files.** `QuestListPanel.java` (`noteKind`, `note=`), `LiteUI.java` (`stage-note`),
+`docs/QUEST_HELPER_CHECK.md` (the new line and the dump field).
+
+---
+
+## Step 618 - Both note lines and `note=` seen in a live client (2026-12-14)
+
+Step 617 left one thing unseen: the new `note=` field of the dump line, and the stage line on screen. This
+step closes both, in one session against the local server.
+
+**The journal line.** I logged in, pressed the game's Quest List, clicked The Restless Ghost, and opened the
+panel. The dump printed `guide=The Restless Ghost step=5 steps=7 saved=4 varp=4 mark=step 5 of The Restless
+Ghost note=journal`, and the panel showed "Step 5 of 7" with "Your quest journal set this step." So the field
+and the line agree, and both credit the words.
+
+**The stage line.** I typed `::setvarp 107 0 5`, which finished the quest: `step=done saved=7 varp=5
+note=none`. The note is gone at the end, as it should be, so `none` is real too. Then I searched the panel for
+"imp" and clicked Imp Catcher, a quest whose journal this session never read. The dump printed `guide=Imp
+Catcher step=1 steps=4 saved=0 varp=0 mark=step 1 of Imp Catcher note=stage`, and the panel showed "Step 1 of
+4" with **"Your quest stage set this step."**
+
+Pictures: `docs/screenshots/quest-helper-stage-note.png` (the panel: search field with "imp", "1 of 21 done, 1
+quest point", "Marked: Imp Catcher - 37 tiles south-west, 2 floors above", "1 of 21 match "imp"", "Guide: Imp
+Catcher", "Step 1 of 4", "Your quest stage set this step.", "Talk to Wizard Mizgog on the top floor of the
+Wizards' Tower.", "Next: Kill imps for the four beads: black, red, white and yellow.", "Done  Mark step  Hide
+guide") and the whole window in `quest-helper-stage-note-scene.png`.
+
+**A correction to step 616.** The chat line is at real (450, 628), not (450, 585). At 585 the click lands in
+the chat messages and the typed command goes nowhere, which is what happened three times in this step before
+I found it. The command that ends a quest with the right value is `::setvarp 107 0 5` for The Restless Ghost.
+
+**Measured.** All three note values in a live client: `note=journal`, `note=stage`, `note=none`. Nothing about
+the note is unverified now.
+
+**Checks.** `selfcheck` on the current AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/quest-helper-stage-note.png`,
+`docs/screenshots/quest-helper-stage-note-scene.png`.
+
+---
+
+## Step 619 - A whole quest walked with the Done link, in a live client (2026-12-14)
+
+The Done path had only been tested headlessly. This step used it four times in a row, by mouse, on Imp
+Catcher, and watched the step, the mark and the note follow.
+
+**The walk.** I opened the panel, searched "imp", clicked the Imp Catcher row, then clicked Done once per step.
+The dump line after each click:
+
+```
+guide=Imp Catcher step=1 steps=4 saved=0 varp=0 mark=step 1 of Imp Catcher note=stage
+guide=Imp Catcher step=2 steps=4 saved=1 varp=0 mark=start of Imp Catcher note=none
+guide=Imp Catcher step=3 steps=4 saved=2 varp=0 mark=start of Imp Catcher note=none
+guide=Imp Catcher step=4 steps=4 saved=3 varp=0 mark=start of Imp Catcher note=none
+guide=Imp Catcher step=done steps=4 saved=4 varp=0 mark=start of Imp Catcher note=none
+```
+
+So each click moved the saved step by one, the count stopped at the end, and the note went to `none` as soon as
+neither signal named the step - which is right, because the quest value stayed at 0 (step 1) all the way
+through and no journal was read for Imp Catcher.
+
+**What the panel showed at each step.** Step 3 is the one with the bead list, and the picture
+`docs/screenshots/quest-helper-items-missing.png` reads: "Items:", "- Black bead (missing)", "- Red bead
+(missing)", "- White bead (missing)", "- Yellow bead (missing)", "Next: Give the four beads to Wizard Mizgog.",
+"Back  Done  Mark step  Hide guide". At the end, `docs/screenshots/quest-helper-done-link.png` reads "Guide:
+Imp Catcher", "All steps done. Go back to the quest giver to finish and get the reward.", "Back  Hide guide".
+
+**The mark follows the step.** Step 1 has its own tile, so the mark read "step 1 of Imp Catcher". Steps 2, 3
+and 4 name no tile in the guide data, so the mark fell back to the quest's start, "start of Imp Catcher", as
+step 568 designed. It moved once per step and did not stay on step 1.
+
+**Coordinates, for the next run.** The links row moves with the block, so a fixed spot does not work twice: it
+was at y 512 on step 1, 484 on step 2, 530 on step 3 and 418 on step 4, with the panel's left edge at x 1007
+and "Done" between x 1058 and 1088. Clicking the "Next:" line does nothing, which is correct.
+
+**Still manual.** The guide cannot name a step for quests with no journal wording; Done is the way through
+those, and it now has a live picture.
+
+**Checks.** No code changed in this step, so the AppImage is unchanged; `selfcheck` still passes 37 checks
+(run at the end of step 618 on the same build).
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/quest-helper-items-missing.png`,
+`docs/screenshots/quest-helper-done-link.png`.
+
+---
+
+## Step 620 - A mark that falls back to the quest start now says so (2026-12-14)
+
+Step 619 showed that steps 2 to 4 of Imp Catcher have no tile of their own, so the mark fell back to the
+quest's start. The mark was labelled "start of Imp Catcher" in the dump, but the panel's own line said only
+"Marked: Imp Catcher - 34 tiles south-west, 2 floors above", which reads as if that were where the step
+happens. This step makes the fallback say what it is.
+
+**The change.** `stepPlace` now ends the fallback label with ", this step has no tile" when the step exists
+and has no place of its own; the end-of-guide case keeps the plain "start of <quest>". The header line
+`markedText` adds " (this step has no tile)" after the distance when the selected mark carries that label. The
+tail is one constant, `NO_TILE`, so the two cannot drift apart.
+
+**Measured, headless.** `quest-helper-test marks step1=3244,3205 end=3244,3205 no-tile="start of Imp Catcher,
+this step has no tile"`, and the older `journal-note words=true` and `stage-note step=1 value=0 stage=true
+words=false` still hold.
+
+**Measured, live.** Imp Catcher on step 2, in the world: the dump printed `mark=start of Imp Catcher, this step
+has no tile`, and the panel's header read "Marked: Imp Catcher - 34 tiles south-west, 2 floors above (this step
+has no tile)". Picture: `docs/screenshots/quest-helper-no-tile-mark.png`.
+
+**What this does not change.** The mark still goes to the quest's start, because the owner asked for the
+current step to stay marked. Only the words changed. If the owner would rather the mark hold the last step's
+tile, or show nothing, that is a small change in `stepPlace` and needs their choice.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestListPanel.java` (`NO_TILE`, `stepPlace`, `markedText`), `LiteUI.java` (the `marks` line),
+`docs/screenshots/quest-helper-no-tile-mark.png`.
+
+---
+
+## Step 621 - A basement mark says where it is, not how far the numbers are (2026-12-14)
+
+Step 620 fixed the words for a step with no tile. This step looked at the other odd case: a step whose tile is
+on the underground map, which the game stores far to the north in tile numbers.
+
+**What was wrong.** I put The Restless Ghost on step 6 (the Wizards' Tower basement altar at 3120,9566) by
+seeding the saved progress in `9lite-config.json` as `"progress": "The Restless Ghost=5"`, then read the panel.
+The header said "Marked: The Restless Ghost - 6369 tiles north". That is true of the numbers and useless to a
+player: the basement is a separate map, not 6369 tiles away.
+
+**The change.** `QuestPlaces.whereText` now compares the two tile rows against `UNDERGROUND_Y` (9000). When one
+side is underground and the other is not, it says "in a cave or basement" or "on the surface" instead of a
+count. The floor wording still follows when the planes differ.
+
+**Measured, headless.** `quest-helper-test marks ... under="in a cave or basement" surface="on the surface"`,
+with the older `no-tile="start of Imp Catcher, this step has no tile"` still holding.
+
+**Measured, live.** The same step 6 in the world: the panel's header read "Marked: The Restless Ghost - in a
+cave or basement", and the block read "Guide: The Restless Ghost", "Step 6 of 7", "Search the altar in the
+Wizards' Tower basement." Picture: `docs/screenshots/quest-helper-basement-mark.png`.
+
+**A build failure worth noting.** The first attempt at the check built a `Place` directly, and its constructor
+is package-private, so `:shell:compileJava` failed. The check now asks `QuestListPanel.stepPlace` for the place,
+which is the same path the panel uses.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestPlaces.java` (`UNDERGROUND_Y`, `whereText`), `LiteUI.java` (the `marks` line),
+`docs/screenshots/quest-helper-basement-mark.png`.
+
+---
+
+## Step 622 - A long walk reads "far to the west", not a thousand tiles (2026-12-14)
+
+Step 621 fixed the words for a mark on the underground map. This step fixed the words for a mark that is just
+a long way across the surface.
+
+**What was wrong.** Standing near Lumbridge with Roving Elves selected, whose start is at 2290,3143 in Tirannwn,
+the header read a count of about 950 tiles west. A player walking there gains nothing from the number.
+
+**The change.** `QuestPlaces.whereText` compares the distance with a new constant, `FAR_TILES` (200). Past that,
+it says "far to the west" (or whichever compass word fits) instead of the count. Near places keep their exact
+count, and the underground wording from step 621 still comes first.
+
+**Measured, headless.** `quest-helper-test marks ... far="far to the north"`, with
+`under="in a cave or basement"`, `surface="on the surface"` and
+`no-tile="start of Imp Catcher, this step has no tile"` still holding.
+
+**Measured, live.** In the world near Lumbridge, I searched the panel for "roving" and clicked Roving Elves. The
+dump printed `guide=Roving Elves step=1 steps=6 saved=0 varp=0 mark=step 1 of Roving Elves note=stage`, and the
+header read "Marked: Roving Elves - far to the west". Picture:
+`docs/screenshots/quest-helper-far-mark.png`.
+
+**A near mark still counts.** Imp Catcher in step 620 read "34 tiles south-west", which is under the limit and
+stays a count, so the change only affects places that are genuinely far.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 37 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `QuestPlaces.java` (`FAR_TILES`, `whereText`), `LiteUI.java` (the `marks` line),
+`docs/screenshots/quest-helper-far-mark.png`.
+
+---
+
+## Step 623 - Tab replies to the last private message, and does nothing when there is none (2026-12-14)
+
+The input handler is the Key Remapping plugin. RuneLite's own Tab-to-reply is not in it, and the 2009scape server
+already has the other half of the feature: its `::reply` command opens a reply prompt to the last sender, and
+says "You have not received any recent messages to which you can reply." when there is nobody. This step wires the
+key to that command but only when a message really arrived, so the key stays quiet otherwise.
+
+**The client half.** `rt4.Chat` now keeps `lastPrivateSender`, set from `Chat.add` for types 3 and 7 (a private
+message from another player, moderator or not). Type 6 is the player's own sent message and is ignored.
+`client.client` clears it where it already clears the chat on a new session, through `Chat.clearPrivateSender()`,
+so a reply is never offered to a name from last time.
+
+**The plugin half.** `KeyRemappingPlugin.tabReplyCommand(lastSender)` answers `::reply` or null, and
+`tabReply()` sends it with `rt4.Cheat.sendCheatPacket`, the same path a typed cheat line takes.
+`KeyRemappingListener.keyPressed` handles `VK_TAB` when the chatbox is focused and the player is not typing: it
+sends the command and consumes the key when there is a sender, and leaves the key alone when there is none.
+
+**Measured, headless.** New `--tab-reply-test`, also added to `tools/selfcheck.sh`:
+`tab-reply-test none=true sender=Zezima own= next=Bob logout=""`. It proves that no sender gives no command,
+that a sender gives `::reply`, that the player's own sent message does not become the target, that a newer
+message replaces the old name, and that a logout clears it.
+
+**Measured, live.** One client, logged in, no private message received: two Tab presses left the chat box
+exactly as it was - the same three lines, no chat line opened and no "you have not received any messages"
+answer. Picture: `docs/screenshots/tab-reply-no-message.png`.
+
+**Unverified.** The half that sends: no picture of a reply prompt opening, because that needs a private message
+from another player. To try it: log in two accounts, add the first as a friend on the second, right-click the
+name, choose Message and send one. On the first account press Tab; type the answer in the prompt the server
+opens. The `--tab-reply-test` check covers the decision, not the server round trip.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 38 PASS, "all checks passed". Client, server, window manager and
+temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `Chat.java` (`lastPrivateSender`, `clearPrivateSender`), `client.java` (the reset),
+`KeyRemappingPlugin.java` (`tabReplyCommand`, `tabReply`), `KeyRemappingListener.java` (the Tab case),
+`LiteUI.java` (`--tab-reply-test`), `tools/selfcheck.sh`, `docs/screenshots/tab-reply-no-message.png`.
+
+---
+
+## Step 624 - The bot knows who is talking, and the crude lines are rare (2026-12-14)
+
+The owner sent two chat pictures. In them the bot answered "what are you doing today" with the same question,
+and answered "to do what" with "hop retard get rekt or get fucked". Two faults, and both were in the wiring, not
+only in the model.
+
+**Fault 1: the model could not see who was talking.** `BotBrain.buildRequest` sent every line as a `user` message,
+so another player's words looked like the bot's own turn, and the last line read `player: message` with no sign
+of direction. Now each line of history reads `name said: text`, the last one reads `name says to you: text`, and
+the instruction says the player is talking to the bot, which answers once and never asks the question back.
+`personality.txt` gained a WHO IS TALKING block that says the same in the bot's own words.
+
+**Fault 2: the crude lines were offered as general answers.** The personality allowed "hop idiot", "hop retard"
+and "hop dipshit" for any case of somebody taking kills, and "sit", "ez", "get rekt" and "get fucked" after a
+kill, and a 0.5B model used them to answer a question. The prompt now limits them to one case each - the first
+group only when another player takes the exact monster or rock the bot is on, never in a private message and
+once in a long session at most; the second only just after the bot's own kill, never in a private message and
+never twice in a row - and it says no line of that kind answers a question.
+
+**The code guard, because a prompt alone is not enough.** `BotChat` now checks every line before it is sent:
+a private reply never carries one of those phrases, a public line carries one at most once in fifteen minutes
+(`RUDE_MS`), and a line that only copies the player's last words is dropped instead of sent. Each drop is
+printed, so the owner can see it in the log.
+
+**Measured, headless.** New `--bot-guard-test`, also in `tools/selfcheck.sh`:
+`bot-guard-test rude=true private=false gap=900000 copy=true`. It holds that "hop retard get rekt or get fucked"
+and "Hop Idiot" are recognised and "nice drop mate" is not, that a private reply is never allowed one, that a
+public one waits fifteen minutes, and that "What are you doing today?" is a copy of "what are you doing today"
+while a real answer is not.
+
+**Unverified.** The new prompt and the guards on a real conversation. That needs the local model running and two
+accounts, which this step did not do. What to watch for: no line that repeats the player's question, no crude
+line in a private message, and no more than one public crude line in a quarter of an hour.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 39 PASS, "all checks passed". Client, server, window manager and
+temp folders stopped and removed; ports 43594 and 43595 are free.
+
+**Files.** `personality.txt` (WHO IS TALKING, the two crude rules), `BotBrain.java` (the request shape),
+`BotChat.java` (`isRude`, `rudeAllowed`, `sameWords`, the send guard), `LiteUI.java` (`--bot-guard-test`),
+`tools/selfcheck.sh`.
+
+---
+
+## Step 625 - A wider map of where the bot can walk (2026-12-14)
+
+The owner said the bot was stuck in the Lumbridge Swamp, pushing west into the water on its way to the
+Wizards' Tower. The walk: `BotWalk.step` aims a leg, asks the client's path finder for it, and turns the
+bearing when the leg is refused. Three things were wrong for that case.
+
+**Fault 1: the reach search only covered forty tiles.** `BotReach` floods the collision map from the player's
+tile, and `LIMIT` was 40, so every place further off answered "cannot tell" instead of "no". Anything the bot
+could not judge was tried anyway. `LIMIT` is now `SCENE - 2`: the whole loaded scene, 104 tiles on a side. The
+cost is the same order, at most 104 by 104 tiles once every 700 ms.
+
+**Fault 2: a leg could land in water.** The leg tile was only checked against the scene's edge, and then the
+path finder was asked. The path finder walks to the nearest tile it can stand on, so the bot clicked, took no
+step, and clicked again at the bank. `BotReach.walkable` now reads the tile's own collision flags (`0x100` is
+water, rock or a solid object) and the bearing is refused before a walk is asked for. The next bearing is tried
+from the bank, which slides the bot along the bank instead of into the river.
+
+**Fault 3: a refused leg is not a turned leg.** The crossing search (`findCrossing`, the bridge detour from step
+565) started only after six turned legs. A water leg that the map refuses never counts as turned, so at a wide
+river the bot would shuffle and never look for the bridge. The search now also runs when every bearing is
+refused: the nearest bridge a walk reaches is set as the way, and the walk goes there first.
+
+**And it gives up out loud.** A place within 40 tiles (`GIVE_UP_TILES`) that has no walkable tile within 3 of it
+is given back at once, with a log line, instead of the bot pushing at the bank for the whole goal. A place
+further off may be reached by a bridge outside the loaded scene, so it is still tried.
+
+**Measured, headless.** New `--bot-reach-test`, also in `tools/selfcheck.sh`:
+`bot-reach-test wide=true water=false step=true solid=true`. It hands `BotReach.flood` a map of its own: open
+ground with a band of water from x 60 to 70, and a wall of one-way block bits on column 20. It holds that a
+tile 45 tiles off is out of the old 40-tile search and inside the new one, that no walk crosses the water, that
+`0x100` is refused and `0x2` is not, and that a wall stops the step it leaves but not the tile.
+
+**Unverified.** The walk itself in the swamp. The rig was started, but the bot needs its local model and a goal,
+and this step did not run it to the Wizards' Tower. What to watch: on the way from Lumbridge to the Wizards'
+Tower the bot should turn along the bank, say "the crossing at ... is used first", and cross at the bridge; it
+should not click into the water.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 40 PASS, "all checks passed". Client, server, window manager
+and temp folders stopped and removed.
+
+**Files.** `BotReach.java` (`LIMIT`, `standable`, `walkable`, `reachableNear`, `flood`), `BotWalk.java`
+(`GIVE_UP_TILES`, the water leg check, the crossing on a blocked walk), `LiteUI.java` (`--bot-reach-test`),
+`tools/selfcheck.sh`.
+
+---
+
+## Step 626 - The frame is not read back every frame any more (2026-12-14)
+
+The owner reported extreme lag in HD while running from Lumbridge to Draynor Village, zoomed far out,
+in a resizable window at 1080p or 1440p, with the GPU plugin on its defaults.
+
+**What the code said.** `GlRenderer.swapBuffers` called `glReadPixels` for the whole frame on every frame,
+then copied the result into `GlRenderer.pixelData`. A full-frame read-back waits for every draw queued so far,
+so it stalls exactly on the frames that are already busy. `pixelData` has no reader in the client at all: the
+only one in the tree is KondoKit's `AltCanvas` in `plugin-playground`, which this client never loads. Every
+frame paid for a copy of the screen that nobody looked at.
+
+**The change.** The read-back now happens only when a caller asks for it: `GlRenderer.requestFrameCapture()`
+sets a one-shot flag which `swapBuffers` consumes. `AltCanvas` asks before it uses `pixelData`, so KondoKit
+still gets its frame. `-D9lite.captureEveryFrame=true` keeps the old every-frame behaviour so the cost can be
+measured on the same build.
+
+**Measured on the rig, HD, real RTX 4090, uncapped (`-DclientFps=-1`), zoomed out, walking west from
+Lumbridge with eight view clicks:**
+
+| run | idle frame ms | walking frame ms |
+| --- | --- | --- |
+| read-back on every frame (`-D9lite.captureEveryFrame=true`) | 3.5-3.8 | 5.2, 5.4, 5.4, 5.2, 7.9, 8.3, 8.7, 9.5, 6.3, 6.2 |
+| read-back only when asked (new default) | 3.6-3.8 | 8.4, 8.5, 9.0, 7.8, 8.6, 8.6, 5.4, 5.4, 5.3, 5.5 |
+
+**What that means, honestly: the read-back is not the cause of the owner's lag at this size.** The idle numbers
+are the same to within a tenth of a millisecond, so at this window size the copy is nearly free on this driver.
+What does move is the walk itself, from about 3.5 ms to 8-9 ms, and that is scene work - new chunks, terrain and
+630-1600 scenery objects per rebuild, every one of them drawn because the scene is extended and the camera is
+zoomed out. The read-back is constant work, so it cannot be the part that rises.
+
+**Unverified.** The owner's own case. The rig's client window is 796x503 whatever the screen size is, because
+the game is in the fixed frame; a resizable or fullscreen frame at 1920x1080 could not be reached from the rig.
+The read-back cost does grow with pixel count and with queued GPU work, so removing it is right, but this step
+does not prove it fixes the reported lag.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 40 PASS, "all checks passed". Client, server, display, window
+manager and temp folders stopped and removed.
+
+**Files.** `GlRenderer.java` (`captureFrame`, `requestFrameCapture`, `CAPTURE_EVERY_FRAME`),
+`plugin-playground/.../AltCanvas.kt`.
+
+---
+
+## Step 627 - A scenery distance for the GPU plugin (2026-12-14)
+
+Step 626 removed a dead full-frame read-back and showed it was not what costs time on a busy walk. What
+does cost time is the scene: the Lumbridge to Draynor route loaded 8468 and 9130 scenery objects in two scene
+builds, and with the camera zoomed out - and the scene extended to the whole 104 tiles - a large share of them
+are drawn every frame for a handful of pixels each.
+
+**The option.** The GPU panel has a new row, **Scenery distance** (`sceneryDistance`, default `0`): the number
+of tiles from the camera inside which scenery (trees, rocks, furniture, wall scenery) is drawn. `0` draws every
+one, which is exactly what the client drew before this step, so nobody's picture changes until they set it.
+`SceneGraph.sceneryWithinDistance` drops a scenery object from the frame when it is further off, in the sort
+step that already compares distances, so the cost is one comparison per candidate. The terrain under it still
+draws, so the far hills stay and only the small far trees and rocks go.
+
+**The first measurement of this step was wrong** and step 628 replaces it. Both tables below - kept here so the
+mistake stays visible - came from bot-flag runs (`-D9lite.botUser`), and in bot mode the shell starts its own
+panel plugin and no other, so the GPU plugin never ran and `sceneryDistance` was never applied. Both runs drew
+every scenery object, and the 9 ms to 4.7 ms difference was the route and the clock, not the option:
+
+| run | frame ms, one line a second |
+| --- | --- |
+| eight view clicks, 25 tiles moved | 8.7, 8.6, 7.0, 6.8, 8.0, 10.7, 8.8, 10.7, 9.6, 10.1 |
+| same clicks, 15 tiles moved | 4.4, 7.2, 4.9, 4.6, 4.7, 4.7, 4.8, 4.7, 4.8, 4.7 |
+
+**Unverified.** The panel row itself was not opened; the value is set in `9lite-config.json`. The owner's 1080p+
+resizable window cannot be made on the rig. The sensible default for a slower card or a big window is 40-60; the
+default stays 0 until the owner asks otherwise.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 40 PASS, "all checks passed". `gen_settings.py` added the row to
+`docs/SETTINGS.md`. Client, server, display, window manager and temp folders stopped and removed.
+
+**Files.** `GraphicsConfig.java` (`sceneryDistance`), `GraphicsPlugin.java` (`clampScenery`, the apply line),
+`GlobalConfig.java` (`SCENERY_TILES`), `SceneGraph.java` (`sceneryWithinDistance`, the candidate check).
+
+---
+
+## Step 628 - The scenery distance, measured properly (2026-12-14)
+
+Step 627 added the option but its numbers were worthless, and this step found out why and measured it again.
+
+**The mistake.** Every measurement so far ran the client with `-D9lite.botUser`, and in bot mode
+`LitePluginManager` starts the bot's own panel plugin and no other: "Bot: this client runs its own panel plugin
+and no other (1 started, 45 left off)". The GPU plugin therefore never started, so `sceneryDistance` was never
+applied and both step 627 runs drew every scenery object. The 9 ms to 4.7 ms gap was the route and the clock.
+
+**The proof.** The GPU plugin prints its state at startup (`GPU: scene 17 chunks ...`). That line is in every
+run started without bot flags and in none of the bot runs. So the startup line now also prints the scenery
+setting - `scenery every tile` or `scenery 40 tiles` - and a measurement can be checked against the log instead
+of against my belief that the config file was read. No other behaviour changes.
+
+**Measured, matched pair.** Owner mode (plugins on, so the GPU settings apply), logged in by hand as `hdtab1`,
+window moved to 240,132 so the clicks land, standing at 3233,3215 south of Lumbridge castle, 12 wheel clicks to
+the client's furthest zoom out, uncapped (`-DclientFps=-1`), nothing else changed between the two runs - not the
+tile, the camera or the view. The log line proves the value each run used:
+
+| scenery distance | frame ms, one line a second | fps |
+| --- | --- | --- |
+| 0 (every one) | 9.3, 11.6, 9.4, 9.1, 9.7, 9.9, 8.9, 8.9 (mean 9.6) | 102-112 |
+| 40 tiles | 7.8, 7.6, 8.1, 7.7, 8.1, 8.2, 8.0, 8.2, 8.0, 9.1 (mean 8.1) | 122-131 |
+
+**About 16% less frame time** (9.6 ms to 8.1 ms) at this spot, which is a real but modest gain - not the 2x that
+step 627 claimed. The picture at 40 tiles, compared screenshot to screenshot at the same camera, is the same
+view with the small far trees and distant clutter gone; no holes in the terrain were seen at this position.
+
+**Unverified.** The owner's case: the rig's window is still fixed at 796x503 in HD, and the client's wheel zoom
+stops at a medium view, so neither 1080p+ nor a far-out camera was reached. The gain while walking was not
+measured again. Step 626's numbers still stand - that switch was a JVM property, not a plugin setting, so bot
+mode applied it.
+
+**What to tell the owner.** Set **Scenery distance** to 40 in the GPU panel; that is the measured gain. A slower
+card or a very large window can go lower, with the far trees thinning out sooner. The default stays 0.
+
+**Checks.** `selfcheck` on the rebuilt AppImage: 40 PASS, "all checks passed".
+
+**Files.** `GraphicsPlugin.java` (the startup line).
+
+---
+
+## Step 629 - A big HD window on the rig, and what really costs time in it (2026-12-14)
+
+Every earlier measurement ran at 796x503, and the owner's lag is at 1920x1080 and 2560x1440, so those numbers
+never answered the question. This step got the rig to render a big HD frame and measured there.
+
+**How the big window works.** Two things were missing, not one. The HD renderer only fills the window when the
+display mode is the *resizable* HD mode (`DisplayMode.getWindowMode()` returns 2 only when the renderer is live
+and `DisplayMode.resizable` is set), and the mode has to be switched after login, not before. The chat command
+`::wm2` does that switch, and after it an `xdotool windowsize` on the frame grows both the canvas and the GL
+view, which the log confirms: `Canvas: mode 2 -> 2, canvas 1869x1000, raster 512x512, HD` on a 1920x1080
+display. So the rig now runs 1.87 megapixels of HD, close to the owner's 1920x1080. The whole walk was not
+replayed again; the numbers below are standing still at 3233,3215 by Lumbridge castle, uncapped, same camera,
+only the graphics setting differing, and each run's `GPU: scene ...` line quoted in the table proves its value.
+
+**Numbers at 1869x1000 (1.87 MP), frame ms, one line a second:**
+
+| graphics setting | frame ms | fps |
+| --- | --- | --- |
+| draw 96 (whole 17-chunk scene), every scenery tile, MSAA 4x | 36.4, 37.8, 36.6, 36.6, 37.0, 38.0, 37.3, 38.0 (mean 37.2) | 26-27 |
+| same, scenery 40 tiles | 31.9, 33.5, 31.1, 31.2, 32.2, 32.7, 32.1, 32.5 (mean 32.2) | 30-32 |
+| same, MSAA off | 36.7, 41.0, 35.9, 34.5, 35.0, 35.1, 34.6, 34.4 (mean 35.9) | 27-29 |
+| draw 40 tiles, every scenery tile, MSAA 4x | 22.9, 21.2, 20.6, 19.1, 18.9, 19.6, 18.9, 19.7 (mean 20.1) | 47-53 |
+| draw 56 + scenery 40 | 28.6, 30.0, 29.9, 29.2, 30.0, 28.3, 31.5, 29.8 (mean 29.7) | 32-35 |
+
+**What this says.**
+- **The cost grows with pixels, and steeply.** The same scene takes 9.6 ms at 0.4 MP and 37 ms at 1.87 MP - 3.9
+  times the time for 4.7 times the pixels. At this size the client is a fill-rate problem, not a scene problem,
+  and `nvidia-smi` shows the GPU at 100% while the process also uses about 1.2 cores of CPU.
+- **The draw distance is the strong lever.** Culling at 40 tiles instead of the whole scene halves the frame
+  time (37.2 to 20.1 ms). It is also visible: the far valley, river and hills beyond 40 tiles go, and with fog
+  off the far edge shows as sky - screenshot `hd_1869x1000_draw96.png` against
+  `hd_1869x1000_draw56_scenery40.png`.
+- **Scenery distance is a small lever at this size** (13% here, 16% at the small window), and MSAA x4 costs only
+  about 4% on this card - turning anti-aliasing off is not worth the jaggies.
+- **draw 56 + scenery 40 keeps the picture** (river, far hills and bank still there) for 20% less time. That is
+  the setting worth offering the owner first.
+
+**Not changed.** No default was altered: the defaults are a picture choice, and the owner picks it. The panel
+row itself still was not opened; every value went through `9lite-config.json` and was confirmed by the startup
+line.
+
+**Unverified.** 2560x1440, a real walk (these are standing frames), and whether the same ratios hold while the
+scene is being rebuilt as chunks load. The extra scenery cull in SD is not affected by any of this - the scenery
+distance only gates HD's scenery candidates.
+
+**Checks.** No code changed in this step. `gen_screenshot_index.py` regenerated the screenshot index after the
+two new images. Client, server, display, window manager and temp folders stopped and removed.
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/hd_1869x1000_draw96.png`,
+`docs/screenshots/hd_1869x1000_draw56_scenery40.png`.
+
+---
+
+## Step 630 - The measured settings are now the defaults (2026-12-14)
+
+Step 629 measured which graphics settings actually save time at the owner's window size. This step makes the
+best pair the shipped defaults, so the owner does not have to find two rows in the panel.
+
+**Changed**
+- **Draw distance** default `96` -> `56`. 96 was the corner of the whole 17-chunk scene and cost 37.2 ms a frame
+  at 1869x1000; 56 is the far plane the client already drew with before the option existed, so the panel now
+  agrees with the renderer instead of quietly widening the view to every loaded tile.
+- **Scenery distance** default `0` -> `40`, and `GlobalConfig.SCENERY_TILES` starts at 40 so the value holds even
+  before the plugin applies it.
+- The scenery cull now runs **in HD only** (`SceneGraph.sceneryWithinDistance` returns true when
+  `GlRenderer.enabled` is false). The option lives in the GPU panel and was measured on the HD renderer, so the
+  software renderer keeps drawing every scenery object it always did - SD pictures do not change.
+
+**Verified with the defaults, not with a config file.** A fresh data folder with an empty `graphics` group, so
+only the defaults could decide, logged in, `::wm2` to resizable HD, window grown to 1869x1000, standing at
+3233,3215. The startup line reads
+`GPU: scene 17 chunks (136 tiles), draw distance 56 of 97, extended scene true, fog off, MSAA 4x,
+anisotropy 4x, scenery 40 tiles`. Frame times: 23.0, 23.3, 23.2, 22.7, 22.5, 22.9, 23.0, 23.5 ms (mean 22.9),
+41-44 fps, against 37.2 ms (26-27 fps) for the old defaults at the same spot and size. The same 56/40 pair read
+29.7 ms in the step 629 run, so treat this as 23-30 ms across runs rather than one exact number - the view and
+the loaded scene change between runs.
+
+**Picture.** `docs/screenshots/hd_1869x1000_defaults.png`: the castle, the houses, the river, the far hills and
+the near trees are all drawn normally; past 56 tiles the scene ends as sky, and the fog is off by default so
+that edge is plain. That is the same trade step 629 measured.
+
+**Unverified.** 2560x1440, frames taken while walking, and the two panel rows themselves (the values were set as
+defaults and confirmed by the startup line, not by opening the panel).
+
+**Checks.** Rebuilt AppImage; `gen_settings.py` updated `docs/SETTINGS.md` (draw distance 56, scenery distance
+40); `gen_screenshot_index.py` regenerated; `selfcheck` on the rebuilt AppImage: all checks passed. Client,
+server, display, window manager and temp folders stopped and removed.
+
+**Files.** `GraphicsConfig.java` (both defaults and the draw distance note), `GlobalConfig.java`
+(`SCENERY_TILES`), `SceneGraph.java` (HD-only gate), `docs/SETTINGS.md`,
+`docs/screenshots/hd_1869x1000_defaults.png`.
+
+---
+
+## Step 631 - The same thing while walking, at the big window (2026-12-14)
+
+Step 630 changed the defaults but only measured standing still. The owner's complaint is a walk, so this step
+walks the same route twice at 1869x1000 and compares the old defaults with the new ones.
+
+**Method.** Owner mode, hand login as `hdtab1`, `::tele 3266 3210 0`, `::wm2` for resizable HD, window grown to
+1900x1000, twelve wheel clicks to the client's furthest zoom out, then twelve clicks west along the Lumbridge
+road, five seconds apart, uncapped. One run had `{"graphics": {"drawDistance": 96, "sceneryDistance": 0}}` in
+`9lite-config.json`, the other an empty `graphics` group so the shipped defaults decided. The startup line in
+each log proves which values each run used.
+
+| run | frame ms, one line a second | fps | tiles walked |
+| --- | --- | --- | --- |
+| old defaults (draw 96, every scenery tile) | 40.1, 44.5, 44.7, 40.5, 37.7, 41.4, 41.9, 41.2, 41.7 | 22-27 | 50 |
+| new defaults (draw 56, scenery 40) | 22.1, 24.6, 23.2, 23.0, 25.8, 24.3, 23.0, 25.1, 20.5, 20.0, 22.8, 17.7 | 39-56 | 53 |
+
+**About 44% less frame time while walking** (mean 41.5 ms to mean 23.1 ms, about 24 fps to about 43 fps) at
+1869x1000, with the runs walking 50 and 53 tiles of the same road. Both walks show the same thing at the
+chunk-load seconds: single-frame spikes of 58-64 ms (old) and one 343 ms frame (new), which are the scene
+rebuilds rather than steady drawing.
+
+**Unverified.** 2560x1440, and the panel rows themselves. The route is a straight click path, not the owner's
+mouse-steered run, and NPCs and other players were absent.
+
+**Checks.** No code changed in this step. Client, server, display, window manager and temp folders stopped and
+removed.
+
+**Files.** `docs/PROGRESS.md`.
+
+---
+
+## Step 632 - The same walk at 2560x1440 (2026-12-14)
+
+The last unverified size was the owner's 2560x1440. This step repeats the step 631 walk on a 2560x1440 display,
+which gives a 2489x1360 canvas - 3.39 megapixels, against 1.87 MP in step 631 and 0.4 MP at the old fixed frame.
+
+**Method.** Same as step 631: hand login, `::tele 3266 3210 0`, `::wm2`, the window grown to 2520x1360, twelve
+wheel clicks to the furthest zoom out, then eight clicks west five seconds apart, uncapped. One run with
+`drawDistance 96` and `scenery 0` in the config, one with an empty `graphics` group so the shipped defaults
+decided; the startup line in each log proves the values.
+
+| run | standing, frame ms | during the walk, frame ms (p50) | fps |
+| --- | --- | --- | --- |
+| old settings (draw 96, every scenery tile) | 34.8-38.0 | 34.7-45.7, then 143.7 and 150.7 in the last seconds | 27 falling to 7 |
+| new defaults (draw 56, scenery 40) | 18.6-25.7 | 18.9-25.7 throughout, one 594 ms spike | 40-53 |
+
+**What it shows.** The new defaults hold at this size too: standing, about 35 ms becomes about 21 ms (about
+40% less), and the walk stays at 19-26 ms a frame instead of falling to 143-150 ms in the old run's last
+seconds. **Not a strict pair for that last part:** the two runs ended at 3241,3226 and 3237,3227, and the old
+run's collapse is the cost of building a new scene while drawing every tile of a 3.4 MP frame, so it may not
+have happened at the same place in the other run. The standing numbers and the steady walk numbers are the
+reliable part.
+
+**Picture.** `docs/screenshots/hd_2489x1360_defaults.png`: the castle walls, the river, the far hills, the trees
+and two nearby players all draw; past 56 tiles the scene ends as plain sky.
+
+**Unverified.** The panel rows themselves, and a run with other players and NPCs moving in the view.
+
+**Checks.** No code changed in this step. `gen_screenshot_index.py` regenerated. Client, server, display, window
+manager and temp folders stopped and removed.
+
+**Files.** `docs/PROGRESS.md`, `docs/screenshots/hd_2489x1360_defaults.png`.
+
+## Step 633 - The mini-menu row offset does not reproduce
+
+Step 415 wrote that a mini-menu row runs one place above where it is drawn, about 16 px,
+and that this probably explains the item-on-item and attack clicks that go nowhere. That
+claim was re-tested in a known frame this time, and the rows run where the pointer is.
+
+### Method
+
+Client built from this tree (`:client:jar`, `:shell:jar`), run headless through `tools/vx`
+(Xvfb `:99`, llvmpipe), SD (`-D9lite.forceSD=true`), `-D9lite.debugClick` on, local server,
+temp home `/tmp/w633` whose `config.json` names `127.0.0.1`. Window at `242,149`, canvas
+`765x503`, so **canvas y = screen y - 149** on that display. Account `hdtab1` (any password
+works: the local server's development login ignores it).
+
+### What was measured
+
+* **Where the rows are drawn.** Three menus read off the screen: the shield menu (5 rows,
+  right-click at screen y 380), a one-row `Cancel` menu (right-click at 480) and the ground
+  menu `Walk here` / `Cancel` (right-click at 300). Every title sat at `menuY + 14` and the
+  rows at `menuY + 31 + 15 * (size - 1 - index)`, which is exactly what `MiniMenu.drawA`
+  paints and exactly what the click band in `Protocol.processDefaultAction` tests
+  (`entryY - 13 .. entryY + 3`). The glyphs fill that band: `Font.render` draws from
+  `y - lineHeight` up to `y`.
+* **Which row a click runs.** Ground menu open at screen 300 (`Walk here`, `Cancel`), a click
+  on the `Cancel` row at screen y 348 closed the menu and **nothing else happened**: the
+  pointer was over the ladder behind the menu (`Climb-up Ladder / 2 more options` in the
+  hover text) and the player did not climb and did not walk. So the menu took the click and
+  ran the row under the pointer, not the object or tile behind it.
+* **A 5-row item menu** opened at screen 380: a click on the top row at screen 402 ran that
+  row (`Wield Wooden shield`) - the shield left the bag and the worn tab was the combat tab
+  afterwards.
+
+### Why the old numbers were different
+
+The canvas is not at the screen origin: here it was `242,149` into a `1280x800` screen. A row
+read at screen y 469 is canvas y 320, and a click aimed from a window-relative capture while
+sent in screen coordinates (or the other way round) lands on the next row up: the row pitch
+is 15 px, and the step 415 note says "about 16 px". Nothing in the client separates the drawn
+row from the clicked row - both use one expression, `menuY + 31 + 15 * (size - 1 - index)`
+(+35 and the styled menu's own sprites when `useStyledMenu` is set).
+
+### Not fixed, because nothing was found to fix
+
+No client code changed in this step. The `Cancel` click above is the proof that a row is
+taken where it is drawn; the old note stands as a measurement error until a probe that
+records both numbers in canvas pixels shows otherwise.
+
+### Not verified
+
+* The middle rows of a 5-row menu by their own action: only the top row and a one-row menu
+  were clicked, because the first click on a row closed the menu and the bag's layout moved.
+* `useStyledMenu = true` (the 2009 styled menu): the SD default here is the plain menu.
+* A debug line that would print the clicked row and each band was added for the test and then
+  removed again: the client's own in-world prints (even `Hover:`) stopped at the login screen
+  in both runs of this step, so that line was never seen and is not worth keeping unproven.
+
+### State
+
+* `docs/QUESTIONS.md` "Mini-menu rows cannot be clicked where they are drawn" now carries this
+  result. Nothing else changed, so the AppImage was not rebuilt.
+
+## Step 634 - The attack row starts a fight; the old failure was the tutorial flag
+
+Step 413 left an attack click on a cow sending nothing: no walk towards it, no hit, no
+experience. Step 437 found the same symptom on the bot and traced it to the character's save
+(`tutorial:stage` 1, so the server lets a tutorial character take damage but deal none). This
+step re-tests the attack **row** with a character that is past the tutorial, and the row works.
+
+### Method
+
+Client from this tree, headless through `tools/vx` (Xvfb `:99`, llvmpipe), SD, local server,
+temp home `/tmp/w634` with `config.json` naming `127.0.0.1`. Character `hdtab1`, whose save
+holds `tutorial:stage` 71 and `tutorial:complete` true. Flags: `-D9lite.botUser=hdtab1`,
+`"-D9lite.botCommand=::tele 3253 3270"`, `-D9lite.botAttackNearest=6`, `-D9lite.debugBot`,
+`-D9lite.debugClicks`. The bot attacks with the client's own Attack menu row
+(`MiniMenu.NPC_ACTION_2`, action 16) - the same row a right-click on an NPC builds and the
+same action step 413 saw run.
+
+### What was measured
+
+* The row runs with the NPC index in its key:
+  `Click: action 16 id 0 key 6203 arg1 0 arg2 0 player 3257,3276 menu` (and keys 6204, 3364).
+  **`id 0`, `arg1 0`, `arg2 0` are normal for this row** - the NPC index travels in `key`, so
+  step 413's reading of those zeros was not a fault.
+* The fight starts and hits land. Attack experience rose 40 -> 44 -> 72 -> 76 -> 80 -> 84 and
+  Hitpoints 1175 -> 1189 in the same run; the chat reported
+  `You've just advanced an Attack level! You have reached level 2.`
+* `docs/screenshots/attack_row_step634.png`: the cow bears a red hitsplat and a green health
+  bar, the player has his own bar, and the level-up line is in the chat.
+
+### Not verified
+
+* A **mouse** click on a cow from this build. Aiming by hand at a cow that walks failed every
+  time here: the click landed on the tile or a thistle and the player walked instead. That is
+  a limit of this harness, not evidence about the client, and it is what the next probe should
+  do - right-click a cow, read the `Attack Cow` row, click it, and read the experience.
+* The chat also showed `You do not have enough ammo left.` during the bot's fight. Nothing in
+  the bot is meant to use ranged attacks, so this is worth a look later; it did not stop the
+  melee fight.
+
+### State
+
+* `docs/QUESTIONS.md`: "An attack click on an NPC starts no fight" is answered by this step and
+  step 437. No code changed. `docs/screenshots/attack_row_step634.png` added and
+  `docs/SCREENSHOT_INDEX.md` regenerated. Client and server stopped, `/tmp/w634` removed.
+
+## Step 635 - "You do not have enough ammo left." comes from the bot's own gear step
+
+Step 634 saw this line during a melee fight and left it to look at. It is not a client
+fault: the bot put a bow on, then attacked, and the server answered correctly.
+
+### What the log shows
+
+Step 634's run, in order (the bot's own lines, `-D9lite.debugBot`):
+
+```
+menu item: Wield item 841 slot 7 component 9764864 action 5
+Click: action 5 id 0 key 841 arg1 7 arg2 9764864 player 3257,3279 menu
+Bot: wield Shortbow from slot 7, worn before: Wooden shield Bronze sword
+Bot: attack npc #3364 dist=5
+Bot: the game says "You do not have enough ammo left."
+Bot: let me look at that again before I click
+...
+Bot: wield Wooden shield from slot 0, worn before: Shortbow
+```
+
+* Item 841 is the Shortbow and the character carried no arrows, so the next attack was a
+  ranged swing with nothing to fire. `2009scape-master/.../combat/RangeSwingHandler.kt:358`
+  sends that exact message (`SalamanderSwingHandler.kt:213` has a copy for salamanders).
+* The character's save holds a Bronze dagger (1205) in the weapon slot and a Wooden shield
+  (1171) in the shield slot, so the bow was never the intended weapon.
+* `BotGear.equipOne` wears the **first** wearable item it finds in the bag, one every six
+  seconds, and an item it has worn once is never asked for again (`WORN_ONCE`). The shortbow
+  was in slot 7, so it went on and pushed the dagger back into the bag. The bot then swapped
+  the shield on, which is what ended the useless bow time.
+
+### What changed
+
+Nothing. The message is the server being right about a bow with no ammo, and the bot heals
+itself within about six seconds. Two options were considered and not taken:
+
+1. **Skip a bow when the bag holds no arrows.** It needs either a name test ("bow",
+   "crossbow") or an ammo rule the client does not expose, and it could skip a bow the bot
+   later finds arrows for.
+2. **Wear the best item instead of the first.** That is a bigger change to the bot's gear
+   choice and needs a value for every item.
+
+Both are bot behaviour, not client behaviour, so they wait for the owner's word.
+
+### Not verified
+
+Whether the bot ever wields a bow *with* arrows and fights properly at range: this run had no
+ammunition at all.
+
+### State
+
+No code changed. `docs/PROGRESS.md` only.
+
+## Step 636 - Using one item on another works from a left click; the step-412 clicks missed the icon
+
+The step-412 note says a left click on the knife runs "Use Knife" but the next left click on the
+logs runs "Use Logs", so the fletching menu never opens. Two runs with one click per step say
+otherwise.
+
+### What happened
+
+`hdtab1` at the cow field (3253,3270), SD, fixed window, one click per step:
+
+1. A left click on the Tinderbox ran "Use Tinderbox" (`MiniMenu.doAction`, action 22) and set
+   `MiniMenu.itemTargetMode`. The hover over the Logs then read "Use Tinderbox -> Logs". One left
+   click there sent the item-on-item packet, and the game answered "You attempt to light the
+   logs." then "The fire catches and the logs begin to burn." - a fire on the ground, the log gone.
+2. `::item 946 1` put a Knife in the bag. A left click on the Knife, then one left click on two
+   logs, opened "What would you like to make?" with Arrow shaft, Shortbow (u), Longbow (u) and
+   Wooden stock - the fletching menu, interface 309. That is the exact case step 412 called broken.
+
+The bag's first-row icon centres are 41 px apart, at screen x 815, 857, 897 and 939 (y 377). A
+click at x 922, in the gap between the Small fishing net at 897 and the Logs at 939, offers no row
+at all: its right-click menu holds only "Cancel", and both left clicks there ran nothing. That is
+the most likely shape of the step-412 failure, because a click that runs no row looks exactly
+like a mode that was dropped.
+
+### What changed
+
+Nothing in the client code. `docs/screenshots/item_on_item_step636.png` shows the fletching menu
+the knife and logs opened.
+
+### Not verified
+
+The menu entry swapper's own claim on the "Use" row: this run had **Left-click options** = `Use`,
+but the Tinderbox and the Knife both already offer "Use" on top, so the click would run the same
+row without the swapper. A pair whose top row is not "Use" would test the swapper itself.
+
+## Step 637 - The GPU defaults hid walls and cut the view short; both are undone
+
+The owner reported that building walls vanish at random, the picture flickers, scenery pops in, and
+the draw distance is no longer the whole scene. All of it came from step 630, which made the
+measured settings the defaults.
+
+### What was wrong
+
+* **Scenery distance `40`** (step 627) left out every scenery object more than 40 tiles from the
+  camera, in HD only. Building wall pieces are scenery, so a building past that line lost its
+  walls while its floor still drew. The check sat inside the renderer's own ordering loop
+  (`SceneGraph`, the candidate loop that picks the next object to draw), *before* `drawPriority`
+  was compared, so it also changed the order the objects were drawn in - and a depth-sorted legacy
+  renderer shows that as walls appearing and disappearing frame after frame, and as pop-in when
+  the camera turns.
+* **Draw distance `56`** was the far plane of a scene that loads 17 chunks, whose corner is 97
+  tiles away: the outer 41 tiles were loaded, then cut off. With **Remove fog** on, the cut has no
+  fade, so terrain and scenery jump in at 56 tiles.
+
+### What changed
+
+* `client/src/main/java/rt4/SceneGraph.java`: the scenery distance check and its helper are gone.
+  Every scenery object the scene holds is drawn again, as before step 627.
+* `client/src/main/java/rt4/GlobalConfig.java`: `SCENERY_TILES` is removed, and
+  `REQUESTED_DRAW_DISTANCE` starts at 97 instead of 56, so the whole loaded scene is drawn even
+  before the GPU plugin runs.
+* `shell/.../lite/GraphicsConfig.java`: the **Scenery distance** row is removed, and
+  **Draw distance** defaults to `97` - the far corner of the default 17-chunk scene.
+* `shell/.../lite/GraphicsPlugin.java`: the scenery apply line, its log part and `clampScenery`
+  are removed.
+* `docs/GPU.md`: the draw distance default row now says `97`.
+
+A `graphics.sceneryDistance` value already saved in `9lite-config.json` is an unknown key now and
+is ignored. The owner's own file held only `showStats`, so no edit to it was needed.
+
+### Checks
+
+* `:client:compileJava` and `:shell:compileJava` pass.
+* AppImage rebuilt: `/var/home/nicholas/Documents/GitHub/9Lite/9Lite-1.0.0-x86_64.AppImage` (77M).
+* HD run against the local world (`tools/vx`, `hdtab1`, 3222,3232 in the Lumbridge courtyard). The GPU
+  plugin's own startup line now reads
+  `GPU: scene 17 chunks (136 tiles), draw distance 97 of 97, extended scene true, fog off, MSAA 4x,
+  anisotropy 4x, vsync off, fps 0` - the draw distance is the whole loaded scene, and the scenery
+  entry is gone from the line because the setting is gone.
+* Two screenshots three seconds apart at the same spot show the same stone walls, the same gate
+  frame and the same ground: nothing vanished between them (`screenshots/gpu_walls_step637.png` is
+  the first).
+
+### Not verified
+
+The owner's own picture. Under `tools/vx` HD runs on Mesa software rendering, so frame rate, the
+granted MSAA count and the driver's anisotropy limits are not the owner's RTX 4090 numbers, and a
+software run cannot show every artefact a real GPU shows. The owner should check: the GPU panel has
+no **Scenery distance** row, **Draw distance** reads **97**, and walls stay up while walking and
+turning in their usual spots.
+
+### Next
+
+Nothing queued for this report. The step-636 item-on-item answer stands.
