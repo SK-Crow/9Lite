@@ -88,9 +88,50 @@ public final class LiteHooks {
 
 		/**
 		 * Called before a chat message is added to the chat history. Returning
-		 * true drops the message, which is how a chat filter hides a line.
+		 * true drops the message.
 		 */
 		default boolean suppressChat(int type, String name, String message) {
+			return false;
+		}
+
+		/**
+		 * Called before a chat message is added to the chat history. Returning
+		 * null drops the message; returning other text replaces it.
+		 */
+		default String filterChat(int type, String name, String message) {
+			return suppressChat(type, name, message) ? null : message;
+		}
+
+		/**
+		 * Called before a player's overhead text is shown. Returning null or an
+		 * empty result leaves a blank overhead, as RuneLite does for removed text.
+		 */
+		default String filterOverheadChat(String name, String message) {
+			final String filtered = filterChat(2, name, message);
+			return filtered == null ? " " : filtered;
+		}
+
+		/** Whether a repeated player chat line should be blocked. */
+		default boolean repeatedChat(int type, String name, String message) {
+			return false;
+		}
+
+		/**
+		 * New text for the previous chat line when this line is a collapsed
+		 * duplicate, or null when the line is added normally.
+		 */
+		default String collapseChat(int previousType, int type, String name, String message,
+			String previousName, String previousMessage) {
+			return null;
+		}
+
+		/** Whether a chat sender is on the friend list (not counting yourself). */
+		default boolean isFriend(String name) {
+			return false;
+		}
+
+		/** Whether a chat sender is in the current friends chat roster. */
+		default boolean isFriendsChatMember(String name) {
 			return false;
 		}
 
@@ -329,6 +370,38 @@ public final class LiteHooks {
 	public static boolean suppressChat(int type, String name, String message) {
 		Listener current = listener;
 		return current != null && current.suppressChat(type, name, message);
+	}
+
+	public static String filterChat(int type, String name, String message) {
+		Listener current = listener;
+		return current != null ? current.filterChat(type, name, message) : message;
+	}
+
+	public static String filterOverheadChat(String name, String message) {
+		Listener current = listener;
+		return current != null ? current.filterOverheadChat(name, message) : message;
+	}
+
+	public static boolean repeatedChat(int type, String name, String message) {
+		Listener current = listener;
+		return current != null && current.repeatedChat(type, name, message);
+	}
+
+	public static String collapseChat(int previousType, int type, String name, String message,
+		String previousName, String previousMessage) {
+		Listener current = listener;
+		return current == null ? null : current.collapseChat(previousType, type, name, message,
+			previousName, previousMessage);
+	}
+
+	public static boolean isFriend(String name) {
+		Listener current = listener;
+		return current != null && current.isFriend(name);
+	}
+
+	public static boolean isFriendsChatMember(String name) {
+		Listener current = listener;
+		return current != null && current.isFriendsChatMember(name);
 	}
 
 	public static void chatMessage(int type, String name, String message, String sender) {

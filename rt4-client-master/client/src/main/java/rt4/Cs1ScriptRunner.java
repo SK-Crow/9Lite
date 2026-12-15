@@ -1158,6 +1158,14 @@ public class Cs1ScriptRunner {
 	@OriginalMember(owner = "client!ag", name = "a", descriptor = "(IIIIIIIII)V")
 	public static void renderInterface(@OriginalArg(1) int interfaceId, @OriginalArg(2) int clipLeft, @OriginalArg(3) int clipRight, @OriginalArg(4) int parentX, @OriginalArg(5) int rectangle, @OriginalArg(6) int clipBottom, @OriginalArg(7) int clipTop, @OriginalArg(8) int parentY) {
 		if (InterfaceList.load(interfaceId)) {
+			// 9Lite: step 650. The resizable frame's stone border (746/74) is a layer
+			// that its script hides in SD. The server does not reopen the frame after
+			// an SD -> HD switch, so its script hides the layer again before drawing and
+			// the side panel loses its stone frame. Interface 746 is only used in HD,
+			// so show its border right before the frame is drawn.
+			if (interfaceId == 746 && InterfaceList.components[746] != null && InterfaceList.components[746].length > 74 && InterfaceList.components[746][74] != null) {
+				InterfaceList.components[746][74].hidden = false;
+			}
 			renderComponent(clipLeft, parentY, parentX, InterfaceList.components[interfaceId], clipRight, -1, clipTop, clipBottom, rectangle);
 		} else if (rectangle == -1) {
 			for (@Pc(27) int i = 0; i < 100; i++) {

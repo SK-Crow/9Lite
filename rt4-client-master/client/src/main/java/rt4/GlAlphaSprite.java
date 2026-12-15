@@ -46,10 +46,15 @@ public final class GlAlphaSprite extends GlSprite {
 		}
 		@Pc(94) ByteBuffer buf = ByteBuffer.wrap(rgba);
 		@Pc(96) GL2 gl = GlRenderer.gl;
+		// 9Lite: step 650. Upload on unit 0, the unit every sprite draws on; the
+		// world pass can leave unit 1 active when a sprite is built lazily.
+		gl.glActiveTexture(GL2.GL_TEXTURE0);
 		if (this.textureId == -1) {
 			@Pc(103) int[] texId = new int[1];
 			gl.glGenTextures(1, texId, 0);
 			this.textureId = texId[0];
+			this.contextId = GlCleaner.contextId;
+			this.registerTexture(this.textureId);
 		}
 		GlRenderer.setTextureId(this.textureId);
 		gl.glTexImage2D(GL2.GL_TEXTURE_2D, 0, GL2.GL_RGBA, this.powerOfTwoWidth, this.powerOfTwoHeight, 0, GL2.GL_RGBA, GL2.GL_UNSIGNED_BYTE, buf);

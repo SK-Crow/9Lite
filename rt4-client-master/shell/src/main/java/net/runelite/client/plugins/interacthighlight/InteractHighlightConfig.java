@@ -3,8 +3,9 @@
  *
  * RuneLite's InteractHighlightConfig is the behavioural reference: one section
  * per kind of thing (NPCs, players, objects, items), each with "Show on hover",
- * "Show on interact" and a colour for each state, plus a border width. The
- * keys, names, positions and default colours are RuneLite's.
+ * "Show on interact" and a colour for each state, plus a border width. NPCs
+ * also have RuneLite's separate attack hover and attack colours. The keys,
+ * names, positions and default colours are RuneLite's.
  *
  * One of its options is not offered here, because nothing in this client can
  * drive it (see docs/PROGRESS.md):
@@ -77,6 +78,19 @@ public interface InteractHighlightConfig extends Config
 
 	@Alpha
 	@ConfigItem(
+		keyName = "npcAttackHoverHighlightColor",
+		name = "NPC attack hover",
+		description = "The color of the attack hover outline for NPCs.",
+		position = 4,
+		section = npcSection
+	)
+	default Color npcAttackHoverHighlightColor()
+	{
+		return new Color(0x90FFFF00, true);
+	}
+
+	@Alpha
+	@ConfigItem(
 		keyName = "npcInteractHighlightColor",
 		name = "NPC interact",
 		description = "The color of the target outline for NPCs.",
@@ -84,6 +98,19 @@ public interface InteractHighlightConfig extends Config
 		section = npcSection
 	)
 	default Color npcInteractHighlightColor()
+	{
+		return new Color(0x90FF0000, true);
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "npcAttackHighlightColor",
+		name = "NPC attack",
+		description = "The color of the outline on attacked NPCs.",
+		position = 6,
+		section = npcSection
+	)
+	default Color npcAttackHighlightColor()
 	{
 		return new Color(0x90FF0000, true);
 	}

@@ -53,6 +53,8 @@ public final class LiteIcons {
 	public static final BufferedImage CONFIG = resource("/net/runelite/client/plugins/config/config_icon.png", LiteIcons::gear);
 	/** RuneLite's XP tracker overall icon (skill_icons/overall.png): a bar chart, not game art. */
 	public static final BufferedImage SKILLS = resource("/skill_icons/overall.png", LiteIcons::skills);
+	/** RuneLite's Screenshot toolbar icon (screenshot.png). */
+	public static final BufferedImage SCREENSHOT = resource("/net/runelite/client/plugins/screenshot/screenshot.png", LiteIcons::screenshot);
 	public static final BufferedImage PLUGIN = plug();
 	/** The magnifier in the plugin list's search box. */
 	public static final BufferedImage SEARCH = search();
@@ -121,6 +123,8 @@ public final class LiteIcons {
 				return drops();
 			case "shop":
 				return shop();
+			case "screenshot":
+				return screenshot();
 			case "commands":
 				return commands();
 			default:
@@ -201,6 +205,29 @@ public final class LiteIcons {
 		graphics.fillOval(5, 5, 7, 7);
 		graphics.setColor(new Color(140, 200, 255));
 		graphics.fillOval(6, 6, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A framed picture with a sun and hills: the screenshot plugin. */
+	private static BufferedImage screenshot() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(METAL);
+		graphics.fillRoundRect(1, 3, 14, 11, 2, 2);
+		graphics.setColor(new Color(80, 160, 230));
+		graphics.fillRect(2, 4, 12, 9);
+		graphics.setColor(new Color(250, 220, 100));
+		graphics.fillOval(10, 5, 3, 3);
+		Path2D hill = new Path2D.Float();
+		hill.moveTo(2, 13);
+		hill.lineTo(6, 8);
+		hill.lineTo(9, 11);
+		hill.lineTo(11, 9);
+		hill.lineTo(14, 13);
+		hill.closePath();
+		graphics.setColor(new Color(70, 160, 80));
+		graphics.fill(hill);
 		graphics.dispose();
 		return image;
 	}

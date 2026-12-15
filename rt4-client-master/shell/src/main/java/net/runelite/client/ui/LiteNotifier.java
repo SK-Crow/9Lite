@@ -10,6 +10,12 @@
  *
  * The feed is RuneLite's own event: plugins post NotificationFired, exactly as
  * they do there, so a plugin ported later only has to post the event.
+ *
+ * The notice is drawn in the top pass, above the interfaces. In the scene pass
+ * the top-right corner of the 765 x 503 view is covered by the minimap and its
+ * orbs, so a notice drawn there was never seen (found in step 667 when the
+ * Boosts threshold notice was tested). The box drawn last frame is marked dirty
+ * so the interface under it is rebuilt once the notice is gone.
  */
 package net.runelite.client.ui;
 
@@ -22,6 +28,7 @@ import net.runelite.client.events.NotificationFired;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
 import net.runelite.client.plugins.overlay.OverlayPainter;
 import rt4.Camera;
+import rt4.InterfaceList;
 
 /** The one place a 9Lite notification is shown. */
 public final class LiteNotifier implements OverlayPainter {
@@ -44,6 +51,12 @@ public final class LiteNotifier implements OverlayPainter {
 
 	private final Deque<Notice> notices = new ArrayDeque<>();
 
+	/** The union of last frame's notice boxes, so the interface under them is rebuilt. */
+	private int drawnX;
+	private int drawnY;
+	private int drawnWidth;
+	private int drawnHeight;
+
 	private static final class Notice {
 		private final String message;
 		private final long expires;
@@ -59,7 +72,7 @@ public final class LiteNotifier implements OverlayPainter {
 		if (message == null || message.isEmpty()) {
 			return;
 		}
-		synchronized (notices) {
+				synchronized (notices) {
 			notices.addLast(new Notice(message, System.currentTimeMillis() + LIFETIME));
 			while (notices.size() > MAX_NOTICES) {
 				notices.removeFirst();
@@ -75,11 +88,27 @@ public final class LiteNotifier implements OverlayPainter {
 		}
 	}
 
+	/** Nothing is drawn during the scene; the notice belongs above the widgets. */
 	@Override
 	public void paint(OverlayGraphics graphics) {
+	}
+
+	@Override
+	public void paintTop(OverlayGraphics graphics) {
+		// The box drawn last frame has to be given back to what it covered: the
+		// client only rebuilds a rectangle that is marked dirty, and this pass runs
+		// after that has happened for this frame.
+		if (drawnWidth > 0) {
+			InterfaceList.redrawScreen(drawnX, drawnWidth, drawnY, drawnHeight);
+			drawnWidth = 0;
+		}
+
 		final long now = System.currentTimeMillis();
 		final int right = Camera.viewportX + Camera.viewportWidth - MARGIN;
-		int y = Camera.viewportY + MARGIN;
+		final int top = Camera.viewportY + MARGIN;
+		int y = top;
+		int minLeft = Integer.MAX_VALUE;
+		int bottom = top;
 
 		synchronized (notices) {
 			for (Iterator<Notice> it = notices.iterator(); it.hasNext(); ) {
@@ -94,6 +123,7 @@ public final class LiteNotifier implements OverlayPainter {
 				final int lineHeight = graphics.textHeight();
 				final int boxHeight = lineHeight * 2 + PADDING * 2;
 				final int left = right - boxWidth;
+				minLeft = Math.min(minLeft, left);
 
 				graphics.fillRect(left, y, boxWidth, boxHeight, BACKGROUND);
 				graphics.drawRect(left, y, boxWidth, boxHeight, BORDER);
@@ -101,7 +131,14 @@ public final class LiteNotifier implements OverlayPainter {
 				graphics.drawStringLeft(notice.message, left + PADDING, y + PADDING + lineHeight * 2,
 					MESSAGE_COLOUR);
 				y += boxHeight + MARGIN;
+				bottom = y - MARGIN;
 			}
+		}
+		if (minLeft != Integer.MAX_VALUE) {
+			drawnX = minLeft;
+			drawnY = top;
+			drawnWidth = right - minLeft;
+			drawnHeight = bottom - top;
 		}
 	}
 }

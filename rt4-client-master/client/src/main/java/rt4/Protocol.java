@@ -10,6 +10,13 @@ import java.nio.charset.StandardCharsets;
 
 public class Protocol {
 
+	/** Applies the chat filter to a player's overhead text. */
+	private static JagString filterOverhead(Player player, JagString message) {
+		final JagString name = player.getName();
+		return JagString.of(LiteHooks.filterOverheadChat(
+			name == null ? null : name.toString(), message == null ? "" : message.toString()));
+	}
+
 	/** Set -D9lite.debugOut=true to log what is put on the wire and when. */
 	public static final boolean DEBUG_OUT = Boolean.getBoolean("9lite.debugOut");
 	@OriginalMember(owner = "client!eg", name = "e", descriptor = "Lclient!i;")
@@ -161,6 +168,13 @@ public class Protocol {
 			int tileY = (coords & 0x7) + SceneGraph.currentChunkY;
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int amount = inboundBuffer.g2add();
+			if (Boolean.getBoolean("9lite.debugObj")) {
+				// 9Lite: a private drop (bones from a kill, or an untradeable item you
+				// dropped) arrives on its own, not in a chunk update. Step 640.
+				System.out.println("ObjReveal: id " + objId + " amount " + amount + " tile "
+					+ tileX + "," + tileY + " plane " + Player.plane + " chunk "
+					+ SceneGraph.currentChunkX + "," + SceneGraph.currentChunkY);
+			}
 			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				@Pc(122) ObjStack obj = new ObjStack();
 				obj.amount = amount;
@@ -406,12 +420,14 @@ public class Protocol {
 			int tileY = SceneGraph.currentChunkY + (coords & 0x7);
 			int tileX = (coords >> 4 & 0x7) + SceneGraph.currentChunkX;
 			int objId = inboundBuffer.g2();
+			boolean cleared = false;
 			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
 				@Pc(1565) LinkedList stack = SceneGraph.objStacks[Player.plane][tileX][tileY];
 				if (stack != null) {
 					for (@Pc(1572) ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
 						if (node.value.type == (objId & 0x7FFF)) {
 							node.unlink();
+							cleared = true;
 							break;
 						}
 					}
@@ -420,6 +436,11 @@ public class Protocol {
 					}
 					spawnGroundObject(tileY, tileX);
 				}
+			}
+			if (Boolean.getBoolean("9lite.debugObj")) {
+				// Step 645: "cleared false" means the client had no such item on that tile, so
+				// its own copy was already gone or was never there.
+				System.out.println("ObjDel: id " + objId + " tile " + tileX + "," + tileY + " cleared " + cleared);
 			}
 		}
 	}
@@ -656,7 +677,7 @@ public class Protocol {
 					} else {
 						message = Font.escape(formatChatMessage(chatBuffer).encodeMessage());
 					}
-					player.chatMessage = message.trim();
+					player.chatMessage = filterOverhead(player, message.trim());
 					player.chatEffect = int1 & 0xFF;
 					player.chatLoops = 150;
 					player.chatColor = int1 >> 8;
@@ -719,6 +740,7 @@ public class Protocol {
 			} else if (player == PlayerList.self) {
 				Chat.add(player.getName(), 2, player.chatMessage);
 			}
+			player.chatMessage = filterOverhead(player, player.chatMessage);
 			player.chatEffect = 0;
 			player.chatColor = 0;
 			player.chatLoops = 150;

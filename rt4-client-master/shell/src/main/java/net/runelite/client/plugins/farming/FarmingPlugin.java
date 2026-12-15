@@ -14,14 +14,23 @@
  * five-minute boundaries, which can make a stage arrive a little early; the
  * countdown is therefore approximate to within one cycle.
  *
- * Not shown yet: RuneLite's region list (only the patches around you), compost,
- * protection payments, and RuneLite's "next growth tick" header.
+ * The patch-type pages are here (step 662): All, Herb, Tree, Fruit, Special,
+ * Flower, Allotment, Bush and Hops. Attunement is here too (step 663): **Only
+ * show clicked patches** filters to the patches and bins the player clicked.
+ * Not shown yet: RuneLite's nearby-region list, compost and protection on the
+ * patches, and RuneLite's "next growth tick" header.
  */
 package net.runelite.client.plugins.farming;
 
+import net.runelite.api.MenuAction;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import rt4.LocType;
+import rt4.LocTypeList;
 
 @PluginDescriptor(
 	name = "Farming",
@@ -49,6 +58,36 @@ public final class FarmingPlugin extends Plugin {
 
 	@Override
 	public void shutDown() {
+	}
+
+	/**
+	 * RuneLite's attunement: the patch you click is the patch the tracker keeps.
+	 * A farming patch object carries its patch's varbit, so the varbit is read
+	 * from the clicked object's definition, as 2009scape's own `forObjectID` does.
+	 */
+	@Subscribe
+	private void onMenuOptionClicked(MenuOptionClicked event) {
+		final MenuEntry entry = event.getMenuEntry();
+		if (entry == null || !isObjectAction(entry.getType())) {
+			return;
+		}
+		final LocType type = LocTypeList.get(entry.getIdentifier());
+		if (type == null) {
+			return;
+		}
+		final int varbit = type.getVarbit();
+		if (varbit >= 0 && FarmingData.isTrackedVarbit(varbit)) {
+			panel.markAttuned(varbit);
+		}
+	}
+
+	private static boolean isObjectAction(MenuAction action) {
+		return action == MenuAction.GAME_OBJECT_FIRST_OPTION
+			|| action == MenuAction.GAME_OBJECT_SECOND_OPTION
+			|| action == MenuAction.GAME_OBJECT_THIRD_OPTION
+			|| action == MenuAction.GAME_OBJECT_FOURTH_OPTION
+			|| action == MenuAction.GAME_OBJECT_FIFTH_OPTION
+			|| action == MenuAction.EXAMINE_OBJECT;
 	}
 
 	/** The sidebar panel this plugin puts its patches in. */

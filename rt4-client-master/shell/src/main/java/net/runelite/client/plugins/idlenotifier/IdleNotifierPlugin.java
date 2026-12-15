@@ -15,9 +15,15 @@
  * check alone left the notifier armed for the rest of the session after its first
  * notice.
  *
- * RuneLite's other branches need state this client does not expose (its own logout
- * timer, the six-hour timer, hitpoints, prayer, energy, oxygen, special attack),
- * and "interaction idle" needs to know when a combat interaction ends; those are
+ * The movement-idle branch follows RuneLite's rule: once the local player's tile
+ * changes, a notice fires after the delay without another tile change, once per
+ * stop, and only when the player is not animating. RuneLite's lastAnimation
+ * crossing check is not copied because this plugin's animation timer differs.
+ *
+ * The low hitpoints, low prayer, low energy and high energy branches follow
+ * RuneLite's thresholds and hysteresis, using the client's own base/boosted
+ * levels and run energy. RuneLite's logout, six-hour, oxygen, special-attack and
+ * interaction-idle branches still need state this client does not expose and are
  * left out rather than faked.
  */
 package net.runelite.client.plugins.idlenotifier;
@@ -32,7 +38,9 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.NotificationFired;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import rt4.Player;
 import rt4.PlayerList;
+import rt4.PlayerSkillXpTable;
 
 @PluginDescriptor(
 	name = "Idle Notifier",
@@ -46,8 +54,16 @@ public final class IdleNotifierPlugin extends Plugin {
 	/** Prints the idle clock every twenty ticks, to check the wiring in a live world. */
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugIdle");
 
-	/** RuneLite's wording for its animation branch. */
+	/** RuneLite's wording for its animation and threshold branches. */
 	private static final String IDLE_MESSAGE = "You are now idle!";
+	private static final String MOVEMENT_MESSAGE = "You have stopped moving!";
+	private static final String LOW_HITPOINTS_MESSAGE = "You have low hitpoints!";
+	private static final String LOW_PRAYER_MESSAGE = "You have low prayer!";
+	private static final String LOW_ENERGY_MESSAGE = "You have low run energy!";
+	private static final String HIGH_ENERGY_MESSAGE = "You have restored run energy!";
+
+	private static final int HITPOINTS = 3;
+	private static final int PRAYER = 5;
 
 	private final ConfigManager configManager;
 	private final EventBus eventBus;
@@ -60,6 +76,18 @@ public final class IdleNotifierPlugin extends Plugin {
 	private int lastAnimation = Integer.MIN_VALUE;
 	private int lastXFine = Integer.MIN_VALUE;
 	private int lastYFine = Integer.MIN_VALUE;
+
+	/** Movement-idle tile tracking, mirroring RuneLite's fields. */
+	private int lastTileX = Integer.MIN_VALUE;
+	private int lastTileY = Integer.MIN_VALUE;
+	private long lastMovingMillis;
+	private boolean notifyPosition;
+
+	/** RuneLite's hysteresis flags for the threshold branches. */
+	private boolean notifyHitpoints;
+	private boolean notifyPrayer;
+	private boolean shouldNotifyLowEnergy;
+	private boolean shouldNotifyHighEnergy;
 
 	private int ticks;
 
@@ -75,6 +103,14 @@ public final class IdleNotifierPlugin extends Plugin {
 		lastAnimation = Integer.MIN_VALUE;
 		lastXFine = Integer.MIN_VALUE;
 		lastYFine = Integer.MIN_VALUE;
+		lastTileX = Integer.MIN_VALUE;
+		lastTileY = Integer.MIN_VALUE;
+		lastMovingMillis = 0;
+		notifyPosition = false;
+		notifyHitpoints = true;
+		notifyPrayer = true;
+		shouldNotifyLowEnergy = false;
+		shouldNotifyHighEnergy = false;
 		ticks = 0;
 	}
 
@@ -119,6 +155,12 @@ public final class IdleNotifierPlugin extends Plugin {
 			}
 		}
 
+		checkMovementIdle(now, xFine, yFine, animation, config);
+		checkLowHitpoints(config);
+		checkLowPrayer(config);
+		checkLowEnergy(config);
+		checkHighEnergy(config);
+
 		if (DEBUG && (ticks++ % 20) == 0) {
 			System.out.println("IdleNotifier: anim=" + animation + " idleFor=" + (now - lastActivityMillis)
 				+ " notified=" + notified);
@@ -135,5 +177,96 @@ public final class IdleNotifierPlugin extends Plugin {
 	private void activity(long now) {
 		lastActivityMillis = now;
 		notified = false;
+	}
+
+	private void checkMovementIdle(long now, int xFine, int yFine, int animation, IdleNotifierConfig config) {
+		final int tileX = xFine >> 7;
+		final int tileY = yFine >> 7;
+		if (lastTileX == Integer.MIN_VALUE) {
+			lastTileX = tileX;
+			lastTileY = tileY;
+			return;
+		}
+		if (lastTileX == tileX && lastTileY == tileY) {
+			if (notifyPosition && animation == -1 && now - lastMovingMillis >= config.idleNotificationDelay()) {
+				notifyPosition = false;
+				notify(config.movementIdle(), MOVEMENT_MESSAGE);
+			}
+		} else {
+			notifyPosition = true;
+			lastTileX = tileX;
+			lastTileY = tileY;
+			lastMovingMillis = now;
+		}
+	}
+
+	private void checkLowHitpoints(IdleNotifierConfig config) {
+		final int threshold = config.hitpoints();
+		if (threshold == 0) {
+			return;
+		}
+		if (PlayerSkillXpTable.baseLevels[HITPOINTS] > threshold) {
+			if (PlayerSkillXpTable.boostedLevels[HITPOINTS] <= threshold) {
+				if (!notifyHitpoints) {
+					notifyHitpoints = true;
+					notify(config.hitpointsNotification(), LOW_HITPOINTS_MESSAGE);
+				}
+			} else {
+				notifyHitpoints = false;
+			}
+		}
+	}
+
+	private void checkLowPrayer(IdleNotifierConfig config) {
+		final int threshold = config.prayer();
+		if (threshold == 0) {
+			return;
+		}
+		if (PlayerSkillXpTable.baseLevels[PRAYER] > threshold) {
+			if (PlayerSkillXpTable.boostedLevels[PRAYER] <= threshold) {
+				if (!notifyPrayer) {
+					notifyPrayer = true;
+					notify(config.prayerNotification(), LOW_PRAYER_MESSAGE);
+				}
+			} else {
+				notifyPrayer = false;
+			}
+		}
+	}
+
+	private void checkLowEnergy(IdleNotifierConfig config) {
+		final int threshold = config.lowEnergy();
+		if (threshold >= 100) {
+			return;
+		}
+		if (Player.runEnergy <= threshold) {
+			if (shouldNotifyLowEnergy) {
+				shouldNotifyLowEnergy = false;
+				notify(config.lowEnergyNotification(), LOW_ENERGY_MESSAGE);
+			}
+		} else {
+			shouldNotifyLowEnergy = true;
+		}
+	}
+
+	private void checkHighEnergy(IdleNotifierConfig config) {
+		final int threshold = config.highEnergy();
+		if (threshold == 0) {
+			return;
+		}
+		if (Player.runEnergy >= threshold) {
+			if (shouldNotifyHighEnergy) {
+				shouldNotifyHighEnergy = false;
+				notify(config.highEnergyNotification(), HIGH_ENERGY_MESSAGE);
+			}
+		} else {
+			shouldNotifyHighEnergy = true;
+		}
+	}
+
+	private void notify(boolean enabled, String message) {
+		if (enabled) {
+			eventBus.post(new NotificationFired(Notification.ON, message, TrayIcon.MessageType.INFO));
+		}
 	}
 }

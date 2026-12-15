@@ -606,6 +606,15 @@ public final class GlRenderer {
 		drawable = null;
 		LightingManager.destroy(); // LightingManager
 		enabled = false;
+		// 9Lite: step 650. The GL context is gone, so every texture and display
+		// list made on it is gone too. The 2D caches hold GlSprite, GlFont and
+		// GlModel objects that would otherwise be handed back after the next HD
+		// start with dead ids - that lost the side panel frame after an
+		// HD -> SD -> HD switch. Drop them so they are built again for the new
+		// context, and forget the old texture ids in the debug table.
+		Component.clear();
+		ObjTypeList.objectSpriteCache.clear();
+		GlSprite.clearLiveTextures();
 	}
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(FFF)V")
@@ -727,15 +736,15 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "c", descriptor = "(I)V")
 	public static void setTextureId(@OriginalArg(0) int id) {
-		if (id == textureId) {
-			return;
-		}
+		// 9Lite: step 650. Do not skip a bind when id equals the cached value.
+		// Some code binds a texture on another unit through this method, which
+		// updates the cache but not unit 0. The next 2D draw then kept the old
+		// unit 0 texture - the side panel border showed the world after an
+		// HD -> SD -> HD switch. Always bind on the current unit.
 		if (id == -1) {
 			gl.glDisable(GL2.GL_TEXTURE_2D);
 		} else {
-			if (textureId == -1) {
-				gl.glEnable(GL2.GL_TEXTURE_2D);
-			}
+			gl.glEnable(GL2.GL_TEXTURE_2D);
 			gl.glBindTexture(GL2.GL_TEXTURE_2D, id);
 		}
 		textureId = id;

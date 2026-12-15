@@ -1,9 +1,11 @@
 /*
  * 9Lite metronome plugin (not RuneLite code).
  *
- * RuneLite's metronome plays a short tick sound at the start of every game tick,
- * so a player can time actions to the server's 600 ms rhythm. It has no visual
- * output at all, which is why it was the last item of the quality-of-life pack.
+ * RuneLite's metronome plays a short tick sound on a chosen game tick, so a
+ * player can time actions to the server's 600 ms rhythm. It has no visual output
+ * at all, which is why it was the last item of the quality-of-life pack. Its
+ * tick count, tick volume and tock volume are RuneLite's three settings; a tock
+ * is the same click at a lower pitch.
  *
  * The sound is generated here rather than shipped: a 40 ms 1 kHz sine with a
  * 3 ms fade-in and a fast decay, written as 16-bit mono PCM at 22.05 kHz. That
@@ -44,6 +46,7 @@ public final class MetronomePlugin extends Plugin
 	private static final float SAMPLE_RATE = 22050f;
 	private static final int TICK_MILLIS = 40;
 	private static final double TICK_HZ = 1000.0;
+	private static final double TOCK_HZ = 700.0;
 	private static final double FADE_IN_SECONDS = 0.003;
 	private static final double DECAY_SECONDS = 0.012;
 	/** Keep the click below full scale so it does not clip on small speakers. */
@@ -55,6 +58,8 @@ public final class MetronomePlugin extends Plugin
 	private ExecutorService player;
 	private SourceDataLine line;
 	private boolean unavailable;
+	private int tickCounter;
+	private boolean shouldTock;
 
 	public MetronomePlugin(ConfigManager configManager)
 	{
@@ -71,8 +76,11 @@ public final class MetronomePlugin extends Plugin
 			return thread;
 		});
 		unavailable = false;
-		System.out.println("Metronome: a tick every game tick, volume "
-			+ configManager.getConfig(MetronomeConfig.class).metronomeVolume());
+		tickCounter = 0;
+		shouldTock = false;
+		final MetronomeConfig config = configManager.getConfig(MetronomeConfig.class);
+		System.out.println("Metronome: a tick every " + config.tickCount() + " game tick(s), tick volume "
+			+ config.tickVolume() + ", tock volume " + config.tockVolume());
 	}
 
 	@Override
@@ -90,6 +98,8 @@ public final class MetronomePlugin extends Plugin
 			line = null;
 		}
 		playing.set(false);
+		tickCounter = 0;
+		shouldTock = false;
 	}
 
 	@Subscribe
@@ -99,7 +109,23 @@ public final class MetronomePlugin extends Plugin
 		{
 			return;
 		}
-		final int volume = configManager.getConfig(MetronomeConfig.class).metronomeVolume();
+		final MetronomeConfig config = configManager.getConfig(MetronomeConfig.class);
+		final int tickCount = config.tickCount();
+		if (tickCount <= 0)
+		{
+			return;
+		}
+		tickCounter++;
+		if (!isTick(tickCount, tickCounter))
+		{
+			return;
+		}
+
+		// RuneLite alternates tick and tock. A muted tock falls back to the tick,
+		// and both muted still advances the alternation.
+		final boolean tock = shouldTock && config.tockVolume() > 0;
+		final int volume = tock ? config.tockVolume() : config.tickVolume();
+		shouldTock = !shouldTock;
 		if (volume <= 0)
 		{
 			return;
@@ -110,7 +136,7 @@ public final class MetronomePlugin extends Plugin
 		{
 			return;
 		}
-		final byte[] pcm = tickPcm(volume);
+		final byte[] pcm = tickPcm(volume, tock);
 		player.execute(() ->
 		{
 			try
@@ -126,6 +152,12 @@ public final class MetronomePlugin extends Plugin
 				playing.set(false);
 			}
 		});
+	}
+
+	/** Whether this game tick is one RuneLite would play a sound on. */
+	static boolean isTick(int tickCount, int tickCounter)
+	{
+		return tickCount > 0 && tickCounter > 0 && tickCounter % tickCount == 0;
 	}
 
 	private boolean openLine(int bytes)
@@ -149,19 +181,21 @@ public final class MetronomePlugin extends Plugin
 
 	/**
 	 * The click, as 16-bit little-endian mono PCM at {@link #SAMPLE_RATE}.
-	 * Package-private so the tone can be checked without a sound device.
+	 * RuneLite's volumes run 0 to 127; a tock is the same click at a lower
+	 * pitch. Package-private so the tone can be checked without a sound device.
 	 */
-	static byte[] tickPcm(int volume)
+	static byte[] tickPcm(int volume, boolean tock)
 	{
 		final int samples = (int) (SAMPLE_RATE * TICK_MILLIS / 1000);
 		final byte[] pcm = new byte[samples * 2];
-		final double amplitude = PEAK * Math.max(0, Math.min(100, volume)) / 100.0;
+		final double amplitude = PEAK * Math.max(0, Math.min(127, volume)) / 127.0;
+		final double hz = tock ? TOCK_HZ : TICK_HZ;
 		for (int i = 0; i < samples; i++)
 		{
 			final double seconds = i / (double) SAMPLE_RATE;
 			final double fadeIn = Math.min(1.0, seconds / FADE_IN_SECONDS);
 			final double decay = Math.exp(-seconds / DECAY_SECONDS);
-			final double value = Math.sin(2 * Math.PI * TICK_HZ * seconds) * fadeIn * decay * amplitude;
+			final double value = Math.sin(2 * Math.PI * hz * seconds) * fadeIn * decay * amplitude;
 			final int sample = (int) Math.round(value * Short.MAX_VALUE);
 			pcm[i * 2] = (byte) (sample & 0xFF);
 			pcm[i * 2 + 1] = (byte) ((sample >> 8) & 0xFF);

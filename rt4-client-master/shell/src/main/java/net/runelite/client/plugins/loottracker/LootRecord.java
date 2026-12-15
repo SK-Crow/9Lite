@@ -60,11 +60,23 @@ final class LootRecord {
 		return kills;
 	}
 
-	/** The record's value, with `ItemPrices.value` owning the price rule. */
+	/** What one unit of an item is worth in the chosen price type. */
+	static int unitValue(int itemId, LootTrackerPriceType priceType) {
+		return priceType == LootTrackerPriceType.HIGH_ALCHEMY
+			? ItemPrices.highAlchemy(itemId)
+			: ItemPrices.value(itemId);
+	}
+
+	/** The record's value at RuneLite's default Grand Exchange price type. */
 	int getTotalValue() {
+		return getTotalValue(LootTrackerPriceType.GRAND_EXCHANGE);
+	}
+
+	/** The record's value under the chosen price type, like RuneLite's LootTrackerItem. */
+	int getTotalValue(LootTrackerPriceType priceType) {
 		int value = 0;
 		for (Map.Entry<Integer, Integer> entry : items.entrySet()) {
-			value += ItemPrices.value(entry.getKey()) * entry.getValue();
+			value += unitValue(entry.getKey(), priceType) * entry.getValue();
 		}
 		return value;
 	}

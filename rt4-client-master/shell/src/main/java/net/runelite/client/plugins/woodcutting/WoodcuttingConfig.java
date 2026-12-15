@@ -1,15 +1,14 @@
 /*
  * 9Lite woodcutting config (not RuneLite code).
  *
- * RuneLite's WoodcuttingConfig is the behavioural reference, reduced to the two
- * options this client can honour: the session timeout and the session overlay.
- * RuneLite also has bird-nest and clue-nest notifications, redwood highlighting,
- * tree respawn timers and the whole Forestry section; this client has no
- * item-sprite drawing and no loc respawn timer from the server (2009scape sends
- * the respawn to the client as a script this protocol does not carry), so those
- * are left out rather than shown doing nothing. The nest notification is here as
- * a switch rather than RuneLite's Notification object (off, tray, sound, flash):
- * 9Lite has one channel, the on-screen notice, so there is nothing to choose.
+ * RuneLite's WoodcuttingConfig is the behavioural reference, reduced to the
+ * options this client can honour: the session timeout, the session overlay, the
+ * bird-nest notification and the stump respawn timer overlay. The timers are
+ * measured from the tree's own loc change (step 61 and 665). RuneLite's redwood
+ * highlighting and the whole Forestry section are left out because 2009scape
+ * has no redwood trees or Forestry. The nest notification is here as a switch
+ * rather than RuneLite's Notification object (off, tray, sound, flash): 9Lite
+ * has one channel, the on-screen notice, so there is nothing to choose.
  */
 package net.runelite.client.plugins.woodcutting;
 
@@ -53,6 +52,17 @@ public interface WoodcuttingConfig extends Config
 		description = "Configures whether to notify you of a bird nest spawn."
 	)
 	default boolean showNestNotification()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 6,
+		keyName = "showRespawnTimers",
+		name = "Show respawn timers",
+		description = "Configures whether to display the respawn timer overlay."
+	)
+	default boolean showRespawnTimers()
 	{
 		return true;
 	}

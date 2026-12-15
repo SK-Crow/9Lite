@@ -452,10 +452,14 @@ probe of this must print the menu rectangle, each row's band and the click in **
 pixels - step 633 built that line but the client's in-world prints stopped at the login
 screen, so it is not kept.
 
-Still open from the same area: the middle rows of a many-row menu were not clicked by their
-own action, and the styled menu (`useStyledMenu = true`) was not run. Item-on-item and the
-attack click therefore need their own probe; the row geometry is not the reason they fail.
-The attack half is since answered by step 634: the row works on a character past the tutorial.
+**Closed in step 660.** The middle rows of a many-row menu now have their own clicks: on a
+4-row coins menu `Drop` removed the coins and `Examine` printed `Lovely money!`; on a 5-row
+bones menu `Use` set `Use Bones ->` and `Drop` removed the bones. The styled menu is not
+enabled by this revision's cache: script 1433 on 746/4 does not call script 51, and opcode
+5424 never ran during a full login, so the plain `drawA` menu is the correct path. The
+`drawB` path itself is therefore untested. Item-on-item and the attack click need their own
+probe; the row geometry is not the reason they fail. The attack half is answered by step
+634: the row works on a character past the tutorial.
 
 ## (answered) BigBeefDick: four decisions for the owner
 
@@ -513,7 +517,24 @@ button's tooltip, a box inside the loot panel, a corner of the game screen, or
 another program), and what it shows. Until then it cannot be removed, because
 every candidate removal would be a guess.
 
-## Open - a cow's Bones cannot be taken, but a dropped item can
+## ANSWERED (steps 644-645) - a cow's Bones cannot be taken, but a dropped item can
+
+**Step 645 found the last piece: the take works and the pile outlives it by about two seconds.**
+On a cow drop (`pile: 882x1` at scene 60,44) the first take put the item in the bag, but the
+client kept drawing the pile until the server's own `ObjDel` arrived about two seconds later.
+Two more takes in that gap were sent into an item the server no longer had, and the server
+answers those with silence - which is the dead click the owner saw. The client now clears its
+own copy of a taken item as soon as the bag shows it (`rt4/TakenPile.java`), so the pile goes at
+the same moment as the bag change, or sooner. Steps 644 and 645 have the logs.
+
+**Step 644: the take works. The silence comes from a pile the client still draws after the
+server item is gone.** With temporary prints in the read-only server (removed again) the take
+packet arrived with the right id, tile and option, the item was found, and the bag got it:
+`TAKEDBG take id=526 amount=1 ... added=true` several times for bones (also 554, 556, 882,
+1739, 12158). The bot's own count rose from 2 to 3 on a take of 882. When it then took the
+same tile again, the client still drew the item, the server had none, and nothing happened and
+no message came - which is what the owner saw as "I can't reach that" or a dead click. See step
+644 for the full log lines and the correction to step 643.
 
 The bot takes an item it dropped itself (backpack 7 -> 8), but the Bones a cow
 leaves cannot be taken, even standing on the tile, over 200 seconds. Reading
@@ -639,7 +660,15 @@ Either the fork does not apply the server's stock to that container, or the item
 arrive for a different component id. A player using this build would see an empty
 shelf, so this is worth checking on the real display as well.
 
-## Why does a cooking range ignore the use-on-object click? (open, step 474)
+## Why does a cooking range ignore the use-on-object click? - ANSWERED (the range answers; the gate was the quest)
+
+**Answered:** the use-on-object does reach the range. Step 512/513 got the range's own line back
+("You need to have completed the Cook's Assistant quest in order to use that range"), which only the
+range's plugin sends, so the server's object lookup succeeded on that tile. Step 641 re-checked the
+wire format against `Decoders530.kt` `USEWITH_SCENERY(134)` field by field (x as short+128, item
+id big-endian, y little-endian, slot, four bytes that the decoder skips, then the object id as
+short+128) and every field matches. Step 517 then cooked a whole bag on the bot's own fire. What
+was left of the step-474 report was the quest gate, not the click. The original note follows.
 
 Measured at the Lumbridge castle range (client tile 68,63 = world 3212,3215, object 114
 "Cooking range"). The bot stands next to it and sends packet 134 with item 317 (raw
@@ -795,7 +824,58 @@ quest in order to use that range." and lit its own fire.
 Answered in step 517: the whole fire path was measured in one plan run (lit, fire found, use,
 count menu answered, every beef gone from the bag).
 
-## Why does the server answer "I can't reach that!" for a Net from one tile away? - OPEN, step 519
+## Why does the server answer "I can't reach that!" for a Net from one tile away? - ANSWERED, steps 646-647
+
+**Step 647: the Net works from the shore. The test tile was in water.** The client's own collision
+map flags every tile around `(3248,3160)` with `0x200000`, which is water (`CollisionMap.flagTile`),
+and `PathFinder` refuses to step on it. The server's destination `(3247,3161)` is the shore tile
+beside the spot: the bot walked to it (`walk to 55,49 path=true`), clicked Net and caught two
+shrimps (Fishing 60 -> 80 xp, "You catch some shrimps."). What went wrong before:
+
+* the refusal runs in steps 642 and 646 stood on `(3248,3160)`, a water tile kept by a save or a
+teleport; the distance from there to `(3247,3161)` is 1.41, over the fishing listener's 1;
+* `BotReach` called a tile walkable when `flags & 0x100 == 0`, but water carries only `0x200000`,
+so the bot's reach map called the sea walkable and showed every tile around the spot as land,
+while the client path finder refused every water step (`path=false`).
+
+Fixed in step 647 in the bot files: `BotReach.SOLID` now uses the same block bits as `PathFinder`
+(`0x12C0100`), so water is not walkable; `BotFish.findSpot` skips a spot with no reachable tile
+beside it, and a spot it cannot walk beside is left alone for 30 s. Measured headless at Al Kharid
+from the bank tile `(3246,3160)`: `fish spot #3182 ...`, walk to `(3247,3161)`, Net, 2 raw shrimps,
+Fishing 60 -> 80 xp. Step 646's two other bot fixes stay: every refusal is heard (game lines are
+counted, not compared by text) and the stands around a spot are tried in turn.
+
+**Step 646 measured** (one temporary print in `ScriptProcessor.postMovement`, removed again):
+
+```
+NPCDBG index=3182 id=323 opt=0 option=Net npcLoc=[3248, 3161, 0] self=[3248, 3160, 0]
+REACHDBG dest=[3247, 3161, 0] self=[3248, 3160, 0] dist=1.4142135623730951 los=true apRange=1 inApp=false
+```
+
+The server checks its reach against **its own destination tile**, not against the spot. From the
+water tile the distance was 1.41, the listener allows 1, so its script never ran and the answer
+was "I can't reach that!". The step-646 entry called that destination tile water; step 647's
+collision map showed it is the shore tile. The step-642 note follows.
+
+**Step 520 said this was the teleported test save, by implication: a fresh character at the same Al
+Kharid spot fished four times. Step 642 reproduced it anyway on the current build:** `hdtab1`
+teleported to 3248,3160, took a small net, found the Al Kharid spot in the menu (`Menu: 248,196
+[Cancel] [Examine Fishing spot] [Walk here] [Bait Fishing spot] [Net Fishing spot]`), and clicked
+Net within 0.2 s of the hover. Three attempts, three `I can't reach that!` in chat; no cast, no
+catch. The client sent the Net row for the NPC under the pointer, so the row and the packet are
+not the fault.
+
+Where the message comes from, read in the server: `core/game/interaction/ScriptProcessor.kt:220`
+sends it when the option's own script did not run, the player did not move and has finished moving.
+`FishingListener.defineInteraction` allows `allowedDistance = 1`, and the player stands one tile
+from the spot. So either the server's copy of that spot is not the tile the client draws, or its
+range check measures something else.
+
+The next check needs one of two things, both outside this client: a temporary print in the server's
+`ScriptProcessor` naming the target and the distance when it sends that line, or a bot run with
+`-D9lite.debugBot` that prints the NPC index the client sends beside the server's own spot list. The
+original note follows. (Done in step 646; corrected in step 647: the destination tile is the shore
+tile, and the old test tile was water. See the top of this entry.)
 
 Measured, headless, local server. `TutBot1` stands on the bank beside a net spot with a small
 net in the bag and fishing level 1:
@@ -830,39 +910,20 @@ in Lumbridge about 40 seconds after login.
 Still open: the tinderbox-on-logs lesson is never reached now, so the two-tile step aside in
 `clearUnderfoot()` (added because flowers sit on the ground beside the tree) is built but unrun.
 
-## Why does the HD side panel lose its background after a tab switch? - OPEN, step 522
+## Why does the HD side panel lose its background after a tab switch? - ANSWERED, step 650
 
-The owner's HD client (real GPU) shows the panel rectangle filled with a magnified, blurred copy
-of world art after a tab switch; the icons on top are correct. SD tab switching is correct
-(measured, six panes).
+Resolved. The owner's report was an HD side panel without its stone frame after a display-mode
+switch; it was reproduced on the GPU rig as HD -> SD -> HD (Options panel at 2498x1366), not on a
+fresh SD -> HD start.
 
-HD **can** be run in this workspace after all: `tools/vx-gpu` renders on the real GPU headless
-(step 325), and step 525 ran the owner's own sequence there - SD, log in, switch to HD in game,
-resize to their `2529x1366`, then click through the tab strip - with both the bot client and a
-normal client. The panel drew correctly in every screenshot, so the fault is **not** simply
-"HD plus a tab switch", and it is still not reproduced.
+The side panel's interior is a semi-transparent alpha sprite (alpha 0.6) and shows the world
+through it by design; a fresh HD start looks the same. The missing part was the stone border:
+frame 746 has a border layer, 746/74, with eight tiled/corner sprites (ids 820-827). Its script
+hides the layer in SD, and because the server does not reopen interface 746 after switching back
+to HD, the script hid the border again before drawing.
 
-Two candidate paths remain, both HD-only: the minimap's scene pass drawing into a panel
-rectangle, or a sprite drawn with another sprite's texture (the `GlRenderer.textureId` cache).
-`-D9lite.debugMinimap` answers the first; `-D9lite.debugTextures` answers the second (it prints
-when two live sprites hold one GL id). The minimap's per-rebuild 1 MB texture, the most likely
-source of a reused id, is gone as of step 525.
-
-To settle it, the owner's next run should say: does the panel come back by itself, by clicking the
-tab again, or by resizing the window? And a screenshot of the whole window, not a crop.
-
-The exact run the answer needs (the launcher passes `JAVA_TOOL_OPTIONS` to its own Java, and the
-`-D` switches reach the client that way):
-
-```
-JAVA_TOOL_OPTIONS="-D9lite.debugTextures=true -D9lite.debugMinimap=true -D9lite.debugSlots=true" \
-  ~/Applications/9Lite-1.0.0-x86_64.AppImage > ~/9lite-panel.log 2>&1
-```
-
-then break the panel, and send `~/9lite-panel.log` with the picture. The lines to look at are
-`Texture: id N is now <sprite>, was <sprite>` (a GL id handed to a second live sprite) and
-`Minimap: component ... at x,y w x h` (the map drawn somewhere other than `551,9 152x152`).
-
-First, though, the same steps on the current AppImage: step 525 removed the minimap's 1 MB
-texture churn, which is the most likely source of a reused GL id, and nobody has tested the
-owner's sequence since.
+Fix: `Cs1ScriptRunner.renderInterface` sets 746/74 hidden false right before drawing interface
+746 (which is only used in HD). `GlRenderer.quit` now clears the 2D sprite caches when the GL
+context is destroyed, alpha sprites register their texture ids, sprite uploads use texture unit
+0, and `GlRenderer.setTextureId` always binds. Measured on the GPU rig: the border is present
+after HD -> SD -> HD and matches a fresh HD start. The owner's own client was not run.

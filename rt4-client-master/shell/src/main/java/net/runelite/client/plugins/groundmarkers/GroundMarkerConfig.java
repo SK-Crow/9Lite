@@ -3,10 +3,9 @@
  *
  * RuneLite's GroundMarkerConfig is the reference: the same group, the same keys
  * and names for the options that exist here, and the same defaults. RuneLite's
- * "Draw tiles on minimap" and "Show import/export/clear options" are not
- * offered: this client draws nothing on its minimap from a plugin, and the
- * world map orb menu those options add does not exist here either. See
- * docs/PROGRESS.md step 58.
+ * "Show import/export/clear options" is not offered: the world map orb menu
+ * that option adds does not exist here. See docs/PROGRESS.md steps 58, 64 and
+ * 685.
  */
 package net.runelite.client.plugins.groundmarkers;
 
@@ -50,14 +49,14 @@ public interface GroundMarkerConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "minimap",
-		name = "Show on minimap",
-		description = "Show marked tiles on the minimap.",
+		keyName = "drawOnMinimap",
+		name = "Draw tiles on minimap",
+		description = "Configures whether marked tiles should be drawn on minimap.",
 		position = 3
 	)
-	default boolean minimap()
+	default boolean drawTileOnMinimmap()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(

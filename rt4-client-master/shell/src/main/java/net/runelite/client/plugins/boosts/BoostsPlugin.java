@@ -18,12 +18,21 @@
  * with the level in green, yellow as the boost nears its end (RuneLite's
  * threshold) and red for a drain, narrowed by the Display boosts setting.
  *
- * Not ported: RuneLite's infoboxes, its compact display, and the notification
- * when a boost passes the threshold.
+ * The compact panel is RuneLite's CompactBoostsOverlay: a 16 pixel icon, the
+ * boosted level (or relative change), and the two buff/debuff images with
+ * their countdown in seconds. Both it and the countdown infoboxes use
+ * RuneLite's own buffed/debuffed images through BoostImages.
+ *
+ * The threshold notification follows RuneLite's rule: when a stat update takes a
+ * boost from above the Boost threshold to at or below it, the plugin posts
+ * "<Skill> level is getting low!" through the notification event. The Notify on
+ * boost threshold switch is a boolean here because 9Lite has the one on-screen
+ * notice channel.
  */
 package net.runelite.client.plugins.boosts;
 
 import java.awt.Color;
+import java.awt.TrayIcon;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -33,7 +42,10 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.Notification;
+import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.NotificationFired;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.infobox.InfoBox;
@@ -45,6 +57,7 @@ import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.PlayerList;
+import rt4.Sprite;
 
 @PluginDescriptor(
 	name = "Boosts Information",
@@ -80,10 +93,17 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 		ColorScheme.DARKER_GRAY_COLOR.getGreen(), ColorScheme.DARKER_GRAY_COLOR.getBlue(), 200);
 	private static final int PANEL_MARGIN = 8;
 	private static final int PANEL_PADDING = 5;
+	/** RuneLite's CompactBoostsOverlay layout: 16 px icon, 2 px gap, 22 px text column. */
+	private static final int COMPACT_ICON = 16;
+	private static final int COMPACT_H_PADDING = 2;
+	private static final int COMPACT_V_PADDING = 1;
+	private static final int COMPACT_TEXT_WIDTH = 22;
+	private static final Color COMPACT_URGENT_COLOR = Color.RED.brighter();
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
 	private final InfoBoxManager infoBoxManager;
+	private final EventBus eventBus;
 
 	/** The boxes this plugin owns, so a disable takes exactly them away. */
 	private final List<InfoBox> infoBoxes = new ArrayList<>();
@@ -98,10 +118,12 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 	private int lastChangeDown = -1;
 	private int lastChangeUp = -1;
 
-	public BoostsPlugin(ConfigManager configManager, OverlayLayer overlayLayer, InfoBoxManager infoBoxManager) {
+	public BoostsPlugin(ConfigManager configManager, OverlayLayer overlayLayer, InfoBoxManager infoBoxManager,
+		EventBus eventBus) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
 		this.infoBoxManager = infoBoxManager;
+		this.eventBus = eventBus;
 	}
 
 	@Override
@@ -196,12 +218,13 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 	@Subscribe
 	private void onStatChanged(StatChanged event) {
 		final Skill skill = event.getSkill();
-		if (skill == null || !shows(skill, config().displayBoosts())) {
+		if (skill == null || !isBoostable(skill)) {
 			return;
 		}
 		final int index = skill.ordinal();
 		final int last = boostedLevels[index];
 		final int current = event.getBoostedLevel();
+		final int real = event.getLevel();
 
 		// RuneLite's rule: a point lost starts the decay countdown, a point
 		// regained starts the restoration countdown.
@@ -212,9 +235,24 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 			lastChangeUp = tick;
 		}
 		boostedLevels[index] = current;
-		baseLevels[index] = event.getLevel();
+		baseLevels[index] = real;
+
+		// RuneLite's threshold notice: the boost crosses from above the
+		// threshold to at or below it on a stat update.
+		final BoostsConfig config = config();
+		final int boostThreshold = config.boostThreshold();
+		final int lastBoost = last - real;
+		final int boost = current - real;
+		if (config.notifyOnBoost() && boost <= boostThreshold && boostThreshold < lastBoost) {
+			if (DEBUG) {
+				System.out.println("Boosts: threshold notice for " + skill);
+			}
+			eventBus.post(new NotificationFired(Notification.ON,
+				skill.getName() + " level is getting low!", TrayIcon.MessageType.INFO));
+		}
+
 		if (DEBUG) {
-			System.out.println("Boosts: " + skill + " " + current + "/" + event.getLevel());
+			System.out.println("Boosts: " + skill + " " + current + "/" + real);
 		}
 	}
 
@@ -237,10 +275,15 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 			return;
 		}
 		final BoostsConfig config = config();
-		if (!config.displayPanel()) {
-			return;
+		if (config.displayPanel()) {
+			paintPanel(graphics, config);
 		}
+		if (config.compactDisplay()) {
+			paintCompact(graphics, config);
+		}
+	}
 
+	private void paintPanel(OverlayGraphics graphics, BoostsConfig config) {
 		final List<String[]> lines = new ArrayList<>();
 		final List<Color> colours = new ArrayList<>();
 
@@ -307,6 +350,76 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 	}
 
 	/**
+	 * RuneLite's CompactBoostsOverlay: one row per boosted skill with its small
+	 * skill icon, the boosted level or relative change, and then the debuff and
+	 * buff icons with the countdown in seconds. Drawn without a panel box, as
+	 * RuneLite's Overlay does.
+	 */
+	private void paintCompact(OverlayGraphics graphics, BoostsConfig config) {
+		final Set<Skill> shown = shownSkills(config.displayBoosts());
+		final int nextUp = ticksUntil(lastChangeUp, config.displayNextDebuffChange());
+		final int nextDown = ticksUntil(lastChangeDown, config.displayNextBuffChange());
+		int rows = 0;
+		for (Skill skill : shown) {
+			final int boosted = boostedLevels[skill.ordinal()];
+			final int base = baseLevels[skill.ordinal()];
+			if (boosted >= 0 && base >= 0 && boosted != base) {
+				rows++;
+			}
+		}
+		if (nextUp >= 0) {
+			rows++;
+		}
+		if (nextDown >= 0) {
+			rows++;
+		}
+		if (rows == 0) {
+			return;
+		}
+
+		final int textHeight = graphics.textHeight();
+		final int rowHeight = Math.max(COMPACT_ICON, textHeight) + COMPACT_V_PADDING;
+		final int height = rows * rowHeight;
+		final int x = Camera.viewportX + PANEL_MARGIN;
+		int rowY = Camera.viewportY + PANEL_MARGIN + PanelLayout.place(height);
+		for (Skill skill : shown) {
+			final int boosted = boostedLevels[skill.ordinal()];
+			final int base = baseLevels[skill.ordinal()];
+			if (boosted < 0 || base < 0 || boosted == base) {
+				continue;
+			}
+			final int boost = boosted - base;
+			final Color colour = boost < 0 ? DRAINED_COLOR
+				: boost <= config.boostThreshold() ? NEARLY_GONE_COLOR : BOOSTED_COLOR;
+			final String text = config.useRelativeBoost()
+				? (boost > 0 ? "+" : "") + boost
+				: Integer.toString(boosted);
+			drawCompactRow(graphics, BoostImages.skill(skill), text, colour, x, rowY, textHeight);
+			rowY += rowHeight;
+		}
+		if (nextUp >= 0) {
+			drawCompactRow(graphics, BoostImages.debuffedSmall(), secondsValue(nextUp),
+				nextUp < 10 ? COMPACT_URGENT_COLOR : Color.WHITE, x, rowY, textHeight);
+			rowY += rowHeight;
+		}
+		if (nextDown >= 0) {
+			drawCompactRow(graphics, BoostImages.buffedSmall(), secondsValue(nextDown),
+				nextDown < 10 ? COMPACT_URGENT_COLOR : Color.WHITE, x, rowY, textHeight);
+		}
+	}
+
+	private static void drawCompactRow(OverlayGraphics graphics, Sprite image, String text, Color colour,
+		int x, int y, int textHeight) {
+		if (image != null) {
+			graphics.drawSprite(image, x, y);
+		}
+		final int iconWidth = image == null ? COMPACT_ICON : image.width;
+		final int textX = x + iconWidth + COMPACT_H_PADDING + COMPACT_TEXT_WIDTH - graphics.textWidth(text);
+		final int textTop = y + Math.max(0, (COMPACT_ICON - (textHeight + 1)) / 2);
+		graphics.drawStringLeft(text, textX, graphics.lineBottom(textTop), colour, true);
+	}
+
+	/**
 	 * Ticks left until the next change of this kind, or -1 when it should not be
 	 * shown. RuneLite restarts an ALWAYS countdown that has run out; the same rule
 	 * is applied here so the line keeps moving while the setting asks for it.
@@ -330,8 +443,13 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 
 	/** RuneLite's getChangeTime: ticks to a rounded "43s". */
 	private static String seconds(int ticks) {
+		return secondsValue(ticks) + "s";
+	}
+
+	/** RuneLite's getChangeTime in whole seconds, as the compact panel prints it. */
+	private static String secondsValue(int ticks) {
 		final long millis = (long) ticks * MILLIS_PER_TICK;
-		return (millis + 500) / 1000 + "s";
+		return Long.toString((millis + 500) / 1000);
 	}
 
 	private boolean anyBoosted() {
@@ -364,5 +482,9 @@ public final class BoostsPlugin extends Plugin implements OverlayPainter {
 
 	private static boolean shows(Skill skill, BoostsConfig.DisplayBoosts display) {
 		return shownSkills(display).contains(skill);
+	}
+
+	private static boolean isBoostable(Skill skill) {
+		return BOOSTABLE_COMBAT_SKILLS.contains(skill) || BOOSTABLE_NON_COMBAT_SKILLS.contains(skill);
 	}
 }

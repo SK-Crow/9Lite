@@ -2,12 +2,10 @@
  * 9Lite fishing config (not RuneLite code).
  *
  * RuneLite's FishingConfig is the behavioural reference, reduced to the options
- * this client can honour: the spot tiles, the spot names and their colour, and
- * the session statistics timeout and switch. RuneLite also draws a fish icon
- * over each spot from an item sprite, and keeps a minnow timer and a trawler
- * timer; this client has no item sprite drawing in overlays, and the minnow and
- * trawler content is OSRS, so those options are left out rather than shown
- * doing nothing.
+ * this client can honour: the spot tiles, the fish icon, the spot names and
+ * their colour, and the session statistics timeout and switch. RuneLite also
+ * keeps a minnow timer and a trawler timer; that content is OSRS, so those
+ * options are left out rather than shown doing nothing.
  */
 package net.runelite.client.plugins.fishing;
 
@@ -36,6 +34,17 @@ public interface FishingConfig extends Config
 
 	@ConfigItem(
 		position = 2,
+		keyName = "showIcons",
+		name = "Display spot icons",
+		description = "Configures whether icons for fishing spots are displayed."
+	)
+	default boolean showSpotIcons()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 3,
 		keyName = "showNames",
 		name = "Display spot names",
 		description = "Configures whether names for fishing spots are displayed."
@@ -47,7 +56,7 @@ public interface FishingConfig extends Config
 
 	@Alpha
 	@ConfigItem(
-		position = 3,
+		position = 4,
 		keyName = "overlayColor",
 		name = "Overlay color",
 		description = "Color of overlays."
@@ -58,7 +67,7 @@ public interface FishingConfig extends Config
 	}
 
 	@ConfigItem(
-		position = 4,
+		position = 5,
 		keyName = "onlyCurrentSpot",
 		name = "Only show current spot",
 		description = "Limit the spot overlay to the spot the player last clicked on."

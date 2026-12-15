@@ -155,7 +155,9 @@ public final class WoodcuttingPlugin extends Plugin implements OverlayPainter {
 		if (PlayerList.self == null) {
 			return;
 		}
-		respawns.paint(graphics, PlayerList.self.movementQueueX[0], PlayerList.self.movementQueueY[0], TEXT_COLOR);
+		if (configManager.getConfig(WoodcuttingConfig.class).showRespawnTimers()) {
+			respawns.paint(graphics, PlayerList.self.movementQueueX[0], PlayerList.self.movementQueueY[0], TEXT_COLOR);
+		}
 		if (session == null || !session.active) {
 			return;
 		}

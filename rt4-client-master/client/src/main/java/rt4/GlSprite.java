@@ -18,7 +18,7 @@ public class GlSprite extends Sprite {
 	public int powerOfTwoHeight;
 
 	@OriginalMember(owner = "client!cf", name = "db", descriptor = "I")
-	private int contextId;
+	protected int contextId;
 
 	@OriginalMember(owner = "client!cf", name = "L", descriptor = "I")
 	protected int textureDataSize = 0;
@@ -459,7 +459,7 @@ public class GlSprite extends Sprite {
 	private static final boolean DEBUG_TEXTURES = Boolean.getBoolean("9lite.debugTextures");
 
 	/** Says whether a GL id is already held by a live sprite, and records this one. */
-	private void registerTexture(@OriginalArg(0) int id) {
+	protected void registerTexture(@OriginalArg(0) int id) {
 		if (!DEBUG_TEXTURES) {
 			return;
 		}
@@ -470,6 +470,16 @@ public class GlSprite extends Sprite {
 		}
 		if (other != null) {
 			System.out.println("Texture: id " + id + " is now " + owner + ", was " + other);
+		}
+	}
+
+	/** Forgets every GL id, when the context they lived in is destroyed. */
+	public static void clearLiveTextures() {
+		if (!DEBUG_TEXTURES) {
+			return;
+		}
+		synchronized (LIVE_TEXTURES) {
+			LIVE_TEXTURES.clear();
 		}
 	}
 
@@ -518,6 +528,9 @@ public class GlSprite extends Sprite {
 		}
 		@Pc(91) ByteBuffer buffer = ByteBuffer.wrap(rgba);
 		@Pc(93) GL2 gl = GlRenderer.gl;
+		// 9Lite: step 650. Upload on unit 0, the unit every sprite draws on; the
+		// world pass can leave unit 1 active when a sprite is built lazily.
+		gl.glActiveTexture(GL2.GL_TEXTURE0);
 		if (this.textureId == -1) {
 			@Pc(100) int[] texIds = new int[1];
 			gl.glGenTextures(1, texIds, 0);

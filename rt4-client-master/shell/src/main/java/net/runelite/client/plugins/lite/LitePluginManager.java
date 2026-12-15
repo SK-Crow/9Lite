@@ -96,7 +96,7 @@ import net.runelite.client.ui.PluginPanel;
 		// read their settings as they draw, so a settings change only needs a
 		// start-up (which re-registers the same painter).
 		net.runelite.client.plugins.grounditems.GroundItemsPlugin groundItemsPlugin =
-			new net.runelite.client.plugins.grounditems.GroundItemsPlugin(configManager, overlayLayer);
+			new net.runelite.client.plugins.grounditems.GroundItemsPlugin(configManager, overlayLayer, eventBus);
 		add(groundItemsPlugin, groundItemsPlugin::startUp, groundItemsPlugin::shutDown,
 			net.runelite.client.plugins.grounditems.GroundItemsConfig.class, null);
 
@@ -153,7 +153,7 @@ import net.runelite.client.ui.PluginPanel;
 			net.runelite.client.plugins.idlenotifier.IdleNotifierConfig.class, null);
 
 		net.runelite.client.plugins.boosts.BoostsPlugin boostsPlugin =
-			new net.runelite.client.plugins.boosts.BoostsPlugin(configManager, overlayLayer, infoBoxManager);
+			new net.runelite.client.plugins.boosts.BoostsPlugin(configManager, overlayLayer, infoBoxManager, eventBus);
 		add(boostsPlugin, boostsPlugin::startUp, boostsPlugin::shutDown,
 			net.runelite.client.plugins.boosts.BoostsConfig.class, null);
 
@@ -173,7 +173,7 @@ import net.runelite.client.ui.PluginPanel;
 			net.runelite.client.plugins.antidrag.AntiDragConfig.class, null);
 
 		net.runelite.client.plugins.regenmeter.RegenMeterPlugin regenMeterPlugin =
-			new net.runelite.client.plugins.regenmeter.RegenMeterPlugin(configManager, overlayLayer);
+			new net.runelite.client.plugins.regenmeter.RegenMeterPlugin(configManager, overlayLayer, eventBus);
 		add(regenMeterPlugin, regenMeterPlugin::startUp, regenMeterPlugin::shutDown,
 			net.runelite.client.plugins.regenmeter.RegenMeterConfig.class, null);
 
@@ -323,7 +323,7 @@ import net.runelite.client.ui.PluginPanel;
 			net.runelite.client.plugins.logouttimer.LogoutTimerConfig.class, null);
 
 		net.runelite.client.plugins.screenshot.ScreenshotPlugin screenshotPlugin =
-			new net.runelite.client.plugins.screenshot.ScreenshotPlugin(configManager, keyManager);
+			new net.runelite.client.plugins.screenshot.ScreenshotPlugin(configManager, keyManager, eventBus);
 		add(screenshotPlugin, screenshotPlugin::startUp, screenshotPlugin::shutDown,
 			net.runelite.client.plugins.screenshot.ScreenshotConfig.class, null);
 

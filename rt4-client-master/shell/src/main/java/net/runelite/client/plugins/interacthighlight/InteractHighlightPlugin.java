@@ -88,6 +88,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 	private Object clickedPlayer;
 
 	private Kind clickedKind;
+	private boolean clickedNpcAttacked;
 	private int clickedX = -1;
 	private int clickedY = -1;
 	private long clickedAt;
@@ -108,6 +109,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		overlayLayer.removePainter(this);
 		overlayLayer.removeHullConsumer(this);
 		clickedKind = null;
+		clickedNpcAttacked = false;
 		clickedNpc = null;
 		clickedPlayer = null;
 		hoverX = -1;
@@ -129,6 +131,7 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 			return;
 		}
 		clickedKind = kind;
+		clickedNpcAttacked = kind == Kind.NPC && isNpcAttackAction(entry.getType());
 		clickedX = hoverX;
 		clickedY = hoverY;
 		clickedAt = System.currentTimeMillis();
@@ -148,16 +151,20 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 		hoverY = hoveredTile == null ? -1 : hoveredTile[1];
 
 		final Kind hovered = hoveredKind();
+		final boolean hoveredAttack = hovered == Kind.NPC && topMenuIsAttack();
 		if (hovered != null && hoverX >= 0 && showHover(config, hovered)) {
-			graphics.drawTile(hoverX, hoverY, hoverColor(config, hovered), config.borderWidth(), NO_FILL);
+			final Color tileColor = hovered == Kind.NPC
+				? npcHoverColor(config, hoveredAttack) : hoverColor(config, hovered);
+			graphics.drawTile(hoverX, hoverY, tileColor, config.borderWidth(), NO_FILL);
 		}
 
 		// RuneLite outlines the model under the cursor as well as its tile. The
 		// hull is also what says which NPC that is: the client's menu only gives
-		// the action, not the entity.
+		// the action, not the entity. An attack action uses RuneLite's separate
+		// NPC attack hover color.
 		if (hovered == Kind.NPC && showHover(config, Kind.NPC)) {
 			for (rt4.Npc npc : hoveredNpcs()) {
-				graphics.drawPolygon(overlayLayer.hullFor(npc), hoverColor(config, Kind.NPC));
+				graphics.drawPolygon(overlayLayer.hullFor(npc), npcHoverColor(config, hoveredAttack));
 			}
 		}
 		if (hovered == Kind.PLAYER && showHover(config, Kind.PLAYER)) {
@@ -168,13 +175,16 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 
 		if (clickedKind != null && System.currentTimeMillis() - clickedAt > INTERACT_LIFETIME) {
 			clickedKind = null;
+			clickedNpcAttacked = false;
 			clickedNpc = null;
 			clickedPlayer = null;
 		}
 		if (clickedKind != null && clickedX >= 0 && showInteract(config, clickedKind)) {
-			graphics.drawTile(clickedX, clickedY, interactColor(config, clickedKind), config.borderWidth(), NO_FILL);
+			final Color tileColor = clickedKind == Kind.NPC
+				? npcInteractColor(config, clickedNpcAttacked) : interactColor(config, clickedKind);
+			graphics.drawTile(clickedX, clickedY, tileColor, config.borderWidth(), NO_FILL);
 			if (clickedNpc != null) {
-				graphics.drawPolygon(overlayLayer.hullFor(clickedNpc), interactColor(config, Kind.NPC));
+				graphics.drawPolygon(overlayLayer.hullFor(clickedNpc), npcInteractColor(config, clickedNpcAttacked));
 			}
 			if (clickedPlayer != null) {
 				graphics.drawPolygon(overlayLayer.hullFor(clickedPlayer), interactColor(config, Kind.PLAYER));
@@ -286,6 +296,33 @@ public final class InteractHighlightPlugin extends Plugin implements OverlayPain
 			default:
 				return null;
 		}
+	}
+
+	/** Whether a clicked menu action is the NPC attack action. */
+	static boolean isNpcAttackAction(MenuAction action) {
+		return action == MenuAction.NPC_SECOND_OPTION;
+	}
+
+	/** Whether the client's top menu entry is the NPC attack action. */
+	static boolean topMenuIsAttack() {
+		if (MiniMenu.size <= 0) {
+			return false;
+		}
+		int code = MiniMenu.actions[MiniMenu.size - 1];
+		if (code >= 2000) {
+			code -= 2000;
+		}
+		return code == MiniMenu.NPC_ACTION_2;
+	}
+
+	/** RuneLite's NPC hover color: the attack color for an attack action. */
+	static Color npcHoverColor(InteractHighlightConfig config, boolean attacked) {
+		return attacked ? config.npcAttackHoverHighlightColor() : config.npcHoverHighlightColor();
+	}
+
+	/** RuneLite's NPC interact color: the attack color for an attack action. */
+	static Color npcInteractColor(InteractHighlightConfig config, boolean attacked) {
+		return attacked ? config.npcAttackHighlightColor() : config.npcInteractHighlightColor();
 	}
 
 	/** The kind a clicked menu entry names, or null for anything else. */

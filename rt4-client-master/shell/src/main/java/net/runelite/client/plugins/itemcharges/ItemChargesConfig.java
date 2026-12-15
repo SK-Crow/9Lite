@@ -26,7 +26,7 @@ public interface ItemChargesConfig extends Config
 		position = 1,
 		keyName = "showInfoboxes",
 		name = "Infoboxes",
-		description = "Show an infobox with remaining charges for the charged items you carry."
+		description = "Show an infobox with remaining charges for the charged items you carry or wear."
 	)
 	default boolean showInfoboxes()
 	{

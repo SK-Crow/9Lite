@@ -25,17 +25,25 @@ final class FishingSpots
 	static final class Spot
 	{
 		private final String name;
+		private final int fishItemId;
 		private final int[] ids;
 
-		private Spot(String name, int... ids)
+		private Spot(String name, int fishItemId, int... ids)
 		{
 			this.name = name;
+			this.fishItemId = fishItemId;
 			this.ids = ids;
 		}
 
 		String getName()
 		{
 			return name;
+		}
+
+		/** The raw fish item whose inventory sprite is drawn over the spot. */
+		int getFishItemId()
+		{
+			return fishItemId;
 		}
 
 		int[] getIds()
@@ -45,41 +53,41 @@ final class FishingSpots
 	}
 
 	/** FishingSpot.NET_BAIT: SMALL_NET (shrimp, anchovy) and BAIT (sardine, herring). */
-	private static final Spot NET_BAIT = new Spot("Shrimp, Anchovies, Sardine, Herring", 952, 316, 319,
+	private static final Spot NET_BAIT = new Spot("Shrimp, Anchovies, Sardine, Herring", 317, 952, 316, 319,
 		320, 323, 325, 326, 327, 330, 332, 404, 1331, 2724, 4908, 7045);
 
 	/** FishingSpot.CAGE: CRAYFISH_CAGE. */
-	private static final Spot CAGE = new Spot("Crayfish", 6267, 6996, 7862, 7863, 7864);
+	private static final Spot CAGE = new Spot("Crayfish", 13435, 6267, 6996, 7862, 7863, 7864);
 
 	/** FishingSpot.LURE_BAIT: LURE (trout, salmon, rainbow fish) and PIKE_BAIT. */
-	private static final Spot LURE_BAIT = new Spot("Trout, Salmon, Rainbow fish, Pike", 309, 310, 311, 314,
+	private static final Spot LURE_BAIT = new Spot("Trout, Salmon, Rainbow fish, Pike", 335, 309, 310, 311, 314,
 		315, 317, 318, 328, 329, 331, 403, 927, 1189, 1190, 3019);
 
 	/** FishingSpot.CAGE_HARPOON: LOBSTER_CAGE and HARPOON (tuna, swordfish). */
-	private static final Spot CAGE_HARPOON = new Spot("Lobster, Tuna, Swordfish", 312, 321, 324, 333, 405,
+	private static final Spot CAGE_HARPOON = new Spot("Lobster, Tuna, Swordfish", 377, 312, 321, 324, 333, 405,
 		1332, 1399, 3804, 5470, 7046);
 
 	/** FishingSpot.NET_HARPOON: BIG_NET (mackerel, cod, bass, seaweed) and SHARK_HARPOON. */
-	private static final Spot NET_HARPOON = new Spot("Mackerel, Cod, Bass, Seaweed, Shark", 313, 322, 334,
+	private static final Spot NET_HARPOON = new Spot("Mackerel, Cod, Bass, Seaweed, Shark", 353, 313, 322, 334,
 		406, 1191, 1333, 1405, 1406, 3574, 3575, 5471, 7044);
 
 	/** FishingSpot.HARPOON_NET: HARPOON and MONKFISH_NET. */
-	private static final Spot HARPOON_NET = new Spot("Tuna, Swordfish, Monkfish", 3848, 3849);
+	private static final Spot HARPOON_NET = new Spot("Tuna, Swordfish, Monkfish", 359, 3848, 3849);
 
 	/** FishingSpot.SPOT_MORTMYRE: MORTMYRE_ROD. */
-	private static final Spot MORTMYRE = new Spot("Slimy eel", 5748, 5749);
+	private static final Spot MORTMYRE = new Spot("Slimy eel", 3379, 5748, 5749);
 
 	/** FishingSpot.SPOT_LUMDSWAMP: LUMBDSWAMP_NET and LUMBDSWAMP_ROD. */
-	private static final Spot LUMBRIDGE_SWAMP = new Spot("Frog spawn, Slimy eel, Cave eel", 2067, 2068);
+	private static final Spot LUMBRIDGE_SWAMP = new Spot("Frog spawn, Slimy eel, Cave eel", 5004, 2067, 2068);
 
 	/** FishingSpot.SPOT_KBWANJI: KBWANJI_NET. */
-	private static final Spot KARAMBWANJI = new Spot("Karambwanji", 1174);
+	private static final Spot KARAMBWANJI = new Spot("Karambwanji", 3150, 1174);
 
 	/** FishingSpot.SPOT_KARAMBWAN: KARAMBWAN_VES. */
-	private static final Spot KARAMBWAN = new Spot("Karambwan", 1177);
+	private static final Spot KARAMBWAN = new Spot("Karambwan", 3142, 1177);
 
 	/** FishingSpot.BAIT_EELS: OILY_FISHING_ROD. */
-	private static final Spot LAVA_EEL = new Spot("Lava eel", 800);
+	private static final Spot LAVA_EEL = new Spot("Lava eel", 2148, 800);
 
 	private static final Spot[] ALL = {
 		NET_BAIT, CAGE, LURE_BAIT, CAGE_HARPOON, NET_HARPOON, HARPOON_NET, MORTMYRE,

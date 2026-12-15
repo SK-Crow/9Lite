@@ -56,6 +56,21 @@ public final class FarmingData {
 		}
 	}
 
+	/** Whether a varbit belongs to one of the tracked farming patches or bins. */
+	public static boolean isTrackedVarbit(int varbit) {
+		for (Patch patch : PATCHES) {
+			if (patch.varbit == varbit) {
+				return true;
+			}
+		}
+		for (Bin bin : BINS) {
+			if (bin.varbit == varbit) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** 2009scape's four compost bins. */
 	public static final Bin[] BINS = {
 		new Bin("Falador compost bin", "Falador", 740),

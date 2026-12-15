@@ -90,7 +90,39 @@ public final class OverlayGraphics {
 	 * with a corner off the game view is skipped.
 	 */
 	public void drawTile(int sceneX, int sceneY, Color border, double borderWidth, Color fill) {
-		final int[] quad = projectTileQuad(sceneX, sceneY);
+		drawTileArea(sceneX, sceneY, 1, border, borderWidth, fill);
+	}
+
+	/**
+	 * A square area of scene tiles ({@code size} by {@code size}, south-west
+	 * corner at {@code sceneX, sceneY}) in canvas pixels, north west first and
+	 * then clockwise, or null when any outer corner is outside the game view.
+	 */
+	public int[] projectTileAreaQuad(int sceneX, int sceneY, int size) {
+		final int span = Math.max(1, size) * 128;
+		final int x0 = sceneX * 128;
+		final int y0 = sceneY * 128;
+		final int[] northWest = project(x0, y0, 0);
+		final int[] northEast = project(x0 + span, y0, 0);
+		final int[] southEast = project(x0 + span, y0 + span, 0);
+		final int[] southWest = project(x0, y0 + span, 0);
+		if (northWest == null || northEast == null || southEast == null || southWest == null) {
+			return null;
+		}
+		return new int[]{
+			northWest[0], northWest[1],
+			northEast[0], northEast[1],
+			southEast[0], southEast[1],
+			southWest[0], southWest[1],
+		};
+	}
+
+	/**
+	 * Fills and outlines a square area of scene tiles at {@code borderWidth}
+	 * pixels wide. An area with a corner off the game view is skipped.
+	 */
+	public void drawTileArea(int sceneX, int sceneY, int size, Color border, double borderWidth, Color fill) {
+		final int[] quad = projectTileAreaQuad(sceneX, sceneY, size);
 		if (quad == null) {
 			return;
 		}
@@ -139,6 +171,60 @@ public final class OverlayGraphics {
 			return;
 		}
 		LiteOverlay.fillPolygon(xs, ys, color.getRGB(), color.getAlpha());
+	}
+
+	/**
+	 * Draws RuneLite's progress pie: a coloured sector that grows from the top
+	 * around the circle, with a one pixel border. A progress of 0 draws only the
+	 * border, which is what a timer with no known length uses.
+	 *
+	 * @param x        centre x in canvas pixels
+	 * @param y        centre y in canvas pixels
+	 * @param diameter diameter in pixels, 25 in RuneLite's ProgressPieComponent
+	 * @param progress fraction of the circle to fill, 0 to 1
+	 */
+	public void drawProgressPie(int x, int y, int diameter, double progress, Color fill, Color border) {
+		final double radius = diameter / 2.0;
+		final double clamped = Math.max(0.0, Math.min(1.0, progress));
+		if (clamped > 0.0 && fill != null && fill.getAlpha() > 0) {
+			if (clamped >= 0.999) {
+				final int[] xs = new int[48];
+				final int[] ys = new int[48];
+				for (int i = 0; i < xs.length; i++) {
+					final double angle = i * 2.0 * Math.PI / xs.length;
+					xs[i] = (int) Math.round(x + radius * Math.cos(angle));
+					ys[i] = (int) Math.round(y - radius * Math.sin(angle));
+				}
+				fillPolygon(xs, ys, fill);
+			} else {
+				final int steps = Math.max(8, (int) Math.ceil(clamped * 48));
+				final int[] xs = new int[steps + 2];
+				final int[] ys = new int[steps + 2];
+				xs[0] = x;
+				ys[0] = y;
+				for (int i = 0; i <= steps; i++) {
+					final double angle = Math.toRadians(90.0 + i * 360.0 * clamped / steps);
+					xs[i + 1] = (int) Math.round(x + radius * Math.cos(angle));
+					ys[i + 1] = (int) Math.round(y - radius * Math.sin(angle));
+				}
+				fillPolygon(xs, ys, fill);
+			}
+		}
+		if (border != null && border.getAlpha() > 0) {
+			final int sides = 32;
+			int previousX = 0;
+			int previousY = 0;
+			for (int i = 0; i <= sides; i++) {
+				final double angle = i * 2.0 * Math.PI / sides;
+				final int nextX = (int) Math.round(x + radius * Math.cos(angle));
+				final int nextY = (int) Math.round(y - radius * Math.sin(angle));
+				if (i > 0) {
+					drawLine(previousX, previousY, nextX, nextY, border);
+				}
+				previousX = nextX;
+				previousY = nextY;
+			}
+		}
 	}
 
 	/**

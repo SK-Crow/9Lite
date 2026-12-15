@@ -47,6 +47,8 @@ defaults printed here.
 | Boost threshold | `boostThreshold` | 30 |
 | Display infoboxes | `displayIndicators` | true |
 | Display panel | `displayPanel` | false |
+| Compact display | `compactDisplay` | false |
+| Notify on boost threshold | `notifyOnBoost` | false |
 
 ## Camera (`camera`)
 
@@ -74,6 +76,15 @@ defaults printed here.
 |---|---|---|
 | Filtered words | `filteredWords` | "" |
 | Filter game messages | `filterGameMessages` | false |
+| Filtered regex | `filteredRegex` | "" |
+| Strip accents | `stripAccents` | false |
+| Filtered names | `filteredNames` | "" |
+| Filter type | `filterType` | ChatFilterType.CENSOR_WORDS |
+| Filter friends | `filterFriends` | false |
+| Filter friends chat members | `filterClan` | false |
+| Repeat filter | `maxRepeatedPublicChats` | 0 |
+| Collapse game chat | `collapseGameChat` | false |
+| Collapse player chat | `collapsePlayerChat` | false |
 
 ## Chat Notifications (`chatnotifications`)
 
@@ -94,6 +105,9 @@ defaults printed here.
 |---|---|---|
 | Show your combat level | `showOwn` | true |
 | Show the target's combat level | `showTarget` | true |
+| Show precise combat level | `showPreciseCombatLevel` | false |
+| Calculate next level | `showLevelsUntil` | true |
+| Show level range in wilderness | `wildernessAttackLevelRange` | true |
 
 ## Custom Cursor (`customcursor`)
 
@@ -120,12 +134,14 @@ defaults printed here.
 | Setting | Key | Default |
 |---|---|---|
 | Show weedy patches | `showWeedyPatches` | false |
+| Only show clicked patches | `onlyShowAttuned` | false |
 
 ## Fishing (`fishing`)
 
 | Setting | Key | Default |
 |---|---|---|
 | Display spot tiles | `showTiles` | true |
+| Display spot icons | `showIcons` | true |
 | Display spot names | `showNames` | false |
 | Overlay color | `overlayColor` | cyan |
 | Only show current spot | `onlyCurrentSpot` | false |
@@ -162,7 +178,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Tile color | `markerColor` | yellow |
 | Border width | `borderWidth` | 2 |
 | Fill opacity | `fillOpacity` | 50 |
-| Show on minimap | `minimap` | true |
+| Draw tiles on minimap | `drawOnMinimap` | false |
 
 ## Ground Items (`grounditems`)
 
@@ -210,6 +226,15 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 |---|---|---|
 | Idle animation notifications | `animationIdle` | true |
 | Idle notification delay | `idleNotificationDelay` | 5000 |
+| Idle movement notifications | `movementIdle` | false |
+| Hitpoints notification | `hitpointsNotification` | false |
+| Hitpoints threshold | `hitpoints` | 1 |
+| Prayer notification | `prayerNotification` | false |
+| Prayer threshold | `prayer` | 1 |
+| Low energy notification | `lowEnergyNotification` | false |
+| Low energy threshold | `lowEnergy` | 0 |
+| High energy notification | `highEnergyNotification` | false |
+| High energy threshold | `highEnergy` | 100 |
 
 ## Interact Highlight (`interacthighlight`)
 
@@ -225,10 +250,12 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show on interact | `playerShowInteract` | true |
 | NPC hover | `npcHoverHighlightColor` | rgba(0x90FFFF00, true |
 | Item hover | `itemHoverHighlightColor` | rgba(0x9000FFFF, true |
+| NPC attack hover | `npcAttackHoverHighlightColor` | rgba(0x90FFFF00, true |
 | Object hover | `objectHoverHighlightColor` | rgba(0x9000FFFF, true |
 | Player hover | `playerHoverHighlightColor` | rgba(0x9000FFFF, true |
 | NPC interact | `npcInteractHighlightColor` | rgba(0x90FF0000, true |
 | Item interact | `itemInteractHighlightColor` | rgba(0x90FF0000, true |
+| NPC attack | `npcAttackHighlightColor` | rgba(0x90FF0000, true |
 | Object interact | `objectInteractHighlightColor` | rgba(0x90FF0000, true |
 | Player interact | `playerInteractHighlightColor` | rgba(0x90FF0000, true |
 | Border width | `borderWidth` | 2 |
@@ -304,7 +331,12 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Setting | Key | Default |
 |---|---|---|
 | Ignored items | `ignoredItems` | "" |
+| Ignored loot sources | `ignoredEvents` | "" |
 | Log loot to console | `logToConsole` | true |
+| Price type | `priceType` | LootTrackerPriceType.GRAND_EXCHANGE |
+| Show price type | `showPriceType` | false |
+| Remember loot | `syncPanel` | true |
+| Show chat message for NPC kills | `npcKillChatMessage` | false |
 
 ## Menu Entry Swapper (`menuentryswapper`)
 
@@ -323,7 +355,9 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 
 | Setting | Key | Default |
 |---|---|---|
-| Metronome volume | `metronomeVolume` | 50 |
+| Tick count | `tickCount` | 1 |
+| Tick volume | `tickVolume` | SoundEffectVolume.MEDIUM_HIGH |
+| Tock volume | `tockVolume` | SoundEffectVolume.MUTED |
 
 ## Minimap (`minimap`)
 
@@ -361,8 +395,12 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Border width | `borderWidth` | 2 |
 | Highlight tile | `highlightTile` | false |
 | Draw names above NPC | `drawNames` | false |
-| Highlight menu style | `highlightMenuStyle` | None |
+| Highlight hull | `highlightHull` | true |
+| Highlight true tile | `highlightTrueTile` | false |
+| Highlight south west tile | `highlightSouthWestTile` | false |
+| Highlight south west true tile | `highlightSouthWestTrueTile` | false |
 | Draw names on minimap | `drawMinimapNames` | false |
+| Highlight menu style | `highlightMenuStyle` | None |
 | Show respawn timer | `showRespawnTimer` | false |
 
 ## Player Indicators (`playerindicators`)
@@ -397,6 +435,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 |---|---|---|
 | Show hitpoints regen | `showHitpoints` | true |
 | Show at full hitpoints | `showWhenNoChange` | false |
+| Hitpoint notification | `notifyBeforeHpRegenDuration` | 0 |
 
 ## Configuration (`runelite`)
 
@@ -450,6 +489,8 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Screenshot on level up | `levelUp` | true |
 | Screenshot hotkey | `hotkey` | Not Set |
 | Folder | `folder` | "" |
+| Notify when taken | `notifyWhenTaken` | true |
+| Copy to clipboard | `copyToClipboard` | false |
 
 ## Shop (`shop`)
 
@@ -496,13 +537,16 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Reset stats | `statTimeout` | 5 |
 | Show session stats | `showWoodcuttingStats` | true |
 | Bird nest notification | `showNestNotification` | true |
+| Show respawn timers | `showRespawnTimers` | true |
 
 ## Xpdrop (`xpdrop`)
 
 | Setting | Key | Default |
 |---|---|---|
 | Hide skill icons | `hideSkillIcons` | false |
+| Standard color | `standardColor` | white |
 | Display time | `dropLifetime` | 3 |
+| Fake XP drop delay | `fakeXpDropDelay` | 0 |
 
 ## XP Tracker (`xptracker`)
 
@@ -518,7 +562,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_275 settings in 44 groups._
+_319 settings in 44 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 
@@ -631,6 +675,7 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.debugMenu` | (empty) | `MiniMenu.java` |
 | `-D9lite.debugMinimap` | (empty) | `MiniMap.java` |
 | `-D9lite.debugMouse` | (empty) | `Mouse.java` |
+| `-D9lite.debugObj` | (empty) | `MiniMenu.java` |
 | `-D9lite.debugOpenInterface` | (empty) | `Protocol.java` |
 | `-D9lite.debugOpenParent` | "48889985" | `InterfaceList.java` |
 | `-D9lite.debugOut` | (empty) | `Packet.java` |
@@ -661,5 +706,5 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
 | `-D9lite.useHD` | (empty) | `DisplayMode.java` |
 
-_56 switches._
+_57 switches._
 

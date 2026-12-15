@@ -27,6 +27,7 @@ package net.runelite.client.plugins.grounditems;
 
 import java.awt.Color;
 import java.awt.Rectangle;
+import java.awt.TrayIcon;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -56,6 +57,9 @@ import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.Keybind;
+import net.runelite.client.config.Notification;
+import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.events.NotificationFired;
 import net.runelite.client.item.ItemPrices;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -69,6 +73,7 @@ import net.runelite.client.plugins.overlay.OverlayLayer;
 import net.runelite.client.plugins.overlay.OverlayPainter;
 import net.runelite.client.plugins.overlay.SceneObjectPainter;
 import net.runelite.client.util.ColorUtil;
+import net.runelite.client.util.QuantityFormatter;
 import net.runelite.client.util.Text;
 import plugin.api.API;
 import rt4.JagString;
@@ -145,6 +150,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+	private final EventBus eventBus;
 	private final GroundItemsOverlay overlay;
 	private final GroundItemsConfig config;
 
@@ -183,10 +189,11 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		}
 	};
 
-	public GroundItemsPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
+	public GroundItemsPlugin(ConfigManager configManager, OverlayLayer overlayLayer, EventBus eventBus)
 	{
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
+		this.eventBus = eventBus;
 		this.config = configManager.getConfig(GroundItemsConfig.class);
 		this.overlay = new GroundItemsOverlay(this, config);
 	}
@@ -1264,10 +1271,10 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * RuneLite sends an OS notification through its Notifier. The 9Lite shell has
-	 * no notification surface yet, so the decision is still made (and printed in
-	 * the console when the client is launched with -D9lite.debugGroundItems=true)
-	 * but nothing pops up.
+	 * RuneLite sends an OS notification through its Notifier. 9Lite posts the
+	 * same message as a NotificationFired event through its one notice channel.
+	 * RuneLite's Notification object is replaced by the plugin's two existing
+	 * switches (Notify for highlighted drops and Notify tier).
 	 */
 	private void notifyHighlightedItem(GroundItem item)
 	{
@@ -1280,16 +1287,37 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 			&& getValueByMode(item.getGePrice(), item.getHaPrice()) > config.notifyTier().getValueFromTier(config)
 			&& hiddenOrHighlighted != HIDDEN;
 
-		if (!shouldNotifyHighlighted && !shouldNotifyTier)
+		final String dropType;
+		if (shouldNotifyHighlighted)
+		{
+			dropType = "highlighted";
+		}
+		else if (shouldNotifyTier)
+		{
+			dropType = "valuable";
+		}
+		else
 		{
 			return;
 		}
 
+		final StringBuilder message = new StringBuilder()
+			.append("You received a ")
+			.append(dropType)
+			.append(" drop: ")
+			.append(item.getName());
+		if (item.getQuantity() > 1)
+		{
+			message.append(" (")
+				.append(QuantityFormatter.quantityToStackSize(item.getQuantity()))
+				.append(')');
+		}
+
 		if (Boolean.getBoolean("9lite.debugGroundItems"))
 		{
-			System.out.println("ground-items: " + (shouldNotifyHighlighted ? "highlighted" : "valuable")
-				+ " drop: " + item.getName() + (item.getQuantity() > 1 ? " (" + item.getQuantity() + ")" : ""));
+			System.out.println("ground-items: " + message);
 		}
+		eventBus.post(new NotificationFired(Notification.ON, message.toString(), TrayIcon.MessageType.INFO));
 	}
 
 	/* ------------------------------------------------------------------ *

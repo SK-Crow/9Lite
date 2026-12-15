@@ -19,8 +19,8 @@
 #   tools/vx-gpu /path/to/client ... --smoke-test 600000
 #   tools/vx-gpu shot /tmp/hd.png          # screenshot of the whole X screen
 #
-# The capture is stored by weston rotated 180 degrees and mirrored, so the shot
-# subcommand corrects it; do the same by hand for weston-screenshooter output.
+# The shot subcommand reads the X screen with xwd. weston-screenshooter returned
+# a black frame on this headless rig (step 651).
 set -euo pipefail
 
 CONTAINER=9lite-hd
@@ -60,16 +60,34 @@ fi
 podman exec "$CONTAINER" mkdir -p "$RUNTIME_DIR"
 podman exec "$CONTAINER" chmod 700 "$RUNTIME_DIR"
 
+# PID 1 in the container does not reap children, so killed tools stay as
+# zombies. pgrep sees those and the script would skip starting a live server.
+process_running() {
+	podman exec "$CONTAINER" sh -c "
+		for p in \$(pgrep -x '$1' 2>/dev/null); do
+			s=\$(awk '{print \$3}' /proc/\$p/stat 2>/dev/null)
+			[ \"\$s\" != Z ] && exit 0
+		done
+		exit 1"
+}
+
 # One compositor per rig, kept alive between calls.
-if ! podman exec "$CONTAINER" pgrep -x weston >/dev/null 2>&1; then
+if ! process_running weston; then
+	# kiosk-shell.so segfaults in this container when an X client connects
+	# (step 651: exit 139, SEGV in /usr/lib64/weston/kiosk-shell.so), so use
+	# desktop-shell.so. The rootful Xwayland surface still covers the output.
 	podman exec -d "$CONTAINER" env XDG_RUNTIME_DIR="$RUNTIME_DIR" weston \
-		--backend=headless-backend.so --renderer=gl --shell=kiosk-shell.so \
+		--backend=headless-backend.so --renderer=gl --shell=desktop-shell.so \
 		--width="${SCREEN%x*}" --height="${SCREEN#*x}" --socket="$SOCKET" \
 		--idle-time=0 --debug --log=/tmp/weston-gpu.log
 	for _ in $(seq 1 100); do
 		podman exec "$CONTAINER" test -S "$RUNTIME_DIR/$SOCKET" && break
 		sleep 0.1
 	done
+	if ! podman exec "$CONTAINER" test -S "$RUNTIME_DIR/$SOCKET"; then
+		echo "tools/vx-gpu: weston did not start; see /tmp/weston-gpu.log in the container" >&2
+		exit 1
+	fi
 fi
 
 display_answers() {
@@ -90,7 +108,7 @@ start_xwayland() {
 # it and a screenshot of the output contains the client. Rootless Xwayland
 # windows are mapped, report their geometry, and then never appear in the
 # composited output under weston - that cost an hour once, do not go back.
-if ! podman exec "$CONTAINER" pgrep -x Xwayland >/dev/null 2>&1; then
+if ! process_running Xwayland; then
 	# A stopped container leaves Xwayland's socket and lock file behind, and
 	# Xwayland then refuses to start ("Server is already active for display 98")
 	# while the stale socket makes any socket-based check pass instantly. Clear
@@ -115,18 +133,13 @@ if [ "${1:-}" = "shot" ]; then
 	out=${2:?usage: tools/vx-gpu shot <out.png>}
 	mkdir -p "$(dirname "$out")"
 	out_abs=$(readlink -f "$(dirname "$out")")/$(basename "$out")
-	# weston-screenshooter writes into the current directory, not /tmp: run it
-	# from /tmp and look in both places, or a session that starts in the
-	# container's root (recreated container, different podman cwd) has its
-	# captures land in / and the wrapper reports a missing file instead.
+	# xwd reads the rootful Xwayland screen; magick converts it. Both run in
+	# the container so the host needs no X or ImageMagick tools.
 	podman exec "$CONTAINER" sh -c "
-		cd /tmp
-		XDG_RUNTIME_DIR=$RUNTIME_DIR WAYLAND_DISPLAY=$SOCKET weston-screenshooter >/dev/null 2>&1
-		sleep 2
-		src=\$(ls -t /tmp/wayland-screenshot-*.png /wayland-screenshot-*.png 2>/dev/null | head -1)
-		if [ -z \"\$src\" ]; then echo 'tools/vx-gpu: no screenshot was written' >&2; exit 1; fi
-		magick \"\$src\" -rotate 180 -flop '$out_abs'
-		echo \"\$src -> $out_abs\""
+		DISPLAY=$DISPLAY_NUM xwd -root -silent > /tmp/vx-gpu-shot.xwd || exit 1
+		magick /tmp/vx-gpu-shot.xwd '$out_abs' || exit 1
+		rm -f /tmp/vx-gpu-shot.xwd"
+	echo "tools/vx-gpu: wrote $out_abs"
 	exit 0
 fi
 

@@ -27,4 +27,15 @@ public interface FarmingConfig extends Config
 	{
 		return false;
 	}
+
+	@ConfigItem(
+		keyName = "onlyShowAttuned",
+		name = "Only show clicked patches",
+		description = "Only show the farming patches and compost bins you have clicked. Click one in the game to add it.",
+		position = 2
+	)
+	default boolean onlyShowAttuned()
+	{
+		return false;
+	}
 }

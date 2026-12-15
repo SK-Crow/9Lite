@@ -14,9 +14,9 @@
  * "NOT fishing" title reads the local player's animation against the fishing
  * animations in `SkillingAnimations` (from the server's own `FishingOption`).
  * "Only show current spot" is here too, driven by the spot the player last
- * clicked. RuneLite's fish icons, the minnow timer and the trawler timer are
- * still left out: the overlay layer draws no item images, and the minnow and
- * trawler content is OSRS.
+ * clicked. The fish icon is the raw fish's own inventory sprite, built by
+ * {@link FishingIcons}. The minnow timer and the trawler timer are still left
+ * out: that content is OSRS.
  *
  * The spot table comes from this server's fishing data, not OSRS ids; see
  * {@link FishingSpots}.
@@ -47,6 +47,7 @@ import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.NpcList;
 import rt4.PlayerList;
+import rt4.Sprite;
 
 @PluginDescriptor(
 	name = "Fishing",
@@ -57,8 +58,11 @@ public final class FishingPlugin extends Plugin implements OverlayPainter {
 	/** Prints every fishing NPC's id once, to check the table against a live world. */
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugFishing");
 
-	/** How far above the spot the name is drawn; the other overlays use the same. */
-	private static final int NAME_HEIGHT = 140;
+	/** How far above the spot the icon is drawn; the other overlays use the same. */
+	private static final int ICON_HEIGHT = 140;
+
+	/** RuneLite draws the name 40 units above the icon. */
+	private static final int NAME_HEIGHT = ICON_HEIGHT + 40;
 
 	/** Nothing: RuneLite's spot marker is the outline only. */
 	private static final Color NO_FILL = new Color(0, 0, 0, 0);
@@ -120,8 +124,9 @@ public final class FishingPlugin extends Plugin implements OverlayPainter {
 	private void paintSpots(OverlayGraphics graphics, FishingConfig config) {
 		final Color color = config.overlayColor().darker();
 		final boolean tiles = config.showSpotTiles();
+		final boolean icons = config.showSpotIcons();
 		final boolean names = config.showSpotNames();
-		if (!tiles && !names && !DEBUG) {
+		if (!tiles && !icons && !names && !DEBUG) {
 			return;
 		}
 
@@ -145,6 +150,20 @@ public final class FishingPlugin extends Plugin implements OverlayPainter {
 			// rather than from the entity, as the other tile markers are.
 			if (tiles) {
 				graphics.drawTile(npc.xFine >> 7, npc.yFine >> 7, color, 1, NO_FILL);
+			}
+
+			if (icons) {
+				final Sprite icon = FishingIcons.get(spot.getFishItemId());
+				if (icon != null && icon.innerWidth > 0 && icon.innerHeight > 0) {
+					final int[] point = graphics.project(npc.xFine, npc.yFine, ICON_HEIGHT);
+					if (point != null) {
+						// The visible part of the sprite sits at its own offset inside
+						// the buffer, so subtract it to centre the visible part.
+						graphics.drawSprite(icon,
+							point[0] - icon.innerWidth / 2 - icon.getXOffset(),
+							point[1] - icon.innerHeight / 2 - icon.getYOffset());
+					}
+				}
 			}
 
 			if (names) {

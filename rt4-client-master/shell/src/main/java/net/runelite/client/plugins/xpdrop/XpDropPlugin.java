@@ -30,6 +30,7 @@ import java.util.List;
 import net.runelite.api.GameState;
 import net.runelite.api.Skill;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -56,8 +57,8 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	/** Attack through Construction: the skills this revision of the game has. */
 	private static final int CLASSIC_SKILLS = 23;
 
-	/** RuneLite draws the amount in white and lets the font draw its shadow. */
-	private static final Color TEXT_COLOR = Color.WHITE;
+	/** RuneLite's default amount color; the font draws its own shadow. */
+	private static final Color DEFAULT_TEXT_COLOR = Color.WHITE;
 
 	/** Gap between the skill icon and its amount, in pixels. */
 	private static final int ICON_GAP = 3;
@@ -104,6 +105,12 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 	/** Last frame's time, for the rise; 0 until the first frame. */
 	private long lastPaintNanos;
 
+	/** The last real gain, repeated by RuneLite's fake XP drop delay. */
+	private Skill lastSkill;
+	private int lastGained;
+	private int fakeTickCounter;
+	private boolean hasDropped;
+
 	public XpDropPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
@@ -130,6 +137,10 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 		}
 		drops.clear();
 		lastPaintNanos = 0L;
+		lastSkill = null;
+		lastGained = 0;
+		fakeTickCounter = 0;
+		hasDropped = false;
 	}
 
 	@Subscribe
@@ -165,7 +176,37 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 			// again: not a gain, so nothing floats.
 			return;
 		}
-		addDrop(skill, xp - last);
+		lastSkill = skill;
+		lastGained = xp - last;
+		hasDropped = true;
+		addDrop(skill, lastGained);
+	}
+
+	/**
+	 * RuneLite's fake XP drop: after a real gain, repeat it every N ticks until
+	 * the next real gain resets the counter. A delay of 0 turns it off.
+	 */
+	@Subscribe
+	private void onGameTick(GameTick event) {
+		final int delay = configManager.getConfig(XpDropConfig.class).fakeXpDropDelay();
+		if (delay <= 0 || lastSkill == null || lastGained <= 0) {
+			return;
+		}
+		if (hasDropped) {
+			hasDropped = false;
+			fakeTickCounter = 0;
+			return;
+		}
+		fakeTickCounter++;
+		if (!fakeDropDue(delay, fakeTickCounter)) {
+			return;
+		}
+		addDrop(lastSkill, lastGained);
+	}
+
+	/** Whether this tick is one of RuneLite's fake-drop ticks. */
+	static boolean fakeDropDue(int delay, int tickCounter) {
+		return delay > 0 && tickCounter > 0 && tickCounter % delay == 0;
 	}
 
 	private void addDrop(Skill skill, int gained) {
@@ -240,6 +281,7 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 
 		final XpDropConfig config = configManager.getConfig(XpDropConfig.class);
 		final boolean hideIcons = config.hideSkillIcons();
+		final Color textColor = textColor(config);
 		final long lifetime = Math.max(MIN_LIFETIME, Math.min(MAX_LIFETIME, config.dropLifetime()))
 			* 1000L;
 		final int top = Camera.viewportY + 2;
@@ -260,12 +302,18 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 				iterator.remove();
 				continue;
 			}
-			draw(graphics, drop, hideIcons);
+			draw(graphics, drop, hideIcons, textColor);
 		}
 	}
 
+	/** RuneLite's standard color, or white when the setting has no value. */
+	static Color textColor(XpDropConfig config) {
+		final Color color = config.standardColor();
+		return color == null ? DEFAULT_TEXT_COLOR : color;
+	}
+
 	/** One drop: the skill's icon, then the amount, right-aligned as a pair. */
-	private static void draw(OverlayGraphics graphics, Drop drop, boolean hideIcons) {
+	private static void draw(OverlayGraphics graphics, Drop drop, boolean hideIcons, Color textColor) {
 		final String amount = formatXp(drop.gained);
 		final Sprite icon = hideIcons ? null : SkillSprites.overlay(drop.skill);
 		final int textWidth = graphics.textWidth(amount);
@@ -283,7 +331,7 @@ public final class XpDropPlugin extends Plugin implements OverlayPainter {
 			graphics.drawSprite(icon, left - icon.getXOffset(), iconTop - icon.getYOffset());
 			left += iconWidth;
 		}
-		graphics.drawStringLeft(amount, left, baseline, TEXT_COLOR);
+		graphics.drawStringLeft(amount, left, baseline, textColor);
 	}
 
 	/** 12345 -> "12,345", with no locale to depend on. */

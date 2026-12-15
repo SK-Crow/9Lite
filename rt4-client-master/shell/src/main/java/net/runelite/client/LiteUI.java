@@ -119,6 +119,10 @@ public final class LiteUI {
 			botGuardTest();
 			return;
 		}
+		if (hasArg(args, "--bot-chat-test")) {
+			botChatTest();
+			return;
+		}
 		if (hasArg(args, "--bot-reach-test")) {
 			botReachTest();
 			return;
@@ -1014,6 +1018,43 @@ public final class LiteUI {
 			"bot-guard-test: a copy of the player's line would be said");
 		System.out.println("bot-guard-test rude=true private=false gap=" + rt4.BotChat.RUDE_MS
 			+ " copy=true");
+	}
+
+	/**
+	 * Step 638: the guards that keep the bot's chat honest, with no model and no world. The
+	 * owner measured a bot that handed the player's own line back ("you are doing that you
+	 * don't have an axe") and one that claimed "woodcutting nearly a level" with no axe.
+	 */
+	private static void botChatTest() {
+		expect(rt4.BotBrain.parrots("you are doing that you don't have an axe",
+			"You aren't doing that, you don't have an axe."),
+			"bot-chat-test: the player's line came back as an answer");
+		expect(!rt4.BotBrain.parrots("best one i found, no lag and the boys are here",
+			"what are you doing today"),
+			"bot-chat-test: a real answer reads as a copy of the question");
+		expect(rt4.BotBrain.claimsSomethingElse("woodcutting nearly a level"),
+			"bot-chat-test: a skill the bot is not doing was allowed");
+		expect(!rt4.BotBrain.claimsSomethingElse("not much mate, what about you"),
+			"bot-chat-test: a plain answer was taken for a skill claim");
+		expect(!rt4.BotBrain.answers("you are doing that you don't have an axe",
+			"You aren't doing that, you don't have an axe.", null),
+			"bot-chat-test: a copied line was fit to send");
+		expect(rt4.BotBrain.answers("sounds rough mate, gl with it", "you don't have an axe", null),
+			"bot-chat-test: a real answer was not fit to send");
+		expect("just chilling here mate, you?".equals(rt4.BotBrain.honestLine("Nick")),
+			"bot-chat-test: the fallback claims work the bot is not doing");
+		expect(!rt4.BotBrain.claimsSomethingElse(rt4.BotBrain.honestLine("Nick")),
+			"bot-chat-test: the fallback names a skill");
+		// Step 639: only a-z, 0-9 and the printable QWERTY symbols may be typed.
+		final String typed = rt4.BotBrain.ascii("heyœwhat\u2019s up \u2013 nice");
+		expect("heyoewhat's up - nice".equals(typed),
+			"bot-chat-test: a unicode line was not flattened: " + typed);
+		expect(typed.matches("[ -~]*"),
+			"bot-chat-test: a character outside the keyboard survived");
+		expect(rt4.BotChat.safe("hey there") != null && rt4.BotChat.safe("\u2603") == null,
+			"bot-chat-test: the last gate did not stop a line that cannot be typed");
+		System.out.println("bot-chat-test parrot=true claim=true answer=true typed=" + typed
+			+ " fallback=" + rt4.BotBrain.honestLine("Nick"));
 	}
 
 	/**

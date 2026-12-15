@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 589 |
-| mentioned by a step | 307 |
+| screenshots on disk | 633 |
+| mentioned by a step | 351 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -860,6 +860,143 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 637
 
 * `gpu_walls_step637.png`
+
+## Screenshots for step 662
+
+* `farming_tabs.png`
+
+## Screenshots for step 663
+
+* `farming_attunement.png`
+
+## Screenshots for step 664
+
+* `screenshot_toolbar.png`
+
+## Screenshots for step 665
+
+* `mining_respawn_pie.png`
+* `mining_respawn_pie_zoom.png`
+
+## Screenshots for step 666
+
+* `boosts_compact.png`
+* `boosts_compact_drain.png`
+* `boosts_compact_drain_zoom.png`
+* `boosts_compact_zoom.png`
+
+## Screenshots for step 667
+
+* `boosts_notification.png`
+* `boosts_notification_zoom.png`
+
+## Screenshots for step 668
+
+* `grounditems_notification.png`
+* `grounditems_notification_zoom.png`
+
+## Screenshots for step 669
+
+* `npcindicators_hull.png`
+* `npcindicators_sw_tile.png`
+* `npcindicators_sw_true_tile.png`
+* `npcindicators_true_tile.png`
+
+## Screenshots for step 670
+
+* `itemcharges_backpack.png`
+* `itemcharges_worn.png`
+
+## Screenshots for step 671
+
+* `loot_tracker_controls_collapsed.png`
+* `loot_tracker_controls_grouped.png`
+* `loot_tracker_controls_single.png`
+
+## Screenshots for step 673
+
+* `loot_tracker_details.png`
+
+## Screenshots for step 674
+
+* `loot_tracker_ignored_source.png`
+
+## Screenshots for step 675
+
+* `loot_tracker_price_type_ha.png`
+
+## Screenshots for step 676
+
+* `loot_tracker_remember_off.png`
+
+## Screenshots for step 678
+
+* `combat_level_precise.png`
+
+## Screenshots for step 679
+
+* `combat_level_next.png`
+
+## Screenshots for step 680
+
+* `interact_highlight_attack.png`
+
+## Screenshots for step 681
+
+* `xpdrop_standard_color.png`
+
+## Screenshots for step 682
+
+* `xpdrop_fake_delay.png`
+
+## Screenshots for step 684
+
+* `regenmeter_notify.png`
+
+## Screenshots for step 685
+
+* `groundmarkers_draw_on_minimap.png`
+
+## Screenshots for step 686
+
+* `combat_level_wilderness.png`
+
+## Screenshots for step 688
+
+* `chat_filter_regex.png`
+
+## Screenshots for step 689
+
+* `chat_filter_names.png`
+
+## Screenshots for step 690
+
+* `screenshot_notify_copy.png`
+
+## Screenshots for step 691
+
+* `chat_filter_type.png`
+
+## Screenshots for step 692
+
+* `chat_filter_overhead.png`
+* `chat_filter_overhead_remove.png`
+
+## Screenshots for step 694
+
+* `chat_filter_repeat.png`
+
+## Screenshots for step 695
+
+* `chat_filter_collapse.png`
+
+## Screenshots for step 696
+
+* `idle_notifier_low_energy.png`
+
+## Screenshots for step 697
+
+* `idle_notifier_movement.png`
 
 ## Referenced outside a numbered step
 

@@ -50,10 +50,30 @@ public class Chat {
 		if (ServerDebugChat.hide(type, message == null ? null : message.toString())) {
 			return;
 		}
-		// 9Lite: a chat filter can drop the line before it reaches the chat box.
-		if (LiteHooks.suppressChat(type, name == null ? null : name.toString(),
-			message == null ? "" : message.toString())) {
+		// 9Lite: a chat filter can drop or change the line before the chat box sees it.
+		final String rawMessage = message == null ? "" : message.toString();
+		final String filteredMessage = LiteHooks.filterChat(type, name == null ? null : name.toString(), rawMessage);
+		if (filteredMessage == null) {
 			return;
+		}
+		if (!filteredMessage.equals(rawMessage)) {
+			message = JagString.of(filteredMessage);
+		}
+		// 9Lite: RuneLite's repeat filter can drop a repeated player chat line.
+		final String senderName = name == null ? null : name.toString();
+		if (LiteHooks.repeatedChat(type, senderName, filteredMessage)) {
+			return;
+		}
+		// 9Lite: collapse a duplicate line into the previous line's (N) count.
+		if (size > 0) {
+			final String collapsed = LiteHooks.collapseChat(types[0], type, senderName, filteredMessage,
+				names[0] == null ? null : names[0].toString(),
+				messages[0] == null ? "" : messages[0].toString());
+			if (collapsed != null) {
+				messages[0] = JagString.of(collapsed);
+				transmitAt = InterfaceList.transmitTimer;
+				return;
+			}
 		}
 		for (@Pc(14) int i = 99; i > 0; i--) {
 			types[i] = types[i - 1];

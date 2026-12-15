@@ -166,6 +166,11 @@ public final class LocType {
 	 * {@code -D9lite.debugLoc} line in {@code SceneGraph.addLoc} to say whether the
 	 * HD render-flag skip is dropping scenery that HD could actually draw.
 	 */
+	/** 9Lite: the varbit that selects this loc's shape, or -1 when it has none. */
+	public int getVarbit() {
+		return this.multiLocVarbit;
+	}
+
 	public int hdModelSupport() {
 		if (this.shapes != null) {
 			return 1;

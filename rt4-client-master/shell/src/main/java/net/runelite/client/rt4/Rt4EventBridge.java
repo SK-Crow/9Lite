@@ -31,6 +31,7 @@ import net.runelite.api.events.PlayerDespawned;
 import net.runelite.api.events.PlayerSpawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.util.Text;
 import rt4.Camera;
 import rt4.Cs1ScriptRunner;
 import rt4.JagString;
@@ -596,9 +597,62 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	}
 
 	@Override
-	public boolean suppressChat(int type, String name, String message) {
-		return net.runelite.client.plugins.lite.LiteChatFilters.suppress(type,
-			name == null ? "" : name, message == null ? "" : message);
+	public String filterChat(int type, String name, String message) {
+		return net.runelite.client.plugins.lite.LiteChatFilters.filter(type,
+			name, message == null ? "" : message);
+	}
+
+	@Override
+	public boolean repeatedChat(int type, String name, String message) {
+		return net.runelite.client.plugins.lite.LiteChatFilters.repeated(type,
+			name, message == null ? "" : message);
+	}
+
+	@Override
+	public String collapseChat(int previousType, int type, String name, String message,
+		String previousName, String previousMessage) {
+		return net.runelite.client.plugins.lite.LiteChatFilters.collapse(previousType, type,
+			name, message == null ? "" : message, previousName, previousMessage == null ? "" : previousMessage);
+	}
+
+	@Override
+	public boolean isFriend(String name) {
+		final String wanted = standardChatName(name);
+		if (wanted.isEmpty()) {
+			return false;
+		}
+		if (PlayerList.self != null && PlayerList.self.username != null
+			&& wanted.equals(standardChatName(PlayerList.self.username.toString()))) {
+			return false;
+		}
+		for (int i = 0; i < rt4.FriendsList.size; i++) {
+			if (rt4.FriendsList.usernames[i] != null
+				&& wanted.equals(standardChatName(rt4.FriendsList.usernames[i].toString()))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public boolean isFriendsChatMember(String name) {
+		final String wanted = standardChatName(name);
+		if (wanted.isEmpty() || rt4.ClanChat.members == null) {
+			return false;
+		}
+		final int limit = Math.min(rt4.ClanChat.size, rt4.ClanChat.members.length);
+		for (int i = 0; i < limit; i++) {
+			final rt4.ClanMember member = rt4.ClanChat.members[i];
+			if (member != null && member.username != null
+				&& wanted.equals(standardChatName(member.username.toString()))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static String standardChatName(String name) {
+		return name == null ? "" : Text.standardize(Text.sanitize(name));
 	}
 
 	@Override

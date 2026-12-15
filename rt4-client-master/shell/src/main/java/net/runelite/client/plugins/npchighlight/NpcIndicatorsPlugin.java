@@ -3,9 +3,10 @@
  *
  * RuneLite's NpcIndicatorsPlugin is the behavioural reference: a list of NPC
  * names from the config is matched against the NPCs in the scene (wildcards
- * allowed), and every match gets a model hull, a tinted tile and, optionally,
- * its name above it, all through the same overlay layer and client projection as
- * the other 9Lite overlays. RuneLite's respawn timer is here too: the client
+ * allowed), and every match can get a model hull, a tinted tile, its true tile
+ * footprint, its south-west tile or south-west true tile, and its name above it,
+ * all through the same overlay layer and client projection as the other 9Lite
+ * overlays. RuneLite's respawn timer is here too: the client
  * hands over the NPC spawns and despawns, and {@link NpcRespawns} turns them
  * into a countdown on the tile the NPC died on.
  */
@@ -105,7 +106,11 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 		final Color color = config.highlightColor();
 		final Color fill = config.fillColor();
 		final int borderWidth = Math.max(1, (int) Math.round(config.borderWidth()));
+		final boolean hull = config.highlightHull();
 		final boolean tiles = config.highlightTile();
+		final boolean trueTiles = config.highlightTrueTile();
+		final boolean southWestTiles = config.highlightSouthWestTile();
+		final boolean southWestTrueTiles = config.highlightSouthWestTrueTile();
 		final boolean names = config.drawNames();
 
 		// The client's NPC array is indexed by entity index and mostly empty; the
@@ -127,13 +132,39 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 
 			// RuneLite outlines the model itself; the client hands over the projected
 			// hull of the body it drew this frame.
-			graphics.drawPolygon(overlayLayer.hullFor(npc), color);
+			if (hull)
+			{
+				graphics.drawPolygon(overlayLayer.hullFor(npc), color);
+			}
 
+			final int size = Math.max(1, npc.getSize());
 			if (tiles)
 			{
 				// The NPC's own coordinates are inside the tile, so the tile is found
 				// by rounding down; the marker is drawn from the tile, not the entity.
 				graphics.drawTile(npc.xFine >> 7, npc.yFine >> 7, color, borderWidth, fill);
+			}
+
+			if (trueTiles)
+			{
+				final int[] southWest = trueTile(npc, size);
+				graphics.drawTileArea(southWest[0], southWest[1], size, color, borderWidth, fill);
+			}
+
+			if (southWestTiles)
+			{
+				// RuneLite shifts the actor's local position back by half its
+				// footprint: the centre minus (size - 1)/2 tiles is the south-west
+				// corner of the body it is drawing.
+				final int swX = (npc.xFine - (size - 1) * 64) >> 7;
+				final int swY = (npc.yFine - (size - 1) * 64) >> 7;
+				graphics.drawTile(swX, swY, color, borderWidth, fill);
+			}
+
+			if (southWestTrueTiles)
+			{
+				final int[] southWest = trueTile(npc, size);
+				graphics.drawTile(southWest[0], southWest[1], color, borderWidth, fill);
 			}
 
 			if (names)
@@ -150,6 +181,21 @@ public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter,
 		{
 			respawns.paint(graphics, color, fill, borderWidth);
 		}
+	}
+
+	/**
+	 * The tile the game has the NPC on, rather than the interpolated model
+	 * position: RuneLite's true tile, and the south-west corner of its footprint.
+	 * While a step is queued that is the front of the movement queue; standing
+	 * still the model's centre minus half its footprint is the same tile.
+	 */
+	private static int[] trueTile(rt4.Npc npc, int size)
+	{
+		if (npc.movementQueueSize > 0)
+		{
+			return new int[]{npc.movementQueueX[0], npc.movementQueueY[0]};
+		}
+		return new int[]{(npc.xFine - size * 64) >> 7, (npc.yFine - size * 64) >> 7};
 	}
 
 	/**

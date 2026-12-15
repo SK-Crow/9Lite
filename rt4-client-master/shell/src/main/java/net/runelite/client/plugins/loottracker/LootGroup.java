@@ -15,7 +15,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.runelite.client.item.ItemPrices;
 
 final class LootGroup {
 	/** Boxes the panel draws at once; older groups stay in the history. */
@@ -30,22 +29,26 @@ final class LootGroup {
 	/** Item id to quantity, most valuable first, like RuneLite's box. */
 	private final Map<Integer, Integer> items;
 	private final int totalValue;
+	/** The record behind a single-kill box, so Reset can delete just that kill. */
+	private final LootRecord record;
 
-	private LootGroup(String title, String subTitle, int kills, Map<Integer, Integer> items, int totalValue) {
+	private LootGroup(String title, String subTitle, int kills, Map<Integer, Integer> items, int totalValue,
+		LootRecord record) {
 		this.title = title;
 		this.subTitle = subTitle;
 		this.kills = kills;
 		this.items = Collections.unmodifiableMap(items);
 		this.totalValue = totalValue;
+		this.record = record;
 	}
 
 	/** Folds a newest-first record list into boxes, newest box first. */
-	static List<LootGroup> group(List<LootRecord> records, int max) {
+	static List<LootGroup> group(List<LootRecord> records, int max, LootTrackerPriceType priceType) {
 		final Map<String, Fold> folds = new LinkedHashMap<>();
 		for (LootRecord record : records) {
 			Fold fold = folds.get(record.getTitle());
 			if (fold == null) {
-				fold = new Fold(record.getTitle(), record.getSubTitle());
+				fold = new Fold(record.getTitle(), record.getSubTitle(), priceType);
 				folds.put(record.getTitle(), fold);
 			}
 			fold.add(record);
@@ -55,9 +58,23 @@ final class LootGroup {
 			if (groups.size() >= max) {
 				break;
 			}
-			groups.add(fold.finish());
+			groups.add(fold.finish(null));
 		}
 		return groups;
+	}
+
+	/** One box per record, newest first: RuneLite's single-kill view. */
+	static List<LootGroup> single(List<LootRecord> records, int max, LootTrackerPriceType priceType) {
+		final List<LootGroup> boxes = new ArrayList<>(Math.min(records.size(), max));
+		for (LootRecord record : records) {
+			if (boxes.size() >= max) {
+				break;
+			}
+			final Fold fold = new Fold(record.getTitle(), record.getSubTitle(), priceType);
+			fold.add(record);
+			boxes.add(fold.finish(record));
+		}
+		return boxes;
 	}
 
 	String getTitle() {
@@ -80,16 +97,22 @@ final class LootGroup {
 		return totalValue;
 	}
 
+	LootRecord getRecord() {
+		return record;
+	}
+
 	/** One box while it is being filled. */
 	private static final class Fold {
 		private final String title;
 		private final String subTitle;
+		private final LootTrackerPriceType priceType;
 		private final Map<Integer, Integer> items = new LinkedHashMap<>();
 		private int kills;
 
-		private Fold(String title, String subTitle) {
+		private Fold(String title, String subTitle, LootTrackerPriceType priceType) {
 			this.title = title;
 			this.subTitle = subTitle;
+			this.priceType = priceType;
 		}
 
 		private void add(LootRecord record) {
@@ -99,18 +122,18 @@ final class LootGroup {
 			}
 		}
 
-		private LootGroup finish() {
+		private LootGroup finish(LootRecord record) {
 			final List<Map.Entry<Integer, Integer>> sorted = new ArrayList<>(items.entrySet());
 			sorted.sort(Comparator.comparingLong(
-				(Map.Entry<Integer, Integer> entry) -> (long) ItemPrices.value(entry.getKey()) * entry.getValue())
+				(Map.Entry<Integer, Integer> entry) -> (long) LootRecord.unitValue(entry.getKey(), priceType) * entry.getValue())
 				.reversed());
 			final Map<Integer, Integer> ordered = new LinkedHashMap<>();
 			int value = 0;
 			for (Map.Entry<Integer, Integer> entry : sorted) {
 				ordered.put(entry.getKey(), entry.getValue());
-				value += ItemPrices.value(entry.getKey()) * entry.getValue();
+				value += LootRecord.unitValue(entry.getKey(), priceType) * entry.getValue();
 			}
-			return new LootGroup(title, subTitle, kills, ordered, value);
+			return new LootGroup(title, subTitle, kills, ordered, value, record);
 		}
 	}
 }

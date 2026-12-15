@@ -15,17 +15,22 @@
  * (the prayer list is, but not which prayer is on), so every regen is counted at
  * the full 100 ticks - the bar runs slow while Rapid Heal is up.
  *
- * Not ported: the special attack ring (no special energy value here), the
- * notification before the next point, and RuneLite's inverted bar for a hitpoints
- * boost above the base level.
+ * Not ported: the special attack ring (no special energy value here) and
+ * RuneLite's inverted bar for a hitpoints boost above the base level. The
+ * notification before the next point is ported: it posts RuneLite's message
+ * through the shell's notification event.
  */
 package net.runelite.client.plugins.regenmeter;
 
 import java.awt.Color;
+import java.awt.TrayIcon;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.Notification;
+import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.NotificationFired;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.OverlayGraphics;
@@ -68,14 +73,16 @@ public final class RegenMeterPlugin extends Plugin implements OverlayPainter
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+	private final EventBus eventBus;
 
 	/** Ticks into the current 100-tick cycle. */
 	private int ticksSinceHPRegen;
 
-	public RegenMeterPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
+	public RegenMeterPlugin(ConfigManager configManager, OverlayLayer overlayLayer, EventBus eventBus)
 	{
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
+		this.eventBus = eventBus;
 	}
 
 	@Override
@@ -102,6 +109,30 @@ public final class RegenMeterPlugin extends Plugin implements OverlayPainter
 	public void onGameTick(GameTick event)
 	{
 		ticksSinceHPRegen = (ticksSinceHPRegen + 1) % NORMAL_HP_REGEN_TICKS;
+
+		final RegenMeterConfig config = configManager.getConfig(RegenMeterConfig.class);
+		final int notifySeconds = config.getNotifyBeforeHpRegenSeconds();
+		if (notifySeconds <= 0 || PlayerList.self == null) {
+			return;
+		}
+		final int current = PlayerSkillXpTable.boostedLevels[HITPOINTS];
+		final int base = PlayerSkillXpTable.baseLevels[HITPOINTS];
+		if (base > 0 && current < base
+			&& shouldNotifyHpRegenThisTick(notifySeconds, ticksSinceHPRegen, NORMAL_HP_REGEN_TICKS)) {
+			eventBus.post(new NotificationFired(Notification.ON,
+				"Your next hitpoint will regenerate soon!", TrayIcon.MessageType.INFO));
+		}
+	}
+
+	/** RuneLite's rule: notify on the tick that is the chosen time before regen. */
+	static boolean shouldNotifyHpRegenThisTick(int seconds, int ticksSinceHPRegen, int ticksPerHPRegen)
+	{
+		if (seconds <= 0 || ticksPerHPRegen <= 0) {
+			return false;
+		}
+		final int ticksBeforeHPRegen = ticksPerHPRegen - ticksSinceHPRegen;
+		final int notifyTick = (int) Math.ceil(seconds * 1000d / GAME_TICK_MILLIS);
+		return ticksBeforeHPRegen == notifyTick;
 	}
 
 	@Override

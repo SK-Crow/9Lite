@@ -1088,13 +1088,53 @@ public class InterfaceList {
 		@Pc(31) Component[] children = components[interfaceId];
 		for (@Pc(33) int i = 0; i < children.length; i++) {
 			@Pc(41) Component child = children[i];
-			if (child.onLoad != null) {
+			if (child != null && child.onLoad != null) {
+				// 9Lite: steps 653 and 656. A re-run of an on-load script on an already
+				// loaded interface must start with no script-created children, as on a
+				// fresh load. Some on-load scripts append children with
+				// getExtraChildGap without clearing first, so every re-run added another
+				// full set. Only the components measured to do that on themselves are
+				// cleared, so other tabs' dynamic children are left alone.
+				boolean clearCreated = clearsCreatedOnLoad(interfaceId, i);
+				if (clearCreated) {
+					child.createdComponents = null;
+				}
 				@Pc(50) HookRequest hookRequest = new HookRequest();
 				hookRequest.arguments = child.onLoad;
 				hookRequest.source = child;
 				ScriptRunner.run(2000000, hookRequest);
 			}
 		}
+	}
+
+	/**
+	 * 9Lite: step 656. The on-load components whose script appends extra children to
+	 * themselves with getExtraChildGap and does not clear them first. Script 1087 -> 1088
+	 * adds the eight border sprites for 590/1, 746/74, 752/2, 768/10 and 793/0; script
+	 * 1369 -> 1088 adds the world map border for 755/0. The other on-load chains that
+	 * append clear first (651 clears before 584, 3387 before 2601, 1298 before 2786,
+	 * 1509 before 1088) or write fixed slots, so they are not listed here.
+	 */
+	private static boolean clearsCreatedOnLoad(@OriginalArg(0) int interfaceId, @OriginalArg(1) int componentId) {
+		if (interfaceId == 590) {
+			return componentId == 1;
+		}
+		if (interfaceId == 746) {
+			return componentId == 74;
+		}
+		if (interfaceId == 752) {
+			return componentId == 2;
+		}
+		if (interfaceId == 755) {
+			return componentId == 0;
+		}
+		if (interfaceId == 768) {
+			return componentId == 10;
+		}
+		if (interfaceId == 793) {
+			return componentId == 0;
+		}
+		return false;
 	}
 
 	@OriginalMember(owner = "client!ke", name = "a", descriptor = "(ZLclient!wk;Z)V")
@@ -1685,6 +1725,12 @@ public class InterfaceList {
 							}
 							@Pc(966) HookRequest request2;
 							if (component.onVarcTransmit != null && VarcDomain.updatedVarcsWriterIndex > component.updatedVarcsReaderIndex) {
+								// 9Lite: step 656. The world map (755/0) sets script 1369 on varclient_622
+								// transmit; that script calls 1088, which appends another eight
+								// border sprites without clearing first. Rebuild them from empty.
+								if (component.id == 755 << 16) {
+									component.createdComponents = null;
+								}
 								if (component.varcTriggers == null || VarcDomain.updatedVarcsWriterIndex - component.updatedVarcsReaderIndex > 32) {
 									request = new HookRequest();
 									request.source = component;

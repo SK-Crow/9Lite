@@ -33,12 +33,13 @@ import net.runelite.client.config.ConfigItem;
 /**
  * 9Lite: RuneLite's {@code NpcIndicatorsConfig} with only the settings this
  * client implements kept (see {@code docs/THIRD_PARTY.md}). Keys, names,
- * descriptions, defaults and positions are RuneLite's, so a config carried over
- * from RuneLite reads the same. The minimap names, menu highlight and respawn
- * timer are here; the true tile, south-west tile, outline and outline feather
- * options are not, because nothing here draws them. The pet filter is not
- * offered either: RuneLite asks the NPC definition whether it is a follower, and
- * the 2009 cache this client reads does not carry that flag.
+ * descriptions and defaults are RuneLite's, so a config carried over
+ * from RuneLite reads the same. The hull, tile, true tile, south-west tile,
+ * south-west true tile, minimap names, menu highlight and respawn timer are
+ * here; the outline and outline feather options are not, because nothing here
+ * draws a model outline. The pet filter is not offered either: RuneLite asks
+ * the NPC definition whether it is a follower, and the 2009 cache this client
+ * reads does not carry that flag.
  */
 @ConfigGroup(NpcIndicatorsConfig.GROUP)
 public interface NpcIndicatorsConfig extends Config
@@ -103,6 +104,50 @@ public interface NpcIndicatorsConfig extends Config
 	}
 
 	@ConfigItem(
+		position = 6,
+		keyName = "highlightHull",
+		name = "Highlight hull",
+		description = "Configures whether or not NPC should be highlighted by hull."
+	)
+	default boolean highlightHull()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 7,
+		keyName = "highlightTrueTile",
+		name = "Highlight true tile",
+		description = "Configures whether or not NPC should be highlighted by true tile."
+	)
+	default boolean highlightTrueTile()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		position = 8,
+		keyName = "highlightSouthWestTile",
+		name = "Highlight south west tile",
+		description = "Configures whether or not NPC should be highlighted by south western tile."
+	)
+	default boolean highlightSouthWestTile()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		position = 9,
+		keyName = "highlightSouthWestTrueTile",
+		name = "Highlight south west true tile",
+		description = "Configures whether or not NPC should be highlighted by south western true tile."
+	)
+	default boolean highlightSouthWestTrueTile()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		position = 5,
 		keyName = "drawNames",
 		name = "Draw names above NPC",
@@ -113,7 +158,7 @@ public interface NpcIndicatorsConfig extends Config
 		return false;
 	}
 	@ConfigItem(
-		position = 12,
+		position = 10,
 		keyName = "drawMinimapNames",
 		name = "Draw names on minimap",
 		description = "Configures whether or not highlighted NPC names should be drawn on the minimap."

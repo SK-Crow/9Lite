@@ -9,14 +9,16 @@
  * - "Show spec. attack regen": RuneLite draws a ring around the special attack
  *   orb, and the 2009 client has neither the orb nor a special-energy value it
  *   can read - its special attack bar only reports "on or off".
- * - "Hitpoint notification": it needs a notification system and defaults to 0
- *   (off) in RuneLite anyway.
+ *
+ * "Hitpoint notification" is offered: it posts the same message through the
+ * shell's notification event, and defaults to 0 (off) as in RuneLite.
  */
 package net.runelite.client.plugins.regenmeter;
 
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Units;
 
 @ConfigGroup(RegenMeterConfig.GROUP)
 public interface RegenMeterConfig extends Config
@@ -43,5 +45,17 @@ public interface RegenMeterConfig extends Config
 	default boolean showWhenNoChange()
 	{
 		return false;
+	}
+
+	@ConfigItem(
+		position = 3,
+		keyName = "notifyBeforeHpRegenDuration",
+		name = "Hitpoint notification",
+		description = "Notify approximately when your next hitpoint is about to regen. A value of 0 will disable notification."
+	)
+	@Units(Units.SECONDS)
+	default int getNotifyBeforeHpRegenSeconds()
+	{
+		return 0;
 	}
 }

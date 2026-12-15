@@ -3,15 +3,15 @@
  *
  * RuneLite's StatChangeIndicator: one box for the next boost decay and one for
  * the next restoration from a drain, each a two digit countdown in game ticks
- * that turns red under ten. RuneLite draws them with its own buffed.png and
- * debuffed.png; those images are not here, so the boxes are text only - the
- * countdown is what carries the information either way.
+ * that turns red under ten. The boxes use RuneLite's own buffed.png and
+ * debuffed.png through BoostImages (step 666).
  */
 package net.runelite.client.plugins.boosts;
 
 import java.awt.Color;
 import net.runelite.client.plugins.infobox.InfoBox;
 import net.runelite.client.plugins.infobox.InfoBoxPriority;
+import rt4.Sprite;
 
 final class StatChangeIndicator extends InfoBox {
 	private static final Color URGENT_COLOR = new Color(238, 51, 51).brighter();
@@ -29,6 +29,11 @@ final class StatChangeIndicator extends InfoBox {
 
 	private int ticks() {
 		return up ? plugin.changeUpTicks() : plugin.changeDownTicks();
+	}
+
+	@Override
+	public Sprite getImage() {
+		return up ? BoostImages.debuffed() : BoostImages.buffed();
 	}
 
 	@Override

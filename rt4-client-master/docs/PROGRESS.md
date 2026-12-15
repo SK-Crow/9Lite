@@ -34303,3 +34303,3418 @@ turning in their usual spots.
 ### Next
 
 Nothing queued for this report. The step-636 item-on-item answer stands.
+
+## Step 638 - The bot's chat now answers from facts, and drops lines that parrot or invent
+
+The owner sent a chat log: the bot was asked "what are you doing?" and answered "woodcutting
+nearly a level" with no axe in the bag, then answered "you aren't doing that, you don't have an
+axe" with "you are doing that you don't have an axe", and later said "what are you doing" and
+"said what are you doing" back at the player.
+
+### What caused it
+
+* **The model was never told what the bot was doing.** The chat request held the personality, six
+  recent player lines and the new line - no state. With nothing to answer from, the model invented
+  an activity, and the prompt's own example ("smashing cows mate, nearly a full inventory") showed
+  it the shape of an invented one.
+* **The small-talk table answered from a fixed list.** "What are you doing" was answered from
+  `SMALL_TALK` with "just smashing cows", "woodcutting, nearly a level", "fishing by the river" or
+  "walking about", picked at random, whatever the bot was really doing. The measured reply
+  "fishing by the river" came from that table, not from the model.
+* **The copy filter only looked at the newest line.** A reply that handed back an *earlier*
+  question ("what are you doing" after "you aren't doing that") passed, because `lastHeardText`
+  had already moved on.
+
+### What changed
+
+* `BotBrain.java`:
+  * `facts()` builds the true state - the plan's real job (`BotPlan.doing()`) and the game's newest
+    line - and it is put in front of every chat request with the rule "name only an activity the
+    facts name".
+  * The example that taught an invented activity is gone.
+  * `parrots()` drops a reply that is mostly the player's own words (60% of its meaningful words),
+    `claimsSomethingElse()` drops a reply that names a skill the bot is not doing, `answers()`
+    also drops a repeat of the previous reply and a repeat of anything said to the bot in its last
+    six lines, and the second attempt is told what was wrong with the first.
+  * `smallTalk()`'s "what are you doing" row answers with `honestLine()`, and the other rows no
+    longer claim a place, a catch or a full bag.
+  * `honestLine()` builds the answer from the real job ("on a quest mate, you?"), and says
+    "walking about mate, you?" when the job is a tile ("walk to 36,42").
+* `BotChat.java`: when the model gives nothing, the fallback is `honestLine()` instead of a
+  "hey, what's up", and the same sentence is never sent twice in a row (`lastSent`).
+* `LiteUI.java` / `tools/selfcheck.sh`: new `--bot-chat-test`.
+
+### Measured, against the local world with the real model
+
+Two clients on the local server: `BigBeefDick` headless with `-D9lite.botAuto` and the bundled
+qwen2.5 0.5b, and `hdtab1` sending private lines.
+
+```
+Bot: heard Hdtab1 privately, it names me: What are you doing
+Bot: small talk for Hdtab1: on a quest mate, you?      <- was "fishing by the river"
+Bot: heard Hdtab1 privately, it names me: You dont have an axe
+Bot: brain asks about Hdtab1: You dont have an axe
+Bot: tell Hdtab1: i don't have an axe                 <- true, and not the question back
+```
+
+The bot was walking The Restless Ghost at the time, so "on a quest" is what it was really doing.
+`--bot-chat-test` passes: `bot-chat-test parrot=true claim=true answer=true fallback=just chilling
+here mate, you?`. It holds that "you are doing that you don't have an axe" is a parrot, that
+"woodcutting nearly a level" is a claim the bot is not doing, that a real answer is allowed, and
+that the fallback is the honest one.
+
+### Not verified
+
+A long conversation with the model, and the two lines the owner sent next ("No I'm fishing",
+"I literally just told you"). The filters should drop a repeat of the player's line and answer with
+the bot's real job, but that was not run. The bot's own behaviour - it walks into the shoreline and
+loops near the Wizards' Tower - is a plan problem, not a chat problem, and is still open.
+
+### Files
+
+`BotBrain.java`, `BotChat.java`, `LiteUI.java`, `tools/selfcheck.sh`, `docs/PROGRESS.md`.
+
+## Step 639 - The bot can only type a-z, 0-9 and the QWERTY symbols
+
+The owner caught the bot sending `heyœwhat's up` in a private message, and the same line three
+times in a row.
+
+### What changed
+
+* `BotBrain.ascii()` is the new gate: it keeps only the printable characters of a US QWERTY
+  keyboard (space to `~`, 0x20 to 0x7e). Accented letters lose their mark (`é` -> `e`, through
+  `java.text.Normalizer`), the ligatures are spelled out (`œ` -> `oe`, `æ` -> `ae`, `ß` -> `ss`),
+  smart quotes and dashes become `'`, `"` and `-`, an ellipsis becomes `...`, and every other
+  character is dropped.
+* `BotBrain.clean()` runs every model line through it, so a reply cannot carry a character the
+  game shows as a broken glyph.
+* `BotChat.safe()` is the last gate inside `say()` and `sayPrivate()`: it flattens the line the same
+  way, logs what it dropped, and sends nothing at all when the line has nothing left that can be
+  typed. This also covers the test switch `-D9lite.botSay`, so any line passes through it.
+* **The repeat.** `BotChat` now keeps its last three sent lines and drops a line it has already
+  said, instead of only comparing with the one before it. The owner measured the same sentence
+  three times in one conversation.
+
+### Measured
+
+* `--bot-chat-test`, in `tools/selfcheck.sh`:
+  `bot-chat-test parrot=true claim=true answer=true typed=heyoewhat's up - nice ...`. It holds that
+  `heyœwhat’s up – nice` becomes `heyoewhat's up - nice`, that every character left is in `[ -~]`,
+  and that a line made only of untypable characters is not sent.
+* A live client against the local world, `BigBeefDick` headless with
+  `-D9lite.botSay=heyœwhat’s up – nice`: the log reads
+  `Bot: dropped characters the game cannot show: hey??what... -> heywhat...`, then
+  `Bot: say ...`. The `œ` arrived at the JVM as two undecodable bytes (the property is read in the
+  platform charset), so it was dropped rather than turned into `oe`; the mapping itself is what the
+  test proves, with a real `œ` in the source.
+
+### Not verified
+
+A real model reply that contains a unicode character: the model is asked for ASCII, and every path
+is now filtered, but no reply with one was seen after this change. The gateway is proven by the
+test and by the live drop of the undecodable bytes.
+
+### Files
+
+`BotBrain.java` (`ascii`, the call in `clean`), `BotChat.java` (`safe`, `LAST_SENT`,
+`alreadySaid`, `noteSaid`), `LiteUI.java` (`--bot-chat-test`), `tools/selfcheck.sh`,
+`docs/PROGRESS.md`.
+
+## Step 640 - The bones on the floor: the take works, the drop is private to the killer
+
+Todo item 1: "the cow's Bones cannot be taken by the bot or a click". Measured on the local world
+before any fix, with two new debug switches.
+
+### What changed
+
+* `-D9lite.debugObj=true` prints the ground-item packets the client receives and the take it sends:
+  `ObjReveal: id 526 amount 1 tile 66,69 plane 0 chunk 64,64` (opcode 33, a private drop arriving on
+  its own), `ObjDel: id 526 tile 66,69` (the server removed it) and
+  `Take: id 526 x 3258 y 3269` (the take the client put on the wire). Nothing runs without the
+  switch.
+
+### Measured
+
+* A private drop is sent to the client and drawn. Bones dropped by the player (untradeable, so the
+  server keeps them private) arrive as `ObjReveal`, appear on the floor, and the right-click menu
+  lists `Take Bones` - so the client does receive and show them.
+* The take works. Clicking the `Take Bones` row logged `Take: id 526 x 3258 y 3269`, the server
+  answered `ObjDel: id 526 tile 66,69`, and the bones were in the bag afterwards. A plain left click
+  on the item sends the same take (the log counted a second one).
+* The drop decays after about two minutes (`ObjDel` with no take), which is what made an earlier
+  attempt look like "the item vanished without being picked up".
+
+### The rule behind the report
+
+`GroundItemManager.create` sets `remainPrivate` on every untradeable item, and `GroundItem.isPrivate()`
+then stays true for the item's whole life. `RegionChunk` sends a private drop only to the player
+`droppedBy` names, so bones are visible to the killer alone and never become public. In 2009
+RuneScape a drop turns public after a minute. So bones from a kill that is credited to someone else -
+an AI player on this world, or any looter that is not you - never reach your client: no menu row, no
+click, and the bot's `takeNearest` finds nothing within its radius. That is a server rule in
+`2009scape-master`, which is read-only here.
+
+### Not verified
+
+A cow killed by the bot itself, which is the case the owner reported: the take path is proven, but
+the bot's own take step (its refusal gate and reach check) was not run against a fresh kill. The
+next run should use `-D9lite.debugTake=true` with the bot fighting a cow.
+
+### Files
+
+`Protocol.java` (`ObjReveal`, `ObjDel` prints), `MiniMenu.java` (`Take` print), `docs/PROGRESS.md`.
+
+## Step 641 - Todo items 2 and 3: the Net and the cooking range are answered, not broken
+
+Todo item 2 ("I can't reach that!" for a Net) and item 3 ("the cooking range ignores use-on-object")
+both still read OPEN in `docs/QUESTIONS.md`. Reading the answers back and re-checking the wire
+format closes them.
+
+### What changed
+
+Docs only: the two entries in `docs/QUESTIONS.md` are marked answered, with what measured them.
+Nothing in the client needed a change.
+
+### Checked
+
+* **The range packet is correct.** `MiniMenu` action `LOC_USE_ITEM` sends opcode 134 as
+  `p2add(x)`, `p2(item id)`, `ip2(y)`, `p2(slot)`, `mp4(component)`, `p2add(object id)`. The
+  server's `Decoders530.kt` `USEWITH_SCENERY(134)` reads `shortA` (x), `short` (item), `leShort`
+  (y), `short` (slot), two skipped shorts (the four component bytes), `shortA` (object), and then
+  `PacketProcessor.processUseWith` looks the object up by that tile and id. Every field matches.
+* **The range already answered.** Steps 512 and 513 got the range's own line, "You need to have
+  completed the Cook's Assistant quest in order to use that range." Only the range's plugin sends
+  it, so the server found the object on that tile. Step 517 then cooked a whole bag on the bot's own
+  fire. The step-474 silence was the quest gate, not a lost click.
+* **The Net was the test save.** Step 520: a fresh character at the same Al Kharid spot fished -
+  `Bot: fish Net caught something, fishing 40 xp (+10), raw 4` and `You cast out your net...` four
+  times - while the step-519 character stood on a tile the server would not reach after a teleport.
+
+### Not verified
+
+The range by hand on the current build. A run was started on `hdtab1` (local world, SD, teleported
+to the Lumbridge kitchen, `::allquest`, `::item 317 5`) but an NPC dialogue took the chatbox before
+the shrimps were used, so no use-on-range click was made. The earlier measurements above stand; this
+build's range click is what the next run should show.
+
+### Files
+
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`.
+
+## Step 642 - The Lumbridge range cooks; the Net is still refused from one tile away
+
+Measured both open todo items by hand on one client (`hdtab1`, local world, SD, canvas 765x503 at
+screen 242,149). The menu sweep (`-D9lite.debugMenu`) gave each exact click point, so no click was
+aimed by eye.
+
+### Item 3, the cooking range: it works
+
+* `::empty` cleared the bag, `::item 317 1` added one raw shrimp, and the bag's own menu offered
+  `Use Raw shrimps`.
+* The hover over the Lumbridge range read `Use Raw shrimps -> Cooking range`, and one left click
+  sent `Bot: use send item 317 slot 0 component 9764864 object 114 at 3212,3215` - the same fields
+  step 443 measured - and the chat answered **`You manage to cook some shrimps.`** The bag then held
+  the cooked shrimps. No quest line this time, so this account has Cook's Assistant done.
+* So the range click is correct on the current build. The step-474 silence was the quest gate.
+
+### Item 2, the Net: reproduced
+
+* `::tele 3248 3160` to the Al Kharid bank, `::item 303 1` for the net. The spot was found in the
+  menu at canvas 248,196: `[Cancel] [Examine Fishing spot] [Walk here] [Bait Fishing spot]
+  [Net Fishing spot]`.
+* Three tries, each clicked 0.2 s after the hover found the spot, gave three **`I can't reach
+  that!`** lines in chat, no cast and no catch. A slower right-click to the same point found the
+  spot had moved, which is the game's own behaviour, but the fast clicks fail too.
+* Where the line comes from: `core/game/interaction/ScriptProcessor.kt:220`, sent when the option's
+  script did not run and the player is finished moving. `FishingListener` declares
+  `allowedDistance = 1` and the player stands one tile from the spot, so the server's spot or its
+  range check disagrees with what the client draws.
+
+### Not done
+
+A fix for the Net: the two cheap checks both need something outside this client (a temporary print
+in the read-only server, or the server's spot list beside the NPC index the client sends). The
+`docs/QUESTIONS.md` entry is reopened with what to look at.
+
+### Files
+
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`.
+
+## Step 643 - The bot cannot take an NPC drop: its take leaves the client and the server is silent
+
+Todo item 1's last piece: does the bot take the drops its own kills leave? Measured with the bot
+account at the Lumbridge cow field.
+
+### How it was run
+
+The bot's own save was moved to the cow field (`core_data.location` in
+`2009scape-master/Server/data/players/bigbeefdick.json`, set to `3253,3271,0` and put back to
+`3052,3286,0` afterwards), then a headless bot client with
+`-D9lite.botAuto=true -D9lite.botAttackNearest=6 -D9lite.debugTake=true -D9lite.debugObj=true
+-D9lite.debugBot=true` against the local world.
+
+### Measured
+
+* **The bot fights.** `Bot: attack npc #36 dist=2` and `Attack` experience 3023 -> 3035 while it
+  stood next to a cow.
+* **Kills leave the expected piles.** Bones (526), raw beef (2132) and other drops arrived at the
+  client as `ObjReveal: id 526 amount 1 tile 87,87 ...`, and one pile under the bot read
+  `pile: 995x3 526x1` (3 coins and bones).
+* **The take is sent with the right values and nothing happens.** The client's own line
+  `Take: id 995 x 3225 y 3222`, for a bot standing on scene 57,54, repeats three times, the bag
+  count for 995 stays 0, the bot logs `did not move after 3 tries, leaving it`, and the server sends
+  no message. The same is true of the pillar the bot walked onto first (`pile: 877x1`).
+* **The bot died once** in the first run (`Bot: the game says "Oh dear, you are dead!"`) and carried
+  on after respawn.
+
+### What this means
+
+The client half is not the fault: the id, the tile and the option (action 18 -> opcode 66) are the
+ones that take a player's own dropped item on the same build (step 640). The server's
+`PacketProcessor.processGroundItemAction` answers a `GroundItemManager.get` miss with
+`sendClearMinimap` and no words, which is exactly this symptom.
+
+### Correction to step 640
+
+Step 640 said bones stay private to the killer forever. This run shows bones arriving at a client
+that did not kill those cows, so in this build's item data bones are tradeable and a drop turns
+public after about 100 ticks, as the server's `GroundItem.isPrivate` says. The OBJ_REVEAL opcode
+carries both cases (a private item sent to its dropper and a public item in a chunk update), so an
+`ObjReveal` line alone does not prove the item was private.
+
+### Not done
+
+Which check refuses, inside the server. The cheapest answer is one temporary print in
+`processGroundItemAction` (id, tile, player and why the lookup returned null). `2009scape-master` is
+read-only here, so that needs the user's approval; the question is recorded in `docs/QUESTIONS.md`.
+
+### Files
+
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`.
+
+## Step 644 - The bot takes its own bones; the silent take is a stale pile in the client
+
+The user approved one temporary print in the read-only server. It settled todo item 1: the take of
+an NPC drop works on both sides. What fails is a second take on a pile the client still draws after
+the server item is gone.
+
+### How it was run
+
+* Temporary prints, guarded by `-D9lite.takeDebug=1`, in two server files:
+  `PacketProcessor.processGroundItemAction` (id, tile, option index, user, `found`, then the option
+  name, private/tradeable/dropper, free slots, distance, and the result of the plugin and listener
+  steps) and `PickupHandler.take` (`active`, `remainPrivate`, `droppedBy`, splinter tick, `hasSpace`,
+  `added`).
+* The server was built with the bundled JDK 11 (`Server/mvnw package -DskipTests -o`, which needs
+  JDK 11; the default JDK fails in the Kotlin compiler) and run from
+  `Server/target/server-1.0.0-jar-with-dependencies.jar`. `builddir/server.jar` was not touched.
+* The bot account was put at the cow field again and run headless with
+  `-D9lite.botAuto=true -D9lite.botAttackNearest=6 -D9lite.debugTake=true -D9lite.debugObj=true
+  -D9lite.debugBot=true`.
+* Both server files were restored with `git checkout` after the run, the bot save was put back to
+  `3052,3286,0`, and all processes and temp folders are gone.
+
+### Measured
+
+* **The packet arrives and the item is found.**
+  `TAKEDBG recv id=995 at 3220,3219,0 opt=2 by Bigbeefdick uid=778234577 found=true`
+  and `TAKEDBG path id=882 option=take optIndex=2 private=false tradeable=true dropper=0 free=1
+  dist=0.0`, then `plugin=false`, `groundListeners=false`, `itemListeners=false`,
+  `handle id=882 option=take`.
+* **The bones go into the bag.**
+  `TAKEDBG take id=526 amount=1 active=true remainPrivate=false droppedBy=true splinter=0 ticks=384
+  hasSpace=true added=true` - repeated for bones (526) and also for 554, 556, 882, 1739 and 12158.
+* **The bot sees its own count rise.** `Bot: take 882 at 60,47 ... have 2 (try 1)` and the next
+  take of 882 logs `have 3 (try 1)`.
+* **The next try on the same tile does nothing.** `Bot: take 882 at 59,47 ... have 3 (try 1)`,
+  then `(try 2)`, `(try 3)`, then `did not move after 3 tries, leaving it`. The client still has
+  882 on that tile after the successful take, the server has no such item, so the take is a no-op
+  and the server sends no message.
+
+### Correction to step 643
+
+Step 643 said the server ignores a correct take and that `processGroundItemAction` answers a
+lookup miss with silence. The print shows the lookup succeeds and the handler adds the item. The
+silent case is a pile the client keeps drawing after the item was already taken (or decayed), and
+the same client-side pile explains the dead clicks the owner reported for a cow's bones.
+
+### Open follow-up (not done)
+
+Make the client drop its own copy of a ground item when its take succeeded (the bag gained the
+item), so the pile is not drawn and not clicked again. No code change yet.
+
+### Files
+
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`. Server source restored; no client code changed.
+
+## Step 645 - The client drops its own copy of a taken ground item
+
+The follow-up from step 644. The take works; the pile is what lingers. The client now
+clears its own copy as soon as the bag shows the item, so a click cannot be wasted on a pile
+the bag already holds.
+
+### What changed
+
+* New `client/src/main/java/rt4/TakenPile.java`. `requested(id, sceneX, sceneY)` remembers the
+  item, the tile and the plane, the bag count of that item, and the pile's amount on the tile.
+  `loop()` runs every tick from `client.mainLoop` and compares the bag count.
+* `MiniMenu.doAction`, `OBJSTACK_ACTION_1`: after opcode 66 goes out, `TakenPile.requested` is
+  called with `keyInt` and the two scene arguments. Both the player's click and the bot's own
+  row go through this one place.
+* When the count of that item rises, one unit comes out of the client's own stack the way
+  `OBJ_DEL` does it (unlink, or drop one from the amount, then `Protocol.spawnGroundObject`).
+* Three things are refused on purpose: no change in the bag (a take that was rejected), a jump
+  bigger than the pile held (a login or container sync), and a pile whose amount changed since
+  the take was sent (the server already sent the new amount with `OBJ_COUNT`, so the client's
+  copy is not stale and must not be cleared twice).
+* `Protocol` `OBJ_DEL` debug line now ends with `cleared true|false`, so a run shows whether
+  the removal matched an item the client still drew.
+
+### Measured (local server, SD, headless bot at the Lumbridge cow field)
+
+The owner's own case came back, with the reason:
+
+```
+Bot: take tile 60,44 world 3260,3260 plane 0 self 60,44 dist 0 pile: 882x1 mirrored: empty
+Take: id 882 x 3260 y 3260
+Take pile: watching 882 at 60,44 plane 0, bag has 0
+Bot: take 882 at 60,44 taking (action 18), have 0 (try 2)
+Bot: take tile 60,44 ... pile: 882x1            <- still drawn, second and third try
+Bot: take 882 at 60,44 did not move after 3 tries, leaving it
+ObjDel: id 882 tile 60,44 cleared true
+Take pile: bag has 1 of 882 (was 0), clearing tile 60,44
+Bot: take nothing on the ground within 12
+```
+
+So the **first** take worked: the bag got one 882, and the server's removal and the bag update
+arrived in the same tick about two seconds later. Until then the client drew the pile, and the
+second and third takes were sent into a pile the server no longer had - which the server
+answers with silence. That is the dead click the owner reported. The bones were in the bag
+after the first click.
+
+Other takes in the same session, all `cleared true` by the server's own packet:
+
+* a dropped knife: `Take: id 1931` at 58,49, bag 4 -> 5, then `Take pile: ... clearing` found the
+  node already gone (the server won the race) and removed nothing;
+* a stack of eight: `pile: 877x8`, take, bag 0 -> 8.
+
+A take that was refused stayed refused: `pile: 1470x1 592x1` (another player's drop), the bag
+did not change, and the log says `Take pile: 1470 at 45,53 left, bag still has 0` - nothing was
+removed from the client's floor.
+
+### Not verified
+
+* The benefit is small in the measured case: the server's removal came in the same tick as the
+  bag change, so the client's own clear did nothing that time. It only helps when the removal
+  is late or lost, which was not reproduced in this session.
+* The owner's own client was not run; the UI and the click feel need his check.
+* Whether a duplicate node on one tile (two of the same item drawn on one tile) can still leave
+  one behind was not tested; `clearOne` removes one node, with the amount guard above.
+
+### Run and checks
+
+* Built with JDK 11, `tools/build-appimage.sh` -> `9Lite-1.0.0-x86_64.AppImage` (77M).
+  `tools/gen_settings.py` (275 settings in 44 groups) and `tools/gen_screenshot_index.py` ran.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: **all checks passed**, including
+  `--ground-items-test new session: [spawn 2138 x1]`.
+* The bot account was used for the runs. Its junk items were dropped with
+  `-D9lite.botEmptyBag=true` to give the bag room, its Hitpoints were set to 10 and three
+  cooked meats were put in the bag to keep it alive at the cow field. The account keeps its
+  equipment. The test server, the test clients and `/tmp/b645` are gone.
+
+## Step 646 - The Net is refused because the server's destination is a water tile
+
+The owner's item 2, "I can't reach that!" for a Net. One temporary print in the read-only
+server named the cause. It is not the click and not the packet.
+
+### How it was run
+
+* Prints guarded by nothing but a tag, added to two server files and removed again with
+  `git checkout`: `PacketProcessor.processNpcAction` (`NPCDBG`: the index, the id, the option
+  name and both tiles) and `ScriptProcessor.postMovement` (`REACHDBG`: the target, the
+  server's destination, the player's tile, the distance, line of sight and the range checks),
+  just before it sends "I can't reach that!".
+* Server built with the bundled JDK 11 (`Server/mvnw package -DskipTests -o`) and run from
+  `Server/target/`; the bot account put at the Al Kharid net spot (3248,3160) with a small net.
+  Client: headless, SD, `-D9lite.botFishNow=true -D9lite.botFishTarget=1 -D9lite.debugBot=true`.
+* `builddir/server.jar` was not touched. Server, client and `/tmp/b645` are gone.
+
+### Measured
+
+```
+NPCDBG index=3182 id=323 npcId=323 opt=0 option=Net npcLoc=[3248, 3161, 0] self=[3248, 3160, 0]
+REACHDBG id=323 targetLoc=[3248, 3161, 0] dest=[3247, 3161, 0] self=[3248, 3160, 0]
+         dist=1.4142135623730951 los=true op=false ap=true apRange=1 inOp=false inApp=false active=true
+```
+
+* The click arrives, on the right NPC and the right option (`Net`, option index 0).
+* The player stands on the tile next to the spot, 1 tile away, with line of sight.
+* The server measures its reach to **its own destination tile**, `(3247,3161)`, which is
+  water, not to the spot. From the bank tile the distance is `sqrt(2) = 1.41`; the fishing
+  listener allows `apRange=1`, so `inApproachDistance` is false, its script never runs, and
+  `postMovement` sends "I can't reach that!".
+* The bot tried all eight tiles around the spot: **every one is water** (`walk to ... path=false`
+  for 47,49 / 48,50 / 49,49 / 47,48 / 49,48 / 47,50 / 49,50). There is no stand from which this
+  spot can be fished, so no client change can make this click work. The fault is the server's
+  destination rule (`DestinationFlag.ENTITY.getClosestTo`), which picked a water tile.
+
+### Two client-side faults found on the way, both fixed
+
+* **The bot only heard the first refusal.** `BotFeedback` compared the newest game line's text
+  with the last one, so "I can't reach that!" said twice read as the same line and the second
+  refusal was dropped. `BotChat` now counts game lines (`gameSeq`) and `BotFeedback` compares
+  the count, so every refusal is heard. Measured: after the fix each click's answer is logged
+  (`the game says "I can't reach that!", so [take, cook, open, attack] are left out`).
+* **The bot clicked the same tile for ever.** `BotFish` now answers a refusal by trying the
+  eight tiles around the spot in turn (`Bot: fish the game refused that stand, stepping to
+  47,48 ...`), and when all of them are water it leaves that spot for 30 s and picks another
+  one (`Bot: fish the game refused every stand beside spot #3182, leaving it for 30 s and
+  trying another`, then spot #3201).
+
+### Not verified
+
+* No catch was made: the next spot (#3201 at 3246,3155) is five tiles into the water and
+  `BotPlay.walkBeside` only tries the eight tiles around a spot, so the bot could not reach the
+  bank beside it (`Bot: fish no path to the spot at 46,43 dist=5`). Making the bot walk along a
+  bank to a spot across water is a separate job.
+* Fishing still works from a tile that the server accepts; that was not re-measured this step
+  (step 517 measured a full bag cooked from the bot's own fire, and step 520 a fresh character
+  fishing four times).
+
+### Files
+
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`, and the gitignored bot files `BotFish.java`,
+`BotFeedback.java`, `BotChat.java`.
+
+### Checks
+
+`tools/build-appimage.sh` -> AppImage (77M), `tools/gen_settings.py`, `tools/gen_screenshot_index.py`,
+and `tools/selfcheck.sh`: all checks passed.
+
+## Step 647 - The Net works from the shore; the bot learns that water is not land
+
+The follow-up to step 646. The server was never the fault: the step-646 test tile was water, and
+the bot's own map of where it can walk treated water as open ground.
+
+### What changed (gitignored bot files)
+
+* `BotReach.SOLID` was `0x100` (a solid object). Water in this cache carries `0x200000` only, so
+  the flood fill called the sea walkable and `BotReach.walkable` said yes to every water tile.
+  `SOLID` is now `0x12C0100`, the same bits the client's own `PathFinder` refuses for a step
+  (`0x100` solid, `0x200000` water, `0x40000` ground decor, `0xC0000`, `0x1000000`).
+* `BotFish.findSpot` skips a spot that has no reachable tile beside it
+  (`BotReach.canStandBeside`), so a spot out in the water is not chosen at all.
+* `BotFish` leaves a spot for 30 s when `BotPlay.walkBeside` finds no path to any shore tile
+  beside it, so the trip moves to another spot instead of asking again every second.
+
+### Measured (local server, SD, headless bot at the Al Kharid shore)
+
+Bot save put on the bank tile `(3246,3160)`, small net in the bag, `-D9lite.botFishNow=true
+-D9lite.botFishTarget=2 -D9lite.debugBot=true`:
+
+```
+Bot: fish start, fishing level 0, raw fish 0, food 0
+Bot: fish spot #3182 type 323 options Net/Bait world 3248,3161 plane 0 self 3246,3160 level 1
+Bot: walk to 55,49 path=true
+Bot: fish walking to the spot at 56,49 dist=2
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 60 xp, raw 0
+Bot: stat Fishing xp=70 previous=60
+Bot: the game says "You catch some shrimps."
+Bot: fish Net caught something, fishing 70 xp (+10), raw 1
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 70 xp, raw 1
+Bot: fish done, enough raw fish, 2, fishing 80 xp
+```
+
+Scene origin was `3192,3112`: the bot walked from `(3246,3160)` to `(3247,3161)`, the shore tile
+beside spot `(3248,3161)`, and caught two shrimps (`Fishing 60 -> 80 xp`; the server also sent
+`You've just advanced a Fishing level! You have reached level 2.`). No refusal was received.
+
+### The cause, measured
+
+* `-D9lite.botMap=true` with the old `SOLID`: the map around `(3248,3160)` was almost all `*`
+  (reachable), including the sea. `-D9lite.debugWalk=true` printed the raw flags at the bot's
+  column: `200000` on every tile from `(48,48)` to `(48,56)`, which is water. The old map dump
+  could not show it, because the `#` test was the same `0x100` bit.
+* `PathFinder` (unchanged) refused every water step (`path=false`), so the bot's two maps
+  disagreed. The server's destination for the spot, `(3247,3161)`, is the shore tile: from the
+  water tile `(3248,3160)` the distance was 1.41 (step 646); from `(3247,3161)` it is 0.
+* Step 646's `tryAnotherStand` and refusal counting stay as they were.
+
+### Not verified
+
+* The owner's own client was not run; a click with a real mouse on the Net option from the shore
+  tile was not repeated by hand this step (the bot sent the same client row through MiniMenu).
+* Other Al Kharid spots out in the water (for example #3200 at `3246,3156`) are now skipped by
+  `canStandBeside`; a trip that starts with only such spots in sight walks along the bank toward
+  the nearest fishing area and was not measured from there this step.
+* The change to `BotReach.SOLID` also affects every other bot walk (chop, mine, take, bank). The
+  bot walked and fished correctly at Al Kharid after it; the other routes were not re-run in this
+  step. `tools/selfcheck.sh` passed.
+
+### Files
+
+`docs/QUESTIONS.md` (Net entry corrected), `docs/PROGRESS.md`, and the gitignored bot files
+`BotReach.java`, `BotFish.java`.
+
+### Checks
+
+`tools/build-appimage.sh` -> AppImage (77M), `tools/gen_settings.py`, `tools/gen_screenshot_index.py`,
+and `tools/selfcheck.sh`: all checks passed.
+
+## Step 648 - Checks after the water fix: a land fight and a fishing trip from away
+
+No client code changed this step. The two checks promised in step 647 were measured on the local
+server with the headless bot, to confirm the `BotReach` water change broke no land walk and that a
+fishing trip from far away reaches a shore spot.
+
+### What was checked
+
+1. **Land walk and fight at the cow field** (the regression check): the bot was teleported to
+   `3253,3270` with `-D9lite.botCommand='::tele 3253 3270' -D9lite.botAttackNearest=8
+   -D9lite.debugBot=true`.
+2. **Fishing from a bank tile 20 tiles from the nearest spot**: the bot was teleported to
+   `3228,3165` with `-D9lite.botCommand='::tele 3228 3165' -D9lite.botFishNow=true
+   -D9lite.botFishTarget=1 -D9lite.debugBot=true`.
+
+The server was the local `Server/target/server-1.0.0-jar-with-dependencies.jar` (tag `b648srv`),
+the client headless SD on `tools/vx`.
+
+### Measured
+
+Cow field:
+
+```
+Bot: command ::tele 3253 3270
+Bot: attack geom self=53,54 npc=58,49 size=2 fine=576x704
+Bot: attack npc #6213 dist=5
+Bot: attack skipping #6213, already facing it
+Pos: player world 3256,3265 scene 56,49 origin 3200,3216 ...; npc 3256,3256 (id 81)
+```
+
+The bot walked 5 tiles to the cow and attacked it; the game answered the repeated clicks with
+`You're already under attack!`, so the fight was on. `BotReach` did not refuse the cow as
+unreachable on land.
+
+Fishing trip:
+
+```
+Bot: fish start, fishing level 0, raw fish 0, food 0
+Bot: command ::tele 3228 3165
+Bot: fish walking to Lumbridge fishing at 3239,3243 (23 tiles away)
+Bot: fish walking to fishing spot at 3242,3148 (17 tiles away)
+Bot: fish spot #3201 type 326 options Net/Bait world 3241,3148 plane 0 self 3229,3163 level 1
+Bot: fish walking to the spot at 65,36 dist=15
+Bot: fish walking to the spot at 65,36 dist=9
+Bot: fish walking to the spot at 65,36 dist=3
+Bot: fish Net on Fishing spot #3201 dist=1, fishing 60 xp, raw 0
+Bot: the game says "You cast out your net..."
+Bot: fish Net caught nothing yet, fishing 60 xp, raw 0     (five casts)
+Bot: stat Fishing xp=70 previous=60
+Bot: fish done, enough raw fish, 1, fishing 70 xp
+Bot: the game says "You catch some shrimps."
+```
+
+* The first travel line names Lumbridge because the bot read the old save tile before `::tele`
+  landed. After the teleport it picked the nearest fishing place it knows, the spot entry at
+  `3242,3148` (17 tiles away, nearer than the named Al Kharid area 20 tiles away), walked there
+  over land, found spot `#3201` and walked to the shore tile beside it (`dist=15`, then `9`, then
+  `3` as the walk went on).
+* The Net click was accepted every time (`You cast out your net...`); no `I can't reach that!`
+  came. The catch came on the sixth cast (`Fishing 60 -> 70 xp`), which is the server's own
+  fishing roll (`FishingOption.SMALL_NET` rolls shrimp and anchovie with a level-based chance and
+  waits 5 ticks after a miss); it is not a reach fault.
+* The trip did **not** stall in the old `no spot in sight at ... waiting for one` loop, so
+  `BotFish.travel()` was not changed.
+
+### Not verified
+
+* The `no spot in sight ... waiting for one` branch was not reached in these runs. When the
+  nearest known fishing area is within 10 tiles and every visible spot sits out in the water,
+  `travel()` still waits instead of walking further along the bank. That case was not measured.
+* A bank visit was not re-run.
+* The owner's own client was not run.
+
+### Files
+
+`docs/PROGRESS.md` only. No client code changed, so the AppImage was not rebuilt and
+`tools/selfcheck.sh` was not run again (the last run passed at step 647).
+
+### Cleanup
+
+Test server and client stopped (`tools/killtest`), `/tmp/b648` removed, Xvfb container stopped,
+bot save restored to `3052,3286,0`.
+
+## Step 649 - Fishing travel walks a short leg when the area is close but no spot is in sight
+
+The branch left unmeasured in step 648. `BotFish.travel()` used to wait whenever the nearest
+known fishing area was within 10 tiles and `findSpot()` found no fishable spot. It now walks
+toward the area instead, and waits only when it is as close as the bank allows.
+
+### What changed (gitignored bot file)
+
+* `BotFish.travel()`: the `distance <= 10` early wait is gone. A wait now happens only at
+  `distance <= 2` (same `no spot in sight at ..., waiting for one` line, every 10 s). Otherwise the
+  leg toward the area is 15 tiles from far away and up to 4 tiles when within 10 tiles, so a spot
+  that was out of sight or out in the water can come into view.
+
+### Measured (local server, SD, headless bot at the Al Kharid bank)
+
+Bot save put at `(3240,3160)`, 8 tiles from the known Al Kharid fishing area `(3248,3161)`,
+small net in the bag, `-D9lite.botFishNow=true -D9lite.botFishTarget=1 -D9lite.debugBot=true`:
+
+```
+Bot: fish start, fishing level 0, raw fish 0, food 0
+Bot: fish walking to Al Kharid fishing at 3248,3161 (8 tiles away)
+Bot: walk to 52,49 path=true
+Bot: fish spot #3182 type 323 options Net/Bait world 3248,3161 plane 0 self 3240,3160 level 1
+Bot: walk to 55,49 path=true
+Bot: fish walking to the spot at 56,49 dist=8
+Bot: walk to 55,49 path=true
+Bot: fish walking to the spot at 56,49 dist=2
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 60 xp, raw 0
+Bot: the game says "You cast out your net..."
+Bot: fish Net caught nothing yet, fishing 60 xp, raw 0
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 60 xp, raw 0
+Bot: the game says "You cast out your net..."
+Bot: fish Net caught nothing yet, fishing 60 xp, raw 0
+Bot: fish Net on Fishing spot #3182 dist=1, fishing 60 xp, raw 0
+Bot: the game says "You cast out your net..."
+Bot: stat Fishing xp=70 previous=60
+Bot: fish done, enough raw fish, 1, fishing 70 xp
+Bot: the game says "You catch some shrimps."
+```
+
+* The first fishing tick had no spot in the loaded scene, so `travel()` ran. The old code would
+  have waited at 8 tiles (the step 647 run at `(3246,3160)` logged `no spot in sight at Al Kharid
+  fishing, waiting for one` at that point).
+* Scene origin was `3192,3112`: `52,49` is world `(3244,3161)`, four tiles toward the area from
+  `(3240,3160)`. The spot was then found, the bot walked to `55,49` = `(3247,3161)`, the shore tile
+  beside spot `#3182`, clicked Net, and caught a shrimp (`Fishing 60 -> 70 xp`; the last cast then
+  gave 80 and 90 xp and Fishing level 2). No `I can't reach that!` came.
+
+### Not verified
+
+* The wait at `distance <= 2` was not seen in this run: the spot came into view on the first leg.
+  The wait line and its 10 s spacing are unchanged; only the threshold moved from 10 to 2.
+* If the nearest area has no fishable spot at all (only spots out in the water, or none), the bot
+  now walks up to the bank beside the area and waits there. A walk to a different area in that
+  case was not measured.
+* The owner's own client was not run.
+
+### Files
+
+`docs/PROGRESS.md`, and the gitignored bot file `BotFish.java`.
+
+### Checks
+
+`tools/build-appimage.sh` -> AppImage (77M), `tools/gen_settings.py` (275 settings in 44 groups),
+`tools/gen_screenshot_index.py` (1162 lines), and `tools/selfcheck.sh`: all checks passed.
+
+### Cleanup
+
+Test server and client stopped (`tools/killtest`), bot save restored to `3052,3286,0`,
+`/tmp/b649` removed, Xvfb container stopped.
+
+## Step 650 - HD side panel keeps its stone frame after an HD -> SD -> HD switch
+
+The open question from step 522. The owner's report was the HD side panel losing its stone
+frame/background after a display-mode switch. Reproduced on the GPU rig: HD at 2498x1366,
+Options panel correct, switch to SD in Graphics Settings, then back to HD. All side panes then
+had no stone frame; the icons and the semi-transparent interior background still drew. The
+interior background is semi-transparent by design (a fresh HD start shows the same), so the
+missing part was the stone border.
+
+### Cause
+
+The resizable frame 746 has a border layer, 746/74, with eight tiled/corner sprites (ids
+820-827). Its script hides the layer in SD. The server does not reopen interface 746 when the
+player switches back to HD, so the script hid 746/74 again before drawing and the border stayed
+hidden. Setting the layer's hidden flag false in the frame layout was overwritten by the script
+before `renderComponent`; the sprites and their textures were valid.
+
+### What changed
+
+* `Cs1ScriptRunner.renderInterface`: for interface 746, set 746/74 hidden false right before
+  `renderComponent` draws the frame. Interface 746 is only used in HD, so the border is shown.
+* `GlRenderer.quit`: clear the 2D caches (`Component.clear`, `ObjTypeList.objectSpriteCache`,
+  `GlSprite.clearLiveTextures`) when the GL context is destroyed, so sprites are rebuilt for the
+  next context instead of reusing dead GL ids.
+* `GlAlphaSprite`: record `contextId` and register the texture id with `GlSprite` (now protected)
+  so the live-texture table covers alpha sprites.
+* `GlSprite.uploadPixels` / `GlAlphaSprite.uploadPixels`: upload on texture unit 0; the world
+  pass can leave unit 1 active when a sprite is built lazily.
+* `GlRenderer.setTextureId`: always bind, because a bind on another unit through this method
+  updated the cached id but not unit 0.
+
+### Measured (GPU rig, RTX 4090, HD 2498x1366, local server, bot BigBeefDick)
+
+`tools/vx-gpu` is broken in this container: weston with `--shell=kiosk-shell.so` segfaults (exit
+139, SEGV in kiosk-shell.so) when an X client connects. The run used weston with
+`--shell=desktop-shell.so` and rootful Xwayland `:98` at 2560x1440; `glxinfo -B` showed the
+NVIDIA GeForce RTX 4090.
+
+Sequence: start in HD, open Options, Graphics Settings, choose SD, then choose HD (high detail).
+The log has `Canvas: mode 2 -> 0 ... SD` and `Canvas: mode 0 -> 2 ... HD`. Zoomed crops of the
+Options panel before and after the switch both show the stone border and corner pieces; a fresh
+HD start at the same place matches. The interior shows the world through the panel in both fresh
+HD and after the switch (alpha 0.6 background), so that is normal.
+
+### Not verified
+
+* The owner's own client was not run.
+* Only the Options panel was checked after the switch; the border is shared by all tabs.
+* Other display-mode paths (fullscreen, resizable SD) were not retested.
+
+### Files
+
+`client/src/main/java/rt4/Cs1ScriptRunner.java`, `client/src/main/java/rt4/GlRenderer.java`,
+`client/src/main/java/rt4/GlSprite.java`, `client/src/main/java/rt4/GlAlphaSprite.java`,
+`docs/QUESTIONS.md`, `docs/PROGRESS.md`.
+
+### Checks
+
+`tools/build-appimage.sh` -> AppImage (77M), `tools/gen_settings.py` (275 settings in 44 groups),
+`tools/gen_screenshot_index.py` (1162 lines), `tools/selfcheck.sh`: the first run failed
+`--quest-helper-test` (`hold done=3/3 sheet=4 back=3/3`); a second run of the same command passed
+all checks.
+
+### Cleanup
+
+Test server and client stopped (`tools/killtest b650srv`; client via `pkill` in `9lite-hd`), bot
+save restored to `3052,3286,0`, `/tmp/b650` removed, Xvfb container stopped, weston and Xwayland
+stopped in `9lite-hd`.
+
+## Step 651 - GPU rig wrapper (`tools/vx-gpu`) runs again
+
+No client code changed. The GPU display wrapper was repaired after the step 650 HD check
+had to start weston and Xwayland by hand.
+
+### Cause
+
+1. `tools/vx-gpu` started weston with `--shell=kiosk-shell.so`. In the `9lite-hd`
+   container that shell segfaults as soon as an X client connects (`exit 139`, SEGV in
+   `/usr/lib64/weston/kiosk-shell.so`), so Xwayland never got a compositor.
+2. The script used `pgrep -x weston` / `pgrep -x Xwayland` to test for a live process.
+   PID 1 in the container (`sleep infinity`) does not reap children, so a killed
+   weston stays as a zombie with the name `weston`. `pgrep` saw the zombie and skipped
+   starting a compositor; the wrapper then waited on a display that could not exist.
+   The same would happen for `Xwayland`.
+
+### Change
+
+* Start weston with `--shell=desktop-shell.so` (the shell the manual step 650 rig used).
+* Add `process_running`: ignore processes whose `/proc/<pid>/stat` state is `Z`.
+* Exit with an error naming `/tmp/weston-gpu.log` if the weston socket never appears,
+  instead of continuing to a 10-second display wait.
+* Replace the black `weston-screenshooter` capture with `xwd -root -silent` plus
+  ImageMagick inside the container.
+
+### Checked
+
+```
+tools/vx-gpu glxinfo -B
+  OpenGL renderer string: NVIDIA GeForce RTX 4090/PCIe/SSE2
+  OpenGL version string: 4.6.0 NVIDIA 620.73.04
+tools/vx-gpu xdotool getdisplaygeometry -> 1280 800
+```
+
+The screenshot path was checked with a 400x300 magenta Swing frame on the rig:
+`tools/vx-gpu shot /tmp/vx_gpu_test3.png` wrote a 1280x800 image with
+`mean=0.078125`; an empty root screen gives `mean=0`. The test frame and shots were
+then removed.
+
+### Not verified
+
+* No client session was rerun through the wrapper after this fix.
+* The wrapper was not tried with `VX_GPU_SCREEN=2560x1440` in this step.
+
+### Cleanup
+
+Test weston and Xwayland were stopped, `/tmp/VxTest.java` and the test shots were
+removed. The container keeps zombie entries for the killed weston/Xwayland processes
+until it is restarted; `process_running` now ignores them.
+
+## Step 652 - Step 650 fix checked on the shipped AppImage through `tools/vx-gpu`
+
+No client code changed in this step. This run checked the step 650 HD panel fix on the built
+AppImage, through the repaired GPU wrapper from step 651, and clicked through the side tabs
+after the display-mode switch (the gap left in step 650).
+
+### What was run
+
+* Server: local `2009scape-master/Server/target/server-1.0.0-jar-with-dependencies.jar`
+  (tag `s652v`).
+* Client: `../9Lite-1.0.0-x86_64.AppImage` (the step 650 build), fresh data directory
+  `/tmp/b652/app` with `config.json` pointing at `127.0.0.1`, a 34-byte preferences file with
+  `windowMode = 2`, and `-D9lite.botUser=BigBeefDick` with the password file (tag `c652v`).
+* Display: `VX_GPU_SCREEN=2560x1440 tools/vx-gpu ... APPIMAGE_EXTRACT_AND_RUN=1`, the
+  `desktop-shell.so` plus `xwd` wrapper fixed in step 651. The window was moved to `0,0` and
+  resized to `2529x1366`; the log reports `canvas 2498x1366` plus the 31 px sidebar strip.
+* GPU in the client log: `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 ... GL 4.6.0 NVIDIA 620.73.04`,
+  `MSAA: requested 4x, using 4x`.
+
+### Measured
+
+* Fresh HD start, Options panel: the panel border is present.
+* HD -> SD -> HD with `::wm0` then `::wm2` (the same `DisplayMode.setWindowMode` path as the
+  display buttons): the log shows `Canvas: mode 2 -> 0, canvas 765x503 ... SD`, then
+  `Canvas: mode 0 -> 2, canvas 2498x1366 ...`, followed by the MSAA and RTX 4090 lines.
+* After switching back, the Options panel border is present. The fresh and post-switch Options
+  crops differ only in the live world behind the semi-transparent panel (RMSE 0.0335).
+* Ten tabs were clicked after the switch, each captured and inspected in one montage:
+  Options, Combat Styles, Stats, Quest, Inventory, Worn, Prayer, Magic, Friends, Ignore. The
+  border is present on all ten (the border is shared by frame 746, not per tab).
+* A classpath run with a temporary `-D9lite.debugBorder` print (removed afterwards) showed the
+  fix path: on the switch back, `746/74` had `hidden=true` before the draw and the render-time
+  unhide set it false; the decorative sprites were at `-13..212` by `-13..283` around the
+  `200x271` panel. The on-load script ran again on the switch and grew `createdComponents`
+  from 8 to 16 (the same eight sprites twice); this did not change what was drawn and is
+  recorded as a follow-up, not fixed here.
+
+### Not verified
+
+* The owner's own client was not run.
+* The remaining tabs (Clan Chat, Emotes, Music and the second Options entry) were not
+  captured; they share the same frame border.
+* Only one HD -> SD -> HD pair was run; repeated switches and fullscreen were not checked.
+* The temporary debug source was removed and `:client:jar` rebuilt; the `Cs1ScriptRunner.class`
+  hash matches the class inside the shipped AppImage (`7d6858b2...`). No AppImage rebuild or
+  `selfcheck.sh` run was needed because no product code changed.
+
+### Cleanup
+
+Test client and server stopped (`tools/killtest c652v`, `tools/killtest s652v`), bot save
+restored to `3052,3286,0`, `/tmp/b652` and the AppImage extraction directory removed, weston
+and Xwayland stopped in the `9lite-hd` container.
+
+## Step 653 - The resizable frame's border no longer duplicates on every display switch
+
+The follow-up from step 652. On an HD <-> SD switch the server sends `IF_OPENSUB` for frame 746
+again, which runs `InterfaceList.runOnLoadScripts(746)` on the same loaded interface. The border
+layer 746/74 runs script 1087 -> 1088, which appends eight sprites with `getExtraChildGap` but
+(unlike script 1151) does not call `deleteAllExtraChilds` first. Each switch therefore grew
+`746/74.createdComponents` by eight: 8, then 16, then 24.
+
+### What changed
+
+* `InterfaceList.runOnLoadScripts`: for interface 746 child 74, clear `createdComponents` right
+  before its on-load script runs, so the script rebuilds the eight border sprites from an empty
+  list. The loop now also skips a null child before reading `child.onLoad`.
+
+### Measured (GPU rig, RTX 4090, classpath run with temporary `-D9lite.debugBorder`)
+
+```
+Border: onLoad before=-1
+Border: onLoad after=8
+Border: onLoad before=8     # after ::wm0 -> ::wm2
+Border: onLoad after=8
+Border: onLoad before=8     # after a second ::wm0 -> ::wm2
+Border: onLoad after=8
+```
+
+The canvas log showed `mode 2 -> 0 ... SD` and `mode 0 -> 2` for each pair, and a screenshot
+after the switch showed the side panel border still drawn. The temporary debug prints were then
+removed from the source.
+
+### Checks
+
+* `tools/build-appimage.sh` -> `../9Lite-1.0.0-x86_64.AppImage` (77M).
+* `tools/gen_settings.py` -> 275 settings in 44 groups.
+* `tools/gen_screenshot_index.py` -> `docs/SCREENSHOT_INDEX.md` (1162 lines, current).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks passed.
+
+### Not verified
+
+* The owner's own client was not run.
+* More than two switch pairs were not tested; the count stayed 8 in both measured switches.
+* Only interface 746/74 was changed; other on-load scripts without `deleteAllExtraChilds` were
+  not audited.
+
+### Cleanup
+
+Test client and server stopped, bot save restored to `3052,3286,0`, `/tmp/b653` removed,
+weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container stopped.
+
+## Step 654 - The remaining side tabs and fullscreen keep the frame on the shipped AppImage
+
+No client code changed. This closes the gaps named in steps 652 and 653: the tabs not checked
+after an HD -> SD -> HD switch (Clan Chat, Emotes, Music Player and Options again), and
+fullscreen mode.
+
+### What was run
+
+* Server: local `2009scape-master/Server/target/server-1.0.0-jar-with-dependencies.jar`
+  (tag `s654x`).
+* Client: `../9Lite-1.0.0-x86_64.AppImage` (the step 653 build) through
+  `VX_GPU_SCREEN=2560x1440 tools/vx-gpu`, fresh data directory `/tmp/b654/app`,
+  `config.json` pointing at `127.0.0.1`, prefs `windowMode = 2`, bot `BigBeefDick`
+  (tag `c654x`).
+* GPU from the client log: `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 ... driver max MSAA 32x`;
+  `MSAA: requested 4x, using 4x` after every mode change.
+* The debug properties `-D9lite.debugFrame=true` and
+  `-D9lite.debugTab=Inventory,Inventory,Clan,Options,Emotes` were used to read the tab layout
+  and switch some tabs. No code was changed for this run.
+* The default window was 796x503 at 882,469 (canvas 765x503); the chat click point was
+  (1082,929). After `::wm0` then `::wm2` the log showed
+  `Canvas: mode 2 -> 0, canvas 765x503 ... SD` and `Canvas: mode 0 -> 2, canvas 765x503 ...`.
+
+### Measured after the switch (panel crops inspected)
+
+* **Clan Chat** (clicked tab at screen 1531,954): Clan Chat panel with its title, buttons and
+  the thin stone border around the 200x271 panel.
+* **Options** (clicked at 1564,954): Options panel with the monitor, sound, wrench and other
+  icons and the border; captured twice, same result.
+* **Emotes** (clicked at 1597,954): Emotes grid (emote icons, scrollbar) and the border.
+* **Music Player** (clicked at 1630,954): Music Player title, `Unlocked: 18 / 574`, track list
+  (`Wander (4:9)`, etc.) and the border.
+* **Fullscreen**: while Options was open, `::wm3` logged
+  `Canvas: mode 2 -> 3, canvas 1024x768 ...` and the fullscreen frame was 1024x768 at 0,0.
+  Its screenshot showed the Options panel and the thin stone border. `::wm2` clicked at
+  (200,735) logged `Canvas: mode 3 -> 2, canvas 765x503 ...`; the returned window screenshot
+  again showed the Options panel border.
+
+### Not verified
+
+* Fullscreen at 2560x1440 through the display settings menu: `::wm3` uses its fixed
+  1024x768 frame. The mode 2 -> 3 -> 2 path itself was run at 1024x768.
+* The owner's own client was not run.
+* The second Options entry named in step 652 was not a separate tab in frame 746; Options was
+  captured after the switch, and the visible tab set is the 13 tabs in `TAB_PANES` (Follower
+  Details is hidden in this cache).
+
+### Cleanup
+
+Test client and server stopped, bot save restored to `3052,3286,0`, `/tmp/b654` removed,
+weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container stopped.
+
+## Step 655 - Fullscreen at 2560x1440 through Graphics Options keeps the panel border
+
+No client code changed. This closes the last display-path gap from step 654: the real
+Graphics Options menu at the rig's native 2560x1440 resolution, instead of `::wm3`'s fixed
+1024x768 frame.
+
+### What was run
+
+* Server: local `2009scape-master/Server/target/server-1.0.0-jar-with-dependencies.jar`
+  (tag `s655x`).
+* Client: `../9Lite-1.0.0-x86_64.AppImage` (the step 653 build) through
+  `VX_GPU_SCREEN=2560x1440 tools/vx-gpu`, fresh data directory `/tmp/b655/app`,
+  `config.json` pointing at `127.0.0.1`, prefs `windowMode = 2`, bot `BigBeefDick`
+  (tag `c655x`, `-D9lite.debugClick=true` for the click log).
+* Window: 796x503 at 882,469 (canvas 765x503). The left-click on the Options tab at
+  (1564,954) opened Options; a click on the monitor icon at (1515,697) logged
+  `Open: interface 742 into 746/6 type 0`.
+
+### Measured
+
+* **Resolution choice:** the resolution box opened a list from 800x600 up to 5120x2880;
+  scrolling down and clicking `2560 x 1440` logged
+  `Click: mouse 460,187 ... op=Change Resolution` and the field showed `2560 x 1440`.
+* **Fullscreen:** clicking the `High detail (fullscreen)` button at (1372,559) logged
+  `Canvas: mode 2 -> 3, canvas 2560x1440, raster 512x512, SD`,
+  `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 ... driver max MSAA 32x`, and
+  `MSAA: requested 4x, using 4x`. The root screenshot was 2560x1440; the Graphics Options
+  overlay and the bottom-right Options panel were both visible, and the Options panel had
+  the thin stone border.
+* **Return:** `::wm2` typed at the fullscreen chat box (screen 200,1407) logged
+  `Canvas: mode 3 -> 2, canvas 765x503, raster 512x512, SD` and `MSAA: requested 4x, using 4x`.
+  The returned window crop showed the Options panel border still drawn.
+
+### Not verified
+
+* The owner's own client was not run.
+* The confirmation screen seen on some display changes was not raised in this run; the mode
+  stayed at 2560x1440 and did not revert during the check.
+
+### Cleanup
+
+Test client and server stopped, bot save restored to `3052,3286,0`, `/tmp/b655` removed,
+weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container stopped.
+
+## Step 656 - On-load duplicate children cleared for the remaining append scripts
+
+Code changed in `client/src/main/java/rt4/InterfaceList.java`. Step 653 cleared only
+746/74. A static audit of the 1063 interface on-load scripts found five more components
+whose on-load script appends border sprites to itself with `getExtraChildGap` without
+clearing first, all through `script1087` -> `script1088`: 590/1, 752/2, 768/10 and 793/0
+(746/74 was already fixed). The world map 755/0 on-load `script1369` also calls
+`script_1088(arg0, 0)` without clearing. Other on-load chains clear their target before
+appending (651 before 584, 3387 before 2601, 1298 before 2786, 1509 before 1088) or write
+fixed slots, so they were not added.
+
+`runOnLoadScripts` now clears `createdComponents` for those six component pairs before
+the on-load script runs. The world map also runs `script1369` from its `varclient_622`
+transmit hook; that branch now clears 755/0 before queueing the script, because a debug
+run before this second clear showed 755/0 at 16 created children after closing and
+reopening the map.
+
+### What was run
+
+* Static audit: parsed the on-load handlers from `2009scape-master/dumps/530/interface/*.if3`
+  and followed the called scripts in `dumps/scripts/*.cs2`.
+* Debug classpath build through `VX_GPU_SCREEN=2560x1440 tools/vx-gpu`, local server
+  (tags `s656x`/`s656y`), client tag `c656x`/`c656y`, fresh data directory `/tmp/b656/app`,
+  prefs `windowMode = 2`, bot `BigBeefDick`, temporary `-D9lite.debugOnLoad=true`
+  (removed before the AppImage build). Window 796x503 at 882,469.
+* Final checks on the rebuilt `../9Lite-1.0.0-x86_64.AppImage` (80132600 bytes, 01:21):
+  `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh`,
+  `python3 tools/gen_settings.py`, `python3 tools/gen_screenshot_index.py` and
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` all exited 0.
+
+### Measured
+
+* **746/74:** initial on-load logged `created before=-1` then `created after=8`;
+  after `::wm0` then `::wm2` it logged `created before=8` then `created after=8`.
+* **755/0 world map:** opening from the minimap World Map menu logged `created before=-1`,
+  `created after=8`, then `created before varc=8`. After closing and reopening it logged
+  `created before=8`, `created after=8`, `created before varc=8`. The reopened window crop
+  showed the world map with its thin stone border.
+* In the earlier debug run without the `onVarcTransmit` clear, the reopen logged
+  `created before=16` then reset to 8 with the on-load clear.
+* **Audit result:** the remaining append-style on-loads are the six pairs above; the other
+  chains found in the audit clear first or overwrite fixed slots.
+
+### Not verified
+
+* 590/1, 752/2, 768/10 and 793/0 were not opened and reopened in the client; their fix is
+  covered by the audit and tested through the same helper path as 746/74 and 755/0.
+* 726/116 was inspected but not changed or tested.
+* The owner's own client was not run.
+
+### Cleanup
+
+Test client and server stopped, bot save location stayed at `3052,3286,0`, `/tmp/b656`
+removed, weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+## Step 657 - Resizable login no longer shows script errors from top-level layout
+
+While checking the last step 656 audit item (726/116), every resizable login showed five
+`Clientscript error - check log for details` lines in the chat. Each one came from the
+same exception in the log:
+
+```
+Error: ... rt4.ScriptRunner.run:5524 ... | java.lang.NullPointerException | CS2 - scr:722 op:-1
+```
+
+### Cause
+
+In resizable mode (`getDisplayMode() >= 2`) the chat/top-level callbacks run
+`script1364` -> `script722` (top-level fullscreen layout) when the login and welcome
+interfaces open and close. Before frame 746 is loaded there is no
+`InterfaceList.gameViewportComponent`, and script 722's opcode 6203
+(`cs2method6203`) read its `width` and `height` directly. The script stopped at that
+line on each call, before the frame existed.
+
+### What changed
+
+`ScriptRunner` opcode 6203 now checks for a null `gameViewportComponent`. When it is
+null it returns a 0 x 0 viewport size; when it is present it runs the existing
+`calculateViewportBounds` path unchanged.
+
+### Measured (GPU rig, classpath build, local server, SD resizable mode)
+
+* Before the guard: a fresh login logged 5 `NullPointerException` errors at
+  `ScriptRunner.run:5524` with `CS2 - scr:722 op:-1`, and the window screenshot's chat
+  showed five `Clientscript error - check log for details` lines.
+* After the guard: a fresh login logged 0 `NullPointerException` errors and the chat
+  screenshot had no script error lines. The resizable side panel still drew.
+* `::wm0` then `::wm2` logged `Canvas: mode 2 -> 0 ...` and `mode 0 -> 2 ...`, with
+  0 `NullPointerException` errors and the side panel still drawn afterwards.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` rebuilt
+  `../9Lite-1.0.0-x86_64.AppImage` (80140792 bytes, 01:28).
+* `python3 tools/gen_settings.py` (275 settings in 44 groups) and
+  `python3 tools/gen_screenshot_index.py` (1162 lines) ran.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all checks passed.
+
+### Not verified
+
+* The rebuilt AppImage was not logged in again; the tested jar is the same code built
+  into it.
+* Fixed-window mode (`getDisplayMode() < 2`) was not re-tested; script 722 skips that
+  block in that mode.
+* 726/116 (Runeversi) was not changed or re-tested after this fix.
+* The owner's own client was not run.
+
+### Cleanup
+
+Test client and server stopped, bot save location stayed at `3052,3286,0`, `/tmp/b657`
+removed, weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+## Step 658 - Rebuilt AppImage login checked in resizable and fixed window modes
+
+No client code changed. This closes the two login checks left open by step 657: logging
+in with the rebuilt AppImage, and fixed-window mode.
+
+### What was run
+
+* Client: `../9Lite-1.0.0-x86_64.AppImage` (the step 657 build, 80140792 bytes, 01:28)
+  through `VX_GPU_SCREEN=2560x1440 tools/vx-gpu` with
+  `APPIMAGE_EXTRACT_AND_RUN=1`, local server (tags `s658srv` and `s658srv2`), bot
+  `BigBeefDick`, fresh data directories `/tmp/b658/appr` (resizable, `windowMode = 2`)
+  and `/tmp/b658/appf` (fixed, `windowMode = 0`).
+
+### Measured
+
+* **Resizable:** `Canvas: mode 0 -> 2, canvas 765x503, raster 1024x768, SD`. Login log
+  had 0 `NullPointerException` lines and the window crop showed a clean chat with no
+  `Clientscript error` lines; the side panel still drew.
+* **Fixed window:** `Canvas: mode 0 -> 0, canvas 765x503, raster 1024x768, SD`. Login
+  log had 0 `NullPointerException` lines and the window crop showed a clean chat with no
+  `Clientscript error` lines; the fixed layout and minimap still drew.
+
+### Not verified
+
+* The owner's own client was not run.
+* 726/116 (Runeversi) remains unchanged and untested.
+
+### Cleanup
+
+Test client and server stopped, bot save location stayed at `3052,3286,0`, `/tmp/b658`
+removed, weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+## Step 659 - Runeversi 726/116 on-load script checked and left unchanged
+
+This closes the last item left open by the step 656 audit. Interface 726 (Runeversi) has a
+small `vs` text component 726/116 with `onload=script947` in the cache. Script 947 takes 19
+arguments and builds a list, but the on-load entry supplies none.
+
+### What was run
+
+* Temporary debug switches added to `InterfaceList` (`-D9lite.debugOpenDelayMs` and a
+  print around interface 726 on-loads), then removed before the final build. They are not
+  in the shipped code.
+* Classpath client on the GPU rig, local server (tags `s659srv` and `s659srv2`), fresh data
+  directory `/tmp/b659/app`, resizable prefs `windowMode = 2`, bot `BigBeefDick`.
+* Interface 726 was opened after login with `-D9lite.debugOpenInterface=726` and a 10 s
+  delay, because the normal scanner runs during the welcome screen before login finishes.
+
+### Measured
+
+* Log: `Open: interface 726 into 746/129 type 0`, then
+  `OnLoad 726/116 script 947 argc 0`, then `OnLoad 726/116 done created -1`.
+* The client log had 0 `Error:` lines and no `CS2 - scr:947` entry, and the chat showed no
+  `Clientscript error` lines.
+* The script does not append children to 726/116 itself, so no duplicate-child fix is
+  needed there. No product code was changed.
+
+### Checks
+
+* Temporary debug code removed; `InterfaceList` has no `debugOnLoad726` or
+  `debugOpenDelayMs` left.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage` (80136696 bytes, 01:37),
+  `tools/gen_settings.py` and `tools/gen_screenshot_index.py` ran, and
+  `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Not verified
+
+* Runeversi gameplay with two players was not tested; only opening interface 726 was.
+* The owner's own client was not run.
+
+### Cleanup
+
+Test client and server stopped, bot save location stayed at `3052,3286,0`, `/tmp/b659`
+removed, weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+## Step 660 - Mini-menu middle rows work; the styled menu is not enabled by this cache
+
+This closes the two items step 633 left open: the middle rows of a many-row menu were
+never clicked by their own action, and `useStyledMenu = true` was never run.
+
+### Method
+
+* Fixed window: shipped AppImage on the GPU rig (`9lite-hd`), local server, data directory
+  `/tmp/b660/app`, `windowMode = 0`, bot `BigBeefDick`, `-D9lite.debugMenu` and
+  `-D9lite.debugClick`. Window at screen `882,469`, canvas `765x503`.
+* Resizable window: same setup with `windowMode = 2` in `/tmp/b660/appr`.
+* Coins and bones were spawned with `::item 995 5` and `::item 526 1`; the menu was opened
+  with a right-click and a row was clicked once per menu, because the first row click closes
+  the menu.
+
+### Measured
+
+* **Coins, 4 rows** at window `656,232`: `[Use, Drop, Examine, Cancel]`. A click at window
+  `630,271` ran `Drop` and the coins left the bag. A click at `630,287` ran `Examine` and
+  printed `Lovely money!` in chat; the coins stayed.
+* **Bones, 5 rows** at window `704,233`: `[Bury, Use, Drop, Examine, Cancel]`. A click at
+  `680,278` ran `Use` and the hover text became `Use Bones ->`. A click at `680,290` ran
+  `Drop` and the bones left the bag.
+* The row formula held for both menus: `entryY = menuY + 31 + 15 * (size - 1 - index)`,
+  click band `entryY - 13 .. entryY + 3`.
+* **Resizable menu** at window `684,194`: `[Cancel, Examine Coins, Drop Coins, Use Coins]`
+  drew and took a click. Its body pixel was `srgb(93,84,71)`, the plain `drawA` fill, not the
+  styled `drawB` fill.
+* **Why the styled menu is not used:** a temporary trace showed the cache's script 1433
+  running on 746/4 with opcodes
+  `5306 0 32 6 0 0 0 3 0 2428 0 0 0 3 0 2428 0 0 0 3 0 2428 0 3 0 2427 21`.
+  It never calls script 51, and opcode 5424 (`cs2method5424`, which sets
+  `useStyledMenu = true`) did not run during a full login. The dumped
+  `1433_toplevel_fullscreen_resize_callbacks.cs2` in `2009scape-master` is not the script
+  this cache holds. The plain menu is therefore the correct path for this revision.
+
+### Checks
+
+* All temporary trace code removed from `client.java`, `InterfaceList.java` and
+  `ScriptRunner.java`; no `StyledMenu:` or `debugStyledMenu` lines remain.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, `tools/gen_settings.py`
+  and `tools/gen_screenshot_index.py` ran, and
+  `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+* No product code changed in this step.
+
+### Not verified
+
+* The styled `drawB` path itself: no script in this cache enables it, so it was not drawn.
+* The owner's own client was not run.
+
+### Cleanup
+
+Test client and server stopped, bot save location restored to `3052,3286,0`, `/tmp/b660`
+removed, weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+## Step 661 - Fishing spot icons
+
+This closes the last open piece of the fishing overlay: RuneLite draws the raw fish's
+item image over each fishing spot, and this client's overlay layer can draw cache
+sprites, so the option is now offered.
+
+### What changed
+
+* `FishingSpots.Spot` now carries the raw fish item id for its kind, taken from
+  2009scape's own `Fish.kt` (`SHRIMP` 317, `CRAYFISH` 13435, `TROUT` 335, `LOBSTER` 377,
+  `MACKEREL` 353, `TUNA` 359, `SLIMY_EEL` 3379, `FROG_SPAWN` 5004, `KARAMBWANJI` 3150,
+  `KARAMBWAN` 3142, `LAVA_EEL` 2148).
+* New `FishingIcons` builds that item's inventory sprite with `Inv.getObjectSprite`
+  and wraps it in a GL texture once in HD, the same way the item-charge and timer
+  icons do.
+* `FishingConfig` has **Display spot icons** (`showIcons`, default on), in RuneLite's
+  position between the tiles and the names.
+* `FishingPlugin` draws the icon centred above the spot at height 140; the name moves
+  to 180 when icons are on, as RuneLite puts the name 40 units above the icon.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server (tag `s661srv`), data directory
+  `/tmp/b661/app`, fixed window, saved account `BigBeefDick`, `-D9lite.debugFishing`.
+  Bot mode was not used because it starts only its own panel plugin.
+* Teleported to the Lumbridge river (`::tele 3239 3241`) and spawned a spot with
+  `::npc 952`. Log: `fishing-debug npc 310 "Fishing spot" spot: Trout, Salmon,
+  Rainbow fish, Pike`.
+* The window crop showed the cyan tile outline and the trout item icon above the spot.
+  No plugin exception appeared in the log; the only exceptions were the known
+  headless audio `SourceDataLine`/`NullPointerException` lines at startup.
+
+### Not verified
+
+* The **Display spot icons** switch was not toggled off in the running client; only
+  the default-on path was seen.
+* The other spot kinds were not visited; their item ids come from the server's own
+  `Fish.kt`, not from a live icon check.
+* HD drawing of the icon was not run; the test was SD.
+* The owner's own client was not run.
+
+### Checks
+
+* `:shell:compileJava` and `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`,
+  `tools/gen_settings.py` and `tools/gen_screenshot_index.py` ran, and
+  `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, bot save location restored to `3052,3286,0`,
+`/tmp/b661` removed, weston/Xwayland stopped in the `9lite-hd` container, and the
+Xvfb container stopped.
+
+## Step 662 - Farming patch tabs
+
+This adds RuneLite's Time Tracking farming pages: the tabs across the top of the
+panel that show one patch type at a time.
+
+### What changed
+
+* `FarmingPanel` has a 3 x 3 tab bar above the list: **All**, **Herb**, **Tree**,
+  **Fruit**, **Special**, **Flower**, **Allotment**, **Bush** and **Hops**. The
+  eight type pages follow RuneLite's `Tab.FARMING_TABS` order; All keeps the old
+  full list available. The selected page has a medium grey fill and light text.
+* Each page filters on `FarmingData.Patch.kind`: Herb -> `HERB_PATCH`; Tree ->
+  `TREE_PATCH` and `SPIRIT_TREE_PATCH`; Fruit -> `FRUIT_TREE_PATCH` and
+  `CALQUAT_TREE_PATCH`; Special -> `BELLADONNA_PATCH`, `CACTUS_PATCH`,
+  `EVIL_TURNIP_PATCH` and `MUSHROOM_PATCH`; the others match their own kind.
+* The four compost bins show on **All** and **Special** only, which is where
+  RuneLite puts them.
+* Regions stay alphabetical and the rows inside them stay growing-first, then
+  by patch name, as in step 100. No config option changed.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window 765 x 503, data folder
+  `/tmp/b662/app`, saved account `BigBeefDick`. Opened the farming page from the
+  sidebar watch icon. Both the empty page ("Nothing planted.") and the filled
+  pages were seen.
+* Set varbits from chat: `::setvarbit 704 97` (fruit tree), `701 12` (tree),
+  `780 4` (herb), `728 8` (flower), `717 49` (hops), `732 5` (bush),
+  `748 4` (belladonna), `740 46` (Falador compost bin), `708 6` (allotment).
+* **All**: rows for Champions' Guild, Draynor Manor, Entrana, Falador and Gnome
+  Stronghold, in that alphabetical order. Falador held the tree, allotment,
+  flower, herb and compost bin rows.
+* **Herb**: only `S Falador Herb NE` - `guam seed (1h 20m)`.
+* **Tree**: only `N Falador Tree` - `oak sapling (check health)` in green.
+* **Fruit**: only `Gnome Stronghold Fruit Tree` - `orange tree sapling (chopped,
+  regro...)`.
+* **Special**: Draynor Manor belladonna and the Falador compost bin `Ready
+  (supercompost)` in green; no patches of other types.
+* **Flower**: only `S Falador Flower C` - `marigold seed (20m)`.
+* **Allotment**: only `S Falador Allotment NW` - `potato seed (40m)`.
+* **Bush**: only `Champions Guild Bush` - `redberry bush seed (1h 40m)`.
+* **Hops**: only `Entrana Hops` - `barley seed (40m)`.
+* Screenshot of all eight filtered pages: `docs/screenshots/farming_tabs.png`.
+  No plugin exception appeared in the client log.
+
+### Not verified
+
+* The chosen page is kept in memory only, not saved between runs; switching was
+  tested, restart persistence was not.
+* A resizable-window run and HD were not tested; the run was SD at 765 x 503.
+* The owner's own client was not run.
+
+### Checks
+
+* `:shell:compileJava` and `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80148984
+  bytes at 02:48. `tools/gen_settings.py` wrote 276 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1163 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location restored from
+`3050,3288,0` to `3052,3286,0`, `/tmp/b662` removed, weston/Xwayland stopped in
+the `9lite-hd` container, and the Xvfb container stopped.
+
+## Step 663 - Farming attunement
+
+This adds RuneLite's attunement: patches the player has clicked can be the only
+ones the farming panel shows.
+
+### What changed
+
+* `LocType.getVarbit()` returns the loc definition's `multiLocVarbit`, the same
+  field 2009scape's `FarmingPatch.forObjectID` reads as `varbitID`. Clicking a
+  farming patch object therefore names its patch varbit without a new table.
+* `FarmingData.isTrackedVarbit` checks whether a varbit belongs to one of the 45
+  patches or four compost bins.
+* `FarmingPlugin` listens for `MenuOptionClicked`. When the click is an object
+  option or Examine object and its varbit is tracked, it calls
+  `FarmingPanel.markAttuned` for that varbit.
+* `FarmingPanel` keeps the clicked varbits in memory, loads them from and saves
+  them to the hidden `farming.attuned` config key as a comma list, and filters
+  patches and bins when the new option is on.
+* `FarmingConfig` has **Only show clicked patches** (`onlyShowAttuned`, default
+  off, position 2). With it on and nothing clicked, the panel says "No patches
+  clicked yet." instead of "Nothing planted."
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window 765 x 503, data folder
+  `/tmp/b663/app`, saved account `BigBeefDick`, with `onlyShowAttuned=true` and
+  `showWeedyPatches=true` in the config.
+* With nothing clicked the panel showed `No patches clicked yet.` on the All
+  page.
+* Teleported to the Falador farm (`::tele 3053 3308`) and set `708 6`, `709 9`,
+  `728 8` and `780 4`, so the two allotments, flower and herb patches were
+  planted. The panel stayed empty because none had been clicked.
+* Clicked the north-west allotment; its menu listed `Inspect Potato seed`,
+  `Guide Potato seed`, `Walk here` and `Examine Potato seed`. Chose `Inspect
+  Potato seed`. `9lite-config.json` gained `"attuned": "708"` and the panel
+  showed only `Falador` -> `S Falador Allotment NW` -> `potato seed (40m)`.
+* Clicked the flower patch and chose `Inspect Marigold`. The config then held
+  `"attuned": "708,728"` and the panel showed both `S Falador Allotment NW /
+  potato seed (40m)` and `S Falador Flower C / marigold seed (20m)`.
+* Screenshot: `docs/screenshots/farming_attunement.png`. No plugin exception
+  appeared in the client log.
+
+### Not verified
+
+* The saved `attuned` list was written to `9lite-config.json`, but loading it
+  back across a restart was not tested.
+* Clicking a compost bin and clicking a patch through a non-Examine option were
+  not tested.
+* The `onlyShowAttuned=false` path was not rerun after this change; it is the
+  default and was the whole panel in step 662.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Checks
+
+* `:client:compileJava`, `:shell:compileJava` and `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80144888
+  bytes at 02:59. `tools/gen_settings.py` wrote 277 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1167 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location restored from
+`3053,3307,0` to `3052,3286,0`, `/tmp/b663` removed, weston/Xwayland stopped in
+the `9lite-hd` container, and the Xvfb container stopped.
+
+## Step 664 - Screenshot toolbar button and icon
+
+RuneLite puts the manual screenshot action on a client toolbar button with its
+camera icon, not in the sidebar panel list. 9Lite's Screenshot plugin already
+had the level-up and hotkey triggers but no button, and its plugin list row used
+the generic plug icon.
+
+### What changed
+
+* Copied RuneLite's `screenshot.png` (16x16, md5
+  `09f222767c4ff7783a8484eed2a05998`) to
+  `shell/src/main/resources/net/runelite/client/plugins/screenshot/screenshot.png`
+  and recorded it in `docs/THIRD_PARTY.md`; that list now has six RuneLite icon
+  files.
+* `ScreenshotPlugin` names that resource in `@PluginDescriptor(icon = ...)`, so
+  the plugin list row uses RuneLite's camera.
+* `LiteIcons.SCREENSHOT` loads the same resource for the toolbar button, with a
+  drawn camera fallback when the resource is missing.
+* `LiteNavigation` adds a no-panel `NavigationButton` for Screenshot while the
+  plugin is enabled, and removes it when the plugin is disabled. Its left click
+  calls `API.Screenshot()`; its right-click popup has RuneLite's "Open
+  screenshot folder..." item, which creates and opens
+  `<client home>/screenshots` through `LinkBrowser`.
+* `docs/PLUGINS.md` row updated.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window 765 x 503, launched
+  with the rebuilt `shell.jar` and `client-1.0.0.jar` ahead of the old jars,
+  `-DclientHomeOverride=/tmp/b664/app`, on the login screen.
+* The camera button appeared at the bottom of the right sidebar strip, screen
+  point `1024,637`, with the tooltip "Take screenshot".
+* A left click at that point created
+  `/tmp/b664/app/screenshots/2009Scape_2026_12_15-08_06_35.png`, 606762 bytes.
+* A right click showed one popup item, "Open screenshot folder...". Screenshot
+  of the button and popup: `docs/screenshots/screenshot_toolbar.png`.
+* Set `"liteplugins": {"screenshot": "false"}` in the test `9lite-config.json`
+  and restarted with `-D9lite.config=/tmp/b664/app/9lite-config.json`: the
+  camera button was absent from the strip.
+
+### Not verified
+
+* "Open screenshot folder..." was seen in the popup but was not clicked; the
+  rig has no file manager, so opening the folder through `LinkBrowser` was not
+  tested.
+* Toggling Screenshot off and on from the Plugins panel in a running client
+  (the enable listener) was not tested; only the startup-on and startup-off
+  paths were.
+* The click that saved the file was on the login screen, so the name was
+  `2009Scape_...`; a click while logged in was not tested.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Checks
+
+* `:shell:compileJava` and `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80144888
+  bytes at 03:09. `tools/gen_settings.py` wrote 277 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1171 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+* Extracted the rebuilt AppImage and checked its `shell.jar`: it contains
+  `screenshot/screenshot.png` and the "Open screenshot folder..." string.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location was still
+`3052,3286,0`, `/tmp/b664` removed, weston/Xwayland stopped in the `9lite-hd`
+container, the Xvfb container stopped, and the temporary build logs removed.
+
+## Step 665 - Respawn progress pie
+
+RuneLite's mining and woodcutting overlays draw a round progress pie over a
+depleted resource. Step 60 and step 61 moved the timer into the shared
+`RespawnTimers` class but kept the old plain number; this adds the pie,
+including the unknown-duration case.
+
+### What changed
+
+* `OverlayGraphics.drawProgressPie(x, y, diameter, progress, fill, border)`
+  draws RuneLite's `ProgressPieComponent` shape: a filled sector from the top
+  around the circle, a one pixel ring, and no fill at progress 0. The sector
+  is built with the overlay polygon primitive because the game raster has no
+  arc call.
+* `RespawnTimers.paint` draws a 25 pixel pie at the projected resource tile:
+  yellow fill (`Color.YELLOW`) and orange border (`Color.ORANGE`), RuneLite's
+  colours. A known duration fills by elapsed/duration. The first cycle on a
+  tile has no known duration, so it draws only the ring.
+* The seconds text stays, now centred in the pie with a black outline. Both
+  mining and woodcutting use this code through `RespawnTimers`.
+* `docs/PLUGINS.md` Woodcutting and Mining rows updated.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window 765 x 503, launched
+  from `/tmp/b665/app` with `-DclientHomeOverride=/tmp/b665/app` and
+  `-D9lite.config=/tmp/b665/app/9lite-config.json`; logged in as `BigBeefDick`,
+  gave a bronze pickaxe with `::item 1265 1`, and teleported to the Varrock
+  east mine with `::tele 3285 3365`.
+* Mined a copper rock through its right-click **Mine Rocks** option. The first
+  depletion on that tile showed the orange-yellow ring only and `0s` over the
+  depleted tile, with no fill. That frame was not saved.
+* Mined the same tile again after it came back, taking screenshots every
+  0.25 s. One frame caught the pie while it was nearly full: yellow sector
+  filled from the top around the left side, orange ring, and a white `1` with
+  black outline in the centre. It was the only frame with a timer because the
+  rock respawned almost at once.
+* Evidence: `docs/screenshots/mining_respawn_pie.png` and
+  `docs/screenshots/mining_respawn_pie_zoom.png`.
+
+### Not verified
+
+* The woodcutting stump path was not tested again in this step; it calls the
+  same `RespawnTimers.paint` code that step 61 tested.
+* HD and a resizable window were not tested; this run was SD on the GPU rig.
+* Only one copper rock was mined, and the pie was caught on one frame, so the
+  full sweep was not seen as motion.
+* The owner's own client was not tested.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80153080
+  bytes at 03:24. `tools/gen_settings.py` wrote 277 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1176 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location restored from
+`3283,3369,0` to `3052,3286,0` and its inventory restored to the three original
+items, `/tmp/b665` removed, weston/Xwayland stopped in the `9lite-hd` container,
+and the Xvfb container stopped.
+
+### Next
+
+The next small parity gap is Boosts: RuneLite draws buffed and debuffed skill
+images in its countdown boxes and has a compact display; 9Lite shows text only.
+
+## Step 666 - Boosts images and compact display (2026-12-15)
+
+### What changed
+
+* RuneLite's four boost images are now copied into
+  `shell/src/main/resources/net/runelite/client/plugins/boosts/`:
+  `buffed.png` and `debuffed.png` (23x22) for the countdown infoboxes, and
+  `buffedsmall.png` and `debuffedsmall.png` (16x16) for the compact panel.
+  Their MD5s match RuneLite's files and are recorded in `docs/THIRD_PARTY.md`.
+* `BoostImages` (new) loads and caches those four PNGs with
+  `ImageUtil.loadImageResource` and `API.GetSpriteFromPNG`. It also builds the
+  compact skill icons from the game cache's `SkillSprites.software(skill)`
+  sprite, fitted into 16x16 with its alpha kept; no skill PNG is copied.
+* `StatChangeIndicator.getImage()` now returns `debuffed()` for the restoration
+  box and `buffed()` for the decay box instead of being text only.
+* `BoostsConfig` has the new **Compact display** setting (`compactDisplay`,
+  default off, position 8).
+* `BoostsPlugin.paint` draws the normal panel when **Display panel** is on,
+  then `paintCompact` when **Compact display** is on. The compact panel follows
+  RuneLite's `CompactBoostsOverlay`: no box, one row per boosted skill with its
+  16x16 skill icon and boosted level or relative value in the existing
+  green/yellow/red colours, then the debuff image and its countdown in seconds,
+  then the buff image and its countdown. Its space is reserved with
+  `PanelLayout.place` so the other top-left panels move down.
+* `docs/THIRD_PARTY.md` and the `docs/PLUGINS.md` Boosts row updated.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window 765 x 503, launched
+  from `/tmp/b666/app` with `-DclientHomeOverride=/tmp/b666/app` and
+  `-D9lite.config=/tmp/b666/app/9lite-config.json`; logged in as `BigBeefDick`,
+  with `compactDisplay` set to `true` and **Display panel** left at its default
+  off. Gave an attack potion with `::item 2428 1` and drank it using the
+  inventory left-click.
+* Boosted state: the compact panel showed a 16x16 sword skill icon with `21` in
+  yellow, and below it `buffedsmall.png` with `55` in white. The infobox row
+  showed the attack skill box with `21` and `buffed.png` with its tick count.
+* Drained state: after natural decay and beer drinks took Attack to `18/18`, one
+  beer via right-click **Drink Beer** drained it to `17/18`. The attack icons
+  and compact value turned red `17`; `buffed.png` and `buffedsmall.png` stayed
+  on the countdown rows.
+* Restoration state: about a minute later Attack restored to `18/18`. The
+  infobox row showed `debuffed.png` with `18` in white beside `buffed.png` with
+  `00` in red, and the compact panel showed `debuffedsmall.png` with `11` and
+  `buffedsmall.png` with `60`.
+* Evidence: `docs/screenshots/boosts_compact.png`,
+  `docs/screenshots/boosts_compact_zoom.png`,
+  `docs/screenshots/boosts_compact_drain.png` and
+  `docs/screenshots/boosts_compact_drain_zoom.png`.
+
+### Not verified
+
+* **Display panel** and **Compact display** were not both enabled in the same
+  frame, so the stacking of the normal panel above the compact panel was not
+  seen.
+* The compact timer was not seen below 10 seconds, so its red colour was not
+  seen; the infobox `00` did show red under ten ticks.
+* HD, a resizable window and the owner's own client were not tested.
+* The new setting was edited in `9lite-config.json`, not clicked through in the
+  settings panel.
+* RuneLite's notification when a boost passes the threshold is still not
+  ported.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80165368
+  bytes at 03:40; its bundled `shell.jar` contains the four boost PNGs.
+* `tools/gen_settings.py` wrote 278 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1183 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location kept at
+`3052,3286,0` and its inventory restored from the potion and beer items to the
+three original items (`303` x1, `2142` x3, `995` x10), `/tmp/b666` removed,
+weston/Xwayland stopped in the `9lite-hd` container, and the Xvfb container
+stopped.
+
+### Next
+
+RuneLite's Boosts notification when a boost passes the threshold (needs the
+notifier wired into the plugin), or the next RuneLite parity gap.
+
+## Step 667 - Boosts threshold notification, and notices above the minimap (2026-12-15)
+
+### What changed
+
+* `BoostsConfig` has **Notify on boost threshold** (`notifyOnBoost`, default
+  off, position 9), with RuneLite's description. It is a boolean switch instead
+  of RuneLite's `Notification` object because 9Lite has one notice channel, the
+  same choice the woodcutting and idle notifier settings make.
+* `BoostsPlugin` now tracks every boostable skill even when **Display boosts**
+  hides it, as RuneLite does, and checks RuneLite's threshold rule on each
+  `StatChanged`: when the boost goes from above the **Boost threshold** to at or
+  below it, and the switch is on, it posts RuneLite's message
+  `<skill> level is getting low!` as a `NotificationFired`. The plugin gets the
+  `EventBus` through its constructor in `LitePluginManager`.
+* `LiteNotifier` now draws its notices in `paintTop` instead of `paint`, and
+  marks the box it drew in the previous frame with `InterfaceList.redrawScreen`,
+  the same pattern `ItemStatsPlugin` uses. In the scene pass the top-right of
+  the 765 x 503 canvas is covered by the minimap and orbs, so notices were drawn
+  under them and never seen in this layout. With the box above the interfaces
+  the notice is visible over the minimap, and the minimap is clean again after
+  the five-second notice expires.
+* `docs/PLUGINS.md` Boosts row and notification note updated.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window, launched from
+  `/tmp/b667/app` with `-DclientHomeOverride=/tmp/b667/app`,
+  `-D9lite.config=/tmp/b667/app/9lite-config.json`, `-D9lite.debugBoosts=true`
+  and `-D9lite.debugNotif=true`; logged in as `BigBeefDick`, with
+  `boosts.compactDisplay` true, `boosts.boostThreshold` set to `3` for the test
+  and `boosts.notifyOnBoost` true. Attack was 18.
+* A `::item 2428 1` attack potion was drunk through the right-click **Drink
+  Attack potion(4)** option: the debug log showed `Boosts: ATTACK 22/18`. On
+  the next decay the log showed `Boosts: threshold notice for ATTACK`,
+  `LiteNotifier: event enabled=true message=Attack level is getting low!`, then
+  `Boosts: ATTACK 21/18`.
+* The notice box appeared over the minimap at the top right: orange `9Lite`
+  title, white `Attack level is getting low!` message. A screenshot 6 seconds
+  later had no orange text, and the minimap area was redrawn cleanly.
+* Evidence: `docs/screenshots/boosts_notification.png` and
+  `docs/screenshots/boosts_notification_zoom.png`.
+* The first run before the `LiteNotifier` change showed the event was delivered
+  to the notifier but no notice appeared on screen; a temporary diagnostic print
+  showed `paint notices=1 right=757 y=8 viewport=0,0 765x503`, which led to the
+  minimap covering the box.
+
+### Not verified
+
+* The default-off path was not run: the test enabled `notifyOnBoost`. With the
+  default `boostThreshold` of 30 and an Attack base of 18, a normal attack
+  potion never crosses 30; the test used threshold 3 to cross it after one
+  decay.
+* The notice's 5-second expiry was checked once by screenshot, not watched as
+  motion; the `InterfaceList.redrawScreen` cleanup on a changing minimap was
+  not tested.
+* HD, a resizable window and the owner's own client were not tested.
+* The setting was edited in `9lite-config.json`, not clicked through in the
+  settings panel.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 04:00. `tools/gen_settings.py` wrote 279 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1191 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location kept at
+`3052,3286,0` and its inventory and Attack levels restored (`303` x1, `2142` x3,
+`995` x10, Attack 18/18), `/tmp/b667` removed, weston/Xwayland stopped in the
+`9lite-hd` container, and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap; check the remaining plugin list and recent steps
+for the smallest missing behaviour.
+
+## Step 668 - Ground Items drop notifications (2026-12-15)
+
+### What changed
+
+* `GroundItemsPlugin` now posts RuneLite's drop notification as a
+  `NotificationFired` event instead of only printing the decision in debug
+  mode. It uses RuneLite's `notifyHighlightedItem` rule and wording: the
+  highlighted list wins over the value tier, the message is
+  `You received a highlighted drop: <item>` or
+  `You received a valuable drop: <item>`, and a stack larger than one adds
+  ` (<quantity>)` using RuneLite's `QuantityFormatter` formatting.
+* The plugin gets the shell's `EventBus` through its constructor in
+  `LitePluginManager`. Its existing two switches, **Notify for highlighted
+  drops** and **Notify tier**, stay as the notification settings; RuneLite's
+  separate Notification object is not needed because 9Lite has one notice
+  channel.
+* `docs/PLUGINS.md` Ground Items row updated.
+
+### Measured
+
+* Non-bot client on the GPU rig, local server, SD window, launched from
+  `/tmp/b668/app` with `-DclientHomeOverride=/tmp/b668/app`,
+  `-D9lite.config=/tmp/b668/app/9lite-config.json` and
+  `-D9lite.debugGroundItems=true`; logged in as `BigBeefDick` with
+  `grounditems.highlightedItems` set to `Coins` and
+  `grounditems.notifyHighlightedDrops` true.
+* Coins were dropped through the inventory right-click **Drop Coins** option.
+  The debug log showed `ground-items: spawn 995 x10 at (68,70)` and
+  `ground-items: You received a highlighted drop: Coins (10)`. The notice box
+  appeared over the minimap at the top right: orange `9Lite` title and white
+  `You received a highlighted drop: Coins (10)` message.
+* Evidence: `docs/screenshots/grounditems_notification.png` and
+  `docs/screenshots/grounditems_notification_zoom.png`.
+
+### Not verified
+
+* The valuable-drop tier path, the quantity-one wording (no bracket) and the
+  default-off path were not run live; the condition and wording come from
+  RuneLite's method. The notice expiry cleanup is the same `LiteNotifier` path
+  checked in step 667.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80161272
+  bytes at 04:06. `tools/gen_settings.py` wrote 279 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1196 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: the first run failed only
+  `--quest-helper-test` (`hold done=3/3 sheet=4 back=3/3`, unrelated to Ground
+  Items); a second run passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location kept at
+`3052,3286,0` and its inventory restored to the three original items
+(`303` x1, `2142` x3, `995` x10), `/tmp/b668` removed, weston/Xwayland stopped
+in the `9lite-hd` container, and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 669 - NPC Indicators hull switch and tile markers (2026-12-15)
+
+### What changed
+
+* `NpcIndicatorsConfig` gained RuneLite's remaining tile options under the same
+  keys, names, descriptions and defaults: **Highlight hull** (`highlightHull`,
+  on), **Highlight true tile** (`highlightTrueTile`, off), **Highlight south
+  west tile** (`highlightSouthWestTile`, off) and **Highlight south west true
+  tile** (`highlightSouthWestTrueTile`, off). The hull outline was previously
+  always drawn; it now follows `highlightHull`.
+* `NpcIndicatorsPlugin` draws each enabled marker from RuneLite's rules: the
+  true tile is the NPC's logical footprint (`movementQueueX/Y[0]` while a step
+  is queued, otherwise the tile under the model), drawn as a `size` by `size`
+  area; the south-west tile is the south-west corner of the interpolated model
+  footprint; the south-west true tile is the single logical south-west tile.
+  The existing **Highlight tile** and name drawing are unchanged.
+* `OverlayGraphics` gained `projectTileAreaQuad` and `drawTileArea` for a square
+  area of scene tiles; `drawTile` now calls the same path with size 1.
+* `docs/PLUGINS.md` NPC tagging row updated. The outline and outline feather
+  options still have no model-outline hook.
+
+### Measured
+
+* Non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b669/app`, `-DclientHomeOverride=/tmp/b669/app/home`,
+  `-D9lite.config=/tmp/b669/app/9lite-config.json`; logged in as
+  `BigBeefDick`, teleported with `::tele 3253 3270 0` to the cow field and
+  highlighted `*` in cyan.
+* Hull off, true tile on: filled cyan footprint markers appeared on the ground
+  under the highlighted NPCs and no cyan hull outlines were drawn
+  (`docs/screenshots/npcindicators_true_tile.png`).
+* Hull off, south-west tile on: single cyan tiles appeared at the south-west
+  corner of the NPCs' models, including the cow near the right edge, with no
+  hull outlines (`docs/screenshots/npcindicators_sw_tile.png`).
+* Hull off, south-west true tile on: single cyan tiles appeared at the logical
+  south-west tiles with no hull outlines
+  (`docs/screenshots/npcindicators_sw_true_tile.png`).
+* Hull on, all other tile markers off: cyan model outlines appeared around the
+  matched NPCs and no tile markers appeared
+  (`docs/screenshots/npcindicators_hull.png`).
+
+### Not verified
+
+* A moving NPC's true tile leading its interpolated model was not specifically
+  watched; the selector is the same one `TileIndicatorsPlugin` uses for the
+  player.
+* A multi-tile NPC's full `size` by `size` footprint was not confirmed against
+  its named NPC type; the cow field screenshots show the markers drawn through
+  the shared area projection.
+* HD, a resizable window, the owner's own client and the settings panel rows
+  themselves were not tested; the values were set in `9lite-config.json`.
+
+### Checks
+
+* `:shell:compileJava` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 04:28. `tools/gen_settings.py` wrote 283 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1200 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` location restored to
+`3052,3286,0` (the teleport had moved it to `3253,3270,0`), inventory
+untouched, `/tmp/b669` removed, and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 670 - Item Charges for worn items (2026-12-15)
+
+### What changed
+
+* `ItemChargesPlugin` now reads charged items from the worn equipment as well
+  as the backpack. Worn ids come from the server's equipment container
+  (interface 387, child 28), with `PlayerAppearance.wornItem` as the fallback
+  for the ten appearance slots, the same source Item Stats reads.
+* The charge matcher moved into `recordFound`, shared by the backpack scan and
+  a fourteen-slot equipment scan. A box still appears once per item base name,
+  with the highest charge stack when the same item is carried and worn.
+* The offline guard skips the component lookup when `InterfaceList.components`
+  is still null, so plugin startup tests without a loaded client do not throw.
+* `docs/PLUGINS.md` Item Charges row and the config description updated.
+
+### Measured
+
+* Non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b670/app`, `-DclientHomeOverride=/tmp/b670/app/home`,
+  `-D9lite.config=/tmp/b670/app/9lite-config.json`; logged in as
+  `BigBeefDick` at `3052,3286,0`, with `itemcharges.showInfoboxes` true.
+* `::item 3859 1` gave a **Games necklace(5)**: the backpack showed it and the
+  top-left infobox showed its icon with a yellow `5`
+  (`docs/screenshots/itemcharges_backpack.png`).
+* Right-clicking the necklace and choosing **Wear Games necklace(5)** moved it
+  from the backpack onto the player; the infobox stayed at top left with the
+  necklace icon and `5`, now read from the worn equipment
+  (`docs/screenshots/itemcharges_worn.png`).
+
+### Not verified
+
+* A charge change while worn (rubbing a teleport or using the last charge) was
+  not run; only the initial worn read was seen.
+* The appearance fallback (before the equipment container exists) was not
+  exercised live; the container supplied the worn id.
+* Other tracked items, HD, a resizable window, the owner's own client and the
+  settings panel rows were not tested.
+
+### Checks
+
+* `:shell:compileJava` passed.
+* The first `tools/selfcheck.sh` failed `--plugin-test`: starting the plugin
+  offline hit `NullPointerException` at `InterfaceList.getComponent` because
+  the component table was null. Added the null guard, then rebuilt.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80153080
+  bytes at 04:38. `tools/gen_settings.py` wrote 283 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1205 lines).
+* The second `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` inventory restored to the
+three original items (`303` x1, `2142` x3, `995` x10) and equipment slot 2 back
+from the test necklace `3859` to the original `552`, location kept at
+`3052,3286,0`, `/tmp/b670` removed, and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 671 - Loot Tracker view controls (2026-12-15)
+
+### What changed
+
+* `LootTrackerPanel` now has RuneLite's action strip above the overall box:
+  Collapse All / Expand All, grouped view and single-kill view, in RuneLite's
+  1 x 3 layout with its icons and tooltips. The hidden-items button is left out
+  because ignored items are never recorded here, so there is nothing to show or
+  hide.
+* Copied RuneLite's four button images byte-for-byte:
+  `single_loot_icon.png`, `grouped_loot_icon.png`, `collapsed.png` and
+  `expanded.png` into
+  `shell/src/main/resources/net/runelite/client/plugins/loottracker/`, and
+  recorded them in `docs/THIRD_PARTY.md`.
+* `LootGroup.single` builds one box per record, newest first, sorting each box's
+  items by value as grouped view does. The grouped button starts selected;
+  pressing the single button rebuilds with one box per kill and pressing grouped
+  folds the records again.
+* Collapse All hides every item grid and dims each title, then switches the
+  button to RuneLite's collapsed icon and `Expand All` tooltip. Pressing it
+  again opens every box. A left click on a box folds or opens just that box,
+  like RuneLite's `LootTrackerBox`.
+* The panel-shot log now prints `view=` and `collapsed=`. Two debug switches
+  were added for the existing screenshot hook:
+  `-D9lite.lootPanelView=single` and `-D9lite.lootPanelCollapsed=true`.
+* `docs/PLUGINS.md` Loot Tracker row updated.
+
+### Measured
+
+* Non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b671/app` with `-DclientHomeOverride=/tmp/b671/app/home` and
+  `-D9lite.config=/tmp/b671/app/9lite-config.json`, started in the app folder so
+  `config.json` pointed at `127.0.0.1`. Seeded history held three records worth
+  162 gp: two `Goblin` kills and one `Man` kill.
+* Grouped default, `-D9lite.lootPanelShot=/tmp/b671/grouped.png`:
+  `loot-panel-shot: /tmp/b671/grouped.png 225x238 boxes=2 value=162 view=grouped collapsed=false`.
+  The screenshot shows the action strip (down chevron, bright grouped icon,
+  faded single icon), `Total count: 3`, `Total value: 162`, `Goblin x 2` with
+  the merged item grid and `Man (lvl-2)`
+  (`docs/screenshots/loot_tracker_controls_grouped.png`).
+* Restart with `-D9lite.lootPanelView=single` and a new shot:
+  `loot-panel-shot: /tmp/b671/single.png 225x316 boxes=3 value=162 view=single collapsed=false`.
+  The panel shows three separate boxes: `Goblin (lvl-2)` 28 gp, `Goblin (lvl-2)`
+  131 gp and `Man (lvl-2)` 3 gp; the single icon is bright and grouped faded
+  (`docs/screenshots/loot_tracker_controls_single.png`).
+* Restart with `-D9lite.lootPanelCollapsed=true` and a new shot:
+  `loot-panel-shot: /tmp/b671/collapsed.png 225x154 boxes=2 value=162 view=grouped collapsed=true`.
+  The two title strips remain, both item grids are hidden, the titles are dimmed
+  and the button shows RuneLite's right chevron
+  (`docs/screenshots/loot_tracker_controls_collapsed.png`).
+* An offline headless Swing harness compiled against the built jars with the
+  same seeded history pressed the real buttons and printed:
+  `loot-panel-controls: grouped=2 single=3 collapse/expand=ok click=ok`.
+  It checked that grouped starts selected with two boxes, the single button
+  selects single view with three boxes, grouped returns to two, Collapse All
+  folds all boxes and sets the `Expand All` tooltip, pressing it again expands
+  all and restores the `Collapse All` tooltip, and a left click folds one box.
+
+### Not verified
+
+* Clicking the new buttons in the live client window/sidebar was not run; the
+  live runs photographed the three states and the temporary Swing harness
+  exercised the button action listeners.
+* A new kill arriving while single view or a collapsed view is active was not
+  tested; rebuild recreates the boxes expanded, as RuneLite does.
+* RuneLite's per-box Reset/Delete one kill menus, the hidden-items toggle and
+  view details are still not done. HD, a resizable window, the owner's own
+  client and the settings panel rows were not tested.
+
+### Checks
+
+* `:shell:compileJava` and `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80173560
+  bytes at 04:49. `tools/gen_settings.py` wrote 283 settings in 44 groups.
+* The first `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` failed the
+  screenshot index check because `gen_screenshot_index.py` ran before this step
+  was appended to `docs/PROGRESS.md`. Re-ran the generator, which wrote
+  `docs/SCREENSHOT_INDEX.md` (1213 lines), then the second selfcheck passed all
+  checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b671` removed, and the Xvfb
+container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 672 - Loot Tracker Reset menus and confirmations (2026-12-15)
+
+### What changed
+
+* The top box's right-click menu now says RuneLite's **Reset All** and asks
+  RuneLite's warning, `This will permanently delete all loot.` (with "all"
+  bold), before clearing the history; **No** is the default button.
+* Every loot box now has RuneLite's right-click **Reset** item with its
+  confirmation: in grouped view the warning is
+  `This will permanently delete "<NPC>" loot.` and it removes every kill of
+  that NPC; in single view the warning is `This will delete one kill.` and it
+  removes only the kill behind that box.
+* `LootGroup` keeps the record behind a single-view box, and
+  `LootTrackerPlugin` gained `resetTitle` and `resetRecord`, both saving the
+  shortened history and refreshing the panel.
+* `docs/PLUGINS.md` Loot Tracker row updated. RuneLite's "View details" menu
+  item is still not done.
+
+### Measured
+
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b672/app` with the same three seeded records worth 162 gp:
+  `loot-panel-shot: /tmp/b672/panel.png 225x238 boxes=2 value=162 view=grouped collapsed=false`,
+  with no errors in the client log. This confirms the panel still draws after
+  the reset changes; the live popup itself was not opened.
+* A Swing harness run under the Xvfb display against the built jars pressed
+  the real context menus and drove the confirmation dialogs:
+  * Grouped: box menu item `Reset`, warning
+    `This will permanently delete "Goblin" loot.`; **No** kept 2 boxes and 162
+    gp; **Yes** left 1 box worth 3 gp and the saved history held only the
+    `Man` line.
+  * Overall: menu item `Reset All`, warning with bold `all`; **No** kept all
+    loot; **Yes** left 0 boxes, value 0 and an empty saved history.
+  * Single: 3 boxes; box menu item `Reset`, warning `This will delete one
+    kill.`; **Yes** left 2 boxes worth 134 gp and the saved history kept the
+    other two kills.
+  * Final line: `loot-panel-reset: grouped=ok overall=ok single=ok`.
+
+### Not verified
+
+* Opening a box menu with the mouse and clicking **Yes**/**No** in the live
+  client window/sidebar was not run; only the Xvfb harness triggered the real
+  menu items and dialogs.
+* RuneLite's "View details" and the hidden-items toggle are still not done. HD,
+  a resizable window and the owner's own client were not tested.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80173560
+  bytes at 04:53. `tools/gen_settings.py` wrote 283 settings in 44 groups and
+  `tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md` (1213 lines).
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b672` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 673 - Loot Tracker View details (2026-12-15)
+
+### What changed
+
+* Each loot box's right-click menu now ends with RuneLite's **View details**.
+  It filters the panel to that NPC's records, sets the header title to the NPC
+  name and shows RuneLite's back arrow beside it; the back arrow clears the
+  filter and shows all loot again. The action strip stays visible in detail
+  view even when that NPC's loot has been reset, so the back arrow cannot
+  disappear.
+* Detail view totals are filtered too: the top box count and value now sum only
+  the matching records, as RuneLite's `updateOverall` does. The overall box's
+  **Reset All** uses RuneLite's detail warning
+  `This will permanently delete "<NPC>" loot.` and resets only that NPC while
+  details are open; outside detail view it still uses the bold `all` warning
+  and clears everything.
+* Copied RuneLite's `back_icon.png` (md5
+  `7062b55003d6a70a9c96193435e6b877`) and recorded it in
+  `docs/THIRD_PARTY.md`; the image list is now 15 files.
+* The existing panel-shot hook gained
+  `-D9lite.lootPanelDetails=<NPC>` to photograph detail view, and the shot log
+  now prints `details=<NPC|->`.
+* `docs/PLUGINS.md` Loot Tracker row updated.
+
+### Measured
+
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b673/app` with the same three seeded records worth 162 gp and
+  `-D9lite.lootPanelDetails=Goblin`:
+  `loot-panel-shot: /tmp/b673/details.png 225x160 boxes=1 value=162 view=grouped collapsed=false details=Goblin`.
+  The log's `value=162` is the plugin's whole history; the picture's top box is
+  filtered to `Total count: 2` and `Total value: 159`, with the back arrow and
+  `Goblin` title to the left of the view controls and one `Goblin x 2` box
+  (`docs/screenshots/loot_tracker_details.png`).
+* An Xvfb Swing harness against the built jars with the same three records
+  pressed the real **View details**, view, Reset All and back controls:
+  * Before opening details the back arrow was hidden and the title empty;
+    **View details** on Goblin set the title to `Goblin`, showed the back arrow,
+    left 1 box and filtered totals `Total count: 2` / `Total value: 159`.
+  * Single view in details showed 2 Goblin kills; grouped returned to 1 box.
+  * **Reset All** in details warned
+    `This will permanently delete "Goblin" loot.`; **No** kept the loot, **Yes**
+    removed only Goblin (whole history left worth 3 gp, saved history only the
+    `Man` line) and the back arrow stayed visible.
+  * Back hid the arrow, cleared the title and showed the remaining `Man` box.
+  * Final line: `loot-panel-details: view=ok filter=ok totals=ok reset=ok back=ok`.
+
+### Not verified
+
+* Opening **View details**, the back arrow or the confirmation with a mouse in
+  the live client window/sidebar was not run; only the Xvfb harness drove the
+  real menu items, buttons and dialogs.
+* RuneLite's hidden-items toggle is still not offered. HD, a resizable window
+  and the owner's own client were not tested.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 04:57. `tools/gen_settings.py` wrote 283 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new detail-view picture.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b673` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 674 - Loot Tracker Ignored loot sources (2026-12-15)
+
+### What changed
+
+* `LootTrackerConfig` now has RuneLite's **Ignored loot sources** option
+  (`ignoredEvents`), a comma-separated list of NPC or source names; `*` matches
+  any run of characters and matching is case-insensitive through `NameList`.
+* `LootTrackerPlugin` reads the list at startup and on every settings reload.
+  A killed NPC whose name matches is not opened as a loot record, and existing
+  records whose source matches are hidden from the panel and from the top-box
+  totals, so adding a source hides its old kills too.
+* `LootTrackerPanel` skips ignored sources in the same loop that applies detail
+  view and totals; detail view and Reset All work on the visible records.
+* `docs/PLUGINS.md` Loot Tracker row updated.
+
+### Measured
+
+* A headless Swing harness against the built jars with the same three seeded
+  records (two `Goblin`, one `Man`, 162 gp) and `ignoredEvents = "goblin"`:
+  * `Goblin` matched case-insensitively, `Man` did not; the panel had 1 box
+    (`Man`) and top-box totals `Total count: 1` / `Total value: 3`.
+  * Changing the setting to `Gob*,Man` and reloading hid every record (0 boxes).
+  * Clearing the setting and reloading showed both grouped boxes again with
+    totals `Total count: 3` / `Total value: 162`.
+  * Final line: `loot-panel-sources: filter=ok wildcard=ok reload=ok`.
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b674/app` with the three seeded records and `ignoredEvents = "Goblin"`:
+  `loot-panel-shot: /tmp/b674/panel.png 225x160 boxes=1 value=162 view=grouped collapsed=false details=-`.
+  The log's `value=162` is the plugin's whole history; the picture shows
+  `Total count: 1`, `Total value: 3` and only the `Man (lvl-2)` box
+  (`docs/screenshots/loot_tracker_ignored_source.png`).
+
+### Not verified
+
+* A live kill of an ignored NPC was not run; the despawn guard that skips
+  opening a record for an ignored source was read, not exercised in the client.
+* Changing the option by clicking in the settings panel was not run; the
+  harness called the plugin's settings-reload hook directly. HD, a resizable
+  window and the owner's own client were not tested.
+
+### Checks
+
+* `:shell:jar` passed.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 04:59. `tools/gen_settings.py` wrote 284 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new picture.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b674` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+The next RuneLite parity gap from the remaining plugin list and recent steps.
+
+## Step 675 - Loot Tracker price type and Show price type (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Price type** (`priceType`, default `GRAND_EXCHANGE`,
+  choices `GRAND_EXCHANGE` and `HIGH_ALCHEMY`) and **Show price type**
+  (`showPriceType`, default off) to the Loot Tracker config.
+* Copied RuneLite's `LootTrackerPriceType` enum byte-for-byte with its BSD
+  header and recorded it in `docs/THIRD_PARTY.md`.
+* `LootRecord` now computes per-item and total values for a price type:
+  `ItemPrices.value` for Grand Exchange and `ItemPrices.highAlchemy` for High
+  Alchemy; the old `getTotalValue()` delegates to Grand Exchange.
+* `LootGroup` groups and sorts by the selected price type. The panel now uses
+  GE or HA values for the total and every box, prefixes box values with `GE:` /
+  `HA:` when Show price type is on, and changes the total label to
+  `Total GE value:` / `Total HA value:`. The overall value tooltip lists both
+  `Total GE price` and `Total HA price`.
+* The `loot-panel-shot` log line now prints `price=ge|ha` and `showPrice=`.
+* `docs/PLUGINS.md` describes the new options.
+
+### Checks
+
+* `:shell:jar` passed after adding the missing closing brace to
+  `LootTrackerConfig` and passing the configured price type in
+  `LootTrackerPlugin.prepareIcons()`.
+* Offline headless harness `LootPanelPricesCheck` (no cache, so high alchemy is
+  0): default `Total value: 162`, box `159 gp`; with `showPriceType=true`
+  `Total GE value: 162`, box `GE: 159 gp`, tooltip
+  `Total GE price: 162` / `Total HA price: 0`; with
+  `priceType=HIGH_ALCHEMY` `Total HA value: 0`, box `HA: 0 gp`.
+  Final line: `loot-panel-prices: default=ok gePrefix=ok tooltip=ok haPrefix=ok`.
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b675/app` with seeded records `Goblin 379:2` and `Man 995:3`,
+  `priceType=HIGH_ALCHEMY`, `showPriceType=true`:
+  `loot-panel-shot: ... 225x238 boxes=2 value=325 view=grouped collapsed=false details=- price=ha showPrice=true`.
+  The image shows `Total count: 2`, `Total HA value: 325`,
+  `Goblin (lvl-2)` `HA: 322 gp` and `Man (lvl-2)` `HA: 3 gp`
+  (`docs/screenshots/loot_tracker_price_type_ha.png`).
+* Earlier live run with items 995/526/556/199 also showed `Total HA value: 162`
+  with `HA: 159 gp` / `HA: 3 gp` (not kept).
+
+### Not verified
+
+* The selected live items have equal GE and HA values in this server's cache
+  (GE price table matches high alchemy for coins, bones, runes, herbs and
+  lobster), so the numeric switch difference was only confirmed offline (GE 162
+  to HA 0 without cache); a live item where GE and HA differ was not shown.
+* Changing the options by clicking in the settings panel was not run; the
+  harness called the plugin's settings-reload hook directly and the live run
+  read the values from the config file. HD, a resizable window and the owner's
+  own client were not tested.
+
+### Checks
+
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80185848
+  bytes at 05:05. `tools/gen_settings.py` wrote 286 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new picture.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b675` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 676 - Loot Tracker Remember loot (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Remember loot** option (`keyName = "syncPanel"`, default
+  on, description "Saves loot between client sessions.") to `LootTrackerConfig`.
+* `LootTrackerPlugin.startUp()` loads the saved history only when Remember loot
+  is on; with it off the tracker starts with no records and no boxes.
+* `saveRecords()` does nothing when Remember loot is off, so new kills, drops
+  and resets during that session do not overwrite the stored history. Turning
+  the option back on lets later saves write again; a stored history that was
+  skipped is restored on the next start.
+* `docs/PLUGINS.md` describes the new option.
+
+### Checks
+
+* `:shell:jar` passed.
+* Offline headless harness `LootRememberCheck` against a temp config with three
+  seeded records:
+  * default on restores 3 records and 2 boxes;
+  * `syncPanel=false` starts with 0 records and 0 boxes, and `reset()` leaves
+    the stored history unchanged;
+  * `syncPanel=true` again restores 3 records, and `reset()` clears the stored
+    history;
+  * turning it off live via `reloadSettings()` keeps the 3 live records and a
+    reset still leaves the stored history unchanged.
+  Final line: `loot-panel-remember: default=ok off=ok saveBlocked=ok on=ok reload=ok`.
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b676/app` with the three seeded records and `syncPanel=false`: the
+  client log had no `Loot Tracker: restored` line and no loot panel shot. After
+  clicking the Loot Tracker sidebar icon the panel read
+  `Loot tracker` / `You have not received any loot yet.`
+  (`docs/screenshots/loot_tracker_remember_off.png`).
+
+### Not verified
+
+* Clicking the option in the settings panel was not run; the harness called
+  `reloadSettings()` and the live run read `syncPanel=false` from the config
+  file.
+* Turning Remember loot on during a session does not load the stored history
+  until the next client start; this was not changed.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Checks
+
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 05:10. `tools/gen_settings.py` wrote 287 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new picture.
+* First `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` run failed only
+  `docs/SCREENSHOT_INDEX.md current`, because the index was generated before
+  this PROGRESS entry named the new screenshot. After regenerating the index,
+  the second run passed all checks.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b676` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 677 - Loot Tracker NPC kill chat message (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Show chat message for NPC kills** option
+  (`keyName = "npcKillChatMessage"`, default off, with RuneLite's description)
+  to `LootTrackerConfig`.
+* `LootTrackerPlugin` sends one game chat line after the drops of a kill arrive,
+  using RuneLite's wording and the active price type:
+  `You've killed a Goblin for 28 loot.` or `You've killed an Abyssal demon for
+  130 loot.` The indefinite article follows RuneLite's vowel check, the value
+  uses `QuantityFormatter.quantityToStackSize`, and a kill with no recorded
+  items sends no line. A per-kill flag prevents a later drop in the same kill
+  from repeating the message.
+* The line is added with `rt4.Chat.add(JagString.EMPTY, 0, ...)` as a normal
+  game message (type 0).
+* `docs/PLUGINS.md` describes the new option.
+
+### Checks
+
+* `:shell:jar` passed.
+* Offline headless harness `LootChatCheck` covered: default off and no message;
+  on sends `You've killed a Goblin for 28 loot.`; vowel `an Abyssal demon`;
+  empty loot sends nothing; high alchemy uses the HA value (0 without cache);
+  a pending message is sent once on `onGameTick`; a later `addDrop` in the same
+  kill does not send a second message.
+  Final line: `loot-panel-chat: default=ok off=ok ge=ok vowel=ok empty=ok ha=ok tick=ok`.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 05:18. `tools/gen_settings.py` wrote 288 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md`.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Not verified
+
+* A live kill with the chat line on screen was not run. A bot-flagged live
+  attempt with test account `walkdk2` reached the cow field and fought, but the
+  bot client's plugin loader prints `Bot: this client runs its own panel plugin
+  and no other (1 started, 45 left off)`, so Loot Tracker was not running and no
+  chat line could appear. The attempt produced no screenshot.
+* The option was not toggled by clicking in the settings panel; the harness
+  set the config and called `reloadSettings()` directly.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b677` and its build log removed,
+and the Xvfb container stopped. The throwaway test account `walkdk2.json` was
+copied to `/tmp/b677/walkdk2.backup` before the test and copied back after
+stopping the server; a read-back showed `3263,3285,0` where the earlier read
+showed `3263,3261,0`, so a last server save may have landed after the restore.
+That account is a test character, not the owner's.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 678 - Combat Level precise combat level option (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Show precise combat level** option
+  (`keyName = "showPreciseCombatLevel"`, default off, RuneLite name and
+  description) to `CombatLevelConfig`.
+* `CombatLevelPlugin` computes your own line with
+  `Experience.getCombatLevelPrecise` from the real skill levels in
+  `PlayerSkillXpTable.baseLevels` (Attack, Strength, Defence, Hitpoints, Magic,
+  Ranged, Prayer) and formats it with RuneLite's `#.###` pattern. Before those
+  skill levels load, or with the option off, it keeps the server's whole combat
+  level.
+* `docs/PLUGINS.md` describes the new option.
+
+### Checks
+
+* `:shell:jar` passed.
+* Offline headless harness `CombatLevelPreciseCheck`: default off; own and
+  target defaults unchanged; off gives `Combat level: 10`; on falls back to the
+  whole level while skill levels are 0; with levels Attack 40, Strength 40,
+  Defence 1, Hitpoints 10, Magic 1, Ranged 1, Prayer 1 the line is
+  `Combat level: 28.75`; config key reads true.
+  Final line: `combat-level-precise: default=ok off=ok fallback=ok precise=Combat level: 28.75`.
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b678/app` with `showPreciseCombatLevel=true`: the game view panel showed
+  `Combat level: 10.175` for the test character
+  (`docs/screenshots/combat_level_precise.png`).
+* The first two live launches crashed in JOGL's `SharedResourceRunner`
+  (`glXQueryDrawable` SIGSEGV) while openbox was not yet running. Starting
+  openbox before the client avoided it; the third launch rendered and logged in
+  normally. The crash is in GLX startup, not in the changed plugin code.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 05:25. `tools/gen_settings.py` wrote 289 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new picture.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Not verified
+
+* The option was not toggled by clicking in the settings panel; the config
+  file set it and the client read it on start.
+* RuneLite's other two Combat Level options (`showLevelsUntil` hover tooltip
+  and `wildernessAttackLevelRange`) are still not offered; this step adds only
+  the precise level display.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b678` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 679 - Combat Level Calculate next level hover breakdown (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Calculate next level** option
+  (`keyName = "showLevelsUntil"`, default on, RuneLite name and description)
+  to `CombatLevelConfig`.
+* `CombatLevelPlugin` now draws RuneLite's next-level breakdown above the
+  Combat Level panel while the mouse is over that panel. It uses RuneLite's
+  `Experience.getNextCombatLevelMelee/HpDef/Range/Magic/Prayer` and the same
+  skill-limit checks, with the orange `Next combat level:` header and one line
+  per skill group. Maxed skill groups are left out; all-99 skills, unloaded
+  skills and combat level 126 show no breakdown.
+* `docs/PLUGINS.md` describes the new option.
+
+### Checks
+
+* `:shell:jar` passed.
+* Offline headless harness `CombatLevelLevelsCheck`: default on; precise level
+  default unchanged; with Attack 40, Strength 40, Defence 1, Hitpoints 10,
+  Magic 1, Ranged 1, Prayer 1 the lines are
+  `1 Attack/Strength`, `1 Defence/Hitpoints`, `53 Ranged`, `53 Magic`,
+  `1 Prayer`; all 99s give no lines; maxed Attack/Strength drops only its line
+  (4 lines remain); zero skills give no lines; config key reads false.
+  Final line: `combat-level-levels: default=ok lines=ok max=ok partial=ok zero=ok config=ok`.
+* Live non-bot client headless SD through `tools/vx`, local server, fresh
+  `/tmp/b679/app` with `showPreciseCombatLevel=true` and the default
+  `showLevelsUntil=true`: with the pointer over the panel at `(700,415)` the
+  overlay showed `Next combat level:` with `3 Attack/Strength`,
+  `4 Defence/Hitpoints`, `19 Ranged`, `19 Magic`, `7 Prayer` above
+  `Combat level: 10.175` (`docs/screenshots/combat_level_next.png`). Moving the
+  pointer to `(500,300)` removed the breakdown; the tooltip area differed by
+  10496 pixels between the two screenshots.
+* `tools/build-appimage.sh` rebuilt `../9Lite-1.0.0-x86_64.AppImage`, 80169464
+  bytes at 05:28. `tools/gen_settings.py` wrote 290 settings in 44 groups and
+  `tools/gen_screenshot_index.py` regenerated `docs/SCREENSHOT_INDEX.md` with
+  the new picture.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks.
+
+### Not verified
+
+* The option was not toggled by clicking in the settings panel; the client
+  used the default and the live run read `showPreciseCombatLevel` from config.
+* A max-level live character hiding the breakdown was not run; the max-level
+  and unloaded-skill cases were checked by the offline harness only.
+* Combat Level's `wildernessAttackLevelRange` option is still not offered.
+* HD, a resizable window and the owner's own client were not tested.
+
+### Cleanup
+
+Test client and server stopped, `bigbeefdick.json` kept at `3052,3286,0` with no
+inventory, equipment or command changes, `/tmp/b679` and its build log removed,
+and the Xvfb container stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 680 - Interact Highlight: NPC attack colours (2026-12-15)
+
+### What changed
+
+* `InteractHighlightConfig` gained RuneLite's two NPC attack colours, with
+  RuneLite's keys, names, positions and defaults:
+  * `npcAttackHoverHighlightColor` ("NPC attack hover", position 4, default
+    `0x90FFFF00`).
+  * `npcAttackHighlightColor` ("NPC attack", position 6, default
+    `0x90FF0000`).
+* `InteractHighlightPlugin` now uses the attack hover colour for a hovered NPC
+  when the client's top menu entry is the NPC attack action
+  (`MiniMenu.NPC_ACTION_2`, which the bridge maps to
+  `MenuAction.NPC_SECOND_OPTION`), and the attack interact colour for a click on
+  that action. Other NPC actions keep the normal NPC hover and interact colours.
+  The tile and the model hull use the same chosen colour.
+* The earlier note in step 57 that the client's menu cannot tell an attack from
+  another NPC option was wrong for this path: the second NPC option is
+  `NPC_ACTION_2`, and the bridge already maps it to `NPC_SECOND_OPTION`.
+* `docs/PLUGINS.md` now lists the attack colours as offered.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `InteractAttackColorCheck` (in `/tmp/b680`, not committed)
+  passed: the four NPC colour defaults, the attack/non-attack colour choice for
+  hover and interact, `NPC_SECOND_OPTION` as the attack action, and
+  `NPC_ACTION_2` (with and without the 2000 menu offset) as the top attack
+  entry. It ended
+  `interact-attack-colors: defaults=ok hover=ok interact=ok action=ok topmenu=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`, cow field):
+  right-clicking a cow and hovering its `Attack Cow` entry drew the cow's hull
+  in the configured attack hover colour (green), and clicking that entry drew
+  the clicked tile in the configured attack interact colour (red). The
+  screenshot is `docs/screenshots/interact_highlight_attack.png`.
+* `-D9lite.debugPlugins=true` reported `interacthighlight` among the plugins
+  that were on.
+
+### Not verified
+
+* The normal (non-attack) NPC hover and interact colours were not viewed in
+  game in this step; the harness checks that the code chooses them when the
+  action is not the attack action.
+* The outline feather is still not offered, because these overlays draw tile
+  lines rather than a model outline.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b680`; the test account
+  was moved back to `3052,3286,0`; the temporary `tele_3257` account file made
+  by a mis-typed login was removed; `/tmp/b680` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 681 - XP Drops: standard colour (2026-12-15)
+
+### What changed
+
+* `XpDropConfig` gained RuneLite's **Standard color** option with RuneLite's
+  key, name and description (`standardColor`, "Standard color", "XP drop color
+  when no prayer is active."). Its default is white, which keeps the old look.
+  The plugin's own **Display time** moved from position 1 to position 2 so the
+  RuneLite option keeps position 1.
+* `XpDropPlugin` now draws the amount in the configured colour instead of a
+  fixed white. A missing value falls back to white.
+* RuneLite's melee, range and mage prayer colours are not offered: this client
+  cannot tell which prayer is active (the same limit recorded for the regen
+  meter).
+* `docs/PLUGINS.md` now lists the standard colour.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `XpDropColorCheck` (in `/tmp/b681`, not committed) passed:
+  the white default, reading a stored colour, the white fallback for a missing
+  value, a custom colour, and the unchanged amount formatting. It ended
+  `xpdrop-standard-color: default=ok config=ok fallback=ok custom=ok format=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`, cow field):
+  with `xpdrop.standardColor` set to yellow, `::addxp 0 1` showed the sword
+  icon and `1` in yellow at the bottom centre of the game view. The screenshot
+  is `docs/screenshots/xpdrop_standard_color.png`.
+* `-D9lite.debugPlugins=true` reported 35 plugins on and did not list `xpdrop`
+  among the off ones.
+
+### Not verified
+
+* The prayer colours were not added, so there is nothing to view.
+* The colour was viewed in SD only; HD uses the same overlay painter.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b681`; the test account
+  was moved back to `3052,3286,0`; the test account gained 1 Attack XP from the
+  `::addxp` check; `/tmp/b681` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 682 - XP Drops: fake XP drop delay (2026-12-15)
+
+### What changed
+
+* `XpDropConfig` gained RuneLite's **Fake XP drop delay** option with RuneLite's
+  key, name and description (`fakeXpDropDelay`, "Fake XP drop delay",
+  "Configures how many ticks should pass between fake XP drops, 0 to disable.").
+  The default is 0, so nothing changes for a player who does not ask for it.
+* `XpDropPlugin` now remembers the last real gain. After a real drop, it repeats
+  that gain every N game ticks, as RuneLite does; a new real gain resets the
+  counter. A delay of 0 or a missing gain does nothing.
+* `docs/PLUGINS.md` now lists the fake delay.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `XpDropFakeCheck` (in `/tmp/b682`, not committed) passed:
+  the off default, delay 0 never firing, delay 2 firing on ticks 2 and 4 but not
+  1 or 3, delay 1 firing every tick, and the stored value reading back. It ended
+  `xpdrop-fake-delay: default=ok due=ok config=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`, Lumbridge
+  farm): with `xpdrop.fakeXpDropDelay` set to 2 and the standard colour yellow,
+  `::addxp 0 1` first showed the real drop, then repeated `1` drops after the
+  real drop's 3 s lifetime had ended. One screenshot shows two drops at once
+  because a fake drop arrived while the previous one was still rising. The
+  screenshot is `docs/screenshots/xpdrop_fake_delay.png`.
+* `-D9lite.debugPlugins=true` reported 35 plugins on and did not list `xpdrop`
+  among the off ones.
+
+### Not verified
+
+* The fake drops were viewed in SD only; HD uses the same overlay painter.
+* No real skill action was used; the gain came from the server's `::addxp`
+  command.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b682`; the test account
+  stayed at `3052,3286,0` and gained 1 Attack XP from the `::addxp` check;
+  `/tmp/b682` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 683 - Metronome: tick count, tick volume and tock volume (2026-12-15)
+
+### What changed
+
+* `MetronomeConfig` now has RuneLite's three settings, with RuneLite's keys,
+  names, descriptions and defaults:
+  * `tickCount` ("Tick count", default 1).
+  * `tickVolume` ("Tick volume", default `SoundEffectVolume.MEDIUM_HIGH`, 96).
+  * `tockVolume` ("Tock volume", default `SoundEffectVolume.MUTED`, 0).
+  The old 9Lite-only `metronomeVolume` key is gone; its value is not migrated.
+* `MetronomePlugin` plays only on every N-th game tick, alternates tick and tock,
+  and falls back to the tick when the tock is muted, as RuneLite does. A tick
+  count of 0 turns the plugin off.
+* The generated sound now has a lower-pitched tock (700 Hz) as well as the
+  1 kHz tick. Volumes use RuneLite's 0-127 scale.
+* `docs/PLUGINS.md` now lists the three settings.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `MetronomeCheck` (in `/tmp/b683`, not committed) passed:
+  the three defaults, tick scheduling for counts 0, 1 and 2, silence at volume
+  0, audible tick and tock PCM, a different waveform for tick and tock, and all
+  three stored values reading back. It ended
+  `metronome-settings: defaults=ok schedule=ok pcm=ok config=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with the
+  plugin enabled and `tickCount=2`, `tickVolume=96`, `tockVolume=96`, the client
+  logged `Metronome: a tick every 2 game tick(s), tick volume 96, tock volume 96`
+  and logged in at `3052,3286,0` with no audio or plugin errors.
+
+### Not verified
+
+* The sound itself was not heard: the headless test uses the dummy ALSA device.
+  The PCM and the scheduling are checked offline; hearing the tick and tock
+  needs a machine with sound.
+* The old `metronomeVolume` setting is not migrated.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b683`; the test account
+  stayed at `3052,3286,0`; `/tmp/b683` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 684 - Regeneration Meter: hitpoint notification (2026-12-15)
+
+### What changed
+
+* `RegenMeterConfig` gained RuneLite's **Hitpoint notification** option with
+  RuneLite's key, name, description, units and default:
+  `notifyBeforeHpRegenDuration` (0 seconds, off).
+* `RegenMeterPlugin` now posts RuneLite's message
+  `Your next hitpoint will regenerate soon!` through the shell's notification
+  event when the configured number of seconds remains and the player is below
+  full hitpoints. The tick rule is RuneLite's: the configured time is rounded up
+  to a whole tick and the notice fires on that tick once per cycle.
+* `RegenMeterPlugin` takes the shell `EventBus` so it can post the notice;
+  `LitePluginManager` passes it.
+* `docs/PLUGINS.md` now lists the notification.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `RegenNotifyCheck` (in `/tmp/b684`, not committed) passed:
+  the off default, 0 seconds never firing, 5 s firing 9 ticks before, 1 s rounding
+  up to 2 ticks, 59 s firing on the first tick, and the stored value reading
+  back. It ended `regenmeter-notify: default=ok schedule=ok config=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`, cow field):
+  with the notification set to 59 s, after a cow damaged the player to 5/10
+  hitpoints the top-right notice showed `9Lite` and
+  `Your next hitpoint will regenerate soon!` while the panel showed `HP regen
+  55s`. The screenshot is `docs/screenshots/regenmeter_notify.png`.
+* The test account was restored to 10/10 hitpoints and `3052,3286,0` afterwards.
+
+### Not verified
+
+* The notice was viewed in SD only; HD uses the same top-pass painter.
+* The special-attack ring is still not offered, because this client has no
+  special-energy value it can read.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b684`; the test account
+  was restored to 10/10 hitpoints and `3052,3286,0`; `/tmp/b684` was removed;
+  Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 685 - Ground Markers: RuneLite's minimap option key and default (2026-12-15)
+
+### What changed
+
+* `GroundMarkerConfig` now uses RuneLite's **Draw tiles on minimap** option
+  with RuneLite's key, name, description and default: `drawOnMinimap`,
+  "Draw tiles on minimap", "Configures whether marked tiles should be drawn
+  on minimap.", default `false`. The old 9Lite key `minimap` ("Show on
+  minimap", default `true`) is gone; its value is not migrated.
+* `GroundMarkerPlugin` reads the new option. The minimap drawing itself was
+  already added in step 64.
+* `docs/PLUGINS.md` now names RuneLite's option and default for the minimap
+  half.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `GroundMarkerConfigCheck` (in `/tmp/b685`, not committed)
+  passed: the option defaults to off, a stored `true` reads back, and an old
+  `groundMarker.minimap` value is ignored. It ended
+  `groundmarker-minimap: default=ok stored=ok oldKey=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`, Lumbridge
+  farm): with `groundMarker.drawOnMinimap` set to `true`, Shift + right-click
+  and **Mark tile** wrote `groundMarker.region_12083` = `[[45,20,0]]`, drew
+  the yellow tile in the scene, and drew the yellow square on the minimap.
+  The screenshot is `docs/screenshots/groundmarkers_draw_on_minimap.png`.
+
+### Not verified
+
+* The default-off behaviour was not viewed in game; the harness checks the
+  default and the plugin reads it.
+* The square was viewed in SD only; HD uses the same minimap pass.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b685`; the test account
+  stayed at `3052,3286,0`; `/tmp/b685` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 686 - Combat Level: wilderness attack range (2026-12-15)
+
+### What changed
+
+* `CombatLevelConfig` gained RuneLite's **Show level range in wilderness**
+  option with RuneLite's key, name, description and default:
+  `wildernessAttackLevelRange`, "Show level range in wilderness",
+  "Displays a PvP-world-like attack level range in the wilderness.", default
+  `true`.
+* `CombatLevelPlugin` reads the server's wilderness overlay text from interface
+  381/1 (`Level: N`) while interface 381 is open, and adds RuneLite's
+  `min-max` attack range as an `Attack range: N-M` line in its panel. The range
+  uses RuneLite's rule: at least 3 and at most 126.
+* The line is removed when the wilderness overlay closes.
+* `docs/PLUGINS.md` now lists the option.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `CombatRangeCheck` (in `/tmp/b686`, not committed) passed:
+  ranges 3-4, 3-8, 96-126 and 3-126, no range outside the wilderness, the on
+  default and a stored `false` reading back. It ended
+  `combatlevel-wilderness: range=ok outside=ok default=ok config=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`):
+  * Outside the wilderness at `3052,3286`, the panel showed only
+    `Combat level: 8`.
+  * At `3100,3530` (`Level: 2` on the game's wilderness overlay), the panel
+    showed `Combat level: 8` and `Attack range: 6-10`
+    (`docs/screenshots/combat_level_wilderness.png`).
+  * After teleporting back to `3052,3286`, the range line was gone.
+* The test account was left at `3052,3286,0`.
+
+### Not verified
+
+* The option was not toggled off in the settings panel; the live run used the
+  default and the harness checks a stored `false`.
+* A PvP-world condition was not tested; 2009scape has no PvP world type here,
+  and the server's ordinary world is used.
+* The range was viewed in SD only; HD uses the same overlay painter.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b686`; the test account
+  stayed at `3052,3286,0`; `/tmp/b686` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 687 - Woodcutting: Show respawn timers option (2026-12-15)
+
+### What changed
+
+* `WoodcuttingConfig` gained RuneLite's **Show respawn timers** option with
+  RuneLite's key, name, description and default: `showRespawnTimers`,
+  "Show respawn timers", "Configures whether to display the respawn timer
+  overlay.", default `true`.
+* `WoodcuttingPlugin` now draws the stump respawn timers only when that option
+  is on.
+* `docs/PLUGINS.md` now lists the option. The config header comment no longer
+  says the timer is left out.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `WoodcuttingConfigCheck` (in `/tmp/b687`, not committed)
+  passed: the option defaults to on and a stored `false` reads back. It ended
+  `woodcutting-respawn: default=ok config=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with
+  `woodcutting.showRespawnTimers` set to `false`, the client started, logged in
+  at `3052,3286,0` and logged no plugin error.
+
+### Not verified
+
+* The stump timer disappearing when the option is off was not viewed in game;
+  no tree was chopped in this step. The option read and the paint condition
+  were checked by the harness and by reading the changed code.
+* The option was viewed in SD only; HD uses the same overlay painter.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b687`; the test account
+  stayed at `3052,3286,0`; `/tmp/b687` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 688 - Chat Filter: regex list and accent stripping (2026-12-15)
+
+### What changed
+
+* `ChatFilterConfig` gained RuneLite's **Filtered regex** and **Strip accents**
+  options with RuneLite's keys, names, descriptions and defaults:
+  * `filteredRegex`, "Filtered regex", "List of regular expressions to filter,
+    one per line.", default empty.
+  * `stripAccents`, "Strip accents", "Remove accents before applying filters.",
+    default `false`.
+* `ChatFilterPlugin` now compiles each non-empty regex line case-insensitively
+  and drops a message when any regex matches. A bad regular expression is
+  ignored, as RuneLite does. With **Strip accents** on, accents are removed from
+  the words, the regex list and the message before matching.
+* The word list now also removes accents from its words when the option is on.
+* `docs/PLUGINS.md` now lists both options.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `ChatFilterRegexCheck` (in `/tmp/b688`, not committed)
+  passed: the empty/false defaults, a regex that matches `spam123` but not
+  `spam`, a bad regex line ignored while the next line still matches, the word
+  list not matching `héllo` without accents, matching `héllo` with accents on,
+  a `café` regex matching `cafe` with accents on, and game messages still
+  gated by **Filter game messages**. It ended
+  `chatfilter-regex: defaults=ok regex=ok invalid=ok noAccents=ok
+  wordAccents=ok regexAccents=ok playerOnly=ok gameOn=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with Chat
+  Filter enabled, `filteredRegex` set to `^Welcome to 2009Scape\\.$` and
+  **Filter game messages** on, the chat box showed the shooting-star and debug
+  lines but not the usual `Welcome to 2009Scape.` line
+  (`docs/screenshots/chat_filter_regex.png`).
+* The test account stayed at `3052,3286,0`.
+
+### Not verified
+
+* Accent stripping was checked by the harness only, not viewed in game.
+* RuneLite's **Filter type** (censor or remove) and **Filtered names** are not
+  offered; 9Lite still drops a matching line.
+* The option was viewed in SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b688`; `/tmp/b688` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 689 - Chat Filter: filtered names (2026-12-15)
+
+### What changed
+
+* `ChatFilterConfig` gained RuneLite's **Filtered names** option with
+  RuneLite's key, name, description and default: `filteredNames`,
+  "Filtered names", "List of filtered names, one per line. Accepts regular
+  expressions.", default empty.
+* `ChatFilterPlugin` now compiles each non-empty name expression
+  case-insensitively, standardizes the sender name like RuneLite
+  (`Text.standardize`) and drops the message when any expression matches.
+  A bad expression is ignored.
+* The player chat type list now matches RuneLite's: mod chat (1), public chat
+  (2), private chat (3, 7), friends chat (9), clan chat (41), guest clan chat
+  (44) and autotyper chat (90). Mod chat was needed for the admin test account
+  and is RuneLite's own list.
+* `docs/PLUGINS.md` now lists the option.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `ChatFilterNamesCheck` (in `/tmp/b689`, not committed)
+  passed: the empty default, a matching name suppressed and another not,
+  a bad name expression ignored, whitespace/case standardization, game
+  messages still gated by **Filter game messages**, and mod chat treated as
+  player chat. It ended
+  `chatfilter-names: default=ok match=ok invalid=ok standardize=ok
+  playerOnly=ok gameOn=ok modChat=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with Chat
+  Filter enabled and `filteredNames` set to `^bigbeefdick$`, sending
+  `Hidden one` showed the overhead text but no `BigBeefDick: Hidden one` line
+  appeared in the chat box (`docs/screenshots/chat_filter_names.png`).
+
+### Not verified
+
+* RuneLite also blanks the overhead text of filtered players; 9Lite has no
+  hook for overhead text yet, so the overhead text stays visible.
+* The name expression was viewed in SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b689`; the test account
+  stayed at `3052,3286,0`; `/tmp/b689` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 690 - Screenshot: notify and copy to clipboard (2026-12-15)
+
+### What changed
+
+* `ScreenshotConfig` gained RuneLite's **Notify when taken**
+  (`notifyWhenTaken`, default true) and **Copy to clipboard**
+  (`copyToClipboard`, default false) options with RuneLite's names and
+  descriptions.
+* `client.saveScreenshot` and `API.Screenshot` now return the saved `File` (or
+  null when no window or write error) instead of `void`, so the plugin can
+  report the exact path and copy the saved PNG.
+* `ScreenshotPlugin` takes screenshots through one helper that uses the saved
+  file: it copies the PNG to the system clipboard when the option is on and
+  posts RuneLite's notification text ("A screenshot was saved to <file>" or
+  "A screenshot was saved and inserted into your clipboard!") when notify is
+  on. A failed clipboard copy falls back to the saved-path notification.
+* The plugin manager now passes the `EventBus` to `ScreenshotPlugin`.
+* `docs/PLUGINS.md` now lists the options.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Live on the local server (headless `:99`, account `BigBeefDick`):
+  * With `copyToClipboard` on, `::setlevel attack 20` saved
+    `screenshots/Level ups/Bigbeefdick_2026_12_15-06_48_24.png`, showed
+    "A screenshot was saved and inserted into your clipboard!" and a separate
+    X11 clipboard check read an image of 806x533
+    (`docs/screenshots/screenshot_notify_copy.png`).
+  * With defaults (`copyToClipboard` off, `notifyWhenTaken` on),
+    `::setlevel attack 25` saved
+    `screenshots/Level ups/Bigbeefdick_2026_12_15-06_49_26.png`, showed
+    "A screenshot was saved to /tmp/b690/app/home/screenshots/Level ups/..."
+    and the clipboard had no image.
+
+### Not verified
+
+* `notifyWhenTaken` set to false was not exercised live; the branch only skips
+  the notification post.
+* Clipboard copy was tested under X11/Xvfb only.
+* After the two level-up checks, `::setlevel attack 10` was sent to return the test account's Attack.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b690`; the test account
+  stayed at `3052,3286,0`; `/tmp/b690` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 691 - Chat Filter: filter type (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Filter type** option (`filterType`, "Filter type",
+  "Configures how the messages are filtered.", default `CENSOR_WORDS`) with
+  RuneLite's three modes: `CENSOR_WORDS`, `CENSOR_MESSAGE` and
+  `REMOVE_MESSAGE`.
+* The chat gate now returns filtered text instead of only a yes/no answer:
+  `LiteChatFilters.Filter.filter`, `LiteHooks.filterChat` and `Chat.add`
+  replace the message when the filter changes it, and drop it when the result
+  is null. `Rt4EventBridge` passes the sender name through unchanged so a game
+  message has no name to match.
+* `ChatFilterPlugin` applies the selected mode:
+  * `CENSOR_WORDS` replaces each matched word or regex match with `*` of the
+    same length; a filtered sender name becomes a full line of `*`.
+  * `CENSOR_MESSAGE` replaces the whole line with RuneLite's text
+    "Hey, everyone, I just tried to say something very silly!".
+  * `REMOVE_MESSAGE` drops the line as before.
+  `CENSOR_WORDS` is RuneLite's default, so a matching word is now censored
+  instead of dropping the whole line unless **Remove message** is chosen.
+* `docs/PLUGINS.md` now lists the option.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Offline harness `ChatFilterTypeCheck` (in `/tmp/b691`, not committed)
+  passed: default censoring, whole-word boundary, remove, whole-message
+  censor, regex censoring, filtered-name censoring/whole/remove, bad regex
+  ignored, accent stripping, game-message gate and null sender name. It ended
+  `chatfilter-type: defaults=ok remove=ok whole=ok regex=ok nameStars=ok
+  nameWhole=ok nameRemove=ok invalid=ok accents=ok gameOff=ok gameOn=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with Chat
+  Filter on and `filteredWords` set to `hello`, sending `hello there` drew
+  `Bigbeefdick: ***** there` in the chat box
+  (`docs/screenshots/chat_filter_type.png`).
+
+### Not verified
+
+* `REMOVE_MESSAGE` and `CENSOR_MESSAGE` were exercised through the plugin
+  harness, not live in the chat box.
+* Overhead text is still not filtered (same gap as step 689).
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b691`; the test account
+  stayed at `3052,3286,0`; `/tmp/b691` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 692 - Chat Filter: player overhead text (2026-12-15)
+
+### What changed
+
+* Added `filterOverheadChat` to `LiteHooks.Listener` (default routes through
+  `filterChat` with player chat type 2 and maps a removed line to a single
+  space) and `LiteHooks.filterOverheadChat`.
+* `Protocol` now passes player overhead text through the same filter in both
+  player chat paths: the public/mod private-message block and the `flags 0x20`
+  chat block. The chat line still goes through `Chat.add` as before.
+* `docs/PLUGINS.md` now lists player overhead text.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Live on the local server (headless `:99`, account `BigBeefDick`):
+  * With `filteredWords` set to `hello` and default **Censor words**, sending
+    `hello there` drew `***** there` both above the player and in the chat box
+    (`docs/screenshots/chat_filter_overhead.png`).
+  * With **Filter type** set to `REMOVE_MESSAGE`, sending `hello there` drew
+    no overhead text and no chat line (`docs/screenshots/chat_filter_overhead_remove.png`).
+
+### Not verified
+
+* `CENSOR_MESSAGE` was not exercised live for overhead text; it uses the same
+  non-null replacement path as `CENSOR_WORDS`.
+* Only the local player's overhead text was seen live; no second player was
+  online to check another player's overhead.
+* NPC overhead text is not filtered, matching RuneLite's player-only hook.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b692`; the test account
+  stayed at `3052,3286,0`; `/tmp/b692` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 693 - Chat Filter: friends and friends chat members (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Filter friends** (`filterFriends`, default false) and
+  **Filter friends chat members** (`filterClan`, key `filterClan`, default
+  false) options with RuneLite's names and descriptions.
+* Added `isFriend` and `isFriendsChatMember` to `LiteHooks.Listener` and static
+  wrappers in `LiteHooks`. `Rt4EventBridge` answers from
+  `rt4.FriendsList.usernames` and the `rt4.ClanChat.members` roster, stripping
+  chat icon tags and standardizing names; the local player is never counted
+  as a friend.
+* `ChatFilterPlugin` skips a player chat line when its sender is a friend and
+  **Filter friends** is off, or a friends chat member and **Filter friends
+  chat members** is off. This applies to both the chat box and player overhead
+  text because both use type 2.
+* RuneLite's separate **Filter clan chat members** option is not offered: this
+  client has no separate clan channel, only its friends chat roster.
+* `docs/PLUGINS.md` now lists the options.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Offline plugin harness `ChatFilterFriendsCheck` (in `/tmp/b693`, not
+  committed) passed: both defaults, friends and friends chat members skipped
+  by default, filtered when their option is on, name filtering gated by the
+  friend option, overhead type gating and game messages ignoring the friend
+  check. It ended `chatfilter-friends: defaults=ok friendSkipped=ok
+  clanSkipped=ok friendOn=ok friendOverhead=ok clanOn=ok friendName=ok
+  friendNameOff=ok gameIgnoresFriends=ok`.
+* Offline bridge harness `BridgeChatNamesCheck` (same temp dir) passed: friend
+  lookup with plain, case-changed and `<img>`-tagged names, friends chat
+  roster lookup the same way, and the local player excluded from the friend
+  check. It ended `bridge-chat-names: friend=ok clan=ok self=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with Chat
+  Filter on and `filteredWords` set to `hello`, sending `hello there` still
+  drew `***** there` above the player and in the chat box.
+
+### Not verified
+
+* Friend and friends chat gating were tested with harness fakes and direct
+  bridge calls, not with a second player on the live server.
+* Own messages are still filtered, unlike RuneLite, which skips the local
+  player.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b693`; the test account
+  stayed at `3052,3286,0`; `/tmp/b693` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 694 - Chat Filter: repeat filter (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Repeat filter** option (`maxRepeatedPublicChats`,
+  "Repeat filter", "Block player chat message if repeated this many times. 0
+  is off.", default 0).
+* Added `repeated` to `LiteChatFilters.Filter` with a static `repeated` helper,
+  `repeatedChat` to `LiteHooks.Listener` and `LiteHooks`, and an override in
+  `Rt4EventBridge`. `Chat.add` calls the hook after censoring and drops the
+  line when it returns true, so overhead text is not counted twice.
+* `ChatFilterPlugin` counts repeats per sender name and censored message for
+  public and mod chat (types 1 and 2). It allows the first message and up to
+  the configured number of repeats, then blocks further ones; other senders
+  and messages have their own keys. Counts clear on config change, plugin
+  restart and shutdown; the map is capped at 100 keys.
+* `docs/PLUGINS.md` now lists the option.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Offline harness `ChatFilterRepeatCheck` (in `/tmp/b694`, not committed)
+  passed: default 0 off, first two allowed and third/fourth blocked at max 1,
+  other names/messages allowed, private chat ignored, mod chat counted, and
+  counts reset on restart. It ended `chatfilter-repeat: defaults=ok off=ok
+  first=ok second=ok third=ok fourth=ok other=ok privateSkipped=ok
+  modCounts=ok reset=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with Chat
+  Filter on and `maxRepeatedPublicChats` set to 1, sending `same` three times
+  left two `Bigbeefdick: Same` lines in the chat box and blocked the third
+  (`docs/screenshots/chat_filter_repeat.png`).
+
+### Not verified
+
+* Counts clear on config change and shutdown, but not on logout or world hop;
+  the first repeated message after a new session can be blocked until the
+  map entry ages out or the config changes.
+* Overhead text still shows each sent message, as in RuneLite (the repeat
+  filter acts on the chat line only).
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b694`; the test account
+  stayed at `3052,3286,0`; `/tmp/b694` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 695 - Chat Filter: collapse game and player chat (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Collapse game chat** (`collapseGameChat`, default false)
+  and **Collapse player chat** (`collapsePlayerChat`, default false) options
+  with RuneLite's names and descriptions.
+* Added `collapse` to `LiteChatFilters.Filter` with a static helper,
+  `collapseChat` to `LiteHooks.Listener` and `LiteHooks`, and an override in
+  `Rt4EventBridge`. `Chat.add` asks the hook after the repeat filter; a
+  non-null result means the new line is a duplicate, so the newest line at
+  index 0 gets the returned text and `Chat.transmitAt` is bumped so the chat
+  box redraws.
+* `ChatFilterPlugin.collapse` merges only consecutive lines with the same
+  type, sender name and filtered text. It appends ` (2)`, then ` (3)` and so
+  on, by reading the count from the previous line. Player chat covers public
+  and mod chat; game chat covers game message, engine, the three examine types,
+  spam and NPC say (RuneLite's collapsible set). Other lines are untouched.
+* The first live run showed one line but no `(3)` count because the collapse
+  branch returned before `Chat.transmitAt` was set; the chat box then did not
+  redraw. The fix above was made and checked with a second live run.
+* `docs/PLUGINS.md` now lists the options.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Offline harness `ChatFilterCollapseCheck` (in `/tmp/b695`, not committed)
+  passed: defaults, player collapse to (2) and (3), sender/message/type
+  mismatches untouched, malformed count ignored, player-only and game-only
+  switches, mod chat and game examine types. It ended
+  `chatfilter-collapse: defaults=ok player=ok playerOnly=ok game=ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with
+  `collapsePlayerChat` on, sending `same` three times left one
+  `Bigbeefdick: Same (3)` line (`docs/screenshots/chat_filter_collapse.png`).
+
+### Not verified
+
+* Game chat collapse was exercised through the plugin harness, not live in
+  the chat box.
+* Collapse is consecutive only; an identical line separated by another line
+  starts a new count.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b695`; the test account
+  stayed at `3052,3286,0`; `/tmp/b695` was removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 696 - Idle Notifier: hitpoints, prayer and energy thresholds (2026-12-15)
+
+### What changed
+
+* Added RuneLite's threshold options to `IdleNotifierConfig` with RuneLite's
+  key names, names, descriptions, defaults and ranges: **Hitpoints
+  notification** (`hitpointsNotification`, off) with **Hitpoints threshold**
+  (`hitpoints`, 1), **Prayer notification** (`prayerNotification`, off) with
+  **Prayer threshold** (`prayer`, 1), **Low energy notification**
+  (`lowEnergyNotification`, off) with **Low energy threshold** (`lowEnergy`,
+  0), and **High energy notification** (`highEnergyNotification`, off) with
+  **High energy threshold** (`highEnergy`, 100). As before the switches are
+  booleans because 9Lite has one on-screen notice channel.
+* `IdleNotifierPlugin` now reads `PlayerSkillXpTable.baseLevels` and
+  `boostedLevels` for hitpoints and prayer and `Player.runEnergy` for run
+  energy. It follows RuneLite's rules and hysteresis: low hitpoints/prayer fire
+  once when a character whose base level is above the threshold drops to or
+  below it, and re-arm after rising above; low energy fires once when it drops
+  to or below the threshold after being above; high energy fires once when it
+  reaches the threshold after being below. Messages are RuneLite's.
+* The config and plugin header comments and `docs/PLUGINS.md` are updated.
+  The remaining unported branches (logout, six-hour, oxygen, special attack,
+  interaction idle) still need state this client does not expose.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Offline harness `IdleNotifierThresholdCheck` (in `/tmp/b696`, not committed)
+  called the four private check methods with real config proxies and a
+  listener on `NotificationFired`: defaults silent, low hitpoints/prayer and
+  their re-arm, low/high energy and re-arm, base-at-threshold and edge
+  thresholds. All labels ended `ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with
+  `idlenotifier` on, `lowEnergyNotification` on, `lowEnergy` 99 and
+  `animationIdle` off, clicking the run orb and walking showed the top-right
+  notice "You have low run energy!" (`docs/screenshots/idle_notifier_low_energy.png`).
+
+### Not verified
+
+* Low hitpoints, low prayer and high energy were exercised through the
+  offline harness, not live in a running client.
+* The energy value is the client's percent (0-100), not RuneLite's
+  0-10000 units, and the low check mirrors RuneLite's `<=` at the threshold.
+* Run energy briefly read 100% in the screenshot because it
+  regenerated before capture; the notice had fired on the drop to 99.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b696`; `/tmp/b696` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 697 - Idle Notifier: idle movement notifications (2026-12-15)
+
+### What changed
+
+* Added RuneLite's **Idle movement notifications** option
+  (`movementIdle`, default false, description from RuneLite; a plain boolean
+  because 9Lite has one notice channel). Existing options moved down one
+  position to keep RuneLite's order.
+* `IdleNotifierPlugin` now tracks the local player's tile (`xFine >> 7`,
+  `yFine >> 7`). Like RuneLite, it seeds the tile on the first tick, re-arms on
+  a tile change, and fires its notice once after the idle delay with no further
+  tile change when the animation id is -1. The message is RuneLite's "You have
+  stopped moving!". It does not copy RuneLite's `lastAnimation` crossing check,
+  because this plugin's animation timer works differently.
+* Updated the config header comment, plugin header comment and
+  `docs/PLUGINS.md`.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with
+  `idlenotifier` on, `movementIdle` on and `animationIdle` off, a first click
+  on the fence did not move the player and gave no notice as expected; clicking
+  a walkable tile moved from `3050,3286` to `3051,3287` and after the 5 s
+  delay the top-right notice "You have stopped moving!" appeared
+  (`docs/screenshots/idle_notifier_movement.png`).
+
+### Not verified
+
+* No offline harness was run for this small branch; it was checked live only.
+* Movement notices follow the tile, not the fine position, so walking within a
+  tile or stopping mid-tile is not a stop until the next tile change; that
+  matches RuneLite's world-location check.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b697`; `/tmp/b697` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.

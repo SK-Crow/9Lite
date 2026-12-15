@@ -5521,9 +5521,18 @@ public final class ScriptRunner {
 														continue;
 													}
 													if (opcode == 6203) {
-														calculateViewportBounds(InterfaceList.gameViewportComponent.width, 0, InterfaceList.gameViewportComponent.height, 0, false);
-														intStack[isp++] = viewportWidth;
-														intStack[isp++] = viewportHeight;
+														// 9Lite: step 657. Script 722 (top-level layout) runs from script 1364
+														// on the login and welcome screens before frame 746 exists, so there
+														// is no game viewport component yet. Return zero size instead of
+														// throwing a null pointer error into the chat.
+														if (InterfaceList.gameViewportComponent == null) {
+															intStack[isp++] = 0;
+															intStack[isp++] = 0;
+														} else {
+															calculateViewportBounds(InterfaceList.gameViewportComponent.width, 0, InterfaceList.gameViewportComponent.height, 0, false);
+															intStack[isp++] = viewportWidth;
+															intStack[isp++] = viewportHeight;
+														}
 														continue;
 													}
 													if (opcode == 6204) {

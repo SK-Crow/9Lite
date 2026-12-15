@@ -42,4 +42,24 @@ public interface ScreenshotConfig extends Config {
 	default String folder() {
 		return "";
 	}
+
+	@ConfigItem(
+		position = 3,
+		keyName = "notifyWhenTaken",
+		name = "Notify when taken",
+		description = "Configures whether or not you are notified when a screenshot has been taken."
+	)
+	default boolean notifyWhenTaken() {
+		return true;
+	}
+
+	@ConfigItem(
+		position = 4,
+		keyName = "copyToClipboard",
+		name = "Copy to clipboard",
+		description = "Copies the saved screenshot to clipboard."
+	)
+	default boolean copyToClipboard() {
+		return false;
+	}
 }

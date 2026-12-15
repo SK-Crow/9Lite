@@ -537,6 +537,14 @@ They use the already vendored `FontManager`, `ColorScheme` and
 artwork, so `plugins/xptracker/SkillIcons.java` reads the same icons out of the
 game's own sprite cache at runtime.
 
+### RuneLite loot tracker price type (1 file, 2026-12-15)
+
+Copied byte-for-byte from
+`runelite-master/runelite-client/src/main/java/net/runelite/client/plugins/loottracker/LootTrackerPriceType.java`
+with its BSD header:
+
+* `shell/src/main/java/net/runelite/client/plugins/loottracker/LootTrackerPriceType.java`
+
 ### RuneLite XP tracker session state (5 files, 2026-11-29)
 
 Copied from the same directory so the panel's numbers and label formats are
@@ -561,10 +569,11 @@ The panel's own overall icon is drawn in code by `SkillIcons.getOverall()`; the
 copy of RuneLite's `skill_icons/overall.png` in this tree (below) is used for
 the plugin's sidebar button and list row, not by the panel.
 
-### RuneLite sidebar icons (5 files, 2026-11-30, 2026-12-01 and 2026-12-09)
+### RuneLite sidebar, toolbar and plugin images (15 files, 2026-11-30, 2026-12-01, 2026-12-09 and 2026-12-15)
 
-Five RuneLite-authored images, copied byte-for-byte, so the sidebar buttons are
-RuneLite's own artwork instead of lookalikes:
+Fifteen RuneLite-authored images, copied byte-for-byte, so the sidebar, toolbar,
+boost buttons and Loot Tracker view controls are RuneLite's own artwork instead
+of lookalikes:
 
 * `shell/src/main/resources/skill_icons/overall.png` (23x22, 20 colours) - the
   XP tracker's overall bar chart, named by
@@ -590,6 +599,34 @@ RuneLite's own artwork instead of lookalikes:
   farming tabs themselves take their icons from the game's item images (an
   unidentified ranarr for herbs, a cabbage for allotments), so no item sprite is
   copied here.
+* `shell/src/main/resources/net/runelite/client/plugins/screenshot/screenshot.png`
+  (16x16 RGBA, md5 `09f222767c4ff7783a8484eed2a05998`) - the camera that is
+  RuneLite's button for taking a screenshot, and the Screenshot plugin's list
+  row. Copied from
+  `runelite-client/src/main/resources/net/runelite/client/plugins/screenshot/screenshot.png`
+  and named by `@PluginDescriptor(icon = "/net/runelite/client/plugins/screenshot/screenshot.png")`
+  on the 9Lite screenshot plugin (step 664).
+* `shell/src/main/resources/net/runelite/client/plugins/boosts/buffed.png`
+  (23x22 RGBA, md5 `8ac5c183e19e82d46aebfee615e92f45`) and `debuffed.png`
+  (23x22 RGBA, md5 `4ff69633fe6457b040eee44d4423e76b`) - the boost and debuff
+  countdown infobox images, loaded by `BoostImages` (step 666). Copied from
+  `runelite-client/src/main/resources/net/runelite/client/plugins/boosts/`.
+* `shell/src/main/resources/net/runelite/client/plugins/boosts/buffedsmall.png`
+  (16x16, md5 `ee21ccec73ee286d00ac8c5ae6f87580`) and `debuffedsmall.png`
+  (16x16, md5 `67a2f4210057d0f0cfa38e88c3ad16e1`) - the same two images at the
+  compact panel's size, loaded by `BoostImages` (step 666). Copied from the
+  same directory; the compact panel's 16 x 16 skill icons are not copied, they
+  are the game cache's skill sprites scaled at runtime.
+* `shell/src/main/resources/net/runelite/client/plugins/loottracker/single_loot_icon.png`
+  (md5 `1da889e450093efb4dd5d817ced595c9`), `grouped_loot_icon.png`
+  (md5 `65bf48605b495ee7cad2e3e374db4ebf`), `collapsed.png`
+  (md5 `9ad19403cd93b83b86608e92c6fa1039`) and `expanded.png`
+  (md5 `7ef02389b48e08d42a72611a240f7460`) - Loot Tracker's grouped/single view
+  and collapse/expand buttons, loaded by `LootTrackerPanel` (step 671). Copied
+  from `runelite-client/src/main/resources/net/runelite/client/plugins/loottracker/`.
+* `shell/src/main/resources/net/runelite/client/plugins/loottracker/back_icon.png`
+  (md5 `7062b55003d6a70a9c96193435e6b877`) - Loot Tracker's detail-view back
+  arrow, loaded by `LootTrackerPanel` (step 673). Copied from the same directory.
 
 All are RuneLite's own drawings under the BSD-2-Clause licence recorded at the
 top of this file; none is Jagex art. No skill sprite PNGs are copied: the

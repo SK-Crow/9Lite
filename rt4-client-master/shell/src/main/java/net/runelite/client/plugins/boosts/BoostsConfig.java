@@ -4,9 +4,11 @@
  * RuneLite's BoostsConfig is the behavioural reference: which skills the panel
  * shows, whether the level reads as "80/70" or as the difference ("+10"), how
  * long the next decay and the next restoration are shown for, and the threshold
- * under which a boost is coloured as nearly gone. RuneLite's infobox and
- * notification options are left out: 9Lite draws its skill boosts in the overlay
- * panel, and the notification would need the notifier wired into this plugin.
+ * under which a boost is coloured as nearly gone. The panel, the compact panel,
+ * the infoboxes and the threshold notification are all here. The notification
+ * is a switch rather than RuneLite's Notification object (off, tray, sound,
+ * flash): 9Lite has one channel, the on-screen notice, so there is nothing to
+ * choose.
  */
 package net.runelite.client.plugins.boosts;
 
@@ -108,6 +110,17 @@ public interface BoostsConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(
+		position = 8,
+		keyName = "compactDisplay",
+		name = "Compact display",
+		description = "Displays skill boosts in a more compact panel."
+	)
+	default boolean compactDisplay()
+	{
+		return false;
+	}
+
 	@Range(min = 0, max = 99)
 	@ConfigItem(
 		position = 5,
@@ -118,5 +131,16 @@ public interface BoostsConfig extends Config
 	default int boostThreshold()
 	{
 		return 30;
+	}
+
+	@ConfigItem(
+		position = 9,
+		keyName = "notifyOnBoost",
+		name = "Notify on boost threshold",
+		description = "Configures whether or not a notification will be sent when boosted stats drain to the boost threshold."
+	)
+	default boolean notifyOnBoost()
+	{
+		return false;
 	}
 }

@@ -57,7 +57,7 @@ public final class RespawnTimers {
 		}
 	}
 
-	/** Draws a number over every depleted resource in range. */
+	/** Draws RuneLite's progress pie and the seconds over every depleted resource in range. */
 	public void paint(OverlayGraphics graphics, int playerX, int playerY, Color colour) {
 		if (active.isEmpty()) {
 			return;
@@ -77,10 +77,15 @@ public final class RespawnTimers {
 			if (point == null) {
 				continue;
 			}
+			final double progress = entry.duration > 0
+				? Math.min(1.0, elapsed / (double) entry.duration)
+				: 0.0;
+			graphics.drawProgressPie(point[0], point[1], 25, progress, Color.YELLOW, Color.ORANGE);
 			final String text = entry.duration > 0
 				? Long.toString(Math.max(0L, (entry.duration - elapsed + 999L) / 1000L))
 				: (elapsed / 1000L) + "s";
-			graphics.drawStringCentred(text, point[0], point[1] - 8, colour);
+			graphics.drawStringCentred(text, point[0],
+				point[1] + graphics.textHeight() / 2 + 1, colour, true);
 		}
 	}
 

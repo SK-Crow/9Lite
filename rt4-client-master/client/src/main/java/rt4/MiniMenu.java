@@ -952,10 +952,17 @@ public class MiniMenu {
 			Cross.milliseconds = 0;
 			Cross.type = 2;
 			Cross.y = Mouse.clickY;
+			if (Boolean.getBoolean("9lite.debugObj")) {
+				System.out.println("Take: id " + keyInt + " x " + (Camera.originX + menuArg1)
+					+ " y " + (Camera.originY + menuArg2));
+			}
 			Protocol.outboundBuffer.p1isaac(66);
 			Protocol.outboundBuffer.ip2(Camera.originX + menuArg1);
 			Protocol.outboundBuffer.p2(keyInt);
 			Protocol.outboundBuffer.ip2add(menuArg2 + Camera.originY);
+			// 9Lite: a take the server accepts can leave the pile on the floor, so the
+			// client drops its own copy once the bag has the item (step 645).
+			TakenPile.requested(keyInt, menuArg1, menuArg2);
 		}
 		if (actionCode == LOC_ACTION_5) {
 			PathFinder.findPathToLoc(key, menuArg2, menuArg1);

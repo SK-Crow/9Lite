@@ -51,6 +51,7 @@ import net.runelite.client.item.ItemIcons;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.lite.NameList;
+import net.runelite.client.util.QuantityFormatter;
 import rt4.NpcList;
 import rt4.ObjType;
 import rt4.ObjTypeList;
@@ -124,6 +125,7 @@ public final class LootTrackerPlugin extends Plugin {
 	private final List<Spawn> recentSpawns = new ArrayList<>();
 
 	private List<String> ignored = new ArrayList<>();
+	private List<String> ignoredEvents = new ArrayList<>();
 	private long tick;
 	private boolean loggedIn;
 
@@ -136,6 +138,8 @@ public final class LootTrackerPlugin extends Plugin {
 	private String killSubTitle;
 	private long killExpiry;
 	private LootRecord killRecord;
+	private boolean killChatPending;
+	private boolean killChatSent;
 	private WorldPoint killTile;
 	private int killPlane;
 
@@ -150,10 +154,16 @@ public final class LootTrackerPlugin extends Plugin {
 	@Override
 	public void startUp() {
 		ignored = NameList.parse(configManager.getConfig(LootTrackerConfig.class).ignoredItems());
+		ignoredEvents = NameList.parse(configManager.getConfig(LootTrackerConfig.class).ignoredEvents());
 		loggedIn = false;
 		recentSpawns.clear();
 		resetKill();
-		loadRecords();
+		if (configManager.getConfig(LootTrackerConfig.class).rememberLoot()) {
+			loadRecords();
+		} else {
+			records.clear();
+			iconsPending = false;
+		}
 		panel.refresh();
 		if (DEBUG) {
 			System.out.println("loot-debug plugin started, " + records.size() + " records");
@@ -166,7 +176,9 @@ public final class LootTrackerPlugin extends Plugin {
 	 * must not touch the live session, or the kill being tracked would be lost.
 	 */
 	public void reloadSettings() {
-		ignored = NameList.parse(configManager.getConfig(LootTrackerConfig.class).ignoredItems());
+		final LootTrackerConfig config = configManager.getConfig(LootTrackerConfig.class);
+		ignored = NameList.parse(config.ignoredItems());
+		ignoredEvents = NameList.parse(config.ignoredEvents());
 		panel.refresh();
 	}
 
@@ -236,8 +248,11 @@ public final class LootTrackerPlugin extends Plugin {
 		return new LootRecord(time, parts[1], level > 0 ? "(lvl-" + level + ")" : null, items);
 	}
 
-	/** Writes the whole history back, newest first. */
+	/** Writes the whole history back, newest first, when Remember loot is on. */
 	private void saveRecords() {
+		if (!configManager.getConfig(LootTrackerConfig.class).rememberLoot()) {
+			return;
+		}
 		final StringBuilder out = new StringBuilder();
 		for (LootRecord record : records) {
 			if (out.length() > 0) {
@@ -290,6 +305,11 @@ public final class LootTrackerPlugin extends Plugin {
 		// because the history is drawn at the title screen as well.
 		if (iconsPending) {
 			prepareIcons();
+		}
+		if (killChatPending && killRecord != null) {
+			killChatPending = false;
+			killChatSent = true;
+			sendKillChatMessage(killRecord);
 		}
 		// The client has no local player between logins: forget the open kill and
 		// anything waiting for it, so a drop from the next session is not credited
@@ -370,7 +390,7 @@ public final class LootTrackerPlugin extends Plugin {
 				+ " hit=" + recentlyHit(npc) + " dist=" + distanceTiles(npc)
 				+ " target=" + wasTarget(index) + " kill=" + isKill(index, npc));
 		}
-		if (name.isEmpty() || !isKill(index, npc)) {
+		if (name.isEmpty() || !isKill(index, npc) || isEventIgnored(name)) {
 			return;
 		}
 		startKill(index, npc, name);
@@ -389,6 +409,8 @@ public final class LootTrackerPlugin extends Plugin {
 		killTile = tile;
 		killPlane = tile == null ? -1 : tile.getPlane();
 		killRecord = new LootRecord(System.currentTimeMillis(), killTitle, killSubTitle, Collections.emptyMap());
+		killChatPending = false;
+		killChatSent = false;
 		records.add(0, killRecord);
 		while (records.size() > MAX_RECORDS) {
 			records.remove(records.size() - 1);
@@ -418,6 +440,9 @@ public final class LootTrackerPlugin extends Plugin {
 		}
 		killRecord.addItems(Collections.singletonMap(itemId, quantity));
 		killExpiry = tick + KILL_WINDOW_TICKS;
+		if (!killChatSent) {
+			killChatPending = true;
+		}
 		iconsPending = true;
 		prepareIcons();
 		if (configManager.getConfig(LootTrackerConfig.class).logToConsole()) {
@@ -515,6 +540,24 @@ public final class LootTrackerPlugin extends Plugin {
 		killRecord = null;
 		killTile = null;
 		killPlane = -1;
+		killChatPending = false;
+		killChatSent = false;
+	}
+
+	/** RuneLite's kill-value line: "You've killed a Goblin for 28 loot." */
+	void sendKillChatMessage(LootRecord record) {
+		final LootTrackerConfig config = configManager.getConfig(LootTrackerConfig.class);
+		if (!config.npcKillChatMessage() || record == null || record.getItems().isEmpty()) {
+			return;
+		}
+		final String title = record.getTitle();
+		if (title == null || title.isEmpty()) {
+			return;
+		}
+		final String prefix = "aeiou".indexOf(Character.toLowerCase(title.charAt(0))) >= 0 ? "an" : "a";
+		final String message = "You've killed " + prefix + " " + title + " for "
+			+ QuantityFormatter.quantityToStackSize(record.getTotalValue(config.priceType())) + " loot.";
+		rt4.Chat.add(rt4.JagString.EMPTY, 0, rt4.JagString.of(message));
 	}
 
 	private static String describe(WorldPoint tile) {
@@ -536,7 +579,8 @@ public final class LootTrackerPlugin extends Plugin {
 		}
 		boolean missing = false;
 		boolean drawn = false;
-		for (LootGroup group : LootGroup.group(records, LootGroup.PANEL_GROUPS)) {
+		for (LootGroup group : LootGroup.group(records, LootGroup.PANEL_GROUPS,
+			configManager.getConfig(LootTrackerConfig.class).priceType())) {
 			for (Map.Entry<Integer, Integer> entry : group.getItems().entrySet()) {
 				if (ItemIcons.get(entry.getKey(), entry.getValue()) != null) {
 					continue;
@@ -561,6 +605,11 @@ public final class LootTrackerPlugin extends Plugin {
 		}
 		final String name = itemName(itemId);
 		return name != null && NameList.matchesAny(ignored, name);
+	}
+
+	/** Whether a loot source is in the Ignored loot sources list. */
+	boolean isEventIgnored(String name) {
+		return NameList.matchesAny(ignoredEvents, name);
 	}
 
 	/** The item's name from the client's cache table, or null before it is loaded. */
@@ -610,7 +659,7 @@ public final class LootTrackerPlugin extends Plugin {
 		return kills;
 	}
 
-	/** "Reset": forgets every record. */
+	/** "Reset All": forgets every record. */
 	public void reset() {
 		records.clear();
 		resetKill();
@@ -618,6 +667,22 @@ public final class LootTrackerPlugin extends Plugin {
 		// config too, or Reset would only last until the next restart.
 		saveRecords();
 		panel.refresh();
+	}
+
+	/** Grouped view's per-box Reset: deletes every kill of one NPC. */
+	void resetTitle(String title) {
+		if (records.removeIf(record -> title.equals(record.getTitle()))) {
+			saveRecords();
+			panel.refresh();
+		}
+	}
+
+	/** Single view's per-box Reset: deletes just the one kill behind the box. */
+	void resetRecord(LootRecord record) {
+		if (record != null && records.remove(record)) {
+			saveRecords();
+			panel.refresh();
+		}
 	}
 
 	LootTrackerConfig getConfig() {

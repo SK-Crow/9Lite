@@ -19,9 +19,9 @@
  *   a text input. This client has neither in the shell, so every mark is drawn
  *   in the configured tile colour, which is RuneLite's behaviour for a marker
  *   that has no colour of its own.
- * - RuneLite draws marks on its minimap. The minimap here is the client's own
- *   raster, drawn by the client, and a plugin cannot paint on it, so that
- *   option is not offered.
+ * - RuneLite draws marks on its minimap; this client has a minimap pass for
+ *   that (see docs/PROGRESS.md step 64), behind RuneLite's own
+ *   "Draw tiles on minimap" option (step 685).
  *
  * Tiles are stored per region the way RuneLite stores them: one config key per
  * region, named "region_<id>" as in RuneLite, holding the region-local
@@ -315,7 +315,7 @@ public final class GroundMarkerPlugin extends Plugin implements OverlayPainter, 
 			return;
 		}
 		final GroundMarkerConfig config = configManager.getConfig(GroundMarkerConfig.class);
-		if (!config.minimap()) {
+		if (!config.drawTileOnMinimmap()) {
 			return;
 		}
 		final Color color = config.markerColor();

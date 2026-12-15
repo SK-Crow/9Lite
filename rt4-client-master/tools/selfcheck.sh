@@ -70,7 +70,7 @@ else
 	for flag in --xp-tracker-test --keyremap-test --progress-bar-test --camera-test \
 		--config-panel-test --config-self-test --config-items-test --infobox-test --overlay-mouse-test --infobox-click-test --icons-test \
 		--tile-test --ground-items-test --error-popup-test --fullscreen-test --plugin-test --plugin-toggle-test --doorkicker-test \
-		--swapper-test --shiftdrop-test --itemstats-test --server-debug-chat-test --quest-sheet-test --quest-place-test --quest-filter-test --quest-sort-test --quest-mark-test --search-escape-test --quest-helper-test --press-text-test --wheel-zoom-test --tab-reply-test --bot-guard-test --bot-reach-test; do
+		--swapper-test --shiftdrop-test --itemstats-test --server-debug-chat-test --quest-sheet-test --quest-place-test --quest-filter-test --quest-sort-test --quest-mark-test --search-escape-test --quest-helper-test --press-text-test --wheel-zoom-test --tab-reply-test --bot-guard-test --bot-reach-test --bot-chat-test; do
 		out=$(timeout 180 tools/vx env NINE_LITE_DATA_DIR="$work/data" HOME="$work/home" \
 			APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" "$flag" 2>&1)
 		status=$?

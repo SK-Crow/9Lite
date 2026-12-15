@@ -574,7 +574,7 @@ public final class client extends GameShell {
 		buffer.pdata(uidBytes, 24);
 	}
 	
-	public void saveScreenshot(String filename, String... subfolders) {
+	public File saveScreenshot(String filename, String... subfolders) {
 		String homeDirOverride = System.getProperty("clientHomeOverride");
 		String homeDir = null;
 		String osNameRaw = "";
@@ -622,7 +622,7 @@ public final class client extends GameShell {
 		try {
 			Window window = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow();
 			if (window == null) {
-				return;
+				return null;
 			}
 			Point point = window.getLocationOnScreen();
 			int x = (int) point.getX();
@@ -634,9 +634,11 @@ public final class client extends GameShell {
 			BufferedImage image = robot.createScreenCapture(captureSize);
 			File outputFile = new File(outputFolder, filename);
 			ImageIO.write(image, "png", outputFile);
+			return outputFile;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		return null;
 	}
 
 	@OriginalMember(owner = "client!lb", name = "a", descriptor = "(Z)V")
@@ -1841,6 +1843,9 @@ public final class client extends GameShell {
 				System.out.println("Wheel: read " + wheelRotation + " pending=" + MouseWheel.wheelRotation);
 			}
 		}
+		// 9Lite: a ground item the bag has taken is dropped from the client's own
+		// stack, because the server does not always send its removal (step 645).
+		TakenPile.loop();
 		// 9Lite: the headless bot client has no keyboard, so it drives the login
 		// screens itself: title screen -> login screen -> login.
 		BotLogin.loop();

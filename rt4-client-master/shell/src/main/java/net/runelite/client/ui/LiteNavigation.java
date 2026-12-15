@@ -7,10 +7,15 @@
  */
 package net.runelite.client.ui;
 
+import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.lite.LitePluginManager;
+import net.runelite.client.util.LinkBrowser;
+import plugin.api.API;
+import rt4.BotStatus;
 
 public final class LiteNavigation {
 	private LiteNavigation() {
@@ -32,7 +37,20 @@ public final class LiteNavigation {
 			.build());
 
 		Map<String, NavigationButton> pluginButtons = new HashMap<>();
+		Map<String, NavigationButton> toolbarButtons = new HashMap<>();
 		pluginManager.addEnableListener((entry, enabled) -> {
+			if (hasToolbarButton(entry.getId())) {
+				NavigationButton existing = toolbarButtons.remove(entry.getId());
+				if (existing != null) {
+					clientUI.removeNavigation(existing);
+				}
+				if (enabled) {
+					NavigationButton button = toolbarButtonFor(entry);
+					toolbarButtons.put(entry.getId(), button);
+					clientUI.addNavigation(button);
+				}
+				return;
+			}
 			if (entry.getPanel() == null) {
 				return;
 			}
@@ -48,12 +66,43 @@ public final class LiteNavigation {
 		});
 
 		for (LitePluginManager.PluginEntry entry : pluginManager.getEntries()) {
-			if (entry.getPanel() != null && pluginManager.isEnabled(entry)) {
+			if (!pluginManager.isEnabled(entry)) {
+				continue;
+			}
+			if (hasToolbarButton(entry.getId())) {
+				NavigationButton button = toolbarButtonFor(entry);
+				toolbarButtons.put(entry.getId(), button);
+				clientUI.addNavigation(button);
+			} else if (entry.getPanel() != null) {
 				NavigationButton button = buttonFor(pluginManager, entry);
 				pluginButtons.put(entry.getId(), button);
 				clientUI.addNavigation(button);
 			}
 		}
+	}
+
+	/** Plugins whose RuneLite button sits in the client toolbar, not the sidebar. */
+	private static boolean hasToolbarButton(String id) {
+		return "screenshot".equals(id);
+	}
+
+	/** RuneLite's Screenshot toolbar button: click takes a picture, right click opens the folder. */
+	private static NavigationButton toolbarButtonFor(LitePluginManager.PluginEntry entry) {
+		return NavigationButton.builder()
+			.icon(entry.getIcon())
+			.tooltip("Take screenshot")
+			.priority(2)
+			.onClick(() -> API.Screenshot())
+			.popup(Collections.singletonMap("Open screenshot folder...", LiteNavigation::openScreenshotFolder))
+			.build();
+	}
+
+	private static void openScreenshotFolder() {
+		File dir = new File(BotStatus.clientHome(), "screenshots");
+		if (!dir.isDirectory()) {
+			dir.mkdirs();
+		}
+		LinkBrowser.open(dir.getAbsolutePath());
 	}
 
 	private static NavigationButton buttonFor(LitePluginManager pluginManager, LitePluginManager.PluginEntry entry) {
