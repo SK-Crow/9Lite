@@ -1,0 +1,34 @@
+# Big Chompy Bird Hunting
+start: 2629,2979,0
+requirements: 5 Fletching, 30 Cooking, 30 Ranged.
+
+step: Talk to Rantz at his cave in the Feldip Hills.
+at: 2629,2979,0
+stage: 0
+---
+step: Make 'stabbers' for Rantz: turn achey tree logs into ogre shafts, add feathers, and tip them with wolf bones chiselled into arrowtips.
+items: Achey tree logs, Feather, Wolf bones, Knife, Chisel
+line: rantz needs me to make 'stabbers'
+stage: 1
+---
+step: Take the ogre bellows from the locked chest in Rantz's cave, fill them at the swamp bubbles to the south, and use them on a swamp toad to get a bloated toad.
+at: 2636,2966,0
+items: Ogre bellows, Bloated toad
+line: rantz needs me to obtain a bloated swamp toad
+---
+step: Place the bloated toad near the tree to bait a chompy bird, then go back and tell Rantz.
+items: Bloated toad
+line: rantz needs me to place the swamp toad to bait out a 'chompy'
+---
+step: Talk to Rantz after he misses the chompy; he gives you his ogre bow so you can try.
+line: rantz keeps missing the birds. perhaps i should try.
+---
+step: Use the ogre bow to bait and kill a chompy bird, then carry the raw chompy back to Rantz.
+items: Ogre bow, Raw chompy
+line: i should use what i've learned to try to bait and kill a chompy bird
+---
+step: Talk to Rantz, Bugs and Fycie to ask which ingredient each of them wants for the chompy.
+line: i managed to hunt and kill a chompy bird, and now rantz wants
+---
+step: Use the raw chompy on Rantz's spit-roast with all three ingredients, then give the seasoned chompy to Rantz.
+items: Raw chompy, Seasoned chompy

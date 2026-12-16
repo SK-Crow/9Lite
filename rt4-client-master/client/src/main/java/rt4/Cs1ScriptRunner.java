@@ -807,10 +807,16 @@ public class Cs1ScriptRunner {
 									} else if (component.type == 5) {
 										@Pc(2094) Sprite sprite = null;
 										if (component.if3) {
+											final boolean placeholder = BankPlaceholders.isBankPlaceholderComponent(component);
+											if (placeholder) {
+												alpha = 128;
+											}
 											if (component.objId == -1) {
 												sprite = component.getSprite(false);
 											} else {
-												sprite = Inv.getObjectSprite(component.outlineThickness, component.objId, component.objDrawText, component.objCount, component.shadowColor);
+												sprite = Inv.getObjectSprite(component.outlineThickness, component.objId,
+													placeholder ? false : component.objDrawText,
+													placeholder ? 0 : component.objCount, component.shadowColor);
 											}
 
 											if (sprite != null) {
@@ -1448,11 +1454,65 @@ public class Cs1ScriptRunner {
 						ScriptRunner.run(hookRequest);
 					}
 					if (InterfaceList.dragTargetComponent != null && InterfaceList.getDragRenderParent(draggedComponent) != null) {
-						Protocol.outboundBuffer.p1isaac(79);
-						Protocol.outboundBuffer.mp4(draggedComponent.id);
-						Protocol.outboundBuffer.ip2(InterfaceList.dragTargetComponent.createdComponentId);
-						Protocol.outboundBuffer.p4(InterfaceList.dragTargetComponent.id);
-						Protocol.outboundBuffer.ip2(draggedComponent.createdComponentId);
+						int draggedSlot = draggedComponent.createdComponentId;
+						int targetSlot = InterfaceList.dragTargetComponent.createdComponentId;
+						boolean sendSwap = true;
+						final boolean bankSource = BankPlaceholders.isEnabled()
+							&& draggedComponent.id == BankPlaceholders.BANK_MENU_COMPONENT_ID;
+						final boolean bankDrag = bankSource
+							&& InterfaceList.dragTargetComponent.id == BankPlaceholders.BANK_MENU_COMPONENT_ID;
+						final int bankTabIndex = bankSource
+							? BankPlaceholders.bankTabIndexForComponent(InterfaceList.dragTargetComponent.id) : -1;
+						if (bankSource) {
+							final int mappedDragged = BankPlaceholders.serverSlotForVisual(draggedSlot);
+							if (bankDrag) {
+								final int mappedTarget = BankPlaceholders.serverSlotForVisual(targetSlot);
+								if (mappedDragged < 0 || mappedTarget < 0) {
+									// An empty placeholder has no server slot: swap it on the
+									// client only so it still moves like a real bank item.
+									sendSwap = false;
+									if ((mappedDragged < 0) != (mappedTarget < 0)) {
+										// One empty placeholder and one real item: when they
+										// are in different tabs, move the real item to the
+										// placeholder's tab on the server too.
+										final int realVisual = mappedDragged >= 0 ? draggedSlot : targetSlot;
+										final int placeholderVisual = mappedDragged >= 0 ? targetSlot : draggedSlot;
+										final int realServerSlot = mappedDragged >= 0 ? mappedDragged : mappedTarget;
+										final int realTab = BankPlaceholders.tabForVisual(realVisual);
+										final int placeholderTab = BankPlaceholders.tabForVisual(placeholderVisual);
+										if (realTab >= 0 && placeholderTab >= 0 && realTab != placeholderTab) {
+											Protocol.outboundBuffer.p1isaac(79);
+											Protocol.outboundBuffer.mp4(draggedComponent.id);
+											Protocol.outboundBuffer.ip2(0);
+											Protocol.outboundBuffer.p4(BankPlaceholders.tabComponentId(placeholderTab));
+											Protocol.outboundBuffer.ip2(realServerSlot);
+										}
+									}
+								} else {
+									draggedSlot = mappedDragged;
+									targetSlot = mappedTarget;
+								}
+							} else if (mappedDragged < 0) {
+								// An empty placeholder has no server slot: never send its
+								// visual slot to the server, or the item at that raw slot
+								// moves instead (for example to another bank tab).
+								sendSwap = false;
+							} else {
+								draggedSlot = mappedDragged;
+							}
+						}
+						if (sendSwap) {
+							Protocol.outboundBuffer.p1isaac(79);
+							Protocol.outboundBuffer.mp4(draggedComponent.id);
+							Protocol.outboundBuffer.ip2(targetSlot);
+							Protocol.outboundBuffer.p4(InterfaceList.dragTargetComponent.id);
+							Protocol.outboundBuffer.ip2(draggedSlot);
+						}
+						if (bankDrag) {
+							BankPlaceholders.onVisualSwap(draggedComponent.createdComponentId, InterfaceList.dragTargetComponent.createdComponentId);
+						} else if (bankTabIndex >= 0) {
+							BankPlaceholders.onVisualTabMove(draggedComponent.createdComponentId, bankTabIndex);
+						}
 					}
 				} else if (MiniMenu.size > 2 && MiniMenu.leftClickOpensMenu()) {
 					// 9Lite: the client's own rule, unless the menu swapper has named a row

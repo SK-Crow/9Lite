@@ -1,0 +1,164 @@
+<!--meta
+title: Clan Wars - 9Lite Wiki
+description: Clan Wars in 2009Scape: how clan leaders challenge another clan, the Challenge Hall portal, the battlefield, the two-minute start and the win rules from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Clan Wars</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Clan Wars</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Clan Wars quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Clan against clan battle</dd></div>
+        <div><dt>Challenge place</dt><dd>Challenge Hall, 3264, 3672 to 3279, 3695</dd></div>
+        <div><dt>Who can challenge</dt><dd>Clan rank Captain or higher in both clans</dd></div>
+        <div><dt>Wait before the fight</dt><dd>200 ticks (2 minutes)</dd></div>
+        <div><dt>Battlefield</dt><dd>Private copy of 3264, 3712 to 3328, 3840</dd></div>
+        <div><dt>Win rule</dt><dd>Last clan with players still in the war</dd></div>
+        <div><dt>Rewards</dt><dd>None (no items, coins or XP)</dd></div>
+        <div><dt>Server folder</dt><dd><code>content/minigame/clanwars/</code></dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Clan Wars is a fight between two clans. A clan member ranked Captain or higher challenges a player of another clan from the Challenge Hall. After the challenge is accepted, both clans get two minutes to step through the purple portal, then a wall in the middle of the battlefield comes down and the fight starts. The last clan with players in the war wins.</p>
+    <p class="article-note">Every rule and number on this page is taken from <code>content/minigame/clanwars/</code> and the clan request code in the 2009Scape server source.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#challenge">Sending a challenge</a></li>
+      <li><a href="#joining">Entering the war</a></li>
+      <li><a href="#battlefield">The battlefield</a></li>
+      <li><a href="#rules">Fight rules</a></li>
+      <li><a href="#ending">Ending the war</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Clan Wars has three files in <code>Server/src/main/content/minigame/clanwars/</code>:</p>
+    <ul>
+      <li><code>ClanWarsChallengeRoom.java</code>: the Challenge Hall and the purple portal.</li>
+      <li><code>CWChallengeOption.java</code>: the Challenge option and the checks before a challenge is sent.</li>
+      <li><code>ClanWarsActivityPlugin.java</code>: the battlefield, the two teams, the wall and the win and loss handling.</li>
+    </ul>
+    <p>The Challenge Hall is the map zone 3264, 3672 to 3279, 3695. Inside it the game removes your Assist option and gives you the Challenge option. Leaving the Hall restores your normal options and your Wilderness status if you are in the Wilderness.</p>
+  </section>
+
+  <section class="article-section" id="challenge" aria-labelledby="challenge-heading">
+    <h2 id="challenge-heading">Sending a challenge</h2>
+    <p>In the Challenge Hall, use the Challenge option on a player of another clan. The server checks the following and sends a message if a check fails:</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead><tr><th scope="col">Check</th><th scope="col">Message</th></tr></thead>
+        <tbody>
+          <tr><td>You are in a clan</td><td>&ldquo;You have to be in a clan to challenge players.&rdquo;</td></tr>
+          <tr><td>Your rank is Captain or higher</td><td>&ldquo;Your clan rank is not high enough to challenge other clans.&rdquo;</td></tr>
+          <tr><td>Your clan is not already in a war</td><td>&ldquo;Your clan is already in a war.&rdquo;</td></tr>
+          <tr><td>The other player is in a clan</td><td>&ldquo;This player is not in a clan.&rdquo;</td></tr>
+          <tr><td>The other player's rank is Captain or higher</td><td>&ldquo;This player's clan rank is not high enough to accept challenges.&rdquo;</td></tr>
+          <tr><td>The other clan is not already in a war</td><td>&ldquo;This player's clan is already in a war.&rdquo;</td></tr>
+          <tr><td>The other player is not in your clan</td><td>&ldquo;You can't challenge someone from your own clan.&rdquo;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If every check passes, the target gets a normal challenge request. When they accept, the war starts at once. Both clans are marked as being in a war, and every online member of either clan within 128 tiles of 3272, 3682 gets three red messages:</p>
+    <ul>
+      <li>&ldquo;Your clan has been challenged to a clan war!&rdquo;</li>
+      <li>&ldquo;Step through the purple portal in the Challenge Hall.&rdquo;</li>
+      <li>&ldquo;Battle will commence in 2 minutes.&rdquo;</li>
+    </ul>
+    <p>Clan chat and rank rules are the normal server clan system. See <a href="combat-mechanics.html">Combat mechanics</a> for how multiway combat works.</p>
+  </section>
+
+  <section class="article-section" id="joining" aria-labelledby="joining-heading">
+    <h2 id="joining-heading">Entering the war</h2>
+    <p>The purple portal in the Challenge Hall is object 28213. Click it to join your clan's war. The portal checks:</p>
+    <ul>
+      <li>You must be in a clan: &ldquo;You have to be in a clan to enter this portal.&rdquo;</li>
+      <li>The default clan chat cannot be used: &ldquo;You can't use the main clan chat for this.&rdquo;</li>
+      <li>Your clan must be in a war: &ldquo;Your clan has to be in a war.&rdquo;</li>
+    </ul>
+    <p>During the two-minute wait, entering the portal puts you in the viewing area as a spectator, not on a team. Once the wall comes down, joining the portal adds you to your clan's team list and teleports you to your clan's side of the battlefield. The challenger's clan spawns near the north side (local 34, 10 plus a small spread) and the challenged clan near the south side (local 26, 118 plus a small spread).</p>
+    <p>The war only knows the two clans that accepted the challenge. A player whose clan is not one of those two cannot attack or be attacked as part of the war.</p>
+  </section>
+
+  <section class="article-section" id="battlefield" aria-labelledby="battlefield-heading">
+    <h2 id="battlefield-heading">The battlefield</h2>
+    <p>The war uses a private copy of the map area 3264, 3712 to 3328, 3840. The area is a safe zone, so you do not lose items on death. Inside it:</p>
+    <ul>
+      <li>You get the Attack option on players and lose Assist.</li>
+      <li>Skull checks are turned off and the game treats you as being in the Wilderness for combat rules.</li>
+      <li>The war overlay (interface 265) shows your clan name, the number of players on each team, and the countdown until the wall falls.</li>
+      <li>Your combat familiar changes into its combat form, and changes back when you leave.</li>
+      <li>You cannot teleport away from the war: &ldquo;You can't teleport away from a war.&rdquo;</li>
+    </ul>
+    <h3>The wall</h3>
+    <p>At the start, a wall of scenery objects (IDs 28174 to 28176, cycling along the line) crosses the middle of the battlefield. It stands for 200 ticks, which is 2 minutes. During that time attacking another player is blocked: &ldquo;The war hasn't started yet.&rdquo;</p>
+    <p>When the 200 ticks end, the wall plays a collapse animation and is removed. Any clan with no players in the war at that moment loses straight away.</p>
+    <h3>Leaving the battlefield</h3>
+    <p>Two objects work as exits: 28214 and 28140. Clicking either teleports you to the leave area near 3265, 3675. You also leave if you log out; your logout moves you to that same area.</p>
+  </section>
+
+  <section class="article-section" id="rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">Fight rules</h2>
+    <ul>
+      <li>The battlefield is multiway combat, so several players can attack the same target.</li>
+      <li>You can only attack players who are on the other clan's team list. Attacking a clan mate gives: &ldquo;You can only attack players in a different clan.&rdquo;</li>
+      <li>Attacking a player who is not in the war gives: &ldquo;You can't attack this player.&rdquo;</li>
+      <li>Attack checks apply to familiars too: a familiar's owner stands in for it when the server checks teams.</li>
+      <li>There is no cost to die. Death sends you to the viewing room beside the battlefield rather than out of the war. Your clan team list loses you, and you can watch the rest of the fight. The two viewing rooms are on opposite sides of the battlefield.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="ending" aria-labelledby="ending-heading">
+    <h2 id="ending-heading">Ending the war</h2>
+    <p>A war ends when one clan has no players left in it after the wall has fallen. When the wall falls, a clan with no players loses at once. After that, the war ends as soon as a team list becomes empty.</p>
+    <p>When the war ends:</p>
+    <ul>
+      <li>Both clans are released from the war, so they can challenge again.</li>
+      <li>Every player in the war and every spectator is teleported to the leave area near 3265, 3675.</li>
+      <li>The winners see victory interface 651 and the message &ldquo;Your clan is victorious!&rdquo;. The losers see defeat interface 650 and &ldquo;Your clan has been defeated!&rdquo;.</li>
+      <li>Players in the teams are fully restored and any pending death task is cancelled.</li>
+    </ul>
+    <p>Clan Wars gives no items, coins, tickets or experience. For activities with rewards, see <a href="castle-wars.html">Castle Wars</a> and <a href="pest-control.html">Pest Control</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> the Challenge Hall and Challenge option, rank checks, the war request, the private battlefield, the two team lists, the two-minute wall, the countdown overlay, spectators, leaving, and the win and loss screens.</li>
+      <li><strong>Not found:</strong> scoring, kill counts, rewards or a time limit after the wall falls. A war only ends when one clan runs out of players. There is also no dedicated rule for a player who logs out during the fight beyond being moved to the leave area and removed from the team list.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>ClanWarsChallengeRoom.java</code>: Challenge Hall borders (3264, 3672 to 3279, 3695), the Challenge option on entry, the purple portal object 28213 and its clan checks.</li>
+      <li><code>CWChallengeOption.java</code>: the Challenge request, the rank (Captain) checks and the seven error messages.</li>
+      <li><code>ClanWarsActivityPlugin.java</code>: the 200-tick wall and its collapse, team lists, spawn positions, spectators on death, the viewing room, the exit objects 28214 and 28140, the leave area, the overlay (interface 265), interfaces 650 and 651, and the win and loss messages.</li>
+    </ul>
+  </section>
+</article>

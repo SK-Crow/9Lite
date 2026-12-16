@@ -1,0 +1,40 @@
+# Tree Gnome Village
+start: 2542,3169,0
+requirements: none.
+
+step: Talk to King Bolren beside the Spirit Tree in the Tree Gnome Village, inside the hedge maze.
+at: 2542,3169,0
+npc: King Bolren
+line: You can start this quest by speaking to King Bolren
+stage: 0
+---
+step: Find Commander Montai north of the maze, near the Khazard battlefield.
+at: 2519,3212,0
+npc: Commander Montai
+line: Commander Montai, North of the maze
+stage: 1
+---
+step: Gather 6 normal logs and give them to Commander Montai.
+items: Logs
+line: Commander Montai has asked you to gather
+---
+step: Speak to Commander Montai again about the ballista and the tracker gnomes.
+at: 2519,3212,0
+npc: Commander Montai
+line: You should ask Commander Montai for further instruction
+---
+step: Find the three tracker gnomes on the battlefield and get the coordinates of the Khazard stronghold.
+line: needs help locating his tracker gnomes
+---
+step: Return to the ballista near Commander Montai and fire it with the coordinates to breach the Khazard stronghold.
+---
+step: Enter the Khazard stronghold through the hole in the wall, take the Orb of Protection from the chest, and return it to King Bolren.
+at: 2509,3253,0
+npc: King Bolren
+items: Orb of protection
+line: The ballista opened a hole in the Khazard stronghold
+---
+step: Defeat the Khazard warlord north of the stronghold and take the other orbs of protection back to King Bolren for the reward.
+at: 2455,3301,0
+npc: Khazard warlord
+line: Khazard troops took the other Orbs of Protection

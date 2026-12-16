@@ -1,0 +1,28 @@
+# Murder Mystery
+start: 2741,3562,0
+requirements: none
+
+step: Talk to one of the guards outside Sinclair Mansion, north of Seer's Village.
+at: 2741,3562,0
+npc: Guard
+line: i can start this quest by speaking to one of the guards
+stage: 0
+---
+step: Examine the crime scene: take the coloured thread from the smashed window, the knife, the strange smelling pot and the flypaper from the sacks.
+stage: 1
+---
+step: Search the suspects' barrels for the silver items hidden in them.
+---
+step: Investigate the sturdy gate with the guard dog. It barked, so the killer was someone the dog knew.
+---
+step: Ask each suspect about poison, then inspect the spot they name. The clean spot shows who lied.
+---
+step: Use the flour on the knife and the silver items, then press flypaper on them to lift fingerprints.
+items: Pot of flour, Flypaper
+---
+step: Compare the killer's fingerprint with the prints of each suspect to find the match.
+items: Unknown print
+---
+step: Take all the evidence to a guard and name the killer.
+at: 2741,3562,0
+line: i have indisputable evidence of who the murderer must be

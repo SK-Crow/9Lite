@@ -1,0 +1,494 @@
+<!--meta
+title: TzHaar and Fight Caves - 9Lite Wiki
+description: TzHaar city monsters, TzHaar-Ket, TzHaar-Xil, Tz-Kih, Tok-Xil, Ket-Zek, Yt-MejKot and TzTok-Jad in 2009Scape.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">TzHaar and Fight Caves</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>TzHaar and Fight Caves</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="TzHaar and Fight Caves quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>TzHaar family names</dt><dd>13</dd></div>
+      <div><dt>City TzHaar types</dt><dd>4</dd></div>
+      <div><dt>Fight Caves monster names</dt><dd>7</dd></div>
+      <div><dt>Fight Caves waves</dt><dd>63</dd></div>
+      <div><dt>TzTok-Jad combat level</dt><dd>702</dd></div>
+      <div><dt>TzTok-Jad lifepoints</dt><dd>250</dd></div>
+      <div><dt>Static Jad spawns / drops</dt><dd>0 / 0</dd></div>
+      <div><dt>Victory reward</dt><dd>Fire cape and 8,064 TokKul</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The TzHaar are the obsidian-skinned people of the Karamja volcano, and the Fight Caves are the solo wave activity beneath their city. This page groups the 13 fightable TzHaar and Fight Caves names in the server cache, separates the city NPCs from the scripted cave monsters, and explains the wave, boss and reward rules in <code>TzhaarFightCavesPlugin.java</code> and <code>TzhaarFightCaveNPC.java</code>.</p>
+  <p class="article-note">The generated table below lists every fightable definition whose name belongs to this editorial group. The city TzHaar have static spawns and shared drop tables, while the Fight Caves wave monsters have no rows in <code>npc_spawns.json</code> and no drop tables. Their stats come from the server cache and <code>npc_configs.json</code>; missing config stats use the <code>NPC.initConfig</code> default of <code>floor(combat level / 2)</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#names">TzHaar names and variants</a></li>
+    <li><a href="#city">City TzHaar</a></li>
+    <li><a href="#fight-caves-monsters">Fight Caves monsters</a></li>
+    <li><a href="#waves">Fight Caves waves</a></li>
+    <li><a href="#mechanics">Fight Caves combat mechanics</a></li>
+    <li><a href="#jad">TzTok-Jad</a></li>
+    <li><a href="#rewards">Rewards and practice mode</a></li>
+    <li><a href="#other-content">Other TzHaar content</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Fight Caves is a solo activity in a dynamic region (region 9551). It uses 63 waves of TzHaar monsters and ends with TzTok-Jad. The handler uses 13 NPC IDs for the wave monsters: 2734 to 2746. Those IDs map to seven monster names: Tz-Kih, Tz-Kek, Tok-Xil, Yt-MejKot, Ket-Zek, Yt-HurKot and TzTok-Jad.</p>
+  <p>The wider TzHaar name group contains 13 names because it also includes the four city types (TzHaar-Hur, TzHaar-Ket, TzHaar-Mej and TzHaar-Xil), the Summoning familiar Spirit Tz-Kih and the quest name TokTz-Ket-Dill. The 13 names cover 52 fightable NPC definitions in the cache: 29 city TzHaar variants and 23 cave or other variants. The city types account for all 122 static TzHaar spawn points in this group.</p>
+  <p>For the general rules behind the numbers, see <a href="combat-stats.html">Monster combat stats</a>, <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>, <a href="drops.html">Monster drops</a> and <a href="spawns.html">Monster spawns and respawns</a>. The full list of fightable definitions is on <a href="monster-variants.html">Monster variants</a>, and TzTok-Jad is also listed in the <a href="bosses.html">Bosses</a> overview. For Slayer rules that apply to Fight Caves monsters, see <a href="slayer-tasks.html">Slayer</a>.</p>
+</section>
+
+<section class="article-section" id="names" aria-labelledby="names-heading">
+  <h2 id="names-heading">TzHaar names and variants</h2>
+  <p>The table below is the generated name-level view of this editorial family. It aggregates all cache definitions that share a name, so a range such as Tz-Kek level 22 to 45 includes both the level 45 cave Tz-Kek and the level 22 small Tz-Kek. Spawn counts are static points from <code>npc_spawns.json</code>; the Fight Caves monsters show zero because the activity spawns them in code.</p>
+  <div class="equip-table-tools" data-equipment-tools="tzhaar">
+  <label for="bestiary-filter-tzhaar">Filter TzHaar monsters</label>
+  <input type="search" id="bestiary-filter-tzhaar" data-equipment-filter="tzhaar" placeholder="Search this group by name, level or Slayer task" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="tzhaar" aria-live="polite">Showing all 13 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="TzHaar and Fight Caves monster names in the server cache: TzHaar city NPCs, Tz-Kih, Tz-Kek, Tok-Xil, Ket-Zek, Yt-MejKot, Yt-HurKot, TzTok-Jad and TokTz-Ket-Dill.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-tzhaar" data-equipment-table="tzhaar" data-equipment-noun="monsters">
+<caption>TzHaar and Fight Caves monster names in the server cache: TzHaar city NPCs, Tz-Kih, Tz-Kek, Tok-Xil, Ket-Zek, Yt-MejKot, Yt-HurKot, TzTok-Jad and TokTz-Ket-Dill.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Slayer task</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">TzTok-Jad</th>
+<td>TzHaar</td>
+<td class="num">702</td>
+<td class="num">250</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ket-Zek</th>
+<td>TzHaar</td>
+<td class="num">360</td>
+<td class="num">160</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Yt-MejKot</th>
+<td>TzHaar</td>
+<td class="num">180</td>
+<td class="num">80</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzHaar-Ket</th>
+<td>TzHaar</td>
+<td class="num">149</td>
+<td class="num">140</td>
+<td class="num">7</td>
+<td class="num">33</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tok-Xil</th>
+<td>TzHaar</td>
+<td class="num">90–135</td>
+<td class="num">40–114</td>
+<td class="num">5</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzHaar-Xil</th>
+<td>TzHaar</td>
+<td class="num">133</td>
+<td class="num">120</td>
+<td class="num">6</td>
+<td class="num">40</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Yt-HurKot</th>
+<td>TzHaar</td>
+<td class="num">108</td>
+<td class="num">40</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzHaar-Mej</th>
+<td>TzHaar</td>
+<td class="num">103</td>
+<td class="num">100</td>
+<td class="num">7</td>
+<td class="num">17</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TokTz-Ket-Dill</th>
+<td>TzHaar</td>
+<td class="num">100</td>
+<td class="num">50</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzHaar-Hur</th>
+<td>TzHaar</td>
+<td class="num">74</td>
+<td class="num">80</td>
+<td class="num">9</td>
+<td class="num">32</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tz-Kek</th>
+<td>TzHaar</td>
+<td class="num">22–45</td>
+<td class="num">10–20</td>
+<td class="num">5</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spirit Tz-Kih</th>
+<td>TzHaar</td>
+<td class="num">36</td>
+<td class="num">31</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tz-Kih</th>
+<td>TzHaar</td>
+<td class="num">22</td>
+<td class="num">10</td>
+<td class="num">4</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">TzTok-Jad is the final Fight Caves boss and has no entry in <code>npc_spawns.json</code>; the Fight Caves plugin spawns the wave monsters.</p>
+  <p>Four names have shared drop tables: TzHaar-Mej (table 233), TzHaar-Hur (table 234), TzHaar-Xil (table 235) and TzHaar-Ket (table 236). The seven Fight Caves names, Spirit Tz-Kih and TokTz-Ket-Dill have no drop table, no static spawn row and no Slayer task mapping. Spirit Tz-Kih and TokTz-Ket-Dill are explained in <a href="#other-content">Other TzHaar content</a>.</p>
+</section>
+
+<section class="article-section" id="city" aria-labelledby="city-heading">
+  <h2 id="city-heading">City TzHaar</h2>
+  <p>The four city types are ordinary attackable NPCs with static spawns and shared drop tables. None of them has its <code>aggressive</code> flag set in <code>npc_configs.json</code>. The config sets <code>combat_style</code> to Magic for all seven TzHaar-Mej variants and to Ranged for two of the six TzHaar-Xil variants; the other city variants leave the optional style field unset.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>City TzHaar types in the server cache, <code>npc_configs.json</code>, <code>npc_spawns.json</code> and <code>drop_tables.json</code>. Spawns are static location points across all variants of that name.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Variants and IDs</th>
+          <th scope="col" class="num">Level</th>
+          <th scope="col" class="num">LP</th>
+          <th scope="col" class="num">Static spawns</th>
+          <th scope="col">Drop table</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">TzHaar-Mej</th>
+          <td>7 (2591 to 2597)</td>
+          <td class="num">103</td>
+          <td class="num">100</td>
+          <td class="num">17</td>
+          <td>233</td>
+          <td>Config style Magic. Drop table includes TokKul, runes, uncut gems, Onyx bolt tips and Obsidian charm.</td>
+        </tr>
+        <tr>
+          <th scope="row">TzHaar-Hur</th>
+          <td>9 (2598 to 2603, 7767 to 7769)</td>
+          <td class="num">74</td>
+          <td class="num">80</td>
+          <td class="num">32</td>
+          <td>234</td>
+          <td>Config style not set. Drop table includes TokKul, tools, uncut gems, Onyx bolt tips and Obsidian charm.</td>
+        </tr>
+        <tr>
+          <th scope="row">TzHaar-Xil</th>
+          <td>6 (2604 to 2609)</td>
+          <td class="num">133</td>
+          <td class="num">120</td>
+          <td class="num">40</td>
+          <td>235</td>
+          <td>Config style Ranged for 2606 and 2609. Rare main-roll drops include Obsidian cape, Toktz-xil-ak, Toktz-xil-ek and Toktz-xil-ul.</td>
+        </tr>
+        <tr>
+          <th scope="row">TzHaar-Ket</th>
+          <td>7 (2610 to 2616)</td>
+          <td class="num">149</td>
+          <td class="num">140</td>
+          <td class="num">33</td>
+          <td>236</td>
+          <td>Config style not set. Rare main-roll drops include Obsidian cape, Toktz-ket-xil and Tzhaar-ket-om.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All four tables have an empty guaranteed section and one weighted main roll. The main roll gives TokKul at 31.2% (about 1 in 3.2) in every city table, with different quantity ranges: 100 to 1,000 for TzHaar-Mej and 100 to 700 for TzHaar-Hur, while TzHaar-Xil and TzHaar-Ket both roll 100 to 2,000. Each charm section also rolls once and gives Obsidian charm at 68.8% (about 1 in 1.45): one charm from TzHaar-Mej and TzHaar-Hur, or two charms from TzHaar-Xil and TzHaar-Ket.</p>
+  <p>Each of the rare equipment entries on TzHaar-Xil and TzHaar-Ket has a 0.195% chance in the main roll, or about 1 in 512. The city tables also include Nothing entries, which produce no item. For the section and weight rules, see <a href="drops.html">Monster drops</a> and the searchable <a href="drop-tables.html">Drop table lookup</a>. For obsidian weapon and cape bonuses, see <a href="equipment.html">Equipment</a>.</p>
+  <p>TzHaar-Mej-Jal (NPC 2617) is the dialogue NPC who explains the Fight Caves, offers the practice challenge and buys a Fire cape. The cache gives NPC 2617 only a Talk-to option at combat level 0, so it does not appear in the 13-name fightable table. The city itself lies inside the Tzhaar zone border (2369, 5054 to 2549, 5188), which restricts cannons.</p>
+</section>
+
+<section class="article-section" id="fight-caves-monsters" aria-labelledby="fight-caves-monsters-heading">
+  <h2 id="fight-caves-monsters-heading">Fight Caves monsters</h2>
+  <p><code>TzhaarFightCaveNPC</code> registers the 13 IDs 2734 to 2746. Its <code>getIds</code> method uses those IDs, and its <code>configure</code> method assigns a combat swing handler based on the ID. The handler styles below are separate from the optional <code>combat_style</code> field in <code>npc_configs.json</code>, which is unset for every cave monster.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The seven Fight Caves monster names and the handler IDs used by <code>TzhaarFightCaveNPC.java</code>. Effective stats come from the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Monster</th>
+          <th scope="col">Handler IDs</th>
+          <th scope="col" class="num">Level</th>
+          <th scope="col" class="num">LP</th>
+          <th scope="col">Handler style and behaviour</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Tz-Kih</th>
+          <td>2734, 2735</td>
+          <td class="num">22</td>
+          <td class="num">10</td>
+          <td>Melee. A successful hit drains prayer points equal to the damage dealt.</td>
+        </tr>
+        <tr>
+          <th scope="row">Tz-Kek</th>
+          <td>2736, 2737; 2738</td>
+          <td class="num">45</td>
+          <td class="num">20</td>
+          <td>Melee. Melee attackers take recoil damage of 1 + 10% of the hit while the Tz-Kek lives. On death, 2736 and 2737 spawn two small Tz-Kek (2738, level 22, LP 10).</td>
+        </tr>
+        <tr>
+          <th scope="row">Tok-Xil</th>
+          <td>2739, 2740</td>
+          <td class="num">90</td>
+          <td class="num">40</td>
+          <td>Ranged by default. It can switch to melee with a 40% chance when melee can reach the target; otherwise its ranged attack adds distance-based delay ticks.</td>
+        </tr>
+        <tr>
+          <th scope="row">Yt-MejKot</th>
+          <td>2741, 2742</td>
+          <td class="num">180</td>
+          <td class="num">80</td>
+          <td>Melee. Its swing code has a 1 in 4 chance to use a healing action instead of a normal attack.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ket-Zek</th>
+          <td>2743, 2744</td>
+          <td class="num">360</td>
+          <td class="num">160</td>
+          <td>Magic by default. It can switch to melee with a 40% chance when melee can reach the target; otherwise its magic attack adds distance-based delay ticks.</td>
+        </tr>
+        <tr>
+          <th scope="row">Yt-HurKot</th>
+          <td>2746</td>
+          <td class="num">108</td>
+          <td class="num">40</td>
+          <td>Healer. It does not start an attack in <code>tick</code>. When within range of Jad it has a 50% chance to heal him instead of attacking.</td>
+        </tr>
+        <tr>
+          <th scope="row">TzTok-Jad</th>
+          <td>2745</td>
+          <td class="num">702</td>
+          <td class="num">250</td>
+          <td>Selects Ranged or Magic for each swing and can use melee at close range. See <a href="#jad">TzTok-Jad</a>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The cache also has other attackable definitions with the same names outside the handler list: Tz-Kih IDs 2627 and 2628, Tz-Kek IDs 2629 and 2630, and Tok-Xil IDs 2631, 2632 and 3592. They do not belong to <code>TzhaarFightCaveNPC.NPC_IDS</code>, so the Fight Caves handler does not use them. The generated family table aggregates them with the handler variants.</p>
+  <p>Inside the activity, <code>configure</code> sets the NPC's normal aggression off and clears its aggression handler. Instead, <code>tick</code> starts a combat pulse against the activity player for every wave NPC except Yt-HurKot. Yt-HurKot is controlled through its <code>fc_jad</code> attribute and the healer swing logic. When the player kills the final active wave NPC, the plugin advances the wave, or calls <code>leave(player, 63)</code> when Jad dies.</p>
+</section>
+
+<section class="article-section" id="waves" aria-labelledby="waves-heading">
+  <h2 id="waves-heading">Fight Caves waves</h2>
+  <p>The wave table in <code>TzhaarFightCavesPlugin.java</code> uses six thresholds. Each pair is an NPC ID and the internal wave counter at which it begins to appear: 2734 at 0 (Tz-Kih), 2736 at 2 (Tz-Kek), 2739 at 6 (Tok-Xil), 2741 at 14 (Yt-MejKot), 2743 at 30 (Ket-Zek) and 2745 at 62 (TzTok-Jad). The internal counter runs from 0 to 62, so the player sees 63 waves numbered 1 to 63.</p>
+  <p><code>spawnWave</code> works from the highest threshold down. When the remaining count reaches a threshold, it spawns that ID. If the count is greater than twice the threshold, it also spawns the paired ID+1 (for example 2735 for Tz-Kih or 2740 for Tok-Xil) and subtracts the threshold plus one. It then subtracts another threshold plus one. This makes early waves short and combines monster types later. The largest wave is wave 58 with six NPCs. The final wave, 63, is TzTok-Jad alone.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Display wave milestones from the <code>WAVES</code> table and the <code>spawnWave</code> loop. Display wave = internal wave + 1.</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="num">Display wave</th>
+          <th scope="col" class="num">Internal wave</th>
+          <th scope="col">First appearance on this wave</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">0</td><td>One Tz-Kih (2734)</td></tr>
+        <tr><td class="num">3</td><td class="num">2</td><td>One Tz-Kek (2736)</td></tr>
+        <tr><td class="num">7</td><td class="num">6</td><td>One Tok-Xil (2739)</td></tr>
+        <tr><td class="num">15</td><td class="num">14</td><td>One Yt-MejKot (2741)</td></tr>
+        <tr><td class="num">31</td><td class="num">30</td><td>One Ket-Zek (2743)</td></tr>
+        <tr><td class="num">63</td><td class="num">62</td><td>TzTok-Jad (2745) alone</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Wave monsters spawn at one of five fixed offsets in the dynamic region, with a random 0 to 7 offset on both axes. The first wave spawns 16 ticks after the player enters and walks from the cave entrance, with the dialogue "You're on your own now, JalYt. Prepare to fight for your life!" from NPC 2617. Later waves spawn after a 9-tick pulse. The plugin sends "Current wave: N." to the player for each wave.</p>
+  <p>The activity has the <code>CANNON</code>, <code>RANDOM_EVENTS</code> and <code>FOLLOWERS</code> zone restrictions. The cave entrance scenery (ID 9356) also checks for a familiar: if the player has one, NPC 2617 refuses entry, and otherwise the activity starts. A logout request during a wave asks the player to wait for the end of the wave; <code>leave</code> clears the wave and practice attributes when the player exits normally. For more on static against scripted spawns, see <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="mechanics" aria-labelledby="mechanics-heading">
+  <h2 id="mechanics-heading">Fight Caves combat mechanics</h2>
+  <p>The Fight Caves use a custom <code>CombatAction</code> swing handler. Accuracy, defence and maximum hit calculations are delegated to the swing handler for the current combat style (melee, ranged or magic), but the activity adds its own style switching, healing, prayer drain and recoil rules.</p>
+  <p><strong>Protection prayers.</strong> In <code>impact</code>, a positive hit is reduced to zero when the victim has an active protection prayer matching <code>state.getStyle()</code>. This applies to melee, ranged and magic attacks from the activity monsters. The handler does not use the <code>protect_style</code> NPC config field.</p>
+  <p><strong>Tz-Kih and prayer.</strong> When a Tz-Kih (2734 or 2735) hits for positive damage, the handler calls <code>decrementPrayerPoints</code> on the victim for the damage amount. This makes prayer management part of the early waves, especially when several Tz-Kih are active.</p>
+  <p><strong>Tz-Kek recoil and splitting.</strong> When a Tz-Kek with ID 2736 or 2737 is hit by melee and still has lifepoints above zero, the attacking entity takes a manual hit of <code>1 + estimatedHit / 10</code>. When either ID dies, <code>TzhaarFightCavesPlugin.death</code> creates two level 22 small Tz-Kek (2738) at the death location and one tile east. Small Tz-Kek are handled by the same swing handler with a default melee style.</p>
+  <p><strong>Ranged and magic delay.</strong> Tok-Xil uses a ranged style and Ket-Zek uses a magic style. For either monster, the swing code first checks whether melee can reach the victim. If it can and <code>RandomFunction.random(10) &lt; 4</code> (40%), the monster uses melee instead. Otherwise it keeps its ranged or magic style and adds <code>ceil(distance * 0.4)</code> ticks to the attack delay. Ranged attacks send projectile 1616 and animation 9243; magic attacks send projectile 1623 and visualise animation 9266 with graphic 1622.</p>
+  <p><strong>Yt-MejKot healing.</strong> The swing code has a heal branch when the victim is an NPC or, for IDs 2741 and 2742, when <code>random.nextInt(4) &lt; 1</code>. In that branch it sets the battle state style to null, adds 5 to the random hit and marks the action as healing. In <code>impact</code>, a null style heals a <code>TzhaarFightCaveNPC</code> (itself or the player's current fight target when it is a Fight Caves NPC) and shows graphic 444 instead of applying damage.</p>
+  <p><strong>Yt-HurKot healing.</strong> Yt-HurKot stores Jad in the <code>fc_jad</code> attribute. If it is within <code>(Jad size / 2) + 1</code> tiles of Jad and <code>RandomFunction.random(4) &lt; 2</code> (50%), its swing changes the victim to Jad and sets the heal flag. The heal then restores Jad's lifepoints and shows graphic 444. Yt-HurKot does not auto-attack from <code>tick</code>, but its <code>onImpact</code> method queues a combat pulse against an attacker.</p>
+</section>
+
+<section class="article-section" id="jad" aria-labelledby="jad-heading">
+  <h2 id="jad-heading">TzTok-Jad</h2>
+  <p>TzTok-Jad (NPC 2745) is the final boss of the Fight Caves and the highest-level monster in this family. The cache gives it combat level 702. In <code>npc_configs.json</code> it has 250 lifepoints, 640 Attack, 960 Strength, 480 Defence, 960 Ranged and 480 Magic, attack speed 8, and <code>aggressive</code> set to true. It has no static row in <code>npc_spawns.json</code> and no entry in <code>drop_tables.json</code>. ID 2745 is in <code>NPCDropTables.MESSAGE_NPCS</code> for drop announcement checks, but because it has no drop table, the Fire cape comes from the activity reward code rather than a normal drop.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-jad-stat" data-equipment-table="jad-stat" data-equipment-noun="definitions">
+<caption>TzTok-Jad in the server cache and <code>npc_configs.json</code>.</caption>
+<thead><tr>
+<th scope="col" class="num">ID</th>
+<th scope="col">Monster</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Att</th>
+<th scope="col" class="num">Str</th>
+<th scope="col" class="num">Def</th>
+<th scope="col" class="num">Rng</th>
+<th scope="col" class="num">Mag</th>
+<th scope="col" class="num">Speed</th>
+<th scope="col">Aggressive</th>
+<th scope="col" class="num">Spawns</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="num">2745</th>
+<td class="equip-item-col">TzTok-Jad</td>
+<td class="num">702</td>
+<td class="num">250</td>
+<td class="num">640</td>
+<td class="num">960</td>
+<td class="num">480</td>
+<td class="num">960</td>
+<td class="num">480</td>
+<td class="num">8</td>
+<td>Yes</td>
+<td class="num">0</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">TzTok-Jad is spawned by the Fight Caves minigame and has no static row in <code>npc_spawns.json</code>.</p>
+  <p><strong>Attack switching.</strong> On each swing, <code>CombatAction.swing</code> sets Jad's main style to <code>CombatStyle.values()[1 + RandomFunction.RANDOM.nextInt(2)]</code>, which selects Ranged or Magic at random. If melee can reach the target and <code>RandomFunction.random(10) &lt; 4</code>, Jad uses melee for that swing instead. Otherwise it uses the chosen ranged or magic style and adds distance-based delay ticks. Ranged swings use animation 9276 and graphic 1625, with projectile/graphic handling; magic swings use animation 9300, graphic 1626 and projectile 1627. The handler also shows graphic 157 on a successful non-melee hit.</p>
+  <p>The protection-prayer check sets the estimated hit to zero when the player's active protection prayer matches the attack style. Because Jad picks Ranged or Magic per swing, the player must change prayers to match the attack animation rather than keep one prayer active for the whole fight.</p>
+  <p><strong>Yt-HurKot healers.</strong> In <code>onImpact</code>, when Jad's lifepoints fall below half of its maximum (strictly below 125 from 250) and <code>spawnedMinions</code> is false, the handler sets <code>spawnedMinions</code> true and spawns Yt-HurKot (2746). The loop uses <code>activity.activeNPCs.size() - 1</code> upwards while the index is below 4; with Jad as the only active NPC it creates four healers. Each healer is given the <code>fc_jad</code> attribute pointing at Jad. The <code>heal</code> method on a Fight Caves NPC resets Jad's <code>spawnedMinions</code> flag when Jad is healed for positive lifepoints. Killing Jad ends the activity and calls <code>leave(player, 63)</code>.</p>
+  <p>See the <a href="bosses.html">Bosses</a> page for the wider boss list and the <a href="slayer-tasks.html">Slayer</a> page for Slayer task rules, which do not include TzTok-Jad in the task table.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards and practice mode</h2>
+  <p>Victory is handled by <code>TzhaarFightCavesPlugin.leave(player, 63)</code> after Jad dies. On a normal run the plugin adds a Fire cape (item ID 6570) to the player's inventory. If the inventory is full, it creates the cape as a ground item at the cave's spawn location (2438, 5169, 0). It sends "You were victorious!", increments the boss kill counter for <code>NPCs.TZTOK_JAD_2745</code>, and sends dialogue from NPC 2617. It also broadcasts a server news message that the player defeated TzTok-Jad for a Fire cape.</p>
+  <p>After the cape handling, the plugin calculates a TokKul reward as <code>wave &lt;&lt; 7</code>, which is wave multiplied by 128, and adds TokKul (item ID 6529) to the inventory or drops it at the spawn location if the inventory is full. On the victory wave 63 this is 8,064 TokKul. Practice runs skip both the Fire cape and the normal TokKul reward. Other exits use the same <code>wave &lt;&lt; 7</code> amount when it is above zero.</p>
+  <p>TzHaar-Mej-Jal (2617) can buy a Fire cape from the player. If the player has a Fire cape in the inventory, the dialogue offers "I have a fire cape here." and then "Sell your fire cape?". Confirming removes the cape and gives 8,000 TokKul. The cape must be in the inventory for this option, not only equipped.</p>
+  <p><strong>Practice mode.</strong> The dialogue has an option to challenge Jad directly when <code>GameSettings.jad_practice_enabled</code> is true. The player must pay 8,000 TokKul to start; the plugin sets the <code>fc_practice_jad</code> attribute and enters the activity at wave 62, so Jad appears after the 16-tick entry delay with the dialogue "Look out, here comes TzTok-Jad!". If the player wins, the plugin returns the 8,000 TokKul and does not give a Fire cape. The shipped <code>worldprops/default.conf</code> sets <code>jad_practice_enabled = false</code>, and the dialogue line says the player gets no reward from the practice.</p>
+  <p>The Fremennik and Karamja achievement diary task <code>KARAMJA 0, 8</code> completes when the player enters the Fight Caves activity. For item bonuses, see <a href="equipment.html">Equipment</a>.</p>
+</section>
+
+<section class="article-section" id="other-content" aria-labelledby="other-content-heading">
+  <h2 id="other-content-heading">Other TzHaar content</h2>
+  <p><strong>Spirit Tz-Kih.</strong> The cache definition 7362 is a level 36 attackable NPC with 31 lifepoints, level 22 in all five combat stats, attack speed 3 and a config Magic combat style. It is the Spirit Tz-Kih Summoning familiar, handled by <code>SpiritTzKihNPC.java</code> with IDs 7361 and 7362, not a Fight Caves wave monster. The family table includes it because the cache name matches the TzHaar group.</p>
+  <p><strong>TokTz-Ket-Dill.</strong> IDs 7770 and 7771 use the name TokTz-Ket-Dill and have an Attack option at combat level 100. <code>Quests.kt</code> contains a <code>TOKTZ_KET_DILL</code> quest entry. <code>npc_configs.json</code> has no combat stat fields for these two IDs, so the data pack uses the <code>NPC.initConfig</code> default of 50 for each stat, including 50 lifepoints. They are not part of <code>TzhaarFightCavesPlugin</code> or <code>TzhaarFightCaveNPC</code>.</p>
+  <p><strong>Fight Pits.</strong> The Fight Pits are a separate player-versus-player activity entered through scenery 9369, not the Fight Caves. <code>TzhaarFightPitsPlugin</code> runs a pulse every 100 ticks to count minutes: a game session starts at 3 minutes when at least two players are waiting, "FIGHT!" is sent at 4 minutes, and later stages spawn Tz-Kih (2734) and Tok-Xil (2739) NPCs against the remaining players. When one player remains, that player becomes the champion and receives the pooled TokKul reward; the pool is increased by each participant's combat level when the battle starts, and a player wearing a Fire cape in the cape slot receives twice the TokKul. This is handled separately from the TzHaar city drop tables and the Fight Caves rewards.</p>
+  <p>The city zone in <code>TzhaarZone.java</code> covers the rectangle (2369, 5054) to (2549, 5188) and applies the <code>CANNON</code> restriction. The TzHaar city entries 31284 and 9359 in <code>TzhaarListeners.kt</code> teleport to other locations, while scenery 9356 starts the Fight Caves and 9369 starts the Fight Pits.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarFightCavesPlugin.java</code> &mdash; 63-wave <code>WAVES</code> table, <code>spawnWave</code> logic, 16-tick entry delay, 9-tick wave delay, 13 wave NPC IDs, victory at wave 63, Fire cape and TokKul rewards, practice handling, cave exit and dynamic region.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarFightCaveNPC.java</code> &mdash; handler IDs 2734 to 2746, style assignment, Jad Ranged/Magic switching, 40% melee switch, protection-prayer blocking, Tz-Kih prayer drain, Tz-Kek recoil and split, Yt-MejKot heal branch and Yt-HurKot healing.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzHaarMejJal.kt</code> &mdash; NPC 2617 dialogue, Fight Caves rules, 8,000 TokKul practice fee, practice entry condition and Fire cape sale for 8,000 TokKul.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarListeners.kt</code> &mdash; cave entrance scenery 9356, familiar block dialogue, cave teleports 31284 and 9359, and Fight Pits entrance 9369.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarFightPitsPlugin.java</code> &mdash; separate Fight Pits activity, pulse timing, wave spawns, champion selection and TokKul reward with Fire cape doubling.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarZone.java</code> &mdash; city zone border (2369, 5054 to 2549, 5188) and cannon restriction.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/familiar/SpiritTzKihNPC.java</code> and <code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; Spirit Tz-Kih familiar IDs 7361 and 7362; the 7362 cache definition and config stats.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code>, <code>2009scape-master/Server/data/configs/npc_spawns.json</code>, <code>2009scape-master/Server/data/configs/drop_tables.json</code> and the server cache NPC definitions &mdash; effective combat stats, combat levels and Attack options, city spawn counts and drop tables 233 to 236. The generated tables apply the <code>NPC.initConfig</code> fallback <code>floor(combat level / 2)</code> to missing config stats; combat levels come from the cache definition (opcode 95 in <code>NPCDefinition.java</code>), not from <code>npc_configs.json</code>.</li>
+    <li><code>2009scape-master/Server/worldprops/default.conf</code> &mdash; shipped <code>jad_practice_enabled = false</code> setting. No NPC in this family has a Slayer task mapping, and <code>slayer_exp</code> is not used as actual Slayer XP; see the <a href="slayer-tasks.html">Slayer</a> page for the Slayer XP rule.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

@@ -27,6 +27,13 @@ public final class LiteHooks {
 		default void fatalError(String error) {
 		}
 
+		/**
+		 * Called when the update server answers after a transient connect failure,
+		 * so the shell can clear the error title and popup from {@link #fatalError}.
+		 */
+		default void updateServerRecovered() {
+		}
+
 		/** Called after a stat update packet has been applied. */
 		default void statChanged(int skill, int xp, int baseLevel, int boostedLevel) {
 		}
@@ -331,6 +338,13 @@ public final class LiteHooks {
 		Listener current = listener;
 		if (current != null) {
 			current.fatalError(error);
+		}
+	}
+
+	public static void updateServerRecovered() {
+		Listener current = listener;
+		if (current != null) {
+			current.updateServerRecovered();
 		}
 	}
 

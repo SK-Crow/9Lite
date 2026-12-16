@@ -1,5 +1,14 @@
 # The eleven defaults RuneLite ships off — a decision sheet
 
+> **Applied in step 734:** the recommendation below is now in the code.
+> `woodcutting`, `mining` and `logouttimer` declare `enabledByDefault = false` (matching
+> RuneLite); `customcursor`, `inventorytags` and `idlenotifier` were already off from step 244.
+> `tileindicators`, `statusbars`, `keyremapping`, `menuentryswapper` and `chatnotifications` stay on
+> with an explicit `enabledByDefault = true` and a comment naming the reason. On a fresh profile
+> `--plugin-toggle-test` reports **49 plugins, defaults on:35, off:14, failures:0**. Existing
+> profiles are unchanged because stored values win over defaults. The text below is the original
+> decision sheet.
+>
 > **Applied in step 244:** recommendation 1 is in place — `customcursor`, `inventorytags` and
 > `idlenotifier` now declare `enabledByDefault = false`, and the shipped AppImage reports
 > **42 descriptors, 32 on, 10 off** on a fresh profile. Recommendations 2 and 3 are still the

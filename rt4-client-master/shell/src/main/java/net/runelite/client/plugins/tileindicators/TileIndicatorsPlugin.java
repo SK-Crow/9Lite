@@ -22,7 +22,9 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "Tile Indicators",
 	description = "Highlight the tile you are currently moving to",
-	configName = "tileindicators"
+	configName = "tileindicators",
+	// Kept on: the base client draws no walk-target marker (DEFAULTS_DECISION.md).
+	enabledByDefault = true
 )
 public final class TileIndicatorsPlugin extends Plugin implements OverlayPainter {
 	/** The scene is 104x104 tiles; this is how far around the player a hover is looked for. */

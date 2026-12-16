@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing Trawler - 9Lite Wiki</title>
+  <meta name="description" content="Fishing Trawler guide for 2009Scape: Port Khazard boarding, the 10-minute trip, leaks, bailing, net repairs, sinking, loot rolls and Fishing XP from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Fishing Trawler</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Fishing Trawler</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Fishing Trawler quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Port Khazard docks</dd></div>
+        <div><dt>Type</dt><dd>Group fishing activity</dd></div>
+        <div><dt>Fishing level</dt><dd>15 to board</dd></div>
+        <div><dt>Waiting time</dt><dd>203 ticks (about 2 minutes)</dd></div>
+        <div><dt>Trip length</dt><dd>600 seconds (10 minutes)</dd></div>
+        <div><dt>Leaks to sink</dt><dd>Water reaches 500 and the boat sinks</dd></div>
+        <div><dt>Reward</dt><dd>Loot rolls to your bank and Fishing XP from the net on the dock</dd></div>
+        <div><dt>Server folder</dt><dd><code>content/minigame/fishingtrawler/</code></dd></div>
+      </dl>
+      <p><a href="fishing.html">Fishing</a> &bull; <a href="minigames.html">All minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Fishing Trawler is a boat trip from the Port Khazard docks. A crew waits on the boat until it leaves. During the ten-minute trip, leaks open in the hull and the net can tear. The crew repairs leaks with swamp paste, fixes the net with rope and bails water with buckets. If the boat fills with water it sinks and there is no catch. If the boat lasts the trip, each player claims loot from the net on the dock.</p>
+    <p class="article-note">Every number and rule on this page comes from <code>content/minigame/fishingtrawler/</code> and the server config. The page notes the one config setting that the trawler code does not use.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#boarding">Boarding and the waiting timer</a></li>
+      <li><a href="#trip">The trip</a></li>
+      <li><a href="#leaks">Leaks and water</a></li>
+      <li><a href="#net">The net and the catch</a></li>
+      <li><a href="#sinking">Sinking</a></li>
+      <li><a href="#rewards">Rewards and loot</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The Fishing Trawler is a <code>MapArea</code> and activity in <code>content/minigame/fishingtrawler/</code>. Its dock is in Port Khazard. The entry plank is object 2178 and the exit plank is object 2179. The waiting area is the box 2668, 3165 to 2675, 3184.</p>
+    <p>The main parts are <code>FishingTrawlerActivity.kt</code> (waiting list and timer), <code>FishingTrawlerSession.kt</code> (one boat trip), <code>FishingTrawlerInteractionHandler.kt</code> (planks, holes, net, buckets, loot dialogue), <code>FishingTrawlerOverlay.kt</code> (the on-board display) and <code>TrawlerLoot.kt</code> (loot table and bank reward).</p>
+  </section>
+
+  <section class="article-section" id="boarding" aria-labelledby="boarding-heading">
+    <h2 id="boarding-heading">Boarding and the waiting timer</h2>
+    <ul>
+      <li>Cross the entry plank (object 2178) to board. You need Fishing level 15 or higher. Below that you see: &ldquo;You need to be at least level 15 fishing to play.&rdquo;</li>
+      <li>Crossing the plank moves you onto the boat deck and adds you to the waiting list. The first player to board resets the departure timer and sees: &ldquo;Trawler will leave in 2 minutes.&rdquo; and &ldquo;If you have a team get them on board now!&rdquo;</li>
+      <li>The timer is 203 ticks, which is about 2 minutes. On developer-mode servers it is 30 ticks instead.</li>
+      <li>While the timer runs, waiting players get a message every 100 ticks with the minutes left: &ldquo;N minutes until next game.&rdquo;</li>
+      <li>There is no minimum number of players. When the timer ends and at least one player is waiting, they all board a private copy of the boat and a new trip starts. The next waiting timer starts from that moment.</li>
+      <li>Cross the exit plank (object 2179) to leave the waiting list and return to the dock.</li>
+    </ul>
+    <p>The trawler waiting area blocks teleporting, random events, cannons and fires. A player who logs out while on the boat is moved back to the dock at 2667, 3161 and removed from the trip.</p>
+  </section>
+
+  <section class="article-section" id="trip" aria-labelledby="trip-heading">
+    <h2 id="trip-heading">The trip</h2>
+    <p>When the trip starts, every player is moved to the boat and sees the trawler overlay (interface 366) and the start screen (interface 368). The overlay shows four things:</p>
+    <ul>
+      <li><strong>Water:</strong> the percentage of water in the hull, from 0 to 100%. The boat sinks at 100% (500 units of water).</li>
+      <li><strong>Net:</strong> whether the net is in good condition or ripped.</li>
+      <li><strong>Fish:</strong> the total number of fish caught so far, or &ldquo;Nothing&rdquo;.</li>
+      <li><strong>Time:</strong> the minutes left in the trip, rounding up.</li>
+    </ul>
+    <p>The trip lasts 600 seconds (10 minutes). During the trip the boat also has Murphy, an NPC (463) who walks along the deck and calls out warnings, and five seagulls (NPC 1179). Murphy's lines depend on the state of the boat: calm lines at low water, worried lines above 200 water, &ldquo;The water is coming in matey!&rdquo; when there is a leak, &ldquo;Arrh! Check that net!&rdquo; when the net rips, and a line about sinking when the boat goes down.</p>
+    <p>The trip area blocks teleports, cannons, fires, followers and random events. For the Fishing skill itself, see <a href="fishing.html">Fishing</a>.</p>
+  </section>
+
+  <section class="article-section" id="leaks" aria-labelledby="leaks-heading">
+    <h2 id="leaks-heading">Leaks and water</h2>
+    <ul>
+      <li><strong>How leaks start:</strong> in every tick of the trip there is a 9% chance that the boat opens another leak. A leak replaces a patched hole on the deck with a leaking hole (scenery 2167, patched hole is 2168).</li>
+      <li><strong>How many holes:</strong> the boat has a pool of at most 16 and at least 5 hole positions. The number is the crew size, with a minimum of 5 and a maximum of 16. The positions are on the north and south sides of the boat, in columns 29 to 36.</li>
+      <li><strong>Water rise:</strong> each tick, the water goes up by the number of holes that are leaking right now. There is no other source of water and no natural drain.</li>
+      <li><strong>Repairing a hole:</strong> click Fill on the leaking hole. You need swamp paste (item 1941), which is used up, and the hole becomes patched. If you have no swamp paste: &ldquo;You need swamp paste to repair this.&rdquo;</li>
+      <li><strong>Bailing:</strong> use a bailing bucket (item 583) with the Bail-with option. Each bail removes 20 water and leaves you holding a full bailing bucket (item 585). Empty the full bucket with its Empty option to get the bailing bucket back. You cannot bail from the upper deck: &ldquo;You can't scoop water out up here.&rdquo; If the hull is already empty: &ldquo;There's no water to remove.&rdquo;</li>
+      <li>You cannot repair or bail outside a trip, and the trip's own area blocks some actions.</li>
+    </ul>
+    <p>Holes are the main danger. A single leak adds 1 water per tick, so one hole left open long enough fills the boat by itself. See the <a href="#tips">tips</a> for keeping the water down.</p>
+  </section>
+
+  <section class="article-section" id="net" aria-labelledby="net-heading">
+    <h2 id="net-heading">The net and the catch</h2>
+    <ul>
+      <li>Every 15 ticks the game checks the net. There is a 10% chance the net tears; otherwise 3 fish are added to the catch.</li>
+      <li>When the net tears, Murphy calls &ldquo;Arrh! Check that net!&rdquo; and the net stops adding fish until it is repaired.</li>
+      <li>Inspect the net (scenery 2164 or 2165) to open the dialogue. If the net is torn it says &ldquo;The net is ripped and needs repair.&rdquo; and asks &ldquo;Repair the net?&rdquo;. If it is sound it says &ldquo;The net is in perfect condition&rdquo;.</li>
+      <li>Repairing the net uses one rope (item 954): &ldquo;You repair the net.&rdquo; Without rope: &ldquo;You need rope to repair this net.&rdquo;</li>
+    </ul>
+    <p>Each successful 15-tick check adds 3 to the shared catch. The catch is split between all players on the boat at the end of the trip.</p>
+  </section>
+
+  <section class="article-section" id="sinking" aria-labelledby="sinking-heading">
+    <h2 id="sinking-heading">Sinking</h2>
+    <p>When the water reaches 500 units, the boat sinks:</p>
+    <ul>
+      <li>Murphy calls out one of the sinking lines, such as &ldquo;Arrrgh! We sunk!&rdquo; or &ldquo;No fishes for you today!&rdquo;</li>
+      <li>The boat changes to its sinking version, the overlay closes and every player gets the &ldquo;ships sunk&rdquo; statistic +1.</li>
+      <li>Everybody loses the catch. There are no loot rolls for a sunk boat.</li>
+      <li>You cannot teleport off the sinking boat. Climb onto the floating barrel (objects 2159 or 2160) to kick to the shore at 2672, 3222. The message says: &ldquo;You climb onto the floating barrel and begin to kick your way to the shore.&rdquo; and &ldquo;You make it to the shore tired and weary.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Rewards and loot</h2>
+    <p>When the trip ends safely, every player is moved back to the docks at 2666, 3162, gets the &ldquo;games won&rdquo; statistic +1, and has their loot rolls saved on their account:</p>
+    <div class="formula-box" aria-label="Fishing Trawler reward rolls">
+rolls = ceil(total fish caught / number of players on the boat)
+
+Fishing XP at the net = floor(0.015 x Fishing level x Fishing level x rolls)</div>
+    <p>Inspect the net on the dock (object 2166) to claim the reward. If you have no rolls you say: &ldquo;I'd better not go stealing other people's fish.&rdquo; With rolls, the net asks &ldquo;Skip Junk Items?&rdquo; with Yes and No, then rolls your loot that many times.</p>
+    <p>Loot goes straight to your bank. Ultimate Ironman accounts get the items noted and dropped instead, because they cannot use a bank. The chat names the items by group: &ldquo;Fish: ...&rdquo;, &ldquo;Misc: ...&rdquo; and &ldquo;Junk: ...&rdquo;, followed by &ldquo;Your reward has been sent to your bank:&rdquo; for other accounts.</p>
+    <h3>Loot table</h3>
+    <p>The table below is the weighted table in <code>TrawlerLoot.kt</code>. The weights are relative: the higher the weight, the more often the item appears. The fish entry has weight 1430 and then rolls a fish from the fish list.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Reward</th><th scope="col" class="num">Weight</th><th scope="col">Group</th></tr></thead>
+        <tbody>
+          <tr><td>Random fish (see below)</td><td class="num">1430</td><td>Fish</td></tr>
+          <tr><td>Broken arrow</td><td class="num">70</td><td>Junk</td></tr>
+          <tr><td>Broken glass</td><td class="num">70</td><td>Junk</td></tr>
+          <tr><td>Broken staff</td><td class="num">70</td><td>Junk</td></tr>
+          <tr><td>Buttons</td><td class="num">80</td><td>Junk</td></tr>
+          <tr><td>Damaged armour</td><td class="num">70</td><td>Junk</td></tr>
+          <tr><td>Old boot</td><td class="num">60</td><td>Junk</td></tr>
+          <tr><td>Oyster</td><td class="num">50</td><td>Junk</td></tr>
+          <tr><td>Empty pot</td><td class="num">50</td><td>Junk</td></tr>
+          <tr><td>Rusty sword</td><td class="num">50</td><td>Junk</td></tr>
+          <tr><td>Loop half of a key</td><td class="num">7</td><td>Misc</td></tr>
+          <tr><td>Tooth half of a key</td><td class="num">7</td><td>Misc</td></tr>
+          <tr><td>Casket</td><td class="num">60</td><td>Misc</td></tr>
+          <tr><td>Pirate's hat</td><td class="num">2</td><td>Misc</td></tr>
+          <tr><td>Lucky cutlass</td><td class="num">2</td><td>Misc</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The source comments mark the key halves, casket, pirate's hat and lucky cutlass as &ldquo;Inauthentic rewards&rdquo;. They are in the table with the weights shown. The junk items are the ones skipped when you answer Yes to &ldquo;Skip Junk Items?&rdquo;.</p>
+    <h3>Fish from the fish entry</h3>
+    <p>The fish entry gives one raw fish from this list: manta ray, sea turtle, shark, swordfish, lobster, tuna, anchovies, sardine and shrimp. A fish can only be rolled if your Fishing level is high enough to catch it. For each fish your level allows, the chance is between 0.6133 at level 15 and 0.7852 at level 99, rising in a straight line with your level. The game checks the list from manta ray down to shrimp.</p>
+  </section>
+
+  <section class="article-section" id="tips" aria-labelledby="tips-heading">
+    <h2 id="tips-heading">Tips</h2>
+    <ul>
+      <li><strong>Bring swamp paste and rope.</strong> One swamp paste per hole and one rope per torn net. Both are used up each time.</li>
+      <li><strong>Bring a bailing bucket.</strong> A bail removes 20 water. Empty the full bucket so you can bail again.</li>
+      <li><strong>Fix holes early.</strong> Each open hole adds 1 water every tick. A hole left open fills the boat by itself in about 500 ticks, or 5 minutes.</li>
+      <li><strong>Fix the net before it is too late.</strong> A torn net stops all fish gain until someone repairs it with rope.</li>
+      <li><strong>Go with a large crew.</strong> A crew of 5 or more sets up more hole positions, but the fish are split by the number of players, so check the rolls formula: more players does not raise your share of fish, though every player gets their own Fishing XP roll; rolls round up.</li>
+      <li><strong>You can start with one player.</strong> There is no minimum crew. With one player, all rolls go to you, but the boat also sets the minimum 5 leaks, so bring paste, rope and a bucket.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> boarding and leaving, the waiting timer, private boat copies, the 10-minute trip, leaks, bailing, net tears and rope repair, sinking and the barrel escape, the overlay, the dock net reward dialogue, bank delivery, the loot table and Fishing XP.</li>
+      <li><strong>Unfinished:</strong> <code>FishingTrawlerRewardInterface.kt</code> (interface 367) is not used. Its comment says the cache interface cannot hold items properly and its handle method throws &ldquo;Not yet implemented&rdquo;. The real reward path is the dock net dialogue in this source.</li>
+      <li><strong>Config not used:</strong> <code>worldprops/default.conf</code> has <code>boosted_trawler_rewards = false</code> (line 139) and the parser stores it in <code>ServerConstants.BOOSTED_TRAWLER_REWARDS</code>, but no trawler file reads that value. The &ldquo;inauthentic&rdquo; misc rewards are in the loot table whatever the setting says.</li>
+      <li><strong>Statistics:</strong> the trip counts games won, ships sunk and leaks patched on your account save.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>FishingTrawlerActivity.kt</code>: waiting area borders (2668, 3165 to 2675, 3184), wait time 203 ticks (30 in dev mode), the departure pulse, the 100-tick time messages and the &ldquo;Trawler will leave in 2 minutes.&rdquo; dialogue.</li>
+      <li><code>FishingTrawlerSession.kt</code>: trip length (600 seconds), hole count and positions, 9% leak chance per tick, water rise per leaking hole, sinking at 500, the 15-tick net check (10% tear, else +3 fish), the 10-minute exit, rolls formula and the games won and ships sunk statistics.</li>
+      <li><code>FishingTrawlerInteractionHandler.kt</code>: entry plank (Fishing 15), exit plank, hole repair with swamp paste, net inspect and repair with rope, bailing bucket (20 water), barrel escape, the dock net dialogue and the Fishing XP formula.</li>
+      <li><code>TrawlerLoot.kt</code>: the weighted loot table, the fish list and level-based chance, bank delivery and the Ultimate Ironman noted-drop rule.</li>
+      <li><code>FishingTrawlerOverlay.kt</code>: overlay interface 366 and its four fields.</li>
+      <li><code>FishingTrawlerRewardInterface.kt</code>: the unused interface 367 and its TODO comment.</li>
+      <li><code>Server/worldprops/default.conf</code> line 139 and <code>core/game/system/config/ServerConfigParser.kt</code> line 171: the <code>boosted_trawler_rewards</code> setting.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

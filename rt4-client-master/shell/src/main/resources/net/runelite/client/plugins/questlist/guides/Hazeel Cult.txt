@@ -1,0 +1,29 @@
+# Hazeel Cult
+# Varp 223 is the quest's progress config: 0 not started, 1 in progress, 9 complete.
+start: 2565,3271,0
+requirements: none
+
+step: Talk to Sir Ceril Carnillean at his house west of Ardougne Zoo.
+at: 2565,3271,0
+npc: Ceril Carnillean
+line: I can start the quest by talking to Sir Ceril Carnillean
+stage: 0
+---
+step: Enter the cave south of Ardougne and talk to Clivet.
+at: 2567,9683,0
+npc: Clivet
+line: I found a member of the cult called Clivet
+stage: 1
+---
+step: Choose a side with Clivet: accept his poison to help Hazeel, or refuse him to help the Carnilleans.
+line: then asked me to join the cult
+---
+step: To help Hazeel, use the poison on the Carnillean cooking range and return to Clivet for his mark. To help the Carnilleans, follow Clivet into the sewer.
+---
+step: Turn the five sewer valves (1, 2, 4 and 5 right; 3 left), then take the raft from the cave to the cult hideout.
+---
+step: In the hideout, kill Alomone and take the Carnillean armour, or talk to Alomone and agree to find the Hazeel scroll.
+line: I managed to enter the hideout, kill the cult leader and
+---
+step: Carnillean path: return the armour to Ceril, then search the wardrobe in his house for the poison and amulet. Hazeel path: search the crate in the mansion basement, find the secret passage upstairs, take the Hazeel scroll from the chest and give it to Alomone.
+line: I returned the armour, but Ceril didn't believe Jones was involved

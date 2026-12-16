@@ -1,0 +1,562 @@
+<!--meta
+title: Crafting - 9Lite Wiki
+description: 9Lite Wiki guide to Crafting in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Crafting</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Crafting</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Crafting quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Production</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/crafting.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Main tools</dt><dd>Chisel, needle and thread, moulds, glassblowing pipe</dd></div>
+      <div><dt>Gathering partners</dt><dd>Mining, Fishing, Hunter and Farming</dd></div>
+      <div><dt>Guild</dt><dd>Crafting Guild: 40 Crafting plus wearing a brown apron or Crafting cape</dd></div>
+      <div><dt>Skillcape</dt><dd>99,000 gp from the Master Crafter; no perk is implemented</dd></div>
+      <div><dt>Quest rewards</dt><dd>13 quests give direct Crafting XP</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Crafting turns raw materials into pottery, leather and hide armour, jewellery, silver items, glass, battlestaves, clockwork toys and more. Most recipes need a tool and a furnace, wheel, loom or suitable workbench, and each recipe has its own Crafting level and experience reward.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Crafting is the production skill for made goods. It supplies food containers, ranged armour, jewellery, teleport and enchantment jewellery, glass items, battlestaves, lanterns, toys and decorative items. It is closely tied to <a href="mining.html">Mining</a> for clay, gems and ores, to <a href="smithing.html">Smithing</a> for bars and tools, to <a href="fletching.html">Fletching</a> for bolts and dart tips, and to <a href="farming.html">Farming</a>, <a href="hunter.html">Hunter</a>, <a href="thieving.html">Thieving</a> and <a href="agility.html">Agility</a> for materials and access.</p>
+  <p>Several tools are needed across the skill. A chisel cuts gems and limestone and shapes snail shells. A needle and thread join leather and hide armour; one thread lasts five leather or hide crafts before a new thread is used. Jewellery uses ring, necklace, amulet or bracelet moulds. Glassblowing uses a glassblowing pipe after making molten glass.</p>
+  <p>Raw materials come from several places. Soft clay is made by using clay with a bucket, bowl or jug of water. Molten glass is made by using soda ash and a bucket of sand on a furnace, which gives 20 Crafting XP. Cowhide, dragonhide, snakeskin and yak-hide must be tanned or cured before they can be made into armour; tanners charge a small coin fee per hide and do not require a Crafting level.</p>
+  <p>The Crafting Guild is south-west of Falador. Its door needs Crafting 40 and a brown apron or Crafting cape worn in the equipment slot. Inside are the Master Crafter, who sells the Crafting cape, and a tanner. At Crafting 99 the Master Crafter sells the Crafting cape and hood for 99,000 gp; the cape is the trimmed version if you have more than one level 99 skill. In this source, the Crafting cape maps to <code>NONE // TODO</code> in <code>SkillcapePerks.kt</code>, so it has no skillcape perk.</p>
+  <p>Crafting XP is multiplied by the XP rate selected for your character, like every other skill. See the <a href="skills.html">Skills overview</a> for the rates and the experience table.</p>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>The tables below list the Crafting recipes in the server data, grouped by material. Levels are the minimum Crafting level needed unless noted. Item wear requirements come from <code>item_configs.json</code>.</p>
+
+  <h3>Pottery</h3>
+  <p>Use soft clay on a pottery wheel to shape an unfired item, then fire it in a pottery oven. The wheel and the oven each give experience, so the total XP is the sum of both columns. The potter's house in Barbarian Village at 3085,3408 is checked by the Lumbridge and Varrock achievement diaries.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Level</th><th scope="col">Wheel XP</th><th scope="col">Oven XP</th><th scope="col">Materials</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pot</td><td class="num">1</td><td class="num">6.3</td><td class="num">6.3</td><td>Soft clay</td></tr>
+        <tr><td>Pie dish</td><td class="num">7</td><td class="num">15</td><td class="num">10</td><td>Soft clay</td></tr>
+        <tr><td>Bowl</td><td class="num">8</td><td class="num">18</td><td class="num">15</td><td>Soft clay</td></tr>
+        <tr><td>Plant pot</td><td class="num">19</td><td class="num">20</td><td class="num">17.5</td><td>Soft clay</td></tr>
+        <tr><td>Pot lid</td><td class="num">25</td><td class="num">20</td><td class="num">20</td><td>Soft clay</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Spinning and weaving</h3>
+  <p>Spinning is done at a spinning wheel. Weaving is done with the <strong>weave</strong> option on a loom.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Spinning product</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Input</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ball of wool</td><td class="num">1</td><td class="num">2.5</td><td>Wool</td><td></td></tr>
+        <tr><td>Bow string</td><td class="num">10</td><td class="num">15</td><td>Flax</td><td></td></tr>
+        <tr><td>Crossbow string</td><td class="num">10</td><td class="num">15</td><td>Sinew or oak roots</td><td></td></tr>
+        <tr><td>Magic string</td><td class="num">19</td><td class="num">30</td><td>Magic roots</td><td>No current recipe consumes magic string; amulets are strung with balls of wool.</td></tr>
+        <tr><td>Rope</td><td class="num">30</td><td class="num">25</td><td>Hair</td><td>Item name is <em>Hair</em> in the item data.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Woven item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Materials</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Strip of cloth</td><td class="num">10</td><td class="num">12</td><td>4 balls of wool</td></tr>
+        <tr><td>Empty sack</td><td class="num">21</td><td class="num">38</td><td>4 jute fibres</td></tr>
+        <tr><td>Basket</td><td class="num">36</td><td class="num">56</td><td>6 willow branches</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gem cutting</h3>
+  <p>Use a chisel on an uncut gem. Gem cutting can be done anywhere.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Cut gem</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Input</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Opal</td><td class="num">1</td><td class="num">10</td><td>Uncut opal</td></tr>
+        <tr><td>Jade</td><td class="num">13</td><td class="num">20</td><td>Uncut jade</td></tr>
+        <tr><td>Red topaz</td><td class="num">16</td><td class="num">25</td><td>Uncut red topaz</td></tr>
+        <tr><td>Sapphire</td><td class="num">20</td><td class="num">50</td><td>Uncut sapphire</td></tr>
+        <tr><td>Emerald</td><td class="num">27</td><td class="num">67</td><td>Uncut emerald</td></tr>
+        <tr><td>Ruby</td><td class="num">34</td><td class="num">85</td><td>Uncut ruby</td></tr>
+        <tr><td>Diamond</td><td class="num">43</td><td class="num">107.5</td><td>Uncut diamond</td></tr>
+        <tr><td>Dragonstone</td><td class="num">55</td><td class="num">137.5</td><td>Uncut dragonstone</td></tr>
+        <tr><td>Onyx</td><td class="num">67</td><td class="num">168</td><td>Uncut onyx</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Silver casting</h3>
+  <p>Use a silver bar on a furnace while carrying the correct mould to open the silver casting interface.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Mould</th><th scope="col">Output per bar</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Unstrung symbol</td><td class="num">16</td><td class="num">50</td><td>Holy mould</td><td class="num">1</td><td>Use a ball of wool to make an unblessed symbol.</td></tr>
+        <tr><td>Unstrung emblem</td><td class="num">17</td><td class="num">50</td><td>Unholy mould</td><td class="num">1</td><td>Use a ball of wool to make an unpowered symbol.</td></tr>
+        <tr><td>Silver sickle</td><td class="num">18</td><td class="num">50</td><td>Sickle mould</td><td class="num">1</td><td></td></tr>
+        <tr><td>Conductor</td><td class="num">20</td><td class="num">50</td><td>Conductor mould</td><td class="num">1</td><td>The interface labels this slot as a lightning rod conductor.</td></tr>
+        <tr><td>Silver bolts (unf)</td><td class="num">21</td><td class="num">50</td><td>Bolt mould</td><td class="num">10</td><td>Used for making silver bolts.</td></tr>
+        <tr><td>Tiara</td><td class="num">23</td><td class="num">52.5</td><td>Tiara mould</td><td class="num">1</td><td>Used for runecraft tiaras when combined with a talisman.</td></tr>
+        <tr><td>Silvthrill rod</td><td class="num">25</td><td class="num">55</td><td>Rod clay mould</td><td class="num">1</td><td><strong>Blocked:</strong> the listener replies &ldquo;You can't do that yet.&rdquo;</td></tr>
+        <tr><td>Silvthril chain</td><td class="num">47</td><td class="num">100</td><td>Chain link mould</td><td class="num">1</td><td><strong>Blocked:</strong> the listener replies &ldquo;You can't do that yet.&rdquo;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> The silver casting interface also shows a demonic sigil slot, but no <code>SilverProduct</code> entry exists for it. Stringing silver symbols and emblems with balls of wool gives no Crafting XP and has no level check.</div>
+
+  <h3>Leather, studded and yak-hide armour</h3>
+  <p>Leather and hide armour needs a needle and thread. Each thread lasts five crafts. Soft and hard leather are made by tanners from cowhide; cured yak-hide is made by Thakkrad Sigmundson in Neitiznot from yak-hide.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Materials</th><th scope="col">Wear requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Leather gloves</td><td class="num">1</td><td class="num">13.8</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Leather boots</td><td class="num">7</td><td class="num">16.3</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Leather cowl</td><td class="num">9</td><td class="num">18.5</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Leather vambraces</td><td class="num">11</td><td class="num">22</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Leather body</td><td class="num">14</td><td class="num">25</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Leather chaps</td><td class="num">18</td><td class="num">27</td><td>1 leather</td><td>None</td></tr>
+        <tr><td>Coif</td><td class="num">38</td><td class="num">37</td><td>1 leather</td><td>Ranged 20</td></tr>
+        <tr><td>Hardleather body</td><td class="num">28</td><td class="num">35</td><td>1 hard leather</td><td>Defence 10</td></tr>
+        <tr><td>Studded body</td><td class="num">41</td><td class="num">40</td><td>1 leather body + steel studs</td><td>Defence 20, Ranged 20</td></tr>
+        <tr><td>Studded chaps</td><td class="num">44</td><td class="num">42</td><td>1 leather chaps + steel studs</td><td>Ranged 20</td></tr>
+        <tr><td>Yak-hide armour (legs)</td><td class="num">43</td><td class="num">32</td><td>1 cured yak-hide</td><td>Defence 20</td></tr>
+        <tr><td>Yak-hide armour (body)</td><td class="num">46</td><td class="num">32</td><td>2 cured yak-hide</td><td>Defence 20</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Snakeskin armour</h3>
+  <p>Tan snake hides into snakeskin first, then use a needle and thread. All snakeskin armour needs Defence 30 and Ranged 30 to wear.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Snakeskins</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Snakeskin boots</td><td class="num">45</td><td class="num">30</td><td class="num">6</td></tr>
+        <tr><td>Snakeskin vambraces</td><td class="num">47</td><td class="num">35</td><td class="num">8</td></tr>
+        <tr><td>Snakeskin bandana</td><td class="num">48</td><td class="num">45</td><td class="num">5</td></tr>
+        <tr><td>Snakeskin chaps</td><td class="num">51</td><td class="num">50</td><td class="num">12</td></tr>
+        <tr><td>Snakeskin body</td><td class="num">53</td><td class="num">55</td><td class="num">15</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Dragonhide armour</h3>
+  <p>Tan dragonhides into d-leather first, then use a needle and thread. Dragonhide bodies need Defence 40 plus the Ranged level for that colour; vambraces and chaps need only the Ranged level (40 green, 50 blue, 60 red, 70 black).</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Colour</th><th scope="col">Item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">D-leather</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Green</td><td>Green d'hide vambraces</td><td class="num">57</td><td class="num">62</td><td class="num">1</td></tr>
+        <tr><td>Green</td><td>Green d'hide chaps</td><td class="num">60</td><td class="num">124</td><td class="num">2</td></tr>
+        <tr><td>Green</td><td>Green d'hide body</td><td class="num">63</td><td class="num">186</td><td class="num">3</td></tr>
+        <tr><td>Blue</td><td>Blue d'hide vambraces</td><td class="num">66</td><td class="num">70</td><td class="num">1</td></tr>
+        <tr><td>Blue</td><td>Blue d'hide chaps</td><td class="num">68</td><td class="num">140</td><td class="num">2</td></tr>
+        <tr><td>Blue</td><td>Blue d'hide body</td><td class="num">71</td><td class="num">210</td><td class="num">3</td></tr>
+        <tr><td>Red</td><td>Red d'hide vambraces</td><td class="num">73</td><td class="num">78</td><td class="num">1</td></tr>
+        <tr><td>Red</td><td>Red d'hide chaps</td><td class="num">75</td><td class="num">156</td><td class="num">2</td></tr>
+        <tr><td>Red</td><td>Red d'hide body</td><td class="num">77</td><td class="num">234</td><td class="num">3</td></tr>
+        <tr><td>Black</td><td>Black d'hide vambraces</td><td class="num">79</td><td class="num">86</td><td class="num">1</td></tr>
+        <tr><td>Black</td><td>Black d'hide chaps</td><td class="num">82</td><td class="num">172</td><td class="num">2</td></tr>
+        <tr><td>Black</td><td>Black d'hide body</td><td class="num">84</td><td class="num">258</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Spiky vambraces</h3>
+  <p>Use kebbit claws on the matching vambraces at Crafting 32. Each craft gives 6 XP.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Base vambraces</th><th scope="col">Wear requirement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spiky vambraces</td><td class="num">32</td><td class="num">6</td><td>Leather vambraces</td><td>None</td></tr>
+        <tr><td>Green spiky vambraces</td><td class="num">32</td><td class="num">6</td><td>Green d'hide vambraces</td><td>Ranged 40</td></tr>
+        <tr><td>Blue spiky vambraces</td><td class="num">32</td><td class="num">6</td><td>Blue d'hide vambraces</td><td>Ranged 50</td></tr>
+        <tr><td>Red spiky vambraces</td><td class="num">32</td><td class="num">6</td><td>Red d'hide vambraces</td><td>Ranged 60</td></tr>
+        <tr><td>Black spiky vambraces</td><td class="num">32</td><td class="num">6</td><td>Black d'hide vambraces</td><td>Ranged 70</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Jewellery</h3>
+  <p>Make jewellery at a furnace with a gold bar, the matching cut gem and the correct mould: ring mould for rings and the slayer ring, necklace mould for necklaces, amulet mould for amulets, and bracelet mould for bracelets. Gem jewellery uses one cut gem and one gold bar.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Materials</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Gold ring</td><td class="num">5</td><td class="num">15</td><td>Gold bar</td></tr>
+        <tr><td>Sapphire ring</td><td class="num">20</td><td class="num">40</td><td>Sapphire + gold bar</td></tr>
+        <tr><td>Emerald ring</td><td class="num">27</td><td class="num">55</td><td>Emerald + gold bar</td></tr>
+        <tr><td>Ruby ring</td><td class="num">34</td><td class="num">70</td><td>Ruby + gold bar</td></tr>
+        <tr><td>Diamond ring</td><td class="num">43</td><td class="num">85</td><td>Diamond + gold bar</td></tr>
+        <tr><td>Dragonstone ring</td><td class="num">55</td><td class="num">100</td><td>Dragonstone + gold bar</td></tr>
+        <tr><td>Onyx ring</td><td class="num">67</td><td class="num">115</td><td>Onyx + gold bar</td></tr>
+        <tr><td>Gold necklace</td><td class="num">6</td><td class="num">20</td><td>Gold bar</td></tr>
+        <tr><td>Sapphire necklace</td><td class="num">22</td><td class="num">55</td><td>Sapphire + gold bar</td></tr>
+        <tr><td>Emerald necklace</td><td class="num">29</td><td class="num">60</td><td>Emerald + gold bar</td></tr>
+        <tr><td>Ruby necklace</td><td class="num">40</td><td class="num">75</td><td>Ruby + gold bar</td></tr>
+        <tr><td>Diamond necklace</td><td class="num">56</td><td class="num">90</td><td>Diamond + gold bar</td></tr>
+        <tr><td>Dragon necklace</td><td class="num">72</td><td class="num">105</td><td>Dragonstone + gold bar</td></tr>
+        <tr><td>Onyx necklace</td><td class="num">82</td><td class="num">120</td><td>Onyx + gold bar</td></tr>
+        <tr><td>Ring of slaying(8)</td><td class="num">75</td><td class="num">15</td><td>Enchanted gem + gold bar</td></tr>
+        <tr><td>Gold amulet</td><td class="num">8</td><td class="num">30</td><td>Gold bar</td></tr>
+        <tr><td>Sapphire amulet</td><td class="num">24</td><td class="num">63</td><td>Sapphire + gold bar</td></tr>
+        <tr><td>Emerald amulet</td><td class="num">31</td><td class="num">70</td><td>Emerald + gold bar</td></tr>
+        <tr><td>Ruby amulet</td><td class="num">50</td><td class="num">85</td><td>Ruby + gold bar</td></tr>
+        <tr><td>Diamond amulet</td><td class="num">70</td><td class="num">100</td><td>Diamond + gold bar</td></tr>
+        <tr><td>Dragonstone amulet</td><td class="num">80</td><td class="num">150</td><td>Dragonstone + gold bar</td></tr>
+        <tr><td>Onyx amulet</td><td class="num">90</td><td class="num">165</td><td>Onyx + gold bar</td></tr>
+        <tr><td>Gold bracelet</td><td class="num">7</td><td class="num">25</td><td>Gold bar</td></tr>
+        <tr><td>Sapphire bracelet</td><td class="num">23</td><td class="num">60</td><td>Sapphire + gold bar</td></tr>
+        <tr><td>Emerald bracelet</td><td class="num">30</td><td class="num">65</td><td>Emerald + gold bar</td></tr>
+        <tr><td>Ruby bracelet</td><td class="num">42</td><td class="num">80</td><td>Ruby + gold bar</td></tr>
+        <tr><td>Diamond bracelet</td><td class="num">58</td><td class="num">95</td><td>Diamond + gold bar</td></tr>
+        <tr><td>Dragonstone bracelet</td><td class="num">74</td><td class="num">110</td><td>Dragonstone + gold bar</td></tr>
+        <tr><td>Onyx bracelet</td><td class="num">84</td><td class="num">125</td><td>Onyx + gold bar</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Stringing amulets:</strong> Use a ball of wool on an unstrung amulet to string it. The server checks the same Crafting level as the amulet itself (8 for gold through 90 for onyx) and gives no Crafting XP. The Lunar spell <em>String Jewellery</em> can string all seven amulets, silver symbols and emblems, and a salve shard at Magic 80 for 4 Crafting XP each.</div>
+
+  <h3>Glassblowing</h3>
+  <p>First make molten glass by using soda ash and a bucket of sand on a furnace. This gives 20 Crafting XP and returns the empty bucket. Then use a glassblowing pipe on the molten glass to open the glassblowing interface.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Input</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Beer glass</td><td class="num">1</td><td class="num">17.5</td><td>Molten glass</td></tr>
+        <tr><td>Candle lantern</td><td class="num">4</td><td class="num">19</td><td>Molten glass</td></tr>
+        <tr><td>Oil lamp</td><td class="num">12</td><td class="num">25</td><td>Molten glass</td></tr>
+        <tr><td>Vial</td><td class="num">33</td><td class="num">35</td><td>Molten glass</td></tr>
+        <tr><td>Fishbowl</td><td class="num">42</td><td class="num">42.5</td><td>Molten glass</td></tr>
+        <tr><td>Unpowered orb</td><td class="num">46</td><td class="num">52.5</td><td>Molten glass</td></tr>
+        <tr><td>Lantern lens</td><td class="num">49</td><td class="num">55</td><td>Molten glass</td></tr>
+        <tr><td>Light orb</td><td class="num">87</td><td class="num">70</td><td>Molten glass</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Lantern parts are assembled separately without Crafting XP. Use a candle or black candle on a candle lantern to make a lit candle lantern. Use an oil lamp on an oil lantern frame to make an oil lantern. Use a lantern lens on a bullseye lantern (unf) to make a bullseye lantern, or use a sapphire on a bullseye lantern (unf) to make a sapphire lantern at Crafting 20.</p>
+
+  <h3>Battlestaves</h3>
+  <p>Use a charged elemental orb on a battlestaff. Charging the orbs is a Magic task: use the matching Charge Orb spell at the water, earth, fire or air obelisk with 3 cosmic runes, 30 matching elemental runes and an unpowered orb. The item data lists Attack 30 and Magic 30 as the wield requirements for battlestaves and elemental battlestaves.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Crafting level</th><th scope="col">Crafting XP</th><th scope="col">Orb</th><th scope="col">Magic level to charge orb</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Water battlestaff</td><td class="num">54</td><td class="num">100</td><td>Water orb</td><td class="num">56</td></tr>
+        <tr><td>Earth battlestaff</td><td class="num">58</td><td class="num">112.5</td><td>Earth orb</td><td class="num">60</td></tr>
+        <tr><td>Fire battlestaff</td><td class="num">62</td><td class="num">125</td><td>Fire orb</td><td class="num">63</td></tr>
+        <tr><td>Air battlestaff</td><td class="num">66</td><td class="num">137.5</td><td>Air orb</td><td class="num">66</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Other recipes, tools and level gates</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Action or item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Limestone brick</td><td class="num">12</td><td class="num">6</td><td>Use a chisel on limestone. Used in Construction and other recipes.</td></tr>
+        <tr><td>Snelm helmet</td><td class="num">15</td><td class="num">32.5</td><td>Use a chisel on a blamish shell. Colours are myre, ochre, blood'n'tar, bruise blue and broken bark.</td></tr>
+        <tr><td>Blast Furnace repairs</td><td class="num">30</td><td class="num">50</td><td>Repair a broken pot pipe, pump pipe, belt or cog at the Blast Furnace with a hammer.</td></tr>
+        <tr><td>Sapphire lantern lens</td><td class="num">20</td><td class="num">0</td><td>Use a sapphire on a bullseye lantern (unf); no Crafting XP is awarded.</td></tr>
+        <tr><td>Crafting Guild entry</td><td class="num">40</td><td class="num">-</td><td>Requires 40 Crafting and a brown apron or Crafting cape worn in the equipment slot. The Crafting Guild mine is also a shooting star site that needs 40 Crafting.</td></tr>
+        <tr><td>Slayer helm assembly</td><td class="num">55</td><td class="num">0</td><td>Combine a spiny helmet, nose peg, face mask, earmuffs and black mask after unlocking the Slayer helm ability. No Crafting XP is awarded.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Player-owned house workshop recipes</h3>
+  <p>The clockmaker's bench and heraldic easels are built in the workshop of a player-owned house using Construction. A crafting table 1 needs Construction 16 to build, table 2 needs 25, table 3 needs 34 and table 4 needs 42.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Clockmaker's bench item</th><th scope="col">Crafting level</th><th scope="col">XP</th><th scope="col">Materials</th><th scope="col">Table needed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Toy horsey</td><td class="num">10</td><td class="num">15</td><td>Plank</td><td>1 (Construction 16)</td></tr>
+        <tr><td>Clockwork mechanism</td><td class="num">8</td><td class="num">15</td><td>Steel bar</td><td>2 (Construction 25)</td></tr>
+        <tr><td>Toy soldier</td><td class="num">13</td><td class="num">15</td><td>Plank + clockwork mechanism</td><td>3 (Construction 34)</td></tr>
+        <tr><td>Toy doll</td><td class="num">18</td><td class="num">15</td><td>Plank + clockwork mechanism</td><td>3 (Construction 34)</td></tr>
+        <tr><td>Sextant</td><td class="num">23</td><td class="num">15</td><td>Steel bar</td><td>4 (Construction 42)</td></tr>
+        <tr><td>Watch</td><td class="num">28</td><td class="num">15</td><td>Clockwork mechanism + steel bar</td><td>4 (Construction 42)</td></tr>
+        <tr><td>Toy mouse</td><td class="num">33</td><td class="num">15</td><td>Plank + clockwork mechanism</td><td>4 (Construction 42)</td></tr>
+        <tr><td>Toy cat</td><td class="num">85</td><td class="num">15</td><td>Plank + clockwork mechanism</td><td>4 (Construction 42)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Heraldic item</th><th scope="col">Crafting level</th><th scope="col">XP</th><th scope="col">Materials</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Plumed steel helmet</td><td class="num">38</td><td class="num">37</td><td>Steel full helm</td><td>Heraldic helm in your crest colours</td></tr>
+        <tr><td>Plumed rune helmet</td><td class="num">38</td><td class="num">37</td><td>Rune full helm</td><td>Heraldic helm in your crest colours</td></tr>
+        <tr><td>Steel heraldic shield</td><td class="num">43</td><td class="num">40</td><td>Steel kiteshield</td><td>Requires a painting stand easel</td></tr>
+        <tr><td>Runite heraldic shield</td><td class="num">43</td><td class="num">40</td><td>Rune kiteshield</td><td>Requires a painting stand easel</td></tr>
+        <tr><td>Heraldic banner</td><td class="num">48</td><td class="num">42.5</td><td>Bolt of cloth + plank</td><td>Requires a banner-making stand</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All heraldic recipes also need Construction 16, an easel in your house workshop, and a family crest from Sir Renitee in Falador.</p>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Crafting has several independent training routes rather than one linear course. The table below lists the main repeatable methods and places where they are done.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Level range</th><th scope="col">XP per action</th><th scope="col">Where</th><th scope="col">Requirements and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pottery</td><td class="num">1-25</td><td>6.3-20 at the wheel, then 6.3-20 at the oven</td><td>Any pottery wheel and pottery oven; the Barbarian Village potter's house at 3085,3408 is checked by the Lumbridge and Varrock diaries</td><td>Soft clay. Making pots gives 12.6 total XP each; plant pots and pot lids are better later.</td></tr>
+        <tr><td>Spinning</td><td class="num">1-30</td><td>2.5-30</td><td>Spinning wheels, including Lumbridge Castle first floor and Seers' Village</td><td>Wool at 1, flax at 10, sinew or oak roots at 10, magic roots at 19, hair at 30. After completing the Seers' Village diary, wearing Seer's headband (item 14631) at the Seers' Village wheel doubles the spin speed.</td></tr>
+        <tr><td>Gem cutting</td><td class="num">1-67</td><td>10-168</td><td>Anywhere</td><td>Chisel and uncut gems. Onyx is the highest tier at level 67.</td></tr>
+        <tr><td>Silver casting</td><td class="num">16-23</td><td>50-52.5</td><td>Any furnace</td><td>Silver bar and the correct mould. Silvthrill rod and silvthril chain are blocked in this build.</td></tr>
+        <tr><td>Jewellery</td><td class="num">5-90</td><td>15-165</td><td>Any furnace</td><td>Gold bar, cut gem and mould. Onyx amulet at 90 is the highest jewellery recipe.</td></tr>
+        <tr><td>Glassblowing</td><td class="num">1-87</td><td>17.5-70, plus 20 for molten glass</td><td>Any furnace, then anywhere with a glassblowing pipe</td><td>Soda ash and a bucket of sand make molten glass at a furnace. Use a glassblowing pipe on the molten glass.</td></tr>
+        <tr><td>Leather and hide armour</td><td class="num">1-84</td><td>13.8-258</td><td>Anywhere</td><td>Needle and thread (one thread lasts five crafts) plus tanned leather or dragonhide. Black d'hide bodies give the highest XP at 258.</td></tr>
+        <tr><td>Battlestaves</td><td class="num">54-66</td><td>100-137.5</td><td>Anywhere</td><td>Battlestaff plus a charged elemental orb. Charge orbs with the matching Magic spell first.</td></tr>
+        <tr><td>Clockmaker's bench</td><td class="num">8-85</td><td>15</td><td>Player-owned house workshop</td><td>Saw and hammer for Construction; planks, steel bars and clockwork mechanisms. Table tier limits which items you can make.</td></tr>
+        <tr><td>Heraldic easel</td><td class="num">38-48</td><td>37-42.5</td><td>Player-owned house workshop</td><td>Family crest from Sir Renitee, Construction 16, and the matching easel.</td></tr>
+        <tr><td>Blast Furnace repairs</td><td class="num">30</td><td>50 per repair</td><td>Blast Furnace in Keldagrim</td><td>Hammer. Repair broken pot pipes, pump pipes, belts or cogs.</td></tr>
+        <tr><td>Barbarian pyre ships</td><td>LogType data lists 11-85</td><td>10-75.9, plus Firemaking XP</td><td>Barbarian pyre sites</td><td>After learning pyre ships through Barbarian Training, add logs and bones to a pyre ship. Normal logs give 10 Crafting XP and magic logs give 75.9; the handler checks the pyre-ship unlock rather than the listed Crafting level.</td></tr>
+        <tr><td>Barlak's shell trade</td><td>None</td><td>500 per perfect shell</td><td>Dorgesh-Kaan</td><td>Barlak pays 600 gp and 500 Crafting XP for each perfect snail shell or perfect shell, taking them from your inventory and bank. Tortoise shells give 600 gp and no Crafting XP.</td></tr>
+        <tr><td>Lunar spells</td><td>Magic 77 or 80</td><td>10 per glass pair or 4 per unstrung item</td><td>Lunar spellbook</td><td>Superglass Make (Magic 77) turns sand plus soda ash, seaweed or swamp weed into molten glass and gives 10 Crafting XP per pair, with a 30% chance of an extra glass. String Jewellery (Magic 80) gives 4 Crafting XP per unstrung amulet, symbol, emblem or salve shard.</td></tr>
+        <tr><td>Tears of Guthix</td><td>After the quest</td><td>Variable</td><td>Lumbridge Swamp Caves</td><td>After Tears of Guthix, you can direct the weekly Tears experience into Crafting.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Getting materials</h3>
+  <ul>
+    <li><strong>Soft clay:</strong> Use clay with a bucket of water, bowl of water or jug of water. Each clay becomes soft clay and the container is returned empty.</li>
+    <li><strong>Soda ash:</strong> Cook seaweed on a range or fire. Seaweed can be bought from Arhein in Catherby or caught with a big net at Piscatoris.</li>
+    <li><strong>Buckets of sand:</strong> Use an empty bucket on a sandpit, such as the Yanille or Entrana sandpit, or ask Bert in Yanille for 84 buckets a day after The Hand in the Sand.</li>
+    <li><strong>Hides and leather:</strong> Cowhide comes from cows; snake hides from snakes; dragonhides from dragons; yak-hide from yaks in the Fremennik Isles. Tanners turn cowhide into soft leather for 1 gp, hard leather for 3 gp, snake hides into snakeskin for 15 or 20 gp, and each dragonhide into d-leather for 20 gp.</li>
+    <li><strong>Yak-hide:</strong> Thakkrad Sigmundson in Neitiznot cures yak-hide for 5 gp per hide.</li>
+    <li><strong>Runes and orbs:</strong> Charge unpowered orbs at the four elemental obelisks with the Charge Orb spells, or buy battlestaves from the Magic Guild Store in Yanille or Baba Yaga on Lunar Isle.</li>
+  </ul>
+
+  <h3>Early quest XP</h3>
+  <p>Several low-level quests give quick Crafting experience. Sheep Shearer gives 150 XP with no skill requirement, Goblin Diplomacy gives 200 Crafting XP, Dwarf Cannon gives 750 XP, Animal Magnetism gives 1,000 XP, and Observatory Quest gives 2,250 XP. See the <a href="#quest-xp">quest XP table</a> below for all 13 quests and their requirements.</p>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>These NPCs give Crafting advice, sell tools and moulds, tan hides or buy Crafting materials. Locations come from the NPC spawn data and the region content files.</p>
+
+  <h3>Trainers, tanners and other key NPCs</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Crafting Tutor</td><td>Lumbridge Castle, first floor</td><td>Basic advice</td><td>Explains that some Crafting sites are not marked on the map and tells new players to bank a full inventory on the castle roof. Also lists leather-item production jobs.</td></tr>
+        <tr><td>Master Crafter (805)</td><td>Crafting Guild, south-west of Falador</td><td>Skillcape seller</td><td>Sells the Crafting cape and hood for 99,000 gp to players with level 99 Crafting. The cape is trimmed if you have more than one 99. Two other Crafting Guild NPCs (2732 and 2733) use simple greeting or Young Master Crafter dialogue.</td></tr>
+        <tr><td>Tanner (804)</td><td>Crafting Guild, first floor</td><td>Tans hides</td><td>Tans cowhide, snake hides and dragonhides into leather, snakeskin and d-leather for coins.</td></tr>
+        <tr><td>Ellis</td><td>Al Kharid</td><td>Tans hides</td><td>Uses the same tanning interface as the Crafting Guild tanner.</td></tr>
+        <tr><td>Sbott</td><td>Canifis</td><td>Tans hides</td><td>Uses the same tanning interface.</td></tr>
+        <tr><td>Leatherworker</td><td>Ranging Guild</td><td>Tans hides</td><td>Uses the same tanning interface; the Ranging Guild is in the Kandarin region near Seers' Village.</td></tr>
+        <tr><td>Thakkrad Sigmundson</td><td>Neitiznot</td><td>Cures yak-hide</td><td>Cures yak-hide into cured yak-hide for 5 gp per hide; his dialogue says no one else can cure yak-hide.</td></tr>
+        <tr><td>Barlak</td><td>Dorgesh-Kaan</td><td>Shell buyer</td><td>Pays 600 gp and 500 Crafting XP for each perfect snail shell or perfect shell. Tortoise shells give 600 gp and no Crafting XP. Takes shells from your inventory and bank.</td></tr>
+        <tr><td>Sir Renitee</td><td>Falador</td><td>Heraldry</td><td>Gives you a family crest so you can make heraldic helms, shields and banners on a player-owned house easel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Crafting shops and stock</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Shop and NPC</th><th scope="col">Location</th><th scope="col">Useful stock</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dommik's Crafting Store (Dommik)</td><td>Al Kharid</td><td>Chisel, ring, necklace, amulet, holy, sickle, tiara, bolt and bracelet moulds; needle; thread</td><td>Chisel costs 14 gp, needle 1 gp, thread 4 gp and most moulds 5-100 gp at base shop price.</td></tr>
+        <tr><td>Rommik's Crafty Supplies (Rommik)</td><td>Rimmington</td><td>Chisel, ring, necklace, amulet, holy, sickle, tiara, bolt and bracelet moulds; needle; thread</td><td>Same stock profile as Dommik's shop.</td></tr>
+        <tr><td>Jamila's Craft Stall (Jamila)</td><td>Pollnivneach</td><td>Chisel, ring, necklace, amulet, holy, sickle, tiara and bracelet moulds; needle; thread</td><td>No bolt mould is listed in this stall's stock.</td></tr>
+        <tr><td>Carefree Crafting Stall (Nolar)</td><td>Keldagrim</td><td>Chisel, ring and necklace moulds, needle, thread and balls of wool</td><td>Small stock of 2-4 tools and 100 balls of wool.</td></tr>
+        <tr><td>Silver Cog Silver Stall (Gulldamar)</td><td>Keldagrim</td><td>Silver bar, silver ore and unstrung symbol</td><td>Initial stock includes one silver bar, one silver ore and two unstrung symbols.</td></tr>
+        <tr><td>Ardougne Silver Stall (Silver merchant)</td><td>East Ardougne market</td><td>Unstrung symbol, silver ore and silver bar</td><td>Ten unstrung symbols in stock; ore and bars start at 0.</td></tr>
+        <tr><td>Green Gemstone Gem and Gem Store (Hervi)</td><td>Keldagrim</td><td>Cut gems and uncut sapphires and emeralds</td><td>Hervi has two shops in Keldagrim.</td></tr>
+        <tr><td>Herquin's Gems (Herquin)</td><td>Falador</td><td>Cut and uncut sapphire, emerald, ruby and diamond</td><td>Initial stock in the shop config is 0.</td></tr>
+        <tr><td>Grum's Gold Exchange (Grum)</td><td>Port Sarim</td><td>Rings, necklaces, amulets and bracelets</td><td>Sells finished jewellery; stock starts at 0 in the shop config.</td></tr>
+        <tr><td>Diango's Toy Store (Diango)</td><td>Draynor Village</td><td>Toy horseys, spinning plate, toy kite</td><td>Useful for toys and gifts.</td></tr>
+        <tr><td>Magic Guild Store (Magic Store owner)</td><td>Magic Guild, Yanille</td><td>Battlestaff, runes, elemental staves</td><td>Five battlestaves in stock at 7,000 gp base price each.</td></tr>
+        <tr><td>Baba Yaga's Magic Shop (Baba Yaga)</td><td>Lunar Isle</td><td>Battlestaff, astral runes, elemental staves</td><td>Twenty battlestaves in stock at 7,000 gp base price each.</td></tr>
+        <tr><td>TzHaar-Hur-Lek's Ore and Gem Store (TzHaar-Hur-Lek)</td><td>TzHaar City</td><td>Uncut onyx, uncut sapphire, uncut emerald, ores and onyx bolt tips</td><td>Sells one uncut onyx for 2,700,000 gp base price and 50 onyx bolt tips. Uncut dragonstone is listed with 0 stock.</td></tr>
+        <tr><td>Trader Stan's Trading Post (Trader Stan and crew)</td><td>Port Sarim and charter ship docks</td><td>Glassblowing pipe, chisel, bucket of sand, soda ash and seaweed</td><td>Glassblowing pipes and chisels are in stock; sand, soda ash and seaweed start at 0 in the shop config.</td></tr>
+        <tr><td>Neitiznot Supplies (Jofridr Mordstatter)</td><td>Neitiznot</td><td>Needle, thread, balls of wool</td><td>Also sells knives, hammers, bronze axes and bronze nails.</td></tr>
+        <tr><td>Lletya Seamstress (Oronwen)</td><td>Lletya</td><td>Needle, thread, balls of wool and dyes</td><td>Useful for leather crafting in Tirannwn.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Thirteen quests give direct Crafting XP in this server. The table lists the reward given in the quest <code>finish</code> code. Direct rewards total 35,068.4 Crafting XP.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Crafting XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Animal Magnetism</td><td class="num">1,000</td><td>Also gives 1,000 Slayer, 1,000 Fletching and 2,500 Woodcutting XP. Polishing the buttons during the quest gives another 5 Crafting XP at Crafting 3. Requires 19 Crafting, 18 Slayer, 30 Ranged and 35 Woodcutting.</td></tr>
+        <tr><td>Dwarf Cannon</td><td class="num">750</td><td>No skill requirements.</td></tr>
+        <tr><td>Elemental Workshop I</td><td class="num">5,000</td><td>Also gives 5,000 Smithing XP and unlocks elemental shield smithing. Requires 20 Mining, 20 Smithing and 20 Crafting.</td></tr>
+        <tr><td>Elemental Workshop II</td><td class="num">7,500</td><td>Also gives 7,500 Smithing XP. Requires Elemental Workshop I, 20 Magic and 30 Smithing; no Crafting level is required.</td></tr>
+        <tr><td>Goblin Diplomacy</td><td class="num">200</td><td>Also gives a gold bar. No skill requirements.</td></tr>
+        <tr><td>Murder Mystery</td><td class="num">1,406</td><td>Also gives 2,000 coins. No skill requirements.</td></tr>
+        <tr><td>Nature Spirit</td><td class="num">3,000</td><td>Also gives 2,000 Hitpoints and 2,000 Defence XP. The journal calls 18 Crafting an advantage, not a hard requirement.</td></tr>
+        <tr><td>Observatory Quest</td><td class="num">2,250</td><td>Also gives 2 quest points and a payment based on the observed constellation. Making the replacement lens during the quest needs 10 Crafting.</td></tr>
+        <tr><td>Sheep Shearer</td><td class="num">150</td><td>Also gives 60 coins. No skill requirements.</td></tr>
+        <tr><td>Tears of Guthix</td><td class="num">1,000</td><td>Unlocks access to the Tears of Guthix minigame, which can give more Crafting XP each week. Requires 20 Crafting, 20 Mining, 49 Firemaking and 43 quest points.</td></tr>
+        <tr><td>The Fremennik Trials</td><td class="num">2,812.4</td><td>Also gives 2,812.4 XP in Attack, Strength, Defence, Hitpoints, Fishing, Thieving, Agility, Fletching and Woodcutting. Requires 40 Crafting, 40 Woodcutting and 25 Fletching.</td></tr>
+        <tr><td>The Golem</td><td class="num">1,000</td><td>Also gives 1,000 Thieving XP. Requires 20 Crafting and 25 Thieving.</td></tr>
+        <tr><td>The Hand in the Sand</td><td class="num">9,000</td><td>Also gives 1,000 Thieving XP and unlocks Bert's daily sand delivery in Yanille. Requires 49 Crafting and 17 Thieving.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>More Crafting XP:</strong> Troll Stronghold gives two mysterious lamps worth 10,000 XP each. A lamp can be spent on Crafting only if Crafting is level 30 or higher, because the lamp checks the chosen skill's base level against its level 30 requirement. Tears of Guthix also lets you send weekly Tears XP into Crafting after the quest.</div>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>The central quest requirement table and the individual quest files list these quests with a Crafting level requirement. The first table covers quests that have playable quest content in this server, including one in-quest Crafting check that is not listed in the central table.</p>
+
+  <h3>Playable quests with a Crafting requirement</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Crafting level</th><th scope="col">How it is checked</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Observatory Quest</td><td class="num">10</td><td>Use the lens mould on molten glass to make the observatory lens during the quest. Not listed in the central requirement table.</td></tr>
+        <tr><td>Animal Magnetism</td><td class="num">19</td><td>Start requirement. The quest also requires 18 Slayer, 30 Ranged, 35 Woodcutting, The Restless Ghost, Ernest the Chicken and Priest in Peril.</td></tr>
+        <tr><td>Elemental Workshop I</td><td class="num">20</td><td>Journal requirement and a check when fixing the bellows in the air room. Also requires 20 Mining and 20 Smithing.</td></tr>
+        <tr><td>Creature of Fenkenstrain</td><td class="num">20</td><td><code>hasRequirements</code> check. Also requires 25 Thieving, Priest in Peril and The Restless Ghost.</td></tr>
+        <tr><td>The Golem</td><td class="num">20</td><td><code>hasRequirements</code> check. Also requires 25 Thieving.</td></tr>
+        <tr><td>Tears of Guthix</td><td class="num">20</td><td><code>hasRequirements</code> check. Also requires 20 Mining, 49 Firemaking and 43 quest points.</td></tr>
+        <tr><td>Lost City</td><td class="num">31</td><td>Use a knife on the dramen branch to carve a dramen staff. Also requires 36 Woodcutting and the ability to defeat the level 101 Tree Spirit without weapons.</td></tr>
+        <tr><td>Haunted Mine</td><td class="num">35</td><td>Cut the salve shard from the crystal outcrop at the end of the quest. Also requires Priest in Peril and 15 Agility.</td></tr>
+        <tr><td>Family Crest</td><td class="num">40</td><td><code>hasRequirements</code> check. Also requires 40 Mining, 40 Smithing and 59 Magic.</td></tr>
+        <tr><td>The Fremennik Trials</td><td class="num">40</td><td>Use a knife on a tree branch to carve it during the quest. Also listed in the journal. Requires 40 Woodcutting and 25 Fletching.</td></tr>
+        <tr><td>The Hand in the Sand</td><td class="num">49</td><td><code>hasRequirements</code> check. Also requires 17 Thieving.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Listed in the central quest requirement table without playable quest content</h3>
+  <p>The server's <code>QuestRequirements</code> enum lists the quests below with a Crafting requirement, but no playable quest class was found for them in the content source. They appear as requirement entries but cannot be completed in this build.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Crafting level</th><th scope="col">Quest</th><th scope="col">Crafting level</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Regicide</td><td class="num">10</td><td>The Giant Dwarf</td><td class="num">12</td></tr>
+        <tr><td>The Great Brain Robbery</td><td class="num">16</td><td>Shades of Mort'ton</td><td class="num">20</td></tr>
+        <tr><td>Shilo Village</td><td class="num">20</td><td>One Small Favour</td><td class="num">25</td></tr>
+        <tr><td>In Aid of the Myreque</td><td class="num">25</td><td>Smoking Kills</td><td class="num">25</td></tr>
+        <tr><td>Shadow of the Storm</td><td class="num">30</td><td>The Slug Menace</td><td class="num">30</td></tr>
+        <tr><td>Cold War</td><td class="num">30</td><td>Darkness of Hallowvale</td><td class="num">32</td></tr>
+        <tr><td>Enlightened Journey</td><td class="num">36</td><td>Recipe for Disaster</td><td class="num">40</td></tr>
+        <tr><td>Swan Song</td><td class="num">40</td><td>Rum Deal</td><td class="num">42</td></tr>
+        <tr><td>Cabin Fever</td><td class="num">45</td><td>Legacy of Seergaze</td><td class="num">47</td></tr>
+        <tr><td>Legends' Quest</td><td class="num">50</td><td>Enakhra's Lament</td><td class="num">50</td></tr>
+        <tr><td>Lunar Diplomacy</td><td class="num">61</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> Lunar Diplomacy has no quest class in this source even though the Lunar spell handlers (Superglass Make, String Jewellery and other Lunar spells) exist.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config data. The main sources are:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/crafting/</code>: <code>PotteryPlugin.java</code>, <code>pottery/PotteryItem.java</code>, <code>pottery/PotteryPulse.java</code>, <code>pottery/FirePotteryPulse.java</code>, <code>spinning/SpinningItem.java</code>, <code>spinning/SpinningPulse.java</code>, <code>WeaveOptionPlugin.java</code>, <code>gem/Gems.java</code>, <code>gem/GemCutPulse.java</code>, <code>jewellery/JewelleryCrafting.java</code>, <code>jewellery/JewelleryPulse.java</code>, <code>AmuletStringingPlugin.java</code>, <code>silver/SilverProduct.kt</code>, <code>silver/SilverCraftingListener.kt</code>, <code>silver/SilverCraftingPulse.kt</code>, <code>silver/SilverStringingListener.kt</code>, <code>glass/GlassProduct.kt</code>, <code>glass/GlassCraftingListener.kt</code>, <code>glass/GlassCraftingPulse.kt</code>, <code>glass/GlassMakeListener.kt</code>, <code>glass/GlassMakePulse.kt</code>, <code>BattlestaffListener.kt</code>, <code>armour/LeatherCrafting.java</code>, <code>armour/SoftCraftPulse.java</code>, <code>armour/HardCraftPulse.java</code>, <code>armour/DragonCraftPulse.java</code>, <code>armour/SnakeSkin.java</code>, <code>armour/SnakeSkinPulse.java</code>, <code>StuddedArmourPlugin.java</code>, <code>LeatherCraftDialogue.java</code>, <code>TanningProduct.java</code>, <code>SnelmCraftPlugin.java</code>, <code>ChiselLimestonePlugin.java</code>, <code>limestone/ChiselLimestonePulse.java</code>, <code>lightsources/LanternCrafting.kt</code>, <code>leather/SpikyVambraces.kt</code>, <code>HeraldicProduct.kt</code></li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/construction/decoration/workshop/ClockmakersBenchPlugin.java</code>, <code>EaselListeners.kt</code>, <code>2009scape-master/Server/src/main/content/global/skill/construction/Decoration.java</code>, <code>BuildingUtils.java</code></li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/magic/lunar/LunarListeners.kt</code>, <code>LunarData.kt</code>, <code>2009scape-master/Server/src/main/content/global/skill/magic/modern/ModernData.kt</code></li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerRewardPlugin.java</code> for the Slayer helm Crafting check</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/dorgeshuun/dialogue/BarlakDialogue.kt</code>, <code>2009scape-master/Server/src/main/content/region/kandarin/handlers/PyreSiteListener.kt</code>, <code>2009scape-master/Server/src/main/content/minigame/blastfurnace/BlastFurnaceListeners.kt</code>, <code>2009scape-master/Server/src/main/content/region/fremennik/neitiznot/dialogue/ThakkradYakDialogue.java</code>, <code>2009scape-master/Server/src/main/content/region/fremennik/neitiznot/handlers/YakArmourPlugin.java</code>, <code>2009scape-master/Server/src/main/content/global/handlers/item/withitem/SoftclayPlugin.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/cooking/CookableItems.java</code></li>
+    <li>Shops and NPCs: <code>2009scape-master/Server/src/main/content/region/asgarnia/handlers/CraftingGuildListeners.kt</code>, <code>content/region/asgarnia/dialogue/MasterCrafterDialogue.kt</code>, <code>TannerDialogue.kt</code>, <code>content/region/desert/alkharid/dialogue/EllisDialogue.kt</code>, <code>content/region/morytania/canifis/dialogue/SbottDialogue.kt</code>, <code>content/region/kandarin/seers/handlers/RangingGuildPlugin.java</code>, <code>content/region/misthalin/lumbridge/dialogue/CraftingTutorDialogue.java</code></li>
+    <li>Quests: <code>content/region/asgarnia/goblinvillage/quest/goblindiplomacy/GoblinDiplomacy.java</code>, <code>content/region/desert/quest/thegolem/TheGolemQuest.kt</code>, <code>content/region/fremennik/rellekka/quest/thefremenniktrials/FremennikTrials.kt</code>, <code>TFTInteractionListeners.kt</code>, <code>content/region/kandarin/quest/dwarfcannon/DwarfCannon.java</code>, <code>content/region/kandarin/quest/murdermystery/MurderMystery.kt</code>, <code>content/region/kandarin/quest/observatoryquest/ObservatoryQuest.kt</code>, <code>ObservatoryQuestListeners.kt</code>, <code>content/region/kandarin/seers/quest/elementalworkshop/ElementalWorkshopQuest.kt</code>, <code>EWListeners.kt</code>, <code>content/region/kandarin/seers/quest/elementalworkshop2/ElementalWorkshop2.kt</code>, <code>content/region/kandarin/yanille/quest/thehandinthesand/quest/TheHandintheSand.kt</code>, <code>content/region/kandarin/yanille/quest/thehandinthesand/dialogue/BertDialogue.kt</code>, <code>content/region/misthalin/draynor/quest/anma/AnimalMagnetism.java</code>, <code>AnimalMagnetismPlugin.java</code>, <code>content/region/misthalin/lumbridge/quest/lostcity/LostCity.kt</code>, <code>LostCityListeners.kt</code>, <code>content/region/misthalin/lumbridge/quest/sheepshearer/SheepShearer.kt</code>, <code>content/region/misthalin/lumbridge/quest/tearsofguthix/TearsOfGuthix.kt</code>, <code>TearsOfGuthixMinigame.kt</code>, <code>content/region/misthalin/varrock/quest/familycrest/FamilyCrest.kt</code>, <code>content/region/morytania/quest/creatureoffenkenstrain/CreatureOfFenkenstrain.kt</code>, <code>content/region/morytania/quest/hauntedmine/HauntedMine.kt</code>, <code>HauntedMineListeners.kt</code>, <code>content/region/morytania/quest/naturespirit/NatureSpiritQuest.kt</code></li>
+    <li>Quest requirements and data: <code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code>, <code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code>, <code>npc_spawns.json</code></li>
+  </ul>
+  <div class="info-callout"><strong>Source quirks:</strong> The silver listener blocks silvthrill rod and silvthril chain with &ldquo;You can't do that yet.&rdquo; despite defining levels 25 and 47. Magic string has no current consumer; amulets use balls of wool. The Crafting cape has no perk in this build. Lunar Diplomacy and the other quests in the second requirement table have no playable quest class in this source tree. The pyre ship handler checks the Barbarian Training unlock rather than the Crafting level listed in its log data.</div>
+  <p>Numbers on this page describe the current source at the time of writing and may change if the server is updated.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

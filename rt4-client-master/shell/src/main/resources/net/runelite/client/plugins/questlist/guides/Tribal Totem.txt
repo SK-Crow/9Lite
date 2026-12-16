@@ -1,0 +1,30 @@
+# Tribal Totem
+start: 2787,3184,0
+requirements: 21 Thieving.
+
+step: Talk to Kangai Mau in the Shrimp & Parrot restaurant in Brimhaven.
+at: 2787,3184,0
+npc: Kangai Mau
+line: I can start this quest by speaking to Kangai Mau
+stage: 0
+---
+step: Travel to the R.P.D.T. Depot in East Ardougne and investigate the crate addressed to Lord Handelmort to take its label.
+at: 2644,3274,0
+items: Address label
+line: I agreed to help Kangai Mau
+---
+step: Use the address label on Wizard Cromperty's crate in the depot, then ask the R.P.D.T. employee to deliver it.
+items: Address label
+line: I found a package due for delivery to Lord Handelmort
+---
+step: Talk to Wizard Cromperty in East Ardougne and ask him to teleport you to the teleport block.
+npc: Wizard Cromperty
+---
+step: Inside Lord Handelmort's mansion, investigate the stairs for a trap, open the locked door with the code KURT, and search the chest for the tribal totem.
+at: 2629,3324,1
+items: Tribal totem
+line: I got the G.P.D.T. men to deliver the teleport block to
+---
+step: Return the tribal totem to Kangai Mau in Brimhaven for the reward.
+at: 2787,3184,0
+npc: Kangai Mau

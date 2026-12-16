@@ -1,0 +1,50 @@
+# Dragon Slayer
+start: 3190,3358,0
+requirements: 32 Quest Points
+
+step: Talk to the Guildmaster in the Champions' Guild, south-west of Varrock.
+at: 3190,3358,0
+npc: Guildmaster
+line: I can start this quest by speaking to the
+stage: 0
+---
+step: Talk to Oziach at his house west of Edgeville.
+at: 3069,3516,0
+npc: Oziach
+line: who lives by the cliffs to the
+stage: 1
+---
+step: Return to the Guildmaster for the details of the quest.
+at: 3190,3358,0
+npc: Guildmaster
+line: more detailed instructions.
+---
+step: Ask the Guildmaster for the maze key, then go through Melzar's Maze near Rimmington and search the chest for a map part.
+at: 2940,3248,0
+npc: Guildmaster
+items: Maze key
+line: One-third of the map is in
+---
+step: Talk to the Oracle on Ice Mountain, then open the magic door in the Dwarven Mine with a lobster pot, an unfired bowl, silk and a wizard's mind bomb, and search the chest for the second map part.
+at: 3010,3502,0
+npc: Oracle
+items: Lobster pot, Unfired bowl, Silk, Wizard's mind bomb
+line: One-third of the map is hidden and only the
+---
+step: Talk to Wormbrain in the Port Sarim jail and pay 10,000 coins for the third map part.
+at: 3013,3189,0
+npc: Wormbrain
+items: Coins
+line: One-third of the map was stolen by a
+---
+step: Ask the Duke of Lumbridge for the anti-dragonbreath shield, buy the Lady Lumbridge from Klarense in Port Sarim for 2,000 coins, repair it with 3 planks, 30 steel nails and a hammer, and get Captain Ned in Draynor to sail it.
+at: 3212,3220,1
+npc: Duke Horacio
+items: Anti-dragon shield, Plank, Steel nails, Hammer, Coins
+line: I should ask the
+---
+step: Sail to Crandor with Ned, wear the anti-dragon shield and kill Elvarg, then return to Oziach for the reward.
+at: 3069,3516,0
+npc: Oziach
+items: Anti-dragon shield, Crandor map
+line: Now all I need to do is kill the

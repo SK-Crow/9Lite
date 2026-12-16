@@ -1,0 +1,28 @@
+# Rag and Bone Man
+start: 3361,3505,0
+requirements: none
+
+step: Talk to the Odd Old Man west of the Limestone Mine and agree to collect bones for him.
+at: 3361,3505,0
+npc: Odd Old Man
+line: i can start this quest by talking to the odd old man
+stage: 0
+---
+step: Buy pots of vinegar from the wine merchant in Draynor Village.
+items: Pot of vinegar
+line: i need to buy the vinegar from the wine merchant in draynor
+stage: 1
+---
+step: Hunt and collect whole, unbroken bones: goblin skull, bear ribs, big frog leg, ram skull, unicorn bone, monkey paw, giant rat bone and giant bat wing.
+items: Goblin skull, Bear ribs, Big frog leg, Ram skull, Unicorn bone, Monkey paw, Giant rat bone, Giant bat wing
+---
+step: Put a bone in a pot of vinegar, place the pot on the pot boiler, add logs and light them with a tinderbox.
+at: 3361,3505,0
+items: Pot of vinegar, Logs, Tinderbox
+---
+step: Wait for the pot to boil, then take the polished bone and the empty pot from the boiler. Repeat for all eight bones.
+at: 3361,3505,0
+---
+step: Give all eight polished bones to the Odd Old Man for the reward.
+at: 3361,3505,0
+npc: Odd Old Man

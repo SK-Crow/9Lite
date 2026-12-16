@@ -2720,6 +2720,7 @@ public class Protocol {
 			VarpDomain.refreshMagicVarp(i);
 			VarpDomain.updatedVarps[VarpDomain.updatedVarpsWriterIndex++ & 0x1F] = i;
 		}
+		BankTabSelection.loop();
 		@Pc(782) int modelId;
 		// DelayedStateChange
 		for (@Pc(709) DelayedStateChange change = DelayedStateChange.poll(); change != null; change = DelayedStateChange.poll()) {

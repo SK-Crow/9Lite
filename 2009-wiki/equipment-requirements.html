@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipment requirements - 9Lite Wiki</title>
+  <meta name="description" content="Equipment skill and quest requirements, two-handed rules, slot conflicts, equipment locks and other restrictions in 2009Scape.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Equipment requirements</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Equipment requirements</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Equipment requirements quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Visible-slot entries</dt><dd>3,191</dd></div>
+      <div><dt>Entries with skill requirements</dt><dd>1,460</dd></div>
+      <div><dt>Highest required skill level</dt><dd>99</dd></div>
+      <div><dt>Two-handed weapon entries</dt><dd>219</dd></div>
+      <div><dt>Quests with equip checks</dt><dd>23</dd></div>
+      <div><dt>Two-handed conflict</dt><dd>Shield slot</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Equipment requirements decide whether a player can equip an item. In 2009Scape, skill requirements are stored in <code>item_configs.json</code>, while quest locks and other checks are enforced by code handlers when an item is equipped. The equip flow also checks worn slots, two-handed weapon conflicts, inventory space and equipment locks.</p>
+  <p class="article-note">All details on this page come from the 2009Scape server source and item config, including <code>ItemConfigParser.kt</code>, <code>ItemDefinition.java</code>, <code>EquipHandler.kt</code>, <code>EquipmentContainer.java</code> and <code>ItemQuestRequirementListener.kt</code>. Skill counts cover the 3,191 visible-slot entries in the item config, including charged, degraded and other variants.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#skill-requirements">Skill requirements</a></li>
+    <li><a href="#quest-locked-equipment">Quest-locked equipment</a></li>
+    <li><a href="#two-handed-and-slot-rules">Two-handed and slot rules</a></li>
+    <li><a href="#equipment-locks-and-other-restrictions">Equipment locks and other restrictions</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p><code>EquipHandler.kt</code> listens for the item options <code>equip</code>, <code>wield</code> and <code>wear</code>. It reads the item's <code>equipment_slot</code> value and runs the current item's unequip hooks before handling the new item. An item's <code>equipment</code> plugin event must return <code>true</code>, and the item's <code>onEquip</code> interaction listeners must also allow the equip. After those checks, the handler checks <code>player.locks.equipmentLock</code> and then calls <code>EquipmentContainer.add</code>.</p>
+  <p><code>EquipmentContainer.add</code> calls <code>isEquippable</code>, which asks <code>ItemDefinition.hasRequirement(player, true, true)</code> to check the item's skill requirements. If that check fails, or the slot is negative or missing, the item is not equipped and stays in the inventory. The container then resolves slot conflicts, checks for enough inventory space to unequip displaced items, and finally places the new item in its slot.</p>
+  <p>There are therefore two independent requirement layers: skill requirements in the item config, and code checks such as <code>ItemQuestRequirementListener.kt</code>. A player must pass both layers. For more on the stats these items provide, see <a href="equipment-stats.html">Equipment bonuses</a>; for degrading gear, see <a href="equipment-repair.html">Equipment repair and degradation</a>.</p>
+</section>
+
+<section class="article-section" id="skill-requirements" aria-labelledby="skill-requirements-heading">
+  <h2 id="skill-requirements-heading">Skill requirements</h2>
+  <p>The <code>requirements</code> field in <code>item_configs.json</code> stores skill levels as <code>{skillId,level}</code> pairs joined by a hyphen. <code>ItemConfigParser.kt</code> splits the string on <code>-</code>, removes the braces and reads each pair into a map of skill ID to level. A missing or empty field means the item has no skill requirement.</p>
+  <p>Examples from the config:</p>
+  <ul>
+    <li>Rune platebody: <code>{1,40}</code> &mdash; Defence 40.</li>
+    <li>Mystic hat: <code>{1,20}-{6,40}</code> &mdash; Defence 20 and Magic 40.</li>
+    <li>Void knight top: <code>{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}</code> &mdash; Attack, Defence, Strength, Hitpoints, Ranged and Magic 42, plus Prayer 22.</li>
+  </ul>
+  <p><code>ItemDefinition.hasRequirement</code> loops through the map and compares each required level with <code>player.getSkills().getStaticLevel(skill)</code>. Static levels are base levels, so skill boosts do not count when equipping. When a player does not meet a requirement, the server sends a message naming the skill and level and returns <code>false</code>. The method also skips skill IDs below 0 or at or above the length of <code>Skills.SKILL_NAME</code>, which has 24 entries from Attack (0) to Summoning (23).</p>
+  <p>Of the 3,191 visible-slot entries, 1,460 have at least one valid skill requirement, and 432 list two or more skills. The highest requirement in the config is level 99. The table below counts entries per skill; an entry can appear in several rows, so the counts add up to more than 1,460.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Visible-slot entries with a requirement for each skill, parsed from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Skill</th><th scope="col" class="num">Entries</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="melee.html">Defence</a></td><td class="num">756</td></tr>
+        <tr><td><a href="ranged.html">Ranged</a></td><td class="num">364</td></tr>
+        <tr><td><a href="melee.html">Attack</a></td><td class="num">284</td></tr>
+        <tr><td><a href="magic.html">Magic</a></td><td class="num">234</td></tr>
+        <tr><td><a href="prayer.html">Prayer</a></td><td class="num">70</td></tr>
+        <tr><td><a href="melee.html">Strength</a></td><td class="num">50</td></tr>
+        <tr><td><a href="slayer.html">Slayer</a></td><td class="num">30</td></tr>
+        <tr><td><a href="agility.html">Agility</a></td><td class="num">26</td></tr>
+        <tr><td><a href="hunter.html">Hunter</a></td><td class="num">26</td></tr>
+        <tr><td><a href="fletching.html">Fletching</a></td><td class="num">16</td></tr>
+        <tr><td><a href="hitpoints.html">Hitpoints</a></td><td class="num">15</td></tr>
+        <tr><td><a href="thieving.html">Thieving</a></td><td class="num">11</td></tr>
+        <tr><td><a href="summoning.html">Summoning</a></td><td class="num">11</td></tr>
+        <tr><td><a href="firemaking.html">Firemaking</a></td><td class="num">9</td></tr>
+        <tr><td><a href="fishing.html">Fishing</a></td><td class="num">8</td></tr>
+        <tr><td><a href="herblore.html">Herblore</a></td><td class="num">8</td></tr>
+        <tr><td><a href="runecraft.html">Runecraft</a></td><td class="num">7</td></tr>
+        <tr><td><a href="mining.html">Mining</a></td><td class="num">6</td></tr>
+        <tr><td><a href="woodcutting.html">Woodcutting</a></td><td class="num">6</td></tr>
+        <tr><td><a href="crafting.html">Crafting</a></td><td class="num">4</td></tr>
+        <tr><td><a href="construction.html">Construction</a></td><td class="num">4</td></tr>
+        <tr><td><a href="smithing.html">Smithing</a></td><td class="num">4</td></tr>
+        <tr><td><a href="cooking.html">Cooking</a></td><td class="num">4</td></tr>
+        <tr><td><a href="farming.html">Farming</a></td><td class="num">4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ignored skill IDs and config anomalies</h3>
+  <p>Two visible-slot entries have the requirement string <code>{24,9}</code>: Blurite limbs (item id 9422, config slot 5) and Oak stock (item id 9442, config slot 3). Both examines describe crossbow parts, not normal worn equipment. Skill ID 24 is outside the 24 skill entries, so <code>ItemDefinition.hasRequirement</code> skips it and both entries have no effective skill requirement. They account for the difference between the 1,462 raw requirement strings in the config and the 1,460 entries with valid skill requirements counted on this page.</p>
+  <p>Skill requirement checks only cover what is stored in the config. Items such as the Quest point cape have no skill requirement in <code>item_configs.json</code>, but are still gated by a handler as described below. Some entries also have both a skill requirement and a quest check; the Gloves with item id 7462, for example, require Defence 41 in the config and are also checked against Recipe for Disaster by the quest listener.</p>
+</section>
+
+<section class="article-section" id="quest-locked-equipment" aria-labelledby="quest-locked-equipment-heading">
+  <h2 id="quest-locked-equipment-heading">Quest-locked equipment</h2>
+  <p><code>ItemQuestRequirementListener.kt</code> registers <code>onEquip</code> handlers for specific item IDs. <code>EquipHandler.handleEquip</code> calls <code>InteractionListeners.run(node.id, player, item, true)</code> before the equipment lock check and <code>EquipmentContainer.add</code>, so a handler that returns <code>false</code> stops the equip. Most handlers call <code>hasRequirement(player, Quests.QUEST)</code> from <code>ContentAPI.kt</code>, which resolves the quest's entry in <code>QuestRequirements</code> and checks it; if unmet, it sends a message and returns <code>false</code>. These quest checks are separate from the JSON <code>requirements</code> field.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Active equipment checks in <code>ItemQuestRequirementListener.kt</code>, grouped by quest. The quest cape row is a direct quest-point check, not a quest requirement.</caption>
+      <thead>
+        <tr><th scope="col">Quest or check</th><th scope="col">Items checked</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="the-fremennik-trials.html">The Fremennik Trials</a></td><td>Fremennik armour and equipment: berserker, warrior, archer and Fremennik helms; rock-shell, spined and skeletal armour sets; Fremennik clothing, blade and shield, including the listed variants.</td></tr>
+        <tr><td><a href="the-fremennik-isles.html">The Fremennik Isles</a></td><td>Helm of Neitiznot and its listed (e) and charged variants.</td></tr>
+        <tr><td><a href="animal-magnetism.html">Animal Magnetism</a></td><td>Ava's accumulator and Ava's attractor.</td></tr>
+        <tr><td><a href="lost-city.html">Lost City</a></td><td>Dragon dagger (all listed poison variants) and Dragon longsword.</td></tr>
+        <tr><td><a href="legends-quest.html">Legend's Quest</a></td><td>Cape of legends and Dragon sq shield.</td></tr>
+        <tr><td>Quest point cape check</td><td>Quest point cape and Quest point hood (ids 9813 and 9814). The handler checks that the player's quest points are at least the sum of quest points across <code>QuestRepository</code>; if not, it sends &ldquo;You cannot equip the Quest cape without completing all available quests.&rdquo;</td></tr>
+        <tr><td><a href="priest-in-peril.html">Priest in Peril</a></td><td>Wolfbane.</td></tr>
+        <tr><td><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M</a></td><td>Ancient mace.</td></tr>
+        <tr><td><a href="desert-treasure.html">Desert Treasure</a></td><td>Ancient staff.</td></tr>
+        <tr><td><a href="elemental-workshop-i.html">Elemental Workshop I</a></td><td>Elemental shield.</td></tr>
+        <tr><td><a href="roving-elves.html">Roving Elves</a></td><td>All listed crystal bow and crystal shield charge states (new, full, 9/10 through 1/10).</td></tr>
+        <tr><td><a href="dragon-slayer.html">Dragon Slayer</a></td><td>Rune platebody and its listed g and t variants; Zamorak, Saradomin and Guthix platebodies; green d'hide body and its g and t variants. The source notes that higher-tier d'hide bodies are not restricted by this check.</td></tr>
+        <tr><td><a href="monkey-madness.html">Monkey Madness</a></td><td>Dragon scimitar (id 4587).</td></tr>
+        <tr><td><a href="recipe-for-disaster.html">Recipe for Disaster</a></td><td>Gloves with item id 7462, whose examine describes them as Barrows-themed gloves.</td></tr>
+        <tr><td><a href="smoking-kills.html">Smoking Kills</a></td><td>Slayer helmet (id 13263). Only this item id is listed in that handler.</td></tr>
+        <tr><td><a href="regicide.html">Regicide</a></td><td>Dragon halberd (id 3204).</td></tr>
+        <tr><td><a href="death-plateau.html">Death Plateau</a></td><td>Climbing boots (id 3105).</td></tr>
+        <tr><td><a href="horror-from-the-deep.html">Horror from the Deep</a></td><td>Holy book, Unholy book, Book of balance and their damaged versions.</td></tr>
+        <tr><td><a href="icthlarins-little-helper.html">Icthlarin's Little Helper</a></td><td>Pharaoh's sceptre across its listed charge states (ids 9044 to 9051).</td></tr>
+        <tr><td><a href="recruitment-drive.html">Recruitment Drive</a></td><td>Initiate sallet, Initiate hauberk and Initiate cuisse.</td></tr>
+        <tr><td><a href="the-slug-menace.html">The Slug Menace</a></td><td>Proselyte sallet, Proselyte hauberk, Proselyte cuisse and Proselyte tasset.</td></tr>
+        <tr><td><a href="summers-end.html">Summer's End</a></td><td>Spirit shield, Blessed spirit shield, Arcane spirit shield, Divine spirit shield, Elysian spirit shield and Spectral spirit shield, including the listed variants.</td></tr>
+        <tr><td><a href="heroes-quest.html">Heroes' Quest</a></td><td>Dragon mace and Dragon battleaxe.</td></tr>
+        <tr><td><a href="shadow-of-the-storm.html">Shadow of the Storm</a></td><td>Darklight.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The file also contains a commented-out block for yak-hide armour and the Fremennik round shield during The Fremennik Isles. Because that block is commented out in the source, those two checks are not active. The active handlers cover 23 quests, with Legend's Quest and Heroes' Quest each having two separate entries, plus the direct Quest point cape check.</p>
+</section>
+
+<section class="article-section" id="two-handed-and-slot-rules" aria-labelledby="two-handed-and-slot-rules-heading">
+  <h2 id="two-handed-and-slot-rules-heading">Two-handed and slot rules</h2>
+  <p><code>EquipmentContainer.java</code> defines the worn slot indices: hat 0, cape 1, amulet 2, weapon 3, chest 4, shield 5, legs 7, hands 9, feet 10, ring 12 and arrows 13. Hidden slots 6, 8 and 11 are not visible equipment slots. Each item is placed in the slot named by its <code>equipment_slot</code> config value.</p>
+  <p>Two-handed weapons use the <code>two_handed</code> config flag. There are 219 visible weapon-slot entries with this flag set, and the full list appears on the <a href="weapon-slot.html">weapon slot</a> page. The container's <code>getSecondaryEquipIfApplicable</code> method enforces the conflict in both directions:</p>
+  <ul>
+    <li>When the new item has <code>two_handed</code> set, the item currently in the shield slot is marked as a secondary equip to remove.</li>
+    <li>When the new item goes in the shield slot and the equipped weapon has <code>two_handed</code> set, the weapon is marked as a secondary equip to remove.</li>
+  </ul>
+  <p>If either the current item in the target slot or the secondary item cannot be unequipped because of inventory space or an unequip hook, the equip fails. The server sends &ldquo;Not enough space in your inventory!&rdquo; when free slots are insufficient, and the new item is returned to the inventory. Otherwise, the displaced item or items are moved to the inventory and the new item is equipped.</p>
+  <p>The ammo slot is slot 13, <code>SLOT_ARROWS</code>. Arrows, bolts and other ammunition are stored in that dedicated slot, separate from the weapon and shield slots. The two-handed conflict check only looks at the shield slot when the new weapon is two-handed, or at the weapon slot when the new item is a shield; it does not check or clear the ammo slot. This lets a two-handed bow or other ranged weapon keep its ammunition equipped. When more of the same stackable ammunition is equipped into slot 13, <code>EquipmentContainer.add</code> merges the amount with the existing stack instead of moving the old stack to the inventory. See the <a href="shield-slot.html">shield slot</a> and <a href="ammo-slot.html">ammo slot</a> pages for those item lists.</p>
+</section>
+
+<section class="article-section" id="equipment-locks-and-other-restrictions" aria-labelledby="equipment-locks-and-other-restrictions-heading">
+  <h2 id="equipment-locks-and-other-restrictions-heading">Equipment locks and other restrictions</h2>
+  <h3>Equipment locks</h3>
+  <p><code>ActionLocks</code> has an <code>equipmentLock</code> field that is <code>null</code> by default. Both <code>EquipHandler.handleEquip</code> and <code>EquipHandler.unequip</code> check <code>player.locks.equipmentLock</code>; if it is locked, they send the lock's message when one is set and return without changing equipment. One use in the source is the Warriors' Guild barrel-balancing activity in <code>BarrelRoom.java</code>: it locks equipment while a player balances a keg on their head, with the message &ldquo;You're too busy balancing barrels to do that!&rdquo;, and unlocks it when the barrels are removed. An item's <code>equipment</code> plugin event and unequip hooks can also block an equip or unequip independently of this lock.</p>
+
+  <h3>Entrana restrictions</h3>
+  <p>Entrana is controlled by <code>ItemDefinition.canEnterEntrana</code>, not by the equip handler. When a player tries to enter Entrana, the method checks both the inventory and equipment. A player with a non-pet familiar is blocked. For each item, items in <code>entranaAllowedItems</code> are allowed, items in <code>entranaBannedItems</code> are blocked, and ammo, neck and ring slot items are allowed unless they are in the banned set. The banned set includes the dwarf cannon set and its pieces, the Zamorak stole and Explorer's rings 1 to 3. Items with a <code>summon</code> action are blocked, and any other item is allowed only when its <code>bonuses</code> array is missing or every bonus is zero. This means most combat gear with non-zero bonuses cannot be taken to Entrana unless it appears in the allowed list. The method also has a special exemption branch for the Runecraft cape when skillcape perks are enabled, and for the Runecraft cape(t).</p>
+
+  <h3>Slayer equipment flags</h3>
+  <p><code>SlayerEquipmentFlags</code> records which Slayer protection items are worn so that Slayer checks can use them. <code>EquipHandler</code> calls <code>SlayerEquipmentFlags.updateFlags(player)</code> when a listed Slayer item is equipped or unequipped. The flags cover the nose peg, earmuffs, face mask, black mask variants (ids 8901 to 8921), spiny helmet and Slayer helmet in the head slot, the Witchwood icon in the neck slot and the Mirror shield in the shield slot. A worn Slayer helmet sets all five head-protection flags, unless the Tricks of the Trade cape perk is storing the helmet on the cape. These flags affect Slayer mechanics rather than blocking the equip itself; the Slayer helmet is separately quest-locked by Smoking Kills.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; item <code>equipment_slot</code> and <code>requirements</code> values, including the 1,460 valid skill-requirement entries and the two <code>{24,9}</code> crossbow-part entries.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/ItemConfigParser.kt</code> &mdash; parsing of <code>requirements</code> pairs into a skill map and <code>equipment_slot</code> into an integer slot.</li>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/ItemDefinition.java</code> &mdash; <code>hasRequirement</code> with static-level checks and ignored skill IDs, plus <code>canEnterEntrana</code> and <code>isAllowedOnEntrana</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/global/action/EquipHandler.kt</code> and <code>2009scape-master/Server/src/main/core/game/container/impl/EquipmentContainer.java</code> &mdash; equip and unequip flow, equipment locks, slot indices, two-handed and shield conflicts, ammo stack merging and the call to the skill requirement check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ItemQuestRequirementListener.kt</code> and <code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> &mdash; active quest-locked equipment handlers, the Quest point cape total-quest-points check and the quest <code>hasRequirement</code> helper.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerEquipmentFlags.kt</code> and <code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/handlers/wguild/barrel/BarrelRoom.java</code> &mdash; Slayer equipment flags and the Warriors' Guild equipment lock example.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-prev" href="ammo-slot.html"><span class="pager-label">Previous</span><span class="pager-title">Ammo slot</span></a>
+          <a class="pager-link pager-next" href="melee-equipment.html"><span class="pager-label">Next</span><span class="pager-title">Melee equipment</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

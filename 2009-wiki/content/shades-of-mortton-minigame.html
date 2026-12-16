@@ -1,0 +1,202 @@
+<!--meta
+title: Shades of Mort'ton minigame - 9Lite Wiki
+description: Shades of Mort'ton minigame in 2009Scape: pyre logs, funeral pyres, shade remains rewards, the shade catacombs, chest keys and chest loot tables from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Shades of Mort'ton minigame</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Shades of Mort'ton minigame</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Shades of Mort'ton quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Firemaking, Prayer and dungeon activity</dd></div>
+        <div><dt>Location</dt><dd>Mort'ton, southern Morytania</dd></div>
+        <div><dt>Pyre timeout</dt><dd>50 game ticks (about 30 seconds)</dd></div>
+        <div><dt>Shade remains</dt><dd>Loar, Phrin, Riyl, Asyn and Fyir</dd></div>
+        <div><dt>Keys and chests</dt><dd>Bronze, steel, black and silver, each in five trim colours</dd></div>
+        <div><dt>Quest needed for catacombs</dt><dd><em>Shades of Mort'ton</em></dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Shades of Mort'ton minigame has two parts. Above ground, you make pyre logs with sacred oil, burn shade remains on the funeral pyres and collect the coins or shade keys the spirits leave behind. Below ground, you use the keys to open the coloured doors and chests of the shade catacombs under the temple.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki. Some reward tables in the source say they are based on OSRS and RuneHQ data (see the source notes).</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#pyre-logs">Making pyre logs</a></li>
+      <li><a href="#pyres">Burning shades on pyres</a></li>
+      <li><a href="#pyre-rewards">Pyre rewards</a></li>
+      <li><a href="#catacombs">The shade catacombs</a></li>
+      <li><a href="#chests">Chests and loot</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Mort'ton is the village in southern Morytania. Its minigame code is in <code>content/minigame/shadesofmortton/</code>. Burning shade remains gives Firemaking XP and Prayer XP, plus coins or a shade key. The key tier decides which chest tier you can open in the catacombs, and the key trim colour decides your chance of better loot from that chest.</p>
+    <p>You need 1 tinderbox (item 590) and 1 pyre log for each shade you burn.</p>
+  </section>
+
+  <section class="article-section" id="pyre-logs" aria-labelledby="pyre-logs-heading">
+    <h2 id="pyre-logs-heading">Making pyre logs</h2>
+    <p>Use sacred oil on logs. Each log type needs a number of doses, gives Firemaking XP for making the pyre logs, and later decides which shade types the pyre can burn.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Pyre log data from <code>MorttonPyreListeners.kt</code> (PyreLog enum).</caption>
+        <thead>
+          <tr><th scope="col">Logs</th><th scope="col">Pyre logs</th><th scope="col" class="num">Oil doses</th><th scope="col" class="num">Making XP</th><th scope="col" class="num">Firemaking level</th><th scope="col" class="num">Pyre Firemaking XP</th><th scope="col">Shades it can burn (Prayer XP)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Logs</td><td>Pyre logs (3438)</td><td class="num">2</td><td class="num">10</td><td class="num">5</td><td class="num">50</td><td>Loar 25, Phrin 37.5</td></tr>
+          <tr><td>Oak logs</td><td>Oak pyre logs (3440)</td><td class="num">2</td><td class="num">10</td><td class="num">20</td><td class="num">70</td><td>Loar 33, Phrin 45.5</td></tr>
+          <tr><td>Willow logs</td><td>Willow pyre logs (3442)</td><td class="num">3</td><td class="num">15</td><td class="num">35</td><td class="num">100</td><td>Loar 33.5, Phrin 46, Riyl 61</td></tr>
+          <tr><td>Teak logs</td><td>Teak pyre logs (6211)</td><td class="num">3</td><td class="num">15</td><td class="num">40</td><td class="num">120</td><td>Loar 33.7, Phrin 46.2, Riyl 61.2</td></tr>
+          <tr><td>Arctic pine logs</td><td>Arctic pyre logs (10808)</td><td class="num">2</td><td class="num">10</td><td class="num">47</td><td class="num">158</td><td>Loar 33.9, Phrin 46.4, Riyl 61.4</td></tr>
+          <tr><td>Maple logs</td><td>Maple pyre logs (3444)</td><td class="num">3</td><td class="num">15</td><td class="num">50</td><td class="num">175</td><td>Loar 34, Phrin 46.5, Riyl 61.5</td></tr>
+          <tr><td>Mahogany logs</td><td>Mahogany pyre logs (6213)</td><td class="num">3</td><td class="num">15</td><td class="num">55</td><td class="num">210</td><td>Loar 34.3, Phrin 46.8, Riyl 61.8</td></tr>
+          <tr><td>Eucalyptus logs</td><td>Eucalyptus pyre logs (12583)</td><td class="num">3</td><td class="num">15</td><td class="num">63</td><td class="num">246.5</td><td>Loar 34.4, Phrin 46.9, Riyl 61.9, Asyn 79.4</td></tr>
+          <tr><td>Yew logs</td><td>Yew pyre logs (3446)</td><td class="num">4</td><td class="num">20</td><td class="num">65</td><td class="num">255</td><td>Loar 34.5, Phrin 47, Riyl 62, Asyn 79.5</td></tr>
+          <tr><td>Magic logs</td><td>Magic pyre logs (3448)</td><td class="num">4</td><td class="num">20</td><td class="num">80</td><td class="num">404.5</td><td>Loar 35, Phrin 47.5, Riyl 62.5, Asyn 80, Fyir 100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">If you do not have enough doses of sacred oil, the game says: &ldquo;Making X requires N doses of sacred oil.&rdquo; Each shade type can only be burned on a pyre whose logs are strong enough. A missing shade in the table means those logs are not strong enough.</p>
+  </section>
+
+  <section class="article-section" id="pyres" aria-labelledby="pyres-heading">
+    <h2 id="pyres-heading">Burning shades on pyres</h2>
+    <p>The funeral pyres stand around Mort'ton. The steps are:</p>
+    <ol>
+      <li>Use your pyre logs on a funeral pyre. You need the Firemaking level shown above. The game says: &ldquo;You put some logs on the pyre.&rdquo;</li>
+      <li>Use shade remains on the same pyre. The remains must match what the logs can burn, and the pyre must be yours. Otherwise the game says the logs are not strong enough, or &ldquo;This is not your pyre.&rdquo;</li>
+      <li>Light the pyre with a tinderbox, or use the <code>light</code> option. You need a tinderbox in your inventory.</li>
+    </ol>
+    <ul>
+      <li>You can use only one pyre at a time.</li>
+      <li>A prepared pyre resets after 50 game ticks (about 30 seconds) if you do not light it.</li>
+      <li>When the pyre burns, a shade spirit rises, the pyre resets, and the game gives you the Firemaking XP and Prayer XP from the table.</li>
+      <li>The reward key or coins appear on the stone stand next to the pyre.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="pyre-rewards" aria-labelledby="pyre-rewards-heading">
+    <h2 id="pyre-rewards-heading">Pyre rewards</h2>
+    <p>Each shade type has its own reward table. Rolls use a random number from 0 to 999.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <caption>Shade remains rewards from <code>MorttonPyreListeners.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Shade remains</th><th scope="col">Coins (21% chance)</th><th scope="col">Other rewards</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Loar remains (3396)</td><td>200 to 300</td><td>79%: bronze key with red, brown or crimson trim</td></tr>
+          <tr><td>Phrin remains (3398)</td><td>400 to 500</td><td>12.5%: bronze key with black or purple trim; 66.5%: steel key with red, brown or crimson trim</td></tr>
+          <tr><td>Riyl remains (3400)</td><td>600 to 700</td><td>12.5%: steel key with black or purple trim; 66.5%: black key with red, brown or crimson trim</td></tr>
+          <tr><td>Asyn remains (3402)</td><td>800 to 900</td><td>28.2%: black key with crimson, black or purple trim; 50.8%: silver key with red or brown trim</td></tr>
+          <tr><td>Fyir remains (3404)</td><td>2,000 to 4,000</td><td>79%: silver key with any trim</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Loar shades also have a 1-in-20 chance on a hit to drain your Strength by 1.</p>
+  </section>
+
+  <section class="article-section" id="catacombs" aria-labelledby="catacombs-heading">
+    <h2 id="catacombs-heading">The shade catacombs</h2>
+    <p>The catacombs are under the temple in Mort'ton. Opening the wooden doors (object 31294) needs the <em>Shades of Mort'ton</em> quest complete and any shade key in your inventory. If you do not meet the check, the game tells you which one you need. A key unlocks the doors and teleports you into the catacombs.</p>
+    <ul>
+      <li>The exit door inside (object 34947) takes you back out to the village at 3484, 3323.</li>
+      <li>The four tomb doors need a key of the same tier or better. The bronze door opens with any shade key. The steel door needs a steel, black or silver key. The black door needs a black or silver key. The silver door needs a silver key. The message is: &ldquo;You need a [tier] key or better to open this door.&rdquo;</li>
+    </ul>
+    <p>The quest page <a href="shades-of-mortton.html">Shades of Mort'ton</a> says the quest itself is not playable in this server. The catacombs code still checks the quest complete flag, so opening them needs that flag to be set.</p>
+  </section>
+
+  <section class="article-section" id="chests" aria-labelledby="chests-heading">
+    <h2 id="chests-heading">Chests and loot</h2>
+    <p>The catacombs have bronze, steel, black and silver chests. Each tier has five chests, one for each key trim colour: red, brown, crimson, black and purple. You need the matching key for that chest: the right tier and the right trim colour. The key is used up when the chest opens, and the chest gives one main item, sometimes coins, and sometimes swamp paste.</p>
+    <h3>Rarity chance by key trim</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Common, uncommon and rare chances from <code>KeyLoop</code> in <code>ShadeChestRewards.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Key trim</th><th scope="col" class="num">Common</th><th scope="col" class="num">Uncommon</th><th scope="col" class="num">Rare</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Red</td><td class="num">80%</td><td class="num">15%</td><td class="num">5%</td></tr>
+          <tr><td>Brown</td><td class="num">70%</td><td class="num">20%</td><td class="num">10%</td></tr>
+          <tr><td>Crimson</td><td class="num">60%</td><td class="num">25%</td><td class="num">15%</td></tr>
+          <tr><td>Black</td><td class="num">50%</td><td class="num">30%</td><td class="num">20%</td></tr>
+          <tr><td>Purple</td><td class="num">40%</td><td class="num">35%</td><td class="num">25%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What the chests give</h3>
+    <ul>
+      <li><strong>Bronze chests:</strong> steel, black and mithril weapons and armour, staves, bars, chaos runes, an amulet of defence, a sapphire ring and an easy clue scroll.</li>
+      <li><strong>Steel chests:</strong> steel and black armour, mithril weapons, willow logs, chaos and nature runes, an emerald ring, an amulet of strength, adamantite bars, fine cloth, a mithril med helm and a medium clue scroll.</li>
+      <li><strong>Black chests:</strong> black and mithril armour and weapons, staves, adamant items, willow and yew logs, death and nature runes, an amulet of magic, a ruby ring, a flamtaer hammer, fine cloth and a medium clue scroll.</li>
+      <li><strong>Silver chests:</strong> black, mithril and adamant armour and weapons, a battlestaff, rune chainbody, rune scimitar, rune longsword, rune med helm and rune sword, blood and death runes, an amulet of power, a diamond ring, yew and magic logs, fine cloth, a flamtaer hammer and a hard clue scroll.</li>
+    </ul>
+    <p>The full item lists for every tier and rarity are in <code>ShadeChestRewards.kt</code> in the server source.</p>
+    <h3>Extra rolls</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Coin and swamp paste rolls from <code>ShadeChestRewards.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Chest tier</th><th scope="col" class="num">Coin roll range</th><th scope="col" class="num">Swamp paste amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bronze</td><td class="num">400 to 600</td><td class="num">6 to 9</td></tr>
+          <tr><td>Steel</td><td class="num">900 to 1,100</td><td class="num">20 to 35</td></tr>
+          <tr><td>Black</td><td class="num">1,500 to 2,000</td><td class="num">15 to 25</td></tr>
+          <tr><td>Silver</td><td class="num">3,600 to 7,000</td><td class="num">32 to 50</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Coins:</strong> the game rolls a number in the chest tier's coin range. If the roll is higher than the value of the main item, you get one third of the difference as coins.</li>
+      <li><strong>Swamp paste:</strong> the roll uses 10% (the code compares a roll of 100 to 10, though the comment says 5%).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> pyre log making, funeral pyres, shade remains rewards, shade catacombs doors, chest unlocking, chest loot rolls and the temple zone type.</li>
+      <li><strong>Not found in this folder:</strong> the temple building and sanctity repair minigame from the quest (the Loar shade kill hooks and sanctity code are commented out with TODOs), the serum making and olive oil steps, and sanctity rewards.</li>
+      <li><strong>Data note:</strong> the comments in <code>ShadeChestRewards.kt</code> say the loot lists come from archived RuneHQ pages checked against OSRS, and the rarity bands are the author's best guess. Treat chest odds as source behaviour, not exact 2009 data.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>MorttonPyreListeners.kt</code>: PyreLog table (oil doses, XP, levels, Prayer XP), pyre timeout, lighting sequence, shade remains reward rolls, key and chest IDs, tomb door rules and chest opening.</li>
+      <li><code>ShadeChestRewards.kt</code>: chest tiers, key trim rarity bands, item tables, coin rolls and swamp paste amounts.</li>
+      <li><code>LoarShadeNPCBehavior.kt</code>: Loar shade transform and the 1-in-20 Strength drain.</li>
+      <li>Item names and IDs come from <code>Server/data/configs/item_configs.json</code> and the server constants in <code>org.rs09.consts</code>.</li>
+    </ul>
+    <p>See <a href="firemaking.html">Firemaking</a> and <a href="prayer.html">Prayer</a> for the skill rules, and <a href="shades-of-mortton.html">Shades of Mort'ton</a> for the quest page.</p>
+  </section>
+</article>

@@ -203,6 +203,15 @@ indicators for new players. Not matching means 2009Lite's first launch differs f
 Recommendation: match RuneLite (it is one line per plugin), but it is a product call, so it is
 waiting for an answer rather than being changed.
 
+> **Resolved (step 734).** The recommendation in `DEFAULTS_DECISION.md` is applied:
+> `woodcutting`, `mining` and `logouttimer` now declare `enabledByDefault = false`, matching
+> RuneLite. The five plugins kept on carry an explicit `enabledByDefault = true` with the reason:
+> `tileindicators`, `statusbars` and `keyremapping` fill gaps in the base 2009scape client, and
+> `menuentryswapper` and `chatnotifications` are useful and silent until used. Existing profiles
+> keep their saved setting. `--plugin-toggle-test` on a fresh profile reports
+> **49 plugins, defaults on:35, off:14, 0 failures**; the remaining on/off differences from
+> RuneLite are the five intentional keepers.
+
 ## 10. Should the repo's `./gradlew :client:run` keep loading the stock RT4 plugins?
 
 > **Measured (step 253).** They load from the checked-in `client/plugins/` (286 tracked files) and
@@ -249,6 +258,14 @@ waiting for an answer rather than being changed.
 > a Close button; the window title from step 276 stays, and the log still carries the host, the port and
 > `error_game_<name>`. Built offline by `--error-popup-test`; opened for real against a closed port on
 > the rebuilt image. What is left of this question is #12 (which server ships), which step 279 answered. (which server ships) and, if you want one, an in-window message instead of the title.
+
+> **Owner's call and resolution (steps 735-736):** the loading line under the bar now reads
+> `Cannot reach server, retrying...` when the update server is unreachable. The core client shows it
+> in place of `Connecting to update server` (`LocalizedText.MAINLOAD_RETRY`, shown through
+> `mainLoadSecondaryText`), keeps retrying on `js5connect`/`js5io` instead of stopping, and still
+> stops on the terminal errors (`js5connect_outofdate`, `js5crc`, `js5connect_full`). The popup and
+> window title from steps 276 and 302 stay until the update server answers; then the title returns
+> to `9Lite` and the popup closes (step 742). What is left is #12 (which host the shipped config points at).
 
 ## 12. What server should the shipped config point at?
 

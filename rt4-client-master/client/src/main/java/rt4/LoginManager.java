@@ -1684,6 +1684,8 @@ public class LoginManager {
 			MiniMenu.opBases[0] = JagString.EMPTY;
 			MiniMenu.actions[0] = 1005;
 			MiniMenu.cursors[0] = MiniMenu.defaultCursorId;
+			MiniMenu.lastBankItem = -1;
+			MiniMenu.lastBankSlot = -1;
 		}
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.updateAnimations(InterfaceList.topLevelInterface);
@@ -1719,6 +1721,7 @@ public class LoginManager {
 		MiniMenu.sort();
 		// 9Lite: after the sort, because add() refuses entries once the menu is open.
 		MiniMenu.appendInventoryTagEntries();
+		MiniMenu.appendBankPlaceholderEntries();
 		LiteHooks.menuChanged();
 		if (Cs1ScriptRunner.isMenuOpen) {
 			if (InterfaceList.useStyledMenu) {

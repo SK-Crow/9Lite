@@ -1,0 +1,211 @@
+<!--meta
+title: Blast Furnace - 9Lite Wiki
+description: Blast Furnace guide for 2009Scape: Keldagrim entrance and fee, the ore, coal, coke and bar limits, pumper, pedaler, stove and repairs from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Blast Furnace</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Blast Furnace</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Blast Furnace quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Keldagrim, below the city stairs</dd></div>
+        <div><dt>Type</dt><dd>Smithing minigame with shared machinery</dd></div>
+        <div><dt>Free entry</dt><dd>Smithing 60 or higher</dd></div>
+        <div><dt>Paid entry</dt><dd>2,500 gp for 10 minutes; 1,250 gp with a Ring of Charos</dd></div>
+        <div><dt>Ore store</dt><dd>28 ore (56 for bronze ores), per player</dd></div>
+        <div><dt>Coal store</dt><dd>226 per player</dd></div>
+        <div><dt>Bar store</dt><dd>28 of each bar type per player</dd></div>
+        <div><dt>Coke in stove</dt><dd>15</dd></div>
+        <div><dt>Machinery skills</dt><dd>Strength 30 (pump), Agility above 30 (pedals), Firemaking 30 (stove), Crafting 30 with a hammer (repairs)</dd></div>
+      </dl>
+      <p><a href="smithing.html">Smithing training</a> &bull; <a href="minigames.html">All minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Blast Furnace is a smelting works in Keldagrim. Players work together to run it: one player pumps air into the furnace, one pedals the ore belt, and everyone can add ore and coal. The furnace smelts bars with half the usual coal, up to 28 bars before the bars must be cooled and taken.</p>
+    <p class="article-note">Every number on this page comes from the server files in <code>content/minigame/blastfurnace/</code>, the smelting table in <code>Bar.java</code>, the Keldagrim door dialogue and the item configuration.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#entrance">Getting in and the fee</a></li>
+      <li><a href="#machine">How the machine works</a></li>
+      <li><a href="#jobs">The four jobs</a></li>
+      <li><a href="#bars">Ores, coal and bars</a></li>
+      <li><a href="#cooling">Cooling and taking bars</a></li>
+      <li><a href="#repairs">Breakdowns and repairs</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The Blast Furnace sits in a cave under Keldagrim. Its map area is the box 1934, 4955 to 1958, 4975. The stairs down are object 9084 at about 2930, 10196, and the stairs or portal up are object 9138 at the furnace exit, which leads back to 1939, 4956.</p>
+    <p>The machine has four parts that players help with:</p>
+    <ul>
+      <li><strong>The stove</strong> burns coke and heats the furnace. It shows cold, warm or hot scenery depending on its temperature.</li>
+      <li><strong>The pump</strong> blows air into the furnace when a player operates it. The furnace only heats up while the stove is hot and the pump is running.</li>
+      <li><strong>The pedals</strong> drive the belt that carries your ore off the belt and into your furnace store.</li>
+      <li><strong>The dispenser</strong> holds your finished bars until you cool them and take them.</li>
+    </ul>
+    <p>Stove temperature, furnace temperature, coke and broken machinery are shared by the whole room (<code>BlastState</code>). Your ore, coal and bars are stored per player (<code>BFPlayerState</code> and <code>BFOreContainer</code>), and they are saved with your account.</p>
+  </section>
+
+  <section class="article-section" id="entrance" aria-labelledby="entrance-heading">
+    <h2 id="entrance-heading">Getting in and the fee</h2>
+    <p>Use the stairs down (object 9084) to enter. If your Smithing level is 60 or higher, you enter for free.</p>
+    <p>Below Smithing 60 you see a dialogue:</p>
+    <ul>
+      <li>&ldquo;You must be Smithing Level 60 or higher in order to enter the Blast Furnace&rdquo;</li>
+      <li>&ldquo;However, you may enter for 10 minutes if you pay the entrance fee. (2,500 gp)&rdquo;</li>
+    </ul>
+    <p>The fee is 2,500 gp. If you wear a Ring of Charos (item 6465), the fee is halved to 1,250 gp. If you do not have the coins, the dialogue says: &ldquo;You don't have enough gold to cover the entrance fee!&rdquo;</p>
+    <p>Paying starts a timer of 1,000 ticks, which is 10 minutes. While the timer runs you can go in and out without paying again. When the timer ends, if you are still inside the Blast Furnace, you are moved to the exit. If you leave before it ends, the timer keeps running.</p>
+    <p>Use the exit object 9138 to climb up to 1939, 4956. Inside, the entrance point is 1940, 4958.</p>
+  </section>
+
+  <section class="article-section" id="machine" aria-labelledby="machine-heading">
+    <h2 id="machine-heading">How the machine works</h2>
+    <p>The Blast Furnace ticks while players are inside. The steps are:</p>
+    <ol>
+      <li><strong>Stove:</strong> each tick with coke in the stove, the stove temperature goes up by 1, to a maximum of 100. With no coke, it drops by 1. One coke is used every 10 ticks.</li>
+      <li><strong>Furnace:</strong> while a player is pumping and nothing is broken, the furnace temperature goes up by 1, 2 or 3 depending on how hot the stove is (1 to 32 gives +1, 33 to 66 gives +2, 67 to 100 gives +3). With no pumping, or with broken pipes, belt or cog, the furnace cools by 1 each tick. The furnace temperature stays between 0 and 100.</li>
+      <li><strong>Smelting:</strong> when the furnace temperature is between 51 and 66, ore that has reached the furnace is turned into bars. Outside that range nothing smelts in that tick.</li>
+      <li><strong>Bars:</strong> each player has their own bar stock, up to 28 bars of each type. Finished bars cannot be taken until they are cooled.</li>
+    </ol>
+    <p>The stove is scenery object 9085 (cold), 9086 (warm) or 9087 (hot). Use a spadeful of coke on the stove (object 9088) to refuel it. Use a spade on the coke pile to get a spadeful of coke (item 6448). Emptying a spadeful gives the spade back. Refuelling needs Firemaking 30 and gives 5 Firemaking XP. The stove is full at 15 coke: &ldquo;The stove is already full of coke!&rdquo;</p>
+    <p>Read the temperature gauge (object 9089) to open the furnace temperature interface 30. Use the dispenser (objects 9093 to 9096) to open the bar stock interface 28. Fill a bucket at the sink (object 9143) next to the furnace.</p>
+  </section>
+
+  <section class="article-section" id="jobs" aria-labelledby="jobs-heading">
+    <h2 id="jobs-heading">The four jobs</h2>
+    <h3>Pumping</h3>
+    <p>Operate the pump (object 9090). You need Strength 30, and only one player can pump at a time (&ldquo;Someone else is already doing that.&rdquo;).</p>
+    <ul>
+      <li>Each pump update gives 4 Strength XP.</li>
+      <li>While pumping, your action can break the pot pipe or the pump pipe. The chance is 1 in 50 each tick while either pipe is intact.</li>
+      <li>When the furnace temperature is 100 and the pump is running, there is a 1 in 5 chance per update that you are burned for 20% of your maximum lifepoints: &ldquo;A blast of hot air cooks you a bit.&rdquo; Your action stops.</li>
+      <li>If the stove temperature is 0, the pump gives no XP.</li>
+    </ul>
+    <p>Pumping also stops when a pipe, belt or cog breaks, because the state clears the pumper for that tick.</p>
+    <h3>Pedalling</h3>
+    <p>Use the pedals (object 9097). You need Agility above 30, and only one player can pedal at a time. The message says &ldquo;You need an Agility level of 30 to do that.&rdquo; if you do not meet the level.</p>
+    <ul>
+      <li>Each pedal update moves the ore on every player's belt. If any ore moved, you get 2 Agility XP and lose 2 run energy.</li>
+      <li>When your run energy falls below 1, you are moved off the pedals and the action stops.</li>
+      <li>While pedalling, your action can break the belt or the cog. The belt breaks with a 1 in 50 chance per tick; if the belt does not break, the cog has a 1 in 50 chance.</li>
+    </ul>
+    <h3>Adding ore</h3>
+    <p>Use ore on the belt (object 9100), or click the belt to place all your ore at once. The belt places each ore type up to your free space and only ores you can smelt at your Smithing level. Bronze ores (copper and tin) use double space, up to 56 ore, and an iron ore is placed as steel if you have coal and Smithing 30 or more.</p>
+    <h3>Repairs and odd jobs</h3>
+    <p>Repairs are covered under <a href="#repairs">Breakdowns and repairs</a> below. The sink fills buckets (item 1925 to item 1929) for cooling bars.</p>
+  </section>
+
+  <section class="article-section" id="bars" aria-labelledby="bars-heading">
+    <h2 id="bars-heading">Ores, coal and bars</h2>
+    <p>Each player has a personal furnace store holding up to 28 ores (56 slots in the array, so bronze gets double the space), up to 226 coal, and up to 28 bars of each type. Placing ore, coal or bars is limited by these caps; anything that does not fit stays in your inventory.</p>
+    <p>The Blast Furnace uses half the normal coal for steel, mithril, adamantite and runite bars. It never fails: if you have the level and the coal, the bar is made. An iron ore with at least 1 coal in the store and Smithing 30 or more becomes a steel bar instead of an iron bar.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <caption>Blast Furnace bar recipes and experience, from <code>Bar.java</code> and <code>BlastFurnace.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Bar</th><th scope="col">Ores</th><th scope="col" class="num">Coal at the Blast Furnace</th><th scope="col" class="num">Smithing level</th><th scope="col" class="num">XP per bar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bronze bar</td><td>1 copper ore + 1 tin ore</td><td class="num">0</td><td class="num">1</td><td class="num">6.2</td></tr>
+          <tr><td>Iron bar</td><td>1 iron ore</td><td class="num">0</td><td class="num">15</td><td class="num">12.5</td></tr>
+          <tr><td>Silver bar</td><td>1 silver ore</td><td class="num">0</td><td class="num">20</td><td class="num">13.7</td></tr>
+          <tr><td>Steel bar</td><td>1 iron ore + 1 coal</td><td class="num">1 (normal 2)</td><td class="num">30</td><td class="num">17.5</td></tr>
+          <tr><td>Gold bar</td><td>1 gold ore</td><td class="num">0</td><td class="num">40</td><td class="num">22.5</td></tr>
+          <tr><td>Mithril bar</td><td>1 mithril ore + 2 coal</td><td class="num">2 (normal 4)</td><td class="num">50</td><td class="num">30</td></tr>
+          <tr><td>Adamantite bar</td><td>1 adamantite ore + 3 coal</td><td class="num">3 (normal 6)</td><td class="num">70</td><td class="num">37.5</td></tr>
+          <tr><td>Runite bar</td><td>1 runite ore + 4 coal</td><td class="num">4 (normal 8)</td><td class="num">85</td><td class="num">50</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each player who has ore converted in a smelting tick gets the bar's normal Smithing XP for each bar made. In addition, every player inside the furnace area gets 1 extra Smithing XP for each player who made bars that tick. The <a href="smithing.html">Smithing page</a> has the full smelting table and the anvil recipes.</p>
+  </section>
+
+  <section class="article-section" id="cooling" aria-labelledby="cooling-heading">
+    <h2 id="cooling-heading">Cooling and taking bars</h2>
+    <p>When a bar is made it is hot. The dispenser keeps an internal state from 0 to 3:</p>
+    <ul>
+      <li><strong>State 0:</strong> empty and ready for new bars.</li>
+      <li><strong>State 1 and 2:</strong> hot bars are waiting. You must cool them before you can take them.</li>
+      <li><strong>State 3:</strong> the bars are cool and ready to take.</li>
+    </ul>
+    <p>Use a bucket of water on the dispenser to cool bars. The bucket empties and every player in the room with hot bars has their bars cooled. If there is nothing to cool, the game says &ldquo;There's nothing to cool off!&rdquo;. If the bars are already cooled, it says &ldquo;These bars have already cooled off!&rdquo;. When the bars are cool, open the dispenser interface 28 and click a bar type to take one, or use the take-all option for that bar type.</p>
+    <p>You can take up to your free inventory slots. The dispenser interface shows how many of each bar you are holding and how much more coal your remaining ore needs. You need empty inventory space to take bars; they do not go to your bank automatically.</p>
+  </section>
+
+  <section class="article-section" id="repairs" aria-labelledby="repairs-heading">
+    <h2 id="repairs-heading">Breakdowns and repairs</h2>
+    <p>Four parts can break while players work the machine. Each break has 1 in 50 chance per tick of the related job, and a broken part stops the furnace heating or the belt moving until someone repairs it.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Part</th><th scope="col">Object when broken</th><th scope="col">Breaks while</th><th scope="col">Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Pot pipe</td><td>9117 (good: 9116)</td><td>Pumping</td><td>Furnace heats only when both pipes are sound</td></tr>
+          <tr><td>Pump pipe</td><td>9121 (good: 9120)</td><td>Pumping</td><td>Furnace heats only when both pipes are sound</td></tr>
+          <tr><td>Belt</td><td>9103 (good: 9102)</td><td>Pedalling</td><td>Ore stays on the belt and the furnace is stopped</td></tr>
+          <tr><td>Cog</td><td>9105 (good: 9104)</td><td>Pedalling</td><td>Ore stays on the belt and the furnace is stopped</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Click a broken part and choose repair. You need Crafting 30 and a hammer in your inventory. A repair gives 50 Crafting XP. Messages:</p>
+    <ul>
+      <li>Below Crafting 30: &ldquo;I need 30 Crafting in order to do this&rdquo;.</li>
+      <li>No hammer: &ldquo;I need a hammer to do this!&rdquo;.</li>
+      <li>Part not broken: &ldquo;You can't fix something that isn't broken.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="tips" aria-labelledby="tips-heading">
+    <h2 id="tips-heading">Tips</h2>
+    <ul>
+      <li><strong>Keep the stove warm.</strong> The furnace gains heat fastest when the stove is at 67 or higher. Bring spadefuls of coke or top up the stove between your own trips.</li>
+      <li><strong>One pumper and one pedaler is enough.</strong> The pump and pedals take one player each. Everyone else can place ore, cool bars and repair.</li>
+      <li><strong>Watch the temperature gauge.</strong> Bars only smelt between 51 and 66. Too hot or too cold wastes ticks.</li>
+      <li><strong>Cool before you leave.</strong> Hot bars cannot be taken. Carry a bucket and use the sink, then take your bars.</li>
+      <li><strong>Save coal on the high bars.</strong> The furnace halves the coal for steel, mithril, adamantite and runite, which is the largest saving.</li>
+      <li><strong>Bring a hammer.</strong> Repairs need Crafting 30 and a hammer, and give 50 Crafting XP each.</li>
+      <li><strong>Watch your hitpoints on the pump.</strong> At furnace temperature 100 the pump can burn you for a fifth of your lifepoints.</li>
+    </ul>
+    <p>For other ways to train Smithing, see <a href="skill-training.html">Skill training</a>. For earning money for ore and coal, see <a href="money-making.html">Money making</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>BlastFurnace.kt</code>: the furnace area borders (1934, 4955 to 1958, 4975), the tick loop, the pump XP (4 Strength), the pedal XP (2 Agility, 2 run energy), the stove burn check (20% lifepoints at temperature 100), bar processing and the 1 XP bonus to players in the area, and the entrance fee helper.</li>
+      <li><code>BlastConsts.kt</code>: entrance and exit locations, object IDs, <code>SMITH_REQ = 60</code>, <code>ENTRANCE_FEE = 2500</code>, <code>FEE_ENTRANCE_DURATION = 1000</code>, <code>COAL_LIMIT = 226</code>, <code>ORE_LIMIT = 28</code>, <code>BAR_LIMIT = 28</code>, <code>COKE_LIMIT = 15</code>.</li>
+      <li><code>BlastFurnaceListeners.kt</code>: the stairs fee check, pump (Strength 30), pedals (Agility above 30), coke pile and stove refuel (Firemaking 30, 5 XP), belt placing, gauge, dispenser, water cooling, sink and the four repair handlers (Crafting 30, hammer, 50 XP).</li>
+      <li><code>BlastState.kt</code>: stove and furnace temperature steps, coke use every 10 ticks, and 1 in 50 break chances for the pipes, belt and cog.</li>
+      <li><code>BFPlayerState.kt</code> and <code>BFOreContainer.kt</code>: the per-player ore, coal and bar store, the 28/56 ore space rule, the 28 bar limit per type, the smelting loop and the dispenser varbits.</li>
+      <li><code>BFSceneryController.kt</code> and <code>BFBeltOre.kt</code>: the stove and broken part scenery IDs and the belt ore NPCs.</li>
+      <li><code>BFTempEntranceTimer.kt</code>: the 1,000-tick paid entrance timer and the teleport out when it ends inside the area.</li>
+      <li><code>content/region/misc/keldagrim/handlers/KeldagrimPlugin.kt</code>: the Blast Furnace door dialogue and fee messages.</li>
+      <li><code>content/global/skill/smithing/smelting/Bar.java</code>: bar recipes, levels and XP. <code>item_configs.json</code>: item IDs and names. <code>npc_spawns.json</code>: not used by this activity.</li>
+    </ul>
+    <p>The <a href="smithing.html">Smithing page</a> gives the same limits in its training section. If the server source changes a constant, both pages must be updated.</p>
+  </section>
+</article>

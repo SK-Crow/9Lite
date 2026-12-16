@@ -1,0 +1,38 @@
+# Observatory Quest
+start: 2439,3186,0
+requirements: none
+
+step: Talk to the professor in the Observatory reception, south-west of Ardougne.
+at: 2439,3186,0
+line: i can start this quest by speaking to the professor
+stage: 0
+---
+step: Bring the professor 3 plain wooden planks for the telescope base.
+at: 2439,3186,0
+items: Plank
+line: 3 plain wooden planks
+stage: 1
+---
+step: Bring the professor 1 bronze bar. Smelt copper and tin ore in a furnace.
+at: 2439,3186,0
+items: Bronze bar
+line: 1 bronze bar
+---
+step: Bring the professor 1 molten glass. Mix a bucket of sand and soda ash in a furnace.
+at: 2439,3186,0
+items: Molten glass
+line: 1 molten glass
+---
+step: Bring the professor 1 lens mould from his assistant.
+at: 2439,3186,0
+items: Lens mould
+line: 1 lens mould
+---
+step: Use the molten glass on the lens mould to make a new lens, then give it to the professor.
+at: 2439,3186,0
+items: Molten glass, Lens mould, Observatory lens
+line: create the lens by using the molten glass with the mould
+---
+step: Travel through the dungeon under the goblin settlement to the Observatory. Look through the repaired telescope, then tell the professor which constellation you saw.
+at: 2438,3163,0
+line: the professor has gone ahead to the observatory

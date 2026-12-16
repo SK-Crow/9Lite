@@ -1,0 +1,35 @@
+# Zogre Flesh Eaters
+start: 2443,3051,0
+requirements: Jungle Potion, Big Chompy Bird Hunting, 30 Ranged, 30 Fletching, 4 Smithing, 8 Herblore.
+
+step: Talk to Grish at Jiggig, south of the Feldip Hills.
+at: 2443,3051,0
+line: i can start this quest by talking to grish
+stage: 0
+---
+step: Persuade the ogre guard at the barricade to smash it open, then climb over into the ceremonial dance area and go down into the tomb.
+line: find a way into the ceremonial dance area
+stage: 1
+---
+step: Search the tomb for clues: open the coffin for the black prism, take the torn page from the lectern, and kill the human zombie for the ruined backpack and tankard.
+items: Black prism, Torn page, Dragon inn tankard
+line: i need to find out what happened here
+---
+step: Show the black prism and torn page to Zavistic Rarve, the Grand Secretary at the Wizards' Guild in Yanille.
+items: Black prism, Torn page
+line: i have shown the prism and the necromantic page
+---
+step: Talk to Sithik Ints in Yanille and gather evidence: show the tankard to the Dragon Inn bartender, sketch a portrait of Sithik, and take the HAM and necromancy books.
+items: Dragon inn tankard
+line: i've spoken to sithik, i need to see if he was involved
+---
+step: Get the strange potion from Zavistic Rarve, pour it into Sithik's tea in his room, then leave.
+items: Strange potion
+line: zavistic has given me some sort of potion
+---
+step: Return to Sithik after the potion takes effect, then go back and tell Grish at Jiggig.
+line: i'll have to go back and let grish know
+---
+step: Return to the tomb, defeat Slash Bash for the ogre artefact, and bring it back to Grish to finish the quest.
+items: Ogre artefact
+line: i need to go back into the tomb and look for some 'old'

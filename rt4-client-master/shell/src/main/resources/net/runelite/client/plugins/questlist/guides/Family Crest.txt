@@ -1,0 +1,36 @@
+# Family Crest
+start: 3281,3403,0
+requirements: 40 Crafting, 40 Smithing, 40 Mining, 59 Magic.
+
+step: Talk to Dimintheis in east Varrock and agree to restore his family crest.
+at: 3281,3403,0
+line: I can start this quest by speaking to Dimintheis
+stage: 0
+---
+step: Find Caleb in Catherby and bring him a fish salad of swordfish, bass, tuna, salmon and shrimp for his crest piece.
+at: 2819,3451,0
+items: Swordfish, Bass, Tuna, Salmon, Shrimp
+line: I gave Caleb the Swordfish
+stage: 1
+---
+step: Talk to the gem trader in Al Kharid to find Avan, then find Avan north of Al Kharid by the gold rocks.
+line: Caleb has told me to speak to the Gem trader
+---
+step: Talk to Avan about the perfect gold, then talk to Boot the dwarf.
+line: Avan has asked me to find the perfect gold
+---
+step: Mine perfect gold in the Witchaven dungeon, smelt it, make a 'perfect' ruby ring and necklace at a furnace, and give them to Avan for his crest piece.
+items: Perfect gold ore, Ruby, Ring mould, Necklace mould
+line: i can find perfect gold in the Witchaven dungeons
+---
+step: Find Johnathon at the Jolly Boar Inn and give him an antipoison potion.
+at: 3284,3503,1
+items: Antipoison potion
+line: I found Johnathon looking very ill at the Jolly Boar Inn
+---
+step: Travel to the Edgeville dungeon and defeat Chronozon with the Wind, Water, Earth and Fire Blast spells to take Johnathon's crest piece.
+line: He has told me about the Demon Chronozon located in the Edgeville dungeon
+---
+step: Return all three crest pieces to Dimintheis in Varrock for the family gauntlets.
+at: 3281,3403,0
+line: I took all three pieces of the crest back to Dimintheis

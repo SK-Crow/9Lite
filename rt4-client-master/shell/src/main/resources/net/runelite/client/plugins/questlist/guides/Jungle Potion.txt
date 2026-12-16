@@ -1,0 +1,42 @@
+# Jungle Potion
+# Varp 175 is the quest's progress config, written as the quest's stage: 0 not started, 1 to 11 in progress, 12 complete.
+start: 2808,3086,0
+requirements: none
+
+step: Talk to Trufitus in the main hut in Tai Bwo Wannai.
+at: 2808,3086,0
+npc: Trufitus
+line: I can start this quest by speaking to Trufitus Shakaya
+stage: 0
+---
+step: Search the marshy jungle vines near Tai Bwo Wannai for snake weed, clean it, and give it to Trufitus.
+items: Clean snake weed
+line: I need to pick some fresh Snakeweed for Trufitus
+stage: 1
+---
+step: Search palm trees near Tai Bwo Wannai for ardrigal, clean it, and give it to Trufitus.
+items: Clean ardrigal
+line: I need to pick some fresh Ardrigal for Trufitus
+stage: 3
+---
+step: Search scorched earth near Tai Bwo Wannai for sito foil, clean it, and give it to Trufitus.
+items: Clean sito foil
+line: I need to pick some fresh Sito Foil for Trufitus
+stage: 5
+---
+step: Search rocks near Tai Bwo Wannai for volencia moss, clean it, and give it to Trufitus.
+items: Clean volencia moss
+line: I need to pick some fresh Volencia Moss for Trufitus
+stage: 7
+---
+step: Enter the cave east of Tai Bwo Wannai and search the fungus-covered cavern wall for a rogue's purse, clean it, and give it to Trufitus.
+at: 2830,9523,0
+items: Clean rogue's purse
+line: I need to pick some fresh Rogues Purse for Trufitus
+stage: 9
+---
+step: Talk to Trufitus again to finish the quest.
+at: 2808,3086,0
+npc: Trufitus
+line: I should speak to Trufitus
+stage: 11

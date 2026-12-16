@@ -1,0 +1,422 @@
+<!--meta
+title: Firemaking - 9Lite Wiki
+description: 9Lite Wiki guide to Firemaking in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Firemaking</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Firemaking</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Firemaking quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Group</dt><dd>Production</dd></div>
+      <div><dt>Type</dt><dd>Skilling</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/firemaking.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Highest tinderbox log</dt><dd>Cursed magic logs, level 82</dd></div>
+      <div><dt>Highest bow-fire log</dt><dd>Magic logs, level 95</dd></div>
+      <div><dt>Beacon network</dt><dd>14 beacons, levels 43 to 92</dd></div>
+      <div><dt>Skillcape</dt><dd>Firemaking cape, 99 Firemaking, 99,000 gp</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Firemaking turns logs and a few other items into fires. Higher levels unlock better logs, lower failure rates, special light sources, pyre burning and the beacon network from <a href="skills.html#skill-firemaking">All Fired Up</a>.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki. Where the server differs from later versions of RuneScape, the difference is noted.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Firemaking is a Production skill. You light a fire on the ground with a tinderbox or, after Barbarian Training, with a strung bow. A fire burns for a set number of ticks, leaves ashes behind and can be used for cooking food; fires are also required by several quests and by the beacon network.</p>
+  <p>To light an ordinary fire you need the log (or other burnable item) and a tinderbox in your inventory. You can use the tinderbox on the item in your inventory, use it on a ground item, or click the <strong>Light</strong> option on a log on the ground. The tile must be free and must not be inside a bank zone; the server blocks fires in bank zones and on occupied tiles with the message &ldquo;You can't light a fire here.&rdquo; On success the fire appears on your tile, you step off it, and ashes are left when it burns out.</p>
+  <p>Only one item is used per fire. The fire's lifetime is stored as a tick value in <code>Log.java</code>, and the ash decays 200 ticks after the fire's own lifetime. If you use a log while a fire has just been lit, the server's short anti-spam check can create the next fire immediately.</p>
+  <div class="formula-box" aria-label="Firemaking success chance formula">
+level      = Firemaking level + 1
+success    = ceil((level x 50 - logLevel x 15) / logLevel / 3 x 4)
+roll       = random roll out of 99
+attempt    = checked every 3 ticks
+
+Bow-fire uses the same formula with the log's bow-fire level.
+</div>
+  <p>Higher Firemaking therefore improves your success chance. Tinderbox attempts animate with animation 733; bow-fire plays a bow-specific animation. A failed attempt is retried until the fire catches, and the server checks the level requirement before starting.</p>
+  <p>Firemaking does not contribute to combat level. Experience follows the world's XP rate: 1x, 2.5x, 5x, 10x or Scaled, as described on the <a href="skills.html#xp-rates">Skills page</a>.</p>
+  <h3>Experience bonuses and boosts</h3>
+  <ul>
+    <li><strong>Ring of Fire:</strong> +2% Firemaking XP while equipped. It requires 62 Firemaking to equip.</li>
+    <li><strong>Flame gloves:</strong> +2% Firemaking XP while equipped. When both the Ring of Fire and Flame gloves are equipped, the bonus is +5% instead of +4%. Flame gloves require 79 Firemaking to equip.</li>
+    <li><strong>Brawling gloves (Firemaking):</strong> 450 charges. While equipped, the server adds 50% XP when the player is unskulled and 300% when skulled, using one charge per XP gain.</li>
+    <li><strong>Pyrelord and Forge Regent:</strong> when these familiars light a log, the Firemaking XP is the log's normal burn XP plus 10.</li>
+    <li><strong>Temporary boosts:</strong> Pyrelord +3, Forge Regent +4 and Lava titan +10 Firemaking. These boost the level check, not the XP gained.</li>
+  </ul>
+  <div class="info-callout"><strong>Not in this server:</strong> the source has no bonfire mechanic, no Fire of Nourishment and no Firemaking urns, and the term &ldquo;clamp&rdquo; does not appear in the Firemaking code. Firemaking here uses the 2009 system of individual fires on the ground. Coloured fires and Barbarian bow-fire do exist.</div>
+  <p>Related pages: <a href="woodcutting.html">Woodcutting</a> supplies logs, <a href="cooking.html">Cooking</a> uses fires, <a href="prayer.html">Prayer</a> benefits from pyre ships and Mort'ton pyres, and <a href="agility.html">Agility</a> is needed for some beacon repairs and the beacon climb shortcuts.</p>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>The main Firemaking progression is the list of burnable logs. The level column is the tinderbox requirement. The bow-fire column is the separate, higher requirement for lighting the same item with a strung bow after Barbarian Training. Fire life is the server's fire-lifetime value in ticks.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Burnable item</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Fire life (ticks)</th><th scope="col">Bow-fire level</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Logs</td><td class="num">1</td><td class="num">40</td><td class="num">180</td><td class="num">21</td><td>Standard log from normal trees.</td></tr>
+        <tr><td>Achey tree logs</td><td class="num">1</td><td class="num">40</td><td class="num">180</td><td class="num">21</td><td>From achey trees in the Feldip Hills area.</td></tr>
+        <tr><td>Oak logs</td><td class="num">15</td><td class="num">60</td><td class="num">200</td><td class="num">35</td><td>Lighting oak logs with a bow advances the bow-fire training stage.</td></tr>
+        <tr><td>Willow logs</td><td class="num">30</td><td class="num">90</td><td class="num">250</td><td class="num">50</td><td>Common mid-level training log.</td></tr>
+        <tr><td>Teak logs</td><td class="num">35</td><td class="num">105</td><td class="num">300</td><td class="num">55</td><td>Also used for Construction and pyre ships.</td></tr>
+        <tr><td>Arctic pine logs</td><td class="num">42</td><td class="num">125</td><td class="num">500</td><td class="num">62</td><td>Longest-burning ordinary log; used for pyre ships.</td></tr>
+        <tr><td>Maple logs</td><td class="num">45</td><td class="num">135</td><td class="num">300</td><td class="num">65</td><td>Available from maple trees.</td></tr>
+        <tr><td>Mahogany logs</td><td class="num">50</td><td class="num">157.5</td><td class="num">300</td><td class="num">70</td><td>Also used for Construction and pyre ships.</td></tr>
+        <tr><td>Eucalyptus logs</td><td class="num">58</td><td class="num">193.5</td><td class="num">300</td><td class="num">78</td><td>Also used for pyre ships.</td></tr>
+        <tr><td>Yew logs</td><td class="num">60</td><td class="num">202.5</td><td class="num">400</td><td class="num">80</td><td>Popular high-level training log.</td></tr>
+        <tr><td>Magic logs</td><td class="num">75</td><td class="num">303.8</td><td class="num">450</td><td class="num">95</td><td>Highest ordinary log for tinderbox firemaking.</td></tr>
+        <tr><td>Cursed magic logs</td><td class="num">82</td><td class="num">303.8</td><td class="num">650</td><td>Cannot bow-fire</td><td>Highest-level burnable item; the bow-fire handler rejects it.</td></tr>
+        <tr><td>Jogre bones</td><td class="num">1</td><td class="num">50</td><td class="num">200</td><td>Cannot bow-fire</td><td>Treated as a burnable log by the firemaking code; messages say &ldquo;bones&rdquo;.</td></tr>
+        <tr><td>Coloured logs (red, green, blue, white, purple)</td><td class="num">1</td><td class="num">50</td><td class="num">200</td><td class="num">21</td><td>Made with a firelighter on normal logs; each colour has its own coloured fire object.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Log data note:</strong> the interaction listener also lists pyre logs, scrapey tree logs, split logs, windswept logs and similar IDs. Ordinary fires only resolve items that exist in <code>Log.java</code>; the extra IDs have no entry there and will not light as normal fires. Pyre logs are used on funeral pyres instead (see below).</div>
+
+  <h3>Light sources and lamp requirements</h3>
+  <p>Firemaking also controls which light sources you can ignite with a tinderbox. Lighting a light source requires the item and a tinderbox, replaces the unlit item with its lit version and awards no Firemaking XP. Sea Slug's fishing platform (region 11059) blocks lighting with the message &ldquo;Your tinderbox is damp from the sea crossing. It won't work here.&rdquo;</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Unlit item</th><th scope="col">Lit item</th><th scope="col">Firemaking level</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>White candle</td><td>Lit white candle</td><td class="num">None (0)</td><td>Any Firemaking level can light it.</td></tr>
+        <tr><td>Black candle</td><td>Lit black candle</td><td class="num">None (0)</td><td>Any Firemaking level can light it.</td></tr>
+        <tr><td>Unlit torch</td><td>Lit torch</td><td class="num">None (0)</td><td>Any Firemaking level can light it.</td></tr>
+        <tr><td>White candle lantern</td><td>Lit white candle lantern</td><td class="num">4</td><td>Made by putting a white candle in a candle lantern.</td></tr>
+        <tr><td>Black candle lantern</td><td>Lit black candle lantern</td><td class="num">4</td><td>Made by putting a black candle in a candle lantern.</td></tr>
+        <tr><td>Oil lamp</td><td>Lit oil lamp</td><td class="num">12</td><td>Requires lamp oil.</td></tr>
+        <tr><td>Oil lantern</td><td>Lit oil lantern</td><td class="num">26</td><td>Oil lamp in a metal frame.</td></tr>
+        <tr><td>Unlit bug lantern</td><td>Lit bug lantern</td><td class="num">33</td><td>Also requires 33 Slayer to equip; sold at Slayer Equipment.</td></tr>
+        <tr><td>Bullseye lantern</td><td>Lit bullseye lantern</td><td class="num">49</td><td>Crafted from a bullseye lantern frame and lens.</td></tr>
+        <tr><td>Sapphire lantern</td><td>Lit sapphire lantern</td><td class="num">49</td><td>Uses a sapphire as the lens.</td></tr>
+        <tr><td>Emerald lantern</td><td>Lit emerald lantern</td><td class="num">49</td><td>Uses an emerald lens.</td></tr>
+        <tr><td>Mining helmet (unlit)</td><td>Mining helmet (lit)</td><td class="num">65</td><td>Listed in <code>LightSources.kt</code> with a 65 Firemaking requirement. The tinderbox handler in <code>LightSourceLighter.kt</code> does not register the unlit mining helmet, so it cannot be lit through that handler in this source.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Lanterns and lamps also serve as light sources in dark areas. The Firemaking cape has a separate light-source perk (Constant Glow) that is explained under equipment below.</p>
+
+  <h3>Special equipment and rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item or feature</th><th scope="col">Requirement</th><th scope="col">How to obtain and what it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tinderbox</td><td>None</td><td>Sold by 43 general stores and similar shops for 1 gp, usually with 10 in stock. Required for ordinary fires and for lighting lamps and lanterns.</td></tr>
+        <tr><td>Firemaking cape and hood</td><td class="num">99 Firemaking</td><td>Bought from Ignatius Vulcan in Seers' Village for 99,000 gp. The cape and hood both require 99 Firemaking to wear. The cape's <strong>Constant Glow</strong> perk acts as a light source in dark areas when skillcape perks are enabled; it does not boost XP.</td></tr>
+        <tr><td>Ring of Fire</td><td class="num">62 Firemaking to equip</td><td>Reward from King Roald for lighting 6 beacons at once after All Fired Up. Gives +2% Firemaking XP while equipped.</td></tr>
+        <tr><td>Flame gloves</td><td class="num">79 Firemaking to equip</td><td>Reward from King Roald for lighting 10 beacons at once. Gives +2% Firemaking XP while equipped, or +5% total when worn with the Ring of Fire.</td></tr>
+        <tr><td>Inferno adze</td><td class="num">92 Firemaking to equip; 61 Woodcutting for the axe check</td><td>Reward from King Roald for lighting all 14 beacons at once. Works as a hatchet and has a chance to incinerate logs while you chop, awarding Firemaking XP equal to that log's burn XP.</td></tr>
+        <tr><td>Firelighters (red, green, blue, purple, white)</td><td>None</td><td>Use a firelighter on normal logs to turn them into coloured logs. The lighter is consumed. No shop or drop source for firelighters was found in the current server configs, though the conversion handler works.</td></tr>
+        <tr><td>Coloured fires</td><td class="num">1 Firemaking</td><td>Light coloured logs like normal logs for 50 XP. Red, green, blue, white and purple logs each create a matching coloured fire and last 200 ticks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All equipment requirements above come from <code>item_configs.json</code> in the form <code>{skillId,level}</code>; Firemaking is skill ID 11, so <code>{11,62}</code> means 62 Firemaking.</p>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Ordinary firemaking is not tied to a special location. The server only requires a free tile outside a bank zone, so the practical choice is an open area beside a bank or a tree cluster. The location-bound methods below are the beacon network, Barbarian pyre ships, Mort'ton pyres, the Blast Furnace stove and player-owned house fireplaces.</p>
+
+  <h3>Tinderbox fires</h3>
+  <ol>
+    <li>Get logs from <a href="woodcutting.html">Woodcutting</a>, the Grand Exchange or a shop.</li>
+    <li>Stand on a free tile that is not inside a bank zone.</li>
+    <li>Use your tinderbox (item 590) on the logs, or left-click <strong>Light</strong> on logs on the ground.</li>
+    <li>Your character steps off the tile when the fire catches. Add the next log and repeat.</li>
+  </ol>
+  <p>The best XP per log rises steadily: normal logs at level 1 (40 XP), oak at 15 (60), willow at 30 (90), maple at 45 (135), yew at 60 (202.5), magic at 75 (303.8) and cursed magic at 82 (303.8). Arctic pine logs at level 42 last the longest (500 ticks) while magic logs last 450 ticks; fire lifetime does not change the XP, but a longer-lasting fire is useful when you want to cook or keep a light source.</p>
+  <p>Tinderboxes are sold by 43 shops in <code>shops.json</code>, mostly general stores. Examples include the Lumbridge, Varrock, Falador, Edgeville, Al Kharid, Rimmington, Pollnivneach, Nardah and Canifis general stores, Burthorpe Supplies (Wistan), the West Ardougne General Store (Chadwell), Gnomic Supplies (Hieronymus Avlafrim, 100 in stock) and Frenita's Cookery Shop (4 in stock).</p>
+
+  <h3>Barbarian bow-fire (Barbarian Training)</h3>
+  <p>Talk to Otto Godblessed near Baxtorian Falls and choose the Firemaking training option. He explains how to light fires with a strung bow; the server sets the bow-fire training attribute to the started stage. You can then use any of these bows on logs instead of a tinderbox:</p>
+  <ul>
+    <li>Shortbow, longbow, oak shortbow, oak longbow</li>
+    <li>Willow shortbow, willow longbow, maple shortbow, maple longbow</li>
+    <li>Yew shortbow, yew longbow, magic shortbow, magic longbow</li>
+  </ul>
+  <p>Bow-fire uses the bow-fire level shown in the burnable-items table, which is higher than the tinderbox level. Cursed magic logs and Jogre bones cannot be lit with a bow. As part of Otto's training, lighting an oak log with a bow while the training is at the first stage advances it; speak to Otto again to finish that lesson. Bow-fire gives the same XP as a tinderbox fire and does not consume the bow.</p>
+  <p>The bow animation depends on the bow used: normal bows use animation 6714, oak 6715, willow 6716, maple 6717, yew 6718 and magic 6719. The success formula is the same as for tinderbox fires, but it uses the bow-fire level in place of the log's normal level.</p>
+
+  <h3>Barbarian pyre ships</h3>
+  <p>Otto also teaches pyre ships once you have started that part of Barbarian Training. The pyre sites are on the lake shore north-east of Otto's home. To build a ship you need a hatchet, one log of the chosen type, chewed bones or mangled bones, and either a tinderbox or a bow. Using chewed bones also requires that no ferocious barbarian spirit is currently active.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Logs used</th><th scope="col">Stored level field</th><th scope="col">Crafting XP</th><th scope="col">Firemaking XP</th><th scope="col">Prayer bonus charges</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Normal</td><td class="num">11</td><td class="num">10</td><td class="num">40</td><td class="num">1</td></tr>
+        <tr><td>Oak</td><td class="num">25</td><td class="num">15</td><td class="num">60</td><td class="num">2</td></tr>
+        <tr><td>Willow</td><td class="num">40</td><td class="num">22.5</td><td class="num">90</td><td class="num">2</td></tr>
+        <tr><td>Teak</td><td class="num">45</td><td class="num">26.2</td><td class="num">105</td><td class="num">3</td></tr>
+        <tr><td>Arctic pine</td><td class="num">52</td><td class="num">31.2</td><td class="num">125</td><td class="num">3</td></tr>
+        <tr><td>Maple</td><td class="num">55</td><td class="num">33.7</td><td class="num">135</td><td class="num">3</td></tr>
+        <tr><td>Mahogany</td><td class="num">60</td><td class="num">39.3</td><td class="num">157.5</td><td class="num">4</td></tr>
+        <tr><td>Eucalyptus</td><td class="num">68</td><td class="num">48.4</td><td class="num">193.5</td><td class="num">4</td></tr>
+        <tr><td>Yew</td><td class="num">70</td><td class="num">50.6</td><td class="num">202.5</td><td class="num">4</td></tr>
+        <tr><td>Magic</td><td class="num">85</td><td class="num">75.9</td><td class="num">303.8</td><td class="num">5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A pyre ship gives both Crafting XP and Firemaking XP. The Firemaking XP matches the log's normal burn XP; the Crafting XP is an extra reward. Chewed bones release a peaceful barbarian spirit, grant the Prayer bonus charges shown above and drop one random reward from the script's reward table. Mangled bones release a ferocious barbarian spirit that must be defeated. Each future bone you bury while you have a Prayer bonus charge gives 4x Prayer XP and uses one charge.</p>
+  <div class="info-callout"><strong>Source quirk:</strong> the <code>LogType</code> enum stores a level value from 11 to 85, but <code>PyreSiteListener.kt</code> does not check that value. The current code checks only that pyre-ship training is started, that you have the bones, a tinderbox or bow, a hatchet and logs, and that the site is free.</div>
+
+  <h3>Mort'ton funeral pyres</h3>
+  <p>In Mort'ton you can use sacred oil on logs to make pyre logs, then burn shade remains on a funeral pyre. Making pyre logs awards Firemaking XP, and lighting the pyre awards more Firemaking XP plus Prayer XP for the shade. Each pyre log needs the listed doses of sacred oil and burns only the shade types its Prayer-XP list supports; magic pyre logs can burn the highest shade type, Fyir.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Pyre logs</th><th scope="col">Sacred oil doses</th><th scope="col">Firemaking XP to make</th><th scope="col">Firemaking level to burn</th><th scope="col">Firemaking XP when burned</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pyre logs</td><td class="num">2</td><td class="num">10</td><td class="num">5</td><td class="num">50</td></tr>
+        <tr><td>Oak pyre logs</td><td class="num">2</td><td class="num">10</td><td class="num">20</td><td class="num">70</td></tr>
+        <tr><td>Willow pyre logs</td><td class="num">3</td><td class="num">15</td><td class="num">35</td><td class="num">100</td></tr>
+        <tr><td>Teak pyre logs</td><td class="num">3</td><td class="num">15</td><td class="num">40</td><td class="num">120</td></tr>
+        <tr><td>Arctic pyre logs</td><td class="num">2</td><td class="num">10</td><td class="num">47</td><td class="num">158</td></tr>
+        <tr><td>Maple pyre logs</td><td class="num">3</td><td class="num">15</td><td class="num">50</td><td class="num">175</td></tr>
+        <tr><td>Mahogany pyre logs</td><td class="num">3</td><td class="num">15</td><td class="num">55</td><td class="num">210</td></tr>
+        <tr><td>Eucalyptus pyre logs</td><td class="num">3</td><td class="num">15</td><td class="num">63</td><td class="num">246.5</td></tr>
+        <tr><td>Yew pyre logs</td><td class="num">4</td><td class="num">20</td><td class="num">65</td><td class="num">255</td></tr>
+        <tr><td>Magic pyre logs</td><td class="num">4</td><td class="num">20</td><td class="num">80</td><td class="num">404.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Quest status:</strong> Mort'ton pyre code exists, but Shades of Mort'ton is not implemented as a playable quest in this server (there is no quest class for it). The Shade Catacombs door also checks completion of that quest, so the full pyre loop is not normally accessible. The pyre mechanics remain in the source and the pyre logs are tradeable.</div>
+
+  <h3>All Fired Up and the beacon network</h3>
+  <p>After completing All Fired Up, you can fill and light 14 beacons from the River Salve to the Frozen Waste Plateau. Each beacon has its own Firemaking level and base XP. Lighting a beacon also adds a bonus based on how many beacons are lit at once.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Beacon location</th><th scope="col">Firemaking level</th><th scope="col">Base XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Near the River Salve</td><td class="num">43</td><td class="num">216.2</td></tr>
+        <tr><td>Near the Rag and Bone Man</td><td class="num">43</td><td class="num">235.8</td></tr>
+        <tr><td>North of the Jolly Boar</td><td class="num">48</td><td class="num">193.8</td></tr>
+        <tr><td>North of Varrock Palace</td><td class="num">53</td><td class="num">178.5</td></tr>
+        <tr><td>North of the Grand Exchange</td><td class="num">59</td><td class="num">194.3</td></tr>
+        <tr><td>Near Edgeville</td><td class="num">62</td><td class="num">86.7</td></tr>
+        <tr><td>Near the Black Knights' Fortress (Monastery beacon)</td><td class="num">68</td><td class="num">224.4</td></tr>
+        <tr><td>Near Goblin Village</td><td class="num">72</td><td class="num">194.8</td></tr>
+        <tr><td>Near Burthorpe</td><td class="num">76</td><td class="num">195.3</td></tr>
+        <tr><td>East of Death Plateau</td><td class="num">79</td><td class="num">249.9</td></tr>
+        <tr><td>East of Trollheim</td><td class="num">83</td><td class="num">201.0</td></tr>
+        <tr><td>East of the God Wars dungeon temple</td><td class="num">87</td><td class="num">255.0</td></tr>
+        <tr><td>North of the small temple in the Wilderness</td><td class="num">89</td><td class="num">198.9</td></tr>
+        <tr><td>On the Frozen Waste Plateau</td><td class="num">92</td><td class="num">147.9</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The bonus XP added when you light a beacon depends on the number of beacons lit after the new beacon is added:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Beacons lit at once</th><th scope="col">Bonus XP</th><th scope="col">Beacons lit at once</th><th scope="col">Bonus XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">608.4</td><td class="num">8</td><td class="num">2,758.0</td></tr>
+        <tr><td class="num">2</td><td class="num">1,622.4</td><td class="num">9</td><td class="num">2,839.1</td></tr>
+        <tr><td class="num">3</td><td class="num">1,987.4</td><td class="num">10</td><td class="num">3,041.9</td></tr>
+        <tr><td class="num">4</td><td class="num">2,149.6</td><td class="num">11</td><td class="num">3,123.0</td></tr>
+        <tr><td class="num">5</td><td class="num">2,149.6</td><td class="num">12</td><td class="num">3,244.7</td></tr>
+        <tr><td class="num">6</td><td class="num">2,514.6</td><td class="num">13</td><td class="num">3,366.4</td></tr>
+        <tr><td class="num">7</td><td class="num">2,555.2</td><td class="num">14</td><td class="num">4,867.4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Logs accepted:</strong> normal, oak, willow, maple, yew and magic logs only. Filling a beacon takes 20 logs of the same type. Restoring a dying beacon takes 5 logs.</li>
+    <li><strong>Lighting:</strong> use a tinderbox on a filled beacon. When the beacon is lit, the burner timer is started and the beacon's base XP plus the current bonus XP is awarded.</li>
+    <li><strong>Burn time:</strong> each log adds a fixed number of ticks: normal 65, oak 68, willow 73, maple 79, yew 83 and magic 90. Twenty logs therefore burn for 1,300 to 1,800 ticks; five backup logs add 325 to 450 ticks.</li>
+    <li><strong>Backup logs:</strong> a beacon keeper can hold 5 backup logs of one accepted type. If the beacon reaches 300 ticks remaining and the keeper has backup logs, the keeper adds them automatically. Otherwise the beacon becomes dying and is announced; when the timer reaches zero it goes out.</li>
+    <li><strong>Access conditions:</strong> most beacons need All Fired Up completed. The River Salve and Rag and Bone beacons can be used during the quest at stages 20 and 50. The Monastery beacon needs 31 Prayer to fill, and the Goblin Village beacon needs The Lost Tribe. The God Wars beacon needs its windbreak repaired first: 60 Crafting, a needle and 3 jute fibres. All Fired Up's quest steps also involve climbing repairs for the Death Plateau, Burthorpe and Temple beacons.</li>
+    <li><strong>Rewards from King Roald:</strong> light 6 beacons at once for the Ring of Fire, 10 for the Flame gloves and all 14 for the Inferno adze. Your inventory, bank or equipment must not already contain that reward. The keepers can also be asked to watch a lit beacon if you give them 5 backup logs; the GWD keeper needs 81 Summoning to communicate and the Monastery keeper needs 53 Prayer to assist.</li>
+  </ul>
+  <p>Because the bonus XP is applied to every beacon lit while others are burning, save the highest-level beacons for last. A chain that starts at the River Salve and ends at the Frozen Waste Plateau gives the largest bonuses on the highest beacons, but the level requirements mean you need 92 Firemaking for the full 14-beacon run.</p>
+
+  <h3>Other Firemaking XP sources</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Requirement</th><th scope="col">XP and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Blast Furnace stove</td><td class="num">30 Firemaking</td><td>Use a spadeful of coke on the Blast Furnace stove in Keldagrim to refuel it. Awards 5 Firemaking XP per coke.</td></tr>
+        <tr><td>Player-owned house fireplace</td><td>1 logs and a tinderbox</td><td>Light a household fireplace with the <strong>Light</strong> option. Awards 80 Firemaking XP and changes the fireplace to its lit version for 1,000 ticks. The script handles scenery IDs 13609, 13611 and 13613.</td></tr>
+        <tr><td>Inferno adze while woodcutting</td><td class="num">92 Firemaking, 61 Woodcutting</td><td>While chopping with the Inferno adze, there is a chance that logs are incinerated. You still get the Woodcutting XP and also get Firemaking XP equal to the log's burn XP, with no fire created.</td></tr>
+        <tr><td>Pyrelord familiar</td><td class="num">46 Summoning</td><td>Use a burnable log on the Pyrelord. It needs a free tile and gives the log's burn XP plus 10 Firemaking XP. The familiar also gives a +3 Firemaking boost.</td></tr>
+        <tr><td>Forge Regent familiar</td><td class="num">76 Summoning</td><td>Same log-lighting ability as the Pyrelord: log burn XP plus 10 Firemaking XP. Gives a +4 Firemaking boost.</td></tr>
+        <tr><td>Tears of Guthix</td><td>49 Firemaking for the quest</td><td>After Tears of Guthix, the minigame grants XP to your lowest eligible skill. Firemaking is eligible; it gives 60 XP per tear at level 30 or higher and less below 30.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Lava titan (83 Summoning) gives the largest Firemaking boost at +10 but does not light logs itself. Achievement diary lamps and quest lamps are covered under quests below; they follow the same lamp interface and require the chosen skill to be at least the lamp's minimum level.</p>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>Firemaking has one skillcape master, the Barbarian trainer Otto, the All Fired Up quest line and its beacon keepers, plus the shopkeepers who sell tinderboxes and lighting supplies.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ignatius Vulcan</td><td>Seers' Village (spawn 2721, 3432)</td><td>Firemaking master and &ldquo;Master of Flame&rdquo;. Sells the Firemaking cape and hood for 99,000 gp to players with 99 Firemaking.</td></tr>
+        <tr><td>Otto Godblessed</td><td>His home by the lake near Baxtorian Falls (spawn 2500, 3488)</td><td>Teaches Barbarian bow-fire and pyre-ship building, gives the Barbarian skills book or notes, and completes the bow-fire lesson after you light an oak log with a bow.</td></tr>
+        <tr><td>Blaze Sharpeye</td><td>Beacon by the River Salve, just south of the Temple of Paterdomus</td><td>Head fire-tender in All Fired Up. Explains how to fill and light a beacon and starts the beacon tasks.</td></tr>
+        <tr><td>Squire Fyre</td><td>Beacon west of the Rag and Bone Man's hovel</td><td>Gives permission to use the second quest beacon in All Fired Up.</td></tr>
+        <tr><td>King Roald</td><td>Varrock Palace</td><td>Starts All Fired Up (requires Priest in Peril and 43 Firemaking) and hands out the quest reward, the Ring of Fire, Flame gloves and Inferno adze.</td></tr>
+        <tr><td>Beacon keepers (12 beacons)</td><td>All beacons except the small Wilderness temple and the Frozen Waste Plateau</td><td>Can watch a lit beacon if you hand over 5 backup logs of one accepted type. The God Wars keeper is Nanuq, who needs 81 Summoning to talk to; the Monastery keeper needs 53 Prayer to assist.</td></tr>
+        <tr><td>General store shopkeepers and assistants</td><td>Lumbridge, Varrock, Falador, Edgeville, Al Kharid, Burthorpe, Rimmington, Pollnivneach, Nardah, Canifis, West Ardougne and many other towns</td><td>Sell tinderboxes (1 gp each; usually 10 in stock). Some shops also sell candles and unlit torches.</td></tr>
+        <tr><td>Wistan</td><td>Burthorpe Supplies, Burthorpe</td><td>Sells tinderboxes (10 in stock).</td></tr>
+        <tr><td>Chadwell</td><td>West Ardougne General Store</td><td>Sells tinderboxes (10 in stock).</td></tr>
+        <tr><td>Brian</td><td>Pollnivneach General Store</td><td>Sells tinderboxes (10 in stock).</td></tr>
+        <tr><td>Kazemde</td><td>Nardah General Store</td><td>Sells tinderboxes (10 in stock).</td></tr>
+        <tr><td>Fidelio</td><td>General Store, Canifis</td><td>Sells tinderboxes (10 in stock).</td></tr>
+        <tr><td>Jossik</td><td>The Lighthouse Store</td><td>Sells tinderboxes (5 in stock) and candles (10 in stock).</td></tr>
+        <tr><td>Gunslik</td><td>Gunslik's Assorted Items</td><td>Sells tinderboxes, candles and unlit torches (10 of each in stock).</td></tr>
+        <tr><td>Obli</td><td>Obli's General Store</td><td>Sells tinderboxes, candles and unlit torches (10 of each in stock).</td></tr>
+        <tr><td>Jiminua</td><td>Jiminua's Jungle Store</td><td>Sells tinderboxes, candles and unlit torches (10 of each in stock).</td></tr>
+        <tr><td>Slayer masters (Slayer Equipment)</td><td>Slayer Equipment shops</td><td>Sell unlit bug lanterns (50 in stock; 130 gp). The lantern needs 33 Firemaking and 33 Slayer to equip.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Shop note:</strong> the full list of tinderbox sellers is in <code>shops.json</code>. Most general stores carry 10 tinderboxes; Gnomic Supplies carries 100 and Frenita's Cookery Shop carries 4. Oil lamps, oil lanterns and bullseye lanterns are not sold in these shops; they are made with Crafting.</div>
+  <p>There are also role-specific NPCs in the pyre-ship and Mort'ton content: the peaceful barbarian spirit appears when chewed bones are burned, and the ferocious barbarian spirit appears when mangled bones are burned. Neither is a trainer or shopkeeper. Mort'ton shade spirits appear when funeral pyres are lit.</p>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Only two quests in the current server call the Firemaking XP reward functions directly. Both are playable.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Firemaking XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="melee.html">Heroes' Quest</a></td><td class="num">1,575</td><td>Awarded with XP in eleven other skills when you hand Achietties the items at the Heroes' Guild. There is no Firemaking requirement for the quest.</td></tr>
+        <tr><td>All Fired Up</td><td class="num">5,500</td><td>Reward for completing the beacon quest for King Roald. Also gives 1 quest point, 20,000 gp and access to the beacon network. Requires 43 Firemaking and Priest in Peril.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Direct quest Firemaking XP in this source totals <strong>7,075 XP</strong>.</p>
+
+  <h3>Other quest-linked XP that can go to Firemaking</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Source</th><th scope="col">Firemaking XP</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Troll Stronghold reward lamps</td><td class="num">2 x 10,000 (optional)</td><td>Troll Stronghold gives two mysterious lamps. Each gives 10,000 XP to a skill of your choice at level 30 or higher, so both can be spent on Firemaking if you have at least 30 Firemaking. The quest itself does not award direct Firemaking XP.</td></tr>
+        <tr><td>Tears of Guthix minigame</td><td>Varies</td><td>The Tears of Guthix quest gives 1,000 Crafting XP, not Firemaking XP. After the quest, the minigame awards XP to your lowest eligible skill. Firemaking is in its reward list; each tear gives 60 XP at level 30 or higher, with a lower rate below 30. To make Firemaking the target, it must be your lowest eligible skill.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>While Guthix Sleeps:</strong> its reward scroll says &ldquo;Talk to Idria to receive 4 x 100,000 XP.&rdquo; No Idria NPC or reward handler exists in the current source, so that reward cannot be claimed. The quest class exists in <code>WhileGuthixSleeps.kt</code>, but its <code>@Initializable</code> annotation is commented out with the note &ldquo;Uncomment the @Initializable when it's done&rdquo;, so the quest is disabled in this server. Its other listed rewards are 5 quest points, a lump of dragon metal and 5,000 coins.</div>
+  <p>No other quest file in the current source calls <code>rewardXP</code> or <code>addExperience</code> for Firemaking. Achievement diary lamps use the same lamp interface and can also be spent on Firemaking if the skill meets the lamp's minimum level; they are not quests and are listed in <code>Lamps.java</code>.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>Four playable quests enforce a Firemaking level in this server.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Firemaking level</th><th scope="col">How it is enforced</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sea Slug</td><td class="num">30</td><td>Caroline's dialogue branches on <code>hasLevelStat(player, Skills.FIREMAKING, 30)</code>; <code>Requirement.kt</code> also lists it.</td><td>Start by speaking to Caroline east of Ardougne. The quest does not award Firemaking XP.</td></tr>
+        <tr><td>All Fired Up</td><td class="num">43</td><td>King Roald's dialogue checks Firemaking before starting; the central requirement entry also requires Priest in Peril.</td><td>Requires completion of Priest in Peril. Gives 5,500 Firemaking XP.</td></tr>
+        <tr><td>Tears of Guthix</td><td class="num">49</td><td><code>TearsOfGuthix.hasRequirements</code> checks 49 Firemaking; Juna's dialogue uses it, and <code>Requirement.kt</code> lists it.</td><td>Also needs 43 quest points, 20 Crafting and 20 Mining. Unlocks the Tears of Guthix minigame.</td></tr>
+        <tr><td>Desert Treasure</td><td class="num">50</td><td><code>DesertTreasure.hasRequirements</code> checks 50 Firemaking; the quest journal lists it; lighting the four standing torches in the smoke diamond section checks current Firemaking 50.</td><td>Also needs 10 Slayer, 50 Magic, 53 Thieving and six prerequisite quests. Starts with the Archaeologist near the Bedabin Camp.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Requirements on quests not playable in this source</h3>
+  <p>The central <code>QuestRequirements</code> table also defines Firemaking requirements for the following quests, but none of them has a quest class registered in this server, so they cannot be started normally. They are included for completeness and for future server updates.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Firemaking level</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Shades of Mort'ton</td><td class="num">5</td><td>Requirement only; no quest class. Mort'ton pyre mechanics exist but the Shade Catacombs door checks completion.</td></tr>
+        <tr><td>The Giant Dwarf</td><td class="num">16</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Enlightened Journey</td><td class="num">20</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Legacy of Seergaze</td><td class="num">40</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Olaf's Quest</td><td class="num">40</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Swan Song</td><td class="num">42</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Enakhra's Lament</td><td class="num">45</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Summer's End</td><td class="num">47</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Lunar Diplomacy</td><td class="num">49</td><td>Requirement only; no quest class.</td></tr>
+        <tr><td>Recipe for Disaster</td><td class="num">50</td><td>Requirement only; no quest class.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>How to read the table:</strong> a requirement in <code>Requirement.kt</code> alone does not create a playable quest. The four quests in the first table have quest classes and dialogue checks; the ten quests in the second table are placeholders in the central requirement list.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config data in this repository. Numbers describe the current source at the time of writing and may change if the server is updated.</p>
+  <ul>
+    <li><strong>Core Firemaking:</strong> <code>2009scape-master/Server/src/main/content/global/skill/firemaking/Log.java</code>, <code>FiremakingListener.kt</code>, <code>FireMakingPulse.java</code> and <code>BarbFirePulse.kt</code>; free-tile and bank-zone checks in <code>core/api/ContentAPI.kt</code>.</li>
+    <li><strong>Light sources:</strong> <code>content/global/skill/crafting/lightsources/LightSources.kt</code>, <code>LightSourceLighter.kt</code> and <code>content/global/skill/slayer/BuglanternPlugin.java</code>; candle and lantern crafting in <code>LanternCrafting.kt</code>.</li>
+    <li><strong>Bonuses and equipment:</strong> <code>core/game/node/entity/skill/Skills.java</code> for the Ring of Fire and Flame gloves bonus; <code>content/global/handlers/item/equipment/brawling_gloves/BrawlingGloves.java</code> and <code>BrawlingGlovesManager.java</code>; <code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code> for Constant Glow; <code>content/data/skill/SkillingTool.java</code> and <code>content/global/skill/gather/woodcutting/WoodcuttingListener.kt</code> for the Inferno adze.</li>
+    <li><strong>Barbarian Training:</strong> <code>content/region/kandarin/quest/barbariantraining/OttoGodblessedDialogue.kt</code>, <code>BarbarianTraining.kt</code> and <code>BarbarianSkillsBook.kt</code>; <code>content/region/kandarin/handlers/PyreSiteListener.kt</code>.</li>
+    <li><strong>Beacon network and All Fired Up:</strong> <code>content/minigame/allfiredup/AFUBeacon.kt</code>, <code>AFUBeaconHandler.kt</code>, <code>AFUTimer.kt</code>, <code>BeaconTenderDialogue.kt</code>, <code>KingRoaldAFUMiniDialogue.kt</code> and <code>AFURepairClimbHandler.kt</code>; <code>content/region/misthalin/varrock/quest/allfiredup/AllFiredUp.kt</code>, <code>BlazeSharpeyeDialogue.kt</code>, <code>SquireFyreDialogue.kt</code> and <code>KingRoaldAFUDialogue.kt</code>.</li>
+    <li><strong>Other XP sources:</strong> <code>content/minigame/blastfurnace/BlastFurnaceListeners.kt</code>, <code>content/global/skill/construction/decoration/FireplacePlugin.java</code>, <code>content/minigame/shadesofmortton/MorttonPyreListeners.kt</code>, <code>content/global/skill/summoning/familiar/PyreLordNPC.java</code> and <code>ForgeRegentNPC.java</code>.</li>
+    <li><strong>Quests:</strong> <code>content/region/asgarnia/burthorpe/quest/heroesquest/HeroesQuest.kt</code>; <code>content/region/asgarnia/burthorpe/quest/trollstronghold/TrollStronghold.kt</code>; <code>content/region/kandarin/witchhaven/quest/seaslug/SeaSlug.kt</code> and <code>CarolineDialogueFile.kt</code>; <code>content/region/misthalin/lumbridge/quest/tearsofguthix/TearsOfGuthix.kt</code>, <code>JunaDialogue.kt</code> and <code>TearsOfGuthixMinigame.kt</code>; <code>content/region/desert/quest/deserttreasure/DesertTreasure.kt</code> and <code>DiamondOfSmokeListeners.kt</code>; <code>content/region/kandarin/quest/whileguthixsleeps/WhileGuthixSleeps.kt</code>; <code>content/data/Lamps.java</code> and <code>content/global/handlers/item/LampPlugin.java</code>.</li>
+    <li><strong>NPCs, shops and item data:</strong> <code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code>; <code>content/region/kandarin/seers/dialogue/IgnatiusVulcanDialogue.java</code>; <code>core/game/global/Skillcape.java</code>.</li>
+    <li><strong>Quest requirement table:</strong> <code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code>.</li>
+  </ul>
+  <p>Checked quirks: no bonfire, Fire of Nourishment, Firemaking urn or clamp mechanic appears in the Firemaking source; ordinary fires only resolve entries in <code>Log.java</code>; the pyre-ship <code>LogType.level</code> field is not checked by <code>PyreSiteListener.kt</code>; no shop or drop source for firelighters was found; the unlit mining helmet is listed in <code>LightSources.kt</code> but not registered in <code>LightSourceLighter.kt</code>; Shades of Mort'ton has no quest class even though Mort'ton pyre code exists; the While Guthix Sleeps reward text mentions Idria XP but there is no Idria implementation.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

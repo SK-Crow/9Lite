@@ -1,0 +1,27 @@
+# Lost City
+start: 3148,3205,0
+requirements: 31 Crafting and 36 Woodcutting
+
+step: Talk to the warrior adventurers in Lumbridge Swamp, south of Lumbridge.
+at: 3148,3205,0
+npc: Warrior
+line: I can start this quest by speaking to the Adventurers in
+stage: 0
+---
+step: Chop the trees in the swamp until Shamus the leprechaun appears, then talk to him.
+at: 3138,3211,0
+npc: Shamus
+line: who can tell me how to enter the
+stage: 1
+---
+step: Travel to Entrana and enter the dungeon. Defeat the Tree Spirit and cut a branch from the Dramen tree.
+items: Axe
+line: I can find a Dramen Tree in a cave
+---
+step: Use a knife on the Dramen branch to carve a Dramen staff.
+items: Knife, Dramen branch
+line: Spirit defeated I can cut a branch
+---
+step: Wield the Dramen staff and open the door of the shed in Lumbridge Swamp to enter Zanaris.
+items: Dramen staff
+line: while keeping the Dramen staff with me

@@ -1,0 +1,25 @@
+# Druidic Ritual
+start: 2925,3485,0
+requirements: none
+
+step: Talk to Kaqemeex at the Druids' Circle north of Taverley.
+at: 2925,3485,0
+npc: Kaqemeex
+line: I can start this quest by speaking to Kaqemeex who is at
+stage: 0
+---
+step: Talk to Sanfew in the village south of the Druids' Circle.
+at: 2899,3430,1
+npc: Sanfew
+line: I should speak to Sanfew in the village to the south
+stage: 3
+---
+step: Collect raw bear meat, raw rat meat, raw chicken and raw beef, then dip each in the Cauldron of Thunder in Taverley dungeon.
+items: Raw bear meat, Raw rat meat, Raw chicken, Raw beef
+line: Sanfew told me for the ritual they would need me to place
+---
+step: Give the four enchanted meats to Sanfew, then talk to Kaqemeex again for the reward.
+at: 2925,3485,0
+npc: Kaqemeex
+items: Enchanted bear meat, Enchanted rat meat, Enchanted chicken, Enchanted beef
+line: I should speak to Kaqemeex again and claim my reward

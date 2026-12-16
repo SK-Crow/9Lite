@@ -1,0 +1,494 @@
+<!--meta
+title: Cooking - 9Lite Wiki
+description: 9Lite Wiki guide to Cooking in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Cooking</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Cooking</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Cooking quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Production (skilling)</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/cooking.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Maximum level</dt><dd>99</dd></div>
+      <div><dt>Main tools</dt><dd>Range or fire, tinderbox, knife, containers</dd></div>
+      <div><dt>Special range</dt><dd>Lumbridge Castle kitchen range, after Cook's Assistant</dd></div>
+      <div><dt>Guild</dt><dd>Cooking Guild, Varrock (32 Cooking and chef's hat or similar)</dd></div>
+      <div><dt>Cape perk</dt><dd>Hasty Cooking</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Cooking turns raw fish, meat, vegetables, flour and other ingredients into food that restores lifepoints (see <a href="hitpoints.html">Hitpoints</a>). It also covers pies, pizzas, stews, gnome dishes, dairy, brewing and wine. Higher Cooking unlocks better recipes and reduces the chance of burning food.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Cooking is one of the 24 skills in 2009Scape. Most recipes are used with a fire or a range: use a raw food or prepared dish on the cooking object, choose an amount, and the server cooks each item in turn. You need the recipe's Cooking level to start. Level checks use your current (boosted) Cooking level, so a temporary boost such as Chef's delight can let you cook a recipe early. To make a fire, light logs with a tinderbox (see <a href="firemaking.html">Firemaking</a>).</p>
+  <p>A successful cook gives the recipe's Cooking XP and replaces the raw item with the cooked item. A failed cook replaces it with the burnt item and gives no Cooking XP. Experience is multiplied by the character's normal XP rate. Standard cooking takes 4 game ticks on a fire and 5 ticks on a range; the Hasty Cooking cape perk reduces the delay by 1 tick.</p>
+
+  <h3>How burning works</h3>
+  <p>Each recipe in <code>CookableItems.java</code> stores two pairs of success values: <code>low</code> and <code>high</code> for fires, and <code>lowRange</code> and <code>highRange</code> for ranges. The server compares a random roll out of 100 with the success chance from <code>RandomFunction.getSkillSuccessChance</code>:</p>
+  <div class="formula-box" aria-label="Cooking success chance formula">value = floor(low x ((99 - level) / 98)) + floor(high x ((level - 1) / 98)) + 1
+success chance = min(value / 256, 1) x 100
+
+Burn occurs when the random roll is greater than the success chance.
+A food stops burning at the first Cooking level where value reaches 256.</div>
+  <p>The level values in the stop-burning columns of the tables below are calculated from that formula. A dash or &ldquo;never&rdquo; means the food still has a burn chance at level 99. Some foods also cannot be cooked on a fire: pies and pizzas explicitly require a range, and bread dough, uncooked cake and barley check that the object is a range.</p>
+
+  <h3>Special cooking rules</h3>
+  <ul>
+    <li><strong>Lumbridge Castle kitchen range (object 114):</strong> can only be used after completing <a href="#quest-xp">Cook's Assistant</a>. It uses its own success values for a list of breads, meats, fish, pies, snails and stew, which are better than normal range values.</li>
+    <li><strong>Pies and pizzas:</strong> <code>PieCookingPulse</code> and <code>PizzaCookingPulse</code> refuse any object whose name does not contain &ldquo;range&rdquo;. A fire cannot bake a pie or pizza.</li>
+    <li><strong>Dough and batter:</strong> use a pot of flour with a bucket, bowl or jug of water to choose bread dough (1), pastry dough (1), pizza dough (35) or pitta dough (58). Mixing dough gives no Cooking XP.</li>
+    <li><strong>Bread, cake and barley:</strong> bread dough, uncooked cake and barley must be cooked on a range. The action code sends &ldquo;You need to cook this on a range.&rdquo; if used on a fire.</li>
+    <li><strong>Raw oomlie:</strong> cannot be cooked directly. Wrap it in a palm leaf at level 50 first, then cook the wrapped oomlie.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>Cooking unlocks more than direct food. The table lists milestone levels; the detailed tables in <a href="#training">Training methods and locations</a> list every recipe in <code>CookableItems.java</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Unlock</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Basic fish, meat and bread</td><td>Shrimps, crayfish, anchovies, sardines, karambwanji, chicken, rabbit, beef, rat, bear and yak meat, and bread dough.</td></tr>
+        <tr><td class="num">5</td><td>Herring</td><td>First common fishing tier after the level 1 fish.</td></tr>
+        <tr><td class="num">7</td><td>Baked potato</td><td>Base for potato toppings later; best baked on a range.</td></tr>
+        <tr><td class="num">9</td><td>Spicy sauce and chilli con carne</td><td>Potato topping ingredients.</td></tr>
+        <tr><td class="num">10</td><td>Redberry pie and mackerel</td><td>Redberry pie is the first pie; it requires a range.</td></tr>
+        <tr><td class="num">11&ndash;22</td><td>Skewers and snails</td><td>Roast bird meat 11, thin snail 12, scrambled egg 13, skewered rabbit 16, lean snail 17, roast beast meat 21, fat snail 22.</td></tr>
+        <tr><td class="num">12</td><td>Thin snail meat</td><td>Cooked on a fire or range.</td></tr>
+        <tr><td class="num">14</td><td>Apple mush and cider</td><td>Make apple mush from 4 cooking apples at a barrel; brew cider at level 14.</td></tr>
+        <tr><td class="num">15&ndash;30</td><td>Mid-level fish and stew</td><td>Trout 15, cod 18, pike 20, salmon 25, slimy eel 28, tuna 30, karambwan 30, chompy 30.</td></tr>
+        <tr><td class="num">20</td><td>Nettle tea and tea</td><td>Nettle-water cooked into nettle tea; tea from tea leaves and a hot kettle also needs 20.</td></tr>
+        <tr><td class="num">21</td><td>Pot of cream</td><td>First dairy churn product.</td></tr>
+        <tr><td class="num">25</td><td>Stew</td><td>Cook an uncooked stew on a fire or range.</td></tr>
+        <tr><td class="num">26&ndash;29</td><td>Gnome battas</td><td>Fruit batta 25, toad batta 26, worm batta 27, vegetable batta 28, cheese and tomato batta 29.</td></tr>
+        <tr><td class="num">28</td><td>Cooked sweetcorn</td><td>Used in tuna and corn potato topping.</td></tr>
+        <tr><td class="num">30&ndash;35</td><td>Pizza and pie range</td><td>Plain pizza 35, rainbow fish 35, meat pizza topping 45, anchovy 55, pineapple 65.</td></tr>
+        <tr><td class="num">32</td><td>Entry to the Cooking Guild</td><td>Varrock Cooking Guild door: 32 Cooking and chef's hat, cooking cape, cooking cape (t) or Varrock armour 3.</td></tr>
+        <tr><td class="num">35</td><td>Wine</td><td>Grapes plus a jug of water; fermentation can give wine with 200 XP.</td></tr>
+        <tr><td class="num">38</td><td>Pat of butter</td><td>Dairy churn.</td></tr>
+        <tr><td class="num">40</td><td>Lobster and cake</td><td>Cake requires a range. Lobster can be improved by Cooking gauntlets.</td></tr>
+        <tr><td class="num">41</td><td>Cooked jubbly and chilli potato</td><td>Jubbly is an ogre-region food; chilli potato uses chilli con carne.</td></tr>
+        <tr><td class="num">43&ndash;46</td><td>Bass, fried onions and fried mushrooms</td><td>Bass 43, fried onions 43, fried mushrooms 46.</td></tr>
+        <tr><td class="num">45</td><td>Swordfish and meat pizza</td><td>Swordfish is a staple high-level fish.</td></tr>
+        <tr><td class="num">47</td><td>Fish pie and cheese potato</td><td>Fish pie needs trout, cod and potato; cheese potato needs a pat of butter.</td></tr>
+        <tr><td class="num">48</td><td>Cheese</td><td>Dairy churn.</td></tr>
+        <tr><td class="num">50</td><td>Oomlie wrap and chocolate cake</td><td>Oomlie must be wrapped first; chocolate cake uses a cake and chocolate.</td></tr>
+        <tr><td class="num">58</td><td>Pitta bread</td><td>Pitta dough is made from flour and water at level 58.</td></tr>
+        <tr><td class="num">60</td><td>Curry</td><td>Add curry leaves or spice to an uncooked stew, then cook.</td></tr>
+        <tr><td class="num">62</td><td>Monkfish</td><td>150 XP per monkfish; helpful with Cooking gauntlets.</td></tr>
+        <tr><td class="num">65</td><td>Lunar Bake Pie spell</td><td>Magic level 65; cooks eligible pies in the inventory and gives Cooking XP plus 60 Magic XP per pie.</td></tr>
+        <tr><td class="num">70</td><td>Admiral pie</td><td>Higher-level pie using salmon, tuna and potato.</td></tr>
+        <tr><td class="num">80</td><td>Shark</td><td>210 XP per shark. Fires and ranges still carry a burn chance at 99 without gauntlets.</td></tr>
+        <tr><td class="num">85</td><td>Wild pie</td><td>Uses raw bear meat, raw chompy and raw rabbit.</td></tr>
+        <tr><td class="num">91</td><td>Manta ray</td><td>Highest-XP cooked fish in the source.</td></tr>
+        <tr><td class="num">95</td><td>Summer pie</td><td>Requires strawberry, watermelon and cooking apple.</td></tr>
+        <tr><td class="num">99</td><td>Cooking cape</td><td>Bought from the Head chef in the Cooking Guild for 99,000 gp (trimmed if you have another 99, and includes the hood); Hasty Cooking perk when active.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>The fastest general route is to fish raw fish and cook them on the best available range. In this source, fires use the fire success values and ranges use the range values, and the Lumbridge Castle range has an additional improved table. All fish and meat dishes can be cooked on either a fire or a range unless noted.</p>
+
+  <h3>Locations</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Location</th><th scope="col">Cooking facility</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Lumbridge Castle kitchen</td><td>Range (object 114)</td><td>Requires Cook's Assistant completed. Uses the special Lumbridge range success values listed below.</td></tr>
+        <tr><td>Cooking Guild, Varrock</td><td>Range and guild facilities</td><td>Door requires 32 Cooking and a chef's hat, cooking cape, cooking cape (t) or Varrock armour 3. Head chef (NPC 847) is inside.</td></tr>
+        <tr><td>Lumbridge</td><td>Cooking Tutor and Lumbridge Castle range</td><td>The Cooking Tutor teaches basics and points players to the churn northwest of Lumbridge and the vats in Keldagrim and Port Phasmatys.</td></tr>
+        <tr><td>Grand Tree, Tree Gnome Stronghold</td><td>Gnome cooking ranges (objects 17131 and 2728)</td><td>Gnome cooking tutorial from Aluft Gianne snr.; Blurberry's bar; Hudo's Grand Tree Groceries.</td></tr>
+        <tr><td>Keldagrim</td><td>Fermenting vat (region 11679) and apple barrel</td><td>Brewing; the only place Kelda Stout can be brewed.</td></tr>
+        <tr><td>Port Phasmatys</td><td>Fermenting vat (region 14747) and apple barrel</td><td>Brewing and apple mush for cider.</td></tr>
+        <tr><td>Gnome Orchard</td><td>Apple barrel (region 9780)</td><td>Apple mush from 4 cooking apples at level 14.</td></tr>
+        <tr><td>Lumbridge dairy farm</td><td>Dairy churn</td><td>The Cooking Tutor says the nearest churn is in the farm building northwest of Lumbridge; milk cows are north of the watermill. Gillie Groats is at the dairy farm.</td></tr>
+        <tr><td>Anywhere in Gielinor</td><td>Fires and ranges</td><td>Fires can be lit with a tinderbox and logs. Pies and pizzas need a range; bread, cake and barley need a range.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Fish and seafood</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Raw food &rarr; cooked food</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Stops burning (fire / range)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Raw crayfish &rarr; Crayfish</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw shrimps &rarr; Shrimps</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw anchovies &rarr; Anchovies</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw sardine &rarr; Sardine</td><td class="num">1</td><td class="num">40</td><td>38 / 38</td></tr>
+        <tr><td>Raw karambwanji &rarr; Karambwanji</td><td class="num">1</td><td class="num">10</td><td>29 / 29</td></tr>
+        <tr><td>Raw herring &rarr; Herring</td><td class="num">5</td><td class="num">50</td><td>41 / 41</td></tr>
+        <tr><td>Raw mackerel &rarr; Mackerel</td><td class="num">10</td><td class="num">60</td><td>45 / 45</td></tr>
+        <tr><td>Raw trout &rarr; Trout</td><td class="num">15</td><td class="num">70</td><td>49 / 49</td></tr>
+        <tr><td>Raw cod &rarr; Cod</td><td class="num">18</td><td class="num">75</td><td>51 / 49</td></tr>
+        <tr><td>Raw pike &rarr; Pike</td><td class="num">20</td><td class="num">80</td><td>54 / 54</td></tr>
+        <tr><td>Crab meat &rarr; Cooked crab meat</td><td class="num">21</td><td class="num">100</td><td>62 / 62</td></tr>
+        <tr><td>Raw salmon &rarr; Salmon</td><td class="num">25</td><td class="num">90</td><td>58 / 58</td></tr>
+        <tr><td>Slimy eel &rarr; Cooked slimy eel</td><td class="num">28</td><td class="num">95</td><td>61 / 61</td></tr>
+        <tr><td>Raw tuna &rarr; Tuna</td><td class="num">30</td><td class="num">100</td><td>63 / 63</td></tr>
+        <tr><td>Raw chompy &rarr; Cooked chompy</td><td class="num">30</td><td class="num">100</td><td>99 / 99</td></tr>
+        <tr><td>Raw karambwan &rarr; Cooked karambwan</td><td class="num">30</td><td class="num">190</td><td>99 / 99</td></tr>
+        <tr><td>Raw rainbow fish &rarr; Rainbow fish</td><td class="num">35</td><td class="num">110</td><td>64 / 64</td></tr>
+        <tr><td>Raw cave eel &rarr; Cave eel</td><td class="num">38</td><td class="num">115</td><td>74 / 74</td></tr>
+        <tr><td>Raw lobster &rarr; Lobster</td><td class="num">40</td><td class="num">120</td><td>74 / 74 (gauntlets 64)</td></tr>
+        <tr><td>Raw jubbly &rarr; Cooked jubbly</td><td class="num">41</td><td class="num">160</td><td>Never (2.0% burn at 99)</td></tr>
+        <tr><td>Raw bass &rarr; Bass</td><td class="num">43</td><td class="num">130</td><td>80 / 80</td></tr>
+        <tr><td>Raw swordfish &rarr; Swordfish</td><td class="num">45</td><td class="num">140</td><td>86 / 81 (gauntlets 81)</td></tr>
+        <tr><td>Raw lava eel &rarr; Lava eel</td><td class="num">53</td><td class="num">30</td><td>53 / 53</td></tr>
+        <tr><td>Raw monkfish &rarr; Monkfish</td><td class="num">62</td><td class="num">150</td><td>92 / 90 (gauntlets 87)</td></tr>
+        <tr><td>Raw shark &rarr; Shark</td><td class="num">80</td><td class="num">210</td><td>Never (20.7% fire / 9.0% range at 99; gauntlets 94)</td></tr>
+        <tr><td>Raw sea turtle &rarr; Sea turtle</td><td class="num">82</td><td class="num">212</td><td>Never (20.7% fire / 12.9% range at 99)</td></tr>
+        <tr><td>Raw manta ray &rarr; Manta ray</td><td class="num">91</td><td class="num">216</td><td>Never (20.7% fire / 12.9% range at 99)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Meat, bread, snails and skewered food</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Raw food &rarr; cooked food</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Stops burning (fire / range)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Raw chicken &rarr; Cooked chicken</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw rabbit &rarr; Cooked rabbit</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw beef &rarr; Cooked meat</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw rat meat &rarr; Cooked meat</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw bear meat &rarr; Cooked meat</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Raw yak meat &rarr; Cooked meat</td><td class="num">1</td><td class="num">30</td><td>34 / 34</td></tr>
+        <tr><td>Bread dough &rarr; Bread</td><td class="num">1</td><td class="num">40</td><td>Range only (38 on range)</td></tr>
+        <tr><td>Potato &rarr; Baked potato</td><td class="num">7</td><td class="num">15</td><td>Always burns on fire / 41 on range</td></tr>
+        <tr><td>Skewered bird meat &rarr; Roast bird meat</td><td class="num">11</td><td class="num">62</td><td>99 / 99</td></tr>
+        <tr><td>Thin snail &rarr; Thin snail meat</td><td class="num">12</td><td class="num">70</td><td>47 / 47</td></tr>
+        <tr><td>Skewered rabbit &rarr; Roast rabbit</td><td class="num">16</td><td class="num">72</td><td>99 / 99</td></tr>
+        <tr><td>Lean snail &rarr; Lean snail meat</td><td class="num">17</td><td class="num">80</td><td>50 / 47</td></tr>
+        <tr><td>Skewered beast &rarr; Roast beast meat</td><td class="num">21</td><td class="num">82.5</td><td>99 / 99</td></tr>
+        <tr><td>Fat snail &rarr; Fat snail meat</td><td class="num">22</td><td class="num">95</td><td>56 / 56</td></tr>
+        <tr><td>Sweetcorn &rarr; Cooked sweetcorn</td><td class="num">28</td><td class="num">104</td><td>54 / 54</td></tr>
+        <tr><td>Skewered chompy &rarr; Cooked chompy</td><td class="num">30</td><td class="num">100</td><td>99 / 99</td></tr>
+        <tr><td>Uncooked cake &rarr; Cake</td><td class="num">40</td><td class="num">180</td><td>Range only (74 on range)</td></tr>
+        <tr><td>Wrapped oomlie &rarr; Cooked oomlie wrap</td><td class="num">50</td><td class="num">30</td><td>50 / 50</td></tr>
+        <tr><td>Pitta dough &rarr; Pitta bread</td><td class="num">58</td><td class="num">40</td><td>58 / 58</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="article-note">A skewered item is made by using raw meat on an iron spit before cooking. There is a 1 in 15 chance the spit breaks during cooking, leaving the cooked food without returning the spit. Raw oomlie gives the message that it is too delicate to cook directly; wrap it in a palm leaf first. The source also defines an <code>UGTHANKI</code> alias with the same raw item ID as raw chicken; because <code>cookingMap.putIfAbsent</code> keeps the chicken entry, raw chicken uses the 30 XP chicken recipe.</p>
+
+  <h3>Pies, pizzas, stews and bowls</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Raw dish &rarr; cooked dish</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Stops burning (fire / range)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Uncooked berry pie &rarr; Redberry pie</td><td class="num">10</td><td class="num">78</td><td>Range only (45 on range)</td></tr>
+        <tr><td>Uncooked egg &rarr; Scrambled egg</td><td class="num">13</td><td class="num">50</td><td>Always burns on fire / 48 on range</td></tr>
+        <tr><td>Uncooked meat pie &rarr; Meat pie</td><td class="num">20</td><td class="num">110</td><td>Range only (54 on range)</td></tr>
+        <tr><td>Nettle-water &rarr; Nettle tea</td><td class="num">20</td><td class="num">53</td><td>54 / 54</td></tr>
+        <tr><td>Uncooked stew &rarr; Stew</td><td class="num">25</td><td class="num">117</td><td>58 / 58</td></tr>
+        <tr><td>Raw mud pie &rarr; Mud pie</td><td class="num">29</td><td class="num">128</td><td>Range only (63 on range)</td></tr>
+        <tr><td>Uncooked apple pie &rarr; Apple pie</td><td class="num">30</td><td class="num">130</td><td>Range only (63 on range)</td></tr>
+        <tr><td>Raw garden pie &rarr; Garden pie</td><td class="num">34</td><td class="num">138</td><td>Range only (68 on range)</td></tr>
+        <tr><td>Uncooked pizza &rarr; Plain pizza</td><td class="num">35</td><td class="num">143</td><td>Range only (68 on range)</td></tr>
+        <tr><td>Chopped onion &rarr; Fried onions</td><td class="num">43</td><td class="num">60</td><td>77 / 77</td></tr>
+        <tr><td>Sliced mushrooms &rarr; Fried mushrooms</td><td class="num">46</td><td class="num">60</td><td>90 / 90</td></tr>
+        <tr><td>Raw fish pie &rarr; Fish pie</td><td class="num">47</td><td class="num">164</td><td>Range only (74 on range)</td></tr>
+        <tr><td>Uncooked curry &rarr; Curry</td><td class="num">60</td><td class="num">280</td><td>74 / 74</td></tr>
+        <tr><td>Raw admiral pie &rarr; Admiral pie</td><td class="num">70</td><td class="num">210</td><td>Range only (94 on range)</td></tr>
+        <tr><td>Raw wild pie &rarr; Wild pie</td><td class="num">85</td><td class="num">240</td><td>Range only; never stops burning (12.9% at 99)</td></tr>
+        <tr><td>Raw summer pie &rarr; Summer pie</td><td class="num">95</td><td class="num">260</td><td>Range only; never stops burning (16.8% at 99)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Assembling recipes and secondary dishes</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Recipe</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Ingredients and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bread dough</td><td class="num">1</td><td class="num">0</td><td>Pot of flour plus bucket, bowl or jug of water.</td></tr>
+        <tr><td>Pastry dough</td><td class="num">1</td><td class="num">0</td><td>Same as bread dough; used for pie shells.</td></tr>
+        <tr><td>Pie shell</td><td class="num">1</td><td class="num">0</td><td>Use pastry dough on a pie dish.</td></tr>
+        <tr><td>Pizza base</td><td class="num">35</td><td class="num">0</td><td>Choose pizza dough; add tomato and cheese before baking.</td></tr>
+        <tr><td>Pitta dough</td><td class="num">58</td><td class="num">0</td><td>Choose pitta dough from flour and water.</td></tr>
+        <tr><td>Pie fillings</td><td class="num">10&ndash;95</td><td class="num">0</td><td>Redberry 10 (redberries); meat 20 (cooked meat); mud 29 (compost, water, clay); apple 30 (cooking apple); garden 34 (tomato, onion, cabbage); fish 47 (trout, cod, potato); admiral 70 (salmon, tuna, potato); wild 85 (raw bear, raw chompy, raw rabbit); summer 95 (strawberry, watermelon, cooking apple).</td></tr>
+        <tr><td>Plain pizza toppings</td><td class="num">45&ndash;65</td><td class="num">26&ndash;52</td><td>On a cooked plain pizza: meat or cooked chicken at 45 (26 XP), anchovies at 55 (39 XP), pineapple chunks or ring at 65 (52 XP).</td></tr>
+        <tr><td>Uncooked stew</td><td class="num">25</td><td class="num">0</td><td>Bowl of water with potato and cooked meat, in either order.</td></tr>
+        <tr><td>Uncooked curry</td><td class="num">60</td><td class="num">0</td><td>Uncooked stew plus 3 curry leaves or 1 spice.</td></tr>
+        <tr><td>Pot of cream</td><td class="num">21</td><td class="num">18</td><td>Dairy churn; input bucket of milk.</td></tr>
+        <tr><td>Pat of butter</td><td class="num">38</td><td class="num">40.5</td><td>Dairy churn; input milk or pot of cream.</td></tr>
+        <tr><td>Cheese</td><td class="num">48</td><td class="num">64</td><td>Dairy churn; input milk, pot of cream or pat of butter.</td></tr>
+        <tr><td>Potato with butter</td><td class="num">39</td><td class="num">40.5</td><td>Baked potato plus pat of butter.</td></tr>
+        <tr><td>Chilli potato</td><td class="num">41</td><td class="num">15</td><td>Potato with butter plus chilli con carne.</td></tr>
+        <tr><td>Cheese potato</td><td class="num">47</td><td class="num">10</td><td>Potato with butter plus cheese.</td></tr>
+        <tr><td>Egg potato</td><td class="num">51</td><td class="num">50</td><td>Potato with butter plus egg and tomato.</td></tr>
+        <tr><td>Mushroom potato</td><td class="num">64</td><td class="num">55</td><td>Potato with butter plus mushroom and onion.</td></tr>
+        <tr><td>Tuna potato</td><td class="num">68</td><td class="num">10</td><td>Potato with butter plus tuna and corn.</td></tr>
+        <tr><td>Spicy sauce</td><td class="num">9</td><td class="num">25</td><td>Chopped garlic plus gnome spice; chopping garlic needs a knife.</td></tr>
+        <tr><td>Chilli con carne</td><td class="num">9</td><td class="num">0</td><td>Spicy sauce plus cooked meat; cutting the meat needs a knife.</td></tr>
+        <tr><td>Egg and tomato</td><td class="num">23</td><td class="num">50</td><td>Tomato plus scrambled egg.</td></tr>
+        <tr><td>Mushroom and onion</td><td class="num">57</td><td class="num">120</td><td>Fried mushrooms plus fried onions.</td></tr>
+        <tr><td>Tuna and corn</td><td class="num">67</td><td class="num">204</td><td>Bowl of sweetcorn plus cooked tuna, or chopped tuna plus cooked sweetcorn. Chopping tuna needs a knife.</td></tr>
+        <tr><td>Bowl of sweetcorn</td><td class="num">1</td><td class="num">0</td><td>Cooked sweetcorn plus a bowl.</td></tr>
+        <tr><td>Chocolate cake</td><td class="num">50</td><td class="num">30</td><td>Cake plus chocolate bar or chocolate dust.</td></tr>
+        <tr><td>Wrapped oomlie</td><td class="num">50</td><td class="num">0</td><td>Raw oomlie plus palm leaf.</td></tr>
+        <tr><td>Skewered meat</td><td class="num">11&ndash;30</td><td class="num">0</td><td>Raw bird meat 11, raw rabbit 16, raw beast meat 21, raw chompy 30, used with an iron spit.</td></tr>
+        <tr><td>Nettle tea</td><td class="num">20</td><td class="num">53</td><td>Nettles plus bowl of water make nettle-water; cook it into nettle tea. Tea from tea leaves and a hot kettle is also level 20 and gives 53 XP.</td></tr>
+        <tr><td>Wine</td><td class="num">35</td><td class="num">200</td><td>Grapes plus jug of water make unfermented wine. After fermenting, 2 of 3 outcomes give a jug of wine and 200 XP; the bad outcome gives none.</td></tr>
+        <tr><td>Seaweed or barley</td><td class="num">0</td><td class="num">0</td><td>Seaweed on a fire becomes soda ash; barley on a range becomes barley malt for brewing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Lumbridge Castle range</h3>
+  <p>The range in Lumbridge Castle kitchen (object 114) uses the following improved success values when the player has completed Cook's Assistant. The table shows the level at which each food stops burning on this range; compare it with the normal values above. The same check rejects the range before Cook's Assistant is complete.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Food</th><th scope="col">Level</th><th scope="col">Stops burning on Lumbridge range</th><th scope="col">Normal range stop</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bread dough</td><td class="num">1</td><td class="num">34</td><td>38</td></tr>
+        <tr><td>Raw beef, rat meat, bear meat, yak meat, chicken, shrimps or anchovies</td><td class="num">1</td><td class="num">31</td><td>34</td></tr>
+        <tr><td>Raw sardine</td><td class="num">1</td><td class="num">34</td><td>38</td></tr>
+        <tr><td>Raw herring</td><td class="num">5</td><td class="num">38</td><td>41</td></tr>
+        <tr><td>Raw mackerel</td><td class="num">10</td><td class="num">41</td><td>45</td></tr>
+        <tr><td>Uncooked berry pie</td><td class="num">10</td><td class="num">42</td><td>45</td></tr>
+        <tr><td>Thin snail</td><td class="num">12</td><td class="num">43</td><td>47</td></tr>
+        <tr><td>Raw trout</td><td class="num">15</td><td class="num">45</td><td>49</td></tr>
+        <tr><td>Lean snail</td><td class="num">17</td><td class="num">46</td><td>47</td></tr>
+        <tr><td>Raw cod</td><td class="num">18</td><td class="num">47</td><td>49</td></tr>
+        <tr><td>Raw pike</td><td class="num">20</td><td class="num">49</td><td>54</td></tr>
+        <tr><td>Uncooked meat pie</td><td class="num">20</td><td class="num">49</td><td>54</td></tr>
+        <tr><td>Fat snail</td><td class="num">22</td><td class="num">51</td><td>56</td></tr>
+        <tr><td>Uncooked stew</td><td class="num">25</td><td class="num">54</td><td>58</td></tr>
+        <tr><td>Raw salmon</td><td class="num">25</td><td class="num">55</td><td>58</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gear, boosts and stop-burning shortcuts</h3>
+  <ul>
+    <li><strong>Cooking gauntlets:</strong> worn on the hands slot and obtained from the Family Crest quest. They change the success values for only four fish: raw lobster stops burning at 64 instead of 74; raw swordfish at 81 (same as range, better than the fire's 86); raw monkfish at 87 (from 90/92); raw shark at 94, where it otherwise never reaches 100% success by level 99.</li>
+    <li><strong>Hasty Cooking cape perk:</strong> when the Cooking cape perk is active, standard cooking actions are 1 tick faster (range 5 to 4 ticks, fire 4 to 3 ticks). The perk also subtracts 5 from your effective Cooking level for burn checks, so you burn slightly more often while it is active.</li>
+    <li><strong>Chef's delight:</strong> boosts Cooking by 1; mature Chef's delight(m) boosts it by 2. Because recipe checks use the current boosted level, these can unlock a recipe temporarily.</li>
+    <li><strong>Lumbridge range:</strong> the only range with a separate success table in the cooking code. No other range-specific bonus is defined in this source.</li>
+  </ul>
+
+  <h3>Gnome cooking</h3>
+  <p>Gnome food is made in the Grand Tree as part of the gnome cooking tutorial and the Gnome Restaurant job system. Aluft Gianne snr. starts the tutorial with a toad batta and toad crunchies, then sends you to Blurberry at the bar for a fruit blast. After completing the tutorial you can take delivery jobs from Aluft and deliver food to the 15 gnome customers listed in <code>GnomeCookingJob.kt</code> using the Aluft aloft box (item 9477). Jobs give coin tips, a food delivery token at 12 points, and food delivery charges at later multiples of 12. Battas, bowls and crunchies are cooked on gnome cooking ranges (objects 17131 and 2728).</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Gnome dish</th><th scope="col">Level</th><th scope="col">XP notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Fruit batta</td><td class="num">25</td><td>40 XP to prepare the half-made batta; 40 XP to cook; 88 XP to garnish with gnome spice.</td></tr>
+        <tr><td>Toad batta</td><td class="num">26</td><td>40 XP to prepare; final cook gives 82 XP. Needs gnome spice.</td></tr>
+        <tr><td>Worm batta</td><td class="num">27</td><td>40 XP prepare, 40 XP cook, 88 XP garnish. Needs gnome spice.</td></tr>
+        <tr><td>Vegetable batta</td><td class="num">28</td><td>40 XP prepare, 40 XP cook, 88 XP garnish.</td></tr>
+        <tr><td>Cheese and tomato batta</td><td class="num">29</td><td>40 XP prepare, 40 XP cook, 88 XP garnish.</td></tr>
+        <tr><td>Worm hole</td><td class="num">30</td><td>Baked gnome bowl stages give 30 XP each.</td></tr>
+        <tr><td>Veg ball</td><td class="num">35</td><td>Baked gnome bowl stages give 30 XP each.</td></tr>
+        <tr><td>Tangled toads' legs</td><td class="num">40</td><td>Baked gnome bowl stages give 30 XP each.</td></tr>
+        <tr><td>Chocolate bomb</td><td class="num">42</td><td>Baked gnome bowl stages give 30 XP each; requires pot of cream and chocolate dust to finish.</td></tr>
+        <tr><td>Toad crunchies</td><td class="num">10</td><td>30 XP to prepare the half-made crunchy; 30 XP for baking raw crunchies; 64 XP to garnish. Needs gnome spice.</td></tr>
+        <tr><td>Spicy crunchies</td><td class="num">12</td><td>30 XP to prepare; 30 XP for baking raw crunchies; 64 XP to garnish. Needs gnome spice.</td></tr>
+        <tr><td>Worm crunchies</td><td class="num">14</td><td>30 XP to prepare; 30 XP for baking raw crunchies; 64 XP to garnish. Needs gnome spice.</td></tr>
+        <tr><td>Chocchip crunchies</td><td class="num">16</td><td>30 XP to prepare; 30 XP for baking raw crunchies; 64 XP to garnish. Needs gnome spice.</td></tr>
+        <tr><td>Fruit blast</td><td class="num">6</td><td>50 XP from the cocktail interface; pouring a mixed cocktail gives 50 XP.</td></tr>
+        <tr><td>Pineapple punch</td><td class="num">8</td><td>70 XP.</td></tr>
+        <tr><td>Wizard blizzard</td><td class="num">18</td><td>110 XP.</td></tr>
+        <tr><td>Short green guy</td><td class="num">20</td><td>120 XP.</td></tr>
+        <tr><td>Drunk dragon</td><td class="num">32</td><td>160 XP; needs a final cooking and finishing step.</td></tr>
+        <tr><td>Choc saturday</td><td class="num">33</td><td>170 XP; needs a final cooking and finishing step.</td></tr>
+        <tr><td>Blurberry special</td><td class="num">37</td><td>180 XP.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Brewing</h3>
+  <p>Use the fermenting vats in Keldagrim or Port Phasmatys. A standard ale uses 2 buckets of water, 2 barley malt, 4 of the listed ingredient and 1 pot of ale yeast. Filling and mixing gives no Cooking XP; XP is awarded when you turn the valve on a finished (or mature) batch. Each barrel holds 8 pints. The source runs a 6-hour brewing cycle: each cycle has a 20% chance to advance a stage, a 25% chance to go bad when it advances, and a maturity roll of 5% without The Stuff or 50% with The Stuff. Kelda Stout is the exception: it can only be brewed in Keldagrim, uses a 5-minute timer and gives 1 pint.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Brew</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Ingredient (4 unless noted)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cider</td><td class="num">14</td><td class="num">182</td><td>Apple mush, made from 4 cooking apples at a barrel (level 14). Added to an empty vat, then yeast.</td></tr>
+        <tr><td>Dwarven Stout</td><td class="num">19</td><td class="num">215</td><td>Hammerstone hops</td></tr>
+        <tr><td>Kelda Stout</td><td class="num">22</td><td class="num">0</td><td>Kelda hops; 1 needed; Keldagrim vat only; 1 pint; 5-minute timer.</td></tr>
+        <tr><td>Asgarnian Ale</td><td class="num">26</td><td class="num">248</td><td>Asgarnian hops</td></tr>
+        <tr><td>Greenman's Ale</td><td class="num">29</td><td class="num">281</td><td>Clean harralander</td></tr>
+        <tr><td>Wizard's Mind Bomb</td><td class="num">34</td><td class="num">341</td><td>Yanillian hops</td></tr>
+        <tr><td>Dragon Bitter</td><td class="num">39</td><td class="num">347</td><td>Krandorian hops</td></tr>
+        <tr><td>Moonlight Mead</td><td class="num">44</td><td class="num">380</td><td>Mushroom</td></tr>
+        <tr><td>Axeman's Folly</td><td class="num">49</td><td class="num">413</td><td>Oak roots; 1 needed</td></tr>
+        <tr><td>Chef's Delight</td><td class="num">54</td><td class="num">446</td><td>Chocolate dust</td></tr>
+        <tr><td>Slayer's Respite</td><td class="num">59</td><td class="num">479</td><td>Wildblood hops</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Other Cooking XP sources</h3>
+  <ul>
+    <li><strong>Barbarian fishing fish cutting:</strong> cut leaping trout, salmon or sturgeon for fish offcuts, roe or caviar. A successful cut gives 10 Cooking XP for trout or salmon and 15 Cooking XP for sturgeon (see <a href="fishing.html">Fishing</a>).</li>
+    <li><strong>Lunar Bake Pie:</strong> Magic level 65 spell; costs 1 astral rune, 5 fire runes and 4 water runes per pie. It bakes every eligible uncooked pie in the inventory that your Cooking level allows, giving each pie's normal Cooking XP and 60 Magic XP per pie. It does not use a range or a burn roll.</li>
+    <li><strong>Sorceress's Garden:</strong> squeezing sq'irks into an empty beer glass gives 5 Cooking XP per juice.</li>
+    <li><strong>Lumbridge jobs:</strong> the Cooking Tutor and Gillie Groats can hand out production jobs for cooked shrimp, crayfish, trout, salmon, meat pie, plain/meat/anchovy pizza, cake and redberry pie.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>Cooking has no single skill master. Trainers, guild staff, shopkeepers and quest NPCs supply recipes, ingredients and facilities.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role and stock</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cooking Tutor</td><td>Lumbridge</td><td>Teaches the basics and explains fish and meat, brewing, vegetables, pies and pizzas. Gives production jobs for cooked shrimp, crayfish, trout, salmon, meat pie and pizzas.</td></tr>
+        <tr><td>Lumbridge Cook</td><td>Lumbridge Castle kitchen</td><td>Starts and completes Cook's Assistant. Completing the quest unlocks the Lumbridge Castle kitchen range for the player.</td></tr>
+        <tr><td>Gillie Groats</td><td>Lumbridge dairy farm</td><td>Milkmaid who explains how to milk dairy cows for buckets of milk. Gives cake and redberry pie production jobs.</td></tr>
+        <tr><td>Head chef</td><td>Cooking Guild, Varrock</td><td>Guild gatekeeper (level 32 and chef's hat or similar required to enter). Sells the Cooking cape (trimmed if the player has more than one 99) and a Cooking hood for 99,000 gp to players with 99 Cooking.</td></tr>
+        <tr><td>Aluft Gianne snr.</td><td>Grand Tree, Tree Gnome Stronghold</td><td>Gnome cooking instructor. Gives the tutorial ingredients for a toad batta and toad crunchies, then assigns Gnome Restaurant jobs after Blurberry's fruit blast tutorial.</td></tr>
+        <tr><td>Gianne jnr.</td><td>Grand Tree</td><td>Speaking to him sets up the gnome cooking tutorial and sends you to his father Aluft.</td></tr>
+        <tr><td>Blurberry</td><td>Blurberry Bar, Grand Tree</td><td>Runs the cocktail tutorial and the bar. Sells premade cocktails: Blurberry special, Choc saturday, Drunk dragon, Fruit blast, Pineapple punch, Short green guy and Wizard blizzard.</td></tr>
+        <tr><td>Hudo</td><td>Grand Tree Groceries, Grand Tree</td><td>Sells Gianne dough, equa leaves, gnome spice, flour, onions, potatoes, cabbage, tomatoes, cheese, lime, orange, lemon, pineapple, dwellberries, cocktail shaker, chocolate bar and dust, pot of cream, bucket of milk, knife, Gianne's cook book, batta tin, crunchy tray and gnomebowl mould.</td></tr>
+        <tr><td>Frenita</td><td>Frenita's Cookery Shop, Yanille</td><td>Sells pie dishes, cooking apples, cake tins, bowls, potatoes, tinderboxes, jugs, empty pots, chocolate bars, pots of flour and empty cups.</td></tr>
+        <tr><td>Wydin</td><td>Wydin's Food Store, Port Sarim</td><td>Sells pots of flour, raw beef, raw chicken, cabbage, bananas, redberries, bread, chocolate bars, cheese, tomatoes and garlic.</td></tr>
+        <tr><td>Rufus</td><td>Rufus's Meat Emporium, Canifis</td><td>Sells raw beef, raw chicken, raw rat meat, raw bear meat and (when stocked) raw trout, pike, salmon and shark.</td></tr>
+        <tr><td>Chargurr</td><td>Fresh Meat, Oo'glog</td><td>Sells raw rat meat, beef, bear meat, chicken, rabbit, bird meat and cooked meat. Also stocks cooked rabbit, raw chompy, raw jubbly, raw oomlie and skewers when available.</td></tr>
+        <tr><td>Baker</td><td>Ardougne Baker's Stall, East Ardougne</td><td>Sells bread, cake and chocolate bars.</td></tr>
+        <tr><td>Gerrant</td><td>Gerrant's Fishy Business, Port Sarim</td><td>Fishing shop: nets, rods, harpoon, lobster pot, crayfish cage, bait, feathers and raw fish.</td></tr>
+        <tr><td>Harry</td><td>Harry's Fishing Shop, Catherby</td><td>Fishing shop: nets, rods, harpoon, lobster pot, bait, feathers, big fishing net, raw fish and jug of vinegar.</td></tr>
+        <tr><td>Flossi Dalksson</td><td>Flosi's Fishmongers, Jatizso</td><td>Sells raw lobster, tuna, salmon and cod (and raw shark when stocked).</td></tr>
+        <tr><td>Keepa Kettilon</td><td>Keepa Kettilon's store, Jatizso</td><td>Sells tuna, salmon, cod, lobster, swordfish and shark.</td></tr>
+        <tr><td>Gethin</td><td>Lletya Food Store, Lletya</td><td>Sells bread, lobster, jug of wine, cheese and cake.</td></tr>
+        <tr><td>Osvald</td><td>Miscellanian Food Shop, Miscellania</td><td>Sells bread, cheese, cabbage, potato, onion, pot of flour, chocolate bar and bucket of milk.</td></tr>
+        <tr><td>Fionella</td><td>Legends' Guild general store</td><td>Sells swordfish and apple pie among other supplies.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Gnome Restaurant job list in <code>GnomeCookingJob.kt</code> includes Captain Errdo, Dalila, Gulluck, Rometti, King Narnode Shareen, Meegle, Perrdur, Sarble, Ambassador Gimblewap, Captain Bleemadge, Captain Dalbur, King Bolren, Lieutenant Schepbur, Professor Imblewyn and Professor Onglewip. Buying from the listed food shops requires the normal shop interaction; no quest is needed unless a shop or area has its own access requirement.</p>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Five quests award Cooking experience in this server. Together they give 6,620 Cooking XP if all are completed.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Cooking XP</th><th scope="col">Notes and other rewards</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cook's Assistant</td><td class="num">300</td><td>1 Quest Point; unlocks use of the Lumbridge Castle kitchen range.</td></tr>
+        <tr><td>Gertrude's Cat</td><td class="num">1,525</td><td>1 Quest Point; a kitten, a chocolate cake and a bowl of stew.</td></tr>
+        <tr><td>Rag and Bone Man</td><td class="num">500</td><td>2 Quest Points; also 500 Prayer XP.</td></tr>
+        <tr><td>Big Chompy Bird Hunting</td><td class="num">1,470</td><td>2 Quest Points; 262 Fletching XP, 735 Ranged XP, an ogre bow and the ability to make ogre arrows.</td></tr>
+        <tr><td>Heroes' Quest</td><td class="num">2,825</td><td>Part of a large reward along with other skills; requires 53 Cooking.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>The central <code>QuestRequirements</code> table in <code>Requirement.kt</code> lists Cooking requirements for seven quests. Only <strong>Heroes' Quest</strong> enforces its Cooking level in playable quest code. <strong>Big Chompy Bird Hunting</strong> lists Cooking 30 in the requirement table and journal, but its start dialogue does not check it. The remaining five quests have no playable quest class in this source.</p>
+  <h3>Playable quests</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Cooking level</th><th scope="col">Other requirements</th><th scope="col">Enforcement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Heroes' Quest</td><td class="num">53</td><td>Herblore 25, Mining 50, Fishing 53, Shield of Arrav, Lost City, Merlin's Crystal, Dragon Slayer and 55 quest points.</td><td>Hard requirement. <code>HeroesQuest.hasRequirements</code> checks 53 Cooking.</td></tr>
+        <tr><td>Big Chompy Bird Hunting</td><td class="num">30</td><td>Fletching 5 and Ranged 30 are also listed in the journal and <code>QuestRequirements.CHOMPY</code>.</td><td>Not enforced at the start. Rantz's start dialogue does not check Cooking, Fletching or Ranged. The quest's only Cooking-related data is the level 30 entry in the requirement table and journal.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Requirement definitions for quests not implemented here</h3>
+  <p><code>Requirement.kt</code> defines the entries below, but no playable quest class exists for them in the current source.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Cooking level</th><th scope="col">Source status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tai Bwo Wannai Trio</td><td class="num">30</td><td>Listed in <code>Requirement.kt</code> (<code>TAI_BWO</code>); no quest class.</td></tr>
+        <tr><td>Ghosts Ahoy</td><td class="num">20</td><td>Listed in <code>Requirement.kt</code> (<code>GHOSTS_AHOY</code>); no quest class.</td></tr>
+        <tr><td>Forgettable Tale...</td><td class="num">22</td><td>Listed in <code>Requirement.kt</code> (<code>FORGETTABLE</code>); no quest class.</td></tr>
+        <tr><td>Recipe for Disaster</td><td class="num">70</td><td>Listed in <code>Requirement.kt</code> (<code>RFD</code>); no standalone quest class.</td></tr>
+        <tr><td>Swan Song</td><td class="num">62</td><td>Listed in <code>Requirement.kt</code> (<code>SWAN</code>); no quest class.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Source check:</strong> Family Crest gives the Cooking gauntlets but has no Cooking requirement. The <code>soft</code> flag on a <code>SkillReq</code> does not weaken the check in this source: <code>Requirement.evaluate</code> always compares the base level with <code>getStatLevel</code>.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config data. The main references are:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/cooking/CookableItems.java</code> for recipe levels, XP, burn values, Lumbridge range values and gauntlet values.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/cooking/StandardCookingPulse.java</code> for the cook/burn logic, range-only checks, Lumbridge range access and gauntlet handling; <code>2009scape-master/Server/src/main/core/tools/RandomFunction.java</code> for the success formula.</li>
+    <li><code>CookingRewrite.kt</code>, <code>CookingDialogue.kt</code>, <code>PieCookingPulse.java</code>, <code>PizzaCookingPulse.java</code>, <code>DoughMakingListener.kt</code>, <code>CakeListener.kt</code>, <code>NettleTeaListener.kt</code>, <code>TeaInteraction.kt</code>, <code>SkeweredFoodListener.kt</code>, <code>WineFermentListener.kt</code> and the files in <code>content/global/skill/cooking/recipe/</code> for assembly, pie, pizza, potato, stew, topping and curry recipes.</li>
+    <li><code>dairy/DairyProduct.java</code>, <code>dairy/DairyChurnPulse.java</code> and <code>dairy/DairyChurnOptionPlugin.java</code> for churning; <code>fermenting/Brewable.kt</code>, <code>Vat.kt</code>, <code>BrewingListener.kt</code>, <code>BrewGrowth.kt</code>, <code>KeldaStoutGrowth.kt</code>, <code>AppleMushListener.kt</code> and <code>WineFermentingPulse.java</code> for brewing, cider, Kelda Stout and wine.</li>
+    <li><code>content/minigame/gnomecooking/</code> and <code>region/kandarin/gnomestronghold/dialogue/AluftGianneSnrDialogue.kt</code>, <code>AluftGianneJrDialogue.kt</code> and <code>BlurberryDialogue.kt</code> for gnome cooking and Gnome Restaurant jobs.</li>
+    <li><code>region/misthalin/varrock/handlers/ChefGuildDoorPlugin.java</code>, <code>region/misthalin/varrock/dialogue/HeadChefDialogue.java</code>, <code>region/misthalin/lumbridge/dialogue/CookingTutorDialogue.java</code> and <code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code> for the Cooking Guild, cape and tutor.</li>
+    <li>Quests: <code>CooksAssistant.kt</code>, <code>GertrudesCat.java</code>, <code>RagAndBoneMan.kt</code>, <code>ChompyBird.kt</code>, <code>HeroesQuest.kt</code> and <code>FamilyCrest.kt</code>. Other Cooking XP sources: <code>content/global/skill/magic/lunar/LunarListeners.kt</code> (Bake Pie), <code>content/global/skill/gather/fishing/barbfishing/FishCuttingPulse.kt</code> and <code>content/minigame/sorceress/GardenObjectsPlugin.kt</code>.</li>
+    <li>Data configs: <code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code>, <code>npc_spawns.json</code> and <code>object_configs.json</code>.</li>
+  </ul>
+  <p>Stop-burning levels in the tables are calculated from the server's success formula and are only shown where the formula reaches a 100% success chance. Numbers describe the current source at the time of writing and may change if the server is updated.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

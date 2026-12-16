@@ -1,0 +1,363 @@
+<!--meta
+title: Equipment sets - 9Lite Wiki
+description: Equipment set effects in 2009Scape: Barrows sets, Void Knight sets, the Berserker necklace and other verified sets.
+category: Equipment
+tab: equipment.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Equipment sets</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Equipment sets</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Equipment sets quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Entries in <code>ArmourSet</code></dt><dd>7: six Barrows sets and the Berserker necklace combination</dd></div>
+      <div><dt>Void Knight combat styles</dt><dd>3: melee, ranged and magic</dd></div>
+      <div><dt>Pieces in each Barrows set</dt><dd>4: head, weapon, body and legs</dd></div>
+      <div><dt>Barrows skill requirement</dt><dd>Level 70 in each listed skill</dd></div>
+      <div><dt>Void Knight requirement</dt><dd>42 in seven skills and 22 Prayer</dd></div>
+      <div><dt>Barrows effect chance</dt><dd>25% for five sets; Dharok is passive</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">An equipment set is a group of items built to work together. In 2009Scape, most sets only add the individual stats of their pieces, but the server code gives active effects to the six Barrows sets, the three Void Knight combat sets and the Berserker necklace combination with obsidian weapons. This page explains those effects as the code implements them and lists the sets that have no active bonus.</p>
+  <p class="article-note">The source of truth for active set effects is <code>ArmourSet.java</code> for the Barrows and Berserker entries, and <code>Player.isWearingVoid</code> with the combat swing handlers for Void Knight. A set effect is only checked when the matching combat handler runs.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#how-set-effects-run">How set effects run</a></li>
+    <li><a href="#barrows-sets">Barrows sets</a></li>
+    <li><a href="#void-knight">Void Knight</a></li>
+    <li><a href="#berserker-necklace">Berserker necklace</a></li>
+    <li><a href="#other-sets">Sets without active effects</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p><code>ArmourSet.java</code> defines seven enum values: <code>AHRIM</code>, <code>DHAROK</code>, <code>GUTHAN</code>, <code>KARIL</code>, <code>TORAG</code>, <code>VERAC</code> and <code>BERSERKER_NECKLACE_SETS</code>. The first six are the Barrows sets. Each Barrows entry checks for four pieces: head, weapon, body and legs. The Berserker entry checks for a Berserker necklace plus one of four obsidian weapons.</p>
+  <p><code>ArmourSet.isUsing</code> loops each item group and calls the equipment container's <code>containsAtLeastOneItem</code> check. A Barrows row lists the repaired item and its 100, 75, 50 and 25 degraded states, but not the broken 0 state. A broken Barrows piece therefore breaks the set. All six Barrows set weapons are two-handed in <code>item_configs.json</code>, so a full set cannot be worn with a shield.</p>
+  <p>Void Knight is not in <code>ArmourSet</code>. The player check <code>isWearingVoid(CombatStyle)</code> in <code>Player.java</code> looks for a Void knight top, Void knight robe, Void knight gloves and the helm that matches the combat style. The combat swing handlers then apply a multiplier to the effective skill level. See <a href="equipment-stats.html">Equipment bonuses</a> for how effective levels and equipment bonuses work in general and <a href="equipment-requirements.html">Equipment requirements</a> for the equip checks.</p>
+</section>
+
+<section class="article-section" id="how-set-effects-run" aria-labelledby="how-set-effects-run-heading">
+  <h2 id="how-set-effects-run-heading">How set effects run</h2>
+  <p>Each combat swing starts in <code>CombatPulse.swing</code>. It asks the active handler for the entity's set through <code>getArmourSet</code>, stores the result in <code>entity.properties.armourSet</code>, and then runs the handler's <code>swing</code> method. After the swing and its visuals, if a set was found, <code>CombatPulse</code> calls <code>set.effect(entity, victim, state)</code>. If that call returns true, <code>set.visualize(entity, victim)</code> sends the set's graphic to the victim.</p>
+  <p>The combat handlers recognise different sets:</p>
+  <ul>
+    <li><code>MeleeSwingHandler</code> checks Dharok, Guthan, Verac, the Berserker necklace combination and Torag. It does not return Ahrim or Karil.</li>
+    <li><code>RangeSwingHandler</code> checks Karil's set.</li>
+    <li><code>MagicSwingHandler</code> checks Ahrim's set.</li>
+  </ul>
+  <p>Some sets do not use <code>effect</code> at all. Dharok and the Berserker necklace combination use <code>getSetMultiplier</code> inside the melee accuracy and max-hit calculations. Verac is handled inside <code>MeleeSwingHandler.swing</code> and <code>Entity.getFormattedHit</code>, where a Verac strike skips the protection-prayer reduction.</p>
+  <p>The end graphics are part of the <code>ArmourSet</code> entries: Ahrim uses graphic 401, Guthan 398, Karil 400 and Torag 399. Dharok, Verac and the Berserker necklace entry have no end graphic. Each Barrows entry also overrides <code>isUsing</code> so the matching Barrows brother NPC ID counts as wearing that set: Ahrim 2025, Dharok 2026, Guthan 2027, Karil 2028, Torag 2029 and Verac 2030. The Berserker necklace entry only returns true for players.</p>
+</section>
+
+<section class="article-section" id="barrows-sets" aria-labelledby="barrows-sets-heading">
+  <h2 id="barrows-sets-heading">Barrows sets</h2>
+  <p>Each Barrows piece has a repaired base item and five degradation IDs: 100, 75, 50, 25 and 0 (broken). The <code>ArmourSet</code> rows accept the repaired item and the four non-broken degraded states. The piece must be equipped in its normal slot, and the weapon is required for the set effect. See <a href="equipment-repair.html">Equipment repair and degradation</a> for how Barrows pieces degrade and are repaired.</p>
+
+  <h3>Set pieces</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Barrows set pieces by slot. All six weapons are two-handed.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Set</th>
+          <th scope="col">Head</th>
+          <th scope="col">Weapon (two-handed)</th>
+          <th scope="col">Body</th>
+          <th scope="col">Legs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Ahrim</th><td><a href="head-slot.html">Ahrim's hood</a></td><td><a href="weapon-slot.html">Ahrim's staff</a></td><td><a href="body-slot.html">Ahrim's robetop</a></td><td><a href="legs-slot.html">Ahrim's robeskirt</a></td></tr>
+        <tr><th scope="row">Dharok</th><td>Dharok's helm</td><td>Dharok's greataxe</td><td>Dharok's platebody</td><td>Dharok's platelegs</td></tr>
+        <tr><th scope="row">Guthan</th><td>Guthan's helm</td><td>Guthan's warspear</td><td>Guthan's platebody</td><td>Guthan's chainskirt</td></tr>
+        <tr><th scope="row">Karil</th><td>Karil's coif</td><td>Karil's crossbow</td><td>Karil's leathertop</td><td>Karil's leatherskirt</td></tr>
+        <tr><th scope="row">Torag</th><td>Torag's helm</td><td>Torag's hammers</td><td>Torag's platebody</td><td>Torag's platelegs</td></tr>
+        <tr><th scope="row">Verac</th><td>Verac's helm</td><td>Verac's flail</td><td>Verac's brassard</td><td>Verac's plateskirt</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Requirements and effects</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Barrows set requirements and effects as implemented in <code>ArmourSet.java</code> and the combat swing handlers.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Set</th>
+          <th scope="col">Skill requirements</th>
+          <th scope="col">Full-set effect as coded</th>
+          <th scope="col">Trigger and chance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Ahrim</th>
+          <td>Hood, robetop and robeskirt: Defence 70 and Magic 70. Staff: Attack 70 and Magic 70.</td>
+          <td>Drains 5 Strength levels from the target with <code>updateLevel(Skills.STRENGTH, -5, 0)</code>. Sends graphic 401.</td>
+          <td>25% chance (<code>random(100) &lt; 25</code>) on a magic swing when the estimated hit is greater than -1. Recognised only by <code>MagicSwingHandler</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">Dharok</th>
+          <td>Helm, platebody and platelegs: Defence 70. Greataxe: Attack 70 and Strength 70.</td>
+          <td>Multiplies the effective Strength level by <code>1 + (maximum lifepoints - current lifepoints) * 0.01</code>. No end graphic.</td>
+          <td>Passive on melee attacks while the full set is worn. No random roll. Recognised only by <code>MeleeSwingHandler</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">Guthan</th>
+          <td>Helm, platebody and chainskirt: Defence 70. Warspear: Attack 70.</td>
+          <td>Heals the attacker by the estimated hit with <code>e.getSkills().heal(state.getEstimatedHit())</code>. Sends graphic 398.</td>
+          <td>25% chance (<code>random(100) &lt; 25</code>) on a melee swing. The code does not check for a positive hit before healing, so a 0 hit heals 0.</td>
+        </tr>
+        <tr>
+          <th scope="row">Karil</th>
+          <td>Coif, leathertop and leatherskirt: Defence 70 and Ranged 70. Crossbow: Ranged 70.</td>
+          <td>Drains <code>dynamicLevels[AGILITY] / 5</code> from the target, which is 20% of the target's current Agility rounded down. Sends graphic 400.</td>
+          <td>25% chance on a ranged swing with a positive estimated hit (<code>estimatedHit &gt; 0</code> and <code>random(100) &lt; 25</code>). Recognised only by <code>RangeSwingHandler</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">Torag</th>
+          <td>Helm, platebody and platelegs: Defence 70. Hammers: Attack 70 and Strength 70.</td>
+          <td>Drains 20 run energy points from a player target with <code>updateRunEnergy(20)</code>. NPC targets still receive graphic 399 but do not lose run energy.</td>
+          <td>25% chance on a damaging melee hit (<code>estimatedHit &gt; 0</code> and <code>random(100) &lt; 25</code>). Recognised only by <code>MeleeSwingHandler</code>.</td>
+        </tr>
+        <tr>
+          <th scope="row">Verac</th>
+          <td>Helm, brassard and plateskirt: Defence 70. Flail: Attack 70.</td>
+          <td>A Verac strike skips the normal accuracy check and the protection-prayer reduction in <code>Entity.getFormattedHit</code>. For an NPC attacker against Protect from Melee, maximum damage is scaled by 2/3. No end graphic.</td>
+          <td><code>RandomFunction.roll(4)</code> gives a 1 in 4 chance on a melee swing. Handled in <code>MeleeSwingHandler.swing</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Verac's pieces also carry Prayer bonuses in <code>item_configs.json</code>: +3 on the helm, +6 on the flail, +5 on the brassard and +4 on the plateskirt. No quest check for any Barrows piece appears in <code>ItemQuestRequirementListener.kt</code>. For the full stat lines of each piece, use the slot pages linked in the set-pieces table.</p>
+</section>
+
+<section class="article-section" id="void-knight" aria-labelledby="void-knight-heading">
+  <h2 id="void-knight-heading">Void Knight</h2>
+  <p>Void Knight equipment comes from Pest Control. The set check is <code>Player.isWearingVoid(CombatStyle)</code>. It requires a Void knight top, Void knight robe, Void knight gloves and the helm for the combat style. The <code>Void knight mace</code> has the same skill requirements but is not part of the set check. The <code>Void seal</code> necklaces are also not part of the set check.</p>
+
+  <h3>Pieces and requirements</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Void Knight pieces checked by <code>Player.isWearingVoid</code>. Every checked piece has the same skill requirements in <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Piece</th>
+          <th scope="col">Config IDs checked</th>
+          <th scope="col">Slot</th>
+          <th scope="col">Skill requirements</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Void knight top</th><td>8839 or 10611</td><td><a href="body-slot.html">Body</a></td><td rowspan="6">Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Prayer 22, Magic 42</td></tr>
+        <tr><th scope="row">Void knight robe</th><td>8840</td><td><a href="legs-slot.html">Legs</a></td></tr>
+        <tr><th scope="row">Void knight gloves</th><td>8842</td><td><a href="hands-slot.html">Hands</a></td></tr>
+        <tr><th scope="row">Void melee helm</th><td>11665</td><td><a href="head-slot.html">Head</a></td></tr>
+        <tr><th scope="row">Void ranger helm</th><td>11664</td><td><a href="head-slot.html">Head</a></td></tr>
+        <tr><th scope="row">Void mage helm</th><td>11663</td><td><a href="head-slot.html">Head</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The item config also contains a second <code>Void knight top</code> with ID 10611. It has 40 defence in stab, slash, crush, magic and ranged defence and 0 Summoning defence, while item 8839 has 45 in all six. <code>isWearingVoid</code> accepts either top ID. Duplicate helm IDs 11674, 11675 and 11676 have the same names but 0 Summoning defence, and <code>isWearingVoid</code> does not check them. No Void Knight quest lock appears in <code>ItemQuestRequirementListener.kt</code>.</p>
+
+  <h3>Combat effects</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Void Knight multipliers in the combat swing handlers. Each multiplier is applied to an effective skill level, not to the flat equipment stats.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Combat style</th>
+          <th scope="col">Required helm</th>
+          <th scope="col">Set multiplier</th>
+          <th scope="col">Where it is applied</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><a href="melee-equipment.html">Melee</a></th>
+          <td>Void melee helm (11665)</td>
+          <td>&times;1.1 to effective Attack and Strength levels</td>
+          <td><code>MeleeSwingHandler.calculateAccuracy</code> and <code>calculateHit</code> through <code>getSetMultiplier</code></td>
+          <td>+10% to both effective Attack and effective Strength. No Defence boost from the set multiplier.</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="ranged-equipment.html">Ranged</a></th>
+          <td>Void ranger helm (11664)</td>
+          <td>&times;1.2 to effective Ranged level</td>
+          <td><code>RangeSwingHandler.calculateAccuracy</code> and <code>calculateHit</code> through <code>getSetMultiplier</code></td>
+          <td>+20% to the effective Ranged level for both accuracy and maximum hit calculations.</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href="magic-equipment.html">Magic</a></th>
+          <td>Void mage helm (11663)</td>
+          <td>&times;1.3 to effective Magic level</td>
+          <td><code>MagicSwingHandler.calculateAccuracy</code> through <code>getSetMultiplier</code></td>
+          <td>+30% to effective Magic accuracy. <code>MagicSwingHandler.calculateHit</code> does not call <code>getSetMultiplier</code>, so the set gives no Magic damage multiplier in this source.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>The multipliers are returned by each handler's <code>getSetMultiplier</code> method in the combat calculation that receives <code>Skills.ATTACK</code>, <code>Skills.STRENGTH</code>, <code>Skills.RANGE</code> or <code>Skills.MAGIC</code>. The same method is also called for other skills in some calculations, but the Void checks only match the attack and damage skills listed in the table. See <a href="equipment-requirements.html">Equipment requirements</a> for how the base-level check works when equipping the pieces.</p>
+</section>
+
+<section class="article-section" id="berserker-necklace" aria-labelledby="berserker-necklace-heading">
+  <h2 id="berserker-necklace-heading">Berserker necklace</h2>
+  <p>The <code>BERSERKER_NECKLACE_SETS</code> entry in <code>ArmourSet</code> combines the Berserker necklace with one of four obsidian weapons. <code>MeleeSwingHandler.getSetMultiplier</code> adds 0.2 to the multiplier when it calculates Strength with this set active, giving a &times;1.2 multiplier to the effective Strength level. The set has no end graphic and no random roll.</p>
+
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Berserker necklace combination: required items, skill requirements and set effect.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Part</th>
+          <th scope="col">Item and config ID</th>
+          <th scope="col">Slot</th>
+          <th scope="col">Skill requirement</th>
+          <th scope="col">Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Necklace</th>
+          <td>Berserker necklace (11128)</td>
+          <td><a href="neck-slot.html">Neck</a></td>
+          <td>None</td>
+          <td>Required for the set. Its own config stats are -10 stab, slash and crush attack, -20 in all six defence categories, +7 Strength and +3 Prayer.</td>
+        </tr>
+        <tr>
+          <th scope="row">Weapon</th>
+          <td>Toktz-xil-ak (6523), Toktz-xil-ek (6525) or Tzhaar-ket-em (6527)</td>
+          <td><a href="weapon-slot.html">Weapon</a></td>
+          <td>Attack 60</td>
+          <td>Any one of the three counts as the weapon row for the set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Weapon</th>
+          <td>Tzhaar-ket-om (6528)</td>
+          <td>Weapon (two-handed)</td>
+          <td>Strength 60</td>
+          <td>Also counts as the weapon row. It leaves no room for a shield.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><code>ArmourSet.isUsing</code> requires the Berserker necklace plus at least one of the four weapons. In <code>MeleeSwingHandler.getSetMultiplier</code>, the extra 0.2 applies only when the skill being calculated is <code>Skills.STRENGTH</code>. It does not add to the Attack accuracy multiplier. Read the <a href="melee-equipment.html">Melee equipment</a> page for the combat styles of these weapons and <a href="equipment-stats.html">Equipment bonuses</a> for the Strength bonus used in the max-hit formula.</p>
+</section>
+
+<section class="article-section" id="other-sets" aria-labelledby="other-sets-heading">
+  <h2 id="other-sets-heading">Sets without active effects</h2>
+  <p><code>ArmourSet.java</code> defines only the seven entries listed above, and Void Knight is handled separately in <code>Player.isWearingVoid</code>. No set-effect check for the groups below appears in the combat handlers, equipment handlers or skilling code searched for this page. The pieces still work as normal equipment because of their individual stats, equip requirements or quest restrictions.</p>
+
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Sets and armour families that only provide their individual item stats or normal equip rules in this source.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Set or group</th>
+          <th scope="col">Examples</th>
+          <th scope="col">What the source provides</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">God armour</th>
+          <td>Saradomin, Zamorak and Guthix platebodies, platelegs, full helms and kiteshields</td>
+          <td>Individual item stats. Some rune platebody variants, including the Saradomin, Zamorak and Guthix platebodies, are in the Dragon Slayer equip restriction list in <code>ItemQuestRequirementListener.kt</code>. No set effect.</td>
+        </tr>
+        <tr>
+          <th scope="row">Fremennik, rock-shell, spined and skeletal</th>
+          <td>Rock-shell plate, helm and legs; Spined body, helm and chaps; Skeletal top, helm and bottoms; Fremennik helm and clothing</td>
+          <td>Individual item stats and Fremennik Trials equip checks in <code>ItemQuestRequirementListener.kt</code>. No set effect.</td>
+        </tr>
+        <tr>
+          <th scope="row">Initiate and Proselyte Temple Knight armour</th>
+          <td>Initiate sallet, hauberk and cuisse; Proselyte sallet, hauberk, cuisse and tasset</td>
+          <td>Individual defence and Prayer bonuses. Initiate has a Recruitment Drive equip check and Proselyte has a The Slug Menace equip check in <code>ItemQuestRequirementListener.kt</code>. No set effect.</td>
+        </tr>
+        <tr>
+          <th scope="row">Mystic, Infinity, Splitbark and Lunar robes</th>
+          <td>Mystic robe top and bottom, Infinity top and bottoms, Splitbark body and legs, Lunar torso and legs</td>
+          <td>Individual magic attack and defence bonuses and the normal skill requirements from <code>item_configs.json</code>. No set effect.</td>
+        </tr>
+        <tr>
+          <th scope="row">Lumberjack outfit</th>
+          <td>Lumberjack hat, top, legs and boots</td>
+          <td>The items exist in <code>item_configs.json</code> without bonus arrays. <code>Storable.kt</code> has a <code>LumberjackCostume</code> storage entry, but no skilling set bonus was found in the skilling handlers searched.</td>
+        </tr>
+        <tr>
+          <th scope="row">Clue and trimmed variants</th>
+          <td>Black (g), rune (t), god-trimmed and other ornament variants</td>
+          <td>Individual item stats and appearance. Some rune platebody variants have the Dragon Slayer equip restriction. No set effect.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>If you wear a mix of these sets, each piece still adds its own attack, defence, Strength, Prayer or other bonus from the item config. The <a href="equipment-stats.html">Equipment bonuses</a> page explains how those values are added together and shown on the equipment stats panel. The <a href="equipment-requirements.html">Equipment requirements</a> page lists the skill and quest checks that apply to individual pieces.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/ArmourSet.java</code> &mdash; the seven <code>ArmourSet</code> entries, item and degradation-state lists, effect methods, end graphics and <code>isUsing</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatPulse.kt</code> and <code>CombatSwingHandler.kt</code> &mdash; set lookup on each swing, <code>properties.armourSet</code>, effect call and graphic.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MeleeSwingHandler.kt</code>, <code>RangeSwingHandler.kt</code>, <code>MagicSwingHandler.kt</code> and <code>core/game/node/entity/Entity.java</code> &mdash; handler-specific set checks, multipliers, Verac strike behaviour and protection-prayer formatting.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/Player.java</code> &mdash; <code>isWearingVoid</code>; <code>core/game/node/entity/skill/Skills.java</code> &mdash; <code>updateLevel</code> and lifepoint methods; <code>core/tools/RandomFunction.java</code> &mdash; <code>roll(4)</code>.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; item stats, skill requirements, slots and two-handed flags for all Barrows, Void Knight and Berserker pieces and for the sets without effects.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/BarrowsEquipment.kt</code>, <code>BarrowsEquipmentRegister.kt</code>, <code>EquipmentDegrader.kt</code> and <code>content/global/handlers/item/ItemQuestRequirementListener.kt</code> &mdash; Barrows degradation states and equip or quest restrictions.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>

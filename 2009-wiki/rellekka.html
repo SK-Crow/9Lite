@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rellekka - 9Lite Wiki</title>
+  <meta name="description" content="Rellekka in 2009Scape: the Fremennik village, the longhall, shops, ferries to Jatizso and Neitiznot, rock crabs and The Fremennik Trials from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Rellekka</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki location guide</p>
+  <h1>Rellekka</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Rellekka quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Region</dt><dd>Fremennik</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/region/fremennik/rellekka/</code></dd></div>
+      <div><dt>Village zone</dt><dd>2602, 3639 to 2739, 3741</dd></div>
+      <div><dt>Longhall chief</dt><dd>Brundt the Chieftain at 2658, 3673</dd></div>
+      <div><dt>Main quest</dt><dd><a href="the-fremennik-trials.html">The Fremennik Trials</a></dd></div>
+      <div><dt>Ferries</dt><dd>Jatizso and Neitiznot, after the trials</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Rellekka is the Fremennik village on the north coast of the mainland. It has a longhall with the village chief, a market with weapons, clothes and fish, and a ferry dock for the islands of Jatizso and Neitiznot. Rock crabs live on the shore.</p>
+  <p class="article-note">The places, tiles, shops and travel routes here come from the Rellekka folder in the 2009Scape server source and from the server config files. Where a shop blocks outsiders, the page says so.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#places">Places in the village</a></li>
+    <li><a href="#shops">Shops</a></li>
+    <li><a href="#travel">Ferries and travel</a></li>
+    <li><a href="#monsters">Rock crabs and the shore</a></li>
+    <li><a href="#quests">Quests</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Rellekka is the home of the Fremennik tribe. The village sits inside the zone 2602, 3639 to 2739, 3741. The longhall is the large building in the middle, the market stalls stand around it, and the docks are on the north side for the boats to the islands.</p>
+  <p>The server folder <code>content/region/fremennik/rellekka/</code> holds the village zone and handlers, the market dialogues, the ferry code and the quest folder for The Fremennik Trials. The wider Fremennik region folder also holds the Lighthouse, Jatizso, Neitiznot, Lunar Isle and Waterbirth Island.</p>
+</section>
+
+<section class="article-section" id="places" aria-labelledby="places-heading">
+  <h2 id="places-heading">Places in the village</h2>
+  <ul>
+    <li><strong>Longhall:</strong> Brundt the Chieftain stands at 2658, 3673. Olaf the Bard is at 2672, 3683. The Longhall Bouncer is at 2659, 3664. The bar serves beer from a bartender at 2662, 3674. The longhall is the start of <a href="the-fremennik-trials.html">The Fremennik Trials</a>.</li>
+    <li><strong>Council members:</strong> Peer the Seer at 2634, 3667, Swensen the Navigator at 2647, 3660, Sigli the Huntsman at 2661, 3651, and other villagers such as Manni the Reveller, Thorvald the Warrior, Sigmund the Merchant and Yrsa. Most of them give votes or tasks in The Fremennik Trials.</li>
+    <li><strong>Market:</strong> Skulgrimen's Battle Gear at 2664, 3692, Yrsa's Accoutrements at 2623, 3675, Sigmund the Merchant at 2640, 3681 and the fishmonger at 2646, 3675.</li>
+    <li><strong>Docks:</strong> Maria Gunnars stands at 2646, 3710 and Mord Gunnars at 2644, 3709. They run the ferries. Jarvald stands at 2621, 3682 and has a travel option.</li>
+    <li><strong>Village rules:</strong> the village blocks non-Fremennik players from some stalls and objects with the message "Only Fremenniks may use this ...". The trapdoor at object 100 only opens from the other side.</li>
+    <li><strong>Bridge and shortcuts:</strong> objects 4615 and 4616 cross the bridge with a jump animation. Object 5847 has a climb-over shortcut. Objects 19690 and 19691 are snow kebbit stairs up and down.</li>
+    <li><strong>Other entrances:</strong> object 5008 with the enter option moves you to 2773, 10162. Object 15116 with climb-down moves you to 2509, 10245.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="shops" aria-labelledby="shops-heading">
+  <h2 id="shops-heading">Shops</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Shops in Rellekka from <code>shops.json</code> and <code>npc_spawns.json</code>.</caption>
+      <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spot</th><th scope="col">Sells</th></tr></thead>
+      <tbody>
+        <tr><td>Skulgrimen's Battle Gear</td><td>Skulgrimen at 2664, 3692</td><td>Warhammers (bronze to rune), archer, berserker, warrior and farseer helms</td></tr>
+        <tr><td>Yrsa's Accoutrements</td><td>Yrsa at 2623, 3675</td><td>Fremennik shirts, robes, skirts, hats and boots, and gloves</td></tr>
+        <tr><td>Sigmund the Merchant</td><td>Sigmund at 2640, 3681</td><td>Tinderboxes, ropes, pots, food, tools, vials and other supplies</td></tr>
+        <tr><td>Fremennik Fishmonger</td><td>Fishmonger at 2646, 3675</td><td>Fishing nets, rods, harpoons, lobster pots, bait and feathers</td></tr>
+        <tr><td>Rellekka Longhall Bar</td><td>Bartender at 2662, 3674</td><td>Beer and kegs of beer</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>See <a href="shops.html">Shops</a> and <a href="equipment.html">Equipment</a> for the helmets and clothes.</p>
+</section>
+
+<section class="article-section" id="travel" aria-labelledby="travel-heading">
+  <h2 id="travel-heading">Ferries and travel</h2>
+  <p>Maria Gunnars (NPCs 5507 and 5508) and Mord Gunnars (NPCs 5481 and 5482) run the ferries between Rellekka and the Fremennik Isles. Both trips need the completion requirement for <a href="the-fremennik-trials.html">The Fremennik Trials</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Ferry routes and landing tiles from <code>RellekkaListeners.kt</code> and <code>RellekkaUtils.kt</code>.</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Destination tile</th></tr></thead>
+      <tbody>
+        <tr><td>Rellekka to Neitiznot (Maria Gunnars 5508)</td><td>2310, 3782</td></tr>
+        <tr><td>Neitiznot to Rellekka (Maria Gunnars 5507)</td><td>2644, 3710</td></tr>
+        <tr><td>Rellekka to Jatizso (Mord Gunnars 5481)</td><td>2421, 3781</td></tr>
+        <tr><td>Jatizso to Rellekka (Mord Gunnars 5482)</td><td>2644, 3710</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>To the south, the road leads to the Fremennik Slayer Dungeon and the Barbarian Outpost. See <a href="transportation.html">Transportation</a> for the other travel routes in the source, and <a href="slayer.html">Slayer</a> for the dungeon. The Lighthouse is north of the Barbarian Outpost and starts <a href="horror-from-the-deep.html">Horror from the Deep</a>.</p>
+</section>
+
+<section class="article-section" id="monsters" aria-labelledby="monsters-heading">
+  <h2 id="monsters-heading">Rock crabs and the shore</h2>
+  <p>Rock crabs live on the shore around Rellekka. The <code>RockCrabNPC</code> class makes them aggressive to players within 3 tiles regardless of combat level. When a rock crab attacks, it transforms from its rock form to its crab form. For their stats and drops, see the <a href="bestiary.html">Bestiary</a>.</p>
+  <p>Fishing spots run along the coast, and players fish here for the Fremennik tasks and for <a href="cooking.html">Cooking</a>. See <a href="fishing.html">Fishing</a>.</p>
+</section>
+
+<section class="article-section" id="quests" aria-labelledby="quests-heading">
+  <h2 id="quests-heading">Quests</h2>
+  <ul>
+    <li><a href="the-fremennik-trials.html">The Fremennik Trials</a>: starts with Brundt the Chieftain at 2658, 3673 in the longhall. You need the votes of at least 7 of the 12 council members. The quest code and all council member dialogues are in <code>content/region/fremennik/rellekka/quest/thefremenniktrials/</code>.</li>
+    <li><a href="horror-from-the-deep.html">Horror from the Deep</a>: starts with Larrissa at 2508, 3635 outside the Lighthouse north of the Barbarian Outpost. The quest code is in <code>content/region/fremennik/lighthouse/quest/horror/</code>.</li>
+    <li><a href="the-fremennik-isles.html">The Fremennik Isles</a>, <a href="lunar-diplomacy.html">Lunar Diplomacy</a>, <a href="mountain-daughter.html">Mountain Daughter</a>, <a href="olafs-quest.html">Olaf's Quest</a> and <a href="cold-war.html">Cold War</a>: these are in the quest list. The source has a boat listener for Cold War in the Rellekka quest folder, but no full quest class for these quests.</li>
+  </ul>
+  <p>See <a href="quests.html">Quests</a> and <a href="quest-rewards.html">Quest experience rewards</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/rellekka/handlers/RellekkaZone.java</code>: village zone, stall block message, bridge crossing and entrance handlers.</li>
+    <li><code>content/region/fremennik/rellekka/handlers/RellekkaListeners.kt</code> and <code>RellekkaUtils.kt</code>: snow kebbit stairs, ferries, quest requirement and landing tiles.</li>
+    <li><code>content/region/fremennik/rellekka/handlers/RockCrabNPC.java</code>: rock crab aggression and form change.</li>
+    <li><code>content/region/fremennik/rellekka/dialogue/</code> and <code>quest/thefremenniktrials/</code>: longhall, council members, shops, The Fremennik Trials and the Cold War boat listener.</li>
+    <li><code>content/region/fremennik/lighthouse/quest/horror/</code>: Horror from the Deep handlers and Larrissa spawn tile.</li>
+    <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, names and spawn tiles.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

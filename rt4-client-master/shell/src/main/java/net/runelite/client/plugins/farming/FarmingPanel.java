@@ -27,6 +27,7 @@ import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,9 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import rt4.Camera;
+import rt4.Player;
+import rt4.PlayerList;
 import rt4.VarbitTypeList;
 import rt4.VarpDomain;
 
@@ -53,6 +57,9 @@ public final class FarmingPanel extends PluginPanel {
 	private static final int REFRESH_MS = 2000;
 	/** Config key for the patches the player has clicked; not a settings row. */
 	private static final String ATTUNED_KEY = "attuned";
+	/** Hidden config keys for the server-side compost and protection the client learns from chat. */
+	private static final String COMPOST_PREFIX = "compost_";
+	private static final String PROTECTED_PREFIX = "protected_";
 
 	private static final Color READY_COLOR = new Color(0x00C000);
 	private static final Color DISEASED_COLOR = new Color(0xFF4040);
@@ -67,6 +74,10 @@ public final class FarmingPanel extends PluginPanel {
 	private Tab activeTab = Tab.ALL;
 	/** Varbits of patches and bins the player has clicked. */
 	private final Set<Integer> attuned = new HashSet<>();
+	/** Compost state per patch varbit ("compost" or "supercompost"), learned from chat. */
+	private final Map<Integer, String> compost = new HashMap<>();
+	/** Patch varbits a gardener is protecting, learned from the inspect or Pay message. */
+	private final Set<Integer> protectedPatches = new HashSet<>();
 
 	public FarmingPanel(ConfigManager configManager) {
 		this.configManager = configManager;
@@ -104,6 +115,7 @@ public final class FarmingPanel extends PluginPanel {
 		}
 		updateTabStyle();
 		loadAttuned();
+		loadExtras();
 
 		add(tabBar, BorderLayout.NORTH);
 		add(list, BorderLayout.CENTER);
@@ -130,6 +142,13 @@ public final class FarmingPanel extends PluginPanel {
 		}
 		final FarmingConfig config = configManager.getConfig(FarmingConfig.class);
 		final boolean onlyAttuned = config.onlyShowAttuned();
+		final boolean showWeedy = config.showWeedyPatches();
+		// RuneLite's nearby list: the patches in the map square the player is in,
+		// with their own "Nearby" heading above the alphabetical region list.
+		final int playerX = PlayerList.self == null ? 0 : Camera.originX + (PlayerList.self.xFine >> 7);
+		final int playerY = PlayerList.self == null ? 0 : Camera.originY + (PlayerList.self.yFine >> 7);
+		final boolean havePlayer = PlayerList.self != null;
+		final List<Row> nearbyRows = new ArrayList<>();
 		// RuneLite lists the regions alphabetically and the patches inside a region
 		// growing first, so the map is sorted by key and each bucket by hand below.
 		final Map<String, List<Row>> byRegion = new TreeMap<>();
@@ -140,8 +159,14 @@ public final class FarmingPanel extends PluginPanel {
 			if (!activeTab.matches(patch.kind)) {
 				continue;
 			}
-			final Row row = rowFor(patch, VarpDomain.getVarbit(patch.varbit), config.showWeedyPatches());
-			if (row != null) {
+			final Row row = rowFor(patch, VarpDomain.getVarbit(patch.varbit), showWeedy,
+				FarmingExtras.note(compost.get(patch.varbit), protectedPatches.contains(patch.varbit)));
+			if (row == null) {
+				continue;
+			}
+			if (havePlayer && FarmingExtras.isNearby(patch.regionId, playerX, playerY)) {
+				nearbyRows.add(row);
+			} else {
 				byRegion.computeIfAbsent(patch.region, key -> new ArrayList<>()).add(row);
 			}
 		}
@@ -152,19 +177,31 @@ public final class FarmingPanel extends PluginPanel {
 					continue;
 				}
 				final String text = FarmingData.binText(VarpDomain.getVarbit(bin.varbit));
-				if (text != null) {
-					byRegion.computeIfAbsent(bin.region, key -> new ArrayList<>())
-						.add(new Row(bin.name, text, text.startsWith("Ready") ? READY_COLOR : TEXT_COLOR, true));
+				if (text == null) {
+					continue;
+				}
+				final Row row = new Row(bin.name, text, text.startsWith("Ready") ? READY_COLOR : TEXT_COLOR, true, "");
+				if (havePlayer && FarmingExtras.isNearby(bin.regionId, playerX, playerY)) {
+					nearbyRows.add(row);
+				} else {
+					byRegion.computeIfAbsent(bin.region, key -> new ArrayList<>()).add(row);
 				}
 			}
 		}
 		list.removeAll();
-		if (byRegion.isEmpty()) {
+		if (nearbyRows.isEmpty() && byRegion.isEmpty()) {
 			empty.setText(onlyAttuned ? "No patches clicked yet." : "Nothing planted.");
 			list.add(empty);
 			list.revalidate();
 			list.repaint();
 			return;
+		}
+		if (!nearbyRows.isEmpty()) {
+			nearbyRows.sort(Comparator.comparing((Row row) -> row.idle).thenComparing(row -> row.patch));
+			list.add(header("Nearby"));
+			for (Row row : nearbyRows) {
+				list.add(box(row));
+			}
 		}
 		for (Map.Entry<String, List<Row>> region : byRegion.entrySet()) {
 			final List<Row> rows = region.getValue();
@@ -179,23 +216,23 @@ public final class FarmingPanel extends PluginPanel {
 	}
 
 	/** What one patch's varbit says, or null when the patch should not be listed. */
-	private static Row rowFor(FarmingData.Patch patch, int raw, boolean showWeedy) {
+	private static Row rowFor(FarmingData.Patch patch, int raw, boolean showWeedy, String note) {
 		if (raw == FarmingData.EMPTY) {
-			return showWeedy ? new Row(patch.name, "Empty", MUTED_COLOR, true) : null;
+			return showWeedy ? new Row(patch.name, "Empty", MUTED_COLOR, true, note) : null;
 		}
 		if (raw >= 0 && raw <= FarmingData.WEEDS) {
-			return showWeedy ? new Row(patch.name, "Weeds", MUTED_COLOR, true) : null;
+			return showWeedy ? new Row(patch.name, "Weeds", MUTED_COLOR, true, note) : null;
 		}
 		FarmingData.State state = FarmingData.parse(patch.kind, raw);
 		if (state == null) {
 			state = FarmingData.parseGrown(patch.kind, raw);
 		}
 		if (state == null) {
-			return showWeedy ? new Row(patch.name, "State " + raw, MUTED_COLOR, true) : null;
+			return showWeedy ? new Row(patch.name, "State " + raw, MUTED_COLOR, true, note) : null;
 		}
 		final String name = state.crop.name;
 		if (state.diseased) {
-			return new Row(patch.name, name + " (diseased)", DISEASED_COLOR, false);
+			return new Row(patch.name, name + " (diseased)", DISEASED_COLOR, false, note);
 		}
 		final int stagesLeft = state.crop.stages - state.stage;
 		if (stagesLeft == 0) {
@@ -203,22 +240,22 @@ public final class FarmingPanel extends PluginPanel {
 			// secateurs first (RuneLite says "Check health" too).
 			return new Row(patch.name,
 				FarmingData.checkable(patch.kind) ? name + " (check health)" : name + " (ready)",
-				READY_COLOR, false);
+				READY_COLOR, false, note);
 		}
 		if (stagesLeft < 0) {
 			if ("TREE_PATCH".equals(patch.kind) && state.stage == state.crop.stages + 1) {
-				return new Row(patch.name, name + " (grown)", READY_COLOR, false);
+				return new Row(patch.name, name + " (grown)", READY_COLOR, false, note);
 			}
 			if ("TREE_PATCH".equals(patch.kind) && state.stage == state.crop.stages + 2) {
-				return new Row(patch.name, name + " (stump, regrows)", TEXT_COLOR, false);
+				return new Row(patch.name, name + " (stump, regrows)", TEXT_COLOR, false, note);
 			}
 			if ("FRUIT_TREE_PATCH".equals(patch.kind) && state.stage == 25) {
-				return new Row(patch.name, name + " (chopped, regrows)", TEXT_COLOR, false);
+				return new Row(patch.name, name + " (chopped, regrows)", TEXT_COLOR, false, note);
 			}
-			return showWeedy ? new Row(patch.name, name + " (state " + raw + ")", TEXT_COLOR, true) : null;
+			return showWeedy ? new Row(patch.name, name + " (state " + raw + ")", TEXT_COLOR, true, note) : null;
 		}
 		final int minutes = stagesLeft * FarmingData.stageMinutes(patch.kind);
-		return new Row(patch.name, name + " (" + duration(minutes) + ")", TEXT_COLOR, false);
+		return new Row(patch.name, name + " (" + duration(minutes) + ")", TEXT_COLOR, false, note);
 	}
 
 	/** A region's heading, the way RuneLite's farming tab labels each group. */
@@ -256,11 +293,18 @@ public final class FarmingPanel extends PluginPanel {
 
 		box.add(patch);
 		box.add(crop);
+		if (!row.note.isEmpty()) {
+			final JLabel note = new JLabel(row.note);
+			note.setFont(FontManager.getRunescapeSmallFont());
+			note.setForeground(MUTED_COLOR);
+			box.add(note);
+		}
 
+		final int height = row.note.isEmpty() ? 44 : 60;
 		final JPanel holder = new JPanel(new BorderLayout());
 		holder.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		holder.setBorder(new EmptyBorder(0, 0, 2, 0));
-		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
 		holder.add(box, BorderLayout.CENTER);
 		return holder;
 	}
@@ -279,6 +323,69 @@ public final class FarmingPanel extends PluginPanel {
 				// A hand-edited bad value is skipped, not fatal.
 			}
 		}
+	}
+
+	/** Loads the saved compost and protection states. */
+	private void loadExtras() {
+		compost.clear();
+		protectedPatches.clear();
+		for (FarmingData.Patch patch : FarmingData.PATCHES) {
+			loadExtra(patch.varbit);
+		}
+		for (FarmingData.Bin bin : FarmingData.BINS) {
+			loadExtra(bin.varbit);
+		}
+	}
+
+	private void loadExtra(int varbit) {
+		final String state = configManager.getConfiguration(FarmingConfig.GROUP, COMPOST_PREFIX + varbit);
+		if (state != null && !state.isEmpty()) {
+			compost.put(varbit, state);
+		}
+		if ("true".equals(configManager.getConfiguration(FarmingConfig.GROUP, PROTECTED_PREFIX + varbit))) {
+			protectedPatches.add(varbit);
+		}
+	}
+
+	/** Sets a patch's compost from a chat message, or clears it when empty. */
+	public void setCompost(int varbit, String state) {
+		if (!FarmingData.isTrackedVarbit(varbit)) {
+			return;
+		}
+		if (state == null || state.isEmpty()) {
+			compost.remove(varbit);
+			configManager.unsetConfiguration(FarmingConfig.GROUP, COMPOST_PREFIX + varbit);
+		} else {
+			compost.put(varbit, state);
+			configManager.setConfiguration(FarmingConfig.GROUP, COMPOST_PREFIX + varbit, state);
+		}
+		refresh();
+	}
+
+	/** Sets or clears a patch's gardener protection. */
+	public void setProtected(int varbit, boolean on) {
+		if (!FarmingData.isTrackedVarbit(varbit)) {
+			return;
+		}
+		if (on) {
+			protectedPatches.add(varbit);
+			configManager.setConfiguration(FarmingConfig.GROUP, PROTECTED_PREFIX + varbit, "true");
+		} else {
+			protectedPatches.remove(varbit);
+			configManager.unsetConfiguration(FarmingConfig.GROUP, PROTECTED_PREFIX + varbit);
+		}
+		refresh();
+	}
+
+	/** Clears both compost and protection for a patch (digging it up). */
+	public void clearExtras(int varbit) {
+		if (compost.remove(varbit) != null) {
+			configManager.unsetConfiguration(FarmingConfig.GROUP, COMPOST_PREFIX + varbit);
+		}
+		if (protectedPatches.remove(varbit)) {
+			configManager.unsetConfiguration(FarmingConfig.GROUP, PROTECTED_PREFIX + varbit);
+		}
+		refresh();
 	}
 
 	/** Records a patch or bin the player clicked, and redraws when needed. */
@@ -382,12 +489,14 @@ public final class FarmingPanel extends PluginPanel {
 		final String crop;
 		final Color colour;
 		final boolean idle;
+		final String note;
 
-		Row(String patch, String crop, Color colour, boolean idle) {
+		Row(String patch, String crop, Color colour, boolean idle, String note) {
 			this.patch = patch;
 			this.crop = crop;
 			this.colour = colour;
 			this.idle = idle;
+			this.note = note == null ? "" : note;
 		}
 	}
 }

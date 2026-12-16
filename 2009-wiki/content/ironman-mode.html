@@ -1,0 +1,157 @@
+<!--meta
+title: Ironman mode - 9Lite Wiki
+description: Ironman mode in 2009Scape: the modes in the server source, how to choose a mode on Tutorial Island, Standard, Ultimate and Hardcore rules and what the source does and does not enforce.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Ironman mode</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Ironman mode</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Ironman mode quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Server setting</dt><dd><code>ironman = false</code> (default)</dd></div>
+      <div><dt>Modes in code</dt><dd>None, Standard, Hardcore, Ultimate</dd></div>
+      <div><dt>Modes offered in tutorial</dt><dd>None, Standard, Ultimate</dd></div>
+      <div><dt>Set on</dt><dd>Tutorial Island, Magic Tutor (the Hans menu code is not reachable)</dd></div>
+      <div><dt>Remove mode</dt><dd>Lumbridge Guide, permanent</dd></div>
+      <div><dt>Saved</dt><dd>Player file, ironman mode field</dd></div>
+      <div><dt>Server files</dt><dd><code>IronmanMode.java</code>, <code>IronmanManager.java</code></dd></div>
+      <div><dt>Client support</dt><dd>None in <code>rt4-client-master/client/src</code></dd></div>
+    </dl>
+    <p><a href="new-player-guide.html">New player guide</a> &bull; <a href="trading.html">Trading</a> &bull; <a href="banks.html">Banks</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Ironman mode is a self-sufficient play style: you cannot trade with other players or use the Grand Exchange, and Ultimate Ironmen cannot use banks. The 2009Scape server has code for three modes, but the option only appears on Tutorial Island when the world setting turns it on.</p>
+  <p class="article-note">Every rule on this page comes from the 2009Scape server source and <code>Server/worldprops/default.conf</code>. The 9Lite client code in <code>rt4-client-master/client/src</code> has no ironman code, so the server does all of the work.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#choosing">Choosing a mode</a></li>
+    <li><a href="#restrictions">Restrictions for all ironmen</a></li>
+    <li><a href="#ultimate">Ultimate Ironman</a></li>
+    <li><a href="#hardcore">Hardcore Ironman</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Each player has an <code>IronmanManager</code> with one mode. <code>IronmanMode.java</code> defines these values:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Ironman modes from <code>IronmanMode.java</code>. The number in brackets is the icon value stored in the enum.</caption>
+      <thead><tr><th scope="col">Mode</th><th scope="col">Icon value</th><th scope="col">Main difference</th></tr></thead>
+      <tbody>
+        <tr><td>NONE</td><td>&minus;1</td><td>Normal player; no ironman checks</td></tr>
+        <tr><td>STANDARD</td><td>5</td><td>Blocked from trading, the Grand Exchange and other player help</td></tr>
+        <tr><td>HARDCORE</td><td>6</td><td>Standard rules plus hardcore death handling; cannot remove the mode</td></tr>
+        <tr><td>ULTIMATE</td><td>7</td><td>Standard rules plus no bank access and no kept items on death</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The manager blocks restricted actions with the message "You can't do that as an Ironman." when the check fails. The mode is saved in the player file as the enum position and loaded when the player logs in.</p>
+  <p>The world setting <code>ironman</code> is in <code>Server/worldprops/default.conf</code> (line 131) and is <code>false</code> by default. Its comment says "enables the ironman option on tutorial island".</p>
+</section>
+
+<section class="article-section" id="choosing" aria-labelledby="choosing-heading">
+  <h2 id="choosing-heading">Choosing a mode</h2>
+  <p>At the end of the tutorial, the Magic Tutor on Tutorial Island asks if you want to use the server's optional features when <code>ironman = true</code> or <code>xp_rates = true</code>. The "Set ironman mode (current: ...)" option appears only when <code>ironman = true</code>. It offers only three choices:</p>
+  <ul>
+    <li><strong>None</strong> (default)</li>
+    <li><strong>Standard</strong></li>
+    <li><strong>Ultimate (no bank)</strong></li>
+  </ul>
+  <p>After you choose, the tutor says "You set your ironman mode to: ...". If you choose Standard or Ultimate, the tutor also gives this warning: "WARNING: You have selected an ironman mode. This is an uncompromising mode that WILL completely restrict your ability to trade. This MAY leave you unable to complete certain content, including quests."</p>
+  <p>You can change the mode again in the same tutorial conversation before you leave the island. The tutorial never offers Hardcore Ironman.</p>
+  <p>After the tutorial, for players, you can remove ironman mode only by talking to the Lumbridge Guide (Phileas) and choosing "More Options..." then "I would like to de-iron.". He warns that the change is permanent. If you are a Hardcore Ironman he refuses: "Oh, dear, it's just as I feared. You're a hardcore ironman! My apologies, but there's nothing I can do to help.". For Standard and Ultimate he sets your mode to NONE. The Lumbridge Guide also moves the "Where can I find a bank?" topic out of his first menu for ironmen.</p>
+</section>
+
+<section class="article-section" id="restrictions" aria-labelledby="restrictions-heading">
+  <h2 id="restrictions-heading">Restrictions for all ironmen</h2>
+  <p>These checks apply to Standard, Hardcore and Ultimate Ironmen:</p>
+  <ul>
+    <li><strong>Trading:</strong> you cannot offer an item in a trade if either player is an ironman. The code makes an exception for five item IDs used by the Shield of Arrav and Heroes' Quest trading steps (items 11174, 11173, 759, 1586 and 1577).</li>
+    <li><strong>Grand Exchange:</strong> the Grand Exchange clerks block every option except "sets" for ironmen, and the market interface refuses to open with "You can't do that as an Ironman.". See <a href="grand-exchange.html">Grand Exchange</a>.</li>
+    <li><strong>Player drops:</strong> you cannot pick up items that another player dropped.</li>
+    <li><strong>LootShare:</strong> ironmen are left out of LootShare item sharing.</li>
+    <li><strong>Accept Aid:</strong> the Accept Aid toggle in the settings tab is blocked for ironmen.</li>
+    <li><strong>Group teleports:</strong> Lunar spell group teleports skip players who are ironmen.</li>
+    <li><strong>Other players' chapels:</strong> you cannot light an incense burner in another player's house ("You can't do that as an Ironman."), or bless a spirit shield or offer bones on another player's altar ("You cannot do this on someone else's altar.").</li>
+    <li><strong>Bounty Hunter:</strong> the crater entry check blocks ironmen.</li>
+    <li><strong>PvP XP:</strong> an ironman gets no combat XP for hits on another player.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="ultimate" aria-labelledby="ultimate-heading">
+  <h2 id="ultimate-heading">Ultimate Ironman</h2>
+  <p>Ultimate Ironmen have all the restrictions above and more. The code checks <code>IronmanMode.ULTIMATE</code> for these:</p>
+  <ul>
+    <li><strong>No bank access:</strong> bank booths, banker NPCs, bank deposit boxes, bank PIN settings and the ZMI bank NPC Eniola all refuse Ultimate Ironmen. The bank interface code also refuses to open for an Ultimate Ironman.</li>
+    <li><strong>No item banking:</strong> when an item would go to a bank (for example a bank reward) and your inventory is full, it is placed on the ground under you instead. Imp boxes cannot bank items ("A magical force prevents you from banking this item.").</li>
+    <li><strong>No servant:</strong> you cannot hire a house butler ("Ultimate Ironmen cannot hire butlers.").</li>
+    <li><strong>No second bank:</strong> the secondary bank activation is refused.</li>
+    <li><strong>Fishing Trawler:</strong> rewards go to your inventory instead of your bank. Fish are noted, and misc and junk items are added unnoted (or dropped if your inventory is full).</li>
+    <li><strong>Death:</strong> the kept-items container is left empty, so an Ultimate Ironman keeps no items on death. A gravestone can still be created, because grave blocking applies only to Hardcore Ironmen.</li>
+    <li><strong>Grand Exchange collection box:</strong> opening it is blocked for Ultimate Ironmen.</li>
+  </ul>
+  <p class="table-note">Note: <code>ServerConstants.BANK_BOOTH_NOTE_UIM</code> is <code>true</code> by default. The Ultimate Ironman check on the bank booth item-to-note conversion runs only when this constant is false.</p>
+</section>
+
+<section class="article-section" id="hardcore" aria-labelledby="hardcore-heading">
+  <h2 id="hardcore-heading">Hardcore Ironman</h2>
+  <p>Hardcore Ironman exists in the server code as a mode. The Tutorial Island menu never offers it. The dialogue for Hans in Lumbridge has code that can set Standard, Hardcore or Ultimate mode (and remove ironman mode for low-level accounts), but the menu that opens it is not reachable: the opening menu has no "More Options..." choice, and its fourth option goes to the castle patrol lines. No other dialogue or tutorial sets Hardcore.</p>
+  <p>The Hans code for Hardcore also sets the <code>permadeath</code> attribute. The code checks the Hardcore mode in these places:</p>
+  <ul>
+    <li><strong>Graves:</strong> <code>GraveController</code> does not create a gravestone for a Hardcore Ironman. On a dangerous death the items are handled by the normal no-grave code: tradeable items drop on the ground, and untradeable items are converted to coins when a player is the killer.</li>
+    <li><strong>Death announcement:</strong> on a dangerous death, if the player also has the <code>permadeath</code> attribute, the server announces "Permadeath Hardcore Ironman &lt;name&gt; has fallen. Total Level: N" (or "Ironwoman" for a female character) and runs the permadeath routine. The permadeath routine resets the account, including ironman mode to NONE, diaries, XP rate, house, bank PIN and attributes. Without that attribute, the code does not announce or downgrade the mode; it uses the normal no-grave item drops.</li>
+    <li><strong>De-iron:</strong> the Lumbridge Guide refuses to remove Hardcore mode.</li>
+  </ul>
+  <p class="table-note">No reachable dialogue sets the <code>permadeath</code> attribute, so a player cannot choose Hardcore Ironman in normal play.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> the four mode values, saving and loading the mode, the tutorial option (when <code>ironman = true</code>) for Standard and Ultimate, the Lumbridge Guide de-iron for Standard and Ultimate, trade block with quest item exceptions, Grand Exchange block, drop pickup block, Accept Aid block, group teleport skip, chapel restrictions, Bounty Hunter block, LootShare exclusion, PvP XP block, and the Ultimate bank, depositing, butler, second-bank and death rules.</li>
+    <li><strong>Off by default:</strong> <code>ironman = false</code> in <code>Server/worldprops/default.conf</code>; <code>second_bank = false</code> too.</li>
+    <li><strong>Hardcore:</strong> the mode exists in the enum and in death and grave checks. The Hans dialogue has unreachable code for Standard, Hardcore and Ultimate modes and the <code>permadeath</code> attribute, so the source has no reachable way for a player to choose Hardcore.</li>
+    <li><strong>Client:</strong> no file in <code>rt4-client-master/client/src</code> mentions ironman. The generic RuneLite API stubs in <code>rt4-client-master/shell</code> list ironman account types and icons, but the client code has no ironman interface, icon or chat badge of its own.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/IronmanMode.java</code> and <code>IronmanManager.java</code>: modes, icon values, restriction check and message.</li>
+    <li><code>core/game/node/entity/player/info/login/PlayerSaveParser.kt</code> and <code>PlayerSaver.kt</code>: saving and loading the mode.</li>
+    <li><code>content/region/misc/tutisland/dialogue/TutorialMagicTutorDialogue.kt</code>: tutorial option, mode list and warning text.</li>
+    <li><code>content/region/misthalin/lumbridge/dialogue/LumbridgeGuideDialogue.kt</code>: de-iron dialogue and Hardcore refusal.</li>
+    <li><code>content/region/misthalin/lumbridge/dialogue/HansDialoguePlugin.java</code>: unreachable ironman menu, Standard, Hardcore and Ultimate mode set, <code>permadeath</code> attribute and low-level mode removal.</li>
+    <li><code>core/game/node/entity/player/link/request/trade/TradeContainer.java</code>: trade block and item exceptions.</li>
+    <li><code>content/region/misthalin/varrock/handlers/GrandExchangePlugin.java</code> and <code>content/global/handlers/iface/ge/StockMarket.kt</code>: Grand Exchange block.</li>
+    <li><code>core/game/global/action/PickupHandler.kt</code>: item pickup block.</li>
+    <li><code>content/global/handlers/iface/tabs/SettingsTabInterface.kt</code>, <code>content/global/skill/magic/lunar/LunarListeners.kt</code>, <code>BurnerListener.kt</code>, <code>ShieldBlessingPlugin.kt</code>, <code>content/minigame/bountyhunter/CraterType.java</code>, <code>core/game/node/entity/npc/drop/NPCDropTables.java</code>, <code>core/game/node/entity/combat/CombatSwingHandler.kt</code>: Standard restrictions.</li>
+    <li><code>core/game/container/impl/BankContainer.java</code>, <code>content/global/handlers/scenery/BankBoothListener.kt</code>, <code>content/global/handlers/scenery/BankDepositBoxListener.kt</code>, <code>content/global/handlers/npc/BankerNPC.kt</code>, <code>content/global/skill/hunter/ImpBoxListener.kt</code>, <code>HouseServantDialogue.java</code>, <code>content/region/kandarin/dialogue/EniolaListener.kt</code>, <code>content/minigame/fishingtrawler/TrawlerLoot.kt</code>, <code>core/game/node/entity/combat/DeathTask.java</code>, <code>core/api/ContentAPI.kt</code>: Ultimate restrictions.</li>
+    <li><code>Player.java</code>, <code>core/game/node/entity/combat/graves/GraveController.kt</code>, <code>core/api/utils/Permadeath.kt</code>: Hardcore death and grave checks.</li>
+    <li><code>Server/worldprops/default.conf</code> lines 130&ndash;136: <code>ironman</code>, <code>shooting_star_ring</code> and <code>second_bank</code> settings.</li>
+  </ul>
+</section>
+</article>

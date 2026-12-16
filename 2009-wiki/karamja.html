@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karamja - 9Lite Wiki</title>
+  <meta name="description" content="Karamja in 2009Scape: Brimhaven, Tai Bwo Wannai, Shilo Village, Musa Point and the TzHaar city, with shops, quests, travel and the Agility Arena from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Karamja</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki location guide</p>
+  <h1>Karamja</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Karamja quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Region</dt><dd>Karamja</dd></div>
+      <div><dt>Type</dt><dd>Tropical island</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/region/karamja/</code></dd></div>
+      <div><dt>Main areas</dt><dd>Brimhaven, Tai Bwo Wannai, Shilo Village, Musa Point, TzHaar</dd></div>
+      <div><dt>Banks</dt><dd>Shilo Village at 2852&ndash;2853, 2953</dd></div>
+      <div><dt>Agility Arena entry</dt><dd>200 coins to Cap'n Izzy No-Beard</dd></div>
+      <div><dt>Brimhaven Dungeon entry</dt><dd>875 coins to Saniboch</dd></div>
+      <div><dt>TzHaar zone</dt><dd>2369, 5054 to 2549, 5188</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Karamja is the large island south of Asgarnia. Brimhaven is the main port in the north-west, Tai Bwo Wannai is the tribal village in the middle, Shilo Village is the fenced town in the south, and the TzHaar city sits inside the volcano. Musa Point is the landing at the north-east.</p>
+  <p class="article-note">Every place, price and rule on this page comes from the Karamja folder in the 2009Scape server source and from the server config files. Where a quest has no quest class in the source, the page says so.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#brimhaven">Brimhaven</a></li>
+    <li><a href="#tai-bwo-wannai">Tai Bwo Wannai</a></li>
+    <li><a href="#shilo-village">Shilo Village</a></li>
+    <li><a href="#musa-point">Musa Point and the rest of the island</a></li>
+    <li><a href="#tzhaar">TzHaar city</a></li>
+    <li><a href="#shops">Shops</a></li>
+    <li><a href="#quests">Quests</a></li>
+    <li><a href="#travel">Getting there</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Karamja achievement diary uses the island border 2749, 2886 to 2972, 3132 as its main island area. The server folder <code>content/region/karamja/</code> holds the area files for Brimhaven, Shilo Village, Tai Bwo Wannai and TzHaar, plus the island handlers, the Karamja diary and the quests Jungle Potion and Tribal Totem.</p>
+  <p>The island has jungle, volcano and coast. You can pick pineapples from plants, shake palm trees for palm leaves, fish along the coast, and mine gold in the Brimhaven mine. See <a href="fishing.html">Fishing</a>, <a href="mining.html">Mining</a> and <a href="cooking.html">Cooking</a>.</p>
+</section>
+
+<section class="article-section" id="brimhaven" aria-labelledby="brimhaven-heading">
+  <h2 id="brimhaven-heading">Brimhaven</h2>
+  <p>Brimhaven is the port town on the north-west coast. Its docks link to Ardougne, and the town holds the Agility Arena, the dungeon entrance and many shops.</p>
+  <ul>
+    <li><strong>Brimhaven Agility Arena:</strong> Cap'n Izzy No-Beard stands at 2807, 3191 in a hut (the arena side is at 2805, 9589, plane 3). Entry costs 200 coins. Inside, tag the pillar marked by the flashing arrow. You get a ticket for each pillar you tag in a row after the first. Pirate Jackie the Fruit at 2811, 3191 exchanges tickets for rewards and handles the Karamja Achievement Diary. See <a href="activities.html">Activities</a>.</li>
+    <li><strong>Brimhaven Dungeon:</strong> Saniboch stands at 2744, 3152 at the entrance. Entry costs 875 coins. Players who have completed the Karamja diary can pass without paying. The dungeon has vines, stepping stones, logs and stairs, and its exit returns to 2745, 3152. The pothole cave leads to Moss giants.</li>
+    <li><strong>Shrimp and Parrot:</strong> Alfonse the waiter at 2790, 3189 sells fish meals. Kangai Mau at 2787, 3184 starts <a href="tribal-totem.html">Tribal Totem</a>. The rear door of the restaurant is used in <a href="heroes-quest.html">Heroes' Quest</a>.</li>
+    <li><strong>Lubufu:</strong> at 2766, 3168. He teaches karambwan fishing after the right quest step. The karambwan fishing spot is in the source as NPC 1178.</li>
+    <li><strong>Davon's Amulet Store:</strong> Davon at 2803, 3152.</li>
+    <li><strong>Jiminua's Jungle Store:</strong> Jiminua at 2767, 3122. This is the general store for the north of the island.</li>
+    <li><strong>Town features:</strong> pirates, pirate guards and guard dogs patrol the town. A spirit tree grows at 2800, 3203.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="tai-bwo-wannai" aria-labelledby="tai-bwo-wannai-heading">
+  <h2 id="tai-bwo-wannai-heading">Tai Bwo Wannai</h2>
+  <p>Tai Bwo Wannai is the tribal village in the middle of the island, south of Brimhaven and north of Shilo Village.</p>
+  <ul>
+    <li><strong>Trufitus Shakaya:</strong> at 2808, 3086 in the main hut. He starts <a href="jungle-potion.html">Jungle Potion</a> and has dialogue for Shilo Village and Tai Bwo Wannai Trio.</li>
+    <li><strong>Gabooty:</strong> at 2794, 3064. He runs the Tai Bwo Wannai Cooperative shop (shop id 226) and the drinks shop (shop id 254). The trade options are "trade-co-op" and "trade-drinks".</li>
+    <li><strong>Tiadeche's Karambwan Stall:</strong> Tiadeche at 2780, 3058 sells raw karambwan and karambwan vessels.</li>
+    <li><strong>Village life:</strong> the village has tribal villagers, jogres and jungle spiders. The Tai Bwo Wannai woodcutting area in the diary is 2817, 3076 to 2829, 3090, where you can cut teak and mahogany.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="shilo-village" aria-labelledby="shilo-village-heading">
+  <h2 id="shilo-village-heading">Shilo Village</h2>
+  <p>Shilo Village is the fenced town in the south of the island. The gates open after the <a href="shilo-village.html">Shilo Village</a> quest requirement.</p>
+  <ul>
+    <li><strong>Bank:</strong> bankers at 2852 and 2853, 2953.</li>
+    <li><strong>Duradel:</strong> at 2869, 2982, first floor. He is a Slayer master and runs the Slayer Equipment shop (slayer gems, mirror shields, leaf-bladed spears, broad arrows, bags of salt, rock hammers, masks, earmuffs, nose pegs, slayer's staff and more). See <a href="slayer.html">Slayer</a>.</li>
+    <li><strong>Obli's General Store:</strong> Obli at 2826, 2958.</li>
+    <li><strong>Fernahei's Fishing Hut:</strong> Fernahei at 2870, 2970 sells rods, bait and feathers.</li>
+    <li><strong>Kaleb Paramaya:</strong> at 2862, 2995, first floor, runs the inn.</li>
+    <li><strong>Yohnus:</strong> at 2857, 2962. <strong>Yanni Salika:</strong> at 2834, 2987. <strong>Mosol Rei:</strong> at 2880, 2951.</li>
+    <li><strong>Cart to Brimhaven:</strong> Vigroy at 2834, 2956 and Hajedy at 2780, 3211 drive the cart between Shilo Village and Brimhaven. The fare is 10 coins, and the ride needs the Shilo Village quest requirement. The ride ends at 2834, 2951 (Shilo) or 2780, 3212 (Brimhaven).</li>
+    <li><strong>Ship tickets:</strong> Seravel at 2870, 2974, first floor, sells ship tickets. Captain Shanks is at 2764, 2959, first floor.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="musa-point" aria-labelledby="musa-point-heading">
+  <h2 id="musa-point-heading">Musa Point and the rest of the island</h2>
+  <ul>
+    <li><strong>Musa Point:</strong> the landing in the north-east with a general store, a pub and a customs officer. Luthas handles the banana crate. A ship links Musa Point and Port Sarim.</li>
+    <li><strong>Musa Point dungeon:</strong> the rocks (object 492) at the volcano rim lead down to 2856, 9567. A climbing rope (object 1764) returns you to the rim at 2856, 3167.</li>
+    <li><strong>Cairn Isle:</strong> the small island west of Karamja has its own zone, 2752, 2963 to 2774, 2992.</li>
+    <li><strong>Brimhaven mine:</strong> the Karamja diary lists gold mining at Brimhaven as an easy task.</li>
+    <li><strong>Hunter and thieving:</strong> horned graahk and other hunter creatures live on the island. See <a href="hunter.html">Hunter</a>.</li>
+    <li><strong>Shipyard:</strong> on the east coast, a charter ship stop at 3001, 3032.</li>
+    <li><strong>Gnome glider:</strong> the Gandius glider lands at 2972, 2969 in the south of the island.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="tzhaar" aria-labelledby="tzhaar-heading">
+  <h2 id="tzhaar-heading">TzHaar city</h2>
+  <p>The TzHaar city is inside the volcano. Its zone is 2369, 5054 to 2549, 5188. The TzHaar use TokKul as their currency. The <a href="tzhaar.html">TzHaar page</a> covers the monsters.</p>
+  <ul>
+    <li><strong>Fight Caves:</strong> TzHaar-Mej-Jal gives the rules: enter the cave and survive. Lasting well gives TokKul. Killing TzTok-Jad gives a fire cape (item 6570), and the server announces the win. The Fight Caves plugin starts at 2438, 5169. A world setting controls direct practice against Jad.</li>
+    <li><strong>Fight Pits:</strong> TzHaar-Mej-Kah runs the Fight Pits. The waiting and fight zone is 2368, 5120 to 2420, 5176, and the minigame tracks the current champion.</li>
+    <li><strong>Shops:</strong> TzHaar-Mej-Roh sells runes, TzHaar-Hur-Lek sells ore and gems, and TzHaar-Hur-Tel sells TzHaar equipment such as the TokTz weapons and the obsidian cape.</li>
+    <li><strong>Entrances:</strong> the TzHaar listeners link objects 31284 (to 2480, 5175) and 9359 (to 2866, 9571).</li>
+  </ul>
+</section>
+
+<section class="article-section" id="shops" aria-labelledby="shops-heading">
+  <h2 id="shops-heading">Shops</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Shops on Karamja from <code>shops.json</code> and <code>npc_spawns.json</code>.</caption>
+      <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spot</th><th scope="col">Sells</th></tr></thead>
+      <tbody>
+        <tr><td>Jiminua's Jungle Store</td><td>Jiminua at 2767, 3122</td><td>Tinderboxes, candles, ropes, leather gear, pots, vials, bread and other general goods</td></tr>
+        <tr><td>Davon's Amulet Store</td><td>Davon at 2803, 3152</td><td>Holy symbol, amulets of magic, defence, strength and power</td></tr>
+        <tr><td>The Shrimp and Parrot</td><td>Alfonse the waiter at 2790, 3189</td><td>Herring, cod, lobster, swordfish, cooked karambwan</td></tr>
+        <tr><td>Tiadeche's Karambwan Stall</td><td>Tiadeche at 2780, 3058</td><td>Raw karambwan, karambwan vessels</td></tr>
+        <tr><td>Gabooty's Tai Bwo Wannai Cooperative</td><td>Gabooty at 2794, 3064</td><td>Co-op goods and drinks</td></tr>
+        <tr><td>Obli's General Store</td><td>Obli at 2826, 2958</td><td>Tinderboxes, vials, pestles, pots, tools, leather gear, food</td></tr>
+        <tr><td>Slayer Equipment</td><td>Duradel at 2869, 2982, first floor</td><td>Slayer items and broad arrows</td></tr>
+        <tr><td>Fernahei's Fishing Hut</td><td>Fernahei at 2870, 2970</td><td>Fishing rods, fly fishing rods, bait and feathers</td></tr>
+        <tr><td>TzHaar-Mej-Roh's Rune Store</td><td>TzHaar-Mej-Roh at 2462, 5125</td><td>Elemental runes, mind, body, chaos and death runes</td></tr>
+        <tr><td>TzHaar-Hur-Lek's Ore and Gem Store</td><td>TzHaar-Hur-Lek at 2464, 5149</td><td>Ores from tin to runite, cut and uncut gems</td></tr>
+        <tr><td>TzHaar-Hur-Tel's Equipment Store</td><td>TzHaar-Hur-Tel at 2478, 5146</td><td>TokTz weapons, TzHaar weapons and the obsidian cape</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>See <a href="shops.html">Shops</a> for general shop rules.</p>
+</section>
+
+<section class="article-section" id="quests" aria-labelledby="quests-heading">
+  <h2 id="quests-heading">Quests</h2>
+  <ul>
+    <li><a href="jungle-potion.html">Jungle Potion</a>: starts with Trufitus Shakaya at 2808, 3086. The quest code is in <code>content/region/karamja/quest/junglepotion/</code>.</li>
+    <li><a href="tribal-totem.html">Tribal Totem</a>: starts with Kangai Mau at 2787, 3184 in the Shrimp and Parrot. The quest code is in <code>content/region/karamja/quest/tribaltotem/</code>.</li>
+    <li><a href="shilo-village.html">Shilo Village</a>, <a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a>, <a href="toktz-ket-dill.html">TokTz-Ket-Dill</a> and <a href="legends-quest.html">Legends' Quest</a>: these have entries in the quest list, but the server source has no quest class for them. Parts of their content, such as dialogue and NPCs, are still in the Karamja folder.</li>
+    <li><a href="heroes-quest.html">Heroes' Quest</a>: uses the rear door of the Shrimp and Parrot and a cooked lava eel from Karamja.</li>
+  </ul>
+  <p>See <a href="quests.html">Quests</a> for the full list.</p>
+</section>
+
+<section class="article-section" id="travel" aria-labelledby="travel-heading">
+  <h2 id="travel-heading">Getting there</h2>
+  <ul>
+    <li><strong>Ships from Port Sarim:</strong> the Port Sarim to Karamja route lands at 2956, 3143, first floor. The return route leaves from Karamja to Port Sarim at 3029, 3217.</li>
+    <li><strong>Ships to Ardougne:</strong> the Brimhaven route links Ardougne at 2683, 3268 with Brimhaven at 2775, 3234.</li>
+    <li><strong>Charter ships:</strong> stops at Brimhaven (2760, 3238), Karamja (2954, 3156) and the Shipyard (3001, 3032).</li>
+    <li><strong>Gnome glider:</strong> the Gandius route lands at 2972, 2969.</li>
+    <li><strong>Spirit tree:</strong> at 2800, 3203 in Brimhaven.</li>
+    <li><strong>Carts:</strong> Vigroy and Hajedy link Shilo Village (2834, 2951) and Brimhaven (2780, 3212) for 10 coins.</li>
+    <li><strong>Crossbow shortcut:</strong> the Karamja diary hard tasks list a grapple shortcut south of the volcano.</li>
+  </ul>
+  <p>See <a href="transportation.html">Transportation</a> for all travel routes in the source.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/handlers/KaramjaListeners.kt</code>: Musa Point dungeon, pineapples and palm leaves.</li>
+    <li><code>content/region/karamja/handlers/KaramjaListeners.kt</code>, <code>CairnIslandZone.java</code>, <code>CustomsOfficerPlugin.java</code>, <code>BananaCrateDialogue.java</code>, <code>MossGiantRopePlugin.java</code> and <code>diary/KaramjaAchievementDiary.kt</code>: island handlers, Cairn Isle zone, Musa Point content and diary areas and tasks.</li>
+    <li><code>content/region/karamja/brimhaven/handlers/</code> and <code>dialogue/</code>: Agility Arena, Saniboch and the dungeon, Cap'n Izzy, Pirate Jackie, Davon and Jiminua.</li>
+    <li><code>content/global/skill/agility/brimhaven/BrimhavenArena.java</code>: pillar tagging and ticket rules.</li>
+    <li><code>content/region/karamja/shilo/handlers/ShiloCart.kt</code> and <code>dialogue/</code>: cart fare and destinations, Obli, Fernahei, Kaleb Paramaya, Seravel and Captain Shanks.</li>
+    <li><code>content/region/karamja/taibwo/handlers/GabootyTrade.java</code> and <code>dialogue/</code>: Gabooty coop and drinks shops, Trufitus, Tiadeche.</li>
+    <li><code>content/region/karamja/tzhaar/handlers/</code>: TzhaarZone, Fight Caves, Fight Pits, TzHaar dialogues and shop handling.</li>
+    <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, names and spawn tiles.</li>
+    <li><code>content/global/travel/ship/Ships.java</code>, <code>ShipCharter.java</code>, <code>content/global/travel/glider/Gliders.java</code> and <code>content/global/travel/trees/GnomeSpiritTreeListener.kt</code>: ship routes, charter stops, glider landing and spirit tree.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

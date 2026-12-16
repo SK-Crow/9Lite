@@ -1,0 +1,23 @@
+# Sheep Shearer
+start: 3189,3273,0
+requirements: none
+
+step: Talk to Fred the Farmer at his farm north-west of Lumbridge.
+at: 3189,3273,0
+npc: Fred the Farmer
+line: I can start this quest by speaking to Farmer Fred at his
+stage: 0
+---
+step: Take the shears from the table in Fred's house and shear 20 sheep for wool.
+items: Shears
+line: more balls of wool
+stage: 20
+---
+step: Spin the wool into 20 balls of wool at a spinning wheel.
+items: Ball of wool
+---
+step: Give the 20 balls of wool to Fred for the reward.
+at: 3189,3273,0
+npc: Fred the Farmer
+items: Ball of wool
+line: I have enough balls of wool to give Fred and get my reward

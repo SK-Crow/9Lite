@@ -1,0 +1,36 @@
+# Troll Stronghold
+start: 2898,3528,0
+requirements: Death Plateau complete, 15 Agility, and the ability to defeat a level 113 Troll. 30 Thieving is useful.
+
+step: Talk to Denulth in the Imperial Guard camp in Burthorpe and agree to rescue Godric from the Troll Stronghold.
+at: 2898,3528,0
+npc: Denulth
+line: I can start this quest by speaking to Denulth
+stage: 0
+---
+step: Buy climbing boots from Tenzing at his hut west of Burthorpe for 12 coins.
+at: 2820,3554,0
+npc: Tenzing
+items: Coins
+line: I have to get some climbing boots from Tenzing
+stage: 1
+---
+step: Enter the Troll arena on Death Plateau and defeat Dad.
+at: 2911,3612,0
+npc: Dad
+line: I have accepted the Troll Champion's challenge
+---
+step: Leave the arena into the Troll Stronghold, kill a troll general for the prison key, and unlock the prison door.
+at: 2824,10050,0
+items: Prison key
+line: I have to find a way to get into the Troll Stronghold
+---
+step: Pickpocket Twig and Berry for the cell keys, then unlock the cells to free Godric and Mad Eadgar.
+at: 2827,10077,0
+items: Cell key 1, Cell key 2
+line: I have to rescue Godric and Mad Eadgar
+---
+step: Return to Dunstan in Burthorpe and tell him his son is safe.
+at: 2919,3576,0
+npc: Dunstan
+line: I should return and tell Dunstan his son is safe

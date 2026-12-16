@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="9Lite Wiki">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#b47425"/></linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#633f24"/><stop offset="1" stop-color="#2b1a0f"/></linearGradient>
+  </defs>
+  <path d="M32 4 C 41 9 51 11 57 12 L57 33 C57 46 46 55 32 60 C18 55 7 46 7 33 L7 12 C13 11 23 9 32 4 Z" fill="url(#w)" stroke="#2a180c" stroke-width="3"/>
+  <path d="M32 9 C 40 13 48 15 52 16 L52 33 C52 44 43 51 32 55 C21 51 12 44 12 33 L12 16 C16 15 24 13 32 9 Z" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="25" fill="url(#g)" stroke="#33200f" stroke-width="2" paint-order="stroke">9L</text>
+</svg>

@@ -1,0 +1,157 @@
+<!--meta
+title: Wolf Whistle - 9Lite Wiki
+description: Complete 2009Scape guide to Wolf Whistle: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Wolf Whistle</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="wolf-whistle">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Wolf Whistle</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Wolf Whistle quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Pikkupstix in his house in Taverley.</dd></div>
+      <div><dt>Requirements</dt><dd>None.</dd></div>
+      <div><dt>Items required</dt><dd>2 wolf bones. Pikkupstix supplies the other ingredients during the quest.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>None. The giant wolpertinger is banished with the spirit wolf's Howl special move.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Pikkupstix's house in Taverley is being wrecked by a giant wolpertinger. Learn the basics of Summoning, infuse a spirit wolf pouch and Howl scrolls at the obelisk in his cellar, and banish the creature for access to Summoning, 1 Quest Point, 276 Summoning XP and 275 gold charms.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source. There is no client guide file for Wolf Whistle in the 9Lite quest guide data, so the walkthrough is built from the quest class, dialogue and cutscene code.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>When you talk to Pikkupstix in his house in Taverley, a crash comes from upstairs and he complains about a &ldquo;fluffy typhoon of wickedness&rdquo; destroying his room. He explains that a giant wolpertinger has taken over the upstairs room. He cannot leave the house to deal with it, because the creature would come downstairs and could call more of its kind through the obelisk in his cellar.</p>
+  <p>Pikkupstix needs a spirit wolf pouch and Howl scrolls to banish the wolpertinger. He teaches you how to infuse a pouch at the obelisk and gives you the pouches, gold charms and spirit shards after you bring him two lots of wolf bones. Once you have a spirit wolf pouch and Howl scrolls, you summon the spirit wolf upstairs and use its Howl special move to scare the giant wolpertinger away.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>Pikkupstix starts the quest without checking any skill, quest or quest point requirement. <code>Requirement.kt</code> has no entry for Wolf Whistle. The quest itself unlocks the Summoning skill.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li>2 wolf bones (item ID 2859). You can search the dead body in the upstairs room after Pikkupstix asks for the bones, or bring two wolf bones with you.</li>
+  </ul>
+  <p>Pikkupstix gives you the following items during the quest:</p>
+  <ul>
+    <li>2 gold charms</li>
+    <li>2 empty pouches</li>
+    <li>14 spirit shards</li>
+    <li>1 trapdoor key</li>
+  </ul>
+  <p>You combine the pouches, charms, shards and wolf bones at the obelisk to make two spirit wolf pouches. One pouch is used to summon the spirit wolf; the other is transformed into Howl scrolls.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>None listed in the source. No combat is needed, and the quest gives you all the Summoning supplies you need.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Getting started</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Pikkupstix in his house in Taverley. Listen to his explanation about Summoning and the creature upstairs, then agree to deal with the rabbit-like menace. The quest starts.</span></label></li>
+    <li><label><input type="checkbox"><span>Climb the ladder upstairs in Pikkupstix's house. A cutscene shows the giant, horned wolpertinger; after it ends, you are back downstairs.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to Pikkupstix again. He explains that the creature is a giant wolpertinger and asks you to bring him two lots of wolf bones; he will provide the other items you need.</span></label></li>
+    <li><label><input type="checkbox"><span>Go back upstairs and search the dead body to find two wolf bones. If you already have two wolf bones, you can use those instead.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Pikkupstix with two wolf bones. He gives you 2 gold charms, 2 empty pouches, 14 spirit shards and a trapdoor key.</span></label></li>
+  </ul>
+
+  <h3>Preparing the spirit wolf</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Open the trapdoor in Pikkupstix's house with the trapdoor key and climb down into the cellar.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the obelisk in the cellar to infuse both empty pouches into spirit wolf pouches. Each infuse uses 1 gold charm, 1 empty pouch, 1 wolf bone and 7 spirit shards; you have enough supplies for two pouches.</span></label></li>
+    <li><label><input type="checkbox"><span>Use one of the spirit wolf pouches on the obelisk and transform it into Howl scrolls. One pouch makes 10 Howl scrolls. Keep the other spirit wolf pouch for the fight upstairs.</span></label></li>
+    <li><label><input type="checkbox"><span>Return upstairs to Pikkupstix with a spirit wolf pouch and Howl scrolls in your inventory. He explains how to use the spirit wolf and its Howl special move against the giant wolpertinger.</span></label></li>
+  </ul>
+
+  <h3>Banishing the giant wolpertinger</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Make sure you have no familiar summoned and that both the spirit wolf pouch and Howl scrolls are in your inventory, then climb the ladder upstairs. The cutscene with the giant wolpertinger begins.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the spirit wolf pouch to summon the spirit wolf, then use the Howl special move on the giant wolpertinger. The spirit wolf scares it away, and both creatures vanish.</span></label></li>
+  </ul>
+
+  <h3>Finishing the quest</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Pikkupstix after the cutscene. Summoning the spirit wolf has drained your Summoning skill points, so he tells you to recharge at the obelisk.</span></label></li>
+    <li><label><input type="checkbox"><span>Go back down to the cellar and click &ldquo;Renew-points&rdquo; on the obelisk to restore your Summoning points to full.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Pikkupstix and talk to him again. He grants you access to the Summoning skill, gives you 275 gold charms and completes the quest.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>276 <a href="summoning.html">Summoning</a> XP.</li>
+    <li>Access to the Summoning skill.</li>
+    <li>275 gold charms.</li>
+    <li>The Summoning orb appears next to the minimap.</li>
+  </ul>
+  <p>Infusing at the obelisk also grants Summoning XP: a spirit wolf pouch gives 4.8 Summoning XP, and each Howl scroll transformation gives 0.1 Summoning XP.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p>No other quest in <code>Requirement.kt</code> lists Wolf Whistle as a prerequisite.</p>
+  <p>Wolf Whistle is required to use Summoning and the Summoning skill. Separately, the wishing well in the Nature Grotto checks that both <a href="nature-spirit.html">Nature Spirit</a> and Wolf Whistle are complete before it opens its shop (<code>NSListeners.kt</code>); this is a code check outside <code>Requirement.kt</code>, not a quest prerequisite.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li>No client guide file exists for Wolf Whistle under <code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/taverley/quest/WolfWhistle.java</code> &mdash; quest journal, stages, rewards and Summoning orb unlock.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/taverley/dialogue/PikkupstixDialogue.java</code> &mdash; quest start, items given, obelisk instructions and completion dialogue.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/SummoningTrainingRoom.java</code> &mdash; trapdoor, dead body wolf bones and the giant wolpertinger cutscene.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/SummoningPouch.java</code> &mdash; spirit wolf pouch ingredients, level and XP.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/SummoningScroll.java</code> &mdash; Howl scroll requirements and XP.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/SummoningCreator.java</code> &mdash; pouch and scroll creation, including 10 scrolls per pouch.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/ObeliskOptionPlugin.java</code> &mdash; obelisk pouch infusion and point recharge.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; confirmed no requirement entry for Wolf Whistle.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NSListeners.kt</code> &mdash; Nature Spirit and Wolf Whistle check for the wishing well shop.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

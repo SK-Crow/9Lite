@@ -1,0 +1,139 @@
+<!--meta
+title: Penguin Hide and Seek - 9Lite Wiki
+description: Penguin Hide and Seek in 2009Scape: how the weekly penguins spawn, spying for points, Larry's hints, spy notebook, coin and XP rewards, and what the server source implements.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Penguin Hide and Seek</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Penguin Hide and Seek</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Penguin Hide and Seek quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Weekly spy activity</dd></div>
+      <div><dt>Penguins per week</dt><dd>10 (five 1-point and five 2-point)</dd></div>
+      <div><dt>Penguin types</dt><dd>1-point and 2-point penguins</dd></div>
+      <div><dt>Point cap</dt><dd>50</dd></div>
+      <div><dt>Quest reward boost</dt><dd>Cold War (full penguin points)</dd></div>
+      <div><dt>Turn-in NPC</dt><dd>Larry, NPC 5424, at 2594, 3269</dd></div>
+      <div><dt>Spy notebook</dt><dd>Item 13732</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/penguinhns/</code></dd></div>
+    </dl>
+    <p><a href="activities.html">All activities</a> &bull; <a href="quests.html">Quests</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Penguins hide around Gielinor disguised as scenery such as bushes, crates, rocks and cacti. Find a penguin, use the <strong>Spy-on</strong> option and you get points. Trade the points to Larry near the Ardougne Zoo for coins or a skill XP lamp.</p>
+  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/penguinhns/</code>. The code warns that the spawn list is kept in a server store file, and the page says what the source does and does not do each week.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#spawns">Where penguins spawn</a></li>
+    <li><a href="#spying">Spying on a penguin</a></li>
+    <li><a href="#larry">Larry and rewards</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Penguin Hide and Seek is a server world activity in <code>content/global/activity/penguinhns/</code>. The manager keeps a list of spawned penguins and a tag map of which players have already spied on each penguin for the current cycle. Both are stored in the server store file <code>weekly-penguinhns.json</code>.</p>
+  <p>Each player's points are saved as a player attribute (<code>phns:points</code>), with a cap of 50 points.</p>
+</section>
+
+<section class="article-section" id="spawns" aria-labelledby="spawns-heading">
+  <h2 id="spawns-heading">Where penguins spawn</h2>
+  <p>The spawner places ten penguins: one 1-point penguin and one 2-point penguin for each of five cycle positions. The positions come from a 32-week cycle that starts on 2 September 2008. Each week, the code adds the number of weeks since that date to the base positions 0, 9, 18, 27 and 4, then takes the result modulo 32.</p>
+  <p>The penguins use NPC IDs for scenery disguises:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Penguin disguise NPC IDs from <code>PenguinSpawner.kt</code> and <code>PenguinSpyingHandler.kt</code>.</caption>
+      <thead><tr><th scope="col">Disguise</th><th scope="col">NPC ID</th></tr></thead>
+      <tbody>
+        <tr><td>Pumpkin (Halloween only)</td><td>8077</td></tr>
+        <tr><td>Barrel</td><td>8104</td></tr>
+        <tr><td>Bush</td><td>8105</td></tr>
+        <tr><td>Cactus</td><td>8107</td></tr>
+        <tr><td>Crate</td><td>8108</td></tr>
+        <tr><td>Rock</td><td>8109</td></tr>
+        <tr><td>Toadstool</td><td>8110</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>From 28 October to 11 November each year, or when the server forces Halloween events, every penguin spawns as a pumpkin instead of its normal disguise. Spawned penguins can walk, with a walk radius of 200 tiles from their spawn point.</p>
+  <p>Three cycle positions use alternative penguins because the original ones are not reachable in this server: position 8 uses the accessible Ape Atoll 2-point penguin, position 17 uses the Port Phasmatys penguin instead of Dragontooth Isle, and position 31 uses the accessible Neitiznot penguin.</p>
+  <p>Each penguin has a short hint string, such as "located in the southern desert." or "located near some ogres.". Larry gives one of the spawned penguins' hints at random.</p>
+</section>
+
+<section class="article-section" id="spying" aria-labelledby="spying-heading">
+  <h2 id="spying-heading">Spying on a penguin</h2>
+  <p>Walk up to a penguin (within 7 tiles) and use <strong>Spy-on</strong>. If you already tagged that penguin this cycle, you see "You've already tagged this penguin.".</p>
+  <p>Otherwise your character plays the spy animation (animation 10355), the spy jingle plays, and you see "You manage to spy on the penguin.". The server records your name in that penguin's tag list and adds points to your total:</p>
+  <ul>
+    <li>If you have completed <a href="cold-war.html">Cold War</a>, you get the penguin's own point value (1 or 2 points).</li>
+    <li>If you have not completed Cold War, you get 1 point.</li>
+    <li>Your point total stops at 50.</li>
+  </ul>
+  <p>Points are per player, and the tag list is per penguin: several players can spy on the same penguin.</p>
+</section>
+
+<section class="article-section" id="larry" aria-labelledby="larry-heading">
+  <h2 id="larry-heading">Larry and rewards</h2>
+  <p>Larry (NPC 5424) is at 2594, 3269, near the Ardougne Zoo. His dialogue has three options:</p>
+  <ul>
+    <li><strong>"Can I have a spy notebook?"</strong> He gives you a Spy notebook (item 13732). Use <strong>Read</strong> on the notebook to see "Total points: N".</li>
+    <li><strong>"Can I have a hint?"</strong> He says "Yes, give me just one moment..." and then says "One is " plus the hint string of a random spawned penguin, such as "One is located in the southern desert."</li>
+    <li><strong>"I'd like to turn in my points."</strong> If you have no points, he says "Uh, you don't have any points to turn in.". If you have points, he asks how you want to be rewarded.</li>
+  </ul>
+  <p>Turn-in rewards:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Point rewards from <code>LarryHandler.kt</code>.</caption>
+      <thead><tr><th scope="col">Choice</th><th scope="col">Reward</th></tr></thead>
+      <tbody>
+        <tr><td>Coins</td><td>6,500 coins per point</td></tr>
+        <tr><td>Experience</td><td>A skill lamp interface; the chosen skill gets points &times; (current level &times; 25) XP</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You select a skill and click Confirm. The interface then closes and your points are set to 0.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> ten penguins per generated cycle (five 1-point and five 2-point) from a 32-week date cycle, scenery disguises with walking, the Halloween pumpkin swap, the Spy-on option with a 7-tile reach, per-player and per-penguin tagging, a 50-point cap, Cold War point boost, Larry's notebook, hint and turn-in dialogue, coin reward and XP lamp.</li>
+    <li><strong>Weekly reset caveat:</strong> the spawner can calculate any week, but the manager only generates a new spawn list at server startup, when the store file has no <code>spawned-penguins</code> entry. The activity files contain no scheduled weekly reset. The server core clears any store archive with "weekly" in its name at 00:00:00 on Monday, if the server is running; the running server keeps the current penguins and tags until the next restart. The admin command <code>::renewpenguins &lt;week_offset&gt;</code> replaces the spawned penguins and clears the tags at once.</li>
+    <li><strong>Note:</strong> the spying handler does not check whether you have started or finished Cold War; the quest only changes the number of points per penguin.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/penguinhns/PenguinSpawner.kt</code>: weekly cycle, the five spawn positions, one-point and two-point lists, hint strings, locations, penguin IDs and the Halloween pumpkin swap.</li>
+    <li><code>PenguinManager.kt</code>: stored spawn list, tag map and store file update.</li>
+    <li><code>PenguinSpyingHandler.kt</code>: Spy-on option, 7-tile destination, animation, jingle, point award, Cold War check, 50-point cap and tag check.</li>
+    <li><code>LarryHandler.kt</code>: NPC 5424 dialogue, spy notebook, hints, coin reward (6,500 per point) and XP lamp calculation.</li>
+    <li><code>NotebookHandler.kt</code>: Spy notebook (13732) Read option.</li>
+    <li><code>PenguinHNSEvent.kt</code>: startup and store archive name <code>weekly-penguinhns</code>.</li>
+    <li><code>Server/data/configs/npc_spawns.json</code>: Larry at 2594, 3269, plane 0.</li>
+  </ul>
+</section>
+</article>

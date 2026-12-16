@@ -1,0 +1,295 @@
+<!--meta
+title: Melee (Attack, Strength and Defence) - 9Lite Wiki
+description: 9Lite Wiki guide to Melee (Attack, Strength and Defence) in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Melee</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Melee (Attack, Strength and Defence)</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Melee quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Combat (three skills)</dd></div>
+      <div><dt>Skills</dt><dd>Attack, Strength and Defence</dd></div>
+      <div><dt>Icons</dt><dd><span class="skill-icon"><img src="assets/skill-icons/attack.svg" alt="" width="25" height="25"></span> <span class="skill-icon"><img src="assets/skill-icons/strength.svg" alt="" width="25" height="25"></span> <span class="skill-icon"><img src="assets/skill-icons/defence.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Starting level</dt><dd>1 in each skill</dd></div>
+      <div><dt>Maximum level</dt><dd>99 (13,034,431 XP)</dd></div>
+      <div><dt>XP per damage</dt><dd>4 melee XP; 1.33 Hitpoints XP</dd></div>
+      <div><dt>Attack styles</dt><dd>Accurate, Aggressive, Controlled, Defensive</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Melee is close-quarters combat, shared by three separate skills. Attack controls accuracy and which weapons you can wield, Strength controls maximum melee damage, and Defence controls how often you avoid attacks and which armour you can wear. All three are trained in the same fight by choosing an attack style.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Attack, Strength and Defence start at 1 and cap at 99 (13,034,431 XP). Each melee hit gives XP from damage. Attack controls accuracy and weapon unlocks (steel 5, rune 40, dragon 60, abyssal and Barrows 70); Strength controls maximum damage and some heavy gear; Defence controls evasion and armour unlocks (steel 5, rune 40, dragon 60, Barrows and spirit shields 70-75). Melee also trains <a href="hitpoints.html">Hitpoints</a>; <a href="ranged.html">Ranged</a>, <a href="magic.html">Magic</a> and <a href="prayer.html">Prayer</a> affect combat level and their own styles.</p>
+
+  <h3>Attack styles and XP</h3>
+  <p>Most swords, axes, maces and 2h swords have Accurate, Aggressive and Defensive; scimitars, maces, claws, whips, spears and halberds also have Controlled styles.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Style</th><th scope="col">XP awarded</th><th scope="col">Combat effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Accurate</td><td>Attack XP = 4 × damage</td><td>+3 effective Attack; uses the weapon's stab, slash or crush bonus.</td></tr>
+        <tr><td>Aggressive</td><td>Strength XP = 4 × damage</td><td>+3 effective Strength; some weapons change their damage bonus type.</td></tr>
+        <tr><td>Controlled</td><td>(4 × damage) / 3 to each of Attack, Strength and Defence</td><td>+1 effective Attack, Strength and Defence. Total melee XP stays 4 × damage.</td></tr>
+        <tr><td>Defensive</td><td>Defence XP = 4 × damage</td><td>+3 effective Defence while using the style.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="formula-box" aria-label="Melee experience rules">Melee skill XP = damage × 4
+Hitpoints XP = damage × 1.33
+Controlled: Attack = Strength = Defence = (damage × 4) / 3</div>
+  <div class="formula-box" aria-label="Combat level formula">base  = 0.25 x (Defence + Hitpoints + floor(Prayer / 2))
+melee = 0.325 x (Attack + Strength)
+combat level = floor(base + max(melee, ranged, magic))</div>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>Levels come from the requirements in <code>item_configs.json</code>. Bronze and iron weapons and armour have no Attack or Defence requirement in that data.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Skill</th><th scope="col">Level</th><th scope="col">Unlock</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Attack</td><td class="num">1</td><td>Bronze and iron weapons</td><td>No requirement; Attack improves accuracy.</td></tr>
+        <tr><td>Attack</td><td class="num">5</td><td>Steel weapons; steel defender; ogre club</td><td>Steel includes daggers, swords, scimitars, longswords, 2h swords, battleaxes, maces, warhammers, claws, spears, pickaxes, axes and halberds. Defender also 5 Defence.</td></tr>
+        <tr><td>Attack</td><td class="num">10</td><td>Black and white weapons; black defender</td><td>White also 10 Prayer; halberds also 5 Strength; defender also 10 Defence.</td></tr>
+        <tr><td>Attack</td><td class="num">20-40</td><td>Mithril (20), adamant (30) and rune (40) weapons, defenders and staves</td><td>Defenders also 20/30/40 Defence; battlestaves 30 Magic; mystic staves 40 Magic; brine sabre 40 Attack.</td></tr>
+        <tr><td>Attack</td><td class="num">42</td><td>Void knight mace and melee armour set</td><td>42 in all combat stats plus 22 Prayer; bought with Pest Control points.</td></tr>
+        <tr><td>Attack</td><td class="num">50-55</td><td>Granite maul; leaf-bladed sword and spear; ancient staff; orange salamander</td><td>Granite maul 50 Strength; leaf-bladed sword 55 Slayer; spear 55 Attack and 50 Slayer; ancient staff 50 Magic and Desert Treasure; orange salamander 50 Ranged and Magic.</td></tr>
+        <tr><td>Attack</td><td class="num">60</td><td>Dragon and TzHaar weapons; dragon claws; red salamander</td><td>Dragon dagger, longsword, scimitar, battleaxe, mace and halberd are quest-gated (below); halberd also 30 Strength; red salamander 60 Ranged and Magic.</td></tr>
+        <tr><td>Attack</td><td class="num">70-78</td><td>Abyssal whip, Barrows weapons, Saradomin sword, Zamorakian spear and black salamander (70); godswords (75); Vesta's longsword and spear, Statius's warhammer and Zuriel's staff (78)</td><td>Dharok and Torag also 70 Strength; Ahrim 70 Magic; black salamander 70 Ranged and Magic; godswords 2h; Zuriel's staff also 78 Magic.</td></tr>
+        <tr><td>Attack</td><td class="num">99</td><td>Attack cape and hood</td><td>Cape perk: +6 effective Attack for accuracy, with cape perks enabled.</td></tr>
+        <tr><td>Strength</td><td class="num">5-20</td><td>Halberds</td><td>Black and white 5 (10 Attack), mithril 10 (20 Attack), adamant 15 (30 Attack), rune 20 (40 Attack).</td></tr>
+        <tr><td>Strength</td><td class="num">10</td><td>Black mask</td><td>Also needs 20 Defence; worn for its Slayer damage boost.</td></tr>
+        <tr><td>Strength</td><td class="num">30</td><td>Dragon halberd; Blast Furnace pump</td><td>Dragon halberd also needs 60 Attack and Regicide.</td></tr>
+        <tr><td>Strength</td><td class="num">35, 50, 76</td><td>Barehanded tuna, swordfish and shark</td><td>With 55, 70 and 96 Fishing; 8, 10 and 11 Strength XP per catch.</td></tr>
+        <tr><td>Strength</td><td class="num">42-60</td><td>Void knight melee set (42); granite armour, shield and maul (50); Tzhaar-ket-om (60)</td><td>Void set also 42 combat stats and 22 Prayer; granite armour and shield also 50 Defence; granite maul also 50 Attack.</td></tr>
+        <tr><td>Strength</td><td class="num">70</td><td>Dharok's greataxe and Torag's hammers</td><td>Also need 70 Attack.</td></tr>
+        <tr><td>Strength</td><td class="num">99</td><td>Strength cape and hood</td><td>Cape perk: +20% of a weapon's Strength bonus when it has a Strength requirement.</td></tr>
+        <tr><td>Defence</td><td class="num">1-10</td><td>Bronze and iron armour (1); steel armour, shields and defender (5); black and white armour, hardleather body, black defender and slayer helmet (10)</td><td>Bronze and iron have no requirement; steel defender 5 Attack; white 10 Prayer; black defender 10 Attack; slayer helmet needs Smoking Kills.</td></tr>
+        <tr><td>Defence</td><td class="num">20-42</td><td>Mithril armour/defender, mystic robes, initiate, black mask, infinity (20-25); adamant armour/defender, proselyte (30); rune armour/defender, Fighter torso, Penance, splitbark, d'hide bodies, rune boots (40); Void knight set (42)</td><td>Mithril defender 20 Attack; mystic 40 Magic; initiate Recruitment Drive; black mask 10 Strength; infinity 50 Magic; adamant defender 30 Attack; proselyte 20 Prayer and The Slug Menace; rune platebody Dragon Slayer, defender 40 Attack; Fighter torso and Penance Barbarian Assault; splitbark 40 Magic; d'hide bodies 40/50/60 Ranged; Void set 42 combat stats and 22 Prayer.</td></tr>
+        <tr><td>Defence</td><td class="num">45-60</td><td>Fremennik helms (45); granite armour and shield, helm of neitiznot (50-55); dragon armour and Toktz-ket-xil (60)</td><td>Fremennik helms: The Fremennik Trials; granite also 50 Strength; helm of neitiznot: The Fremennik Isles. Dragon set: med/full helm, chainbody, platelegs, plateskirt, platebody, boots, gauntlets, sq shield (also Legends' Quest).</td></tr>
+        <tr><td>Defence</td><td class="num">65-78</td><td>Bandos and 3rd age (65); Barrows, Armadyl and crystal shield (70); dragonfire and spirit shields (75); Statius's, Vesta's, Zuriel's and Morrigan's armour (78)</td><td>Armadyl also 70 Ranged; crystal shield needs Roving Elves; spirit shields need Summer's End; Zuriel's also 78 Magic; Morrigan's also 78 Ranged.</td></tr>
+        <tr><td>Defence</td><td class="num">99</td><td>Defence cape and hood</td><td>Cape perk: +20% to several defence bonuses while a shield is equipped.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Quest-gated melee equipment</h3>
+  <p>These items also need a quest before they can be equipped; the server checks them in <code>ItemQuestRequirementListener.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Equipment</th><th scope="col">Skill requirement</th><th scope="col">Quest gate</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rune platebody</td><td>Defence 40</td><td>Dragon Slayer</td></tr>
+        <tr><td>Dragon dagger and Dragon longsword</td><td>Attack 60</td><td>Lost City</td></tr>
+        <tr><td>Dragon battleaxe and Dragon mace</td><td>Attack 60</td><td>Heroes' Quest</td></tr>
+        <tr><td>Dragon scimitar</td><td>Attack 60</td><td>Monkey Madness</td></tr>
+        <tr><td>Dragon halberd</td><td>Attack 60, Strength 30</td><td>Regicide</td></tr>
+        <tr><td>Dragon sq shield</td><td>Defence 60</td><td>Legends' Quest</td></tr>
+        <tr><td>Ancient mace</td><td>Attack 25, Prayer 15</td><td>Another Slice of H.A.M.</td></tr>
+        <tr><td>Ancient staff</td><td>Attack 50, Magic 50</td><td>Desert Treasure</td></tr>
+        <tr><td>Initiate and Proselyte armour</td><td>Defence 20; Defence 30 and Prayer 20</td><td>Recruitment Drive; The Slug Menace</td></tr>
+        <tr><td>Fremennik equipment; helm of neitiznot</td><td>Varies; Defence 55</td><td>The Fremennik Trials; The Fremennik Isles</td></tr>
+        <tr><td>Crystal shield; spirit shields; slayer helmet</td><td>Defence 70; Defence 75; Defence 10</td><td>Roving Elves; Summer's End; Smoking Kills</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Special attacks</h3>
+  <p>Special attacks use the special attack bar; energy costs come from the server handlers.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col">Special attack</th><th scope="col">Energy</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Excalibur / Enhanced Excalibur</td><td>Sanctuary</td><td class="num">100%</td><td>+8 Defence; Enhanced also +15% Defence and heals over time.</td></tr>
+        <tr><td>Ancient mace</td><td>Favour of the War God</td><td class="num">100%</td><td>Drains target Prayer by damage dealt and restores your Prayer by the same amount.</td></tr>
+        <tr><td>Dragon dagger / longsword / scimitar</td><td>Puncture / Cleave / Sever</td><td class="num">25% / 25% / 55%</td><td>Puncture: two hits, +15% accuracy and max hit. Cleave: +25% max hit. Sever: accuracy hit that strips protection prayers in PvP.</td></tr>
+        <tr><td>Dragon battleaxe</td><td>Rampage</td><td class="num">100%</td><td>Drains 10% of Attack, Defence, Magic and Ranged levels into +10 Strength plus a quarter of the drained levels.</td></tr>
+        <tr><td>Dragon mace</td><td>Shatter</td><td class="num">25%</td><td>25% higher accuracy and 50% higher max hit.</td></tr>
+        <tr><td>Dragon halberd / Dragon 2h sword</td><td>Sweep / Powerstab</td><td class="num">30% / 60%</td><td>Multi-target attacks in multi-combat; halberd can hit large targets twice.</td></tr>
+        <tr><td>Dragon claws</td><td>Slice and Dice</td><td class="num">50%</td><td>Up to four hits; later hits depend on earlier accuracy rolls.</td></tr>
+        <tr><td>Granite maul</td><td>Quick Smash</td><td class="num">50%</td><td>Instant extra hit after a previous hit; cannot be used as a first strike.</td></tr>
+        <tr><td>Abyssal whip</td><td>Energy Drain</td><td class="num">50%</td><td>Drains 10 run energy from a player target and restores 10 to you.</td></tr>
+        <tr><td>Godswords</td><td>Judgement / Warstrike / Healing Blade / Ice Cleave</td><td class="num">50% / 100% / 50% / 60%</td><td>Armadyl: accurate heavy hit. Bandos: drains Defence by damage, then other combat stats. Saradomin: heals half damage (min 10) and restores 25% as Prayer. Zamorak: freezes.</td></tr>
+        <tr><td>Saradomin sword; dragon spear; Zamorakian spear</td><td>Saradomin's Lightning; Shove</td><td class="num">100%; 25%</td><td>Saradomin sword adds a 1-16 Magic damage hit; the spears' Shove stuns the target.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Full Barrows sets also have effects: Dharok's raises the Strength multiplier as lifepoints fall, Guthan's has a 25% chance to heal for damage dealt, Verac's has a 25% chance to ignore Defence, and Torag's has a 25% chance to drain 20 run energy from a player. Void knight melee gear adds 10% to Attack and Strength; the berserker necklace with obsidian melee weapons adds 20% to Strength.</p>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Every hit earns melee XP from damage, so the best spot is one where you hit often and survive. Use Accurate for Attack, Aggressive for Strength, Defensive for Defence, or Controlled to raise all three together.</p>
+
+  <h3>Combat training spots</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Levels</th><th scope="col">Monsters</th><th scope="col">Location</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1-30</td><td>Melee dummies</td><td>Lumbridge combat training area, north of Lumbridge Castle</td><td>Only melee attacks work. Melee XP is ×0.1 (0.4 XP per damage), hits cap at 14 and they stop giving XP at combat level 30.</td></tr>
+        <tr><td class="num">1-20</td><td>Cows and chickens</td><td>Lumbridge cow field and chicken pen</td><td>Cows have 8 lifepoints and chickens 3.</td></tr>
+        <tr><td class="num">10-40</td><td>Goblins, scorpions, Al-Kharid warriors</td><td>Goblin camps, scorpion spawns and the Al-Kharid palace area</td><td>Easy low-level targets. The Melee tutor gives combat jobs to kill 22-28 goblins or scorpions.</td></tr>
+        <tr><td class="num">20-50</td><td>Hill giants, moss giants</td><td>Hill giants in Edgeville Dungeon; moss giants in Varrock Sewers and Crandor</td><td>Hill giants have 35 lifepoints and moss giants 60; both drop big bones for Prayer XP.</td></tr>
+        <tr><td class="num">40-65</td><td>Experiments, yaks</td><td>Experiments in the cave beneath Fenkenstrain's Castle; yaks on Neitiznot</td><td>Low Defence for their lifepoints. Neitiznot: ferry from Rellekka after The Fremennik Trials; yaks have 50 lifepoints and 1 Defence.</td></tr>
+        <tr><td class="num">60+</td><td>Green and blue dragons</td><td>Green dragons in the Wilderness; blue dragons in Taverley Dungeon</td><td>Profitable hides and bones. Green dragons are in the PvP Wilderness; bring an anti-dragon shield or antifire. Blue dragons have 105 lifepoints.</td></tr>
+        <tr><td class="num">70+</td><td>Slayer Tower monsters</td><td>Slayer Tower, Morytania (Priest in Peril to enter Morytania)</td><td>Banshees (Slayer 15), Bloodveld (50), Gargoyles (75), Nechryael (80), Abyssal demons (85); bring Slayer protection and levels.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Other XP methods</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Skill</th><th scope="col">Requirement</th><th scope="col">Location</th><th scope="col">XP and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Warriors' Guild activities</td><td>Attack, Strength or Defence</td><td>Attack + Strength 130 or 99 in either</td><td>Warriors' Guild, Burthorpe</td><td>Dummy Room: 15 Attack XP and 2 tokens per correct hit on the active dummy. Shot Put: Strength XP equals yards thrown, plus tokens; 6/12 run energy for light/heavy shot; ground ashes make a throw free. Catapult: 10 Defence XP and 1 token per block with the defensive shield (item 8856).</td></tr>
+        <tr><td>Pest Control</td><td>Attack, Strength or Defence</td><td>Combat level 40, 70 or 100 (Novice, Intermediate, Veteran); chosen skill 25+</td><td>Void Knights' Outpost</td><td>Wins award 2, 3 or 4 points with at least 50 zeal. Spend 1, 10 or 100 points; XP per point is floor(level² / 600) × 35, with a 1.01 bonus for 10-99 points and 1.1 for 100+.</td></tr>
+        <tr><td>Blast Furnace pump</td><td>Strength</td><td>Strength 30</td><td>Blast Furnace, Keldagrim</td><td>4 Strength XP per pump update while the stove is hot. Entrance is free at 60 Smithing, otherwise 2,500 gp for 10 minutes (1,250 gp with the Ring of Charos(a)).</td></tr>
+        <tr><td>Barbarian fishing</td><td>Strength</td><td>Barehand: 55/35 tuna, 70/50 swordfish, 96/76 shark (Fishing/Strength); leaping: 48/58/70 Fishing, salmon 30 Str/Agi, sturgeon 45</td><td>Otto's Grotto lake</td><td>Start Barbarian Training with Otto Godblessed for the heavy rod and barehand technique. Barehand tuna, swordfish and shark give 8, 10 and 11 Strength XP; leaping trout, salmon and sturgeon give 5, 6 and 7 Strength and Agility XP.</td></tr>
+        <tr><td>Pyramid Plunder sarcophagi</td><td>Strength</td><td>Thieving 21+ (room 1 needs 21, +10 per room to 91); Icthlarin's Little Helper to enter Sophanem</td><td>Sophanem</td><td>Sarcophagi give 20, 30, 50, 70, 100, 150, 225 and 275 Strength XP in rooms 1-8; a mummy can wake up.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>Stock comes from <code>shops.json</code> and <code>npc_configs.json</code>; locations come from <code>npc_spawns.json</code> and region content.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role and stock</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Melee tutor</td><td>Lumbridge combat training area, north of Lumbridge Castle</td><td>Stands beside the melee dummies. Gives combat jobs to kill 22-28 scorpions or goblins; a completed job pays 250 coins per kill.</td></tr>
+        <tr><td>Bob and Brian</td><td>Lumbridge and Port Sarim</td><td>Bob: axes, pickaxes, iron-mithril battleaxes. Brian: bronze-adamant battleaxes.</td></tr>
+        <tr><td>Zeke and Louie Legs</td><td>Al Kharid</td><td>Zeke's Superior Scimitars: bronze to mithril scimitars. Louie's Armoured Legs Bazaar: bronze to adamant platelegs.</td></tr>
+        <tr><td>Horvik, Peksa, Cassie and Wayne</td><td>Varrock, Barbarian Village and Falador</td><td>Horvik: bronze-iron chainbodies, square shields, legs and skirts; platebodies bronze-mithril. Peksa: bronze-adamant med/full helms. Cassie: shields wood-mithril. Wayne: bronze-adamant chainbodies.</td></tr>
+        <tr><td>Scavvo and Valaine</td><td>Champions' Guild, Varrock (32 quest points to enter)</td><td>Scavvo: rune legs, skirt, chainbody, mace, longsword, sword, green d'hide. Valaine: black full helm, black platelegs, adamant platebody, capes.</td></tr>
+        <tr><td>Oziach</td><td>North of Edgeville</td><td>Oziach's Armour: rune platebody and green d'hide body. Starts Dragon Slayer.</td></tr>
+        <tr><td>Skulgrimen and Daga</td><td>Rellekka and Marim, Ape Atoll</td><td>Skulgrimen: bronze-rune warhammers and Archer, Berserker, Warrior and Farseer helms. Daga: bronze-mithril and dragon scimitars (10 in stock); Ape Atoll is a Monkey Madness area.</td></tr>
+        <tr><td>Ghommal, Ajjat, Anton, Lilly and Lidio</td><td>Warriors' Guild, Burthorpe</td><td>Ghommal checks entry (Attack + Strength 130 or 99 in either); Ajjat is training officer. Anton: battleaxes, swords, 2h swords, daggers, longswords. Lilly: Attack/Strength/Defence potions (3). Lidio: trout, bass, pizza, potato with cheese, stew.</td></tr>
+        <tr><td>Otto Godblessed</td><td>Otto's Grotto, north of Baxtorian Falls</td><td>Teaches Barbarian Training, including barbarian rod fishing and barehanded fishing for Strength XP.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>These quests award Attack, Strength or Defence XP in the current server. Amounts are from each quest's <code>finish</code> code or reward dialogue.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Skill</th><th scope="col">XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Death Plateau</td><td>Attack</td><td class="num">3,000</td><td>—</td></tr>
+        <tr><td>Dragon Slayer</td><td>Strength and Defence</td><td class="num">18,650 each</td><td>32 quest points</td></tr>
+        <tr><td>Fight Arena</td><td>Attack</td><td class="num">12,175</td><td>—</td></tr>
+        <tr><td>Haunted Mine</td><td>Strength</td><td class="num">22,000</td><td>—</td></tr>
+        <tr><td>Heroes' Quest</td><td>Attack, Strength and Defence</td><td class="num">3,075 each</td><td>—</td></tr>
+        <tr><td>Horror from the Deep</td><td>Strength</td><td class="num">4,662</td><td>—</td></tr>
+        <tr><td>Nature Spirit</td><td>Defence</td><td class="num">2,000</td><td>—</td></tr>
+        <tr><td>Observatory Quest</td><td>Attack, Strength or Defence (one)</td><td class="num">875</td><td>Aries=Attack, Capricorn=Strength, Virgo=Defence</td></tr>
+        <tr><td>Roving Elves</td><td>Strength</td><td class="num">10,000</td><td>—</td></tr>
+        <tr><td>Scorpion Catcher</td><td>Strength</td><td class="num">6,625</td><td>31 Prayer</td></tr>
+        <tr><td>The Fremennik Trials</td><td>Attack, Strength and Defence</td><td class="num">2,812.4 each</td><td>—</td></tr>
+        <tr><td>The Grand Tree</td><td>Attack</td><td class="num">18,400</td><td>—</td></tr>
+        <tr><td>Troll Stronghold</td><td>Attack, Strength or Defence (choice)</td><td class="num">20,000 total</td><td>Two 10k lamps; skill 30+</td></tr>
+        <tr><td>Tree Gnome Village</td><td>Attack</td><td class="num">11,450</td><td>—</td></tr>
+        <tr><td>Vampire Slayer</td><td>Attack</td><td class="num">4,825</td><td>—</td></tr>
+        <tr><td>Waterfall Quest</td><td>Attack and Strength</td><td class="num">13,750 each</td><td>—</td></tr>
+        <tr><td>What Lies Below</td><td>Defence</td><td class="num">2,000</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Notes:</strong> The Troll Stronghold lamps are the only quest lamps usable on melee in the current source. <em>While Guthix Sleeps</em> lists 4 x 100,000 XP from Idria, but no Idria NPC or reward code exists. Tears of Guthix goes to your lowest skill.</div>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>These are the hard Attack, Strength and Defence requirements in <code>Requirement.kt</code>. The server checks the listed static level when the quest requirement is evaluated.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Skill</th><th scope="col">Level</th><th scope="col">Other requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Another Slice of H.A.M.</td><td>Attack</td><td class="num">15</td><td>Prayer 25; Death to the Dorgeshuun, The Giant Dwarf and The Dig Site.</td></tr>
+        <tr><td>Holy Grail</td><td>Attack</td><td class="num">20</td><td>Merlin's Crystal.</td></tr>
+        <tr><td>Legends' Quest</td><td>Strength</td><td class="num">50</td><td>Agility 50, Crafting 50, Herblore 45, Magic 56, Mining 52, Prayer 42, Smithing 50, Thieving 50, Woodcutting 50, 107 quest points and prerequisite quests.</td></tr>
+        <tr><td>Between a Rock...</td><td>Defence</td><td class="num">30</td><td>Mining 40, Smithing 50, Dwarf Cannon and Fishing Contest.</td></tr>
+        <tr><td>Lunar Diplomacy</td><td>Defence</td><td class="num">40</td><td>Crafting 61, Firemaking 49, Herblore 5, Magic 65, Mining 60, Woodcutting 55 and prerequisite quests.</td></tr>
+        <tr><td>Darkness of Hallowvale</td><td>Strength</td><td class="num">40</td><td>Agility 26, Construction 5, Crafting 32, Magic 33, Mining 20, Thieving 22 and In Aid of the Myreque.</td></tr>
+        <tr><td>King's Ransom</td><td>Defence</td><td class="num">65</td><td>Magic 45, Mining 45, Black Knights' Fortress, Holy Grail, Murder Mystery and One Small Favour.</td></tr>
+        <tr><td>The Path of Glouphrie</td><td>Strength</td><td class="num">60</td><td>Agility 45, Ranged 47, Slayer 56, Thieving 56 and prerequisite quests.</td></tr>
+        <tr><td>While Guthix Sleeps</td><td>Defence</td><td class="num">65</td><td>Farming 65, Herblore 65, Hunter 55, Magic 75, Summoning 23, Thieving 60 and many prerequisite quests.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Not active:</strong> <code>Requirement.kt</code> defines <code>BONE_MAN_2</code> (Rag and Bone Man wish-list, Defence 20), but no current content references it; the implemented quest has no Defence requirement.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>Paths relative to <code>2009scape-master/Server/</code>.</p>
+  <ul>
+    <li><strong>Core:</strong> <code>src/main/core/game/node/entity/skill/Skills.java</code>, <code>.../combat/{CombatSwingHandler.kt,MeleeSwingHandler.kt,equipment/WeaponInterface.java,equipment/ArmourSet.java}</code>, <code>src/main/core/game/requirement/Requirement.kt</code>, <code>src/main/core/api/ContentAPI.kt</code>.</li>
+    <li><strong>Data and handlers (under <code>src/main/content/</code>):</strong> <code>global/handlers/item/{ItemQuestRequirementListener.kt,LampPlugin.java}</code>, <code>global/handlers/item/equipment/special/</code>; <code>data/Lamps.java</code>; <code>global/skill/AttackListener.kt</code>; <code>global/handlers/npc/DummyAttackPlugin.java</code>; <code>global/activity/jobs/{JobManager.kt,CombatJobs.kt,impl/Employers.kt}</code>; <code>region/asgarnia/burthorpe/handlers/wguild/</code>; <code>minigame/pestcontrol/</code>; <code>minigame/{blastfurnace/BlastFurnace.kt,blastfurnace/BlastFurnaceListeners.kt,pyramidplunder/PlunderUtils.kt,pyramidplunder/GuardianMummyDialogue.kt}</code>; <code>global/skill/gather/fishing/{Fish.kt,FishingListener.kt,barbfishing/BarbFishingPulse.kt,barbfishing/BarbFishInteractionListeners.kt}</code>. Configs: <code>../data/configs/{item_configs,shops,npc_configs,npc_spawns}.json</code>.</li>
+    <li><strong>Quests:</strong> reward and requirement code under <code>src/main/content/region/**/quest/</code>: <code>DeathPlateau.kt</code>, <code>HeroesQuest.kt</code>, <code>TrollStronghold.kt</code>, <code>HorrorFromTheDeep.kt</code>, <code>FremennikTrials.kt</code>, <code>FightArena.kt</code>, <code>TheGrandTree.kt</code>, <code>ObservatoryProfessorDialogue.kt</code>, <code>ScorpionCatcher.kt</code>, <code>TreeGnomeVillage.kt</code>, <code>WaterfallQuest.kt</code>, <code>VampireSlayer.java</code>, <code>DragonSlayer.kt</code>, <code>WhatLiesBelow.java</code>, <code>HauntedMine.kt</code>, <code>NatureSpiritQuest.kt</code>, <code>RovingElves.java</code>.</li>
+    <li><strong>Design:</strong> <code>2009-wiki/skills.html</code>, <code>styles.css</code>; 9Lite client icons. Numbers describe the current source and may change.</li>
+  </ul>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

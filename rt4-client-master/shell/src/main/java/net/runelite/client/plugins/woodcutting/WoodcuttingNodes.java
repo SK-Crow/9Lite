@@ -7,8 +7,10 @@
  * `WoodcuttingListener` replaces the tree with its empty id for its respawn
  * time (`SceneryBuilder.replace(node, node.transform(emptyId), duration)`).
  *
- * As with mining, the client is never told how long a stump stays; the plugin
- * watches the tree come back.
+ * As with mining, the server picks the stump's respawn duration from the tree's
+ * own min/max range and the online player count. `tools/gen_resource_respawns.py`
+ * copies those ranges for these ids into `resource_respawns.txt`, so
+ * `RespawnTimers` can calculate each tree's time.
  */
 package net.runelite.client.plugins.woodcutting;
 

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pyramid Plunder - 9Lite Wiki</title>
+  <meta name="description" content="Pyramid Plunder in 2009Scape: entering the pyramid near Sophanem, the eight treasure rooms, urns, sarcophagi, golden chests, XP tables and the Pharaoh's sceptre from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Pyramid Plunder</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Pyramid Plunder</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Pyramid Plunder quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Thieving minigame</dd></div>
+        <div><dt>Location</dt><dd>Jalsavrah pyramid, north-east of Sophanem</dd></div>
+        <div><dt>Start NPC</dt><dd>Guardian Mummy, NPC 4476</dd></div>
+        <div><dt>Rooms</dt><dd>8 treasure rooms</dd></div>
+        <div><dt>Time limit</dt><dd>5 minutes (500 game ticks)</dd></div>
+        <div><dt>Room level check</dt><dd>11 + 10 x room number, from 21 in room 1 to 91 in room 8</dd></div>
+        <div><dt>Main rewards</dt><dd>Artefacts, Thieving XP, Strength XP and the Pharaoh's sceptre</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Pyramid Plunder is a Thieving minigame in the Jalsavrah pyramid north-east of Sophanem. The Guardian Mummy gives you five minutes to loot eight treasure rooms. You search urns, open sarcophagi and loot golden chests for artefacts, then find the right door to move deeper. Each room gives more XP and better artefacts than the one before it.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#entering">Getting in</a></li>
+      <li><a href="#rooms">The eight rooms</a></li>
+      <li><a href="#urns">Urns</a></li>
+      <li><a href="#sarcophagus">Sarcophagus</a></li>
+      <li><a href="#chest">Golden chest</a></li>
+      <li><a href="#doors">Doors and traps</a></li>
+      <li><a href="#artefacts">Artefacts and sceptre</a></li>
+      <li><a href="#leaving">Leaving and timing out</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Pyramid Plunder is handled by the files in <code>content/minigame/pyramidplunder/</code>. The Guardian Mummy (NPC 4476) stands near the pyramid. He explains the game and starts your run. A run lasts <strong>500 game ticks</strong> (five minutes). An overlay (interface 428) shows the time left and the room you are in.</p>
+  </section>
+
+  <section class="article-section" id="entering" aria-labelledby="entering-heading">
+    <h2 id="entering-heading">Getting in</h2>
+    <p>Before you can search the pyramid entrance, you must have spoken to Tarik. The pyramid code checks the <code>tarik-spoken-to</code> flag and tells you: &ldquo;I should probably try to find out more about this place before I try to break in.&rdquo;</p>
+    <ul>
+      <li>The real entrance is one of four stone panels. The server picks the correct panel at random and changes it every 15 minutes.</li>
+      <li>Use <code>search</code> on a panel. You roll a 1-in-3 chance on each try and get <strong>20 Thieving XP</strong> when you find the door.</li>
+      <li>If you find the right entrance, the game sends you to the Guardian Mummy's room. A wrong entrance sends you to an empty room.</li>
+      <li>Talk to the Guardian Mummy to start. When you start, the game puts you in room 1, starts the timer and opens the overlay.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="rooms" aria-labelledby="rooms-heading">
+    <h2 id="rooms-heading">The eight rooms</h2>
+    <p>Each room has a spear trap at the entrance, urns, a sarcophagus, a golden chest and four possible exit doors. The room number decides the XP from each container. The room's required Thieving level is <code>11 + (10 x room number)</code>.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Room data from <code>PlunderData.kt</code> and <code>PlunderUtils.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col" class="num">Room</th><th scope="col" class="num">Thieving level</th><th scope="col" class="num">Urn XP</th><th scope="col" class="num">Sarcophagus XP</th><th scope="col" class="num">Golden chest XP</th><th scope="col" class="num">Door XP</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="num">21</td><td class="num">60</td><td class="num">20</td><td class="num">39.6</td><td class="num">39.6</td></tr>
+          <tr><td class="num">2</td><td class="num">31</td><td class="num">90</td><td class="num">30</td><td class="num">59.4</td><td class="num">59.4</td></tr>
+          <tr><td class="num">3</td><td class="num">41</td><td class="num">150</td><td class="num">50</td><td class="num">99</td><td class="num">99</td></tr>
+          <tr><td class="num">4</td><td class="num">51</td><td class="num">215</td><td class="num">70</td><td class="num">141.9</td><td class="num">141.9</td></tr>
+          <tr><td class="num">5</td><td class="num">61</td><td class="num">300</td><td class="num">100</td><td class="num">198</td><td class="num">198</td></tr>
+          <tr><td class="num">6</td><td class="num">71</td><td class="num">450</td><td class="num">150</td><td class="num">297</td><td class="num">297</td></tr>
+          <tr><td class="num">7</td><td class="num">81</td><td class="num">675</td><td class="num">225</td><td class="num">445.5</td><td class="num">445.5</td></tr>
+          <tr><td class="num">8</td><td class="num">91</td><td class="num">825</td><td class="num">275</td><td class="num">544.5</td><td class="num">544.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Chest and door XP in the source is the base value multiplied by 0.66. Door XP in the table is the base value before the source's lockpick adjustment. The Thieving level is checked at the spear trap and used in urn success rolls; the room doors do not have a direct level check in the source.</p>
+  </section>
+
+  <section class="article-section" id="urns" aria-labelledby="urns-heading">
+    <h2 id="urns-heading">Urns</h2>
+    <p>Urns come in three states: sealed, snake and charmed.</p>
+    <ul>
+      <li><strong>Search a sealed urn:</strong> you get its Thieving XP and one artefact if you succeed. The success roll needs your Thieving level to be above <code>room number x 4</code>. If you fail, you are bitten, take 1 to 4 damage and are poisoned.</li>
+      <li><strong>Check for snakes:</strong> this turns a sealed urn into a snake urn. The snakes can be charmed before you search.</li>
+      <li><strong>Charm snake:</strong> needs a snake charm (item 4605). It turns the urn into a charmed urn.</li>
+      <li><strong>Search a charmed urn:</strong> the success roll needs your Thieving level to be above <code>room number x 2</code>, so it is easier to pass, but you get only 66% of the urn XP.</li>
+      <li>An urn you have already looted says: &ldquo;You've already looted this urn.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="sarcophagus" aria-labelledby="sarcophagus-heading">
+    <h2 id="sarcophagus-heading">Sarcophagus</h2>
+    <p>Use <code>open</code> on the sarcophagus to push the lid. The game rolls against your Strength level until the roll is below your level; the lid takes a while to move. When it opens you get Strength XP from the table above, then one of these:</p>
+    <ul>
+      <li>1-in-25 chance: a mummy appears and attacks you.</li>
+      <li>Otherwise, a chance at the Pharaoh's sceptre.</li>
+      <li>Otherwise, one artefact from the sarcophagus tier (tier 2).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="chest" aria-labelledby="chest-heading">
+    <h2 id="chest-heading">Golden chest</h2>
+    <p>Use <code>search</code> on the golden chest. When it opens you get Thieving XP from the table above, then one of these:</p>
+    <ul>
+      <li>1-in-25 chance: a swarm appears and attacks you. You also take 1 to 4 damage.</li>
+      <li>Otherwise, a chance at the Pharaoh's sceptre.</li>
+      <li>Otherwise, one artefact from the golden chest tier (tier 3), which has the best chance of a higher-value artefact.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="doors" aria-labelledby="doors-heading">
+    <h2 id="doors-heading">Doors and traps</h2>
+    <h3>Spear trap</h3>
+    <p>Use <code>pass</code> on the spear trap to try to get into the main part of the room. You need the room's Thieving level. A success moves you past the trap and gives 10 Thieving XP. A failure hits you for 1 to 4 damage and says: &ldquo;You fail to disable the trap.&rdquo;</p>
+    <h3>Exit doors</h3>
+    <p>Each room has four possible exit doors. One leads to the next room; the others are dead ends.</p>
+    <ul>
+      <li>Use <code>pick-lock</code> on a door. Success is a 1-in-2 roll with a lockpick (item 1523) in your inventory, or 1-in-3 without one.</li>
+      <li>A correct door loads the next room. A wrong door opens a dead end and marks that door as used.</li>
+      <li>The right door is chosen again at random for each player who enters a room that is empty.</li>
+      <li>Room 8 is the final room: the door says: &ldquo;This is the final room. I should probably just leave instead.&rdquo;</li>
+    </ul>
+    <p>The exact door XP in the source is divided by two when you carry no lockpick (the check is passed the wrong way round in the source).</p>
+  </section>
+
+  <section class="article-section" id="artefacts" aria-labelledby="artefacts-heading">
+    <h2 id="artefacts-heading">Artefacts and sceptre</h2>
+    <p>There are three tiers of artefacts. Better rooms and better containers give a better chance of the higher tiers. The chance of gold rises with the room number and the container tier.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Tier</th><th scope="col">Artefacts</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pottery (lowest)</td><td>Ivory comb (9026), pottery scarab (9032), pottery statuette (9036)</td></tr>
+          <tr><td>Stone</td><td>Stone scarab (9030), stone statuette (9038), stone seal (9042)</td></tr>
+          <tr><td>Golden (best)</td><td>Golden scarab (9028), golden statuette (9034), gold seal (9040)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Guardian Mummy says Simon Templeton, who stands near the pyramid north-east of Sophanem, will buy artefacts from you. See <a href="money-making.html">Money making</a> for other ways to turn Thieving into coins.</p>
+    <h3>Pharaoh's sceptre</h3>
+    <ul>
+      <li>Sarcophagi and golden chests can give a Pharaoh's sceptre (item 9050). The chance is 1 in 1,500 in room 1, 1 in 1,350 in room 2, 1 in 1,250 in room 3, 1 in 1,150 in room 4, and 1 in 1,000 in rooms 5 to 8.</li>
+      <li>When you find one, the game expels you from the pyramid and then gives you the sceptre. It also posts a news message with your name.</li>
+      <li>The sceptre has three charges. Its teleport options are <code>Jalsavrah</code> (the Guardian Mummy's room), <code>Jaleustrophos</code> (the pyramid near Sophanem) and <code>Jaldraocht</code> (the pyramid in the desert). Using the teleport needs <em>Icthlarin's Little Helper</em> complete.</li>
+      <li>Each teleport uses one charge. At zero charges the sceptre says: &ldquo;You have used up all the charges on this sceptre.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="leaving" aria-labelledby="leaving-heading">
+    <h2 id="leaving-heading">Leaving and timing out</h2>
+    <ul>
+      <li>Use <code>leave tomb</code> on a glowing door to leave early. The game asks you to confirm, then teleports you outside the pyramid and ends the run.</li>
+      <li>When the five minutes run out, the Guardian Mummy throws you out: &ldquo;You've run out of time and the guardian mummy has thrown you out.&rdquo;</li>
+      <li>Finding a sceptre expels you early: &ldquo;You've been expelled by the guardian mummy.&rdquo;</li>
+      <li>If you log out inside the pyramid, the server moves you outside to 3288, 2802 and removes you from the minigame.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page is based on the 2009Scape server source under <code>Server/src/main/content/minigame/pyramidplunder/</code>:</p>
+    <ul>
+      <li><code>PyramidPlunderMinigame.kt</code>: entrance search, spear trap, urn, sarcophagus, chest and door handlers, Guardian Mummy start and logout teleport.</li>
+      <li><code>PlunderData.kt</code>: eight room definitions, spear directions, door and entrance varbits, and the three artefact tiers.</li>
+      <li><code>PlunderUtils.kt</code>: 500-tick timer, room level formula, XP tables, urn success rolls, artefact rolls, sceptre chance and expel messages.</li>
+      <li><code>GuardianMummyDialogue.kt</code>: Guardian Mummy explanation and start dialogue.</li>
+      <li><code>PharaohSceptre.kt</code> and <code>RechargeSceptre.java</code>: sceptre charges, teleport options and Icthlarin's Little Helper check.</li>
+      <li><code>TarikDialogue.kt</code> (under <code>content/region/desert/sophanem/dialogue/</code>): sets the <code>tarik-spoken-to</code> flag needed to search the pyramid entrance.</li>
+    </ul>
+    <p>Item names come from <code>Server/data/configs/item_configs.json</code>.</p>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

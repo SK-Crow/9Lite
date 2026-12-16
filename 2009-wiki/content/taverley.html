@@ -1,0 +1,116 @@
+<!--meta
+title: Taverley - 9Lite Wiki
+description: Taverley in 2009Scape: the Druids Circle, the summoning and herblore shops, Taverley Dungeon, the crystal chest, the three quests that start there and the travel links from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Taverley</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Taverley</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Taverley quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Asgarnia</dd></div>
+        <div><dt>Reference tile</dt><dd>2926, 3443 (Pikkupstix in the village)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/asgarnia/taverley</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>4: herblore, pets, summoning, two-handed weapons</dd></div>
+        <div><dt>Quests that start here</dt><dd>3</dd></div>
+        <div><dt>Nearby</dt><dd>Druids&rsquo; Circle, Taverley Dungeon, Falador, Burthorpe</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#asgarnia">Asgarnia</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Taverley is the druid village in western Asgarnia, west of Falador. The Druids&rsquo; Circle is just north of the village. The village has a Herblore shop, a pet shop and a Summoning shop, and the Taverley Dungeon entrance lies to the south. Three quests start around the village.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/asgarnia/taverley/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest pages.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Taverley is the druid village of the <code>asgarnia/taverley</code> folder. The files cover the druids, the pet shop, Pikkupstix and Summoning, Jatix and Herblore, the crystal chest, and the Taverley Dungeon handlers. The village sits under White Wolf Mountain, between Falador to the east and Burthorpe to the north.</p>
+    <p>Taverley is a common stop for new skill users. Druidic Ritual unlocks Herblore here, Wolf Whistle teaches Summoning, and the Druids&rsquo; Circle is the centre of the druid order in Asgarnia.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Druids&rsquo; Circle:</strong> north of Taverley at 2925, 3485, where Kaqemeex waits. Sanfew is at 2899, 3430 on the upper floor. Both are part of Druidic Ritual.</li>
+      <li><strong>Pikkupstix&rsquo;s house:</strong> Pikkupstix stands at 2926, 3443. He teaches Summoning and starts Wolf Whistle. His shop sells Summoning supplies and spirit shards.</li>
+      <li><strong>Herblore shop:</strong> Jatix sells vials, pestle and mortar and eyes of newt. See the shop table below.</li>
+      <li><strong>Pet shop:</strong> the pet shop owner sells pet supplies and spirit shards.</li>
+      <li><strong>Taverley Dungeon:</strong> the dungeon handlers live in <code>handlers/TaverleyDungeonPlugin.java</code> and <code>TaverleyDungeonListeners.kt</code>. Two doors (objects 2143 and 2144) wake two suits of armour as NPC 453 at 2887, 9829 and 2887, 9832 when you open them from the west side. A gate (object 2623) needs a dusty key (item 1590). A jail door (object 31838) needs a jail key (item 1591) to open from the outside.</li>
+      <li><strong>Crystal chest:</strong> the crystal chest and crystal key object handlers are in the village folder. The crystal key opens the chest; the key holders are the crystal key halves.</li>
+      <li><strong>Village residents:</strong> Brian and Richard, Velrak and the shop owners have their own dialogues in the village folder.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Taverley from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Jatix&rsquo;s Herblore Shop</td><td>Jatix (NPC 587)</td><td>Vial (5), pestle and mortar (4), eye of newt (3)</td></tr>
+          <tr><td>Pet Shop</td><td>Pet shop owner (NPC 6750, 6898, 6893)</td><td>Nuts (10), flies (10), beetle bits (10), spirit shards (25 each)</td></tr>
+          <tr><td>Pikkupstix&rsquo;s Summoning Shop</td><td>Pikkupstix (NPC 6971)</td><td>Summoning pouches and scrolls from his stock line</td></tr>
+          <tr><td>Gaius&rsquo; Two Handed Shop</td><td>Gaius</td><td>Bronze, iron, steel, black, mithril and adamant two-handed swords</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The pet shop&rsquo;s spirit shards stock is 125,000 at 25 coins each. See <a href="shops.html">Shops</a> for stock and price rules.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="druidic-ritual.html">Druidic Ritual</a>: talk to Kaqemeex at the Druids&rsquo; Circle north of Taverley (2925, 3485).</li>
+      <li><a href="wolf-whistle.html">Wolf Whistle</a>: talk to Pikkupstix in his house in Taverley (2926, 3443).</li>
+      <li><a href="witchs-house.html">Witch&rsquo;s House</a>: talk to the little boy outside the long garden north of Taverley (2929, 3456).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> the road east leads to Falador. The road north climbs past Burthorpe and White Wolf Mountain. The road south leads to the Dwarven Mine area and Port Sarim.</li>
+      <li><strong>Taverley Dungeon:</strong> the dungeon entrance is south of the village. Bring a dusty key for the gate and a jail key for the jail cell.</li>
+      <li><strong>Other routes:</strong> see <a href="transportation.html">Transportation</a> and <a href="agility-shortcuts.html">Agility shortcuts</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/taverley/</code>: <code>dialogue/</code> (Kaqemeex, Sanfew, Pikkupstix, Jatix, the pet shop owner, Brian and Richard, Velrak), <code>handlers/</code> (Taverley Dungeon plugin and listeners, crystal chest, crystal key object, armour suit NPC), <code>quest/</code> (Druidic Ritual, Wolf Whistle, Witch&rsquo;s House).</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

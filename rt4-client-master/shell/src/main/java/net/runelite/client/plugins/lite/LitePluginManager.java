@@ -120,6 +120,20 @@ import net.runelite.client.ui.PluginPanel;
 		add(inventoryTagsPlugin, inventoryTagsPlugin::startUp, inventoryTagsPlugin::shutDown,
 			net.runelite.client.plugins.inventorytags.InventoryTagsConfig.class, null);
 
+		// Bank placeholders are a client-side view of the bank container: the
+		// plugin remembers the marked items and the virtual view does the rest.
+		net.runelite.client.plugins.bankplaceholders.BankPlaceholdersPlugin bankPlaceholdersPlugin =
+			new net.runelite.client.plugins.bankplaceholders.BankPlaceholdersPlugin(configManager);
+		add(bankPlaceholdersPlugin, bankPlaceholdersPlugin::startUp, bankPlaceholdersPlugin::shutDown,
+			null, null);
+
+		// The bank title carries the bank's total value; the plugin reads the real
+		// bank container and leaves empty placeholders out of the sum.
+		net.runelite.client.plugins.bankvalue.BankValuePlugin bankValuePlugin =
+			new net.runelite.client.plugins.bankvalue.BankValuePlugin(configManager);
+		add(bankValuePlugin, bankValuePlugin::startUp, bankValuePlugin::shutDown,
+			net.runelite.client.plugins.bankvalue.BankValueConfig.class, null);
+
 		net.runelite.client.plugins.itemstats.ItemStatsPlugin itemStatsPlugin =
 			new net.runelite.client.plugins.itemstats.ItemStatsPlugin(configManager, overlayLayer);
 		add(itemStatsPlugin, itemStatsPlugin::startUp, itemStatsPlugin::shutDown,
@@ -148,7 +162,7 @@ import net.runelite.client.ui.PluginPanel;
 			net.runelite.client.plugins.notes.NotesConfig.class, notesPlugin.getPanel());
 
 		net.runelite.client.plugins.idlenotifier.IdleNotifierPlugin idleNotifierPlugin =
-			new net.runelite.client.plugins.idlenotifier.IdleNotifierPlugin(configManager, eventBus);
+			new net.runelite.client.plugins.idlenotifier.IdleNotifierPlugin(configManager, overlayLayer);
 		add(idleNotifierPlugin, idleNotifierPlugin::startUp, idleNotifierPlugin::shutDown,
 			net.runelite.client.plugins.idlenotifier.IdleNotifierConfig.class, null);
 
@@ -185,6 +199,12 @@ import net.runelite.client.ui.PluginPanel;
 			new net.runelite.client.plugins.timers.TimersPlugin(configManager, infoBoxManager);
 		add(timersPlugin, timersPlugin::startUp, timersPlugin::shutDown,
 			net.runelite.client.plugins.timers.TimersConfig.class, null);
+
+		// Boss Timers drive the same infobox chassis as the potion timers.
+		net.runelite.client.plugins.bosstimer.BossTimersPlugin bossTimersPlugin =
+			new net.runelite.client.plugins.bosstimer.BossTimersPlugin(infoBoxManager);
+		add(bossTimersPlugin, bossTimersPlugin::startUp, bossTimersPlugin::shutDown,
+			null, null);
 
 		// The metronome only makes a sound, so it needs nothing from the shell but
 		// the game tick the bridge already forwards.
@@ -226,6 +246,27 @@ import net.runelite.client.ui.PluginPanel;
 		add(farmingPlugin, farmingPlugin::startUp, farmingPlugin::shutDown,
 			farmingPlugin.getPanel()::refresh, net.runelite.client.plugins.farming.FarmingConfig.class,
 			farmingPlugin.getPanel());
+
+		// Slayer, Barrows and Hunter read their state from the server's own varps
+		// or trap scenery. Their panels rebuild on their own timers, so a settings
+		// change only redraws them.
+		net.runelite.client.plugins.slayer.SlayerPlugin slayerPlugin =
+			new net.runelite.client.plugins.slayer.SlayerPlugin(configManager, overlayLayer);
+		add(slayerPlugin, slayerPlugin::startUp, slayerPlugin::shutDown,
+			slayerPlugin.getPanel()::refresh, net.runelite.client.plugins.slayer.SlayerConfig.class,
+			slayerPlugin.getPanel());
+
+		net.runelite.client.plugins.barrows.BarrowsPlugin barrowsPlugin =
+			new net.runelite.client.plugins.barrows.BarrowsPlugin(configManager, overlayLayer);
+		add(barrowsPlugin, barrowsPlugin::startUp, barrowsPlugin::shutDown,
+			barrowsPlugin.getPanel()::refresh, net.runelite.client.plugins.barrows.BarrowsConfig.class,
+			barrowsPlugin.getPanel());
+
+		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
+			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
+		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,
+			hunterPlugin.getPanel()::refresh, net.runelite.client.plugins.hunter.HunterConfig.class,
+			hunterPlugin.getPanel());
 
 		net.runelite.client.plugins.drops.DropsPlugin dropsPlugin =
 			new net.runelite.client.plugins.drops.DropsPlugin(configManager);

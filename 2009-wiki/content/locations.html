@@ -1,0 +1,175 @@
+<!--meta
+title: Locations - 9Lite Wiki
+description: Town and city pages of Gielinor in 2009Scape, grouped by server region, with links to shops, transport and the quests that start in each town.
+category: Browse
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Locations</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Locations</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server source and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Locations quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Town pages on this wiki</dt><dd>12</dd></div>
+        <div><dt>Named regions</dt><dd>9, plus the <code>misc</code> folder</dd></div>
+        <div><dt>Server source folder</dt><dd><code>Server/src/main/content/region</code></dd></div>
+        <div><dt>Also on the wiki</dt><dd><a href="regions.html">Regions</a>, <a href="the-wilderness.html">The Wilderness</a>, <a href="transportation.html">Transportation</a></dd></div>
+      </dl>
+      <p><a href="index.html">Back to the main page</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">This page groups the town pages of the wiki by the region they belong to. Each town page lists where the town is, its key places, its shops, the quests that start there and how to reach it. The region itself is covered on the <a href="regions.html">Regions page</a>.</p>
+    <p class="article-note">Town pages are built from the handling code in the 2009Scape server source, from the spawn and shop data in <code>Server/data/configs</code> and from the 9Lite client source. Numbers and rules are never copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#how-to-use">How to use this hub</a></li>
+      <li><a href="#town-table">Town pages at a glance</a></li>
+      <li><a href="#misthalin">Misthalin</a></li>
+      <li><a href="#asgarnia">Asgarnia</a></li>
+      <li><a href="#desert">Kharidian Desert</a></li>
+      <li><a href="#kandarin">Kandarin</a></li>
+      <li><a href="#fremennik">Fremennik</a></li>
+      <li><a href="#karamja">Karamja</a></li>
+      <li><a href="#misc">Islands and other lands (<code>misc</code>)</a></li>
+      <li><a href="#travel">Getting around</a></li>
+      <li><a href="#related-pages">Related pages</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="how-to-use" aria-labelledby="how-to-use-heading">
+    <h2 id="how-to-use-heading">How to use this hub</h2>
+    <p>Every town page has the same layout. The quick facts box gives the region, a central tile from the NPC spawn data and the server folder. The page then covers the key places, the shops, the quests that start in the town, and the transport links that leave it. The last section names the source files.</p>
+    <p>If you need the wider picture first, read <a href="regions.html">Regions</a> for the nine named area folders and <a href="the-wilderness.html">The Wilderness</a> for the dangerous north.</p>
+  </section>
+
+  <section class="article-section" id="town-table" aria-labelledby="town-table-heading">
+    <h2 id="town-table-heading">Town pages at a glance</h2>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Town or area</th><th scope="col">Region</th><th scope="col">Server folder</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="lumbridge.html">Lumbridge</a></td><td><a href="#misthalin">Misthalin</a></td><td><code>region/misthalin/lumbridge</code></td></tr>
+          <tr><td><a href="varrock.html">Varrock</a></td><td><a href="#misthalin">Misthalin</a></td><td><code>region/misthalin/varrock</code></td></tr>
+          <tr><td><a href="draynor.html">Draynor Village</a></td><td><a href="#misthalin">Misthalin</a></td><td><code>region/misthalin/draynor</code></td></tr>
+          <tr><td><a href="falador.html">Falador</a></td><td><a href="#asgarnia">Asgarnia</a></td><td><code>region/asgarnia/falador</code></td></tr>
+          <tr><td><a href="taverley.html">Taverley</a></td><td><a href="#asgarnia">Asgarnia</a></td><td><code>region/asgarnia/taverley</code></td></tr>
+          <tr><td><a href="al-kharid.html">Al Kharid</a></td><td><a href="#desert">Kharidian Desert</a></td><td><code>region/desert/alkharid</code></td></tr>
+          <tr><td><a href="ardougne.html">Ardougne</a></td><td><a href="#kandarin">Kandarin</a></td><td><code>region/kandarin/ardougne</code></td></tr>
+          <tr><td><a href="yanille.html">Yanille</a></td><td><a href="#kandarin">Kandarin</a></td><td><code>region/kandarin/yanille</code></td></tr>
+          <tr><td><a href="rellekka.html">Rellekka</a></td><td><a href="#fremennik">Fremennik</a></td><td><code>region/fremennik/rellekka</code></td></tr>
+          <tr><td><a href="karamja.html">Karamja</a></td><td><a href="#karamja">Karamja</a></td><td><code>region/karamja</code></td></tr>
+          <tr><td><a href="entrana.html">Entrana</a></td><td><a href="#misc">Islands and other lands</a></td><td><code>region/misc/entrana</code></td></tr>
+          <tr><td><a href="keldagrim.html">Keldagrim</a></td><td><a href="#misc">Islands and other lands</a></td><td><code>region/misc/keldagrim</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Folder paths are shown relative to <code>2009scape-master/Server/src/main/content/</code>.</p>
+  </section>
+
+  <section class="article-section" id="misthalin" aria-labelledby="misthalin-heading">
+    <h2 id="misthalin-heading">Misthalin</h2>
+    <p>Misthalin is the central kingdom where new players arrive. The server folder keeps Lumbridge, Varrock and Draynor as subfolders, next to Edgeville, Barbarian Village, the Wizards' Tower, the Digsite, Dorgesh-Kaan and Silvarea.</p>
+    <ul>
+      <li><a href="lumbridge.html">Lumbridge</a>: the starting town with the castle, the church and the swamp to the south.</li>
+      <li><a href="varrock.html">Varrock</a>: the large northern city with the palace, the Grand Exchange, the Champions' Guild and the museum.</li>
+      <li><a href="draynor.html">Draynor Village</a>: the small village west of Lumbridge, with Draynor Manor to the north.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="asgarnia" aria-labelledby="asgarnia-heading">
+    <h2 id="asgarnia-heading">Asgarnia</h2>
+    <p>Asgarnia is the kingdom of the White Knights, south of Misthalin. The server folder holds Falador and Taverley next to Burthorpe, Port Sarim, Rimmington, the Dwarven Mine and Mudskipper Point.</p>
+    <ul>
+      <li><a href="falador.html">Falador</a>: the white-walled city with the White Knights' Castle, the park and the Mining Guild.</li>
+      <li><a href="taverley.html">Taverley</a>: the druid village west of Falador, with the Druids' Circle, the pet shop and the Taverley Dungeon.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="desert" aria-labelledby="desert-heading">
+    <h2 id="desert-heading">Kharidian Desert</h2>
+    <p>The Kharidian Desert starts south of the Shantay Pass. The server folder keeps Al Kharid as the gate city, with the deeper desert towns in their own subfolders.</p>
+    <ul>
+      <li><a href="al-kharid.html">Al Kharid</a>: the desert gate city with the palace, the bazaar shops and the Shantay Pass to the south.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="kandarin" aria-labelledby="kandarin-heading">
+    <h2 id="kandarin-heading">Kandarin</h2>
+    <p>Kandarin is the large western kingdom. The server folder holds Ardougne and Yanille next to Catherby, Seers' Village, the Gnome Stronghold and the Feldip Hills.</p>
+    <ul>
+      <li><a href="ardougne.html">Ardougne</a>: East Ardougne and West Ardougne, split by the plague wall.</li>
+      <li><a href="yanille.html">Yanille</a>: the walled town in the south of the kingdom.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="fremennik" aria-labelledby="fremennik-heading">
+    <h2 id="fremennik-heading">Fremennik</h2>
+    <p>The Fremennik lands are the cold north. The server folder holds Rellekka with the islands of Jatizso, Neitiznot and Lunar Isle, Waterbirth Island, the Lighthouse and the Barbarian Outpost.</p>
+    <ul>
+      <li><a href="rellekka.html">Rellekka</a>: the Fremennik capital and the start of the Fremennik quest series.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="karamja" aria-labelledby="karamja-heading">
+    <h2 id="karamja-heading">Karamja</h2>
+    <p>Karamja is the tropical island south of Asgarnia. The server folder holds Brimhaven, Shilo Village, Tai Bwo Wannai and the TzHaar city.</p>
+    <ul>
+      <li><a href="karamja.html">Karamja</a>: the island overview, with Musa Point, Brimhaven, Tai Bwo Wannai, Shilo Village and the TzHaar city.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="misc" aria-labelledby="misc-heading">
+    <h2 id="misc-heading">Islands and other lands (<code>misc</code>)</h2>
+    <p>The tenth server folder groups places that do not belong to one named region: Ape Atoll, Crandor, the Enchanted Valley, Etceteria, Miscellania, Mos Le'Harmless, Pirate's Cove, Tutorial Island, Zanaris, plus Entrana and Keldagrim.</p>
+    <ul>
+      <li><a href="entrana.html">Entrana</a>: the holy island reached by ship from Port Sarim.</li>
+      <li><a href="keldagrim.html">Keldagrim</a>: the underground dwarven city, reached through the Dwarven Mine and by mine cart.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting around</h2>
+    <ul>
+      <li><a href="transportation.html">Transportation</a>: the full guide to canoes, gliders, ships, spirit trees and other travel in the server source.</li>
+      <li><a href="agility-shortcuts.html">Agility shortcuts</a>: the level-gated routes between the towns.</li>
+      <li><a href="grand-exchange.html">Grand Exchange</a>: the central trading hub north-west of Varrock.</li>
+      <li><a href="shops.html">Shops</a>, <a href="banks.html">Banks</a> and <a href="trading.html">Trading</a>: where to buy, store and sell items.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="related-pages" aria-labelledby="related-pages-heading">
+    <h2 id="related-pages-heading">Related pages</h2>
+    <ul>
+      <li><a href="regions.html">Regions</a> and <a href="the-wilderness.html">The Wilderness</a>.</li>
+      <li><a href="quests.html">List of quests</a>, <a href="skills.html">Skills</a>, <a href="activities.html">Activities</a> and <a href="minigames.html">Minigames</a>.</li>
+      <li><a href="new-player-guide.html">New player guide</a> and <a href="money-making.html">Money making</a>.</li>
+      <li><a href="special-pages.html">Special pages</a>: every wiki page by category.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>Town folders are the subdirectories of <code>2009scape-master/Server/src/main/content/region/</code>. Region names and area lists match the server folders listed on <a href="regions.html">Regions</a>. Town quick facts use NPC spawn tiles from <code>Server/data/configs/npc_spawns.json</code>. Shops come from <code>Server/data/configs/shops.json</code> and item names and prices from <code>item_configs.json</code>.</p>
+    <p>Each town page is built from its server folder and the config data, and names its own source files. If a place is missing, tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</p>
+  </section>
+</article>

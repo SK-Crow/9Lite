@@ -50,6 +50,8 @@ public interface MenuEntrySwapperConfig extends Config {
 	// which is never what anybody wants. Every production menu has that row under
 	// its own verb - cooking's is "Cook All", roasting's "Roast All" - so this
 	// promotes whichever one the menu offers, and a left click does the batch.
+	// Smelting (interface 311) has no All row, so step 703 adds "Smelt All" as
+	// the top row and answers the amount box with 100.
 	@ConfigItem(
 		position = 2,
 		keyName = "makeAll",

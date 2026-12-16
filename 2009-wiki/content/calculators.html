@@ -1,0 +1,252 @@
+<!--meta
+title: Calculators - 9Lite Wiki
+description: Static 2009Scape planning tables: the full experience table from level 1 to 99, the combat level formula, XP rate multipliers and worked examples from the server source.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="skills.html">Skills</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Calculators</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki reference page</p>
+    <h1>Calculators</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Calculators quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Static reference tables</dd></div>
+        <div><dt>Levels</dt><dd>1 to 99 at 13,034,431 XP</dd></div>
+        <div><dt>XP cap</dt><dd>200,000,000 per skill</dd></div>
+        <div><dt>XP rates</dt><dd>1x, 2.5x, 5x, 10x or Scaled</dd></div>
+        <div><dt>Interactive tools</dt><dd>Not built; the tables are static</dd></div>
+      </dl>
+      <p><a href="skills.html">Skills guide</a> &bull; <a href="skill-training.html">Skill training</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">This page holds the numbers you need to plan a level: every experience total from level 1 to 99, the XP needed for the next level, the combat level formula and the XP rate multipliers used by 2009Scape. Work through the examples to plan how many actions a level needs.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and the 9Lite client source for this server, not copied from another wiki. This is a static table page: no interactive calculator is built on this wiki yet.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#how-to-use">How to use this page</a></li>
+      <li><a href="#xp-table">Experience table</a></li>
+      <li><a href="#combat-level">Combat level formula</a></li>
+      <li><a href="#xp-rates">XP rates</a></li>
+      <li><a href="#examples">Worked examples</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="how-to-use" aria-labelledby="how-to-use-heading">
+    <h2 id="how-to-use-heading">How to use this page</h2>
+    <ol>
+      <li>Find your current level and your target level in the experience table and note the total XP for each.</li>
+      <li>Subtract the current total from the target total. That is the XP you still need.</li>
+      <li>Find the XP per action for your training method on the skill page. For example, the <a href="fishing.html">Fishing</a> page lists 10 XP per shrimp and the <a href="cooking.html">Cooking</a> page lists 30 XP per cooked shrimp.</li>
+      <li>Divide the XP you need by the XP per action. Round up to get the number of actions.</li>
+      <li>If your world uses an XP rate, divide the XP you need by the rate multiplier first, or multiply the XP per action by the rate. See <a href="#xp-rates">XP rates</a> below.</li>
+    </ol>
+    <p>Quest rewards, lamps and minigame XP can reduce the amount of training. The <a href="quest-rewards.html">quest experience rewards</a> page lists the XP from every playable quest.</p>
+  </section>
+
+  <section class="article-section" id="xp-table" aria-labelledby="xp-table-heading">
+    <h2 id="xp-table-heading">Experience table</h2>
+    <p>The server uses the 2009 experience formula. The table gives the total experience needed to reach each level and the experience between that level and the next one.</p>
+    <div class="formula-box" aria-label="Experience formula">xpForLevel(L) = floor( 1/4 x sum from n = 1 to L - 1 of floor(n + 300 x 2^(n/7)) )</div>
+    <div class="table-scroll">
+      <table class="wiki-table xp-table">
+        <thead>
+          <tr><th scope="col">Level</th><th scope="col">Total XP</th><th scope="col">XP to next level</th></tr>
+        </thead>
+        <tbody>
+              <tr><td class="num">1</td><td class="num">0</td><td class="num">83</td></tr>
+              <tr><td class="num">2</td><td class="num">83</td><td class="num">91</td></tr>
+              <tr><td class="num">3</td><td class="num">174</td><td class="num">102</td></tr>
+              <tr><td class="num">4</td><td class="num">276</td><td class="num">112</td></tr>
+              <tr><td class="num">5</td><td class="num">388</td><td class="num">124</td></tr>
+              <tr><td class="num">6</td><td class="num">512</td><td class="num">138</td></tr>
+              <tr><td class="num">7</td><td class="num">650</td><td class="num">151</td></tr>
+              <tr><td class="num">8</td><td class="num">801</td><td class="num">168</td></tr>
+              <tr><td class="num">9</td><td class="num">969</td><td class="num">185</td></tr>
+              <tr><td class="num">10</td><td class="num">1,154</td><td class="num">204</td></tr>
+              <tr><td class="num">11</td><td class="num">1,358</td><td class="num">226</td></tr>
+              <tr><td class="num">12</td><td class="num">1,584</td><td class="num">249</td></tr>
+              <tr><td class="num">13</td><td class="num">1,833</td><td class="num">274</td></tr>
+              <tr><td class="num">14</td><td class="num">2,107</td><td class="num">304</td></tr>
+              <tr><td class="num">15</td><td class="num">2,411</td><td class="num">335</td></tr>
+              <tr><td class="num">16</td><td class="num">2,746</td><td class="num">369</td></tr>
+              <tr><td class="num">17</td><td class="num">3,115</td><td class="num">408</td></tr>
+              <tr><td class="num">18</td><td class="num">3,523</td><td class="num">450</td></tr>
+              <tr><td class="num">19</td><td class="num">3,973</td><td class="num">497</td></tr>
+              <tr><td class="num">20</td><td class="num">4,470</td><td class="num">548</td></tr>
+              <tr><td class="num">21</td><td class="num">5,018</td><td class="num">606</td></tr>
+              <tr><td class="num">22</td><td class="num">5,624</td><td class="num">667</td></tr>
+              <tr><td class="num">23</td><td class="num">6,291</td><td class="num">737</td></tr>
+              <tr><td class="num">24</td><td class="num">7,028</td><td class="num">814</td></tr>
+              <tr><td class="num">25</td><td class="num">7,842</td><td class="num">898</td></tr>
+              <tr><td class="num">26</td><td class="num">8,740</td><td class="num">990</td></tr>
+              <tr><td class="num">27</td><td class="num">9,730</td><td class="num">1,094</td></tr>
+              <tr><td class="num">28</td><td class="num">10,824</td><td class="num">1,207</td></tr>
+              <tr><td class="num">29</td><td class="num">12,031</td><td class="num">1,332</td></tr>
+              <tr><td class="num">30</td><td class="num">13,363</td><td class="num">1,470</td></tr>
+              <tr><td class="num">31</td><td class="num">14,833</td><td class="num">1,623</td></tr>
+              <tr><td class="num">32</td><td class="num">16,456</td><td class="num">1,791</td></tr>
+              <tr><td class="num">33</td><td class="num">18,247</td><td class="num">1,977</td></tr>
+              <tr><td class="num">34</td><td class="num">20,224</td><td class="num">2,182</td></tr>
+              <tr><td class="num">35</td><td class="num">22,406</td><td class="num">2,409</td></tr>
+              <tr><td class="num">36</td><td class="num">24,815</td><td class="num">2,658</td></tr>
+              <tr><td class="num">37</td><td class="num">27,473</td><td class="num">2,935</td></tr>
+              <tr><td class="num">38</td><td class="num">30,408</td><td class="num">3,240</td></tr>
+              <tr><td class="num">39</td><td class="num">33,648</td><td class="num">3,576</td></tr>
+              <tr><td class="num">40</td><td class="num">37,224</td><td class="num">3,947</td></tr>
+              <tr><td class="num">41</td><td class="num">41,171</td><td class="num">4,358</td></tr>
+              <tr><td class="num">42</td><td class="num">45,529</td><td class="num">4,810</td></tr>
+              <tr><td class="num">43</td><td class="num">50,339</td><td class="num">5,310</td></tr>
+              <tr><td class="num">44</td><td class="num">55,649</td><td class="num">5,863</td></tr>
+              <tr><td class="num">45</td><td class="num">61,512</td><td class="num">6,471</td></tr>
+              <tr><td class="num">46</td><td class="num">67,983</td><td class="num">7,144</td></tr>
+              <tr><td class="num">47</td><td class="num">75,127</td><td class="num">7,887</td></tr>
+              <tr><td class="num">48</td><td class="num">83,014</td><td class="num">8,707</td></tr>
+              <tr><td class="num">49</td><td class="num">91,721</td><td class="num">9,612</td></tr>
+              <tr><td class="num">50</td><td class="num">101,333</td><td class="num">10,612</td></tr>
+              <tr><td class="num">51</td><td class="num">111,945</td><td class="num">11,715</td></tr>
+              <tr><td class="num">52</td><td class="num">123,660</td><td class="num">12,934</td></tr>
+              <tr><td class="num">53</td><td class="num">136,594</td><td class="num">14,278</td></tr>
+              <tr><td class="num">54</td><td class="num">150,872</td><td class="num">15,764</td></tr>
+              <tr><td class="num">55</td><td class="num">166,636</td><td class="num">17,404</td></tr>
+              <tr><td class="num">56</td><td class="num">184,040</td><td class="num">19,214</td></tr>
+              <tr><td class="num">57</td><td class="num">203,254</td><td class="num">21,212</td></tr>
+              <tr><td class="num">58</td><td class="num">224,466</td><td class="num">23,420</td></tr>
+              <tr><td class="num">59</td><td class="num">247,886</td><td class="num">25,856</td></tr>
+              <tr><td class="num">60</td><td class="num">273,742</td><td class="num">28,546</td></tr>
+              <tr><td class="num">61</td><td class="num">302,288</td><td class="num">31,516</td></tr>
+              <tr><td class="num">62</td><td class="num">333,804</td><td class="num">34,795</td></tr>
+              <tr><td class="num">63</td><td class="num">368,599</td><td class="num">38,416</td></tr>
+              <tr><td class="num">64</td><td class="num">407,015</td><td class="num">42,413</td></tr>
+              <tr><td class="num">65</td><td class="num">449,428</td><td class="num">46,826</td></tr>
+              <tr><td class="num">66</td><td class="num">496,254</td><td class="num">51,699</td></tr>
+              <tr><td class="num">67</td><td class="num">547,953</td><td class="num">57,079</td></tr>
+              <tr><td class="num">68</td><td class="num">605,032</td><td class="num">63,019</td></tr>
+              <tr><td class="num">69</td><td class="num">668,051</td><td class="num">69,576</td></tr>
+              <tr><td class="num">70</td><td class="num">737,627</td><td class="num">76,818</td></tr>
+              <tr><td class="num">71</td><td class="num">814,445</td><td class="num">84,812</td></tr>
+              <tr><td class="num">72</td><td class="num">899,257</td><td class="num">93,638</td></tr>
+              <tr><td class="num">73</td><td class="num">992,895</td><td class="num">103,383</td></tr>
+              <tr><td class="num">74</td><td class="num">1,096,278</td><td class="num">114,143</td></tr>
+              <tr><td class="num">75</td><td class="num">1,210,421</td><td class="num">126,022</td></tr>
+              <tr><td class="num">76</td><td class="num">1,336,443</td><td class="num">139,138</td></tr>
+              <tr><td class="num">77</td><td class="num">1,475,581</td><td class="num">153,619</td></tr>
+              <tr><td class="num">78</td><td class="num">1,629,200</td><td class="num">169,608</td></tr>
+              <tr><td class="num">79</td><td class="num">1,798,808</td><td class="num">187,260</td></tr>
+              <tr><td class="num">80</td><td class="num">1,986,068</td><td class="num">206,750</td></tr>
+              <tr><td class="num">81</td><td class="num">2,192,818</td><td class="num">228,269</td></tr>
+              <tr><td class="num">82</td><td class="num">2,421,087</td><td class="num">252,027</td></tr>
+              <tr><td class="num">83</td><td class="num">2,673,114</td><td class="num">278,259</td></tr>
+              <tr><td class="num">84</td><td class="num">2,951,373</td><td class="num">307,221</td></tr>
+              <tr><td class="num">85</td><td class="num">3,258,594</td><td class="num">339,198</td></tr>
+              <tr><td class="num">86</td><td class="num">3,597,792</td><td class="num">374,502</td></tr>
+              <tr><td class="num">87</td><td class="num">3,972,294</td><td class="num">413,482</td></tr>
+              <tr><td class="num">88</td><td class="num">4,385,776</td><td class="num">456,519</td></tr>
+              <tr><td class="num">89</td><td class="num">4,842,295</td><td class="num">504,037</td></tr>
+              <tr><td class="num">90</td><td class="num">5,346,332</td><td class="num">556,499</td></tr>
+              <tr><td class="num">91</td><td class="num">5,902,831</td><td class="num">614,422</td></tr>
+              <tr><td class="num">92</td><td class="num">6,517,253</td><td class="num">678,376</td></tr>
+              <tr><td class="num">93</td><td class="num">7,195,629</td><td class="num">748,985</td></tr>
+              <tr><td class="num">94</td><td class="num">7,944,614</td><td class="num">826,944</td></tr>
+              <tr><td class="num">95</td><td class="num">8,771,558</td><td class="num">913,019</td></tr>
+              <tr><td class="num">96</td><td class="num">9,684,577</td><td class="num">1,008,052</td></tr>
+              <tr><td class="num">97</td><td class="num">10,692,629</td><td class="num">1,112,977</td></tr>
+              <tr><td class="num">98</td><td class="num">11,805,606</td><td class="num">1,228,825</td></tr>
+              <tr><td class="num">99</td><td class="num">13,034,431</td><td class="num">&mdash;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Combat skills start at level 1 except Hitpoints, which starts at level 10 with 1,154 XP. Experience in each skill is capped at 200,000,000. See <a href="skills.html">Skills</a> for how levels rise and what each skill does.</p>
+  </section>
+
+  <section class="article-section" id="combat-level" aria-labelledby="combat-level-heading">
+    <h2 id="combat-level-heading">Combat level formula</h2>
+    <p>Your combat level combines Defence, Hitpoints, Prayer and your highest of melee, Ranged or Magic:</p>
+    <div class="formula-box" aria-label="Combat level formula">base   = 0.25 x (Defence + Hitpoints + floor(Prayer / 2))
+melee  = 0.325 x (Attack + Strength)
+ranged = 0.325 x (floor(Ranged / 2) x 3)
+magic  = 0.325 x (floor(Magic / 2) x 3)
+
+combat level = floor(base + max(melee, ranged, magic))</div>
+    <p>Summoning adds a separate boost of <code>floor(Summoning / 8)</code>, up to +12. Outside the Wilderness the boost is always added. In the Wilderness it is counted only while you are using Summoning.</p>
+    <h3>Combat level example</h3>
+    <p>A new character has level 1 in Attack, Defence, Strength, Ranged, Magic and Prayer, and level 10 Hitpoints. The formula gives:</p>
+    <ul>
+      <li>base = 0.25 x (1 + 10 + floor(1 / 2)) = 0.25 x 11 = 2.75</li>
+      <li>melee = 0.325 x (1 + 1) = 0.65</li>
+      <li>ranged = 0.325 x (floor(1 / 2) x 3) = 0</li>
+      <li>magic = 0.325 x (floor(1 / 2) x 3) = 0</li>
+      <li>combat level = floor(2.75 + 0.65) = floor(3.4) = 3</li>
+    </ul>
+    <p>That matches the starting combat level of 3 that the server gives a new character. Some activities check your combat level: the Pest Control landers need 40, 70 or 100. See <a href="pest-control.html">Pest Control</a>.</p>
+  </section>
+
+  <section class="article-section" id="xp-rates" aria-labelledby="xp-rates-heading">
+    <h2 id="xp-rates-heading">XP rates</h2>
+    <p>The world setting <code>world.xp_rates</code> controls which rates are offered when a character is created. Each rate multiplies normal experience gains.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Rate</th><th scope="col">Multiplier</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1x</td><td>1.0</td><td>Standard 2009 experience rate.</td></tr>
+          <tr><td>2.5x</td><td>2.5</td><td>Experience gains are multiplied by 2.5.</td></tr>
+          <tr><td>5x</td><td>5.0</td><td>Experience gains are multiplied by 5.</td></tr>
+          <tr><td>10x</td><td>10.0</td><td>Experience gains are multiplied by 10.</td></tr>
+          <tr><td>Scaled</td><td>1x to 5x</td><td>1x below level 62 (333,804 XP), rises with your level and reaches 5x at level 85 (3,258,594 XP).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The rate multiplies the XP you gain from training and from most other sources. The cap of 200,000,000 XP per skill still applies.</p>
+  </section>
+
+  <section class="article-section" id="examples" aria-labelledby="examples-heading">
+    <h2 id="examples-heading">Worked examples</h2>
+    <h3>Example 1: Cooking from level 1 to 43</h3>
+    <ul>
+      <li>Level 1 needs 0 XP. Level 43 needs 50,339 XP.</li>
+      <li>Cooked shrimp give 30 Cooking XP each (see <a href="cooking.html">Cooking</a>).</li>
+      <li>At 1x: 50,339 / 30 = 1,678 cooked shrimp, if none burn.</li>
+      <li>At 5x: each shrimp gives 150 XP, so 336 cooked shrimp.</li>
+      <li>Cook's Assistant gives 300 Cooking XP, which saves 10 shrimp at 1x. See <a href="quest-rewards.html">quest experience rewards</a>.</li>
+    </ul>
+    <h3>Example 2: Fishing from level 43 to 70</h3>
+    <ul>
+      <li>Level 43 needs 50,339 XP and level 70 needs 737,627 XP, so you need 737,627 - 50,339 = 687,288 XP.</li>
+      <li>Raw shrimp give 10 Fishing XP each (see <a href="fishing.html">Fishing</a>), so at 1x that is 68,729 shrimp. A higher-level fish with more XP per catch needs fewer catches.</li>
+    </ul>
+    <h3>Example 3: Pest Control experience points</h3>
+    <p>Pest Control gives XP per Commendation point with the formula <code>floor(level x level / 600) x N</code>, then multiplied by the points and by a bonus of 1.01 for 10 to 99 points or 1.10 for 100 points or more. N is 35 for Attack, Strength, Defence and Hitpoints, 32 for Ranged and Magic, and 18 for Prayer. At level 70 Attack one point gives 280 XP, so 100 points give 30,800 XP. See <a href="pest-control.html">Pest Control</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li>Experience formula, combat level formula, Summoning boost and XP rate table: the <a href="skills.html">Skills</a> page, which cites the 2009Scape server source (<code>Skills.java</code> and the XP rate code) and the 9Lite client data.</li>
+      <li>Shrimp XP values: <a href="fishing.html">Fishing</a> (10 XP per shrimp, from <code>Fish.kt</code> and <code>FishingListener.kt</code>) and <a href="cooking.html">Cooking</a> (30 XP per raw shrimps, from the cooking recipe map).</li>
+      <li>Cook's Assistant reward: the <a href="cooks-assistant.html">Cook's Assistant</a> quest page (300 Cooking XP).</li>
+      <li>Pest Control XP formula: <code>Server/src/main/content/minigame/pestcontrol/reward/PCRewardInterface.java</code>, summarised on the <a href="pest-control.html">Pest Control</a> page.</li>
+      <li>XP rate setting: <code>Server/worldprops/default.conf</code> (<code>xp_rates</code>) and <code>TutorialMagicTutorDialogue.kt</code>.</li>
+    </ul>
+    <p>All totals in the experience table were generated with the formula above and checked against the known values: level 2 is 83 XP, level 92 is 6,517,253 XP and level 99 is 13,034,431 XP.</p>
+  </section>
+</article>

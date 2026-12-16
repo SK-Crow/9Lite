@@ -1,0 +1,173 @@
+<!--meta
+title: Puro Puro - 9Lite Wiki
+description: Puro Puro in 2009Scape: crop circle locations, entering the wheat maze, imp defenders, Elnock Inquisitor exchanges and the jar generator from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Puro Puro</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Puro Puro</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Puro Puro quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Hunter minigame</dd></div>
+        <div><dt>How to enter</dt><dd>Crop circle in a wheat field</dd></div>
+        <div><dt>Crop circle timer</dt><dd>Moves every 1,500 game ticks (15 minutes)</dd></div>
+        <div><dt>Wheat maze</dt><dd>Push through at Hunter level 17</dd></div>
+        <div><dt>Blocked items</dt><dd>Imp boxes (magic box, imp-in-a-box)</dd></div>
+        <div><dt>Main NPC</dt><dd>Elnock Inquisitor, NPC 6070</dd></div>
+        <div><dt>Rewards</dt><dd>Implings, impling jars, imp repellent and hunter gear</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Puro Puro is the impling hunting ground in a wheat maze. A crop circle appears in one of eight places in Gielinor at a time and moves every 15 minutes. Step into the circle, push through the wheat, catch implings with a butterfly net and jars, and trade jarred implings to Elnock Inquisitor for hunting gear.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#crop-circles">Crop circles</a></li>
+      <li><a href="#maze">The wheat maze</a></li>
+      <li><a href="#catching">Catching implings</a></li>
+      <li><a href="#defenders">Imp defenders</a></li>
+      <li><a href="#elnock">Elnock Inquisitor</a></li>
+      <li><a href="#exchanges">Elnock's exchanges</a></li>
+      <li><a href="#equipment">Jar generator and impling scroll</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Puro Puro is a safe area hidden beyond the wheat fields. The server code for it is in <code>content/minigame/puropuro/</code>. When you are inside, the minimap turns into a black state until you leave. Implings spawn in the maze and are caught with a net and impling jars. The Elnock Inquisitor stands near the entrance and offers supplies, information and item exchanges.</p>
+    <p>There is no direct teleport to Puro Puro. You enter through the active crop circle.</p>
+  </section>
+
+  <section class="article-section" id="crop-circles" aria-labelledby="crop-circles-heading">
+    <h2 id="crop-circles-heading">Crop circles</h2>
+    <p>A crop circle appears in one wheat field and moves every <strong>1,500 game ticks</strong> (about 15 minutes). When it moves, the server sends a news message: &ldquo;A crop circle has appeared near X.&rdquo; When you log in, the server also tells you where the circle is now.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <caption>The eight crop circle locations from <code>CropCircleController.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Location</th><th scope="col" class="num">Coordinates</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Doric's Hut</td><td class="num">2953, 3444</td></tr>
+          <tr><td>Yanille</td><td class="num">2583, 3104</td></tr>
+          <tr><td>Draynor</td><td class="num">3113, 3274</td></tr>
+          <tr><td>Rimmington</td><td class="num">2978, 3216</td></tr>
+          <tr><td>The Grand Exchange</td><td class="num">3141, 3461</td></tr>
+          <tr><td>Northern Lumbridge</td><td class="num">3160, 3296</td></tr>
+          <tr><td>Southern Varrock</td><td class="num">3218, 3348</td></tr>
+          <tr><td>Northern Ardougne</td><td class="num">2644, 3350</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Use the <code>enter</code> option on the centre of the circle to travel to Puro Puro. You cannot enter if you carry an imp box: a magic box (10025), imp-in-a-box (10027) or imp-in-a-box (10028). The dialogue says the portal is offended by your imp boxes. When you enter, the game remembers where you came from. The exit object in Puro Puro sends you back to that spot. If the exit spot is no longer valid, it sends you to 3158, 3300 instead.</p>
+  </section>
+
+  <section class="article-section" id="maze" aria-labelledby="maze-heading">
+    <h2 id="maze-heading">The wheat maze</h2>
+    <p>The maze is ringed with wheat. Use <code>push through</code> on the wheat to move across it.</p>
+    <ul>
+      <li>You need a Hunter level of at least <strong>17</strong>. The message is: &ldquo;You need a Hunting level of at least 17 to enter the maze.&rdquo;</li>
+      <li>If an object is on the other side, the game says: &ldquo;An object on the other side is in your way.&rdquo; and you do not move.</li>
+      <li>You cannot push through while you carry an imp box (10025, 10027 or 10028).</li>
+      <li>The wheat in the maze wilts and grows back on a random timer, so paths close and open as you move.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="catching" aria-labelledby="catching-heading">
+    <h2 id="catching-heading">Catching implings</h2>
+    <p>Catch implings with a butterfly net or a magic butterfly net, and at least one impling jar (11260). Elnock Inquisitor explains: &ldquo;Firstly you will need a butterfly net in which to catch them and at least one special impling jar to store an impling.&rdquo; You need Hunter experience for the rarer implings.</p>
+    <p>The impling types, their Hunter levels, their loot and the best jar for each are listed on the <a href="hunter.html">Hunter</a> page. When you catch an impling, you get a full jar such as a baby impling jar, a young impling jar or a gourmet impling jar. You can open a jar to get the item inside, or keep the jarred impling for Elnock's exchanges.</p>
+  </section>
+
+  <section class="article-section" id="defenders" aria-labelledby="defenders-heading">
+    <h2 id="defenders-heading">Imp defenders</h2>
+    <p>Imp defenders (NPC 6074) walk around the maze. About once every ten of their game ticks, an imp near you checks for a jarred impling in your inventory. If it finds one, it tries to free the impling.</p>
+    <ul>
+      <li>When an imp defender succeeds, it says &ldquo;Be free!&rdquo;, removes one jarred impling from your inventory and leaves an empty impling jar on the ground near the imp.</li>
+      <li>The chance to stop an imp uses your Thieving level in the source, from a low of 35 at level 1 to a high of 280 at level 90, plus a bonus of 20 if you carry imp repellent (11262).</li>
+      <li>An imp defender needs 25 to 100 game ticks before it can try again.</li>
+      <li>Imp repellent protects the jars you carry. You can get it from Elnock or buy it from other players.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="elnock" aria-labelledby="elnock-heading">
+    <h2 id="elnock-heading">Elnock Inquisitor</h2>
+    <p>Elnock Inquisitor (NPC 6070) stands in the maze. Talk to him for advice about catching implings and the imp defenders.</p>
+    <ul>
+      <li><strong>First supplies:</strong> the first time you ask him for spare equipment, he gives you a butterfly net (10010), one imp repellent (11262) and six impling jars (11260). The second time, he offers to sell you jars instead.</li>
+      <li><strong>Buying jars:</strong> after the free supplies, he sells <strong>5 impling jars for 25,000 coins</strong>. He says: &ldquo;Young one, that is the price you pay for forgetting to save some impling jars!&rdquo;</li>
+      <li><strong>Impling scroll:</strong> if you do not own an impling collector's scroll (11273), he gives you one. Use <code>toggle-view</code> on the scroll while you are in Puro Puro to see how many of each impling you have caught. The scroll only works inside Puro Puro.</li>
+      <li><strong>Trade option:</strong> use <code>trade</code> on Elnock or choose the exchange option in his dialogue to open the exchange window (interface 540).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="exchanges" aria-labelledby="exchanges-heading">
+    <h2 id="exchanges-heading">Elnock's exchanges</h2>
+    <p>Elnock trades items for jarred implings. Select an exchange, then press the confirm button. He checks that you have the jars and enough inventory space.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <caption>Elnock's exchanges from <code>ElnockInquisitorDialogue.java</code>.</caption>
+        <thead>
+          <tr><th scope="col">You get</th><th scope="col">You give</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Imp repellent (11262)</td><td>3 baby impling jars, 2 young impling jars and 1 gourmet impling jar</td></tr>
+          <tr><td>Magic butterfly net (11259)</td><td>3 gourmet impling jars, 2 earth impling jars and 1 essence impling jar</td></tr>
+          <tr><td>Jar generator (11258)</td><td>3 essence impling jars, 2 eclectic impling jars and 1 nature impling jar</td></tr>
+          <tr><td>3 impling jars (11260)</td><td>Any 1 jarred impling</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>You can hold only one jar generator at a time. If the exchange would give you more than one, Elnock refuses and says: &ldquo;You can't have more than one jar generator at a time.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="equipment" aria-labelledby="equipment-heading">
+    <h2 id="equipment-heading">Jar generator and impling scroll</h2>
+    <h3>Jar generator (11258)</h3>
+    <p>The jar generator makes jars for you inside the maze. It has charges, and each jar uses up some charge:</p>
+    <ul>
+      <li><code>butterfly-jar</code> makes a butterfly jar (10012) and uses <strong>1%</strong> of the charge.</li>
+      <li><code>impling-jar</code> makes an impling jar (11260) and uses <strong>3%</strong> of the charge.</li>
+      <li><code>check</code> tells you the charge percentage left. When the charge reaches zero, the generator disappears and tells you it ran out of charges.</li>
+    </ul>
+    <h3>Impling scroll (11273)</h3>
+    <p>The scroll is the impling collector's scroll. Its <code>toggle-view</code> option opens overlay 169 inside Puro Puro and closes it if it is already open. Outside Puro Puro the scroll says: &ldquo;You can only use this in the Puro Puro Maze.&rdquo;</p>
+    <p>See <a href="shops.html">Shops</a> for where to buy nets and jars, and <a href="grand-exchange.html">Grand Exchange</a> for trading jarred implings with other players.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page is based on the 2009Scape server source under <code>Server/src/main/content/minigame/puropuro/</code>:</p>
+    <ul>
+      <li><code>CropCircleController.kt</code>: eight circle locations, 1,500-tick timer, news message, login message, enter and exit objects, and the imp box block.</li>
+      <li><code>PuroPuroPlugin.java</code>: region 10307, minimap state, Hunter 17 wheat check, wheat wilt and regrow timer, impling scroll toggle, jar generator charges and the <code>trade</code> option on Elnock.</li>
+      <li><code>ElnockInquisitorDialogue.java</code>: first supplies (net, one repellent, six jars), 5 jars for 25,000 coins, free scroll, and the four exchange recipes with their item IDs.</li>
+      <li><code>ImpDefenderBehavior.kt</code>: imp defender roll, 35 to 280 Thieving-based chance, +20 for imp repellent, 25 to 100 tick cooldown, jar stealing and empty jar drop.</li>
+      <li><code>FairyAerykaDialogue.java</code> and <code>WanderingImplingDialogue.java</code>: other dialogues in Puro Puro.</li>
+    </ul>
+    <p>Item names come from <code>Server/data/configs/item_configs.json</code>. The impling tiers, Hunter levels and loot come from the Hunter code and are listed on <a href="hunter.html">Hunter</a>.</p>
+  </section>
+</article>

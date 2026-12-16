@@ -1,0 +1,1057 @@
+<!--meta
+title: Slayer tasks and masters - 9Lite Wiki
+description: All six Slayer masters, 93 Slayer tasks, level requirements, task amounts, Slayer XP rules and reward shop costs in 2009Scape.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Slayer tasks and masters</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary guide</p>
+  <h1>Slayer tasks and masters</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Slayer tasks and masters quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Slayer masters</dt><dd>6</dd></div>
+      <div><dt>Tasks in source</dt><dd>93</dd></div>
+      <div><dt>Task-to-NPC mappings</dt><dd>1,139</dd></div>
+      <div><dt>Quest-locked tasks</dt><dd>21</dd></div>
+      <div><dt>Tasks with no master</dt><dd>9</dd></div>
+      <div><dt>Slayer XP on task kill</dt><dd>Target maximum lifepoints</dd></div>
+      <div><dt>Dragon Slayer gloves bonus</dt><dd>15% on dragon tasks</dd></div>
+      <div><dt>Slayer points cap</dt><dd>64,000</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Slayer assigns a monster task through a Slayer master, rewards Slayer experience for each matching kill, and pays points for completed tasks after an initial four-task period. In 2009Scape, the system is defined by the <code>Tasks</code> enum, the <code>Master</code> enum, <code>SlayerManager</code>, <code>SlayerUtils</code> and <code>SlayerRewardPlugin</code>. The source has 6 masters and 93 tasks, with 1,139 task-to-NPC ID mappings.</p>
+  <p class="article-note">This page covers the Slayer rules recorded in the server source. For the creatures that need special equipment or have unique Slayer mechanics, see <a href="slayer-monsters.html">Slayer creatures</a>. For general monster stats, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>. The <code>slayer_exp</code> field in <code>npc_configs.json</code> is parsed but is not read by <code>SlayerManager</code>; actual task XP uses the target's maximum lifepoints instead.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#masters">Slayer masters</a></li>
+    <li><a href="#assignment">Task assignment</a></li>
+    <li><a href="#amounts">Task amounts</a></li>
+    <li><a href="#experience">Slayer experience</a></li>
+    <li><a href="#points">Points and streaks</a></li>
+    <li><a href="#rewards">Reward shop</a></li>
+    <li><a href="#tasks">All Slayer tasks</a></li>
+    <li><a href="#unassigned-tasks">Tasks without a master</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Slayer is managed by <code>SlayerManager</code>, which is registered on login as an <code>NPCKillEvent</code> hook. Each task is an entry in the <code>Tasks</code> enum. Every task holds a combat check, a list of eligible NPC IDs, task tips, a Slayer level requirement, optional quest requirement, and optional <code>dragon</code> and <code>undead</code> flags. The <code>Master</code> enum then lists which tasks each master can offer, with a weight for each task and an optional task-specific amount range.</p>
+  <p>The source contains 93 tasks and 1,139 task-to-NPC ID mappings. At level 1, 56 tasks have no Slayer level requirement. The remaining tasks have Slayer requirements up to level 90, with Dark beasts at level 90 and Abyssal demons at level 85. Task difficulty is also gated by a minimum player combat level through <code>combatCheck</code> and by the master's own combat and Slayer requirements.</p>
+  <p>Task progress is stored in the bitpacked <code>SlayerFlags</code> fields: the current master, task ordinal, task amount, points flag, reward unlock flags and equipment flags. The current task is completed when its remaining amount reaches zero. A completed task increments both the completed-task count and the task streak, and a matching kill before completion decrements the amount by one.</p>
+  <p>The <code>Tasks</code> enum also stores <code>dragon</code> and <code>undead</code> flags. Seven tasks are flagged as dragon tasks: Black dragons, Blue dragons, Bronze dragons, Green dragons, Iron dragons, Mithril dragons and Steel dragons. Eight tasks are flagged as undead: Aberrant spectres, Ankou, Banshees, Crawling hand, Ghosts, Shade, Skeletons and Zombies. The flags are used by task-specific handling; the base kill handler mainly uses the task's NPC ID list, the dragon flag for the glove bonus and the task's Slayer level and quest requirements.</p>
+</section>
+
+<section class="article-section" id="masters" aria-labelledby="masters-heading">
+  <h2 id="masters-heading">Slayer masters</h2>
+  <p>There are six Slayer masters. <code>Master.hasRequirements</code> checks that the player's current combat level is at least <code>required_combat</code> and that the player's Slayer level is at least <code>required_slayer</code>. Turael and Mazchna need no Slayer level; Vannaka and Chaeldar need combat 40 and 70; Sumona needs combat 85 and Slayer 35; Duradel needs combat 100 and Slayer 50.</p>
+  <p>Each master has a default assignment range, a three-value points array for normal, 10th and 50th task milestones, and a list of tasks with weights. The generated table below lists the six masters, their NPC IDs, requirements, ranges and task counts. Use the filter box to find a master or NPC ID.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-slayer-masters" data-equipment-table="slayer-masters" data-equipment-noun="masters">
+<caption>The six Slayer masters in <code>Master.java</code>, with assignment requirements, default task range, task points and number of offered tasks.</caption>
+<thead><tr>
+<th scope="col">Master</th>
+<th scope="col" class="num">NPC ID</th>
+<th scope="col" class="num">Combat req</th>
+<th scope="col" class="num">Slayer req</th>
+<th scope="col" class="num">Default task range</th>
+<th scope="col" class="num">Points: normal / 10th / 50th</th>
+<th scope="col" class="num">Tasks offered</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Turael</th>
+<td class="num">8273</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td class="num">15–50</td>
+<td class="num">0 / 0 / 0</td>
+<td class="num">23</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mazchna</th>
+<td class="num">8274</td>
+<td class="num">20</td>
+<td class="num">0</td>
+<td class="num">40–70</td>
+<td class="num">2 / 5 / 15</td>
+<td class="num">27</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Vannaka</th>
+<td class="num">1597</td>
+<td class="num">40</td>
+<td class="num">0</td>
+<td class="num">60–120</td>
+<td class="num">4 / 20 / 60</td>
+<td class="num">44</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chaeldar</th>
+<td class="num">1598</td>
+<td class="num">70</td>
+<td class="num">0</td>
+<td class="num">110–170</td>
+<td class="num">10 / 50 / 150</td>
+<td class="num">40</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Sumona</th>
+<td class="num">7780</td>
+<td class="num">85</td>
+<td class="num">35</td>
+<td class="num">120–185</td>
+<td class="num">12 / 60 / 180</td>
+<td class="num">26</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Duradel</th>
+<td class="num">8275</td>
+<td class="num">100</td>
+<td class="num">50</td>
+<td class="num">130–200</td>
+<td class="num">15 / 75 / 225</td>
+<td class="num">22</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Master requirements are checked by <code>Master.hasRequirements</code>. Turael's points array is 0 / 0 / 0; Turael tasks never award points. Task weights and per-task amounts come from <code>Master.java</code>.</p>
+  <p>Turael has 23 offered tasks, Mazchna 27, Vannaka 44, Chaeldar 40, Sumona 26 and Duradel 22. The counts do not add up to 93 because many tasks are shared by several masters. A player assigned to Turael can never earn Slayer points from Turael tasks, although the same task may pay points when offered by another master.</p>
+</section>
+
+<section class="article-section" id="assignment" aria-labelledby="assignment-heading">
+  <h2 id="assignment-heading">Task assignment</h2>
+  <p><code>SlayerUtils.generate</code> builds the candidate list from the selected master's tasks. It keeps only tasks that pass <code>canBeAssigned</code>, then keeps only tasks whose <code>combatCheck</code> is no higher than the player's current combat level. <code>canBeAssigned</code> checks three things: the player's Slayer level is at least <code>task.levelReq</code>, the task is not in the player's removed or blocked list, and <code>task.hasQuestRequirements(player)</code> passes.</p>
+  <p>The candidate tasks are shuffled, then one task is drawn using the task weights. Weights are relative values, not percentages: a weight of 15 is three times as likely to be picked as a weight of 5 when both tasks are eligible for the same master. If no candidate passes the filters, <code>generate</code> returns <code>null</code> and no task is assigned.</p>
+  <p>Quest requirements are stored directly on the task. Examples include Brine rats after Olaf's Quest, Cave horrors after Cabin Fever, Dark beasts after Mourning's End Part II, Killerwatts after Ernest the Chicken, Mutated zygomites after Lost City, Suqahs after Lunar Diplomacy, and Warped terrorbirds and tortoises after The Path of Glouphrie. The generated task table marks any task with a quest requirement in its Flags / requirement column. A task can also have no active master assignment even when it exists in <code>Tasks</code>, as listed below.</p>
+</section>
+
+<section class="article-section" id="amounts" aria-labelledby="amounts-heading">
+  <h2 id="amounts-heading">Task amounts</h2>
+  <p>When a task is assigned, <code>SlayerUtils.assign</code> picks a random amount between the master's <code>default_assignment_range</code> values unless that master's <code>Task</code> entry has a task-specific range. Task-specific ranges override the master default for that pairing only. For example, Duradel gives Black dragons in amounts of 40 to 80 and Mithril dragons in amounts of 4 to 8, while Mazchna uses the default 40 to 70 range for tasks without an override.</p>
+  <p>The generated task table includes a task amount override column. If a task has overrides from more than one master, they are separated by semicolons. If the column says Master default, that master uses its default range from the master table above. The assignment is written to <code>SlayerFlags.taskFlags</code> and the task amount is decremented by one for each matching NPC kill.</p>
+</section>
+
+<section class="article-section" id="experience" aria-labelledby="experience-heading">
+  <h2 id="experience-heading">Slayer experience</h2>
+  <p>In <code>SlayerManager.process</code>, a kill counts only when the player has an active task and the killed NPC's ID is in the current task's <code>npcs</code> list. The base Slayer XP is the target NPC's maximum lifepoints. For a task flagged <code>dragon</code>, wearing Dragon Slayer gloves (item ID 12862) multiplies that XP by 1.15 and updates the glove charges through <code>FOGGlovesManager</code>.</p>
+  <p>The <code>slayer_exp</code> field in <code>npc_configs.json</code> is parsed by <code>NPCConfigParser</code> but is not read by <code>SlayerManager</code>, so it does not set the Slayer XP you receive from a task kill. This is why some monsters have a config <code>slayer_exp</code> value that differs from their maximum lifepoints, including the King Black Dragon. The XP calculation uses <code>npc.skills.maximumLifepoints</code> instead.</p>
+  <p>Slayer equipment requirements for particular creatures are handled separately through <code>SlayerEquipmentFlags</code>. That class records equipped nose peg, earmuffs, face mask, black mask, spiny helmet, witchwood icon and mirror shield flags, and the individual Slayer NPC classes check those flags. The <a href="slayer-monsters.html">Slayer creatures</a> page covers those creature-specific restrictions.</p>
+</section>
+
+<section class="article-section" id="points" aria-labelledby="points-heading">
+  <h2 id="points-heading">Points and streaks</h2>
+  <p>When a task completes, <code>SlayerManager</code> increments <code>completedTasks</code> and <code>taskStreak</code>. Points are awarded only when the master is not Turael and the player has fewer than 64,000 points. The code also requires either <code>completedTasks &gt; 4</code> or the saved <code>canEarnPoints</code> flag. The first four completed tasks do not award points; completing the fourth sets the points flag and the next completed task starts giving points. On login, a save with <code>completedTasks &gt;= 4</code> also sets the points flag.</p>
+  <p>The point reward uses the master's <code>streakPoints</code> array. The normal value is index 0. If <code>taskStreak % 50 == 0</code>, the 50th-task value at index 2 is used. Otherwise, if <code>taskStreak % 10 == 0</code>, the 10th-task value at index 1 is used. Points are capped at 64,000 after the increment. Turael's array is 0 / 0 / 0, so Turael tasks never pay points; Mazchna pays 2 / 5 / 15, Vannaka 4 / 20 / 60, Chaeldar 10 / 50 / 150, Sumona 12 / 60 / 180 and Duradel 15 / 75 / 225 for normal, 10th and 50th tasks.</p>
+  <p>Completing a task clears the active amount and increments the task streak. The source does not reset the streak in this handler; the milestone checks use the recorded streak value. The current points value is stored in the low bit range of <code>rewardFlags</code> and is shown in the Slayer reward interface.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Reward shop</h2>
+  <p>Slayer masters expose the reward shop through <code>SlayerRewardPlugin</code>. The assignment tab lets a player cancel the current task for 30 points or block a task for 100 points. Blocking is limited to four tasks, and the first to fourth blocked tasks require 50, 100, 150 and 200 quest points respectively. Unblocking a task costs no points. The buy tab sells 10,000 Slayer XP for 400 points, a ring of slaying for 75 points, and rune, bolt and arrow supplies for 35 points each. The learn tab unlocks Broad arrow tips for 300 points, a ring of slaying for 300 points, and a Slayer helmet for 400 points.</p>
+  <div class="equip-table-tools" data-equipment-tools="slayer-rewards">
+  <label for="bestiary-filter-slayer-rewards">Filter Slayer rewards</label>
+  <input type="search" id="bestiary-filter-slayer-rewards" data-equipment-filter="slayer-rewards" placeholder="Search rewards or point costs" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="slayer-rewards" aria-live="polite">Showing all 11 rewards.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Slayer reward shop options handled in &lt;code&gt;SlayerRewardPlugin.java&lt;/code&gt;, with point costs and requirements.">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-slayer-rewards" data-equipment-table="slayer-rewards" data-equipment-noun="rewards">
+<caption>Slayer reward shop options handled in <code>SlayerRewardPlugin.java</code>, with point costs and requirements.</caption>
+<thead><tr>
+<th scope="col">Reward</th>
+<th scope="col" class="num">Points</th>
+<th scope="col">Notes</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Cancel current task</th>
+<td class="num">30</td>
+<td>Requires an active task. Clears the task.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Block a task</th>
+<td class="num">100</td>
+<td>Requires 50 / 100 / 150 / 200 quest points for the first to fourth blocked task. Maximum four blocked tasks.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Unblock a task</th>
+<td class="num">0</td>
+<td>Removes one blocked task from the blocked list.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Learn Broad arrow tips</th>
+<td class="num">300</td>
+<td>Unlocks the ability to buy broad-tipped bolts and broad arrows from the reward shop.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Learn Ring of slaying</th>
+<td class="num">300</td>
+<td>Unlocks the ring of slaying reward.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Learn Slayer helmet</th>
+<td class="num">400</td>
+<td>Unlocks the Slayer helmet reward.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">10,000 Slayer XP</th>
+<td class="num">400</td>
+<td>Adds 10,000 Slayer experience.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ring of slaying(8)</th>
+<td class="num">75</td>
+<td>Requires one free inventory slot. Gives item ID 13281.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">1,000 mind runes and 250 death runes</th>
+<td class="num">35</td>
+<td>Gives item IDs 558 x 1,000 and 560 x 250.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">250 broad-tipped bolts</th>
+<td class="num">35</td>
+<td>Gives item ID 13280 x 250.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">250 broad arrows</th>
+<td class="num">35</td>
+<td>Gives item ID 4172 x 250.</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Point costs and button handlers come from <code>SlayerRewardPlugin.java</code>. Broad arrows and the ring of slaying must be learned before buying those items.</p>
+  <p>The ring of slaying reward is item ID 13281 and checks for one free inventory slot before purchase. The rune purchase gives 1,000 mind runes and 250 death runes, the bolt purchase gives 250 broad-tipped bolts and the arrow purchase gives 250 broad arrows. Learning the Broad arrow tips, ring of slaying or Slayer helmet is a one-time unlock recorded in the <code>rewardFlags</code> bits.</p>
+</section>
+
+<section class="article-section" id="tasks" aria-labelledby="tasks-heading">
+  <h2 id="tasks-heading">All Slayer tasks</h2>
+  <p>The table below lists all 93 tasks in <code>Tasks.java</code>. The Slayer level column is the task's <code>levelReq</code>, and the combat check column is <code>task.combatCheck</code>, the minimum player combat level compared during assignment. The Masters column lists every master that currently offers the task in <code>Master.java</code>, not the master's weight; the weight values are in <code>Master.java</code> and <code>slayer.json</code>. The task amount override column shows master-specific ranges when present.</p>
+  <div class="equip-table-tools" data-equipment-tools="slayer-tasks">
+  <label for="bestiary-filter-slayer-tasks">Filter Slayer tasks</label>
+  <input type="search" id="bestiary-filter-slayer-tasks" data-equipment-filter="slayer-tasks" placeholder="Search by task, master or requirement" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="slayer-tasks" aria-live="polite">Showing all 93 Slayer tasks.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="All 93 Slayer tasks in &lt;code&gt;Tasks.java&lt;/code&gt;, with Slayer level requirement, minimum combat check, offering masters, per-task amount overrides and requirements.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-slayer-tasks" data-equipment-table="slayer-tasks" data-equipment-noun="Slayer tasks">
+<caption>All 93 Slayer tasks in <code>Tasks.java</code>, with Slayer level requirement, minimum combat check, offering masters, per-task amount overrides and requirements.</caption>
+<thead><tr>
+<th scope="col">Task</th>
+<th scope="col" class="num">Slayer level</th>
+<th scope="col" class="num">Combat check</th>
+<th scope="col">Masters</th>
+<th scope="col">Task amount override</th>
+<th scope="col">Flags / requirement</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Aberrant spectres</th>
+<td class="num">60</td>
+<td class="num">65</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Abyssal demons</th>
+<td class="num">85</td>
+<td class="num">85</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ankou</th>
+<td class="num">1</td>
+<td class="num">40</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Banshees</th>
+<td class="num">15</td>
+<td class="num">20</td>
+<td>Chaeldar, Mazchna, Sumona, Turael, Vannaka</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Basilisks</th>
+<td class="num">40</td>
+<td class="num">40</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bats</th>
+<td class="num">1</td>
+<td class="num">5</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bears</th>
+<td class="num">1</td>
+<td class="num">13</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Birds</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Black demons</th>
+<td class="num">1</td>
+<td class="num">80</td>
+<td>Duradel, Sumona</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Black dragons</th>
+<td class="num">1</td>
+<td class="num">80</td>
+<td>Duradel</td>
+<td>Duradel 40–80</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bloodvelds</th>
+<td class="num">50</td>
+<td class="num">50</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Blue dragons</th>
+<td class="num">1</td>
+<td class="num">65</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Brine rats</th>
+<td class="num">47</td>
+<td class="num">45</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>Quest: OLAFS_QUEST</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bronze dragons</th>
+<td class="num">1</td>
+<td class="num">75</td>
+<td>Chaeldar</td>
+<td>Chaeldar 30–60</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Catablepons</th>
+<td class="num">1</td>
+<td class="num">35</td>
+<td>Mazchna</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave bugs</th>
+<td class="num">7</td>
+<td class="num">1</td>
+<td>Chaeldar, Mazchna, Turael, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave crawlers</th>
+<td class="num">10</td>
+<td class="num">10</td>
+<td>Chaeldar, Mazchna, Sumona, Turael, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave horrors</th>
+<td class="num">58</td>
+<td class="num">85</td>
+<td>Chaeldar, Sumona</td>
+<td>Master default</td>
+<td>Quest: CABIN_FEVER</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave slimes</th>
+<td class="num">17</td>
+<td class="num">15</td>
+<td>Chaeldar, Mazchna, Turael, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cockatrices</th>
+<td class="num">25</td>
+<td class="num">25</td>
+<td>Chaeldar, Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cows</th>
+<td class="num">1</td>
+<td class="num">5</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Crawling hand</th>
+<td class="num">5</td>
+<td class="num">1</td>
+<td>Chaeldar, Mazchna, Turael, Vannaka</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Crocodiles</th>
+<td class="num">1</td>
+<td class="num">50</td>
+<td>Chaeldar, Vannaka</td>
+<td>Vannaka 30–60; Chaeldar 30–60</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoths</th>
+<td class="num">1</td>
+<td class="num">75</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>Quest: HORROR_FROM_THE_DEEP</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dark beasts</th>
+<td class="num">90</td>
+<td class="num">90</td>
+<td>Duradel</td>
+<td>Master default</td>
+<td>Quest: MOURNINGS_END_PART_II</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Desert lizards</th>
+<td class="num">22</td>
+<td class="num">15</td>
+<td>Chaeldar, Mazchna, Turael, Vannaka</td>
+<td>Vannaka 30–60; Chaeldar 30–60</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dogs</th>
+<td class="num">1</td>
+<td class="num">15</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dust devils</th>
+<td class="num">65</td>
+<td class="num">70</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dwarves</th>
+<td class="num">1</td>
+<td class="num">6</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Earth warriors</th>
+<td class="num">1</td>
+<td class="num">35</td>
+<td>Mazchna, Vannaka</td>
+<td>Vannaka 30–60</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Elves</th>
+<td class="num">1</td>
+<td class="num">70</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Vannaka 30–60; Chaeldar 60–90; Sumona 60–90</td>
+<td>Quest: REGICIDE</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Fever spider</th>
+<td class="num">42</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: RUM_DEAL</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Fire giants</th>
+<td class="num">1</td>
+<td class="num">65</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Flesh crawlers</th>
+<td class="num">1</td>
+<td class="num">15</td>
+<td>Mazchna</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gargoyles</th>
+<td class="num">75</td>
+<td class="num">80</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghosts</th>
+<td class="num">1</td>
+<td class="num">13</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghouls</th>
+<td class="num">1</td>
+<td class="num">25</td>
+<td>Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Goblins</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Goraks</th>
+<td class="num">1</td>
+<td class="num">70</td>
+<td>Duradel</td>
+<td>Duradel 40–80</td>
+<td>Quest: FAIRYTALE_I_GROWING_PAINS</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Greater demons</th>
+<td class="num">1</td>
+<td class="num">75</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Green dragons</th>
+<td class="num">1</td>
+<td class="num">52</td>
+<td>Vannaka</td>
+<td>Vannaka 30–60</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Harpie bug swarms</th>
+<td class="num">33</td>
+<td class="num">45</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Hellhounds</th>
+<td class="num">1</td>
+<td class="num">75</td>
+<td>Chaeldar, Duradel, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Hill giants</th>
+<td class="num">1</td>
+<td class="num">25</td>
+<td>Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Hobgoblins</th>
+<td class="num">1</td>
+<td class="num">20</td>
+<td>Mazchna</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ice fiends</th>
+<td class="num">1</td>
+<td class="num">20</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ice giants</th>
+<td class="num">1</td>
+<td class="num">50</td>
+<td>Vannaka</td>
+<td>Vannaka 30–60</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ice warriors</th>
+<td class="num">1</td>
+<td class="num">45</td>
+<td>Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Infernal mages</th>
+<td class="num">45</td>
+<td class="num">40</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Iron dragons</th>
+<td class="num">1</td>
+<td class="num">80</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Chaeldar 30–60; Sumona 30–60; Duradel 40–80</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Jellies</th>
+<td class="num">52</td>
+<td class="num">57</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Jungle horrors</th>
+<td class="num">1</td>
+<td class="num">65</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>Quest: CABIN_FEVER</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphites</th>
+<td class="num">1</td>
+<td class="num">15</td>
+<td>Chaeldar, Duradel, Mazchna, Sumona, Turael, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Killerwatts</th>
+<td class="num">37</td>
+<td class="num">1</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>Quest: ERNEST_THE_CHICKEN</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kurasks</th>
+<td class="num">70</td>
+<td class="num">65</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Lesser demons</th>
+<td class="num">1</td>
+<td class="num">60</td>
+<td>Chaeldar, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Minotaurs</th>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mithril dragons</th>
+<td class="num">1</td>
+<td class="num">60</td>
+<td>Duradel</td>
+<td>Duradel 4–8</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mogres</th>
+<td class="num">32</td>
+<td class="num">1</td>
+<td>Chaeldar, Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Molanisks</th>
+<td class="num">39</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: DEATH_TO_THE_DORGESHUUN</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Monkeys</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Moss giants</th>
+<td class="num">1</td>
+<td class="num">40</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mutated zygomites</th>
+<td class="num">57</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: LOST_CITY</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Nechryaels</th>
+<td class="num">80</td>
+<td class="num">85</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ogres</th>
+<td class="num">1</td>
+<td class="num">40</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Otherworldly beings</th>
+<td class="num">1</td>
+<td class="num">40</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Pyrefiends</th>
+<td class="num">30</td>
+<td class="num">25</td>
+<td>Chaeldar, Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Red dragons</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Sumona</td>
+<td>Sumona 30–60</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Rock slugs</th>
+<td class="num">20</td>
+<td class="num">20</td>
+<td>Chaeldar, Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Scabarites</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: CONTACT</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Scorpions</th>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Sea snakes</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: ROYAL_TROUBLE</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shade</th>
+<td class="num">1</td>
+<td class="num">30</td>
+<td>Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shadow warriors</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: LEGENDS_QUEST</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeletal wyverns</th>
+<td class="num">72</td>
+<td class="num">70</td>
+<td>Duradel</td>
+<td>Duradel 40–80</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeletons</th>
+<td class="num">1</td>
+<td class="num">15</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spiders</th>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spiritual mages</th>
+<td class="num">83</td>
+<td class="num">60</td>
+<td>Chaeldar, Duradel, Sumona</td>
+<td>Master default</td>
+<td>Quest: DEATH_PLATEAU</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spiritual rangers</th>
+<td class="num">63</td>
+<td class="num">60</td>
+<td>Chaeldar</td>
+<td>Master default</td>
+<td>Quest: DEATH_PLATEAU</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spiritual warriors</th>
+<td class="num">68</td>
+<td class="num">60</td>
+<td>Chaeldar, Sumona</td>
+<td>Master default</td>
+<td>Quest: DEATH_PLATEAU</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Steel dragons</th>
+<td class="num">1</td>
+<td class="num">85</td>
+<td>Duradel</td>
+<td>Duradel 40–80</td>
+<td>Dragon</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Suqahs</th>
+<td class="num">1</td>
+<td class="num">65</td>
+<td>Duradel</td>
+<td>Duradel 40–80</td>
+<td>Quest: LUNAR_DIPLOMACY</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Terror dogs</th>
+<td class="num">40</td>
+<td class="num">1</td>
+<td>Sumona</td>
+<td>Sumona 30–60</td>
+<td>Quest: HAUNTED_MINE</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Trolls</th>
+<td class="num">1</td>
+<td class="num">60</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Turoths</th>
+<td class="num">55</td>
+<td class="num">60</td>
+<td>Chaeldar, Sumona, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Vampires</th>
+<td class="num">1</td>
+<td class="num">35</td>
+<td>Mazchna, Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wall beasts</th>
+<td class="num">35</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Warped terrorbirds</th>
+<td class="num">56</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: THE_PATH_OF_GLOUPHRIE</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Warped tortoises</th>
+<td class="num">56</td>
+<td class="num">1</td>
+<td></td>
+<td>Master default</td>
+<td>Quest: THE_PATH_OF_GLOUPHRIE</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Waterfiends</th>
+<td class="num">1</td>
+<td class="num">75</td>
+<td>Duradel</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Werewolves</th>
+<td class="num">1</td>
+<td class="num">60</td>
+<td>Vannaka</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wolves</th>
+<td class="num">1</td>
+<td class="num">20</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>—</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombies</th>
+<td class="num">1</td>
+<td class="num">10</td>
+<td>Mazchna, Turael</td>
+<td>Master default</td>
+<td>Undead</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Masters and weights are in <code>Master.java</code>. The combat check is compared with the player's combat level before a task can be assigned. Slayer XP on a task kill is the target's maximum lifepoints, with a 15% bonus for dragon tasks while wearing Dragon Slayer gloves; the <code>slayer_exp</code> config field is parsed but is not used by <code>SlayerManager</code>.</p>
+  <p>Twenty-one tasks carry a quest requirement in the source. Some of those tasks are also among the tasks that no master currently offers, so the task exists in <code>Tasks</code> but cannot be assigned until an entry is added to a master's task list. Tasks with no master entry show a blank Masters cell in the table.</p>
+</section>
+
+<section class="article-section" id="unassigned-tasks" aria-labelledby="unassigned-tasks-heading">
+  <h2 id="unassigned-tasks-heading">Tasks without a master</h2>
+  <p>Nine tasks exist in <code>Tasks.java</code> but have no active <code>new Task(...)</code> entry in <code>Master.java</code>: Fever spider, Molanisks, Mutated zygomites, Scabarites, Sea snakes, Shadow warriors, Wall beasts, Warped terrorbirds and Warped tortoises. In <code>Master.java</code> their entries are commented out, so <code>SlayerUtils.generate</code> never sees them because it only iterates <code>master.tasks</code>.</p>
+  <p>This distinction matters when reading the task table. The source defines their Slayer levels, combat checks, NPC IDs, quest requirements and flags, but a player cannot receive them from any of the six masters in this build. They are still listed in the table for completeness, with blank master and amount cells.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code>: task enum entries, NPC ID lists, Slayer requirements, combat checks, quest requirements, tips and <code>dragon</code> / <code>undead</code> flags. The enum defines 93 tasks and 1,139 task-to-NPC ID mappings.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code>: six masters, NPC IDs, combat and Slayer requirements, default task ranges, streak points, task weights, per-task range overrides and the commented-out task entries that leave nine tasks unassigned.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerUtils.kt</code>: task eligibility, weighted selection, assignment and task amount selection.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerManager.kt</code>: kill tracking, Slayer XP, Dragon Slayer gloves bonus, task completion, points, streak and save parsing.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerRewardPlugin.java</code>: reward shop buttons, point costs, block quest-point thresholds, item rewards and one-time unlocks.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerFlags.kt</code> and <code>SlayerEquipmentFlags.kt</code>: bitpacked task, reward and equipment flags, including Slayer protection gear checks.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> and <code>2009scape-master/Server/src/main/core/game/system/config/NPCConfigParser.kt</code>: <code>slayer_exp</code> is parsed into the NPC config but is not read by <code>SlayerManager</code>; task XP uses the target's maximum lifepoints.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

@@ -1,0 +1,39 @@
+# Temple of Ikov
+start: 2573,3321,0
+requirements: 42 Thieving, 40 Ranged, and the ability to defeat a level 84 enemy with Ranged.
+
+step: Talk to Lucien in the Flying Horse Inn in Ardougne and take his pendant.
+at: 2573,3321,0
+npc: Lucien
+items: Pendant of Lucien
+line: I can start this quest at the Flying Horse Inn
+stage: 0
+---
+step: Wear the pendant and enter the Temple of Ikov near Hemenster, north-east of Ardougne. Open the gates into the Chamber of Fear.
+items: Pendant of Lucien
+line: Lucien has asked me to retrieve the Staff of Armadyl
+stage: 1
+---
+step: In the Chamber of Fear, search the lever for traps and pull it, then go through the door toward the Fire Warrior.
+line: I need to find the entrance to the Temple of Ikov
+---
+step: Find the boots of lightness, cross the lava bridge while carrying nothing heavy, fit the lever into the bracket, pull it, and take ice arrows from a chest.
+at: 2710,9850,0
+items: Boots of lightness
+---
+step: Return to the Fire Warrior's door and kill the Fire Warrior of Lesarkus with a bow and ice arrows.
+at: 2646,9866,0
+items: Ice arrows
+---
+step: Talk to Winelda across the lava and bring her 20 limpwurt roots so she teleports you over.
+at: 2656,9875,0
+npc: Winelda
+items: Limpwurt root
+line: My path is blocked by lava
+---
+step: Follow the temple to the Staff of Armadyl and choose a side: help the Guardians of Armadyl, or take the staff for Lucien.
+at: 2638,9899,0
+---
+step: Finish the quest: kill Lucien at his house west of the Grand Exchange with the Armadyl pendant, or give the Staff of Armadyl to Lucien.
+at: 3127,3485,0
+npc: Lucien

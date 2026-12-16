@@ -1,0 +1,168 @@
+<!--meta
+title: Fist of Guthix - 9Lite Wiki
+description: Fist of Guthix in 2009Scape: the lobby and waiting room, Reggie's token shop, every reward and the Fist of Guthix glove effects from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Fist of Guthix</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>Fist of Guthix</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Fist of Guthix quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Minigame reward area</dd></div>
+      <div><dt>Lobby</dt><dd>Region 6743</dd></div>
+      <div><dt>Waiting room</dt><dd>Region 6487</dd></div>
+      <div><dt>Reward NPC</dt><dd>Reggie, NPC 7601</dd></div>
+      <div><dt>Currency</dt><dd>Fist of guthix token, item 12852</dd></div>
+      <div><dt>Token price</dt><dd>1,000 coins each (world setting)</dd></div>
+      <div><dt>Reward items</dt><dd>35 entries in the shop interface</dd></div>
+      <div><dt>Match play</dt><dd>Not in the source</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Fist of Guthix is the minigame cave complex where players spend Fist of Guthix tokens on combat gear and special gloves. In this server the lobby, the waiting room, the reward NPC Reggie and the whole reward shop work, and the glove bonuses work in the skills that use them. The one-versus-one match itself is not in the source.</p>
+  <p class="article-note">This page comes from the Fist of Guthix code in <code>content/minigame/fog/</code>, the glove handlers in <code>content/global/handlers/item/equipment/fistofguthixgloves/</code> and the skill code that calls them.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-there">Getting there</a></li>
+    <li><a href="#tokens">Tokens and Reggie</a></li>
+    <li><a href="#rewards">Reward shop</a></li>
+    <li><a href="#gloves">Glove effects and charges</a></li>
+    <li><a href="#match">What the source does not include</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Fist of Guthix is handled by <code>FOGActivityPlugin.java</code> and its helper classes. The activity defines a lobby zone, a waiting zone, two ladders, an overlay that shows your rating, and the reward shop opened by Reggie. The activity zone is bounded by the border 1625, 5638 to 1715, 5747, and the plugin allows up to 250 players in it.</p>
+  <p>Players earn Fist of Guthix tokens (item 12852) and trade them with Reggie for gloves, robes, coifs, shields and gauntlets. Some of the gloves have real effects in the skill code, described <a href="#gloves">below</a>. The <a href="minigames.html">Minigames</a> page lists the other activities.</p>
+</section>
+
+<section class="article-section" id="getting-there" aria-labelledby="getting-there-heading">
+  <h2 id="getting-there-heading">Getting there</h2>
+  <p>The Fist of Guthix area is a cave with a lobby and a waiting room:</p>
+  <ul>
+    <li><strong>Entrance ladder (object 30204):</strong> the enter option teleports you down to the waiting room at 1675, 5599, 0. The ladder object also has a climb-down action.</li>
+    <li><strong>Lobby ladder (object 30203):</strong> the climb-up action teleports you out to 3242, 3574, 0.</li>
+    <li><strong>Lobby zone (region 6743):</strong> when you enter, the game opens overlay interface 731 and writes "Rating: " plus your saved Fist of Guthix rating on it.</li>
+    <li><strong>Waiting room (region 6487):</strong> a separate zone with its own region.</li>
+  </ul>
+  <p>The rating value is saved with your player data as <code>fogRating</code>. It starts at 0 and the lobby shows it, but no code in this source changes it.</p>
+</section>
+
+<section class="article-section" id="tokens" aria-labelledby="tokens-heading">
+  <h2 id="tokens-heading">Tokens and Reggie</h2>
+  <p>Reggie (NPC 7601) stands in the waiting room area at 1697, 5605, 0. Talking to him offers "Can I see your shop?" and "Nevermind.". If the world setting <code>allow_token_purchase</code> is true, he also offers "Can I buy some tokens?". That setting is <code>false</code> in <code>worldprops/default.conf</code>.</p>
+  <p>When token buying is on, Reggie sells tokens for 1,000 coins each. You pick a bundle of 50, 100, 250 or 500 tokens, and the game takes 1,000 coins per token from your inventory. Choose "Can I see your shop?" to open the reward interface (interface 732).</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Reward shop</h2>
+  <p>The reward interface sells each item for tokens. You can buy 1, 5 or 10 at a time when you have enough tokens and inventory space. The prices below come from the <code>ShopItem</code> values in <code>FOGRewardsInterface.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Fist of Guthix reward shop stock from <code>FOGRewardsInterface.kt</code>.</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Token price</th></tr></thead>
+      <tbody>
+        <tr><td>Druidic mage hood</td><td class="num">12887</td><td class="num">100</td></tr>
+        <tr><td>Druidic mage bottom</td><td class="num">12901</td><td class="num">200</td></tr>
+        <tr><td>Druidic mage top</td><td class="num">12894</td><td class="num">300</td></tr>
+        <tr><td>Combat hood</td><td class="num">12964</td><td class="num">50</td></tr>
+        <tr><td>Combat robe bottom</td><td class="num">12978</td><td class="num">100</td></tr>
+        <tr><td>Combat robe top</td><td class="num">12971</td><td class="num">150</td></tr>
+        <tr><td>Battle hood</td><td class="num">12866</td><td class="num">250</td></tr>
+        <tr><td>Battle robe bottom</td><td class="num">12880</td><td class="num">1,000</td></tr>
+        <tr><td>Battle robe top</td><td class="num">12873</td><td class="num">1,500</td></tr>
+        <tr><td>Green d'hide coif</td><td class="num">12936</td><td class="num">150</td></tr>
+        <tr><td>Blue d'hide coif</td><td class="num">12943</td><td class="num">200</td></tr>
+        <tr><td>Red d'hide coif</td><td class="num">12950</td><td class="num">300</td></tr>
+        <tr><td>Black d'hide coif</td><td class="num">12957</td><td class="num">500</td></tr>
+        <tr><td>Bronze gauntlets</td><td class="num">12985</td><td class="num">15</td></tr>
+        <tr><td>Iron gauntlets</td><td class="num">12988</td><td class="num">30</td></tr>
+        <tr><td>Steel gauntlets</td><td class="num">12991</td><td class="num">50</td></tr>
+        <tr><td>Black gauntlets</td><td class="num">12994</td><td class="num">75</td></tr>
+        <tr><td>Mithril gauntlets</td><td class="num">12997</td><td class="num">100</td></tr>
+        <tr><td>Adamant gauntlets</td><td class="num">13000</td><td class="num">150</td></tr>
+        <tr><td>Rune gauntlets</td><td class="num">13003</td><td class="num">200</td></tr>
+        <tr><td>Dragon gauntlets</td><td class="num">13006</td><td class="num">300</td></tr>
+        <tr><td>Adamant spikeshield</td><td class="num">12908</td><td class="num">50</td></tr>
+        <tr><td>Adamant berserker shield</td><td class="num">12915</td><td class="num">100</td></tr>
+        <tr><td>Rune spikeshield</td><td class="num">12922</td><td class="num">200</td></tr>
+        <tr><td>Rune berserker shield</td><td class="num">12929</td><td class="num">300</td></tr>
+        <tr><td>Irit gloves</td><td class="num">12856</td><td class="num">75</td></tr>
+        <tr><td>Avantoe gloves</td><td class="num">12857</td><td class="num">100</td></tr>
+        <tr><td>Kwuarm gloves</td><td class="num">12858</td><td class="num">200</td></tr>
+        <tr><td>Cadantine gloves</td><td class="num">12859</td><td class="num">200</td></tr>
+        <tr><td>Swordfish gloves</td><td class="num">12860</td><td class="num">200</td></tr>
+        <tr><td>Shark gloves</td><td class="num">12861</td><td class="num">200</td></tr>
+        <tr><td>Dragon slayer gloves</td><td class="num">12862</td><td class="num">200</td></tr>
+        <tr><td>Air runecrafting gloves</td><td class="num">12863</td><td class="num">75</td></tr>
+        <tr><td>Water runecrafting gloves</td><td class="num">12864</td><td class="num">75</td></tr>
+        <tr><td>Earth runecrafting gloves</td><td class="num">12865</td><td class="num">75</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The item config names for the Druidic, Combat and Battle robe pieces, the d'hide coifs and the spikeshields and berserker shields end with a charge number, starting at "100" (for example "Combat hood 100"). This page uses the base names. Gauntlets and gloves have no charge suffix.</p>
+</section>
+
+<section class="article-section" id="gloves" aria-labelledby="gloves-heading">
+  <h2 id="gloves-heading">Glove effects and charges</h2>
+  <p>The Fist of Guthix gloves (items 12856 to 12865) have a charge pool and an Inspect option that reports the charges left. When the last charge is used, the gloves crumble to dust and a message tells you so. The starting charges come from the item config; the cap is 100 for Irit, Avantoe, Kwuarm and Cadantine gloves, and 1,000 for Swordfish, Shark, Dragon slayer, Air, Water and Earth runecrafting gloves.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Glove effects found in the server source.</caption>
+      <thead><tr><th scope="col">Gloves</th><th scope="col">Effect</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr><td>Irit, Avantoe, Kwuarm, Cadantine gloves</td><td>On a herb drop, the game flips a coin. On success and while wearing the matching gloves, you get that grimy herb and spend one charge instead of rolling the normal herb drop table.</td><td><code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Swordfish gloves</td><td>+100 Fishing XP for each raw swordfish you catch. Spends one charge.</td><td><code>FishingListener.kt</code></td></tr>
+        <tr><td>Shark gloves</td><td>+100 Fishing XP for each raw shark you catch. Spends one charge.</td><td><code>FishingListener.kt</code></td></tr>
+        <tr><td>Dragon slayer gloves</td><td>Slayer XP for dragon tasks is multiplied by 1.15. Spends one charge per kill.</td><td><code>SlayerManager.kt</code></td></tr>
+        <tr><td>Air, Water and Earth runecrafting gloves</td><td>At the matching altar, the game adds bonus Runecrafting XP equal to the base XP for the runes made (double XP) and spends one charge per rune, or the charges left if fewer remain.</td><td><code>RuneCraftPulse.java</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>No other effect for the remaining reward items was found in the source. The skill pages <a href="herblore.html">Herblore</a>, <a href="fishing.html">Fishing</a>, <a href="slayer.html">Slayer</a> and <a href="runecraft.html">Runecraft</a> describe the normal training methods these gloves support.</p>
+</section>
+
+<section class="article-section" id="match" aria-labelledby="match-heading">
+  <h2 id="match-heading">What the source does not include</h2>
+  <p>This server build has the Fist of Guthix reward loop but not the match. Check the list before you plan a game:</p>
+  <ul>
+    <li><strong>In the source:</strong> the lobby and waiting room zones, the two ladders, the lobby rating overlay, Reggie's dialogue, token buying when the world setting is on, the reward shop interface and all glove effects and charges.</li>
+    <li><strong>Not found in the source:</strong> the portal or matchmaking that pairs two players, the role swap between hunter and hunted, the Fist of Guthix stone, the charging timer and rating changes, the minigame arena and its entry rules. The <code>FOGPlayer</code> class has fields for the hunted role and charges, but no code creates or updates a match.</li>
+    <li><strong>World setting:</strong> <code>allow_token_purchase</code> is <code>false</code> in <code>worldprops/default.conf</code>, so Reggie does not offer to sell tokens on a default world. The reward shop still opens and still takes tokens you already have.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/fog/FOGActivityPlugin.java</code>, <code>FOGLobbyZone.java</code> and <code>FOGWaitingZone.java</code>: activity size, waiting interface 731, zones, ladder teleports, lobby overlay and rating text.</li>
+    <li><code>ReggieDialogue.kt</code> and <code>FOGRewardsInterface.kt</code>: Reggie's options, token bundle prices, reward interface 732, item prices and buy amounts.</li>
+    <li><code>FOGGlovesListener.kt</code> and <code>FOGGlovesManager.kt</code>: glove ids, charge caps, inspect text, charge use and gloves crumbling to dust.</li>
+    <li><code>WeightBasedTable.kt</code>, <code>FishingListener.kt</code>, <code>SlayerManager.kt</code> and <code>RuneCraftPulse.java</code>: the herb, Fishing, Slayer and Runecrafting glove effects.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>item_configs.json</code>, plus <code>worldprops/default.conf</code>: Reggie's location, item names and prices and the token purchase setting. The <code>FOGPlayer.java</code> class and the rating field in <code>ActivityData.java</code> were checked for match logic and none was found.</li>
+  </ul>
+</section>
+</article>

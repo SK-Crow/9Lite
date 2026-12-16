@@ -14,7 +14,10 @@
 package net.runelite.client.plugins.questlist;
 
 import java.awt.Color;
+import net.runelite.api.GameState;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.overlay.MinimapPainter;
@@ -34,14 +37,8 @@ import rt4.PlayerList;
 )
 public final class QuestListPlugin extends Plugin implements MinimapPainter, OverlayPainter
 {
-	/** The marker's colour on the minimap and around the marked tile; RuneLite marks a destination in red. */
+	/** The marker's colour on the minimap; RuneLite marks a destination in red. */
 	private static final Color MARKER_COLOR = new Color(0xFF3030);
-
-	/** The see-through fill inside the marked tile's outline, so the ground shows through. */
-	private static final Color MARKER_FILL = new Color(0xFF3030 | 0x40000000, true);
-
-	/** The marked tile's outline width, in canvas pixels. */
-	private static final double MARKER_BORDER = 2.0;
 
 	/** How often the open quest sheet is read, in milliseconds. */
 	private static final long SHEET_READ_MS = 500;
@@ -53,6 +50,9 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	/** When the sheet was last read, so the overlay's frame rate does not drive it. */
 	private long lastSheetRead;
 
+	/** The account whose bank contents may be remembered, or 0 while unknown. */
+	private long bankAccount;
+
 	public QuestListPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
 	{
 		this.configManager = configManager;
@@ -63,9 +63,42 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	@Override
 	public void startUp()
 	{
+		QuestGuides.clearBankNames();
+		bankAccount = accountId();
 		panel.refresh();
 		overlayLayer.addMinimapPainter(this);
 		overlayLayer.addPainter(this);
+	}
+
+	@Subscribe
+	private void onGameStateChanged(GameStateChanged event)
+	{
+		final GameState state = event.getGameState();
+		if (state == GameState.LOGIN_SCREEN || state == GameState.HOPPING)
+		{
+			QuestGuides.clearBankNames();
+			bankAccount = 0L;
+			panel.refresh();
+			return;
+		}
+		if (state == GameState.LOGGED_IN)
+		{
+			final long account = accountId();
+			if (account != 0L && bankAccount != 0L && account != bankAccount)
+			{
+				QuestGuides.clearBankNames();
+				panel.refresh();
+			}
+			if (account != 0L)
+			{
+				bankAccount = account;
+			}
+		}
+	}
+
+	private static long accountId()
+	{
+		return PlayerList.self == null ? 0L : Player.name37;
 	}
 
 	/**
@@ -97,12 +130,11 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	}
 
 	/**
-	 * Draws the marked place as a highlighted tile in the game view, the world
-	 * half of the minimap dot. The overlay layer hands over the client's own
-	 * scene projection, so the tile sits on the ground at any camera angle,
-	 * height or window size. A place on another plane, outside the loaded scene
-	 * or off the game view draws nothing. The option turns this off and leaves
-	 * only the dot; the minimap is drawn whether it is on or off.
+	 * Draws the marked place in the game view, the world half of the minimap
+	 * dot: the red tile highlight, a blue ground line to it and a blue arrow over
+	 * it, or an edge arrow pointing to it when it is out of sight. A place on
+	 * another plane draws nothing here; the option switches choose which parts
+	 * draw, and the minimap dot is drawn separately.
 	 */
 	@Override
 	public void paint(OverlayGraphics graphics)
@@ -111,22 +143,8 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 		// hidden while another plugin's panel shows, and a journal opened then was never
 		// seen, so the journal rule had nothing to match when the panel came back.
 		readSheet();
-		if (!configManager.getConfig(QuestListConfig.class).worldMarker())
-		{
-			return;
-		}
-		final QuestPlaces.Place place = QuestPlaces.selected();
-		if (place == null || PlayerList.self == null || place.plane != Player.plane)
-		{
-			return;
-		}
-		final int sceneX = place.x - Camera.originX;
-		final int sceneY = place.y - Camera.originY;
-		if (sceneX < 0 || sceneY < 0 || sceneX > 103 || sceneY > 103)
-		{
-			return;
-		}
-		graphics.drawTile(sceneX, sceneY, MARKER_COLOR, MARKER_BORDER, MARKER_FILL);
+		QuestWorldOverlay.paint(graphics, QuestPlaces.selected(),
+			configManager.getConfig(QuestListConfig.class));
 	}
 
 	/**
@@ -150,6 +168,8 @@ public final class QuestListPlugin extends Plugin implements MinimapPainter, Ove
 	@Override
 	public void shutDown()
 	{
+		QuestGuides.clearBankNames();
+		bankAccount = 0L;
 		overlayLayer.removeMinimapPainter(this);
 		overlayLayer.removePainter(this);
 	}

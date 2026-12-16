@@ -184,6 +184,8 @@ public final class client extends GameShell {
 	public static PcmResampler resampler;
 	@OriginalMember(owner = "client!t", name = "F", descriptor = "I")
 	public static int js5PrevErrors = 0;
+	/** 9Lite: true after a failed update-server connect, so the loading line says it is retrying. */
+	public static boolean js5Retrying = false;
 	@OriginalMember(owner = "client!ld", name = "k", descriptor = "Ljava/lang/String;")
 	public static String worldListHostname;
 	@OriginalMember(owner = "client!hi", name = "g", descriptor = "I")
@@ -1403,26 +1405,33 @@ public final class client extends GameShell {
 				js5ConnectDelay = 3000;
 			}
 			if (js5NetQueue.errors >= 2 && js5NetQueue.response == 6) {
+				js5Retrying = false;
 				this.error("js5connect_outofdate");
 				gameState = 1000;
 				return;
 			}
 			if (js5NetQueue.errors >= 4 && js5NetQueue.response == -1) {
+				js5Retrying = false;
 				this.error("js5crc");
 				gameState = 1000;
 				return;
 			}
 			if (js5NetQueue.errors >= 4 && (gameState == 0 || gameState == 5)) {
 				if (js5NetQueue.response == 7 || js5NetQueue.response == 9) {
+					js5Retrying = false;
 					this.error("js5connect_full");
+					gameState = 1000;
+					return;
 				} else if (js5NetQueue.response > 0) {
 					this.error("js5connect");
 				} else {
 					this.error("js5io");
 				}
-				gameState = 1000;
-				return;
+				// 9Lite: js5connect and js5io are transient. Keep the retry loop
+				// running and say so under the loading bar instead of stopping on
+				// a frozen screen (the popup and title still explain the failure).
 			}
+			js5Retrying = true;
 		}
 		js5PrevErrors = js5NetQueue.errors;
 		if (js5ConnectDelay > 0) {
@@ -1559,11 +1568,15 @@ public final class client extends GameShell {
 				js5Archive25 = createJs5(false, true, true, 25);
 				js5Archive26 = createJs5(true, true, true, 26);
 				js5Archive27 = createJs5(false, true, true, 27);
+				if (js5Retrying) {
+					js5Retrying = false;
+					LiteHooks.updateServerRecovered();
+				}
 				mainLoadPercentage = 15;
 				mainLoadSecondaryText = LocalizedText.MAINLOAD30B;
 				mainLoadState = 40;
 			} else {
-				mainLoadSecondaryText = LocalizedText.MAINLOAD30;
+				mainLoadSecondaryText = js5Retrying ? LocalizedText.MAINLOAD_RETRY : LocalizedText.MAINLOAD30;
 				mainLoadPercentage = 12;
 			}
 		} else if (mainLoadState == 40) {

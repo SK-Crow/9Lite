@@ -1,8 +1,8 @@
 # Quest Helper: source review and build plan
 
 This note records the review of the RuneLite Quest Helper source, the feature
-list it offers, and the plan for the 9Lite version that guides the 21 quests
-this server tracks. The source was read at `/tmp/questhelper` (a temporary
+list it offers, and the plan for the 9Lite version that guides all 65
+quests this server tracks. The source was read at `/tmp/questhelper` (a temporary
 clone, not part of this repository).
 
 ## The source
@@ -68,18 +68,24 @@ This build adds, in one phase:
 
 Not in this phase, and why:
 
-* World arrow and line: the arrow model and a per-quest line path are not
-  built. The tile highlight landed in step 400, in `QuestListPlugin.paint`,
-  using the overlay layer's scene projection.
+* World arrow and line: the tile highlight landed in step 400, and the blue
+  ground line and arrow (over the mark, or at the edge pointing to it when out
+  of sight) landed in step 700 in `QuestWorldOverlay`. Step 733 adds RuneLite's
+  3D arrow model (a shaded arrow projected at the marked tile) and the per-quest
+  path (the client's own pathfinder around walls and water, with a straight-line
+  fallback).
 * Stage-driven auto-advance is in from step 401, but only where the server
   writes a finer value to the client. A quest's progress varp holds just
-  not stated/started/complete for every quest here; 3 of the 21 also write
-  a bit mask or a counter the client can read, and those 3 carry `watch:`
-  and `stage:` lines. The other 18 keep manual Done/Back.
-* Bank checks and inventory highlights: the shell has no bank API and the
-  inventory highlight painter is a separate change.
-* The other 128 quests have no progress varp in this server build, so the
-  panel does not list them and the helper has nothing to track.
+  not stated/started/complete for every quest here; 7 guides carry a
+  `watch:` line for a varbit or secondary varp the server writes, and 64 of
+  the 65 carry `stage:` lines for the quest's own config values. The rest
+  of the step tracking comes from the journal's `line:` phrases.
+* Inventory highlights: the shell has no inventory highlight API and the
+  painter is a separate change. Step 733 added bank checks: item lines read the
+  bank container 95 and show items held there as "(bank)".
+* The other 84 quests have no progress config in this server build, so the
+  panel does not list them and the helper has nothing to track. All 65 tracked
+  quests now have a written guide (step 708).
 
 ## Data format
 
@@ -124,13 +130,14 @@ used for the shape of the feature only; no code or step text is copied.
 
 1. Parser, model, progress store and item check (this step).
 2. The panel block and the plugin rename (this step).
-3. The 21 quest files, written in parallel by three agents against the server's
-   quest classes (this step).
+3. The 65 quest files, written in parallel by agents against the server's
+   quest classes (steps 399 and 708).
 4. The self test (`--quest-helper-test`) reads every file, walks the progress
    store and checks the item line.
 5. The world tile highlight (step 400), from the same Mark step place the
    minimap dot uses.
 6. Stage-driven auto-advance (step 401), from the values the server writes to
    the client.
-7. Later: the world arrow and line, bank checks, then the remaining quests
-   once they gain a progress varp.
+7. The 3D arrow model, per-quest path and bank checks landed in step 733. The
+   world arrow and line landed in step 700; all 65 tracked quests have guides as
+   of step 708.

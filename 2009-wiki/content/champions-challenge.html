@@ -1,0 +1,155 @@
+<!--meta
+title: Champions' Challenge - 9Lite Wiki
+description: Champions' Challenge in 2009Scape: champion scroll drops, Larxus, the ten champions and their fight rules, arena entry, and Hitpoints and Slayer XP rewards from the server source.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Champions' Challenge</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Champions' Challenge</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Champions' Challenge quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Combat challenge activity</dd></div>
+      <div><dt>Champions</dt><dd>10</dd></div>
+      <div><dt>Scroll drop</dt><dd>1 in 5000; needs 32+ quest points</dd></div>
+      <div><dt>Start NPC</dt><dd>Larxus, NPC 3050, at 3187, 9758</dd></div>
+      <div><dt>Arena</dt><dd>Region 12696 under the Champions' Guild</dd></div>
+      <div><dt>Reward</dt><dd>Hitpoints XP and Slayer XP</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/cchallenge/</code></dd></div>
+      <div><dt>Quest points needed</dt><dd>32 for champion scroll drops</dd></div>
+    </dl>
+    <p><a href="quests.html">Quests</a> &bull; <a href="combat-mechanics.html">Combat mechanics</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Ten monster races have a champion who waits under the Champions' Guild. Kill monsters of a race to get a champion scroll. Take the scroll to Larxus in the guild basement and beat the champion under the arena rules for that race to earn Hitpoints and Slayer XP.</p>
+  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/cchallenge/</code>. The source has no rewards other than XP, and it has no Grand Champion fight.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#scrolls">Champion scrolls</a></li>
+    <li><a href="#starting">Starting a challenge</a></li>
+    <li><a href="#rules">The champions and their rules</a></li>
+    <li><a href="#arena">The arena</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Champions' Challenge is in <code>content/global/activity/cchallenge/</code>. <code>ChampionScrollsDropHandler.kt</code> watches monster kills for the ten champion scrolls. <code>ChampionChallengeListener.kt</code> handles scroll reading, Larxus, the arena ladders and the portcullis. Each champion has its own NPC class in <code>cchallenge/npc/</code>.</p>
+  <p>Larxus (NPC 3050) stands at 3187, 9758 in the Champions' Guild basement. He explains: "This is the champions' arena. The champions of various races use it to duel those they deem worthy of the honour. If you find a challenge scroll in your travels, bring it here to face your challenger."</p>
+</section>
+
+<section class="article-section" id="scrolls" aria-labelledby="scrolls-heading">
+  <h2 id="scrolls-heading">Champion scrolls</h2>
+  <p>Each champion has one champion scroll item. All ten use the same item name, "Champion scroll", and differ by item ID.</p>
+  <p>A champion scroll can drop when you kill a monster of the matching race, if you have at least 32 quest points. The roll is 1 in 5000 in normal mode (1 in 5 in dev mode). On a hit the scroll appears on the ground under the monster and you see "A Champion's scroll falls to the ground as you slay your opponent.".</p>
+  <p>Use <strong>Read</strong> on a scroll to see the challenge message on interface 222, which ends with the champion's title, such as "Champion of Imps". Use the scroll on Larxus to ask for the fight.</p>
+  <p>Races with scroll drops include imps, goblins (including cave goblins and goblin guards), skeletons, zombies, giants, hobgoblins, jogres, lesser demons, ghouls and earth warriors. The handler lists the exact NPC IDs for each race.</p>
+</section>
+
+<section class="article-section" id="starting" aria-labelledby="starting-heading">
+  <h2 id="starting-heading">Starting a challenge</h2>
+  <ol>
+    <li>Use your champion scroll on Larxus. He reads the scroll and states the fight rule for that champion, then asks "Do you still want to proceed?".</li>
+    <li>Choose "Yes, let me at him!" to accept. Larxus then checks for a familiar or pet. If you have one, he says "Sorry, but I'm not going to let you down there with that follower." and the challenge does not start.</li>
+    <li>If you have no follower, Larxus says "Your challenger is ready, please go down through the trapdoor when you're ready." and the server marks your challenge as started.</li>
+    <li>Open the trapdoor (object 10558, opened to 10559) and climb down. Open the portcullis (object 10553). The server then removes the scroll from your inventory and spawns your champion. If you open the portcullis without arranging a challenge, Larxus says "You need to arrange a challenge with me before you enter the arena.".</li>
+  </ol>
+  <p>The scroll is consumed when you open the portcullis, not when you talk to Larxus.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">The champions and their rules</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Titles, NPC IDs, varbits and rewards from <code>ChampionChallengeListener.kt</code> and <code>cchallenge/npc/*.kt</code>. Titles are the names in the challenge message.</caption>
+      <thead><tr><th scope="col">Champion</th><th scope="col">Scroll</th><th scope="col">NPC</th><th scope="col">Champion title</th><th scope="col" class="num">XP (HP and Slayer)</th><th scope="col" class="num">Varbit</th></tr></thead>
+      <tbody>
+        <tr><td>Imp</td><td>6803</td><td>3062</td><td>Champion of Imps</td><td class="num">160</td><td class="num">1457</td></tr>
+        <tr><td>Goblin</td><td>6801</td><td>3060</td><td>Champion of Goblins</td><td class="num">128</td><td class="num">1455</td></tr>
+        <tr><td>Skeleton</td><td>6806</td><td>3065</td><td>Champion of Skeletons</td><td class="num">232</td><td class="num">1460</td></tr>
+        <tr><td>Zombie</td><td>6807</td><td>3066</td><td>Champion of Zombies</td><td class="num">240</td><td class="num">1461</td></tr>
+        <tr><td>Giant</td><td>6800</td><td>3058</td><td>Champion of Giants</td><td class="num">280</td><td class="num">1454</td></tr>
+        <tr><td>Hobgoblin</td><td>6802</td><td>3061</td><td>Champion of Hobgoblins</td><td class="num">232</td><td class="num">1456</td></tr>
+        <tr><td>Ghoul</td><td>6799</td><td>3059</td><td>Champion of Ghouls</td><td class="num">400</td><td class="num">1453</td></tr>
+        <tr><td>Earth warrior</td><td>6798</td><td>3057</td><td>Champion of Earth Warriors</td><td class="num">432</td><td class="num">1452</td></tr>
+        <tr><td>Jogre</td><td>6804</td><td>3063</td><td>Champion of Jogres</td><td class="num">480</td><td class="num">1458</td></tr>
+        <tr><td>Lesser demon</td><td>6805</td><td>3064</td><td>Champion of Lesser Demons</td><td class="num">592</td><td class="num">1459</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Larxus states these rules for each fight:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Rule text from <code>LarxusDialogue.kt</code> and the related check in each champion NPC class.</caption>
+      <thead><tr><th scope="col">Champion</th><th scope="col">Rule</th><th scope="col">Code check in the champion class</th></tr></thead>
+      <tbody>
+        <tr><td>Earth warrior</td><td>No Prayers</td><td>At spawn, if you carry or wear prayer items (prayer potions and prayer mixes, super restore potions and mixes, prayer cape or hood, Falador shields 1&ndash;3), you are teleported behind the doors instead of starting the fight.</td></tr>
+        <tr><td>Ghoul</td><td>Only weapons; no other items</td><td>Magic hits are blocked with "You can use only weapons in this challenge." and set to 0. The code also checks two-handed melee weapons.</td></tr>
+        <tr><td>Giant</td><td>Only Melee; no Ranged or Magic</td><td>Ranged and Magic hits are blocked with "You can use only melee in this challenge.".</td></tr>
+        <tr><td>Goblin</td><td>Only Magic; no Melee or Ranged</td><td>Melee and Ranged hits are blocked with "You can use only spells in this challenge.".</td></tr>
+        <tr><td>Hobgoblin</td><td>No Melee attacks</td><td>Melee hits are blocked with "You cannot use melee in this challenge.".</td></tr>
+        <tr><td>Imp</td><td>No Special Attacks</td><td>When the maximum hit is 0, the hit is cancelled with "Larxus said you couldn't use special attacks in this duel.".</td></tr>
+        <tr><td>Jogre</td><td>No Ranged attacks</td><td>Ranged hits and degrading weapons are blocked with "You cannot use ranged weapons.".</td></tr>
+        <tr><td>Lesser demon</td><td>No Weapons or Armour</td><td>If you wear any item, hits are cancelled with "You cannot wear any equipment in this challenge.".</td></tr>
+        <tr><td>Skeleton</td><td>Only Ranged; no Melee or Magic</td><td>Melee and Magic hits are blocked with "You can use only ranged weapons in this challenge.".</td></tr>
+        <tr><td>Zombie</td><td>No Magic attacks</td><td>Magic hits are blocked with "You cannot use spells in this challenge.".</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">For the allowed combat style in these classes, the check cancels the normal roll and sets the hit to the attack's maximum hit. The blocked-style messages and zero hits are what the source contains. Treat the exact damage result as source behaviour, not as a balanced rule.</p>
+</section>
+
+<section class="article-section" id="arena" aria-labelledby="arena-heading">
+  <h2 id="arena-heading">The arena</h2>
+  <p>The arena is region 12696, under the Champions' Guild. The ladders connect the guild basement (3190, 9758) with the guild ground floor (3190, 3356), and ladders at 3184, 9758 and 3183, 9758 link the basement and the arena (3182 to 3185, 9758). The trapdoor (10558, open 10559) and the champion statue (10556, open 10557) have open handlers; the opened objects have Climb-down options.</p>
+  <p>The champion spawns at 3170, 9758 and attacks you. A hint arrow points to the champion. The arena zone blocks cannons, fires and random events. Each champion despawns after about 289 game ticks (about 2.9 minutes) if you have not killed it.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>When you kill a champion, you see interface 63 with "Well done, you defeated the &lt;name&gt; Champion!", a picture of that champion's scroll, and the XP amounts. You get the same amount of Hitpoints XP and Slayer XP as listed in the table above. The server also sets the champion's varbit to 1, which records that you have defeated that champion.</p>
+  <p>The source gives no items, no coins and no other rewards for a champion kill.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> all ten champion scroll drops with the 32 quest point check, scroll reading, Larxus dialogue and rule checks, familiar and pet check, arena entry, all ten champion NPCs with rule enforcement and timeouts, XP and varbit on kill.</li>
+    <li><strong>Not in the source:</strong> a Grand Champion fight, item rewards, or the other champion races from later updates. The handler lists the races in <code>ChampionScrollsDropHandler.kt</code>.</li>
+    <li><strong>Rule checks:</strong> the checks are in each champion class as described in the rules table. The Earth warrior fight checks carried prayer items at spawn; the other fights check the attack style or gear.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/cchallenge/ChampionChallengeListener.kt</code>: scroll item IDs and texts, Larxus interactions, ladders, trapdoor, champion statue, portcullis, arena zone and restrictions.</li>
+    <li><code>ChampionScrollsDropHandler.kt</code> and <code>ChampionScrollsEventHookBase.kt</code>: NPC groups, quest point requirement, 1 in 5000 roll, drop message.</li>
+    <li><code>LarxusDialogue.kt</code>: challenge rules text, options, follower check, start attribute.</li>
+    <li><code>cchallenge/npc/*.kt</code>: ten champion classes with spawn, checkImpact rules, finalizeDeath rewards, varbits and timers.</li>
+    <li><code>Server/data/configs/npc_spawns.json</code>: Larxus (3050) at 3187, 9758.</li>
+    <li><code>Server/data/configs/item_configs.json</code>: ten Champion scroll items 6798 to 6807.</li>
+  </ul>
+</section>
+</article>

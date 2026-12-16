@@ -1,0 +1,136 @@
+<!--meta
+title: Rellekka - 9Lite Wiki
+description: Rellekka in 2009Scape: the Fremennik village, the longhall, shops, ferries to Jatizso and Neitiznot, rock crabs and The Fremennik Trials from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Rellekka</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki location guide</p>
+  <h1>Rellekka</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Rellekka quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Region</dt><dd>Fremennik</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/region/fremennik/rellekka/</code></dd></div>
+      <div><dt>Village zone</dt><dd>2602, 3639 to 2739, 3741</dd></div>
+      <div><dt>Longhall chief</dt><dd>Brundt the Chieftain at 2658, 3673</dd></div>
+      <div><dt>Main quest</dt><dd><a href="the-fremennik-trials.html">The Fremennik Trials</a></dd></div>
+      <div><dt>Ferries</dt><dd>Jatizso and Neitiznot, after the trials</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Rellekka is the Fremennik village on the north coast of the mainland. It has a longhall with the village chief, a market with weapons, clothes and fish, and a ferry dock for the islands of Jatizso and Neitiznot. Rock crabs live on the shore.</p>
+  <p class="article-note">The places, tiles, shops and travel routes here come from the Rellekka folder in the 2009Scape server source and from the server config files. Where a shop blocks outsiders, the page says so.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#places">Places in the village</a></li>
+    <li><a href="#shops">Shops</a></li>
+    <li><a href="#travel">Ferries and travel</a></li>
+    <li><a href="#monsters">Rock crabs and the shore</a></li>
+    <li><a href="#quests">Quests</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Rellekka is the home of the Fremennik tribe. The village sits inside the zone 2602, 3639 to 2739, 3741. The longhall is the large building in the middle, the market stalls stand around it, and the docks are on the north side for the boats to the islands.</p>
+  <p>The server folder <code>content/region/fremennik/rellekka/</code> holds the village zone and handlers, the market dialogues, the ferry code and the quest folder for The Fremennik Trials. The wider Fremennik region folder also holds the Lighthouse, Jatizso, Neitiznot, Lunar Isle and Waterbirth Island.</p>
+</section>
+
+<section class="article-section" id="places" aria-labelledby="places-heading">
+  <h2 id="places-heading">Places in the village</h2>
+  <ul>
+    <li><strong>Longhall:</strong> Brundt the Chieftain stands at 2658, 3673. Olaf the Bard is at 2672, 3683. The Longhall Bouncer is at 2659, 3664. The bar serves beer from a bartender at 2662, 3674. The longhall is the start of <a href="the-fremennik-trials.html">The Fremennik Trials</a>.</li>
+    <li><strong>Council members:</strong> Peer the Seer at 2634, 3667, Swensen the Navigator at 2647, 3660, Sigli the Huntsman at 2661, 3651, and other villagers such as Manni the Reveller, Thorvald the Warrior, Sigmund the Merchant and Yrsa. Most of them give votes or tasks in The Fremennik Trials.</li>
+    <li><strong>Market:</strong> Skulgrimen's Battle Gear at 2664, 3692, Yrsa's Accoutrements at 2623, 3675, Sigmund the Merchant at 2640, 3681 and the fishmonger at 2646, 3675.</li>
+    <li><strong>Docks:</strong> Maria Gunnars stands at 2646, 3710 and Mord Gunnars at 2644, 3709. They run the ferries. Jarvald stands at 2621, 3682 and has a travel option.</li>
+    <li><strong>Village rules:</strong> the village blocks non-Fremennik players from some stalls and objects with the message "Only Fremenniks may use this ...". The trapdoor at object 100 only opens from the other side.</li>
+    <li><strong>Bridge and shortcuts:</strong> objects 4615 and 4616 cross the bridge with a jump animation. Object 5847 has a climb-over shortcut. Objects 19690 and 19691 are snow kebbit stairs up and down.</li>
+    <li><strong>Other entrances:</strong> object 5008 with the enter option moves you to 2773, 10162. Object 15116 with climb-down moves you to 2509, 10245.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="shops" aria-labelledby="shops-heading">
+  <h2 id="shops-heading">Shops</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Shops in Rellekka from <code>shops.json</code> and <code>npc_spawns.json</code>.</caption>
+      <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spot</th><th scope="col">Sells</th></tr></thead>
+      <tbody>
+        <tr><td>Skulgrimen's Battle Gear</td><td>Skulgrimen at 2664, 3692</td><td>Warhammers (bronze to rune), archer, berserker, warrior and farseer helms</td></tr>
+        <tr><td>Yrsa's Accoutrements</td><td>Yrsa at 2623, 3675</td><td>Fremennik shirts, robes, skirts, hats and boots, and gloves</td></tr>
+        <tr><td>Sigmund the Merchant</td><td>Sigmund at 2640, 3681</td><td>Tinderboxes, ropes, pots, food, tools, vials and other supplies</td></tr>
+        <tr><td>Fremennik Fishmonger</td><td>Fishmonger at 2646, 3675</td><td>Fishing nets, rods, harpoons, lobster pots, bait and feathers</td></tr>
+        <tr><td>Rellekka Longhall Bar</td><td>Bartender at 2662, 3674</td><td>Beer and kegs of beer</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>See <a href="shops.html">Shops</a> and <a href="equipment.html">Equipment</a> for the helmets and clothes.</p>
+</section>
+
+<section class="article-section" id="travel" aria-labelledby="travel-heading">
+  <h2 id="travel-heading">Ferries and travel</h2>
+  <p>Maria Gunnars (NPCs 5507 and 5508) and Mord Gunnars (NPCs 5481 and 5482) run the ferries between Rellekka and the Fremennik Isles. Both trips need the completion requirement for <a href="the-fremennik-trials.html">The Fremennik Trials</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Ferry routes and landing tiles from <code>RellekkaListeners.kt</code> and <code>RellekkaUtils.kt</code>.</caption>
+      <thead><tr><th scope="col">Route</th><th scope="col">Destination tile</th></tr></thead>
+      <tbody>
+        <tr><td>Rellekka to Neitiznot (Maria Gunnars 5508)</td><td>2310, 3782</td></tr>
+        <tr><td>Neitiznot to Rellekka (Maria Gunnars 5507)</td><td>2644, 3710</td></tr>
+        <tr><td>Rellekka to Jatizso (Mord Gunnars 5481)</td><td>2421, 3781</td></tr>
+        <tr><td>Jatizso to Rellekka (Mord Gunnars 5482)</td><td>2644, 3710</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>To the south, the road leads to the Fremennik Slayer Dungeon and the Barbarian Outpost. See <a href="transportation.html">Transportation</a> for the other travel routes in the source, and <a href="slayer.html">Slayer</a> for the dungeon. The Lighthouse is north of the Barbarian Outpost and starts <a href="horror-from-the-deep.html">Horror from the Deep</a>.</p>
+</section>
+
+<section class="article-section" id="monsters" aria-labelledby="monsters-heading">
+  <h2 id="monsters-heading">Rock crabs and the shore</h2>
+  <p>Rock crabs live on the shore around Rellekka. The <code>RockCrabNPC</code> class makes them aggressive to players within 3 tiles regardless of combat level. When a rock crab attacks, it transforms from its rock form to its crab form. For their stats and drops, see the <a href="bestiary.html">Bestiary</a>.</p>
+  <p>Fishing spots run along the coast, and players fish here for the Fremennik tasks and for <a href="cooking.html">Cooking</a>. See <a href="fishing.html">Fishing</a>.</p>
+</section>
+
+<section class="article-section" id="quests" aria-labelledby="quests-heading">
+  <h2 id="quests-heading">Quests</h2>
+  <ul>
+    <li><a href="the-fremennik-trials.html">The Fremennik Trials</a>: starts with Brundt the Chieftain at 2658, 3673 in the longhall. You need the votes of at least 7 of the 12 council members. The quest code and all council member dialogues are in <code>content/region/fremennik/rellekka/quest/thefremenniktrials/</code>.</li>
+    <li><a href="horror-from-the-deep.html">Horror from the Deep</a>: starts with Larrissa at 2508, 3635 outside the Lighthouse north of the Barbarian Outpost. The quest code is in <code>content/region/fremennik/lighthouse/quest/horror/</code>.</li>
+    <li><a href="the-fremennik-isles.html">The Fremennik Isles</a>, <a href="lunar-diplomacy.html">Lunar Diplomacy</a>, <a href="mountain-daughter.html">Mountain Daughter</a>, <a href="olafs-quest.html">Olaf's Quest</a> and <a href="cold-war.html">Cold War</a>: these are in the quest list. The source has a boat listener for Cold War in the Rellekka quest folder, but no full quest class for these quests.</li>
+  </ul>
+  <p>See <a href="quests.html">Quests</a> and <a href="quest-rewards.html">Quest experience rewards</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/rellekka/handlers/RellekkaZone.java</code>: village zone, stall block message, bridge crossing and entrance handlers.</li>
+    <li><code>content/region/fremennik/rellekka/handlers/RellekkaListeners.kt</code> and <code>RellekkaUtils.kt</code>: snow kebbit stairs, ferries, quest requirement and landing tiles.</li>
+    <li><code>content/region/fremennik/rellekka/handlers/RockCrabNPC.java</code>: rock crab aggression and form change.</li>
+    <li><code>content/region/fremennik/rellekka/dialogue/</code> and <code>quest/thefremenniktrials/</code>: longhall, council members, shops, The Fremennik Trials and the Cold War boat listener.</li>
+    <li><code>content/region/fremennik/lighthouse/quest/horror/</code>: Horror from the Deep handlers and Larrissa spawn tile.</li>
+    <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, names and spawn tiles.</li>
+  </ul>
+</section>
+</article>

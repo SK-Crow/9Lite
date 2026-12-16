@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transportation - 9Lite Wiki</title>
+  <meta name="description" content="Ways to travel in 2009Scape: canoes on the River Lum, gnome gliders, ships and ferries, spirit trees and the rune essence teleport, from the server source.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Transportation</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Transportation</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Transportation quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Travel folders</dt><dd><code>Server/src/main/content/global/travel/</code></dd></div>
+      <div><dt>Canoe stations</dt><dd>5 on the River Lum</dd></div>
+      <div><dt>Glider destinations</dt><dd>6</dd></div>
+      <div><dt>Ship charter destinations</dt><dd>10</dd></div>
+      <div><dt>Spirit tree destinations</dt><dd>4 fixed, plus 1 planted tree</dd></div>
+      <div><dt>Rune essence wizards</dt><dd>4</dd></div>
+    </dl>
+    <p><a href="regions.html">Regions</a> &bull; <a href="new-player-guide.html">New player guide</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Gielinor has several travel networks beside walking and teleport spells: canoes on the River Lum, gnome gliders, ships and ferries, spirit trees and the rune essence teleport. This page lists where each one goes and what it costs.</p>
+  <p class="article-note">All routes, fares and requirements come from the travel code in <code>content/global/travel/</code> and the related interface handlers. They are not copied from another wiki. Spell teleports are covered on the <a href="magic.html">Magic</a> page.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#canoes">Canoes</a></li>
+    <li><a href="#gliders">Gnome gliders</a></li>
+    <li><a href="#ships">Ships and ferries</a></li>
+    <li><a href="#spirit-trees">Spirit trees</a></li>
+    <li><a href="#essence">Rune essence teleport</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The server keeps travel code in <code>Server/src/main/content/global/travel/</code>: <code>canoe/</code>, <code>glider/</code>, <code>ship/</code>, <code>trees/</code> and <code>EssenceTeleport.kt</code>. Each network has its own interface or dialogue, and some need a quest or an item.</p>
+  <p>The <a href="regions.html">Regions</a> page lists the main regions and the <a href="locations.html">Locations</a> page lists towns.</p>
+</section>
+
+<section class="article-section" id="canoes" aria-labelledby="canoes-heading">
+  <h2 id="canoes-heading">Canoes</h2>
+  <p>Canoes run along the River Lum. There are five canoe stations: Lumbridge, the Champion's Guild, Barbarian Village, Edgeville and the Wilderness Pond.</p>
+  <p>At a station, chop down the tree with an axe, shape the canoe, float it in the water, then choose a destination on the map interface. Chopping needs Woodcutting level 12. Shaping the canoe gives Woodcutting XP and can fail; if it fails, the tree stays and you can try again. A follower cannot come with you ("You can't take a follower on a canoe.").</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Canoe types from <code>Canoes</code> in <code>CanoeListener.kt</code>.</caption>
+      <thead><tr><th scope="col">Canoe</th><th scope="col" class="num">Woodcutting level</th><th scope="col" class="num">Woodcutting XP</th><th scope="col" class="num">Maximum station distance</th></tr></thead>
+      <tbody>
+        <tr><td>Log</td><td class="num">12</td><td class="num">30</td><td class="num">1 station</td></tr>
+        <tr><td>Dugout</td><td class="num">27</td><td class="num">60</td><td class="num">2 stations</td></tr>
+        <tr><td>Stable dugout</td><td class="num">42</td><td class="num">90</td><td class="num">3 stations</td></tr>
+        <tr><td>Waka</td><td class="num">57</td><td class="num">150</td><td class="num">4 stations</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Station order is Lumbridge, Champion's Guild, Barbarian Village, Edgeville, Wilderness Pond. A canoe can travel up to its maximum distance in stations. Only a waka can reach the Wilderness Pond. Canoe travel has no coin fare in the source.</p>
+</section>
+
+<section class="article-section" id="gliders" aria-labelledby="gliders-heading">
+  <h2 id="gliders-heading">Gnome gliders</h2>
+  <p>Gnome gliders fly between six destinations. You must complete The Grand Tree quest to use them. Without the quest, the game says "You must complete The Grand Tree Quest to access the gnome glider.".</p>
+  <p>Right-click a glider pilot and choose Glider to open the map interface (138). The flight has no coin fare in the source. The code locks you for 10 ticks, shows the travel overlay and then teleports you to the destination.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Glider destinations from <code>Gliders.java</code>. Button is the interface button ID.</caption>
+      <thead><tr><th scope="col">Code name</th><th scope="col" class="num">Button</th><th scope="col">Destination (x, y, plane)</th><th scope="col" class="num">Pilot NPC</th></tr></thead>
+      <tbody>
+        <tr><td>Gandius</td><td class="num">15</td><td>2972, 2969, 0</td><td class="num">3811</td></tr>
+        <tr><td>Ta Quir Priw</td><td class="num">16</td><td>2465, 3501, 3</td><td class="num">3809</td></tr>
+        <tr><td>Sindarpos</td><td class="num">17</td><td>2848, 3497, 0</td><td class="num">3810</td></tr>
+        <tr><td>Lemanto Andra</td><td class="num">18</td><td>3321, 3427, 0</td><td>none</td></tr>
+        <tr><td>Ar Hewo</td><td class="num">19</td><td>3278, 3212, 0</td><td class="num">3812</td></tr>
+        <tr><td>Lemantolly Undri</td><td class="num">20</td><td>2544, 2970, 0</td><td class="num">3813</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The pilot names in <code>npc_configs.json</code> are Captain Dalbur (3809), Captain Bleemadge (3810), Captain Errdo (3811) and Captain Klemfoodle (3812). The Lemanto Andra flight has extra messages: "The glider almost gets blown from its path as it withstands heavy winds." and "The glider becomes uncontrollable and crashes down...". Flying to Gandius completes a Karamja medium diary task.</p>
+</section>
+
+<section class="article-section" id="ships" aria-labelledby="ships-heading">
+  <h2 id="ships-heading">Ships and ferries</h2>
+  <p>The source has two ship systems: the Seaman ferry and the ship charter.</p>
+
+  <h3>Seaman ferry (Port Sarim to Karamja)</h3>
+  <p>The Seaman at Port Sarim takes you to Karamja. You need to have completed Pirate's Treasure to use the Pay-fare option. The fare is 30 coins. If you wear the Karamja gloves (a Karamja diary reward), the fare is 15 coins. Without the quest, the message is "You may only use the Pay-fare option after completing Pirate's Treasure.".</p>
+
+  <h3>Ship charter</h3>
+  <p>Trader Crewmembers (NPC 4651) sell charter trips from ten ports: Brimhaven, Catherby, Karamja, Mos Le'Harmless, Port Khazard, Port Phasmatys, Port Sarim, the Shipyard, Port Tyras and Oo'glog. Choose a destination on interface 95, then confirm the fare in the dialogue.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Charter quest requirements from <code>ShipCharter.java</code>.</caption>
+      <thead><tr><th scope="col">Destination</th><th scope="col">Requirement</th></tr></thead>
+      <tbody>
+        <tr><td>Port Phasmatys</td><td>Priest in Peril</td></tr>
+        <tr><td>Crandor</td><td>Dragon Slayer</td></tr>
+        <tr><td>Port Tyras</td><td>Regicide progress</td></tr>
+        <tr><td>Shipyard</td><td>The Grand Tree</td></tr>
+        <tr><td>Mos Le'Harmless</td><td>Cabin Fever</td></tr>
+        <tr><td>All other ports</td><td>No quest check</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Fares depend on your current port and your destination; they are in the cost table in <code>ShipCharter.java</code>. Some examples: Port Sarim to Catherby costs 1,000 coins, Catherby to Port Sarim costs 1,000 coins, Brimhaven to Port Khazard costs 400 coins, and Catherby to Port Phasmatys costs 3,250 coins.</p>
+  <p>Three things lower a charter fare:</p>
+  <ul>
+    <li>Completing Cabin Fever halves the fare.</li>
+    <li>Wearing the Ring of Charos halves the fare.</li>
+    <li>Karamja gloves give a 15-coin fare for four routes: Brimhaven to Port Khazard, Port Sarim to Karamja, Karamja to Port Sarim, and Port Khazard to Brimhaven.</li>
+  </ul>
+  <p>The charter code has a second ship list in <code>Ships.java</code> with 16 routes, including Port Sarim to Entrana, Port Sarim to Crandor, Ardougne to Brimhaven, Cairn Isle to Port Khazard, and Port Sarim to Pest Control. Each route has a travel delay and an arrival message.</p>
+</section>
+
+<section class="article-section" id="spirit-trees" aria-labelledby="spirit-trees-heading">
+  <h2 id="spirit-trees-heading">Spirit trees</h2>
+  <p>Spirit trees have object IDs 1317, 1293, 1294 and 8355. Right-click a spirit tree and choose Teleport or Talk-to. You must have completed Tree Gnome Village. If not, the tree says "The tree doesn't feel like talking.".</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Spirit tree destinations from <code>GnomeSpiritTreeListener.kt</code>.</caption>
+      <thead><tr><th scope="col">Destination</th><th scope="col">Location (x, y)</th><th scope="col">Access</th></tr></thead>
+      <tbody>
+        <tr><td>Tree Gnome Village</td><td>2542, 3170</td><td>Always</td></tr>
+        <tr><td>Tree Gnome Stronghold</td><td>2461, 3444</td><td>Always</td></tr>
+        <tr><td>Battlefield of Khazard</td><td>2556, 3259</td><td>Always</td></tr>
+        <tr><td>Grand Exchange</td><td>3184, 3508</td><td>Always</td></tr>
+        <tr><td>Port Sarim</td><td>3060, 3256</td><td>Planted spirit tree only</td></tr>
+        <tr><td>Etceteria</td><td>2613, 3856</td><td>Planted spirit tree only</td></tr>
+        <tr><td>Brimhaven</td><td>2800, 3203</td><td>Planted spirit tree only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You can plant only one spirit tree at a time. The extra destination appears in the menu only when your planted tree is in that place. Planting a spirit tree needs Farming level 83 and a spirit sapling; see <a href="farming.html">Farming</a> for the crop details. Teleporting to the Grand Exchange tree completes a Varrock diary task. Spirit trees have no coin fare and no other skill requirement in the code.</p>
+</section>
+
+<section class="article-section" id="essence" aria-labelledby="essence-heading">
+  <h2 id="essence-heading">Rune essence teleport</h2>
+  <p>Four wizards can send you to the Rune Essence Mine. Right-click a wizard and choose Teleport:</p>
+  <ul>
+    <li><strong>Aubury (NPC 553):</strong> Varrock rune shop, stands at 3253, 3403.</li>
+    <li><strong>Wizard Sedridor (NPC 300):</strong> Wizards' Tower basement, stands at 3105, 9569.</li>
+    <li><strong>Wizard Distentor (NPC 462):</strong> Magic Guild in Yanille, stands at 2590, 3084.</li>
+    <li><strong>Cromperty (NPC 2328):</strong> in Ardougne, stands at 2682, 3323.</li>
+  </ul>
+  <p>The wizard casts a spell on you, then sends you to one of seven random spots in the mine (between 2911, 4832 and 2931, 4850). The teleport needs no runes and no quest. The mine exit teleports you back to the wizard who sent you, not to your last location. The Scrying orb (item 5519 and its charged form) records teleport information as you use it. For mining and runecrafting in the mine, see <a href="runecraft.html">Runecraft</a> and <a href="mining.html">Mining</a>.</p>
+  <p>For spell teleports (teleport spells and home teleport), see the <a href="magic.html">Magic</a> page. For the Grand Exchange and its shortcuts, see the <a href="grand-exchange.html">Grand Exchange</a> page.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>content/global/travel/canoe/CanoeListener.kt</code>: canoe stations, canoe types and levels, Woodcutting XP, shaping and floating steps, travel interface and animations, follower check.</li>
+    <li><code>content/global/travel/glider/Gliders.java</code>, <code>GliderPlugin.java</code> and <code>content/global/handlers/iface/GliderInterface.kt</code>: glider destinations, button IDs, pilot NPCs, The Grand Tree check, travel effects and diary task.</li>
+    <li><code>content/global/travel/ship/SeamanDialogue.kt</code>: Port Sarim to Karamja ferry, Pirate's Treasure check, 30-coin fare and 15-coin gloves fare; <code>ShipCharter.java</code> and <code>ShipCharterNPCPlugin.java</code>: ten charter ports, fares, quest checks and fare halving; <code>Ships.java</code> and <code>ShipTravelPulse.java</code>: the 16-route ship list and travel delay.</li>
+    <li><code>content/global/travel/trees/GnomeSpiritTreeListener.kt</code>: spirit tree object IDs, Tree Gnome Village check, destination list and planted tree destinations; <code>content/global/skill/farming/Plantable.kt</code> and <code>UseWithPatchHandler.kt</code>: spirit sapling level 83 and one-tree limit.</li>
+    <li><code>content/global/travel/EssenceTeleport.kt</code>, <code>content/global/skill/runecrafting/RunecraftingPlugin.java</code>: wizard IDs, return locations, mine spots, tree and portal handling; <code>content/global/skill/runecrafting/</code>: essence mine exit returns to the saving wizard.</li>
+    <li><code>Server/data/configs/npc_spawns.json</code> and <code>npc_configs.json</code>: pilot and crewmember NPC IDs, names and spawn points.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

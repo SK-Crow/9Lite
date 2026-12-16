@@ -1,0 +1,232 @@
+<!--meta
+title: The Great Orb Project - 9Lite Wiki
+description: The Great Orb Project guide for 2009Scape: Runecrafting Guild teams, the eight altars, orbs, barriers, round scoring, tokens and rewards from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Great Orb Project</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>The Great Orb Project</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Great Orb Project quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Runecrafting Guild, top of the Wizards' Tower</dd></div>
+        <div><dt>Type</dt><dd>Two-team Runecrafting minigame</dd></div>
+        <div><dt>Teams</dt><dd>Green (Wizard Acantha) and Yellow (Wizard Vief)</dd></div>
+        <div><dt>Team size</dt><dd>2 to 5 players per team</dd></div>
+        <div><dt>Rounds</dt><dd>8 altars: Air, Mind, Water, Earth, Fire, Body, Chaos, Nature</dd></div>
+        <div><dt>Round time</dt><dd>200 ticks (2 minutes)</dd></div>
+        <div><dt>Lobby timer</dt><dd>100 ticks (60 seconds) once each team has 2 players</dd></div>
+        <div><dt>Reward currency</dt><dd>Runecrafting guild token (item 13650)</dd></div>
+        <div><dt>Reward shop</dt><dd>Wizard Elriss, interface 779</dd></div>
+      </dl>
+      <p><a href="runecraft.html">Runecraft</a> &bull; <a href="minigames.html">All minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Great Orb Project is a team minigame at the Runecrafting Guild. Two teams, Green and Yellow, travel together to eight rune altars. At each altar each team gets three orbs of its colour. Players use an attractor wand or a repeller wand to pull their orbs into the altar, or push the other team's orbs away. After 200 ticks the team with more orbs at the altar wins the round. Players earn pure essence each round and guild tokens at the end, which Wizard Elriss exchanges for rewards.</p>
+    <p class="article-note">Every number and rule on this page comes from <code>content/minigame/greatorbproject/</code> and the rune guild exchange interface code.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#joining">Joining a team</a></li>
+      <li><a href="#kit">Team items</a></li>
+      <li><a href="#game">How a game runs</a></li>
+      <li><a href="#orbs">Orbs, wands and barriers</a></li>
+      <li><a href="#scoring">Scores and rewards</a></li>
+      <li><a href="#shop">Wizard Elriss' reward shop</a></li>
+      <li><a href="#leaving">Leaving and penalties</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The Great Orb Project is in the Runecrafting Guild on the top floor of the Wizards' Tower. The guild start point is 1696, 5473, plane 2. The activity code is in <code>Server/src/main/content/minigame/greatorbproject/</code>: <code>OrbProjLobby.kt</code>, <code>OrbProjSession.kt</code>, <code>OrbProjRound.kt</code>, <code>OrbProjOverlay.kt</code>, <code>OrbProjUtils.kt</code> and <code>OrbProjBot.kt</code>.</p>
+    <p>Only one game can run at a time. The game is not instanced: the guild and the real altars are used, so other players may be in the same places. Each game has a 30-minute safety timer (3,000 ticks).</p>
+    <p>See <a href="runecraft.html">Runecraft</a> for the altars themselves and <a href="rune-mysteries.html">Rune Mysteries</a> for entry to the guild.</p>
+  </section>
+
+  <section class="article-section" id="joining" aria-labelledby="joining-heading">
+    <h2 id="joining-heading">Joining a team</h2>
+    <p>Talk to a joining wizard in the guild. Wizard Acantha (NPC 8031) leads the Green team and Wizard Vief (NPC 8030) leads the Yellow team. The other guild wizards (NPCs 8033 to 8040) put you on the team with fewer waiting players, or pick a random team if the teams are level.</p>
+    <p>After you confirm &ldquo;Are you sure you want to join?&rdquo; the server checks:</p>
+    <ul>
+      <li>No other game is running: &ldquo;There is an active game running. Try joining again once that game is finished. Current round: N of 8.&rdquo;</li>
+      <li>You are not serving an abandon penalty: &ldquo;You recently abandoned a game and must wait before joining a team.&rdquo;</li>
+      <li>Your team is not full (maximum 5 per team): &ldquo;That team is currently full.&rdquo;</li>
+      <li>You are not already on a team: &ldquo;You are already on a team.&rdquo;</li>
+      <li>You have at least 2 free inventory slots, nothing in your head slot and nothing in your weapon slot. If not, the wizard refuses and says you need your head, right hand and two free inventory slots for the equipment.</li>
+    </ul>
+    <p>When the first human joins and there are fewer than 2 players waiting, the game adds two bots to each team so both teams have two players. Bots play the same orb game as players.</p>
+    <p>The overlay shows &ldquo;Waiting for players to join&rdquo; until each team has 2 players. Then it shows &ldquo;Waiting for portal to open&rdquo; while the lobby timer counts down 100 ticks (60 seconds). When the timer ends, the game starts.</p>
+  </section>
+
+  <section class="article-section" id="kit" aria-labelledby="kit-heading">
+    <h2 id="kit-heading">Team items</h2>
+    <p>On joining, the wizard gives you your team's kit and puts the hat and attractor on you. Each team gets:</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Green team</th><th scope="col">Yellow team</th></tr></thead>
+        <tbody>
+          <tr><td>Hat (head slot)</td><td>Runecrafter hat, item 13613</td><td>Runecrafter hat, item 13612</td></tr>
+          <tr><td>Attractor wand (weapon slot)</td><td>Green attractor, item 13645</td><td>Yellow attractor, item 13643</td></tr>
+          <tr><td>Repeller wand</td><td>Green repeller, item 13646</td><td>Yellow repeller, item 13644</td></tr>
+          <tr><td>Barrier generator</td><td>Green barrier generator, item 13647</td><td>Yellow barrier generator, item 13648</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>All team items are untradeable and cannot be dropped in the normal way; they have a destroy option. Destroying a team item kicks you from the game and removes your kit.</li>
+      <li>You cannot take the hat off while you are on a team: &ldquo;You can't remove that hat during the game.&rdquo;</li>
+      <li>When you leave, the server removes all team items and moves you back to the guild start.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="game" aria-labelledby="game-heading">
+    <h2 id="game-heading">How a game runs</h2>
+    <ol>
+      <li>The game starts at the guild. A portal NPC (8019) opens at the guild start and leads to the Air altar. A hint arrow points to it. The wizards call out: &ldquo;Stop dawdling and enter the portal to the Air Altar.&rdquo; (Acantha) or &ldquo;What are you waiting for? The portal is open!&rdquo; (Vief).</li>
+      <li>Enter the portal to move to the next altar. You have 50 ticks (30 seconds) to enter before you are moved to the next altar by force.</li>
+      <li>At each altar the round starts after a short delay of 5 ticks. Three orbs of each team appear near the altar, 4 to 7 tiles from the scoring zone.</li>
+      <li>The round lasts 200 ticks (2 minutes). When the timer ends, the team with more orbs in the altar's scoring zone wins the round. A tie is possible.</li>
+      <li>A portal opens to the next altar. The altar order is: Air, Mind, Water, Earth, Fire, Body, Chaos and Nature.</li>
+      <li>After the Nature altar the game ends. The final portal returns you to the guild and shows your result in a dialogue from your team's wizard.</li>
+    </ol>
+    <p>The scoring zone at each altar is a 5 by 5 tile area around the altar. A round score only counts orbs inside that small zone.</p>
+    <p>The safety rules: the game area is safe (a death check heals you and removes you from the game or lobby), you cannot leave the altar regions during a game without being removed, and the game ends if fewer than 4 players remain or after 30 minutes.</p>
+  </section>
+
+  <section class="article-section" id="orbs" aria-labelledby="orbs-heading">
+    <h2 id="orbs-heading">Orbs, wands and barriers</h2>
+    <h3>Attracting and repelling</h3>
+    <ul>
+      <li>Each team has green orbs (NPCs 8026/8027/8028) or yellow orbs (NPCs 8022/8023/8024). Each orb appears in three versions: inactive, attract and repel, so each player sees the action that matches the wand they hold.</li>
+      <li>Click an orb with the attract option to pull it toward you, or repel to push it away. You must wield your team's matching wand, or the game says: &ldquo;You need to wield your attractor wand for this.&rdquo; or &ldquo;You need to wield your repeller wand for this.&rdquo;</li>
+      <li>You can reach an orb from up to 10 tiles away if you have line of sight.</li>
+      <li>The orb only moves while you stand still. If you move, the link breaks. It also breaks if the orb gets more than 10 tiles away or you lose line of sight.</li>
+      <li>Only one player can work an orb at a time: &ldquo;Someone else is already interacting with this orb.&rdquo;</li>
+      <li>In the last 50 ticks (30 seconds) of a round you can only interact with your own team's orbs: &ldquo;You can only interact with the green orbs in the last 30 seconds of the round.&rdquo; (or yellow).</li>
+      <li>Use the change-wand option on an orb to switch between attract and repel. The server also swaps the matching wand between your weapon slot and inventory.</li>
+      <li>When an orb reaches the altar scoring zone, it scores one point for its team, fades out and a new orb of that team appears.</li>
+    </ul>
+    <h3>Barriers</h3>
+    <ul>
+      <li>Use the make-barrier option on your barrier generator to place a barrier on your tile. Only one barrier per player at a time; placing a new one removes your old one.</li>
+      <li>Barriers block orbs and players. You can pass through a barrier with the pass-through option, or destroy it.</li>
+      <li>You can always destroy your own team's barrier. Destroying the other team's barrier is a 50% chance per attempt; on a fail the game says: &ldquo;You fail to break the barrier.&rdquo;</li>
+      <li>All barriers are removed when a round ends.</li>
+    </ul>
+    <p>There are no bonuses for wearing runecrafter robes in a game. The source has a TODO note that the robe bonus is not implemented.</p>
+  </section>
+
+  <section class="article-section" id="scoring" aria-labelledby="scoring-heading">
+    <h2 id="scoring-heading">Scores and rewards</h2>
+    <h3>Pure essence each round</h3>
+    <p>At the end of every round, each player gets pure essence (item 7936):</p>
+    <div class="formula-box" aria-label="Great Orb Project essence formula">
+essence = max(1, your team's orbs scored - floor(other team's orbs scored / 2) + 1)</div>
+    <p>So the winning team gets more essence, and the losing team still gets at least 1 essence. Bots get nothing. Extra essence is dropped on the floor if your inventory is full.</p>
+    <h3>Guild tokens</h3>
+    <p>When the Nature round ends, the game awards Runecrafting guild tokens (item 13650) to each player:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Result</th><th scope="col" class="num">Tokens for the winning team</th><th scope="col" class="num">Tokens for the losing team</th></tr></thead>
+        <tbody>
+          <tr><td>Win an altar</td><td class="num">100</td><td class="num">10</td></tr>
+          <tr><td>Lose an altar</td><td class="num">10</td><td class="num">100</td></tr>
+          <tr><td>Tie an altar</td><td class="num">25</td><td class="num">25</td></tr>
+          <tr><td>Win the game (more altars)</td><td class="num">+200</td><td class="num">0</td></tr>
+          <tr><td>Tie the game</td><td class="num">+100</td><td class="num">+100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tokens go to your inventory, or to the floor if your inventory is full. The wizard messages say &ldquo;Wizard Acantha gives you N tokens.&rdquo; or &ldquo;Wizard Vief gives you N tokens.&rdquo; and &ldquo;Wizard Elriss will exchange these for rewards.&rdquo;</p>
+    <h3>Result dialogue</h3>
+    <p>When you leave through the portal back to the guild, your team's wizard comments on the number of altars your team won, out of 8. There are five cases: all 8, none, a tie, a win and a loss. For example, Wizard Acantha says &ldquo;Victory! You saved every single altar from those horrid yellow orbs.&rdquo; for 8 out of 8, and &ldquo;A stalemate! You and Vief's followers both claimed N altars. You'll have to do better next time.&rdquo; for a tie.</p>
+  </section>
+
+  <section class="article-section" id="shop" aria-labelledby="shop-heading">
+    <h2 id="shop-heading">Wizard Elriss' reward shop</h2>
+    <p>Talk to Wizard Elriss (NPC 8032) in the guild and choose exchange to open the reward interface 779. You buy items with Runecrafting guild tokens in your inventory; the interface shows your token count and lets you buy one or a chosen amount. Prices are from <code>TokenExchangeInterface.kt</code>:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Runecrafting Guild token prices.</caption>
+        <thead><tr><th scope="col">Item</th><th scope="col" class="num">Tokens</th></tr></thead>
+        <tbody>
+          <tr><td>Air, Mind, Water, Earth, Fire or Body talisman</td><td class="num">50</td></tr>
+          <tr><td>Cosmic, Chaos, Nature or Law talisman</td><td class="num">125</td></tr>
+          <tr><td>Runecrafter hat, robe, skirt or gloves (blue, yellow or green set)</td><td class="num">1,000 each</td></tr>
+          <tr><td>Air altar teleport tab</td><td class="num">30</td></tr>
+          <tr><td>Mind altar teleport tab</td><td class="num">32</td></tr>
+          <tr><td>Water altar teleport tab</td><td class="num">34</td></tr>
+          <tr><td>Earth altar teleport tab</td><td class="num">36</td></tr>
+          <tr><td>Fire altar teleport tab</td><td class="num">37</td></tr>
+          <tr><td>Body altar teleport tab</td><td class="num">38</td></tr>
+          <tr><td>Cosmic altar teleport tab</td><td class="num">39</td></tr>
+          <tr><td>Chaos altar teleport tab</td><td class="num">40</td></tr>
+          <tr><td>Astral altar teleport tab</td><td class="num">41</td></tr>
+          <tr><td>Nature altar teleport tab</td><td class="num">42</td></tr>
+          <tr><td>Law altar teleport tab</td><td class="num">43</td></tr>
+          <tr><td>Death altar teleport tab</td><td class="num">44</td></tr>
+          <tr><td>Blood altar teleport tab</td><td class="num">45</td></tr>
+          <tr><td>Runecrafting guild teleport tab</td><td class="num">15</td></tr>
+          <tr><td>Runecrafting staff</td><td class="num">10,000</td></tr>
+          <tr><td>Pure essence</td><td class="num">1 each</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If you do not have enough tokens: &ldquo;You don't have enough tokens for that.&rdquo; If your inventory is full: &ldquo;You don't have enough inventory space for that.&rdquo; The runecrafter robes bought here come in blue, yellow and green sets, separate from the team hats above.</p>
+  </section>
+
+  <section class="article-section" id="leaving" aria-labelledby="leaving-heading">
+    <h2 id="leaving-heading">Leaving and penalties</h2>
+    <p>You are removed from a game if you leave the guild or altar regions, log out, die (the game heals you instead), destroy a team item, or the game ends. Removing you strips your team kit and teleports you to the guild start.</p>
+    <ul>
+      <li><strong>Abandon penalty in a game:</strong> 10 minutes minus 1 minute for each altar already passed. For example, leaving during the Air round costs 9 minutes of waiting; leaving during the Nature round costs 2 minutes.</li>
+      <li><strong>After the last round or for an administrator:</strong> 1 minute.</li>
+      <li><strong>Logout during a game:</strong> 10 minutes (1 minute for an administrator).</li>
+      <li>While the penalty runs you cannot join a team: &ldquo;You recently abandoned a game and must wait before joining a team.&rdquo; The timer is saved with your account.</li>
+    </ul>
+    <p>If the last human player leaves, the game removes the bots and stops. The game also ends if fewer than 4 participants remain or the 30-minute safety timer runs out.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> joining with kit checks, bot fillers, the lobby timer, all 8 altars, portals, orbs with attract and repel, barriers, round scoring, pure essence, guild tokens, result dialogues, the abandon penalty and Wizard Elriss' token shop.</li>
+      <li><strong>Not in the source:</strong> runecrafter robe bonuses during a game (a TODO in <code>OrbProjMinigame.kt</code>), and the authentic 10-minute team-abandon penalty mentioned in a comment in <code>OrbProjUtils.kt</code>. A shorter abandon timer is implemented instead (see above).</li>
+    </ul>
+    <p>For the altars and rune crafting, see <a href="runecraft.html">Runecraft</a>. For other skill-based activities, see <a href="minigames.html">Minigames</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>OrbProjLobby.kt</code>: team join checks, team limit 5, kits, bot filling, lobby time 100 ticks, start conditions, overlay text.</li>
+      <li><code>OrbProjSession.kt</code>: altar list and coordinates, round time 200 ticks, grace 50 ticks, spawn delay 5 ticks, orbs, portal handling, essence and token formulas, result dialogues, abandon penalties, safety timeout (3,000 ticks).</li>
+      <li><code>OrbProjRound.kt</code>: three orbs per team, spawn placement 4 to 7 tiles from the score zone, attract and repel movement, 10-tile range and line of sight, standing-still rule, and scoring when an orb enters the 5 by 5 score zone.</li>
+      <li><code>OrbProjMinigame.kt</code>: joining wizards, portals, barriers (objects 38377 and 38378), wand swaps, 30-second last-round rule, hat lock, destroy handling, Wizard Elriss (NPC 8032) and the robe bonus TODO.</li>
+      <li><code>OrbProjUtils.kt</code>, <code>OrbProjOverlay.kt</code> and <code>OrbProjAbandonTimer.kt</code>: item and NPC IDs, overlay interface 781 and the abandon penalty timer.</li>
+      <li><code>content/region/misthalin/wiztower/handlers/rcguild/TokenExchangeInterface.kt</code>: the reward list and token prices.</li>
+    </ul>
+  </section>
+</article>

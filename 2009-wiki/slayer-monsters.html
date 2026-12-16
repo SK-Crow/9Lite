@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slayer creatures - 9Lite Wiki</title>
+  <meta name="description" content="Slayer-only creatures and monsters with special Slayer mechanics in 2009Scape, with task requirements and combat stats.">
+  <meta name="wiki-category" content="Monster">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab active" href="bestiary.html" aria-current="page">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Slayer creatures</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>Slayer creatures</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Slayer creatures quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Names in this group</dt><dd>42</dd></div>
+      <div><dt>Category split</dt><dd>36 Slayer creatures, 6 Undead</dd></div>
+      <div><dt>Names linked to a task</dt><dd>36</dd></div>
+      <div><dt>Names with static spawns</dt><dd>27</dd></div>
+      <div><dt>Slayer masters</dt><dd>6</dd></div>
+      <div><dt>Slayer tasks in source</dt><dd>93</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Slayer creatures are monsters that require Slayer training, a specific item, or a finishing tool. In 2009Scape, many of those rules sit in dedicated NPC and behaviour classes rather than in <code>npc_configs.json</code>. This page groups 42 monster names by their Slayer role or name and explains the requirements that are actually enforced by the server source.</p>
+  <p class="article-note">The group is an editorial bestiary grouping, not a game flag. It includes 36 names in the Slayer creatures category and 6 names filed under Undead: Aberrant spectre, Banshee, Banshee mistress, Crawling Hand, Mighty banshee and Revenant pyrefiend. Some names are newer cache entries or non-task variants with no static spawn row. Stats in the table use effective values after <code>NPC.initConfig</code> defaults, and the Slayer task data comes from <code>Tasks.java</code> and <code>Master.java</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#protection-gear">Protection items at a glance</a></li>
+    <li><a href="#head-slot-curses">Head-slot protections</a></li>
+    <li><a href="#mirror-shield">Mirror shield gazes</a></li>
+    <li><a href="#finishing-tools">Finishing tools</a></li>
+    <li><a href="#broad-weapons">Kurasks, turoths and broad weapons</a></li>
+    <li><a href="#other-requirements">Other equipment and encounter rules</a></li>
+    <li><a href="#combat-behaviours">Combat behaviours</a></li>
+    <li><a href="#slayer-xp-and-tasks">Slayer XP and task notes</a></li>
+    <li><a href="#creature-list">All Slayer-creature names</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Of the 42 names on this page, 36 are linked to a Slayer task in <code>Tasks.java</code> and 6 are not: Banshee mistress, Basilisk boss, Mighty banshee, Monstrous cave crawler, Spirit cockatrice and Spirit jelly. The group mixes classic task creatures such as banshees, basilisks, dust devils, gargoyles, kurasks and turoths with newer cache definitions such as the Kurask overlord and Basilisk boss. <a href="undead.html">Undead</a> overlaps this group through the six undead-category names, and <a href="demons.html">Demons</a> covers the separate Abyssal demon, which also has a Slayer task and a combat behaviour.</p>
+  <p>27 of the 42 names have at least one static spawn point in <code>npc_spawns.json</code>. The other 15 have no static row: Banshee mistress, Basilisk boss, Kurask minion, Kurask overlord, Mightiest turoth, Mogre, Molanisk, Monstrous cave crawler, Revenant pyrefiend, Spirit cockatrice, Spirit jelly, Swarming turoth, Wall beast, Warped terrorbird and Warped tortoise. A missing static row does not always mean a creature cannot be fought. Mogres, for example, are created by a fishing explosive interaction, and wall beasts transform from a hole in the wall.</p>
+  <p>Slayer requirements are not checked when a master assigns a task. <code>SlayerUtils.generate</code> checks the player's Slayer level, blocked tasks, quest requirements, the task's combat check and the master's own requirements. Equipment checks happen later in combat, in the NPC or behaviour class. The <a href="slayer-tasks.html">Slayer</a> page lists all 93 tasks, the six masters and the reward shop costs.</p>
+</section>
+
+<section class="article-section" id="protection-gear" aria-labelledby="protection-gear-heading">
+  <h2 id="protection-gear-heading">Protection items at a glance</h2>
+  <p><code>SlayerEquipmentFlags.updateFlags</code> reads the worn equipment slots and stores protection flags. The checks are slot-based: a nose peg, earmuffs, face mask, black mask or spiny helmet must be in the head slot; a witchwood icon must be in the neck slot; a mirror shield must be in the shield slot. A worn Slayer helmet sets the nose peg, earmuffs, face mask, black mask and spiny helmet flags together as <code>0x1F</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Equipment that changes Slayer creature mechanics in the 2009Scape server source.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Worn slot</th>
+          <th scope="col">Relevant creatures</th>
+          <th scope="col">Verified effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Earmuffs (4166)</th><td>Head</td><td>Banshee</td><td>Without earmuffs, the player's hits are neutralised by <code>BansheeNPC</code> and banshee attacks can drain stats and bind.</td></tr>
+        <tr><th scope="row">Nose peg (4168)</th><td>Head</td><td>Aberrant spectre</td><td>Without a nose peg, the player's hits are neutralised and the spectre's magic attack drains half of seven static levels.</td></tr>
+        <tr><th scope="row">Face mask (4164)</th><td>Head</td><td>Dust devil</td><td>Without a face mask, the player's hits are neutralised and the dust devil's attack drains combat stats and Prayer.</td></tr>
+        <tr><th scope="row">Spiny helmet (4551)</th><td>Head</td><td>Wall beast</td><td>Lets a hole in the wall transform into a wall beast. Without any listed helmet, the trap hits the player for 13 to 18 damage.</td></tr>
+        <tr><th scope="row">Slayer helmet (13263)</th><td>Head</td><td>Banshees, aberrant spectres, dust devils, wall beasts</td><td>Sets the first five head protection flags together and is accepted by the wall beast helmet check.</td></tr>
+        <tr><th scope="row">Lit bug lantern (7053)</th><td>Shield</td><td>Harpie Bug Swarm</td><td>Player hits are neutralised unless the lit lantern is worn. Light an unlit lantern (7051) with a tinderbox (590) at Firemaking 33.</td></tr>
+        <tr><th scope="row">Witchwood icon (8923)</th><td>Neck</td><td>Cave horror</td><td>Without the icon equipped, half of cave horror hits set damage to 10% of the player's current lifepoints. It does not neutralise player attacks.</td></tr>
+        <tr><th scope="row">Mirror shield (4156)</th><td>Shield</td><td>Basilisk, Cockatrice</td><td>Without it, player hits are neutralised and incoming hits set damage to 11 and drain 25% of four static combat levels.</td></tr>
+        <tr><th scope="row">Insulated boots (7159)</th><td>Feet</td><td>Killerwatt</td><td>Stops the killerwatt's ranged electrocution. Without boots, ranged attacks set the hit from <code>RandomFunction.random(15)</code> and play an electrocute animation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Slots come from <code>SlayerEquipmentFlags.kt</code>, <code>BugSwarmNPC.java</code> and <code>KillerwattBehavior.kt</code> together with the <code>equipment_slot</code> values in <code>item_configs.json</code>. Head-slot items must be worn; carrying a spare item in the inventory does not set the flag.</p>
+</section>
+
+<section class="article-section" id="head-slot-curses" aria-labelledby="head-slot-curses-heading">
+  <h2 id="head-slot-curses-heading">Head-slot protections</h2>
+  <p><strong>Banshee.</strong> <code>BansheeNPC</code> registers NPC ID 1612. Without earmuffs in the head slot, its <code>onImpact</code> check neutralises the player's hits. When a banshee hits a player without earmuffs, its swing handler drains half of the player's static Attack, Strength, Defence, Ranged, Magic, Prayer and Agility levels and sets the estimated hit to 8; a separate roll can lock movement for 3 ticks and delay the next attack. Earmuffs skip those checks. The Mighty banshee (7786) and Banshee mistress (7793) are separate cache definitions with no matching behaviour class in the Slayer folder.</p>
+  <p><strong>Aberrant spectre.</strong> <code>AberrantSpectreNPC</code> is registered for the IDs in <code>Tasks.ABERRANT_SPECTRES</code>. Without a nose peg in the head slot, <code>checkImpact</code> neutralises the player's hits, and the spectre's magic attack drains half of the player's static Attack, Strength, Defence, Ranged, Magic, Prayer and Agility levels. A nose peg blocks both effects. Aberrant spectres are the highest-level classic head-slot curse in this group, with a Slayer requirement of 60 and a minimum combat level of 65 for the task.</p>
+  <p><strong>Dust devil.</strong> <code>DustDevilNPC</code> handles the <code>Tasks.DUST_DEVILS</code> IDs, which is ID 1624. Without a face mask in the head slot, the player's hits are neutralised. When a dust devil hits a player without a face mask, its handler sets current Attack, Strength, Ranged and Magic levels to 0, drains Prayer points by half of the player's static Prayer level, and sets the estimated hit to 14. A face mask blocks those effects. The task requires Slayer 65 and combat level 70.</p>
+  <p><strong>Wall beast.</strong> Wall beasts are not ordinary spawns. <code>WallBeastNTrigger</code> watches seven wall locations and checks for a nearby hole in the wall (NPC 2058). If the player wears a spiny helmet (4551), Slayer helmet (13263), spiked helmet (13105), Slayer helmet (e) (14636) or Slayer helmet (charged) (14637), the hole transforms into a wall beast (7823). Without any of those helmets, the wall animation plays and the player takes a random hit from 13 to 18. <code>WallBeastBehavior</code> keeps the wall beast stationary and turns it back into a hole in the wall when it dies. The Wall beasts task exists in <code>Tasks.java</code> at Slayer level 35, but no master in <code>Master.java</code> currently offers it.</p>
+</section>
+
+<section class="article-section" id="mirror-shield" aria-labelledby="mirror-shield-heading">
+  <h2 id="mirror-shield-heading">Mirror shield gazes</h2>
+  <p>Basilisks and cockatrices use <code>MirrorShieldHandler</code>. <code>BasiliskNPC</code> registers IDs 1616 and 1617, and <code>CockatriceNPC</code> registers IDs 1620 and 1621. When the player attacks one without a mirror shield (4156) in the shield slot, <code>checkImpact</code> sets the estimated hit to 0 and clears any secondary hit. When the creature hits a player without the shield, its swing handler sets the estimated hit to 11 and drains 25% of the player's static Attack, Strength, Defence and Ranged levels. A worn mirror shield blocks both parts of the handler.</p>
+  <p>The Basilisks task requires Slayer 40 and the Cockatrices task requires Slayer 25. <code>Tasks.COCKATRICES</code> also lists ID 4227, and the family table includes the separate Spirit cockatrice (6876), but <code>CockatriceNPC</code> itself returns only IDs 1620 and 1621. The Basilisk boss (7799) is likewise not in <code>BasiliskNPC</code>. Treat the ID lists in the source as the exact coverage of those classes.</p>
+</section>
+
+<section class="article-section" id="finishing-tools" aria-labelledby="finishing-tools-heading">
+  <h2 id="finishing-tools-heading">Finishing tools</h2>
+  <p>Gargoyles, rockslugs and desert lizards cannot be finished with ordinary damage alone. Each has a behaviour or NPC class that caps normal damage and a use-with handler for a finishing item. The thresholds and messages below come directly from those classes.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Finishing rules for gargoyles, rockslugs and desert lizards.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Creature</th>
+          <th scope="col">Finishing item</th>
+          <th scope="col">Threshold</th>
+          <th scope="col">Server behaviour</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Gargoyle</th><td>Rock hammer (4162)</td><td>10 lifepoints or less</td><td><code>GargoyleNPC</code> stops normal hits from reducing the gargoyle below 1 LP. Using a rock hammer at 10 LP or less kills it; above 10 LP it reports that the gargoyle is not weak enough. The hammer is not removed by the handler.</td></tr>
+        <tr><th scope="row">Rockslug</th><td>Bag of salt (4161)</td><td>Below 5 lifepoints</td><td><code>RockSlug</code> caps normal damage at 1 LP and walks the slug back to its spawn. Using salt at 5 LP or more reports that it is ineffective; below 5 LP the slug dies. The code removes the salt before the threshold check, so a failed use still consumes it.</td></tr>
+        <tr><th scope="row">Desert Lizard</th><td>Ice cooler (6696)</td><td>2 lifepoints or less</td><td><code>DezertLizardNPC</code> caps normal damage at 2 LP. Using an ice cooler requires Slayer level 22 from the handler, and kills the lizard when it has 2 LP or less; above 2 LP it reports that the lizard is not weak enough.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>GargoyleNPC</code> returns the IDs from <code>Tasks.GARGOYLES</code>. The task is offered at Slayer 75 with a combat check of 80, and the family table includes both Gargoyle variants. The Rockslug task requires Slayer 20 and covers IDs 1631 and 1632. <code>DesertLizardPlugin</code> registers lizard IDs 2803 to 2808; the Desert Lizard name in the table has three fightable variants, IDs 2804, 2805 and 2806. The task requires Slayer 22 and a minimum combat level of 15.</p>
+</section>
+
+<section class="article-section" id="broad-weapons" aria-labelledby="broad-weapons-heading">
+  <h2 id="broad-weapons-heading">Kurasks, turoths and broad weapons</h2>
+  <p>Kurasks and turoths can only be damaged with a weapon or spell that passes <code>SlayerUtils.hasBroadWeaponEquipped</code>. The helper checks the current weapon, ammunition and spell in the attack state. It returns true for a leaf-bladed spear (4158), a leaf-bladed sword (13290), broad arrows (4160), broad-tipped bolts (13280), or the Magic Dart spell on the modern spellbook when its spell ID is 31.</p>
+  <p><code>KuraskNPC</code> calls that helper in <code>checkImpact</code> and sets the player's estimated and secondary hits to 0 when it fails. <code>TurothBehavior</code> does the same in <code>beforeDamageReceived</code> for the IDs in <code>Tasks.TUROTHS</code>, which includes the Swarming turoth and Mightiest turoth entries. The helper does not check any battleaxe; the weapon check is limited to the two leaf-bladed weapons above. Kurasks require Slayer 70 and Turoths require Slayer 55.</p>
+  <p>There is a coverage detail for newer Kurask definitions: <code>Tasks.KURASKS</code> lists IDs 1608, 1609, 4229, 7805 and 7797, while <code>KuraskNPC.getIds()</code> returns only 1608, 1609 and 4229. <code>Kurask overlord</code> (7797) and <code>Kurask minion</code> (7805) are in the cache and the family table, but no separate behaviour class for those two names was found in the Slayer folder.</p>
+</section>
+
+<section class="article-section" id="other-requirements" aria-labelledby="other-requirements-heading">
+  <h2 id="other-requirements-heading">Other equipment and encounter rules</h2>
+  <p><strong>Harpie Bug Swarm.</strong> <code>BugSwarmNPC</code> handles ID 3153. It neutralises the player's hits unless the lit bug lantern (7053) is in the player's equipment. <code>BuglanternPlugin</code> lights an unlit bug lantern (7051) with a tinderbox (590) when the player has Firemaking 33; the lit lantern can also be extinguished back to unlit. The task requires Slayer 33 and a minimum combat level of 45.</p>
+  <p><strong>Cave horror.</strong> <code>CaveHorrorNPC</code> handles IDs 4353 to 4357. Without a witchwood icon (8923) equipped in the neck slot, each cave horror hit has a roll of 10 below 5 to set damage to 10% of the player's current lifepoints. The class does not neutralise the player's attacks, so the icon reduces a damage effect rather than acting as a hard requirement. The task requires Slayer 58, combat level 85 and completion of Cabin Fever, and <code>SlayerPlugin</code> also gates the cave entrance on that quest.</p>
+  <p><strong>Killerwatt.</strong> <code>KillerwattBehavior</code> covers IDs 3201 and 3202. Without insulated boots (7159) in the feet slot, a killerwatt ranged attack sets the estimated hit from <code>RandomFunction.random(15)</code>, plays an electrocute animation and queues an electrocution sound. The effect applies only when the attack style is Ranged, not on melee attacks. The creature can use both melee and a magic-ranged attack; the class comment describes it as relentless and records a target until the target dies, leaves, logs out, or the Killerwatt is attacked by someone else. The Killerwatt Plane dialogue warns about the lightning and lets a player enter without boots, so boots are a combat protection rather than an entry lock. The task requires Slayer 37, Ernest the Chicken and Vannaka's assignment.</p>
+  <p><strong>Mogre.</strong> Mogres are created at the ominous fishing spots at Mudskipper Point. <code>MudSkipperPointListeners</code> lets a player use a fishing explosive (6664) or super fishing explosive (12633) on those spots only after the Skippy miniquest varbit reaches its done value. The player must stand 5 to 14 tiles away. The explosive is removed, the Mogre spawns after a delay and attacks the player; a super fishing explosive also deals 15 damage to it. <code>MogreNPC</code> clears the Mogre when its target is more than 15 tiles away. The Mogres task requires Slayer 32 and is offered by Mazchna, Vannaka and Chaeldar.</p>
+</section>
+
+<section class="article-section" id="combat-behaviours" aria-labelledby="combat-behaviours-heading">
+  <h2 id="combat-behaviours-heading">Combat behaviours</h2>
+  <p><strong>Nechryael.</strong> <code>NechryaelBehavior</code> can create a Death Spawn (NPC 1614) when a player damages a Nechryael. The roll is 1 in 5, it does nothing while two death spawns from the same Nechryael are active, and it waits 50 ticks after a failed or capped check before trying again. A death spawn attacks the player who hit the Nechryael, can only be attacked by that player, and despawns when the target dies or becomes inactive, or after 100 ticks. Nechryaels require Slayer 80 and a combat level of 85.</p>
+  <p><strong>Skeletal wyvern.</strong> <code>SkeletalWyvernBehavior</code> gives IDs 3068 to 3071 two handlers. At less than 5 tiles it uses a multi-swing handler with a melee attack and a dragonfire breath attack from <code>DragonfireSwingHandler</code>. At 5 or more tiles it uses a Ranged attack. The skeletal wyvern task requires Slayer 72 and is offered by Duradel.</p>
+  <p><strong>Waterfiend.</strong> <code>WaterfiendBehavior</code> gives the task IDs a multi-swing handler with one Magic attack and one Ranged attack. It has no separate equipment check in that class. The Waterfiends task is a Duradel task with a combat check of 75.</p>
+  <p><strong>Abyssal demon.</strong> <code>AbyssalDemonNPC</code> is not in the 42-name table because the Abyssal demon is filed under <a href="demons.html">Demons</a>, but it is a Slayer task creature. On each swing, the handler rolls a value of 8 below or equal to 2 and then moves either the demon near the player or the player near the demon to a pathable nearby tile with graphic 409. The Abyssal demons task requires Slayer 85.</p>
+  <p><strong>Infernal mage and the remaining names.</strong> <code>InfernalMageNPC</code> sets an autocast combat spell from the modern spellbook in its <code>init()</code> method and otherwise uses the normal NPC combat flow; the Infernal mages task requires Slayer 45. Cave bugs are handled by <code>CaveBugNPC</code>, whose only remaining custom code is an empty completion hook. No dedicated behaviour class in the Slayer folder was found for Mutated bloodveld, Cave crawler, Cave slime, Jelly, Pyrefiend, Brine rat, Crawling Hand, Banshee mistress, Mighty banshee, Basilisk boss, Monstrous cave crawler, Spirit cockatrice or Spirit jelly, so this page does not assign extra mechanics to those names.</p>
+</section>
+
+<section class="article-section" id="slayer-xp-and-tasks" aria-labelledby="slayer-xp-and-tasks-heading">
+  <h2 id="slayer-xp-and-tasks-heading">Slayer XP and task notes</h2>
+  <p>Slayer XP is not read from the <code>slayer_exp</code> field in <code>npc_configs.json</code>. <code>SlayerManager.process</code> awards Slayer experience equal to the target NPC's maximum lifepoints when the player kills a monster on a matching task. If the task is flagged as a dragon task and the player wears Dragon Slayer gloves, the code multiplies the XP by 1.15 and uses a glove charge. The <code>slayer_exp</code> field is parsed by <code>NPCConfigParser</code> but is not used by <code>SlayerManager</code>.</p>
+  <p>Tasks can also have quest requirements, and several tasks in this group do. Brine rats require Olaf's Quest, Cave horrors require Cabin Fever, Killerwatts require Ernest the Chicken, and Warped terrorbirds and Warped tortoises require The Path of Glouphrie. Molanisks require Death to the Dorgeshuun and level 39, and Mutated zygomites require Lost City and level 57, but <code>Master.java</code> does not offer either task: the assignment lines are commented out or absent. <code>Tasks.java</code> also carries comments that the molanisk transform and the zygomite transform are not implemented, and no fungicide handler was found in the server source. The cache names the two zygomite task IDs, 3346 and 3347, as <code>Zygomite</code> rather than Mutated zygomite, so they appear in the full monster index as Zygomite and outside this 42-name group.</p>
+  <p>The Wall beasts, Warped terrorbird and Warped tortoise tasks exist in <code>Tasks.java</code> but are not offered by any master in <code>Master.java</code>. Reward points and the full master table are on the <a href="slayer-tasks.html">Slayer</a> page. For the general combat flags used by these creatures, such as poison immunity and aggression, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+</section>
+
+<section class="article-section" id="creature-list" aria-labelledby="creature-list-heading">
+  <h2 id="creature-list-heading">All Slayer-creature names</h2>
+  <p>The table lists the 42 names in this editorial group. It shows the Slayer task linked to each name, the lowest Slayer level requirement among its linked tasks, the effective combat level and lifepoint range, the number of fightable variants and the total static spawn points. A task link can come from any variant of the name, and a name with several variants can include both task and non-task forms.</p>
+<div class="equip-table-tools" data-equipment-tools="slayer-monsters">
+  <label for="bestiary-filter-slayer-monsters">Filter Slayer creatures</label>
+  <input type="search" id="bestiary-filter-slayer-monsters" data-equipment-filter="slayer-monsters" placeholder="Search by name, task or Slayer level" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="slayer-monsters" aria-live="polite">Showing all 42 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Monsters in the editorial Slayer-creature group, with their Slayer task, level requirement, combat level, lifepoints, variants and static spawn points.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-slayer-monsters" data-equipment-table="slayer-monsters" data-equipment-noun="monsters">
+<caption>Monsters in the editorial Slayer-creature group, with their Slayer task, level requirement, combat level, lifepoints, variants and static spawn points.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Slayer task</th>
+<th scope="col" class="num">Slayer level</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Warped terrorbird</th>
+<td>Birds, Warped terrorbirds</td>
+<td class="num">1</td>
+<td class="num">81–143</td>
+<td class="num">154–308</td>
+<td class="num">22</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Waterfiend</th>
+<td>Waterfiends</td>
+<td class="num">1</td>
+<td class="num">115</td>
+<td class="num">128</td>
+<td class="num">1</td>
+<td class="num">22</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Crawling Hand</th>
+<td>Crawling hand</td>
+<td class="num">5</td>
+<td class="num">7–12</td>
+<td class="num">5–18</td>
+<td class="num">10</td>
+<td class="num">17</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave bug</th>
+<td>Cave bugs</td>
+<td class="num">7</td>
+<td class="num">6–96</td>
+<td class="num">5–93</td>
+<td class="num">2</td>
+<td class="num">31</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave crawler</th>
+<td>Cave crawlers</td>
+<td class="num">10</td>
+<td class="num">2–138</td>
+<td class="num">1–69</td>
+<td class="num">6</td>
+<td class="num">39</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Banshee</th>
+<td>Banshees</td>
+<td class="num">15</td>
+<td class="num">23</td>
+<td class="num">22</td>
+<td class="num">1</td>
+<td class="num">7</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave slime</th>
+<td>Cave slimes</td>
+<td class="num">17</td>
+<td class="num">23</td>
+<td class="num">25</td>
+<td class="num">1</td>
+<td class="num">10</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Rockslug</th>
+<td>Rock slugs</td>
+<td class="num">20</td>
+<td class="num">29</td>
+<td class="num">30</td>
+<td class="num">2</td>
+<td class="num">16</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Desert Lizard</th>
+<td>Desert lizards</td>
+<td class="num">22</td>
+<td class="num">24</td>
+<td class="num">25</td>
+<td class="num">3</td>
+<td class="num">22</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cockatrice</th>
+<td>Cockatrices</td>
+<td class="num">25</td>
+<td class="num">37</td>
+<td class="num">37</td>
+<td class="num">2</td>
+<td class="num">7</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Pyrefiend</th>
+<td>Pyrefiends</td>
+<td class="num">30</td>
+<td class="num">43–48</td>
+<td class="num">45–48</td>
+<td class="num">5</td>
+<td class="num">50</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant pyrefiend</th>
+<td>Pyrefiends</td>
+<td class="num">30</td>
+<td class="num">52</td>
+<td class="num">48</td>
+<td class="num">8</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mogre</th>
+<td>Mogres</td>
+<td class="num">32</td>
+<td class="num">60</td>
+<td class="num">60</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Harpie Bug Swarm</th>
+<td>Harpie bug swarms</td>
+<td class="num">33</td>
+<td class="num">46</td>
+<td class="num">25</td>
+<td class="num">1</td>
+<td class="num">13</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wall beast</th>
+<td>Wall beasts</td>
+<td class="num">35</td>
+<td class="num">49</td>
+<td class="num">105</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Killerwatt</th>
+<td>Killerwatts</td>
+<td class="num">37</td>
+<td class="num">55</td>
+<td class="num">51</td>
+<td class="num">2</td>
+<td class="num">26</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Molanisk</th>
+<td>Molanisks</td>
+<td class="num">39</td>
+<td class="num">51</td>
+<td class="num">52</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Basilisk</th>
+<td>Basilisks</td>
+<td class="num">40</td>
+<td class="num">2–61</td>
+<td class="num">1–75</td>
+<td class="num">3</td>
+<td class="num">9</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Infernal Mage</th>
+<td>Infernal mages</td>
+<td class="num">45</td>
+<td class="num">66</td>
+<td class="num">60</td>
+<td class="num">5</td>
+<td class="num">11</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Brine rat</th>
+<td>Brine rats</td>
+<td class="num">47</td>
+<td class="num">70</td>
+<td class="num">50</td>
+<td class="num">1</td>
+<td class="num">8</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bloodveld</th>
+<td>Bloodvelds</td>
+<td class="num">50</td>
+<td class="num">76–81</td>
+<td class="num">120</td>
+<td class="num">3</td>
+<td class="num">24</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mutated bloodveld</th>
+<td>Bloodvelds</td>
+<td class="num">50</td>
+<td class="num">126–146</td>
+<td class="num">112–116</td>
+<td class="num">2</td>
+<td class="num">8</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Jelly</th>
+<td>Jellies</td>
+<td class="num">52</td>
+<td class="num">78</td>
+<td class="num">70–140</td>
+<td class="num">6</td>
+<td class="num">24</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mightiest turoth</th>
+<td>Turoths</td>
+<td class="num">55</td>
+<td class="num">180</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Swarming turoth</th>
+<td>Turoths</td>
+<td class="num">55</td>
+<td class="num">89</td>
+<td class="num">105</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Turoth</th>
+<td>Turoths</td>
+<td class="num">55</td>
+<td class="num">2–89</td>
+<td class="num">1–81</td>
+<td class="num">8</td>
+<td class="num">25</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Warped tortoise</th>
+<td>Warped tortoises</td>
+<td class="num">56</td>
+<td class="num">96</td>
+<td class="num">87–148</td>
+<td class="num">2</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave horror</th>
+<td>Cave horrors</td>
+<td class="num">58</td>
+<td class="num">80</td>
+<td class="num">55</td>
+<td class="num">5</td>
+<td class="num">53</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Aberrant spectre</th>
+<td>Aberrant spectres</td>
+<td class="num">60</td>
+<td class="num">96</td>
+<td class="num">48–90</td>
+<td class="num">8</td>
+<td class="num">24</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dust devil</th>
+<td>Dust devils</td>
+<td class="num">65</td>
+<td class="num">93</td>
+<td class="num">105</td>
+<td class="num">1</td>
+<td class="num">19</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kurask</th>
+<td>Kurasks</td>
+<td class="num">70</td>
+<td class="num">106</td>
+<td class="num">97</td>
+<td class="num">2</td>
+<td class="num">8</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kurask minion</th>
+<td>Kurasks</td>
+<td class="num">70</td>
+<td class="num">106</td>
+<td class="num">53</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kurask overlord</th>
+<td>Kurasks</td>
+<td class="num">70</td>
+<td class="num">240</td>
+<td class="num">120</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeletal Wyvern</th>
+<td>Skeletal wyverns</td>
+<td class="num">72</td>
+<td class="num">140</td>
+<td class="num">200</td>
+<td class="num">4</td>
+<td class="num">9</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gargoyle</th>
+<td>Gargoyles</td>
+<td class="num">75</td>
+<td class="num">111</td>
+<td class="num">105</td>
+<td class="num">2</td>
+<td class="num">11</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Nechryael</th>
+<td>Nechryaels</td>
+<td class="num">80</td>
+<td class="num">115</td>
+<td class="num">105</td>
+<td class="num">1</td>
+<td class="num">12</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Banshee mistress</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">111</td>
+<td class="num">55</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Basilisk boss</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">240</td>
+<td class="num">120</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mighty banshee</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">90</td>
+<td class="num">85</td>
+<td class="num">1</td>
+<td class="num">20</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Monstrous cave crawler</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">180</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spirit cockatrice</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">64</td>
+<td class="num">61</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spirit jelly</th>
+<td>—</td>
+<td class="num">—</td>
+<td class="num">88</td>
+<td class="num">78</td>
+<td class="num">1</td>
+<td class="num">0</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">The grouping covers creatures with special Slayer mechanics or Slayer-only task roles. It is not a complete list of every Slayer task monster; see the <a href="slayer-tasks.html">Slayer</a> page for all 93 tasks.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code>, <code>2009scape-master/Server/data/configs/npc_spawns.json</code> and the server NPC cache definitions &mdash; effective stats, flags, combat levels and static spawn counts. The 42-name group is an editorial Bestiary grouping by name; it is not a stored NPC flag.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> &mdash; task IDs, Slayer levels, combat checks, quest requirements, task flags, master offerings and commented-out assignments for Molanisks, Mutated zygomites and Warped tasks.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerManager.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerUtils.kt</code> &mdash; Slayer XP, task assignment and the broad weapon check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerEquipmentFlags.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerFlags.kt</code> &mdash; worn-slot protection flags for nose peg, earmuffs, face mask, black mask, spiny helmet, Slayer helmet, witchwood icon and mirror shield.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/BansheeNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/AberrantSpectreNPC.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/DustDevilNPC.java</code> &mdash; head-slot hit neutralisation, stat and Prayer drains, and the banshee movement lock.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/BasiliskNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/CockatriceNPC.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/MirrorShieldHandler.java</code> &mdash; mirror shield checks and stat drain.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/GargoyleNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/RockSlug.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/DesertLizardPlugin.java</code> &mdash; damage caps and finishing item handlers.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/KuraskNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/TurothBehavior.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerUtils.kt</code> &mdash; leaf-bladed weapons, broad ammunition and Magic Dart checks.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/CaveHorrorNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/BuglanternPlugin.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/BugSwarmNPC.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/monsters/KillerwattBehavior.kt</code> and <code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/handlers/WallBeastBehavior.kt</code> &mdash; witchwood icon, lit bug lantern, insulated boots and wall beast trap rules.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/MogreNPC.kt</code> and <code>2009scape-master/Server/src/main/content/region/asgarnia/mudskipperpoint/MudSkipperPointListeners.kt</code> &mdash; fishing explosive interaction, Mogre spawning and distance reset.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/NechryaelBehavior.kt</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/SkeletalWyvernBehavior.kt</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/WaterfiendBehavior.kt</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/AbyssalDemonNPC.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/InfernalMageNPC.java</code> &mdash; death spawns, wyvern attack ranges, waterfiend attack mix, abyssal teleports and infernal mage autocast.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MixedSwingHandlers.kt</code> &mdash; contains TODO comments about mixed defence handlers but does not apply them to the creature classes described here. The page only describes active handlers and comments in the files named above.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!--meta
+title: King Black Dragon - 9Lite Wiki
+description: King Black Dragon in 2009Scape: stats, combat level, mechanics, static spawn and full drop table chances.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">King Black Dragon</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>King Black Dragon</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="King Black Dragon quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>276</dd></div>
+      <div><dt>Lifepoints</dt><dd>240</dd></div>
+      <div><dt>Fightable variant</dt><dd>1 (NPC ID 50)</dd></div>
+      <div><dt>Attack speed</dt><dd>5 ticks (default)</dd></div>
+      <div><dt>Respawn delay</dt><dd>50 ticks</dd></div>
+      <div><dt>Aggressive</dt><dd>Yes</dd></div>
+      <div><dt>Slayer task</dt><dd>Black dragons</dd></div>
+      <div><dt>Drop table</dt><dd>Guaranteed, main, charm and tertiary sections</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The King Black Dragon is a black dragon boss in a sealed lair deep in the Wilderness. In 2009Scape it is NPC ID 50, with combat level 276 from its cache definition and 240 lifepoints from <code>npc_configs.json</code>. Its custom combat handler mixes melee attacks with four kinds of dragonfire breath: fiery, shocking, toxic and icy.</p>
+  <p class="article-note">All numbers on this page come from the server cache, <code>npc_configs.json</code>, <code>drop_tables.json</code> and the King Black Dragon handler classes. Where the source does not define a behaviour, such as a weakness, this page does not invent one.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#mechanics">Special attacks and breath</a></li>
+    <li><a href="#lair">Lair and access</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#slayer-and-dragons">Slayer and dragon notes</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The King Black Dragon appears once in the server cache as a fightable monster: NPC ID 50, combat level 276, with the <code>Attack</code> option. The <code>npc_configs.json</code> entry gives it 240 lifepoints, 240 in Attack, Strength, Defence and Magic, and 1 Ranged. Because all of those values are set in the config, the usual <code>NPC.initConfig</code> fallback to <code>floor(combat level / 2)</code> does not change them. Attack speed is not set, so it uses the default of 5 ticks.</p>
+  <p><code>KingBlackDragonNPC.java</code> registers the custom NPC class for ID 50 and assigns it a <code>KBDCombatSwingHandler</code>. The class also calls <code>configureBossData()</code> during <code>init()</code>, and its <code>finalizeDeath</code> method adds the kill to the <code>BossKillCounter</code> entry <code>KING_BLACK_DRAGON</code>, which sends the player a kill count message.</p>
+  <p>The drop table in <code>drop_tables.json</code> lists IDs <code>50</code> and <code>2642</code>. Only ID 50 is a fightable cache definition. ID 2642 is also named <code>King Black Dragon</code> in the cache, but it has combat level 0 and no attack options, and its config entry contains only <code>id</code> and <code>name</code>. The data pack therefore records one fightable variant, ID 50. For the wider family, see <a href="dragons.html">Dragons</a>; for the boss index, see <a href="bosses.html">Bosses</a>.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>The cache NPC definition supplies the combat level of 276. The config supplies the remaining combat values. The <code>bonuses</code> field is a raw 15-value array stored by <code>Properties.setBonuses</code>; its values for ID 50 are <code>0,0,0,0,0,70,90,90,80,70,0,0,0,0,0</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>King Black Dragon values from the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Value</th>
+          <th scope="col">Source note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Combat level</th><td class="num">276</td><td>Cache NPC definition.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">240</td><td><code>lifepoints</code> config value.</td></tr>
+        <tr><th scope="row">Attack / Strength / Defence</th><td class="num">240 / 240 / 240</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Ranged / Magic</th><td class="num">1 / 240</td><td>Config levels. Ranged is explicitly 1, not the fallback value.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">5 ticks</td><td>No <code>attack_speed</code> value; uses the <code>NPC.java</code> default.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">50 ticks</td><td><code>respawn_delay</code> config value; default is 17 ticks.</td></tr>
+        <tr><th scope="row">Aggressive</th><td>Yes</td><td><code>aggressive</code> is true; <code>configureBossData()</code> also applies boss aggression settings.</td></tr>
+        <tr><th scope="row">Poisonous / poison immune</th><td>No / No</td><td>Both config flags are absent and default to false.</td></tr>
+        <tr><th scope="row">Combat style / protect style</th><td>Not set</td><td>Neither config field is present for ID 50.</td></tr>
+        <tr><th scope="row">Raw bonuses array</th><td>0,0,0,0,0,70,90,90,80,70,0,0,0,0,0</td><td>The 15 raw values in <code>bonuses</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-kbd-stat" data-equipment-table="kbd-stat" data-equipment-noun="definitions">
+<caption>King Black Dragon definitions in the server cache and <code>npc_configs.json</code>.</caption>
+<thead><tr>
+<th scope="col" class="num">ID</th>
+<th scope="col">Monster</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Att</th>
+<th scope="col" class="num">Str</th>
+<th scope="col" class="num">Def</th>
+<th scope="col" class="num">Rng</th>
+<th scope="col" class="num">Mag</th>
+<th scope="col" class="num">Speed</th>
+<th scope="col">Aggressive</th>
+<th scope="col" class="num">Spawns</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="num">50</th>
+<td class="equip-item-col">King Black Dragon</td>
+<td class="num">276</td>
+<td class="num">240</td>
+<td class="num">240</td>
+<td class="num">240</td>
+<td class="num">240</td>
+<td class="num">1</td>
+<td class="num">240</td>
+<td class="num">5</td>
+<td>Yes</td>
+<td class="num">1</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">The table lists every fightable King Black Dragon definition in the cache; stats are effective values with config defaults applied.</p>
+  <p>The config also stores <code>slayer_exp</code> as 258 and <code>weakness</code> as 4, but neither value drives gameplay: <code>SlayerManager</code> awards Slayer XP from the target's maximum lifepoints, and no server combat code reads the NPC <code>weakness</code> field. The config also stores <code>clue_level</code> as 2, which parses to <code>ClueLevel.HARD</code>; clue scroll drops in this table come from a special drop slot instead.</p>
+</section>
+
+<section class="article-section" id="mechanics" aria-labelledby="mechanics-heading">
+  <h2 id="mechanics-heading">Special attacks and breath</h2>
+  <p>King Black Dragon's <code>init()</code> method calls <code>configureBossData()</code>. That sets the NPC as walkable, sets a combat timeout of 2, ensures it is aggressive, sets the aggressive handler chance ratio to 6, disables tolerance, enables target switching, sets the aggressive radius to 64 and sets the walk radius to 64.</p>
+  <p>The custom <code>KBDCombatSwingHandler</code> starts with <code>CombatStyle.RANGE</code> but chooses its attack style on each swing. It sets the style to <code>RANGE</code> first. If the target is within melee distance and <code>RandomFunction.random(10) &lt; 7</code>, the swing becomes <code>MELEE</code>; otherwise it stays a ranged dragonfire attack and adds <code>ceil(distance * 0.3)</code> to the base 1-tick delay. A melee swing uses animation 80. A breath swing uses the animation and projectile of the selected fire type and plays the dragonfire impact graphics.</p>
+  <p>Each swing picks one of the four <code>FireType</code> values at random. All four are used by the King Black Dragon:</p>
+  <ul>
+    <li><strong>Fiery breath:</strong> animation 81, projectile 393. It has no additional status effect and uses no unprotectable damage.</li>
+    <li><strong>Shocking breath:</strong> animation 84, projectile 396. On impact it has a 3 in 10 chance to drain a random skill by 5 levels and sends the player the message "You have been shocked."</li>
+    <li><strong>Toxic breath:</strong> animation 82, projectile 394. On impact it calls <code>applyPoison(victim, entity, 40)</code>, applying poison with severity 40 unless the target is immune or already has stronger poison.</li>
+    <li><strong>Icy breath:</strong> animation 83, projectile 395. On impact it registers a <code>frozen</code> timer for 7 ticks. Walking is blocked while the <code>frozen</code> timer is active.</li>
+  </ul>
+  <p>For non-melee attacks, the handler calculates accuracy and defence with the magic swing handler and calculates its hit with <code>calculateDragonfireMaxHit(victim, 56, false, unprotectableDamage, true)</code>. The base maximum hit is 56. The <code>unprotectableDamage</code> argument is 10 for shocking, toxic and icy breath and 0 for fiery breath, so non-fiery breath can still have a maximum hit of at least 10 after protection. The standard dragonfire protection calculation checks an anti-dragon shield or equivalent, antifire potion and Protect from Magic: a shield alone reduces the base by 90%, a potion alone by 10%, prayer alone by 60%, and shield plus potion fully absorbs the protectable part. The handler also stops movement when the target is in range and checks projectile clipping before it swings.</p>
+  <p>The NPC class overrides <code>getDragonfireProtection(boolean)</code> to return <code>0x2 | 0x4 | 0x8</code>, the shield, potion and prayer bits that <code>calculateDragonfireMaxHit</code> reads for non-player targets. Its <code>getArmourSet</code> and <code>getSetMultiplier</code> methods delegate to the active style's swing handler. Each swing also sets the aggressive handler pause ticks to 2.</p>
+</section>
+
+<section class="article-section" id="lair" aria-labelledby="lair-heading">
+  <h2 id="lair-heading">Lair and access</h2>
+  <p>The lair is defined by <code>KingBlackDragonArea.kt</code> as a plane 0 zone from x 2256 to 2287 and y 4680 to 4711. Its only zone restriction is <code>ZoneRestriction.RANDOM_EVENTS</code>, which blocks random events inside the lair. The class does not add other restrictions such as teleport blocking or follower blocking. The static spawn row for ID 50 in <code>npc_spawns.json</code> is <code>{2273,4698,0,0,0}-</code>: x 2273, y 4698, plane 0, walk flag 0 and direction 0. <code>KingBlackDragonNPC.DEFAULT_SPAWN</code> uses the same location, 2273, 4698, 0. The configured respawn delay is 50 ticks, compared with the 17-tick default in <code>NPC.java</code>.</p>
+  <p>The lair entrances are handled in <code>WildernessPlugin.KBDPlugin</code>. Pulling lever 1816 near coordinate 3067, 10253, 0 teleports the player to the lair entrance at 2272, 4680, 0 with a wilderness teleport and the message "... and teleport into the lair of the King Black Dragon!". Pulling lever 1817 near 2272, 4680, 0 teleports back to 3067, 10253, 0 with the message "... and teleport out of the lair of the King Black Dragon!". The lever handler checks only that the player is close enough to the matching lever location; it has no item, quest or skill requirement.</p>
+  <p>Ladder 1765 handles <code>climb-down</code> from 3017, 3849, 0 to 3069, 10257, 0, and ladder 1766 handles <code>climb-up</code> from 3069, 10256, 0 to 3017, 3850, 0. Other ladder locations fall back to the generic climb action.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>The drop table for IDs 50 and 2642 has four sections. Guaranteed entries always drop. The main, charm and tertiary sections each make one weighted roll per kill, and the chance of an entry is its weight divided by the total weight of its section. The guaranteed entries are excluded from the weighted total. A roll on <code>Nothing</code> counts in the weights but produces no item. The table below contains the complete converted drop table, including every main, charm and tertiary entry and its calculated chance.</p>
+  <div class="equip-table-tools" data-equipment-tools="kbd-drops">
+  <label for="bestiary-filter-kbd-drops">Filter these drops</label>
+  <input type="search" id="bestiary-filter-kbd-drops" data-equipment-filter="kbd-drops" placeholder="Search by item, section or chance" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="kbd-drops" aria-live="polite">Showing all 34 drop entries.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Drop table entries for the King Black Dragon, with chances calculated from &lt;code&gt;drop_tables.json&lt;/code&gt; weights.">
+<table class="wiki-table equipment-table bestiary-table drop-table" id="bestiary-table-kbd-drops" data-equipment-table="kbd-drops" data-equipment-noun="drop entries">
+<caption>Drop table entries for the King Black Dragon, with chances calculated from <code>drop_tables.json</code> weights.</caption>
+<thead><tr>
+<th scope="col">Monster(s)</th>
+<th scope="col">Drop</th>
+<th scope="col" class="num">Quantity</th>
+<th scope="col">Chance</th>
+<th scope="col">Section</th>
+<th scope="col">Notes</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Black dragonhide</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Dragon bones</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Nothing</td>
+<td class="num">1</td>
+<td>19.6% (1 in 5.1)</td>
+<td>Main</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Adamant 2h sword</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Adamant axe</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Adamant platebody</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Air rune</td>
+<td class="num">105</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Amulet of strength</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Coins</td>
+<td class="num">30–690</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Fire rune</td>
+<td class="num">105</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Mithril 2h sword</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Mithril battleaxe</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Rune bolts</td>
+<td class="num">1–12</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Rune longsword</td>
+<td class="num">1</td>
+<td>4.90% (1 in 20.4)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Adamantite bar</td>
+<td class="num">1</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Blood rune</td>
+<td class="num">15</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Death rune</td>
+<td class="num">7</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Iron arrow</td>
+<td class="num">690</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Iron ore</td>
+<td class="num">100</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Law rune</td>
+<td class="num">15</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Oyster</td>
+<td class="num">1</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Runite limbs</td>
+<td class="num">1</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Shark</td>
+<td class="num">4</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Yew logs</td>
+<td class="num">100</td>
+<td>2.45% (1 in 40.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Clue scroll (hard)</td>
+<td class="num">1</td>
+<td>0.980% (1 in 102)</td>
+<td>Main</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Rare drop table</td>
+<td class="num">1</td>
+<td>0.980% (1 in 102)</td>
+<td>Main</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Draconic visage</td>
+<td class="num">1</td>
+<td>0.020% (1 in 5,000)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Crimson charm</td>
+<td class="num">4</td>
+<td>61.5% (1 in 1.63)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Nothing</td>
+<td class="num">4</td>
+<td>28.3% (1 in 3.54)</td>
+<td>Charm</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Gold charm</td>
+<td class="num">4</td>
+<td>4.63% (1 in 21.6)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Green charm</td>
+<td class="num">4</td>
+<td>4.22% (1 in 23.7)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Blue charm</td>
+<td class="num">4</td>
+<td>1.38% (1 in 72.4)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Nothing</td>
+<td class="num">1</td>
+<td>99.2% (1 in 1.01)</td>
+<td>Tertiary</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Kbd heads</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Tertiary</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Chance is the entry weight divided by the total weight of its section. Guaranteed drops always drop; main, charm and tertiary sections each roll once per kill.</p>
+  <p>The two guaranteed drops are <strong>Black dragonhide</strong> and <strong>Dragon bones</strong>. The main section has 25 entries with a total weight of 1,020.20404. Its largest entry is <code>Nothing</code> at 200 weight, or about 19.60% (1 in 5.1), so most kills roll no main-table item. Several common equipment and rune drops have weight 50 (about 4.90%, 1 in 20.4) or weight 25 (about 2.45%, 1 in 40.8). The rare entries are a hard clue scroll and the shared rare drop table at weight 10 each (about 0.980%, 1 in 102), and the <strong>Draconic visage</strong> at weight 0.20404 (0.020%, 1 in 5,000). Coins range from 30 to 690, rune bolts from 1 to 12, and the other main-table quantities are fixed.</p>
+  <p>The charm section is always rolled once. Its total weight is 100, and every charm entry gives 4 charms. <strong>Crimson charm</strong> has weight 61.4947 (61.5%), <code>Nothing</code> has 28.2697 (28.3%), <strong>Gold charm</strong> has 4.6304 (4.63%), <strong>Green charm</strong> has 4.2242 (4.22%) and <strong>Blue charm</strong> has 1.381 (1.38%). The tertiary section has total weight 128: <code>Nothing</code> has weight 127 (99.2%) and <strong>Kbd heads</strong> has weight 1 (0.781%, 1 in 128).</p>
+  <p>The hard clue scroll is a special slot, item ID 12070, which converts to a random hard clue scroll. The rare drop table entry is special slot ID 31, which rolls the shared rare drop table. Both are converted in <code>WeightBasedTable.convertWeightedItems</code> rather than dropping the placeholder item names.</p>
+  <p>ID 50 is in <code>NPCDropTables.MESSAGE_NPCS</code>, so drops from the King Black Dragon trigger a drop announcement. <code>sendDropMessage</code> sends the message to players within 10 tiles of the killer, and skips any item whose name contains "bone" or "ashes"; Dragon bones are therefore not announced, while other drops such as Kbd heads and the Draconic visage can be announced.</p>
+  <p>See <a href="drops.html">Monster drops</a> for the general drop rolling rules and <a href="drop-tables.html">Drop table lookup</a> to search other monsters by item.</p>
+</section>
+
+<section class="article-section" id="slayer-and-dragons" aria-labelledby="slayer-and-dragons-heading">
+  <h2 id="slayer-and-dragons-heading">Slayer and dragon notes</h2>
+  <p>The King Black Dragon is included in the <code>Tasks.BLACK_DRAGONS</code> task under the name Black dragons. The task has a combat check of 80, a task Slayer level requirement of 1 and the <code>dragon</code> flag set. Only Duradel offers it: Duradel requires 100 combat and 50 Slayer, gives the task with weight 9 and overrides the amount to 40 to 80 kills. The task ID list includes KBD ID 50 alongside other black dragon IDs.</p>
+  <p>On a matching Black dragons task, killing the King Black Dragon awards Slayer XP equal to its maximum lifepoints, 240. Because the task has the <code>dragon</code> flag, wearing Dragon Slayer gloves multiplies that XP by 1.15 to 276 and uses a glove charge. The config's <code>slayer_exp</code> value of 258 is not read by <code>SlayerManager</code>, so it is not the XP value used in play.</p>
+  <p>For the wider dragon group and the other dragon types, see <a href="dragons.html">Dragons</a>. For the task list, master requirements and reward shop, see <a href="slayer-tasks.html">Slayer</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; ID 50 stats, bonuses, aggression, respawn delay, slayer_exp, weakness and clue_level; ID 2642 has only id and name.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; static spawn for ID 50 at 2273,4698,0.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> &mdash; drop table for IDs 50 and 2642.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/KingBlackDragonNPC.java</code> &mdash; NPC registration, boss setup, combat swing handler, breath effects and kill counter.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/KingBlackDragonArea.kt</code> &mdash; lair borders and random event restriction.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/WildernessPlugin.java</code> &mdash; KBDPlugin lever and ladder handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/FireType.java</code> &mdash; breath animations, projectiles and status effects.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/special/DragonfireSwingHandler.java</code> and <code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> &mdash; dragonfire maximum hit and protection calculation.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> and <code>2009scape-master/Server/src/main/core/game/system/config/NPCConfigParser.kt</code> &mdash; stat, attack speed and respawn defaults; config parsing. The <code>weakness</code> and <code>clue_level</code> config fields are parsed but are not read by combat or drop code.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/utils/NPCDropTable.kt</code>, <code>2009scape-master/Server/src/main/core/api/utils/WeightBasedTable.kt</code>, <code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> and <code>2009scape-master/Server/src/main/core/game/system/config/DropTableParser.kt</code> &mdash; drop rolling, conversion and announcement rules.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerManager.kt</code> &mdash; Black dragons task, Duradel assignment and Slayer XP rule.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; King Black Dragon kill count tracking.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

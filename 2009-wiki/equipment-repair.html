@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipment repair and degradation - 9Lite Wiki</title>
+  <meta name="description" content="Equipment degradation, charges and repair in 2009Scape: Barrows, crystal, PvP, Fist of Guthix gloves and other charged gear.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Equipment repair and degradation</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Equipment repair and degradation</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Equipment repair and degradation quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Barrows pieces</dt><dd>24 pieces across 6 sets</dd></div>
+      <div><dt>Barrows tier size</dt><dd>22,500 decrements per tier; four tiers per piece</dd></div>
+      <div><dt>Crystal bow and shield</dt><dd>250 charges in each of 10 condition states</dd></div>
+      <div><dt>PvP equipment pairs</dt><dd>15 registered normal and degraded pairs</dd></div>
+      <div><dt>Dragonfire shield maximum</dt><dd>1,000 charge (50 fire attacks at 20 charge each)</dd></div>
+      <div><dt>Repair services</dt><dd>Bob, the Squire and a player-owned-house armour stand</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Some equipment in 2009Scape does not stay in one condition forever. Weapons and armour can lose bonuses, change into a degraded item ID, break, crumble to dust or use stored charges. The main shared system is <code>EquipmentDegrader.kt</code>, which covers Barrows equipment, crystal bow and shield and PvP equipment. Separate handlers cover the dragonfire shield, Fist of Guthix gloves and brawling gloves. Bob, the Squire and the house armour stand repair Barrows pieces and broken tools.</p>
+  <p class="article-note">Degradation counters are reduced by combat events, not by a repeating 0.6-second timer. The source comments describe some totals in hours of combat, but the code decrements a counter when a weapon is used or when armour is hit. All values below come from the server source and <code>item_configs.json</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#how-degradation-runs">How degradation runs</a></li>
+    <li><a href="#barrows">Barrows equipment</a></li>
+    <li><a href="#crystal">Crystal bow and shield</a></li>
+    <li><a href="#pvp">PvP equipment</a></li>
+    <li><a href="#repair-services">Repair services</a></li>
+    <li><a href="#fog-gloves">Fist of Guthix gloves</a></li>
+    <li><a href="#brawling-gloves">Brawling gloves</a></li>
+    <li><a href="#other-items">Other charged equipment</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>2009Scape uses several separate systems for equipment condition and charges. The equipment page overview lists the worn slots; this page explains how those items age, break and get repaired. For the statistics that change as equipment degrades, see <a href="equipment-stats.html">Equipment bonuses</a>. For set effects that depend on wearing matching pieces, see <a href="equipment-sets.html">Equipment sets</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Equipment condition systems and their source handlers.</caption>
+      <thead>
+        <tr><th scope="col">System</th><th scope="col">Items</th><th scope="col">Stored state</th><th scope="col">End state</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Barrows</th><td>24 pieces in 6 sets</td><td>Item ID changes between repaired, 100, 75, 50, 25 and broken; each tier uses 22,500 charges</td><td>Broken item ID; can be repaired</td></tr>
+        <tr><th scope="row">Crystal bow and shield</th><td>2 items</td><td>Item ID changes from full to 9/10 down to 1/10; 250 charges per state</td><td>Crystal seed (item 4207)</td></tr>
+        <tr><th scope="row">PvP equipment</th><td>15 pairs of normal and <code>(deg)</code> items</td><td>Normal item ID changes to its <code>(deg)</code> ID with 6,000 charges</td><td>Degrades into dust</td></tr>
+        <tr><th scope="row">Fist of Guthix gloves</th><td>10 pairs</td><td>Item <code>charge</code> field; capped at 100 or 1,000</td><td>Crumble to dust</td></tr>
+        <tr><th scope="row">Brawling gloves</th><td>13 pairs</td><td>Per-player charge map saved with the player</td><td>Vanish at 0 charges</td></tr>
+        <tr><th scope="row">Dragonfire shield</th><td>Charged and uncharged IDs</td><td>Item <code>charge</code> field, from 0 to 1,000</td><td>Uncharged shield; recharge by absorbing dragonfire</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="how-degradation-runs" aria-labelledby="how-degradation-runs-heading">
+  <h2 id="how-degradation-runs-heading">How degradation runs</h2>
+  <p><code>EquipmentDegrader.kt</code> keeps a static list of registered item IDs, a list of state sets and a charge limit for each item. A call to <code>registerSet(charges, items)</code> records every item ID in the set with the same charge limit. When an equipped item degrades, <code>EquipmentDegrader</code> finds the set that contains its ID, decrements the item's <code>charge</code> field and changes the item when the charge reaches zero.</p>
+  <p>The first ID in a set receives special treatment. If the item is the first ID in its set and its name does not contain <code>100</code>, the degrader sets its charge to zero on the first call, so a fully repaired Barrows piece, a new crystal item or a normal PvP item moves straight to the next state. For sets with more than two IDs, the next state is created with the registered charge limit. If the next state is the last ID in the set, the item is removed and the last ID is added to the player's inventory or dropped with <code>addItemOrDrop</code>. Sets with exactly two IDs, used for PvP equipment, remove the last ID and report that the item degrades into dust.</p>
+  <p>An item's charge is stored in the low 16 bits of its packed item hash in <code>Item.java</code>; a new <code>Item</code> defaults to 1,000 charge. Container saving writes the value as <code>charge</code> in <code>PlayerSaver.kt</code>. The degrader caps a higher value at the registered limit when it ticks down.</p>
+  <h3>When the counters tick</h3>
+  <ul>
+    <li><strong>Weapons</strong> are checked in <code>CombatSwingHandler.adjustBattleState</code> when a player makes a combat swing. Only equipment slot 3, the weapon slot, is passed to <code>checkWeaponDegrades</code>.</li>
+    <li><strong>Armour and shields</strong> are checked in <code>Player.onImpact</code> when the player is hit. <code>checkArmourDegrades</code> loops equipment slots 0 to 12, skipping slot 3.</li>
+    <li>Because these are event-driven counts, a faster weapon reaches its next state sooner in wall-clock time, and armour only degrades while its wearer is being hit. The comments that call 90,000 Barrows decrements &ldquo;15 hours of combat&rdquo; and 6,000 PvP decrements &ldquo;1 hour of combat&rdquo; assume one decrement per game tick.</li>
+  </ul>
+  <p>The older <code>DegradableEquipment.java</code> class still has its <code>degrade</code> and <code>checkDegrade</code> bodies inside block comments and has no active callers. The active implementation is <code>EquipmentDegrader.kt</code>.</p>
+</section>
+
+<section class="article-section" id="barrows" aria-labelledby="barrows-heading">
+  <h2 id="barrows-heading">Barrows equipment</h2>
+  <p>Barrows equipment is defined in <code>BarrowsEquipment.kt</code> and registered by <code>BarrowsEquipmentRegister.kt</code>. There are six sets: Ahrim, Dharok, Guthan, Karil, Torag and Verac. Each set has a helm, a body piece, a legs piece and a weapon, for 24 pieces in total. Each piece has six item states: the repaired base item, then states labelled <code>100</code>, <code>75</code>, <code>50</code>, <code>25</code> and <code>0</code> (broken). The equipment slot pages list the base items and their variants, for example the <a href="body-slot.html">body slot</a>, <a href="legs-slot.html">legs slot</a> and <a href="weapon-slot.html">weapon slot</a>.</p>
+  <p><code>BarrowsEquipment.DEGRADATION_TICKS_PER_TIER</code> is <code>(15 * 6000) / 4 = 22,500</code>. Every Barrows item is registered with that charge limit. After the repaired base item moves to its <code>100</code> state on its first degradation event, each state holds 22,500 charges. When the <code>25</code> state runs out, the next ID is the broken <code>0</code> state: the equipped item is removed, the broken item is added to the inventory or dropped, and the player sees the message that the item has broken. Broken Barrows pieces can be repaired; fully repaired base items cannot be repaired because they are already in their base state.</p>
+  <p>Barrows pieces also lose durability when a player dies and their items go into a grave. In <code>Grave.kt</code>, each non-fully-repaired Barrows item in the grave inventory is passed to <code>BarrowsEquipment.graveDeathDurabilityReduction</code>. That helper reduces the item's remaining durability by 20% (rounded down) and recalculates its item ID and charge. A broken piece is returned unchanged.</p>
+
+  <h3>Barrows repair costs</h3>
+  <p><code>BarrowsEquipment.getRepairCost</code> works from the remaining durability of the piece. The maximum durability is <code>22,500 * 4 = 90,000</code>. The cost is <code>((durabilityLost / 90,000) * baseRepairCost).toInt()</code>, so a broken piece costs the full base cost and a piece that has just entered the <code>100</code> state costs 0 gp. The base cost depends on the piece type and is the same for all six sets.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Barrows base repair costs from <code>BarrowsEquipment.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Piece type</th><th scope="col" class="num">Base repair cost (gp)</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Helm</th><td class="num">60,000</td></tr>
+        <tr><th scope="row">Weapon</th><td class="num">100,000</td></tr>
+        <tr><th scope="row">Body</th><td class="num">90,000</td></tr>
+        <tr><th scope="row">Legs</th><td class="num">80,000</td></tr>
+        <tr><th scope="row">Full set total</th><td class="num">330,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Bob and the Squire charge the full calculated cost. A player-owned-house armour stand applies a Smithing discount, described under <a href="#repair-services">Repair services</a>. Both services replace the item with its repaired base ID.</p>
+</section>
+
+<section class="article-section" id="crystal" aria-labelledby="crystal-heading">
+  <h2 id="crystal-heading">Crystal bow and shield</h2>
+  <p><code>CrystalEquipmentRegister.kt</code> registers the crystal bow and crystal shield as two state sets, each with a charge limit of 250. The bow states run from <code>New crystal bow</code> (4212) to <code>Crystal bow full</code> (4214), then <code>Crystal bow 9/10</code> down to <code>Crystal bow 1/10</code>, ending with a crystal seed (4207). The shield uses the same sequence from <code>New crystal shield</code> (4224) and <code>Crystal shield full</code> (4225) down to <code>Crystal shield 1/10</code> (4234) and the same seed.</p>
+  <p>The first degradation event on a new bow or shield moves it to the full state with 250 charges. Each of the ten states from full to 1/10 lasts 250 decrement events. When the 1/10 state runs out, the equipment is removed and a crystal seed is added to the inventory or dropped, with the message that the item has broken. The crystal equipment cannot be repaired at Bob or the armour stand; the source has no handler that restores a partially degraded bow or shield directly.</p>
+
+  <h3>Bonuses by state</h3>
+  <p>Each state uses a different item ID, and the bonuses step down as the item degrades. The bow loses 4 Ranged attack and 2 Ranged strength per state. The shield loses 2 Stab, Slash, Crush and Ranged defence per state; its Summoning defence also steps down from 70 to 54. Magic defence stays 0 for the shield, and the shield keeps its &minus;10 Magic and &minus;10 Ranged attack penalties in every state.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Crystal bow and shield bonuses by condition state from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">State</th><th scope="col" class="num">Bow Ranged attack</th><th scope="col" class="num">Bow Ranged strength</th><th scope="col" class="num">Shield Stab</th><th scope="col" class="num">Slash</th><th scope="col" class="num">Crush</th><th scope="col" class="num">Ranged</th><th scope="col" class="num">Summoning</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Full</th><td class="num">100</td><td class="num">70</td><td class="num">51</td><td class="num">54</td><td class="num">53</td><td class="num">80</td><td class="num">70</td></tr>
+        <tr><th scope="row">9/10</th><td class="num">96</td><td class="num">68</td><td class="num">49</td><td class="num">52</td><td class="num">51</td><td class="num">78</td><td class="num">68</td></tr>
+        <tr><th scope="row">8/10</th><td class="num">92</td><td class="num">66</td><td class="num">47</td><td class="num">50</td><td class="num">49</td><td class="num">76</td><td class="num">66</td></tr>
+        <tr><th scope="row">7/10</th><td class="num">88</td><td class="num">64</td><td class="num">45</td><td class="num">48</td><td class="num">47</td><td class="num">74</td><td class="num">65</td></tr>
+        <tr><th scope="row">6/10</th><td class="num">84</td><td class="num">62</td><td class="num">43</td><td class="num">46</td><td class="num">45</td><td class="num">72</td><td class="num">63</td></tr>
+        <tr><th scope="row">5/10</th><td class="num">80</td><td class="num">60</td><td class="num">41</td><td class="num">44</td><td class="num">43</td><td class="num">70</td><td class="num">61</td></tr>
+        <tr><th scope="row">4/10</th><td class="num">76</td><td class="num">58</td><td class="num">39</td><td class="num">42</td><td class="num">41</td><td class="num">68</td><td class="num">59</td></tr>
+        <tr><th scope="row">3/10</th><td class="num">72</td><td class="num">56</td><td class="num">37</td><td class="num">40</td><td class="num">39</td><td class="num">66</td><td class="num">58</td></tr>
+        <tr><th scope="row">2/10</th><td class="num">68</td><td class="num">54</td><td class="num">35</td><td class="num">38</td><td class="num">37</td><td class="num">64</td><td class="num">56</td></tr>
+        <tr><th scope="row">1/10</th><td class="num">64</td><td class="num">52</td><td class="num">33</td><td class="num">36</td><td class="num">35</td><td class="num">62</td><td class="num">54</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Turning a seed back into equipment</h3>
+  <p>After completing Roving Elves, Islwyn can recharge a crystal seed into a full crystal bow (item 4214) or a full crystal shield (item 4225). The dialogue is in <code>IslwynDialogue.java</code>. Each exchange consumes one crystal seed and coins. The price is <code>max(900,000 - 180,000 * timesRecharged, 180,000)</code>, where <code>timesRecharged</code> is saved in the player attribute <code>rovingelves:crystal-equip-recharges</code> and increases after each recharge. The first recharge therefore costs 900,000 coins and later recharges fall by 180,000 coins down to a minimum of 180,000 coins. Buying a brand-new bow or shield from Islwyn costs 900,000 coins and does not increase the recharge counter.</p>
+</section>
+
+<section class="article-section" id="pvp" aria-labelledby="pvp-heading">
+  <h2 id="pvp-heading">PvP equipment</h2>
+  <p><code>PVPEquipmentRegister.kt</code> registers 15 two-ID state sets for Vesta, Statius, Zuriel and Morrigan equipment with a charge limit of 6,000. Each set contains the normal item and its <code>(deg)</code> version. The first degradation event on a normal item moves it to the <code>(deg)</code> item with 6,000 charges. After the degraded item reaches zero, it is removed and the message says that the item degrades into dust. There is no broken-item state and no repair handler for PvP equipment in the source; Bob and the armour stand only accept Barrows pieces and the broken tools listed under <a href="#repair-services">Repair services</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>PvP equipment registered in <code>PVPEquipmentRegister.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Family</th><th scope="col">Registered items</th><th scope="col">Slots</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Vesta</th><td>Vesta's chainbody, plateskirt, longsword, spear</td><td>Body, legs, weapon</td></tr>
+        <tr><th scope="row">Statius</th><td>Statius's platebody, platelegs, full helm, warhammer</td><td>Body, legs, head, weapon</td></tr>
+        <tr><th scope="row">Zuriel</th><td>Zuriel's robe top, robe bottom, hood, staff</td><td>Body, legs, head, weapon</td></tr>
+        <tr><th scope="row">Morrigan</th><td>Morrigan's leather body, leather chaps, coif</td><td>Body, legs, head</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The comment in <code>PVPEquipmentRegister.kt</code> says the equipment lasts for 1 hour of combat, which it equates with 6,000 ticks. The code registers 6,000 as the <code>charge</code> value, and <code>EquipmentDegrader</code> reduces it once per degradation event. In practice the Vesta longsword and spear degrade when attacking (they are in the weapon slot), while the body, legs and head pieces degrade when the wearer is hit. The 6,000 count is therefore a number of degradation events, not a fixed wall-clock duration.</p>
+</section>
+
+<section class="article-section" id="repair-services" aria-labelledby="repair-services-heading">
+  <h2 id="repair-services-heading">Repair services</h2>
+  <p>Two repair routes exist: an NPC repair dialogue and a player-owned-house armour stand. Both repair the same list of items: the 24 Barrows pieces in their degraded or broken states, plus the 14 broken axes and pickaxes in <code>RepairItem.kt</code>.</p>
+  <h3>Bob and the Squire</h3>
+  <p><code>BobRepairItem.kt</code> registers Bob (NPC 519) and the Squire (NPC 3797) as repair targets for repairable items used on them. Both open Bob's repair dialogue in <code>BobDialogue.kt</code>. The dialogue shows the calculated cost, then removes the item and the coins and gives the repaired product. For a Barrows piece, <code>BarrowsEquipment.getRepairCost(item)</code> is used and the product is the repaired base item. For a broken tool, the fixed cost in <code>RepairItem.kt</code> is used. If the player cannot afford the repair, the dialogue reports that they do not have enough coins. A fully repaired Barrows item is refused with the message that Bob cannot do anything with it.</p>
+  <h3>Armour stand</h3>
+  <p>The armour stand object (ID 13715) is handled in <code>ArmourStand.kt</code>. It uses the same base cost as Bob for tools and <code>BarrowsEquipment.getRepairCost</code> for Barrows, then reduces the cost with the player's Smithing level. The multiplier is <code>(100 - SmithingLevel / 2.0) / 100</code> and the final cost is rounded up with <code>ceil</code>. At level 99 Smithing the player pays 50.5% of the base cost, a discount of 49.5%. The stand also refuses a fully repaired Barrows item with &ldquo;That item can't be repaired.&rdquo; If the player has the coins and the item, the item and coins are removed and the repaired product is added to the inventory.</p>
+
+  <h3>Broken tool repair costs</h3>
+  <p>The tool costs below come from the <code>RepairItem</code> enum. Bob charges these amounts directly; the armour stand applies its Smithing discount to them. A cost of 0 gp is repaired for free.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Broken axes and pickaxes in <code>RepairItem.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Broken item</th><th scope="col">Repaired item</th><th scope="col" class="num">Base cost (gp)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Broken axe</td><td>Bronze axe</td><td class="num">0</td></tr>
+        <tr><td>Broken pickaxe</td><td>Bronze pickaxe</td><td class="num">0</td></tr>
+        <tr><td>Broken axe</td><td>Iron axe</td><td class="num">0</td></tr>
+        <tr><td>Broken pickaxe</td><td>Iron pickaxe</td><td class="num">0</td></tr>
+        <tr><td>Broken axe</td><td>Steel axe</td><td class="num">0</td></tr>
+        <tr><td>Broken pickaxe</td><td>Steel pickaxe</td><td class="num">14</td></tr>
+        <tr><td>Broken axe</td><td>Black axe</td><td class="num">10</td></tr>
+        <tr><td>Broken axe</td><td>Mithril axe</td><td class="num">18</td></tr>
+        <tr><td>Broken pickaxe</td><td>Mithril pickaxe</td><td class="num">43</td></tr>
+        <tr><td>Broken axe</td><td>Adamant axe</td><td class="num">43</td></tr>
+        <tr><td>Broken pickaxe</td><td>Adamant pickaxe</td><td class="num">107</td></tr>
+        <tr><td>Broken axe</td><td>Rune axe</td><td class="num">427</td></tr>
+        <tr><td>Broken pickaxe</td><td>Rune pickaxe</td><td class="num">1,100</td></tr>
+        <tr><td>Broken axe</td><td>Dragon axe</td><td class="num">1,800</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="fog-gloves" aria-labelledby="fog-gloves-heading">
+  <h2 id="fog-gloves-heading">Fist of Guthix gloves</h2>
+  <p>Ten pairs of Fist of Guthix gloves are handled by <code>FOGGlovesListener.kt</code> and <code>FOGGlovesManager.kt</code>. The gloves are in the hands slot; see the <a href="hands-slot.html">hands slot</a> for their equipment requirements. Their charge limit is stored in an array indexed from item 12856.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Fist of Guthix glove charges from <code>FOGGlovesManager.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Gloves</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Maximum charge</th><th scope="col">Use that spends a charge</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Irit gloves</td><td class="num">12856</td><td class="num">100</td><td>Herb drop table branch in <code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Avantoe gloves</td><td class="num">12857</td><td class="num">100</td><td>Herb drop table branch in <code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Kwuarm gloves</td><td class="num">12858</td><td class="num">100</td><td>Herb drop table branch in <code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Cadantine gloves</td><td class="num">12859</td><td class="num">100</td><td>Herb drop table branch in <code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Swordfish gloves</td><td class="num">12860</td><td class="num">1,000</td><td>Catching a raw swordfish; adds 100 Fishing XP</td></tr>
+        <tr><td>Shark gloves</td><td class="num">12861</td><td class="num">1,000</td><td>Catching a raw shark; adds 100 Fishing XP</td></tr>
+        <tr><td>Dragon slayer gloves</td><td class="num">12862</td><td class="num">1,000</td><td>Killing a dragon on a Slayer task; 1.15&times; Slayer XP</td></tr>
+        <tr><td>Air Runecraft gloves</td><td class="num">12863</td><td class="num">1,000</td><td>Air Runecraft at the air altar; bonus XP</td></tr>
+        <tr><td>Water Runecraft gloves</td><td class="num">12864</td><td class="num">1,000</td><td>Water Runecraft at the water altar; bonus XP</td></tr>
+        <tr><td>Earth Runecraft gloves</td><td class="num">12865</td><td class="num">1,000</td><td>Earth Runecraft at the earth altar; bonus XP</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>FOGGlovesManager.updateCharges(player, charges)</code> takes the equipped gloves from the hands slot. It clamps the item's charge to the maximum for its ID. If subtracting the requested charges would leave zero or less, it removes the gloves and sends &ldquo;The charges in your gloves have been used up and they crumble to dust.&rdquo; Otherwise it subtracts the charges and returns the number used. The listener's <code>inspect</code> option reports the current charge, capped at the same maximum. The source contains no recharge handler for these gloves; new gloves are obtained from the Fist of Guthix reward shop in <code>FOGRewardsInterface.kt</code>.</p>
+  <p>The three Runecraft glove checks in <code>RuneCraftPulse.java</code> consume as many charges as runes made in one action, capped by the remaining charge. The bonus is added to the base experience in proportion to the charges used. The Fishing, Slayer and herb drop table checks are in <code>FishingListener.kt</code>, <code>SlayerManager.kt</code> and <code>WeightBasedTable.kt</code>.</p>
+</section>
+
+<section class="article-section" id="brawling-gloves" aria-labelledby="brawling-gloves-heading">
+  <h2 id="brawling-gloves-heading">Brawling gloves</h2>
+  <p>There are 13 brawling glove types, defined in <code>BrawlingGloves.java</code> with item IDs 13845 to 13857. Unlike Fist of Guthix gloves, their charges are stored in a per-player map in <code>BrawlingGlovesManager.java</code>, not in the item's own charge field. The map is saved with the player under the key <code>brawlingGloves</code>. Equipping a pair registers its full charge amount if that glove type has no entry yet.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Brawling glove charge limits from <code>BrawlingGloves.java</code>.</caption>
+      <thead>
+        <tr><th scope="col">Glove types</th><th scope="col" class="num">Maximum charges</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Melee, Ranged, Magic</td><td class="num">500</td></tr>
+        <tr><td>Prayer, Agility, Woodcutting, Firemaking, Mining, Hunter, Thieving, Smithing, Fishing, Cooking</td><td class="num">450</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>In <code>Skills.addExperience</code>, the game checks whether the player is wearing the brawling glove for that skill. The melee gloves cover Attack, Strength and Defence; the other gloves cover their matching skill. If the glove is equipped, the experience award is multiplied and one charge is removed. The multiplier depends on whether the player is skulled: <code>BrawlingGlovesManager.getExperienceBonus()</code> returns 3.0 when the skull level is above 0 and 0.5 otherwise. The code adds <code>experience * bonus</code> to the original award, so the total is 4&times; experience while skulled and 1.5&times; experience without a skull.</p>
+  <p>When the last charge is used, the glove is removed from the equipment slot and the player sees the message that they use the last charge and the gloves vanish. There is no recharge handler for brawling gloves in the source. The hands slot page lists the individual pairs and their requirements.</p>
+</section>
+
+<section class="article-section" id="other-items" aria-labelledby="other-items-heading">
+  <h2 id="other-items-heading">Other charged equipment</h2>
+  <h3>Dragonfire shield</h3>
+  <p>The dragonfire shield has a charged item ID (11283) and an uncharged item ID (11284). Its <code>charge</code> value runs from 0 to 1,000, which is 50 fire attacks at 20 charge each. The <code>operate</code> option in <code>DragonfireShieldListener.kt</code> requires the charged ID and at least 20 charge. Each use subtracts 20 charge. If the charge falls below 20, the shield is replaced with the uncharged ID 11284 and its bonuses are updated.</p>
+  <p>After using the special fire attack, the listener locks <code>dfs_recharge</code> for 2 minutes. If <code>ServerConstants.BETTER_DFS</code> is true, the lock is 30 seconds instead; the default in <code>ServerConstants.kt</code> is <code>false</code>. While the lock is active, the player sees &ldquo;Your dragonfire shield is recharging.&rdquo; when trying to use the special. The lock only controls reuse of the special fire attack; it does not add charge by itself.</p>
+  <p>Charge is gained through <code>DragonfireSwingHandler.visualizeImpact</code>. When an NPC dragonfire attack hits a player wearing the shield, an uncharged shield is first switched to item 11283 with charge 0. Each absorbed dragonfire hit then adds 20 charge, up to 1,000, with the message that the shield glows more brightly. If the shield is dropped or the player dies with it, the code converts a charged shield to the uncharged item 11284. The charge also affects defence bonuses: <code>EquipmentContainer.updateBonuses</code> adds <code>charge / 20</code> to Stab, Slash, Crush, Ranged and Summoning defence for item 11283. The shield's slot table is the <a href="shield-slot.html">shield slot</a>.</p>
+
+  <h3>God books</h3>
+  <p>God books are assembled rather than degraded. Each damaged god book has four missing pages. Inserting all four pages turns it into the complete book: Holy Book of Saradomin (3840), Unholy Book of Zamorak (3842) or Guthix's Book of Balance (3844). <code>GodBook.java</code> stores page progress in the player's saved <code>godPages</code> array; the older code that packed page flags into the item's charge value is commented out. <code>GodBookListeners.kt</code> handles preaching and blessing symbols with a completed book. No code removes pages, consumes book charge or degrades a completed god book.</p>
+
+  <h3>Numbered-charge items</h3>
+  <p>Several equipment items use separate item IDs for each charge level instead of the internal <code>charge</code> field. Examples include amulets of glory, rings of duelling, games necklaces, combat bracelets, black masks and rings of slaying. These are mapped in <code>ChargedItem.kt</code> and are not part of <code>EquipmentDegrader</code>. The slot pages show their individual variants in the generated item tables.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/EquipmentDegrader.kt</code>, <code>BarrowsEquipment.kt</code>, <code>BarrowsEquipmentRegister.kt</code>, <code>CrystalEquipmentRegister.kt</code> and <code>PVPEquipmentRegister.kt</code> &mdash; state sets, charge limits, repair-cost formula and degrader transitions.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatSwingHandler.kt</code>, <code>2009scape-master/Server/src/main/core/game/node/entity/player/Player.java</code>, <code>2009scape-master/Server/src/main/core/game/node/item/Item.java</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/player/info/login/PlayerSaver.kt</code> &mdash; degradation call points, packed item charge and container saving.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/graves/Grave.kt</code> &mdash; 20% remaining-durability loss for Barrows items placed in a grave.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/handlers/BobRepairItem.kt</code>, <code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/dialogue/BobDialogue.kt</code>, <code>2009scape-master/Server/src/main/content/data/RepairItem.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/construction/decoration/workshop/ArmourStand.kt</code> &mdash; NPC and armour-stand repair services, discount and tool costs.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/fistofguthixgloves/FOGGlovesManager.kt</code>, <code>FOGGlovesListener.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/brawling_gloves/BrawlingGloves.java</code>, <code>BrawlingGlovesManager.java</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/skill/Skills.java</code> &mdash; FOG glove charges and uses, brawling glove charge maps and experience bonus.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/DragonfireShieldListener.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/special/DragonfireSwingHandler.java</code>, <code>2009scape-master/Server/src/main/content/data/GodBook.java</code>, <code>2009scape-master/Server/src/main/content/global/handlers/item/GodBookListeners.kt</code>, <code>2009scape-master/Server/src/main/content/region/tirranwn/quest/rovingelves/IslwynDialogue.java</code>, <code>2009scape-master/Server/data/configs/item_configs.json</code> and <code>2009scape-master/Server/src/main/content/data/ChargedItem.kt</code> &mdash; dragonfire shield charge, god books, crystal seed recharge, item stats and numbered-charge items.</li>
+  </ul>
+  <p>Legacy degradation code in <code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/DegradableEquipment.java</code> has its <code>degrade</code> and <code>checkDegrade</code> method bodies commented out and was not used for any value on this page.</p>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-prev" href="magic-equipment.html"><span class="pager-label">Previous</span><span class="pager-title">Magic equipment</span></a>
+          <a class="pager-link pager-next" href="equipment-sets.html"><span class="pager-label">Next</span><span class="pager-title">Equipment sets</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

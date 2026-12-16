@@ -1,0 +1,25 @@
+# Clock Tower
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further. Use Done for the cogs.
+start: 2569,3250,0
+requirements: none
+
+step: Talk to Brother Kojo at the Clock Tower south of Ardougne.
+at: 2569,3250,0
+line: i can start this quest by speaking to brother kojo
+stage: 0
+---
+step: Go down into the cellar and find the four coloured cogs; you can carry only one at a time.
+line: to repair the clock i need to find the four coloured cogs
+stage: 1
+---
+step: Take the blue and red cogs from the cellar and place each on its matching coloured spindle in the tower.
+items: Blue cog, Red cog
+---
+step: Cool the black cog with a bucket of water or ice gloves, then place it on the black spindle.
+items: Bucket of water, Black cog
+---
+step: For the white cog, ask Brother Kojo about the rats, use rat poison on the food trough, then take the white cog from behind the gate and place it on the white spindle.
+items: Rat poison, White cog
+---
+step: Talk to Brother Kojo once all four cogs are placed to finish the quest and collect the 500 coins.
+at: 2569,3250,0

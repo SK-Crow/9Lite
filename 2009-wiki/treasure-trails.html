@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treasure Trails - 9Lite Wiki</title>
+  <meta name="description" content="Treasure Trails (clue scrolls) in 2009Scape: easy, medium and hard clue types, map, coordinate and emote clues, Uri and wizards, casket steps and reward tables from the server source.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Treasure Trails</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Treasure Trails</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Treasure Trails quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Clue scroll activity</dd></div>
+      <div><dt>Clue levels</dt><dd>Easy, medium and hard</dd></div>
+      <div><dt>Clue definitions</dt><dd>131: 33 easy, 57 medium, 41 hard</dd></div>
+      <div><dt>Clue types</dt><dd>Map, coordinate and emote</dd></div>
+      <div><dt>Trail length</dt><dd>1&ndash;5 steps (easy), 1&ndash;6 (medium), 1&ndash;8 (hard)</dd></div>
+      <div><dt>Caskets</dt><dd>Easy 2714, medium 2717, hard 2720</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/ttrail/</code></dd></div>
+      <div><dt>Reward data</dt><dd><code>Server/data/configs/clue_rewards.json</code></dd></div>
+    </dl>
+    <p><a href="activities.html">All activities</a> &bull; <a href="drop-tables.html">Drop tables</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Treasure Trails are clue scroll hunts. A clue scroll gives a riddle, a map picture or a set of coordinates. Solve the clue to get a casket. Open the casket to get the next clue, or your final reward if the trail is complete.</p>
+  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/ttrail/</code> and <code>Server/data/configs/clue_rewards.json</code>. The page also says what the source does not implement.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-clues">Getting clues</a></li>
+    <li><a href="#trail-steps">Trail steps and caskets</a></li>
+    <li><a href="#clue-types">Clue types</a></li>
+    <li><a href="#map-clues">Map clues</a></li>
+    <li><a href="#coordinate-clues">Coordinate clues</a></li>
+    <li><a href="#emote-clues">Emote clues</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Treasure Trails are handled by a group of classes in <code>content/global/activity/ttrail/</code>: <code>ClueScrollPlugin</code> is the base class, and <code>MapCluePlugin.kt</code>, <code>CoordinateCluePlugin.java</code> and <code>EmoteCluePlugin.kt</code> register the individual clues. Each clue has its own item ID, level and solve method.</p>
+  <p>Your progress is saved with your player file in a <code>treasureTrails</code> block. It stores the current clue ID, the trail length, the trail stage and the number of clues you have completed at each level.</p>
+  <p>You can have only one clue at a time. While you hold a clue scroll or a casket in your inventory or bank, the server will not let another clue scroll drop for you, and you cannot pick one up from the ground. The message is "A magical force prevents you from picking the clue scroll up."</p>
+</section>
+
+<section class="article-section" id="getting-clues" aria-labelledby="getting-clues-heading">
+  <h2 id="getting-clues-heading">Getting clues</h2>
+  <p>Monsters drop clue scrolls. The server drop tables have tertiary clue scroll slots that give a random clue scroll of the stated level. The <a href="drop-tables.html">drop tables page</a> lists the monsters and their clue scroll slots.</p>
+  <p>Use <strong>Read</strong> on a clue scroll to open its clue interface. Map clues show a map picture, and emote and coordinate clues show text on interface 345. A clue scroll item that has no registered clue behind it is removed when you read it, with the message "Unused clue scroll item! Removed."</p>
+  <p>The list of clue scroll item IDs the server accepts is in <code>TreasureTrailPlugin.java</code> and <code>TreasureTrailManager.java</code>. Not every ID in that list has a clue definition yet.</p>
+</section>
+
+<section class="article-section" id="trail-steps" aria-labelledby="trail-steps-heading">
+  <h2 id="trail-steps-heading">Trail steps and caskets</h2>
+  <p>When you solve a clue, the scroll is replaced by a casket of the same level: casket 2714 for easy, 2717 for medium and 2720 for hard. The trail length is chosen at random when the trail starts, between the minimum and maximum for the level:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Trail length and casket item IDs from <code>ClueLevel.java</code>.</caption>
+      <thead><tr><th scope="col">Level</th><th scope="col" class="num">Minimum steps</th><th scope="col" class="num">Maximum steps</th><th scope="col">Casket item ID</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td class="num">1</td><td class="num">5</td><td>2714</td></tr>
+        <tr><td>Medium</td><td class="num">1</td><td class="num">6</td><td>2717</td></tr>
+        <tr><td>Hard</td><td class="num">1</td><td class="num">8</td><td>2720</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Use <strong>Open</strong> on the casket. If the trail is not complete, the casket is replaced by a new clue scroll and you see "You've found another clue!". If the trail is complete, the casket is removed and you get your rewards on interface 364. The chat shows "Well done, you've completed the Treasure Trail!", your completed clue count for that level and the approximate coin value of the reward.</p>
+  <p>Your completed clue counts are saved per level for easy, medium and hard.</p>
+</section>
+
+<section class="article-section" id="clue-types" aria-labelledby="clue-types-heading">
+  <h2 id="clue-types-heading">Clue types</h2>
+  <p>The source registers 131 clues. Each one is a map, coordinate or emote clue:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Registered clue counts by type and level, from <code>CoordinateCluePlugin.java</code>, <code>EmoteCluePlugin.kt</code> and <code>MapCluePlugin.kt</code>.</caption>
+      <thead><tr><th scope="col">Type</th><th scope="col">How you solve it</th><th scope="col" class="num">Easy</th><th scope="col" class="num">Medium</th><th scope="col" class="num">Hard</th><th scope="col" class="num">Total</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#map-clues">Map</a></td><td>Dig at the spot on the picture, or search a crate</td><td class="num">7</td><td class="num">10</td><td class="num">8</td><td class="num">25</td></tr>
+        <tr><td><a href="#coordinate-clues">Coordinate</a></td><td>Dig at the given coordinates; hard clues also spawn a wizard</td><td class="num">0</td><td class="num">31</td><td class="num">26</td><td class="num">57</td></tr>
+        <tr><td><a href="#emote-clues">Emote</a></td><td>Wear the items, do the emote and talk to Uri, or fight a double agent</td><td class="num">26</td><td class="num">16</td><td class="num">7</td><td class="num">49</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td class="num">33</td><td class="num">57</td><td class="num">41</td><td class="num">131</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Two coordinate clues in <code>CoordinateCluePlugin.java</code> are commented out and not registered: clue 2837 ("gorad-coord") and clue 2847 ("east-karamja-coord").</p>
+</section>
+
+<section class="article-section" id="map-clues" aria-labelledby="map-clues-heading">
+  <h2 id="map-clues-heading">Map clues</h2>
+  <p>A map clue shows a picture of the place. You must have the clue scroll in your inventory when you solve it. There are two ways to solve a map clue:</p>
+  <ul>
+    <li><strong>Dig</strong> with a spade at the exact tile. The server registers a dig action for the clue location. On success you see "You've found a casket!" and the scroll is replaced by a casket.</li>
+    <li><strong>Search</strong> the correct crate object. Five clues are crate clues: Mcgruber crate (clue 2743, object 357, at 2658, 3488), Ardougne crate (2747, object 354, at 2565, 3248), Wilderness crate (2773, object 354, at 3026, 3628), goblin crate (2774, object 18506, at 2457, 3182) and Lumber Yard crate (3538, object 2620, at 3309, 3503).</li>
+  </ul>
+  <p>If you dig or search in the wrong place, or without the clue in your inventory, you see "Nothing interesting happens."</p>
+</section>
+
+<section class="article-section" id="coordinate-clues" aria-labelledby="coordinate-clues-heading">
+  <h2 id="coordinate-clues-heading">Coordinate clues</h2>
+  <p>A coordinate clue gives a latitude and longitude on interface 345. Go to that tile and dig with a spade. All registered coordinate clues are medium or hard.</p>
+  <p>On a <strong>hard</strong> coordinate clue, the first dig does not give the casket. Instead, a wizard appears next to you and attacks:</p>
+  <ul>
+    <li>Outside the Wilderness: a Saradomin wizard (NPC 1264), who says "For Saradomin!".</li>
+    <li>Inside the Wilderness: a Zamorak wizard (NPC 1007), who says "Die human!".</li>
+  </ul>
+  <p>You must kill the wizard, then dig again. The server remembers that you killed the wizard for that clue ID. If you dig again while the wizard is still alive, nothing happens.</p>
+  <div class="info-callout"><strong>Note:</strong> the source defines items for the sextant (2574), watch (2575) and chart (2576) and a compass location at the Clock Tower (2440, 3161). Only the sextant has a handler: "Look through" opens interface 365, and the interface plugin handles only one button, which shows "You need to get the horizon in the middle of the eye piece.". The watch and chart have no handlers. In this server the coordinate is printed on the clue itself, so you do not need the sextant to read it.</div>
+</section>
+
+<section class="article-section" id="emote-clues" aria-labelledby="emote-clues-heading">
+  <h2 id="emote-clues-heading">Emote clues</h2>
+  <p>An emote clue tells you a place, an emote and a set of items. Stand inside the clue's area while you have the clue scroll in your inventory, wear the items, then do the emote.</p>
+  <p>Some clues also need a second emote first. When you do the first ("commence") emote, the server records it, and then the main emote starts the clue. For example, the Digsite clue asks you to Beckon, and to Bow or Curtsy before you talk to Uri.</p>
+  <p>When you do the main emote in the right area:</p>
+  <ul>
+    <li><strong>Easy and medium clues:</strong> Uri (NPC 5141) appears next to you.</li>
+    <li><strong>Hard clues:</strong> a Double agent (NPC 5145) appears instead and attacks you, saying "I expect you to die!". After you kill it, the server records the kill for that clue ID. Do the emote again, or talk to the next Uri that appears, and you get the casket.</li>
+  </ul>
+  <p>Talk to Uri. He checks that the right emote was done, that any "empty slot" rule is met (the games room clue needs nothing equipped) and that you wear each listed item. When a group of items is listed, any item in that group counts, such as any charge of the ring of duelling. If a check fails, Uri says "I do not believe we have any business, Comrade.".</p>
+  <p>If the checks pass, Uri says a random quote. Reply "What?" and he gives you a casket ("You've been given a casket!"). Uri and the double agent disappear when you move more than 10 tiles away or log out.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>Rewards come from <code>Server/data/configs/clue_rewards.json</code>. It has four weighted tables: easy, medium, hard and rare.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Clue reward tables from <code>clue_rewards.json</code>, with example items.</caption>
+      <thead><tr><th scope="col">Table</th><th scope="col" class="num">Entries</th><th scope="col">Example items</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td class="num">125</td><td>Blue, black and white berets; black trimmed and gold-trimmed armour; headbands</td></tr>
+        <tr><td>Medium</td><td class="num">104</td><td>Adamant trimmed armour; headbands; ranger boots</td></tr>
+        <tr><td>Hard</td><td class="num">115</td><td>Rune trimmed armour; magic composite bow; top hat; rune cane; god stoles and croziers</td></tr>
+        <tr><td>Rare</td><td class="num">18</td><td>Gilded armour; 3rd age armour; amulet of glory (t)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>When a completed casket is opened, the server rolls the item count at random from 1 to 6. For a hard clue, it rolls again from 4 to 6 and uses the larger number. Each roll adds the items from the table for that clue level. Every entry in the easy, medium and hard tables has weight 5.</p>
+  <p>Hard clues also roll the rare table. The rare roll happens only when <code>RandomFunction.random(100)</code> returns 50, which is a 1 in 100 chance. The rare table uses weights: the lower weights are 10, and the highest weight is 50 for the amulet of glory (t).</p>
+  <p>Reward items go to your inventory, or on the ground under you if your inventory is full. The reward scroll also shows the total coin value of the items.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> 131 clue scrolls across map, coordinate and emote types; clue scroll drops from monster drop tables; reading clues; digging and crate searching; hard coordinate clue wizards; emote checks and Uri; hard emote double agents; casket steps and trail lengths; the four reward tables; per-level completed clue counts saved with the player.</li>
+    <li><strong>Not implemented or partly built:</strong> watch and chart items; the sextant controls (only one button message); the two commented-out coordinate clues; any clue type other than map, coordinate and emote; any use for clue scroll item IDs that have no registered plugin (reading one removes it).</li>
+    <li><strong>Note on the reward roll:</strong> the hard rare table roll is a 1 in 100 check on a single random number. It is not a guarantee after 100 clues.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/ttrail/ClueScrollPlugin.java</code>, <code>ClueLevel.java</code>, <code>TreasureTrailManager.java</code>, <code>TreasureTrailPlugin.java</code>: clue registry, trail length, caskets, reward rolls, clue counts, "clue already held" checks.</li>
+    <li><code>ClueScrollPlugin.java</code> also contains the item plugin that blocks clue pickups and drops while you hold a clue, and the sextant component plugin.</li>
+    <li><code>MapCluePlugin.kt</code> and <code>MapClueScroll.kt</code>: 25 map clues, dig actions, crate searches.</li>
+    <li><code>CoordinateCluePlugin.java</code> and <code>CoordinateClueScroll.java</code>: 57 active coordinate clues, sextant/watch/chart item IDs, hard clue wizard spawns.</li>
+    <li><code>EmoteCluePlugin.kt</code> and <code>EmoteClueScroll.kt</code>: 49 emote clues, emote zones, equipment groups, empty slot rules, Uri and double agent spawns.</li>
+    <li><code>UriNPC.java</code>, <code>SaradominWizardNPC.java</code>, <code>ZamorakWizardNPC.java</code>: NPC behaviour, Uri dialogue checks and quotes.</li>
+    <li><code>Server/data/configs/clue_rewards.json</code> and <code>core/game/system/config/ClueRewardParser.kt</code>: reward tables and weights.</li>
+    <li><code>core/tools/RandomFunction.java</code>: <code>random(max)</code> returns 0 to max-1; <code>random(a, b)</code> returns the smaller of a and b plus a random value below their difference.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

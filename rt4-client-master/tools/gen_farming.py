@@ -96,6 +96,57 @@ REGIONS = {
     "Calquat Tree": "Tai Bwo Wannai",
 }
 
+# RuneLite's map square (WorldPoint.getRegionID) for each patch, from its
+# FarmingWorld. 0 means no map square is known (the Wilderness flower patch is
+# not in RuneLite's world).
+REGION_IDS = {
+    "S Falador Allotment NW": 12083,
+    "S Falador Allotment SE": 12083,
+    "Catherby Allotment N": 11062,
+    "Catherby Allotment S": 11062,
+    "Ardougne Allotment S": 10548,
+    "Ardougne Allotment N": 10548,
+    "Port Phas Allotment NW": 14391,
+    "Port Phas Allotment SE": 14391,
+    "Harmony Island Allotment": 15148,
+    "Catherby Herb CE": 11062,
+    "S Falador Herb NE": 12083,
+    "Ardougne Herb CE": 10548,
+    "Port Phas Herb NE": 14391,
+    "Troll Stronghold Herb": 11321,
+    "S Falador Flower C": 12083,
+    "Catherby Flower C": 11062,
+    "Ardougne Flower C": 10548,
+    "Port Phas Flower C": 14391,
+    "Wilderness Flower": 0,
+    "N Falador Tree": 11828,
+    "Taverly Tree": 11573,
+    "Gnome Stronghold Tree": 9781,
+    "Lumbridge Tree": 12594,
+    "Varrock Tree": 12854,
+    "Gnome Stronghold Fruit Tree": 9781,
+    "Catherby Fruit Tree": 11317,
+    "Tree Gnome Village Fruit Tree": 9777,
+    "Brimhaven Fruit Tree": 11058,
+    "Lletya Fruit Tree": 9265,
+    "Entrana Hops": 11060,
+    "Lumbridge Hops": 12851,
+    "Mcgrubor Hops": 10551,
+    "Yanille Hops": 10288,
+    "Champions Guild Bush": 12596,
+    "Rimmington Bush": 11570,
+    "Ardougne Bush": 10290,
+    "Etceteria Bush": 10300,
+    "Etceteria Spirit Tree": 10300,
+    "Port Sarim Spirit Tree": 12082,
+    "Karamja Spirit Tree": 11058,
+    "Draynor Belladonna": 12340,
+    "Canifis Mushroom": 13622,
+    "Alkharid Cactus": 13106,
+    "Evil Turnip": 12340,
+    "Calquat Tree": 11056,
+}
+
 
 def display_name(enum_name):
     """`S_FALADOR_ALLOTMENT_NW` -> `S Falador Allotment NW`."""
@@ -150,7 +201,10 @@ def patches_block(patches):
         region = REGIONS.get(name)
         if region is None:
             raise SystemExit("gen_farming: no region for patch '%s' - add it to REGIONS" % name)
-        lines.append('\t\tnew Patch("%s", "%s", %d, "%s"),' % (name, region, varbit, kind))
+        region_id = REGION_IDS.get(name)
+        if region_id is None:
+            raise SystemExit("gen_farming: no region id for patch '%s' - add it to REGION_IDS" % name)
+        lines.append('\t\tnew Patch("%s", "%s", %d, %d, "%s"),' % (name, region, region_id, varbit, kind))
     return lines
 
 

@@ -73,6 +73,9 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!wj", name = "a", descriptor = "(BII)I")
 	public static int getSlotTotal(@OriginalArg(1) int invId, @OriginalArg(2) int objId) {
+		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
+			return BankPlaceholders.virtualSlotTotal(objId);
+		}
 		@Pc(8) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {
 			return 0;
@@ -91,6 +94,9 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!bm", name = "a", descriptor = "(III)I")
 	public static int getItemCount(@OriginalArg(1) int invId, @OriginalArg(2) int slot) {
+		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
+			return BankPlaceholders.virtualItemCount(slot);
+		}
 		@Pc(10) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {
 			return 0;
@@ -103,6 +109,9 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!be", name = "a", descriptor = "(III)I")
 	public static int getItemType(@OriginalArg(0) int invId, @OriginalArg(2) int slot) {
+		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
+			return BankPlaceholders.virtualItemType(slot);
+		}
 		@Pc(10) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {
 			return -1;
@@ -115,6 +124,9 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!bc", name = "d", descriptor = "(II)V")
 	public static void delete(@OriginalArg(0) int invId) {
+		if (invId == BankPlaceholders.BANK_CONTAINER) {
+			BankPlaceholders.onSessionClear();
+		}
 		@Pc(14) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv != null) {
 			inv.unlink();
@@ -124,6 +136,7 @@ public final class Inv extends Node {
 	@OriginalMember(owner = "client!hn", name = "f", descriptor = "(B)V")
 	public static void clear() {
 		objectContainerCache = new HashTable(32);
+		BankPlaceholders.onSessionClear();
 	}
 
 	@OriginalMember(owner = "client!wl", name = "a", descriptor = "(IIIIB)V")
@@ -150,6 +163,9 @@ public final class Inv extends Node {
 		}
 		inv.objectIds[slot] = objId;
 		inv.objectStackSizes[slot] = count;
+		if (invId == BankPlaceholders.BANK_CONTAINER) {
+			BankPlaceholders.markDirty();
+		}
 	}
 
 	@OriginalMember(owner = "client!pf", name = "a", descriptor = "(IIZIII)Lclient!qf;")
@@ -294,6 +310,9 @@ public final class Inv extends Node {
 				inv.objectIds[i] = -1;
 				inv.objectStackSizes[i] = 0;
 			}
+		}
+		if (invId == BankPlaceholders.BANK_CONTAINER) {
+			BankPlaceholders.markDirty();
 		}
 	}
 }

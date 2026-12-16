@@ -29,12 +29,15 @@ public final class FarmingData {
 		 * are both "Morytania", the McGrubor's Wood hops are "Seers' Village").
 		 */
 		public final String region;
+		/** RuneLite's map square for this patch, or 0 when none is known. */
+		public final int regionId;
 		public final int varbit;
 		public final String kind;
 
-		Patch(String name, String region, int varbit, String kind) {
+		Patch(String name, String region, int regionId, int varbit, String kind) {
 			this.name = name;
 			this.region = region;
+			this.regionId = regionId;
 			this.varbit = varbit;
 			this.kind = kind;
 		}
@@ -47,11 +50,13 @@ public final class FarmingData {
 	public static final class Bin {
 		public final String name;
 		public final String region;
+		public final int regionId;
 		public final int varbit;
 
-		Bin(String name, String region, int varbit) {
+		Bin(String name, String region, int regionId, int varbit) {
 			this.name = name;
 			this.region = region;
+			this.regionId = regionId;
 			this.varbit = varbit;
 		}
 	}
@@ -73,10 +78,10 @@ public final class FarmingData {
 
 	/** 2009scape's four compost bins. */
 	public static final Bin[] BINS = {
-		new Bin("Falador compost bin", "Falador", 740),
-		new Bin("Catherby compost bin", "Catherby", 741),
-		new Bin("Port Phasmatys compost bin", "Morytania", 742),
-		new Bin("Ardougne compost bin", "Ardougne", 743),
+		new Bin("Falador compost bin", "Falador", 12083, 740),
+		new Bin("Catherby compost bin", "Catherby", 11062, 741),
+		new Bin("Port Phasmatys compost bin", "Morytania", 14391, 742),
+		new Bin("Ardougne compost bin", "Ardougne", 10548, 743),
 	};
 
 	/**
@@ -148,51 +153,51 @@ public final class FarmingData {
 	}
 	static final Patch[] PATCHES = {
 		// BEGIN GENERATED PATCHES
-		new Patch("S Falador Allotment NW", "Falador", 708, "ALLOTMENT"),
-		new Patch("S Falador Allotment SE", "Falador", 709, "ALLOTMENT"),
-		new Patch("Catherby Allotment N", "Catherby", 710, "ALLOTMENT"),
-		new Patch("Catherby Allotment S", "Catherby", 711, "ALLOTMENT"),
-		new Patch("Ardougne Allotment S", "Ardougne", 713, "ALLOTMENT"),
-		new Patch("Ardougne Allotment N", "Ardougne", 712, "ALLOTMENT"),
-		new Patch("Port Phas Allotment NW", "Morytania", 714, "ALLOTMENT"),
-		new Patch("Port Phas Allotment SE", "Morytania", 715, "ALLOTMENT"),
-		new Patch("Harmony Island Allotment", "Harmony", 3402, "ALLOTMENT"),
-		new Patch("Catherby Herb CE", "Catherby", 781, "HERB_PATCH"),
-		new Patch("S Falador Herb NE", "Falador", 780, "HERB_PATCH"),
-		new Patch("Ardougne Herb CE", "Ardougne", 782, "HERB_PATCH"),
-		new Patch("Port Phas Herb NE", "Morytania", 783, "HERB_PATCH"),
-		new Patch("Troll Stronghold Herb", "Troll Stronghold", 2788, "HERB_PATCH"),
-		new Patch("S Falador Flower C", "Falador", 728, "FLOWER_PATCH"),
-		new Patch("Catherby Flower C", "Catherby", 729, "FLOWER_PATCH"),
-		new Patch("Ardougne Flower C", "Ardougne", 730, "FLOWER_PATCH"),
-		new Patch("Port Phas Flower C", "Morytania", 731, "FLOWER_PATCH"),
-		new Patch("Wilderness Flower", "Wilderness", 5067, "FLOWER_PATCH"),
-		new Patch("N Falador Tree", "Falador", 701, "TREE_PATCH"),
-		new Patch("Taverly Tree", "Taverley", 700, "TREE_PATCH"),
-		new Patch("Gnome Stronghold Tree", "Gnome Stronghold", 2953, "TREE_PATCH"),
-		new Patch("Lumbridge Tree", "Lumbridge", 703, "TREE_PATCH"),
-		new Patch("Varrock Tree", "Varrock", 702, "TREE_PATCH"),
-		new Patch("Gnome Stronghold Fruit Tree", "Gnome Stronghold", 704, "FRUIT_TREE_PATCH"),
-		new Patch("Catherby Fruit Tree", "Catherby", 707, "FRUIT_TREE_PATCH"),
-		new Patch("Tree Gnome Village Fruit Tree", "Tree Gnome Village", 705, "FRUIT_TREE_PATCH"),
-		new Patch("Brimhaven Fruit Tree", "Brimhaven", 706, "FRUIT_TREE_PATCH"),
-		new Patch("Lletya Fruit Tree", "Lletya", 4317, "FRUIT_TREE_PATCH"),
-		new Patch("Entrana Hops", "Entrana", 717, "HOPS_PATCH"),
-		new Patch("Lumbridge Hops", "Lumbridge", 718, "HOPS_PATCH"),
-		new Patch("Mcgrubor Hops", "Seers' Village", 719, "HOPS_PATCH"),
-		new Patch("Yanille Hops", "Yanille", 716, "HOPS_PATCH"),
-		new Patch("Champions Guild Bush", "Champions' Guild", 732, "BUSH_PATCH"),
-		new Patch("Rimmington Bush", "Rimmington", 733, "BUSH_PATCH"),
-		new Patch("Ardougne Bush", "Ardougne", 735, "BUSH_PATCH"),
-		new Patch("Etceteria Bush", "Etceteria", 734, "BUSH_PATCH"),
-		new Patch("Etceteria Spirit Tree", "Etceteria", 722, "SPIRIT_TREE_PATCH"),
-		new Patch("Port Sarim Spirit Tree", "Port Sarim", 720, "SPIRIT_TREE_PATCH"),
-		new Patch("Karamja Spirit Tree", "Karamja", 724, "SPIRIT_TREE_PATCH"),
-		new Patch("Draynor Belladonna", "Draynor Manor", 748, "BELLADONNA_PATCH"),
-		new Patch("Canifis Mushroom", "Morytania", 746, "MUSHROOM_PATCH"),
-		new Patch("Alkharid Cactus", "Al Kharid", 744, "CACTUS_PATCH"),
-		new Patch("Evil Turnip", "Draynor Manor", 4291, "EVIL_TURNIP_PATCH"),
-		new Patch("Calquat Tree", "Tai Bwo Wannai", 726, "CALQUAT_TREE_PATCH"),
+		new Patch("S Falador Allotment NW", "Falador", 12083, 708, "ALLOTMENT"),
+		new Patch("S Falador Allotment SE", "Falador", 12083, 709, "ALLOTMENT"),
+		new Patch("Catherby Allotment N", "Catherby", 11062, 710, "ALLOTMENT"),
+		new Patch("Catherby Allotment S", "Catherby", 11062, 711, "ALLOTMENT"),
+		new Patch("Ardougne Allotment S", "Ardougne", 10548, 713, "ALLOTMENT"),
+		new Patch("Ardougne Allotment N", "Ardougne", 10548, 712, "ALLOTMENT"),
+		new Patch("Port Phas Allotment NW", "Morytania", 14391, 714, "ALLOTMENT"),
+		new Patch("Port Phas Allotment SE", "Morytania", 14391, 715, "ALLOTMENT"),
+		new Patch("Harmony Island Allotment", "Harmony", 15148, 3402, "ALLOTMENT"),
+		new Patch("Catherby Herb CE", "Catherby", 11062, 781, "HERB_PATCH"),
+		new Patch("S Falador Herb NE", "Falador", 12083, 780, "HERB_PATCH"),
+		new Patch("Ardougne Herb CE", "Ardougne", 10548, 782, "HERB_PATCH"),
+		new Patch("Port Phas Herb NE", "Morytania", 14391, 783, "HERB_PATCH"),
+		new Patch("Troll Stronghold Herb", "Troll Stronghold", 11321, 2788, "HERB_PATCH"),
+		new Patch("S Falador Flower C", "Falador", 12083, 728, "FLOWER_PATCH"),
+		new Patch("Catherby Flower C", "Catherby", 11062, 729, "FLOWER_PATCH"),
+		new Patch("Ardougne Flower C", "Ardougne", 10548, 730, "FLOWER_PATCH"),
+		new Patch("Port Phas Flower C", "Morytania", 14391, 731, "FLOWER_PATCH"),
+		new Patch("Wilderness Flower", "Wilderness", 0, 5067, "FLOWER_PATCH"),
+		new Patch("N Falador Tree", "Falador", 11828, 701, "TREE_PATCH"),
+		new Patch("Taverly Tree", "Taverley", 11573, 700, "TREE_PATCH"),
+		new Patch("Gnome Stronghold Tree", "Gnome Stronghold", 9781, 2953, "TREE_PATCH"),
+		new Patch("Lumbridge Tree", "Lumbridge", 12594, 703, "TREE_PATCH"),
+		new Patch("Varrock Tree", "Varrock", 12854, 702, "TREE_PATCH"),
+		new Patch("Gnome Stronghold Fruit Tree", "Gnome Stronghold", 9781, 704, "FRUIT_TREE_PATCH"),
+		new Patch("Catherby Fruit Tree", "Catherby", 11317, 707, "FRUIT_TREE_PATCH"),
+		new Patch("Tree Gnome Village Fruit Tree", "Tree Gnome Village", 9777, 705, "FRUIT_TREE_PATCH"),
+		new Patch("Brimhaven Fruit Tree", "Brimhaven", 11058, 706, "FRUIT_TREE_PATCH"),
+		new Patch("Lletya Fruit Tree", "Lletya", 9265, 4317, "FRUIT_TREE_PATCH"),
+		new Patch("Entrana Hops", "Entrana", 11060, 717, "HOPS_PATCH"),
+		new Patch("Lumbridge Hops", "Lumbridge", 12851, 718, "HOPS_PATCH"),
+		new Patch("Mcgrubor Hops", "Seers' Village", 10551, 719, "HOPS_PATCH"),
+		new Patch("Yanille Hops", "Yanille", 10288, 716, "HOPS_PATCH"),
+		new Patch("Champions Guild Bush", "Champions' Guild", 12596, 732, "BUSH_PATCH"),
+		new Patch("Rimmington Bush", "Rimmington", 11570, 733, "BUSH_PATCH"),
+		new Patch("Ardougne Bush", "Ardougne", 10290, 735, "BUSH_PATCH"),
+		new Patch("Etceteria Bush", "Etceteria", 10300, 734, "BUSH_PATCH"),
+		new Patch("Etceteria Spirit Tree", "Etceteria", 10300, 722, "SPIRIT_TREE_PATCH"),
+		new Patch("Port Sarim Spirit Tree", "Port Sarim", 12082, 720, "SPIRIT_TREE_PATCH"),
+		new Patch("Karamja Spirit Tree", "Karamja", 11058, 724, "SPIRIT_TREE_PATCH"),
+		new Patch("Draynor Belladonna", "Draynor Manor", 12340, 748, "BELLADONNA_PATCH"),
+		new Patch("Canifis Mushroom", "Morytania", 13622, 746, "MUSHROOM_PATCH"),
+		new Patch("Alkharid Cactus", "Al Kharid", 13106, 744, "CACTUS_PATCH"),
+		new Patch("Evil Turnip", "Draynor Manor", 12340, 4291, "EVIL_TURNIP_PATCH"),
+		new Patch("Calquat Tree", "Tai Bwo Wannai", 11056, 726, "CALQUAT_TREE_PATCH"),
 		// END GENERATED PATCHES
 	};
 

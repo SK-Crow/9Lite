@@ -1,0 +1,29 @@
+# Creature of Fenkenstrain
+requirements: 20 Crafting, 25 Thieving, Priest in Peril, The Restless Ghost.
+
+step: Read the signpost in the centre of Canifis to start the quest.
+line: i can start this quest by reading the signpost
+stage: 0
+---
+step: Go to the castle north-east of Canifis and talk to Dr Fenkenstrain about the butler job and the body parts.
+line: i should go up to the castle and speak to dr fenkenstrain
+stage: 1
+---
+step: Dig the graves for the torso, arms, legs and decapitated head; fetch a pickled brain from the Canifis tavern and put it in the head.
+items: Spade, Torso, Arms, Legs, Decapitated head, Pickled brain
+line: i need to find these body parts for fenkenstrain
+---
+step: Give Fenkenstrain the body parts, then bring him a needle and five lots of thread.
+items: Needle, Thread
+line: i need to bring fenkenstrain a needle and 5 quantities
+---
+step: Repair the lightning conductor on the tower: clean the fireplace for the conductor mould, make a conductor, then report back to Fenkenstrain.
+items: Conductor
+line: fenkenstrain has ordered me to repair the lightning
+---
+step: Talk to Fenkenstrain, then go up the tower and talk to the Creature to agree to stop Fenkenstrain.
+line: the creature went on a rampage, and fenkenstrain wants
+---
+step: Pickpocket Dr Fenkenstrain to steal the Ring of Charos and finish the quest.
+items: Ring of charos
+line: i must find a way to stop fenkenstrain's experiments

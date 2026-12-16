@@ -1,0 +1,516 @@
+<!--meta
+title: Monster spawns and respawns - 9Lite Wiki
+description: Static monster spawn points, default respawn delay and the most common spawns in 2009Scape npc_spawns.json.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Monster spawns and respawns</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary mechanics</p>
+  <h1>Monster spawns and respawns</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Monster spawns and respawns quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Spawn file rows</dt><dd>3,259</dd></div>
+      <div><dt>Location points</dt><dd>13,826</dd></div>
+      <div><dt>Fightable variants with spawns</dt><dd>1,223 of 2,666</dd></div>
+      <div><dt>Fightable names with spawns</dt><dd>436 of 870</dd></div>
+      <div><dt>Fightable spawn points</dt><dd>8,648</dd></div>
+      <div><dt>Default respawn delay</dt><dd>17 ticks</dd></div>
+      <div><dt>Variants with configured delay</dt><dd>1,574</dd></div>
+      <div><dt>Planes used</dt><dd>0, 1, 2 and 3</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Static monster spawns in 2009Scape come from <code>npc_spawns.json</code>. The file has 3,259 rows, one for each NPC ID it contains, and each row holds one or more location points separated by hyphens. Together the rows give 13,826 points, of which 8,648 belong to 1,223 fightable variants across 436 monster names.</p>
+  <p class="article-note">The server loads these points through <code>NPCSpawner.kt</code> when the world starts. This page counts the raw file and the fightable set used by the Bestiary. It does not assume that a missing spawn row means a monster cannot be found: scripted, instanced and quest encounters are created by other server code.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#spawn-file-format">Spawn file format</a></li>
+    <li><a href="#loader-flow">How NPCSpawner loads points</a></li>
+    <li><a href="#coverage">Coverage and gaps</a></li>
+    <li><a href="#top-spawns">Most common static spawns</a></li>
+    <li><a href="#respawn-delay">Configured respawn delays</a></li>
+    <li><a href="#respawn-tick">Respawn tick behaviour</a></li>
+    <li><a href="#static-versus-scripted">Static and scripted encounters</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>An NPC can have one cache definition and several spawn points, or no static spawn point at all. The Bestiary fightable set contains 2,666 definitions with an <code>Attack</code> option, a valid name and a positive combat level. Of those definitions, 1,223 appear in <code>npc_spawns.json</code> with at least one point. They cover 436 unique monster names out of the 870 fightable names in the cache.</p>
+  <p>The spawn file also holds entries for NPCs that are not in the fightable set. These include shopkeepers, bankers, skill nodes, pets, transportation NPCs and other non-combat definitions. The 13,826 points split into 8,648 points on fightable definitions and 5,178 points on definitions outside that set. A raw spawn count alone therefore does not show how many combat NPCs exist in the world; it shows how many static placements the server creates at startup.</p>
+  <p>Static points are useful for locating common training monsters and fixed boss entrances. For totals per name, see the <a href="monster-variants.html">Monster variants</a> page and the searchable <a href="bestiary.html">Bestiary</a> table. For how combat stats are derived from the same NPC IDs, see <a href="combat-stats.html">Monster combat stats</a>.</p>
+</section>
+
+<section class="article-section" id="spawn-file-format" aria-labelledby="spawn-file-format-heading">
+  <h2 id="spawn-file-format-heading">Spawn file format</h2>
+  <p><code>2009scape-master/Server/data/configs/npc_spawns.json</code> is a JSON array. Each object has two string fields: <code>npc_id</code> and <code>loc_data</code>. There are 3,259 objects and 3,259 distinct NPC IDs in the file. One object can contain many points; the <code>loc_data</code> string joins them with hyphens and usually ends with a trailing hyphen.</p>
+  <p>A point is written inside braces as five comma-separated integers, for example <code>{2567,3440,0,1,3}</code>. The first three values become the <code>Location</code> coordinates. The last two control walking and facing direction in <code>NPCSpawner.kt</code>. A Goblin example (NPC ID 100) has 29 points in one row, beginning with <code>{2567,3440,0,1,3}</code>; a Rat row (NPC ID 47) has 178 points.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The five fields in each <code>loc_data</code> point segment, with counts across all 13,826 points in <code>npc_spawns.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Index</th>
+          <th scope="col">Field</th>
+          <th scope="col">Loader use</th>
+          <th scope="col">Observed values</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">0</th><td>X coordinate</td><td>First argument to <code>Location.create</code></td><td>Integer map X</td></tr>
+        <tr><th scope="row">1</th><td>Y coordinate</td><td>Second argument to <code>Location.create</code></td><td>Integer map Y</td></tr>
+        <tr><th scope="row">2</th><td>Plane</td><td>Third argument to <code>Location.create</code></td><td>0: 12,190; 1: 783; 2: 808; 3: 45</td></tr>
+        <tr><th scope="row">3</th><td>Walking flag</td><td><code>npc.isWalks = token == "1"</code></td><td>1: 11,375; 0: 2,451</td></tr>
+        <tr><th scope="row">4</th><td>Direction index</td><td><code>Direction.values()[token]</code></td><td>0 to 7 used across the file</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The plane distribution is heavily concentrated on plane 0. Plane 1 and plane 2 hold upper floors and dungeons, and plane 3 has 45 points. Most static NPCs walk (11,375 of 13,826 points); 2,451 points have walking disabled. Direction uses the ordinal index of the server's <code>Direction</code> enum, so the number is a facing index rather than a pair of deltas. Every point segment in the file has five fields; counting the non-empty hyphen-separated segments gives the 13,826 points used in the Bestiary totals.</p>
+</section>
+
+<section class="article-section" id="loader-flow" aria-labelledby="loader-flow-heading">
+  <h2 id="loader-flow-heading">How NPCSpawner loads points</h2>
+  <p><code>NPCSpawner.load()</code> reads <code>npc_spawns.json</code> from the server config path and loops over every JSON object. For each object it converts <code>npc_id</code> to an integer, splits <code>loc_data</code> on the regular expression <code>-</code>, and skips empty segments such as the trailing segment after the final hyphen. This is why a row with a trailing hyphen still produces the expected point count.</p>
+  <p>For each non-empty segment, the loader removes the curly braces, splits on commas and trims each token. It calls <code>NPC.create(id, Location.create(x, y, plane))</code>, then sets <code>npc.isWalks</code> from the fourth token (<code>"1"</code> means the NPC can walk) and sets <code>npc.direction</code> from <code>Direction.values()[fifth token]</code>. It marks the NPC with the attribute <code>spawned:npc</code> set to <code>true</code>. If the NPC definition has <code>facing_booth</code> set in its config, the loader also sets a <code>facing_booth</code> attribute. Finally it calls <code>npc.init()</code> and increments the spawned count.</p>
+  <p>The loader logs the final count at <code>Log.FINE</code> level as <code>Spawned [count] NPCs</code>. Because the marked attribute distinguishes static spawns from NPCs created by scripts or commands, server code can check whether an NPC came from this file. The loader does not use a separate spawn table in Java source: all static placements on the server start from this single JSON file.</p>
+</section>
+
+<section class="article-section" id="coverage" aria-labelledby="coverage-heading">
+  <h2 id="coverage-heading">Coverage and gaps</h2>
+  <p>Just under half of the fightable variants (1,223 of 2,666, or about 46%) have at least one static spawn point. By name, 436 of the 870 fightable names appear in the file, about half. Most of the raw spawn points belong to non-fightable definitions: 5,178 of the 13,826 points are on NPCs outside the fightable set. That set includes attackable definitions with combat level 0 and unnamed definitions that the Bestiary excludes.</p>
+  <p>Coverage differs by family. Most names in the Dragons category have static spawns (13 of 14 names), including the King Black Dragon, which has one static point. All three Dagannoth Kings, General Graardor, Commander Zilyana, K'ril Tsutsaroth, Kree'arra, the Kalphite Queen and the Chaos Elemental each have one static point. Common overworld monsters have many more: Goblins have 225 points across 73 variants, Cows have 42 points and Rats have 393 points across 5 variants.</p>
+  <p>Several notable bosses and quest encounters have no row in <code>npc_spawns.json</code>. Examples include TzTok-Jad, Bork, the six Barrows brothers, the Penance Queen and the Balance Elemental. The file also omits many summoning familiars and quest-only NPCs. A zero in the spawn column of the Bestiary tables therefore means no static placement in this file, not that the NPC is impossible to fight.</p>
+</section>
+
+<section class="article-section" id="top-spawns" aria-labelledby="top-spawns-heading">
+  <h2 id="top-spawns-heading">Most common static spawns</h2>
+  <p>The table below ranks fightable monster names by their total static points, adding together every variant ID with that name. Rat is first with 393 points across 5 variants, followed by Skeleton with 309 points across 54 variants, Goblin with 225 points across 73 variants and Zombie with 177 points across 88 variants. Names with many variants can rank highly even when individual variants have only a few points.</p>
+  <p>The counts are static location points, not guaranteed distinct tiles: two rows or segments can refer to the same coordinates. They still give a clear picture of where the server places large numbers of low-level and mid-level monsters.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-spawn-top" data-equipment-table="spawn-top" data-equipment-noun="monsters">
+<caption>The 25 fightable monster names with the most static spawn points in <code>npc_spawns.json</code>.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">Spawn points</th>
+<th scope="col" class="num">Variants</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Rat</th>
+<td>Beasts</td>
+<td class="num">1</td>
+<td class="num">393</td>
+<td class="num">5</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton</th>
+<td>Undead</td>
+<td class="num">13–142</td>
+<td class="num">309</td>
+<td class="num">54</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Goblin</th>
+<td>Humanoids</td>
+<td class="num">2–25</td>
+<td class="num">225</td>
+<td class="num">73</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie</th>
+<td>Undead</td>
+<td class="num">13–159</td>
+<td class="num">177</td>
+<td class="num">88</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth</th>
+<td>Other</td>
+<td class="num">74–135</td>
+<td class="num">154</td>
+<td class="num">12</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant spider</th>
+<td>Giants</td>
+<td class="num">2–50</td>
+<td class="num">140</td>
+<td class="num">3</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mummy</th>
+<td>Undead</td>
+<td class="num">84–125</td>
+<td class="num">135</td>
+<td class="num">23</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gnome</th>
+<td>Humanoids</td>
+<td class="num">1–3</td>
+<td class="num">126</td>
+<td class="num">6</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Guard</th>
+<td>Humanoids</td>
+<td class="num">10–45</td>
+<td class="num">103</td>
+<td class="num">50</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant rat</th>
+<td>Giants</td>
+<td class="num">3–26</td>
+<td class="num">97</td>
+<td class="num">15</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant bat</th>
+<td>Giants</td>
+<td class="num">27</td>
+<td class="num">94</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chicken</th>
+<td>Beasts</td>
+<td class="num">1–3</td>
+<td class="num">84</td>
+<td class="num">8</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spider</th>
+<td>Beasts</td>
+<td class="num">1–24</td>
+<td class="num">81</td>
+<td class="num">4</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Hobgoblin</th>
+<td>Humanoids</td>
+<td class="num">28–54</td>
+<td class="num">78</td>
+<td class="num">9</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ogre</th>
+<td>Humanoids</td>
+<td class="num">53–63</td>
+<td class="num">77</td>
+<td class="num">5</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Jungle spider</th>
+<td>Beasts</td>
+<td class="num">37–44</td>
+<td class="num">73</td>
+<td class="num">6</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghost</th>
+<td>Undead</td>
+<td class="num">19–79</td>
+<td class="num">70</td>
+<td class="num">30</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gnome guard</th>
+<td>Humanoids</td>
+<td class="num">23</td>
+<td class="num">69</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Snake</th>
+<td>Beasts</td>
+<td class="num">5–35</td>
+<td class="num">67</td>
+<td class="num">3</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Black Knight</th>
+<td>Humanoids</td>
+<td class="num">32–33</td>
+<td class="num">66</td>
+<td class="num">4</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gnome woman</th>
+<td>Humanoids</td>
+<td class="num">1</td>
+<td class="num">66</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead one</th>
+<td>Undead</td>
+<td class="num">61–73</td>
+<td class="num">66</td>
+<td class="num">10</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Pirate</th>
+<td>Humanoids</td>
+<td class="num">23–57</td>
+<td class="num">65</td>
+<td class="num">26</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dwarf</th>
+<td>Humanoids</td>
+<td class="num">7–20</td>
+<td class="num">64</td>
+<td class="num">14</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Moss giant</th>
+<td>Giants</td>
+<td class="num">42–84</td>
+<td class="num">64</td>
+<td class="num">7</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Spawn points are counted from each dash-separated location segment in <code>loc_data</code> for every variant ID. Static spawn rows do not include scripted or instanced encounters.</p>
+</section>
+
+<section class="article-section" id="respawn-delay" aria-labelledby="respawn-delay-heading">
+  <h2 id="respawn-delay-heading">Configured respawn delays</h2>
+  <p>Respawn time is configured per NPC definition by the <code>respawn_delay</code> field in <code>npc_configs.json</code>, measured in game ticks. Of the 2,666 fightable variants, 1,574 set a value and 1,092 omit the field. When the field is missing, <code>NPC.java</code> uses the fallback value of 17 ticks. That fallback is applied when the respawn tick is scheduled at the end of <code>finalizeDeath</code>.</p>
+  <p>The most common configured value is 60 ticks: 962 variants set 60, covering 371 different monster names. Other frequent values include 25 ticks (99 variants), 50 ticks (83), 30 ticks (83), 0 ticks (59) and 20 ticks (54). A value of 0 appears mostly on summoning familiar definitions, because the table covers every fightable definition in the cache and configs, not only ordinary overworld monsters. The longest configured value is 300 ticks on the Ogre chieftain (NPC ID 852); several bosses and minigame NPCs use 150 ticks, including General Graardor, Commander Zilyana, K'ril Tsutsaroth and Kree'arra.</p>
+  <p>The generated table shows the ten shortest and ten longest configured delays among fightable variants. Definitions without <code>respawn_delay</code> are not listed there, because they all use the 17-tick fallback.</p>
+  <div class="equip-table-tools" data-equipment-tools="respawn-extremes">
+  <label for="bestiary-filter-respawn-extremes">Filter respawn delays</label>
+  <input type="search" id="bestiary-filter-respawn-extremes" data-equipment-filter="respawn-extremes" placeholder="Search by monster or delay" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="respawn-extremes" aria-live="polite">Showing all 20 definitions.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Fightable variants with configured &lt;code&gt;respawn_delay&lt;/code&gt; values: the ten shortest and ten longest delays in game ticks.">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-respawn-extremes" data-equipment-table="respawn-extremes" data-equipment-noun="definitions">
+<caption>Fightable variants with configured <code>respawn_delay</code> values: the ten shortest and ten longest delays in game ticks.</caption>
+<thead><tr>
+<th scope="col">Group</th>
+<th scope="col">Monster</th>
+<th scope="col" class="num">NPC ID</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">Respawn delay (ticks)</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Abyssal lurker</td>
+<td class="num">6821</td>
+<td class="num">93</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Abyssal parasite</td>
+<td class="num">6819</td>
+<td class="num">86</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Abyssal titan</td>
+<td class="num">7350</td>
+<td class="num">215</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Adamant minotaur</td>
+<td class="num">6862</td>
+<td class="num">133</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Arctic bear</td>
+<td class="num">6840</td>
+<td class="num">122</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Barker toad</td>
+<td class="num">6890</td>
+<td class="num">112</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Bloated leech</td>
+<td class="num">6844</td>
+<td class="num">76</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Bronze minotaur</td>
+<td class="num">6854</td>
+<td class="num">50</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Bull ant</td>
+<td class="num">6868</td>
+<td class="num">58</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shortest</th>
+<td class="equip-item-col">Bunyip</td>
+<td class="num">6814</td>
+<td class="num">70</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Ogre chieftain</td>
+<td class="num">852</td>
+<td class="num">81</td>
+<td class="num">300</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Battle mage</td>
+<td class="num">912</td>
+<td class="num">54</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Battle mage</td>
+<td class="num">913</td>
+<td class="num">54</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Battle mage</td>
+<td class="num">914</td>
+<td class="num">54</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Chaos dwarf</td>
+<td class="num">119</td>
+<td class="num">48</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Commander Zilyana</td>
+<td class="num">6247</td>
+<td class="num">596</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">General Graardor</td>
+<td class="num">6260</td>
+<td class="num">624</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">K'ril Tsutsaroth</td>
+<td class="num">6203</td>
+<td class="num">650</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Kree'arra</td>
+<td class="num">6222</td>
+<td class="num">580</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Longest</th>
+<td class="equip-item-col">Shifter</td>
+<td class="num">3732</td>
+<td class="num">38</td>
+<td class="num">127</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">A definition without <code>respawn_delay</code> uses 17 ticks from <code>NPC.java</code>. The table only shows definitions that configure a value.</p>
+</section>
+
+<section class="article-section" id="respawn-tick" aria-labelledby="respawn-tick-heading">
+  <h2 id="respawn-tick-heading">Respawn tick behaviour</h2>
+  <p>Each <code>NPC</code> instance has a <code>respawn</code> flag that is <code>true</code> by default and a <code>respawnTick</code> field that starts at -1. When the NPC dies, <code>finalizeDeath</code> runs drops and kill counters, then checks the zone monitor. If the zone monitor's <code>handleDeath</code> returns <code>true</code>, the standard respawn scheduling is skipped. Otherwise the code calls <code>clear()</code> when <code>isRespawn()</code> is false, sets <code>isRespawning</code> to <code>true</code>, notifies the behaviour and kill event handlers, and sets:</p>
+  <p><code>respawnTick = GameWorld.getTicks() + definition.getConfiguration(RESPAWN_DELAY, 17)</code></p>
+  <p>While <code>respawnTick</code> is greater than the current game tick, <code>NPC.isInvisible()</code> returns <code>true</code> and <code>DeathTask.isDead</code> treats the NPC as dead. Two ticks before the respawn tick, the NPC is teleported to its configured spawn location while the tick method returns early. Once the current tick reaches <code>respawnTick</code>, the NPC runs <code>behavior.onRespawn(this)</code>, then <code>onRespawn()</code>, calls <code>fullRestore()</code> and clears <code>isRespawning</code>. Normal tick actions resume on that tick.</p>
+  <p>This order explains why a configured delay counts from the completion of the death handler rather than from the first hit. It also explains why a boss with a 150-tick delay stays hidden and unusable until its respawn tick is reached. The <code>NPCBehavior.onRespawn</code> hook allows individual NPC behaviours to do extra work when the NPC returns, such as handling implings or special minigame NPCs.</p>
+</section>
+
+<section class="article-section" id="static-versus-scripted" aria-labelledby="static-versus-scripted-heading">
+  <h2 id="static-versus-scripted-heading">Static and scripted encounters</h2>
+  <p><code>npc_spawns.json</code> only records NPCs that <code>NPCSpawner</code> creates at server startup. Scripted encounters create their own NPCs at run time. The Fight Caves plugin spawns its wave monsters and TzTok-Jad without a spawn row, which is why TzTok-Jad has no entry in the file. Barrows crypt brothers, quest bosses such as the Balance Elemental, and minigame NPCs such as the Penance Queen follow the same pattern. See the <a href="tzhaar.html">TzHaar and Fight Caves</a>, <a href="barrows-brothers.html">Barrows brothers</a> and <a href="bosses.html">Bosses</a> pages for those encounters.</p>
+  <p>Some fixed boss entrances do have a row. The King Black Dragon has one static point at its lair, and the God Wars bosses each have one static point in their rooms. Kalphite Queen has four IDs in the cache, with a static point recorded for the name as a whole. These single-point rows are still useful because they show that the server creates the encounter from the spawn file, unlike fully instanced fights.</p>
+  <p>For player planning, use the spawn count as a hint about where static monsters are available, then check the <a href="slayer-tasks.html">Slayer</a> and <a href="drops.html">Monster drops</a> pages for task and reward details. A monster with a static spawn can still be fought in other places through scripts, and a monster without a row can be available through a quest, minigame or dungeon script.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; 3,259 spawn rows with distinct NPC IDs and 13,826 non-empty hyphen-separated location segments; counts by plane, walking flag and direction index were taken directly from this file.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/NPCSpawner.kt</code> &mdash; JSON loading, <code>loc_data</code> splitting, empty-segment skipping, token parsing, <code>Location.create</code>, walking flag, direction enum, <code>spawned:npc</code> attribute, <code>facing_booth</code> attribute and <code>npc.init()</code> call.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; <code>respawn_delay</code> values, default fallback behaviour and the fightable definition config used for the variant totals.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; <code>respawn</code> default, <code>respawnTick</code>, <code>finalizeDeath</code>, 17-tick fallback, <code>tick()</code> respawn sequence, two-tick teleport, <code>fullRestore()</code>, <code>isInvisible()</code> and <code>setRespawnTicks</code> helper.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/DeathTask.java</code> &mdash; <code>isDead</code> check against an NPC's respawn tick.</li>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> and the server cache definitions &mdash; fightable cache set, names, combat levels and <code>Attack</code> option filtering used by the data pack. The cache has 8,591 definitions; 2,719 have an <code>Attack</code> option, and the Bestiary excludes 51 level 0 definitions and 2 unnamed definitions, leaving 2,666 fightable variants.</li>
+    <li>Static spawn counts include only points from <code>npc_spawns.json</code>. Scripted spawns, instanced encounters and dynamic NPC creation are outside that file; the absence of a row is not evidence that a monster cannot be encountered.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

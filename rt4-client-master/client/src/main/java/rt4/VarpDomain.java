@@ -77,6 +77,11 @@ public class VarpDomain {
 
 	@OriginalMember(owner = "client!me", name = "a", descriptor = "(II)I")
 	public static int getVarbit(@OriginalArg(1) int id) {
+		return BankPlaceholders.adjustVarbit(id, getVarbitRaw(id));
+	}
+
+	/** 9Lite: the varbit value before the bank placeholder tab-count adjustment. */
+	public static int getVarbitRaw(@OriginalArg(1) int id) {
 		@Pc(13) VarbitType type = VarbitTypeList.get(id);
 		@Pc(16) int baseVar = type.baseVar;
 		@Pc(19) int endBit = type.endBit;

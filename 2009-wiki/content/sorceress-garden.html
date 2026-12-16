@@ -1,0 +1,153 @@
+<!--meta
+title: Sorceress's Garden - 9Lite Wiki
+description: Sorceress's Garden in 2009Scape: getting in through the apprentice, the four season gardens, gate Thieving levels, sq'irk fruit and juice XP, elementals and herbs from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Sorceress's Garden</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Sorceress's Garden</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Sorceress's Garden quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Thieving minigame</dd></div>
+        <div><dt>How to enter</dt><dd>Ask the Sorceress's Apprentice to teleport you</dd></div>
+        <div><dt>Quest needed</dt><dd><em>Prince Ali Rescue</em></dd></div>
+        <div><dt>Gardens</dt><dd>Winter, Spring, Autumn and Summer</dd></div>
+        <div><dt>Gate Thieving levels</dt><dd>1, 25, 45 and 65</dd></div>
+        <div><dt>Main rewards</dt><dd>Sq'irk fruit, sq'irk juice Thieving XP, herbs and Farming XP</dd></div>
+        <div><dt>Main NPC in the house</dt><dd>Sorceress's Apprentice, NPC 5532</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Sorceress's Garden is a Thieving minigame with four garden areas, one for each season. Each garden has an elemental guardian patrol, sq'irk trees and an herb patch. Pick sq'irk fruit, squeeze it into juice and give the juice to Osman for Thieving XP, or pick the herbs for Farming XP. The higher the garden's Thieving level, the better the XP.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#entering">Getting in and out</a></li>
+      <li><a href="#gardens">The four gardens</a></li>
+      <li><a href="#elementals">Elementals and gates</a></li>
+      <li><a href="#juice">Sq'irk fruit and juice</a></li>
+      <li><a href="#herbs">Herb patches</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The garden belongs to Aadeela the Sorceress. Her house is in Al Kharid, and the Sorceress's Apprentice (NPC 5532) works on the ground floor at 3320, 3138. The garden code is in <code>content/minigame/sorceress/</code> and uses a set of separate areas called the Winter, Spring, Autumn and Summer gardens.</p>
+    <p>In each garden you pick sq'irk fruit from the sq'irk tree, or pick the herb patch. The season decides the level needed, the fruit, the XP and the run energy restored by the juice (see the tables below).</p>
+  </section>
+
+  <section class="article-section" id="entering" aria-labelledby="entering-heading">
+    <h2 id="entering-heading">Getting in and out</h2>
+    <ul>
+      <li>Talk to the Sorceress's Apprentice in Aadeela's house. She tells you about her work in the garden and offers to cast the teleport on you.</li>
+      <li>The apprentice's <code>teleport</code> option needs <em>Prince Ali Rescue</em> complete. If you have not finished the quest, she cannot send you through. You must also have spoken to her before the <code>teleport</code> option works.</li>
+      <li>The teleport puts you just inside the garden at 2912, 5474.</li>
+      <li>To leave, drink from the fountain (object 21764). It takes you out of the garden.</li>
+      <li>If you log out inside the garden, the game moves you to the respawn point of the season garden you are in.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="gardens" aria-labelledby="gardens-heading">
+    <h2 id="gardens-heading">The four gardens</h2>
+    <p>Each garden has one gate with a lock, one sq'irk tree and one herb patch. The gate checks your Thieving level. The table lists the data from <code>SeasonDefinitions</code> and <code>HerbDefinition</code> in <code>GardenObjectsPlugin.kt</code>.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Season garden data from <code>GardenObjectsPlugin.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Garden</th><th scope="col" class="num">Gate Thieving level</th><th scope="col">Fruit</th><th scope="col" class="num">Fruit per glass</th><th scope="col" class="num">Thieving XP per pick</th><th scope="col" class="num">Farming XP per pick</th><th scope="col" class="num">Osman Thieving XP per juice</th><th scope="col" class="num">Herb Farming XP</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Winter</td><td class="num">1</td><td>Winter sq'irk (10847)</td><td class="num">5</td><td class="num">70</td><td class="num">30</td><td class="num">350</td><td class="num">30</td></tr>
+          <tr><td>Spring</td><td class="num">25</td><td>Spring sq'irk (10844)</td><td class="num">4</td><td class="num">337.5</td><td class="num">40</td><td class="num">1,350</td><td class="num">40</td></tr>
+          <tr><td>Autumn</td><td class="num">45</td><td>Autumn sq'irk (10846)</td><td class="num">3</td><td class="num">783.3</td><td class="num">50</td><td class="num">2,350</td><td class="num">50</td></tr>
+          <tr><td>Summer</td><td class="num">65</td><td>Summer sq'irk (10845)</td><td class="num">2</td><td class="num">1,500</td><td class="num">60</td><td class="num">3,000</td><td class="num">60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The source defines a Thieving boost and run energy value on each garden, but no code in this folder reads them. Do not assume a boost or energy restore from the juice in this server.</p>
+  </section>
+
+  <section class="article-section" id="elementals" aria-labelledby="elementals-heading">
+    <h2 id="elementals-heading">Elementals and gates</h2>
+    <h3>Elementals</h3>
+    <p>Each garden has elemental guardians (NPC IDs 5533 to 5558). They walk fixed paths back and forth and can spot you when you are in their line of sight, up to four tiles in front of them, and no object blocks the view.</p>
+    <ul>
+      <li>If an elemental spots you, it says: &ldquo;You've been spotted by an elemental and teleported out of its garden.&rdquo;</li>
+      <li>It teleports you back to the start of the season garden you are in, not out of the whole minigame.</li>
+      <li>You also get a small stun and the minimap is hidden for a moment.</li>
+    </ul>
+    <h3>Gates</h3>
+    <ul>
+      <li>Each season garden has a locked gate with its own object ID. Using <code>open</code> checks your Thieving level against the gate's garden level.</li>
+      <li>If your level is too low, the message is: &ldquo;You need Thieving level of N to pick the lock of this gate.&rdquo;</li>
+      <li>Once you pass the check, the gate opens normally.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="juice" aria-labelledby="juice-heading">
+    <h2 id="juice-heading">Sq'irk fruit and juice</h2>
+    <ul>
+      <li>Use <code>pick-fruit</code> on a sq'irk tree. Picking gives the Thieving and Farming XP from the table and one fruit. The tree then teleports you back to that garden's respawn point: &ldquo;An elemental force emanating from the garden teleports you away.&rdquo;</li>
+      <li>Search the shelves (object 21794) in the garden house for an empty beer glass (item 1919).</li>
+      <li>Use the fruit on a beer glass to squeeze sq'irk juice. You need the full amount of fruit shown in the table for one glass: 5 winter, 4 spring, 3 autumn or 2 summer. The message says: &ldquo;You squeeze N sq'irks into an empty glass.&rdquo; Squeezing gives <strong>5 Cooking XP</strong>.</li>
+      <li>Take the glass of juice to Osman in Al Kharid. He gives you Thieving XP from the table for each juice.</li>
+      <li>If you give Osman the raw fruit instead, he asks you to squeeze it into a glass first.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="herbs" aria-labelledby="herbs-heading">
+    <h2 id="herbs-heading">Herb patches</h2>
+    <p>Each garden has one herb. Use <code>pick</code> on it.</p>
+    <ul>
+      <li>Picking gives the herb Farming XP from the table and <strong>2 herbs</strong> from the garden herb list (guam, tarromin, marrentill, harralander, ranarr, irit, avantoe, kwuarm, cadantine and other common herbs).</li>
+      <li>Like the fruit tree, the herb patch then teleports you to that garden's respawn point. The message says &ldquo;You pick up a herb.&rdquo; followed by the teleport message.</li>
+      <li>While you pick, the minimap is hidden and an overlay is shown; both close after the teleport.</li>
+    </ul>
+    <p>See <a href="thieving.html">Thieving</a> for the skill training methods, <a href="farming.html">Farming</a> for herb and fruit use, and <a href="cooking.html">Cooking</a> for juice making.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> the four gardens, gates with Thieving level checks, sq'irk trees, fruit picking, juice squeezing with beer glasses, Osman's juice reward, herb patches, the fountain exit, the apprentice's teleport and Prince Ali Rescue check, and the elemental teleport.</li>
+      <li><strong>Not used in the source:</strong> the Thieving boost and run energy values on each season are defined but never read. No code gives those effects from the juice.</li>
+      <li><strong>Layout check:</strong> the garden paths and wrappers are static server data. The exact object positions and movement paths come from the server's map data and <code>SorceressElementalNPC.java</code>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>GardenObjectsPlugin.kt</code>: season definitions (tree IDs, levels, Thieving and Farming XP, fruit, juice, fruit amounts, gate IDs, respawn points), herb definitions, picking and teleport sequence, sq'irk juice making, Osman reward and the SQ'IRK dialogue.</li>
+      <li><code>SorceressGardenObject.java</code>: gate lock Thieving check.</li>
+      <li><code>SorceressElementalNPC.java</code>: elemental NPC IDs 5533 to 5558, patrol paths, detection rule (up to four tiles in front, line of sight) and teleport back to the garden start.</li>
+      <li><code>SorceressApprenticeDialogue.java</code> and <code>SorceressApprenticePlugin.java</code>: teleport option, first conversation flag and <code>Prince Ali Rescue</code> requirement.</li>
+      <li><code>data/configs/npc_spawns.json</code>: Sorceress's Apprentice at 3320, 3138 and Aadeela at 3323, 3138.</li>
+    </ul>
+    <p>Item names come from <code>Server/data/configs/item_configs.json</code>.</p>
+  </section>
+</article>

@@ -1,0 +1,45 @@
+# Horror from the Deep
+# Varbit 34 is the quest's progress config: 0 not started, 1 after Larrissa, 2 inside lighthouse, 3 after inside talk, 4 light fixed, 5 dagannoth fight, 10 complete.
+watch: varbit 34
+start: 2508,3635,0
+requirements: 35 Agility, 13 Magic helps, and enough combat for level 100 enemies.
+
+step: Talk to Larrissa outside the lighthouse north of the Barbarian Outpost.
+at: 2508,3635,0
+npc: Larrissa
+line: I can start this quest by speaking to Larrissa
+stage: 0
+---
+step: Repair the broken bridge to Rellekka: use one plank and 30 steel nails on each broken side with a hammer in your inventory.
+items: Plank, Steel nails, Hammer
+line: I need to repair the bridge leading to Rellekka
+stage: 1
+---
+step: Talk to Gunnjorn at the Barbarian Outpost agility course for the lighthouse key.
+at: 2539,3547,0
+npc: Gunnjorn
+line: I also need to get the lighthouse key from her cousin Gunnjorn
+---
+step: Talk to Larrissa, then use the lighthouse key on the lighthouse door and talk to Larrissa inside.
+at: 2508,3635,0
+items: Lighthouse key
+line: I also need to use the key I got from Gunnjorn
+stage: 2
+---
+step: Fix the lighthouse light: use swamp tar on the lighting mechanism, a tinderbox to light it, and molten glass to repair the lens.
+items: Swamp tar, Tinderbox, Molten glass
+line: I need to re-tar the lighthouse torch
+stage: 3
+---
+step: Study the strange wall in the lighthouse basement, then use an air, fire, water and earth rune, a sword and an arrow on it.
+items: Air rune, Fire rune, Water rune, Earth rune
+line: I discovered a strange wall that blocked the entrance to an
+stage: 4
+---
+step: Go through the strange wall and down the ladder, then defeat the Dagannoth mother to rescue Jossik.
+at: 2512,4636,0
+line: I found Jossik in an underground cavern, behind a strange wall
+stage: 5
+---
+step: Climb back up and talk to Jossik; open the strange casket for a god book.
+npc: Jossik

@@ -1,0 +1,44 @@
+# Plague City
+start: 2568,3334,0
+requirements: none
+
+step: Talk to Edmond in East Ardougne and agree to help him find his daughter Elena.
+at: 2568,3334,0
+npc: Edmond
+line: i can start this quest by speaking to edmond who is in east
+stage: 0
+---
+step: Talk to Alrena, get dwellberries from McGrubor's Wood north of the Rangers' Guild and bring them to her for a gas mask. Then talk to Edmond about entering West Ardougne.
+at: 2575,3333,0
+npc: Alrena
+items: Dwellberries
+line: alrena has given me a gas mask to protect me
+stage: 1
+---
+step: Use 4 buckets of water on the mud patch in Edmond's garden, then dig it with a spade and climb into the sewer.
+items: Bucket of water, Spade
+line: i've spoken to edmond about getting into west ardougne
+---
+step: Open the grill in the sewer, tie a rope to it and talk to Edmond so he helps pull it off. Put on the gas mask and climb up the pipe into West Ardougne.
+items: Rope, Gas mask
+line: i've dug a tunnel into the sewers
+---
+step: Talk to Jethick near the entrance to West Ardougne, then go north to the Rehnison house and talk to Milli about Elena.
+at: 2540,3305,0
+npc: Jethick
+line: i've spoken to jethick, he thinks elena was staying with the
+---
+step: Talk to Bravek in West Ardougne for a warrant. Get a pestle and mortar from Alrena, mix snape grass and chocolate dust into a bucket of milk to make a hangover cure, and give it to Bravek.
+at: 2536,3314,1
+npc: Bravek
+items: Pestle and mortar, Snape grass, Chocolate dust, Bucket of milk, Hangover cure
+line: i've given bravek the hangover cure and he has
+---
+step: Enter the plague house with the warrant, search the barrel for a small key, unlock the door and free Elena.
+items: Warrant, Small key
+line: i've freed elena from the plague house
+---
+step: Return to Edmond in East Ardougne for the reward.
+at: 2568,3334,0
+npc: Edmond
+line: i've spoken to edmond and he thanked me

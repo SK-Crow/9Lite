@@ -31,7 +31,9 @@ import rt4.PlayerList;
 	name = "Logout Timer",
 	description = "Shows how long until the client logs out for being idle",
 	tags = {"overlay", "idle", "logout", "afk"},
-	configName = "logouttimer"
+	configName = "logouttimer",
+	// Match RuneLite: off by default (DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class LogoutTimerPlugin extends Plugin implements OverlayPainter {
 	private static final Color PANEL_BACKGROUND = new Color(ColorScheme.DARKER_GRAY_COLOR.getRed(),

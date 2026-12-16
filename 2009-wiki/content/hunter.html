@@ -1,0 +1,429 @@
+<!--meta
+title: Hunter - 9Lite Wiki
+description: 9Lite Wiki guide to Hunter in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Hunter</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Hunter</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Hunter quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Gathering</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/hunter.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Maximum level</dt><dd>99</dd></div>
+      <div><dt>Trap limit</dt><dd>1 to 5, by level</dd></div>
+      <div><dt>Highest creature</dt><dd>Dragon impling (83)</dd></div>
+      <div><dt>Skillcape</dt><dd>99,000 gp at 99</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Hunter catches creatures with traps, tracking, falconry, nets and pitfall traps. Its catches supply fletching materials, Summoning charms and ingredients, food, fur clothing, and the loot inside impling jars. Hunter is a gathering skill and is not one of the server's eight combat-flagged skills.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Hunter has six trap families, tracking with a noose wand, falconry at Piscatoris, butterfly and impling catching with a net, and pitfall hunting for three large beasts. Each successful catch gives Hunter experience and usually an item. Most traps can be baited or smoked to improve the chance that a creature walks into them, and fur or camouflage gear adds a further lure bonus.</p>
+
+  <h3>Trap limits and lifetime</h3>
+  <p>Your Hunter level sets the maximum number of active traps you can own at once. Deadfall traps have an extra limit of one, regardless of your level.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Hunter level</th><th scope="col">Maximum traps</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1-19</td><td class="num">1</td></tr>
+        <tr><td class="num">20-39</td><td class="num">2</td></tr>
+        <tr><td class="num">40-59</td><td class="num">3</td></tr>
+        <tr><td class="num">60-79</td><td class="num">4</td></tr>
+        <tr><td class="num">80-99</td><td class="num">5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A trap waits for 100 game ticks (about 60 seconds) after it is set. If nothing is caught by then it falls over or collapses and returns its items to the ground or to you. A caught trap also expires after its catch window, so check and dismantle it promptly.</p>
+
+  <h3>How a trap catches a creature</h3>
+  <p>When a creature walks onto a trap hook, the trap rolls for success against your Hunter level and the creature's required level. For most trap types the chance is:</p>
+  <div class="formula-box" aria-label="Trap success formula">successChance = ceil((Hunter * 50 - creatureLevel * 17) / creatureLevel / 3 * 4)
+
+Success if successChance &gt;= random(0 to 99)</div>
+  <p>Deadfall traps are different: <code>DeadfallSetting.isSuccess</code> always returns true, so a creature that reaches a deadfall is caught. Trap success also requires you to meet or exceed the creature's Hunter level. Bait, smoke and hunting gear do not change that hard level gate; they increase the chance that a creature is lured to the trap.</p>
+
+  <h3>Bait, smoke and camouflage</h3>
+  <p>Use bait on an active trap to add 1.0 to its lure chance. Smoke a trap with a lit torch at Hunter 39 to add another 1.0. A full camouflage set adds its set bonus on top of those values. The bait items accepted by each trap type are listed in the training section.</p>
+
+  <h3>Skillcape and boosts</h3>
+  <p>The Hunter cape and hood require Hunter 99 and cost 99,000 gp from the hunting expert in the Feldip Hills hunter area. The cape has an emote, but its skillcape perk is currently mapped to <code>NONE // TODO</code> in <code>SkillcapePerks.kt</code>, so it gives no perk even when skillcape perks are enabled.</p>
+  <p>Hunter can be boosted by a Hunter potion (+3, made at Herblore 53 from avantoe potion (unf) and kebbit teeth dust for 120 XP), a hunting mix (+3 and heals 6, made at Herblore 58 for 40 XP), and several Summoning familiars: Arctic Bear (+7) and Spirit Kyatt, Spirit Larupia, Spirit Graahk and Wolpertinger (+5 each).</p>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>Hunter unlocks traps, tools, camouflage clothing and access to higher-tier catches. Level requirements below come from the trap and activity code and from <code>item_configs.json</code> for wearable gear.</p>
+
+  <h3>Trap, tool and area unlocks</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Unlock</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Bird snare</td><td>Lay a bird snare to catch low-level birds such as the crimson swift. Also the starting level for tracking common and polar kebbits with a noose wand.</td></tr>
+        <tr><td class="num">15</td><td>Butterfly net and butterfly jar</td><td>Required to catch butterflies. The net is a weapon-slot item, so your hands must be free of other weapons; the jar must be in your inventory.</td></tr>
+        <tr><td class="num">17</td><td>Magic butterfly net and Puro-Puro access</td><td>A magic butterfly net adds 5 to your effective Hunter level for catching chance. You also need Hunter 17 to push through the wheat and enter the Puro-Puro maze.</td></tr>
+        <tr><td class="num">20</td><td>Second trap</td><td>You can have two traps active at once.</td></tr>
+        <tr><td class="num">23</td><td>Deadfall trap</td><td>Use a knife and logs on a deadfall spot. Only one deadfall may be active at a time; deadfalls always catch a creature that reaches them.</td></tr>
+        <tr><td class="num">27</td><td>Box trap and rabbit snare</td><td>Box traps catch ferrets, baby animals, platypuses, chinchompas, pawya and grenwall. Rabbit snares can be laid, but the source defines no catch nodes for them.</td></tr>
+        <tr><td class="num">29</td><td>Net trap</td><td>Requires a small fishing net and rope. Used for swamp lizards, salamanders and baby squirrels.</td></tr>
+        <tr><td class="num">31</td><td>Pitfall trap, teasing stick and spined larupia</td><td>Set a pitfall with logs and a knife, tease a spined larupia with a teasing stick, then lure it over the pit. Also the minimum level to set any pitfall trap.</td></tr>
+        <tr><td class="num">39</td><td>Smoke traps</td><td>Use a lit torch on your trap to remove your scent and add 1.0 to its lure chance.</td></tr>
+        <tr><td class="num">40</td><td>Third trap</td><td>You can have three traps active at once.</td></tr>
+        <tr><td class="num">43</td><td>Falconry</td><td>Pay Matthias 500 gp at Piscatoris to borrow a falcon and falconer's glove. Both hands, the weapon slot and shield slot must be free.</td></tr>
+        <tr><td class="num">60</td><td>Fourth trap</td><td>You can have four traps active at once.</td></tr>
+        <tr><td class="num">71</td><td>Magic box and imp-in-a-box</td><td>Catch imps in a magic box for an imp-in-a-box(2), which can deposit up to two items or stacks directly into your bank. The magic box item and catch node require 71 Hunter.</td></tr>
+        <tr><td class="num">80</td><td>Fifth trap</td><td>You can have five traps active at once.</td></tr>
+        <tr><td class="num">99</td><td>Hunter cape and hood</td><td>Bought together for 99,000 gp from the hunting expert in Feldip Hills. Wearers with more than one 99 receive the trimmed cape.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Wearable Hunter gear</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Item</th><th scope="col">Slot and effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">4</td><td>Jungle camo top, Jungle camo legs</td><td>Body and legs. Full set adds 8% to lure chance.</td></tr>
+        <tr><td class="num">10</td><td>Desert camo top, Desert camo legs</td><td>Body and legs. Part of the desert gear set.</td></tr>
+        <tr><td class="num">15</td><td>Butterfly net</td><td>Weapon slot; needed for butterflies.</td></tr>
+        <tr><td class="num">17</td><td>Magic butterfly net</td><td>Weapon slot; +5 effective Hunter when catching butterflies or implings.</td></tr>
+        <tr><td class="num">24</td><td>Strung rabbit foot</td><td>Neck slot.</td></tr>
+        <tr><td class="num">27</td><td>Box trap, Rabbit snare</td><td>Tools carried in the inventory.</td></tr>
+        <tr><td class="num">28</td><td>Larupia hat, Larupia top, Larupia legs</td><td>Full Larupia set adds 10% to lure chance.</td></tr>
+        <tr><td class="num">31</td><td>Teasing stick</td><td>Weapon slot; needed to tease pitfall beasts.</td></tr>
+        <tr><td class="num">38</td><td>Graahk headdress, Graahk top, Graahk legs</td><td>Full Graahk set adds 10% to lure chance.</td></tr>
+        <tr><td class="num">40</td><td>Spotted cape</td><td>Cape slot.</td></tr>
+        <tr><td class="num">52</td><td>Kyatt hat, Kyatt top, Kyatt legs</td><td>Full Kyatt set adds 10% to lure chance.</td></tr>
+        <tr><td class="num">54</td><td>Gloves of silence</td><td>Hands slot; adds 3% to lure chance.</td></tr>
+        <tr><td class="num">66</td><td>Spottier cape</td><td>Cape slot.</td></tr>
+        <tr><td class="num">71</td><td>Magic box</td><td>Tool carried in the inventory; used to catch imps.</td></tr>
+        <tr><td class="num">99</td><td>Hunter cape, Hunter cape (t), Hunter hood</td><td>Cape and head slots; no cape perk in the current source.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Set bonus note:</strong> <code>HunterGear.java</code> gives 8% to the full jungle and polar sets, 10% to the full Larupia, desert, Graahk and Kyatt sets, 5% to the spotted and spottier capes, and 3% to the gloves of silence. The full sets use the hat or headdress, top and legs; the jungle and polar sets need only the top and legs.</div>
+
+  <h3>Experience aids</h3>
+  <ul>
+    <li><strong>Hunter potion:</strong> +3 Hunter. Made at Herblore 53 from avantoe potion (unf) and kebbit teeth dust for 120 XP.</li>
+    <li><strong>Hunting mix:</strong> +3 Hunter and heals 6 lifepoints. Made at Herblore 58 for 40 XP.</li>
+    <li><strong>Familiars:</strong> Arctic Bear gives +7 Hunter; Spirit Kyatt, Spirit Larupia, Spirit Graahk and Wolpertinger give +5 each.</li>
+    <li><strong>Brawling gloves (Hunter):</strong> 450 charges. The brawling gloves manager returns an XP bonus of 3.0 while skulled or 0.5 otherwise.</li>
+    <li><strong>Skillcape:</strong> the Hunter cape has no active perk in the source (<code>NONE // TODO</code>).</li>
+  </ul>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Hunter areas are spread across Gielinor. The named locations below come from the server's dialogue, zone and spawn data; coordinates are included only where they help identify a hunting ground.</p>
+
+  <h3>Main hunting locations</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Location</th><th scope="col">How to get there and what lives there</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Piscatoris Hunter area and Falconry</td><td>North of Piscatoris. Contains crimson swifts along the coast, ruby harvests, chinchompas, ferrets, copper longtails and common kebbit tracking. The Falconry zone lies within <code>2360,3571</code> to <code>2396,3637</code> and is run by Matthias.</td></tr>
+        <tr><td>Rellekka hunter area</td><td>North-east of Rellekka, including the snowy slope at plane 1. Contains cerulean twitches, sapphire glacialis, snowy knights, sabre-toothed kebbits, sabre-toothed kyatts and polar kebbit tracking.</td></tr>
+        <tr><td>Feldip Hills hunter area</td><td>South of Yanille, around the hunting expert at <code>2525,2916</code>. Contains tropical wagtails, crimson swifts, carnivorous chinchompas, spined larupias, barb-tailed kebbits, diseased kebbits, wimpy birds, platypuses and butterflies.</td></tr>
+        <tr><td>Karamja hunter area</td><td>The horned graahk lives on Karamja around <code>2775-2800, 2995-3020</code>. Its pitfall locations are at <code>2762-2784, 3001-3010</code>.</td></tr>
+        <tr><td>Kharidian Desert</td><td>Orange salamanders live around <code>3406-3415, 3075-3093</code>, and golden warblers occur nearby. Nardah has a Hunter shop run by Artimeus.</td></tr>
+        <tr><td>Morytania swamp</td><td>Swamp lizards live around <code>3533-3539, 3446-3449</code>.</td></tr>
+        <tr><td>Wilderness</td><td>Black salamanders live around <code>3291-3302, 3666-3678</code>.</td></tr>
+        <tr><td>Puro-Puro</td><td>Implings and the wheat maze, reached through a rotating crop circle. You need Hunter 17 to push through the wheat and cannot enter while carrying a magic box or imp-in-a-box.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Trap catches</h3>
+  <p>The table lists every trap catch node defined in <code>Traps.java</code> and the pitfall handler. "Trap level" is the Hunter level required to set the trap type; "creature level" is the Hunter level required to catch that specific creature.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Creature</th><th scope="col">Trap level</th><th scope="col">Creature level</th><th scope="col">XP</th><th scope="col">Catch reward</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bird snare</td><td>Crimson swift</td><td class="num">1</td><td class="num">1</td><td class="num">34</td><td>8 red feathers and bones</td></tr>
+        <tr><td>Bird snare</td><td>Golden warbler</td><td class="num">1</td><td class="num">5</td><td class="num">48</td><td>8 yellow feathers and bones</td></tr>
+        <tr><td>Bird snare</td><td>Copper longtail</td><td class="num">1</td><td class="num">9</td><td class="num">61</td><td>8 orange feathers and bones</td></tr>
+        <tr><td>Bird snare</td><td>Cerulean twitch</td><td class="num">1</td><td class="num">11</td><td class="num">64.7</td><td>8 blue feathers and bones</td></tr>
+        <tr><td>Bird snare</td><td>Tropical wagtail</td><td class="num">1</td><td class="num">19</td><td class="num">95.2</td><td>8 stripy feathers and bones</td></tr>
+        <tr><td>Bird snare</td><td>Wimpy bird</td><td class="num">1</td><td class="num">39</td><td class="num">167</td><td>Disabled: <code>canCatch</code> returns false</td></tr>
+        <tr><td>Box trap</td><td>Ferret</td><td class="num">27</td><td class="num">27</td><td class="num">100</td><td>Ferret</td></tr>
+        <tr><td>Box trap</td><td>Baby gecko (five colours)</td><td class="num">27</td><td class="num">27</td><td class="num">100</td><td>Baby gecko</td></tr>
+        <tr><td>Box trap</td><td>Baby raccoon (three colours)</td><td class="num">27</td><td class="num">27</td><td class="num">100</td><td>Baby raccoon</td></tr>
+        <tr><td>Box trap</td><td>Baby monkey (several colours)</td><td class="num">27</td><td class="num">27</td><td class="num">100</td><td>Baby monkey</td></tr>
+        <tr><td>Box trap</td><td>Platypus</td><td class="num">27</td><td class="num">48</td><td class="num">150</td><td>Baby platypus</td></tr>
+        <tr><td>Box trap</td><td>Chinchompa</td><td class="num">27</td><td class="num">53</td><td class="num">198</td><td>Chinchompa</td></tr>
+        <tr><td>Box trap</td><td>Carnivorous chinchompa</td><td class="num">27</td><td class="num">63</td><td class="num">265</td><td>Red chinchompa</td></tr>
+        <tr><td>Box trap</td><td>Pawya</td><td class="num">27</td><td class="num">66</td><td class="num">400</td><td>Raw pawya meat</td></tr>
+        <tr><td>Box trap</td><td>Grenwall</td><td class="num">27</td><td class="num">77</td><td class="num">0</td><td>Grenwall spikes; source gives 0 XP until its area is implemented</td></tr>
+        <tr><td>Deadfall</td><td>Wild kebbit</td><td class="num">23</td><td class="num">23</td><td class="num">128</td><td>Kebbit claws and bones</td></tr>
+        <tr><td>Deadfall</td><td>Barb-tailed kebbit</td><td class="num">23</td><td class="num">33</td><td class="num">168</td><td>Barb-tail harpoon and bones</td></tr>
+        <tr><td>Deadfall</td><td>Prickly kebbit</td><td class="num">23</td><td class="num">37</td><td class="num">204</td><td>Kebbit spike and bones</td></tr>
+        <tr><td>Deadfall</td><td>Diseased kebbit</td><td class="num">23</td><td class="num">44</td><td class="num">200</td><td>Diseased kebbit fur and bones</td></tr>
+        <tr><td>Deadfall</td><td>Sabre-toothed kebbit</td><td class="num">23</td><td class="num">51</td><td class="num">200</td><td>Kebbit teeth and bones</td></tr>
+        <tr><td>Net trap</td><td>Swamp lizard</td><td class="num">29</td><td class="num">29</td><td class="num">152</td><td>Swamp lizard</td></tr>
+        <tr><td>Net trap</td><td>Baby squirrel (five colours)</td><td class="num">29</td><td class="num">29</td><td class="num">152</td><td>Baby squirrel</td></tr>
+        <tr><td>Net trap</td><td>Orange salamander</td><td class="num">29</td><td class="num">47</td><td class="num">224</td><td>Orange salamander</td></tr>
+        <tr><td>Net trap</td><td>Red salamander</td><td class="num">29</td><td class="num">59</td><td class="num">272</td><td>Red salamander</td></tr>
+        <tr><td>Net trap</td><td>Black salamander</td><td class="num">29</td><td class="num">67</td><td class="num">304</td><td>Black salamander</td></tr>
+        <tr><td>Magic box</td><td>Imp</td><td class="num">27</td><td class="num">71</td><td class="num">450</td><td>Imp-in-a-box(2)</td></tr>
+        <tr><td>Pitfall</td><td>Spined larupia</td><td class="num">31</td><td class="num">31</td><td class="num">180</td><td>Big bones plus larupia fur or tatty larupia fur</td></tr>
+        <tr><td>Pitfall</td><td>Horned graahk</td><td class="num">41</td><td class="num">41</td><td class="num">240</td><td>Big bones plus graahk fur or tatty graahk fur</td></tr>
+        <tr><td>Pitfall</td><td>Sabre-toothed kyatt</td><td class="num">55</td><td class="num">55</td><td class="num">300</td><td>Big bones plus kyatt fur or tatty kyatt fur</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Trap requirements, bait and notes</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Trap</th><th scope="col">Items to set</th><th scope="col">Accepted bait</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bird snare</td><td>Bird snare</td><td>None</td><td>Lay on the ground near bird spawns. A laying bird snare cannot be picked up while a bird is caught; check or dismantle it.</td></tr>
+        <tr><td>Box trap</td><td>Box trap</td><td>Banana, smouldering lavender, chopped tomato, spicy minced meat, papaya fruit, raw pawya meat</td><td>Box traps catch the smaller creatures and chinchompas listed above.</td></tr>
+        <tr><td>Deadfall</td><td>Knife and any logs</td><td>Raw rainbow fish, barley, fever grass, raw cod, raw beef</td><td>Only one deadfall may be active at once. A deadfall always catches a creature that walks onto its hook.</td></tr>
+        <tr><td>Net trap</td><td>Small fishing net and rope</td><td>Guam tar, marrentill tar, tarromin tar, harralander tar</td><td>Use the net and rope on a net trap spot. The net is placed on the adjacent tile in front of you.</td></tr>
+        <tr><td>Magic box</td><td>Magic box</td><td>None</td><td>The box catches an imp at Hunter 71 and turns into an imp-in-a-box(2). The setup setting lists level 27, but the trap node and item requirement both list 71.</td></tr>
+        <tr><td>Rabbit snare</td><td>Rabbit snare</td><td>None</td><td>The source defines the level 27 trap setting but no rabbit catch nodes, so it currently catches nothing.</td></tr>
+        <tr><td>Pitfall</td><td>Knife, logs and a teasing stick</td><td>None</td><td>Set the pit with logs and a knife, tease the beast with a teasing stick, then jump the next pit to make it follow. A pit collapses after 2 minutes. The fur is good or tatty based on a Hunter-level roll.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Source quirk:</strong> the item-on-trap bait handler in <code>HunterPlugin.java</code> has an inverted ownership check: it rejects the owner of a trap with "This isn't your trap!" and proceeds only for other players' traps. Baiting may therefore not work as intended in the current source, even though trap bait data exists.</div>
+
+  <h3>Tracking</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Trail</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Tools</th><th scope="col">Rewards</th><th scope="col">Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Common kebbit</td><td class="num">1</td><td class="num">36</td><td>Noose wand (inventory or equipped)</td><td>Common kebbit fur, bones, raw beast meat</td><td>Piscatoris area, around <code>2349-2361, 3594-3612</code></td></tr>
+        <tr><td>Polar kebbit</td><td class="num">1</td><td class="num">30</td><td>Noose wand (inventory or equipped)</td><td>Polar kebbit fur, bones, raw beast meat</td><td>Rellekka area, plane 1, around <code>2708-2721, 3819-3832</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Inspect a burrow to start a trail, then inspect each set of tracks in order until the final burrow. Attack the final burrow with a noose wand to claim the catch. A trail has up to three links and resets if you fail. <code>CommonKebbitWest.kt</code> is an empty stub in the current source; only the east common kebbit trail is implemented.</p>
+
+  <h3>Falconry</h3>
+  <p>Matthias at the Piscatoris falconry lends a falcon and falconer's glove for 500 gp to players with Hunter 43. You must have no item in your hands, weapon or shield slot. Catch a kebbit with the falcon, then retrieve the falcon to receive the fur, bones and XP.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Catch</th><th scope="col">Hunter level</th><th scope="col">XP</th><th scope="col">Reward</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spotted kebbit</td><td class="num">43</td><td class="num">104</td><td>Spotted kebbit fur and bones</td></tr>
+        <tr><td>Dark kebbit</td><td class="num">57</td><td class="num">132</td><td>Dark kebbit fur and bones</td></tr>
+        <tr><td>Dashing kebbit</td><td class="num">69</td><td class="num">156</td><td>Dashing kebbit fur and bones</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Falconry items are removed automatically when you leave the Falconry zone by any means other than logout. If you lose your falcon, ask Matthias for a replacement.</p>
+
+  <h3>Butterflies and implings</h3>
+  <p>To catch a butterfly or impling you must wield a butterfly net or magic butterfly net, have the correct jar in your inventory, and have no other weapon equipped. A magic butterfly net adds 5 to your effective Hunter level for the catch roll. Butterfly jars are returned when you release a butterfly; impling jars are returned after you loot a jarred impling.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Butterfly</th><th scope="col">Hunter level</th><th scope="col">XP</th><th scope="col">Reward</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ruby harvest</td><td class="num">15</td><td class="num">24</td><td>Ruby harvest (in a butterfly jar)</td></tr>
+        <tr><td>Sapphire glacialis</td><td class="num">25</td><td class="num">34</td><td>Sapphire glacialis</td></tr>
+        <tr><td>Snowy knight</td><td class="num">35</td><td class="num">44</td><td>Snowy knight</td></tr>
+        <tr><td>Black warlock</td><td class="num">45</td><td class="num">54</td><td>Black warlock</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Unused bare-hand data:</strong> <code>BNetTypes.kt</code> defines bare-hand butterfly levels and XP (for example 80 Hunter and 75 Agility for ruby harvest, with 300 Hunter XP and 50 Agility XP), but <code>BNetPulse.checkRequirements</code> always demands a net, so bare-hand butterfly catching is unreachable in the current source.</div>
+
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Impling</th><th scope="col">Hunter level</th><th scope="col">XP (overworld / Puro-Puro)</th><th scope="col">Jar</th><th scope="col">Clue scroll chance</th><th scope="col">Notable loot</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Baby</td><td class="num">17</td><td class="num">20 / 18</td><td>Baby impling jar</td><td>Easy (weight 1.0)</td><td>Cheese, thread, needle, knife, hammer, chisel, ball of wool, anchovies; rare spice, flax, mud pie, seaweed, air talisman, silver bar, sapphire, hard leather, lobster</td></tr>
+        <tr><td>Young</td><td class="num">22</td><td class="num">22 / 20</td><td>Young impling jar</td><td>Easy (weight 2.0)</td><td>Steel nails, lockpick, pure essence, tuna, steel axe, meat pizza, coal, bow string; rare snape grass, soft clay, studded chaps, steel full helm, oak plank, defence potion, mithril bar, yew longbow, garden pie, jangerberries</td></tr>
+        <tr><td>Gourmet</td><td class="num">28</td><td class="num">24 / 22</td><td>Gourm' impling jar</td><td>Easy (weight 4.0)</td><td>Tuna, bass, curry, meat pie, chocolate cake, frog spawn, spice, curry leaf; rare ugthanki kebab, lobster, shark, fish pie, chef's delight, rainbow fish, garden pie, swordfish, strawberries, cooked karambwan</td></tr>
+        <tr><td>Earth</td><td class="num">36</td><td class="num">27 / 25</td><td>Earth impling jar</td><td>Medium (weight 1.0)</td><td>Earth talisman, earth tiara, earth runes, mithril ore, gold ore, unicorn horn, compost, fire talisman, bucket of sand; rare steel bar, mithril pickaxe, wildblood seed, jangerberry seed, supercompost, harralander seed, coal, emerald, ruby</td></tr>
+        <tr><td>Essence</td><td class="num">42</td><td class="num">29 / 27</td><td>Ess' impling jar</td><td>Medium (weight 2.0)</td><td>Pure essence, air, water, fire, mind, body, chaos and cosmic runes, mind talisman; rare pure essence x35, lava, mud, smoke and steam runes, death, law, blood, soul and nature runes</td></tr>
+        <tr><td>Eclectic</td><td class="num">50</td><td class="num">32 / 30</td><td>Eclectic impling jar</td><td>Medium (weight 4.0)</td><td>Mithril pickaxe, curry leaf, snape grass, oak plank, gold ore, gold bar, unicorn horn, candle lantern, air runes; rare adamant kiteshield, blue d'hide chaps, red spiky vambs, rune dagger, battlestaff, adamantite ore, slayer's respite, wild pie, watermelon seed, diamond</td></tr>
+        <tr><td>Nature</td><td class="num">58</td><td class="num">36 / 34</td><td>Nature impling jar</td><td>Hard (weight 1.0)</td><td>Limpwurt, jangerberry, belladonna, harralander, irit, curry tree, orange tree, kwuarm, avantoe, willow, torstol and ranarr seeds, cactus spine, coconut, magic logs, clean tarromin; rare clean torstol, dwarf weed seed</td></tr>
+        <tr><td>Magpie</td><td class="num">65</td><td class="num">216 / 44</td><td>Magpie impling jar</td><td>Hard (weight 2.0)</td><td>Black dragonhide x6; rare tooth half of a key, splitbark gauntlets, snapdragon seed, sinister key, runite bar x2, rune warhammer, rune sq shield, loop half of a key, dragon dagger, diamond x4, pineapple seed, ring of life, ring of forging, mystic boots and gloves</td></tr>
+        <tr><td>Ninja</td><td class="num">74</td><td class="num">240 / 50</td><td>Ninja impling jar</td><td>Hard (weight 1.0)</td><td>Rune scimitar, rune claws, dragon dagger(p++), rune arrows x70, rune darts x70, rune knives x40, rune thrownaxes x50, onyx bolts x2, onyx bolt tips x4, black dragonhide x10, prayer potion(3) x4, weapon poison+, dagannoth hide x3, snakeskin boots, splitbark helm, mystic boots and gloves</td></tr>
+        <tr><td>Dragon</td><td class="num">83</td><td class="num">300 / 65</td><td>Dragon impling jar</td><td>Hard (weight 1.0)</td><td>Dragon bolt tips, dragon bolts, dragon arrows x100-250, dragon darts x100-250, dragon dart tips x100-350, dragon arrowtips x100-350, dragon longsword, dragon dagger(p++), dragonstone amulets x2, amulets of glory x3, mystic robe bottom, dragonstones x3, babydragon bones x100-300, dragon bones x50-100, magic seed, snapdragon seeds x6, summer pies x15</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>To catch an impling, click Catch on the impling while wielding a net and carrying a jar. Implings can also be caught outside Puro-Puro at fixed spawn sites: the source defines 31 standard spawn locations and 9 low-tier-only locations across Gielinor. The overworld spawn system rolls three spawners at each standard site every 30 minutes, with weighted chances for low, mid and high tiers; each spawner takes 3 minutes to turn into an impling and implings walk up to 100 tiles from their spawn point.</p>
+  <p>In Puro-Puro, implings are spawned by dedicated Puro spawners in low, mid and high tiers. Imps walking in the maze may try to steal your full impling jars and release the impling; your chance to prevent this depends on Thieving, and carrying imp repellent adds a bonus. The high-tier Puro spawner uses its own weights: nature 150, magpie 114, ninja 37 and dragon 10.</p>
+  <p>Looting a jarred impling gives its loot and returns an empty impling jar. If you are already carrying a clue scroll, clue scroll slots are excluded from the loot roll. Loot tables and weights are in <code>ImplingJarListener.kt</code>.</p>
+
+  <h3>Puro-Puro and the crop circle</h3>
+  <p>The Puro-Puro crop circle rotates between eight named locations: Doric's Hut, Yanille, Draynor, Rimmington, The Grand Exchange, Northern Lumbridge, Southern Varrock and Northern Ardougne. Enter the circle to reach the Puro-Puro maze; the exit returns you to the place you entered from.</p>
+  <p>Elnock Inquisitor gives every player a one-time starter set of a butterfly net, one imp repellent and six impling jars, and sells five more impling jars for 25,000 gp. He also exchanges jarred implings for specialised equipment:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Reward</th><th scope="col">Jars required</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Imp repellent</td><td>Baby x3, young x2, gourmet x1</td></tr>
+        <tr><td>Magic butterfly net</td><td>Gourmet x3, earth x2, essence x1</td></tr>
+        <tr><td>Jar generator</td><td>Essence x3, eclectic x2, nature x1</td></tr>
+        <tr><td>Impling jar x3</td><td>Any one jarred impling</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A jar generator can make butterfly jars (cost 1% charge each) or impling jars (cost 3% charge each) and is consumed when its charge reaches 0. Elnock's starter kit also gives one imp repellent and a butterfly net once per account.</p>
+
+  <h3>Other Hunter XP</h3>
+  <ul>
+    <li><strong>Vinesweeper:</strong> feeding an ogleroot to a rabbit gives 30 Hunter XP.</li>
+    <li><strong>Tears of Guthix:</strong> awards XP in your lowest skill; Hunter is one of the skills in the minigame's skill list.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Aleck</td><td>Yanille, at <code>2566,3084</code></td><td>Runs Aleck's Hunter Emporium, selling traps, nets, jars, torches and noose wands.</td></tr>
+        <tr><td>Leon</td><td>Yanille, near Aleck</td><td>Talks about the Hunter Emporium and Leon's crossbow; he is part of the shop scene.</td></tr>
+        <tr><td>Artimeus</td><td>Nardah</td><td>Runs the Nardah Hunter Shop with the same stock as Aleck's Hunter Emporium.</td></tr>
+        <tr><td>Matthias</td><td>Piscatoris Falconry, NPC 5093</td><td>Lends a falcon and falconer's glove for 500 gp to players with Hunter 43. Gives replacement falcons if one is lost.</td></tr>
+        <tr><td>Hunting expert (Feldip Hills)</td><td>Feldip Hills hunter area, at <code>2525,2916</code></td><td>Teaches the basics of trapping and sells the Hunter cape and hood for 99,000 gp at Hunter 99.</td></tr>
+        <tr><td>Hunting expert (Rellekka)</td><td>Rellekka hunter area, NPC 5112</td><td>Gives short advice about hunting birds in the Rellekkan area.</td></tr>
+        <tr><td>Elnock Inquisitor</td><td>Puro-Puro, NPC 6070</td><td>Gives starter supplies, sells impling jars, and exchanges jarred implings for imp repellent, magic butterfly nets and jar generators.</td></tr>
+        <tr><td>Fairy Aeryka</td><td>Puro-Puro, NPC 6072</td><td>Explains that the crop circle remains in place and talks about implings.</td></tr>
+        <tr><td>Sigli the Huntsman</td><td>Rellekka</td><td>Fremennik hunter and quest NPC in The Fremennik Trials.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Hunter shop stock</h3>
+  <p>Both Aleck's Hunter Emporium and the Nardah Hunter Shop carry the same stock and use coins.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Base stock</th><th scope="col">Price</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Butterfly net</td><td class="num">10</td><td class="num">24 gp</td></tr>
+        <tr><td>Butterfly jar</td><td class="num">300</td><td class="num">1 gp</td></tr>
+        <tr><td>Magic box</td><td class="num">300</td><td class="num">720 gp</td></tr>
+        <tr><td>Noose wand</td><td class="num">10</td><td class="num">4 gp</td></tr>
+        <tr><td>Bird snare</td><td class="num">30</td><td class="num">6 gp</td></tr>
+        <tr><td>Box trap</td><td class="num">30</td><td class="num">38 gp</td></tr>
+        <tr><td>Teasing stick</td><td class="num">10</td><td class="num">1 gp</td></tr>
+        <tr><td>Unlit torch</td><td class="num">10</td><td class="num">1 gp</td></tr>
+        <tr><td>Rabbit snare</td><td class="num">30</td><td class="num">18 gp</td></tr>
+        <tr><td>Grenwall spikes</td><td class="num">0</td><td>No shop price</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> The source's shop stock lists grenwall spikes with zero stock and no shop price. Hunter clothing, capes and gloves are not sold in these shops; the source directs players to furs and a tailor in east Varrock in dialogue.</div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p><strong>No quest in the current source gives Hunter XP directly.</strong> A search of every quest class and quest handler for <code>rewardXP(player, Skills.HUNTER)</code> and <code>addExperience(Skills.HUNTER)</code> returns no quest reward.</p>
+  <p>Two non-quest activities can give Hunter XP: Tears of Guthix can award XP in your lowest skill, and feeding a rabbit an ogleroot in Vinesweeper gives 30 Hunter XP. Neither is a quest reward.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>The central requirement table in <code>Requirement.kt</code> lists five quests with a Hunter requirement. None of those quests is playable in the current source tree, so no playable quest currently enforces a Hunter level.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Hunter requirement</th><th scope="col">Status in this source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Eagles' Peak</td><td class="num">27</td><td>Listed in <code>Requirement.kt</code> with the soft flag; no quest class exists in the source tree.</td></tr>
+        <tr><td>Cold War</td><td class="num">10</td><td>Listed in <code>Requirement.kt</code>; only a boat listener exists, with no quest class.</td></tr>
+        <tr><td>Defender of Varrock</td><td class="num">51</td><td>Listed in <code>Requirement.kt</code>; no quest class exists in the source tree.</td></tr>
+        <tr><td>Summer's End</td><td class="num">35</td><td>Listed in <code>Requirement.kt</code>; no quest class exists in the source tree.</td></tr>
+        <tr><td>While Guthix Sleeps</td><td class="num">55</td><td>Journal lists 55 Hunter and <code>Requirement.kt</code> lists it, but the quest class exists with <code>@Initializable</code> commented out and is not playable.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> <code>The Fremennik Trials</code> has a hunter-themed section with Sigli the Huntsman, but its dialogue does not check a Hunter level. It is not counted as a Hunter requirement here.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server and 9Lite client repositories. The main references were:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/hunter/</code>: <code>HunterManager.java</code>, <code>HunterPlugin.java</code>, <code>HunterGear.java</code>, <code>HunterNPC.java</code>, <code>Traps.java</code>, <code>TrapNode.java</code>, <code>TrapSetting.java</code>, <code>TrapWrapper.java</code>, <code>TrapCreatePulse.java</code>, <code>TrapDismantlePulse.java</code>, <code>DeadfallSetting.java</code>, <code>NetTrapSetting.java</code>, <code>MagicBoxSetting.java</code>, <code>FalconryActivityPlugin.java</code>, <code>ImpBoxListener.kt</code></li>
+    <li><code>content/global/skill/hunter/falconry/</code>: <code>FalconCatch.java</code>, <code>FalconryCatchPulse.java</code>, <code>FalconryZone.kt</code>, <code>PiscFalconryListener.kt</code></li>
+    <li><code>content/global/skill/hunter/bnet/</code> and <code>implings/</code>: <code>BNetTypes.kt</code>, <code>BNetNode.java</code>, <code>BNetPulse.java</code>, <code>ImplingNode.java</code>, <code>ImplingData.kt</code>, <code>ImplingController.kt</code>, <code>ImplingBehavior.kt</code>, <code>ImplingSpawnerBehavior.kt</code></li>
+    <li><code>content/global/skill/hunter/tracking/</code>: <code>HunterTracking.kt</code>, <code>CommonKebbitEast.kt</code>, <code>PolarKebbitHunting.kt</code>, <code>CommonKebbitWest.kt</code></li>
+    <li><code>content/global/skill/hunter/pitfall/HunterPitfall.kt</code></li>
+    <li><code>content/global/handlers/item/ImplingJarListener.kt</code> for impling loot tables and clue scroll weights</li>
+    <li><code>content/minigame/puropuro/</code>: <code>PuroPuroPlugin.java</code>, <code>ElnockInquisitorDialogue.java</code>, <code>FairyAerykaDialogue.java</code>, <code>CropCircleController.kt</code>, <code>ImpDefenderBehavior.kt</code></li>
+    <li>Region dialogue: <code>content/region/kandarin/feldip/dialogue/HuntingExpert.java</code>, <code>content/region/kandarin/pisc/dialogue/MathiasFlaconryDialogue.java</code>, <code>content/region/desert/nardah/dialogue/ArtimeusDialogue.java</code>, <code>content/region/kandarin/yanille/dialogue/AleckDialogue.java</code>, <code>content/region/kandarin/yanille/dialogue/LeonDialogue.kt</code>, <code>content/region/fremennik/rellekka/dialogue/HuntingExpertRellekkaDialogue.kt</code></li>
+    <li><code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code> and <code>Skillcape.kt</code>; <code>content/global/handlers/item/equipment/brawling_gloves/BrawlingGloves.java</code> and <code>BrawlingGlovesManager.java</code>; <code>content/global/skill/herblore/FinishedPotion.kt</code>, <code>BarbarianPotion.kt</code> and <code>content/data/consumables/Consumables.java</code></li>
+    <li><code>content/region/misthalin/lumbridge/quest/tearsofguthix/TearsOfGuthixMinigame.kt</code>; <code>content/minigame/vinesweeper/Vinesweeper.kt</code></li>
+    <li><code>core/game/requirement/Requirement.kt</code>; <code>content/data/Quests.kt</code>; <code>core/game/node/entity/skill/Skills.java</code></li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code></li>
+  </ul>
+  <p>Numbers and behaviours describe the current source at the time of writing and may change if the server is updated. Known source quirks: rabbit snares have no catch nodes; bare-hand butterfly catching is unreachable; wimpy birds and grenwall catches are disabled or give 0 XP; the magic box setup level (27) differs from its catch and item level (71); the bait handler's ownership check appears inverted; <code>CommonKebbitWest.kt</code> is empty; and the Hunter cape perk is marked TODO.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

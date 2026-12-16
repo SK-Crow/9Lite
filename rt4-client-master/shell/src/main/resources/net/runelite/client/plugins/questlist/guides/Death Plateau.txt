@@ -1,0 +1,35 @@
+# Death Plateau
+start: 2898,3528,0
+requirements: none
+
+step: Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe.
+at: 2898,3528,0
+line: i can start this quest by speaking to denulth
+stage: 0
+---
+step: Find the guard who lost the combination at the Toad and Chicken inn; buy him a drink and gamble with him until he gives you an IOU.
+line: the equipment room guard is staying at the local inn
+stage: 1
+---
+step: Read the IOU for the combination, place the five stone balls in the right places on the stone mechanism, and unlock the equipment room door.
+at: 2894,3562,0
+items: Iou, Stone ball
+line: it turned out the iou was written on the back of the
+---
+step: Talk to Saba in Burthorpe and find the sherpa Tenzing's house.
+line: says that there is a sherpa living nearby
+---
+step: Get Denulth's certificate for Dunstan's son, then take it with an iron bar and the climbing boots from Tenzing to Dunstan to get the spiked boots.
+items: Certificate, Iron bar, Climbing boots, Spiked boots
+line: dunstan will help me if i get his son signed up for the
+---
+step: Give Tenzing ten loaves of bread, ten cooked trout and the spiked boots to get his map of the secret way.
+items: Bread, Trout, Spiked boots, Secret way map
+line: tenzing will show me a secret way up death plateau
+---
+step: Walk the secret way down from Death Plateau to check that it is safe for the Imperial Guard.
+line: i need to check that the secret way is safe for the imperial
+---
+step: Return to Denulth with the secret way map and the combination to finish the quest.
+at: 2898,3528,0
+line: i should go and tell denulth i've completed my mission

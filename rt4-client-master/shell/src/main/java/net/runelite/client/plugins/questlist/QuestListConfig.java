@@ -74,6 +74,30 @@ public interface QuestListConfig extends Config
 	}
 
 	@ConfigItem(
+		position = 9,
+		keyName = "worldArrow",
+		name = "Show the world arrow",
+		description = "Draw a blue arrow over the marked place, or at the edge of the game view pointing to it "
+			+ "when it is out of sight."
+	)
+	default boolean worldArrow()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 10,
+		keyName = "worldLine",
+		name = "Draw the world line",
+		description = "Draw a blue line on the ground from your tile to the marked tile when both are in "
+			+ "the loaded scene."
+	)
+	default boolean worldLine()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		position = 7,
 		keyName = "autoAdvance",
 		name = "Auto-advance the guide",

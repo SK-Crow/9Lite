@@ -265,6 +265,16 @@ public class MiniMenu {
 	public static final int LITE_OVERLAY_MENU = 1602;
 
 	/**
+	 * 9Lite: a bank item's Placeholder / Remove placeholder row added by the
+	 * bank placeholders plugin after the menu sort.
+	 */
+	public static final int LITE_BANK_PLACEHOLDER = 1603;
+
+	/** The bank item and visual slot the pointer was last over, or -1. */
+	public static int lastBankItem = -1;
+	public static int lastBankSlot = -1;
+
+	/**
 	 * 9Lite: what the inventory tags plugin wants on a backpack item's menu - 0 for
 	 * nothing, 1 for "Tag item", 2 for "Tag item" and "Remove tag" (already tagged).
 	 * The plugin sets it, and the entry is added in the hit test below, which is the
@@ -451,6 +461,10 @@ public class MiniMenu {
 		if (!component.if3) {
 			return;
 		}
+		if (component.id == BankPlaceholders.BANK_MENU_COMPONENT_ID && component.createdComponentId >= 0 && component.objId >= 0) {
+			lastBankItem = component.objId;
+			lastBankSlot = component.createdComponentId;
+		}
 		if (!isTargeting) {
 			for (slotIndex = 9; slotIndex >= 5; slotIndex--) {
 				@Pc(765) JagString opText = InterfaceList.getOp(component, slotIndex);
@@ -515,6 +529,44 @@ public class MiniMenu {
 		if (inventoryTagMenuOption > 1) {
 			appendEntry(JagString.parse("Remove tag"), lastBackpackItem, lastBackpackSlot);
 		}
+	}
+
+	/**
+	 * 9Lite: appends the bank placeholders option ("Placeholder" or "Remove
+	 * placeholder") to the bank item menu. The row is put just under the top row,
+	 * so a plain left click still runs the game's own top bank option.
+	 */
+	public static void appendBankPlaceholderEntries() {
+		if (!BankPlaceholders.isEnabled() || lastBankItem < 0 || lastBankSlot < 0 || size < 2) {
+			return;
+		}
+		for (int i = 0; i < size; i++) {
+			if (actions[i] == (short) LITE_BANK_PLACEHOLDER && intArgs1[i] == lastBankItem && intArgs2[i] == lastBankSlot) {
+				return;
+			}
+		}
+		if (size >= ops.length) {
+			return;
+		}
+		final int at = size - 1;
+		for (int i = size; i > at; i--) {
+			ops[i] = ops[i - 1];
+			opBases[i] = opBases[i - 1];
+			cursors[i] = cursors[i - 1];
+			actions[i] = actions[i - 1];
+			keys[i] = keys[i - 1];
+			intArgs1[i] = intArgs1[i - 1];
+			intArgs2[i] = intArgs2[i - 1];
+		}
+		final boolean marked = BankPlaceholders.isMarked(lastBankItem);
+		ops[at] = JagString.parse(marked ? "Remove placeholder" : "Placeholder");
+		opBases[at] = JagString.EMPTY;
+		cursors[at] = defaultCursorId;
+		actions[at] = (short) LITE_BANK_PLACEHOLDER;
+		keys[at] = 0L;
+		intArgs1[at] = lastBankItem;
+		intArgs2[at] = lastBankSlot;
+		size++;
 	}
 
 	/**

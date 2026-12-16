@@ -1,0 +1,415 @@
+<!--meta
+title: Fletching - 9Lite Wiki
+description: 9Lite Wiki guide to Fletching in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Fletching</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Fletching</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Fletching quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Production</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/fletching.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Maximum level</dt><dd>99</dd></div>
+      <div><dt>Assistable</dt><dd>Yes</dd></div>
+      <div><dt>Skillcape</dt><dd>Fletching cape (level 99, 99,000 gp)</dd></div>
+      <div><dt>Cape perk</dt><dd>An Arrow Attractor</dd></div>
+      <div><dt>Quest unlocks</dt><dd>Ogre arrows, brutal arrows, darts</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Fletching is the Production skill that turns logs into bows, crossbow stocks, arrow shafts and other wooden parts, then combines them with strings, feathers, arrowtips, limbs and nails to make ranged weapons and ammunition. It supplies most of the ammunition used with <a href="ranged.html">Ranged</a>, from bronze arrows and darts to dragon arrows, gem-tipped bolts and broad Slayer ammunition.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Fletching is a Production skill rather than a combat skill, and it does not affect the combat level formula. It works with materials from <a href="woodcutting.html">Woodcutting</a>, <a href="crafting.html">Crafting</a>, Smithing and <a href="hunter.html">Hunter</a>, and it produces the bows, crossbows and ammunition used for Ranged training and combat.</p>
+  <p>Fletching is portable. Once you have the right tools and materials, you can whittle logs, attach feathers, string bows and make bolts at any bank or anywhere else in the world; the source has no fletching workshop or fixed station. Fletching is also one of the skills supported by the Assist System (<code>AssistSession.java</code>). Experience gains are multiplied by the character's selected XP rate in the same way as every other skill.</p>
+
+  <h3>Materials and tools</h3>
+  <ul>
+    <li><strong>Knife:</strong> required to whittle logs into arrow shafts, bows and crossbow stocks.</li>
+    <li><strong>Chisel:</strong> required to cut gems into bolt tips and to make wolfbone arrowtips.</li>
+    <li><strong>Logs:</strong> normal, oak, willow, maple, yew and magic logs make bows and stocks. Teak and mahogany logs make crossbow stocks, and achey tree logs make ogre arrows and the comp ogre bow.</li>
+    <li><strong>Bow string:</strong> spun from flax at a spinning wheel with Crafting 10 for 15 XP per string (<code>SpinningItem.FLAX</code>). Uglug's Stuffsies in Jiggig sells bow strings.</li>
+    <li><strong>Crossbow string:</strong> spun from sinew or tree roots at a spinning wheel with Crafting 10 for 15 XP per string (<code>SpinningItem.SINEW</code> and <code>TREE_ROOTS</code>). No shop in <code>shops.json</code> stocks crossbow strings.</li>
+    <li><strong>Feathers:</strong> normal feathers and the stripy, red, blue, yellow and orange feathers all work for headless arrows, bolts, darts, flighted ogre arrows and gem-tipped bolts (<code>Feathers.kt</code>). The wimpy feather is not accepted. Shops such as Ava's Odds and Ends sell feathers in bulk; coloured feathers restock at the Fancy Clothes Store in Varrock, and impling jars can also yield bow strings and high-level tips (<code>ImplingJarListener.kt</code>).</li>
+    <li><strong>Arrowtips, dart tips and crossbow parts:</strong> arrowtips, dart tips, unfinished bolts and crossbow limbs are Smithing products (<code>Bars.java</code>). Many are also sold by the shops listed under <a href="#npcs">NPCs</a>.</li>
+    <li><strong>Tourist Trap:</strong> darts require completion of The Tourist Trap. The dart fletching dialogue checks <code>isQuestComplete</code>, and smithing dart tips also requires the quest (<code>SmithingPulse.java</code>).</li>
+    <li><strong>Broad ammunition:</strong> broad arrows and broad-tipped bolts require the broad-ammo ability to be unlocked for 300 Slayer points in the Slayer rewards interface (<code>SlayerRewardPlugin.java</code>). Broad arrow heads, unfinished broad bolts and broad arrows are then sold at Slayer Equipment.</li>
+  </ul>
+
+  <h3>Skillcape and diary task</h3>
+  <p>At level 99 Fletching, Hickton in Catherby sells the Fletching cape for 99,000 gp. The Fletching cape's perk is <strong>An Arrow Attractor</strong>. When skillcape perks are enabled, using Ava's attractor or Ava's accumulator on a Fletching cape stores the device's components inside the cape and destroys the device. While that cape is worn, it counts as an Ava's device for the ammunition-saving effect and adds +2 to the Ranged attack bonus (<code>AAAAvasOnCape.kt</code>, <code>EquipmentContainer.java</code> and <code>RangeSwingHandler.kt</code>).</p>
+  <p>The Seers' Village Achievement Diary has a hard task to fletch and string a magic shortbow inside the Seers' Village bank area. The diary script records the unstrung bow being carved inside the bank zone and completes the task when the bow is strung there; the bow itself needs Fletching 80.</p>
+  <div class="info-callout"><strong>Note:</strong> Fletching has no dedicated tutor NPC and no fletching station in the source. The useful locations are banks, spinning wheels, log sources and the shops that sell strings, feathers, tips and limbs.</div>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>The tables in this section list every fletching recipe in the server source, grouped by what you make. Levels and experience values are the ones in the recipe enums and scripts.</p>
+
+  <h3>Whittling logs with a knife</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Item made</th><th scope="col">XP</th><th scope="col">Logs and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Arrow shaft</td><td class="num">5.0</td><td>Normal logs; one log makes 15 shafts.</td></tr>
+        <tr><td class="num">5</td><td>Shortbow (u)</td><td class="num">5.0</td><td>Normal logs.</td></tr>
+        <tr><td class="num">5</td><td>Ogre arrow shaft</td><td class="num">6.4</td><td>Achey tree logs; one log makes 2 to 6 shafts. Requires Big Chompy Bird Hunting to be started.</td></tr>
+        <tr><td class="num">9</td><td>Wooden stock</td><td class="num">6.0</td><td>Normal logs; stock for the bronze crossbow.</td></tr>
+        <tr><td class="num">10</td><td>Longbow (u)</td><td class="num">10.0</td><td>Normal logs.</td></tr>
+        <tr><td class="num">20</td><td>Oak shortbow (u)</td><td class="num">16.5</td><td>Oak logs.</td></tr>
+        <tr><td class="num">24</td><td>Oak stock</td><td class="num">16.0</td><td>Oak logs; stock for the blurite crossbow.</td></tr>
+        <tr><td class="num">25</td><td>Oak longbow (u)</td><td class="num">25.0</td><td>Oak logs.</td></tr>
+        <tr><td class="num">30</td><td>Unstrung comp bow</td><td class="num">45.0</td><td>Achey tree logs plus one wolf bone. Requires Zogre Flesh Eaters stage 8 or later.</td></tr>
+        <tr><td class="num">35</td><td>Willow shortbow (u)</td><td class="num">33.3</td><td>Willow logs.</td></tr>
+        <tr><td class="num">39</td><td>Willow stock</td><td class="num">22.0</td><td>Willow logs; stock for the iron crossbow.</td></tr>
+        <tr><td class="num">40</td><td>Willow longbow (u)</td><td class="num">41.5</td><td>Willow logs.</td></tr>
+        <tr><td class="num">46</td><td>Teak stock</td><td class="num">27.0</td><td>Teak logs; stock for the steel crossbow.</td></tr>
+        <tr><td class="num">50</td><td>Maple shortbow (u)</td><td class="num">50.0</td><td>Maple logs.</td></tr>
+        <tr><td class="num">54</td><td>Maple stock</td><td class="num">32.0</td><td>Maple logs; stock for the mithril crossbow.</td></tr>
+        <tr><td class="num">55</td><td>Maple longbow (u)</td><td class="num">58.3</td><td>Maple logs.</td></tr>
+        <tr><td class="num">61</td><td>Mahogany stock</td><td class="num">41.0</td><td>Mahogany logs; stock for the adamant crossbow.</td></tr>
+        <tr><td class="num">65</td><td>Yew shortbow (u)</td><td class="num">67.5</td><td>Yew logs.</td></tr>
+        <tr><td class="num">69</td><td>Yew stock</td><td class="num">50.0</td><td>Yew logs; stock for the runite crossbow.</td></tr>
+        <tr><td class="num">70</td><td>Yew longbow (u)</td><td class="num">75.0</td><td>Yew logs.</td></tr>
+        <tr><td class="num">80</td><td>Magic shortbow (u)</td><td class="num">83.3</td><td>Magic logs.</td></tr>
+        <tr><td class="num">85</td><td>Magic longbow (u)</td><td class="num">91.5</td><td>Magic logs.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Attaching crossbow limbs</h3>
+  <p>Attach the matching limbs to a fletched stock to make an unstrung crossbow. The action uses <code>UnfinishedCrossbowCraftInfo</code> and rewards 12 to 100 XP.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Stock</th><th scope="col">Limbs</th><th scope="col">Unstrung crossbow</th><th scope="col">XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">9</td><td>Wooden stock</td><td>Bronze limbs</td><td>Bronze c'bow (u)</td><td class="num">12.0</td></tr>
+        <tr><td class="num">24</td><td>Oak stock</td><td>Blurite limbs</td><td>Blurite c'bow (u)</td><td class="num">32.0</td></tr>
+        <tr><td class="num">39</td><td>Willow stock</td><td>Iron limbs</td><td>Iron c'bow (u)</td><td class="num">44.0</td></tr>
+        <tr><td class="num">46</td><td>Teak stock</td><td>Steel limbs</td><td>Steel c'bow (u)</td><td class="num">54.0</td></tr>
+        <tr><td class="num">54</td><td>Maple stock</td><td>Mithril limbs</td><td>Mithril c'bow (u)</td><td class="num">64.0</td></tr>
+        <tr><td class="num">61</td><td>Mahogany stock</td><td>Adamantite limbs</td><td>Adamant c'bow (u)</td><td class="num">82.0</td></tr>
+        <tr><td class="num">69</td><td>Yew stock</td><td>Runite limbs</td><td>Runite c'bow (u)</td><td class="num">100.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Stringing bows and crossbows</h3>
+  <p>Use the correct string on an unstrung bow or crossbow. Bows need a bow string; crossbows need a crossbow string. The wrong string is rejected.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Unstrung item</th><th scope="col">String</th><th scope="col">Finished item</th><th scope="col">XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">5</td><td>Shortbow (u)</td><td>Bow string</td><td>Shortbow</td><td class="num">5.0</td></tr>
+        <tr><td class="num">9</td><td>Bronze c'bow (u)</td><td>Crossbow string</td><td>Bronze crossbow</td><td class="num">6.0</td></tr>
+        <tr><td class="num">10</td><td>Longbow (u)</td><td>Bow string</td><td>Longbow</td><td class="num">10.0</td></tr>
+        <tr><td class="num">20</td><td>Oak shortbow (u)</td><td>Bow string</td><td>Oak shortbow</td><td class="num">16.5</td></tr>
+        <tr><td class="num">24</td><td>Blurite c'bow (u)</td><td>Crossbow string</td><td>Blurite crossbow</td><td class="num">16.0</td></tr>
+        <tr><td class="num">25</td><td>Oak longbow (u)</td><td>Bow string</td><td>Oak longbow</td><td class="num">25.0</td></tr>
+        <tr><td class="num">30</td><td>Unstrung comp bow</td><td>Bow string</td><td>Comp ogre bow</td><td class="num">45.0</td></tr>
+        <tr><td class="num">35</td><td>Willow shortbow (u)</td><td>Bow string</td><td>Willow shortbow</td><td class="num">33.3</td></tr>
+        <tr><td class="num">39</td><td>Iron c'bow (u)</td><td>Crossbow string</td><td>Iron crossbow</td><td class="num">22.0</td></tr>
+        <tr><td class="num">40</td><td>Willow longbow (u)</td><td>Bow string</td><td>Willow longbow</td><td class="num">41.5</td></tr>
+        <tr><td class="num">46</td><td>Steel c'bow (u)</td><td>Crossbow string</td><td>Steel crossbow</td><td class="num">27.0</td></tr>
+        <tr><td class="num">50</td><td>Maple shortbow (u)</td><td>Bow string</td><td>Maple shortbow</td><td class="num">50.0</td></tr>
+        <tr><td class="num">54</td><td>Mithril c'bow (u)</td><td>Crossbow string</td><td>Mith crossbow</td><td class="num">32.0</td></tr>
+        <tr><td class="num">55</td><td>Maple longbow (u)</td><td>Bow string</td><td>Maple longbow</td><td class="num">58.3</td></tr>
+        <tr><td class="num">61</td><td>Adamant c'bow (u)</td><td>Crossbow string</td><td>Adamant crossbow</td><td class="num">41.0</td></tr>
+        <tr><td class="num">65</td><td>Yew shortbow (u)</td><td>Bow string</td><td>Yew shortbow</td><td class="num">67.5</td></tr>
+        <tr><td class="num">69</td><td>Runite c'bow (u)</td><td>Crossbow string</td><td>Rune crossbow</td><td class="num">50.0</td></tr>
+        <tr><td class="num">70</td><td>Yew longbow (u)</td><td>Bow string</td><td>Yew longbow</td><td class="num">75.0</td></tr>
+        <tr><td class="num">80</td><td>Magic shortbow (u)</td><td>Bow string</td><td>Magic shortbow</td><td class="num">83.3</td></tr>
+        <tr><td class="num">85</td><td>Magic longbow (u)</td><td>Bow string</td><td>Magic longbow</td><td class="num">91.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Stringing the comp ogre bow also requires Zogre Flesh Eaters stage 8 or later, in addition to Fletching 30. Wielding the finished comp ogre bow checks the same quest stage (<code>ZogreFletchingListeners.kt</code>).</p>
+
+  <h3>Arrows and headless arrows</h3>
+  <p>Use a feather on an arrow shaft to make a headless arrow. The script has no Fletching level check, processes up to 15 arrows per batch and awards 1 XP per headless arrow. Then use an arrowtip or broad arrow head on the headless arrow to finish the arrows in the table below; that step processes up to 15 arrows per batch.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Arrow</th><th scope="col">Tip item</th><th scope="col">XP per arrow</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Bronze arrow</td><td>Bronze arrowtips</td><td class="num">1.3</td><td>Headless arrow plus bronze arrowtips.</td></tr>
+        <tr><td class="num">15</td><td>Iron arrow</td><td>Iron arrowtips</td><td class="num">2.5</td><td>Headless arrow plus iron arrowtips.</td></tr>
+        <tr><td class="num">30</td><td>Steel arrow</td><td>Steel arrowtips</td><td class="num">5.0</td><td>Headless arrow plus steel arrowtips.</td></tr>
+        <tr><td class="num">45</td><td>Mithril arrow</td><td>Mithril arrowtips</td><td class="num">7.5</td><td>Headless arrow plus mithril arrowtips.</td></tr>
+        <tr><td class="num">52</td><td>Broad arrow</td><td>Broad arrow heads</td><td class="num">15.0</td><td>Requires the broad-ammo unlock (300 Slayer points). Broad arrows require 55 Slayer and 50 Ranged to wield.</td></tr>
+        <tr><td class="num">60</td><td>Adamant arrow</td><td>Adamant arrowtips</td><td class="num">10.0</td><td>Headless arrow plus adamant arrowtips.</td></tr>
+        <tr><td class="num">75</td><td>Rune arrow</td><td>Rune arrowtips</td><td class="num">12.5</td><td>Headless arrow plus rune arrowtips.</td></tr>
+        <tr><td class="num">90</td><td>Dragon arrow</td><td>Dragon arrowtips</td><td class="num">15.0</td><td>Headless arrow plus dragon arrowtips.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Bolts</h3>
+  <p>Use a feather on an unfinished bolt to make a finished bolt. The script processes up to 10 bolts per batch, checks the Fletching level shown below and awards the listed XP for each bolt.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Bolt</th><th scope="col">Unfinished bolt</th><th scope="col">XP per bolt</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">9</td><td>Bronze bolts</td><td>Bronze bolts (unf)</td><td class="num">0.5</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">24</td><td>Blurite bolts</td><td>Blurite bolts (unf)</td><td class="num">1.0</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">39</td><td>Iron bolts</td><td>Iron bolts (unf)</td><td class="num">1.5</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">43</td><td>Silver bolts</td><td>Silver bolts (unf)</td><td class="num">2.5</td><td>Silver bolts (unf) are made with silver casting; then attach a feather.</td></tr>
+        <tr><td class="num">46</td><td>Steel bolts</td><td>Steel bolts (unf)</td><td class="num">3.5</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">54</td><td>Mithril bolts</td><td>Mithril bolts (unf)</td><td class="num">5.0</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">55</td><td>Broad-tipped bolts</td><td>Unfinished broad bolts</td><td class="num">3.0</td><td>Requires the broad-ammo unlock (300 Slayer points); unfinished broad bolts are sold at Slayer Equipment.</td></tr>
+        <tr><td class="num">61</td><td>Adamant bolts</td><td>Adamant bolts(unf)</td><td class="num">7.0</td><td>Feather plus unfinished bolt.</td></tr>
+        <tr><td class="num">69</td><td>Rune bolts</td><td>Runite bolts (unf)</td><td class="num">10.0</td><td>Feather plus unfinished bolt.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gem-tipped bolts</h3>
+  <p>Use a chisel on a cut gem to make bolt tips, then use those tips on the matching base bolts. The same Fletching level is required for both cutting the tips and attaching them. Cutting a gem awards the listed XP once per gem and gives the listed number of tips; attaching tips awards the listed XP per bolt and processes up to 10 bolts per batch.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Gem</th><th scope="col">Base bolts</th><th scope="col">Tipped bolt</th><th scope="col">Tips per gem</th><th scope="col">XP per gem cut</th><th scope="col">XP per bolt tipped</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">11</td><td>Opal</td><td>Bronze bolts</td><td>Opal bolts</td><td class="num">12</td><td class="num">1.6</td><td class="num">1.6</td></tr>
+        <tr><td class="num">26</td><td>Jade</td><td>Blurite bolts</td><td>Jade bolts</td><td class="num">12</td><td class="num">2.4</td><td class="num">2.4</td></tr>
+        <tr><td class="num">41</td><td>Oyster pearl</td><td>Iron bolts</td><td>Pearl bolts</td><td class="num">6</td><td class="num">3.2</td><td class="num">3.2</td></tr>
+        <tr><td class="num">41</td><td>Oyster pearls</td><td>Iron bolts</td><td>Pearl bolts</td><td class="num">24</td><td class="num">3.2</td><td class="num">3.2</td></tr>
+        <tr><td class="num">48</td><td>Red topaz</td><td>Steel bolts</td><td>Topaz bolts</td><td class="num">12</td><td class="num">3.9</td><td class="num">3.9</td></tr>
+        <tr><td class="num">56</td><td>Sapphire</td><td>Mithril bolts</td><td>Sapphire bolts</td><td class="num">12</td><td class="num">4.7</td><td class="num">4.7</td></tr>
+        <tr><td class="num">58</td><td>Emerald</td><td>Mithril bolts</td><td>Emerald bolts</td><td class="num">12</td><td class="num">5.5</td><td class="num">5.5</td></tr>
+        <tr><td class="num">63</td><td>Ruby</td><td>Adamant bolts</td><td>Ruby bolts</td><td class="num">12</td><td class="num">6.3</td><td class="num">6.3</td></tr>
+        <tr><td class="num">65</td><td>Diamond</td><td>Adamant bolts</td><td>Diamond bolts</td><td class="num">12</td><td class="num">7.0</td><td class="num">7.0</td></tr>
+        <tr><td class="num">71</td><td>Dragonstone</td><td>Rune bolts</td><td>Dragon bolts</td><td class="num">12</td><td class="num">8.2</td><td class="num">8.2</td></tr>
+        <tr><td class="num">73</td><td>Onyx</td><td>Rune bolts</td><td>Onyx bolts</td><td class="num">24</td><td class="num">9.4</td><td class="num">9.4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Darts</h3>
+  <p>Use a feather on a dart tip to make a dart. Darts require The Tourist Trap to be complete; the listener checks this before opening the make-X dialogue. The script processes up to 10 darts per batch.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Dart</th><th scope="col">Tip item</th><th scope="col">XP per dart</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Bronze dart</td><td>Bronze dart tip</td><td class="num">1.8</td></tr>
+        <tr><td class="num">22</td><td>Iron dart</td><td>Iron dart tip</td><td class="num">3.8</td></tr>
+        <tr><td class="num">37</td><td>Steel dart</td><td>Steel dart tip</td><td class="num">7.5</td></tr>
+        <tr><td class="num">52</td><td>Mithril dart</td><td>Mithril dart tip</td><td class="num">11.2</td></tr>
+        <tr><td class="num">67</td><td>Adamant dart</td><td>Adamant dart tip</td><td class="num">15.0</td></tr>
+        <tr><td class="num">81</td><td>Rune dart</td><td>Rune dart tip</td><td class="num">18.8</td></tr>
+        <tr><td class="num">95</td><td>Dragon dart</td><td>Dragon dart tip</td><td class="num">25.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ogre and brutal arrows</h3>
+  <p>These recipes come from Big Chompy Bird Hunting and Zogre Flesh Eaters. They require materials and quest progress rather than a normal shop chain, and the final arrow assembly rewards XP once per batch instead of once per arrow.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Item or action</th><th scope="col">Materials</th><th scope="col">XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">5</td><td>Ogre arrow shaft</td><td>Achey tree logs and a knife</td><td class="num">6.4 per log</td><td>Gives 2 to 6 shafts; requires Big Chompy Bird Hunting to be started.</td></tr>
+        <tr><td class="num">5</td><td>Flighted ogre arrow</td><td>Ogre arrow shaft and 4 feathers</td><td class="num">1.0 per arrow</td><td>Up to 6 arrows per batch; any of the six accepted feather types works.</td></tr>
+        <tr><td class="num">5</td><td>Wolfbone arrowtips</td><td>Wolf bones and a chisel</td><td class="num">2.5 per bone</td><td>Gives 4 tips; requires Big Chompy Bird Hunting to be started.</td></tr>
+        <tr><td class="num">-</td><td>Ogre arrow</td><td>Flighted ogre arrow and wolfbone arrowtips</td><td class="num">6.0 per batch</td><td>The ChompyBird handler awards 6.0 XP once per batch of up to 6 arrows; the final assembly step has no separate level check.</td></tr>
+        <tr><td class="num">7</td><td>Bronze brutal</td><td>Bronze nails and flighted ogre arrow</td><td class="num">8.4 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">18</td><td>Iron brutal</td><td>Iron nails and flighted ogre arrow</td><td class="num">15.6 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">33</td><td>Steel brutal</td><td>Steel nails and flighted ogre arrow</td><td class="num">30.6 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">38</td><td>Black brutal</td><td>Black nails and flighted ogre arrow</td><td class="num">39.0 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">49</td><td>Mithril brutal</td><td>Mithril nails and flighted ogre arrow</td><td class="num">45.0 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">62</td><td>Adamant brutal</td><td>Adamantite nails and flighted ogre arrow</td><td class="num">61.2 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">77</td><td>Rune brutal</td><td>Rune nails and flighted ogre arrow</td><td class="num">75.0 per batch</td><td>Requires Zogre Flesh Eaters stage 7 or later.</td></tr>
+        <tr><td class="num">30</td><td>Comp ogre bow</td><td>Achey tree logs and a wolf bone (unstrung); add a bow string to finish</td><td class="num">45.0 carve + 45.0 string</td><td>Requires Zogre Flesh Eaters stage 8 or later.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Batch XP:</strong> The brutal arrow handler and the ogre arrow assembly handler call <code>rewardXP</code> once per batch of up to 6 arrows, not once per arrow. For a full batch, the effective XP per arrow is about one-sixth of the listed batch value. Flighted ogre arrows are different: that script awards 1 XP per arrow.</div>
+
+  <h3>Special fletching: mithril grapple</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Item</th><th scope="col">Materials</th><th scope="col">XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">59</td><td>Mith grapple</td><td>Mithril bolt and mith grapple tip; then rope and mith grapple</td><td class="num">0</td><td>Used for Agility grapple shortcuts. The listener checks Fletching 59 but does not call <code>rewardXP</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Alternative ammunition exists outside Fletching: Nardok in Dorgesh-Kaan sells bone bolts and the Dorgeshuun crossbow, and Leon in Yanille exchanges kebbit spikes for kebbit bolts and long kebbit bolts. Those are not fletching recipes and give no Fletching XP.</p>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Because fletching is portable, training locations are wherever you can bank logs, strings, feathers and tips. The table below gives practical routes from level 1 to 99 with the source locations for the supplies.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Method</th><th scope="col">XP</th><th scope="col">Materials and requirements</th><th scope="col">Where to train or buy supplies</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1-20</td><td>Arrow shafts and headless arrows</td><td class="num">5.0 per log (15 shafts); 1.0 per headless arrow</td><td>Knife, normal logs, feathers. No level check is needed to attach feathers to shafts.</td><td>Any bank. Feathers: Ava's Odds and Ends in Draynor Manor (1,000 stock) or fishing shops such as Gerrant's Fishy Business in Port Sarim. Dargaud's Bows And Arrows in the Ranging Guild also sells arrow shafts.</td></tr>
+        <tr><td class="num">1-30</td><td>Bronze and iron arrows</td><td class="num">1.3 / 2.5 per arrow</td><td>Headless arrows plus bronze or iron arrowtips; up to 15 per batch.</td><td>Buy bronze to rune arrowtips at Dargaud's Bows And Arrows in the Ranging Guild or the Void Knight Archery Store at the Void Knights' Outpost.</td></tr>
+        <tr><td class="num">1-95</td><td>Darts</td><td class="num">1.8-25.0 per dart</td><td>Dart tips and feathers. The Tourist Trap must be complete; dart tips are made with Smithing.</td><td>Any bank. The Tourist Trap starts with Irena in Al Kharid and unlocks dart making for both Fletching and Smithing.</td></tr>
+        <tr><td class="num">5-40</td><td>Shortbows and longbows (normal, oak and willow)</td><td class="num">5.0-41.5 per carve and again per string</td><td>Logs, knife and bow strings. Each bow can be carved for XP and then strung for the same XP again.</td><td>Seers' Village bank and spinning wheel. Pick flax in the field south of Seers' Village, spin it into bow strings at Crafting 10 (15 XP each), then fletch and string at the bank. Uglug's Stuffsies in Jiggig sells bow strings (10 stock).</td></tr>
+        <tr><td class="num">9-69</td><td>Crossbows</td><td class="num">12.0-100.0 attaching limbs plus 6.0-50.0 stringing</td><td>Stocks (fletched or bought), matching limbs and crossbow string. Limb attachment repeats every 6 ticks, so it is slower than other fletching actions.</td><td>Crossbow shops: Hura in the Dwarven Mine, Hirko in Keldagrim and Holoy on White Wolf Mountain. They sell wooden to yew stocks and bronze to runite limbs; yew stocks and runite limbs start at 0 stock. Spin sinew or tree roots for crossbow strings.</td></tr>
+        <tr><td class="num">45-99</td><td>Maple, yew and magic bows</td><td class="num">50.0-91.5 per carve and again per string</td><td>Logs, knife and bow strings. Magic shortbow is level 80 and magic longbow is level 85.</td><td>Bankstanding at any bank. Seers' Village bank is the diary location: carve and string a magic shortbow inside the bank for the hard task. The nearby magic trees are south of Seers' Village and east of the Mage Arena.</td></tr>
+        <tr><td class="num">52-55</td><td>Broad arrows and broad-tipped bolts</td><td class="num">15.0 per broad arrow; 3.0 per broad bolt</td><td>Broads unlock for 300 Slayer points. Broad arrows need headless arrows and broad arrow heads; broad bolts need feathers and unfinished broad bolts.</td><td>Slayer Equipment, reached through the Slayer masters. Broad arrow heads and unfinished broad bolts are sold there; attach them at any bank.</td></tr>
+        <tr><td class="num">11-73</td><td>Gem-tipped bolts</td><td class="num">1.6-9.4 per bolt plus 1.6-9.4 per gem cut</td><td>Chisel, cut gems, matching base bolts. Each gem makes 6 to 24 tips; each tip makes one bolt.</td><td>Any bank. Base bolts range from bronze to rune; higher gems need higher Fletching (onyx 73). This is a click-heavy method with high XP per bolt at the top end.</td></tr>
+        <tr><td class="num">5-77</td><td>Ogre and brutal arrows</td><td class="num">Batch XP; see the unlocks table</td><td>Big Chompy Bird Hunting and Zogre Flesh Eaters progress; achey logs, feathers, wolf bones, nails and flighted ogre arrows.</td><td>Feldip Hills and Jiggig. Rantz in the Feldip Hills starts Big Chompy Bird Hunting; Uglug Nar in Jiggig sells achey logs and bow strings. Brutal arrow crafting needs Zogre Flesh Eaters stage 7.</td></tr>
+        <tr><td class="num">59</td><td>Mithril grapple</td><td class="num">0</td><td>Mithril bolt, mith grapple tip and rope.</td><td>Any bank. Utility for Agility grapple shortcuts, not a training method.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Useful training locations</h3>
+  <ul>
+    <li><strong>Seers' Village:</strong> bank, spinning wheel and flax field to the south; magic trees south of Seers' Village and east of the Mage Arena. Best for self-sufficient bow making and the hard diary task.</li>
+    <li><strong>Draynor Manor:</strong> Ava's Odds and Ends sells 1,000 feathers and iron and steel arrows and arrowtips.</li>
+    <li><strong>Ranging Guild:</strong> Dargaud's Bows And Arrows sells 1,000 arrow shafts, every bronze to rune arrowtip and a wide range of bows; the Ticket Merchant runs the Ranging Guild Ticket Exchange.</li>
+    <li><strong>Varrock:</strong> Lowe's Archery Emporium sells arrows, bolts and bows up to maple; the Fancy Clothes Store in Varrock restocks coloured feathers.</li>
+    <li><strong>Rimmington:</strong> Brian's Archery Supplies sells steel, mithril and adamant arrows and oak, willow and maple bows.</li>
+    <li><strong>Dwarven Mine, Keldagrim and White Wolf Mountain:</strong> the three crossbow shops sell stocks and limbs.</li>
+    <li><strong>Jiggig:</strong> Uglug's Stuffsies sells achey logs and bow strings after you show Relicym's balm to Uglug Nar during Zogre Flesh Eaters. Rantz is in the Feldip Hills to the south-east of the ogre city.</li>
+    <li><strong>Catherby:</strong> Hickton sells the Fletching cape to level 99 players for 99,000 gp.</li>
+  </ul>
+  <div class="info-callout"><strong>Action timing:</strong> Most actions use a 1-tick initial delay. Stringing repeats every 2 ticks; whittling, feathering, tipping, bolts, darts and gem-tipped bolts repeat every 3 ticks; attaching crossbow limbs repeats every 6 ticks. Cutting a gem into bolt tips uses a 5-tick crafting delay with an animation loop every 6 ticks.</div>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>Fletching has no dedicated trainer NPC. These are the shopkeepers, quest contacts and Slayer masters that supply or unlock fletching materials. Shop stock is taken from <code>shops.json</code>; items that start at 0 stock restock over time.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role and stock</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ava</td><td>Draynor Manor</td><td>Runs Ava's Odds and Ends: 1,000 feathers, 40 iron and 10 steel arrows, 30 iron and 20 steel arrowtips. Starts Animal Magnetism, which gives 1,000 Fletching XP and the Ava's attractor.</td></tr>
+        <tr><td>Hickton</td><td>Catherby</td><td>Runs Hickton's Archery Emporium: bronze to rune arrows, bronze bolts, shortbow, crossbow, oak shortbow, comp ogre bow and brutal arrows that restock from 0. Sells the Fletching cape for 99,000 gp to players with 99 Fletching.</td></tr>
+        <tr><td>Lowe</td><td>Varrock</td><td>Runs Lowe's Archery Emporium: bronze to adamant arrows, bronze bolts, shortbows and longbows up to maple, and crossbows.</td></tr>
+        <tr><td>Brian</td><td>Rimmington</td><td>Runs Brian's Archery Supplies: steel, mithril and adamant arrows (adamant starts at 0) and oak, willow and maple shortbows and longbows.</td></tr>
+        <tr><td>Bow and Arrow salesman</td><td>Ranging Guild</td><td>Runs Dargaud's Bows And Arrows: 1,000 arrow shafts; bronze to rune arrowtips and arrows; shortbows and longbows up to willow; comp ogre bow.</td></tr>
+        <tr><td>Dalldav</td><td>Lletya, Tirannwn</td><td>Runs the Lletya Archery Shop: iron to rune arrows, bronze bolts, oak and willow shortbows, and a crossbow.</td></tr>
+        <tr><td>Squire</td><td>Void Knights' Outpost</td><td>Runs the Void Knight Archery Store: bronze to rune arrowtips (100, 100, 100, 30, 30 and 10 stock) and bronze to rune javelins.</td></tr>
+        <tr><td>Hura, Hirko and Holoy</td><td>Dwarven Mine, Keldagrim and White Wolf Mountain</td><td>Run the three Crossbow Shops. Each sells wooden, oak, willow, teak, maple and mahogany stocks (10 stock), yew stocks (0 stock), and bronze, iron, steel, mithril and adamantite limbs (10 stock), with runite limbs at 0 stock.</td></tr>
+        <tr><td>Ticket Merchant</td><td>Ranging Guild</td><td>Runs the Ranging Guild Ticket Exchange in Archery tickets: rune arrows, barb bolttips, adamant javelins, green d'hide bodies, studded bodies and coifs.</td></tr>
+        <tr><td>Turael, Mazchna, Vannaka, Chaeldar and Duradel</td><td>Slayer masters' usual locations</td><td>Give access to Slayer Equipment: broad arrows (50,000 stock), unfinished broad bolts (5,000) and broad arrow heads (3,000). Broad ammunition must be unlocked for 300 Slayer points first.</td></tr>
+        <tr><td>Uglug Nar</td><td>Jiggig, Feldip Hills</td><td>Runs Uglug's Stuffsies: achey tree logs (100), bow string (10) and knife (5), with comp ogre bow and brutal arrows restocking from 0. The shop opens after you show him Relicym's balm during Zogre Flesh Eaters.</td></tr>
+        <tr><td>Fancy-dress shop owner</td><td>Varrock</td><td>Runs the Fancy Clothes Store: stripy, red, blue, yellow and orange feathers restock from 0 stock. All of them work for headless arrows, bolts and darts.</td></tr>
+        <tr><td>Leon</td><td>Yanille</td><td>Runs Leon's Prototype Crossbow with 2 hunters' crossbows in stock. He also exchanges 1 kebbit spike plus 20 gp for 6 kebbit bolts, or 1 long kebbit spike plus 40 gp for 6 long kebbit bolts. This is dialogue crafting, not Fletching, and gives no Fletching XP.</td></tr>
+        <tr><td>Nardok</td><td>Dorgesh-Kaan</td><td>Runs Nardok's Bone Weapons: Dorgeshuun crossbow (10 stock) and bone bolts (25,000 stock). Bone bolts are bought, not fletched.</td></tr>
+        <tr><td>Irena</td><td>Al Kharid</td><td>Starts The Tourist Trap, which requires 10 Fletching and 20 Smithing, unlocks dart making and can award 4,650 Fletching XP.</td></tr>
+        <tr><td>Rantz</td><td>Feldip Hills</td><td>Starts Big Chompy Bird Hunting, which teaches ogre arrows, gives the ogre bow and awards 262 Fletching XP.</td></tr>
+        <tr><td>Grish</td><td>Jiggig</td><td>Starts Zogre Flesh Eaters, which awards 2,000 Fletching XP and unlocks brutal arrows. Brutal arrow crafting requires quest stage 7 or later; the comp ogre bow requires stage 8.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Six quests can grant Fletching experience. The Tourist Trap lets you choose Fletching as one of two skills; the other five award Fletching XP automatically.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Fletching XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Animal Magnetism</td><td class="num">1,000</td><td>Also awards 1,000 Crafting, 1,000 Slayer and 2,500 Woodcutting XP; gives Ava's attractor. Requires 18 Slayer, 30 Ranged and 35 Woodcutting, plus Ernest the Chicken, Priest in Peril and The Restless Ghost.</td></tr>
+        <tr><td>Big Chompy Bird Hunting</td><td class="num">262</td><td>Also awards 1,470 Cooking and 735 Ranged XP. Gives the ogre bow and the ability to make ogre arrows. During the quest, making wolfbone arrowtips gives 2.5 Fletching XP per bone, and assembling ogre arrows gives 6 Fletching XP per batch.</td></tr>
+        <tr><td>Temple of Ikov</td><td class="num">8,000</td><td>Also awards 10,500 Ranged XP. There is no Fletching level requirement for this quest.</td></tr>
+        <tr><td>The Fremennik Trials</td><td class="num">2,812.4</td><td>Also awards 2,812.4 XP in Attack, Defence, Strength, Hitpoints, Fishing, Thieving, Agility, Crafting and Woodcutting.</td></tr>
+        <tr><td>The Tourist Trap</td><td class="num">4,650</td><td>Only if Fletching is chosen as one of two skills from Fletching, Agility, Smithing and Thieving. Requires 10 Fletching and 20 Smithing. Unlocks dart making.</td></tr>
+        <tr><td>Zogre Flesh Eaters</td><td class="num">2,000</td><td>Also awards 2,000 Ranged and 2,000 Herblore XP. Unlocks brutal arrows and cure disease potions.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>If Fletching is selected for The Tourist Trap, these fixed quest rewards give 18,724.4 Fletching XP in total; without that choice they give 14,074.4 XP. These totals do not include the variable XP from making wolfbone arrowtips and ogre arrows during Big Chompy Bird Hunting.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>Only three active quests have a Fletching level associated with them, and only The Tourist Trap blocks starting the quest with a Fletching check. The table records how each requirement is implemented.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Fletching level</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>The Tourist Trap</td><td class="num">10</td><td>Hard gate. Irena's dialogue calls <code>quest.hasRequirements(player)</code>, which checks Fletching above 9 and Smithing above 19 before she will start the quest. Also requires 20 Smithing.</td></tr>
+        <tr><td>Big Chompy Bird Hunting</td><td class="num">5</td><td>Listed in <code>QuestRequirements.CHOMPY</code> and in the quest journal. Rantz's start dialogue does not check the level, but the quest requires wolfbone arrowtips, which need 5 Fletching to make.</td></tr>
+        <tr><td>The Fremennik Trials</td><td class="num">25</td><td>Listed in the quest journal, in <code>FremennikTrials.requirements</code> and in <code>QuestRequirements.FREM_TRIALS</code>. Chieftain Brundt starts the quest without a skill check and the local requirement list is not used as a gate. The journal also lists 40 Woodcutting and 40 Crafting.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Zogre Flesh Eaters:</strong> the journal lists Fletching 30 under "It would help if I had the following skills levels", but it is not a requirement. The actual start check in <code>ZogreFleshEaters.requirements(player)</code> tests Ranged 30, Smithing 4, Herblore 8, Jungle Potion and Big Chompy Bird Hunting.</li>
+    <li><strong>Devious Minds:</strong> <code>QuestRequirements.DEVIOUS</code> lists Fletching 50 (with Smithing 65, Runecraft 50, Wanted!, Troll Stronghold and Doric's Quest), but no playable quest implementation exists for Devious Minds in this source.</li>
+    <li><strong>Recipe for Disaster:</strong> <code>QuestRequirements.RFD</code> lists Fletching 10, but no playable quest implementation exists for Recipe for Disaster in this source.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from these 2009Scape server and data files:</p>
+  <ul>
+    <li>Fletching skill content: <code>2009scape-master/Server/src/main/content/global/skill/fletching/</code>, including <code>log/LogCraftInfo.kt</code>, <code>log/LogCraftableListeners.kt</code>, <code>log/CraftItemWithLogScript.kt</code>, <code>stringing/StringableCraftInfo.kt</code>, <code>stringing/StringingListeners.kt</code>, <code>stringing/StringItemScript.kt</code>, <code>crossbow/UnfinishedCrossbowCraftInfo.kt</code>, <code>crossbow/LimbingListener.kt</code>, <code>crossbow/LimbingScript.kt</code>, <code>arrow/ArrowCraftInfo.kt</code>, <code>arrow/ArrowListeners.kt</code>, <code>arrow/HeadlessArrowCraftScript.kt</code>, <code>arrow/TippedArrowCraftScript.kt</code>, <code>arrow/FlightedOgreArrowCraftScript.kt</code>, <code>bolts/BoltCraftInfo.kt</code>, <code>bolts/BoltCraftScript.kt</code>, <code>bolts/BoltListeners.kt</code>, <code>darts/DartCraftInfo.kt</code>, <code>darts/DartCraftScript.kt</code>, <code>darts/DartListeners.kt</code>, <code>gem/GemBoltsCraftInfo.kt</code>, <code>gem/GemBoltListeners.kt</code>, <code>gem/CutGemsIntoBoltTipsScript.kt</code>, <code>gem/AttachGemTipToBoltScript.kt</code>, <code>Feathers.kt</code>, <code>grapple/GrappleListeners.kt</code> and <code>Zones.kt</code>.</li>
+    <li>Quest and diary content: <code>content/region/desert/quest/thetouristrap/TouristTrap.java</code>, <code>IrenaDialogue.java</code>; <code>content/region/fremennik/rellekka/quest/thefremenniktrials/FremennikTrials.kt</code>; <code>content/region/kandarin/feldip/quest/chompybird/ChompyBird.kt</code>; <code>content/region/kandarin/feldip/quest/zogreflesheaters/ZogreFleshEaters.kt</code>, <code>ZogreFletchingListeners.kt</code>; <code>content/region/kandarin/quest/templeofikov/TempleOfIkov.kt</code>; <code>content/region/misthalin/draynor/quest/anma/AnimalMagnetism.java</code>; <code>content/region/kandarin/seers/diary/SeersVillageAchievementDiary.kt</code>; and <code>core/game/requirement/Requirement.kt</code>.</li>
+    <li>Other mechanics: <code>content/global/skill/crafting/spinning/SpinningItem.java</code>; <code>content/global/skill/smithing/Bars.java</code> and <code>SmithingPulse.java</code>; <code>content/global/skill/slayer/SlayerRewardPlugin.java</code>; <code>content/region/kandarin/catherby/dialogue/HicktonDialogue.java</code>; <code>content/global/handlers/item/withitem/AAAAvasOnCape.kt</code>; <code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code>; <code>core/game/container/impl/EquipmentContainer.java</code>; <code>core/game/node/entity/combat/RangeSwingHandler.kt</code>; <code>core/game/node/entity/player/link/request/assist/AssistSession.java</code>; and <code>content/global/handlers/item/ImplingJarListener.kt</code>.</li>
+    <li>Config data: <code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code>.</li>
+  </ul>
+  <p>Numbers on this page describe the current source at the time of writing. Generic experience multipliers apply to Fletching in the same way as to other skills, and the level 99 cape requirement and 99,000 gp price come from the item and dialogue code. Some quest requirement entries in <code>Requirement.kt</code> refer to quests that are not playable in this source; those are noted above.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

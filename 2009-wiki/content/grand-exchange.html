@@ -1,0 +1,151 @@
+<!--meta
+title: Grand Exchange - 9Lite Wiki
+description: How the Grand Exchange works in 2009Scape: offer slots, matching, price index, item sets, collection box and the rules from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Grand Exchange</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki location guide</p>
+  <h1>Grand Exchange</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Grand Exchange quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Location</dt><dd>North-west Varrock</dd></div>
+      <div><dt>Offer slots</dt><dd>6 per player</dd></div>
+      <div><dt>Withdraw slots</dt><dd>2 per offer</dd></div>
+      <div><dt>Stored history</dt><dd>5 offers</dd></div>
+      <div><dt>Quick price buttons</dt><dd>&minus;5% and +5% of the guide price</dd></div>
+      <div><dt>Trade tax</dt><dd>None in the source</dd></div>
+      <div><dt>Buy limit</dt><dd>Field exists, not enforced</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Grand Exchange is the server-run trading market in north-west Varrock. You place a buy or sell offer in one of six slots, and the server's offer worker matches it with players who want the opposite trade. Coins and items wait in the collection box until you take them out.</p>
+  <p class="article-note">All details on this page come from the 2009Scape Grand Exchange code in <code>core/game/ge/</code> and the Varrock exchange handlers. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#location">Getting there and who is there</a></li>
+    <li><a href="#offers">Placing an offer</a></li>
+    <li><a href="#matching">How offers match and set prices</a></li>
+    <li><a href="#collection">Collection box and history</a></li>
+    <li><a href="#sets">Item sets</a></li>
+    <li><a href="#restrictions">Rules and restrictions</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Grand Exchange (also called the GE or the stock market in the code) lets players trade items without meeting. Every offer is stored in the server database, so it stays active after you log out. An update worker thread watches for new offers, matches them, and writes the result to each player's collection box.</p>
+  <p>The main classes are <code>GrandExchange.kt</code> in <code>core/game/ge/</code> for the matching engine, <code>GrandExchangeOffer.kt</code> for one offer, <code>StockMarket.kt</code> for the interface, and <code>PriceIndex.kt</code> for the guide prices. The <a href="money-making.html">Money making guide</a> covers ways to turn items and skills into coins with the exchange in mind.</p>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Getting there and who is there</h2>
+  <p>The exchange is in north-west Varrock. The main exchange booth is object 28089 and the exchange clerks are NPCs 6528 to 6531. The booth options are Exchange, Collect, History and Sets, plus Use which opens a clerk dialogue. The four clerks offer Exchange, History and Sets. NPC 6535 has a bank option and NPC 6533 has a collect option.</p>
+  <p>Five trade information NPCs stand around the exchange. Each one opens the guide price list for one group of items:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Grand Exchange information NPCs from <code>GrandExchangePlugin.java</code> and <code>npc_configs.json</code>.</caption>
+      <thead><tr><th scope="col" class="num">NPC ID</th><th scope="col">Name</th><th scope="col">Guide price list</th></tr></thead>
+      <tbody>
+        <tr><td class="num">6523</td><td>Farid Morrisane (ores)</td><td>Ores</td></tr>
+        <tr><td class="num">6524</td><td>Bob Barter (herbs)</td><td>Herbs</td></tr>
+        <tr><td class="num">6525</td><td>Murky Matt (runes)</td><td>Runes</td></tr>
+        <tr><td class="num">6526</td><td>Relobo Blinyo (logs)</td><td>Logs</td></tr>
+        <tr><td class="num">6527</td><td>Hofuthand (armour and weapons)</td><td>Weapons and armour</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two Agility shortcuts (objects 9311 and 9312) lead between the exchange and the path to the west. Both use the climb-into option and need Agility level 21. Like any bank interface, the exchange asks for your bank PIN first if the PIN is not unlocked.</p>
+</section>
+
+<section class="article-section" id="offers" aria-labelledby="offers-heading">
+  <h2 id="offers-heading">Placing an offer</h2>
+  <p>Each player has six Grand Exchange slots. To sell, open an empty slot, choose an item from your inventory, set the quantity and price, and press Confirm. The server takes the items out of your inventory at once, including noted items. To buy, set the item, quantity and price, and the server takes <code>amount &times; price</code> coins from your inventory at once.</p>
+  <ul>
+    <li><strong>Quantity buttons:</strong> +1, +10, +100 and +1000, plus an All button for selling that fills in every item you carry. You can also type a number, with <code>k</code> for thousands and <code>m</code> for millions.</li>
+    <li><strong>Price buttons:</strong> the guide price, &minus;5%, +5%, and &minus;1 or +1 coin steps. You can also type a price.</li>
+    <li><strong>Guide price display:</strong> the slot shows the recommended price and the low and high guide prices. The low guide is 95% of the recommended price and the high guide is 105%. If an item cannot be traded, both show 0.</li>
+    <li><strong>Abort:</strong> an active offer can be aborted. Any items you did not sell, or the coins for the part you did not buy, go to the collection box. The message warns that the offer may already have been completed.</li>
+    <li><strong>Limits:</strong> an offer must have at least 1 item and a price of at least 1 coin. The server rejects an offer whose total value would overflow a 32-bit integer.</li>
+  </ul>
+  <p>For a buy offer, the code first tries to match your offer with other players' sell offers. If coins are left and the offer is still open, it then tries to buy from the server's bot stock for that item.</p>
+</section>
+
+<section class="article-section" id="matching" aria-labelledby="matching-heading">
+  <h2 id="matching-heading">How offers match and set prices</h2>
+  <p>The GE Update Worker thread takes new offers in order. For each offer it loads open offers for the same item on the opposite side (sell offers for a buy offer, and the reverse), sorts them by price, and keeps only offers whose price can meet yours. A seller asking more than the buyer offers is not matched.</p>
+  <p>The trade price depends on which offer is older. The code sets <code>sellerBias</code> to true when the seller's offer timestamp is later than the buyer's. If the seller's offer is newer, the trade happens at the buyer's price; if the seller's offer is older, the trade happens at the seller's price and the buyer gets the difference back in the collection box. Each side then gets its items or coins in its two withdraw slots.</p>
+  <h3>Price index</h3>
+  <ul>
+    <li>When an item has no entry in the <code>price_index</code> table, its starting value is the item's high alchemy value (<code>ItemDefinition.getAlchemyValue(true)</code>).</li>
+    <li>Each completed trade between two different players updates the average price per unit. Trades that involve a bot only update the index when <code>world.bots_influence_ge_price</code> is on. That setting is <code>true</code> in <code>worldprops/default.conf</code>.</li>
+    <li>When an item's recorded trade count passes a threshold, the record resets to 10% of that threshold and scales the total value to keep the current price. The threshold is 500 for items at 1,000,000 coins or more, 1,000 at 100,000 or more, 2,500 at 25,000 or more, and 10,000 below that.</li>
+    <li>The recommended price is the index value, or the high alchemy value if there is no record. The guide prices shown in the interface are that value &plusmn;5%.</li>
+  </ul>
+  <h3>Bot stock</h3>
+  <p>The server keeps a <code>bot_offers</code> table for automatic sell stock. A bot offer sells at 110% of the higher of the bot's own price and the price index. The stock available from a bot offer is capped by <code>ServerConstants.BOTSTOCK_LIMIT</code>, which is 5,000 by default. World settings <code>autostock_ge</code> (default false) and <code>bots_influence_ge_price</code> (default true) control related behaviour.</p>
+</section>
+
+<section class="article-section" id="collection" aria-labelledby="collection-heading">
+  <h2 id="collection-heading">Collection box and history</h2>
+  <p>Every offer has two withdraw slots: one for the item and one for coins. When you take an item out, you can choose the unnoted item or the noted version if the item can be noted. If your inventory has no room, the game says so and the item stays in the box. A timer checks your offers at intervals and tells you when one of your offers has been updated.</p>
+  <p>When an offer is finished or aborted and both withdraw slots are empty, the slot is cleared. If at least part of the offer was completed, it moves to your history. The history stores the last 5 completed offers. The History button on the booth or clerk opens the trade history log.</p>
+</section>
+
+<section class="article-section" id="sets" aria-labelledby="sets-heading">
+  <h2 id="sets-heading">Item sets</h2>
+  <p>The Sets option opens the item set exchange (interfaces 645 and 644). You can swap a full armour set for its separate pieces, or put the pieces in your inventory to make the set item. The game checks that you have every piece and enough inventory space before it swaps them. Sets in <code>GEItemSet.java</code> include:</p>
+  <ul>
+    <li>Bronze, iron, steel, black, mithril, adamant, rune and dragon armour sets in legs and skirt versions.</li>
+    <li>The six Barrows sets (Ahrim, Dharok, Guthan, Karil, Torag and Verac), the three Third Age sets, and green, blue, red and black dragonhide sets.</li>
+    <li>Mystic, light mystic, dark mystic, infinity and splitbark sets.</li>
+    <li>Trimmed and gold-trimmed black, adamant and rune sets, plus black, wizard, leather, dragonhide (t) and (g), blessed dragonhide and Guthix, Saradomin and Zamorak armour sets.</li>
+    <li>Enchanted robes, trimmed and gold-trimmed blue wizard and leather sets, gilded, rock-shell, spined, skeletal and the Dwarf Cannon set.</li>
+  </ul>
+  <p>Set items can be traded on the exchange like any other tradeable item. The <a href="equipment.html">Equipment</a> and <a href="equipment-sets.html">Equipment sets</a> pages cover the stats and set effects of this gear.</p>
+</section>
+
+<section class="article-section" id="restrictions" aria-labelledby="restrictions-heading">
+  <h2 id="restrictions-heading">Rules and restrictions</h2>
+  <ul>
+    <li><strong>Coins:</strong> you cannot sell coins. The game says "You can't sell money!".</li>
+    <li><strong>Untradeable and banned items:</strong> items marked as untradeable in the item config, or banned from the price index, cannot be traded. The message is "This item can't be sold on the Grand Exchange.".</li>
+    <li><strong>Noted items:</strong> you can place noted items in a sell offer. The offer uses the item's unnoted id, and the game takes your unnoted items first, then the noted ones. When you withdraw from the collection box, you can ask for the unnoted item or the noted form. If an item has no noted form, the game says "This item cannot be noted".</li>
+    <li><strong>Ironman accounts:</strong> ironman players are blocked from the exchange options except Sets.</li>
+    <li><strong>Buy limits:</strong> <code>item_configs.json</code> stores a <code>ge_buy_limit</code> field for many items (for example logs and most ores at 25,000), and the item config parser reads it. No Grand Exchange code reads that value, so this source does not enforce a per-item buy limit or a four-hour window.</li>
+    <li><strong>No tax:</strong> the exchange code does not take a fee or tax from trades. The seller receives the full trade price.</li>
+    <li><strong>Bank PIN:</strong> the exchange cannot open until the bank PIN is unlocked.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/ge/GrandExchange.kt</code>: offer worker, matching rules, trade price and refund rule, bot offers, price index updates, bot stock limit.</li>
+    <li><code>GrandExchangeOffer.kt</code>, <code>OfferState.java</code>, <code>GrandExchangeRecords.kt</code> and <code>GrandExchangeTimer.kt</code>: offer fields, two withdraw slots, six slots, history of five offers, update timer and notification message.</li>
+    <li><code>content/global/handlers/iface/ge/StockMarket.kt</code>, <code>GrandExchangeInterface.java</code> and <code>ExchangeItemSets.kt</code>: interface buttons, price and quantity controls, confirm and abort, collection withdraw, bank PIN checks and item set exchange.</li>
+    <li><code>core/game/ge/PriceIndex.kt</code>, <code>GEGuidePrice.java</code> and <code>GEItemSet.java</code>: starting price from high alchemy value, average price updates and reset thresholds, the five guide price groups and the item set list.</li>
+    <li><code>content/region/misthalin/varrock/handlers/GrandExchangePlugin.java</code> and <code>GrandExchangeShortcut.kt</code>: booth and clerk options, information NPCs and the exchange shortcuts.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> and <code>npc_configs.json</code>, plus <code>worldprops/default.conf</code>: item limits, tradeable flags, NPC names and world settings. The <code>ge_buy_limit</code> field is stored in the configs but is not enforced by the exchange code in this source.</li>
+  </ul>
+</section>
+</article>

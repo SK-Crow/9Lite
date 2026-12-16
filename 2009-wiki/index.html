@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9Lite Wiki | The 2009Scape Encyclopaedia</title>
+  <meta name="description" content="The community encyclopaedia for 2009Scape: skills, quests, equipment, monsters, minigames and guides from the 2009 era of Gielinor.">
+  <meta name="wiki-category" content="Browse">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="#top" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="#top" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="#top">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab active" href="#top" aria-current="page">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card" id="main-content">
+<section class="welcome" id="top" aria-labelledby="welcome-heading">
+          <div class="welcome-copy">
+            <h1 id="welcome-heading">Welcome to the 9Lite Wiki!</h1>
+            <p>We are the community encyclopaedia for <a class="link-btn" href="about.html"><i>2009Scape</i></a>, the open-source recreation of RuneScape as it was in 2009. Written and maintained by players, our goal is simple: document every skill, quest, item, monster and corner of Gielinor.</p>
+          </div>
+          <dl class="wiki-stats" aria-label="9Lite Wiki coverage">
+            <div><dt>Number of skills:</dt><dd>24</dd></div>
+            <div><dt>Number of quests:</dt><dd>149</dd></div>
+            <div><dt>Number of regions:</dt><dd>9</dd></div>
+            <div><dt>Number of activities:</dt><dd>21</dd></div>
+          </dl>
+        </section>
+
+        <section class="featured-grid" id="featured" aria-label="Featured articles">
+          <article class="featured-card">
+            <a class="featured-link" href="grand-exchange.html">
+              <figure>
+                <img src="assets/updates/grand-exchange.svg" alt="A busy medieval trade hall with stalls, lanterns and piles of gold" width="800" height="600">
+              </figure>
+              <span class="featured-body">
+                <span class="byline"><time datetime="2026-12-15">15 December 2026</time> <span class="dot">&bull;</span> Featured article</span>
+                <span class="featured-title">A Grand Exchange for Gielinor</span>
+                <span class="featured-summary">From dragonhide to lobsters, the Grand Exchange connects buyers and sellers across the world. Learn how offers work, what it costs, and how to trade smarter in 2009Scape.</span>
+              </span>
+            </a>
+          </article>
+          <article class="featured-card">
+            <a class="featured-link" href="barrows.html">
+              <figure>
+                <img src="assets/updates/barrows.svg" alt="Misty burial mounds at dusk with a green glow coming from a stone crypt" width="800" height="600" loading="lazy">
+              </figure>
+              <span class="featured-body">
+                <span class="byline"><time datetime="2026-12-08">8 December 2026</time> <span class="dot">&bull;</span> Featured article</span>
+                <span class="featured-title">Descend into the Barrows</span>
+                <span class="featured-summary">Six burial mounds hide the Barrows brothers and their famous armour sets. Our guide covers the crypt, the brothers' attacks and the rewards waiting in the chest.</span>
+              </span>
+            </a>
+          </article>
+          <article class="featured-card">
+            <a class="featured-link" href="legends-quest.html">
+              <figure>
+                <img src="assets/updates/legends-quest.svg" alt="A hero on a stone bridge approaching an ancient jungle temple at sunset" width="800" height="600" loading="lazy">
+              </figure>
+              <span class="featured-body">
+                <span class="byline"><time datetime="2026-12-01">1 December 2026</time> <span class="dot">&bull;</span> Featured article</span>
+                <span class="featured-title">The Road to Legends' Quest</span>
+                <span class="featured-summary">Rare artifacts, dangerous enemies and a fight with the demon Nezikchened make Legends' Quest a true milestone. See the requirements, the route and the rewards.</span>
+              </span>
+            </a>
+          </article>
+        </section>
+
+        <nav class="tiles" aria-label="Browse the wiki">
+          <a class="tile" href="equipment.html">
+            <span class="tile-img"><img src="assets/tiles/equipment.svg" alt="An armory rack with armour, shields and crossed swords" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Equipment</span>
+          </a>
+          <a class="tile" href="skills.html">
+            <span class="tile-img"><img src="assets/tiles/skills.svg" alt="A skilling camp with a tree, campfire, pond and anvil" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Skills</span>
+          </a>
+          <a class="tile" href="quests.html">
+            <span class="tile-img"><img src="assets/tiles/quests.svg" alt="A quest map, sword, compass and candle on a wooden desk" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Quests</span>
+          </a>
+          <a class="tile" href="bestiary.html">
+            <span class="tile-img"><img src="assets/tiles/bestiary.svg" alt="An open bestiary showing sketches of a dragon and a goblin" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Bestiary</span>
+          </a>
+          <a class="tile" href="calculators.html">
+            <span class="tile-img"><img src="assets/tiles/calculators.svg" alt="An abacus, coin stacks, ledger and scales on a desk" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Calculators</span>
+          </a>
+          <a class="tile" href="minigames.html">
+            <span class="tile-img"><img src="assets/tiles/minigames.svg" alt="Red and blue teams clashing outside a castle at sunset" width="800" height="600" loading="lazy"></span>
+            <span class="tile-label">Minigames</span>
+          </a>
+        </nav>
+
+        <div class="content-grid">
+          <div class="content-main">
+            <section class="wiki-box" id="popular-pages" aria-labelledby="popular-heading">
+              <h2 id="popular-heading">Popular pages</h2>
+              <div class="popular-grid">
+                <a class="pop-link" href="grand-exchange.html">Grand Exchange</a>
+                <a class="pop-link" href="barrows.html">Barrows</a>
+                <a class="pop-link" href="legends-quest.html">Legends' Quest</a>
+                <a class="pop-link" href="summoning.html">Summoning</a>
+                <a class="pop-link" href="slayer.html">Slayer</a>
+                <a class="pop-link" href="castle-wars.html">Castle Wars</a>
+                <a class="pop-link" href="the-wilderness.html">The Wilderness</a>
+                <a class="pop-link" href="fist-of-guthix.html">Fist of Guthix</a>
+                <a class="pop-link" href="pest-control.html">Pest Control</a>
+                <a class="pop-link" href="skill-training.html">Skill training</a>
+                <a class="pop-link" href="money-making.html">Money making guide</a>
+                <a class="pop-link" href="quest-rewards.html">Quest experience rewards</a>
+              </div>
+            </section>
+
+            <section class="wiki-box" id="explore-more" aria-labelledby="explore-heading">
+              <h2 id="explore-heading">Explore Gielinor</h2>
+              <ul class="link-list">
+                <li><a href="locations.html">Locations</a>: town pages for the main cities and areas.</li>
+                <li><a href="shops.html">Shops</a>, <a href="banks.html">Banks</a> and <a href="trading.html">Trading</a>: how buying, storing and swapping items work.</li>
+                <li><a href="transportation.html">Transportation</a>: canoes, gliders, ships, spirit trees and teleports.</li>
+                <li><a href="treasure-trails.html">Treasure Trails</a>: clue scrolls, clue types and rewards.</li>
+                <li><a href="agility-shortcuts.html">Agility shortcuts</a>: levels, experience and where they are.</li>
+                <li><a href="shooting-stars.html">Shooting Stars</a>, <a href="penguin-hide-and-seek.html">Penguin Hide and Seek</a> and <a href="champions-challenge.html">Champion's Challenge</a>: world activities.</li>
+                <li><a href="ironman-mode.html">Ironman mode</a>: account rules and limits.</li>
+              </ul>
+            </section>
+
+            <section class="wiki-box announcements" aria-labelledby="announcements-heading">
+              <h2 id="announcements-heading">Announcements</h2>
+              <dl>
+                <dt>15 December 2026</dt>
+                <dd><a class="link-btn" href="about.html">The 9Lite Wiki is live!</a> The main page is open for business, with featured articles, skill guides and a growing catalogue of 2009Scape content.</dd>
+                <dt>8 December 2026</dt>
+                <dd>Our featured article visits the <a class="link-btn" href="barrows.html">Barrows</a>, the crypt beneath Morytania that rewards brave adventurers with some of the era's most iconic armour.</dd>
+                <dt>1 December 2026</dt>
+                <dd>All <b>24 skills</b> and <b>149 quests</b> of 2009Scape now have a home in our page index. Start with <a class="link-btn" href="legends-quest.html">Legends' Quest</a> or the <a class="link-btn" href="new-player-guide.html">new player guide</a>.</dd>
+                <dt>24 November 2026</dt>
+                <dd>Planning a grind? Try the <a class="link-btn" href="calculators.html">calculators</a> and the <a class="link-btn" href="money-making.html">money making guide</a> to make every level count.</dd>
+                <dt>17 November 2026</dt>
+                <dd>Join the conversation on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>. Wiki editors and veteran players are happy to help with quests, clue scrolls and skilling routes.</dd>
+              </dl>
+            </section>
+
+            <section class="wiki-box skills-box" id="skill-training" aria-labelledby="skill-training-heading">
+              <h2 id="skill-training-heading">Skill training</h2>
+              <ul class="skill-grid">
+                <li><a class="skill-link" href="melee.html"><span class="skill-icon skill-red"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg></span><span>Melee</span></a></li>
+                <li><a class="skill-link" href="magic.html"><span class="skill-icon skill-purple"><svg class="icon" aria-hidden="true"><use href="#i-magic"/></svg></span><span>Magic</span></a></li>
+                <li><a class="skill-link" href="ranged.html"><span class="skill-icon skill-green"><svg class="icon" aria-hidden="true"><use href="#i-bow"/></svg></span><span>Ranged</span></a></li>
+                <li><a class="skill-link" href="fishing.html"><span class="skill-icon skill-blue"><svg class="icon" aria-hidden="true"><use href="#i-fish"/></svg></span><span>Fishing</span></a></li>
+                <li><a class="skill-link" href="cooking.html"><span class="skill-icon skill-orange"><svg class="icon" aria-hidden="true"><use href="#i-pot"/></svg></span><span>Cooking</span></a></li>
+                <li><a class="skill-link" href="mining.html"><span class="skill-icon skill-gold"><svg class="icon" aria-hidden="true"><use href="#i-pickaxe"/></svg></span><span>Mining</span></a></li>
+                <li><a class="skill-link" href="smithing.html"><span class="skill-icon skill-steel"><svg class="icon" aria-hidden="true"><use href="#i-anvil"/></svg></span><span>Smithing</span></a></li>
+                <li><a class="skill-link" href="woodcutting.html"><span class="skill-icon skill-green"><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg></span><span>Woodcutting</span></a></li>
+                <li><a class="skill-link" href="thieving.html"><span class="skill-icon skill-gold"><svg class="icon" aria-hidden="true"><use href="#i-pouch"/></svg></span><span>Thieving</span></a></li>
+                <li><a class="skill-link" href="agility.html"><span class="skill-icon skill-teal"><svg class="icon" aria-hidden="true"><use href="#i-boot"/></svg></span><span>Agility</span></a></li>
+                <li><a class="skill-link" href="fletching.html"><span class="skill-icon skill-orange"><svg class="icon" aria-hidden="true"><use href="#i-fletch"/></svg></span><span>Fletching</span></a></li>
+                <li><a class="skill-link" href="farming.html"><span class="skill-icon skill-green"><svg class="icon" aria-hidden="true"><use href="#i-sprout"/></svg></span><span>Farming</span></a></li>
+              </ul>
+              <a class="box-footer" href="skills.html">More training guides <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            </section>
+
+            <section class="wiki-box did-you-know" aria-labelledby="dyk-heading">
+              <h2 id="dyk-heading">Did you know...</h2>
+              <ul>
+                <li>The world of 2009Scape is built on the 2009 era, with <a class="link-btn" href="skills.html">24 skills</a> from Attack to Summoning.</li>
+                <li>The <a class="link-btn" href="grand-exchange.html">Grand Exchange</a> first opened in 2007 and is still the heart of trade in 2009Scape.</li>
+                <li><a class="link-btn" href="barrows.html">Barrows</a> armour sets are some of the most recognisable rewards of the era, and each set has a unique effect.</li>
+                <li><a class="link-btn" href="summoning.html">Summoning</a> arrived in January 2008, making it the newest skill in the 2009 world.</li>
+                <li><a class="link-btn" href="castle-wars.html">Castle Wars</a> has been a community favourite since 2004, with two teams racing to capture the enemy flag.</li>
+                <li><a class="link-btn" href="legends-quest.html">Legends' Quest</a> ends with a battle against the demon Nezikchened.</li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="content-side" aria-label="Community links">
+            <a class="cta cta-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+              <span class="discord-mark" aria-hidden="true"><svg class="icon"><use href="#i-discord"/></svg></span>
+              <span class="cta-title-row">
+                <span class="cta-heading">The 9Lite Community</span>
+                <svg class="icon cta-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </span>
+              <span class="cta-text">Trade tips, quest help and wiki updates</span>
+              <span class="cta-btn">Join our server</span>
+              <span class="cta-sub">Official 9Lite community Discord</span>
+            </a>
+
+            <a class="cta cta-source" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">
+              <span class="source-top">
+                <span class="cta-mark" aria-hidden="true"><svg class="icon"><use href="#i-git"/></svg></span>
+                <span class="cta-copy">
+                  <span class="cta-heading">Open source, open world</span>
+                  <span class="cta-text">Follow development on GitHub</span>
+                </span>
+                <svg class="icon cta-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </span>
+              <span class="cta-sub">9Lite source code</span>
+            </a>
+
+            <section class="cta cta-help" id="help-us-improve" aria-labelledby="help-heading">
+              <h2 id="help-heading">Help us improve</h2>
+              <p>Anyone can edit the 9Lite Wiki! Add missing information, fix errors and share your knowledge of the 2009 era.</p>
+              <ul>
+                <li><a class="link-btn" href="new-player-guide.html">Where should a new player start?</a></li>
+                <li><a class="link-btn" href="about.html">What is this wiki about?</a></li>
+                <li><a class="link-btn" href="skills.html">What is there to train?</a></li>
+                <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">How do I get in touch?</a></li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

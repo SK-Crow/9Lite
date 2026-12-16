@@ -1,0 +1,212 @@
+<!--meta
+title: Equipment requirements - 9Lite Wiki
+description: Equipment skill and quest requirements, two-handed rules, slot conflicts, equipment locks and other restrictions in 2009Scape.
+category: Equipment
+tab: equipment.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Equipment requirements</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Equipment requirements</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Equipment requirements quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Visible-slot entries</dt><dd>3,191</dd></div>
+      <div><dt>Entries with skill requirements</dt><dd>1,460</dd></div>
+      <div><dt>Highest required skill level</dt><dd>99</dd></div>
+      <div><dt>Two-handed weapon entries</dt><dd>219</dd></div>
+      <div><dt>Quests with equip checks</dt><dd>23</dd></div>
+      <div><dt>Two-handed conflict</dt><dd>Shield slot</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Equipment requirements decide whether a player can equip an item. In 2009Scape, skill requirements are stored in <code>item_configs.json</code>, while quest locks and other checks are enforced by code handlers when an item is equipped. The equip flow also checks worn slots, two-handed weapon conflicts, inventory space and equipment locks.</p>
+  <p class="article-note">All details on this page come from the 2009Scape server source and item config, including <code>ItemConfigParser.kt</code>, <code>ItemDefinition.java</code>, <code>EquipHandler.kt</code>, <code>EquipmentContainer.java</code> and <code>ItemQuestRequirementListener.kt</code>. Skill counts cover the 3,191 visible-slot entries in the item config, including charged, degraded and other variants.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#skill-requirements">Skill requirements</a></li>
+    <li><a href="#quest-locked-equipment">Quest-locked equipment</a></li>
+    <li><a href="#two-handed-and-slot-rules">Two-handed and slot rules</a></li>
+    <li><a href="#equipment-locks-and-other-restrictions">Equipment locks and other restrictions</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p><code>EquipHandler.kt</code> listens for the item options <code>equip</code>, <code>wield</code> and <code>wear</code>. It reads the item's <code>equipment_slot</code> value and runs the current item's unequip hooks before handling the new item. An item's <code>equipment</code> plugin event must return <code>true</code>, and the item's <code>onEquip</code> interaction listeners must also allow the equip. After those checks, the handler checks <code>player.locks.equipmentLock</code> and then calls <code>EquipmentContainer.add</code>.</p>
+  <p><code>EquipmentContainer.add</code> calls <code>isEquippable</code>, which asks <code>ItemDefinition.hasRequirement(player, true, true)</code> to check the item's skill requirements. If that check fails, or the slot is negative or missing, the item is not equipped and stays in the inventory. The container then resolves slot conflicts, checks for enough inventory space to unequip displaced items, and finally places the new item in its slot.</p>
+  <p>There are therefore two independent requirement layers: skill requirements in the item config, and code checks such as <code>ItemQuestRequirementListener.kt</code>. A player must pass both layers. For more on the stats these items provide, see <a href="equipment-stats.html">Equipment bonuses</a>; for degrading gear, see <a href="equipment-repair.html">Equipment repair and degradation</a>.</p>
+</section>
+
+<section class="article-section" id="skill-requirements" aria-labelledby="skill-requirements-heading">
+  <h2 id="skill-requirements-heading">Skill requirements</h2>
+  <p>The <code>requirements</code> field in <code>item_configs.json</code> stores skill levels as <code>{skillId,level}</code> pairs joined by a hyphen. <code>ItemConfigParser.kt</code> splits the string on <code>-</code>, removes the braces and reads each pair into a map of skill ID to level. A missing or empty field means the item has no skill requirement.</p>
+  <p>Examples from the config:</p>
+  <ul>
+    <li>Rune platebody: <code>{1,40}</code> &mdash; Defence 40.</li>
+    <li>Mystic hat: <code>{1,20}-{6,40}</code> &mdash; Defence 20 and Magic 40.</li>
+    <li>Void knight top: <code>{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}</code> &mdash; Attack, Defence, Strength, Hitpoints, Ranged and Magic 42, plus Prayer 22.</li>
+  </ul>
+  <p><code>ItemDefinition.hasRequirement</code> loops through the map and compares each required level with <code>player.getSkills().getStaticLevel(skill)</code>. Static levels are base levels, so skill boosts do not count when equipping. When a player does not meet a requirement, the server sends a message naming the skill and level and returns <code>false</code>. The method also skips skill IDs below 0 or at or above the length of <code>Skills.SKILL_NAME</code>, which has 24 entries from Attack (0) to Summoning (23).</p>
+  <p>Of the 3,191 visible-slot entries, 1,460 have at least one valid skill requirement, and 432 list two or more skills. The highest requirement in the config is level 99. The table below counts entries per skill; an entry can appear in several rows, so the counts add up to more than 1,460.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Visible-slot entries with a requirement for each skill, parsed from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Skill</th><th scope="col" class="num">Entries</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="melee.html">Defence</a></td><td class="num">756</td></tr>
+        <tr><td><a href="ranged.html">Ranged</a></td><td class="num">364</td></tr>
+        <tr><td><a href="melee.html">Attack</a></td><td class="num">284</td></tr>
+        <tr><td><a href="magic.html">Magic</a></td><td class="num">234</td></tr>
+        <tr><td><a href="prayer.html">Prayer</a></td><td class="num">70</td></tr>
+        <tr><td><a href="melee.html">Strength</a></td><td class="num">50</td></tr>
+        <tr><td><a href="slayer.html">Slayer</a></td><td class="num">30</td></tr>
+        <tr><td><a href="agility.html">Agility</a></td><td class="num">26</td></tr>
+        <tr><td><a href="hunter.html">Hunter</a></td><td class="num">26</td></tr>
+        <tr><td><a href="fletching.html">Fletching</a></td><td class="num">16</td></tr>
+        <tr><td><a href="hitpoints.html">Hitpoints</a></td><td class="num">15</td></tr>
+        <tr><td><a href="thieving.html">Thieving</a></td><td class="num">11</td></tr>
+        <tr><td><a href="summoning.html">Summoning</a></td><td class="num">11</td></tr>
+        <tr><td><a href="firemaking.html">Firemaking</a></td><td class="num">9</td></tr>
+        <tr><td><a href="fishing.html">Fishing</a></td><td class="num">8</td></tr>
+        <tr><td><a href="herblore.html">Herblore</a></td><td class="num">8</td></tr>
+        <tr><td><a href="runecraft.html">Runecraft</a></td><td class="num">7</td></tr>
+        <tr><td><a href="mining.html">Mining</a></td><td class="num">6</td></tr>
+        <tr><td><a href="woodcutting.html">Woodcutting</a></td><td class="num">6</td></tr>
+        <tr><td><a href="crafting.html">Crafting</a></td><td class="num">4</td></tr>
+        <tr><td><a href="construction.html">Construction</a></td><td class="num">4</td></tr>
+        <tr><td><a href="smithing.html">Smithing</a></td><td class="num">4</td></tr>
+        <tr><td><a href="cooking.html">Cooking</a></td><td class="num">4</td></tr>
+        <tr><td><a href="farming.html">Farming</a></td><td class="num">4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Ignored skill IDs and config anomalies</h3>
+  <p>Two visible-slot entries have the requirement string <code>{24,9}</code>: Blurite limbs (item id 9422, config slot 5) and Oak stock (item id 9442, config slot 3). Both examines describe crossbow parts, not normal worn equipment. Skill ID 24 is outside the 24 skill entries, so <code>ItemDefinition.hasRequirement</code> skips it and both entries have no effective skill requirement. They account for the difference between the 1,462 raw requirement strings in the config and the 1,460 entries with valid skill requirements counted on this page.</p>
+  <p>Skill requirement checks only cover what is stored in the config. Items such as the Quest point cape have no skill requirement in <code>item_configs.json</code>, but are still gated by a handler as described below. Some entries also have both a skill requirement and a quest check; the Gloves with item id 7462, for example, require Defence 41 in the config and are also checked against Recipe for Disaster by the quest listener.</p>
+</section>
+
+<section class="article-section" id="quest-locked-equipment" aria-labelledby="quest-locked-equipment-heading">
+  <h2 id="quest-locked-equipment-heading">Quest-locked equipment</h2>
+  <p><code>ItemQuestRequirementListener.kt</code> registers <code>onEquip</code> handlers for specific item IDs. <code>EquipHandler.handleEquip</code> calls <code>InteractionListeners.run(node.id, player, item, true)</code> before the equipment lock check and <code>EquipmentContainer.add</code>, so a handler that returns <code>false</code> stops the equip. Most handlers call <code>hasRequirement(player, Quests.QUEST)</code> from <code>ContentAPI.kt</code>, which resolves the quest's entry in <code>QuestRequirements</code> and checks it; if unmet, it sends a message and returns <code>false</code>. These quest checks are separate from the JSON <code>requirements</code> field.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Active equipment checks in <code>ItemQuestRequirementListener.kt</code>, grouped by quest. The quest cape row is a direct quest-point check, not a quest requirement.</caption>
+      <thead>
+        <tr><th scope="col">Quest or check</th><th scope="col">Items checked</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="the-fremennik-trials.html">The Fremennik Trials</a></td><td>Fremennik armour and equipment: berserker, warrior, archer and Fremennik helms; rock-shell, spined and skeletal armour sets; Fremennik clothing, blade and shield, including the listed variants.</td></tr>
+        <tr><td><a href="the-fremennik-isles.html">The Fremennik Isles</a></td><td>Helm of Neitiznot and its listed (e) and charged variants.</td></tr>
+        <tr><td><a href="animal-magnetism.html">Animal Magnetism</a></td><td>Ava's accumulator and Ava's attractor.</td></tr>
+        <tr><td><a href="lost-city.html">Lost City</a></td><td>Dragon dagger (all listed poison variants) and Dragon longsword.</td></tr>
+        <tr><td><a href="legends-quest.html">Legend's Quest</a></td><td>Cape of legends and Dragon sq shield.</td></tr>
+        <tr><td>Quest point cape check</td><td>Quest point cape and Quest point hood (ids 9813 and 9814). The handler checks that the player's quest points are at least the sum of quest points across <code>QuestRepository</code>; if not, it sends &ldquo;You cannot equip the Quest cape without completing all available quests.&rdquo;</td></tr>
+        <tr><td><a href="priest-in-peril.html">Priest in Peril</a></td><td>Wolfbane.</td></tr>
+        <tr><td><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M</a></td><td>Ancient mace.</td></tr>
+        <tr><td><a href="desert-treasure.html">Desert Treasure</a></td><td>Ancient staff.</td></tr>
+        <tr><td><a href="elemental-workshop-i.html">Elemental Workshop I</a></td><td>Elemental shield.</td></tr>
+        <tr><td><a href="roving-elves.html">Roving Elves</a></td><td>All listed crystal bow and crystal shield charge states (new, full, 9/10 through 1/10).</td></tr>
+        <tr><td><a href="dragon-slayer.html">Dragon Slayer</a></td><td>Rune platebody and its listed g and t variants; Zamorak, Saradomin and Guthix platebodies; green d'hide body and its g and t variants. The source notes that higher-tier d'hide bodies are not restricted by this check.</td></tr>
+        <tr><td><a href="monkey-madness.html">Monkey Madness</a></td><td>Dragon scimitar (id 4587).</td></tr>
+        <tr><td><a href="recipe-for-disaster.html">Recipe for Disaster</a></td><td>Gloves with item id 7462, whose examine describes them as Barrows-themed gloves.</td></tr>
+        <tr><td><a href="smoking-kills.html">Smoking Kills</a></td><td>Slayer helmet (id 13263). Only this item id is listed in that handler.</td></tr>
+        <tr><td><a href="regicide.html">Regicide</a></td><td>Dragon halberd (id 3204).</td></tr>
+        <tr><td><a href="death-plateau.html">Death Plateau</a></td><td>Climbing boots (id 3105).</td></tr>
+        <tr><td><a href="horror-from-the-deep.html">Horror from the Deep</a></td><td>Holy book, Unholy book, Book of balance and their damaged versions.</td></tr>
+        <tr><td><a href="icthlarins-little-helper.html">Icthlarin's Little Helper</a></td><td>Pharaoh's sceptre across its listed charge states (ids 9044 to 9051).</td></tr>
+        <tr><td><a href="recruitment-drive.html">Recruitment Drive</a></td><td>Initiate sallet, Initiate hauberk and Initiate cuisse.</td></tr>
+        <tr><td><a href="the-slug-menace.html">The Slug Menace</a></td><td>Proselyte sallet, Proselyte hauberk, Proselyte cuisse and Proselyte tasset.</td></tr>
+        <tr><td><a href="summers-end.html">Summer's End</a></td><td>Spirit shield, Blessed spirit shield, Arcane spirit shield, Divine spirit shield, Elysian spirit shield and Spectral spirit shield, including the listed variants.</td></tr>
+        <tr><td><a href="heroes-quest.html">Heroes' Quest</a></td><td>Dragon mace and Dragon battleaxe.</td></tr>
+        <tr><td><a href="shadow-of-the-storm.html">Shadow of the Storm</a></td><td>Darklight.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The file also contains a commented-out block for yak-hide armour and the Fremennik round shield during The Fremennik Isles. Because that block is commented out in the source, those two checks are not active. The active handlers cover 23 quests, with Legend's Quest and Heroes' Quest each having two separate entries, plus the direct Quest point cape check.</p>
+</section>
+
+<section class="article-section" id="two-handed-and-slot-rules" aria-labelledby="two-handed-and-slot-rules-heading">
+  <h2 id="two-handed-and-slot-rules-heading">Two-handed and slot rules</h2>
+  <p><code>EquipmentContainer.java</code> defines the worn slot indices: hat 0, cape 1, amulet 2, weapon 3, chest 4, shield 5, legs 7, hands 9, feet 10, ring 12 and arrows 13. Hidden slots 6, 8 and 11 are not visible equipment slots. Each item is placed in the slot named by its <code>equipment_slot</code> config value.</p>
+  <p>Two-handed weapons use the <code>two_handed</code> config flag. There are 219 visible weapon-slot entries with this flag set, and the full list appears on the <a href="weapon-slot.html">weapon slot</a> page. The container's <code>getSecondaryEquipIfApplicable</code> method enforces the conflict in both directions:</p>
+  <ul>
+    <li>When the new item has <code>two_handed</code> set, the item currently in the shield slot is marked as a secondary equip to remove.</li>
+    <li>When the new item goes in the shield slot and the equipped weapon has <code>two_handed</code> set, the weapon is marked as a secondary equip to remove.</li>
+  </ul>
+  <p>If either the current item in the target slot or the secondary item cannot be unequipped because of inventory space or an unequip hook, the equip fails. The server sends &ldquo;Not enough space in your inventory!&rdquo; when free slots are insufficient, and the new item is returned to the inventory. Otherwise, the displaced item or items are moved to the inventory and the new item is equipped.</p>
+  <p>The ammo slot is slot 13, <code>SLOT_ARROWS</code>. Arrows, bolts and other ammunition are stored in that dedicated slot, separate from the weapon and shield slots. The two-handed conflict check only looks at the shield slot when the new weapon is two-handed, or at the weapon slot when the new item is a shield; it does not check or clear the ammo slot. This lets a two-handed bow or other ranged weapon keep its ammunition equipped. When more of the same stackable ammunition is equipped into slot 13, <code>EquipmentContainer.add</code> merges the amount with the existing stack instead of moving the old stack to the inventory. See the <a href="shield-slot.html">shield slot</a> and <a href="ammo-slot.html">ammo slot</a> pages for those item lists.</p>
+</section>
+
+<section class="article-section" id="equipment-locks-and-other-restrictions" aria-labelledby="equipment-locks-and-other-restrictions-heading">
+  <h2 id="equipment-locks-and-other-restrictions-heading">Equipment locks and other restrictions</h2>
+  <h3>Equipment locks</h3>
+  <p><code>ActionLocks</code> has an <code>equipmentLock</code> field that is <code>null</code> by default. Both <code>EquipHandler.handleEquip</code> and <code>EquipHandler.unequip</code> check <code>player.locks.equipmentLock</code>; if it is locked, they send the lock's message when one is set and return without changing equipment. One use in the source is the Warriors' Guild barrel-balancing activity in <code>BarrelRoom.java</code>: it locks equipment while a player balances a keg on their head, with the message &ldquo;You're too busy balancing barrels to do that!&rdquo;, and unlocks it when the barrels are removed. An item's <code>equipment</code> plugin event and unequip hooks can also block an equip or unequip independently of this lock.</p>
+
+  <h3>Entrana restrictions</h3>
+  <p>Entrana is controlled by <code>ItemDefinition.canEnterEntrana</code>, not by the equip handler. When a player tries to enter Entrana, the method checks both the inventory and equipment. A player with a non-pet familiar is blocked. For each item, items in <code>entranaAllowedItems</code> are allowed, items in <code>entranaBannedItems</code> are blocked, and ammo, neck and ring slot items are allowed unless they are in the banned set. The banned set includes the dwarf cannon set and its pieces, the Zamorak stole and Explorer's rings 1 to 3. Items with a <code>summon</code> action are blocked, and any other item is allowed only when its <code>bonuses</code> array is missing or every bonus is zero. This means most combat gear with non-zero bonuses cannot be taken to Entrana unless it appears in the allowed list. The method also has a special exemption branch for the Runecraft cape when skillcape perks are enabled, and for the Runecraft cape(t).</p>
+
+  <h3>Slayer equipment flags</h3>
+  <p><code>SlayerEquipmentFlags</code> records which Slayer protection items are worn so that Slayer checks can use them. <code>EquipHandler</code> calls <code>SlayerEquipmentFlags.updateFlags(player)</code> when a listed Slayer item is equipped or unequipped. The flags cover the nose peg, earmuffs, face mask, black mask variants (ids 8901 to 8921), spiny helmet and Slayer helmet in the head slot, the Witchwood icon in the neck slot and the Mirror shield in the shield slot. A worn Slayer helmet sets all five head-protection flags, unless the Tricks of the Trade cape perk is storing the helmet on the cape. These flags affect Slayer mechanics rather than blocking the equip itself; the Slayer helmet is separately quest-locked by Smoking Kills.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; item <code>equipment_slot</code> and <code>requirements</code> values, including the 1,460 valid skill-requirement entries and the two <code>{24,9}</code> crossbow-part entries.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/ItemConfigParser.kt</code> &mdash; parsing of <code>requirements</code> pairs into a skill map and <code>equipment_slot</code> into an integer slot.</li>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/ItemDefinition.java</code> &mdash; <code>hasRequirement</code> with static-level checks and ignored skill IDs, plus <code>canEnterEntrana</code> and <code>isAllowedOnEntrana</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/global/action/EquipHandler.kt</code> and <code>2009scape-master/Server/src/main/core/game/container/impl/EquipmentContainer.java</code> &mdash; equip and unequip flow, equipment locks, slot indices, two-handed and shield conflicts, ammo stack merging and the call to the skill requirement check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ItemQuestRequirementListener.kt</code> and <code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> &mdash; active quest-locked equipment handlers, the Quest point cape total-quest-points check and the quest <code>hasRequirement</code> helper.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerEquipmentFlags.kt</code> and <code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/handlers/wguild/barrel/BarrelRoom.java</code> &mdash; Slayer equipment flags and the Warriors' Guild equipment lock example.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>

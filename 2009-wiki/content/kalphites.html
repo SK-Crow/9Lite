@@ -1,0 +1,827 @@
+<!--meta
+title: Kalphites - 9Lite Wiki
+description: Kalphite worker, soldier, guardian, spirit kalphite and the Kalphite Queen in 2009Scape.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Kalphites</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>Kalphites</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Kalphites quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Kalphite names</dt><dd>5</dd></div>
+      <div><dt>Fightable definitions</dt><dd>11</dd></div>
+      <div><dt>Combat level range</dt><dd>28 to 333</dd></div>
+      <div><dt>Highest lifepoints</dt><dd>255 (Kalphite Queen)</dd></div>
+      <div><dt>Static spawn points</dt><dd>24</dd></div>
+      <div><dt>Slayer task</dt><dd>Kalphites (Slayer 1, combat 15)</dd></div>
+      <div><dt>Boss drop table</dt><dd>Table 136, no guaranteed drop</dd></div>
+      <div><dt>Spirit kalphite</dt><dd>Summoning familiar, not a hive monster</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Kalphites are the insect-like monsters grouped under the Kalphite name in the 2009Scape cache and <code>npc_configs.json</code>. The family entry covers four wild monster names and the Summoning familiar Spirit kalphite. The Kalphite Queen is the level 333 boss, and the worker, soldier and guardian share the Kalphites Slayer task.</p>
+  <p class="article-note">This is an editorial name grouping, not a game faction or a stored NPC flag. The data pack includes 11 fightable definitions across the five names: four Kalphite Queen definitions, two worker definitions, two soldier definitions, two guardian definitions and one Spirit kalphite definition. The Kalphite Queen plugin registers only IDs 1158 and 1160; the cache and config also contain IDs 3835 and 3836 with the same name.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#lesser-kalphites">Worker, soldier and guardian</a></li>
+    <li><a href="#kalphite-queen">Kalphite Queen</a></li>
+    <li><a href="#queen-combat">Queen combat mechanics</a></li>
+    <li><a href="#spawns-and-area">Spawns and the hive area</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#spirit-kalphite">Spirit kalphite</a></li>
+    <li><a href="#slayer">Slayer and related pages</a></li>
+    <li><a href="#definitions">Kalphite tables</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The five names in this group are Kalphite Worker, Kalphite Soldier, Kalphite Guardian, Kalphite Queen and Spirit kalphite. The first three are ordinary hive monsters with several variants, the Kalphite Queen is a boss, and Spirit kalphite is a Summoning familiar that happens to share the name and the 2009Scape combat option used to build the Bestiary tables.</p>
+  <p>The wider Bestiary data pack uses 2,666 fightable definitions and 870 unique names. For this group, the combat levels are 28 for workers, 85 for soldiers, 141 for guardians and 333 for every Kalphite Queen definition. Spirit kalphite is level 39. Lifepoints range from 35 on Spirit kalphite to 255 on the queen.</p>
+  <p>All four wild names are aggressive except Kalphite Worker. Soldiers and guardians have the <code>poisonous</code> flag and configured poison amounts; workers and the queen are not poisonous in the config. The family also has a dedicated Kalphites Slayer task, covered below. For a full list of all monster names see the <a href="bestiary.html">Bestiary overview</a> or the <a href="monster-variants.html">monster variants</a> page.</p>
+</section>
+
+<section class="article-section" id="lesser-kalphites" aria-labelledby="lesser-kalphites-heading">
+  <h2 id="lesser-kalphites-heading">Worker, soldier and guardian</h2>
+  <p>These three names are the common kalphites found in the hive. Each has two definitions in the server cache and config, with identical effective stats within the name. In the tables, missing config values use the <code>NPC.initConfig</code> default of <code>floor(combat level / 2)</code>; here every core stat is explicitly configured except the low ranged and magic values of the ordinary hive monsters.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Effective stats for the common kalphites from <code>npc_configs.json</code> and the server cache NPC definitions.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Monster</th>
+          <th scope="col" class="num">Level</th>
+          <th scope="col" class="num">LP</th>
+          <th scope="col" class="num">Att / Str / Def</th>
+          <th scope="col" class="num">Rng / Mag</th>
+          <th scope="col" class="num">Speed</th>
+          <th scope="col" class="num">Respawn</th>
+          <th scope="col">Flags</th>
+          <th scope="col">Variants</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Kalphite Worker</th>
+          <td class="num">28</td>
+          <td class="num">40</td>
+          <td class="num">20 / 20 / 20</td>
+          <td class="num">1 / 1</td>
+          <td class="num">4</td>
+          <td class="num">38 ticks</td>
+          <td>Not aggressive, not poisonous</td>
+          <td>1153, 1156</td>
+        </tr>
+        <tr>
+          <th scope="row">Kalphite Soldier</th>
+          <td class="num">85</td>
+          <td class="num">90</td>
+          <td class="num">70 / 70 / 70</td>
+          <td class="num">1 / 1</td>
+          <td class="num">4</td>
+          <td class="num">60 ticks</td>
+          <td>Aggressive, poisonous (20)</td>
+          <td>1154, 3589</td>
+        </tr>
+        <tr>
+          <th scope="row">Kalphite Guardian</th>
+          <td class="num">141</td>
+          <td class="num">170</td>
+          <td class="num">110 / 110 / 110</td>
+          <td class="num">1 / 1</td>
+          <td class="num">4</td>
+          <td class="num">65 ticks</td>
+          <td>Aggressive, poisonous (30)</td>
+          <td>1155, 1157</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Speed is the effective <code>attack_speed</code> in game ticks. Respawn is the configured <code>respawn_delay</code> value in ticks. Poison values are the raw <code>poison_amount</code> config values. Stats apply to both variants of the name.</p>
+  <p>Kalphite Workers have a small defence bonus array with +5 stab and slash defence, +1 crush defence, +10 magic defence and +10 ranged defence. Soldiers and Guardians use +25 stab and slash defence, +5 crush defence, +50 magic defence and +50 ranged defence. The config sets <code>slayer_exp</code> to 40 for workers, 90 for soldiers and 170 for guardians, but <code>SlayerManager</code> grants Slayer XP equal to the target's maximum lifepoints on a matching task kill, not the raw <code>slayer_exp</code> field.</p>
+  <p>All three names are part of the Kalphites Slayer task, so they share one task entry. Workers are the weakest target and are not aggressive, which makes them the simplest way to start that task. Soldiers and guardians are aggressive and poisonous. Their normal drop tables are separate from the queen's table and are summarised under <a href="#drops">Drops</a>.</p>
+</section>
+
+<section class="article-section" id="kalphite-queen" aria-labelledby="kalphite-queen-heading">
+  <h2 id="kalphite-queen-heading">Kalphite Queen</h2>
+  <p>The Kalphite Queen is a level 333 boss with 255 lifepoints on every definition. The server plugin for her is <code>KalphiteQueenNPC</code>, which registers IDs 1158 and 1160. The cache also has definitions 3835 and 3836 with the same name and level. Those two are listed in the generated tables but are not registered by the plugin, so the dedicated transform and combat handler described below applies to IDs 1158 and 1160 only.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The four fightable Kalphite Queen definitions in the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">NPC ID</th>
+          <th scope="col" class="num">Level</th>
+          <th scope="col" class="num">LP</th>
+          <th scope="col" class="num">Att / Str / Def</th>
+          <th scope="col" class="num">Rng / Mag</th>
+          <th scope="col" class="num">Speed</th>
+          <th scope="col" class="num">Respawn config</th>
+          <th scope="col">Plugin role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">1158</th>
+          <td class="num">333</td>
+          <td class="num">255</td>
+          <td class="num">300 / 300 / 300</td>
+          <td class="num">1000 / 150</td>
+          <td class="num">4</td>
+          <td class="num">0 ticks</td>
+          <td>First form, registered</td>
+        </tr>
+        <tr>
+          <th scope="row">1160</th>
+          <td class="num">333</td>
+          <td class="num">255</td>
+          <td class="num">300 / 300 / 300</td>
+          <td class="num">1000 / 150</td>
+          <td class="num">4</td>
+          <td class="num">45 ticks</td>
+          <td>Second form, registered</td>
+        </tr>
+        <tr>
+          <th scope="row">3835</th>
+          <td class="num">333</td>
+          <td class="num">255</td>
+          <td class="num">1 / 1 / 1</td>
+          <td class="num">1000 / 166</td>
+          <td class="num">5</td>
+          <td class="num">60 ticks</td>
+          <td>Not registered by the plugin</td>
+        </tr>
+        <tr>
+          <th scope="row">3836</th>
+          <td class="num">333</td>
+          <td class="num">255</td>
+          <td class="num">1 / 1 / 1</td>
+          <td class="num">1000 / 166</td>
+          <td class="num">5</td>
+          <td class="num">60 ticks</td>
+          <td>Not registered by the plugin</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">All four definitions are aggressive and have <code>agg_radius</code> 64. For IDs 3835 and 3836 the magic level is not set in <code>npc_configs.json</code> and the table shows the effective default of <code>floor(333 / 2) = 166</code>. The <code>respawn_delay</code> values are the raw config values; the plugin runs its own transform flow and sets respawn behaviour during the fight.</p>
+  <p>The two registered forms have different defence bonuses. ID 1158 has +50 stab defence, +50 slash defence, +10 crush defence, +100 magic defence and +100 ranged defence. ID 1160 has +100 stab, slash and crush defence, +10 magic defence and +10 ranged defence. In play, these match the protection split described in the next section: the first form is protected against ranged and magic, and the second form is protected against melee.</p>
+  <p>When first-form ID 1158 dies, <code>finalizeDeath</code> sets a <code>disable:drop</code> attribute so the first death does not drop loot, calls the superclass death handling, sets the respawn tick to -1, resets the walking queue, locks movement for 10 ticks and transforms the NPC to ID 1160. The transform re-runs <code>initConfig</code> for the new definition, plays animation 6270 with graphic 1055 and locks the NPC for the animation duration plus one tick. When the second form ID 1160 dies, the attribute is removed, the superclass death handling runs with drops enabled, the NPC is transformed back to its original ID, and the boss kill counter records ID 1160. The plugin also adds a kill counter entry for the first form.</p>
+</section>
+
+<section class="article-section" id="queen-combat" aria-labelledby="queen-combat-heading">
+  <h2 id="queen-combat-heading">Queen combat mechanics</h2>
+  <p>The Kalphite Queen overrides <code>hasProtectionPrayer</code>. For ID 1158 it returns true for magic and ranged; for ID 1160 it returns true for melee. In <code>Entity.getFormattedHit</code>, a hit whose style matches the victim's protection is reduced to 0 for a player against an NPC unless the attacker bypasses protection. The protection check also excludes the Verac armour set effect. The practical effect in the source is that the first form takes no damage from magic or ranged attacks and the second form takes no damage from melee attacks, except for attackers with the Verac set effect.</p>
+  <p>The queen uses the custom <code>KQCombatSwingHandler</code>. Its swing method can produce melee, ranged or magic attacks. It randomises its stored style between ranged and magic, and when melee can reach the victim it changes the current swing to melee when <code>RandomFunction.random(10) &lt; 4</code>, a 40% chance. Ranged swings gather attackable local players within a distance-based radius and can apply the hit to several targets. Magic impact handling also propagates a chained impact to nearby players using a one-tick pulse. The handler checks protection prayers for ranged and magic victims: a ranged hit is set to 0 if the victim has protection from ranged, and a magic hit is set to 0 if the victim has protection from magic.</p>
+  <p>Two source caps limit the queen's outgoing damage. Her <code>sendImpact</code> override replaces any estimated hit above 31 with a random value from 1 to 12. Her swing handler also checks the calculated maximum hit: if it is above 31, it replaces it with <code>RandomFunction.random(5, 28)</code> before rolling the hit. These checks are on the queen's attacks, not on hits she receives. The visual feedback uses separate first-form and second-form animations and graphics, including ranged projectiles and magic impacts.</p>
+  <p>Boss behaviour is configured on spawn by <code>init</code>, which calls <code>setRespawn(true)</code> and <code>configureBossData()</code>. That boss setup makes the NPC walkable, sets a two-tick combat timeout, makes it aggressive if needed, sets the aggressive handler chance ratio to 6, disables tolerance, enables target switching and uses an aggressive radius of 64. These settings apply to both registered forms. For the general meaning of aggression and protection flags, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+</section>
+
+<section class="article-section" id="spawns-and-area" aria-labelledby="spawns-and-area-heading">
+  <h2 id="spawns-and-area-heading">Spawns and the hive area</h2>
+  <p><code>npc_spawns.json</code> stores the static kalphite spawns as dash-separated <code>{x,y,plane,walk,direction}</code> points on one row per NPC ID. The five kalphite names have 24 static points in total: 9 for Worker, 8 for Soldier, 6 for Guardian and 1 for the Kalphite Queen. Spirit kalphite has no static spawn row. The count breaks down by definition as follows:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Static kalphite spawn points from <code>npc_spawns.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Monster</th>
+          <th scope="col">NPC ID</th>
+          <th scope="col" class="num">Points</th>
+          <th scope="col">Plane(s)</th>
+          <th scope="col">Example coordinates</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Kalphite Worker</th><td>1153</td><td class="num">9</td><td>2</td><td>3489, 9509, 2</td></tr>
+        <tr><th scope="row">Kalphite Worker</th><td>1156</td><td class="num">0</td><td>None</td><td>No static row</td></tr>
+        <tr><th scope="row">Kalphite Soldier</th><td>1154</td><td class="num">8</td><td>2</td><td>3472, 9501, 2</td></tr>
+        <tr><th scope="row">Kalphite Soldier</th><td>3589</td><td class="num">0</td><td>None</td><td>No static row</td></tr>
+        <tr><th scope="row">Kalphite Guardian</th><td>1155</td><td class="num">2</td><td>2</td><td>3505, 9496, 2</td></tr>
+        <tr><th scope="row">Kalphite Guardian</th><td>1157</td><td class="num">4</td><td>0</td><td>3480, 9508, 0</td></tr>
+        <tr><th scope="row">Kalphite Queen</th><td>1158</td><td class="num">1</td><td>0</td><td>3484, 9491, 0</td></tr>
+        <tr><th scope="row">Kalphite Queen</th><td>1160, 3835, 3836</td><td class="num">0</td><td>None</td><td>No static rows</td></tr>
+        <tr><th scope="row">Spirit kalphite</th><td>6995</td><td class="num">0</td><td>None</td><td>Familiar, not a static spawn</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Example coordinates are the first <code>{x,y,plane,...}</code> point for that ID in <code>npc_spawns.json</code>. The queen's static spawn is the ID 1158 row, not the transformed ID 1160.</p>
+  <p>The <code>KalphiteQueenNPC</code> default constructor sets a <code>DEFAULT_SPAWN</code> of 3222, 3217, 0, while the comment above it says 3474, 9495, 0. The actual static row in <code>npc_spawns.json</code> for ID 1158 is 3484, 9491, 0. This is a useful distinction when reading the source: the constant is not the same as the packed spawn point.</p>
+  <p>The <code>KalphiteQueenArea</code> map area defines zone borders from 3456, 9472 to 3519, 9535 with plane 0 and <code>zeroPlaneCheck</code> true. It sets the <code>RANDOM_EVENTS</code> restriction for that area. The static spawn points sit within these coordinate bounds, with the common hive monsters on plane 2 and the queen and several guardians on plane 0.</p>
+  <p>The hive entrances are handled by <code>KalphiteEntranceHandler</code>. Using item 954 (Rope) on scenery 3827 or 23609 is handled by a use-with handler that replaces the object with the next object ID. The climb handlers set these teleport destinations: object 3828 to 3483, 9509, 2; object 3829 to 3229, 3109, 0; object 23610 to 3508, 9493, 0; object 3832 to 3509, 9496, 2. Each teleport runs after a two-tick lock and a climb animation. For how spawn rows are parsed in general, see <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>The Kalphite Queen has one shared drop table, table 136, which lists NPC IDs 1158, 1159, 1160, 3835, 3836 and 4234. The table has no guaranteed drops. It rolls a 25-entry main table once, a 5-entry charm table once and a 2-entry tertiary table once. Main-table chance is weight divided by the section total weight of 838.0949. The charm table has a Nothing weight of 79.5353 and gives six charms when it succeeds. The tertiary table gives Kq head on weight 1 out of 256, or 0.391% (1 in 256), against Nothing on weight 255.</p>
+  <p>Notable main-table entries include Nature rune (75) at 8.95% (1 in 11.2), Dragon chainbody and Dragon 2h sword at 0.391% each (1 in 256), a hard clue scroll at 0.781% (1 in 128) and the Rare drop table slot at 2.98% (1 in 33.5). Rune chainbody, rune axe and a set of rune arrows and weapons sit in the 5.97% tier. The complete table, with quantities, chances and notes, is below.</p>
+  <div class="equip-table-tools" data-equipment-tools="kq-drops">
+  <label for="bestiary-filter-kq-drops">Filter these drops</label>
+  <input type="search" id="bestiary-filter-kq-drops" data-equipment-filter="kq-drops" placeholder="Search by item, section or chance" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="kq-drops" aria-live="polite">Showing all 32 drop entries.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Drop table entries for the Kalphite Queen, with chances calculated from &lt;code&gt;drop_tables.json&lt;/code&gt; weights.">
+<table class="wiki-table equipment-table bestiary-table drop-table" id="bestiary-table-kq-drops" data-equipment-table="kq-drops" data-equipment-noun="drop entries">
+<caption>Drop table entries for the Kalphite Queen, with chances calculated from <code>drop_tables.json</code> weights.</caption>
+<thead><tr>
+<th scope="col">Monster(s)</th>
+<th scope="col">Drop</th>
+<th scope="col" class="num">Quantity</th>
+<th scope="col">Chance</th>
+<th scope="col">Section</th>
+<th scope="col">Notes</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Nature rune</td>
+<td class="num">75</td>
+<td>8.95% (1 in 11.2)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Adamant spear</td>
+<td class="num">1</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Blood rune</td>
+<td class="num">50</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Coins</td>
+<td class="num">1560</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Hardleather body</td>
+<td class="num">1</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Iron arrow</td>
+<td class="num">350</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Mithril arrow</td>
+<td class="num">500</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune arrow</td>
+<td class="num">100</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune axe</td>
+<td class="num">1</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune chainbody</td>
+<td class="num">1</td>
+<td>5.97% (1 in 16.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Adamant longsword</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Fire rune</td>
+<td class="num">600</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Lava battlestaff</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Law rune</td>
+<td class="num">20</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Lobster</td>
+<td class="num">8</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rare drop table</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Red d'hide body</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune 2h sword</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune battleaxe</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune sq shield</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Rune warhammer</td>
+<td class="num">1</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Wine of zamorak</td>
+<td class="num">20</td>
+<td>2.98% (1 in 33.5)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Clue scroll (hard)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Dragon 2h sword</td>
+<td class="num">1</td>
+<td>0.391% (1 in 256)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Dragon chainbody</td>
+<td class="num">1</td>
+<td>0.391% (1 in 256)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Nothing</td>
+<td class="num">6</td>
+<td>79.5% (1 in 1.26)</td>
+<td>Charm</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Blue charm</td>
+<td class="num">6</td>
+<td>8.49% (1 in 11.8)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Crimson charm</td>
+<td class="num">6</td>
+<td>5.90% (1 in 17.0)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Green charm</td>
+<td class="num">6</td>
+<td>3.40% (1 in 29.4)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Gold charm</td>
+<td class="num">6</td>
+<td>2.68% (1 in 37.3)</td>
+<td>Charm</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Nothing</td>
+<td class="num">1</td>
+<td>99.6% (1 in 1.0)</td>
+<td>Tertiary</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Kq head</td>
+<td class="num">1</td>
+<td>0.391% (1 in 256)</td>
+<td>Tertiary</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Chance is the entry weight divided by the total weight of its section. The queen's forms are handled by <code>KalphiteQueenNPC.java</code>; only definitions with a drop table appear here.</p>
+  <p>The lesser kalphites use separate tables: table 133 for Kalphite Worker (45 main entries and 5 charm entries), table 134 for Kalphite Soldier (27 main and 5 charm entries) and table 135 for Kalphite Guardian (22 main and 5 charm entries). None of these tables has a guaranteed default drop or a tertiary entry. The soldier's main table has 14.7% Nothing; the worker has 8.16% Nothing. The guardian's main table is weighted toward coins, with a 132-coin entry at 31.2%, an 18.0% herb table slot and a 3.91% gem table slot. The tables can be searched by monster or item on the <a href="drop-tables.html">drop table lookup</a> page, and the rolling rules are explained on <a href="drops.html">Monster drops</a>.</p>
+</section>
+
+<section class="article-section" id="spirit-kalphite" aria-labelledby="spirit-kalphite-heading">
+  <h2 id="spirit-kalphite-heading">Spirit kalphite</h2>
+  <p>Spirit kalphite is a Summoning familiar, not a wild monster in the hive and not part of the Kalphites Slayer task. It is included in the Bestiary data because its cache definition has an <code>Attack</code> option and the name contains Kalphite. The familiar NPC class <code>SpiritKalphiteNPC</code> registers IDs 6994 and 6995; the fightable definition in the Bestiary table is 6995.</p>
+  <p>ID 6995 has combat level 39, 35 lifepoints, 25 in attack, strength, defence, ranged and magic, an effective attack speed of 5 ticks because no attack speed is set, and the config <code>combat_style</code> value 1, which maps to Ranged. Its aggressive and poisonous flags are false, its <code>respawn_delay</code> config value is 0 and it has no bonuses array. It has no static spawns, no drop table and no Slayer task.</p>
+  <p>The pouch is the Spirit kalphite pouch, item ID 12063. In <code>SummoningPouch</code>, <code>SPIRIT_KALPHITE_POUCH</code> requires Summoning level 25 and has create experience 220 and summon cost 3. The familiar class extends <code>BurdenBeast</code> and registers IDs 6994 and 6995. Its <code>specialMove</code> method returns false, with a source comment saying it is a temporary bodge, so the familiar's special move is not implemented in this source.</p>
+</section>
+
+<section class="article-section" id="slayer" aria-labelledby="slayer-heading">
+  <h2 id="slayer-heading">Slayer and related pages</h2>
+  <p>The Kalphites task in <code>Tasks.java</code> has Slayer level requirement 1 and a combat check of 15. Its NPC ID list is 1153, 1154, 1155, 1156, 1157, 1159, 1160 and 1161. That list includes the 1158 queen's second form, ID 1160, but not the 1158 first form; it also includes 1159, which has no Attack option, and 1161, Kalphite Larva, which is a non-fightable cache definition. All six Slayer masters offer the task: Turael and Mazchna weight 6, Vannaka 7, Chaeldar 11, Sumona 10 and Duradel 9. There is no task-specific amount override, so each master uses its default assignment range.</p>
+  <p>On a matching task kill, Slayer XP is the target's maximum lifepoints: 40 for a worker, 90 for a soldier, 170 for a guardian and 255 for a queen-definition target. The config <code>slayer_exp</code> values are not used by <code>SlayerManager</code>. The Kalphite Queen is also listed as a curated boss on <a href="bosses.html">Bosses</a>. See <a href="slayer-tasks.html">Slayer</a> for all masters, tasks, points and rewards, and <a href="slayer-monsters.html">Slayer creatures</a> for creatures with special Slayer mechanics.</p>
+</section>
+
+<section class="article-section" id="definitions" aria-labelledby="definitions-heading">
+  <h2 id="definitions-heading">Kalphite tables</h2>
+  <p>The first table lists the five monster names in this group with aggregated combat level, lifepoints, variant count, static spawns and Slayer task. The second table lists every fightable definition in the cache and config with its ID, effective stats, attack speed, aggression, static spawns and configured combat style.</p>
+  <h3>Monster names</h3>
+  <div class="equip-table-tools" data-equipment-tools="kalphites">
+  <label for="bestiary-filter-kalphites">Filter kalphite monsters</label>
+  <input type="search" id="bestiary-filter-kalphites" data-equipment-filter="kalphites" placeholder="Search this group by name, level or Slayer task" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="kalphites" aria-live="polite">Showing all 5 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="All monster names containing Kalphite in the server cache: worker, soldier, guardian, spirit kalphite and the Kalphite Queen.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-kalphites" data-equipment-table="kalphites" data-equipment-noun="monsters">
+<caption>All monster names containing Kalphite in the server cache: worker, soldier, guardian, spirit kalphite and the Kalphite Queen.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Slayer task</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Kalphites</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">4</td>
+<td class="num">1</td>
+<td>Kalphites <small>(level 1)</small></td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Guardian</th>
+<td>Kalphites</td>
+<td class="num">141</td>
+<td class="num">170</td>
+<td class="num">2</td>
+<td class="num">6</td>
+<td>Kalphites <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Soldier</th>
+<td>Kalphites</td>
+<td class="num">85</td>
+<td class="num">90</td>
+<td class="num">2</td>
+<td class="num">8</td>
+<td>Kalphites <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spirit kalphite</th>
+<td>Kalphites</td>
+<td class="num">39</td>
+<td class="num">35</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Worker</th>
+<td>Kalphites</td>
+<td class="num">28</td>
+<td class="num">40</td>
+<td class="num">2</td>
+<td class="num">9</td>
+<td>Kalphites <small>(level 1)</small></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">The Kalphite Queen is a two-form boss encounter; her combat and drop details are summarised in the article and in <code>KalphiteQueenNPC.java</code>.</p>
+  <h3>Every kalphite definition</h3>
+  <div class="equip-table-tools" data-equipment-tools="kalphite-stat">
+  <label for="bestiary-filter-kalphite-stat">Filter these definitions</label>
+  <input type="search" id="bestiary-filter-kalphite-stat" data-equipment-filter="kalphite-stat" placeholder="Search by name or NPC ID" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="kalphite-stat" aria-live="polite">Showing all 11 definitions.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="All kalphite definitions in the server cache and &lt;code&gt;npc_configs.json&lt;/code&gt;, including the Kalphite Queen and her other form.">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-kalphite-stat" data-equipment-table="kalphite-stat" data-equipment-noun="definitions">
+<caption>All kalphite definitions in the server cache and <code>npc_configs.json</code>, including the Kalphite Queen and her other form.</caption>
+<thead><tr>
+<th scope="col" class="num">ID</th>
+<th scope="col">Monster</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Att</th>
+<th scope="col" class="num">Str</th>
+<th scope="col" class="num">Def</th>
+<th scope="col" class="num">Rng</th>
+<th scope="col" class="num">Mag</th>
+<th scope="col" class="num">Speed</th>
+<th scope="col">Aggressive</th>
+<th scope="col" class="num">Spawns</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="num">1155</th>
+<td class="equip-item-col">Kalphite Guardian</td>
+<td class="num">141</td>
+<td class="num">170</td>
+<td class="num">110</td>
+<td class="num">110</td>
+<td class="num">110</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="num">1157</th>
+<td class="equip-item-col">Kalphite Guardian</td>
+<td class="num">141</td>
+<td class="num">170</td>
+<td class="num">110</td>
+<td class="num">110</td>
+<td class="num">110</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">4</td>
+</tr>
+<tr>
+<th scope="row" class="num">1158</th>
+<td class="equip-item-col">Kalphite Queen</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">300</td>
+<td class="num">300</td>
+<td class="num">300</td>
+<td class="num">1000</td>
+<td class="num">150</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="num">1160</th>
+<td class="equip-item-col">Kalphite Queen</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">300</td>
+<td class="num">300</td>
+<td class="num">300</td>
+<td class="num">1000</td>
+<td class="num">150</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="num">3835</th>
+<td class="equip-item-col">Kalphite Queen</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">1000</td>
+<td class="num">166</td>
+<td class="num">5</td>
+<td>Yes</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="num">3836</th>
+<td class="equip-item-col">Kalphite Queen</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">1000</td>
+<td class="num">166</td>
+<td class="num">5</td>
+<td>Yes</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="num">1154</th>
+<td class="equip-item-col">Kalphite Soldier</td>
+<td class="num">85</td>
+<td class="num">90</td>
+<td class="num">70</td>
+<td class="num">70</td>
+<td class="num">70</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">8</td>
+</tr>
+<tr>
+<th scope="row" class="num">3589</th>
+<td class="equip-item-col">Kalphite Soldier</td>
+<td class="num">85</td>
+<td class="num">90</td>
+<td class="num">70</td>
+<td class="num">70</td>
+<td class="num">70</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="num">1153</th>
+<td class="equip-item-col">Kalphite Worker</td>
+<td class="num">28</td>
+<td class="num">40</td>
+<td class="num">20</td>
+<td class="num">20</td>
+<td class="num">20</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td></td>
+<td class="num">9</td>
+</tr>
+<tr>
+<th scope="row" class="num">1156</th>
+<td class="equip-item-col">Kalphite Worker</td>
+<td class="num">28</td>
+<td class="num">40</td>
+<td class="num">20</td>
+<td class="num">20</td>
+<td class="num">20</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td></td>
+<td class="num">0</td>
+</tr>
+<tr>
+<th scope="row" class="num">6995</th>
+<td class="equip-item-col">Spirit kalphite</td>
+<td class="num">39</td>
+<td class="num">35</td>
+<td class="num">25</td>
+<td class="num">25</td>
+<td class="num">25</td>
+<td class="num">25</td>
+<td class="num">25</td>
+<td class="num">5</td>
+<td></td>
+<td class="num">0</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Stats are effective values after config defaults.</p>
+  <p>The Spirit kalphite definition is included in both tables because it is part of the editorial name group. Its presence does not make it a wild Kalphite hive monster; use the <a href="monster-variants.html">monster variants</a> page or <a href="combat-stats.html">Monster combat stats</a> to compare it with other definitions. The four Kalphite Queen entries include 3835 and 3836, which the <code>KalphiteQueenNPC</code> plugin does not register.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; stats, bonuses, aggression, poison, respawn delay and config entries for IDs 1153, 1154, 1155, 1156, 1157, 1158, 1159, 1160, 3835, 3836 and 6995.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; static spawn rows and coordinates. The server cache NPC definitions provide combat levels and Attack options for IDs 1153 to 1160, 3835, 3836 and 6995.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> &mdash; Kalphite drop tables 133, 134, 135 and 136. Chances are calculated as section weight divided by section total weight.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/desert/handlers/KalphiteQueenNPC.java</code> &mdash; plugin IDs 1158 and 1160, protection flags, transform flow, boss configuration, swing handler, protection checks and hit caps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/desert/handlers/KalphiteQueenArea.kt</code> &mdash; map area borders 3456, 9472 to 3519, 9535, plane 0, zero-plane check and <code>RANDOM_EVENTS</code> restriction.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/desert/handlers/KalphiteEntranceHandler.java</code> &mdash; rope use on objects 3827 and 23609 and climb teleport destinations.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/Entity.java</code>, <code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatSwingHandler.kt</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; protection-prayer hit reduction, <code>sendImpact</code> call flow, NPC transform and <code>initConfig</code> defaults.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/NPCSpawner.kt</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; spawn string parsing and respawn defaults.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/summoning/SummoningPouch.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/summoning/familiar/SpiritKalphiteNPC.java</code> &mdash; Spirit kalphite pouch requirements and familiar class.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> &mdash; Kalphites task IDs, requirements, master weights and Slayer XP rules.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

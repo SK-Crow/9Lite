@@ -1,0 +1,31 @@
+# Haunted Mine
+# Varp 382 is the quest's progress config: 0 not started, 1 in progress, 11 complete.
+start: 3443,3256,0
+requirements: 15 Agility, 35 Crafting, access to Morytania (Priest in Peril), and enough combat for a level 95 enemy.
+
+step: Talk to the Zealot outside the mines of Morytania.
+at: 3443,3256,0
+npc: Zealot
+line: I can start this quest by speaking to the Saradominist
+stage: 0
+---
+step: Ask the Zealot about the second mine entrance, pickpocket him for his key, then climb over the mine cart and crawl through the thin tunnel into the mine.
+items: Zealot's key
+line: I managed to get into the mines via a thin tunnel high up in
+stage: 1
+---
+step: On level 4, use the Zealot's key on the water valve, then start the lift and ride it down to level 5.
+items: Zealot's key
+line: I managed to start the lift which allowed me to get to
+---
+step: Find a glowing fungus on the upper levels and carry it down to level 6 to light the dark tunnels.
+items: Glowing fungus
+line: I had to use a glowing fungus from the upper levels
+---
+step: Find the innocent-looking key on level 6; defeat the ghost Treus Dayth, then take the crystal-mine key.
+items: Crystal-mine key
+line: I found a key in the lower levels
+---
+step: Use the crystal-mine key on the large door, then cut a salve shard from the crystal outcrop to complete the quest.
+items: Crystal-mine key
+line: I used this key to reach the legendary

@@ -1,0 +1,195 @@
+<!--meta
+title: Mage Training Arena - 9Lite Wiki
+description: Mage Training Arena in 2009Scape: the four training rooms, entry levels, Pizazz points, the rewards shop prices and what the server source implements.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Mage Training Arena</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Mage Training Arena</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Mage Training Arena quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Magic training minigame</dd></div>
+        <div><dt>Location</dt><dd>Mage Training Arena, north of the Duel Arena</dd></div>
+        <div><dt>Guild entrance</dt><dd>Magic level 7</dd></div>
+        <div><dt>Needed item</dt><dd>Pizazz progress hat (item 6885)</dd></div>
+        <div><dt>Rooms</dt><dd>Telekinetic Theatre, Alchemists' Playground, Enchantment Chamber, Creature Graveyard</dd></div>
+        <div><dt>Reward currency</dt><dd>Four types of Pizazz points</dd></div>
+        <div><dt>Rewards NPC</dt><dd>Rewards Guardian, NPC 3103</dd></div>
+        <div><dt>Rewards shop</dt><dd>Interface 197</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Mage Training Arena is a Magic training minigame with four rooms. Each room has its own task: move a statue through a maze, make coins with alchemy, enchant shapes or turn bones into fruit. Each room awards its own type of Pizazz point. You spend the points with the Rewards Guardian on wands, Infinity robes, the Mage's book, runes and the Bones to Peaches spell.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#telekinetic">Telekinetic Theatre</a></li>
+      <li><a href="#alchemists">Alchemists' Playground</a></li>
+      <li><a href="#enchanters">Enchantment Chamber</a></li>
+      <li><a href="#graveyard">Creature Graveyard</a></li>
+      <li><a href="#points">Pizazz points</a></li>
+      <li><a href="#rewards">Rewards shop</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The Mage Training Arena is the building north of the Duel Arena. The guild entrance object (10721) needs a Magic level of 7. Inside, speak to the Entrance Guardian (NPC 3097). He starts you in the arena and gives you a Pizazz progress hat (item 6885). You must carry the hat to enter any of the four rooms: if you do not have it, the room tells you to talk to the Entrance Guardian.</p>
+    <p>Each room has its own entrance object and its own overlay that shows your Pizazz points for that room:</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Room</th><th scope="col">Entrance object</th><th scope="col">Entry requirement</th><th scope="col">Overlay</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Telekinetic Theatre</td><td>10778</td><td>Magic 33 (Telekinetic Grab)</td><td>198</td></tr>
+          <tr><td>Alchemists' Playground</td><td>10780</td><td>Magic 21, and no coins in your inventory</td><td>194</td></tr>
+          <tr><td>Enchantment Chamber</td><td>10779</td><td>Magic 7 (Lvl-1 Enchant)</td><td>195</td></tr>
+          <tr><td>Creature Graveyard</td><td>10781</td><td>Magic 15, and no bananas or peaches in your inventory</td><td>196</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>You cannot teleport out of the arena. Use the exit object (10782) to leave a room. If you log out inside the arena, the server moves you back to the entrance area. Room items are removed from your inventory when you leave the room or log out.</p>
+  </section>
+
+  <section class="article-section" id="telekinetic" aria-labelledby="telekinetic-heading">
+    <h2 id="telekinetic-heading">Telekinetic Theatre</h2>
+    <p>Talk to the Telekinetic Guardian at the entrance. The room gives you a random maze from a set of ten. A statue (item 6888) stands in the maze. Cast Telekinetic Grab on the statue to move it one tile in the direction you face. Move the statue to the end of the maze to solve it.</p>
+    <ul>
+      <li>You can use the statue's <code>observe</code> option to look down on the maze, and <code>reset</code> to put the statue back at the start.</li>
+      <li>Solving one maze gives <strong>2 Telekinetic Pizazz points</strong>.</li>
+      <li>The room keeps count of how many mazes you solved in a row. At <strong>5 in a row</strong> you get <strong>8 bonus points</strong>, <strong>1,000 Magic XP</strong> and <strong>10 law runes</strong>, and the count resets to zero.</li>
+      <li>A failed move or a blocked path does not give points.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="alchemists" aria-labelledby="alchemists-heading">
+    <h2 id="alchemists-heading">Alchemists' Playground</h2>
+    <p>The Alchemists' Playground uses Low Level Alchemy and High Level Alchemy on five items: leather boots (6893), an adamant kiteshield (6894), an adamant med helm (6895), an emerald (6896) and a rune longsword (6897). Each item has a coin cost that changes every 53 game ticks, and the Alchemy Guardian announces the change. From time to time one item is free to convert, and the guardian calls out which item it is.</p>
+    <ul>
+      <li>Use the alchemy spell on an item to turn it into arena coins (item 8890). You can only carry arena coins inside the room, and you cannot bring normal coins in.</li>
+      <li>Deposit your arena coins in the chute to earn points. Every 100 coins deposited gives <strong>1 Alchemist Pizazz point</strong>, and the deposit gives <strong>2 Magic XP per coin</strong>.</li>
+      <li>When you leave, the arena pays you back one tenth of the coins you deposited. The coins go straight into your bank.</li>
+      <li>If you try to deposit 12,000 coins or more at once, the arena ejects you and gives you no reward.</li>
+      <li>Low Level Alchemy gives 31 Magic XP, High Level Alchemy gives 65 Magic XP and needs level 55.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="enchanters" aria-labelledby="enchanters-heading">
+    <h2 id="enchanters-heading">Enchantment Chamber</h2>
+    <p>The Enchantment Chamber has four shapes on stands: a cube, a cylinder, a pentamid (a pyramid shape) and an icosahedron. Take one from a stand, then cast an Enchant spell on it. The room also has dragonstones on the floor.</p>
+    <ul>
+      <li><strong>Shapes:</strong> every tenth shape you enchant gives Enchantment Pizazz points equal to the level of the Enchant spell you used (1 point for Lvl-1 Enchant, up to 6 points for Lvl-6 Enchant). The other shapes give no points.</li>
+      <li><strong>Bonus shape:</strong> the room picks one shape as the bonus shape. Enchanting the bonus shape gives <strong>1 extra point</strong> on every cast. The bonus shape changes every 36 game ticks, and the guardian announces the new shape.</li>
+      <li><strong>Dragonstones (6903):</strong> enchanting a dragonstone gives <strong>twice the spell level in points</strong> on every cast.</li>
+      <li><strong>Orbs (6902):</strong> deposit 20 orbs in the chute to get 3 of one rune: death, blood or cosmic.</li>
+      <li>Magic XP from enchant spells used inside the chamber is 25% lower than normal.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="graveyard" aria-labelledby="graveyard-heading">
+    <h2 id="graveyard-heading">Creature Graveyard</h2>
+    <p>The Creature Graveyard has bone piles. Take animal bones from a pile, then cast Bones to Bananas (or Bones to Peaches, once you unlock it) to turn the bones into fruit. Deposit the fruit in the chute.</p>
+    <ul>
+      <li>Every <strong>16 bananas or peaches</strong> deposited gives <strong>1 Graveyard Pizazz point</strong>, <strong>50 Magic XP</strong> and one rune (nature, fire or death).</li>
+      <li>You cannot bring bananas or peaches into the room. The fruit must come from bones.</li>
+      <li>If you die in the room, the arena takes up to 10 Graveyard Pizazz points from you.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="points" aria-labelledby="points-heading">
+    <h2 id="points-heading">Pizazz points</h2>
+    <p>There are four separate point totals, one for each room: Telekinetic, Alchemist, Enchantment and Graveyard. Your points are saved on your account. The overlay in each room shows your points for that room, and the rewards shop shows all four totals at the top.</p>
+    <p>Most shop items cost all four types of points at the same time. For example, a Beginner wand costs 30 Telekinetic, 30 Alchemist, 300 Enchantment and 30 Graveyard points. You must have all four amounts before you can buy.</p>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Rewards shop</h2>
+    <p>The Rewards Guardian (NPC 3103) opens the rewards shop. Prices come from the server's <code>MTAShop.java</code> in the order Telekinetic / Alchemist / Enchantment / Graveyard.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Mage Training Arena shop prices from <code>MTAShop.java</code>.</caption>
+        <thead>
+          <tr><th scope="col">Item</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Telekinetic</th><th scope="col" class="num">Alchemist</th><th scope="col" class="num">Enchantment</th><th scope="col" class="num">Graveyard</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Beginner wand</td><td class="num">6908</td><td class="num">30</td><td class="num">30</td><td class="num">300</td><td class="num">30</td></tr>
+          <tr><td>Apprentice wand</td><td class="num">6910</td><td class="num">60</td><td class="num">60</td><td class="num">600</td><td class="num">60</td></tr>
+          <tr><td>Teacher wand</td><td class="num">6912</td><td class="num">150</td><td class="num">200</td><td class="num">1,500</td><td class="num">150</td></tr>
+          <tr><td>Master wand</td><td class="num">6914</td><td class="num">240</td><td class="num">240</td><td class="num">2,400</td><td class="num">240</td></tr>
+          <tr><td>Infinity top</td><td class="num">6916</td><td class="num">400</td><td class="num">450</td><td class="num">4,000</td><td class="num">400</td></tr>
+          <tr><td>Infinity hat</td><td class="num">6918</td><td class="num">350</td><td class="num">400</td><td class="num">3,000</td><td class="num">350</td></tr>
+          <tr><td>Infinity boots</td><td class="num">6920</td><td class="num">120</td><td class="num">120</td><td class="num">1,200</td><td class="num">120</td></tr>
+          <tr><td>Infinity gloves</td><td class="num">6922</td><td class="num">175</td><td class="num">225</td><td class="num">1,500</td><td class="num">175</td></tr>
+          <tr><td>Infinity bottoms</td><td class="num">6924</td><td class="num">450</td><td class="num">500</td><td class="num">5,000</td><td class="num">450</td></tr>
+          <tr><td>Mage's book</td><td class="num">6889</td><td class="num">500</td><td class="num">550</td><td class="num">6,000</td><td class="num">500</td></tr>
+          <tr><td>Bones to Peaches</td><td class="num">6926</td><td class="num">200</td><td class="num">300</td><td class="num">2,000</td><td class="num">200</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Wand upgrades:</strong> to buy the Apprentice, Teacher or Master wand you must already hold the wand before it, or a Master wand.</li>
+      <li><strong>Bones to Peaches:</strong> you can unlock the spell only once. The guardian teaches it to you, and the shop refuses a second purchase.</li>
+      <li><strong>Stock:</strong> the shop holds up to 100 of each item and adds one item back every 100 game ticks.</li>
+    </ul>
+    <h3>Runes</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Rune prices from <code>MTAShop.java</code> (Telekinetic / Alchemist / Enchantment / Graveyard).</caption>
+        <thead>
+          <tr><th scope="col">Rune</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Telekinetic</th><th scope="col" class="num">Alchemist</th><th scope="col" class="num">Enchantment</th><th scope="col" class="num">Graveyard</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Steam, mist, dust, smoke, mud or lava rune</td><td class="num">4694&ndash;4699</td><td class="num">1</td><td class="num">1</td><td class="num">15</td><td class="num">1</td></tr>
+          <tr><td>Cosmic rune</td><td class="num">564</td><td class="num">0</td><td class="num">0</td><td class="num">5</td><td class="num">0</td></tr>
+          <tr><td>Chaos rune</td><td class="num">562</td><td class="num">0</td><td class="num">1</td><td class="num">5</td><td class="num">1</td></tr>
+          <tr><td>Nature rune</td><td class="num">561</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+          <tr><td>Death rune</td><td class="num">560</td><td class="num">2</td><td class="num">1</td><td class="num">20</td><td class="num">1</td></tr>
+          <tr><td>Law rune</td><td class="num">563</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>Soul rune</td><td class="num">566</td><td class="num">2</td><td class="num">2</td><td class="num">25</td><td class="num">2</td></tr>
+          <tr><td>Blood rune</td><td class="num">565</td><td class="num">2</td><td class="num">2</td><td class="num">25</td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>See <a href="magic.html">Magic</a> for the spell levels and XP used in each room, and <a href="equipment.html">Equipment</a> for the stats of the wands, Infinity robes and Mage's book.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page is based on the 2009Scape server source under <code>Server/src/main/content/minigame/mta/</code>:</p>
+    <ul>
+      <li><code>MageTrainingArenaPlugin.java</code>: guild entrance level (Magic 7), progress hat item 6885, room entrance objects, and the dialogues for the Entrance Guardian (NPC 3097), Maze Guardian (NPC 3102) and Rewards Guardian (NPC 3103).</li>
+      <li><code>MTAType.java</code>: the four rooms, entry requirements (Magic 33, 21, 7 and 15), item bans (coins, bananas, peaches) and exit locations.</li>
+      <li><code>MTAZone.java</code>: overlays, teleport block, item cleanup on leave and logout.</li>
+      <li><code>impl/TelekineticZone.java</code>: statue movement, 10 mazes, 2 points per maze, 5-maze bonus (8 points, 1,000 Magic XP, 10 law runes), observe and reset.</li>
+      <li><code>impl/AlchemistZone.java</code> and <code>MTAListeners.kt</code>: five alchemy items, cost shuffle every 53 ticks, free item, chute deposit (100 coins = 1 point, 2 Magic XP per coin), 12,000 coin ejection limit, 10% coin return on exit, Low Alchemy 31 XP and High Alchemy 65 XP.</li>
+      <li><code>impl/EnchantingZone.java</code> and <code>EnchantSpell.kt</code>: shape objects and items, bonus shape every 36 ticks, 1 point for the bonus shape, every tenth shape giving spell-level points, dragonstones giving double points, 20 orbs for 3 runes, 25% reduced spell XP.</li>
+      <li><code>impl/GraveyardZone.java</code>: bone piles, 16 fruit for 1 point, 50 Magic XP and one rune, 10-point death penalty.</li>
+      <li><code>MTAShop.java</code>: item and rune prices, wand upgrade rules, Bones to Peaches single purchase, stock of 100 and restock timer.</li>
+    </ul>
+    <p>Item names come from <code>Server/data/configs/item_configs.json</code>. If the server source changes a price or constant, this page must be updated from the source.</p>
+  </section>
+</article>

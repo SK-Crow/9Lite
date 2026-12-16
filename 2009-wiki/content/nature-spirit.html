@@ -1,0 +1,168 @@
+<!--meta
+title: Nature Spirit - 9Lite Wiki
+description: Complete 2009Scape guide to Nature Spirit: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Nature Spirit</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="nature-spirit">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Nature Spirit</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Nature Spirit quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>2</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Drezel in the temple of Saradomin at the mouth of the River Salve (Paterdomus), at the east end of the temple.</dd></div>
+      <div><dt>Requirements</dt><dd><a href="the-restless-ghost.html">The Restless Ghost</a> and <a href="priest-in-peril.html">Priest in Peril</a>. Level 18 <a href="crafting.html">Crafting</a> is an advantage, not a requirement.</dd></div>
+      <div><dt>Items required</dt><dd>Ghostspeak amulet and a silver sickle.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Three ghasts.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Drezel asks you to find the druid Filliman Tarlock in the dangerous Mort Myre swamp. Filliman has died and remains as a ghost who believes he is still alive. You convince him of the truth, help him gather the components to become a Nature Spirit, and then use his blessed silver sickle and a druid pouch to release three ghasts. The quest rewards 2 Quest Points plus Crafting, Hitpoints and Defence XP.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Drezel at the temple of Saradomin has not heard from his friend Filliman Tarlock for a long time. Filliman is a druid who lives like a hermit in Mort Myre, a decayed swamp south of the temple. Drezel asks you to look for him, but warns that the swamp is full of ghasts.</p>
+  <p>You find Filliman's camp, but Filliman is now a spirit. With a mirror and his journal you convince him that he is dead, and he asks for your help to become a nature spirit. Once the transformation is complete, Filliman helps you fight the ghasts by blessing a silver sickle and showing you how to use a druid pouch.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None required. Level 18 <a href="crafting.html">Crafting</a> is listed in the journal as an advantage.</li>
+    <li><strong>Quests:</strong> <a href="the-restless-ghost.html">The Restless Ghost</a> and <a href="priest-in-peril.html">Priest in Peril</a>.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p><code>Requirement.kt</code> lists The Restless Ghost and Priest in Peril. The journal notes that level 18 Crafting would be an advantage, but the server does not check a Crafting level to start or finish the quest. Level 18 Crafting lets you make a silver sickle from a silver bar and a sickle mould.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li><strong>Ghostspeak amulet</strong> &mdash; equip it to understand Filliman's spirit. It is obtained from <a href="the-restless-ghost.html">The Restless Ghost</a>.</li>
+    <li><strong>Silver sickle</strong> &mdash; needed later for the Nature Spirit to bless. You can make one from a silver bar and a sickle mould with Crafting 18, or bring one you already own.</li>
+  </ul>
+  <p>Drezel gives you 3 meat pies and 3 apple pies when you accept the quest. Filliman gives you the Druidic spell, the washing bowl and journal are found at his camp, and the Nature Spirit gives you an empty druid pouch. You do not need to bring these items.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Food for the journey. Drezel gives you 3 meat pies and 3 apple pies at the start, but ghasts can rot the food in your inventory when they attack.</li>
+    <li>Prayer points. Each bloom cast costs 1 to 3 prayer points and needs at least 1 prayer point.</li>
+    <li>Level 18 Crafting, if you need to make a silver sickle yourself.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Starting the quest</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Drezel in the temple of Saradomin at the mouth of the River Salve (Paterdomus) and ask what you can help with. Agree to look for Filliman Tarlock in Mort Myre; Drezel gives you 3 meat pies and 3 apple pies and starts the quest.</span></label></li>
+  </ul>
+
+  <h3>Finding Filliman</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Go south into Mort Myre swamp and find Filliman Tarlock's camp and the spirit at its centre. Put on the Ghostspeak amulet and talk to the spirit; choose &ldquo;I'm wearing an amulet of ghost speak!&rdquo; so he understands you. Without the amulet equipped, his speech is only gibberish.</span></label></li>
+    <li><label><input type="checkbox"><span>Pick up the washing bowl on the ground a few steps west of Filliman. A mirror appears where the bowl was; take the mirror, talk to Filliman and show it to him. He sees that he has no reflection and accepts that he is dead.</span></label></li>
+    <li><label><input type="checkbox"><span>Search the strange rock (the large tree at the grotto entrance) at Filliman's camp to find his journal. Talk to Filliman and give him the journal.</span></label></li>
+  </ul>
+
+  <h3>Preparing the nature spell</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Filliman and choose &ldquo;How can I help?&rdquo; then &ldquo;I might be interested, what's involved?&rdquo; to agree to help him become a nature spirit. He gives you the Druidic spell and tells you to have a member of the clergy bless you.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Drezel in the temple with the Druidic spell and ask him to bless you. Wait for the blessing animation and finish the conversation; Drezel tells you that you are now blessed.</span></label></li>
+    <li><label><input type="checkbox"><span>Go back to Mort Myre swamp and stand next to a rotting log. Use the Cast option on the Druidic spell. The swamp blooms, the spell becomes A used spell and you lose 1 to 3 prayer points.</span></label></li>
+    <li><label><input type="checkbox"><span>Pick the Mort Myre fungus from the blooming log.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Filliman with the fungus in your inventory and talk to him. He recognises the fungus as &ldquo;something from nature&rdquo;.</span></label></li>
+    <li><label><input type="checkbox"><span>Search the three stones around Filliman to find their symbols. Use the Mort Myre fungus on the nature stone, use the used spell on the spirit stone, then stand on the faith stone south of Filliman. Talk to Filliman and choose &ldquo;I think I've solved the puzzle!&rdquo; If all three are in place, he tells you to come through into the grotto.</span></label></li>
+  </ul>
+
+  <h3>The Nature Spirit</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Enter the grotto through the dark entrance under the large tree at the camp. Inside, search the grotto altar to start Filliman's transformation; he becomes the Nature Spirit and moves you to the upper grotto.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to the Nature Spirit and ask about the silver sickle. Bring him a silver sickle (make one from a silver bar and a sickle mould with Crafting 18, or bring one you own) and talk to him again while carrying it; he blesses it into Silver sickle(b). Continue the conversation until he gives you an empty druid pouch and tells you to kill three ghasts.</span></label></li>
+  </ul>
+
+  <h3>Killing three ghasts</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Go back into the swamp. Use the Cast bloom option on your Silver sickle(b) next to a rotting log, then pick the Mort Myre fungus. Repeat until you have 3 Mort Myre fungus, then use the Fill option on your empty druid pouch to fill it with 3 charges.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the filled druid pouch on a ghast in Mort Myre swamp. The ghast becomes aggressive and can be attacked; kill it. Repeat until you have killed 3 ghasts. Each kill gives 30 Prayer XP and updates your count in chat.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the Nature Spirit in the grotto and tell him you have killed all three ghasts. He rewards you and the quest completes.</span></label></li>
+  </ul>
+  <p>Ghasts can rot the food in your inventory when they attack. Outside Filliman's camp, swamp decay also damages you unless you carry a silver sickle (b) or another protective item.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>2 Quest Points.</li>
+    <li>3,000 <a href="crafting.html">Crafting</a> experience.</li>
+    <li>2,000 <a href="hitpoints.html">Hitpoints</a> experience.</li>
+    <li>2,000 <a href="melee.html">Defence</a> experience.</li>
+    <li>A blessed silver sickle (Silver sickle(b)). The Nature Spirit blesses the silver sickle you bring him.</li>
+    <li>A druid pouch, used with bloomed swamp items to make ghasts attackable.</li>
+    <li>Access to the Nature Spirit's grotto and its nature altar. You can bless another silver sickle by using it on the nature altar in the grotto waters.</li>
+  </ul>
+  <p>After the quest, each ghast you wake with a filled druid pouch and kill gives 30 Prayer XP. The wishing well's Make-a-wish option opens the Wishing Well shop if you have also completed <a href="wolf-whistle.html">Wolf Whistle</a>.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p><code>Requirement.kt</code> lists Nature Spirit as a prerequisite for these quests:</p>
+  <ul>
+    <li><a href="fairytale-i-growing-pains.html">Fairytale I - Growing Pains</a></li>
+    <li><a href="in-search-of-the-myreque.html">In Search of the Myreque</a></li>
+    <li><a href="recipe-for-disaster.html">Recipe for Disaster</a></li>
+  </ul>
+  <p>These three quests are in the server's quest list but are not implemented in this server.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NatureSpiritQuest.kt</code> &mdash; quest stages, journal and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NSDrezelDialogue.kt</code> &mdash; start with Drezel, food and blessing.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NSTarlockDialogue.kt</code> &mdash; Filliman's dialogue, mirror, journal, puzzle and Druidic spell.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NatureSpiritDialogue.kt</code> &mdash; Nature Spirit dialogue, silver sickle blessing, druid pouch and ghast kills.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NSListeners.kt</code> &mdash; washing bowl and mirror, journal rock, grotto entry and altar, stones, pouch filling and re-blessing a sickle.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/naturespirit/NSUtils.kt</code> &mdash; bloom casting, ghast kill counter and pouch activation.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/handlers/MortMyreGhastNPC.kt</code> &mdash; ghast attacks, food rotting, kill count and 30 Prayer XP per kill.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/morytania/handlers/SwampDecayHandler.kt</code> &mdash; swamp decay damage and the safety of Filliman's camp.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/SilverSicklePlugin.java</code> &mdash; Cast bloom option on Silver sickle(b).</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/crafting/silver/SilverProduct.kt</code> &mdash; silver sickle recipe, Crafting 18 and a sickle mould.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; listed quest requirements.</li>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Nature Spirit.txt</code> &mdash; client guide steps, start tile and item list.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

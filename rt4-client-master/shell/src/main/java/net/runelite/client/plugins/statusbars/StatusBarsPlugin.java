@@ -31,7 +31,9 @@ import rt4.PlayerSkillXpTable;
 	name = "Status Bars",
 	description = "Shows hitpoints, prayer and run energy in the game view",
 	tags = {"overlay", "hitpoints", "prayer", "run", "energy"},
-	configName = "statusbars"
+	configName = "statusbars",
+	// Kept on: the base client has no hitpoints/prayer orbs (DEFAULTS_DECISION.md).
+	enabledByDefault = true
 )
 public final class StatusBarsPlugin extends Plugin implements OverlayPainter {
 	/** Skill ids in the client's own tables. */

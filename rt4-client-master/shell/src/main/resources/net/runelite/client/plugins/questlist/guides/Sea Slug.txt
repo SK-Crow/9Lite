@@ -1,0 +1,50 @@
+# Sea Slug
+# Varp 159 follows the server's own quest stages (0 to 11, and 12 when done), so
+# each step can name its exact stage value (SeaSlug.kt overrides updateVarps).
+start: 2716,3303,0
+requirements: 30 Firemaking.
+
+step: Talk to Caroline in Witchaven, east of Ardougne. She asks you to check on her husband and son at the fishing platform.
+at: 2716,3303,0
+npc: Caroline
+line: I can start this quest by speaking to Caroline
+stage: 0
+---
+step: Talk to Holgart at the dock south of Witchaven about a boat ride to the fishing platform. He needs swamp paste to fix his boat.
+at: 2721,3304,0
+npc: Holgart
+line: I need to speak to Holgart
+stage: 1
+---
+step: Make swamp paste by using swamp tar on a pot of flour, heat it on a fire, and give it to Holgart.
+items: Swamp tar, Pot of flour
+line: I've spoken to Holgart but his boat is broken
+stage: 2
+---
+step: Sail to the fishing platform and talk to Kennith, who is hiding behind the boxes.
+at: 2782,3273,0
+npc: Kennith
+stage: 3
+---
+step: Ask Holgart to take you to the small island and talk to Kent. He pulls a sea slug off you.
+at: 2793,3321,0
+npc: Kent
+stage: 4
+---
+step: Sail back to the fishing platform and talk to Bailey in the house. He gives you an unlit torch.
+at: 2765,3276,0
+npc: Bailey
+items: Unlit torch
+line: After speaking to Bailey, I found that Sea Slugs are
+stage: 5
+---
+step: Use broken glass on damp sticks to make dry sticks, light the torch, climb the ladder past the fishermen, then talk to Kennith, kick the loose wall panel, talk to Kennith again, and rotate the crane.
+at: 2782,3273,0
+items: Unlit torch, Damp sticks, Broken glass
+stage: 6
+---
+step: Sail back to Witchaven and talk to Caroline for the reward.
+at: 2716,3303,0
+npc: Caroline
+line: I need to take the boat back to shore and talk to Caroline
+stage: 11

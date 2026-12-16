@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Wilderness - 9Lite Wiki</title>
+  <meta name="description" content="The Wilderness in 2009Scape: its borders and levels, PvP rules, revenants, bosses, exclusive loot, the agility course and the chaos tunnels from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">The Wilderness</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki region guide</p>
+  <h1>The Wilderness</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="The Wilderness quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Dangerous region</dd></div>
+      <div><dt>Main area</dt><dd>2944, 3525 to 3400, 3975</dd></div>
+      <div><dt>Levels</dt><dd>1 to 57 (from the zone border)</dd></div>
+      <div><dt>Teleport cut-off</dt><dd>Above level 20; level 30 with a glory or slaying item</dd></div>
+      <div><dt>Deep Wilderness</dt><dd>Level 49 and above</dd></div>
+      <div><dt>Revenant cap</dt><dd>30 by default</dd></div>
+      <div><dt>Agility course</dt><dd>Level 52 to enter, 49 for the pipe</dd></div>
+      <div><dt>World PvP setting</dt><dd><code>pvp = false</code> by default</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Wilderness is the dangerous region north of Edgeville and the Wilderness ditch. It holds revenants, the Chaos Elemental, the King Black Dragon's lair, the Corporeal Beast, the chaos tunnels, the Wilderness Agility Course and the Rogues' Castle. The zone code tracks your Wilderness level, limits teleports and controls which players and monsters you can attack.</p>
+  <p class="article-note">Every rule and number on this page comes from the Wilderness code in <code>core/game/world/map/zone/impl/WildernessZone.java</code> and <code>content/region/wilderness/</code>, plus the server config files. The default world settings matter here, so they are stated where they apply.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#borders">Borders and levels</a></li>
+    <li><a href="#entering">Entering and leaving</a></li>
+    <li><a href="#pvp">PvP rules</a></li>
+    <li><a href="#revenants">Revenants</a></li>
+    <li><a href="#bosses">Bosses and monsters</a></li>
+    <li><a href="#loot">Wilderness loot</a></li>
+    <li><a href="#activities">Activities in the Wilderness</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Wilderness is a MapZone named "Wilderness". When you enter it, the game opens the Wilderness overlay (interface 381) and shows your Wilderness level. It also turns off random events in the zone. Your combat familiar changes to its non-combat form, and your appearance is updated so other players can see it.</p>
+  <p>The <a href="minigames.html">Minigames</a> page lists the activities in the area, and the <a href="bosses.html">Bosses</a> page lists the boss encounters.</p>
+</section>
+
+<section class="article-section" id="borders" aria-labelledby="borders-heading">
+  <h2 id="borders-heading">Borders and levels</h2>
+  <p>The Wilderness zone in the source covers these borders:</p>
+  <ul>
+    <li>The main surface area from 2944, 3525 to 3400, 3975.</li>
+    <li>The King Black Dragon lair from 3070, 9924 to 3135, 10002.</li>
+    <li>Regions 12192, 12193 and 11937.</li>
+  </ul>
+  <p>The Wilderness level comes from your Y coordinate:</p>
+  <div class="formula-box" aria-label="Wilderness level formula">Surface: level = ((y &minus; 3520) &divide; 8) + 1
+Underground (y above 6400): level = ((y &minus; 9920) &divide; 8) + 1</div>
+  <p>When your level is 49 or higher, the game marks you as in Deep Wilderness. The flag clears when your level drops below 48.</p>
+</section>
+
+<section class="article-section" id="entering" aria-labelledby="entering-heading">
+  <h2 id="entering-heading">Entering and leaving</h2>
+  <ul>
+    <li><strong>Wilderness ditch (object 23271):</strong> cross the ditch to move between the safe side and the Wilderness. In this source the normal warning interface is commented out, so the jump happens straight away.</li>
+    <li><strong>Gates and webs:</strong> the Wilderness gate handler and web objects handle the usual surface crossings.</li>
+    <li><strong>Obelisks:</strong> activating one of the six Wilderness obelisks starts a short charge and then teleports you to another obelisk in the Wilderness.</li>
+    <li><strong>Levers:</strong> the Ardougne lever (objects 1814 and 1815) links 2561, 3311 with 3154, 3923. The mage bank lever (objects 5959 and 5960) links 3090, 3956 with 2539, 4712. The arena lever (objects 9706 and 9707) links 3105, 3956 with 3105, 3951. If the teleport is blocked, the message says "A magical force has stopped you from teleporting.".</li>
+  </ul>
+  <p>With <code>world.enhanced_deep_wilderness</code> on, opening the fence gates north of y 3890 (about Wilderness level 47) shows a warning dialogue, sets the deep Wilderness flag when you enter, and blocks leaving while you are in combat.</p>
+</section>
+
+<section class="article-section" id="pvp" aria-labelledby="pvp-heading">
+  <h2 id="pvp-heading">PvP rules</h2>
+  <p>Player combat in the Wilderness follows these rules in the source:</p>
+  <ul>
+    <li><strong>Both in the Wilderness:</strong> if either player is outside the Wilderness, the attack is blocked with the message "You can only attack other players in the wilderness.".</li>
+    <li><strong>Combat level range:</strong> the level difference between you and your target cannot be more than your Wilderness level. If it is, the game says "The level difference between you and your opponent is too great.". The same range check applies to revenants.</li>
+    <li><strong>Teleport block:</strong> you cannot teleport above Wilderness level 20, or above level 30 when the teleport item has "glory" or "slaying" in its name. The game says "You can't teleport this deep in the wilderness!".</li>
+    <li><strong>Skull:</strong> when you attack another player in the Wilderness, <code>SkullManager.checkSkull</code> registers a 2,000-tick skull timer. The skull also tracks who caused it.</li>
+  </ul>
+  <div class="info-callout"><strong>Default world setting:</strong> <code>worldprops/default.conf</code> sets <code>pvp = false</code> and <code>enhanced_deep_wilderness = false</code>. With those values, the player attack check in <code>Player.continueAttack</code> rejects attacks on other players even in the Wilderness. Player attacks are allowed when the world runs with <code>world.pvp = true</code>, or with <code>world.enhanced_deep_wilderness = true</code> and both players in the Deep Wilderness. A server operator chooses these settings.</div>
+</section>
+
+<section class="article-section" id="revenants" aria-labelledby="revenants-heading">
+  <h2 id="revenants-heading">Revenants</h2>
+  <p>Revenants are aggressive undead monsters that roam the Wilderness. The controller keeps up to <code>revenant_population</code> alive, which is 30 in <code>worldprops/default.conf</code>, and spawns them in groups of up to 5 at 20 spawn points. They patrol 6 routes, roam at random, eat food when they drop below half lifepoints (up to 20 food items each) and stay out of safe zones such as the volcano, Stealing Creation, the Clan Wars lobby and the Mage Arena.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Revenant types and maximum hit values from <code>RevenantType.java</code>.</caption>
+      <thead><tr><th scope="col">Revenant</th><th scope="col" class="num">Max hit</th><th scope="col">Revenant</th><th scope="col" class="num">Max hit</th></tr></thead>
+      <tbody>
+        <tr><td>Imp</td><td class="num">8</td><td>Werewolf</td><td class="num">23</td></tr>
+        <tr><td>Goblin</td><td class="num">12</td><td>Cyclops</td><td class="num">24</td></tr>
+        <tr><td>Icefiend</td><td class="num">20</td><td>Hellhound</td><td class="num">25</td></tr>
+        <tr><td>Pyrefiend</td><td class="num">20</td><td>Demon</td><td class="num">25</td></tr>
+        <tr><td>Hobgoblin</td><td class="num">20</td><td>Ork</td><td class="num">31</td></tr>
+        <tr><td>Vampyre</td><td class="num">22</td><td>Dark beast</td><td class="num">36</td></tr>
+        <tr><td>Knight</td><td class="num">42</td><td>Dragon</td><td class="num">60</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Revenants use melee, ranged and magic attacks:</p>
+  <ul>
+    <li><strong>Ranged attack:</strong> freezes you for 16 ticks with the message "The icy darts freeze your muscles!".</li>
+    <li><strong>Magic attack:</strong> teleblocks you for 500 ticks, or 250 ticks if you have Protect from Magic active.</li>
+    <li><strong>Poison:</strong> the Dragon revenant (NPC 6998) applies poison strength 40. Any revenant fighting you at Wilderness level 50 or higher applies poison strength 30.</li>
+    <li><strong>Hit cap:</strong> a hit above the type's maximum is replaced by a random value from max hit &minus; 5 to max hit &minus; 1.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="bosses" aria-labelledby="bosses-heading">
+  <h2 id="bosses-heading">Bosses and monsters</h2>
+  <ul>
+    <li><strong>Chaos Elemental (NPC 3200):</strong> roams the Wilderness. Its hits above 28 are replaced by a random hit from 20 to 27 (the random call excludes the top value). Killing it counts for the boss kill counter.</li>
+    <li><strong>King Black Dragon:</strong> lives in the lair reached by the ladder at 3017, 3849, which leads to 3069, 10257. The lair spawn is at 2273, 4698. See <a href="king-black-dragon.html">King Black Dragon</a> for the full stats and drops.</li>
+    <li><strong>Corporeal Beast:</strong> its cave area is 2974, 4369 to 3007, 4400. Any familiar inside is devoured after about 10 seconds and heals the Beast for a quarter of the familiar's lifepoints. The Beast and the cave reset when no players are inside.</li>
+    <li><strong>Bork:</strong> handled in the same Wilderness handler folder, with a drop list of big bones, blue, crimson and green charms, 2,000 to 10,000 coins and uncut gems. He has a separate drop list when you wear a ring of wealth.</li>
+  </ul>
+  <p>The <a href="bestiary.html">Bestiary</a> and <a href="drops.html">Monster drops</a> pages cover the general combat and drop systems.</p>
+</section>
+
+<section class="article-section" id="loot" aria-labelledby="loot-heading">
+  <h2 id="loot-heading">Wilderness loot</h2>
+  <p>The Wilderness zone adds an extra loot roll when you kill a revenant or the Chaos Elemental:</p>
+  <ul>
+    <li><strong>Brawling gloves:</strong> a roll gives one of 14 brawling glove types. The Chaos Elemental uses a 1 in 50 roll. Revenants use a chance derived from the same combat-level rate as the PvP gear roll.</li>
+    <li><strong>PvP gear:</strong> each item in the 17-item PvP gear list (Statius, Vesta, Zuriel and Morrigan pieces) has an independent roll at 1 in <code>(44044.5491 &minus; 7360.19548 &times; ln(combat level))</code>. Morrigan's javelins and throwing axes drop in stacks of 15 to 50.</li>
+    <li><strong>Announcement:</strong> a successful equipment drop is broadcast to the server news.</li>
+  </ul>
+  <p>The config parser reads <code>world.wilderness_exclusive_loot</code> into <code>ServerConstants.WILDERNESS_EXCLUSIVE_LOOT</code>, with a default of false. The roll code in <code>WildernessZone.rollWildernessExclusiveLoot</code> does not check that constant, so this source rolls the loot from that handler whether the flag is on or off.</p>
+</section>
+
+<section class="article-section" id="activities" aria-labelledby="activities-heading">
+  <h2 id="activities-heading">Activities in the Wilderness</h2>
+  <h3>Wilderness Agility Course</h3>
+  <p>The course starts behind the gate at level 52 Agility. You can enter the gate from the north at any level, but crossing south into the course needs 52 Agility ("You need an Agility level of at least 52 to enter."). The pipe needs 49 Agility. Obstacles on the course include the gate ridge, the pipe squeeze, the rope swing, the stepping stones, the log balance and the rock climb.</p>
+  <ul>
+    <li>The rope swing gives 20 XP and has a fail chance that drops you into the pit.</li>
+    <li>The log balance gives 20 XP and can drop you onto the spikes below.</li>
+    <li>The stepping stones give 20 XP on the final step and can drop you into the lava for about a quarter of your lifepoints.</li>
+    <li>The pipe squeeze gives 12.5 XP for the main crossing.</li>
+    <li>The rock climb is the last obstacle before the gate back.</li>
+  </ul>
+  <p>The full course guide is on <a href="agility.html">Agility</a>.</p>
+  <h3>Chaos Tunnels</h3>
+  <p>The chaos tunnels are a separate zone from 3116, 5412 to 3362, 5584. The five surface entrances and their tunnel exits are:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Chaos tunnel entrances from <code>ChaosTunnelZone.java</code>.</caption>
+      <thead><tr><th scope="col">Surface object</th><th scope="col">Surface spot</th><th scope="col">Tunnel object</th><th scope="col">Tunnel spot</th></tr></thead>
+      <tbody>
+        <tr><td class="num">28891</td><td>3182, 5471</td><td class="num">28782</td><td>3059, 3549</td></tr>
+        <tr><td class="num">28893</td><td>3248, 5489</td><td class="num">28782</td><td>3120, 3571</td></tr>
+        <tr><td class="num">28892</td><td>3292, 5479</td><td class="num">28782</td><td>3166, 3561</td></tr>
+        <tr><td class="num">28893</td><td>3234, 5558</td><td class="num">28782</td><td>3107, 3640</td></tr>
+        <tr><td class="num">28892</td><td>3290, 5538</td><td class="num">28782</td><td>3165, 3617</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Rogues' Castle and the muddy chest</h3>
+  <ul>
+    <li><strong>Rogues' Castle chests:</strong> the two ground-floor chests (objects 14773 and 14774) have no level check. Searching one gives coins (8 to 25), nature runes (2 to 3), blood runes (2 to 3) or death runes (3 to 5). The two upstairs chests (objects 38834 and 38835) are locked: picking the lock needs a lockpick and 13 Thieving, succeeds with a 1 in 10 roll and gives 300 Thieving XP. A failed roll has another 1 in 10 chance of a trap hit for 1 to 2 damage. Searching an opened upstairs chest gives 60 Thieving XP and one roll on this table: coins (4 to 57 or 107 to 243), blood runes (2 to 5), gold ore, a steel med helm or steel platelegs.</li>
+    <li><strong>Muddy chest:</strong> needs a muddy key (item 991), which is used up when you open it. The loot list is an uncut ruby, a mithril bar, a mithril dagger, an anchovy pizza, 2 law runes, 2 death runes, 10 chaos runes and 50 coins.</li>
+    <li><strong>Bounty Hunter:</strong> the Bounty Hunter activity and crater code exist in <code>content/minigame/bountyhunter/</code>, with mid and high level craters. The call that registers the craters is not active: the registration in <code>WildernessInterfacePlugin.handleDitch</code> is commented out, and the default config sets <code>world.pvp = false</code>.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/world/map/zone/impl/WildernessZone.java</code>: borders, level formula, deep Wilderness flag, teleport block, combat level range check, exclusive loot roll and message texts.</li>
+    <li><code>core/game/node/entity/player/Player.java</code> and <code>core/game/node/entity/player/link/SkullManager.java</code>: player attack check, skull timer and deep Wilderness behaviour.</li>
+    <li><code>core/game/world/GameSettings.kt</code>, <code>core/game/system/config/ServerConfigParser.kt</code> and <code>worldprops/default.conf</code>: the <code>pvp</code>, <code>enhanced_deep_wilderness</code>, <code>wilderness_exclusive_loot</code> and <code>revenant_population</code> settings.</li>
+    <li><code>content/region/wilderness/handlers/</code>: <code>RevenantController.kt</code>, <code>RevenantNPC.java</code>, <code>RevenantType.java</code> and <code>RevenantCombatHandler.java</code> for revenant spawn, patrol, food, hit caps, freeze, teleblock and poison; <code>ChaosElementalNPC.java</code>, <code>KingBlackDragonNPC.java</code>, <code>CorpAreaController.kt</code>, <code>BorkNPC.java</code> for the bosses; <code>WildernessDitchPlugin.java</code>, <code>WildernessObeliskPlugin.java</code>, <code>WildernessPlugin.java</code>, <code>ChaosTunnelZone.java</code>, <code>RoguesCastleListeners.kt</code> and <code>MuddyChestHandler.kt</code> for travel, chests and tunnels.</li>
+    <li><code>content/global/skill/agility/WildernessCourse.kt</code> and <code>content/region/kandarin/ardougne/handlers/WildernessLeverPlugin.java</code>: course obstacles, levels, XP and fail damage; lever pairs and messages.</li>
+    <li><code>content/minigame/bountyhunter/</code> and <code>content/region/wilderness/handlers/WildernessInterfacePlugin.java</code>: Bounty Hunter crater code and the commented-out registration.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

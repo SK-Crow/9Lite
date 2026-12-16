@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shades of Mort'ton minigame - 9Lite Wiki</title>
+  <meta name="description" content="Shades of Mort'ton minigame in 2009Scape: pyre logs, funeral pyres, shade remains rewards, the shade catacombs, chest keys and chest loot tables from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Shades of Mort'ton minigame</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Shades of Mort'ton minigame</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Shades of Mort'ton quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Firemaking, Prayer and dungeon activity</dd></div>
+        <div><dt>Location</dt><dd>Mort'ton, southern Morytania</dd></div>
+        <div><dt>Pyre timeout</dt><dd>50 game ticks (about 30 seconds)</dd></div>
+        <div><dt>Shade remains</dt><dd>Loar, Phrin, Riyl, Asyn and Fyir</dd></div>
+        <div><dt>Keys and chests</dt><dd>Bronze, steel, black and silver, each in five trim colours</dd></div>
+        <div><dt>Quest needed for catacombs</dt><dd><em>Shades of Mort'ton</em></dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Shades of Mort'ton minigame has two parts. Above ground, you make pyre logs with sacred oil, burn shade remains on the funeral pyres and collect the coins or shade keys the spirits leave behind. Below ground, you use the keys to open the coloured doors and chests of the shade catacombs under the temple.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki. Some reward tables in the source say they are based on OSRS and RuneHQ data (see the source notes).</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#pyre-logs">Making pyre logs</a></li>
+      <li><a href="#pyres">Burning shades on pyres</a></li>
+      <li><a href="#pyre-rewards">Pyre rewards</a></li>
+      <li><a href="#catacombs">The shade catacombs</a></li>
+      <li><a href="#chests">Chests and loot</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Mort'ton is the village in southern Morytania. Its minigame code is in <code>content/minigame/shadesofmortton/</code>. Burning shade remains gives Firemaking XP and Prayer XP, plus coins or a shade key. The key tier decides which chest tier you can open in the catacombs, and the key trim colour decides your chance of better loot from that chest.</p>
+    <p>You need 1 tinderbox (item 590) and 1 pyre log for each shade you burn.</p>
+  </section>
+
+  <section class="article-section" id="pyre-logs" aria-labelledby="pyre-logs-heading">
+    <h2 id="pyre-logs-heading">Making pyre logs</h2>
+    <p>Use sacred oil on logs. Each log type needs a number of doses, gives Firemaking XP for making the pyre logs, and later decides which shade types the pyre can burn.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Pyre log data from <code>MorttonPyreListeners.kt</code> (PyreLog enum).</caption>
+        <thead>
+          <tr><th scope="col">Logs</th><th scope="col">Pyre logs</th><th scope="col" class="num">Oil doses</th><th scope="col" class="num">Making XP</th><th scope="col" class="num">Firemaking level</th><th scope="col" class="num">Pyre Firemaking XP</th><th scope="col">Shades it can burn (Prayer XP)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Logs</td><td>Pyre logs (3438)</td><td class="num">2</td><td class="num">10</td><td class="num">5</td><td class="num">50</td><td>Loar 25, Phrin 37.5</td></tr>
+          <tr><td>Oak logs</td><td>Oak pyre logs (3440)</td><td class="num">2</td><td class="num">10</td><td class="num">20</td><td class="num">70</td><td>Loar 33, Phrin 45.5</td></tr>
+          <tr><td>Willow logs</td><td>Willow pyre logs (3442)</td><td class="num">3</td><td class="num">15</td><td class="num">35</td><td class="num">100</td><td>Loar 33.5, Phrin 46, Riyl 61</td></tr>
+          <tr><td>Teak logs</td><td>Teak pyre logs (6211)</td><td class="num">3</td><td class="num">15</td><td class="num">40</td><td class="num">120</td><td>Loar 33.7, Phrin 46.2, Riyl 61.2</td></tr>
+          <tr><td>Arctic pine logs</td><td>Arctic pyre logs (10808)</td><td class="num">2</td><td class="num">10</td><td class="num">47</td><td class="num">158</td><td>Loar 33.9, Phrin 46.4, Riyl 61.4</td></tr>
+          <tr><td>Maple logs</td><td>Maple pyre logs (3444)</td><td class="num">3</td><td class="num">15</td><td class="num">50</td><td class="num">175</td><td>Loar 34, Phrin 46.5, Riyl 61.5</td></tr>
+          <tr><td>Mahogany logs</td><td>Mahogany pyre logs (6213)</td><td class="num">3</td><td class="num">15</td><td class="num">55</td><td class="num">210</td><td>Loar 34.3, Phrin 46.8, Riyl 61.8</td></tr>
+          <tr><td>Eucalyptus logs</td><td>Eucalyptus pyre logs (12583)</td><td class="num">3</td><td class="num">15</td><td class="num">63</td><td class="num">246.5</td><td>Loar 34.4, Phrin 46.9, Riyl 61.9, Asyn 79.4</td></tr>
+          <tr><td>Yew logs</td><td>Yew pyre logs (3446)</td><td class="num">4</td><td class="num">20</td><td class="num">65</td><td class="num">255</td><td>Loar 34.5, Phrin 47, Riyl 62, Asyn 79.5</td></tr>
+          <tr><td>Magic logs</td><td>Magic pyre logs (3448)</td><td class="num">4</td><td class="num">20</td><td class="num">80</td><td class="num">404.5</td><td>Loar 35, Phrin 47.5, Riyl 62.5, Asyn 80, Fyir 100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">If you do not have enough doses of sacred oil, the game says: &ldquo;Making X requires N doses of sacred oil.&rdquo; Each shade type can only be burned on a pyre whose logs are strong enough. A missing shade in the table means those logs are not strong enough.</p>
+  </section>
+
+  <section class="article-section" id="pyres" aria-labelledby="pyres-heading">
+    <h2 id="pyres-heading">Burning shades on pyres</h2>
+    <p>The funeral pyres stand around Mort'ton. The steps are:</p>
+    <ol>
+      <li>Use your pyre logs on a funeral pyre. You need the Firemaking level shown above. The game says: &ldquo;You put some logs on the pyre.&rdquo;</li>
+      <li>Use shade remains on the same pyre. The remains must match what the logs can burn, and the pyre must be yours. Otherwise the game says the logs are not strong enough, or &ldquo;This is not your pyre.&rdquo;</li>
+      <li>Light the pyre with a tinderbox, or use the <code>light</code> option. You need a tinderbox in your inventory.</li>
+    </ol>
+    <ul>
+      <li>You can use only one pyre at a time.</li>
+      <li>A prepared pyre resets after 50 game ticks (about 30 seconds) if you do not light it.</li>
+      <li>When the pyre burns, a shade spirit rises, the pyre resets, and the game gives you the Firemaking XP and Prayer XP from the table.</li>
+      <li>The reward key or coins appear on the stone stand next to the pyre.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="pyre-rewards" aria-labelledby="pyre-rewards-heading">
+    <h2 id="pyre-rewards-heading">Pyre rewards</h2>
+    <p>Each shade type has its own reward table. Rolls use a random number from 0 to 999.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <caption>Shade remains rewards from <code>MorttonPyreListeners.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Shade remains</th><th scope="col">Coins (21% chance)</th><th scope="col">Other rewards</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Loar remains (3396)</td><td>200 to 300</td><td>79%: bronze key with red, brown or crimson trim</td></tr>
+          <tr><td>Phrin remains (3398)</td><td>400 to 500</td><td>12.5%: bronze key with black or purple trim; 66.5%: steel key with red, brown or crimson trim</td></tr>
+          <tr><td>Riyl remains (3400)</td><td>600 to 700</td><td>12.5%: steel key with black or purple trim; 66.5%: black key with red, brown or crimson trim</td></tr>
+          <tr><td>Asyn remains (3402)</td><td>800 to 900</td><td>28.2%: black key with crimson, black or purple trim; 50.8%: silver key with red or brown trim</td></tr>
+          <tr><td>Fyir remains (3404)</td><td>2,000 to 4,000</td><td>79%: silver key with any trim</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Loar shades also have a 1-in-20 chance on a hit to drain your Strength by 1.</p>
+  </section>
+
+  <section class="article-section" id="catacombs" aria-labelledby="catacombs-heading">
+    <h2 id="catacombs-heading">The shade catacombs</h2>
+    <p>The catacombs are under the temple in Mort'ton. Opening the wooden doors (object 31294) needs the <em>Shades of Mort'ton</em> quest complete and any shade key in your inventory. If you do not meet the check, the game tells you which one you need. A key unlocks the doors and teleports you into the catacombs.</p>
+    <ul>
+      <li>The exit door inside (object 34947) takes you back out to the village at 3484, 3323.</li>
+      <li>The four tomb doors need a key of the same tier or better. The bronze door opens with any shade key. The steel door needs a steel, black or silver key. The black door needs a black or silver key. The silver door needs a silver key. The message is: &ldquo;You need a [tier] key or better to open this door.&rdquo;</li>
+    </ul>
+    <p>The quest page <a href="shades-of-mortton.html">Shades of Mort'ton</a> says the quest itself is not playable in this server. The catacombs code still checks the quest complete flag, so opening them needs that flag to be set.</p>
+  </section>
+
+  <section class="article-section" id="chests" aria-labelledby="chests-heading">
+    <h2 id="chests-heading">Chests and loot</h2>
+    <p>The catacombs have bronze, steel, black and silver chests. Each tier has five chests, one for each key trim colour: red, brown, crimson, black and purple. You need the matching key for that chest: the right tier and the right trim colour. The key is used up when the chest opens, and the chest gives one main item, sometimes coins, and sometimes swamp paste.</p>
+    <h3>Rarity chance by key trim</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Common, uncommon and rare chances from <code>KeyLoop</code> in <code>ShadeChestRewards.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Key trim</th><th scope="col" class="num">Common</th><th scope="col" class="num">Uncommon</th><th scope="col" class="num">Rare</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Red</td><td class="num">80%</td><td class="num">15%</td><td class="num">5%</td></tr>
+          <tr><td>Brown</td><td class="num">70%</td><td class="num">20%</td><td class="num">10%</td></tr>
+          <tr><td>Crimson</td><td class="num">60%</td><td class="num">25%</td><td class="num">15%</td></tr>
+          <tr><td>Black</td><td class="num">50%</td><td class="num">30%</td><td class="num">20%</td></tr>
+          <tr><td>Purple</td><td class="num">40%</td><td class="num">35%</td><td class="num">25%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What the chests give</h3>
+    <ul>
+      <li><strong>Bronze chests:</strong> steel, black and mithril weapons and armour, staves, bars, chaos runes, an amulet of defence, a sapphire ring and an easy clue scroll.</li>
+      <li><strong>Steel chests:</strong> steel and black armour, mithril weapons, willow logs, chaos and nature runes, an emerald ring, an amulet of strength, adamantite bars, fine cloth, a mithril med helm and a medium clue scroll.</li>
+      <li><strong>Black chests:</strong> black and mithril armour and weapons, staves, adamant items, willow and yew logs, death and nature runes, an amulet of magic, a ruby ring, a flamtaer hammer, fine cloth and a medium clue scroll.</li>
+      <li><strong>Silver chests:</strong> black, mithril and adamant armour and weapons, a battlestaff, rune chainbody, rune scimitar, rune longsword, rune med helm and rune sword, blood and death runes, an amulet of power, a diamond ring, yew and magic logs, fine cloth, a flamtaer hammer and a hard clue scroll.</li>
+    </ul>
+    <p>The full item lists for every tier and rarity are in <code>ShadeChestRewards.kt</code> in the server source.</p>
+    <h3>Extra rolls</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Coin and swamp paste rolls from <code>ShadeChestRewards.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col">Chest tier</th><th scope="col" class="num">Coin roll range</th><th scope="col" class="num">Swamp paste amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bronze</td><td class="num">400 to 600</td><td class="num">6 to 9</td></tr>
+          <tr><td>Steel</td><td class="num">900 to 1,100</td><td class="num">20 to 35</td></tr>
+          <tr><td>Black</td><td class="num">1,500 to 2,000</td><td class="num">15 to 25</td></tr>
+          <tr><td>Silver</td><td class="num">3,600 to 7,000</td><td class="num">32 to 50</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Coins:</strong> the game rolls a number in the chest tier's coin range. If the roll is higher than the value of the main item, you get one third of the difference as coins.</li>
+      <li><strong>Swamp paste:</strong> the roll uses 10% (the code compares a roll of 100 to 10, though the comment says 5%).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> pyre log making, funeral pyres, shade remains rewards, shade catacombs doors, chest unlocking, chest loot rolls and the temple zone type.</li>
+      <li><strong>Not found in this folder:</strong> the temple building and sanctity repair minigame from the quest (the Loar shade kill hooks and sanctity code are commented out with TODOs), the serum making and olive oil steps, and sanctity rewards.</li>
+      <li><strong>Data note:</strong> the comments in <code>ShadeChestRewards.kt</code> say the loot lists come from archived RuneHQ pages checked against OSRS, and the rarity bands are the author's best guess. Treat chest odds as source behaviour, not exact 2009 data.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>MorttonPyreListeners.kt</code>: PyreLog table (oil doses, XP, levels, Prayer XP), pyre timeout, lighting sequence, shade remains reward rolls, key and chest IDs, tomb door rules and chest opening.</li>
+      <li><code>ShadeChestRewards.kt</code>: chest tiers, key trim rarity bands, item tables, coin rolls and swamp paste amounts.</li>
+      <li><code>LoarShadeNPCBehavior.kt</code>: Loar shade transform and the 1-in-20 Strength drain.</li>
+      <li>Item names and IDs come from <code>Server/data/configs/item_configs.json</code> and the server constants in <code>org.rs09.consts</code>.</li>
+    </ul>
+    <p>See <a href="firemaking.html">Firemaking</a> and <a href="prayer.html">Prayer</a> for the skill rules, and <a href="shades-of-mortton.html">Shades of Mort'ton</a> for the quest page.</p>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

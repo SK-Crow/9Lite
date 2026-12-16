@@ -1,0 +1,153 @@
+<!--meta
+title: Minigames - 9Lite Wiki
+description: Minigames and activities in 2009Scape: Barrows, Castle Wars, Pest Control, Fist of Guthix, Fishing Trawler, skilling activities and PvP, with links to full guides.
+category: Browse
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Minigames</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki activity guide</p>
+    <h1>Minigames</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Minigames quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Combat minigames</dt><dd>Barrows, Castle Wars, Pest Control, Fist of Guthix</dd></div>
+        <div><dt>Skilling minigames</dt><dd>Fishing Trawler, Pyramid Plunder, Sorceress's Garden, Vinesweeper, Blast Furnace, Mage Training Arena</dd></div>
+        <div><dt>PvP and solo challenges</dt><dd>Duel Arena, Bounty Hunter, Clan Wars, Mage Arena, Barbarian Assault</dd></div>
+        <div><dt>Reward currencies</dt><dd>Barrows loot, Void Knight Commendation points, Fist of Guthix tokens, Castle Wars tickets</dd></div>
+      </dl>
+      <p><a href="activities.html">All activities</a> &bull; <a href="skills.html">Skills</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Minigames are repeatable activities outside the main quest line. They give their own rewards, from Barrows armour and Void Knight equipment to Castle Wars tickets and skilling experience. This page is a hub: each section explains what the activity is and links to the full guide or the related skill page.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">How activities work</a></li>
+      <li><a href="#combat">Combat minigames</a></li>
+      <li><a href="#skilling">Skilling minigames</a></li>
+      <li><a href="#pvp">PvP and challenges</a></li>
+      <li><a href="#other">Other activities in the source</a></li>
+      <li><a href="#rewards">Rewards at a glance</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">How activities work</h2>
+    <p>In the server source, each activity is an <code>ActivityPlugin</code> or a <code>MapArea</code> with its own zone, waiting room and session handler. Most activities live in <code>Server/src/main/content/minigame/</code>. A few world activities live in <code>content/global/activity/</code>.</p>
+    <p>Most team activities use the same pattern: you join a waiting area or lander, the server waits for enough players and a timer, then it creates a private copy of the arena for your team. When the game ends, you return to the waiting area or your last location. Some activities have a level requirement, a team size limit or a cooldown between games.</p>
+    <p>See also the <a href="activities.html">activities page</a> for a list of the activities shown on the home page, and <a href="regions.html">regions</a> for where each area is.</p>
+  </section>
+
+  <section class="article-section" id="combat" aria-labelledby="combat-heading">
+    <h2 id="combat-heading">Combat minigames</h2>
+
+    <h3>Barrows</h3>
+    <p>Barrows is a high-risk combat activity in southern Morytania. You dig into burial mounds, fight the six Barrows brothers in the crypt and open the reward chest for runes, coins and Barrows armour. The full guide is on the <a href="barrows.html">Barrows page</a>, and the six brothers have their own page at <a href="barrows-brothers.html">Barrows brothers</a>.</p>
+
+    <h3>Castle Wars</h3>
+    <p>Castle Wars is a team player-versus-player minigame. Teams join the Saradomin or Zamorak side through the portals at the Castle Wars lobby; the Guthix portal picks the team with fewer waiting players. The arena uses the team colours and the supplies on the tables inside each castle. Read the full rules, team setup and rewards on the <a href="castle-wars.html">Castle Wars page</a>.</p>
+
+    <h3>Pest Control</h3>
+    <p>Pest Control is a co-op combat activity at the Void Knight Outpost. A team of 5 to 25 players boards a lander and keeps the Void Knight alive while the team destroys four portals. Wins give Void Knight Commendation points for combat XP or Void Knight equipment. Full details are on the <a href="pest-control.html">Pest Control page</a>.</p>
+
+    <h3>Fist of Guthix</h3>
+    <p>Fist of Guthix is the minigame cave complex in the Wilderness. In the full game one player carries a stone while the other hunts them; in this server the lobby and reward shop work, but the match itself is not in the source. Players spend Fist of Guthix tokens on robes, coifs, gauntlets and skilling gloves. Read the full guide on the <a href="fist-of-guthix.html">Fist of Guthix page</a>.</p>
+  </section>
+
+  <section class="article-section" id="skilling" aria-labelledby="skilling-heading">
+    <h2 id="skilling-heading">Skilling minigames</h2>
+    <p>Several skills have their own minigame. The skill pages explain the levels, XP and rewards in detail.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Activity</th><th scope="col">Skill</th><th scope="col">What you do</th><th scope="col">Full guide</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="fishing-trawler.html">Fishing Trawler</a></td><td>Fishing</td><td>Board the trawler with other players, repair the net and bail water before the ship sinks, then loot the catch.</td><td><a href="fishing.html">Fishing</a></td></tr>
+          <tr><td><a href="pyramid-plunder.html">Pyramid Plunder</a></td><td>Thieving</td><td>Explore the treasure rooms for five minutes and loot artefacts from urns, chests and sarcophagi, then leave through a glowing door. The pyramid is north-east of Sophanem.</td><td><a href="thieving.html">Thieving</a></td></tr>
+          <tr><td><a href="sorceress-garden.html">Sorceress's Garden</a></td><td>Thieving</td><td>Sneak through the garden maze past the elemental guardians to pick fruit from the sq&rsquo;irk trees.</td><td><a href="thieving.html">Thieving</a></td></tr>
+          <tr><td><a href="vinesweeper.html">Vinesweeper</a></td><td>Farming</td><td>Mark the field with flags and dig for seeds and farming items. You can buy up to 10 flags from the farmer.</td><td><a href="farming.html">Farming</a></td></tr>
+          <tr><td><a href="blast-furnace.html">Blast Furnace</a></td><td>Smithing</td><td>Work the furnace with ore and coal to smelt bars. The furnace keeps a shared coal supply and its own interface.</td><td><a href="smithing.html">Smithing</a></td></tr>
+          <tr><td><a href="mage-training-arena.html">Mage Training Arena</a></td><td>Magic</td><td>Complete the telekinetic, alchemist, graveyard and enchantment rooms for pizazz points and magic rewards.</td><td><a href="magic.html">Magic</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The <a href="mage-arena.html">Mage Arena</a> page covers the deep Wilderness challenge that unlocks the god staves and god capes. <a href="puro-puro.html">Puro Puro</a> covers the impling hunting ground, and <a href="agility.html">Agility</a> covers the Agility Pyramid and the agility courses.</p>
+  </section>
+
+  <section class="article-section" id="pvp" aria-labelledby="pvp-heading">
+    <h2 id="pvp-heading">PvP and challenges</h2>
+    <ul>
+      <li><strong><a href="duel-arena.html">Duel Arena</a>:</strong> two players agree on a set of rules in the Duel Arena dialog and fight for a stake. The server code is in <code>content/minigame/duel/</code>, with the rule list in <code>DuelRule.java</code> and the stake window in <code>StakeContainer.java</code>.</li>
+      <li><strong><a href="bounty-hunter.html">Bounty Hunter</a>:</strong> a player-versus-player activity with craters, targets and a scoreboard. The server code is in <code>content/minigame/bountyhunter/</code>.</li>
+      <li><strong><a href="clan-wars.html">Clan Wars</a>:</strong> a team battle between two clans. The server code is in <code>content/minigame/clanwars/</code>.</li>
+      <li><strong><a href="mage-arena.html">Mage Arena</a>:</strong> a solo challenge in the Wilderness run by Kolodion. The server code is in <code>content/minigame/magearena/</code>, and <a href="magic.html">Magic</a> covers the rewards.</li>
+      <li><strong><a href="barbarian-assault.html">Barbarian Assault</a>:</strong> a team combat activity area. The server code is in <code>content/minigame/barbassault/</code>.</li>
+    </ul>
+    <p>For player-versus-player combat outside the minigames, see <a href="combat-mechanics.html">combat mechanics</a> and <a href="the-wilderness.html">the Wilderness</a>.</p>
+  </section>
+
+  <section class="article-section" id="other" aria-labelledby="other-heading">
+    <h2 id="other-heading">Other activities in the source</h2>
+    <p>The server source also contains these activity folders. Each one is a separate plugin with its own rules:</p>
+    <ul>
+      <li><strong><a href="trouble-brewing.html">Trouble Brewing</a>:</strong> a team activity area. <code>content/minigame/troublebrewing/</code>.</li>
+      <li><strong><a href="puro-puro.html">Puro Puro</a>:</strong> the impling hunting ground, reached through crop circles. <code>content/minigame/puropuro/</code>, see <a href="hunter.html">Hunter</a>.</li>
+      <li><strong><a href="shades-of-mortton-minigame.html">Shades of Mortton</a>:</strong> fight the shades and light the sacred funeral pyres. <code>content/minigame/shadesofmortton/</code>.</li>
+      <li><strong>Gnome Restaurant deliveries:</strong> cook and deliver gnome dishes for reward tokens. <code>content/minigame/gnomecooking/</code>.</li>
+      <li><strong>All Fired Up:</strong> light the beacons across Gielinor. <code>content/minigame/allfiredup/</code>, see <a href="firemaking.html">Firemaking</a>.</li>
+      <li><strong>Grand Exchange:</strong> not a game, but the central trading hub. See the <a href="grand-exchange.html">Grand Exchange page</a>.</li>
+      <li><strong><a href="shooting-stars.html">Shooting Star</a>, <a href="penguin-hide-and-seek.html">Penguin Hide and Seek</a>, <a href="treasure-trails.html">Treasure Trails</a> and <a href="champions-challenge.html">Champion's Challenge</a>:</strong> world and clue activities in <code>content/global/activity/</code> (<code>shootingstar/</code>, <code>penguinhns/</code>, <code>ttrail/</code>, <code>cchallenge/</code>).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Rewards at a glance</h2>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Activity</th><th scope="col">Main reward</th><th scope="col">Currency or item</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="barrows.html">Barrows</a></td><td>Barrows armour pieces, runes and coins</td><td>Reward chest loot</td></tr>
+          <tr><td><a href="castle-wars.html">Castle Wars</a></td><td>Castle Wars tickets and cosmetic rewards</td><td>Castle Wars ticket</td></tr>
+          <tr><td><a href="pest-control.html">Pest Control</a></td><td>Combat XP and Void Knight equipment</td><td>Void Knight Commendation points</td></tr>
+          <tr><td><a href="fist-of-guthix.html">Fist of Guthix</a></td><td>Robes, coifs, gauntlets and skilling gloves</td><td>Fist of Guthix tokens</td></tr>
+          <tr><td><a href="fishing.html">Fishing Trawler</a></td><td>Fish and trawler loot</td><td>Caught fish and items</td></tr>
+          <tr><td><a href="thieving.html">Pyramid Plunder</a></td><td>Coins, artefacts and Thieving XP</td><td>Looted items</td></tr>
+          <tr><td><a href="thieving.html">Sorceress's Garden</a></td><td>Fruit and Thieving XP</td><td>Fruit</td></tr>
+          <tr><td><a href="farming.html">Vinesweeper</a></td><td>Seeds and farming items</td><td>Dig rewards</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For money-making routes that use these activities, see the <a href="money-making.html">money making guide</a>. For planning the levels you need, see <a href="calculators.html">Calculators</a> and <a href="skill-training.html">Skill training</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This hub is based on the 2009Scape server source and the existing 9Lite Wiki pages:</p>
+    <ul>
+      <li>Activity folders under <code>Server/src/main/content/minigame/</code>: <code>barrows/</code>, <code>castlewars/</code>, <code>pestcontrol/</code>, <code>fog/</code>, <code>fishingtrawler/</code>, <code>pyramidplunder/</code>, <code>sorceress/</code>, <code>vinesweeper/</code>, <code>blastfurnace/</code>, <code>mta/</code>, <code>magearena/</code>, <code>duel/</code>, <code>bountyhunter/</code>, <code>clanwars/</code>, <code>barbassault/</code>, <code>troublebrewing/</code>, <code>puropuro/</code>, <code>shadesofmortton/</code>, <code>gnomecooking/</code> and <code>allfiredup/</code>.</li>
+      <li>World activities under <code>Server/src/main/content/global/activity/</code>: <code>shootingstar/</code>, <code>penguinhns/</code> and <code>ttrail/</code>.</li>
+      <li>Full guides on this wiki: <a href="barrows.html">Barrows</a>, <a href="barrows-brothers.html">Barrows brothers</a>, <a href="castle-wars.html">Castle Wars</a>, <a href="pest-control.html">Pest Control</a>, <a href="fist-of-guthix.html">Fist of Guthix</a>, <a href="fishing.html">Fishing</a>, <a href="thieving.html">Thieving</a>, <a href="farming.html">Farming</a>, <a href="smithing.html">Smithing</a>, <a href="magic.html">Magic</a>, <a href="hunter.html">Hunter</a>, <a href="agility.html">Agility</a> and <a href="firemaking.html">Firemaking</a>.</li>
+    </ul>
+    <p>Where a minigame has its own detailed page, that page is the source of truth for its rules. This hub only links to it and gives a short summary.</p>
+  </section>
+</article>

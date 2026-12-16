@@ -7,7 +7,7 @@ real play-through of the four checks below, in your own client, with your own qu
 ## What is already proven, so you do not need to check it
 
 In a headless client (steps 578 to 593): every one of the 96 journal phrases is in the server's own words;
-each of the 106 guide steps that names one lands on its own step and not a later one; the path from the open
+each of the 343 guide steps that names one lands on its own step and not a later one; the path from the open
 sheet to the saved step works; Done and Back hold until the journal changes; both automatic switches win; the
 guide never moves back, holds at its end, reads only its own quest's sheet, keeps its step across a restart,
 and jumps to the end of a finished quest.
@@ -74,12 +74,12 @@ stale screen can be told apart.
 
 ## What the self test prints, line by line
 
-`9Lite-1.0.0-x86_64.AppImage --quest-helper-test` prints these 21 lines and exits 0 when all of them hold.
+`9Lite-1.0.0-x86_64.AppImage --quest-helper-test` prints these lines and exits 0 when all of them hold. The 65 written guides cover all 65 tracked quests.
 Each one names the check that keeps it true.
 
 | Line | What it proves |
 |---|---|
-| `phrases=106 land on their own step` | Every guide step that names a journal phrase moves the guide to that step, and a struck phrase moves to the next. Step 582 |
+| `phrases=343 land on their own step` | Every guide step that names a journal phrase moves the guide to that step, and a struck phrase moves to the next. Step 582 |
 | `marks step1=...,... end=...,...` | A step's own tile marks it, and a step with none falls back to the quest's start. Step 568 |
 | `journal start=0 beads=1 all=3` | Imp Catcher's real journal words name steps 1, 2 and 4. Step 570 |
 | `journal mixed=2 reset=3` | A mixed sheet still picks the furthest step, and a reopened older sheet does not. Step 571 |
@@ -94,11 +94,12 @@ Each one names the check that keeps it true.
 | `foreign sheet=1 own=3` | A guide reads only its own quest's sheet. Step 589 |
 | `block lines=4 step2=true` | The panel shows the step it saved, not another one. Step 592 |
 | `items listed=true missing=true` | A step's items are listed and marked. Step 593 |
-| `guides=21 steps=142 marked=69 staged=20 lined=20 auto=varp907` | The guides load, every step is shaped, and the one quest value the tests drive moves the guide. Steps 568 to 571 |
+| `guides=65 tracked=65 steps=437 marked=223 staged=64 lined=64 auto=varp907` | The guides load, every step is shaped, and the one quest value the tests drive moves the guide. Steps 568 to 571, 707 and 708 |
 | `press-text-test words=2 first=log in (existing user)` | The words a test run presses are split and folded the way the press tool reads them. Step 600 |
 | `across-break step=5 of=7` | A journal phrase the server splits across two of its breaks still names its step. Step 608 |
 | `complete-sheet step=7 of=7` | A sheet whose to-do list says `QUEST COMPLETE!` ends the guide, even when the quest value still says in progress. Step 609 |
 | `journal-note words=true` | The guide block says "Your quest journal set this step" when the words moved it, and does not claim the quest stage did. Step 613 |
+| `quest-arrow-test north=0 east=90 turned=180 edge=382,18 arrow=3 label=12 tiles` | The world arrow and line geometry: north is up, east is right, a quarter-turn camera turns east down, the edge tip sits on the view ellipse, the edge arrow points outward from its tip, and the distance label uses tiles. Step 700 |
 | `stage-note step=1 value=0 stage=true words=false` | With no journal read at all, the block credits the quest stage instead, so the line is not stuck on the journal. Step 617 |
 
 ## What is expected to stay manual

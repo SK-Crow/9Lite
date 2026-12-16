@@ -36,6 +36,22 @@ defaults printed here.
 | On shift only | `onShiftOnly` | true |
 | Disable on control pressed | `disableOnCtrl` | false |
 
+## Bank (`bank`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show Grand Exchange price | `showGE` | true |
+| Show high alchemy price | `showHA` | false |
+| Show exact bank value | `showExact` | false |
+
+## Barrows (`barrows`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Highlight remaining brothers | `highlightBrothers` | true |
+| Highlight color | `highlightColor` | rgba(255, 170, 0 |
+
 ## Boosts (`boosts`)
 
 | Setting | Key | Default |
@@ -219,6 +235,13 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Lootbeam tier | `showLootbeamTier` | High |
 | Lootbeam style | `lootbeamStyle` | Modern |
 | Hotkey | `hotkey` | Alt |
+
+## Hunter (`hunter`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show trap timers | `showOverlay` | true |
+| Highlight trap tiles | `highlightTraps` | true |
 
 ## Idle Notifier (`idlenotifier`)
 
@@ -428,6 +451,8 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Highlight the marked tile in the game view | `worldMarker` | true |
 | Auto-advance the guide | `autoAdvance` | true |
 | Always mark the current step | `autoMarkStep` | true |
+| Show the world arrow | `worldArrow` | true |
+| Draw the world line | `worldLine` | true |
 
 ## Regeneration Meter (`regenmeter`)
 
@@ -498,6 +523,14 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 |---|---|---|
 | Show prices | `showPrices` | true |
 
+## Slayer (`slayer`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show task overlay | `showOverlay` | true |
+| Highlight task NPCs | `highlightTaskNpcs` | true |
+| Highlight color | `highlightColor` | rgba(255, 64, 64 |
+
 ## Status Bars (`statusbars`)
 
 | Setting | Key | Default |
@@ -562,7 +595,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_319 settings in 44 groups._
+_332 settings in 48 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 
@@ -649,6 +682,7 @@ turns on a print or a test hook in the class named on the right.
 | Switch | Default | Source |
 |---|---|---|
 | `-D9lite.captureEveryFrame` | (empty) | `GlRenderer.java` |
+| `-D9lite.debugBank` | (empty) | `BankTabSelection.java` |
 | `-D9lite.debugBot` | (empty) | `BotAttack.java` |
 | `-D9lite.debugBrain` | (empty) | `BotBrain.java` |
 | `-D9lite.debugChat` | (empty) | `BotChat.java` |
@@ -681,6 +715,7 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.debugOut` | (empty) | `Packet.java` |
 | `-D9lite.debugPortrait` | (empty) | `BotPortrait.java` |
 | `-D9lite.debugPress` | (empty) | `PressText.java` |
+| `-D9lite.debugRandomEvent` | (empty) | `BotRandomEvent.java` |
 | `-D9lite.debugReach` | (empty) | `BotReach.java` |
 | `-D9lite.debugRebuild` | (empty) | `LoginManager.java` |
 | `-D9lite.debugRunScript` | (empty) | `InterfaceList.java` |
@@ -706,5 +741,5 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
 | `-D9lite.useHD` | (empty) | `DisplayMode.java` |
 
-_57 switches._
+_59 switches._
 

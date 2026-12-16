@@ -1,0 +1,37 @@
+# Desert Treasure
+# The server's own progress value (varbit 358) is 0 not started, 1 while the
+# tablet research and Bandit Camp are under way, 10 while the diamonds are
+# hunted, 13 in the pyramid, and 15 when the quest is complete.
+start: 3180,3043,0
+requirements: 10 Slayer, 50 Firemaking, 50 Magic, 53 Thieving, and the quests The Dig Site, The Tourist Trap, Temple of Ikov, Priest in Peril, Waterfall Quest and Troll Stronghold.
+watch: varbit 358
+
+step: Talk to The Archaeologist at the Bedabin Camp south-west of the Shantay Pass.
+at: 3180,3043,0
+line: I can start this quest by speaking to the
+stage: 0
+---
+step: Take the etchings to Terry Balando at the Varrock dig site, return the translation notes to the archaeologist, head south to the Bandit Camp, and bring Eblis the ingredients for his scrying glasses: 12 magic logs, 6 steel bars, 6 molten glass, some bones, ash, charcoal and a blood rune.
+items: Magic logs, Steel bar, Molten glass, Bones, Ashes, Charcoal, Blood rune
+line: To make the scrying glasses I need to bring the following
+stage: 1
+---
+step: Use the scrying glasses east of the Bandit Camp to find the Diamond of Blood; talk to Malek, make the blessed sacrificial pot in the Draynor sewers and at Entrana, fill it at Malek, add garlic and spices, and defeat Dessous.
+line: I should speak to Malek again and find out how exactly I
+stage: 10
+---
+step: Claim the Diamond of Smoke: enter the smokey well east of the Bandit Camp, light the four standing torches, take the key from the chest, unlock the gate, and defeat Fareed.
+line: I should find out what the key unlocks
+---
+step: Claim the Diamond of Ice: give a sweet treat to the crying ice troll child north of Trollheim, defeat Kamil in the ice cave, and defrost and reunite his parents.
+line: I should cheer him up with something sweet
+---
+step: Claim the Diamond of Shadow: take the gilded cross from Laheeb's trapped chest, trade it to Rasolo for the Ring of Visibility, wear it to see the ladder, and defeat Damis.
+line: I should put the Ring of Visibility on and try and find the
+---
+step: Bring all four diamonds back to Eblis and place them to open the way into the pyramid.
+line: Now that I have recovered all of the Diamonds of
+---
+step: Enter the pyramid, get past its traps, and claim the treasure at its heart.
+line: I should explore the pyramid and see what treasure awaits
+stage: 13

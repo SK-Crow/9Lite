@@ -1,0 +1,185 @@
+<!--meta
+title: Shops - 9Lite Wiki
+description: How NPC shops work in 2009Scape: stock, restock, buy and sell prices, player stock, currencies, ironman rules and shop examples from the server source.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Shops</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Shops</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Shops quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Shops in the data</dt><dd>245</dd></div>
+      <div><dt>General stores</dt><dd>41</dd></div>
+      <div><dt>Shops linked to NPCs</dt><dd>231</dd></div>
+      <div><dt>Shop data file</dt><dd><code>Server/data/configs/shops.json</code></dd></div>
+      <div><dt>Currencies</dt><dd>Coins, tokkul, trading sticks, archery ticket, Castle Wars ticket</dd></div>
+      <div><dt>Restock timer</dt><dd>Each item has its own rate in ticks (100 by default)</dd></div>
+      <div><dt>Personal stock</dt><dd>Off by default (<code>personalized_shops = false</code>)</dd></div>
+    </dl>
+    <p><a href="money-making.html">Money making</a> &bull; <a href="banks.html">Banks</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Shops are run by NPCs. Talk to a shopkeeper and choose Trade to open the shop interface. You can buy from the shop's own stock, sell your items to the shop, and in general stores also buy items that other players have sold to that shop.</p>
+  <p class="article-note">All numbers on this page come from the server shop code in <code>core/game/shops/</code> and the shop list in <code>Server/data/configs/shops.json</code>. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#opening">Opening a shop</a></li>
+    <li><a href="#buying">Buying items and prices</a></li>
+    <li><a href="#selling">Selling items</a></li>
+    <li><a href="#stock">Stock, restock and player stock</a></li>
+    <li><a href="#currencies">Currencies</a></li>
+    <li><a href="#rules">Rules and limits</a></li>
+    <li><a href="#examples">Shop examples</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The server has 245 shops in <code>shops.json</code>. Each shop has an ID, a title, a stock list, an optional list of NPCs and a currency. The main code is in <code>core/game/shops/Shop.kt</code> and <code>Shops.kt</code>.</p>
+  <p>A shop has two stock views in the interface:</p>
+  <ul>
+    <li><strong>Main stock:</strong> the items the shop always sells, with the amount and restock rate from <code>shops.json</code>.</li>
+    <li><strong>Player stock:</strong> items that players have sold to the shop. General stores have this tab, and some shops share it.</li>
+  </ul>
+  <p>For other ways to turn items into coins, see the <a href="money-making.html">money making guide</a> and the <a href="grand-exchange.html">Grand Exchange</a>.</p>
+</section>
+
+<section class="article-section" id="opening" aria-labelledby="opening-heading">
+  <h2 id="opening-heading">Opening a shop</h2>
+  <p>Most shops are opened by right-clicking an NPC and choosing Trade or Shop. The server looks up the NPC ID in its shop table and opens the shop interface (620) with the inventory sell panel (621). The shop title appears at the top of the window.</p>
+  <p>A few NPCs do something else when you trade them:</p>
+  <ul>
+    <li>NPCs 2824, 1041 and 804 open the tanning interface, not a shop.</li>
+    <li>NPC 7601 opens interface 732.</li>
+    <li>Siegfried Erkle (NPC 933) only trades with players who have at least 40 quest points. His message is "I'm sorry, adventurer, but you need 40 quest points to buy from me."</li>
+    <li>The Fur Trader (NPC 1316) only trades after The Fremennik Trials. Before that he says "I don't sell to outerlanders."</li>
+    <li>The Candle Maker (NPC 562) opens shop 56 during Merlin's Crystal after a certain quest stage; before that he opens his normal shop.</li>
+  </ul>
+  <p>Administrators can open any shop by ID with the command <code>::openshop &lt;shop-id&gt;</code>.</p>
+</section>
+
+<section class="article-section" id="buying" aria-labelledby="buying-heading">
+  <h2 id="buying-heading">Buying items and prices</h2>
+  <p>The shop window has Buy 1, Buy 5, Buy 10, Buy X and Value options. Value tells you the current price in a chat message. The server takes coins (or the shop's currency) from your inventory before it gives you the item. If you do not have enough coins, or not enough inventory space for the whole amount, the trade stops.</p>
+  <p>Coin prices depend on how much stock the shop has left. The base price is the item's value from the item config. The server applies a multiplier between 100% and 130%:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Buy price rule from <code>Shop.getGPCost</code>.</caption>
+      <thead><tr><th scope="col">Stock level</th><th scope="col">Price multiplier</th></tr></thead>
+      <tbody>
+        <tr><td>Full stock or more</td><td class="num">100%</td></tr>
+        <tr><td>Half stock</td><td class="num">115%</td></tr>
+        <tr><td>Empty stock</td><td class="num">130%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Between these points the multiplier is scaled in a straight line and rounded up, with a minimum price of 1 coin. When you buy several items in one trade, the server charges the new, higher price for each item as the stock falls.</p>
+  <p>Four items have a fixed price that does not change with stock: spirit shards (25 coins), pouch (1 coin), Magic cape (99,000 coins) and Magic cape (t) (99,000 coins).</p>
+  <p>Shops that use another currency (tokkul, archery tickets, Castle Wars tickets or trading sticks) do not use the stock multiplier. They use the item's currency price from the item config and multiply it by the amount you buy.</p>
+</section>
+
+<section class="article-section" id="selling" aria-labelledby="selling-heading">
+  <h2 id="selling-heading">Selling items</h2>
+  <p>To sell, right-click an item in your inventory while the shop is open. The options are Sell 1, Sell 5, Sell 10, Sell X and Value. Value tells you what the shop will pay.</p>
+  <ul>
+    <li><strong>Base sell price:</strong> the item's alchemy value. Shops marked <code>high_alch = 1</code> in <code>shops.json</code> pay the high alchemy value; all other shops pay the low alchemy value.</li>
+    <li><strong>Overstock:</strong> if the shop already holds more of the item than its normal stock, the price drops by 3% of the item's value for each extra item, up to 10 items. The price never drops below 1 coin.</li>
+    <li><strong>Shops that do not buy:</strong> a non-general shop will not buy an item it does not stock. Shops do not buy their own currency either.</li>
+    <li><strong>Noted items:</strong> you can sell noted items. The shop uses the unnoted item ID.</li>
+    <li><strong>Tokkul:</strong> selling an item for tokkul pays one tenth of its tokkul price, rounded down.</li>
+  </ul>
+  <p>When a shop buys from you, the item goes into the shop's player stock. In a general store, other players can then buy it from the player stock tab.</p>
+</section>
+
+<section class="article-section" id="stock" aria-labelledby="stock-heading">
+  <h2 id="stock-heading">Stock, restock and player stock</h2>
+  <p>The stock string in <code>shops.json</code> looks like <code>{itemId,amount,restockRate}</code> entries joined by dashes. An amount of <code>inf</code> becomes unlimited. If the rate is missing, the server uses 100 ticks.</p>
+  <ul>
+    <li><strong>Restock:</strong> on each game tick the server checks every shop. An item with rate 0 never restocks. Other items move one step toward their normal stock when the game tick is a multiple of their rate. If the shop holds less than normal, it gains 1; if it holds more, it loses 1.</li>
+    <li><strong>Personal shops off by default:</strong> the world setting <code>personalized_shops</code> is <code>false</code> in <code>worldprops/default.conf</code>. All players on a world share the same shop stock. When the setting is on, each player gets a separate copy, except shops marked <code>force_shared</code>.</li>
+    <li><strong>Shared general store stock:</strong> all general stores share one player stock container. Every minute (<code>PLAYER_STOCK_CLEAR_INTERVAL = 1</code>) the server clears it. While <code>PLAYER_STOCK_RECIRCULATE</code> is true, the cleared items become automatic Grand Exchange bot sell offers before they are removed.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="currencies" aria-labelledby="currencies-heading">
+  <h2 id="currencies-heading">Currencies</h2>
+  <p>Most shops use coins (item 995). The rest use one of these currencies:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Shop currencies from <code>shops.json</code>.</caption>
+      <thead><tr><th scope="col">Currency</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Shops</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><td>Coins</td><td class="num">995</td><td class="num">238</td><td>Lumbridge General Store</td></tr>
+        <tr><td>Tokkul</td><td class="num">6529</td><td class="num">3</td><td>TzHaar rune, ore and equipment stores</td></tr>
+        <tr><td>Trading sticks</td><td class="num">6306</td><td class="num">2</td><td>Gabooty's Tai Bwo Wannai stores</td></tr>
+        <tr><td>Archery ticket</td><td class="num">1464</td><td class="num">1</td><td>Ranging Guild Ticket Exchange</td></tr>
+        <tr><td>Castle Wars ticket</td><td class="num">4067</td><td class="num">1</td><td>Castle Wars Ticket Exchange (Lanthus)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Tokkul, archery ticket and Castle Wars ticket shops read their prices from dedicated price fields in <code>item_configs.json</code>. Shops with coin prices use the item value and the stock rule above.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">Rules and limits</h2>
+  <ul>
+    <li><strong>Out of stock:</strong> the game says "This item is out of stock." and does not sell it.</li>
+    <li><strong>Inventory space:</strong> if you cannot carry the whole amount, the game says "You don't have enough inventory space to buy that many." and returns your coins.</li>
+    <li><strong>Ironman accounts:</strong> ironman players cannot buy from player stock in shops. They also cannot buy items from shared main stock that are above the normal stock level. Personal shops and shared shops both check this.</li>
+    <li><strong>Buy limits:</strong> the shop code does not set a per-item buy limit. Stock runs out when the shop's amount reaches 0, and restocks at the item's rate.</li>
+    <li><strong>No shop tax:</strong> the shop code takes no fee from buys or sells.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="examples" aria-labelledby="examples-heading">
+  <h2 id="examples-heading">Shop examples</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Selected shops from <code>shops.json</code>.</caption>
+      <thead><tr><th scope="col" class="num">Shop ID</th><th scope="col">Title</th><th scope="col">Currency</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="num">25</td><td>Lumbridge General Store</td><td>Coins</td><td>General store, NPCs 520 and 521. Standard general store stock: pots, buckets, jugs and similar items.</td></tr>
+        <tr><td class="num">40</td><td>Varrock General Store</td><td>Coins</td><td>General store, NPCs 522 and 523.</td></tr>
+        <tr><td class="num">47</td><td>Lowe's Archery Emporium</td><td>Coins</td><td>NPC 550. Stocks arrows, bows and archery gear.</td></tr>
+        <tr><td class="num">121</td><td>Tzhaar-mej-roh's Rune Store</td><td>Tokkul</td><td>NPC 2623. Sells runes for tokkul.</td></tr>
+        <tr><td class="num">163</td><td>Tzhaar-hur-tel's Equipment Store</td><td>Tokkul</td><td>NPC 2620. Sells Toktz-xil-ak, Toktz-ket-xil and other TzHaar gear for tokkul.</td></tr>
+        <tr><td class="num">210</td><td>Ranging Guild Ticket Exchange</td><td>Archery ticket</td><td>NPC 694. Sells arrows, bows and archery gear for archery tickets.</td></tr>
+        <tr><td class="num">226</td><td>Gabooty's Tai Bwo Wannai Cooperative</td><td>Trading sticks</td><td>No NPC list in the file; opens from the Tai Bwo Wannai activity. Sells local clothing and items for trading sticks.</td></tr>
+        <tr><td class="num">255</td><td>Castle Wars Ticket Exchange</td><td>Castle Wars ticket</td><td>Lanthus (NPC 1526). Sells decorative armour, hoods and cloaks for Castle Wars tickets.</td></tr>
+        <tr><td class="num">257</td><td>Magic Guild Store</td><td>Coins</td><td>No NPC list in the file. Stocks magic equipment and the Magic cape (fixed price 99,000 coins).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Stock amounts and restock rates are in <code>shops.json</code>. The full list has 245 shops, so this table only shows examples. For the Castle Wars ticket shop rules, see <a href="castle-wars.html">Castle Wars</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/shops/Shop.kt</code>: shop interface opening, main stock and player stock switch, restock, buy and sell price rules, fixed price items, transaction checks and ironman checks.</li>
+    <li><code>core/game/shops/Shops.kt</code>: shop loading from <code>shops.json</code>, NPC trade option, interface 620 and 621 button handling, Value messages, shop tick task, general store player stock clear and recirculation, special NPC checks.</li>
+    <li><code>2009scape-master/Server/data/configs/shops.json</code>: 245 shops with titles, stock, NPC lists, currencies and general store flags.</li>
+    <li><code>Server/data/configs/item_configs.json</code>: item values, alchemy values and currency price fields; <code>worldprops/default.conf</code>: <code>personalized_shops = false</code>; <code>core/ServerConstants.kt</code>: player stock clear interval (1 minute) and recirculation setting.</li>
+  </ul>
+</section>
+</article>

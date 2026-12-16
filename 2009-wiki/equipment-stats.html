@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipment bonuses - 9Lite Wiki</title>
+  <meta name="description" content="The 15 equipment bonus fields in 2009Scape, the stats panel, combat bonuses, weight and attack speed.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Equipment bonuses</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Equipment bonuses</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Equipment bonuses quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Bonus fields per item</dt><dd>15</dd></div>
+      <div><dt>Visible-slot entries with bonuses</dt><dd>2,378 of 3,191</dd></div>
+      <div><dt>Values shown on stats panel</dt><dd>13 (5 attack, 6 defence, Strength, Prayer)</dd></div>
+      <div><dt>Combat-only fields</dt><dd>2 (Magic damage, Ranged strength)</dd></div>
+      <div><dt>Attack speed unit</dt><dd>Game ticks (0.6 seconds each)</dd></div>
+      <div><dt>Weight unit</dt><dd>Kilograms</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Equipment bonuses are the numbers that decide how accurate a weapon is, how hard it hits and how well armour protects you. In 2009Scape every item can carry a <code>bonuses</code> array of 15 integers. The <code>EquipmentContainer</code> adds the arrays of all equipped items together and keeps the totals on the player for combat calculations and the equipment stats panel.</p>
+  <p class="article-note">This page is based on <code>item_configs.json</code> and the server combat code. Of the 3,191 visible-slot entries, 2,378 have a <code>bonuses</code> array; entries without one default to fifteen zeros when equipped. The counts and examples on this page are from the server config.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#bonus-fields">The 15 bonus fields</a></li>
+    <li><a href="#attack-and-defence">Attack and defence bonuses</a></li>
+    <li><a href="#other-bonuses">Strength, Prayer, magic damage and ranged strength</a></li>
+    <li><a href="#stats-panel">The equipment stats panel</a></li>
+    <li><a href="#weight-and-speed">Weight and attack speed</a></li>
+    <li><a href="#conditional-boosts">Conditional bonus boosts</a></li>
+    <li><a href="#examples">Examples from the item config</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Each entry in <code>item_configs.json</code> can have a comma-separated <code>bonuses</code> string. <code>ItemConfigParser.kt</code> reads that string as an array of integers. When your equipment changes, <code>EquipmentContainer.updateBonuses</code> creates a new array of 15 zeroes, adds every equipped item's array to it, applies a few conditional boosts, and stores the result on <code>Properties</code>.</p>
+  <p>Items with a negative bonus lower that stat. For example, a <a href="body-slot.html">Rune platebody</a> has <code>-30</code> magic attack and <code>-10</code> ranged attack, but strong defence bonuses. The order of the 15 numbers is fixed and is listed in the table below.</p>
+</section>
+
+<section class="article-section" id="bonus-fields" aria-labelledby="bonus-fields-heading">
+  <h2 id="bonus-fields-heading">The 15 bonus fields</h2>
+  <p>The order below is the order used by <code>bonuses</code> in <code>item_configs.json</code>. The last column records whether <code>EquipmentContainer.update</code> writes the value to the 667 equipment stats panel.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Bonus indices in <code>bonuses</code>, their groups and their use in the 2009Scape server.</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="num">Index</th>
+          <th scope="col">Group</th>
+          <th scope="col">Field</th>
+          <th scope="col">On stats panel?</th>
+          <th scope="col">How 2009Scape uses it</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" class="num">0</th><td>Attack</td><td>Stab</td><td>Yes</td><td>Accuracy roll for stab attacks (<code>MeleeSwingHandler.calculateAccuracy</code>).</td></tr>
+        <tr><th scope="row" class="num">1</th><td>Attack</td><td>Slash</td><td>Yes</td><td>Accuracy roll for slash attacks.</td></tr>
+        <tr><th scope="row" class="num">2</th><td>Attack</td><td>Crush</td><td>Yes</td><td>Accuracy roll for crush attacks.</td></tr>
+        <tr><th scope="row" class="num">3</th><td>Attack</td><td>Magic</td><td>Yes</td><td>Accuracy roll for magic attacks and spells (<code>MagicSwingHandler.calculateAccuracy</code>).</td></tr>
+        <tr><th scope="row" class="num">4</th><td>Attack</td><td>Ranged</td><td>Yes</td><td>Accuracy roll for ranged attacks (<code>RangeSwingHandler.calculateAccuracy</code>).</td></tr>
+        <tr><th scope="row" class="num">5</th><td>Defence</td><td>Stab</td><td>Yes</td><td>Defence roll against stab attacks.</td></tr>
+        <tr><th scope="row" class="num">6</th><td>Defence</td><td>Slash</td><td>Yes</td><td>Defence roll against slash attacks.</td></tr>
+        <tr><th scope="row" class="num">7</th><td>Defence</td><td>Crush</td><td>Yes</td><td>Defence roll against crush attacks.</td></tr>
+        <tr><th scope="row" class="num">8</th><td>Defence</td><td>Magic</td><td>Yes</td><td>Defence roll against magic attacks (<code>MagicSwingHandler.calculateDefence</code>).</td></tr>
+        <tr><th scope="row" class="num">9</th><td>Defence</td><td>Ranged</td><td>Yes</td><td>Defence roll against ranged attacks.</td></tr>
+        <tr><th scope="row" class="num">10</th><td>Defence</td><td>Summoning</td><td>Yes</td><td>Read by the Geyser Titan familiar special move and included in some conditional boosts; not used by the standard melee, ranged or magic defence rolls.</td></tr>
+        <tr><th scope="row" class="num">11</th><td>Other</td><td>Strength</td><td>Yes</td><td>Melee maximum hit (<code>MeleeSwingHandler.calculateHit</code>).</td></tr>
+        <tr><th scope="row" class="num">12</th><td>Other</td><td>Prayer</td><td>Yes</td><td>Prayer point drain rate (<code>Prayer.tick</code>).</td></tr>
+        <tr><th scope="row" class="num">13</th><td>Other</td><td>Magic damage</td><td>No</td><td>Spell maximum hit and salamander magic damage; see the note in <a href="#other-bonuses">Other bonuses</a>.</td></tr>
+        <tr><th scope="row" class="num">14</th><td>Other</td><td>Ranged strength</td><td>No</td><td>Ranged maximum hit (<code>RangeSwingHandler.calculateHit</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The <code>EquipmentContainer.BONUS_NAMES</code> labels follow the first 13 entries: Stab, Slash, Crush, Magic, Ranged for attack, then Stab, Slash, Crush, Magic, Ranged, Summoning for defence, then Strength and Prayer. Magic damage and ranged strength are still stored in the player's 15-element bonus array, but the 667 stats panel loop does not display them.</p>
+</section>
+
+<section class="article-section" id="attack-and-defence" aria-labelledby="attack-and-defence-heading">
+  <h2 id="attack-and-defence-heading">Attack and defence bonuses</h2>
+  <p>Attack bonuses are chosen by your active attack style. <code>WeaponInterface.java</code> maps each style to one of the five bonus indices: stab 0, slash 1, crush 2, magic 3 and ranged 4. The combat handlers add 64 to the matching bonus and multiply the effective attack level by the result. For example, <code>MeleeSwingHandler.calculateAccuracy</code> uses <code>bonuses[attackStyle.bonusType] + 64</code>, and <code>MagicSwingHandler.calculateAccuracy</code> uses index 3.</p>
+  <p>Defence works the same way against the attacker's style. Melee and ranged handlers read <code>victim.bonuses[attacker.attackStyle.bonusType + 5] + 64</code>, so a slash attack checks slash defence at index 6 and a ranged attack checks ranged defence at index 9. Magic defence is read separately at index 8. In <code>MagicSwingHandler.calculateDefence</code>, the victim's effective defence level is a weighted mix of 30% Defence and 70% Magic before the magic defence bonus is applied.</p>
+  <p>Summoning defence is index 10. It is shown on the stats panel and can be raised by Defence cape and dragonfire shield effects, but the standard melee, ranged and magic defence methods do not read index 10. The Geyser Titan familiar's special move loops over indices 5 to 10 of the target in <code>GeyserTitanNPC.specialMove</code>.</p>
+</section>
+
+<section class="article-section" id="other-bonuses" aria-labelledby="other-bonuses-heading">
+  <h2 id="other-bonuses-heading">Strength, Prayer, magic damage and ranged strength</h2>
+  <h3>Strength bonus (index 11)</h3>
+  <p>Strength bonus raises melee maximum hit. <code>MeleeSwingHandler.calculateHit</code> sets <code>styleStrengthBonus</code> to <code>bonuses[11] + 64</code> and multiplies the player's effective Strength level by it before working out the hit. The Abyssal whip has <code>+82</code> Strength bonus, and the Armadyl godsword has <code>+132</code>; both values come from their <code>bonuses</code> arrays.</p>
+
+  <h3>Prayer bonus (index 12)</h3>
+  <p>Prayer bonus slows prayer point drain. In <code>Prayer.tick</code>, the drain calculation uses <code>bonus = (1/30f) * bonuses[12]</code> and multiplies the prayer's drain value by <code>1 + bonus</code> before dividing into the drain interval. A higher Prayer bonus therefore increases the divisor and reduces how quickly prayer points are lost. The Saradomin stole has <code>+10</code> Prayer bonus, and the Armadyl godsword has <code>+8</code>.</p>
+
+  <h3>Magic damage (index 13)</h3>
+  <p>Magic damage is the percentage value used by spell damage formulas. <code>DefaultCombatSpell.getMaximumImpact</code> reads <code>bonuses[13]</code> as <code>bonus</code> and uses it in the spell's maximum hit calculation. <code>SalamanderSwingHandler.calculateHit</code> also reads index 13 on its magic style and adds a salamander-specific bonus.</p>
+  <p>Magic damage is uncommon in the visible item config: only <code>Corrupt dragon mace</code> and its degraded variant (<code>+5</code>) and <code>Chaps (class 4)</code> (<code>+1</code>) have a non-zero value. Most magic robes and staves instead improve the Magic attack bonus at index 3. There is also a source quirk: the generic fallback path in <code>MagicSwingHandler.calculateHit</code> reads index 14 for players, while the main spell method <code>DefaultCombatSpell.getMaximumImpact</code> and the salamander handler read index 13. Treat index 13 as the magic damage field in the config; the index 14 read is worth knowing when auditing the care with which the server code is written.</p>
+
+  <h3>Ranged strength (index 14)</h3>
+  <p>Ranged strength raises ranged maximum hit. <code>RangeSwingHandler.calculateHit</code> sets <code>styleStrengthBonus</code> to <code>bonuses[14] + 64</code> and multiplies the effective Ranged level by it. Ammunition contributes heavily to this field: a Dragon arrow has <code>+60</code> ranged strength and Diamond bolts (e) have <code>+105</code> in the config. The field is summed from every equipped item in <code>EquipmentContainer.updateBonuses</code>.</p>
+</section>
+
+<section class="article-section" id="stats-panel" aria-labelledby="stats-panel-heading">
+  <h2 id="stats-panel-heading">The equipment stats panel</h2>
+  <p>The equipment stats panel uses interface 667 (<code>Components.EQUIP_SCREEN2_667</code>). <code>EquipmentContainer.update(Player)</code> writes 13 bonus labels into component fields 36 to 49, skipping field 47. The labels come from <code>BONUS_NAMES</code> in this order: Stab, Slash, Crush, Magic, Ranged, Stab, Slash, Crush, Magic, Ranged, Summoning, Strength, Prayer.</p>
+  <p>Those 13 fields correspond to bonus indices 0 to 12. Non-negative values are written with a leading plus sign, so a zero bonus is shown as <code>+0</code>. The same method writes the weight to field 32 through <code>Settings.updateWeight</code>, and writes the heading <code>Attack bonus</code> to field 34. The panel refresh happens inside <code>EquipmentContainer.updateBonuses</code> when the equipment screen is open.</p>
+  <p>Magic damage (index 13) and ranged strength (index 14) are not part of that 13-field loop. They are still calculated and stored, and the combat handlers read them during attacks. If you are checking why a spell or bow does more damage than the panel suggests, look at these two hidden fields.</p>
+</section>
+
+<section class="article-section" id="weight-and-speed" aria-labelledby="weight-and-speed-heading">
+  <h2 id="weight-and-speed-heading">Weight and attack speed</h2>
+  <h3>Weight</h3>
+  <p>The <code>weight</code> field in <code>item_configs.json</code> is in kilograms. <code>Settings.updateWeight</code> starts the total at zero, adds positive weights from items in the 28 inventory slots, and then adds the weights of equipped items in slots 0 to 10, including negative weights. It sends the integer part of the total to the stats panel as <code>kg</code>. Negative weights lower the total; examples include Boots of lightness (<code>-4.5 kg</code>), Spottier cape (<code>-4.5 kg</code>) and Penance gloves (<code>-7 kg</code>).</p>
+  <p>Carrying weight increases run energy drain. <code>WalkingQueue.getEnergyDrainRate</code> starts from <code>0.55</code> and multiplies by <code>1 + (weight / 100)</code> when weight is above zero. Weight also appears in Agility checks; for example, the Werewolf Agility Course zip line uses <code>max(80.0 - weight, 0.0) / 100</code> in its success chance, and with Agility 80, Strength 80 and weight 2 kg or lower the code never fails the obstacle.</p>
+
+  <h3>Attack speed</h3>
+  <p>Weapon attack speed is stored as <code>attack_speed</code> in game ticks. One tick is 0.6 seconds. When the weapon slot changes, <code>EquipmentContainer</code> sets the player's attack speed from the weapon's <code>attack_speed</code>, defaulting to 4 ticks when the value is missing. <code>CombatPulse</code> then uses that speed on each swing with three adjustments: player magic attacks are fixed at 5 ticks, the Rapid attack style (and the salamander's accurate ranged style) subtracts 1 tick, and a non-magic attack under the Miasmic timer multiplies the delay by 1.5 and truncates to an integer.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Selected weapon attack speeds from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col" class="num">Ticks</th><th scope="col" class="num">Seconds</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Abyssal whip</th><td class="num">4</td><td class="num">2.4</td><td>Requires Attack 70; one-handed.</td></tr>
+        <tr><th scope="row">Dragon scimitar</th><td class="num">4</td><td class="num">2.4</td><td>Requires Attack 60; one-handed.</td></tr>
+        <tr><th scope="row">Magic shortbow</th><td class="num">4</td><td class="num">2.4</td><td>Two-handed bow.</td></tr>
+        <tr><th scope="row">Rune crossbow</th><td class="num">6</td><td class="num">3.6</td><td>Requires Ranged 61.</td></tr>
+        <tr><th scope="row">Armadyl godsword</th><td class="num">6</td><td class="num">3.6</td><td>Two-handed sword; requires Attack 75.</td></tr>
+        <tr><th scope="row">Granite maul</th><td class="num">7</td><td class="num">4.2</td><td>Two-handed; requires Attack 50 and Strength 50.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="conditional-boosts" aria-labelledby="conditional-boosts-heading">
+  <h2 id="conditional-boosts-heading">Conditional bonus boosts</h2>
+  <p>After adding all equipped item bonuses, <code>EquipmentContainer.updateBonuses</code> checks four conditional effects. Skillcape perks only activate when the server setting <code>skillcape_perks</code> is true; <code>SkillcapePerks.activate</code> returns early when the setting is off.</p>
+
+  <h3>Fine Attunement (Strength cape)</h3>
+  <p>When the Strength skillcape perk <code>FINE_ATTUNEMENT</code> is active and the equipped weapon has a Strength requirement above zero, the server adds <code>ceil(weapon bonus[11] * 0.20)</code> to the player's total Strength bonus. Only the weapon's own Strength bonus is used, not armour or other pieces. For example, a Granite maul has <code>+79</code> Strength bonus and requires Strength 50, so the perk adds <code>16</code> Strength bonus when it applies.</p>
+
+  <h3>Grand Bullwark (Defence cape)</h3>
+  <p>When the Defence skillcape perk <code>GRAND_BULLWARK</code> is active and a shield is equipped, the server adds 20% of the current total bonus to five defence fields: stab (5), slash (6), crush (7), ranged (9) and summoning (10). Each field is rounded up separately with <code>ceil(bonuses[i] * 0.20)</code>. Magic defence at index 8 is not included in this boost, and the 20% is calculated from the summed total, not just the shield.</p>
+
+  <h3>Dragonfire shield charge</h3>
+  <p>A charged dragonfire shield (item id 11283) adds <code>charge / 20</code>, rounded down by integer division, to the same five defence fields: 5, 6, 7, 9 and 10. Magic defence at index 8 is not affected. The shield's inspect option reports <code>charge / 20</code> as its number of charges, and absorbing dragonfire adds 20 charge at a time up to a maximum charge of 1000 in <code>DragonfireSwingHandler</code>. Each displayed charge therefore adds one point to those five defence bonuses, and the shield's own config bonuses are added before this charge adjustment.</p>
+
+  <h3>Fletching cape with an Ava's device</h3>
+  <p>When the Fletching skillcape perk <code>AN_ARROW_ATTRACTOR</code> is active and the player has stored an Ava's attractor or accumulator in the Fletching cape, <code>updateBonuses</code> adds <code>+2</code> to the ranged attack bonus at index 4. <code>AAAAvasOnCape.kt</code> handles the combination: using Ava's attractor (item 10498) or accumulator (10499) on a Fletching cape (9783 or 9784) while skillcape perks are enabled destroys the device, sets a persistent cape attribute, and the bonus applies while the cape is worn with the perk active.</p>
+</section>
+
+<section class="article-section" id="examples" aria-labelledby="examples-heading">
+  <h2 id="examples-heading">Examples from the item config</h2>
+  <p>The table below splits the 15-value array into readable groups. Attack columns are Stab / Slash / Crush / Magic / Ranged; defence columns are Stab / Slash / Crush / Magic / Ranged / Summoning.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Selected item bonuses from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Slot</th>
+          <th scope="col">Attack (St / Sl / Cr / Mg / Rg)</th>
+          <th scope="col">Defence (St / Sl / Cr / Mg / Rg / Su)</th>
+          <th scope="col" class="num">Strength</th>
+          <th scope="col" class="num">Prayer</th>
+          <th scope="col" class="num">Magic damage</th>
+          <th scope="col" class="num">Ranged strength</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Abyssal whip</th><td>Weapon</td><td>0 / +82 / 0 / 0 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">+82</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Rune platebody</th><td>Body</td><td>0 / 0 / 0 / -30 / -10</td><td>+82 / +80 / +72 / -6 / +80 / +40</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Dharok's helm</th><td>Head</td><td>0 / 0 / 0 / -3 / -1</td><td>+45 / +48 / +44 / -1 / +51 / +15</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Armadyl godsword</th><td>Weapon</td><td>0 / +132 / +80 / 0 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">+132</td><td class="num">+8</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Saradomin stole</th><td>Neck</td><td>0 / 0 / 0 / +2 / 0</td><td>0 / 0 / 0 / +2 / 0 / 0</td><td class="num">0</td><td class="num">+10</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Corrupt dragon mace</th><td>Weapon</td><td>+40 / -2 / +60 / +1 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">+55</td><td class="num">0</td><td class="num">+5%</td><td class="num">0</td></tr>
+        <tr><th scope="row">Dragon arrow</th><td>Ammo</td><td>0 / 0 / 0 / 0 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">+60</td></tr>
+        <tr><th scope="row">Diamond bolts (e)</th><td>Ammo</td><td>0 / 0 / 0 / 0 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">+105</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>These examples show how the groups behave in practice. Plate armour trades magic and ranged attack accuracy for strong melee and summoning defence. The Abyssal whip is a pure slash and Strength weapon. The Armadyl godsword combines high slash, crush and Strength bonuses with Prayer bonus, while arrows and bolts supply most of a bow's ranged strength.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; all <code>bonuses</code> arrays, <code>weight</code> and <code>attack_speed</code> values, plus the counts and examples used on this page.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/ItemConfigParser.kt</code> and <code>2009scape-master/Server/src/main/core/game/container/impl/EquipmentContainer.java</code> &mdash; parsing, bonus summing, conditional boosts, stats panel labels and weapon speed on equip.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MeleeSwingHandler.kt</code>, <code>RangeSwingHandler.kt</code>, <code>MagicSwingHandler.kt</code>, <code>spell/DefaultCombatSpell.java</code> and <code>content/global/skill/summoning/familiar/GeyserTitanNPC.java</code> &mdash; accuracy, defence and maximum-hit formulas, including the magic damage quirk and summoning defence use.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/prayer/Prayer.java</code> and <code>core/game/node/entity/impl/WalkingQueue.java</code> &mdash; Prayer bonus drain and weight-based run energy drain.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/Settings.java</code>, <code>core/game/node/entity/impl/Properties.java</code> and <code>core/game/node/entity/combat/CombatPulse.kt</code> &mdash; weight calculation, stored bonuses and attack speed adjustments.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/skillcapeperks/SkillcapePerks.kt</code>, <code>SkillcapeEquipmentPlugin.kt</code>, <code>content/global/handlers/item/withitem/AAAAvasOnCape.kt</code>, <code>content/global/handlers/item/DragonfireShieldListener.kt</code> and <code>content/global/handlers/item/equipment/special/DragonfireSwingHandler.java</code> &mdash; Fine Attunement, Grand Bullwark, dragonfire shield charge and Fletching cape boosts.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-next" href="head-slot.html"><span class="pager-label">Next</span><span class="pager-title">Head slot</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barrows - 9Lite Wiki</title>
+  <meta name="description" content="Play the Barrows minigame in 2009Scape: dig into the six crypts, beat the brothers, solve the catacomb puzzles and loot the reward chest.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Barrows</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>Barrows</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Barrows quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Combat minigame</dd></div>
+      <div><dt>Location</dt><dd>Morytania, east of Mort'ton</dd></div>
+      <div><dt>Brothers</dt><dd>6, one per mound</dd></div>
+      <div><dt>Brother lifepoints</dt><dd>100 each</dd></div>
+      <div><dt>Tool needed</dt><dd>Spade</dd></div>
+      <div><dt>Chest rolls</dt><dd>Brothers killed + 1</dd></div>
+      <div><dt>Armour sets</dt><dd>6 sets of 4 pieces</dd></div>
+      <div><dt>Prayer drain</dt><dd>8 to 14 points every 30 ticks</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Barrows is a six-mound crypt in southern Morytania. Dig into a mound with a spade, fight the brother inside, and work your way through the catacombs to the reward chest. The chest gives runes, coins and a chance at one of the six Barrows armour sets, with better odds for each brother you kill.</p>
+  <p class="article-note">Every number on this page comes from the Barrows code in <code>content/minigame/barrows/</code> and related server files. <a href="barrows-brothers.html">Barrows brothers</a> has the full NPC stats, crypt coordinates and set-effect list.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-there">Getting there</a></li>
+    <li><a href="#run">How a run works</a></li>
+    <li><a href="#catacombs">Catacombs and puzzles</a></li>
+    <li><a href="#chest">The reward chest</a></li>
+    <li><a href="#armour">Barrows armour</a></li>
+    <li><a href="#tips">Tips from the source</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Barrows is a combat activity for one player at a time. The activity plugin registers map region 14231 and shows a status overlay while you are inside. The six brothers are temporary NPCs: each one is created for the player who wakes it, does not respawn, and clears itself when you leave or die.</p>
+  <p>Each brother guards one crypt and one sarcophagus. Killing a brother marks it in your six-entry kill list for that run. The reward chest then uses that kill list to decide which armour pieces can drop. The full brother stats and the six set effects are on <a href="barrows-brothers.html">Barrows brothers</a> and <a href="equipment-sets.html">Equipment sets</a>.</p>
+</section>
+
+<section class="article-section" id="getting-there" aria-labelledby="getting-there-heading">
+  <h2 id="getting-there-heading">Getting there</h2>
+  <p>Barrows is in Morytania, east of Mort'ton. Two scripted travel helpers exist in the source:</p>
+  <ul>
+    <li><code>BarrowsBoatPlugin</code> runs a short boat crossing of 7 game ticks between the swamp and Mort'ton, with interface 321 shown during the trip. The two boat objects are 6969 and 6970.</li>
+    <li><code>BarrowsTunnelShortcut</code> handles the trapdoor, tree and swamp shortcut near Canifis.</li>
+  </ul>
+  <p>Bring a spade. A rope is not needed in this source: digging on a mound sends you straight into the crypt. The <a href="regions.html">Regions</a> page covers Morytania travel routes.</p>
+</section>
+
+<section class="article-section" id="run" aria-labelledby="run-heading">
+  <h2 id="run-heading">How a run works</h2>
+  <ol>
+    <li><strong>Dig into a mound.</strong> Each crypt has a surface mound. Digging on any tile within two steps of the mound in both directions (a 5 by 5 square) enters that crypt and sends "You've broken into a crypt!".</li>
+    <li><strong>Open the sarcophagus.</strong> In the crypt that holds your current tunnel (see below), the sarcophagus opens the hidden tunnel dialogue. In any other crypt, the sarcophagus wakes that crypt's brother if he has not been killed and no other brother is already active for you.</li>
+    <li><strong>Kill the brother.</strong> Only one live Barrows brother can be active for a player at a time in this flow. Other players cannot attack your brother: the game says "He's not after you.". Each brother has 100 lifepoints and hits with the armour set effect that matches his set.</li>
+    <li><strong>Enter the tunnel.</strong> Choose "Yeah, I'm fearless!" in the hidden tunnel prompt to go down into the catacombs. The alternative "No way, that looks scary!" closes the prompt.</li>
+    <li><strong>Find the chest.</strong> Walk through the catacombs, open doors and solve puzzles, then loot the chest. Leaving the activity after looting resets the run for the next trip.</li>
+  </ol>
+  <p>Crypt ladders go back to the surface exits. The last crypt of the run is chosen at random from 0 to 5 when you leave after looting, so the hidden tunnel is in a new crypt each trip. The six crypts, their brother, NPC ID, sarcophagus object and coordinates are listed in the table on <a href="barrows-brothers.html#crypts">Barrows brothers</a>.</p>
+  <p>On the surface, the six mounds are easy to tell apart. Each crypt belongs to one brother in a fixed order: Ahrim (crypt 0), Dharok (1), Guthan (2), Karil (3), Torag (4) and Verac (5).</p>
+</section>
+
+<section class="article-section" id="catacombs" aria-labelledby="catacombs-heading">
+  <h2 id="catacombs-heading">Catacombs and puzzles</h2>
+  <p>The catacomb gate layout is stored in varp 452. The activity shuffles it when you enter with varp 452 still 0, when you get a puzzle wrong, and after you loot and leave. Doors in the catacombs can wake a random brother that is not yet killed: each normal door has a 1 in 15 roll to spawn one beside you.</p>
+  <p>Puzzle doors open a small puzzle interface. There are four puzzle types: shapes, lines, squares and triangle-on-circles. The game picks one at random but does not repeat your previous puzzle type, then shuffles three answer options.</p>
+  <ul>
+    <li><strong>Correct answer:</strong> the message says "You hear the doors' locking mechanism grind open." and the door opens for the rest of the run.</li>
+    <li><strong>Wrong answer:</strong> the message says "You got the puzzle wrong! You can hear the catacombs moving around you." and the gates shuffle again.</li>
+  </ul>
+  <p>While you are in the activity, the prayer drain runs every 30 world ticks. It takes 8 prayer points plus 1 for each brother marked killed, so the drain is 8 points at the start of a run and 14 points with all six brothers killed.</p>
+</section>
+
+<section class="article-section" id="chest" aria-labelledby="chest-heading">
+  <h2 id="chest-heading">The reward chest</h2>
+  <p>The chest uses object 6774 to open and object 6775 for the Close and Loot options. Opening the chest wakes the tunnel crypt's brother if he is still alive. Looting runs the reward code once: <code>RewardChest.reward</code> builds a pool from the brothers you killed and makes <code>brothers killed + 1</code> reward rolls.</p>
+  <p>Each roll first tries for a Barrows armour piece. The pool starts with the four base item IDs of each killed brother and is shuffled. A roll succeeds with probability 1 in (<code>450 &minus; 58 &times; brothers killed</code>). On success, one random piece is taken from the pool. A brother you skip removes his four pieces from the pool, so killing all six gives both the best odds per roll and a bigger pool.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Barrows piece chance per roll, from <code>RewardChest.kt</code>. Each roll also falls back to the regular reward table.</caption>
+      <thead><tr><th scope="col" class="num">Brothers killed</th><th scope="col" class="num">Chance per roll</th><th scope="col" class="num">Reward rolls</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">1 in 392</td><td class="num">2</td></tr>
+        <tr><td class="num">2</td><td class="num">1 in 334</td><td class="num">3</td></tr>
+        <tr><td class="num">3</td><td class="num">1 in 276</td><td class="num">4</td></tr>
+        <tr><td class="num">4</td><td class="num">1 in 218</td><td class="num">5</td></tr>
+        <tr><td class="num">5</td><td class="num">1 in 160</td><td class="num">6</td></tr>
+        <tr><td class="num">6</td><td class="num">1 in 102</td><td class="num">7</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>If a roll does not give an armour piece, it rolls one regular reward from a weighted table. The full table with every weight and quantity range is on <a href="barrows-brothers.html#rewards">Barrows brothers</a>. In short: coins (1 to 777) are the most common result, then mind, chaos, death and blood runes, bolt racks, key halves and a rare dragon med helm.</p>
+  <p>After you loot, the chest is empty for that run. The game also has a small post-loot hazard: on plane 0, every third world tick makes a 1 in 15 roll to hit you for 0 to 4 damage and play a graphic at your spot. Leaving the activity after loot clears the kill list and resets the tunnels.</p>
+</section>
+
+<section class="article-section" id="armour" aria-labelledby="armour-heading">
+  <h2 id="armour-heading">Barrows armour</h2>
+  <p>Each brother has a four-piece set: helm, weapon, body and legs. The 24 pieces are Ahrim's hood, staff, robetop and robeskirt; Dharok's helm, greataxe, platebody and platelegs; Guthan's helm, warspear, platebody and chainskirt; Karil's coif, crossbow, leathertop and leatherskirt; Torag's helm, hammers, platebody and platelegs; and Verac's helm, flail, brassard and plateskirt.</p>
+  <p>Barrows gear degrades in combat. Each piece has four durability tiers over a total of 90,000 units, with 22,500 units per tier, and repairs cost 60,000 coins for a helm, 100,000 for a weapon, 90,000 for a body and 80,000 for legs at full breakage. Repair cost scales with the durability lost. The full set effects and repair details are on <a href="equipment-sets.html">Equipment sets</a> and <a href="equipment-repair.html">Equipment repair and degradation</a>.</p>
+</section>
+
+<section class="article-section" id="tips" aria-labelledby="tips-heading">
+  <h2 id="tips-heading">Tips from the source</h2>
+  <ul>
+    <li><strong>Kill all six for the best chest.</strong> More brothers mean more rolls, better odds per roll and a larger armour pool. A single brother still works if you want a fast trip, but only his set can drop.</li>
+    <li><strong>Watch your prayer.</strong> The activity drains 8 to 14 prayer points every 30 ticks. Bring prayer potions or plan to kill brothers quickly.</li>
+    <li><strong>Spade only.</strong> The mounds need a spade to dig. You can climb back to the surface from any crypt ladder if a run goes wrong.</li>
+    <li><strong>Kill the tunnel brother before the chest.</strong> Opening the chest wakes him if he is alive, so finish him first so he cannot interrupt the loot.</li>
+    <li><strong>Bring food and a teleport.</strong> The post-loot hit is small, but you are still in Morytania. A single brothers' crypt can be done with melee, range or magic.</li>
+  </ul>
+  <p>The <a href="combat-mechanics.html">Combat mechanics</a> page explains the combat styles and <a href="bestiary.html">Bestiary</a> lists all monster pages.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/barrows/BarrowsActivityPlugin.java</code>: activity region 14231, overlay, prayer drain every 30 ticks, puzzle door handling, chest objects 6774 and 6775, post-loot damage roll, leave reset and tunnel selection.</li>
+    <li><code>BarrowsCrypt.java</code>, <code>BarrowsDoorListener.kt</code>, <code>BarrowsPuzzle.java</code> and <code>TunnelEntranceDialogue.java</code>: 5 by 5 dig areas, sarcophagus rules, crypt ladders, 1 in 15 door spawn roll, four puzzle types and tunnel prompt text.</li>
+    <li><code>RewardChest.kt</code>: pool build, roll count, 1 in (450 &minus; 58 &times; killed) armour chance, regular reward weights, interface 364 and inventory or ground delivery.</li>
+    <li><code>BarrowBrother.java</code>, <code>BarrowsEquipment.kt</code>, <code>BarrowsEquipmentRegister.kt</code> and <code>ArmourSet.java</code>: brother NPC behaviour, hit caps, degradation tiers and set effects.</li>
+    <li><code>content/region/morytania/handlers/BarrowsBoatPlugin.java</code> and <code>BarrowsTunnelShortcut.java</code>: boat crossing and swamp shortcuts. <code>barrows-brothers.html</code> lists the full coordinates and reward weights.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

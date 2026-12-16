@@ -11,7 +11,9 @@
  * The red "NOT woodcutting" title reads the local player's animation against
  * the hatchet animations in `SkillingAnimations` (from the server's own
  * `SkillingTool`), the bird-nest notice goes through the client's notification
- * box, and the stump respawn timers are measured off the tree's own loc change.
+ * box, and the stump respawn timers are calculated from the tree's own server
+ * respawn rate and the online player count (with the tree's loc change as the
+ * timer start).
  * Not ported, because nothing here can drive them: the redwood markers and
  * Forestry events (OSRS content).
  */
@@ -23,9 +25,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.GameObject;
-import net.runelite.api.Point;
 import net.runelite.api.Tile;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameObjectDespawned;
 import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
@@ -49,7 +52,9 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "Woodcutting",
 	description = "Show woodcutting session statistics",
-	configName = "woodcutting"
+	configName = "woodcutting",
+	// Match RuneLite: off by default (DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class WoodcuttingPlugin extends Plugin implements OverlayPainter {
 	/** RuneLite's own pattern: "You get some logs.", "You get an oak log.". */
@@ -76,12 +81,13 @@ public final class WoodcuttingPlugin extends Plugin implements OverlayPainter {
 	private Session session;
 
 	/** RuneLite's stump respawn timers, from the tree's own loc change. */
-	private final RespawnTimers respawns = new RespawnTimers(WoodcuttingNodes::isStump, WoodcuttingNodes::isTree);
+	private final RespawnTimers respawns;
 
 	public WoodcuttingPlugin(ConfigManager configManager, OverlayLayer overlayLayer, EventBus eventBus) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
 		this.eventBus = eventBus;
+		this.respawns = new RespawnTimers(WoodcuttingNodes::isStump, WoodcuttingNodes::isTree, "woodcutting");
 	}
 
 	@Override
@@ -103,8 +109,25 @@ public final class WoodcuttingPlugin extends Plugin implements OverlayPainter {
 		if (object == null || tile == null || tile.getSceneLocation() == null) {
 			return;
 		}
-		final Point scene = tile.getSceneLocation();
-		respawns.spawned(tile.getPlane(), scene.getX(), scene.getY(), object.getId());
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null) {
+			return;
+		}
+		respawns.spawned(world.getPlane(), world.getX(), world.getY(), object.getId());
+	}
+
+	@Subscribe
+	private void onGameObjectDespawned(GameObjectDespawned event) {
+		final GameObject object = event.getGameObject();
+		final Tile tile = event.getTile();
+		if (object == null || tile == null) {
+			return;
+		}
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null) {
+			return;
+		}
+		respawns.despawned(world.getPlane(), world.getX(), world.getY(), object.getId());
 	}
 
 	@Subscribe

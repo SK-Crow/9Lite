@@ -1,0 +1,40 @@
+# Elemental Workshop II
+# The quest has no start NPC: search the bookcase at the Dig Site. The watched
+# varbit 2639 is the server's own quest stage: 0 not started, 1 book found,
+# 2 book read, 3 scroll read, 4 key found, 5 hatch opened, 6 building the primed
+# bar, 7 primed bar taken, 9 bar placed, 10 mind bar made, 11 complete.
+requirements: 20 Magic, 30 Smithing, Elemental Workshop I.
+watch: varbit 2639
+
+step: Search the bookcase in the Dig Site library for the beaten book.
+line: I can start this quest by reading a
+stage: 0
+---
+step: Read the beaten book and the scroll that comes with it to learn the pipe code.
+line: I should read the scroll
+stage: 1
+---
+step: Use the code to search the machinery for the key hidden in the third pipe, then use the key on the locked hatch.
+items: Key
+line: I wonder what it means
+stage: 3
+---
+step: Climb through the hatch into the workshop and fix the four machines: fit the crane claw on the old crane, fit the pipes on the press and the tank, and fit the small, medium and big cogs on the wind tunnel.
+items: Crane claw, Pipe, Small cog, Medium cog, Large cog
+line: Climbing down through the hatch I found a new area in the
+stage: 5
+---
+step: Clamp an elemental bar on the jig cart, dip it in the lava with the crane, flatten it on the press, cool it in the tank, dry it in the wind tunnel, and take the primed bar.
+items: Elemental metal, Primed bar
+line: I have found a track-mounted jig
+stage: 6
+---
+step: Go through the mind door with the primed bar, place it under the extractor, and sit in the extractor to charge it.
+items: Primed bar
+line: I placed the primed bar on the device
+stage: 7
+---
+step: Take the elemental mind bar and smith an elemental mind helmet at an anvil to complete the quest.
+items: Elemental mind bar
+line: I have made an elemental mind bar
+stage: 10

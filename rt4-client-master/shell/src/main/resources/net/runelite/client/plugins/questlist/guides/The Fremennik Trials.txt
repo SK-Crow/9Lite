@@ -1,0 +1,28 @@
+# The Fremennik Trials
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. The journal lists the council members and your votes, not each trial, so use Done and Back for the trials.
+start: 2658,3673,0
+requirements: 40 Woodcutting, 40 Crafting, 25 Fletching, able to defeat a level 69 enemy.
+
+step: Talk to Chieftain Brundt in the longhall in Rellekka and agree to earn seven council votes.
+at: 2658,3673,0
+line: i can start this quest by speaking to chieftan brundt
+stage: 0
+---
+step: Earn Manni the Reveller's vote by beating him in his drinking contest.
+stage: 1
+---
+step: Earn Swensen the Navigator's vote by completing the maze under his house.
+---
+step: Earn Sigli the Huntsman's vote: use the hunters' talisman to track and defeat the Draugen, then return the talisman.
+items: Hunters' talisman
+---
+step: Earn Olaf the Bard's vote: make a lyre from a branch and golden wool, have it blessed at the Fossegrimen shrine, and play it on the longhall stage.
+items: Branch, Golden wool, Lyre
+---
+step: Earn Thorvald the Warrior's vote by defeating Koschei the Deathless in the arena under his house.
+---
+step: Earn Sigmund the Merchant's vote by following the trading chain through the village to get the exotic flower and giving it to him.
+items: Exotic flower
+---
+step: Earn Peer the Seer's vote by answering his riddle and solving the puzzle in his house, then return to Chieftain Brundt with seven votes.
+at: 2658,3673,0

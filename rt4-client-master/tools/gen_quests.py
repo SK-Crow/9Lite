@@ -2,10 +2,16 @@
 """Generate the quest table the 9Lite shell compiles in.
 
 The client cache has the quest journal interface but not the quests' progress
-ids: on this server those are handed out by the quest classes themselves, one
-`super(Quests.X, index, buttonId, questPoints, varp, notStarted, inProgress,
-complete)` call per implemented quest, and the names live in one enum. Both are
-in 2009scape's tree, which this script reads only - nothing is written there.
+ids: on this server those are handed out by the quest classes themselves. A Java
+quest passes them to `super(Quests.X, index, buttonId, questPoints, varp,
+notStarted, inProgress, complete)`; a Kotlin quest passes the same arguments to
+its base class in the class header, `class X : Quest(Quests.X, ...)`. The names
+live in one enum. Both are in 2009scape's tree, which this script reads only -
+nothing is written there.
+
+The config arguments may be named constants instead of numbers: a Kotlin
+`const val` in the server's own sources, or a `Vars` constant from the ConstLib
+jar (read from the class file, never from a hand-kept copy).
 
 Output: shell/src/main/java/net/runelite/client/plugins/questlist/QuestData.java
 
@@ -14,7 +20,9 @@ Usage: python3 tools/gen_quests.py [--server ../2009scape-master/Server]
 import argparse
 import os
 import re
+import struct
 import sys
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -23,8 +31,30 @@ DEFAULT_SERVER = os.path.join(os.path.dirname(PROJECT), "2009scape-master", "Ser
 OUTPUT = os.path.join(PROJECT, "shell", "src", "main", "java", "net", "runelite",
                       "client", "plugins", "questlist", "QuestData.java")
 
-SUPER = re.compile(r"super\s*\(\s*Quests\.([A-Z0-9_]+)\s*,(.*?)\)\s*;", re.S)
+# A few quest classes write a different value after the base class syncs the
+# constructor varp. The client must read what the server really sends:
+#   THE_GOLEM: updateVarps writes clientStage 0/1/5/10 to varbit 346 in varp
+#     437 and other varbits (348-352, 354, 355) into the same varp.
+#   ZOGRE_FLESH_EATERS: updateVarps writes varbits 488, 495 and 496 into varp
+#     455; the quest stage stays in varbit 487 (varp 455 bits 0-4).
+#   CREATURE_OF_FENKENSTRAIN: updateVarps writes varp 399 = 8 for stage >= 8;
+#     the only such stage in the server tree is 100, so 8 means complete.
+STATUS_OVERRIDES = {
+    "THE_GOLEM": {"varbit": 346},
+    "ZOGRE_FLESH_EATERS": {"varbit": 487},
+    "CREATURE_OF_FENKENSTRAIN": {"complete": 8},
+}
+
+SUPER = re.compile(r"\bsuper\s*\(\s*Quests\.([A-Z0-9_]+)\s*,", re.S)
+KOTLIN_QUEST = re.compile(
+    r"\bclass\s+[A-Za-z_]\w*[^{}]*?:\s*Quest\s*\(", re.S)
 ENUM_ENTRY = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*\(\s*\"([^\"]+)\"\s*\)\s*,?\s*$", re.M)
+KOTLIN_CONST = re.compile(
+    r"\bconst\s+val\s+([A-Za-z_]\w*)\s*(?::\s*Int\s*)?=\s*(-?\d+)\b")
+JAVA_CONST = re.compile(
+    r"\bstatic\s+final\s+int\s+([A-Za-z_]\w*)\s*=\s*(-?\d+)\s*;")
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+VARS_CLASS = "org/rs09/consts/Vars.class"
 
 
 def read(path):
@@ -34,6 +64,141 @@ def read(path):
 
 def java_escape(text):
     return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def strip_comments(text):
+    """Replace comments with spaces, keeping newlines so tokens stay apart."""
+    return COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+
+
+def call_arguments(text, open_paren):
+    """The top-level comma-separated arguments of the call at open_paren."""
+    depth = 0
+    start = open_paren + 1
+    out = []
+    index = open_paren
+    while index < len(text):
+        char = text[index]
+        if text.startswith("//", index):
+            end = text.find("\n", index)
+            index = len(text) if end < 0 else end
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = len(text) if end < 0 else end + 2
+            continue
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                out.append(text[start:index].strip())
+                return out
+        elif char == "," and depth == 1:
+            out.append(text[start:index].strip())
+            start = index + 1
+        index += 1
+    sys.exit("unclosed Quest(...) call near: "
+             + text[open_paren:open_paren + 60].replace("\n", " "))
+
+
+def parse_class_int_constants(data):
+    """Static final int constants with a ConstantValue attribute in a class file."""
+    pos = 8  # magic, minor, major
+    cp_count = struct.unpack_from(">H", data, pos)[0]
+    pos += 2
+    cp = [None] * cp_count
+    index = 1
+    while index < cp_count:
+        tag = data[pos]
+        pos += 1
+        if tag == 1:
+            length = struct.unpack_from(">H", data, pos)[0]
+            pos += 2
+            cp[index] = ("Utf8", data[pos:pos + length].decode("utf-8", "replace"))
+            pos += length
+        elif tag == 3:
+            cp[index] = ("Int", struct.unpack_from(">i", data, pos)[0])
+            pos += 4
+        elif tag == 4:
+            cp[index] = ("Float", None)
+            pos += 4
+        elif tag == 5:
+            cp[index] = ("Long", None)
+            pos += 8
+            index += 1
+        elif tag == 6:
+            cp[index] = ("Double", None)
+            pos += 8
+            index += 1
+        elif tag in (7, 8, 16, 19, 20):
+            cp[index] = ("Ref", None)
+            pos += 2
+        elif tag in (9, 10, 11, 12, 17, 18):
+            cp[index] = ("Ref", None)
+            pos += 4
+        elif tag == 15:
+            cp[index] = ("MethodHandle", None)
+            pos += 3
+        else:
+            raise ValueError("unknown constant pool tag %d" % tag)
+        index += 1
+    pos += 6  # access_flags, this_class, super_class
+    interfaces = struct.unpack_from(">H", data, pos)[0]
+    pos += 2 + 2 * interfaces
+    field_count = struct.unpack_from(">H", data, pos)[0]
+    pos += 2
+    out = {}
+    for _ in range(field_count):
+        _access, name_index, desc_index, attr_count = struct.unpack_from(">HHHH", data, pos)
+        pos += 8
+        name = cp[name_index][1]
+        desc = cp[desc_index][1]
+        value = None
+        for _attr in range(attr_count):
+            attr_name_index, attr_len = struct.unpack_from(">HI", data, pos)
+            pos += 6
+            attr_name = cp[attr_name_index][1]
+            attr_start = pos
+            if attr_name == "ConstantValue" and attr_len == 2:
+                value_index = struct.unpack_from(">H", data, attr_start)[0]
+                entry = cp[value_index]
+                if entry is not None and entry[0] == "Int":
+                    value = entry[1]
+            pos = attr_start + attr_len
+        if desc == "I" and value is not None:
+            out[name] = value
+    return out
+
+
+def vars_constants(server):
+    """The org.rs09.consts.Vars int constants, from a ConstLib or server jar."""
+    candidates = []
+    for sub in ("libs", "target"):
+        root = os.path.join(server, sub)
+        if os.path.isdir(root):
+            for dirpath, _dirs, files in os.walk(root):
+                for name in files:
+                    if name.endswith(".jar"):
+                        candidates.append(os.path.join(dirpath, name))
+    m2 = os.path.expanduser(os.path.join("~", ".m2", "repository", "org", "rs09"))
+    if os.path.isdir(m2):
+        for dirpath, _dirs, files in os.walk(m2):
+            for name in files:
+                if name.endswith(".jar"):
+                    candidates.append(os.path.join(dirpath, name))
+    candidates.sort(reverse=True)
+    for path in candidates:
+        try:
+            with zipfile.ZipFile(path) as jar:
+                try:
+                    data = jar.read(VARS_CLASS)
+                except KeyError:
+                    continue
+                return parse_class_int_constants(data), path
+        except (OSError, zipfile.BadZipFile, ValueError):
+            continue
+    return {}, None
 
 
 def quest_names(server):
@@ -47,10 +212,70 @@ def quest_names(server):
     return names
 
 
+def collect_constants(source):
+    """Named int constants from the server sources, per file and in total."""
+    by_file = {}
+    global_values = {}
+    for root, _dirs, files in os.walk(source):
+        for file in files:
+            if not file.endswith((".java", ".kt")):
+                continue
+            path = os.path.join(root, file)
+            text = strip_comments(read(path))
+            pairs = KOTLIN_CONST.findall(text) + JAVA_CONST.findall(text)
+            if not pairs:
+                continue
+            file_values = {}
+            for name, raw in pairs:
+                value = int(raw)
+                previous = file_values.get(name)
+                if previous is not None and previous != value:
+                    sys.exit("%s: constant %s has two values (%d and %d)"
+                             % (path, name, previous, value))
+                file_values[name] = value
+                global_values.setdefault(name, set()).add(value)
+            if file_values:
+                by_file[path] = file_values
+    return by_file, global_values
+
+
+class Constants:
+    def __init__(self, server, source):
+        self.by_file, self.global_values = collect_constants(source)
+        self.vars = None
+        self.vars_jar = None
+
+    def resolve(self, token, path, server):
+        raw = strip_comments(token).strip()
+        if re.fullmatch(r"-?\d+", raw):
+            return int(raw)
+        if re.fullmatch(r"Vars\.[A-Za-z_]\w*", raw):
+            name = raw.split(".", 1)[1]
+            if self.vars is None:
+                self.vars, self.vars_jar = vars_constants(server)
+            if name not in self.vars:
+                sys.exit("%s: cannot resolve %s (no Vars constant%s)"
+                         % (path, raw, "" if self.vars_jar is None
+                            else " in " + self.vars_jar))
+            return self.vars[name]
+        name = raw.split(".")[-1]
+        local = self.by_file.get(path, {})
+        if name in local:
+            return local[name]
+        values = self.global_values.get(name, set())
+        if len(values) == 1:
+            return next(iter(values))
+        if len(values) > 1:
+            sys.exit("%s: constant %s is ambiguous: %s"
+                     % (path, raw, ", ".join(str(v) for v in sorted(values))))
+        sys.exit("%s: cannot resolve quest argument %r" % (path, raw))
+
+
 def quest_definitions(server):
-    """Every quest class's super(...) call, keyed by the enum constant."""
+    """Every quest class's config arguments, keyed by the quest index."""
     defs = {}
     source = os.path.join(server, "src", "main")
+    constants = Constants(server, source)
     for root, _dirs, files in os.walk(source):
         for file in files:
             if not file.endswith((".java", ".kt")):
@@ -59,14 +284,29 @@ def quest_definitions(server):
             text = read(path)
             if "Quests." not in text:
                 continue
-            for const, args in SUPER.findall(text):
-                numbers = [int(n) for n in re.findall(r"-?\d+", args)]
-                if len(numbers) < 4:
-                    # Not a quest definition (a dialogue or a helper calling some
-                    # other super with a Quests argument).
-                    continue
+            clean = strip_comments(text)
+            calls = []
+            if file.endswith(".java"):
+                for match in SUPER.finditer(text):
+                    open_paren = text.find("(", match.start())
+                    calls.append((match.group(1),
+                                  call_arguments(text, open_paren)[1:]))
+            else:
+                for match in KOTLIN_QUEST.finditer(clean):
+                    open_paren = clean.find("(", match.start())
+                    tokens = call_arguments(clean, open_paren)
+                    if not tokens or not tokens[0].startswith("Quests."):
+                        continue
+                    calls.append((tokens[0].split(".", 1)[1].strip(), tokens[1:]))
+            for const, raw_args in calls:
+                numbers = [constants.resolve(arg, path, server) for arg in raw_args]
+                if len(numbers) < 3:
+                    sys.exit("%s: %s has only %d arguments" % (path, const, len(numbers)))
                 index, button, points = numbers[0], numbers[1], numbers[2]
                 config = numbers[3:]
+                if len(config) == 0:
+                    # A quest class with no progress config (dialogue only).
+                    continue
                 if len(config) == 4:
                     varp, varbit = config[0], -1
                     not_started, in_progress, complete = config[1], config[2], config[3]
@@ -90,6 +330,7 @@ def quest_definitions(server):
                     "complete": complete,
                     "file": os.path.relpath(path, server),
                 }
+                defs[index].update(STATUS_OVERRIDES.get(const, {}))
     if not defs:
         sys.exit("no quest definitions found under " + source)
     return defs
@@ -108,14 +349,18 @@ def write(names, defs):
     lines.append(" *")
     lines.append(" * Written by tools/gen_quests.py from 2009scape's own tree: the names come")
     lines.append(" * from content/data/Quests.kt and the progress configs from each quest")
-    lines.append(" * class's super(...) call. Every entry is {varp, varbit or -1, "
-                 "not started, in progress, complete},")
+    lines.append(" * class's constructor (Java super(...) or Kotlin class ... : Quest(...)).")
+    lines.append(" * Every entry is {varp, varbit or -1, not started, in progress, complete},")
     lines.append(" * which is exactly what the server writes when it syncs a quest to the")
     lines.append(" * client, so the panel reads the same numbers the quest journal does.")
+    lines.append(" * Three rows are corrected for values the server overwrites after the")
+    lines.append(" * sync: THE_GOLEM uses varbit 346, ZOGRE_FLESH_EATERS varbit 487 and")
+    lines.append(" * CREATURE_OF_FENKENSTRAIN complete value 8 (STATUS_OVERRIDES in the script).")
     lines.append(" *")
     lines.append(" * %d of the %d quests in this server build have a progress config; the"
                  % (len(ordered), len(names)))
-    lines.append(" * rest are dialogue only and are listed by name with no state.")
+    lines.append(" * other %d have none and are listed by name with no state."
+                 % (len(names) - len(ordered)))
     lines.append(" */")
     lines.append("package net.runelite.client.plugins.questlist;")
     lines.append("")

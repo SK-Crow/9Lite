@@ -1,0 +1,25 @@
+# Monk's Friend
+start: 2604,3209,0
+requirements: none
+
+step: Talk to Brother Omad at the Monastery south of Ardougne.
+at: 2604,3209,0
+npc: Brother Omad
+line: I can start this quest by speaking to Brother Omad in the
+stage: 0
+---
+step: Find the secret cave under a ring of stones in the forest south of the Monastery, defeat the thieves and take the child's blanket.
+items: Child's blanket
+line: Brother Omad asked me to recover a child's blanket
+stage: 1
+---
+step: Return the blanket to Brother Omad, then find Brother Cedric in the forest south of Ardougne, give him a jug of water and help him fix his cart with logs.
+at: 2615,3258,0
+npc: Brother Cedric
+items: Jug of water, Logs
+line: I found Brother Cedric in the forest south of Ardougne
+---
+step: Return to Brother Omad, start the party and claim the reward.
+at: 2604,3209,0
+npc: Brother Omad
+line: I sobered him up and I helped him fix his cart

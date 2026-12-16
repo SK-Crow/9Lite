@@ -1,0 +1,140 @@
+<!--meta
+title: Wiki policies and disclaimers - 9Lite Wiki
+description: The 9Lite Wiki content rules, CC BY-SA 4.0 licence, accuracy and correction policy, privacy note and Jagex disclaimer for readers and editors.
+category: Wiki page
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Wiki policies and disclaimers</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki policy</p>
+    <h1>Wiki policies and disclaimers</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Rules for readers and editors of the 9Lite Wiki</p>
+  </header>
+
+  <aside class="article-side" aria-label="Wiki policies quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Text licence</dt><dd>CC BY-SA 4.0</dd></div>
+        <div><dt>Content source</dt><dd>2009Scape server and 9Lite client source</dd></div>
+        <div><dt>Accounts</dt><dd>None; the wiki is static</dd></div>
+        <div><dt>Personal data</dt><dd>None collected by the wiki</dd></div>
+        <div><dt>Affiliation</dt><dd>Not affiliated with Jagex Limited</dd></div>
+        <div><dt>Contact</dt><dd>9Lite Community Discord</dd></div>
+      </dl>
+      <p><a href="about.html">About the 9Lite Wiki</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">These policies explain what belongs on the 9Lite Wiki, how editors check facts, how readers may reuse the text, and what the wiki does with your data. They apply to every page in the wiki.</p>
+    <p class="article-note">The short version: write from the game source, cite it, be fair and polite, and share the text under the same licence.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#content-policy">Content policy</a></li>
+      <li><a href="#licence">Licence and reuse</a></li>
+      <li><a href="#accuracy">Accuracy and corrections</a></li>
+      <li><a href="#neutrality">Neutrality and tone</a></li>
+      <li><a href="#images">Images and assets</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#disclaimer">Disclaimers</a></li>
+      <li><a href="#contact">Contact and enforcement</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="content-policy" aria-labelledby="content-policy-heading">
+    <h2 id="content-policy-heading">Content policy</h2>
+    <p>Every fact on the wiki must come from the game itself, not from another fan site. The accepted sources are:</p>
+    <ol>
+      <li>The 2009Scape server source and data: <code>2009scape-master/Server/src</code> and <code>2009scape-master/Server/data</code>.</li>
+      <li>The 9Lite client source: <code>rt4-client-master/</code>.</li>
+      <li>An existing wiki page that already cites one of the sources above.</li>
+    </ol>
+    <p>Do not copy text, tables or images from other wikis, fan sites or guides. Do not add numbers from memory or from another version of RuneScape. If the source does not confirm a detail, leave it out or write clearly that it is unconfirmed.</p>
+    <p>Every article ends with a <strong>Source notes</strong> section. It lists the files, systems or config data used to write the page. Keep that section up to date when you change a page.</p>
+    <p>Use simple English. Write short sentences in the active voice. Explain game terms the first time you use them.</p>
+  </section>
+
+  <section class="article-section" id="licence" aria-labelledby="licence-heading">
+    <h2 id="licence-heading">Licence and reuse</h2>
+    <p>Text on the 9Lite Wiki is available under the <strong>Creative Commons Attribution-ShareAlike 4.0 International License</strong> (CC BY-SA 4.0). The licence badge appears in the footer of every page.</p>
+    <p>You may copy, share and adapt the text, including for commercial use, if you follow these terms:</p>
+    <ul>
+      <li><strong>Attribution:</strong> name the 9Lite Wiki, link to the page you used, and link to the CC BY-SA 4.0 licence.</li>
+      <li><strong>Changes:</strong> say if you changed the text.</li>
+      <li><strong>ShareAlike:</strong> publish your new work under the same CC BY-SA 4.0 licence.</li>
+      <li><strong>No extra restrictions:</strong> do not add legal terms that stop others from using the text in the same way.</li>
+    </ul>
+    <p>When you edit a page, you agree that your text is released under CC BY-SA 4.0. CC BY-SA allows others to reuse the text with credit; it does not remove the need to credit the original authors.</p>
+    <p>The licence covers wiki text only. Game names, game art and the 9Lite client code have their own terms. See the <a href="#images">images and assets</a> section and the <code>ASSETS.md</code> notes in <code>2009-wiki/</code>.</p>
+    <p>The wiki's own code is separate. <code>script.js</code>, <code>styles.css</code> and the Python tools in <code>tools/</code> are released under the MIT License; the licence text is in <code>2009-wiki/LICENSE</code>.</p>
+  </section>
+
+  <section class="article-section" id="accuracy" aria-labelledby="accuracy-heading">
+    <h2 id="accuracy-heading">Accuracy and corrections</h2>
+    <p>Each page shows a last-modified date at the top and in the footer. When you change a page, update that date in the content file's front matter and rebuild the wiki.</p>
+    <p>The repository has a checker, <code>tools/check.py</code>, which runs after every build. It checks for missing link targets, orphan pages, duplicate titles, missing headings, missing image descriptions and a stale search index. A page that fails these checks does not ship.</p>
+    <p>The game source changes over time. A page describes the source at the time of writing, and the source notes say so. If you find a number that differs from the live server, report it on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a> or open an issue on the <a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">9Lite issue tracker</a>. Include the page name, the old value and the value you saw, with the file or tile that shows it.</p>
+    <p>Do not remove a correct fact just because it is hard to find. Explain the source in the source notes instead.</p>
+  </section>
+
+  <section class="article-section" id="neutrality" aria-labelledby="neutrality-heading">
+    <h2 id="neutrality-heading">Neutrality and tone</h2>
+    <p>Write in a neutral, encyclopaedic tone. Describe what the game does and why it matters; leave out personal opinion, jokes at another player's expense and marketing language.</p>
+    <ul>
+      <li><strong>Assume good faith.</strong> Other editors want the wiki to be right.</li>
+      <li><strong>Be kind in discussions.</strong> No personal attacks, harassment or hate speech.</li>
+      <li><strong>Do not advertise.</strong> No links to private servers, paid services, gold sellers or unrelated sites.</li>
+      <li><strong>Keep spoilers fair.</strong> Quest walkthroughs are the point of quest pages, but the overview of a quest should describe it without ruining the ending.</li>
+      <li><strong>Respect privacy.</strong> Do not post personal information about other players or staff.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="images" aria-labelledby="images-heading">
+    <h2 id="images-heading">Images and assets</h2>
+    <p>Illustrations on the wiki (the logo, background, tile art and featured article art) were made for the 9Lite Wiki. Do not reuse them as a logo or brand for another project.</p>
+    <p>In-game screenshots, such as the Skills tab image on the <a href="skills.html">Skills</a> page, are captured from the 9Lite client. Skill icons are original SVG artwork made for the 9Lite Wiki. Game artwork in the screenshots remains the property of its owners and the wiki uses it only to describe and identify the game.</p>
+    <p>The full list of assets, fonts and their licences is in <code>2009-wiki/ASSETS.md</code> in the repository. Both bundled fonts, IBM Plex Sans and PT Serif, use the SIL Open Font License 1.1.</p>
+  </section>
+
+  <section class="article-section" id="privacy" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading">Privacy</h2>
+    <p>The 9Lite Wiki is a set of static files. It has no user accounts, no login, no comments, no analytics and no tracking scripts. It does not collect or store personal data on a server.</p>
+    <p>All interactive features run in your browser. Search text and filter text are not sent anywhere. One feature saves data on your device:</p>
+    <ul>
+      <li>Quest checklists save your ticked steps in <code>localStorage</code> on your device. Other pages do not write to <code>localStorage</code>.</li>
+    </ul>
+    <p>You can clear this data at any time by clearing site data in your browser. The wiki links to external sites such as Discord, GitHub and 2009scape.org; those sites have their own privacy policies.</p>
+  </section>
+
+  <section class="article-section" id="disclaimer" aria-labelledby="disclaimer-heading">
+    <h2 id="disclaimer-heading">Disclaimers</h2>
+    <p>2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. The 9Lite Wiki is a community wiki and is not affiliated with or endorsed by Jagex Limited, the 2009Scape project or RuneLite.</p>
+    <p>Pages describe the 2009Scape server and 9Lite client source at the time of writing. The software can change without notice, so a page may be out of date. Use the source notes on each page to check a fact against the code.</p>
+    <p>Nothing on the wiki is legal, financial or account advice. Play fair and follow the rules of the server you play on.</p>
+  </section>
+
+  <section class="article-section" id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading">Contact and enforcement</h2>
+    <p>Questions about these policies, reports of copied text and requests for page corrections go to the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>. Technical issues can be filed on the <a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">9Lite issue tracker</a>.</p>
+    <p>Editors who add copied text, made-up numbers, advertising or abusive comments will have their changes removed. Repeated problems may lead to a block from editing the repository.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page states the rules of the 9Lite Wiki. It was written from the wiki files in this repository: the footer licence and disclaimer text in <code>tools/build.py</code>, the asset list in <code>2009-wiki/ASSETS.md</code>, the privacy behaviour of <code>script.js</code> (browser <code>localStorage</code>, no network calls) and the counts on <a href="index.html">the main page</a>.</p>
+    <p>Font licences were checked against the public SIL Open Font License 1.1 listings for IBM Plex Sans and PT Serif.</p>
+    <div class="info-callout"><strong>Help improve this page.</strong> Think a rule is missing or unclear? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+  </section>
+</article>

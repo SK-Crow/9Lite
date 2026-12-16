@@ -1,0 +1,474 @@
+<!--meta
+title: Slayer - 9Lite Wiki
+description: 9Lite Wiki guide to Slayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Slayer</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Slayer</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Slayer quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Support (trained through combat)</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/slayer.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Slayer masters</dt><dd>6</dd></div>
+      <div><dt>Highest task level</dt><dd>90 (Dark beasts)</dd></div>
+      <div><dt>XP per assigned kill</dt><dd>Equal to the creature's maximum lifepoints</dd></div>
+      <div><dt>Task points</dt><dd>Start after 4 completed tasks; Turael gives none</dd></div>
+      <div><dt>Slayer cape</dt><dd>99 Slayer; sold by Duradel for 99,000 gp</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Slayer is trained by killing creatures assigned by a Slayer master. Only assigned creatures give Slayer experience, and the task count falls with each assigned kill. Higher Slayer levels unlock monsters with special protection requirements, better Slayer masters, more task points and a wider range of rewards.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki. Some quest and reward checks in the source are incomplete; they are called out where they affect play.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Speak to a Slayer master to receive a task. Each master has a pool of tasks with weights, a default task amount range and, for some tasks, a task-specific amount range. A task can be assigned only if your Slayer level meets the task's level requirement, your combat level meets the task's combat check, you have the quest required by the task and the task is not on your blocked list. The master also checks your combat level and Slayer level before giving any task.</p>
+  <p>When you kill a creature that matches your current task, you gain Slayer experience equal to that NPC's maximum lifepoints and the task count drops by one. Creatures with a Slayer level requirement above yours cannot be harmed. When the count reaches zero, the task is complete and your task streak increases. You must return to a Slayer master for a new task.</p>
+  <p>Slayer experience is not the same as combat experience. An assigned kill gives Slayer XP based on the NPC's lifepoints, and the normal combat XP for the attack style you used is separate. Slayer level does not add to the combat level formula.</p>
+
+  <h3>Task points and streaks</h3>
+  <p>Points are awarded when a task is completed, but only after the first four tasks. The first four completed tasks give no points; the game tells you that you will start earning points on the next task after the fourth. Tasks from Turael never give points. The base award depends on the master, and every 10th and 50th task in a row pays a larger bonus. Points are capped at 64,000.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Master</th><th scope="col">Normal task</th><th scope="col">Every 10th task</th><th scope="col">Every 50th task</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Turael</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>Mazchna</td><td class="num">2</td><td class="num">5</td><td class="num">15</td></tr>
+        <tr><td>Vannaka</td><td class="num">4</td><td class="num">20</td><td class="num">60</td></tr>
+        <tr><td>Chaeldar</td><td class="num">10</td><td class="num">50</td><td class="num">150</td></tr>
+        <tr><td>Sumona</td><td class="num">12</td><td class="num">60</td><td class="num">180</td></tr>
+        <tr><td>Duradel</td><td class="num">15</td><td class="num">75</td><td class="num">225</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Slayer equipment and combat bonuses</h3>
+  <p>Several Slayer creatures need a protective item equipped or in the inventory before they can be damaged or before their special attack is blocked. The Slayer helmet combines the nose peg, earmuffs, face mask, spiny helmet and black mask into one head slot item. A black mask, Slayer helmet or stored-helmet Slayer cape gives a 1.1667 multiplier to melee accuracy and strength against your current Slayer target; this boost also applies to Bork and to the Kalphite Queen during a Kalphite task. The melee bonus is applied in <code>MeleeSwingHandler.kt</code> and the equipment flags are tracked in <code>SlayerEquipmentFlags.kt</code>.</p>
+
+  <div class="info-callout"><strong>Source quirk:</strong> The Rewards option on Slayer masters and the ability to equip a Slayer helmet both call <code>hasRequirement(player, Quests.SMOKING_KILLS)</code>. No <code>Smoking Kills</code> quest script exists in the current source tree, so on a normal character the reward interface cannot be opened and a Slayer helmet cannot be equipped. The point values and rewards below are still defined in <code>SlayerRewardPlugin.java</code> and are included for completeness.</div>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>Slayer level requirements apply to both the creatures you may be assigned and the protective equipment you can use. The table below lists the level milestones for tasks and the main Slayer equipment unlocks. Quest requirements are shown where the task definition has one.</p>
+
+  <h3>Level milestones</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Unlocks</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Low-level tasks at Turael: birds, cows, goblins, monkeys, spiders, bats, dwarves, icefiends, minotaurs, scorpions, zombies, skeletons and more.</td><td>Slayer can be started immediately; Turael requires combat level 3.</td></tr>
+        <tr><td class="num">5</td><td>Crawling hands</td><td>Available from Turael, Mazchna, Vannaka and Chaeldar.</td></tr>
+        <tr><td class="num">7</td><td>Cave bugs</td><td>Lumbridge Swamp Dungeon and other caves.</td></tr>
+        <tr><td class="num">10</td><td>Cave crawlers; Face mask</td><td>Face mask is sold by Slayer masters for 200 gp.</td></tr>
+        <tr><td class="num">15</td><td>Banshees; Earmuffs</td><td>Earmuffs protect against the banshee scream.</td></tr>
+        <tr><td class="num">17</td><td>Cave slimes</td><td>Poisonous; bring antipoison.</td></tr>
+        <tr><td class="num">20</td><td>Rock slugs</td><td>Finish with a bag of salt when weak.</td></tr>
+        <tr><td class="num">22</td><td>Desert lizards</td><td>Use an ice cooler when the lizard is weak; the cooler check requires 22 Slayer.</td></tr>
+        <tr><td class="num">25</td><td>Cockatrices; Mirror shield</td><td>Mirror shield requires Defence 20 and Slayer 25.</td></tr>
+        <tr><td class="num">30</td><td>Pyrefiends</td><td>Fremennik Slayer Dungeon and other locations.</td></tr>
+        <tr><td class="num">32</td><td>Mogres; Fishing explosive</td><td>Use a fishing explosive to force a mogre out of the water.</td></tr>
+        <tr><td class="num">33</td><td>Harpie bug swarms; Bug lantern</td><td>Wear a lit bug lantern. Lighting the lantern also needs 33 Firemaking.</td></tr>
+        <tr><td class="num">35</td><td>Wall beasts; Spiny helmet; Witchwood icon</td><td>Spiny helmet needs 5 Defence. No current master assigns wall beasts.</td></tr>
+        <tr><td class="num">37</td><td>Killerwatts; Insulated boots</td><td>Requires Ernest the Chicken.</td></tr>
+        <tr><td class="num">39</td><td>Molanisks; Slayer bell</td><td>No current master assigns molanisks; Death to the Dorgeshuun is not implemented.</td></tr>
+        <tr><td class="num">40</td><td>Basilisks; Terror dogs</td><td>Basilisks need a mirror shield. Terror dogs are a Sumona task requiring Haunted Mine.</td></tr>
+        <tr><td class="num">42</td><td>Fever spiders; Slayer gloves</td><td>No current master assigns fever spiders; Rum Deal is not implemented.</td></tr>
+        <tr><td class="num">45</td><td>Infernal mages</td><td>They cast Magic attacks; use protection or ranged safespots.</td></tr>
+        <tr><td class="num">47</td><td>Brine rats</td><td>Task requires Olaf's Quest, which is not implemented in this source.</td></tr>
+        <tr><td class="num">50</td><td>Bloodvelds; Leaf-bladed spear</td><td>Leaf-bladed spear needs 55 Attack and 50 Slayer.</td></tr>
+        <tr><td class="num">52</td><td>Jellies</td><td>Fremennik Slayer Dungeon.</td></tr>
+        <tr><td class="num">55</td><td>Turoths; Slayer's staff; Broad arrows; Magic Dart</td><td>Turoths and kurasks need a leaf-bladed weapon, broad ammunition or Magic Dart. Slayer's staff needs 50 Magic and 55 Slayer. Broad arrows need 50 Ranged and 55 Slayer.</td></tr>
+        <tr><td class="num">56</td><td>Warped terrorbirds and warped tortoises</td><td>Requires The Path of Glouphrie, which is not implemented; no current master assigns them.</td></tr>
+        <tr><td class="num">57</td><td>Mutated zygomites; Fungicide spray</td><td>Finishing mutated zygomites needs fungicide spray. No current master assigns them.</td></tr>
+        <tr><td class="num">58</td><td>Cave horrors</td><td>Wear a witchwood icon. Requires Cabin Fever, which is not implemented in this source.</td></tr>
+        <tr><td class="num">60</td><td>Aberrant spectres; Nose peg</td><td>Nose peg prevents the spectre stench from draining your stats.</td></tr>
+        <tr><td class="num">63</td><td>Spiritual rangers</td><td>Requires Death Plateau.</td></tr>
+        <tr><td class="num">65</td><td>Dust devils</td><td>Wear a face mask or Slayer helmet.</td></tr>
+        <tr><td class="num">68</td><td>Spiritual warriors</td><td>Requires Death Plateau.</td></tr>
+        <tr><td class="num">70</td><td>Kurasks</td><td>Leaf-bladed weapon, broad ammunition or Magic Dart required.</td></tr>
+        <tr><td class="num">72</td><td>Skeletal wyverns</td><td>Elemental shield, mind shield or dragonfire shield protects against their icy breath.</td></tr>
+        <tr><td class="num">75</td><td>Gargoyles; Rock hammer</td><td>Use a rock hammer on a gargoyle when it has 10 lifepoints or less.</td></tr>
+        <tr><td class="num">80</td><td>Nechryael</td><td>They can summon death spawns during the fight.</td></tr>
+        <tr><td class="num">83</td><td>Spiritual mages</td><td>Requires Death Plateau.</td></tr>
+        <tr><td class="num">85</td><td>Abyssal demons</td><td>High-level task; gives good Slayer experience per kill.</td></tr>
+        <tr><td class="num">90</td><td>Dark beasts</td><td>Highest Slayer requirement; Duradel only. Requires Mourning's End Part II, which is not implemented in this source.</td></tr>
+        <tr><td class="num">99</td><td>Slayer cape and hood</td><td>Bought from Duradel for 99,000 gp. Perk: Tricks of the Trade.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Slayer Equipment shop</h3>
+  <p>All six Slayer masters open the same shared shop, titled "Slayer Equipment". The shop stocks the following items. Prices are the item's <code>shop_price</code> in coins.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Price (gp)</th><th scope="col">Stock</th><th scope="col">Requirement</th><th scope="col">Use</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Enchanted gem</td><td class="num">1</td><td class="num">50</td><td>None</td><td>Slayer masters give one free with your first task; used to contact masters and check your task.</td></tr>
+        <tr><td>Mirror shield</td><td class="num">5,000</td><td class="num">50</td><td>Defence 20, Slayer 25</td><td>Protects against basilisk and cockatrice gaze.</td></tr>
+        <tr><td>Leaf-bladed spear</td><td class="num">31,000</td><td class="num">50</td><td>Attack 55, Slayer 50</td><td>Damages turoths and kurasks.</td></tr>
+        <tr><td>Broad arrow</td><td class="num">90</td><td class="num">50,000</td><td>Ranged 50, Slayer 55</td><td>Ammunition for turoths and kurasks.</td></tr>
+        <tr><td>Bag of salt</td><td class="num">10</td><td class="num">5,000</td><td>None</td><td>Finishes rock slugs when they are weak.</td></tr>
+        <tr><td>Rock hammer</td><td class="num">500</td><td class="num">50</td><td>None</td><td>Finishes gargoyles when they have 10 lifepoints or less.</td></tr>
+        <tr><td>Face mask</td><td class="num">200</td><td class="num">50</td><td>Slayer 10</td><td>Protects against dust devils and Smoke Dungeon smoke.</td></tr>
+        <tr><td>Earmuffs</td><td class="num">200</td><td class="num">50</td><td>Slayer 15</td><td>Protects against banshee screams.</td></tr>
+        <tr><td>Nose peg</td><td class="num">200</td><td class="num">50</td><td>Slayer 60</td><td>Protects against aberrant spectre stench.</td></tr>
+        <tr><td>Slayer's staff</td><td class="num">21,000</td><td class="num">50</td><td>Magic 50, Slayer 55</td><td>Required to cast Magic Dart; also needed for turoths and kurasks.</td></tr>
+        <tr><td>Spiny helmet</td><td class="num">650</td><td class="num">50</td><td>Defence 5</td><td>Protects against wall beasts; ingredient for the Slayer helmet.</td></tr>
+        <tr><td>Fishing explosive</td><td class="num">60</td><td class="num">5,000</td><td>Slayer 32</td><td>Forces mogres out of the water.</td></tr>
+        <tr><td>Ice cooler</td><td class="num">1</td><td class="num">3,000</td><td>Slayer 22 to use</td><td>Finishes desert lizards. The item data lists <code>{22,18}</code>; the use check in <code>DesertLizardPlugin.java</code> requires 22 Slayer.</td></tr>
+        <tr><td>Slayer gloves</td><td class="num">200</td><td class="num">50</td><td>Slayer 42</td><td>Slayer equipment for fever spiders.</td></tr>
+        <tr><td>Unlit bug lantern</td><td class="num">130</td><td class="num">50</td><td>Slayer 33, Firemaking 33</td><td>Light with 33 Firemaking; the lit version is needed for harpie bug swarms.</td></tr>
+        <tr><td>Insulated boots</td><td class="num">200</td><td class="num">50</td><td>Slayer 37</td><td>Protects against killerwatt shocks.</td></tr>
+        <tr><td>Fungicide spray 10</td><td class="num">300</td><td class="num">50</td><td>Slayer 57</td><td>Finishes mutated zygomites.</td></tr>
+        <tr><td>Fungicide</td><td class="num">10</td><td class="num">50</td><td>Slayer 57</td><td>Refills fungicide spray.</td></tr>
+        <tr><td>Witchwood icon</td><td class="num">900</td><td class="num">50</td><td>Slayer 35</td><td>Neck slot item; protects against cave horrors.</td></tr>
+        <tr><td>Slayer bell</td><td class="num">150</td><td class="num">50</td><td>Slayer 39</td><td>For molanisks.</td></tr>
+        <tr><td>Unfinished broad bolts</td><td class="num">50</td><td class="num">5,000</td><td>None</td><td>Fletching material for broad-tipped bolts.</td></tr>
+        <tr><td>Broad arrow heads</td><td class="num">50</td><td class="num">3,000</td><td>None</td><td>Fletching material for broad arrows.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Key gear and crafting unlocks</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Requirement</th><th scope="col">How to get it</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Black mask (10)</td><td>Defence 20, Strength 10</td><td>Dropped by cave horrors (drop table entry for NPCs 4353-4357).</td><td>Head slot. Gives the 1.1667 melee accuracy and strength multiplier against your current Slayer target.</td></tr>
+        <tr><td>Slayer helmet</td><td>Defence 10, 55 Crafting, 400 Slayer points to unlock the ability to make it</td><td>Use a spiny helmet on a nose peg, earmuffs, face mask and black mask in the inventory.</td><td>Combines all Slayer head protections. The recipe uses item 8921 (the inert "Black mask"), not a charged Black mask (10).</td></tr>
+        <tr><td>Dragon Slayer gloves</td><td>None in item data</td><td>Fist of Guthix reward.</td><td>On dragon tasks, gives 15% extra Slayer XP per kill; it also adds 10% melee accuracy in the black-mask boost branch.</td></tr>
+        <tr><td>Slayer cape</td><td>Slayer 99</td><td>Buy from Duradel for 99,000 gp.</td><td>Perk Tricks of the Trade: use a Slayer helmet on the cape to store it. The helmet is destroyed and the cape sets all Slayer protection flags while perks are enabled.</td></tr>
+        <tr><td>Ring of slaying (8)</td><td>75 Slayer points</td><td>Buy from the Slayer rewards interface, or unlock the ability to craft it for 300 points and craft it with 75 Crafting.</td><td>Eight charges. Teleports to Sumona in Pollnivneach, the Morytania Slayer Tower, the Rellekka Slayer Caves and Tarn's Lair, and gives a Slayer task update.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Slayer reward costs</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Reward</th><th scope="col">Cost</th><th scope="col">Type</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cancel current task</td><td class="num">30 points</td><td>Assignment</td><td>Clears your current task.</td></tr>
+        <tr><td>Block task</td><td class="num">100 points</td><td>Assignment</td><td>Blocks a task so it is not assigned again. Up to four tasks can be blocked. The first block needs 50 quest points, the second 100, the third 150 and the fourth 200.</td></tr>
+        <tr><td>Remove a blocked task</td><td class="num">0 points</td><td>Assignment</td><td>Click a blocked task slot to remove it from the blocked list.</td></tr>
+        <tr><td>Learn: Broad arrows</td><td class="num">300 points</td><td>Learn</td><td>Unlocks fletching of broad arrows and broad-tipped bolts.</td></tr>
+        <tr><td>Learn: Slayer ring</td><td class="num">300 points</td><td>Learn</td><td>Unlocks the Ring of slaying for crafting.</td></tr>
+        <tr><td>Learn: Slayer helmet</td><td class="num">400 points</td><td>Learn</td><td>Unlocks making a Slayer helmet from its components.</td></tr>
+        <tr><td>Slayer experience</td><td class="num">400 points</td><td>Buy</td><td>Adds 10,000 Slayer XP.</td></tr>
+        <tr><td>Ring of slaying (8)</td><td class="num">75 points</td><td>Buy</td><td>Gives a Ring of slaying with eight charges.</td></tr>
+        <tr><td>Broad-tipped bolts (250)</td><td class="num">35 points</td><td>Buy</td><td>Gives 250 broad-tipped bolts (item 13280).</td></tr>
+        <tr><td>Broad arrows (250)</td><td class="num">35 points</td><td>Buy</td><td>Gives 250 broad arrows (item 4172).</td></tr>
+        <tr><td>Mind runes (1,000) and death runes (250)</td><td class="num">35 points</td><td>Buy</td><td>Gives 1,000 mind runes and 250 death runes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Slayer training is a loop of taking a task, killing the assigned creatures and returning for another task. The fastest long-term route is to use the highest master you can access, because better masters assign higher-lifepoint creatures and pay more points. Turael is the only master who gives a task at combat level 3 and he pays no points, so he is a starting master only.</p>
+
+  <h3>Slayer masters</h3>
+  <p>All six masters sell the same Slayer Equipment shop. Their location, requirements and task pools are in the table below. Combat and Slayer requirements are checked by <code>Master.hasRequirements</code>. A master can also be reached only if you can physically travel to their location; Chaeldar in Zanaris needs Lost City access, and Sumona in Pollnivneach is hidden from NPC Contact until Smoking Kills.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Master</th><th scope="col">Location</th><th scope="col">Combat level</th><th scope="col">Slayer level</th><th scope="col">Task amount</th><th scope="col">Tasks</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Turael</td><td>Burthorpe (NPC 8273)</td><td class="num">3</td><td class="num">0</td><td class="num">15-50</td><td class="num">23</td><td>Starter master; gives no Slayer points. Gives a replacement task if he cannot assign your current one. Also trades a blessed axe during Animal Magnetism.</td></tr>
+        <tr><td>Mazchna</td><td>Canifis (NPC 8274)</td><td class="num">20</td><td class="num">0</td><td class="num">40-70</td><td class="num">27</td><td>Low-level master; tasks include cave crawlers, cockatrices, pyrefiends, rock slugs and more.</td></tr>
+        <tr><td>Vannaka</td><td>Edgeville Dungeon (NPC 1597)</td><td class="num">40</td><td class="num">0</td><td class="num">60-120</td><td class="num">44</td><td>Mid-level master; tasks include turoths, basilisks, bloodvelds and kurasks at higher Slayer.</td></tr>
+        <tr><td>Chaeldar</td><td>Zanaris (NPC 1598)</td><td class="num">70</td><td class="num">0</td><td class="num">110-170</td><td class="num">40</td><td>Zanaris requires Lost City access. NPC Contact lists her only if Lost City is complete.</td></tr>
+        <tr><td>Sumona</td><td>Pollnivneach (NPC 7780)</td><td class="num">85</td><td class="num">35</td><td class="num">120-185</td><td class="num">26</td><td>Hidden in NPC Contact until Smoking Kills; her task config requires 35 Slayer.</td></tr>
+        <tr><td>Duradel</td><td>Shilo Village, upper floor (NPC 8275)</td><td class="num">100</td><td class="num">50</td><td class="num">130-200</td><td class="num">22</td><td>Highest master; also sells the Slayer cape and hood at 99 Slayer for 99,000 gp.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Training locations</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Location</th><th scope="col">Slayer creatures present</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Slayer Tower, Morytania</td><td>Crawling hands, banshees, infernal mages, bloodvelds, aberrant spectres, gargoyles, nechryael and abyssal demons</td><td>Map zone 3401-3459, 3527-3585. Cannons are disabled. An Agility obstacle requires 61 Agility on the ground floor and 71 Agility on the upper floor.</td></tr>
+        <tr><td>Fremennik Slayer Dungeon, Fremennik Province</td><td>Cave crawlers, cockatrices, pyrefiends, basilisks, rock slugs, jellies, turoths and kurasks</td><td>Map zone 2671-2813, 9950-10054. A crevice needs 62 Agility and the pyrefiend area needs 81 Agility. Cannons are disabled.</td></tr>
+        <tr><td>Lumbridge Swamp Dungeon</td><td>Cave bugs, cave crawlers, cave slimes, rock slugs and wall beasts</td><td>Map zone 3137-3295, 9534-9602. Wear a spiny helmet or Slayer helmet for wall beasts.</td></tr>
+        <tr><td>Smoke Dungeon</td><td>Smoke-filled cave</td><td>Map zone 3196-3344, 9337-9407. The smoke hits for 10 damage every 20 ticks unless you wear a face mask or Slayer helmet. The entrance well is at 36002; the exit rope is object 6439.</td></tr>
+        <tr><td>Ancient Cavern</td><td>Waterfiends, mithril dragons and other high-level monsters</td><td>High-level Duradel tasks. Waterfiends are weak to crushing attacks. Mithril dragons are weak to magic and stab.</td></tr>
+        <tr><td>Asgarnian Ice Dungeon</td><td>Skeletal wyverns</td><td>Duradel task. Wear an elemental shield, mind shield or dragonfire shield to reduce the icy breath damage.</td></tr>
+        <tr><td>Mos Le'Harmless caves</td><td>Cave horrors and jungle horrors</td><td>Cave horrors need a witchwood icon. Both tasks require Cabin Fever, which is not implemented in this source.</td></tr>
+        <tr><td>Stronghold Slayer Cave</td><td>None in this source</td><td>The file is commented out and references a non-existent <code>Master.NIEVE</code>, so the cave is not active.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Protection and finishing requirements</h3>
+  <ul>
+    <li><strong>Aberrant spectres:</strong> wear a nose peg or Slayer helmet, or their stench drains your stats and damages you.</li>
+    <li><strong>Banshees:</strong> earmuffs or a Slayer helmet protect against the scream.</li>
+    <li><strong>Basilisks and cockatrices:</strong> a mirror shield is required; a Slayer helmet does not replace it.</li>
+    <li><strong>Cave horrors:</strong> wear a witchwood icon; a Slayer helmet does not replace it.</li>
+    <li><strong>Dust devils and Smoke Dungeon:</strong> a face mask or Slayer helmet protects against dust and smoke.</li>
+    <li><strong>Gargoyles:</strong> a rock hammer finishes them when they have 10 lifepoints or less.</li>
+    <li><strong>Harpie bug swarms:</strong> wear a lit bug lantern; lighting it needs 33 Firemaking.</li>
+    <li><strong>Killerwatts:</strong> wear insulated boots; without them their electric attacks can hit you hard.</li>
+    <li><strong>Kurasks and turoths:</strong> use a leaf-bladed spear, leaf-bladed sword, broad arrows, broad-tipped bolts or Magic Dart with a Slayer's staff. The weapon check is in <code>SlayerUtils.hasBroadWeaponEquipped</code>.</li>
+    <li><strong>Mogres:</strong> use a fishing explosive on the fishing spot to force them out of the water.</li>
+    <li><strong>Rock slugs:</strong> use a bag of salt when they are weak.</li>
+    <li><strong>Desert lizards:</strong> use an ice cooler when they have 2 lifepoints or less; you need 22 Slayer to do this.</li>
+    <li><strong>Skeletal wyverns:</strong> wear an elemental shield, mind shield or dragonfire shield to reduce their icy breath.</li>
+    <li><strong>Wall beasts:</strong> wear a spiny helmet or Slayer helmet when passing their wall gaps.</li>
+    <li><strong>Mutated zygomites:</strong> finish them with fungicide spray.</li>
+  </ul>
+
+  <h3>Slayer task pool</h3>
+  <p>This table lists every task defined in <code>Tasks.java</code>. The Slayer column is the level needed to be assigned the task. The combat column is the extra combat-level check on the task itself; a blank cell means no extra check. Masters are abbreviated: <strong>T</strong> Turael, <strong>M</strong> Mazchna, <strong>V</strong> Vannaka, <strong>C</strong> Chaeldar, <strong>S</strong> Sumona, <strong>D</strong> Duradel. An asterisk after a quest name means the quest has no playable script in this source, so <code>hasQuestRequirements</code> fails and the task cannot currently be assigned. "None" in the Masters column means the task has no active entry in any master's pool.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Task</th><th scope="col">Slayer</th><th scope="col">Combat</th><th scope="col">Quest</th><th scope="col">Masters</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Ankou</td><td class="num">1</td><td class="num">40</td><td>-</td><td>V</td><td>Undead.</td></tr>
+        <tr><td>Bat</td><td class="num">1</td><td class="num">5</td><td>-</td><td>T, M</td><td>Small flying target.</td></tr>
+        <tr><td>Bird</td><td class="num">1</td><td>-</td><td>-</td><td>T</td><td>Many bird NPCs count.</td></tr>
+        <tr><td>Black bear</td><td class="num">1</td><td class="num">13</td><td>-</td><td>T, M</td><td>Low-level melee task.</td></tr>
+        <tr><td>Black demon</td><td class="num">1</td><td class="num">80</td><td>-</td><td>S, D</td><td>High combat; weak to magic.</td></tr>
+        <tr><td>Black dragon</td><td class="num">1</td><td class="num">80</td><td>-</td><td>D</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Blue dragon</td><td class="num">1</td><td class="num">65</td><td>-</td><td>V, C, S</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Bronze dragon</td><td class="num">1</td><td class="num">75</td><td>-</td><td>C</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Catablepon</td><td class="num">1</td><td class="num">35</td><td>-</td><td>M</td><td>Weakening glare.</td></tr>
+        <tr><td>Cow</td><td class="num">1</td><td class="num">5</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Crocodile</td><td class="num">1</td><td class="num">50</td><td>-</td><td>V, C</td><td>Desert and river areas.</td></tr>
+        <tr><td>Dagannoth</td><td class="num">1</td><td class="num">75</td><td>Horror from the Deep</td><td>V, C, S, D</td><td>Horror from the Deep is implemented.</td></tr>
+        <tr><td>Dwarf</td><td class="num">1</td><td class="num">6</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Earth warrior</td><td class="num">1</td><td class="num">35</td><td>-</td><td>M, V</td><td>Earth elemental.</td></tr>
+        <tr><td>Elf warrior</td><td class="num">1</td><td class="num">70</td><td>Regicide*</td><td>V, C, S</td><td>Regicide is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Fire giant</td><td class="num">1</td><td class="num">65</td><td>-</td><td>V, C, S, D</td><td>Popular mid-level task.</td></tr>
+        <tr><td>Flesh Crawler</td><td class="num">1</td><td class="num">15</td><td>-</td><td>M</td><td>Stronghold of Security.</td></tr>
+        <tr><td>Ghost</td><td class="num">1</td><td class="num">13</td><td>-</td><td>T, M</td><td>Undead.</td></tr>
+        <tr><td>Ghoul</td><td class="num">1</td><td class="num">25</td><td>-</td><td>M, V</td><td>May flee when weakened.</td></tr>
+        <tr><td>Goblin</td><td class="num">1</td><td>-</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Gorak</td><td class="num">1</td><td class="num">70</td><td>Fairytale I - Growing Pains*</td><td>D</td><td>Fairytale I is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Greater demon</td><td class="num">1</td><td class="num">75</td><td>-</td><td>C, S, D</td><td>Weak to magic.</td></tr>
+        <tr><td>Green dragon</td><td class="num">1</td><td class="num">52</td><td>-</td><td>V</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Guard dog</td><td class="num">1</td><td class="num">15</td><td>-</td><td>T, M</td><td>Low-level task.</td></tr>
+        <tr><td>Hellhound</td><td class="num">1</td><td class="num">75</td><td>-</td><td>V, C, S, D</td><td>High combat for its level.</td></tr>
+        <tr><td>Hill Giant</td><td class="num">1</td><td class="num">25</td><td>-</td><td>M, V</td><td>Good for early combat training.</td></tr>
+        <tr><td>Hobgoblin</td><td class="num">1</td><td class="num">20</td><td>-</td><td>M</td><td>Often uses spears.</td></tr>
+        <tr><td>Ice giant</td><td class="num">1</td><td class="num">50</td><td>-</td><td>V</td><td>Mid-level task.</td></tr>
+        <tr><td>Ice warrior</td><td class="num">1</td><td class="num">45</td><td>-</td><td>M, V</td><td>Ice elemental.</td></tr>
+        <tr><td>Icefiend</td><td class="num">1</td><td class="num">20</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Iron dragon</td><td class="num">1</td><td class="num">80</td><td>-</td><td>C, S, D</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Jungle horror</td><td class="num">1</td><td class="num">65</td><td>Cabin Fever*</td><td>V, C</td><td>Cabin Fever is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Kalphite Worker</td><td class="num">1</td><td class="num">15</td><td>-</td><td>T, M, V, C, S, D</td><td>Kalphite task; the Kalphite Queen counts during phase 1.</td></tr>
+        <tr><td>Lesser demon</td><td class="num">1</td><td class="num">60</td><td>-</td><td>V, C</td><td>Weak to magic.</td></tr>
+        <tr><td>Minotaur</td><td class="num">1</td><td class="num">7</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Mithril dragon</td><td class="num">1</td><td class="num">60</td><td>-</td><td>D</td><td>Dragonfire; dragon task. Weak to magic and stab.</td></tr>
+        <tr><td>Monkey</td><td class="num">1</td><td>-</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Moss giant</td><td class="num">1</td><td class="num">40</td><td>-</td><td>V</td><td>Mid-level task.</td></tr>
+        <tr><td>Ogre</td><td class="num">1</td><td class="num">40</td><td>-</td><td>V</td><td>Mid-level task.</td></tr>
+        <tr><td>Otherworldly being</td><td class="num">1</td><td class="num">40</td><td>-</td><td>V</td><td>Weak to magic.</td></tr>
+        <tr><td>Red dragon</td><td class="num">1</td><td>-</td><td>-</td><td>S</td><td>Dragonfire. Not flagged as a dragon task in <code>Tasks.java</code>.</td></tr>
+        <tr><td>Scarab swarm</td><td class="num">1</td><td>-</td><td>Contact!*</td><td>None</td><td>Scabarites task; Contact! is not implemented and no master assigns it.</td></tr>
+        <tr><td>Scorpion</td><td class="num">1</td><td class="num">7</td><td>-</td><td>T</td><td>Often poisonous.</td></tr>
+        <tr><td>Sea Snake Young</td><td class="num">1</td><td>-</td><td>Royal Trouble*</td><td>None</td><td>Royal Trouble is not implemented and no master assigns it.</td></tr>
+        <tr><td>Shade</td><td class="num">1</td><td class="num">30</td><td>-</td><td>M, V</td><td>Undead; Mort'ton shades.</td></tr>
+        <tr><td>Shadow warrior</td><td class="num">1</td><td>-</td><td>Legends' Quest*</td><td>None</td><td>Legends' Quest is not implemented and no master assigns it.</td></tr>
+        <tr><td>Skeleton</td><td class="num">1</td><td class="num">15</td><td>-</td><td>T, M</td><td>Undead.</td></tr>
+        <tr><td>Spider</td><td class="num">1</td><td>-</td><td>-</td><td>T</td><td>Starter task.</td></tr>
+        <tr><td>Steel dragon</td><td class="num">1</td><td class="num">85</td><td>-</td><td>D</td><td>Dragonfire; dragon task.</td></tr>
+        <tr><td>Suqah</td><td class="num">1</td><td class="num">65</td><td>Lunar Diplomacy*</td><td>D</td><td>Lunar Diplomacy is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Troll</td><td class="num">1</td><td class="num">60</td><td>-</td><td>V, C, S</td><td>Regenerates health quickly.</td></tr>
+        <tr><td>Vampire</td><td class="num">1</td><td class="num">35</td><td>-</td><td>M, V</td><td>Mid-level task.</td></tr>
+        <tr><td>Waterfiend</td><td class="num">1</td><td class="num">75</td><td>-</td><td>D</td><td>Weak to crushing attacks.</td></tr>
+        <tr><td>Werewolf</td><td class="num">1</td><td class="num">60</td><td>-</td><td>V</td><td>Can hit hard; bring food.</td></tr>
+        <tr><td>Wolf</td><td class="num">1</td><td class="num">20</td><td>-</td><td>T, M</td><td>Pack animal.</td></tr>
+        <tr><td>Zombie</td><td class="num">1</td><td class="num">10</td><td>-</td><td>T, M</td><td>Starter task.</td></tr>
+        <tr><td>Crawling Hand</td><td class="num">5</td><td>-</td><td>-</td><td>T, M, V, C</td><td>Undead; Slayer Tower.</td></tr>
+        <tr><td>Cave bug</td><td class="num">7</td><td>-</td><td>-</td><td>T, M, V, C</td><td>Lumbridge Swamp Dungeon and caves.</td></tr>
+        <tr><td>Cave crawler</td><td class="num">10</td><td class="num">10</td><td>-</td><td>T, M, V, C, S</td><td>Poisonous; Fremennik Slayer Dungeon.</td></tr>
+        <tr><td>Banshee</td><td class="num">15</td><td class="num">20</td><td>-</td><td>T, M, V, C, S</td><td>Undead; earmuffs or Slayer helmet required.</td></tr>
+        <tr><td>Cave slime</td><td class="num">17</td><td class="num">15</td><td>-</td><td>T, M, V, C</td><td>Poisonous.</td></tr>
+        <tr><td>Rock slug</td><td class="num">20</td><td class="num">20</td><td>-</td><td>M, V, C</td><td>Finish with a bag of salt.</td></tr>
+        <tr><td>Desert lizard</td><td class="num">22</td><td class="num">15</td><td>-</td><td>T, M, V, C</td><td>Finish with an ice cooler; 22 Slayer needed to use it.</td></tr>
+        <tr><td>Cockatrice</td><td class="num">25</td><td class="num">25</td><td>-</td><td>M, V, C</td><td>Mirror shield required.</td></tr>
+        <tr><td>Pyrefiend</td><td class="num">30</td><td class="num">25</td><td>-</td><td>M, V, C</td><td>Fremennik Slayer Dungeon.</td></tr>
+        <tr><td>Mogre</td><td class="num">32</td><td>-</td><td>-</td><td>M, V, C</td><td>Use a fishing explosive to force it out of the water.</td></tr>
+        <tr><td>Harpie bug swarm</td><td class="num">33</td><td class="num">45</td><td>-</td><td>V, C</td><td>Lit bug lantern required.</td></tr>
+        <tr><td>Wall beast</td><td class="num">35</td><td>-</td><td>-</td><td>None</td><td>Spiny helmet or Slayer helmet required. No master assigns this task in the current pools.</td></tr>
+        <tr><td>Killerwatt</td><td class="num">37</td><td>-</td><td>Ernest the Chicken</td><td>V</td><td>Insulated boots required. Ernest the Chicken is implemented.</td></tr>
+        <tr><td>Molanisk</td><td class="num">39</td><td>-</td><td>Death to the Dorgeshuun*</td><td>None</td><td>Slayer bell. Quest not implemented and no master assigns this task.</td></tr>
+        <tr><td>Basilisk</td><td class="num">40</td><td class="num">40</td><td>-</td><td>V, C, S</td><td>Mirror shield required.</td></tr>
+        <tr><td>Terror dog</td><td class="num">40</td><td>-</td><td>Haunted Mine</td><td>S</td><td>Haunted Mine is implemented.</td></tr>
+        <tr><td>Fever spider</td><td class="num">42</td><td>-</td><td>Rum Deal*</td><td>None</td><td>Slayer gloves. Rum Deal is not implemented and no master assigns this task.</td></tr>
+        <tr><td>Infernal Mage</td><td class="num">45</td><td class="num">40</td><td>-</td><td>V, C</td><td>Slayer Tower; uses Magic attacks.</td></tr>
+        <tr><td>Brine rat</td><td class="num">47</td><td class="num">45</td><td>Olaf's Quest*</td><td>V, C</td><td>Olaf's Quest is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Bloodveld</td><td class="num">50</td><td class="num">50</td><td>-</td><td>V, C, S, D</td><td>High lifepoints for its level.</td></tr>
+        <tr><td>Jelly</td><td class="num">52</td><td class="num">57</td><td>-</td><td>V, C</td><td>Fremennik Slayer Dungeon.</td></tr>
+        <tr><td>Turoth</td><td class="num">55</td><td class="num">60</td><td>-</td><td>V, C, S</td><td>Leaf-bladed weapon, broad ammunition or Magic Dart required.</td></tr>
+        <tr><td>Warped terrorbird</td><td class="num">56</td><td>-</td><td>The Path of Glouphrie*</td><td>None</td><td>Quest not implemented and no master assigns this task.</td></tr>
+        <tr><td>Warped tortoise</td><td class="num">56</td><td>-</td><td>The Path of Glouphrie*</td><td>None</td><td>Quest not implemented and no master assigns this task.</td></tr>
+        <tr><td>Mutated zygomite</td><td class="num">57</td><td>-</td><td>Lost City</td><td>None</td><td>Fungicide spray required. Lost City is implemented, but the task is commented out of every master's pool.</td></tr>
+        <tr><td>Cave horror</td><td class="num">58</td><td class="num">85</td><td>Cabin Fever*</td><td>C, S</td><td>Witchwood icon required. Cabin Fever is not implemented; task cannot be assigned.</td></tr>
+        <tr><td>Aberrant spectre</td><td class="num">60</td><td class="num">65</td><td>-</td><td>V, C, S, D</td><td>Undead; nose peg or Slayer helmet required. Slayer Tower.</td></tr>
+        <tr><td>Spiritual ranger</td><td class="num">63</td><td class="num">60</td><td>Death Plateau</td><td>C</td><td>Death Plateau is implemented.</td></tr>
+        <tr><td>Dust devil</td><td class="num">65</td><td class="num">70</td><td>-</td><td>V, C, S, D</td><td>Face mask or Slayer helmet required.</td></tr>
+        <tr><td>Spiritual warrior</td><td class="num">68</td><td class="num">60</td><td>Death Plateau</td><td>C, S</td><td>Death Plateau is implemented.</td></tr>
+        <tr><td>Kurask</td><td class="num">70</td><td class="num">65</td><td>-</td><td>V, C, S</td><td>Leaf-bladed weapon, broad ammunition or Magic Dart required.</td></tr>
+        <tr><td>Skeletal Wyvern</td><td class="num">72</td><td class="num">70</td><td>-</td><td>D</td><td>Elemental shield, mind shield or dragonfire shield reduces icy breath damage.</td></tr>
+        <tr><td>Gargoyle</td><td class="num">75</td><td class="num">80</td><td>-</td><td>C, S, D</td><td>Finish with a rock hammer at 10 lifepoints or less.</td></tr>
+        <tr><td>Nechryael</td><td class="num">80</td><td class="num">85</td><td>-</td><td>C, S, D</td><td>Summons death spawns.</td></tr>
+        <tr><td>Spiritual mage</td><td class="num">83</td><td class="num">60</td><td>Death Plateau</td><td>C, S, D</td><td>Death Plateau is implemented.</td></tr>
+        <tr><td>Abyssal demon</td><td class="num">85</td><td class="num">85</td><td>-</td><td>C, S, D</td><td>Slayer Tower; high lifepoints for Slayer XP.</td></tr>
+        <tr><td>Dark beast</td><td class="num">90</td><td class="num">90</td><td>Mourning's End Part II*</td><td>D</td><td>Highest-level task. Mourning's End Part II is not implemented; task cannot be assigned.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Other Slayer XP sources</h3>
+  <ul>
+    <li><strong>Animal Magnetism:</strong> 1,000 Slayer XP on completion. It also requires 18 Slayer.</li>
+    <li><strong>Lair of Tarn Razorlor:</strong> 5,000 Slayer XP for killing Tarn Razorlor. The door to his lair requires 40 Slayer.</li>
+    <li><strong>Bork:</strong> 1,500 Slayer XP per kill in the current source. The code also has a 5,000 XP branch for a <code>first-bork</code> attribute, but nothing sets that attribute, so the 5,000 XP branch does not trigger in normal play.</li>
+    <li><strong>Champion's Challenge:</strong> each champion gives Slayer XP: Goblin 128, Imp 160, Hobgoblin 232, Skeleton 232, Zombie 240, Giant 280, Ghoul 400, Earth warrior 432, Jogre 480 and Lesser demon 592.</li>
+    <li><strong>Tears of Guthix:</strong> Slayer is one of the skills that can receive the Tears of Guthix reward.</li>
+    <li><strong>XP lamps:</strong> lamps such as the Mysterious Lamp and achievement diary lamps can be spent on Slayer if your Slayer level meets the lamp's requirement.</li>
+    <li><strong>Slayer points:</strong> 10,000 Slayer XP costs 400 points in the reward interface.</li>
+    <li><strong>Dragon Slayer gloves:</strong> add 15% Slayer XP on dragon tasks (not Red dragon, which is not flagged as a dragon task).</li>
+  </ul>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>The six Slayer masters are listed below with their roles. Each one opens the shared Slayer Equipment shop. Other NPCs tied to Slayer tasks and rewards are listed after them.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Turael</td><td>Burthorpe</td><td>Starter Slayer master. Gives tasks at combat level 3 but no Slayer points. During Animal Magnetism he trades a blessed axe for a mithril axe and a holy symbol of Saradomin.</td></tr>
+        <tr><td>Mazchna</td><td>Canifis</td><td>Slayer master at combat level 20. Gives low-level tasks and points.</td></tr>
+        <tr><td>Vannaka</td><td>Edgeville Dungeon</td><td>Slayer master at combat level 40. Handles Varrock Achievement Diary armour replacement.</td></tr>
+        <tr><td>Chaeldar</td><td>Zanaris</td><td>Slayer master at combat level 70. Access requires Lost City. NPC Contact shows her only if Lost City is complete.</td></tr>
+        <tr><td>Sumona</td><td>Pollnivneach</td><td>Slayer master at combat level 85 and 35 Slayer. NPC contact is hidden until Smoking Kills. Her NPC config entry (7780) has no name field in this source, but the master and dialogue use NPC 7780.</td></tr>
+        <tr><td>Duradel</td><td>Shilo Village, upper floor</td><td>Slayer master at combat level 100 and 50 Slayer. Sells the Slayer cape and hood for 99,000 gp to players with 99 Slayer.</td></tr>
+        <tr><td>Slayer Equipment shop</td><td>All Slayer masters</td><td>Shared shop (shop ID 159). Stocks the Slayer tools and equipment listed in the unlocks section.</td></tr>
+        <tr><td>Cave horror</td><td>Mos Le'Harmless caves</td><td>Drops the Black mask (10) according to <code>drop_tables.json</code>. Requires 58 Slayer and a witchwood icon; the task needs Cabin Fever.</td></tr>
+        <tr><td>Gargoyle</td><td>Slayer Tower</td><td>Must be finished with a rock hammer once it has 10 lifepoints or less.</td></tr>
+        <tr><td>Nechryael</td><td>Slayer Tower</td><td>Summons death spawns while fighting.</td></tr>
+        <tr><td>Tarn Razorlor</td><td>Tarn's Lair</td><td>Boss of the Lair of Tarn miniquest; killing him gives 5,000 Slayer XP. The lair door requires 40 Slayer.</td></tr>
+        <tr><td>Bork</td><td>Chaos Tunnels</td><td>Repeatable boss; gives 1,500 Slayer XP per kill in this source.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Only one quest script in the current source gives Slayer experience. The Lair of Tarn Razorlor miniquest also gives Slayer experience but is not in the quest enum. Other non-quest sources are listed in the training section.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Slayer XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Animal Magnetism</td><td class="num">1,000</td><td>Reward text says "1000 XP in each of Crafting, Fletching and Slayer". The quest also requires 18 Slayer, 30 Ranged, 19 Crafting and 35 Woodcutting.</td></tr>
+        <tr><td>Lair of Tarn Razorlor (miniquest)</td><td class="num">5,000</td><td>Given when Tarn Razorlor dies in <code>TarnNPC.kt</code>. The pass door to the boss requires 40 Slayer. This miniquest is not in <code>Quests.kt</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>No other quest in <code>content/data/Quests.kt</code> calls <code>rewardXP</code> or <code>addExperience</code> with <code>Skills.SLAYER</code> in the current source.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p><code>Requirement.kt</code> lists nine quests with a Slayer requirement. Only Animal Magnetism and Desert Treasure are playable and enforce the requirement in their quest code. Several other quests have no quest script in this source, so their requirement entries are not reachable in normal play. The Lair of Tarn miniquest has a separate door check that is not in <code>Quests.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Slayer level</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Animal Magnetism</td><td class="num">18</td><td>Implemented. Enforced in <code>AnimalMagnetism.hasRequirements</code> and listed in <code>Requirement.kt</code> as ANMA.</td></tr>
+        <tr><td>Desert Treasure</td><td class="num">10</td><td>Implemented. Checked in <code>DesertTreasure.kt</code> with <code>hasLevelStat(player, Skills.SLAYER, 10)</code> and listed in <code>Requirement.kt</code> as DESERT.</td></tr>
+        <tr><td>The Slug Menace</td><td class="num">30</td><td>Listed in <code>Requirement.kt</code> as SLUG_MENACE; no quest script exists in this source.</td></tr>
+        <tr><td>Legacy of Seergaze</td><td class="num">31</td><td>Listed in <code>Requirement.kt</code> as SEERGAZE; no quest script exists in this source.</td></tr>
+        <tr><td>Smoking Kills</td><td class="num">35</td><td>Listed in <code>Requirement.kt</code> as SMOKING_KILLS; no quest script exists. Its completion is checked by the Slayer rewards option and by Slayer helmet equip code.</td></tr>
+        <tr><td>Royal Trouble</td><td class="num">40</td><td>Listed in <code>Requirement.kt</code> as ROYAL_TROUBLE; no quest script exists in this source.</td></tr>
+        <tr><td>Rag and Bone Man (second part entry)</td><td class="num">40</td><td>Listed in <code>Requirement.kt</code> as BONE_MAN_2. The playable Rag and Bone Man script in this source does not use that entry.</td></tr>
+        <tr><td>Rum Deal</td><td class="num">42</td><td>Listed in <code>Requirement.kt</code> as RUM_DEAL; no quest script exists in this source.</td></tr>
+        <tr><td>The Path of Glouphrie</td><td class="num">56</td><td>Listed in <code>Requirement.kt</code> as PATH_GLOUPHRIE; no quest script exists in this source.</td></tr>
+        <tr><td>Lair of Tarn Razorlor (miniquest)</td><td class="num">40</td><td>Hard check in <code>LairOfTarnListeners.kt</code> on the door to Tarn: <code>hasLevelStat(player, Skills.SLAYER, 40)</code>. This is not a <code>Quests.kt</code> entry.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Tasks that require an unimplemented quest cannot be assigned. The affected task rows are marked in the task pool table: Elf warrior, Gorak, Jungle horror, Scarab swarm, Sea Snake Young, Shadow warrior, Suqah, Cave horror, Molanisk, Fever spider, Brine rat, Dark beast, Warped terrorbird and Warped tortoise.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config data. The main references are:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> and <code>Tasks.java</code> for master requirements, task pools, task ranges, weights, level requirements, quest requirements and Slayer XP flags.</li>
+    <li><code>SlayerManager.kt</code>, <code>SlayerUtils.kt</code>, <code>SlayerFlags.kt</code> and <code>SlayerMasterDialogue.java</code> for task generation, XP per kill, points, streaks and master dialogue.</li>
+    <li><code>SlayerRewardPlugin.java</code> for reward costs, unlocks, the 10,000 XP purchase and Slayer helmet crafting; <code>SlayerEquipmentFlags.kt</code> and <code>MeleeSwingHandler.kt</code> for Slayer equipment and combat bonuses.</li>
+    <li><code>Shops.json</code>, <code>item_configs.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code> under <code>2009scape-master/Server/data/configs/</code> for shop stock, item requirements, NPC names and master spawn locations.</li>
+    <li><code>SlayerPlugin.java</code>, <code>SlayerTowerPlugin.java</code>, <code>SlayerTowerZone.java</code> and <code>content/global/skill/slayer/dungeon/</code> for dungeon access, smoke damage, wall beasts and location zones.</li>
+    <li>Creature handlers: <code>AberrantSpectreNPC.java</code>, <code>BansheeNPC.java</code>, <code>CaveHorrorNPC.java</code>, <code>DustDevilNPC.java</code>, <code>MirrorShieldHandler.java</code>, <code>GargoyleNPC.java</code>, <code>RockSlug.kt</code>, <code>MogreNPC.kt</code>, <code>DesertLizardPlugin.java</code>, <code>BuglanternPlugin.java</code>, <code>KillerwattBehavior.kt</code>, <code>SkeletalWyvernBehavior.kt</code> and <code>TurothBehavior.kt</code>.</li>
+    <li>Quest files: <code>content/region/misthalin/draynor/quest/anma/AnimalMagnetism.java</code>, <code>content/region/desert/quest/deserttreasure/DesertTreasure.kt</code>, <code>content/region/morytania/quest/lairoftarn/</code>, <code>content/region/wilderness/handlers/BorkNPC.java</code>, <code>content/global/activity/cchallenge/npc/</code>, <code>TearsOfGuthixMinigame.kt</code> and <code>core/game/requirement/Requirement.kt</code>.</li>
+    <li><code>content/data/Quests.kt</code> for the quest list; <code>core/game/node/entity/skill/Skills.java</code> for skill order; <code>content/global/handlers/item/ItemQuestRequirementListener.kt</code> for the Slayer helmet equip check; <code>content/global/handlers/iface/NPCContactInterface.kt</code> for NPC Contact gating; and <code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code> with <code>TOTTHelmOnCape.kt</code> for the Slayer cape perk.</li>
+  </ul>
+  <p>Numbers on this page describe the current source at the time of writing and may change if the server is updated. The missing Smoking Kills quest, the commented-out Stronghold Slayer Cave file, the unset <code>first-bork</code> attribute and the unimplemented quests that gate several tasks are source quirks, not wiki omissions.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

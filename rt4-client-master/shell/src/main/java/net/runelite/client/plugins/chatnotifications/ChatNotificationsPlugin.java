@@ -29,7 +29,9 @@ import rt4.PlayerList;
 	name = "Chat Notifications",
 	description = "Notify when someone says your name or sends you a private message",
 	tags = {"chat", "notifications", "private"},
-	configName = "chatnotifications"
+	configName = "chatnotifications",
+	// Kept on: useful and silent until used (DEFAULTS_DECISION.md).
+	enabledByDefault = true
 )
 public final class ChatNotificationsPlugin extends Plugin {
 	private final ConfigManager configManager;

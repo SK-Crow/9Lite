@@ -1,0 +1,44 @@
+# All Fired Up
+# The quest's config is varbit 5133 (0 not started, 1 in progress, 90 complete;
+# AllFiredUp.kt: Quest(..., 1282, 5133, 0, 1, 90)).
+watch: varbit 5133
+start: 3220,3471,0
+requirements: 43 Firemaking and Priest in Peril complete.
+
+step: Talk to King Roald in Varrock Palace and agree to test the beacon network.
+at: 3220,3471,0
+npc: King Roald
+line: I can start this quest by speaking to King Roald
+stage: 0
+---
+step: Talk to Blaze Sharpeye at the beacon by the River Salve, south-east of the Temple of Paterdomus.
+at: 3396,3464,0
+npc: Blaze Sharpeye
+line: King Roald asked me to talk to the head fire-tender Blaze
+stage: 1
+---
+step: Put 20 logs of the same type on the beacon and light it with a tinderbox.
+at: 3396,3464,0
+items: Logs, Tinderbox
+line: Blaze has asked me to light the nearby beacon
+---
+step: Talk to Blaze Sharpeye again after the beacon is lit.
+at: 3396,3464,0
+npc: Blaze Sharpeye
+line: I've placed twenty logs on the beacon and lit the fire with
+---
+step: Talk to Squire Fyre at the beacon near the Rag and Bone Man's hovel, north-east of Varrock, and add logs to the dying beacon to restore it.
+at: 3343,3510,0
+npc: Squire Fyre
+items: Logs
+line: I need permission from Squire Fyre to light the beacon
+---
+step: Talk to Blaze Sharpeye again to report that the beacon is burning.
+at: 3396,3464,0
+npc: Blaze Sharpeye
+line: Blaze has asked me to maintain the beacon nearest him
+---
+step: Talk to King Roald in Varrock Palace to claim the reward.
+at: 3220,3471,0
+npc: King Roald
+line: I need to talk to King Roald in Varrock Palace to claim my

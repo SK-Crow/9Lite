@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Castle Wars - 9Lite Wiki</title>
+  <meta name="description" content="Castle Wars in 2009Scape: how to join, the arena rules, team items, the game timer, Lanthus' ticket shop and what the server source does and does not implement.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Castle Wars</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>Castle Wars</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Castle Wars quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Team combat minigame</dd></div>
+      <div><dt>Location</dt><dd>Castle Wars lobby in Kandarin</dd></div>
+      <div><dt>Teams</dt><dd>Saradomin and Zamorak</dd></div>
+      <div><dt>Game length</dt><dd>20 minutes</dd></div>
+      <div><dt>Lobby wait</dt><dd>5 minutes between games</dd></div>
+      <div><dt>Reward currency</dt><dd>Castle wars ticket (item 4067)</dd></div>
+      <div><dt>Shop NPC</dt><dd>Lanthus, NPC 1526</dd></div>
+      <div><dt>World setting</dt><dd><code>enable_castle_wars</code> (off by default)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Castle Wars is a team minigame between Saradomin and Zamorak at the Castle Wars arena in Kandarin. Players join a team through a portal, wait in a team room for the next game, and then fight for 20 minutes with team cloaks and supplies from the arena tables.</p>
+  <p class="article-note">Everything here comes from the Castle Wars code in <code>content/minigame/castlewars/</code> and the server config. The portals only work when the world setting <code>enable_castle_wars</code> is true, and it is <code>false</code> in <code>worldprops/default.conf</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#joining">Joining and waiting</a></li>
+    <li><a href="#rules">Arena rules</a></li>
+    <li><a href="#game">Starting and ending a game</a></li>
+    <li><a href="#items">Arena items and objects</a></li>
+    <li><a href="#rewards">Rewards and Lanthus' shop</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Castle Wars is handled by a set of classes in <code>content/minigame/castlewars/</code>: the team waiting rooms, the game area, the lobby, the manual book, the overlay and Lanthus' dialogue and shop. The arena has Saradomin and Zamorak teams with separate waiting rooms, respawn rooms and castles.</p>
+  <p>The lobby bank area is a small zone around the bank chest next to the lobby. Lanthus (NPC 1526) stands in the lobby at 2443, 3089, plane 0. He sells the ticket rewards, gives out the manual, and explains the rules.</p>
+</section>
+
+<section class="article-section" id="joining" aria-labelledby="joining-heading">
+  <h2 id="joining-heading">Joining and waiting</h2>
+  <p>Three portals in the lobby let you pick a side:</p>
+  <ul>
+    <li><strong>Saradomin portal (object 4387):</strong> enters the Saradomin waiting room.</li>
+    <li><strong>Zamorak portal (object 4388):</strong> enters the Zamorak waiting room.</li>
+    <li><strong>Guthix portal (object 4408):</strong> sends you to the team with fewer waiting players. If both teams have the same number, the game picks a side at random.</li>
+  </ul>
+  <p>When you enter a waiting room, the game gives you your team's hooded cloak (item 4041 for Saradomin, 4042 for Zamorak) and puts you in that team's waiting list. You cannot take the cloak off while you are in a Castle Wars area. If you log out inside a Castle Wars area, the game moves you back to the lobby bank area and removes the team items.</p>
+  <p>The waiting room overlay shows a countdown. The countdown only starts when both teams have at least one waiting player. When a game is running, the lobby shows the remaining time plus the 5-minute break.</p>
+  <h3>Waiting room surprises</h3>
+  <p>The waiting area checks the god items you wear. If you follow one god but enter another god's room while wearing items of that god's rival, the game turns you into a creature for the wait:</p>
+  <ul>
+    <li>Guthix room with a Saradomin or Zamorak god item: you become a sheep.</li>
+    <li>Zamorak room with a Saradomin or Guthix god item: you become an imp.</li>
+    <li>Saradomin room with a Zamorak or Guthix god item: you become a rabbit.</li>
+  </ul>
+  <p>While transformed, your tabs are hidden and running is disabled. In this source the checks for the Zamorak and Saradomin rooms are written without brackets, so a Guthix item can trigger them in either room. This is reported as the source behaves, not as intended design.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">Arena rules</h2>
+  <p>Lanthus states the rules in his dialogue, and the portal code enforces the main ones:</p>
+  <ul>
+    <li>You cannot wear hats, capes or helms when you join. The portal answers "You can't wear hats, capes, or helms in the arena." if your head or cape slot is filled.</li>
+    <li>You cannot bring coins or noted items into the arena. The message is "You can't take non-combat items into the arena.". The same check applies to items carried by a burden beast familiar.</li>
+    <li>Team colours are given at the portal, and you cannot take them off in the arena.</li>
+    <li>Lanthus says that attacking your own team or your team's defences is not allowed. The source in this folder does not contain a rule check for team damage; the arena relies on normal team zones.</li>
+    <li>Your own gear, potions and runes are allowed. The manual and Lanthus both describe the rule set.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="game" aria-labelledby="game-heading">
+  <h2 id="game-heading">Starting and ending a game</h2>
+  <p>A game lasts 20 minutes (<code>CastleWars.gameTimeMinutes</code>). The cooldown in the lobby is 5 minutes (<code>gameCooldownMinutes</code>). When the waiting countdown reaches zero, every waiting player moves into their team's respawn room and the game timer starts. A teleblock timer is placed on players in the game area for the length of the game.</p>
+  <p>Players in the game area get the team status overlay (interface 58 for Saradomin, 59 for Zamorak). When the game clock reaches zero, all players in the game move back to the lobby bank area and the team lists are cleared. Leaving the game area removes the team item if you are not in another Castle Wars area.</p>
+  <div class="info-callout"><strong>Note:</strong> the game area code sets and counts the game clock, moves players in and out and tracks the two team lists. It does not contain a flag capture handler, a score counter or a win check. The overlay helper has a <code>sendGameUpdate</code> method with placeholder score values, and no code calls it.</div>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Arena items and objects</h2>
+  <p>Both castles have supply tables. Using Take-from on a table gives one item; if your inventory is full, the game tells you so.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Castle Wars supply table items from <code>CastleWars.kt</code>.</caption>
+      <thead><tr><th scope="col">Table</th><th scope="col">Item given</th><th scope="col" class="num">Item ID</th></tr></thead>
+      <tbody>
+        <tr><td>Toolkit table</td><td>Toolkit</td><td class="num">4051</td></tr>
+        <tr><td>Rock table</td><td>Rock</td><td class="num">4043</td></tr>
+        <tr><td>Barricade table</td><td>Barricade</td><td class="num">4053</td></tr>
+        <tr><td>Climbing rope table</td><td>Climbing rope</td><td class="num">4047</td></tr>
+        <tr><td>Explosive potion table</td><td>Explosive potion</td><td class="num">4045</td></tr>
+        <tr><td>Pickaxe table</td><td>Bronze pickaxe</td><td class="num">1265</td></tr>
+        <tr><td>Bandages table</td><td>Bandages</td><td class="num">4049</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Other arena objects in the source:</p>
+  <ul>
+    <li><strong>Castle walls:</strong> use a climbing rope on battlements 4446 or 4447 to place a rope and climb to the top. The wall becomes a rope wall until the rope is gone.</li>
+    <li><strong>Water tap (object 4482):</strong> use an empty bucket on the tap to fill it. A bucket of water is item 1929.</li>
+    <li><strong>Stepping stones (object 4411):</strong> the jump-to option walks your character across with the jump animation and sound.</li>
+    <li><strong>Castle Wars manual (item 4055):</strong> read it to see the game manual. Lanthus gives you one if you ask. The manual describes the standard, toolkit, bandages, explosive potion, barricade, bucket, tinderbox, pickaxe, catapult and rock rules.</li>
+  </ul>
+  <p>The team banners are items 4037 (Saradomin) and 4039 (Zamorak). The team cloaks are 4041 and 4042.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards and Lanthus' shop</h2>
+  <p>Lanthus (NPC 1526) trades Castle Wars rewards for Castle wars tickets (item 4067). Lanthus says that players on the winning team get 2 tickets and that every player gets 1 ticket in a draw. The end-of-game code in this source does not award tickets by itself, so this page does not promise a ticket payout.</p>
+  <p>His shop is titled "Castle Wars Ticket Exchange" and uses the ticket as its currency. The shop stock is in <code>shops.json</code>:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Castle Wars ticket exchange stock and prices from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+      <thead><tr><th scope="col" class="num">Item ID</th><th scope="col">Item</th><th scope="col" class="num">Base price (tickets)</th></tr></thead>
+      <tbody>
+        <tr><td class="num">4068</td><td>Decorative sword</td><td class="num">50</td></tr>
+        <tr><td class="num">4069</td><td>Decorative armour</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4070</td><td>Decorative armour</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4071</td><td>Decorative helm</td><td class="num">40</td></tr>
+        <tr><td class="num">4072</td><td>Decorative shield</td><td class="num">60</td></tr>
+        <tr><td class="num">4503&ndash;4507</td><td>Decorative sword, armour, armour, helm, shield</td><td class="num">50 / &mdash; / &mdash; / 40 / 60</td></tr>
+        <tr><td class="num">4508&ndash;4512</td><td>Decorative sword, armour, armour, helm, shield</td><td class="num">50 / &mdash; / &mdash; / 40 / 60</td></tr>
+        <tr><td class="num">4513</td><td>Castlewars hood</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4514</td><td>Castlewars cloak</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4515</td><td>Castlewars hood</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4516</td><td>Castlewars cloak</td><td class="num">&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The item config uses the same names ("Decorative sword", "Decorative armour", "Decorative helm", "Decorative shield") for several item IDs; the IDs differ but the config names do not. A dash means the item config has no <code>shop_price</code> value for that item. The shop stock line gives 100 of each listed item. Prices use the ticket price field from the item config.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <p>Castle Wars in this server is partly built. Check the list before you plan a game:</p>
+  <ul>
+    <li><strong>In the source:</strong> team portals and waiting rooms, team cloaks, the waiting countdown, the 20-minute game clock and team lists, respawn rooms, lobby bank area, Lanthus and his shop, the manual book, supply tables, rope climbing on the walls, the water tap and the stepping stones.</li>
+    <li><strong>Not found in the source:</strong> a flag capture handler, a score counter on capture, a win condition, ticket awards at game end, catapult controls, barricade placing, explosive potion use on barricades and tunnels, pickaxe mining of the tunnels, and tinderbox fire setting.</li>
+    <li><strong>World setting:</strong> the portals check <code>GameWorld.settings.enable_castle_wars</code>. It is <code>false</code> in <code>worldprops/default.conf</code>, and the config parser defaults it to false. A server operator must set <code>enable_castle_wars = true</code> for players to join.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/castlewars/CastleWars.kt</code>: object IDs, item IDs, NPC IDs, game length, cooldown, supply table map and lobby bank area.</li>
+    <li><code>CastleWarsListeners.kt</code>: portal handling, Guthix team balancing, join checks for helms, capes, coins and noted items, supply table taking, rope on battlements, water tap and stepping stones.</li>
+    <li><code>areas/CastleWarsWaitingArea.kt</code>, <code>areas/CastleWarsGameArea.kt</code>, <code>areas/CastleWarsArea.kt</code> and <code>areas/CastleWarsRespawnArea.kt</code>: waiting room lists and countdown, team cloaks, waiting room transformations, game clock, respawn moves, leave and logout handling.</li>
+    <li><code>Lanthus.kt</code>, <code>CastlewarsBook.kt</code> and <code>CastleWarsOverlay.kt</code>: Lanthus' dialogue, manual text, shop opening and the placeholder game update method.</li>
+    <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> (Lanthus at 2443, 3089, 0) and <code>worldprops/default.conf</code> plus <code>ServerConfigParser.kt</code>: shop stock, item names and prices, NPC location and the default-off world setting.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

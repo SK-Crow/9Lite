@@ -143,6 +143,9 @@ public class LocalizedText {
 	@OriginalMember(owner = "client!vj", name = "h", descriptor = "Lclient!na;")
 	private static final JagString ENG_MAINLOAD30 = JagString.parse("Connecting to update server");
 
+	/** 9Lite: shown in place of MAINLOAD30 while the update server is unreachable. */
+	public static final JagString MAINLOAD_RETRY = JagString.parse("Cannot reach server)1 retrying...");
+
 	@OriginalMember(owner = "client!od", name = "b", descriptor = "Lclient!na;")
 	private static final JagString ENG_MAINLOAD30B = JagString.parse("Connected to update server");
 

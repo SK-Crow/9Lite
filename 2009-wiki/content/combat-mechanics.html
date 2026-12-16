@@ -1,0 +1,627 @@
+<!--meta
+title: Combat mechanics and NPC flags - 9Lite Wiki
+description: Attack speed, aggression, poison, poison immunity, protection style and combat style flags for 2009Scape monsters.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Combat mechanics and NPC flags</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary mechanics</p>
+  <h1>Combat mechanics and NPC flags</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Combat mechanics quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Fightable variants</dt><dd>2,666</dd></div>
+      <div><dt>Aggressive variants</dt><dd>1,136 (403 names)</dd></div>
+      <div><dt>Combat style set</dt><dd>267 of 2,666</dd></div>
+      <div><dt>Default attack speed</dt><dd>5 ticks</dd></div>
+      <div><dt>Default respawn delay</dt><dd>17 ticks</dd></div>
+      <div><dt>Poisonous variants</dt><dd>27 (16 names)</dd></div>
+      <div><dt>Poison-immune variants</dt><dd>68 (35 names)</dd></div>
+      <div><dt>Bonus arrays present</dt><dd>697 variants</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Monster behaviour in 2009Scape comes from three layers: the NPC definition in the server cache, optional fields in <code>npc_configs.json</code>, and behaviour classes attached to individual NPCs. The cache supplies the combat level, name and interaction options. The config supplies flags such as aggression, poison immunity, combat style, attack speed and the 15-value bonus array. Combat handlers then read those values during a fight.</p>
+  <p class="article-note">The counts on this page use the 2,666 fightable variants in the Bestiary data set: cache definitions with an <code>Attack</code> option, a combat level above 0 and a valid name. They exclude 51 attackable definitions with combat level 0 and 2 with no name. Raw config totals can be higher because <code>npc_configs.json</code> also covers non-attackable NPCs. The <a href="monster-variants.html">monster variants</a> page lists every fightable definition with its flags.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#options-and-aggression">Attack options and aggression</a></li>
+    <li><a href="#combat-styles">Combat style and protection style</a></li>
+    <li><a href="#attack-speed">Attack speed</a></li>
+    <li><a href="#respawn">Respawn delay</a></li>
+    <li><a href="#poison">Poison and poison immunity</a></li>
+    <li><a href="#bonuses">Bonus arrays</a></li>
+    <li><a href="#unused-config-fields">Config fields without combat use</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>When an NPC is created, <code>NPC.init()</code> calls <code>initConfig()</code>, then <code>configure()</code>, then <code>setDefaultBehavior()</code>. <code>initConfig()</code> copies combat levels, stats and the optional config flags into the NPC's properties and skills. <code>configure()</code> applies protection style, the melee attack bonus index, the combat style and any default magic spell. <code>setDefaultBehavior()</code> creates an aggression handler when the NPC is marked aggressive and has a positive combat level.</p>
+  <p>The server cache contains 8,591 NPC definitions. Of these, 2,719 expose an <code>Attack</code> option. Removing definitions with combat level 0 or no name leaves 2,666 fightable variants in 870 monster names. The same filter is used on the <a href="combat-stats.html">monster combat stats</a> page and in the generated Bestiary tables.</p>
+  <p>Several flags are optional. A missing flag means the default in <code>NPC.java</code> applies: aggression false, poison false, poison immunity false, poison amount 0, attack speed 5 ticks and respawn delay 17 ticks. Fourteen fightable variants have no <code>npc_configs.json</code> entry at all, so they use those defaults and have no configured bonus array or flags.</p>
+</section>
+
+<section class="article-section" id="options-and-aggression" aria-labelledby="options-and-aggression-heading">
+  <h2 id="options-and-aggression-heading">Attack options and aggression</h2>
+  <p>The <code>Attack</code> option is part of the cache NPC definition, alongside options such as <code>Talk-to</code>, <code>Pickpocket</code> and <code>Bank</code>. The Bestiary treats a definition as fightable when it has this option, a valid name and a combat level above 0. This excludes town NPCs, bankers, shopkeepers and quest characters that cannot be attacked, as well as 51 attackable definitions whose cache combat level is 0, such as quest forms and attackable objects.</p>
+  <p>Aggression is controlled by the <code>aggressive</code> field in <code>npc_configs.json</code>. The field defaults to false in <code>NPC.java</code>, and <code>initConfig()</code> replaces it with the config value when present. In the fightable set, 1,136 variants across 403 monster names are marked aggressive. <code>setDefaultBehavior()</code> only installs an <code>AggressiveHandler</code> when the NPC is aggressive and has combat level above 0. The handler radius comes from <code>agg_radius</code> and defaults to 4 tiles. <code>AggressiveHandler</code> then uses its own chance and tolerance settings when choosing a target.</p>
+  <p>The config flag is not the only way an NPC can become aggressive. <code>NPC.configureBossData()</code> sets aggression to true, installs the default behaviour, sets a larger radius and disables tolerance. It is called by the King Black Dragon, Kalphite Queen and Corporeal Beast NPC classes. God Wars bosses take a different path: <code>GodwarsBossNPC.init()</code> explicitly sets aggression to false and then installs a custom <code>AggressiveHandler</code> and target rules for the boss chamber. This is why the curated <a href="bosses.html">boss list</a> is separate from the <code>aggressive</code> flag, and why some bosses, such as the Giant Mole and Bork, are not marked aggressive in the config.</p>
+  <p>Attackability also depends on the attacker. <code>NPC.checkImpact()</code> checks whether the attacker is on a Slayer task that targets the NPC and whether the attacker's Slayer level meets the task requirement. If the level is too low, the state neutralises the hits and sets poison damage to -1. <code>NPC.isAttackable()</code> also sends the message "You need a higher slayer level to know how to wound this monster." Behaviour classes can add further restrictions through <code>canBeAttackedBy</code>. The <a href="slayer-tasks.html">Slayer</a> page lists all task level requirements.</p>
+</section>
+
+<section class="article-section" id="combat-styles" aria-labelledby="combat-styles-heading">
+  <h2 id="combat-styles-heading">Combat style and protection style</h2>
+  <p><code>combat_style</code> and <code>protect_style</code> are optional integer fields in <code>npc_configs.json</code>. <code>NPCConfigParser</code> maps them through <code>CombatStyle.values()</code>: 0 is <code>MELEE</code>, 1 is <code>RANGE</code> and 2 is <code>MAGIC</code>. The enum is in <code>CombatStyle.java</code>. Missing values leave the property unset.</p>
+  <p>Only 267 of the 2,666 fightable variants set <code>combat_style</code>: 16 Melee, 140 Ranged and 111 Magic. The other 2,399 variants leave it unset. When the field is present, <code>NPC.configure()</code> sets the combat pulse style. For <code>MAGIC</code>, it also gives the NPC a <code>DefaultCombatSpell</code>; if <code>spell_id</code> is configured, it looks up that spell in the modern spellbook and sets it as both the active spell and the autocast spell. When the field is absent, <code>NPC.configure()</code> does not call <code>setStyle</code>, and the combat pulse keeps its default <code>MELEE</code> value. Individual behaviour classes can still override the swing handler, so an unset field does not prove that a monster only uses melee.</p>
+  <p><code>protect_style</code> is much rarer in the config. All 18 fightable variants that set it are Tormented demon variants: six are set to Melee, six to Magic and six to Ranged. During <code>CombatSwingHandler.adjustBattleState()</code>, if the victim is an NPC and the incoming hit style equals the NPC's <code>protectStyle</code>, the handler calls <code>state.neutralizeHits()</code>. <code>NPC.hasProtectionPrayer()</code> returns true for the same style. In practice, a configured protection style works like a protection prayer against that combat style and removes the hit. Other monsters only gain protection behaviour through their own behaviour or swing-handler code, not through this config field.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Style flags in the 2,666 fightable variants. The counts come from <code>npc_configs.json</code> values applied to cache definitions.</caption>
+      <thead>
+        <tr><th scope="col">Config field</th><th scope="col">Value</th><th scope="col" class="num">Fightable variants</th><th scope="col">Effect in source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>combat_style</code></td><td>0 (Melee)</td><td class="num">16</td><td>Sets the combat pulse style to <code>MELEE</code>.</td></tr>
+        <tr><td><code>combat_style</code></td><td>1 (Ranged)</td><td class="num">140</td><td>Sets the combat pulse style to <code>RANGE</code>.</td></tr>
+        <tr><td><code>combat_style</code></td><td>2 (Magic)</td><td class="num">111</td><td>Sets the combat pulse style to <code>MAGIC</code> and gives the NPC a default combat spell.</td></tr>
+        <tr><td><code>combat_style</code></td><td>Unset</td><td class="num">2,399</td><td>Leaves the combat pulse at its default <code>MELEE</code> value; behaviour may still override the handler.</td></tr>
+        <tr><td><code>protect_style</code></td><td>0, 1 or 2</td><td class="num">6 each (18 total)</td><td>Neutralises incoming hits of the matching style. All 18 variants are Tormented demons.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="attack-speed" aria-labelledby="attack-speed-heading">
+  <h2 id="attack-speed-heading">Attack speed</h2>
+  <p><code>attack_speed</code> is stored in game ticks, where each tick is 0.6 seconds. <code>NPC.initConfig()</code> reads the config value and falls back to 5 ticks when the field is missing. In the fightable set, 1,148 variants configure an attack speed and 1,518 use the default. Because some configured values are also 5, the effective value of 5 appears on 2,001 variants in total.</p>
+  <p>After a swing, <code>CombatPulse.pulse()</code> reads <code>entity.properties.attackSpeed</code> and calls <code>setNextAttack(speed)</code>. The player-only adjustments for rapid style, magic attack speed and salamanders do not apply to NPCs. The speed distribution in the fightable set is shown below; the <a href="monster-variants.html">monster variants</a> table lists the effective speed for each definition.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Effective <code>attack_speed</code> values in the 2,666 fightable variants, in game ticks.</caption>
+      <thead>
+        <tr><th scope="col" class="num">Attack speed (ticks)</th><th scope="col" class="num">Variants</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">2</td><td class="num">7</td><td>Fastest configured value in the set.</td></tr>
+        <tr><td class="num">3</td><td class="num">27</td><td>Configured faster than the default.</td></tr>
+        <tr><td class="num">4</td><td class="num">390</td><td>Configured faster than the default.</td></tr>
+        <tr><td class="num">5</td><td class="num">2,001</td><td>Default value; includes configured and unconfigured variants.</td></tr>
+        <tr><td class="num">6</td><td class="num">210</td><td>Configured slower than the default.</td></tr>
+        <tr><td class="num">7</td><td class="num">20</td><td>Configured slower than the default.</td></tr>
+        <tr><td class="num">8</td><td class="num">8</td><td>Configured slower than the default.</td></tr>
+        <tr><td class="num">10</td><td class="num">3</td><td>Slowest configured value in the set.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Values are effective attack speeds after the default of 5 is applied to variants without an <code>attack_speed</code> field. The 1,148 configured count includes 483 variants that explicitly set the value to 5.</p>
+</section>
+
+<section class="article-section" id="respawn" aria-labelledby="respawn-heading">
+  <h2 id="respawn-heading">Respawn delay</h2>
+  <p><code>respawn_delay</code> is also measured in game ticks. When an NPC dies, <code>NPC.finalizeDeath()</code> sets its respawn tick to the current world tick plus <code>definition.getConfiguration("respawn_delay", 17)</code>. A definition without the field therefore uses 17 ticks. In the fightable set, 1,574 variants configure a delay and 1,092 use the default 17. Configured values range from 0 to 300 ticks.</p>
+  <p>Respawn timing is only half of the spawn system. <code>npc_spawns.json</code> decides where static NPCs appear and how many spawn points exist. The <a href="spawns.html">monster spawns and respawns</a> page covers the spawn file, the spawn-point counts and the shortest and longest configured respawn delays.</p>
+</section>
+
+<section class="article-section" id="poison" aria-labelledby="poison-heading">
+  <h2 id="poison-heading">Poison and poison immunity</h2>
+  <p>Poison uses three optional config fields: <code>poisonous</code>, <code>poison_immune</code> and <code>poison_amount</code>. All three default to false or 0 in <code>NPC.java</code>. In the fightable set, 27 variants across 16 names are poisonous, and 68 variants across 35 names are poison immune. No fightable variant has both flags set to true in its config.</p>
+  <p>When an NPC attacks with melee or ranged combat, <code>MeleeSwingHandler.adjustBattleState()</code> and <code>RangeSwingHandler.adjustBattleState()</code> check <code>isPoisonous()</code> and <code>poisonSeverity()</code>. If the NPC is poisonous, the severity is greater than -1 and <code>RandomFunction.random(10)</code> is below 4, the handler calls <code>applyPoison(victim, entity, severity)</code>. The call is ignored when the victim has an active poison immunity timer or <code>isPoisonImmune()</code> returns true. If the victim is already poisoned, a new application only replaces the existing timer when the new severity is at least as high as the old one.</p>
+  <p><code>poison_amount</code> is a severity value, not direct damage. The <code>Poison</code> timer runs every 30 game ticks, deals <code>floor((severity + 4) / 5)</code> damage on each tick and reduces severity by 1. For example, severity 30 deals 6 damage five times, then 5 damage five times, and so on until severity reaches 0. Two poisonous variants, <code>Big Snake</code> (ID 3484) and <code>Frog</code> (ID 3783), have <code>poison_amount</code> 0 while their <code>poisonous</code> flag is true. The other poisonous variants use amounts from 15 to 55.</p>
+  <p>The table below lists every monster name with at least one poisonous variant. It shows raw <code>poison_amount</code> values and variant counts. No immunity is implied for monsters outside this table; use the poison-immune table for the separate immunity flag.</p>
+  <div class="equip-table-tools" data-equipment-tools="poisonous">
+  <label for="bestiary-filter-poisonous">Filter poisonous monsters</label>
+  <input type="search" id="bestiary-filter-poisonous" data-equipment-filter="poisonous" placeholder="Search poisonous monsters" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="poisonous" aria-live="polite">Showing all 16 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Monster names with at least one variant whose &lt;code&gt;poisonous&lt;/code&gt; flag is true in &lt;code&gt;npc_configs.json&lt;/code&gt;.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-poisonous" data-equipment-table="poisonous" data-equipment-noun="monsters">
+<caption>Monster names with at least one variant whose <code>poisonous</code> flag is true in <code>npc_configs.json</code>.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Poison amount</th>
+<th scope="col" class="num">Variants</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Big Snake</th>
+<td>Beasts</td>
+<td class="num">84</td>
+<td class="num">65</td>
+<td class="num">0</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bush snake</th>
+<td>Beasts</td>
+<td class="num">35</td>
+<td class="num">25</td>
+<td class="num">55</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave crawler</th>
+<td>Slayer creatures</td>
+<td class="num">2–138</td>
+<td class="num">1–69</td>
+<td class="num">40</td>
+<td class="num">6</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Cave slime</th>
+<td>Slayer creatures</td>
+<td class="num">23</td>
+<td class="num">25</td>
+<td class="num">15</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Frog</th>
+<td>Beasts</td>
+<td class="num">66</td>
+<td class="num">78</td>
+<td class="num">0</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Jogre Champion</th>
+<td>Humanoids</td>
+<td class="num">107</td>
+<td class="num">120</td>
+<td class="num">40</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Guardian</th>
+<td>Kalphites</td>
+<td class="num">141</td>
+<td class="num">170</td>
+<td class="num">30</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Soldier</th>
+<td>Kalphites</td>
+<td class="num">85</td>
+<td class="num">90</td>
+<td class="num">20</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Poison Scorpion</th>
+<td>Beasts</td>
+<td class="num">20</td>
+<td class="num">23</td>
+<td class="num">15</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Poison spider</th>
+<td>Beasts</td>
+<td class="num">31–64</td>
+<td class="num">25–64</td>
+<td class="num">30</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Saradomin wizard</th>
+<td>Humanoids</td>
+<td class="num">108</td>
+<td class="num">120</td>
+<td class="num">30</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Scarab swarm</th>
+<td>Beasts</td>
+<td class="num">98</td>
+<td class="num">49–900</td>
+<td class="num">15</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Scarabs</th>
+<td>Other</td>
+<td class="num">92</td>
+<td class="num">25</td>
+<td class="num">15</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Snake</th>
+<td>Beasts</td>
+<td class="num">5–35</td>
+<td class="num">6–25</td>
+<td class="num">15</td>
+<td class="num">3</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tribesman</th>
+<td>Other</td>
+<td class="num">32</td>
+<td class="num">39</td>
+<td class="num">55</td>
+<td class="num">2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wild jade vine</th>
+<td>Other</td>
+<td class="num">167</td>
+<td class="num">185</td>
+<td class="num">35</td>
+<td class="num">4</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">The table shows the raw <code>poison_amount</code> config values for poisonous variants. Poison immunity is a separate <code>poison_immune</code> flag.</p>
+  <p>Poison immunity is checked by <code>applyPoison</code> and by the NPC Contact Lunar spell display, which reports whether the scanned NPC is immune. It does not make the NPC poisonous. Immunity appears on bosses such as Commander Zilyana, General Graardor, K'ril Tsutsaroth, Kree'arra, the Corporeal Beast, Bork and Tormented demons, and on several non-boss creatures. The table below lists every monster name with at least one immune variant and counts how many of its variants carry the flag.</p>
+  <div class="equip-table-tools" data-equipment-tools="poison-immune">
+  <label for="bestiary-filter-poison-immune">Filter poison-immune monsters</label>
+  <input type="search" id="bestiary-filter-poison-immune" data-equipment-filter="poison-immune" placeholder="Search poison-immune monsters" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="poison-immune" aria-live="polite">Showing all 35 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Monster names with at least one variant whose &lt;code&gt;poison_immune&lt;/code&gt; flag is true in &lt;code&gt;npc_configs.json&lt;/code&gt;.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-poison-immune" data-equipment-table="poison-immune" data-equipment-noun="monsters">
+<caption>Monster names with at least one variant whose <code>poison_immune</code> flag is true in <code>npc_configs.json</code>.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Immune variants</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Albino rat</th>
+<td>Beasts</td>
+<td class="num">37</td>
+<td class="num">68</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Adamant Armour</th>
+<td>Other</td>
+<td class="num">113</td>
+<td class="num">99</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Black Armour</th>
+<td>Other</td>
+<td class="num">69</td>
+<td class="num">60</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Bronze Armour</th>
+<td>Other</td>
+<td class="num">11</td>
+<td class="num">10</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Iron Armour</th>
+<td>Other</td>
+<td class="num">23</td>
+<td class="num">20</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Mithril Armour</th>
+<td>Other</td>
+<td class="num">92</td>
+<td class="num">80</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Rune Armour</th>
+<td>Other</td>
+<td class="num">138</td>
+<td class="num">120</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Animated Steel Armour</th>
+<td>Other</td>
+<td class="num">46</td>
+<td class="num">40</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bork</th>
+<td>Other</td>
+<td class="num">267</td>
+<td class="num">300</td>
+<td class="num">2 of 2</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Brutal green dragon</th>
+<td>Dragons</td>
+<td class="num">227</td>
+<td class="num">175</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chompy bird</th>
+<td>Beasts</td>
+<td class="num">6</td>
+<td class="num">10</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Commander Zilyana</th>
+<td>Other</td>
+<td class="num">596</td>
+<td class="num">255</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Corporeal Beast</th>
+<td>Other</td>
+<td class="num">785</td>
+<td class="num">2,000</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth mother</th>
+<td>Other</td>
+<td class="num">100</td>
+<td class="num">120</td>
+<td class="num">6 of 6</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Death spawn</th>
+<td>Other</td>
+<td class="num">46</td>
+<td class="num">60</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dreadfowl</th>
+<td>Other</td>
+<td class="num">26</td>
+<td class="num">16</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Fire titan</th>
+<td>Other</td>
+<td class="num">139</td>
+<td class="num">476</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">General Graardor</th>
+<td>Other</td>
+<td class="num">624</td>
+<td class="num">255</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Geyser titan</th>
+<td>Other</td>
+<td class="num">200</td>
+<td class="num">620</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant skeleton</th>
+<td>Undead</td>
+<td class="num">80–100</td>
+<td class="num">85–100</td>
+<td class="num">1 of 3</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ice titan</th>
+<td>Other</td>
+<td class="num">139</td>
+<td class="num">476</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">K'ril Tsutsaroth</th>
+<td>Other</td>
+<td class="num">650</td>
+<td class="num">255</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kree'arra</th>
+<td>Other</td>
+<td class="num">580</td>
+<td class="num">255</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Moss titan</th>
+<td>Other</td>
+<td class="num">139</td>
+<td class="num">476</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mummy</th>
+<td>Undead</td>
+<td class="num">84–125</td>
+<td class="num">49–90</td>
+<td class="num">2 of 23</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ork legion</th>
+<td>Other</td>
+<td class="num">70</td>
+<td class="num">100</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Pack yak</th>
+<td>Beasts</td>
+<td class="num">175</td>
+<td class="num">710</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Shifter</th>
+<td>Other</td>
+<td class="num">38–104</td>
+<td class="num">10–83</td>
+<td class="num">10 of 14</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Spirit mosquito</th>
+<td>Other</td>
+<td class="num">32</td>
+<td class="num">43</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Steel titan</th>
+<td>Other</td>
+<td class="num">230</td>
+<td class="num">750</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Thorny snail</th>
+<td>Beasts</td>
+<td class="num">26</td>
+<td class="num">28</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tormented demon</th>
+<td>Demons</td>
+<td class="num">450</td>
+<td class="num">326</td>
+<td class="num">18 of 18</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Unicorn stallion</th>
+<td>Beasts</td>
+<td class="num">70</td>
+<td class="num">100</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Waterfiend</th>
+<td>Slayer creatures</td>
+<td class="num">115</td>
+<td class="num">128</td>
+<td class="num">1 of 1</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wolpertinger</th>
+<td>Other</td>
+<td class="num">210</td>
+<td class="num">619</td>
+<td class="num">1 of 1</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">A name can have both immune and non-immune variants. The last column counts the variants whose <code>poison_immune</code> flag is true.</p>
+</section>
+
+<section class="article-section" id="bonuses" aria-labelledby="bonuses-heading">
+  <h2 id="bonuses-heading">Bonus arrays</h2>
+  <p><code>bonuses</code> is an optional comma-separated list of 15 integers in <code>npc_configs.json</code>. <code>NPCConfigParser</code> splits the string into an <code>int[]</code>. In the fightable set, 697 variants have a 15-value bonus array; every array present in the fightable set has length 15. Variants without one receive a new zero-filled <code>int[15]</code> in <code>NPC.initConfig()</code> and are passed to <code>Properties.setBonuses()</code>.</p>
+  <p>The array uses the same index layout as the player bonus array in <code>WeaponInterface</code>. The combat handlers read it directly: melee accuracy uses the attack bonus selected by the NPC's attack style, defence uses the matching defence index, melee strength is at index 11, ranged strength is at index 14, and magic damage is read at index 13 for NPC magic attacks. The indices are listed below.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The 15 <code>bonuses</code> array positions used by the combat code. The same layout is defined by <code>WeaponInterface</code> bonus constants and the swing handlers.</caption>
+      <thead>
+        <tr><th scope="col" class="num">Index</th><th scope="col">Bonus</th><th scope="col">Read by</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">0</td><td>Stab attack</td><td>Melee accuracy when the attack bonus index is 0.</td></tr>
+        <tr><td class="num">1</td><td>Slash attack</td><td>Melee accuracy when the attack bonus index is 1.</td></tr>
+        <tr><td class="num">2</td><td>Crush attack</td><td>Melee accuracy when the attack bonus index is 2.</td></tr>
+        <tr><td class="num">3</td><td>Magic attack</td><td>Magic accuracy uses <code>BONUS_MAGIC</code> (3).</td></tr>
+        <tr><td class="num">4</td><td>Ranged attack</td><td>Ranged accuracy uses the ranged attack style's bonus index.</td></tr>
+        <tr><td class="num">5</td><td>Stab defence</td><td>Defence against stab melee.</td></tr>
+        <tr><td class="num">6</td><td>Slash defence</td><td>Defence against slash melee.</td></tr>
+        <tr><td class="num">7</td><td>Crush defence</td><td>Defence against crush melee.</td></tr>
+        <tr><td class="num">8</td><td>Magic defence</td><td>Defence against magic; read as <code>BONUS_MAGIC + 5</code>.</td></tr>
+        <tr><td class="num">9</td><td>Ranged defence</td><td>Defence against ranged attacks.</td></tr>
+        <tr><td class="num">10</td><td>Summoning defence</td><td>Part of the shared 15-value bonus layout.</td></tr>
+        <tr><td class="num">11</td><td>Melee strength</td><td>Melee maximum hit calculation.</td></tr>
+        <tr><td class="num">12</td><td>Prayer</td><td>Part of the shared bonus layout; player prayer uses this index.</td></tr>
+        <tr><td class="num">13</td><td>Magic damage</td><td>NPC magic hit calculation and the default combat spell.</td></tr>
+        <tr><td class="num">14</td><td>Ranged strength</td><td>Ranged maximum hit calculation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>NPC.configure()</code> also reads the first three bonus values (indices 0 to 2) and selects the highest positive one as the bonus index for its melee attack style. If none of the three is positive, the index stays at 0. It then creates a <code>WeaponInterface.AttackStyle</code> with <code>STYLE_CONTROLLED</code> and that index. This means a melee NPC's accuracy bonus is chosen from its stab, slash or crush attack values, while its defence bonuses remain at fixed indices 5 to 9. For example, the King Black Dragon's 15 values are <code>0, 0, 0, 0, 0, 70, 90, 90, 80, 70, 0, 0, 0, 0, 0</code>: its defence values are high, while its attack and strength bonuses are zero. The <a href="monster-variants.html">monster variants</a> table and the per-boss pages use the raw values from the config.</p>
+</section>
+
+<section class="article-section" id="unused-config-fields" aria-labelledby="unused-config-fields-heading">
+  <h2 id="unused-config-fields-heading">Config fields without combat use</h2>
+  <p>Some fields in <code>npc_configs.json</code> look like combat data but are not read by the combat code in this server:</p>
+  <ul>
+    <li><code>weakness</code> is parsed as an integer by <code>NPCConfigParser</code>, but no server combat class calls <code>getConfiguration("weakness")</code> or reads the stored value. It is not a working weakness system, and the Bestiary does not present these values as elemental or combat weaknesses.</li>
+    <li><code>clue_level</code> is converted to a <code>ClueLevel</code> enum when the config loads. No server code reads the stored NPC config value; clue scrolls come from drop table slots such as item IDs 1, 5733 and 12070. The <a href="drops.html">monster drops</a> and <a href="drop-tables.html">drop table lookup</a> pages cover those slots.</li>
+    <li><code>slayer_exp</code> is parsed as a double, but <code>SlayerManager</code> uses the target's maximum lifepoints for task Slayer XP and adds 15% for dragon tasks while Dragon Slayer gloves are worn. The config value is not used for the XP reward. The <a href="slayer-tasks.html">Slayer</a> page explains the reward rules.</li>
+  </ul>
+  <p>The unused fields still appear in the raw config file. Keep them separate from the flags that the server actually applies, such as <code>aggressive</code>, <code>combat_style</code>, <code>protect_style</code>, <code>attack_speed</code>, <code>respawn_delay</code>, <code>poisonous</code>, <code>poison_immune</code>, <code>poison_amount</code> and <code>bonuses</code>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; optional flags and counts for the fightable set: aggression, combat style, protection style, attack speed, respawn delay, poison flags, poison amount and bonus arrays.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/NPCConfigParser.kt</code> &mdash; key parsing for <code>aggressive</code>, <code>combat_style</code>, <code>protect_style</code>, <code>attack_speed</code>, <code>respawn_delay</code>, <code>bonuses</code>, <code>poisonous</code>, <code>poison_immune</code>, <code>poison_amount</code>, <code>weakness</code>, <code>clue_level</code> and <code>slayer_exp</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; default values, <code>initConfig()</code>, <code>configure()</code>, <code>setDefaultBehavior()</code>, <code>configureBossData()</code>, <code>isAttackable()</code>, <code>checkImpact()</code>, poison getters and <code>finalizeDeath()</code> respawn tick. The <code>aggressive</code> field is false by default, and the respawn delay defaults to 17 ticks.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/agg/AggressiveHandler.java</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPCBehavior.kt</code> &mdash; aggression handling and the behaviour-class swing-handler override.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatPulse.kt</code> &mdash; default combat pulse style and attack speed scheduling after a swing.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatStyle.java</code>, <code>CombatSwingHandler.kt</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/WeaponInterface.java</code> &mdash; enum order, protection style neutralisation and the 15 bonus index constants.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MeleeSwingHandler.kt</code>, <code>RangeSwingHandler.kt</code> and <code>MagicSwingHandler.kt</code> &mdash; NPC poison rolls, attack and defence bonus indices, and NPC magic hit calculation.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> and <code>2009scape-master/Server/src/main/core/game/system/timer/impl/Poison.kt</code> &mdash; <code>applyPoison</code>, immunity checks, the 30-tick poison timer and the severity damage formula.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/KingBlackDragonNPC.java</code>, <code>2009scape-master/Server/src/main/content/region/desert/handlers/KalphiteQueenNPC.java</code>, <code>2009scape-master/Server/src/main/content/region/wilderness/handlers/CorporealBeastNPC.java</code> and <code>2009scape-master/Server/src/main/content/region/asgarnia/trollheim/handlers/gwd/GodwarsBossNPC.java</code> &mdash; boss-specific aggression setup.</li>
+    <li>Counts are filtered to 2,666 fightable definitions: cache NPC definitions with the <code>Attack</code> option, combat level above 0 and a valid name. The server cache supplies combat level and options; the config supplies the optional flags. Raw config totals include non-attackable NPCs and can be higher than the fightable counts on this page.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

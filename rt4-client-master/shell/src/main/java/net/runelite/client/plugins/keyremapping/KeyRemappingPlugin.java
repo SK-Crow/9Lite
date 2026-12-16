@@ -42,8 +42,8 @@ import rt4.PlayerList;
 	description = "Allows use of WASD keys for camera movement with 'Press Enter to Chat', and remapping number keys to F-keys",
 	tags = {"enter", "chat", "wasd", "camera"},
 	configName = "keyremapping",
-	// 9Lite: RuneLite ships this off and the user turns it on. 9Lite turns it on
-	// so the WASD camera and Press Enter to Chat work out of the box.
+	// Kept on: RuneLite ships this off because OSRS has WASD and Press Enter to
+	// Chat built in; the base 2009scape client does not (DEFAULTS_DECISION.md).
 	enabledByDefault = true
 )
 public class KeyRemappingPlugin extends Plugin

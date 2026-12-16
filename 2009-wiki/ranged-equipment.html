@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ranged equipment - 9Lite Wiki</title>
+  <meta name="description" content="Ranged equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Ranged equipment</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Ranged equipment</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Ranged equipment quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Ranged attack bonus</dt><dd>Index 4 of the <code>bonuses</code> array</dd></div>
+      <div><dt>Ranged strength bonus</dt><dd>Index 14 of the <code>bonuses</code> array</dd></div>
+      <div><dt>Weapon-slot entries</dt><dd>906 entries (816 unique names) in <code>item_configs.json</code></dd></div>
+      <div><dt>Ammo-slot entries</dt><dd>130 entries (120 unique names) in <code>item_configs.json</code></dd></div>
+      <div><dt>Ranged special handlers</dt><dd>8 handlers in <code>content/global/handlers/item/equipment/special/</code></dd></div>
+      <div><dt>Ranged combat styles</dt><dd>Accurate, Rapid and Longrange</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Ranged equipment covers the bows, crossbows, thrown weapons, chinchompas and salamanders that use the <a href="ranged.html">Ranged</a> skill, along with the armour, capes and ammunition that support them. This guide explains how the main ranged weapon families work in 2009Scape, then lists notable weapons, ammunition, armour and special attacks with stats taken from the server item config.</p>
+  <p class="article-note">Bonuses in this guide are the raw values from <code>item_configs.json</code>. The generated slot tables list every config entry, including charged, poisoned and degraded variants and Sacred Clay class items; this page names base items and leaves those variants to the <a href="weapon-slot.html">weapon slot</a> and <a href="ammo-slot.html">ammo slot</a> pages.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#combat-mechanics">Combat mechanics</a></li>
+    <li><a href="#weapon-types">Weapon types</a></li>
+    <li><a href="#notable-weapons">Notable weapons</a></li>
+    <li><a href="#ammunition-and-bolts">Ammunition and bolts</a></li>
+    <li><a href="#ranged-armour">Ranged armour</a></li>
+    <li><a href="#other-gear">Other ranged gear</a></li>
+    <li><a href="#special-attacks">Special attacks</a></li>
+    <li><a href="#requirements">Requirements and restrictions</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Ranged weapons sit in the weapon slot. Bows, crossbows and salamanders need ammunition in the ammo slot, while thrown weapons, chinchompas and the crystal bow still have their own weapon-slot entries and use their own item type as ammunition. The main ranged weapon families are:</p>
+  <ul>
+    <li><strong>Bows</strong> fire arrows. They are two-handed, so they block the shield slot, and range from basic wooden shortbows and longbows up to the magic shortbow, dark bow and crystal bow.</li>
+    <li><strong>Crossbows</strong> fire bolts. Most metal crossbows and the Dorgeshuun crossbow are one-handed and can be paired with a shield or god book; Karil's crossbow is two-handed and fires only bolt racks.</li>
+    <li><strong>Thrown weapons</strong> include knives, darts, thrownaxes, javelins and Morrigan's PvP weapons. They are one-handed and act as their own ammunition.</li>
+    <li><strong>Chinchompas</strong> are one-handed stackable thrown weapons that fill the weapon slot and use themselves as ammunition.</li>
+    <li><strong>Salamanders</strong> are two-handed hybrid weapons that can attack with melee, Ranged or Magic. Their Ranged mode uses tar in the ammo slot.</li>
+  </ul>
+  <p>Ranged accuracy uses the Ranged attack bonus (index 4 of the 15-value <code>bonuses</code> array). Ranged damage uses the Ranged strength bonus (index 14). Ammunition, weapons and some capes contribute to these bonuses, so changing arrows or bolts changes both accuracy and maximum hit. See <a href="equipment-stats.html">Equipment bonuses</a> for the full bonus breakdown.</p>
+</section>
+
+<section class="article-section" id="combat-mechanics" aria-labelledby="combat-mechanics-heading">
+  <h2 id="combat-mechanics-heading">Combat mechanics</h2>
+  <h3>Attack styles</h3>
+  <p>Bows, crossbows, thrown weapons and chinchompas use the ranged combat styles defined in <code>WeaponInterface.java</code>: Accurate (<code>STYLE_RANGE_ACCURATE</code>), Rapid (<code>STYLE_RAPID</code>) and Longrange (<code>STYLE_LONG_RANGE</code>). Salamanders have a different interface that offers an Aggressive slash style, a Ranged Accurate style and a Defensive cast style.</p>
+  <ul>
+    <li><strong>Accurate</strong> adds 3 to the effective Ranged level used in accuracy and maximum hit calculations.</li>
+    <li><strong>Rapid</strong> reduces the attack interval by 1 game tick in <code>CombatPulse.kt</code>, so a 4-tick weapon attacks every 3 ticks (1.8 seconds) on Rapid. For salamanders, the Ranged Accurate style gets the same 1-tick speed reduction.</li>
+    <li><strong>Longrange</strong> adds 2 tiles to attack range. It splits experience between Ranged and Defence in <code>CombatSwingHandler.kt</code> and adds 3 to the effective Defence level in the defence calculation in <code>RangeSwingHandler.kt</code>.</li>
+  </ul>
+  <h3>Attack range and speed</h3>
+  <p>The base ranged attack distance is 7 tiles. The standard thrown-weapon interface (ID 91) reduces that distance by 2 tiles, Longrange adds 2 tiles, and the dark bow and crystal bow use a fixed 10-tile range regardless of style. Attack speeds in this guide come from each item's <code>attack_speed</code> field in game ticks; one tick is 0.6 seconds. Common speeds are 3 ticks (1.8 seconds) for knives and darts, 4 ticks (2.4 seconds) for magic shortbows, chinchompas and Karil's crossbow, 5 ticks (3.0 seconds) for crystal bows and salamanders, 6 ticks (3.6 seconds) for metal crossbows and javelins, and 9 ticks (5.4 seconds) for the dark bow.</p>
+  <h3>Two-handed rules</h3>
+  <p><code>EquipmentContainer.java</code> removes the shield when a two-handed weapon is equipped and removes a two-handed weapon when a shield is equipped. Bows, composite bows, the dark bow, the crystal bow, Karil's crossbow and salamanders are two-handed in <code>item_configs.json</code>. Bronze through rune crossbows, the Dorgeshuun crossbow, thrown weapons and chinchompas are one-handed, so they can be used with shields, defenders and god books.</p>
+  <h3>Ammunition checks and Ava's devices</h3>
+  <p><code>RangeSwingHandler.hasAmmo</code> checks the equipped ammo against the weapon's allowed ammunition list in <code>ranged_weapon_configs.json</code>. Wrong ammunition produces the message <q>You can't use this type of ammunition with this bow.</q> The dark bow is a double-shot weapon (weapon type <code>DOUBLE_SHOT</code>) and needs at least two arrows to fire two shots; with fewer than two arrows it falls back to a single shot.</p>
+  <p>Ava's attractor and accumulator, and a fletching cape with the device stored through <code>AAAAvasOnCape.kt</code>, give an 80% chance not to consume ammunition in <code>RangeSwingHandler.getDropRate</code>. Chinchompas and Karil's bolt racks are excluded from this saving. Three torso model IDs (301, 306 and 3379) interfere with the device and produce the message <q>Your armour interferes with Ava's device.</q> When the fletching cape's device is active, <code>EquipmentContainer.updateBonuses</code> also adds 2 to the player's Ranged attack bonus.</p>
+</section>
+
+<section class="article-section" id="weapon-types" aria-labelledby="weapon-types-heading">
+  <h2 id="weapon-types-heading">Weapon types</h2>
+
+  <h3>Bows</h3>
+  <p>Standard wooden bows progress through normal, oak, willow, maple and yew to magic. The magic shortbow (item ID 861) has +69 Ranged attack, requires Ranged 50 and attacks every 4 ticks (2.4 seconds). The magic longbow (item ID 859) has the same +69 Ranged attack, requires Ranged 50 and attacks every 6 ticks (3.6 seconds). The magic composite bow (item ID 10284) has +71 Ranged attack, requires Ranged 50 and attacks every 5 ticks (3.0 seconds). All three are two-handed and fire arrows from the ammo slot.</p>
+  <p>The <strong>dark bow</strong> (item ID 11235) requires Ranged 60, has +95 Ranged attack and attacks every 9 ticks (5.4 seconds). It is two-handed and fires arrows, including dragon arrows. Its Descent of Darkness special attack costs 55% special energy and fires two hits, each with a minimum of 5 damage (8 if the target is frozen), a maximum-hit modifier of 1.3 (1.5 if the target is frozen) and accuracy modifiers of 1.15 and 1.0.</p>
+  <p>The <strong>crystal bow</strong> requires Ranged 70 and Agility 50 plus completion of <a href="quests.html">Roving Elves</a>. A full crystal bow (item ID 4214) has +100 Ranged attack and +70 Ranged strength, attacks every 5 ticks (3.0 seconds), is two-handed and needs no arrows. Its item ID is registered as a degrading weapon in <code>CrystalEquipmentRegister.kt</code>: it moves through the 10/10 to 1/10 charge states and ends at a crystal seed. The bonus falls with each charge state, from +100 Ranged attack and +70 Ranged strength at full charge down to +64 and +52 at 1/10.</p>
+  <p>The <strong>Seercull</strong> (item ID 6724) requires Ranged 50, has +69 Ranged attack and attacks every 5 ticks (3.0 seconds). It is two-handed and its Seercull special attack costs 100% special energy and drains the target's Magic level by the damage dealt.</p>
+
+  <h3>Crossbows and bolt racks</h3>
+  <p>Metal crossbows are one-handed and fire bolts from the ammo slot. They share a 6-tick (3.6 second) attack speed:</p>
+  <ul>
+    <li>Bronze crossbow: no Ranged requirement, +18 Ranged attack.</li>
+    <li>Iron crossbow: Ranged 26, +42 Ranged attack.</li>
+    <li>Steel crossbow: Ranged 31, +54 Ranged attack.</li>
+    <li>Mith crossbow: Ranged 36, +66 Ranged attack.</li>
+    <li>Adamant crossbow: Ranged 46, +78 Ranged attack.</li>
+    <li>Rune crossbow (item ID 9185): Ranged 61, +90 Ranged attack. It has the highest Ranged attack bonus of any crossbow in <code>item_configs.json</code>.</li>
+  </ul>
+  <p>The <strong>Dorgeshuun c'bow</strong> (item ID 8880) requires Ranged 28, has +42 Ranged attack, attacks every 5 ticks (3.0 seconds) and is one-handed. It fires bolts, including bone bolts, and its Snipe special attack costs 75% special energy: on an accurate hit it lowers the target's Defence level by the damage dealt while the target's static Defence level is at least its current Defence level.</p>
+  <p><strong>Karil's crossbow</strong> (item ID 4734) requires Ranged 70, has +84 Ranged attack, attacks every 4 ticks (2.4 seconds) and is two-handed. Its ammunition list contains only bolt racks (item ID 4740). It is a Barrows item, so it degrades and needs repair; see <a href="equipment-repair.html">Equipment repair and degradation</a>. The crossbow is also one of the four pieces required for the Karil's set effect described on <a href="equipment-sets.html">Equipment sets</a>.</p>
+
+  <h3>Thrown weapons</h3>
+  <p>Thrown weapons occupy the weapon slot and use their own item ID as ammunition (<code>ammo_slot</code> 3 in <code>ranged_weapon_configs.json</code>). They are one-handed. Knives and darts attack every 3 ticks (1.8 seconds), thrownaxes attack every 5 ticks (3.0 seconds) and javelins attack every 6 ticks (3.6 seconds).</p>
+  <ul>
+    <li>Rune knife: Ranged 40, +25 Ranged attack, +24 Ranged strength, speed 3 ticks.</li>
+    <li>Rune dart: Ranged 40, +15 Ranged attack, +14 Ranged strength, speed 3 ticks.</li>
+    <li>Dragon dart: Ranged 60, +18 Ranged attack, +20 Ranged strength, speed 3 ticks.</li>
+    <li>Rune thrownaxe: Ranged 40, +26 Ranged attack, +36 Ranged strength, speed 5 ticks; its Chainhit special attack costs 10% special energy and can bounce to more targets in multicombat.</li>
+    <li>Rune javelin: Ranged 40, +38 Ranged attack, +42 Ranged strength, speed 6 ticks.</li>
+    <li>Morrigan's javelin: Ranged 78 (corrupt versions Ranged 20), +105 Ranged attack, +145 Ranged strength, speed 6 ticks; Phantom Strike costs 50% special energy and adds a bleed effect.</li>
+    <li>Morrigan's throwing axe: Ranged 78 (corrupt versions Ranged 20), +93 Ranged attack, +117 Ranged strength, speed 5 ticks; Hamstring costs 50% special energy, rolls damage with a 1.2x maximum and a 0.2x minimum component, and applies a 100-tick hamstring timer that makes run energy drain four times faster.</li>
+  </ul>
+  <p>Poisoned variants of knives, darts and javelins exist in the item config as separate item IDs with the same Ranged bonuses and requirements. The Morrigan's weapons are PvP equipment and degrade; corrupt versions keep the same bonuses as the normal versions in <code>item_configs.json</code> but have much lower requirements.</p>
+
+  <h3>Chinchompas</h3>
+  <p>Chinchompas are stackable, one-handed thrown weapons that use themselves as ammunition (weapon type <code>CHINCHOMPA</code>). The plain chinchompa (item ID 10033) requires Ranged 45 and has +45 Ranged attack. The red chinchompa (item ID 10034) requires Ranged 55, has +70 Ranged attack and gives +15 Ranged strength. Both attack every 4 ticks (2.4 seconds). Their weapon-slot ammunition means they need no arrows or bolts in the ammo slot, and Ava's devices do not save them.</p>
+
+  <h3>Salamanders</h3>
+  <p>Salamanders are two-handed hybrid weapons with a melee, Ranged and Magic attack style. Their Ranged mode uses tar in the ammo slot. All four attack every 5 ticks (3.0 seconds):</p>
+  <ul>
+    <li>Swamp lizard (item ID 10149): Attack 30, Ranged 30, Magic 30; +20 Ranged attack.</li>
+    <li>Orange salamander (item ID 10146): Attack 50, Ranged 50, Magic 50; +29 Ranged attack.</li>
+    <li>Red salamander (item ID 10147): Attack 60, Ranged 60, Magic 60; +47 Ranged attack.</li>
+    <li>Black salamander (item ID 10148): Attack 70, Ranged 70, Magic 70; +69 Ranged attack. Its <code>ranged_weapon_configs.json</code> entry names harralander tar as its ammunition.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="notable-weapons" aria-labelledby="notable-weapons-heading">
+  <h2 id="notable-weapons-heading">Notable weapons</h2>
+  <p>The table compares the main ranged weapons by their item config stats. Speed is shown in game ticks with seconds in brackets. Requirements show skill levels from <code>requirements</code>; quest restrictions appear in the notes and are covered below.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable ranged weapons from <code>item_configs.json</code> and <code>ranged_weapon_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col">Type</th><th scope="col" class="num">Ranged attack</th><th scope="col" class="num">Ranged strength</th><th scope="col">Speed</th><th scope="col">Requirements</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Magic shortbow</th><td>Bow</td><td class="num">+69</td><td class="num">0</td><td>4 (2.4 s)</td><td>Ranged 50</td><td>Two-handed; Snapshot (55%).</td></tr>
+        <tr><th scope="row">Magic longbow</th><td>Bow</td><td class="num">+69</td><td class="num">0</td><td>6 (3.6 s)</td><td>Ranged 50</td><td>Two-handed; Powershot (35%).</td></tr>
+        <tr><th scope="row">Magic comp bow</th><td>Bow</td><td class="num">+71</td><td class="num">0</td><td>5 (3.0 s)</td><td>Ranged 50</td><td>Two-handed; Powershot (35%).</td></tr>
+        <tr><th scope="row">Seercull</th><td>Bow</td><td class="num">+69</td><td class="num">0</td><td>5 (3.0 s)</td><td>Ranged 50</td><td>Two-handed; Seercull (100%).</td></tr>
+        <tr><th scope="row">Dark bow</th><td>Bow</td><td class="num">+95</td><td class="num">0</td><td>9 (5.4 s)</td><td>Ranged 60</td><td>Two-handed; Descent of Darkness (55%); fires two arrows.</td></tr>
+        <tr><th scope="row">Crystal bow full</th><td>Degrading bow</td><td class="num">+100</td><td class="num">+70</td><td>5 (3.0 s)</td><td>Ranged 70, Agility 50; Roving Elves</td><td>Two-handed; no ammo; degrades to a crystal seed.</td></tr>
+        <tr><th scope="row">Karil's crossbow</th><td>Crossbow</td><td class="num">+84</td><td class="num">0</td><td>4 (2.4 s)</td><td>Ranged 70</td><td>Two-handed; fires bolt racks only; Barrows degradation.</td></tr>
+        <tr><th scope="row">Rune crossbow</th><td>Crossbow</td><td class="num">+90</td><td class="num">0</td><td>6 (3.6 s)</td><td>Ranged 61</td><td>One-handed; highest Ranged attack bonus among crossbows in the config.</td></tr>
+        <tr><th scope="row">Dorgeshuun c'bow</th><td>Crossbow</td><td class="num">+42</td><td class="num">0</td><td>5 (3.0 s)</td><td>Ranged 28</td><td>One-handed; Snipe (75%); fires bone bolts and other bolts.</td></tr>
+        <tr><th scope="row">Rune knife</th><td>Thrown</td><td class="num">+25</td><td class="num">+24</td><td>3 (1.8 s)</td><td>Ranged 40</td><td>One-handed; uses itself as ammunition.</td></tr>
+        <tr><th scope="row">Dragon dart</th><td>Thrown</td><td class="num">+18</td><td class="num">+20</td><td>3 (1.8 s)</td><td>Ranged 60</td><td>One-handed; uses itself as ammunition.</td></tr>
+        <tr><th scope="row">Rune thrownaxe</th><td>Thrown</td><td class="num">+26</td><td class="num">+36</td><td>5 (3.0 s)</td><td>Ranged 40</td><td>One-handed; Chainhit (10%).</td></tr>
+        <tr><th scope="row">Morrigan's javelin</th><td>Thrown</td><td class="num">+105</td><td class="num">+145</td><td>6 (3.6 s)</td><td>Ranged 78 (corrupt: 20)</td><td>One-handed; Phantom Strike (50%); PvP degradation.</td></tr>
+        <tr><th scope="row">Morrigan's throwing axe</th><td>Thrown</td><td class="num">+93</td><td class="num">+117</td><td>5 (3.0 s)</td><td>Ranged 78 (corrupt: 20)</td><td>One-handed; Hamstring (50%); PvP degradation.</td></tr>
+        <tr><th scope="row">Red chinchompa</th><td>Chinchompa</td><td class="num">+70</td><td class="num">+15</td><td>4 (2.4 s)</td><td>Ranged 55</td><td>One-handed; uses itself as ammunition.</td></tr>
+        <tr><th scope="row">Black salamander</th><td>Salamander</td><td class="num">+69</td><td class="num">0</td><td>5 (3.0 s)</td><td>Attack 70, Ranged 70, Magic 70</td><td>Two-handed; Ranged mode uses harralander tar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Sacred Clay bows and arrows with names such as <q>Bow (class 5)</q> have much larger bonuses in <code>item_configs.json</code>. They are Stealing Creation minigame items and are not part of the normal ranged progression. They are labelled in the generated slot tables.</p>
+</section>
+
+<section class="article-section" id="ammunition-and-bolts" aria-labelledby="ammunition-and-bolts-heading">
+  <h2 id="ammunition-and-bolts-heading">Ammunition and bolts</h2>
+  <p>The ammo slot holds arrows, bolts, bolt racks, tar and utility items such as the mith grapple. Arrows and bolts add their Ranged strength (index 14) to your total when fired. Bows use arrows, most crossbows use bolts, Karil's crossbow uses bolt racks, and salamanders use tar. See <a href="ammo-slot.html">Ammo slot</a> for the full item table.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable ammunition from <code>item_configs.json</code>. Ranged strength is index 14 of the <code>bonuses</code> array.</caption>
+      <thead>
+        <tr><th scope="col">Ammunition</th><th scope="col">Type</th><th scope="col" class="num">Ranged strength</th><th scope="col">Requirements</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Bronze arrow</th><td>Arrow</td><td class="num">+7</td><td>None</td><td>Bows.</td></tr>
+        <tr><th scope="row">Iron arrow</th><td>Arrow</td><td class="num">+10</td><td>None</td><td>Bows.</td></tr>
+        <tr><th scope="row">Steel arrow</th><td>Arrow</td><td class="num">+16</td><td>Ranged 5</td><td>Bows.</td></tr>
+        <tr><th scope="row">Mithril arrow</th><td>Arrow</td><td class="num">+22</td><td>Ranged 20</td><td>Bows.</td></tr>
+        <tr><th scope="row">Adamant arrow</th><td>Arrow</td><td class="num">+31</td><td>Ranged 30</td><td>Bows.</td></tr>
+        <tr><th scope="row">Rune arrow</th><td>Arrow</td><td class="num">+49</td><td>Ranged 40</td><td>Bows.</td></tr>
+        <tr><th scope="row">Dragon arrow</th><td>Arrow</td><td class="num">+60</td><td>Ranged 60</td><td>Listed in the dark bow's ammunition list.</td></tr>
+        <tr><th scope="row">Broad arrow</th><td>Arrow</td><td class="num">+28</td><td>Ranged 50, Slayer 55</td><td>Item ID 4160; bows.</td></tr>
+        <tr><th scope="row">Rune bolts</th><td>Bolt</td><td class="num">+115</td><td>Ranged 61</td><td>Crossbows.</td></tr>
+        <tr><th scope="row">Dragon bolts</th><td>Bolt</td><td class="num">+117</td><td>Ranged 61</td><td>Crossbows.</td></tr>
+        <tr><th scope="row">Dragon bolts (e)</th><td>Enchanted bolt</td><td class="num">+117</td><td>Ranged 61</td><td>Dragon bolt effect; crossbows.</td></tr>
+        <tr><th scope="row">Onyx bolts (e)</th><td>Enchanted bolt</td><td class="num">+120</td><td>Ranged 61</td><td>Onyx bolt effect; crossbows.</td></tr>
+        <tr><th scope="row">Ruby bolts (e)</th><td>Enchanted bolt</td><td class="num">+103</td><td>Ranged 46</td><td>Ruby bolt effect; crossbows.</td></tr>
+        <tr><th scope="row">Diamond bolts (e)</th><td>Enchanted bolt</td><td class="num">+105</td><td>Ranged 46</td><td>Diamond bolt effect; crossbows.</td></tr>
+        <tr><th scope="row">Bolt rack</th><td>Bolt rack</td><td class="num">+55</td><td>Ranged 70</td><td>Karil's crossbow only; item ID 4740.</td></tr>
+        <tr><th scope="row">Guam tar</th><td>Tar</td><td class="num">+16</td><td>Attack 30, Ranged 30, Magic 30</td><td>Salamander ammunition.</td></tr>
+        <tr><th scope="row">Marrentill tar</th><td>Tar</td><td class="num">+22</td><td>Attack 50, Ranged 50, Magic 50</td><td>Salamander ammunition.</td></tr>
+        <tr><th scope="row">Harralander tar</th><td>Tar</td><td class="num">+49</td><td>Attack 70, Ranged 70, Magic 70</td><td>Salamander ammunition, including the black salamander.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Other ammunition in the config includes bronze, iron, steel, mithril, adamant and rune bolts with the usual tier progression, pearl, topaz, jade, opal, sapphire and emerald enchanted bolts, broad-tipped bolts (item ID 13280, +100 Ranged strength with no skill requirement recorded in the item config), ice arrows, fire arrows and bone bolts. Fletching arrows and bolts is covered on the <a href="fletching.html">Fletching</a> page.</p>
+
+  <h3>Enchanted bolt effects</h3>
+  <p><code>BoltEffect.java</code> implements ten enchanted bolt effects. The base <code>canFire</code> method triggers an effect when <code>RandomFunction.random(13) == 5</code>, about once in every 13 hits, and refuses to trigger on a Slayer-task NPC whose required Slayer level is above the player's Slayer level. Individual effects add their own conditions.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Enchanted bolt effects in <code>BoltEffect.java</code> and <code>RangeSwingHandler.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Bolt</th><th scope="col" class="num">Item ID</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Opal bolts (e)</th><td class="num">9236</td><td>Adds 3 to 20 damage; if the hit is above 29, the code sets it to 21.</td></tr>
+        <tr><th scope="row">Jade bolts (e)</th><td class="num">9237</td><td>Locks a player target for 2 ticks. When the target is a player, the trigger roll checks the target's Agility.</td></tr>
+        <tr><th scope="row">Pearl bolts (e)</th><td class="num">9238</td><td>Adds 3 to 20 damage with the same 29-to-21 cap. The effect cannot fire against a player wearing item IDs 1383 or 1395.</td></tr>
+        <tr><th scope="row">Topaz bolts (e)</th><td class="num">9239</td><td>Drains 3% of a player target's current Magic level.</td></tr>
+        <tr><th scope="row">Sapphire bolts (e)</th><td class="num">9240</td><td>Moves 5% of a player target's prayer points to the attacker.</td></tr>
+        <tr><th scope="row">Emerald bolts (e)</th><td class="num">9241</td><td>Poisons the victim with severity 40.</td></tr>
+        <tr><th scope="row">Ruby bolts (e)</th><td class="num">9242</td><td>Sets the hit to 20% of the victim's lifepoints and deals 10% of the attacker's lifepoints as recoil-style damage. It cannot fire if the self-damage would leave the attacker below 1 lifepoint. Against the Corporeal Beast, the victim damage is capped at 100.</td></tr>
+        <tr><th scope="row">Diamond bolts (e)</th><td class="num">9243</td><td>Handled in <code>RangeSwingHandler.swing</code>: when it triggers, the attack bypasses the normal accuracy check and calculates maximum hit with a 1.15 multiplier while ignoring stat reductions.</td></tr>
+        <tr><th scope="row">Dragon bolts (e)</th><td class="num">9244</td><td>Adds 17 to 29 damage. It cannot fire on NPCs whose name contains <q>fire</q> or <q>dragon</q>, or on players with item 1540, item 11283 or fire resistance.</td></tr>
+        <tr><th scope="row">Onyx bolts (e)</th><td class="num">9245</td><td>Adds 25% damage to the hit and heals the attacker for 25% of the final hit. It has a 12-tick cooldown and cannot fire on undead Slayer-task NPCs.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The ammunition config also sets projectile graphics for special arrows, such as ice arrows and fire arrows, and for each bolt type. The <code>Ammunition</code> class reads these visual values; the item config supplies the Ranged strength and requirements shown above.</p>
+</section>
+
+<section class="article-section" id="ranged-armour" aria-labelledby="ranged-armour-heading">
+  <h2 id="ranged-armour-heading">Ranged armour</h2>
+  <p>Ranged armour trades magic attack bonus for Ranged attack and defence. Dragonhide bodies require Defence 40 as well as their Ranged level; the chaps and vambraces need only the Ranged level in <code>item_configs.json</code>. Barrows, Armadyl, Void Knight, Morrigan's and 3rd age range sets offer stronger bonuses at higher requirements.</p>
+  <ul>
+    <li><strong>Dragonhide</strong> comes in green (Ranged 40), blue (Ranged 50), red (Ranged 60) and black (Ranged 70). Bodies give +15, +20, +25 and +30 Ranged attack and +40, +45, +50 and +55 Ranged defence respectively. Black d'hide chaps give +17 Ranged attack and +31 Ranged defence; black d'hide vambraces give +11 Ranged attack but 0 Ranged defence in the config. Green d'hide bodies are locked behind Dragon Slayer in <code>ItemQuestRequirementListener.kt</code>; blue, red and black d'hide bodies are not.</li>
+    <li><strong>Karil's set</strong> (coif, crossbow, leathertop and leatherskirt) requires Defence 70 and Ranged 70. Its pieces degrade as Barrows equipment. In <code>ArmourSet.java</code>, the set gives a 25% chance on a damaging hit to lower the target's Agility by one fifth of its current level.</li>
+    <li><strong>Armadyl armour</strong> (helmet, chestplate and plateskirt) requires Defence 70 and Ranged 70 and gives +1 Prayer on each piece. The chestplate has +33 Ranged attack and +57 Ranged defence; the plateskirt has +20 Ranged attack and +33 Ranged defence.</li>
+    <li><strong>Void Knight ranged</strong> needs the Void knight top (including item ID 10611), Void knight robe, Void knight gloves and Void ranger helm. All four require Attack, Defence, Strength, Hitpoints, Ranged and Magic 42 plus Prayer 22. <code>Player.isWearingVoid(CombatStyle.RANGE)</code> checks all four pieces, and <code>RangeSwingHandler.getSetMultiplier</code> applies a 1.2 multiplier to the effective Ranged level in accuracy and maximum hit calculations.</li>
+    <li><strong>Morrigan's armour</strong> (coif, leather body and leather chaps) requires Defence 78 and Ranged 78 and degrades as PvP equipment. Corrupt Morrigan's pieces have the same bonuses in the config but require Defence 20 and Ranged 20.</li>
+    <li><strong>Snakeskin</strong> is an entry-level ranged set requiring Defence 30 and Ranged 30 for its body, chaps, bandana, boots and vambraces. The body gives +12 Ranged attack and +35 Ranged defence.</li>
+    <li><strong>Spiky vambraces</strong> require Ranged 40, 50, 60 or 70 for the green, blue, red and black versions and give the same Ranged attack as the matching d'hide vambraces plus +2 melee Strength; Strength does not increase ranged damage.</li>
+  </ul>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable ranged armour pieces from <code>item_configs.json</code>. Ranged attack is index 4 and Ranged defence is index 9 of <code>bonuses</code>.</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col" class="num">Ranged attack</th><th scope="col" class="num">Ranged defence</th><th scope="col">Other bonuses</th><th scope="col">Requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Green d'hide body</th><td>Body</td><td class="num">+15</td><td class="num">+40</td><td>Magic attack -15</td><td>Defence 40, Ranged 40; Dragon Slayer</td></tr>
+        <tr><th scope="row">Blue d'hide body</th><td>Body</td><td class="num">+20</td><td class="num">+45</td><td>Magic attack -15</td><td>Defence 40, Ranged 50</td></tr>
+        <tr><th scope="row">Red d'hide body</th><td>Body</td><td class="num">+25</td><td class="num">+50</td><td>Magic attack -15</td><td>Defence 40, Ranged 60</td></tr>
+        <tr><th scope="row">Black d'hide body</th><td>Body</td><td class="num">+30</td><td class="num">+55</td><td>Magic attack -15</td><td>Defence 40, Ranged 70</td></tr>
+        <tr><th scope="row">Black d'hide chaps</th><td>Legs</td><td class="num">+17</td><td class="num">+31</td><td>Magic attack -10</td><td>Ranged 70</td></tr>
+        <tr><th scope="row">Black d'hide vamb</th><td>Hands</td><td class="num">+11</td><td class="num">0</td><td>Stab 6, slash 5, crush 7, magic 8, summoning 6 defence</td><td>Ranged 70</td></tr>
+        <tr><th scope="row">Karil's coif</th><td>Head</td><td class="num">+3</td><td class="num">+10</td><td>Karil's set piece</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Karil's leathertop</th><td>Body</td><td class="num">+30</td><td class="num">+57</td><td>Magic attack -15; Karil's set piece</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Karil's leatherskirt</th><td>Legs</td><td class="num">+17</td><td class="num">+33</td><td>Magic attack -10; Karil's set piece</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Armadyl helmet</th><td>Head</td><td class="num">+10</td><td class="num">+8</td><td>Prayer +1</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Armadyl chestplate</th><td>Body</td><td class="num">+33</td><td class="num">+57</td><td>Prayer +1; magic attack -15</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Armadyl plateskirt</th><td>Legs</td><td class="num">+20</td><td class="num">+33</td><td>Prayer +1; magic attack -10</td><td>Defence 70, Ranged 70</td></tr>
+        <tr><th scope="row">Morrigan's coif</th><td>Head</td><td class="num">+13</td><td class="num">+12</td><td>PvP equipment; corrupt version requires 20/20</td><td>Defence 78, Ranged 78</td></tr>
+        <tr><th scope="row">Morrigan's leather body</th><td>Body</td><td class="num">+36</td><td class="num">+62</td><td>Magic attack -15; corrupt version requires 20/20</td><td>Defence 78, Ranged 78</td></tr>
+        <tr><th scope="row">Morrigan's leather chaps</th><td>Legs</td><td class="num">+23</td><td class="num">+35</td><td>Magic attack -10; corrupt version requires 20/20</td><td>Defence 78, Ranged 78</td></tr>
+        <tr><th scope="row">3rd age range coif</th><td>Head</td><td class="num">+9</td><td class="num">+8</td><td>Magic attack -2</td><td>Defence 45, Ranged 65</td></tr>
+        <tr><th scope="row">3rd age range top</th><td>Body</td><td class="num">+30</td><td class="num">+55</td><td>Magic attack -15</td><td>Defence 45, Ranged 65</td></tr>
+        <tr><th scope="row">3rd age range legs</th><td>Legs</td><td class="num">+17</td><td class="num">+31</td><td>Magic attack -10</td><td>Defence 45, Ranged 65</td></tr>
+        <tr><th scope="row">3rd age vambraces</th><td>Hands</td><td class="num">+11</td><td class="num">0</td><td>Stab 6, slash 5, crush 7, magic 9, summoning 5 defence</td><td>Defence 45, Ranged 65</td></tr>
+        <tr><th scope="row">Snakeskin body</th><td>Body</td><td class="num">+12</td><td class="num">+35</td><td>Magic attack -5</td><td>Defence 30, Ranged 30</td></tr>
+        <tr><th scope="row">Void knight top</th><td>Body</td><td class="num">0</td><td class="num">+45</td><td>Void ranged set piece</td><td>Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Prayer 22, Magic 42</td></tr>
+        <tr><th scope="row">Void knight robe</th><td>Legs</td><td class="num">0</td><td class="num">+30</td><td>Void ranged set piece</td><td>Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Prayer 22, Magic 42</td></tr>
+        <tr><th scope="row">Void knight gloves</th><td>Hands</td><td class="num">0</td><td class="num">+6</td><td>Void ranged set piece</td><td>Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Prayer 22, Magic 42</td></tr>
+        <tr><th scope="row">Void ranger helm</th><td>Head</td><td class="num">0</td><td class="num">+6</td><td>Void ranged set piece</td><td>Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Prayer 22, Magic 42</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>For the full slot lists and every variant, see <a href="head-slot.html">Head slot</a>, <a href="body-slot.html">Body slot</a>, <a href="legs-slot.html">Legs slot</a> and <a href="hands-slot.html">Hands slot</a>. Karil's degradation and Barrows repair costs are on <a href="equipment-repair.html">Equipment repair and degradation</a>.</p>
+</section>
+
+<section class="article-section" id="other-gear" aria-labelledby="other-gear-heading">
+  <h2 id="other-gear-heading">Other ranged gear</h2>
+  <p>Capes, amulets, rings, boots and one-handed off-hand items fill the remaining slots. One-handed crossbows such as the rune crossbow and Dorgeshuun crossbow can use a shield slot item, including the Unholy book or Book of balance from Horror from the Deep. Two-handed bows and Karil's crossbow cannot.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Useful ranged gear from <code>item_configs.json</code> and <code>ItemQuestRequirementListener.kt</code>.</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col" class="num">Ranged attack</th><th scope="col">Other bonuses</th><th scope="col">Requirements and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Ava's accumulator</th><td>Cape</td><td class="num">+4</td><td>Magic defence +4; slash defence +1</td><td>Animal Magnetism; 80% chance to save ammunition.</td></tr>
+        <tr><th scope="row">Ava's attractor</th><td>Cape</td><td class="num">+2</td><td>Magic defence +2</td><td>Animal Magnetism; 80% chance to save ammunition.</td></tr>
+        <tr><th scope="row">Ranging cape</th><td>Cape</td><td class="num">0</td><td>+9 all defence</td><td>Ranged 99; Accurate Marksman perk when skillcape perks are enabled.</td></tr>
+        <tr><th scope="row">Ranging cape(t)</th><td>Cape</td><td class="num">0</td><td>+9 all defence; Prayer +4</td><td>Ranged 99; trimmed version.</td></tr>
+        <tr><th scope="row">Fire cape</th><td>Cape</td><td class="num">+1</td><td>+11 all defence; Strength +4; Prayer +2</td><td>No skill requirement in the config.</td></tr>
+        <tr><th scope="row">Archer helm</th><td>Head</td><td class="num">+6</td><td>Ranged defence +6; melee attack -5</td><td>Defence 45; The Fremennik Trials.</td></tr>
+        <tr><th scope="row">Robin hood hat</th><td>Head</td><td class="num">+8</td><td>Ranged defence +4</td><td>Ranged 40.</td></tr>
+        <tr><th scope="row">Ranger boots</th><td>Feet</td><td class="num">+8</td><td>Ranged defence 0</td><td>Ranged 40.</td></tr>
+        <tr><th scope="row">Amulet of fury</th><td>Neck</td><td class="num">+10</td><td>+15 all defence; Strength +8; Prayer +5</td><td>No skill requirement in the config.</td></tr>
+        <tr><th scope="row">Amulet of glory</th><td>Neck</td><td class="num">+10</td><td>+3 all defence; Strength +6; Prayer +3</td><td>No skill requirement in the config.</td></tr>
+        <tr><th scope="row">Amulet of power</th><td>Neck</td><td class="num">+6</td><td>+6 all defence; Strength +6; Prayer +1</td><td>No skill requirement in the config.</td></tr>
+        <tr><th scope="row">Archers ring</th><td>Ring</td><td class="num">+4</td><td>Ranged defence +4</td><td>No skill requirement in the config.</td></tr>
+        <tr><th scope="row">Unholy book</th><td>Shield</td><td class="num">+8</td><td>All attack bonuses +8; Prayer +5</td><td>Horror from the Deep; usable with one-handed crossbows.</td></tr>
+        <tr><th scope="row">Book of balance</th><td>Shield</td><td class="num">+4</td><td>All attack and defence bonuses +4; Prayer +5</td><td>Horror from the Deep; usable with one-handed crossbows.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ava's accumulator adds more Ranged attack than the attractor, and both save ammunition. The fletching cape can store an Ava's device when skillcape perks are enabled, as described on the <a href="cape-slot.html">Cape slot</a> page. The Ranging cape's Accurate Marksman perk multiplies effective Ranged level by 1.1 in the accuracy calculation in <code>RangeSwingHandler.kt</code> when the perk is active. The Holy book gives +8 all defence and +5 Prayer but no Ranged attack; the Armadyl pendant in the config has no bonuses. See <a href="cape-slot.html">Cape slot</a>, <a href="neck-slot.html">Neck slot</a>, <a href="ring-slot.html">Ring slot</a>, <a href="feet-slot.html">Feet slot</a> and <a href="shield-slot.html">Shield slot</a> for the complete lists.</p>
+</section>
+
+<section class="article-section" id="special-attacks" aria-labelledby="special-attacks-heading">
+  <h2 id="special-attacks-heading">Special attacks</h2>
+  <p>The item config sets <code>has_special</code> on eleven ranged weapon entries: the dark bow, Dorgeshuun crossbow, magic composite bow, magic longbow, magic shortbow, four Morrigan's javelin variants, rune thrownaxe and Seercull. All of these are covered by dedicated handlers in <code>content/global/handlers/item/equipment/special/</code>. Special energy runs from 0 to 100, and each handler spends its cost through <code>Settings.drainSpecial</code>; a 55-energy special therefore uses 55% of the bar. The <a href="special-attacks.html">Special attacks</a> page covers the full system across all weapon types.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Ranged special attacks registered on <code>CombatStyle.RANGE</code> by the handlers in <code>special/</code>.</caption>
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col">Special attack</th><th scope="col" class="num">Energy</th><th scope="col">Handler</th><th scope="col">Effect in code</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Magic shortbow</th><td>Snapshot</td><td class="num">55%</td><td><code>SnapshotSpecialHandler</code></td><td>Fires two hits, each rolled from <code>calculateHit</code> at a 1.0 modifier.</td></tr>
+        <tr><th scope="row">Magic longbow, magic comp bow</th><td>Powershot</td><td class="num">35%</td><td><code>PowershotSpecialHandler</code></td><td>Rolls damage with <code>calculateHit(entity, victim, 1.0)</code> and uses the Powershot sound and projectile.</td></tr>
+        <tr><th scope="row">Dark bow</th><td>Descent of Darkness</td><td class="num">55%</td><td><code>DescentOfDarknessSpecialHandler</code></td><td>Fires two hits with minimum damage 5 (8 if the target is frozen), maximum-hit modifiers of 1.3 and 1.5 when frozen, and accuracy modifiers 1.15 and 1.0.</td></tr>
+        <tr><th scope="row">Seercull</th><td>Seercull</td><td class="num">100%</td><td><code>SeercullSpecialHandler</code></td><td>Drains the target's Magic level by the damage dealt.</td></tr>
+        <tr><th scope="row">Dorgeshuun c'bow</th><td>Snipe</td><td class="num">75%</td><td><code>SnipeSpecialHandler</code></td><td>On an accurate hit, lowers the target's Defence level by the damage dealt while static Defence is at least current Defence.</td></tr>
+        <tr><th scope="row">Rune thrownaxe</th><td>Chainhit</td><td class="num">10%</td><td><code>ChainhitSpecialHandler</code></td><td>In multicombat, bounces to additional targets, spending 10% energy for each bounce while enough energy remains. It also has special handling for the NPC 2440 door supports.</td></tr>
+        <tr><th scope="row">Morrigan's javelin</th><td>Phantom Strike</td><td class="num">50%</td><td><code>PhantomStrikeSpecialHandler</code></td><td>Deals the initial hit, then applies a bleed timer that removes up to 5 lifepoints at a time until the initial damage is exhausted.</td></tr>
+        <tr><th scope="row">Morrigan's throwing axe</th><td>Hamstring</td><td class="num">50%</td><td><code>HamstringSpecialHandler</code></td><td>Rolls damage with a 1.2x maximum and a 0.2x minimum component, and applies a 100-tick hamstring timer that makes run energy drain four times faster.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements and restrictions</h2>
+  <p>Skill requirements in <code>item_configs.json</code> are stored as <code>{skillId,level}</code> pairs. <code>ItemDefinition.hasRequirement</code> checks your base (static) levels, so skill boosts do not count for equipping. Quest requirements are not in the item config; they are checked separately by <code>ItemQuestRequirementListener.kt</code>. The full requirement system is explained on <a href="equipment-requirements.html">Equipment requirements</a>.</p>
+  <ul>
+    <li><strong>Ranged levels:</strong> metal crossbows require Ranged 26 to 61; the Dorgeshuun crossbow requires Ranged 28; magic bows require Ranged 50; the dark bow requires Ranged 60; the crystal bow requires Ranged 70 and Agility 50; Karil's crossbow requires Ranged 70; dragon arrows, dragon darts and dragon bolts require Ranged 60 or 61.</li>
+    <li><strong>Armour levels:</strong> green, blue, red and black dragonhide bodies require Defence 40 and Ranged 40, 50, 60 and 70. Chaps and vambraces require the Ranged level only. Karil's and Armadyl armour require Defence 70 and Ranged 70; Morrigan's requires Defence 78 and Ranged 78; 3rd age range requires Defence 45 and Ranged 65; Void Knight ranged pieces require all listed combat stats at 42 and Prayer 22.</li>
+    <li><strong>Hybrid requirements:</strong> salamanders require the same level in Attack, Ranged and Magic: 30 for the swamp lizard, 50 for orange, 60 for red and 70 for black. Broad arrows require Ranged 50 and Slayer 55.</li>
+    <li><strong>Quest-locked ranged gear:</strong> Ava's attractor and accumulator require Animal Magnetism; all crystal bow variants require Roving Elves; green d'hide bodies and their (g) and (t) variants require Dragon Slayer, while higher-tier bodies do not; the Unholy book, Book of balance and other god books require Horror from the Deep; Archer helm and spined Fremennik armour require The Fremennik Trials.</li>
+    <li><strong>Two-handed and slot restrictions:</strong> bows, composite bows, dark bow, crystal bow, Karil's crossbow and salamanders block the shield slot. Metal crossbows, Dorgeshuun crossbow, thrown weapons and chinchompas are one-handed. Karil's crossbow accepts only bolt racks, and the dark bow needs two arrows to fire its two-hit double shot.</li>
+  </ul>
+  <p>Morrigan's PvP items and Karil's Barrows items degrade with use; see <a href="equipment-repair.html">Equipment repair and degradation</a>. The <a href="weapon-slot.html">weapon slot</a>, <a href="ammo-slot.html">ammo slot</a>, <a href="cape-slot.html">cape slot</a>, <a href="shield-slot.html">shield slot</a>, <a href="body-slot.html">body slot</a>, <a href="legs-slot.html">legs slot</a>, <a href="head-slot.html">head slot</a>, <a href="hands-slot.html">hands slot</a>, <a href="feet-slot.html">feet slot</a>, <a href="neck-slot.html">neck slot</a> and <a href="ring-slot.html">ring slot</a> pages list every item and variant. For melee and Magic comparisons, see <a href="melee-equipment.html">Melee equipment</a> and <a href="magic-equipment.html">Magic equipment</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; ranged weapon, armour and ammunition bonuses, requirements, attack speeds and special flags.</li>
+    <li><code>2009scape-master/Server/data/configs/ranged_weapon_configs.json</code> &mdash; weapon types, ammunition slots, allowed ammunition lists and drop-ammo flags.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/RangeSwingHandler.kt</code> &mdash; accuracy and damage formulas, attack range, Longrange/Accurate effects, ammunition use, Ava's saving and diamond bolt handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/BoltEffect.java</code> and <code>WeaponInterface.java</code> &mdash; enchanted bolt effects and ranged attack style definitions.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatPulse.kt</code> and <code>Player.java</code> &mdash; Rapid attack-speed reduction, Longrange experience, and the Void ranged set check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ItemQuestRequirementListener.kt</code>, <code>content/global/handlers/item/equipment/special/</code>, <code>ArmourSet.java</code>, <code>BarrowsEquipment.kt</code> and <code>CrystalEquipmentRegister.kt</code> &mdash; quest locks, ranged special handlers, Karil's set effect and degradation chains.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-prev" href="melee-equipment.html"><span class="pager-label">Previous</span><span class="pager-title">Melee equipment</span></a>
+          <a class="pager-link pager-next" href="magic-equipment.html"><span class="pager-label">Next</span><span class="pager-title">Magic equipment</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

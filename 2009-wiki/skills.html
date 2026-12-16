@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills - 9Lite Wiki</title>
+  <meta name="description" content="The 9Lite Wiki guide to all 24 skills in 2009Scape: experience, levels, combat level, XP rates and training notes based on the server and client source.">
+  <meta name="wiki-category" content="Browse">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab active" href="skills.html" aria-current="page">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Skills</span>
+        </nav>
+
+        <article class="wiki-article">
+          <header class="article-header">
+            <p class="article-kicker">9Lite Wiki skills guide</p>
+            <h1>Skills</h1>
+            <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+          </header>
+
+          <aside class="article-side" aria-label="Skills menu and quick facts">
+            <figure class="article-figure">
+              <img src="assets/skills-tab.png" alt="Screenshot of the in-game Skills tab on a max-level character, showing all 24 skills at level 99 and total level 2,376" width="650" height="1080">
+              <figcaption>The Skills tab in the 9Lite client on a max-level test character. All 24 skills are at level 99, for a total level of 2,376. The panel was captured in two scroll positions so the full list shows, and the scrollbar was removed.</figcaption>
+            </figure>
+            <section class="quick-facts" aria-labelledby="facts-heading">
+              <h2 id="facts-heading">Quick facts</h2>
+              <dl>
+                <div><dt>Skills</dt><dd>24</dd></div>
+                <div><dt>Maximum level</dt><dd>99</dd></div>
+                <div><dt>Maximum XP</dt><dd>200,000,000</dd></div>
+                <div><dt>Maximum total level</dt><dd>2,376</dd></div>
+                <div><dt>Starting Hitpoints</dt><dd>10 (1,154 XP)</dd></div>
+                <div><dt>Combat-flagged skills</dt><dd>8</dd></div>
+              </dl>
+            </section>
+          </aside>
+
+          <div class="article-intro">
+            <p class="article-lead">Skills are the 24 areas of training in 2009Scape. Each skill has its own level, experience total and milestones. This guide explains how the server calculates levels and combat level, how experience rates work, and what every skill does.</p>
+            <p class="article-note">All numbers and rules on this page are taken from the 2009Scape server source and the 9Lite client data. They are not copied from another wiki.</p>
+          </div>
+
+          <nav class="toc" aria-labelledby="toc-heading">
+            <h2 id="toc-heading">Contents</h2>
+            <ul>
+              <li><a href="#how-skills-work">How skills work</a></li>
+              <li><a href="#experience-table">Experience table</a></li>
+              <li><a href="#combat-level">Combat level</a></li>
+              <li><a href="#xp-rates">XP rates</a></li>
+              <li><a href="#all-skills">All skills at a glance</a></li>
+              <li><a href="#combat-skills">Combat skills</a></li>
+              <li><a href="#gathering-skills">Gathering skills</a></li>
+              <li><a href="#production-skills">Production skills</a></li>
+              <li><a href="#support-skills">Support skills</a></li>
+              <li><a href="#skillcapes">Skillcapes</a></li>
+              <li><a href="#training">Training tips</a></li>
+              <li><a href="#source-notes">Source notes</a></li>
+            </ul>
+          </nav>
+
+          <section class="article-section" id="how-skills-work" aria-labelledby="how-skills-work-heading">
+            <h2 id="how-skills-work-heading">How skills work</h2>
+            <p>Every new character starts with level 1 in 23 skills and level 10 Hitpoints with 1,154 experience, which gives a starting combat level of 3. When a skill reaches enough experience, its base level rises by one, up to level 99.</p>
+            <p>Experience is capped at 200,000,000 in each skill. Any experience past the cap is ignored, and the server sends a news message. With 24 skills at level 99, the maximum total level is 2,376.</p>
+            <p>The experience needed for each level follows the 2009 formula. Level 1 needs 0 XP, level 92 needs 6,517,253 XP and level 99 needs 13,034,431 XP.</p>
+            <div class="formula-box" aria-label="Experience formula">xpForLevel(L) = floor( 1/4 x sum from n = 1 to L - 1 of floor(n + 300 x 2^(n/7)) )
+
+Level 2  =          83 XP
+Level 92 =   6,517,253 XP
+Level 99 =  13,034,431 XP</div>
+            <p>When you level up, the server plays the level-up jingle and graphic and sends the message, &ldquo;Congratulations, you've just advanced a &lt;skill&gt; level.&rdquo; New content unlocks immediately at the new level.</p>
+            <p>Some skills are boosted above their base level by potions, prayers, familiars or other effects. The base level is the one used for level requirements and the combat level formula.</p>
+          </section>
+
+          <section class="article-section" id="experience-table" aria-labelledby="experience-table-heading">
+            <h2 id="experience-table-heading">Experience table</h2>
+            <p>These are useful milestone levels and the total experience needed to reach them. Player levels are shown in the same order as the game's skill tab.</p>
+            <div class="table-scroll">
+              <table class="wiki-table xp-table">
+                <thead>
+                  <tr><th scope="col">Level</th><th scope="col">Total experience</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="num">2</td><td class="num">83</td></tr>
+                  <tr><td class="num">10</td><td class="num">1,154</td></tr>
+                  <tr><td class="num">20</td><td class="num">4,470</td></tr>
+                  <tr><td class="num">30</td><td class="num">13,363</td></tr>
+                  <tr><td class="num">40</td><td class="num">37,224</td></tr>
+                  <tr><td class="num">50</td><td class="num">101,333</td></tr>
+                  <tr><td class="num">60</td><td class="num">273,742</td></tr>
+                  <tr><td class="num">62</td><td class="num">333,804</td></tr>
+                  <tr><td class="num">70</td><td class="num">737,627</td></tr>
+                  <tr><td class="num">80</td><td class="num">1,986,068</td></tr>
+                  <tr><td class="num">85</td><td class="num">3,258,594</td></tr>
+                  <tr><td class="num">90</td><td class="num">5,346,332</td></tr>
+                  <tr><td class="num">92</td><td class="num">6,517,253</td></tr>
+                  <tr><td class="num">95</td><td class="num">8,771,558</td></tr>
+                  <tr><td class="num">99</td><td class="num">13,034,431</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Levels 62 and 85 are also the breakpoints for the Scaled experience rate. Level 62 is 333,804 XP and level 85 is 3,258,594 XP.</p>
+          </section>
+
+          <section class="article-section" id="combat-level" aria-labelledby="combat-level-heading">
+            <h2 id="combat-level-heading">Combat level</h2>
+            <p>Your combat level combines your Defence, Hitpoints, Prayer and your highest of melee, Ranged or Magic. The server calculates it with this formula:</p>
+            <div class="formula-box" aria-label="Combat level formula">base  = 0.25 x (Defence + Hitpoints + floor(Prayer / 2))
+melee = 0.325 x (Attack + Strength)
+ranged = 0.325 x (floor(Ranged / 2) x 3)
+magic = 0.325 x (floor(Magic / 2) x 3)
+
+combat level = floor(base + max(melee, ranged, magic))</div>
+            <p>Summoning adds a separate boost of <code>floor(Summoning / 8)</code>, up to +12. Outside the Wilderness that boost is always added. In the Wilderness it is counted only while you are using Summoning.</p>
+            <div class="info-callout"><strong>Note:</strong> The server marks 8 skills as combat skills: Attack, Defence, Strength, Hitpoints, Ranged, Prayer, Magic and Summoning. Slayer is trained through combat tasks, but it is not part of the combat level formula.</div>
+          </section>
+
+          <section class="article-section" id="xp-rates" aria-labelledby="xp-rates-heading">
+            <h2 id="xp-rates-heading">XP rates</h2>
+            <p>2009Scape supports several experience rates. The rate is selected when a character is created, and the world setting <code>world.xp_rates</code> controls which rates are available. Each rate multiplies normal experience gains.</p>
+            <div class="table-scroll">
+              <table class="wiki-table">
+                <thead>
+                  <tr><th scope="col">Rate</th><th scope="col">Multiplier</th><th scope="col">Details</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1x</td><td>1.0</td><td>Standard 2009 experience rate.</td></tr>
+                  <tr><td>2.5x</td><td>2.5</td><td>Experience gains are multiplied by 2.5.</td></tr>
+                  <tr><td>5x</td><td>5.0</td><td>Experience gains are multiplied by 5.</td></tr>
+                  <tr><td>10x</td><td>10.0</td><td>Experience gains are multiplied by 10.</td></tr>
+                  <tr><td>Scaled</td><td>1x to 5x</td><td>Starts at 1x below level 62 (333,804 XP), rises as your level increases, and reaches 5x at level 85 (3,258,594 XP).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Other bonuses apply in addition to the rate. Brawling gloves give their own bonus in player-versus-player areas. For Firemaking, the Flame gloves and the Ring of Fire each add 2% experience, or 5% when both are worn.</p>
+          </section>
+
+          <section class="article-section" id="all-skills" aria-labelledby="all-skills-heading">
+            <h2 id="all-skills-heading">All skills at a glance</h2>
+            <p>This table lists all 24 skills in the game's skill tab order. The type column follows the server's combat flag.</p>
+            <div class="table-scroll">
+              <table class="wiki-table">
+                <thead>
+                  <tr><th scope="col">Skill</th><th scope="col">Group</th><th scope="col">Type</th><th scope="col">Focus</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/attack.svg" alt="" width="25" height="25"></span><a href="melee.html">Attack</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Melee accuracy and weapon requirements.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/defence.svg" alt="" width="25" height="25"></span><a href="melee.html">Defence</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Avoiding attacks and wearing armour.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/strength.svg" alt="" width="25" height="25"></span><a href="melee.html">Strength</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Maximum melee damage.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/hitpoints.svg" alt="" width="25" height="25"></span><a href="hitpoints.html">Hitpoints</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Your lifepoints and health.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/ranged.svg" alt="" width="25" height="25"></span><a href="ranged.html">Ranged</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Bows, crossbows, thrown weapons and chinchompas.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/prayer.svg" alt="" width="25" height="25"></span><a href="prayer.html">Prayer</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Prayers, protection and prayer points.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/magic.svg" alt="" width="25" height="25"></span><a href="magic.html">Magic</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Spells, teleports, alchemy and spellbooks.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/cooking.svg" alt="" width="25" height="25"></span><a href="cooking.html">Cooking</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Turning raw food into healing meals.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/woodcutting.svg" alt="" width="25" height="25"></span><a href="woodcutting.html">Woodcutting</a></span></td>
+                    <td>Gathering</td><td>Skilling</td><td>Cutting logs from trees.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/fletching.svg" alt="" width="25" height="25"></span><a href="fletching.html">Fletching</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Bows, crossbows and ammunition.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/fishing.svg" alt="" width="25" height="25"></span><a href="fishing.html">Fishing</a></span></td>
+                    <td>Gathering</td><td>Skilling</td><td>Catching raw fish and other catches.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/firemaking.svg" alt="" width="25" height="25"></span><a href="firemaking.html">Firemaking</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Lighting logs and cooking fires.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/crafting.svg" alt="" width="25" height="25"></span><a href="crafting.html">Crafting</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Jewellery, leather, pottery and glass.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/smithing.svg" alt="" width="25" height="25"></span><a href="smithing.html">Smithing</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Smelting bars and forging gear.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/mining.svg" alt="" width="25" height="25"></span><a href="mining.html">Mining</a></span></td>
+                    <td>Gathering</td><td>Skilling</td><td>Ores, gems, rune essence and stone.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/herblore.svg" alt="" width="25" height="25"></span><a href="herblore.html">Herblore</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Cleaning herbs and brewing potions.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/agility.svg" alt="" width="25" height="25"></span><a href="agility.html">Agility</a></span></td>
+                    <td>Support</td><td>Skilling</td><td>Courses, obstacles and shortcuts.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/thieving.svg" alt="" width="25" height="25"></span><a href="thieving.html">Thieving</a></span></td>
+                    <td>Support</td><td>Skilling</td><td>Pickpocketing, stalls and chests.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/slayer.svg" alt="" width="25" height="25"></span><a href="slayer.html">Slayer</a></span></td>
+                    <td>Support</td><td>Skilling</td><td>Slayer tasks, masters and rewards.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/farming.svg" alt="" width="25" height="25"></span><a href="farming.html">Farming</a></span></td>
+                    <td>Gathering</td><td>Skilling</td><td>Growing crops in patches over time.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/runecraft.svg" alt="" width="25" height="25"></span><a href="runecraft.html">Runecraft</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Crafting runes at altars.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/hunter.svg" alt="" width="25" height="25"></span><a href="hunter.html">Hunter</a></span></td>
+                    <td>Gathering</td><td>Skilling</td><td>Traps, falconry and implings.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/construction.svg" alt="" width="25" height="25"></span><a href="construction.html">Construction</a></span></td>
+                    <td>Production</td><td>Skilling</td><td>Building and furnishing a player-owned house.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="skill-name-cell"><span class="skill-icon"><img src="assets/skill-icons/summoning.svg" alt="" width="25" height="25"></span><a href="summoning.html">Summoning</a></span></td>
+                    <td>Combat</td><td>Combat</td><td>Pouches and familiars.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="article-section" id="combat-skills" aria-labelledby="combat-skills-heading">
+            <h2 id="combat-skills-heading">Combat skills</h2>
+            <p>The server counts 8 skills as combat skills. They cover melee, Ranged, Magic, Hitpoints, Prayer and Summoning.</p>
+
+            <div class="skill-group">
+              <div class="skill-group-heading">
+                <h3>Melee and defence</h3>
+                <span>Close combat, armour and lifepoints</span>
+              </div>
+              <div class="skill-card-grid">
+                <article class="skill-card" id="skill-attack">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/attack.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="melee.html">Attack</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Attack is the melee accuracy skill. Higher Attack improves your chance to hit with melee weapons and lets you equip stronger swords, axes, maces and other melee gear.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Fight with melee weapons on the Accurate attack style. Quest rewards and XP lamps can also grant Attack experience.</li>
+                    <li><strong>Combat level:</strong> Attack is added to Strength for the melee part of the formula: 0.325 x (Attack + Strength).</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-defence">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/defence.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="melee.html">Defence</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Defence governs how often you avoid incoming attacks and is required for most armour and shields. It also affects which protection prayers you can use.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Fight on the Defensive attack style, or take hits from melee, Ranged and Magic attacks. Some quests and XP lamps grant Defence experience.</li>
+                    <li><strong>Key levels:</strong> Chivalry requires Defence 65 and Prayer 60; Piety requires Defence 70 and Prayer 70. Defence and Hitpoints each add 0.25 to the base of the combat formula.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-strength">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/strength.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="melee.html">Strength</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Strength raises your maximum melee damage. It works with Attack and the weapon's strength bonus to decide how hard you hit.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Fight with melee weapons on the Aggressive attack style. Quest rewards and XP lamps can also grant Strength experience.</li>
+                    <li><strong>Key levels:</strong> Strength unlocks stronger melee weapons and is paired with Attack in the melee contribution to combat level: 0.325 x (Attack + Strength).</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-hitpoints">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/hitpoints.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="hitpoints.html">Hitpoints</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Hitpoints is your health skill, shown as lifepoints. Your maximum lifepoints equals your Hitpoints level. New characters start at level 10 with 1,154 experience and combat level 3.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Hitpoints experience comes from combat as you deal damage with melee, Ranged or Magic.</li>
+                    <li><strong>Key levels:</strong> Hitpoints contributes 0.25 x Hitpoints to the base combat formula. The Damage Sponge cape perk adds 11 maximum lifepoints when skillcape perks are enabled.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-heading">
+                <h3>Ranged, Prayer and Magic</h3>
+                <span>Distance combat, prayers and spellcasting</span>
+              </div>
+              <div class="skill-card-grid">
+                <article class="skill-card" id="skill-ranged">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/ranged.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="ranged.html">Ranged</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Ranged is the skill for bows, crossbows, thrown weapons and chinchompas. Higher Ranged improves accuracy and damage with ranged weapons, which use ammunition such as arrows, bolts and darts.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Fight monsters from a distance with ranged weapons. Leather and dragonhide armour support Ranged training.</li>
+                    <li><strong>Combat level:</strong> Ranged contributes 0.325 x (floor(Ranged / 2) x 3), so the formula uses half your Ranged level.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-prayer">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/prayer.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="prayer.html">Prayer</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Prayer grants temporary combat bonuses and protection. Your prayer points equal your Prayer level, and each active prayer drains points at its own rate.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Bury bones from monsters: normal bones give 4.5 XP, big bones 15, dragon bones 72 and ourg bones 140. Altars restore prayer points.</li>
+                    <li><strong>Key levels:</strong> There are 27 prayers, from Thick Skin at level 1 to Piety at level 70. Protection prayers unlock between levels 35 and 43, including Protect from Summoning 35, Magic 37, Missiles 40 and Melee 43.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-magic">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/magic.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="magic.html">Magic</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Magic uses runes to cast combat spells, teleports, alchemy, enchantments and utility spells. Higher Magic unlocks stronger spells and improves your magic accuracy and damage.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Cast combat spells on monsters or use utility spells such as teleports and alchemy. Quest rewards and XP lamps can also grant Magic experience.</li>
+                    <li><strong>Key levels:</strong> The modern spellbook includes High Alchemy, Superheat Item and teleports. Ancient Magicks require Desert Treasure and Lunar spells require Lunar Diplomacy. Spellbooks can be changed at altars.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-summoning">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/summoning.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="summoning.html">Summoning</a></h4>
+                    <span class="skill-tag skill-type-combat">Combat</span>
+                  </div>
+                  <p>Summoning creates pouches that summon familiars. Familiars fight, boost skills, heal, carry items and provide other bonuses.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Complete Wolf Whistle to unlock Summoning, then create pouches at an obelisk using spirit shards, a charm and an ingredient. The server defines 78 pouch entries, from Spirit Wolf at level 1 to Steel Titan at level 99.</li>
+                    <li><strong>Key levels:</strong> War Tortoise 67, Bunyip 68, Pack Yak 96 and Steel Titan 99 are useful milestones. Summoning adds floor(Summoning / 8) to combat level, up to +12; in the Wilderness it applies only while Summoning is in use.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="gathering-skills" aria-labelledby="gathering-skills-heading">
+            <h2 id="gathering-skills-heading">Gathering skills</h2>
+            <p>Gathering skills collect raw materials and resources from the world.</p>
+
+            <div class="skill-group">
+              <div class="skill-card-grid">
+                <article class="skill-card" id="skill-mining">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/mining.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="mining.html">Mining</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Mining gathers ores, gems, rune essence and stone from rocks. Each rock has a Mining level and gives Mining experience when you mine it successfully.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Start on copper and tin at level 1, then move up to iron (15), coal (30), gold (40), mithril (55), adamantite (70) and runite (85).</li>
+                    <li><strong>Key levels:</strong> Copper and tin 1 (17.5 XP), iron 15 (35), coal 30 (50), gold 40 (65), mithril 55 (80), adamantite 70 (95), runite 85 (125). Gem rocks 40, granite 45, sandstone 35 and rune essence 1.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-fishing">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/fishing.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="fishing.html">Fishing</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Fishing catches raw fish for Cooking. Higher Fishing lets you use better spots and catch more valuable fish.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Fish at spots around Gielinor. Milestones include shrimp (1), trout (20), lobster (40), swordfish (50), monkfish (62) and shark (76); other catches include sardine (5), herring (10), salmon (30) and tuna (35).</li>
+                    <li><strong>Key levels:</strong> Barbarian bare-hand fishing needs level 55, 70 or 96 plus Strength 35, 50 or 76 to catch tuna, swordfish and shark without a rod.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-woodcutting">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/woodcutting.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="woodcutting.html">Woodcutting</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Woodcutting cuts logs from trees. Logs are used by Firemaking, Fletching and Construction.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Chop trees with an axe. Move from normal trees (1) to oaks (15), willows (30), maples (45), yews (60) and magic trees (75).</li>
+                    <li><strong>Key levels:</strong> Normal 1 (25 XP), oak 15 (37.5), willow 30 (67.8), teak 35 (85), maple 45 (100), mahogany 50 (125), yew 60 (175) and magic 75 (250). Eucalyptus 58 (165) and cursed magic 82 (275) are also available.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-farming">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/farming.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="farming.html">Farming</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Farming grows crops in patches over time. You plant seeds, wait for them to grow, then harvest herbs, vegetables, flowers, hops, bushes, trees and fruit.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Plant seeds in the correct patch, compost and water crops, and return later to harvest. Farmers can protect patches, and tool leprechauns store tools and note produce.</li>
+                    <li><strong>Key levels:</strong> Potatoes 1, marigolds 2, guam 9, oak trees 15, apple trees 27, ranarr 32, snapdragon 62, magic trees 75 and torstol 85. Patch types include allotments, herbs, flowers, hops, bushes, trees, fruit trees, calquat, cactus, mushrooms, belladonna and spirit trees.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-hunter">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/hunter.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="hunter.html">Hunter</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Hunter catches creatures with traps and tools. Many catches provide resources used by other skills, and implings can be caught for their loot.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Use bird snares, deadfalls, box traps, net traps, pitfalls and rabbit snares, or catch kebbits with falconry. Implings and butterflies are caught with a net and jars.</li>
+                    <li><strong>Key levels:</strong> Bird snare 1, deadfall 23, box trap 27, rabbit snare 27, net trap 29 and pitfall 31. Falconry: spotted kebbit 43, dark kebbit 57 and dashing kebbit 69. The trap limit rises from 1 to 5 at levels 20, 40, 60 and 80.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="production-skills" aria-labelledby="production-skills-heading">
+            <h2 id="production-skills-heading">Production skills</h2>
+            <p>Production skills turn gathered materials into food, equipment, potions and rooms.</p>
+
+            <div class="skill-group">
+              <div class="skill-card-grid">
+                <article class="skill-card" id="skill-cooking">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/cooking.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="cooking.html">Cooking</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Cooking turns raw food into meals that heal lifepoints. Higher Cooking lowers the chance of burning food, and some foods stop burning at certain levels.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Cook fish, meat, bread, pies, pizzas, stews and other recipes. The Lumbridge Range and cooking gauntlets reduce burn chance for several fish.</li>
+                    <li><strong>Key levels:</strong> Shrimp 1, trout 15, lobster 40, monkfish 62, shark 80 and manta ray 91. Cooking gauntlets help with lobster, swordfish, monkfish and shark.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-fletching">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/fletching.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="fletching.html">Fletching</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Fletching turns logs into bows, crossbows and ammunition. You need a knife for whittling and bow strings or crossbow strings for assembly.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Whittle logs into arrow shafts and unstrung bows, string bows and crossbows, and attach tips and feathers to make arrows, bolts and darts.</li>
+                    <li><strong>Key levels:</strong> Shortbow 5, longbow 10, oak shortbow 20, willow shortbow 35, maple shortbow 50, yew shortbow 65, magic shortbow 80 and magic longbow 85. Crossbows run from bronze at 9 to runite at 69; rune arrows 75, dragon arrows 90, rune darts 81 and dragon darts 95.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-firemaking">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/firemaking.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="firemaking.html">Firemaking</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Firemaking lights logs with a tinderbox. Fires provide light and can be used to cook food.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Use a tinderbox on logs, or bow-fire logs after Barbarian Training. Coloured logs can make coloured fires.</li>
+                    <li><strong>Key levels:</strong> Normal logs 1 (40 XP), oak 15 (60), willow 30 (90), maple 45 (135), yew 60 (202.5) and magic 75 (303.8). Flame gloves and the Ring of Fire each add 2% XP; together they add 5%.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-crafting">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/crafting.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="crafting.html">Crafting</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Crafting makes jewellery, pottery, leather armour, glass, battlestaves and other items from raw materials.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Spin wool and flax, cut gems, craft gold and gem jewellery, throw pottery, tan and stitch leather, and blow glass.</li>
+                    <li><strong>Key levels:</strong> Gold ring 5, sapphire ring 20, ruby ring 34, diamond ring 43, dragonstone ring 55 and onyx ring 67. Amulets run from gold at level 8 to onyx at level 90.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-smithing">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/smithing.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="smithing.html">Smithing</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Smithing smelts ore into bars and hammers bars into weapons, armour, tools and parts. You need a hammer and an anvil for smithing.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Smelt bars at a furnace, then smith them at an anvil. Higher bars need more Smithing and more bars per item.</li>
+                    <li><strong>Key levels:</strong> Bronze 1, iron 15, steel 30, mithril 50, adamantite 70 and runite 85 to smelt bars; blurite 8, silver 20 and gold 40 smelt at their own levels. Smithing recipes run from bronze daggers at level 1 to high-tier runite gear.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-herblore">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/herblore.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="herblore.html">Herblore</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Herblore cleans herbs and brews potions that boost skills, restore prayer or protect from damage.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Clean grimy herbs, mix them with a vial of water to make an unfinished potion, then add the second ingredient. Higher levels unlock better herbs and potions.</li>
+                    <li><strong>Key levels:</strong> Guam 3, ranarr 25, snapdragon 59 and torstol 75 to clean. Attack potion 3, prayer potion 38, super attack 45, super restore 63, super defence 66, antifire 69, ranging 72, magic 76, zamorak brew 78 and saradomin brew 81.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-runecraft">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/runecraft.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="runecraft.html">Runecraft</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Runecraft turns rune essence into runes at altars inside mysterious ruins. Higher Runecraft unlocks new runes and increases the number of runes made from each essence.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Complete Rune Mysteries, then use essence on an altar with a talisman or tiara. Cosmic, astral, death and blood altars need Lost City, Lunar Diplomacy, Mourning's End Part II and Legacy of Seergaze. The law altar on Entrana blocks armour and weapons.</li>
+                    <li><strong>Key levels:</strong> Air 1, mind 2, water 5, earth 9, fire 14, body 20, cosmic 27, chaos 35, astral 40, nature 44, law 54, death 65 and blood 77. The Ourania altar and the Abyss are also part of the server. Soul runes exist in item data at level 90, but the soul altar is disabled in the current source.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-construction">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/construction.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="construction.html">Construction</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Construction builds and furnishes a player-owned house. You need a saw and hammer, planks and nails to build rooms and furniture.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Buy or move a house through the Estate Agent, then build rooms and fill hotspots. Higher levels unlock better materials and furniture.</li>
+                    <li><strong>Key levels:</strong> House locations are Rimmington 1 (5,000 gp), Taverley 10 (5,000), Pollnivneach 20 (7,500), Rellekka 30 (10,000), Brimhaven 40 (15,000) and Yanille 50 (25,000).</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="support-skills" aria-labelledby="support-skills-heading">
+            <h2 id="support-skills-heading">Support skills</h2>
+            <p>Support skills help you move around, make money and take on Slayer tasks.</p>
+
+            <div class="skill-group">
+              <div class="skill-card-grid">
+                <article class="skill-card" id="skill-agility">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/agility.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="agility.html">Agility</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Agility runs, climbs, jumps and crawls through obstacles and shortcuts. Higher Agility reduces failure on some obstacles and unlocks more shortcuts.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Complete courses at Gnome Stronghold, Barbarian Outpost, Brimhaven Agility Arena, Agility Pyramid (level 30) and the Wilderness course (level 52).</li>
+                    <li><strong>Key levels:</strong> The Agility Pyramid stops failing at level 75. Brimhaven Arena traps include checks at levels 20 and 40. Grapple shortcuts combine Agility with Ranged and Strength, and many other shortcuts have their own level requirements.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-thieving">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/thieving.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="thieving.html">Thieving</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Thieving steals coins and items from NPCs, market stalls and chests. Failed attempts can stun you and deal damage.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Pickpocket NPCs, steal from stalls, loot trapped chests and play Pyramid Plunder.</li>
+                    <li><strong>Key levels:</strong> Man 1, farmer 10, warrior 25, rogue 32, master farmer 38, guard 40, knight of Ardougne 55, paladin 70, gnome 75 and hero 80. Stalls run from vegetables at level 2 to gems at level 75; chests run from 10 coins at level 13 to the paladin chest at level 72.</li>
+                  </ul>
+                </article>
+
+                <article class="skill-card" id="skill-slayer">
+                  <div class="skill-card-head">
+                    <span class="skill-icon"><img src="assets/skill-icons/slayer.svg" alt="" width="25" height="25"></span>
+                    <h4><a href="slayer.html">Slayer</a></h4>
+                    <span class="skill-tag skill-type-skilling">Skilling</span>
+                  </div>
+                  <p>Slayer lets you kill assigned monsters for Slayer experience and points. Many Slayer monsters need a high Slayer level or special equipment before you can damage them.</p>
+                  <ul>
+                    <li><strong>Train:</strong> Take tasks from Slayer masters: Turael (combat 3), Mazchna (combat 20), Vannaka (combat 40), Chaeldar (combat 70), Sumona (combat 85, Slayer 35) and Duradel (combat 100, Slayer 50).</li>
+                    <li><strong>Key levels:</strong> Banshee 15, Cockatrice 25, Basilisk 40, Dust Devil 65, Gargoyle 75, Nechryael 80, Abyssal Demon 85 and Dark Beast 90. Points buy unlocks and rewards, including the Slayer helmet, Slayer ring and 10,000 Slayer XP.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="skillcapes" aria-labelledby="skillcapes-heading">
+            <h2 id="skillcapes-heading">Skillcapes</h2>
+            <p>Reaching level 99 in a skill lets you buy that skill's cape. Skillcapes mark mastery of a skill, and some have perks in the server source. For example, the Hitpoints cape's Damage Sponge perk adds 11 maximum lifepoints when skillcape perks are enabled.</p>
+            <p>With 24 skills, the maximum total level is 2,376. The achievement diary and quest systems also track their own progress separately from total level.</p>
+          </section>
+
+          <section class="article-section" id="training" aria-labelledby="training-heading">
+            <h2 id="training-heading">Training tips</h2>
+            <ul>
+              <li><strong>Use the best method you can access.</strong> Each skill card above lists useful level milestones, so check the next one before you grind.</li>
+              <li><strong>Do quests and use XP lamps early.</strong> Quest rewards and lamps can skip slow low-level training and unlock new content at the same time.</li>
+              <li><strong>Train skills together.</strong> Woodcutting feeds Firemaking, Fletching and Construction. Fishing feeds Cooking. Mining feeds Smithing. Farming supplies Herblore. Hunter supplies Summoning.</li>
+              <li><strong>Use helpful gear.</strong> Cooking gauntlets reduce burning, the Lumbridge Range helps with cooking, and Flame gloves with the Ring of Fire add 5% Firemaking XP when worn together.</li>
+              <li><strong>Pick your XP rate early.</strong> The rate chosen when you create your character changes how fast every skill levels, so decide before you start a long grind.</li>
+            </ul>
+          </section>
+
+          <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+            <h2 id="source-notes-heading">Source notes</h2>
+            <p>This page was written from the 2009Scape server and 9Lite client repositories. The main server references are <code>Skills.java</code> for skill order, experience and combat level, <code>LevelUp.java</code> for level-up messages, and the content definitions for prayers, summoning pouches, food, logs, ores, herbs, potions, runes, traps, tasks and house locations.</p>
+            <p>The client supplies the skill tab order, icons and level-up presentation. Numbers on this page describe the current source at the time of writing and may change if the server is updated.</p>
+            <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+          </section>
+        </article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

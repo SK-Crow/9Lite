@@ -150,27 +150,35 @@ drawable area)`, against `stats box at 1023,8 in 1249x779` once the raster and
 the canvas agree. `Canvas: ...` lines in the same log print the container, frame,
 canvas, mode and raster sizes on every resize and every mode switch.
 
-## What only a real GPU can confirm
+## Real-GPU checks
 
-HD cannot be started headless: JOGL segfaults inside
+HD cannot be started on the software display (`tools/vx`): JOGL segfaults inside
 `X11GLXContext.setSwapIntervalImpl2` on Xvfb with Mesa software GL, before any
-frame is drawn. Everything about HD below is therefore code-reviewed, not seen,
-and these are the checks worth doing on the machine with the GPU:
+frame is drawn. `tools/vx-gpu` is the headless display whose GL is the real GPU;
+these checks were run there on 2026-12-16 (Step 750, RTX 4090, classpath build):
 
-1. Log in **in HD**, open the sidebar (the wrench, or Ctrl+F11), and close it.
-   The world should stay filled to the side panel each time, with no black strip
-   and no stretch. `Canvas:` lines in the console should read `canvas 1007x779`
-   then `canvas 1249x779` (window size - 225 for the sidebar) and should say `HD`.
-2. In HD, switch to **Standard detail** and back with the sidebar open. The
-   readout should change between `HD MSAA ...x of ...x` and
-   `SD (software raster)`, the world should keep filling the panel, and the
-   sidebar should not flicker or go black.
-3. Resize the window in HD. The readout's `draw` and `Scene` values should not
-   change, the MSAA/aniso numbers should stay what the driver granted, and no
-   `hs_err_pid*.log` should appear in `client/`.
-4. Report the `GPU:` line from startup (it names the renderer, the GL version
-   and the driver's maximum samples) plus anything that looks wrong in the
-   screenshots, so the headless-only parts can be judged against it.
+1. Log in **in HD**, open the sidebar (the wrench), and close it. The world stays
+   filled to the side panel, with no black strip and no stretch. With the window
+   at 1280x800 the canvas was `1249x800` in `HD`; opening the sidebar widened the
+   window to 1522 while the canvas stayed `1249x800`, and closing it returned the
+   window to 1280 with the canvas unchanged.
+2. With the sidebar open, switch to **Standard detail** and back (`::wm0` then
+   `::wm2`, the same display-mode calls the menu uses). The readout changed from
+   `HD MSAA 4x of 4x aniso 4x of 32x` to `SD (software raster)`, then back to
+   `HD MSAA 4x of 4x aniso 4x of 32x`; the Configuration sidebar stayed drawn
+   with no black or flicker. SD keeps the fixed `765x503` frame inside the wider
+   window, as it does without the sidebar.
+3. Resize the window in HD (`xdotool windowsize 1600x1000` with the sidebar open).
+   The canvas became `1327x1000` (mode 2, HD), the readout kept `Scene 136
+   (17 chunks) draw 97 of 97` and MSAA 4x / aniso 4x, and no `hs_err_pid*.log`
+   appeared in `client/`.
+4. Startup GPU line:
+   `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.85.02, driver max MSAA 32x`,
+   with `MSAA: driver offers 2,4,8 samples`, `MSAA: requested 4x, using 4x` and
+   `Anisotropy: requested 4x, using 4x (driver max 16x)`.
+
+Still needing the desktop's own input or compositor: switching through the in-game
+Options menu, the HD tooltip smear, F11 fullscreen, and the owner's KWin window.
 
 ## What the log says
 

@@ -1,0 +1,270 @@
+<!--meta
+title: Ranged - 9Lite Wiki
+description: 9Lite Wiki guide to Ranged in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Ranged</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+<p class="article-kicker">9Lite Wiki skill guide</p>
+<h1>Ranged</h1>
+<p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+<aside class="article-side" aria-label="Ranged quick facts">
+<section class="quick-facts" aria-labelledby="facts-heading">
+<h2 id="facts-heading">Quick facts</h2>
+<dl>
+<div><dt>Type</dt><dd>Combat</dd></div>
+<div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/ranged.svg" alt="" width="25" height="25"></span></dd></div>
+<div><dt>Combat level</dt><dd>0.325 &times; (floor(Ranged / 2) &times; 3)</dd></div>
+<div><dt>Attack range</dt><dd>7 tiles; 5 for thrown weapons; 10 for crystal bow and dark bow</dd></div>
+<div><dt>XP per damage</dt><dd>4 Ranged (Accurate/Rapid); 2 Ranged + 2 Defence (Longrange); 1.33 Hitpoints</dd></div>
+<div><dt>Guild</dt><dd>Ranging Guild, 40 Ranged to enter</dd></div>
+<div><dt>Level 99 cape</dt><dd>Ranging cape, 99,000 gp from the Armour salesman; Accurate Marksman adds 10% accuracy</dd></div>
+</dl>
+<p><a href="skills.html">Back to all skills</a></p>
+</section>
+</aside>
+<div class="article-intro">
+<p class="article-lead">Ranged is the combat skill for bows, crossbows, thrown weapons, chinchompas and salamanders. Higher Ranged improves your accuracy and maximum hit, unlocks stronger weapons and ranged armour, and opens the Ranging Guild at level 40. Ranged also supplies the ranged part of your combat level.</p>
+<p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">Contents</h2>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#unlocks">What you can do</a></li>
+<li><a href="#training">Training methods and locations</a></li>
+<li><a href="#npcs">NPCs</a></li>
+<li><a href="#quest-xp">Quests that grant XP</a></li>
+<li><a href="#quest-reqs">Quests that require this skill</a></li>
+<li><a href="#source-notes">Source notes</a></li>
+</ul>
+</nav>
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+<h2 id="overview-heading">Overview</h2>
+<p>Ranged is one of the eight combat skills. It covers shortbows and longbows, composite bows, ogre bows, crystal and dark bows, crossbows, darts, knives, javelins, throwing axes, chinchompas and salamanders. Ranged uses the Ranged attack bonus on your gear to decide whether you hit and the Ranged strength bonus to decide your maximum hit. Ranged also contributes 0.325 &times; (floor(Ranged / 2) &times; 3) to your combat level.</p>
+<h3>Attack styles</h3>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Style</th><th scope="col">Effect</th><th scope="col">Attack speed</th><th scope="col">XP per damage</th></tr>
+</thead>
+<tbody>
+<tr><td>Accurate</td><td>Adds 3 to effective Ranged level for accuracy and maximum hit.</td><td>Normal</td><td class="num">4 Ranged</td></tr>
+<tr><td>Rapid</td><td>No level bonus.</td><td>1 tick faster</td><td class="num">4 Ranged</td></tr>
+<tr><td>Longrange</td><td>Adds 2 tiles of range and gives +3 effective Defence while being attacked with this style.</td><td>Normal</td><td class="num">2 Ranged + 2 Defence</td></tr>
+</tbody>
+</table>
+</div>
+<p>All ranged styles also give 1.33 Hitpoints experience per point of damage. Rapid is the usual choice for damage per second, Accurate helps when you need extra accuracy or maximum hit, and Longrange gives extra reach or Defence training.</p>
+<h3>Accuracy and maximum hit</h3>
+<p>The server uses one effective level for accuracy and maximum hit, then applies the Ranged attack or Ranged strength bonus. For a player:</p>
+<div class="formula-box" aria-label="Ranged accuracy and maximum hit formulas">effective = floor((Ranged x (1 + prayer bonus) + style bonus + 8 + familiar bonus) x set bonus)
+accuracy roll = effective x (Ranged attack bonus + 64)
+maximum hit  = floor(floor(0.5 + effective x (Ranged strength bonus + 64) / 640) x modifier)
+style bonus = +3 on Accurate, otherwise 0
+set bonus   = 1.2 with the full Void Knight ranged set, otherwise 1.0
+familiar bonus = 1 + ceil(Ranged x 0.03) for a Geyser Titan, otherwise 0</div>
+<p>When cape perks are active, the Ranging cape's Accurate Marksman perk multiplies effective Ranged level by 1.1 for accuracy. The Void Knight ranged set needs the Void ranger helm, Void knight top, Void knight robe and Void knight gloves, and multiplies accuracy and maximum hit by 1.2.</p>
+<h3>Range, ammunition and Ava's device</h3>
+<p>Bows, crossbows, chinchompas and salamanders reach 7 tiles. Thrown weapons (the thrown-weapons weapon interface used by darts, knives, javelins and throwing axes) reach 5 tiles. Longrange adds 2 tiles to either value, while crystal bow and dark bow attacks are fixed at 10 tiles. The server checks projectile clipping, so obstacles can block a shot.</p>
+<p>Bows and crossbows use the arrows or bolts in the ammunition slot, and each weapon only accepts the ammunition listed for it in the server data. Thrown weapons are used directly from the weapon slot. Chinchompas are also used as the weapon and are not saved by Ava's device; bolt racks are excluded from the device's saving effect too.</p>
+<p>Ava's attractor and accumulator require completion of Animal Magnetism to equip. With either device worn, or a Fletching cape with an Ava's device stored in it, the ranged handler gives an 80% chance not to consume arrows or bolts; some metal torso armour interferes. The device also generates a random iron or steel item every 180 seconds while worn, and its Operate option toggles this off.</p>
+<h3>Boosts from prayers, potions and food</h3>
+<ul>
+<li><strong>Prayers:</strong> Sharp Eye (+5% Ranged at Prayer 8), Hawk Eye (+10% at 26) and Eagle Eye (+15% at 44). The server applies the Ranged prayer bonus to both accuracy and maximum hit.</li>
+<li><strong>Potions:</strong> Ranging potion adds 4 + 10% of your Ranged level. Ranging mix gives the same boost and heals 6 lifepoints.</li>
+<li><strong>Food:</strong> Wild pie adds 4 Ranged and 5 Slayer and heals 11 lifepoints.</li>
+</ul>
+<p>Related skills: <a href="fletching.html">Fletching</a> makes bows and ammunition, <a href="hunter.html">Hunter</a> supplies chinchompas and kebbit spikes, and <a href="agility.html">Agility</a> uses Ranged for grapple shortcuts. See also <a href="melee.html">Melee</a>, <a href="magic.html">Magic</a> and <a href="skills.html">all skills</a>.</p>
+</section>
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+<h2 id="unlocks-heading">What you can do</h2>
+<p>This table lists the meaningful Ranged unlocks in the server's item and content data. Weapon and armour levels come mainly from <code>item_configs.json</code>.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Level</th><th scope="col">Unlock</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td class="num">1</td><td>Shortbow, longbow, crossbow, Phoenix crossbow; bronze and iron darts, knives, javelins and throwing axes; Training bow</td><td>Bronze and iron thrown weapons, basic bows and the basic crossbow have no Ranged requirement. Training bow works only with Training arrows.</td></tr>
+<tr><td class="num">5</td><td>Oak shortbow and oak longbow; steel arrows, darts, knives, javelins and throwing axes</td><td>First step above the basic metal tier.</td></tr>
+<tr><td class="num">10</td><td>Black dart and black knife</td><td>Black crossbow and bolts come later at level 33.</td></tr>
+<tr><td class="num">16</td><td>Blurite crossbow, blurite bolts, jade bolts</td><td>Both bolt types need 16 Ranged.</td></tr>
+<tr><td class="num">19</td><td>Falador and Yanille grapple shortcuts</td><td>Requires Agility 11, Strength 37 and Ranged 19, plus a mithril grapple and a mithril, adamant, rune or Dorgeshuun crossbow.</td></tr>
+<tr><td class="num">20</td><td>Willow shortbow, longbow and composite bow; mithril arrows, darts, knives, javelins and throwing axes; studded body and chaps; coif; corrupt Morrigan's leather armour, javelin and throwing axe</td><td>Studded body and corrupt Morrigan's armour also need 20 Defence.</td></tr>
+<tr><td class="num">26</td><td>Iron crossbow, iron bolts, pearl bolts, silver bolts</td><td>Pearl and silver bolts need 26 Ranged.</td></tr>
+<tr><td class="num">28</td><td>Dorgeshuun crossbow, bone bolts</td><td>Dorgeshuun crossbow has the Snipe special attack.</td></tr>
+<tr><td class="num">30</td><td>Maple shortbow and longbow; adamant arrows, darts, knives, javelins and throwing axes; ogre bow, composite ogre bow and ogre arrows; swamp lizard; snakeskin body, chaps, boots and vambraces</td><td>Swamp lizard also needs 30 Attack and Magic; snakeskin also needs 30 Defence.</td></tr>
+<tr><td class="num">31</td><td>Steel crossbow, steel bolts, topaz bolts</td><td>Topaz bolts need 31 Ranged.</td></tr>
+<tr><td class="num">33</td><td>Black crossbow, black bolts</td><td>Black bolts need 33 Ranged.</td></tr>
+<tr><td class="num">35</td><td>Catherby grapple shortcut</td><td>Requires Agility 32, Strength 35 and Ranged 35, plus a mithril grapple and valid crossbow.</td></tr>
+<tr><td class="num">36</td><td>Mithril crossbow, mithril bolts, sapphire bolts, emerald bolts</td><td>Sapphire and emerald bolts need 36 Ranged.</td></tr>
+<tr><td class="num">37</td><td>Al Kharid grapple shortcut</td><td>Requires Agility 8, Strength 19 and Ranged 37, plus a mithril grapple and valid crossbow.</td></tr>
+<tr><td class="num">39</td><td>Water orb grapple shortcut</td><td>Requires Agility 36, Strength 22 and Ranged 39, plus a mithril grapple and valid crossbow.</td></tr>
+<tr><td class="num">40</td><td>Yew shortbow, longbow and composite bow; rune arrows, darts, knives, javelins and throwing axes; green d'hide body, chaps and vambraces; spined body, chaps and helm; ranger boots; Robin hood hat; Ranging Guild access</td><td>Green d'hide body and spined armour also need 40 Defence. The Ranging Guild door checks for 40 Ranged.</td></tr>
+<tr><td class="num">42</td><td>Void Knight ranged set</td><td>Void ranger helm, top, robe and gloves need 42 Attack, Defence, Strength, Hitpoints, Ranged and Magic plus 22 Prayer. The full ranged set gives a 1.2&times; accuracy and maximum hit multiplier.</td></tr>
+<tr><td class="num">45</td><td>Chinchompa</td><td>Explodes on impact and can hit multiple targets in multi-combat zones.</td></tr>
+<tr><td class="num">46</td><td>Adamant crossbow, adamant bolts, ruby bolts, diamond bolts</td><td>Ruby and diamond bolts need 46 Ranged.</td></tr>
+<tr><td class="num">50</td><td>Magic shortbow, magic longbow, magic composite bow; Seercull; Hunter's crossbow; blue d'hide body, chaps and vambraces; kebbit bolts and long kebbit bolts; broad arrows</td><td>Blue d'hide body also needs 40 Defence. Broad arrows need 50 Ranged and 55 Slayer.</td></tr>
+<tr><td class="num">55</td><td>Red chinchompa</td><td>Higher-tier chinchompa for multi-target combat.</td></tr>
+<tr><td class="num">60</td><td>Dark bow; dragon arrows; dragon dart; Toktz-xil-ul; red salamander; red d'hide body, chaps and vambraces</td><td>Red d'hide body also needs 40 Defence. Red salamander also needs 60 Attack and Magic.</td></tr>
+<tr><td class="num">61</td><td>Rune crossbow, rune bolts, dragon bolts, onyx bolts</td><td>All four need 61 Ranged.</td></tr>
+<tr><td class="num">65</td><td>3rd age range coif, top, legs and vambraces</td><td>Also needs 45 Defence.</td></tr>
+<tr><td class="num">70</td><td>Karil's crossbow, coif, leathertop and leatherskirt; black d'hide body, chaps and vambraces; Armadyl helmet, chestplate and plateskirt; crystal bow; black salamander; bolt racks</td><td>Karil's and Armadyl also need 70 Defence; crystal bow needs 50 Agility; black salamander needs 70 Attack and Magic.</td></tr>
+<tr><td class="num">78</td><td>Morrigan's javelin, throwing axe and leather armour</td><td>Armour also needs 78 Defence; corrupt versions need Ranged 20 and Defence 20.</td></tr>
+<tr><td class="num">99</td><td>Ranging cape, Ranging cape (t) and Ranging hood</td><td>Bought from the Armour salesman at the Ranging Guild for 99,000 gp. Accurate Marksman gives 10% accuracy while active and cape perks are enabled.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Animal Magnetism unlocks Ava's attractor, or Ava's accumulator if you already have 50 Ranged when finishing the quest. At 50 Ranged you can upgrade an attractor to an accumulator with 75 steel arrows.</p>
+<h3>Special attacks</h3>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Weapon</th><th scope="col">Special</th><th scope="col">Energy</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td>Magic shortbow</td><td>Snapshot</td><td class="num">55%</td><td>Two hits, each using an accuracy modifier of 1.43.</td></tr>
+<tr><td>Magic longbow, magic composite bow</td><td>Powershot</td><td class="num">35%</td><td>Single shot; the handler rolls the hit directly from your maximum hit without a separate accuracy roll.</td></tr>
+<tr><td>Seercull</td><td>Soulshot</td><td class="num">100%</td><td>Normal damage, and if the target's current Magic is at or above base, drains Magic by the damage dealt.</td></tr>
+<tr><td>Dorgeshuun crossbow</td><td>Snipe</td><td class="num">75%</td><td>If the target is not attacking you, or the accuracy roll succeeds, hits and drains target Defence by the damage dealt when Defence is at or above base.</td></tr>
+<tr><td>Dark bow</td><td>Descent of Darkness</td><td class="num">55%</td><td>Two hits when two arrows are available; minimum hit 5 (8 with dragon arrows), damage modifier 1.3 (1.5 with dragon arrows), accuracy modifier 1.15.</td></tr>
+<tr><td>Rune thrownaxe</td><td>Chain-hit</td><td class="num">10%</td><td>Hits the main target and in multi-combat chains to nearby targets within 5 tiles of you, spending 10% energy per additional target.</td></tr>
+<tr><td>Morrigan's javelin</td><td>Phantom Strike</td><td class="num">50%</td><td>Normal hit, then applies a bleed that deals up to 5 damage per timer tick until the initial hit's damage has been dealt again.</td></tr>
+<tr><td>Morrigan's throwing axe</td><td>Hamstring</td><td class="num">50%</td><td>Damage up to 1.2&times; maximum hit and hamstrings the target for 100 ticks, making run energy drain 4&times; faster.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Enchanted bolts</h3>
+<p>Gem-tipped enchanted bolts such as opal bolts (e) have a 1-in-13 chance (<code>RandomFunction.random(13) == 5</code>) to trigger their effect and never fire on a Slayer monster whose Slayer level requirement is higher than yours. Opal and pearl bolts add 3-19 bonus damage (set to 21 if the total exceeds 29). Jade bolts lock a player target for 2 ticks and have an Agility check. Topaz drains 3% of a player's Magic; sapphire drains 5% of a player's prayer points and gives them to the attacker; emerald poisons with severity 40.</p>
+<p>Ruby bolts deal 20% of the victim's current lifepoints and cost the attacker 10% of their own (capped at 100 against the Corporeal Beast). Diamond bolts ignore the ranged defence roll and add 15% maximum hit. Dragon bolts add 17-28 damage but do not fire on dragons, fire creatures or targets with fire protection. Onyx bolts add 25% damage and heal 25% of the hit, with a 12-tick cooldown and no effect on undead. The Ranged levels to equip them are 16 (jade), 26 (pearl), 31 (topaz), 36 (sapphire and emerald), 46 (ruby and diamond) and 61 (dragon and onyx).</p>
+</section>
+<section class="article-section" id="training" aria-labelledby="training-heading">
+<h2 id="training-heading">Training methods and locations</h2>
+<p>Most Ranged experience comes from ordinary combat. The server also has two dedicated target locations, plus the Dwarven multicannon and multi-target chinchompa training.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Method</th><th scope="col">Level</th><th scope="col">Location</th><th scope="col">Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Lumbridge archery target</td><td>1+</td><td>Lumbridge</td><td>Use <em>shoot-at</em> on the target with a Training bow and Training arrows equipped. Each shot uses one arrow and gives <code>(hit &times; 1.33) / 10</code> Ranged XP, where the hit roll uses Ranged level and Ranged strength bonus. Nemarti gives a Training shortbow and 25 arrows.</td></tr>
+<tr><td>Ranging Guild competition</td><td>40 Ranged to enter the guild</td><td>Ranging Guild, Kandarin</td><td>Pay the Competition Judge 200 coins for 10 shots and 10 bronze arrows. You must have bronze arrows and a shortbow or longbow equipped. Rings score 100 (bulls-eye), 50 (yellow), 30 (red), 20 (blue), 10 (black) or 0 (miss); each shot gives XP equal to half its score, and each 10 points of total score become 1 archery ticket.</td></tr>
+<tr><td>Standard ranged combat</td><td>1+</td><td>Anywhere you can attack monsters</td><td>4 Ranged XP per damage on Accurate/Rapid, or 2 Ranged + 2 Defence XP per damage on Longrange, plus 1.33 Hitpoints XP per damage. Rapid attacks one tick faster; Accurate gives +3 effective levels.</td></tr>
+<tr><td>Chinchompas</td><td>45 (chinchompa), 55 (red chinchompa)</td><td>Multi-combat areas</td><td>Can hit several targets at once in multi-combat zones. Gives 4 Ranged XP per damage (or 2 Ranged + 2 Defence on Longrange), plus 1.33 Hitpoints XP per damage. Chinchompas are not saved by Ava's device.</td></tr>
+<tr><td>Salamanders</td><td>30, 50, 60 or 70</td><td>Anywhere you fight with the salamander</td><td>Swamp lizard (30), orange salamander (50), red salamander (60) and black salamander (70) each need the same Attack, Ranged and Magic level and use their tar ammunition. Ranged mode gives 4 Ranged XP per damage.</td></tr>
+<tr><td>Dwarven multicannon</td><td>No Ranged level; requires Dwarf Cannon quest</td><td>Anywhere a cannon can be set up</td><td>Holds up to 30 cannonballs, hits nearby NPCs for up to 30 damage per shot and awards <code>hit &times; 2</code> Ranged XP per hit in this server.</td></tr>
+</tbody>
+</table>
+</div>
+<p>After all 10 shots, speak to the Competition Judge to receive <code>total score / 10</code> archery tickets (rounded down); tickets go to your bank if your inventory is full. The Ticket Merchant exchanges them for barb bolttips (5), rune arrows (40), adamant javelins (100), coifs (100), studded bodies (150) and green d'hide bodies (2,400).</p>
+</section>
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+<h2 id="npcs-heading">NPCs</h2>
+<p>These are the main Ranged tutors, guild NPCs and shopkeepers in the source. Shop quantities are the initial stock in <code>shops.json</code>; shops restock over time and some entries start at 0.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role and shop</th></tr>
+</thead>
+<tbody>
+<tr><td>Nemarti (Ranged Tutor)</td><td>Lumbridge</td><td>Teaches basics and fletching, and gives a Training shortbow and 25 Training arrows on a claim. The 30-minute claim cooldown is shared with the Magic tutor Mikasi.</td></tr>
+<tr><td>Ranging Guild Doorman</td><td>Ranging Guild, Kandarin</td><td>Guards the guild entrance, which requires 40 Ranged.</td></tr>
+<tr><td>Competition Judge</td><td>Ranging Guild</td><td>Runs the archery competition: 200 coins for 10 shots and 10 bronze arrows, awards XP and converts score into archery tickets. Recognises 1,000 tickets for a Seers' Village diary task.</td></tr>
+<tr><td>Ticket Merchant</td><td>Ranging Guild</td><td>Ranging Guild Ticket Exchange: barb bolttips, studded bodies, rune arrows, coifs, green d'hide bodies and adamant javelins for archery tickets.</td></tr>
+<tr><td>Armour salesman (Aaron)</td><td>Ranging Guild</td><td>Aaron's Archery Appendages: leather, hardleather and studded bodies, leather and studded chaps, coif, leather cowl and leather vambraces. Also sells the Ranging cape for 99,000 gp at 99 Ranged.</td></tr>
+<tr><td>Bow and Arrow salesman (Dargaud)</td><td>Ranging Guild</td><td>Dargaud's Bows And Arrows: arrow shafts, bronze to rune arrowtips and arrows, brutal arrows, shortbows, longbows and composite ogre bows.</td></tr>
+<tr><td>Tribal Weapon Salesman</td><td>Ranging Guild</td><td>Authentic Throwing Weapons: bronze to rune javelins and thrownaxes.</td></tr>
+<tr><td>Lowe</td><td>Varrock</td><td>Lowe's Archery Emporium: bronze to adamant arrows, bronze bolts, shortbows, longbows and a crossbow.</td></tr>
+<tr><td>Brian</td><td>Rimmington</td><td>Brian's Archery Supplies: steel, mithril and adamant arrows; oak, willow and maple shortbows and longbows.</td></tr>
+<tr><td>Hickton</td><td>Catherby</td><td>Hickton's Archery Emporium: arrows, bronze bolts, bows, composite ogre bow, studded bodies and studded chaps.</td></tr>
+<tr><td>Hura</td><td>Dwarven Mine</td><td>Crossbow Shop (dwarven Mine): crossbow stocks and bronze to runite limbs.</td></tr>
+<tr><td>Hirko</td><td>Keldagrim</td><td>Crossbow Shop (keldagrim): crossbow stocks and limbs. The bolt pouch destroy message names Hirko as the replacement source.</td></tr>
+<tr><td>Holoy</td><td>White Wolf Mountain</td><td>Crossbow Shop (white Wolf Mountain): crossbow stocks and limbs.</td></tr>
+<tr><td>Dalldav</td><td>Lletya</td><td>Lletya Archery Shop: iron to rune arrows, bronze bolts, oak and willow shortbows and longbows and a crossbow.</td></tr>
+<tr><td>Leon</td><td>Aleck's Hunter Emporium, Yanille</td><td>Leon's Prototype Crossbow: Hunters' crossbows (2 in stock). Makes 6 kebbit bolts from 1 kebbit spike and 20 coins, or 6 long kebbit bolts from 1 long spike and 40 coins; the long-bolt dialogue checks for 24 coins before removing 40, a source quirk.</td></tr>
+<tr><td>Squire</td><td>Void Knights' Outpost</td><td>Void Knight Archery Store: bronze to rune javelins and arrowtips.</td></tr>
+<tr><td>Ava</td><td>Draynor Manor</td><td>Animal Magnetism NPC. Gives Ava's attractor, or accumulator with 50 Ranged on completion, and upgrades attractor to accumulator for 50 Ranged and 75 steel arrows.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="info-callout"><strong>Note:</strong> The Seers' Village diary includes Ranging Guild tasks: kill each tower guard with a longbow, show the Competition Judge over 1,000 tickets, buy from the ticket exchange, and teleport there with a combat bracelet.</div>
+</section>
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+<h2 id="quest-xp-heading">Quests that grant XP</h2>
+<p>These are the five quests whose completion code gives direct Ranged experience in the current source. Generic XP lamps that can be spent on any skill are not counted.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Quest</th><th scope="col">Ranged XP</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Temple of Ikov</td><td class="num">10,500</td><td>Also gives 8,000 Fletching XP.</td></tr>
+<tr><td>Horror from the Deep</td><td class="num">4,662</td><td>Also gives 4,662 Magic XP and 4,662 Strength XP.</td></tr>
+<tr><td>Heroes' Quest</td><td class="num">2,075</td><td>Part of a large reward that also includes 3,075 XP each in Attack, Defence, Strength and Hitpoints.</td></tr>
+<tr><td>Zogre Flesh Eaters</td><td class="num">2,000</td><td>Also gives 2,000 Fletching and 2,000 Herblore XP; unlocks brutal arrows.</td></tr>
+<tr><td>Big Chompy Bird Hunting</td><td class="num">735</td><td>Also gives 262 Fletching and 1,470 Cooking XP; unlocks the ogre bow, ogre arrows and chompy hunting.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Total direct Ranged XP from quests: <strong>19,972</strong>. Dwarf Cannon gives no Ranged XP on completion; its multicannon awards Ranged XP when it hits NPCs.</p>
+</section>
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+<h2 id="quest-reqs-heading">Quests that require this skill</h2>
+<p>Ten quests have a Ranged entry in the server's central <code>Requirement.kt</code> table. Four of them are playable in the current source; the notes explain which are hard checks in code and which are journal requirements that the NPC dialogue does not enforce.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Quest</th><th scope="col">Ranged</th><th scope="col">Enforcement and notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Animal Magnetism</td><td class="num">30</td><td><strong>Hard requirement.</strong> Ava refuses to talk unless <code>AnimalMagnetism.hasRequirements</code> passes, and that includes 30 Ranged. Finishing at 50 Ranged gives the accumulator instead of the attractor; the upgrade also needs 50 Ranged and 75 steel arrows.</td></tr>
+<tr><td>Zogre Flesh Eaters</td><td class="num">30</td><td><strong>Hard requirement.</strong> Grish's dialogue calls <code>ZogreFleshEaters.requirements(player)</code>: 30 Ranged, 4 Smithing, 8 Herblore plus Jungle Potion and Big Chompy Bird Hunting.</td></tr>
+<tr><td>Big Chompy Bird Hunting</td><td class="num">30</td><td><strong>Journal requirement.</strong> The journal lists 5 Fletching, 30 Cooking and 30 Ranged. Rantz does not check levels at the start, but the Ogre bow he gives you needs 30 Ranged to wield, so 30 Ranged is needed to finish.</td></tr>
+<tr><td>Temple of Ikov</td><td class="num">40</td><td><strong>Journal requirement.</strong> The journal lists 42 Thieving and 40 Ranged. Lucien's start dialogue does not enforce Ranged, so it can be started below 40; the 42 Thieving check on the trapped lever is enforced, and the quest uses ice arrows and a bow against the Fire Warrior.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Other Ranged requirements in Requirement.kt</h3>
+<p>Six more quests have a Ranged level in <code>Requirement.kt</code>, but no playable quest class exists in the current source. <code>SkillReq.evaluate</code> always checks the base level and ignores the <code>soft</code> flag, so these requirements still apply when content calls <code>hasRequirement</code> for the quest.</p>
+<div class="table-scroll">
+<table class="wiki-table">
+<thead>
+<tr><th scope="col">Quest</th><th scope="col">Ranged</th><th scope="col">Other requirements in Requirement.kt</th></tr>
+</thead>
+<tbody>
+<tr><td>Underground Pass</td><td class="num">25</td><td>Biohazard and Plague City.</td></tr>
+<tr><td>Mourning's End Part I</td><td class="num">60</td><td>Thieving 50; Roving Elves, Big Chompy Bird Hunting and Sheep Herder.</td></tr>
+<tr><td>Spirits of the Elid</td><td class="num">37</td><td>Magic 33, Mining 37 and Thieving 37. All four entries use the <code>soft</code> flag, which the server ignores.</td></tr>
+<tr><td>Cabin Fever</td><td class="num">40</td><td>Agility 42, Crafting 45 and Smithing 50; Pirate's Treasure and Rum Deal.</td></tr>
+<tr><td>Recipe for Disaster</td><td class="num">40</td><td>175 quest points, 70 Cooking, 48 Agility, 50 Mining, 53 Fishing, 53 Thieving, 25 Herblore, 59 Magic, 40 Smithing, 50 Firemaking, 40 Crafting, 10 Fletching, 36 Woodcutting and many prerequisite quests.</td></tr>
+<tr><td>The Path of Glouphrie</td><td class="num">47</td><td>Agility 45, Slayer 56, Strength 60 and Thieving 56; The Eyes of Glouphrie, Tree Gnome Village and Waterfall Quest.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+<h2 id="source-notes-heading">Source notes</h2>
+<p>This page was written from the 2009Scape server source and config data at the time of writing. Main references:</p>
+<ul>
+<li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/RangeSwingHandler.kt</code>, <code>CombatSwingHandler.kt</code> and <code>CombatPulse.kt</code> for accuracy, maximum hit, styles, range, ammo, XP and Ava's device saving.</li>
+<li><code>2009scape-master/Server/data/configs/</code> files <code>ranged_weapon_configs.json</code>, <code>ammo_configs.json</code>, <code>item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code>.</li>
+<li><code>content/region/kandarin/seers/handlers/RangingGuildPlugin.java</code>, <code>SeersVillageAchievementDiary.kt</code>, <code>content/region/misthalin/lumbridge/dialogue/RangedTutorDialogue.java</code>, <code>LumbridgeNodePlugin.java</code>, and <code>content/global/handlers/item/equipment/special/</code> plus <code>BoltEffect.java</code> for guild, target, special attack and bolt data.</li>
+<li>Quest and reward files: <code>content/region/misthalin/draynor/quest/anma/</code>, <code>region/kandarin/quest/templeofikov/</code>, <code>region/asgarnia/burthorpe/quest/heroesquest/HeroesQuest.kt</code>, <code>region/fremennik/lighthouse/quest/horror/HorrorFromTheDeep.kt</code>, <code>region/kandarin/feldip/quest/zogreflesheaters/ZogreFleshEaters.kt</code>, <code>region/kandarin/feldip/quest/chompybird/ChompyBird.kt</code> and <code>region/kandarin/quest/dwarfcannon/dmc/DMCHandler.java</code>.</li>
+<li><code>content/global/skill/agility/shortcuts/grapple/</code>, <code>PrayerType.java</code>, <code>Consumables.java</code>, <code>SkillcapePerks.kt</code> and <code>LeonDialogue.kt</code> for grapple requirements, boosts, the cape perk and Hunter's crossbows.</li>
+</ul>
+<p>Numbers describe the current source at the time of writing and may change if the server is updated.</p>
+<div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of a quest map, sword, compass and candle on a wooden desk">
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#704a2f"/><stop offset=".55" stop-color="#4a2e1d"/><stop offset="1" stop-color="#28170e"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e6bd"/><stop offset=".55" stop-color="#e6cd96"/><stop offset="1" stop-color="#c79d60"/></linearGradient>
+    <linearGradient id="paper2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dfb3"/><stop offset="1" stop-color="#cda66a"/></linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f5f7"/><stop offset=".45" stop-color="#b4c1c9"/><stop offset="1" stop-color="#68747c"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8a1"/><stop offset=".55" stop-color="#d4a044"/><stop offset="1" stop-color="#8a5b1a"/></linearGradient>
+    <linearGradient id="wax" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b33d34"/><stop offset="1" stop-color="#5e1c18"/></linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c44f3f"/><stop offset="1" stop-color="#68201c"/></linearGradient>
+    <radialGradient id="candle" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff8cf"/><stop offset=".32" stop-color="#ffd77a" stop-opacity=".9"/><stop offset=".7" stop-color="#ffb34f" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="light" cx="24%" cy="22%" r="72%"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".6"/><stop offset=".45" stop-color="#d7a254" stop-opacity=".14"/><stop offset="1" stop-color="#1a0d06" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx="50%" cy="48%" r="74%"><stop offset=".5" stop-color="#160a04" stop-opacity="0"/><stop offset="1" stop-color="#100704" stop-opacity=".7"/></radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="8" dy="12" stdDeviation="8" flood-color="#170b05" flood-opacity=".65"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#desk)"/>
+  <!-- desk planks -->
+  <g stroke="#25150d" stroke-width="4" opacity=".7">
+    <path d="M0 120 H800"/><path d="M0 264 H800"/><path d="M0 408 H800"/><path d="M0 536 H800"/>
+    <path d="M200 0 V600" stroke-opacity=".25"/><path d="M540 0 V600" stroke-opacity=".25"/>
+  </g>
+  <g fill="none" stroke="#8a5c36" stroke-width="2" opacity=".22">
+    <path d="M20 48 C 120 34 208 60 330 44"/><path d="M476 568 C 560 550 650 574 786 558"/><path d="M620 148 C 686 136 738 154 790 142"/>
+  </g>
+  <!-- map paper under everything -->
+  <g filter="url(#shadow)" transform="rotate(-5 402 320)">
+    <path d="M148 136 L512 108 L676 176 L644 468 L398 518 L162 452 L124 252 Z" fill="url(#paper)" stroke="#8c693c" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M158 146 L506 120 L664 184 L634 458 L398 506 L174 442 L136 250 Z" fill="none" stroke="#b18850" stroke-width="2" opacity=".65"/>
+    <!-- coastline / rivers -->
+    <g fill="none" stroke="#9c7c4e" stroke-width="3" opacity=".75" stroke-linecap="round">
+      <path d="M168 214 C 222 204 246 238 296 232 C 338 226 362 252 404 246 C 452 238 488 270 544 258 C 576 250 612 264 636 254"/>
+      <path d="M164 336 C 218 320 242 352 292 346 C 340 340 366 370 422 362 C 472 354 512 386 584 366 C 602 362 618 360 632 364"/>
+      <path d="M256 152 C 270 200 262 236 292 274 C 318 306 310 340 328 372 C 350 410 340 442 366 486"/>
+      <path d="M476 134 C 462 188 486 220 468 264 C 454 302 482 334 466 380 C 458 404 468 432 452 478"/>
+      <path d="M196 392 C 244 380 270 412 314 404 C 358 396 394 426 444 414 C 480 406 502 424 528 420"/>
+    </g>
+    <!-- hatched coast shading -->
+    <g fill="none" stroke="#8f6c40" stroke-width="1.8" opacity=".5">
+      <path d="M172 206 l-12 -12"/><path d="M212 204 l-8 -14"/><path d="M254 224 l-4 -15"/><path d="M302 230 l2 -16"/><path d="M350 236 l4 -15"/>
+      <path d="M408 244 l6 -15"/><path d="M458 250 l8 -14"/><path d="M512 262 l8 -13"/><path d="M570 256 l6 -14"/>
+      <path d="M192 388 l-10 12"/><path d="M246 386 l-4 14"/><path d="M300 402 l2 15"/><path d="M356 400 l4 15"/><path d="M412 418 l6 14"/>
+    </g>
+    <!-- mountains -->
+    <g fill="none" stroke="#8a6840" stroke-width="3" stroke-linejoin="round">
+      <path d="M214 294 l24 -32 20 28 16 -22 24 34"/><path d="M510 222 l20 -26 16 22 14 -18 20 28"/>
+    </g>
+    <!-- forests -->
+    <g fill="#8c774b" opacity=".55">
+      <circle cx="216" cy="354" r="6"/><circle cx="232" cy="346" r="6"/><circle cx="244" cy="358" r="6"/><circle cx="226" cy="366" r="5"/>
+      <circle cx="552" cy="312" r="6"/><circle cx="568" cy="304" r="6"/><circle cx="580" cy="316" r="6"/><circle cx="560" cy="326" r="5"/>
+      <circle cx="458" cy="438" r="6"/><circle cx="474" cy="432" r="6"/><circle cx="486" cy="444" r="5"/>
+    </g>
+    <!-- dotted quest route -->
+    <path d="M214 450 C 260 430 286 392 328 378 C 386 358 414 340 446 310 C 482 278 512 284 540 246 C 558 222 568 206 578 186" fill="none" stroke="#a33a2c" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 13"/>
+    <g transform="translate(576 180)">
+      <path d="M-16 -4 L16 4 M-16 4 L16 -4" stroke="#9c2f23" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <!-- sea waves and ship -->
+    <g fill="none" stroke="#8f7a58" stroke-width="2" opacity=".65">
+      <path d="M560 404 q 10 -6 20 0 q 10 6 20 0"/><path d="M584 422 q 10 -6 20 0 q 10 6 20 0"/><path d="M544 438 q 10 -6 20 0 q 10 6 20 0"/>
+    </g>
+    <g transform="translate(556 386)" fill="#7c5a33">
+      <path d="M0 12 C 12 20 34 20 46 12 L40 24 H6 Z"/><path d="M22 12 V-12 M22 -10 C 30 -6 36 0 36 8 H22 Z"/>
+    </g>
+    <!-- compass rose on map -->
+    <g transform="translate(250 192)" stroke="#7d5d35" fill="none">
+      <circle r="30" stroke-width="3"/><circle r="22" stroke-width="1.8"/>
+      <path d="M0 -36 L8 -8 L36 0 L8 8 L0 36 L-8 8 L-36 0 L-8 -8 Z" fill="#e3c88e" stroke-width="2.5"/>
+      <path d="M0 -36 L0 36 M-36 0 H36" stroke-width="1.5" opacity=".55"/>
+    </g>
+    <!-- curl shading -->
+    <path d="M644 468 C 656 490 640 502 620 498" fill="none" stroke="#8b6639" stroke-width="5"/>
+  </g>
+  <!-- sword diagonal over map -->
+  <g filter="url(#shadow)" transform="rotate(-38 400 300)">
+    <path d="M220 318 L622 304 L650 312 L626 322 L220 334 Z" fill="url(#blade)" stroke="#38444b" stroke-width="4"/>
+    <path d="M240 324 L630 310" stroke="#f7fbfc" stroke-width="3" opacity=".7"/>
+    <path d="M308 322 L400 318" stroke="#8f9da5" stroke-width="3" opacity=".6"/>
+    <!-- guard -->
+    <rect x="190" y="272" width="26" height="96" rx="9" fill="url(#gold)" stroke="#4e3311" stroke-width="4"/>
+    <circle cx="203" cy="278" r="9" fill="url(#gold)" stroke="#4e3311" stroke-width="3"/>
+    <circle cx="203" cy="362" r="9" fill="url(#gold)" stroke="#4e3311" stroke-width="3"/>
+    <!-- grip -->
+    <rect x="96" y="300" width="96" height="40" rx="18" fill="#5b3920" stroke="#2c1a0e" stroke-width="4"/>
+    <g stroke="#8f633c" stroke-width="4" opacity=".7">
+      <path d="M112 304 V336"/><path d="M130 304 V336"/><path d="M148 304 V336"/><path d="M166 304 V336"/>
+    </g>
+    <circle cx="84" cy="320" r="19" fill="url(#gold)" stroke="#4e3311" stroke-width="4"/>
+    <circle cx="84" cy="320" r="7" fill="#5a3c14"/>
+  </g>
+  <!-- compass lower right -->
+  <g filter="url(#shadow)" transform="translate(634 448)">
+    <circle r="68" fill="#6d4a2a" stroke="#2e1c0e" stroke-width="6"/>
+    <circle r="55" fill="#e8d3a3" stroke="#9d7a45" stroke-width="4"/>
+    <circle r="46" fill="none" stroke="#b08b54" stroke-width="2"/>
+    <g stroke="#523b23" stroke-width="3.5">
+      <path d="M0 -46 V46"/><path d="M-46 0 H46"/><path d="M-32 -32 L32 32"/><path d="M32 -32 L-32 32"/>
+    </g>
+    <path d="M0 -48 L10 -8 L0 0 Z" fill="#b53b2f"/><path d="M0 -48 L-10 -8 L0 0 Z" fill="#8b2a22"/>
+    <path d="M48 0 L8 10 L0 0 Z" fill="#e8c88c"/><path d="M-48 0 L-8 10 L0 0 Z" fill="#caa96d"/>
+    <circle r="8" fill="url(#gold)" stroke="#5a3d16" stroke-width="3"/>
+    <path d="M0 -66 V-60" stroke="#e8d3a3" stroke-width="5"/>
+  </g>
+  <!-- rolled scroll upper right -->
+  <g filter="url(#shadow)" transform="translate(612 150) rotate(16)">
+    <rect x="-86" y="-28" width="172" height="56" rx="24" fill="url(#paper2)" stroke="#7e5d34" stroke-width="4"/>
+    <ellipse cx="-80" cy="0" rx="14" ry="28" fill="#f3e2b8" stroke="#7e5d34" stroke-width="4"/>
+    <ellipse cx="-86" cy="0" rx="7" ry="16" fill="#b98d54"/>
+    <ellipse cx="80" cy="0" rx="14" ry="28" fill="#e5ca92" stroke="#7e5d34" stroke-width="4"/>
+    <ellipse cx="86" cy="0" rx="7" ry="16" fill="#a77c45"/>
+    <path d="M-8 -28 V28" stroke="#92322a" stroke-width="12"/>
+    <path d="M-8 -28 C -24 -44 -40 -38 -42 -20 C -26 -22 -16 -18 -8 0 Z" fill="url(#coat)" stroke="#521a17" stroke-width="3"/>
+    <path d="M-8 28 C 10 44 26 38 28 22 C 14 24 4 18 -8 0 Z" fill="url(#coat)" stroke="#521a17" stroke-width="3"/>
+  </g>
+  <!-- candle upper left -->
+  <g transform="translate(126 152)">
+    <circle cx="0" cy="-40" r="150" fill="url(#candle)" opacity=".8"/>
+    <ellipse cx="0" cy="84" rx="44" ry="12" fill="#160b05" opacity=".6" filter="url(#blur)"/>
+    <ellipse cx="0" cy="76" rx="34" ry="12" fill="url(#gold)" stroke="#4c3212" stroke-width="4"/>
+    <ellipse cx="0" cy="72" rx="20" ry="6" fill="#6f4a20"/>
+    <rect x="-18" y="-4" width="36" height="76" rx="6" fill="#f2dfb1" stroke="#8b6a3d" stroke-width="4"/>
+    <path d="M-10 12 C -14 30 -10 48 -6 62" fill="none" stroke="#fff3d4" stroke-width="5" opacity=".65"/>
+    <path d="M0 -4 C -12 -10 -8 -24 0 -34 C 8 -24 12 -10 0 -4 Z" fill="#ffd36e"/>
+    <path d="M0 -6 C -6 -12 -4 -20 0 -26 C 4 -20 6 -12 0 -6 Z" fill="#fff7cf"/>
+    <path d="M0 -4 Q 10 8 6 26" fill="none" stroke="#6b4a26" stroke-width="3"/>
+  </g>
+  <!-- wax seal and coin -->
+  <g filter="url(#shadow)" transform="translate(378 500)">
+    <path d="M0 -30 C 18 -30 30 -18 30 0 C 30 18 18 30 0 30 C -18 30 -32 16 -32 0 C -32 -16 -18 -30 0 -30 Z" fill="url(#wax)" stroke="#401310" stroke-width="4"/>
+    <circle r="19" fill="none" stroke="#d87366" stroke-width="3" opacity=".65"/>
+    <path d="M-10 0 L-2 -9 L6 5 L12 -4" fill="none" stroke="#f0a796" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-36 20 C -54 30 -62 42 -54 52 C -44 42 -34 36 -22 34 Z" fill="url(#coat)" stroke="#401310" stroke-width="3"/>
+    <path d="M28 22 C 46 30 54 44 46 54 C 36 44 26 38 16 36 Z" fill="url(#coat)" stroke="#401310" stroke-width="3"/>
+  </g>
+  <g filter="url(#shadow)" transform="translate(486 526)">
+    <ellipse rx="25" ry="9" fill="url(#gold)" stroke="#664412" stroke-width="3"/>
+  </g>
+  <g filter="url(#shadow)" transform="translate(510 512)">
+    <ellipse rx="22" ry="8" fill="url(#gold)" stroke="#664412" stroke-width="3"/>
+  </g>
+  <!-- quill in inkpot bottom left -->
+  <g filter="url(#shadow)" transform="translate(126 476)">
+    <path d="M-24 18 H24 L18 64 H-18 Z" fill="#2f3438" stroke="#111416" stroke-width="4"/>
+    <ellipse cx="0" cy="18" rx="24" ry="8" fill="#4b5359" stroke="#111416" stroke-width="3"/>
+    <ellipse cx="0" cy="19" rx="16" ry="5" fill="#14181b"/>
+    <g transform="rotate(28 0 16)">
+      <path d="M0 16 C -6 -22 4 -66 20 -106 C 30 -74 26 -30 8 16 Z" fill="#f3ead2" stroke="#8b7b57" stroke-width="3"/>
+      <path d="M4 12 C 8 -24 14 -58 20 -104" fill="none" stroke="#b7a67d" stroke-width="2.5"/>
+      <path d="M10 -28 L24 -42 M6 -10 L22 -26 M2 6 L16 -8" stroke="#c1b086" stroke-width="2" opacity=".75"/>
+    </g>
+  </g>
+  <rect width="800" height="600" fill="url(#light)"/>
+  <rect width="800" height="600" filter="url(#grain)" opacity=".1" style="mix-blend-mode:multiply"/>
+  <rect width="800" height="600" fill="url(#vig)"/>
+</svg>

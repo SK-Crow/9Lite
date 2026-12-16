@@ -1,0 +1,21 @@
+# While Guthix Sleeps
+# The server's WhileGuthixSleeps class is not initialised in this build
+# (the @Initializable is commented out), so its journal has only the not-started
+# page. This guide lists the requirements that page gives, the start, and no
+# step phrases beyond step 1.
+start: 2728,3377,0
+requirements: 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming, 23 Summoning; Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom, Defender of Varrock; Warriors' Guild access, Bork defeated, 270 Quest Points.
+
+step: Talk to Radimus Erkle at the Legends' Guild, north-east of Ardougne.
+at: 2728,3377,0
+npc: Radimus Erkle
+line: I can start this quest by speaking to Radimus Erkle
+stage: 0
+---
+step: Meet the skill requirements: 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming and 23 Summoning.
+---
+step: Complete the required quests: Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom and Defender of Varrock.
+---
+step: Reach 270 quest points, become eligible for the Warriors' Guild and defeat Bork in the Chaos Tunnels.
+---
+step: Follow Radimus Erkle's instructions to finish the quest, then talk to Idria for the experience lamps.

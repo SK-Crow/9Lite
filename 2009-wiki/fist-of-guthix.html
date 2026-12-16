@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fist of Guthix - 9Lite Wiki</title>
+  <meta name="description" content="Fist of Guthix in 2009Scape: the lobby and waiting room, Reggie's token shop, every reward and the Fist of Guthix glove effects from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Fist of Guthix</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>Fist of Guthix</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Fist of Guthix quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Minigame reward area</dd></div>
+      <div><dt>Lobby</dt><dd>Region 6743</dd></div>
+      <div><dt>Waiting room</dt><dd>Region 6487</dd></div>
+      <div><dt>Reward NPC</dt><dd>Reggie, NPC 7601</dd></div>
+      <div><dt>Currency</dt><dd>Fist of guthix token, item 12852</dd></div>
+      <div><dt>Token price</dt><dd>1,000 coins each (world setting)</dd></div>
+      <div><dt>Reward items</dt><dd>35 entries in the shop interface</dd></div>
+      <div><dt>Match play</dt><dd>Not in the source</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Fist of Guthix is the minigame cave complex where players spend Fist of Guthix tokens on combat gear and special gloves. In this server the lobby, the waiting room, the reward NPC Reggie and the whole reward shop work, and the glove bonuses work in the skills that use them. The one-versus-one match itself is not in the source.</p>
+  <p class="article-note">This page comes from the Fist of Guthix code in <code>content/minigame/fog/</code>, the glove handlers in <code>content/global/handlers/item/equipment/fistofguthixgloves/</code> and the skill code that calls them.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-there">Getting there</a></li>
+    <li><a href="#tokens">Tokens and Reggie</a></li>
+    <li><a href="#rewards">Reward shop</a></li>
+    <li><a href="#gloves">Glove effects and charges</a></li>
+    <li><a href="#match">What the source does not include</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Fist of Guthix is handled by <code>FOGActivityPlugin.java</code> and its helper classes. The activity defines a lobby zone, a waiting zone, two ladders, an overlay that shows your rating, and the reward shop opened by Reggie. The activity zone is bounded by the border 1625, 5638 to 1715, 5747, and the plugin allows up to 250 players in it.</p>
+  <p>Players earn Fist of Guthix tokens (item 12852) and trade them with Reggie for gloves, robes, coifs, shields and gauntlets. Some of the gloves have real effects in the skill code, described <a href="#gloves">below</a>. The <a href="minigames.html">Minigames</a> page lists the other activities.</p>
+</section>
+
+<section class="article-section" id="getting-there" aria-labelledby="getting-there-heading">
+  <h2 id="getting-there-heading">Getting there</h2>
+  <p>The Fist of Guthix area is a cave with a lobby and a waiting room:</p>
+  <ul>
+    <li><strong>Entrance ladder (object 30204):</strong> the enter option teleports you down to the waiting room at 1675, 5599, 0. The ladder object also has a climb-down action.</li>
+    <li><strong>Lobby ladder (object 30203):</strong> the climb-up action teleports you out to 3242, 3574, 0.</li>
+    <li><strong>Lobby zone (region 6743):</strong> when you enter, the game opens overlay interface 731 and writes "Rating: " plus your saved Fist of Guthix rating on it.</li>
+    <li><strong>Waiting room (region 6487):</strong> a separate zone with its own region.</li>
+  </ul>
+  <p>The rating value is saved with your player data as <code>fogRating</code>. It starts at 0 and the lobby shows it, but no code in this source changes it.</p>
+</section>
+
+<section class="article-section" id="tokens" aria-labelledby="tokens-heading">
+  <h2 id="tokens-heading">Tokens and Reggie</h2>
+  <p>Reggie (NPC 7601) stands in the waiting room area at 1697, 5605, 0. Talking to him offers "Can I see your shop?" and "Nevermind.". If the world setting <code>allow_token_purchase</code> is true, he also offers "Can I buy some tokens?". That setting is <code>false</code> in <code>worldprops/default.conf</code>.</p>
+  <p>When token buying is on, Reggie sells tokens for 1,000 coins each. You pick a bundle of 50, 100, 250 or 500 tokens, and the game takes 1,000 coins per token from your inventory. Choose "Can I see your shop?" to open the reward interface (interface 732).</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Reward shop</h2>
+  <p>The reward interface sells each item for tokens. You can buy 1, 5 or 10 at a time when you have enough tokens and inventory space. The prices below come from the <code>ShopItem</code> values in <code>FOGRewardsInterface.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Fist of Guthix reward shop stock from <code>FOGRewardsInterface.kt</code>.</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="num">Item ID</th><th scope="col" class="num">Token price</th></tr></thead>
+      <tbody>
+        <tr><td>Druidic mage hood</td><td class="num">12887</td><td class="num">100</td></tr>
+        <tr><td>Druidic mage bottom</td><td class="num">12901</td><td class="num">200</td></tr>
+        <tr><td>Druidic mage top</td><td class="num">12894</td><td class="num">300</td></tr>
+        <tr><td>Combat hood</td><td class="num">12964</td><td class="num">50</td></tr>
+        <tr><td>Combat robe bottom</td><td class="num">12978</td><td class="num">100</td></tr>
+        <tr><td>Combat robe top</td><td class="num">12971</td><td class="num">150</td></tr>
+        <tr><td>Battle hood</td><td class="num">12866</td><td class="num">250</td></tr>
+        <tr><td>Battle robe bottom</td><td class="num">12880</td><td class="num">1,000</td></tr>
+        <tr><td>Battle robe top</td><td class="num">12873</td><td class="num">1,500</td></tr>
+        <tr><td>Green d'hide coif</td><td class="num">12936</td><td class="num">150</td></tr>
+        <tr><td>Blue d'hide coif</td><td class="num">12943</td><td class="num">200</td></tr>
+        <tr><td>Red d'hide coif</td><td class="num">12950</td><td class="num">300</td></tr>
+        <tr><td>Black d'hide coif</td><td class="num">12957</td><td class="num">500</td></tr>
+        <tr><td>Bronze gauntlets</td><td class="num">12985</td><td class="num">15</td></tr>
+        <tr><td>Iron gauntlets</td><td class="num">12988</td><td class="num">30</td></tr>
+        <tr><td>Steel gauntlets</td><td class="num">12991</td><td class="num">50</td></tr>
+        <tr><td>Black gauntlets</td><td class="num">12994</td><td class="num">75</td></tr>
+        <tr><td>Mithril gauntlets</td><td class="num">12997</td><td class="num">100</td></tr>
+        <tr><td>Adamant gauntlets</td><td class="num">13000</td><td class="num">150</td></tr>
+        <tr><td>Rune gauntlets</td><td class="num">13003</td><td class="num">200</td></tr>
+        <tr><td>Dragon gauntlets</td><td class="num">13006</td><td class="num">300</td></tr>
+        <tr><td>Adamant spikeshield</td><td class="num">12908</td><td class="num">50</td></tr>
+        <tr><td>Adamant berserker shield</td><td class="num">12915</td><td class="num">100</td></tr>
+        <tr><td>Rune spikeshield</td><td class="num">12922</td><td class="num">200</td></tr>
+        <tr><td>Rune berserker shield</td><td class="num">12929</td><td class="num">300</td></tr>
+        <tr><td>Irit gloves</td><td class="num">12856</td><td class="num">75</td></tr>
+        <tr><td>Avantoe gloves</td><td class="num">12857</td><td class="num">100</td></tr>
+        <tr><td>Kwuarm gloves</td><td class="num">12858</td><td class="num">200</td></tr>
+        <tr><td>Cadantine gloves</td><td class="num">12859</td><td class="num">200</td></tr>
+        <tr><td>Swordfish gloves</td><td class="num">12860</td><td class="num">200</td></tr>
+        <tr><td>Shark gloves</td><td class="num">12861</td><td class="num">200</td></tr>
+        <tr><td>Dragon slayer gloves</td><td class="num">12862</td><td class="num">200</td></tr>
+        <tr><td>Air runecrafting gloves</td><td class="num">12863</td><td class="num">75</td></tr>
+        <tr><td>Water runecrafting gloves</td><td class="num">12864</td><td class="num">75</td></tr>
+        <tr><td>Earth runecrafting gloves</td><td class="num">12865</td><td class="num">75</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The item config names for the Druidic, Combat and Battle robe pieces, the d'hide coifs and the spikeshields and berserker shields end with a charge number, starting at "100" (for example "Combat hood 100"). This page uses the base names. Gauntlets and gloves have no charge suffix.</p>
+</section>
+
+<section class="article-section" id="gloves" aria-labelledby="gloves-heading">
+  <h2 id="gloves-heading">Glove effects and charges</h2>
+  <p>The Fist of Guthix gloves (items 12856 to 12865) have a charge pool and an Inspect option that reports the charges left. When the last charge is used, the gloves crumble to dust and a message tells you so. The starting charges come from the item config; the cap is 100 for Irit, Avantoe, Kwuarm and Cadantine gloves, and 1,000 for Swordfish, Shark, Dragon slayer, Air, Water and Earth runecrafting gloves.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Glove effects found in the server source.</caption>
+      <thead><tr><th scope="col">Gloves</th><th scope="col">Effect</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr><td>Irit, Avantoe, Kwuarm, Cadantine gloves</td><td>On a herb drop, the game flips a coin. On success and while wearing the matching gloves, you get that grimy herb and spend one charge instead of rolling the normal herb drop table.</td><td><code>WeightBasedTable.kt</code></td></tr>
+        <tr><td>Swordfish gloves</td><td>+100 Fishing XP for each raw swordfish you catch. Spends one charge.</td><td><code>FishingListener.kt</code></td></tr>
+        <tr><td>Shark gloves</td><td>+100 Fishing XP for each raw shark you catch. Spends one charge.</td><td><code>FishingListener.kt</code></td></tr>
+        <tr><td>Dragon slayer gloves</td><td>Slayer XP for dragon tasks is multiplied by 1.15. Spends one charge per kill.</td><td><code>SlayerManager.kt</code></td></tr>
+        <tr><td>Air, Water and Earth runecrafting gloves</td><td>At the matching altar, the game adds bonus Runecrafting XP equal to the base XP for the runes made (double XP) and spends one charge per rune, or the charges left if fewer remain.</td><td><code>RuneCraftPulse.java</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>No other effect for the remaining reward items was found in the source. The skill pages <a href="herblore.html">Herblore</a>, <a href="fishing.html">Fishing</a>, <a href="slayer.html">Slayer</a> and <a href="runecraft.html">Runecraft</a> describe the normal training methods these gloves support.</p>
+</section>
+
+<section class="article-section" id="match" aria-labelledby="match-heading">
+  <h2 id="match-heading">What the source does not include</h2>
+  <p>This server build has the Fist of Guthix reward loop but not the match. Check the list before you plan a game:</p>
+  <ul>
+    <li><strong>In the source:</strong> the lobby and waiting room zones, the two ladders, the lobby rating overlay, Reggie's dialogue, token buying when the world setting is on, the reward shop interface and all glove effects and charges.</li>
+    <li><strong>Not found in the source:</strong> the portal or matchmaking that pairs two players, the role swap between hunter and hunted, the Fist of Guthix stone, the charging timer and rating changes, the minigame arena and its entry rules. The <code>FOGPlayer</code> class has fields for the hunted role and charges, but no code creates or updates a match.</li>
+    <li><strong>World setting:</strong> <code>allow_token_purchase</code> is <code>false</code> in <code>worldprops/default.conf</code>, so Reggie does not offer to sell tokens on a default world. The reward shop still opens and still takes tokens you already have.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/fog/FOGActivityPlugin.java</code>, <code>FOGLobbyZone.java</code> and <code>FOGWaitingZone.java</code>: activity size, waiting interface 731, zones, ladder teleports, lobby overlay and rating text.</li>
+    <li><code>ReggieDialogue.kt</code> and <code>FOGRewardsInterface.kt</code>: Reggie's options, token bundle prices, reward interface 732, item prices and buy amounts.</li>
+    <li><code>FOGGlovesListener.kt</code> and <code>FOGGlovesManager.kt</code>: glove ids, charge caps, inspect text, charge use and gloves crumbling to dust.</li>
+    <li><code>WeightBasedTable.kt</code>, <code>FishingListener.kt</code>, <code>SlayerManager.kt</code> and <code>RuneCraftPulse.java</code>: the herb, Fishing, Slayer and Runecrafting glove effects.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>item_configs.json</code>, plus <code>worldprops/default.conf</code>: Reggie's location, item names and prices and the token purchase setting. The <code>FOGPlayer.java</code> class and the rating field in <code>ActivityData.java</code> were checked for match logic and none was found.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!--meta
+title: Mage Arena - 9Lite Wiki
+description: Mage Arena guide for 2009Scape: Kolodion's five forms, the god capes and staves, the arena battle mages, god spell rules and the Chamber Guardian shop from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Mage Arena</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Mage Arena</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Mage Arena quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Mage Arena, deep in the Wilderness</dd></div>
+        <div><dt>Type</dt><dd>Solo magic challenge and PvP arena</dd></div>
+        <div><dt>Requirement</dt><dd>Magic 60</dd></div>
+        <div><dt>Challenge</dt><dd>Kolodion (NPC 905), five forms</dd></div>
+        <div><dt>Rewards</dt><dd>One god cape, one matching god staff, and the god spells</dd></div>
+        <div><dt>Shop</dt><dd>Chamber Guardian (NPC 904): god staves, 80,000 gp each</dd></div>
+        <div><dt>Server folder</dt><dd><code>content/minigame/magearena/</code></dd></div>
+      </dl>
+      <p><a href="magic.html">Magic</a> &bull; <a href="minigames.html">All minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Mage Arena is a magic arena in the deep Wilderness. Talk to Kolodion in the arena building to start a one-on-one magic duel. He fights you in five forms in a row. If you beat all five, a pool takes you to a chamber where you choose a god. Praying at that god's statue gives you a god cape, and the Chamber Guardian gives you the matching god staff. You can then fight battle mages of other gods in the arena and train the three god spells to use them outside.</p>
+    <p class="article-note">Every number, item and message on this page comes from <code>content/minigame/magearena/</code>, <code>GodSpells.java</code>, <code>GodType.java</code>, the lever handlers and the item configuration.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview and how to get there</a></li>
+      <li><a href="#kolodion">The challenge against Kolodion</a></li>
+      <li><a href="#gods">Choosing a god</a></li>
+      <li><a href="#items">God capes and god staves</a></li>
+      <li><a href="#spells">God spells</a></li>
+      <li><a href="#battle">The arena and battle mages</a></li>
+      <li><a href="#shop">Lundail and the staff shop</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview and how to get there</h2>
+    <p>The Mage Arena is run by Kolodion, NPC 905, at 2540, 4719, plane 0. Lundail (NPC 903) runs a rune shop beside him at 2541, 4715. The Chamber Guardian (NPC 904) stands in the god chamber at 2507, 4693. The arena zone itself is the cave around 3093, 3914 to 3115, 3952.</p>
+    <p>The levers in and around the Wilderness are in <code>WildernessLeverPlugin.java</code>:</p>
+    <ul>
+      <li>The Ardougne lever (object 1814) teleports into the Wilderness at 3154, 3923.</li>
+      <li>The Mage's cave lever (objects 5959 and 5960) connects 3090, 3956 outside with 2539, 4712 in the Mage Arena building.</li>
+      <li>The arena lever (objects 9706 and 9707) connects 3105, 3956 with the arena cave at 3105, 3951. Object 9706 refuses entry until you have beaten Kolodion: Kolodion's voice says &ldquo;You're not allowed in there. Come downstairs if you want to enter my arena.&rdquo;</li>
+    </ul>
+    <p>A teleblock timer stops the levers from working: &ldquo;A magical force has stopped you from teleporting.&rdquo; The area is in the Wilderness, so see <a href="the-wilderness.html">The Wilderness</a> before you travel.</p>
+  </section>
+
+  <section class="article-section" id="kolodion" aria-labelledby="kolodion-heading">
+    <h2 id="kolodion-heading">The challenge against Kolodion</h2>
+    <p>Talk to Kolodion. If your Magic level is below 60 he refuses: &ldquo;Do not waste my time with trivial questions. I am the Great Kolodion, master of battle magic. I have an arena to run.&rdquo; and &ldquo;Hah! A wizard of your level? Don't be absurd.&rdquo;</p>
+    <p>At Magic 60 or higher he explains the arena. Choose &ldquo;Can I fight here?&rdquo; then agree to fight. He says: &ldquo;Before I can accept you in, we must duel.&rdquo; and &ldquo;I must first check that you are up to scratch.&rdquo; You are teleported to 3105, 3934 and the duel begins.</p>
+    <h3>The five forms</h3>
+    <p>Kolodion fights in order. Each time you defeat a form, he changes into the next one and is fully healed.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">Form</th><th scope="col">NPC</th><th scope="col">Line when he changes</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Human, 907</td><td>&ldquo;You must prove yourself... now!&rdquo;</td></tr>
+          <tr><td class="num">2</td><td>Ogre, 908</td><td>&ldquo;This is only the beginning; you can't beat me!&rdquo;</td></tr>
+          <tr><td class="num">3</td><td>Spider, 909</td><td>&ldquo;Foolish mortal; I am unstoppable.&rdquo;</td></tr>
+          <tr><td class="num">4</td><td>Ghost, 910</td><td>&ldquo;Now you feel it.. The dark energy.&rdquo;</td></tr>
+          <tr><td class="num">5</td><td>Demon, 911</td><td>&ldquo;Aaaaaaarrgghhhh! The power!&rdquo;</td></tr>
+          <tr><td class="num">Done</td><td>End form, 906</td><td>No line; the fight ends.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Rules of the duel:</p>
+    <ul>
+      <li>Only Magic attacks work on Kolodion, and only Magic attacks work anywhere in the Mage Arena zone. Melee and Ranged are blocked there.</li>
+      <li>Kolodion casts a random attack spell and can change spell during the fight (spell IDs 41, 42 and 43: the three god spells).</li>
+      <li>Only the player in the session can attack Kolodion, and other players cannot attack that player during the session.</li>
+      <li>If you leave the arena zone, the session closes and the fight ends. Logging out also closes it and moves you to 2540, 4717.</li>
+      <li>When the fifth form falls, you are moved to 2540, 4717 and your account is marked as having beaten Kolodion.</li>
+      <li>If you leave in the middle of the fight, your account remembers the form you reached. Talking to Kolodion again resumes the fight from that form: &ldquo;Let us continue with our battle.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="gods" aria-labelledby="gods-heading">
+    <h2 id="gods-heading">Choosing a god</h2>
+    <p>After you beat Kolodion, step into the magic pool at 2542, 4720 (object 2878). Kolodion says: &ldquo;Step into the magic pool. It will take you to a chamber. There, you must decide which god you will represent in the arena.&rdquo; With his permission, the pool teleports you to the god chamber at 2509, 4689. The pool at 2509, 4687 (object 2879) takes you back to 2542, 4718.</p>
+    <p>In the chamber there are three statues:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">God</th><th scope="col">Statue object</th><th scope="col">Cape given</th><th scope="col">Staff given</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin</td><td>2873</td><td>Saradomin cape, 2412</td><td>Saradomin staff, 2415</td></tr>
+          <tr><td>Guthix</td><td>2875</td><td>Guthix cape, 2413</td><td>Guthix staff, 2416</td></tr>
+          <tr><td>Zamorak</td><td>2874</td><td>Zamorak cape, 2414</td><td>Zamorak staff, 2417</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol>
+      <li>Pray at the statue of your chosen god. You kneel and chant, and the cape appears on the floor south of the statue.</li>
+      <li>Pick up the cape. You can only carry one sacred cape. If you already own a god cape, the statue gives no answer: &ldquo;...but there is no response.&rdquo;</li>
+      <li>Talk to the Chamber Guardian. If you wear or carry a god cape, he says: &ldquo;Good, good, I hope you have chosen well. I will now present you with a magic staff.&rdquo; and gives you the matching staff if you have one free inventory slot.</li>
+      <li>You can change your choice later by getting a different cape, but you cannot hold two capes at once. If you have a cape and try to take another god's cape from the floor, the new cape is destroyed: &ldquo;You may only possess one sacred cape at a time.&rdquo; and &ldquo;The conflicting powers of the capes drive them apart.&rdquo;</li>
+    </ol>
+    <p>If you drop the cape, it is destroyed with a god-specific message. For example, the Saradomin cape &ldquo;disappears in a flash of light as it touches the ground&rdquo;. If you lose your cape, pray at the statue again to get a new one. To replace a staff, buy one from the guardian.</p>
+  </section>
+
+  <section class="article-section" id="items" aria-labelledby="items-heading">
+    <h2 id="items-heading">God capes and god staves</h2>
+    <p>Both the capes and the staves are untradeable. The capes are cape-slot items with the same bonuses:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Bonuses (attack / defence)</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin, Guthix or Zamorak cape</td><td>Cape</td><td>Attack: +10 magic. Defence: +1 stab, +1 slash, +2 crush, +10 magic, +0 ranged, +5 summoning. No Prayer bonus. Weight 0.4 kg.</td></tr>
+          <tr><td>Saradomin, Guthix or Zamorak staff</td><td>Weapon</td><td>Magic attack +6, Magic defence +6, Strength +2, Prayer 0. One-handed, 4-tick attack speed, weight 2.0 to 2.2 kg.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Values from <code>item_configs.json</code>. The staves have a shop price of 80,000 gp and an attack speed of 4 ticks. See <a href="equipment.html">Equipment</a> for the full tables and <a href="magic.html">Magic</a> for the spell requirements.</p>
+  </section>
+
+  <section class="article-section" id="spells" aria-labelledby="spells-heading">
+    <h2 id="spells-heading">God spells</h2>
+    <p>The Mage Arena unlocks three level 60 spells on the modern spellbook: Saradomin Strike, Claws of Guthix and Flames of Zamorak. Each gives 35 Magic XP and needs the matching god staff equipped. Claws of Guthix also works with a Void Knight mace (item 8841).</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Spell</th><th scope="col">Staff</th><th scope="col">Runes</th><th scope="col">Effect on hit</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin Strike</td><td>Saradomin staff</td><td>2 blood, 2 fire, 4 air</td><td>Lowers the target's Prayer points by 1</td></tr>
+          <tr><td>Claws of Guthix</td><td>Guthix staff or Void Knight mace</td><td>2 blood, 1 fire, 4 air</td><td>Drains the target's Defence</td></tr>
+          <tr><td>Flames of Zamorak</td><td>Zamorak staff</td><td>2 blood, 4 fire, 1 air</td><td>Drains the target's Magic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each spell has its own cast counter on your account. Before you can cast a god spell outside the Mage Arena, you must cast it inside the arena first:</p>
+    <ul>
+      <li>Below 100 casts: &ldquo;You need to cast Saradomin strike N more times inside the Mage Arena.&rdquo; (or the name of your spell).</li>
+      <li>At 100 casts: &ldquo;You can now cast Saradomin strike outside the Arena.&rdquo;</li>
+      <li>Without the right staff: &ldquo;You need to wear a Saradomin staff to cast this spell.&rdquo;</li>
+    </ul>
+    <p>The Charge spell (level 80) boosts the god spells. See the <a href="magic.html">Magic page</a> for the spell tables, levels and rune costs, and <a href="prayer.html">Prayer</a> for how Prayer drain works.</p>
+  </section>
+
+  <section class="article-section" id="battle" aria-labelledby="battle-heading">
+    <h2 id="battle-heading">The arena and battle mages</h2>
+    <p>Once you have beaten Kolodion, you can use the arena lever and enter the arena cave itself. In the cave the arena zone has these rules:</p>
+    <ul>
+      <li>Only Magic attacks work there. Melee and Ranged are blocked.</li>
+      <li>Three battle mages fight for the gods: Saradomin (NPC 913), Zamorak (NPC 912) and Guthix (NPC 914). They cast the god spell of their god.</li>
+      <li>A battle mage does not attack players of its own god, or players who are in a session with Kolodion, and it speaks lines such as &ldquo;Hail Saradomin!&rdquo; and &ldquo;Feel the wrath of Saradomin.&rdquo;</li>
+      <li>Casting a god spell on a battle mage counts toward your 100 casts.</li>
+      <li>Other players who are fighting Kolodion cannot be attacked by you, and you cannot attack them.</li>
+    </ul>
+    <p>This is the place to train your god spell: each successful cast that is not a splash adds 1 to that spell's counter until it reaches 100.</p>
+  </section>
+
+  <section class="article-section" id="shop" aria-labelledby="shop-heading">
+    <h2 id="shop-heading">Lundail and the staff shop</h2>
+    <p>Lundail (NPC 903) stands by the arena pool. Ask &ldquo;What are you selling?&rdquo; to open Lundail's Arena-side Rune Shop. His stock is all in coins:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Item</th><th scope="col" class="num">Stock</th></tr></thead>
+        <tbody>
+          <tr><td>Air, water, earth, fire runes</td><td class="num">1,000 each</td></tr>
+          <tr><td>Mind, body runes</td><td class="num">1,000 each</td></tr>
+          <tr><td>Nature rune</td><td class="num">300</td></tr>
+          <tr><td>Chaos rune</td><td class="num">300</td></tr>
+          <tr><td>Death rune</td><td class="num">300</td></tr>
+          <tr><td>Law rune</td><td class="num">100</td></tr>
+          <tr><td>Cosmic rune</td><td class="num">300</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lundail also explains the building above: &ldquo;Few return, most get fried, hence the smell.&rdquo;</p>
+    <p>The Chamber Guardian sells spare god staves. After you have claimed your first staff, talk to him again and choose &ldquo;What do you have to offer?&rdquo; to open the Mage Arena Staffs shop. He stocks 5 of each staff: Saradomin staff (2415), Guthix staff (2416) and Zamorak staff (2417), at 80,000 gp each.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> the Magic 60 check, the five-form Kolodion fight, resuming a fight from your saved form, the god chamber pool, the three statues and capes, the Chamber Guardian and his staff shop, the three god spells and the 100-cast rule, the arena zone with Magic-only combat, the three battle mages, the levers, and Lundail's rune shop.</li>
+      <li><strong>Saved progress:</strong> the account data stores the Kolodion stage and current form, whether you have started, beaten or been rewarded, and the separate cast count for each god spell.</li>
+      <li><strong>No separate reward:</strong> the cape, the staff and the spell counters are the whole reward. There is no token or points shop.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>KolodionDialogue.java</code> (NPC 905): level 60 check, dialogue options, the re-fight and reward conversations, the speech when beaten, and the teleport to the arena at 3105, 3934.</li>
+      <li><code>KolodionSession.java</code> and <code>KolodionNPC.java</code>: the five forms (NPCs 907 to 911 and end form 906), transformation, full restore, Magic-only attack rule, random spell choice (41, 42, 43) and the end teleport to 2540, 4717.</li>
+      <li><code>MageArenaZone.java</code>: zone borders, Magic-only attack rule, session rules, closing the session when you leave and the logout move to 2540, 4717.</li>
+      <li><code>MageArenaPlugin.java</code>: the pools 2878 and 2879 and their destinations (2542, 4718 and 2509, 4689), the statues 2873 to 2875, cape take and drop rules.</li>
+      <li><code>GodType.java</code>: cape, staff, statue and battle mage IDs for Saradomin, Guthix and Zamorak, and the cape destroy messages.</li>
+      <li><code>ChamberGuardianDialogue.java</code> (NPC 904): cape check, staff gift, shop opening and the &ldquo;YOU SHOULD NOT BE IN HERE!&rdquo; line.</li>
+      <li><code>LundailDialogue.java</code> (NPC 903) and <code>MageArenaNPC.java</code> (NPCs 912, 913, 914): rune shop, battle mage spells and lines.</li>
+      <li><code>content/global/skill/magic/modern/GodSpells.java</code>: spell levels, XP, runes, staff checks, the 100-cast rule and the spell effects.</li>
+      <li><code>content/region/kandarin/ardougne/handlers/WildernessLeverPlugin.java</code>: the Ardougne, Mage's cave and arena levers.</li>
+      <li><code>Server/data/configs/shops.json</code>: Lundail's stock (shop 118) and the Mage Arena Staffs shop (shop 176). <code>item_configs.json</code>: cape and staff bonuses, slots and prices. <code>npc_spawns.json</code>: NPC positions.</li>
+    </ul>
+  </section>
+</article>

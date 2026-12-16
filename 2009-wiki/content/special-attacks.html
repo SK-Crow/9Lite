@@ -1,0 +1,486 @@
+<!--meta
+title: Special attacks - 9Lite Wiki
+description: Weapon special attacks in 2009Scape: special energy, handler mechanics and special attack weapons.
+category: Equipment
+tab: equipment.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Special attacks</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Special attacks</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Special attacks quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Weapon entries with <code>has_special</code></dt><dd>94 of 906</dd></div>
+      <div><dt>Dedicated handler classes</dt><dd>34</dd></div>
+      <div><dt>Item IDs registered to handlers</dt><dd>67 (53 flagged entries plus 14 extra IDs)</dd></div>
+      <div><dt>Flagged weapon entries with no handler</dt><dd>41</dd></div>
+      <div><dt>Special energy cap</dt><dd>100</dd></div>
+      <div><dt>Special energy regeneration</dt><dd>10 about every 30 seconds (about 5 minutes from 0 to 100)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Special attacks are weapon abilities that spend special attack energy for an extra effect. In 2009Scape a weapon shows the special attack bar when its entry in <code>item_configs.json</code> sets <code>has_special</code> to <code>true</code>. The combat tab lets you toggle the bar, and the server looks up a registered combat handler for the equipped weapon. If no handler is registered, the game prints an unhandled special attack message and uses the normal attack.</p>
+  <p class="article-note">The item config has 124 entries with <code>has_special</code> set to <code>true</code>. Of these, 94 have <code>equipment_slot</code> 3 (the weapon slot), and those 94 entries are the set counted on this page. The other 30 have no equipment slot. Dedicated handler classes cover 53 of the 94 weapon-slot entries; 41 entries have no handler. This page is based on the server source, not on a different version of the game.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#special-energy">Special energy</a></li>
+    <li><a href="#how-special-attacks-work">How special attacks work</a></li>
+    <li><a href="#melee-special-weapons">Melee special weapons</a></li>
+    <li><a href="#ranged-special-weapons">Ranged special weapons</a></li>
+    <li><a href="#unhandled-and-stubbed">Unhandled entries and stubs</a></li>
+    <li><a href="#requirements">Requirements and quest locks</a></li>
+    <li><a href="#source-quirks">Source quirks</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Special attacks are handled in two separate layers. The item config flag <code>has_special</code> controls whether the combat tab draws a special attack bar for the equipped weapon. A dedicated handler class decides what the attack actually does. The two layers do not always match: some weapons have the bar but no handler, while some handler registrations use alternate item IDs that do not have the flag.</p>
+  <p>In total, 34 special handler classes in <code>content/global/handlers/item/equipment/special/</code> register 67 item IDs. Of those IDs, 53 belong to the 94 flagged weapon-slot entries and 14 are extra IDs (13 alternate no-slot config variants and one ID, 14662, with no item config entry). The other 41 flagged weapon-slot entries have no registered handler: the Barrelchest anchor, the 30 Ivandis flail charge states and the 10 Rod of ivandis charge states.</p>
+  <p>The same directory also contains three ordinary combat swing handlers that are not special attacks: <code>ChinchompaSwingHandler</code>, <code>DragonfireSwingHandler</code> and <code>SalamanderSwingHandler</code>. They are not counted as special handler classes.</p>
+  <p>Related pages: <a href="equipment.html">Equipment</a>, <a href="weapon-slot.html">Weapon slot</a>, <a href="melee-equipment.html">Melee equipment</a>, <a href="ranged-equipment.html">Ranged equipment</a>, <a href="equipment-requirements.html">Equipment requirements</a> and <a href="equipment-stats.html">Equipment bonuses</a>.</p>
+</section>
+
+<section class="article-section" id="special-energy" aria-labelledby="special-energy-heading">
+  <h2 id="special-energy-heading">Special energy</h2>
+  <p>Special attack energy is stored as <code>specialEnergy</code> in <code>Settings.java</code>, with a default value of 100. The client value in varp 300 is the energy multiplied by 10; <code>Settings.update()</code> and <code>setSpecialEnergy</code> both write <code>specialEnergy * 10</code> to varp 300. The value is saved as <code>specialEnergy</code> in <code>PlayerSaver.kt</code> and restored from the saved settings when the player logs in.</p>
+  <p>New settings start at 100. <code>Player.finalizeDeath</code> and <code>Player.fullRestore()</code> also set the energy to 100. A player with the <code>infinite-special</code> attribute has the energy set to 100 on every game tick in <code>Player.tick()</code>.</p>
+  <p>The special attack toggle is a separate flag, <code>specialToggled</code>, sent to varp 301. Turning the special attack on is a one-shot action: <code>Settings.drainSpecial(int amount)</code> checks that the toggle is on, turns it off, then checks the energy cost. If the player does not have enough energy, the server sends &ldquo;You do not have enough special attack energy left.&rdquo; and returns <code>false</code>, but the toggle has already been turned off. If there is enough energy, the cost is subtracted and the method returns <code>true</code>.</p>
+  <p>The <code>SkillRestore</code> timer restores energy over time. It is an automatic timer that runs every game tick (0.6 seconds), with a separate counter slot for special energy. When the counter reaches 50, the server adds 10 energy up to the 100 cap and resets the counter. This is one 10-point step roughly every 30 seconds, or about five minutes from 0 to 100. The timer has <code>isSoft = true</code>, so it still runs while a modal interface is open.</p>
+  <p>The Lunar spellbook&rsquo;s Energy Transfer spell can also move special energy between two players: it fills the target toward 100 using the caster&rsquo;s special energy. The weapon special handlers otherwise only spend energy; they do not restore it.</p>
+</section>
+
+<section class="article-section" id="how-special-attacks-work" aria-labelledby="how-special-attacks-work-heading">
+  <h2 id="how-special-attacks-work-heading">How special attacks work</h2>
+  <p><code>WeaponInterface.updateInterface()</code> reads the equipped weapon&rsquo;s <code>has_special</code> config value into <code>specialBar</code> and sends the matching weapon interface configuration. <code>WeaponInterface.isSpecialBar()</code> reports whether the bar is available. An empty weapon slot sets <code>specialBar</code> to <code>false</code>.</p>
+  <p>In <code>CombatTabInterface.java</code>, the special attack button checks <code>isSpecialBar()</code> before toggling <code>Settings.toggleSpecialBar()</code>. When the toggle turns on, it looks up the equipped weapon&rsquo;s special handler on the melee swing handler and fires the <code>instant_spec</code> event. A handler that returns <code>Boolean.TRUE</code> for <code>instant_spec</code> has its <code>swing</code> method called immediately, without waiting for a normal attack. The instant handlers are Excalibur, Enhanced excalibur, Rampage and Quick Smash, plus Clobber when the optional OSRS dragon axe mode is enabled.</p>
+  <p>During an ordinary attack, <code>Player.getSwingHandler(true)</code> checks <code>Settings.isSpecialToggled()</code>. If the toggle is on, it looks up a handler with <code>style.getSwingHandler().getSpecial(weaponId)</code> for the current combat style. If a handler exists, that handler replaces the normal combat swing. If none exists, the server sends &ldquo;Unhandled special attack for item &lt;id&gt;!&rdquo; and falls through to the ordinary combat handler.</p>
+  <p>Each handler is marked <code>@Initializable</code> and implements <code>Plugin</code>. Its <code>newInstance</code> method calls <code>register(itemId, this)</code> on <code>CombatStyle.MELEE.getSwingHandler()</code> or <code>CombatStyle.RANGE.getSwingHandler()</code>. <code>CombatSwingHandler</code> keeps a <code>specialHandlers</code> map per base swing handler. Registering the same item ID twice logs an error and returns <code>false</code>; <code>getSpecial(itemId)</code> returns the handler or <code>null</code>.</p>
+  <p>Ranged special handlers check for ammunition before spending energy. If the check fails, they stop the combat pulse, toggle the special bar off and return <code>-1</code> without draining special energy. Some handlers call <code>Settings.drainSpecial</code> before other checks; the bulk of the handler&rsquo;s <code>swing</code> method determines the hit, status effects and animation after the energy check.</p>
+</section>
+
+<section class="article-section" id="melee-special-weapons" aria-labelledby="melee-special-weapons-heading">
+  <h2 id="melee-special-weapons-heading">Melee special weapons</h2>
+  <p>The table lists the 27 melee weapon entries that have a registered special handler, grouping poison, degraded and ornament variants with their base weapon. Energy costs are the <code>SPECIAL_ENERGY</code> constants in the handler classes, out of 100. Requirements show the skill levels in <code>item_configs.json</code> and quest locks from <code>ItemQuestRequirementListener.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Melee special attack weapons in 2009Scape, with energy cost, requirements, effect and handler.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Weapon (special attack)</th>
+          <th scope="col" class="num">Energy</th>
+          <th scope="col">Requirements</th>
+          <th scope="col">Effect in 2009Scape</th>
+          <th scope="col">Handler</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Abyssal whip <span>(Energy drain)</span></th>
+          <td class="num">50</td>
+          <td>Attack 70</td>
+          <td>Uses a 1.25&times; accuracy modifier. On a player target it drains 10 run energy from the victim and gives 10 run energy to the attacker, whether or not the hit lands; the damage roll itself uses the normal multiplier.</td>
+          <td><code>EnergyDrainSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Ancient mace <span>(Favour of the War God)</span></th>
+          <td class="num">100</td>
+          <td>Attack 25, Prayer 15; Another Slice of H.A.M.</td>
+          <td>Uses a 1.1&times; accuracy modifier and a 0.98 defence modifier. On a hit, adds the damage to the attacker&rsquo;s Prayer points when they are below the base Prayer level and drains the same amount from the victim&rsquo;s Prayer points. The handler&rsquo;s <code>getFormattedHit</code> override calls <code>formatHit</code> directly, bypassing the normal protection-prayer reduction.</td>
+          <td><code>AncientMaceSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Armadyl godsword <span>(Judgement)</span></th>
+          <td class="num">50</td>
+          <td>Attack 75</td>
+          <td>Uses a 2.0&times; accuracy modifier. The damage calculation is <code>calculateHit(1.1)</code> and the result is multiplied by 1.25.</td>
+          <td><code>JudgementSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Bandos godsword <span>(Warstrike)</span></th>
+          <td class="num">100</td>
+          <td>Attack 75</td>
+          <td>Uses a 2.0&times; accuracy modifier and a 1.1&times; damage calculation multiplied by 1.1. On a hit, drains the victim&rsquo;s Defence by the hit, then applies any remaining drain to Strength, Prayer, Attack, Magic and Ranged in that order.</td>
+          <td><code>WarstrikeSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Bone dagger <span>(Backstab)</span></th>
+          <td class="num">75</td>
+          <td>None</td>
+          <td>If the victim is not currently attacking, skips the accuracy check; otherwise uses a normal accuracy check. On a hit, rolls damage up to the normal maximum and drains the victim&rsquo;s Defence by that amount. The base dagger and all three poison variants share the handler.</td>
+          <td><code>BackstabSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Brine sabre <span>(Liquefy)</span></th>
+          <td class="num">&mdash;</td>
+          <td>Attack 40</td>
+          <td>Registers the handler, but the special is a stub: it sends &ldquo;You need to be underwater to use this special attack.&rdquo;, turns the special toggle off and calls the normal melee swing without draining energy. No liquefy attack or underwater check is implemented.</td>
+          <td><code>LiquefySpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Darklight <span>(Weaken)</span></th>
+          <td class="num">50</td>
+          <td>Shadow of the Storm</td>
+          <td>On a hit, drains the victim&rsquo;s Defence, Attack and Strength by 5% of the victim&rsquo;s base level plus 1 for each skill. The source has a TODO for a 10% drain against demons, but that part is not implemented.</td>
+          <td><code>WeakenSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon 2h sword <span>(Powerstab)</span></th>
+          <td class="num">60</td>
+          <td>Attack 60</td>
+          <td>In a multi-combat area, hits all valid targets returned by <code>findMultihitTargetsForD2h</code> with a normal accuracy and maximum-hit calculation. In a single-combat area it falls back to the ordinary melee swing after spending the energy.</td>
+          <td><code>PowerstabSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon axe <span>(Clobber)</span></th>
+          <td class="num">100</td>
+          <td>Attack 60</td>
+          <td>In the default mode (<code>world.dragon_axe_use_osrs_spec</code> is false), deals a normal hit and drains the victim&rsquo;s Defence and Magic by the damage dealt. If the world setting is true, it instead becomes an instant special that boosts Woodcutting by 3 and deals no damage.</td>
+          <td><code>ClobberSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon battleaxe <span>(Rampage)</span></th>
+          <td class="num">100</td>
+          <td>Attack 60; Heroes&rsquo; Quest</td>
+          <td>Instant special that deals no damage. Drains 10% of the player&rsquo;s current Attack, Defence, Ranged and Magic levels and adds 10 plus one quarter of the total drained to Strength.</td>
+          <td><code>RampageSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon claws <span>(Slice and dice)</span></th>
+          <td class="num">50</td>
+          <td>Attack 60</td>
+          <td>Four-hit special. The handler performs successive accuracy and damage checks; the first successful tier sets a four-hit sequence based on the maximum hit (for example <code>[hit, hit / 2, hit / 4, hit / 4 + 1]</code>), with later tiers producing smaller hits if earlier checks fail.</td>
+          <td><code>SliceAndDiceSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon dagger <span>(Puncture)</span></th>
+          <td class="num">25</td>
+          <td>Attack 60; Lost City</td>
+          <td>Two independent hits. Each hit uses a 1.15&times; accuracy modifier and a 1.15&times; maximum-hit calculation. The base dagger and all three poison variants share the handler.</td>
+          <td><code>PunctureSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon halberd <span>(Sweep)</span></th>
+          <td class="num">30</td>
+          <td>Attack 60, Strength 30; Regicide</td>
+          <td>In a multi-combat area, hits the primary target and other valid targets found by <code>findMultihitTargetsForDragonHalberd</code>. Each target takes a 1.1&times; damage calculation; targets with size greater than 1 also take a secondary hit using a 0.75&times; accuracy modifier.</td>
+          <td><code>SweepSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon longsword <span>(Cleave)</span></th>
+          <td class="num">25</td>
+          <td>Attack 60; Lost City</td>
+          <td>Uses a 1.25&times; maximum-hit calculation.</td>
+          <td><code>CleaveSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon mace <span>(Shatter)</span></th>
+          <td class="num">25</td>
+          <td>Attack 60; Heroes&rsquo; Quest</td>
+          <td>Uses a 1.25&times; accuracy modifier and a 1.5&times; maximum-hit calculation.</td>
+          <td><code>ShatterSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon scimitar <span>(Sever)</span></th>
+          <td class="num">55</td>
+          <td>Attack 60; Monkey Madness</td>
+          <td>Uses a 1.25&times; accuracy modifier. On a hit against a player, turns off any active Protect from Magic, Protect from Melee, Protect from Missiles or Protect from Summoning prayer.</td>
+          <td><code>SeverSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dragon spear <span>(Shove)</span></th>
+          <td class="num">25</td>
+          <td>Attack 60</td>
+          <td>Deals no damage. Refuses targets with size greater than 1. Otherwise stuns the target for 5 ticks and pushes it one tile away in the direction from attacker to target, if the path is clear. All poison and <code>(kp)</code> variants share the handler.</td>
+          <td><code>ShoveSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Excalibur and Enhanced excalibur</th>
+          <td class="num">100</td>
+          <td>None (Excalibur); Attack 30 (Enhanced excalibur)</td>
+          <td>Instant special with no damage hit. Excalibur boosts Defence by 8, up to the base level plus 8. Enhanced excalibur boosts Defence by 15% of the base level, up to 15% above base, and starts a heal-over-time effect that heals 20 Hitpoints as five heals of 4, one every 3 ticks.</td>
+          <td><code>ExcaliburSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Granite maul <span>(Quick Smash)</span></th>
+          <td class="num">50</td>
+          <td>Attack 50, Strength 50</td>
+          <td>Instant attack with a normal accuracy and maximum-hit roll. Requires a current target or a last victim within the last two game ticks; otherwise it warns about wasting the special and returns <code>-1</code>. If the victim has Protect from Melee, the hit is multiplied by 0.6 for a player victim or reduced to 0 for an NPC.</td>
+          <td><code>QuickSmashSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Rune claws <span>(Impale)</span></th>
+          <td class="num">25</td>
+          <td>Attack 40</td>
+          <td>Uses a 1.1&times; accuracy modifier and a 1.1&times; maximum-hit calculation.</td>
+          <td><code>ImpaleSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Saradomin godsword <span>(Healing blade)</span></th>
+          <td class="num">50</td>
+          <td>Attack 75</td>
+          <td>Uses a 2.0&times; accuracy modifier and a 1.1&times; damage calculation. On a hit, heals the attacker for 50% of the damage (minimum 10) and restores Prayer points equal to 25% of the damage (minimum 5).</td>
+          <td><code>HealingBladeSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Saradomin sword <span>(Saradomin&rsquo;s Lightning)</span></th>
+          <td class="num">100</td>
+          <td>Attack 70</td>
+          <td>Primary melee hit uses a 1.10&times; accuracy modifier and a 1.1&times; damage calculation. On a successful hit, adds a separate 1&ndash;16 Magic hit with its own impact. A source TODO notes that the battle state style is not split between the two hits.</td>
+          <td><code>SaradominsLightningHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Statius&rsquo;s warhammer <span>(Smash)</span></th>
+          <td class="num">35</td>
+          <td>Attack 78</td>
+          <td>On a hit, deals one quarter of the maximum hit plus a random roll up to the maximum, and drains the victim&rsquo;s current Defence by 30%. The degraded version shares the handler.</td>
+          <td><code>SmashSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Vesta&rsquo;s longsword <span>(Feint)</span></th>
+          <td class="num">25</td>
+          <td>Attack 78</td>
+          <td>Uses a 0.25&times; defence modifier in the accuracy check. On a hit, deals at least 20% of the normal maximum hit plus a random roll up to the normal maximum. The degraded version shares the handler.</td>
+          <td><code>FeintSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Vesta&rsquo;s spear <span>(Spear Wall)</span></th>
+          <td class="num">50</td>
+          <td>Attack 78</td>
+          <td>In a multi-combat area, hits all valid targets returned by <code>findMultihitTargets</code>, rolling a hit up to the maximum for each target. In a single-combat area it falls back to the ordinary melee swing. The degraded version shares the handler.</td>
+          <td><code>SpearWallSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Zamorak godsword <span>(Ice cleave)</span></th>
+          <td class="num">60</td>
+          <td>Attack 75</td>
+          <td>Uses a 2.0&times; accuracy modifier and a 1.1&times; damage calculation. If the hit is greater than 0, freezes the victim with the <code>frozen</code> timer for 33 ticks (19.8 seconds) and shows graphic 369.</td>
+          <td><code>IceCleaveSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Zamorakian spear <span>(Shove)</span></th>
+          <td class="num">25</td>
+          <td>Attack 70</td>
+          <td>Uses the same no-damage push and 5-tick stun as the Dragon spear special. The handler also registers the extra ID 14662.</td>
+          <td><code>ShoveSpecialHandler</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The handlers also register alternate IDs for several of these weapons, including the 13450&ndash;13453 godsword IDs, 13465&ndash;13468 dagger IDs, 13475, 13477, 13479 and 14486. Where a weapon has poison, degraded or ornament variants, the variants use the same handler and energy cost.</p>
+</section>
+
+<section class="article-section" id="ranged-special-weapons" aria-labelledby="ranged-special-weapons-heading">
+  <h2 id="ranged-special-weapons-heading">Ranged special weapons</h2>
+  <p>The eight ranged handler classes cover 12 of the 94 flagged weapon-slot entries: the dark bow, Dorgeshuun crossbow, magic longbow, magic composite bow, magic shortbow, four Morrigan&rsquo;s javelin variants, Morrigan&rsquo;s throwing axe, rune thrownaxe and Seercull. All of these handlers check ammunition before draining energy.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Ranged special attack weapons in 2009Scape, with energy cost, requirements, effect and handler.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Weapon (special attack)</th>
+          <th scope="col" class="num">Energy</th>
+          <th scope="col">Requirements</th>
+          <th scope="col">Effect in 2009Scape</th>
+          <th scope="col">Handler</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Dark bow <span>(Descent of Darkness)</span></th>
+          <td class="num">55</td>
+          <td>Ranged 60</td>
+          <td>Fires two arrows. Damage uses a 1.3&times; modifier and a minimum hit of 5; with Dragon arrows the modifier becomes 1.5&times; and the minimum becomes 8, and the handler uses the frozen branch for its projectiles and impact graphics. A hit roll adds random damage up to the calculated maximum; the minimum is retained even when the accuracy check fails.</td>
+          <td><code>DescentOfDarknessSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Dorgeshuun c&rsquo;bow <span>(Snipe)</span></th>
+          <td class="num">75</td>
+          <td>Ranged 28</td>
+          <td>If the victim is not currently attacking, skips the accuracy check; otherwise uses a normal ranged accuracy check. On a hit, rolls damage up to the maximum and drains the victim&rsquo;s Defence by the damage dealt. Consumes a bolt through <code>useAmmo</code>.</td>
+          <td><code>SnipeSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Magic longbow and Magic composite bow <span>(Powershot)</span></th>
+          <td class="num">35</td>
+          <td>Ranged 50</td>
+          <td>Requires ammunition. The handler skips the accuracy check and picks a random hit from 0 to the calculated maximum, then consumes ammunition with <code>useAmmo</code>. The magic composite bow (id 10284) shares the handler with the magic longbow (id 859).</td>
+          <td><code>PowershotSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Magic shortbow <span>(Snapshot)</span></th>
+          <td class="num">55</td>
+          <td>Ranged 50</td>
+          <td>Fires two hits. Each hit uses an accuracy check with a 1.43&times; accuracy modifier; a successful check rolls damage up to the normal maximum. The handler passes <code>CombatStyle.MELEE</code> to both accuracy checks, which appears to be a source bug. Consumes one ammunition call through <code>useAmmo</code>.</td>
+          <td><code>SnapshotSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Morrigan&rsquo;s javelin <span>(Phantom Strike)</span></th>
+          <td class="num">50</td>
+          <td>Ranged 78</td>
+          <td>Requires ammunition. Rolls damage up to the normal maximum, then applies a bleed timer to the victim that pays out the remaining initial damage in ticks of up to 5 damage each, every 3 ticks. All four variants (normal and <code>(p)</code>, <code>(p+)</code>, <code>(p++)</code>) share the handler.</td>
+          <td><code>PhantomStrikeSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Morrigan&rsquo;s throwing axe <span>(Hamstring)</span></th>
+          <td class="num">50</td>
+          <td>Ranged 78</td>
+          <td>Requires ammunition. On a successful accuracy check, deals at least 20% of the normal maximum hit plus a random roll up to the normal maximum, and applies the <code>hamstrung</code> timer to the victim for 100 ticks (60 seconds). While active, the victim&rsquo;s run energy drain rate is multiplied by 4 in <code>WalkingQueue.getEnergyDrainRate</code>.</td>
+          <td><code>HamstringSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Rune thrownaxe <span>(Chain-hit)</span></th>
+          <td class="num">10</td>
+          <td>Ranged 40</td>
+          <td>Uses 10 energy for the initial hit. In a multi-combat area, on impact the axe can chain to other attackable targets within 5 tiles of the player; each chain target costs another 10 energy directly from <code>specialEnergy</code> while at least 10 energy remains. The handler uses <code>IGNORE_PRAYER_BOOSTS_DAMAGE</code>.</td>
+          <td><code>ChainhitSpecialHandler</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Seercull <span>(Seercull special attack)</span></th>
+          <td class="num">100</td>
+          <td>Ranged 50</td>
+          <td>Requires ammunition. Rolls damage up to the maximum and, if the victim&rsquo;s current Magic level is at or above the base Magic level, drains Magic by the damage dealt. Uses <code>IGNORE_PRAYER_BOOSTS_DAMAGE</code>.</td>
+          <td><code>SeercullSpecialHandler</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Ranged special attack energy costs are paid out of the same 0&ndash;100 special energy pool as melee specials. Several ranged special weapons (the bows and the Seercull) are marked <code>two_handed</code> true in the item config, so they cannot be equipped with a shield; the Dorgeshuun crossbow, rune thrownaxe and Morrigan&rsquo;s weapons are not two-handed.</p>
+</section>
+
+<section class="article-section" id="unhandled-and-stubbed" aria-labelledby="unhandled-and-stubbed-heading">
+  <h2 id="unhandled-and-stubbed-heading">Unhandled entries and stubs</h2>
+  <p>An item can have <code>has_special: true</code> and still have no handler. When the special bar is toggled for such an item, <code>Player.getSwingHandler</code> sends &ldquo;Unhandled special attack for item &lt;id&gt;!&rdquo; and falls through to the ordinary combat handler. The special toggle is not spent by <code>drainSpecial</code> in that case.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Flagged weapon-slot entries with no registered special handler (41 entries).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Weapon</th>
+          <th scope="col" class="num">Entries</th>
+          <th scope="col">IDs / variants</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Barrelchest anchor</th>
+          <td class="num">1</td>
+          <td>10887</td>
+          <td>Flagged <code>has_special: true</code>; no handler found in the special handler directory or elsewhere in the server source.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ivandis flail</th>
+          <td class="num">30</td>
+          <td>13117&ndash;13146 (charge states 1&ndash;30)</td>
+          <td>All 30 charge variants are flagged; no special handler registers any of them. <code>ChargedItem.IVANDIS_FLAIL</code> tracks their charge states.</td>
+        </tr>
+        <tr>
+          <th scope="row">Rod of ivandis</th>
+          <td class="num">10</td>
+          <td>7639&ndash;7648 (charge states 1&ndash;10)</td>
+          <td>All 10 charge variants are flagged; no special handler registers any of them. <code>ChargedItem.ROD_OF_IVANDIS</code> tracks their charge states.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Brine sabre is a special case: it has a registered handler, <code>LiquefySpecialHandler</code> for id 11037, but that handler only sends the underwater message, turns the toggle off and calls the base melee swing without calling <code>drainSpecial</code>. It does not spend energy or apply a liquefy effect. It is counted among the 53 flagged entries with a registered handler, but its special attack is not implemented.</p>
+  <p>Fourteen registered item IDs are outside the 94 flagged weapon-slot entries. Thirteen are alternate no-slot config entries that also have <code>has_special: true</code>: 13405 (dark bow), 13450&ndash;13453 (godswords), 13465&ndash;13468 (dragon dagger variants), 13475 (dragon longsword), 13477 (dragon scimitar), 13479 (dragon mace) and 14486 (dragon claws). The remaining ID, 14662, has no entry in <code>item_configs.json</code> and is registered to <code>ShoveSpecialHandler</code>.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements and quest locks</h2>
+  <p>Skill requirements come from the <code>requirements</code> field in <code>item_configs.json</code> and are checked against base levels by <code>ItemDefinition.hasRequirement</code>; skill boosts do not count. Quest restrictions are checked separately by <code>ItemQuestRequirementListener.kt</code>. The following special weapons have quest equip checks in that listener:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Quest equip locks for special attack weapons in <code>ItemQuestRequirementListener.kt</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Weapon</th>
+          <th scope="col">Quest required to equip</th>
+          <th scope="col">Skill requirements in item config</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Dragon dagger (all poison variants), Dragon longsword</th><td><a href="lost-city.html">Lost City</a></td><td>Attack 60</td></tr>
+        <tr><th scope="row">Dragon scimitar</th><td><a href="monkey-madness.html">Monkey Madness</a></td><td>Attack 60</td></tr>
+        <tr><th scope="row">Dragon mace, Dragon battleaxe</th><td><a href="heroes-quest.html">Heroes&rsquo; Quest</a></td><td>Attack 60</td></tr>
+        <tr><th scope="row">Dragon halberd</th><td><a href="regicide.html">Regicide</a></td><td>Attack 60, Strength 30</td></tr>
+        <tr><th scope="row">Ancient mace</th><td><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M.</a></td><td>Attack 25, Prayer 15</td></tr>
+        <tr><th scope="row">Darklight</th><td><a href="shadow-of-the-storm.html">Shadow of the Storm</a></td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The listener checks the base dragon scimitar id (4587), not every alternate item ID. Other special weapons in the table have no quest equip check in that listener. Notable skill requirements elsewhere include Attack 70 for the Abyssal whip and Saradomin sword, Attack 75 for the four godswords, Attack 78 for Statius&rsquo;s warhammer, Vesta&rsquo;s longsword and Vesta&rsquo;s spear, and Ranged 78 for Morrigan&rsquo;s javelin and throwing axe. See <a href="equipment-requirements.html">Equipment requirements</a> for the full restrictions system and <a href="quests.html">Quests</a> for quest details.</p>
+</section>
+
+<section class="article-section" id="source-quirks" aria-labelledby="source-quirks-heading">
+  <h2 id="source-quirks-heading">Source quirks</h2>
+  <ul>
+    <li><code>Settings.setSpecialToggled(boolean enable)</code> ignores its argument and sets <code>specialToggled = !specialToggled</code>, so it always inverts the current state. <code>drainSpecial</code> also turns the toggle off before checking whether the player has enough energy.</li>
+    <li><code>SnapshotSpecialHandler</code> passes <code>CombatStyle.MELEE</code> to <code>isAccurateImpact</code> for both hits even though the handler extends <code>RangeSwingHandler</code>.</li>
+    <li><code>DescentOfDarknessSpecialHandler</code> sets <code>BattleState.setFrozen</code> when the ammunition name contains &ldquo;ragon arrow&rdquo;. The flag changes the damage modifier, minimum hit and graphics; no code in the combat package reads that flag to add a freeze timer for the dark bow.</li>
+    <li><code>LiquefySpecialHandler</code> is a stub with no energy cost constant and no special effect. <code>PowershotSpecialHandler</code> does not call <code>isAccurateImpact</code>, so its hit is a random roll from 0 to the calculated maximum.</li>
+    <li><code>ClobberSpecialHandler</code> switches between the default drain attack and an OSRS-style Woodcutting boost using the server setting <code>world.dragon_axe_use_osrs_spec</code>; the default in <code>ServerConstants</code> and <code>ServerConfigParser</code> is <code>false</code>.</li>
+    <li><code>CombatTabInterface</code> looks up instant specials on the melee swing handler only. All handlers that return <code>true</code> for <code>instant_spec</code> are melee handlers.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; <code>has_special</code>, <code>requirements</code> and weapon entries for the 94 flagged weapon-slot items and 30 no-slot variants.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/Settings.java</code> &mdash; <code>specialEnergy</code>, <code>specialToggled</code>, varp 300 and 301, <code>toggleSpecialBar</code>, <code>setSpecialToggled</code> and <code>drainSpecial</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/timer/impl/SkillRestore.kt</code> &mdash; automatic skill restoration timer and special energy regeneration (10 energy per 50 counter steps).</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/Player.java</code> &mdash; <code>getSwingHandler</code> special lookup, death and full-restore energy reset, and <code>infinite-special</code>; <code>PlayerSaver.kt</code> saves <code>specialEnergy</code> and <code>PlayerSaveParser.kt</code> restores it through <code>settings.parse</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/CombatSwingHandler.kt</code> and <code>.../equipment/WeaponInterface.java</code> &mdash; handler registration, <code>getSpecial</code> and special bar visibility; <code>.../handlers/iface/tabs/CombatTabInterface.java</code> &mdash; toggle and instant-special flow.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/special/</code> &mdash; all 34 special handler classes and three non-special swing helpers; <code>.../handlers/item/ItemQuestRequirementListener.kt</code> &mdash; quest equip locks; <code>.../impl/WalkingQueue.java</code> &mdash; hamstrung run-energy drain multiplier; <code>.../skill/magic/lunar/LunarListeners.kt</code> &mdash; Lunar Energy Transfer.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>

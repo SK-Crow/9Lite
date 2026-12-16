@@ -1,0 +1,121 @@
+<!--meta
+title: Al Kharid - 9Lite Wiki
+description: Al Kharid in 2009Scape: the palace, the bazaar shops, the Shantay Pass and the 10 coin toll gate, Prince Ali Rescue and the travel links from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Al Kharid</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Al Kharid</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Al Kharid quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Kharidian Desert</dd></div>
+        <div><dt>Reference tile</dt><dd>3302, 3163 (Hassan in the palace)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/desert/alkharid</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>11 shop entries, including the general store and the gem stall</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Prince Ali Rescue</dd></div>
+        <div><dt>Gates</dt><dd>10 coin toll gate to the west, Shantay Pass to the south</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#desert">Kharidian Desert</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Al Kharid is the desert gate city, east of Lumbridge. It has the palace, a market street of small shops, the general store and the start of Prince Ali Rescue. The Shantay Pass, south of the city, is the gateway to the rest of the Kharidian Desert.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/desert/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest pages. The city folder is <code>desert/alkharid</code>; the pass and gate handlers are shared in the <code>desert</code> folder.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Al Kharid is the first town inside the <code>desert</code> region folder. The city has its own subfolder under <code>desert/alkharid</code>, with dialogues for the shopkeepers, the palace staff and the palace guards, and the Prince Ali Rescue quest. The city has a healing listener, a warrior NPC spawn and stair handlers for the upper floors of the scimitar shop and the crafting shop.</p>
+    <p>The city is a short walk east from Lumbridge. The road west crosses the 10 coin toll gate. The road south passes through the Shantay Pass into the open desert.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Al Kharid Palace:</strong> Hassan the chancellor stands at 3302, 3163. Osman the spymaster is at 3286, 3180. Both are part of Prince Ali Rescue.</li>
+      <li><strong>Palace guards and warriors:</strong> the city folder has <code>AliTheGuard.kt</code> and <code>AlKharidWarriorNPC.kt</code> for the guards and warriors of the city.</li>
+      <li><strong>Shantay Pass:</strong> Shantay stands at 3304, 3124 with the Shantay guards. Going through the pass needs a Shantay pass (item 1854), or you can use the quick-pass option. The pass and toll handlers are in <code>desert/handlers/</code>.</li>
+      <li><strong>West toll gate:</strong> the gate between Al Kharid and Lumbridge asks for 10 coins. You can pay the toll (10 gp) or go around through the other gate. The gate counts the coins you have paid in total.</li>
+      <li><strong>Upper floors:</strong> stairs in Zeke&rsquo;s scimitar shop and the crafting shop lead to upstairs rooms. The stair plugin replaces the stuck doors and adds the stair objects.</li>
+      <li><strong>City services:</strong> the city has a healing effect listener, a camel dialogue, and the rug merchant and Simon Templeton in the wider desert folder.</li>
+      <li><strong>Nearby activities:</strong> the Duel Arena is the combat activity for this part of the world, and the Mage Training Arena is north of the city. See <a href="activities.html">Activities</a> and <a href="minigames.html">Minigames</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Al Kharid from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Al Kharid General Store</td><td>Shopkeeper (NPC 524), Shop assistant (NPC 525)</td><td>Empty pot (1), jug (1), shears (1), bucket (2), bowl (4), cake tin (10), tinderbox (1), chisel (14), hammer (13), newcomer map (1), security book (2)</td></tr>
+          <tr><td>Dommik&rsquo;s Crafting Store</td><td>Dommik (NPC 545)</td><td>Chisel (14), ring, necklace, amulet, holy, sickle, tiara, bolt and bracelet moulds, needle (1), thread (4)</td></tr>
+          <tr><td>Gem Trader (stall)</td><td>Gem trader (NPC 540)</td><td>Uncut and cut sapphire, emerald, ruby and diamond (stall stock starts at 0)</td></tr>
+          <tr><td>Ali&rsquo;s Discount Wares</td><td>Ali Morrisane (NPC 1862)</td><td>Pots, jugs, waterskins (30), desert shirt (40), desert boots (20), buckets, fake beard (1), Kharidian headpiece, papyrus (15), knife (25), tinderbox (1), bronze pickaxe (1), raw chicken (60), plus a rune stock line</td></tr>
+          <tr><td>Karim</td><td>Karim (NPC 543)</td><td>Kebab (1)</td></tr>
+          <tr><td>Louie&rsquo;s Armoured Legs Bazaar</td><td>Louie Legs (NPC 542)</td><td>Bronze (80), iron (280), steel (1000), black (1920), mithril (2600) and adamant (6464) platelegs</td></tr>
+          <tr><td>Ranael&rsquo;s Super Skirt Store</td><td>Ranael (NPC 544)</td><td>Plate skirts from bronze to adamant</td></tr>
+          <tr><td>Zeke&rsquo;s Superior Scimitars</td><td>Zeke (NPC 541)</td><td>Bronze, iron, steel and mithril scimitars</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Some shops appear more than once in <code>shops.json</code> with different stock lines. Ali&rsquo;s Discount Wares has a second line with runes. The gem stall is a stall shop, so its stock starts empty.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="prince-ali-rescue.html">Prince Ali Rescue</a>: talk to Hassan in Al Kharid Palace (3302, 3163).</li>
+    </ul>
+    <p>Other desert quests start deeper in the desert, such as The Golem and The Tourist Trap. See <a href="quests.html">Quests</a> for all start points.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>From Lumbridge:</strong> walk east through the 10 coin toll gate. The toll gate handlers are in <code>desert/handlers/TollGateOptionPlugin.java</code>.</li>
+      <li><strong>To the desert:</strong> walk south through the Shantay Pass. Buy a Shantay pass from Shantay or use quick-pass.</li>
+      <li><strong>Teleports and other routes:</strong> see <a href="transportation.html">Transportation</a> and <a href="shops.html">Shops</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/desert/alkharid/</code>: <code>dialogue/</code> (shopkeepers, Hassan, Osman, palace guards, camels), <code>handlers/</code> (<code>AlKharidStairsPlugin.kt</code>, <code>AlKharidWarriorNPC.kt</code>, heal listener) and <code>quest/princealirescue/</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/desert/handlers/</code>: <code>ShantayPassPlugin.java</code>, <code>TollGateOptionPlugin.java</code>, <code>DesertZone.java</code> and the Shantay guard dialogue.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/desert/dialogue/</code>: <code>ShantayDialogue.java</code>, the rug merchant and Simon Templeton.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

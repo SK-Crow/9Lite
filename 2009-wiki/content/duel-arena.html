@@ -1,0 +1,233 @@
+<!--meta
+title: Duel Arena - 9Lite Wiki
+description: Duel Arena guide for 2009Scape: friendly and staked duels, all duel rules, stakes, the six arenas, forfeiting and victory from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Duel Arena</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Duel Arena</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Duel Arena quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>One-on-one player-versus-player duels</dd></div>
+        <div><dt>Location</dt><dd>South-east of Al Kharid</dd></div>
+        <div><dt>Arena zone</dt><dd>3325, 3201 to 3396, 3280</dd></div>
+        <div><dt>Arenas</dt><dd>6 (3 with obstacles, 3 without)</dd></div>
+        <div><dt>Duel types</dt><dd>Friendly or staked</dd></div>
+        <div><dt>Rules</dt><dd>23 toggles, from No Ranged to No Arrows</dd></div>
+        <div><dt>Rewards</dt><dd>Your opponent's stake in a staked duel; no items in a friendly duel</dd></div>
+        <div><dt>Server folder</dt><dd><code>content/minigame/duel/</code></dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Duel Arena is a set of six fenced arenas south-east of Al Kharid. Two players agree on a friendly duel or a staked duel, pick rules, and fight until one player dies or forfeits. A friendly duel costs nothing. In a staked duel, the winner takes the items the loser staked.</p>
+    <p class="article-note">Every rule, interface number and message on this page comes from <code>content/minigame/duel/</code> and the NPC dialogue files in the same folder.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#starting">Challenge someone to a duel</a></li>
+      <li><a href="#rules">Duel rules</a></li>
+      <li><a href="#stakes">Staking items</a></li>
+      <li><a href="#fight">The fight</a></li>
+      <li><a href="#ending">Forfeit, victory and rewards</a></li>
+      <li><a href="#arena">The arenas and NPCs</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The Duel Arena activity covers the zone 3325, 3201 to 3396, 3280. Inside it the server opens the duel overlay (interface 638) and gives you the Challenge option on other players. The main classes are <code>DuelArenaActivity.java</code>, <code>DuelSession.java</code>, <code>DuelArea.java</code>, <code>DuelRule.java</code> and <code>StakeContainer.java</code>.</p>
+    <p>There are two kinds of duel:</p>
+    <ul>
+      <li><strong>Friendly duel:</strong> no items are staked. The two players still pick rules, and the loser loses nothing.</li>
+      <li><strong>Staked duel:</strong> each player offers tradeable items from their inventory. The winner receives the opponent's stake when the fight ends.</li>
+    </ul>
+    <p>Other pages: <a href="combat-mechanics.html">Combat mechanics</a>, <a href="melee.html">Melee</a>, <a href="ranged.html">Ranged</a>, <a href="magic.html">Magic</a> and <a href="prayer.html">Prayer</a>.</p>
+  </section>
+
+  <section class="article-section" id="starting" aria-labelledby="starting-heading">
+    <h2 id="starting-heading">Challenge someone to a duel</h2>
+    <ol>
+      <li>Right-click a player in the Duel Arena and choose Challenge. If the other player is in an interface or already in a duel, you get: &ldquo;Other player is busy at the moment.&rdquo;</li>
+      <li>Choose the duel type in interface 640: friendly or staked. This sends a duel request to the other player.</li>
+      <li>When the other player accepts, both players see the rules interface: 637 for a friendly duel, 631 for a staked duel. Your opponent's name and combat level are shown.</li>
+      <li>Either player can change the rules or the stake. Any change resets both Accept buttons.</li>
+      <li>When both players have accepted, a second screen shows a summary of the rules and the stake: interface 639 for friendly, 626 for staked. Both players must accept again. The messages say: &ldquo;Accepted stake and duel options.&rdquo;</li>
+      <li>If a player closes the window at any point, the duel is declined. The other player sees: &ldquo;Other player declined stake and duel options.&rdquo; (staked) or &ldquo;Other player declined duel options.&rdquo; (friendly). Any staked items go back to their owner.</li>
+    </ol>
+    <div class="info-callout"><strong>Request tip:</strong> if the other player has just sent you a request of the same type, using Challenge on them answers that request instead of opening the type menu.</div>
+    <p>Before the second Accept is allowed, the server checks that both players have space in their inventory for any equipment that the rules will remove and for the stake. If not: &ldquo;You do not have enough space for the items removed and/or the stake.&rdquo; The other player sees: &ldquo;Your opponent does not have enough space for the items removed and/or the stake.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="rules" aria-labelledby="rules-heading">
+    <h2 id="rules-heading">Duel rules</h2>
+    <p>Rules are toggles on the rules interface. Each toggle can be changed by either player until both have accepted the rules. The rules come from <code>DuelRule.java</code>:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Effect in the fight</th></tr></thead>
+        <tbody>
+          <tr><td>No Ranged</td><td>Ranged attacks are blocked.</td></tr>
+          <tr><td>No Melee</td><td>Melee attacks are blocked.</td></tr>
+          <tr><td>No Magic</td><td>Magic attacks are blocked.</td></tr>
+          <tr><td>Fun Weapons</td><td>You can only attack with a fun weapon (flowers, basket of eggs or rubber chicken). Both players must have one.</td></tr>
+          <tr><td>No Forfeit</td><td>The forfeit trapdoor cannot be used.</td></tr>
+          <tr><td>No Drinks</td><td>Potions cannot be used; boosted stats are restored before the fight.</td></tr>
+          <tr><td>No Food</td><td>Food cannot be eaten; boosted stats are restored before the fight.</td></tr>
+          <tr><td>No Prayer</td><td>Prayer is turned off and cannot be switched on.</td></tr>
+          <tr><td>No Movement</td><td>You cannot walk. You start next to your opponent.</td></tr>
+          <tr><td>Obstacles</td><td>The fight is held in an arena with obstacles.</td></tr>
+          <tr><td>Enable Summoning</td><td>Familiars are allowed in the arena.</td></tr>
+          <tr><td>No Special Attacks</td><td>Weapon special attacks are blocked.</td></tr>
+          <tr><td>No Hats</td><td>Head items are removed before the fight.</td></tr>
+          <tr><td>No Capes</td><td>Capes are removed before the fight.</td></tr>
+          <tr><td>No Amulet</td><td>Amulets are removed before the fight.</td></tr>
+          <tr><td>No Weapon</td><td>Weapons are removed before the fight. Two-handed weapons cannot be used.</td></tr>
+          <tr><td>No Shield</td><td>Shields are removed before the fight. Two-handed weapons cannot be used.</td></tr>
+          <tr><td>No Body</td><td>Body armour is removed before the fight.</td></tr>
+          <tr><td>No Legs</td><td>Leg armour is removed before the fight.</td></tr>
+          <tr><td>No Gloves</td><td>Gloves are removed before the fight.</td></tr>
+          <tr><td>No Rings</td><td>Rings are removed before the fight.</td></tr>
+          <tr><td>No Boots</td><td>Boots are removed before the fight.</td></tr>
+          <tr><td>No Arrows</td><td>Ammunition is removed before the fight.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Some combinations are not allowed:</p>
+    <ul>
+      <li>You cannot turn on No Ranged, No Melee and No Magic all at once: &ldquo;You can't have No Ranged, No Melee AND No Magic, how would you fight?&rdquo;</li>
+      <li>No Movement and Obstacles cancel each other: &ldquo;You can't have obstacles if you want No Movement.&rdquo; or &ldquo;You can't have No Movement in an area with obstacles.&rdquo;</li>
+      <li>Turning on No Weapon or No Shield warns both players: &ldquo;Beware: You won't be able to use two-handed weapons such as bows.&rdquo;</li>
+      <li>Fun Weapons needs a fun weapon in your inventory or equipment. If either player does not have one, the Accept is blocked: &ldquo;Fun Weapons is selected but you don't have a 'fun weapon'.&rdquo; and &ldquo;Fun Weapons is selected but your opponent does not have a 'fun weapon'.&rdquo;</li>
+    </ul>
+    <p>Equipment rules take effect when the fight starts. The server removes the matching equipped items (and a two-handed weapon if No Shield is on), restores boosted stats for No Food or No Drinks, and stops prayers for No Prayer. During the fight the matching actions are blocked with messages such as &ldquo;You can't eat in this fight.&rdquo;, &ldquo;You can't equip that during this duel.&rdquo;, &ldquo;Use of prayer has been turned off for this duel.&rdquo; and &ldquo;Melee has been turned off for this duel.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="stakes" aria-labelledby="stakes-heading">
+    <h2 id="stakes-heading">Staking items</h2>
+    <p>In a staked duel the rules interface shows two 28-slot stake containers: yours and your opponent's. Use the stake interface (overlay 336) to offer items from your inventory and the rules screen to see both stakes.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Action</th><th scope="col">Options</th></tr></thead>
+        <tbody>
+          <tr><td>Offer an item from your inventory</td><td>Stake 1, 5, 10, all or a typed amount</td></tr>
+          <tr><td>Take an item back from your stake</td><td>Remove 1, 5, 10, all or a typed amount</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Only tradeable items can be offered: &ldquo;You can't offer that item.&rdquo;</li>
+      <li>Items are moved out of your inventory into the stake when offered, and back when removed.</li>
+      <li>Changing your stake resets both Accept buttons.</li>
+      <li>In the summary screen your stake and your opponent's stake are listed; an empty stake shows &ldquo;Absolutely nothing!&rdquo;.</li>
+      <li>If the duel is declined, the stake is returned to your inventory.</li>
+    </ul>
+    <p>For the value of items and how trading works elsewhere, see <a href="grand-exchange.html">Grand Exchange</a> and <a href="equipment.html">Equipment</a>.</p>
+  </section>
+
+  <section class="article-section" id="fight" aria-labelledby="fight-heading">
+    <h2 id="fight-heading">The fight</h2>
+    <p>When both players accept the summary, the server picks a free arena: an obstacle arena if Obstacles is on, otherwise a plain arena at random. Both players are teleported to random free tiles near the arena centre, with a hint arrow on the opponent. Then a countdown appears in chat: 3, 2, 1, FIGHT! At FIGHT! the duel starts and both players get multiway combat and the PvP combat flags.</p>
+    <h3>During the duel</h3>
+    <ul>
+      <li>You can only attack your opponent: &ldquo;You can only attack your opponent!&rdquo;. Attacking before FIGHT! gives: &ldquo;You can't attack yet!&rdquo;</li>
+      <li>You cannot teleport away: &ldquo;Coward! You can't teleport from a duel.&rdquo;</li>
+      <li>You cannot log out: &ldquo;You can't logout during a duel.&rdquo;</li>
+      <li>You cannot drop items: &ldquo;You cannot drop items whilst in a duel.&rdquo;</li>
+      <li>You cannot summon familiars unless Enable Summoning is on: &ldquo;You cannot summon familiars whilst in a duel.&rdquo;</li>
+      <li>Rules block the matching attacks, food, drinks, prayers, special attacks and equipment.</li>
+      <li>Your opponent can be attacked by your familiar, and you can attack your opponent's familiar, only when that familiar belongs to your opponent.</li>
+    </ul>
+    <p>When a player wins, the winner is healed and briefly protected from damage, and the dead player is restored. Death in a duel does not count as a normal death and you lose no items outside the stake.</p>
+  </section>
+
+  <section class="article-section" id="ending" aria-labelledby="ending-heading">
+    <h2 id="ending-heading">Forfeit, victory and rewards</h2>
+    <h3>Forfeit</h3>
+    <p>Inside the arena there is a trapdoor, object 3203. Click Forfeit on it:</p>
+    <ul>
+      <li>Before FIGHT!: &ldquo;The duel has not started yet!&rdquo;</li>
+      <li>With No Forfeit: &ldquo;Forfeit has been turned off for this duel.&rdquo;</li>
+      <li>Otherwise the game asks &ldquo;Do you wish to forfeit?&rdquo; with Yes and No. Yes ends the fight and gives the win to your opponent with the message: &ldquo;Well done! NAME resigned!&rdquo;</li>
+      <li>With No Movement on, the trapdoor does not pull you away from your tile, so you can use it from where you stand.</li>
+    </ul>
+    <h3>Victory</h3>
+    <ul>
+      <li>A win by death gives the winner: &ldquo;Well done! You have defeated NAME!&rdquo;</li>
+      <li>The winner sees a victory screen: interface 633 for a friendly duel, 634 for a staked duel.</li>
+      <li>In a staked duel the winner's own stake is returned. Closing the victory screen gives the winner the opponent's stake. If the winner's inventory is full, the stake goes to their bank and they see: &ldquo;An error occured & the stake transfered to your bank.&rdquo;</li>
+      <li>In a friendly duel there is nothing to claim.</li>
+      <li>In both cases both players are healed, poison is cured, their stats are restored and any rule effects are removed.</li>
+    </ul>
+    <p>If a player logs out during the fight and the opponent has hit them, the opponent wins. If not, the duel is a time-out with no winner: &ldquo;Your opponent timed out, there was no winner!&rdquo; Both stakes are returned. A staked duel also writes a duel log entry for the winner.</p>
+  </section>
+
+  <section class="article-section" id="arena" aria-labelledby="arena-heading">
+    <h2 id="arena-heading">The arenas and NPCs</h2>
+    <p>The six arenas are defined in <code>DuelArenaActivity.java</code>. Three have obstacles and three are plain:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">Arena</th><th scope="col">Zone borders</th><th scope="col">Obstacles</th><th scope="col">Centre</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0</td><td>3332, 3244 to 3357, 3258</td><td>No</td><td>3345, 3251</td></tr>
+          <tr><td class="num">1</td><td>3364, 3244 to 3388, 3259</td><td>Yes</td><td>3378, 3251</td></tr>
+          <tr><td class="num">2</td><td>3333, 3224 to 3357, 3239</td><td>Yes</td><td>3345, 3231</td></tr>
+          <tr><td class="num">3</td><td>3364, 3225 to 3388, 3240</td><td>No</td><td>3376, 3231</td></tr>
+          <tr><td class="num">4</td><td>3333, 3205 to 3357, 3220</td><td>No</td><td>3346, 3212</td></tr>
+          <tr><td class="num">5</td><td>3364, 3206 to 3388, 3221</td><td>Yes</td><td>3377, 3213</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The arenas are safe zones. They block fires, cannons, random events and followers. After a duel, players return to the lobby at one of ten tiles around 3371, 3275.</p>
+    <h3>NPCs</h3>
+    <ul>
+      <li><strong>Mubariz (NPC 957):</strong> the information kiosk on the upper walkway at 3314, 3241. He explains the arena, the six duel arenas, the walkways to watch and challenge, stakes and rules. If you say you will challenge him, he answers: &ldquo;Ho! Ho! Ho!&rdquo;.</li>
+      <li><strong>Afrah (NPC 968):</strong> a spectator with a set of short random lines, mostly about watching duels.</li>
+      <li><strong>Zahwa (NPC 963):</strong> stands at 3375, 3274 and only says: &ldquo;Ughhhh....&rdquo;</li>
+    </ul>
+    <h3>Scoreboard</h3>
+    <p>Click the scoreboard object 3192 to open interface 632, a list of 50 duel results. In this source the database code that loads and saves the scoreboard is commented out, so the board opens with blank entries and is not updated. See <a href="#source-status">What the source implements</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> friendly and staked requests, the type menu, all rule toggles and conflicts, staking with 28 slots per player, equipment rules, the six arenas, the countdown, the fight restrictions, the forfeit trapdoor, victory screens, stake transfer, time-out handling, healing, the three NPCs and the scoreboard interface.</li>
+      <li><strong>Not in the source:</strong> scoreboard saving and loading (the SQL calls are commented out), and any NPC opponent for solo players. Duels need two players.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>DuelArenaActivity.java</code>: arena zone (3325, 3201 to 3396, 3280), the six arena definitions, request types, interfaces 640, 638, 631, 632 and 633/634, the scoreboard (commented-out SQL), the spawn list and the scoreboard object 3192.</li>
+      <li><code>DuelSession.java</code>: the rule toggles and conflicts, interfaces 637, 639, 626, the accept two-step, the inventory-space check, stake release, reward to bank fallback, forfeit and timeout handling.</li>
+      <li><code>DuelArea.java</code>: the countdown, rule enforcement during combat, teleport and logout blocks, the drop block, the forfeit trapdoor object 3203, start locations and the respawn tiles.</li>
+      <li><code>StakeContainer.java</code>: 28-slot stake container, tradeable-only rule, offer and withdraw actions, release and the bank fallback.</li>
+      <li><code>DuelRule.java</code>: the full rule list and their messages.</li>
+      <li><code>ChallengeOptionPlugin.java</code> and <code>DuelReqModule.java</code>: challenge flow and the busy check.</li>
+      <li><code>MubarizDialogue.java</code>, <code>AfrahDialogue.kt</code>, <code>ZahwaDialogue.java</code>: the NPC dialogues. <code>npc_spawns.json</code>: NPC positions. Al Kharid terms come from <code>AliTheLeafletDropperDialogue.kt</code> (&ldquo;the Duel Arena to the south-east&rdquo;).</li>
+    </ul>
+  </section>
+</article>

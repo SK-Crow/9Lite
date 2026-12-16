@@ -1,0 +1,83 @@
+<!--meta
+title: While Guthix Sleeps - 9Lite Wiki
+description: While Guthix Sleeps quest status, requirements and source notes for 2009Scape. This quest is not playable in the server.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">While Guthix Sleeps</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>While Guthix Sleeps</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+          <aside class="article-side" aria-label="While Guthix Sleeps quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-disabled">Disabled</span></dd></div>
+      <div><dt>Quest points</dt><dd>5 (tracked, unavailable)</dd></div>
+      <div><dt>Start point</dt><dd>Not available (quest disabled).</dd></div>
+      <div><dt>Requirements</dt><dd><ul class="req-list"><li><a href="melee.html">Defence</a> 65</li><li><a href="magic.html">Magic</a> 75</li><li><a href="herblore.html">Herblore</a> 65</li><li><a href="thieving.html">Thieving</a> 60</li><li><a href="farming.html">Farming</a> 65</li><li><a href="hunter.html">Hunter</a> 55</li><li><a href="summoning.html">Summoning</a> 23</li><li><a href="defender-of-varrock.html">Defender of Varrock</a></li><li><a href="dream-mentor.html">Dream Mentor</a></li><li><a href="kings-ransom.html">King&#x27;s Ransom</a></li><li><a href="legends-quest.html">Legend&#x27;s Quest</a></li><li><a href="mournings-end-part-ii.html">Mourning&#x27;s End Part II</a></li><li><a href="recipe-for-disaster.html">Recipe for Disaster</a></li><li><a href="summers-end.html">Summer&#x27;s End</a></li><li><a href="swan-song.html">Swan Song</a></li><li><a href="tears-of-guthix.html">Tears of Guthix</a></li><li><a href="the-hand-in-the-sand.html">The Hand in the Sand</a></li><li><a href="the-path-of-glouphrie.html">The Path of Glouphrie</a></li><li><a href="zogre-flesh-eaters.html">Zogre Flesh Eaters</a></li></ul></dd></div>
+      <div><dt>Items required</dt><dd>Not available.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Not available.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+          <div class="article-intro">
+  <p class="article-lead">While Guthix Sleeps is one of the 149 quests in the 2009Scape quest list. A quest class exists in the server source, but it is disabled, so the quest cannot be started or completed in this server.</p>
+  <p class="article-note">This page records what the server and client source contain for this quest. It contains no invented steps, items or rewards.</p>
+</div>
+
+          <nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+          <section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The server source contains <code>WhileGuthixSleeps.kt</code>, which extends <code>Quest</code> and uses <code>Quests.WHILE_GUTHIX_SLEEPS</code>, but the quest is disabled. Its <code>@Initializable</code> annotation is commented out, so the server does not register the class. There is no working start point, stage sequence or reward path for this quest in the server.</p>
+</section>
+
+          <section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul class="req-list"><li><a href="melee.html">Defence</a> 65</li><li><a href="magic.html">Magic</a> 75</li><li><a href="herblore.html">Herblore</a> 65</li><li><a href="thieving.html">Thieving</a> 60</li><li><a href="farming.html">Farming</a> 65</li><li><a href="hunter.html">Hunter</a> 55</li><li><a href="summoning.html">Summoning</a> 23</li><li><a href="defender-of-varrock.html">Defender of Varrock</a></li><li><a href="dream-mentor.html">Dream Mentor</a></li><li><a href="kings-ransom.html">King&#x27;s Ransom</a></li><li><a href="legends-quest.html">Legend&#x27;s Quest</a></li><li><a href="mournings-end-part-ii.html">Mourning&#x27;s End Part II</a></li><li><a href="recipe-for-disaster.html">Recipe for Disaster</a></li><li><a href="summers-end.html">Summer&#x27;s End</a></li><li><a href="swan-song.html">Swan Song</a></li><li><a href="tears-of-guthix.html">Tears of Guthix</a></li><li><a href="the-hand-in-the-sand.html">The Hand in the Sand</a></li><li><a href="the-path-of-glouphrie.html">The Path of Glouphrie</a></li><li><a href="zogre-flesh-eaters.html">Zogre Flesh Eaters</a></li></ul>
+  <p>These requirements come from the quest's entry in <code>Requirement.kt</code>. Because the quest has no active class, the server does not run a quest requirement check for it.</p>
+  <p>The journal in the disabled class also lists requirements, including the skill levels and quest prerequisites shown here where they match <code>Requirement.kt</code>.</p>
+</section>
+
+          <section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+  <div class="info-callout"><strong>No walkthrough:</strong> A guide file exists in the 9Lite client (<code>While Guthix Sleeps.txt</code>), but the quest class is disabled. No playable steps or checkboxes are shown here because the server cannot run this quest.</div>
+</section>
+
+          <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>The quest is disabled, so no rewards can be claimed in this server.</p>
+</section>
+
+          <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/data/Quests.kt</code> &mdash; enum entry <code>Quests.WHILE_GUTHIX_SLEEPS</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; requirements for the quest entry.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/whileguthixsleeps/WhileGuthixSleeps.kt</code> &mdash; quest class file, which is not active in the server source.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client data. They are not copied from another wiki.</p>
+</section>
+        </article>

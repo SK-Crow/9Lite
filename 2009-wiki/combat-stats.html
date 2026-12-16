@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monster combat stats - 9Lite Wiki</title>
+  <meta name="description" content="How 2009Scape stores NPC combat levels and combat stats, which fields come from npc_configs.json and how NPC.initConfig fills missing values.">
+  <meta name="wiki-category" content="Monster">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab active" href="bestiary.html" aria-current="page">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Monster combat stats</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary mechanics</p>
+  <h1>Monster combat stats</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Monster combat stats quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Cache NPC definitions</dt><dd>8,591</dd></div>
+      <div><dt>Fightable variants</dt><dd>2,666</dd></div>
+      <div><dt>Unique monster names</dt><dd>870</dd></div>
+      <div><dt>Variants without config</dt><dd>14</dd></div>
+      <div><dt>Missing stat fallback</dt><dd>floor(combat level / 2)</dd></div>
+      <div><dt>Highest combat level</dt><dd>785 (Corporeal Beast)</dd></div>
+      <div><dt>Highest lifepoints</dt><dd>2,000 (Corporeal Beast)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Monster combat stats in 2009Scape come from two separate data sources. The combat level is stored in the cache NPC definition, while the attack, strength, defence, ranged, magic and lifepoints values are optional fields in <code>npc_configs.json</code>. When a config field is missing, <code>NPC.initConfig</code> fills it with a default based on the monster's combat level.</p>
+  <p class="article-note">This page covers the 2,666 fightable NPC definitions that remain after selecting cache definitions with an <code>Attack</code> option, a combat level above 0 and a valid name. They share 870 unique monster names. The tables on this page show effective values, not only raw config values. For every individual NPC ID, see <a href="monster-variants.html">Monster variants</a>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#combat-level">Combat level in the cache</a></li>
+    <li><a href="#effective-stats">Effective stats and defaults</a></li>
+    <li><a href="#config-fields">Raw config fields</a></li>
+    <li><a href="#lifepoints-caveats">High levels and low lifepoints</a></li>
+    <li><a href="#highest-level">Highest-level monsters</a></li>
+    <li><a href="#stat-extremes">Stat extremes</a></li>
+    <li><a href="#variants">Names and variants</a></li>
+    <li><a href="#caveats">Caveats</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The server cache contains 8,591 NPC definitions with IDs from 0 to 8590. Of those definitions, 2,719 have an <code>Attack</code> option. The Bestiary datasets exclude 51 attackable definitions with combat level 0 and 2 attackable definitions with no valid name, leaving 2,666 fightable variants.</p>
+  <p>Those variants use 870 distinct monster names. A single name can cover several NPC definitions with different combat levels, lifepoints or combat stats. For example, Tormented demon has 18 variants at level 450, and Kalphite Queen has four variants at level 333. The <a href="bestiary.html">Bestiary overview</a> groups by name, while <a href="monster-variants.html">Monster variants</a> lists each NPC ID separately.</p>
+  <p>The game does not derive an NPC's displayed combat level from its attack, strength and defence levels. It reads the combat level from the cache definition and then loads the remaining combat stats from <code>npc_configs.json</code>. The two sources can use different numbers or omit fields entirely, which is why effective stats matter when reading Bestiary tables.</p>
+</section>
+
+<section class="article-section" id="combat-level" aria-labelledby="combat-level-heading">
+  <h2 id="combat-level-heading">Combat level in the cache</h2>
+  <p>Each NPC definition is loaded by <code>NPCDefinition.forId</code> from cache index 18. The definition parser handles opcode 95 by calling <code>setCombatLevel(buffer.getShort() &amp; 0xFFFF)</code>. The stored value is returned by <code>getCombatLevel()</code>. The constructor sets <code>combatLevel</code> to 0, so a definition with no opcode 95 keeps combat level 0.</p>
+  <p><code>npc_configs.json</code> has no <code>combat_level</code> field. It supplies stats, lifepoints, attack speed, flags and other attributes that are applied to the cache definition. When an NPC is created, <code>NPC.initConfig</code> copies <code>definition.getCombatLevel()</code> into the entity's properties as its combat level.</p>
+  <p>Combat level is also used outside simple display. <code>NPC.initConfig</code> uses it to calculate the default stat fallback, and <code>NPC.java</code> only enables aggression logic when the level is above 0. A combat level of 0 is therefore not just a display value: it also removes the normal aggressive NPC setup path. This is one reason the Bestiary fightable filter excludes level 0 definitions.</p>
+</section>
+
+<section class="article-section" id="effective-stats" aria-labelledby="effective-stats-heading">
+  <h2 id="effective-stats-heading">Effective stats and defaults</h2>
+  <p>In <code>NPC.initConfig</code>, the server first calculates <code>defaultLevel = definition.getCombatLevel() / 2</code> using Java integer division, which drops any fraction. That value is passed as the fallback for every stat that is not present in the NPC config:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Effective stat rules in <code>NPC.initConfig</code> and missing raw fields among the 2,666 fightable variants.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Stat</th>
+          <th scope="col">Config key</th>
+          <th scope="col">Server skill</th>
+          <th scope="col">Fallback when missing</th>
+          <th scope="col" class="num">Fightable variants with no raw value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Lifepoints</th><td><code>lifepoints</code></td><td>Hitpoints</td><td><code>floor(combat level / 2)</code></td><td class="num">424</td></tr>
+        <tr><th scope="row">Attack</th><td><code>attack_level</code></td><td>Attack</td><td><code>floor(combat level / 2)</code></td><td class="num">425</td></tr>
+        <tr><th scope="row">Strength</th><td><code>strength_level</code></td><td>Strength</td><td><code>floor(combat level / 2)</code></td><td class="num">425</td></tr>
+        <tr><th scope="row">Defence</th><td><code>defence_level</code></td><td>Defence</td><td><code>floor(combat level / 2)</code></td><td class="num">430</td></tr>
+        <tr><th scope="row">Ranged</th><td><code>range_level</code></td><td>Range</td><td><code>floor(combat level / 2)</code></td><td class="num">434</td></tr>
+        <tr><th scope="row">Magic</th><td><code>magic_level</code></td><td>Magic</td><td><code>floor(combat level / 2)</code></td><td class="num">1,802</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Counts include the 14 fightable variants that have no <code>npc_configs.json</code> entry at all. A configured value of 0 or 1 is an explicit value and does not trigger the fallback. The count for each field is calculated from the raw config key being absent or empty.</p>
+  <p>Attack speed is a separate property. <code>NPC.initConfig</code> reads <code>attack_speed</code> with a default of 5 game ticks. The Bestiary tables list effective attack speed, but the primary combat stat tables focus on the six skills above. Aggression, poison, protection and combat style flags are covered on <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+  <p>The fallback explains many surprising effective values. Magic is missing from the config for 1,802 of the 2,666 fightable variants, so most of those monsters receive a magic level equal to half their combat level even when their configured attack and strength are much higher. For example, a level 2 Goblin has a combat level of 2 and a fallback stat value of 1 when a field is missing.</p>
+</section>
+
+<section class="article-section" id="config-fields" aria-labelledby="config-fields-heading">
+  <h2 id="config-fields-heading">Raw config fields</h2>
+  <p><code>NPCConfigParser</code> reads six integer fields for the combat profile: <code>lifepoints</code>, <code>attack_level</code>, <code>strength_level</code>, <code>defence_level</code>, <code>range_level</code> and <code>magic_level</code>. Empty strings and null values are skipped, so the definition handler map has no entry for them and <code>NPC.initConfig</code> uses its default argument.</p>
+  <p>The parser stores the value as an integer in the NPC definition's configuration map. <code>NPC.initConfig</code> then sets the static level for each skill with <code>getSkills().setStaticLevel</code>. Hitpoints use the <code>lifepoints</code> config key, and the entity's current Hitpoints level is set to the maximum lifepoints value after the static level is applied.</p>
+  <p>The cache definition still supplies the monster's name, combat level, attack options and other cache fields. <code>npc_configs.json</code> has 8,033 entries, but only 2,666 of them are fightable definitions in the Bestiary set. The 14 fightable variants with no config entry rely entirely on the cache level and the <code>NPC.initConfig</code> defaults.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The 14 fightable variants with no <code>npc_configs.json</code> entry. Effective stats are all <code>floor(combat level / 2)</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">NPC ID</th>
+          <th scope="col">Monster</th>
+          <th scope="col" class="num">Combat level</th>
+          <th scope="col" class="num">Effective LP</th>
+          <th scope="col" class="num">Effective melee and magic stats</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1880</td><td>Bandit</td><td class="num">56</td><td class="num">28</td><td class="num">28</td></tr>
+        <tr><td class="num">5678</td><td>Undead Lumberjack</td><td class="num">30</td><td class="num">15</td><td class="num">15</td></tr>
+        <tr><td class="num">6388</td><td>Bandit</td><td class="num">41</td><td class="num">20</td><td class="num">20</td></tr>
+        <tr><td class="num">7900</td><td>Loar Shadow</td><td class="num">40</td><td class="num">20</td><td class="num">20</td></tr>
+        <tr><td class="num">8125</td><td>Tormented wraith</td><td class="num">129</td><td class="num">64</td><td class="num">64</td></tr>
+        <tr><td class="num">8312</td><td>Elite Dark Warrior</td><td class="num">122</td><td class="num">61</td><td class="num">61</td></tr>
+        <tr><td class="num">8313</td><td>Elite Dark Warrior</td><td class="num">122</td><td class="num">61</td><td class="num">61</td></tr>
+        <tr><td class="num">8314</td><td>Elite Dark Warrior</td><td class="num">122</td><td class="num">61</td><td class="num">61</td></tr>
+        <tr><td class="num">8315</td><td>Elite Dark Warrior</td><td class="num">122</td><td class="num">61</td><td class="num">61</td></tr>
+        <tr><td class="num">8316</td><td>Elite Dark Ranger</td><td class="num">79</td><td class="num">39</td><td class="num">39</td></tr>
+        <tr><td class="num">8343</td><td>Guardian of Armadyl</td><td class="num">57</td><td class="num">28</td><td class="num">28</td></tr>
+        <tr><td class="num">8348</td><td>Local mage</td><td class="num">14</td><td class="num">7</td><td class="num">7</td></tr>
+        <tr><td class="num">8377</td><td>Undead troll</td><td class="num">125</td><td class="num">62</td><td class="num">62</td></tr>
+        <tr><td class="num">8422</td><td>Assassin</td><td class="num">38</td><td class="num">19</td><td class="num">19</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">These are the only fightable variants with no entry in <code>npc_configs.json</code>. Their names and combat levels come from the cache definitions. All other fightable variants have at least one config key, though some still omit individual stats.</p>
+</section>
+
+<section class="article-section" id="lifepoints-caveats" aria-labelledby="lifepoints-caveats-heading">
+  <h2 id="lifepoints-caveats-heading">High levels and low lifepoints</h2>
+  <p>Do not assume that a high combat level always means high lifepoints. There are two different cases in the data:</p>
+  <ul>
+    <li><strong>Missing lifepoints default to half the combat level.</strong> Balance Elemental has three variants at combat level 454. The config entry exists but omits all six combat stats, so <code>NPC.initConfig</code> gives each variant 227 lifepoints and 227 in every combat stat. The level 240 Kurask overlord, Basilisk boss, Monstrous cave crawler and Mightiest turoth also omit <code>lifepoints</code>, so their effective lifepoints are 120 or 90.</li>
+    <li><strong>Some high-level monsters have an explicit low lifepoints value.</strong> TzTok-Jad is level 702 with 250 configured lifepoints. General Graardor is level 624 with 255, Commander Zilyana is level 596 with 255, Kree'arra is level 580 with 255 and K'ril Tsutsaroth is level 650 with 255. These values are written in <code>npc_configs.json</code>, so they are not caused by the fallback.</li>
+  </ul>
+  <p>Corporeal Beast contrasts with both cases: at level 785 it has 2,000 configured lifepoints. In total, 424 of the 2,666 fightable variants lack a raw <code>lifepoints</code> value, and 451 variants have effective lifepoints equal to <code>floor(combat level / 2)</code>. Some of those 451 may have an explicit value that happens to match the fallback, so the missing-field count is the more direct measure.</p>
+  <p>The same rule applies to combat stats. When a monster has a configured attack and strength but no <code>magic_level</code>, its magic stat still becomes half its combat level. That can matter for magic-based attacks or defence checks even when the config author did not specify a magic stat.</p>
+</section>
+
+<section class="article-section" id="highest-level" aria-labelledby="highest-level-heading">
+  <h2 id="highest-level-heading">Highest-level monsters</h2>
+  <p>The highest combat levels in the server cache are headed by Corporeal Beast at 785, TzTok-Jad at 702, K'ril Tsutsaroth at 650 and General Graardor at 624. The ranking below groups variants by monster name and uses the highest combat level and highest lifepoints for each name.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-top-levels" data-equipment-table="top-levels" data-equipment-noun="monsters">
+<caption>The 25 highest-level fightable monster names, ranked by maximum combat level. Where a name has several variants, the table shows its highest combat level and highest lifepoints.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">Max LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Corporeal Beast</th>
+<td>Other</td>
+<td class="num">785</td>
+<td class="num">2,000</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzTok-Jad</th>
+<td>TzHaar</td>
+<td class="num">702</td>
+<td class="num">250</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">K'ril Tsutsaroth</th>
+<td>Other</td>
+<td class="num">650</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">General Graardor</th>
+<td>Other</td>
+<td class="num">624</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Commander Zilyana</th>
+<td>Other</td>
+<td class="num">596</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kree'arra</th>
+<td>Other</td>
+<td class="num">580</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Balance Elemental</th>
+<td>Other</td>
+<td class="num">454</td>
+<td class="num">227</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tormented demon</th>
+<td>Demons</td>
+<td class="num">450</td>
+<td class="num">326</td>
+<td class="num">18</td>
+<td class="num">6</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ket-Zek</th>
+<td>TzHaar</td>
+<td class="num">360</td>
+<td class="num">160</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">The Inadequacy</th>
+<td>Other</td>
+<td class="num">343</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Kalphites</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">4</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chaos Elemental</th>
+<td>Other</td>
+<td class="num">305</td>
+<td class="num">250</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mithril dragon</th>
+<td>Dragons</td>
+<td class="num">304</td>
+<td class="num">254</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Dragons</td>
+<td class="num">276</td>
+<td class="num">240</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">The Untouchable</th>
+<td>Other</td>
+<td class="num">274</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bork</th>
+<td>Other</td>
+<td class="num">267</td>
+<td class="num">300</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Steel dragon</th>
+<td>Dragons</td>
+<td class="num">246</td>
+<td class="num">210</td>
+<td class="num">2</td>
+<td class="num">4</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Basilisk boss</th>
+<td>Slayer creatures</td>
+<td class="num">240</td>
+<td class="num">120</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kurask overlord</th>
+<td>Slayer creatures</td>
+<td class="num">240</td>
+<td class="num">120</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Phoenix</th>
+<td>Other</td>
+<td class="num">235</td>
+<td class="num">117</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Steel titan</th>
+<td>Other</td>
+<td class="num">230</td>
+<td class="num">750</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Mole</th>
+<td>Giants</td>
+<td class="num">230</td>
+<td class="num">200</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Combat levels come from the server cache NPC definitions. Lifepoints use the <code>lifepoints</code> config value or the <code>NPC.initConfig</code> default when it is missing.</p>
+  <p>Several entries in this table come from boss encounters with multiple variants or forms. Kalphite Queen has four level 333 variants, Tormented demon has 18 variants at level 450 and Balance Elemental has three variants at level 454. The table lists the highest value for each name, so it is not a list of 25 individual NPC IDs.</p>
+</section>
+
+<section class="article-section" id="stat-extremes" aria-labelledby="stat-extremes-heading">
+  <h2 id="stat-extremes-heading">Stat extremes</h2>
+  <p>The highest effective values in the 2,666-variant set belong mostly to TzTok-Jad. It has the highest attack (640), strength (960), defence (480) and magic (480). Kalphite Queen has the highest ranged stat at 1,000, and Corporeal Beast has the highest lifepoints at 2,000.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-stat-extremes" data-equipment-table="stat-extremes" data-equipment-noun="stats">
+<caption>The highest effective stat value for fightable variants in the cache and configs, with the monster names that reach it.</caption>
+<thead><tr>
+<th scope="col">Stat</th>
+<th scope="col" class="num">Highest value</th>
+<th scope="col">Monster(s)</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Lifepoints</th>
+<td class="num">2,000</td>
+<td>Corporeal Beast</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Attack</th>
+<td class="num">640</td>
+<td>TzTok-Jad</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Strength</th>
+<td class="num">960</td>
+<td>TzTok-Jad</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Defence</th>
+<td class="num">480</td>
+<td>TzTok-Jad</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ranged</th>
+<td class="num">1,000</td>
+<td>Kalphite Queen</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Magic</th>
+<td class="num">480</td>
+<td>TzTok-Jad</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Values are effective stats after applying <code>NPC.initConfig</code> defaults for missing config fields. Multiple names can share a value when variants or different monsters use the same number.</p>
+  <p>These are effective values after the <code>NPC.initConfig</code> fallback. A monster can appear on the list because of a configured value or because its missing field defaulted to half its combat level. When comparing monsters, check the individual variant entry in <a href="monster-variants.html">Monster variants</a> or the source config value.</p>
+</section>
+
+<section class="article-section" id="variants" aria-labelledby="variants-heading">
+  <h2 id="variants-heading">Names and variants</h2>
+  <p>The 870 monster names do not have one stat block each. Of those names, 166 have more than one combat level among their variants, and 178 have a lifepoints range rather than a single value. The <a href="bestiary.html">Bestiary overview</a> shows the minimum and maximum values for each name, while <a href="monster-variants.html">Monster variants</a> gives every variant its own row with its NPC ID, combat level and effective stats.</p>
+  <p>Variant counts can be large. Names such as Tormented demon, Elite Dark Warrior, Skeleton, Zombie and Kalphite Queen have several definitions for different encounters or forms. The data pack counts all fightable definitions with a positive combat level and a valid name, including quest and minigame forms that share a name with an open-world monster.</p>
+  <p>For information about attack options, aggression, poison, attack speed and protection style flags, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>. For respawn delays and static spawn points, see <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="caveats" aria-labelledby="caveats-heading">
+  <h2 id="caveats-heading">Caveats</h2>
+  <ul>
+    <li><strong>Raw vs effective values.</strong> The JSON config stores only the values written by an author. The tables on this page calculate effective stats by applying the <code>NPC.initConfig</code> fallback for every missing field.</li>
+    <li><strong>Combat level is not derived from stats.</strong> Changing a monster's attack or strength level in the config does not recalculate its combat level. The displayed level comes from the cache definition's opcode 95 value.</li>
+    <li><strong>The <code>slayer_exp</code> field is not used for Slayer XP.</strong> <code>NPCConfigParser</code> reads <code>slayer_exp</code> into the config map, but <code>SlayerManager</code> grants Slayer XP equal to the target's maximum lifepoints on a matching task kill, with the Dragon Slayer gloves bonus for dragon tasks. See <a href="slayer-tasks.html">Slayer</a>.</li>
+    <li><strong>The config also has fields without a combat effect here.</strong> <code>NPCConfigParser</code> parses <code>weakness</code>, but no server combat code reads it. This page therefore does not list weakness values as combat stats.</li>
+    <li><strong>Filtering.</strong> The 2,666-variant set excludes 51 attackable definitions with combat level 0 and 2 with no usable name. These are mostly scripted, quest or special-purpose definitions rather than normal fightable monsters.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> &mdash; NPC cache definition parsing, opcode 95, <code>getCombatLevel</code> and <code>setCombatLevel</code>, and the default combat level of 0.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; <code>initConfig</code> with <code>defaultLevel = definition.getCombatLevel() / 2</code>, stat assignment, lifepoints handling and the aggressive level check.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/NPCConfigParser.kt</code> &mdash; integer config keys <code>lifepoints</code>, <code>attack_level</code>, <code>strength_level</code>, <code>defence_level</code>, <code>range_level</code>, <code>magic_level</code>, and the skipped-value behaviour for empty or null entries.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; 8,033 configured NPC entries, raw combat stats, lifepoints and flags.</li>
+    <li><code>2009scape-master/Server/data/cache</code> &mdash; cache index 18 NPC definitions used for combat levels, names and options. The 2,666 fightable variants are the attackable definitions with a positive combat level and a valid name.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerManager.kt</code> &mdash; Slayer task XP uses the NPC maximum lifepoints, not the raw <code>slayer_exp</code> config field.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

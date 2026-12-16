@@ -16,12 +16,11 @@
  * pickaxe's animation id from the server's own `SkillingTool`, and the title is
  * red while the local player is not in one.
  *
- * The rock respawn timers (RuneLite's MiningRocksOverlay) are here too, but
- * their duration is measured rather than known: RuneLite reads the respawn from
- * the server's overlay timer script, and 2009scape has no such packet. The
- * client does see the depleted rock replace the rock and the rock come back, so
- * a timer runs from the depleted spawn until the rock respawns, counting down
- * with the last full cycle seen on that tile (and counting up before that).
+ * The rock respawn timers (RuneLite's MiningRocksOverlay) are here too.
+ * RuneLite reads the respawn from the server's overlay timer script, and
+ * 2009scape has no such packet. 2009scape's own respawn duration is calculated
+ * per rock id from MiningNode's min/max ticks and the online player count, so
+ * the timer counts down from the calculated time as soon as the rock depletes.
  */
 package net.runelite.client.plugins.mining;
 
@@ -31,9 +30,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.GameObject;
-import net.runelite.api.Point;
 import net.runelite.api.Tile;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameObjectDespawned;
 import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
@@ -53,7 +53,9 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "Mining",
 	description = "Show mining session statistics",
-	configName = "mining"
+	configName = "mining",
+	// Match RuneLite: off by default (DEFAULTS_DECISION.md).
+	enabledByDefault = false
 )
 public final class MiningPlugin extends Plugin implements OverlayPainter {
 	/** The ore line: "You manage to mine some iron ore." */
@@ -78,11 +80,12 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 	private Session session;
 
 	/** RuneLite's rock respawn timers, from the rock's own loc change. */
-	private final RespawnTimers respawns = new RespawnTimers(MiningNodes::isEmptyRock, MiningNodes::isRock);
+	private final RespawnTimers respawns;
 
 	public MiningPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
+		this.respawns = new RespawnTimers(MiningNodes::isEmptyRock, MiningNodes::isRock, "mining");
 	}
 
 	@Override
@@ -104,8 +107,25 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 		if (object == null || tile == null || tile.getSceneLocation() == null) {
 			return;
 		}
-		final Point scene = tile.getSceneLocation();
-		respawns.spawned(tile.getPlane(), scene.getX(), scene.getY(), object.getId());
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null) {
+			return;
+		}
+		respawns.spawned(world.getPlane(), world.getX(), world.getY(), object.getId());
+	}
+
+	@Subscribe
+	private void onGameObjectDespawned(GameObjectDespawned event) {
+		final GameObject object = event.getGameObject();
+		final Tile tile = event.getTile();
+		if (object == null || tile == null) {
+			return;
+		}
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null) {
+			return;
+		}
+		respawns.despawned(world.getPlane(), world.getX(), world.getY(), object.getId());
 	}
 
 	@Subscribe

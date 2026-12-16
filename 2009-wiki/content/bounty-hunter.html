@@ -1,0 +1,202 @@
+<!--meta
+title: Bounty Hunter - 9Lite Wiki
+description: Bounty Hunter in 2009Scape: the low, mid and high level craters, targets, skulls, penalties, the Bounty Locate spell and ratings from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Bounty Hunter</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Bounty Hunter</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Bounty Hunter quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Player-versus-player hunt</dd></div>
+        <div><dt>Craters</dt><dd>Low level, mid level, high level</dd></div>
+        <div><dt>Combat level</dt><dd>3 to 55 (low), 50 to 100 (mid), 95 and up (high)</dd></div>
+        <div><dt>Players needed</dt><dd>2 to start the waiting timer</dd></div>
+        <div><dt>Waiting timer</dt><dd>166 ticks (about 100 seconds)</dd></div>
+        <div><dt>Entry portals</dt><dd>Objects 28119, 28120, 28121</dd></div>
+        <div><dt>Spell</dt><dd>Bounty Locate, level 32 Magic</dd></div>
+        <div><dt>Rewards</dt><dd>Hunter and Rogue ratings on the scoreboards; no items or XP</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Bounty Hunter is a player-versus-player minigame in three Wilderness craters. Inside a crater each player gets a target of similar combat level, shown by a hint arrow. Kill your target to raise your Hunter rating. Kill a player who is not your target to raise your Rogue rating, but you then get a pick-up penalty: pick anything up and you cannot leave for a while.</p>
+    <p class="article-note">Every number and message on this page is taken from the server folder <code>content/minigame/bountyhunter/</code> and the NPC and item configuration files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview and the three craters</a></li>
+      <li><a href="#joining">Joining and waiting</a></li>
+      <li><a href="#targets">Targets and hint arrows</a></li>
+      <li><a href="#combat">Inside the crater</a></li>
+      <li><a href="#penalties">Skulls and penalties</a></li>
+      <li><a href="#ratings">Ratings and scoreboards</a></li>
+      <li><a href="#spell">Bounty Locate</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Bounty Hunter lives in <code>Server/src/main/content/minigame/bountyhunter/</code>. The main class is <code>BountyHunterActivity.java</code>, with one copy of the activity for each crater type. The crater types are in <code>CraterType.java</code>; the waiting room and game overlays are interfaces 656 and 653.</p>
+    <p>You can enter a crater from the Wilderness. The three entry objects are 28119 (low level), 28120 (mid level) and 28121 (high level). The exit objects are 28122 and 28110, and the two viewable scoreboards are objects 28115 (rogues) and 28116 (hunters).</p>
+    <p>The crater zones are:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Crater</th><th scope="col" class="num">Combat level needed</th><th scope="col" class="num">Maximum combat level</th><th scope="col">Zone borders</th></tr></thead>
+        <tbody>
+          <tr><td>Low level</td><td class="num">3</td><td class="num">55</td><td>2688, 5632 to 2879, 5823</td></tr>
+          <tr><td>Mid level</td><td class="num">50</td><td class="num">100</td><td>2944, 5632 to 3135, 5823</td></tr>
+          <tr><td>High level</td><td class="num">95</td><td class="num">none</td><td>3200, 5632 to 3391, 5823</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The maximum is not listed for the high crater. For the other craters the code compares your combat level with the next crater's minimum plus 5. Messages use the exact numbers: &ldquo;You need a combat level of 50 to enter this crater.&rdquo; and &ldquo;Your combat level has to be below 105 to enter this crater.&rdquo; for example.</p>
+    <p>Ironman accounts cannot enter: <code>CraterType.canEnter</code> checks the ironman restriction and returns false. You also cannot enter while you have a familiar or follower: &ldquo;You can't bring a follower into the crater.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="joining" aria-labelledby="joining-heading">
+    <h2 id="joining-heading">Joining and waiting</h2>
+    <p>Use an entry object to enter a crater. You first see a small choice interface (interface 657). The confirm button (button 18) closes it and either sends you to the crater or to the waiting room, depending on whether players are already inside that crater.</p>
+    <ul>
+      <li>If the crater is empty, you join the waiting room. The overlay shows &ldquo;Players waiting (need 2):&rdquo; and the count.</li>
+      <li>The waiting timer starts only when 2 players are waiting. It counts down from 166 ticks, shown in seconds (about 100 seconds).</li>
+      <li>If the count falls below 2, the timer stops and hides until 2 players are waiting again.</li>
+      <li>When the timer reaches zero, every waiting player enters the crater with the enter animation (7377) and lands on one of the 30 fixed spread positions around the crater edge.</li>
+      <li>If players are already in the crater, the confirm button sends you straight in.</li>
+    </ul>
+    <p>The exit object 28110 leaves the waiting room and moves you to the crater's exit location. Logging out also moves you out.</p>
+  </section>
+
+  <section class="article-section" id="targets" aria-labelledby="targets-heading">
+    <h2 id="targets-heading">Targets and hint arrows</h2>
+    <p>When you enter a crater the game adds you to the crater's player list and gives you a target. Target choice works like this:</p>
+    <ul>
+      <li>Every 10 ticks the game checks each player and finds a target if they have none.</li>
+      <li>A target must be another player in the same crater who is not already hunting someone. The game picks the player with the smallest combat level difference.</li>
+      <li>A hint arrow points from you to your target, and your name appears in the overlay.</li>
+      <li>If no target is free, the overlay says &ldquo;No one&rdquo; and the hint arrow is cleared.</li>
+      <li>When a target leaves or logs out, the hunter is told: &ldquo;Your target has left. You shall be found a new target.&rdquo; or &ldquo;Your target has logged out. You shall be found a new target.&rdquo;</li>
+      <li>When a target dies, their hunter is told: &ldquo;Your target has died. You shall be found a new target.&rdquo;</li>
+    </ul>
+    <p>The hunter is also recorded on the target's entry, so the game knows who is hunting whom. Only your own target counts as a target kill. You can attack any player in the crater, but the game treats other kills differently (see below).</p>
+  </section>
+
+  <section class="article-section" id="combat" aria-labelledby="combat-heading">
+    <h2 id="combat-heading">Inside the crater</h2>
+    <ul>
+      <li>The crater is a player-versus-player area. The server sets the skull check and Wilderness flags while you are inside, and gives you the Attack option on players.</li>
+      <li>For the first 10 ticks after you enter, other players cannot attack you: &ldquo;This player has only just entered and is temporarily invulnerable to attacks.&rdquo;</li>
+      <li>You cannot teleport out: &ldquo;A magical force stops you from teleporting.&rdquo;</li>
+      <li>You cannot drop an item worth more than 1,000 gp: &ldquo;This item is too valuable to drop in the crater.&rdquo;</li>
+      <li>Leaving through the exit object moves you to the crater exit. Logging out is blocked while an exit penalty is active: &ldquo;You can't logout until the exit penalty is over.&rdquo;</li>
+      <li>If you leave the crater, any hunter who had you as a target is given a new target.</li>
+    </ul>
+    <p>The crater also has a multiway combat area inside it, set by <code>configure()</code>. Multiway combat covers the central part of each crater (the box 56 to 140 tiles east and 40 to 140 tiles north of the crater's south-west corner). Familiars are not allowed in.</p>
+  </section>
+
+  <section class="article-section" id="penalties" aria-labelledby="penalties-heading">
+    <h2 id="penalties-heading">Skulls and penalties</h2>
+    <p>The game shows a skull on your head based on the total value of what you carry in your inventory and equipment:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Carried value</th><th scope="col">Skull</th></tr></thead>
+        <tbody>
+          <tr><td>Under 100,000 gp</td><td>Bronze skull</td></tr>
+          <tr><td>Under 500,000 gp</td><td>Iron skull</td></tr>
+          <tr><td>Under 1,100,000 gp</td><td>Adamant skull</td></tr>
+          <tr><td>Under 2,500,000 gp</td><td>Runite skull</td></tr>
+          <tr><td>2,500,000 gp or more</td><td>Dragon skull</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The skull updates when your inventory or equipment changes. The values come from the <code>SKULL_VALUES</code> array in <code>BountyHunterActivity.java</code> and the item values in the item configuration.</p>
+    <h3>Rogue kills and the pick-up penalty</h3>
+    <p>If you kill a player who is not your target, the server treats it as a rogue kill:</p>
+    <ul>
+      <li>Your Rogue PvP rating goes up by 1.</li>
+      <li>You get a pick-up penalty of 300 ticks (about 3 minutes) and two messages: &ldquo;You killed NAME. They were not your target, so your Rogue PvP rating increases!&rdquo; and &ldquo;This means you get the pick-up penalty: pick anything up and you can't leave!&rdquo;</li>
+    </ul>
+    <p>While the pick-up penalty is active, picking up a ground item gives you an exit penalty of 300 ticks: &ldquo;You should not be picking up items. Now you must wait before you can leave.&rdquo; While the exit penalty is active:</p>
+    <ul>
+      <li>You cannot use the crater exit: &ldquo;You can't leave the crater until the exit penalty is over.&rdquo;</li>
+      <li>You cannot log out.</li>
+      <li>Protect Item is turned off and cannot be switched on: &ldquo;You can't use the protect item prayer until your penalty has passed.&rdquo;</li>
+    </ul>
+    <p>The penalties are saved when you leave the crater, so logging out and back in does not clear them. A target kill does not give a penalty. Death inside the crater removes any penalty you had when you die.</p>
+  </section>
+
+  <section class="article-section" id="ratings" aria-labelledby="ratings-heading">
+    <h2 id="ratings-heading">Ratings and scoreboards</h2>
+    <p>Killing your target gives 1 Hunter rating: &ldquo;You killed NAME. They were your target, so your Hunter PvP rating increases!&rdquo;</p>
+    <p>Two scoreboards keep the top 10 names and scores: Hunters (interface 654, viewed with object 28116) and Rogues (interface 655, viewed with object 28115). The boards start with every place showing &ldquo;Nobody yet&rdquo; and 0.</p>
+    <div class="info-callout"><strong>Note:</strong> In this source the scoreboard save and load code is commented out. Ratings exist on your account, but the boards show the starting list and are not saved between server restarts.</div>
+    <p>Bounty Hunter gives no coins, items or experience. For the rewards of other activities, see <a href="minigames.html">Minigames</a> and <a href="money-making.html">Money making</a>.</p>
+  </section>
+
+  <section class="article-section" id="spell" aria-labelledby="spell-heading">
+    <h2 id="spell-heading">Bounty Locate</h2>
+    <p>Bounty Locate is an extra spell on the modern spellbook, added by <code>BountyLocateSpell.java</code>. See the <a href="magic.html">Magic page</a> for the spell table.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Magic level</td><td>32</td></tr>
+          <tr><td>Experience</td><td>45</td></tr>
+          <tr><td>Runes</td><td>1 air rune, 1 fire rune, 1 law rune</td></tr>
+          <tr><td>Where it works</td><td>Only inside a Bounty Hunter crater</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Cast Bounty Locate to move to your target. Messages and rules from the spell code:</p>
+    <ul>
+      <li>Outside a crater: &ldquo;You can only use this spell in the Bounty Hunter craters.&rdquo;</li>
+      <li>With no target: &ldquo;You don't have a target to teleport to.&rdquo;</li>
+      <li>Frozen or stunned: &ldquo;You can't use this when frozen.&rdquo; or &ldquo;You can't use this when stunned.&rdquo;</li>
+      <li>If you are not in combat, you teleport to a spot within 5 tiles of your target.</li>
+      <li>If you are in combat, you run instead: &ldquo;You were fighting recently so you'll run instead of teleport.&rdquo; The run goes up to 30 tiles toward the target.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> all three craters, entry and exit objects, the waiting room and timer, target matching and hint arrows, skulls and skull values, target and rogue ratings, pick-up and exit penalties, Protect Item rules, the Bounty Locate spell, and the two scoreboard interfaces.</li>
+      <li><strong>Not found:</strong> the high-level crater is blocked by <code>UnimplementedCraterArea.kt</code>. That area checks the high crater box (3200, 5632 to 3391, 5823) and sends a &ldquo;banker&rdquo; watchdog NPC who says &ldquo;This is unimplemented content, and you are now stuck. Don't worry, I'll get you out of here!&rdquo; and teleports you to 3179, 3685. The high crater cannot be reached by the entry object path in normal play. The scoreboard storage code is commented out.</li>
+    </ul>
+    <p>For the surrounding area, see <a href="the-wilderness.html">The Wilderness</a>. For combat rules, see <a href="combat-mechanics.html">Combat mechanics</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>BountyHunterActivity.java</code>: crater entry, waiting room (minimum 2, timer 166 ticks), target matching, skull values, rogue and target kills, penalties (300 ticks), teleport block, drop value check, multiway zone and the creature restrictions.</li>
+      <li><code>CraterType.java</code>: the three crater levels (3, 50, 95), zone borders, waiting room, crater and exit locations, and the combat level checks.</li>
+      <li><code>BountyEntry.java</code>: target and hunter links, overlay updates and the penalty timers.</li>
+      <li><code>BHOptionHandler.java</code>: the entry, exit, waiting-room exit and scoreboard object IDs.</li>
+      <li><code>BountyLocateSpell.java</code>: the spell level (32), XP (45), runes and the rules above.</li>
+      <li><code>BHScoreBoard.java</code>: top 10 boards, interfaces 654 and 655, and the commented-out load and save code.</li>
+      <li><code>UnimplementedCraterArea.kt</code>: the high crater block and the watchdog dialogue.</li>
+    </ul>
+  </section>
+</article>

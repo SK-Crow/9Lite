@@ -27,6 +27,11 @@
  * checkbox is ticked, which is the same interface-option path Deposit-All uses -
  * the row is run from the click path and the menu keeps the game's own order.
  *
+ * Smelting (interface 311) is the one production menu with no "all" row at all:
+ * only Smelt 1/5/10/X. Step 703 adds a "Smelt All <bar>" row on top of those,
+ * built from the bar's Smelt X button, while **Make All** is ticked. Clicking it
+ * opens the game's "Enter the amount:" box, and the next tick enters 100.
+ *
  * The bank's items offer "Withdraw-1 / 5 / 10 / All / X" the same way, and the
  * left click runs "Withdraw-1"; the **Withdraw All** checkbox (step 351) makes
  * it "Withdraw-All" on the same path, so the menu is untouched.
@@ -40,6 +45,8 @@
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import net.runelite.api.events.GameTick;
+import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.PostMenuSort;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -58,7 +65,9 @@ import rt4.MiniMenu;
 	name = "Menu Entry Swapper",
 	description = "Change the left-click option of a menu entry",
 	tags = {"menu", "swap", "bank", "trade"},
-	configName = "menuentryswapper"
+	configName = "menuentryswapper",
+	// Kept on: useful and silent until used (DEFAULTS_DECISION.md).
+	enabledByDefault = true
 )
 public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener {
 	private final KeyManager keyManager;
@@ -83,6 +92,7 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		wantedOptions = java.util.Collections.emptyList();
 		makeAllWanted = false;
 		withdrawAllWanted = false;
+		smeltAllPending = false;
 	}
 
 	/**
@@ -166,6 +176,19 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	/** Whether a ground log's "Light" row is a wanted option. */
 	private static volatile boolean lightLogsWanted;
 
+	/** Smelting interface 311: its bar buttons use action 8 and have no All row. */
+	private static final int SMELTING_INTERFACE = 311;
+
+	/** The amount the plugin's Smelt All row enters in the game's amount box. */
+	public static final int SMELT_ALL_AMOUNT = 100;
+
+	/** Game ticks to wait for the amount box before giving up. */
+	private static final int SMELT_ALL_WAIT_TICKS = 10;
+
+	/** Set by a click on Smelt All; the next tick with the amount box answers it. */
+	private boolean smeltAllPending;
+	private int smeltAllTicks;
+
 	/**
 	 * The menu row a plain left click should run, or -1 for the top row.
 	 *
@@ -213,7 +236,8 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	 * when this hook claims them; leaving action 41 out is why a promoted
 	 * "Cook All" row was sorted to the top but a left click still only opened the
 	 * menu (the client opens it for any menu of more than two rows in one-button
-	 * mode unless this hook picks a row).</p>
+	 * mode unless this hook picks a row). Smelting's bar buttons use action 8
+	 * (protocol 10), including the Smelt All row built from Smelt X.</p>
 	 */
 	private static boolean clickableRow(int index) {
 		if (MiniMenu.isInterfaceOption(index)) {
@@ -221,7 +245,7 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		}
 		final int action = MiniMenu.actions[index] >= 2000
 			? MiniMenu.actions[index] - 2000 : MiniMenu.actions[index];
-		return action == MiniMenu.UNKNOWN_41;
+		return action == MiniMenu.UNKNOWN_41 || action == MiniMenu.UNKNOWN_8;
 	}
 
 	@Subscribe
@@ -242,6 +266,9 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		wantedOptions = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wanted));
 		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted) {
 			return;
+		}
+		if (makeAllWanted) {
+			addSmeltAllRow();
 		}
 		final int top = MiniMenu.size - 1;
 		if (top < 1) {
@@ -340,13 +367,15 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	 * table in cache script 1111: case 0/9 builds "Make All", 2 "Cook All", 3 "Roast
 	 * All", 4 "Offer All", 5 "Sell All", 6 "Bake All", 7 "Cut All", 10 "Teleport
 	 * All", 11 "Select All", 13 "Take All", 14 "Return All", 15 "Heat All" and 16
-	 * "Add All". Case 8, "Deposit All", is deliberately absent: that is a bank row
-	 * with its own **Deposit-All** checkbox, and claiming it here made that checkbox
-	 * do nothing (measured by the self check below, which went red on it).
+	 * "Add All". "Smelt" is included for the plugin's own Smelt All row (smelting
+	 * interface 311 has no All button). Case 8, "Deposit All", is deliberately absent:
+	 * that is a bank row with its own **Deposit-All** checkbox, and claiming it here
+	 * made that checkbox do nothing (measured by the self check below, which went red
+	 * on it).
 	 */
 	private static final java.util.Set<String> PRODUCTION_ALL_VERBS = java.util.Set.of(
 		"make", "cook", "roast", "offer", "sell", "bake", "cut",
-		"teleport", "select", "take", "return", "heat", "add");
+		"teleport", "select", "take", "return", "heat", "add", "smelt");
 
 	/**
 	 * Whether an option is a production menu's "all" row. The row reads "Cook All",
@@ -368,6 +397,98 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 			return false;
 		}
 		return tail.isEmpty() || tail.startsWith(" ");
+	}
+
+	/**
+	 * Adds "Smelt All <bar>" above the game's Smelt 1/5/10/X rows in smelting
+	 * interface 311. The game has no All row here, so this copies the bar's Smelt X
+	 * button (same action 8 and component id) and labels it Smelt All. Clicking it
+	 * opens the game's "Enter the amount:" box; {@link #onGameTick} enters 100.
+	 * Nothing is added when a Smelt All row is already there, or when Make All is
+	 * off (this method is not called then).
+	 */
+	private static void addSmeltAllRow() {
+		if (MiniMenu.size <= 0 || MiniMenu.size >= MiniMenu.ops.length) {
+			return;
+		}
+		int xRow = -1;
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (MiniMenu.actions[i] != MiniMenu.UNKNOWN_8) {
+				continue;
+			}
+			final int widget = MiniMenu.intArgs2[i];
+			if (widget < 0 || (widget >>> 16) != SMELTING_INTERFACE) {
+				continue;
+			}
+			final String text = normalise(plain(MiniMenu.ops[i]));
+			if (text.startsWith("smelt all")) {
+				return;
+			}
+			if (xRow < 0 && text.startsWith("smelt x")) {
+				xRow = i;
+			}
+		}
+		if (xRow < 0) {
+			return;
+		}
+		final String raw = MiniMenu.ops[xRow].toString();
+		if (raw.length() < 7 || !raw.regionMatches(true, 0, "Smelt X", 0, 7)) {
+			return;
+		}
+		final int at = MiniMenu.size;
+		MiniMenu.ops[at] = JagString.concatenate(new JagString[]{
+			JagString.parse("Smelt All"), MiniMenu.ops[xRow].substring(7)});
+		MiniMenu.opBases[at] = JagString.EMPTY;
+		MiniMenu.cursors[at] = MiniMenu.cursors[xRow];
+		MiniMenu.actions[at] = MiniMenu.actions[xRow];
+		MiniMenu.keys[at] = MiniMenu.keys[xRow];
+		MiniMenu.intArgs1[at] = MiniMenu.intArgs1[xRow];
+		MiniMenu.intArgs2[at] = MiniMenu.intArgs2[xRow];
+		MiniMenu.size = at + 1;
+		if (DEBUG) {
+			System.out.println("Swapper: added " + MiniMenu.ops[at] + " from " + MiniMenu.ops[xRow]);
+		}
+	}
+
+	/**
+	 * Whether an option is the plugin's Smelt All row: "Smelt All <bar>" on a
+	 * button of smelting interface 311.
+	 */
+	public static boolean isSmeltAllOption(String option, int widget) {
+		if (option == null || widget < 0 || (widget >>> 16) != SMELTING_INTERFACE) {
+			return false;
+		}
+		return normalise(option.replaceAll("<[^>]*>", "")).startsWith("smelt all");
+	}
+
+	@Subscribe
+	private void onMenuOptionClicked(MenuOptionClicked event) {
+		if (!makeAllWanted || !isSmeltAllOption(event.getMenuOption(), event.getParam1())) {
+			return;
+		}
+		smeltAllPending = true;
+		smeltAllTicks = 0;
+		if (DEBUG) {
+			System.out.println("Swapper: smelt all clicked; waiting for amount box");
+		}
+	}
+
+	@Subscribe
+	private void onGameTick(GameTick event) {
+		if (!smeltAllPending) {
+			return;
+		}
+		if (!makeAllWanted || ++smeltAllTicks > SMELT_ALL_WAIT_TICKS) {
+			smeltAllPending = false;
+			return;
+		}
+		if (!ChatInput.submitAmount(SMELT_ALL_AMOUNT)) {
+			return;
+		}
+		smeltAllPending = false;
+		if (DEBUG) {
+			System.out.println("Swapper: smelt all entered " + SMELT_ALL_AMOUNT);
+		}
 	}
 
 	/**

@@ -1,0 +1,39 @@
+# The Golem
+start: 3488,3091,0
+requirements: 20 Crafting, 25 Thieving.
+
+step: Talk to the broken clay golem in the ruined city of Uzer, east of the Shantay Pass, and offer to repair it.
+at: 3488,3091,0
+line: I can start this quest by talking to the golem
+stage: 0
+---
+step: Use soft clay on the golem four times to repair it.
+at: 3488,3091,0
+items: Soft clay
+line: I've found the golem, and offered to repair it
+stage: 1
+---
+step: Talk to the repaired golem; it wants you to open a portal to the demon that attacked the city.
+at: 3488,3091,0
+line: The golem wants me to open a portal to help it defeat
+---
+step: Pick up Elissa's letter in the ruins of Uzer and read it, then search the bookcase in the Exam Centre library for Varmen's notes and read them.
+at: 3479,3092,0
+line: I've found a letter that mentions The Digsite
+---
+step: Pickpocket Curator Haig Halen in Varrock Museum for the display cabinet key, open the display case upstairs for the statuette, and place it in the alcove in the ruins.
+at: 3257,3447,0
+items: Display cabinet key
+line: I've acquired a statuette that fits a mechanism in the ruins
+---
+step: Turn the statuettes to open the door, enter the portal, and find the demon's skeleton in the chamber below.
+line: I've opened the portal in the ruins of Uzer
+---
+step: Take the strange implement from the demon's chamber and tell the golem the demon is dead until it still insists its task is incomplete.
+at: 2713,4913,0
+items: Strange implement
+line: It turns out that the demon is already dead
+---
+step: Make the golem program: crush a black mushroom in a vial for ink, dip a phoenix feather to make a quill pen, write on papyrus, then use the strange implement and the golem program on the golem.
+items: Strange implement, Black mushroom, Vial, Phoenix feather, Papyrus
+line: The demon doesn't think its task is complete

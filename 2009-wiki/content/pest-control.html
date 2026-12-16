@@ -1,0 +1,219 @@
+<!--meta
+title: Pest Control - 9Lite Wiki
+description: Pest Control guide for 2009Scape: Void Knight Outpost landers, combat level requirements, portals, pests, zeal, commendation points and rewards from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Pest Control</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Pest Control</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Pest Control quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Void Knight Outpost, off Karamja</dd></div>
+        <div><dt>Type</dt><dd>Co-op combat activity</dd></div>
+        <div><dt>Landers</dt><dd>Novice (combat 40), Intermediate (70), Veteran (100)</dd></div>
+        <div><dt>Team size</dt><dd>5 to 25 players</dd></div>
+        <div><dt>Time limit</dt><dd>20 minutes per game</dd></div>
+        <div><dt>Reward currency</dt><dd>Void Knight Commendation points</dd></div>
+        <div><dt>Rewards</dt><dd>Combat XP, Void Knight equipment, packs and charms</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Pest Control is a team combat activity for up to 25 players at the Void Knight Outpost. A team boards a lander, fights waves of pests on a small island and destroys four portals to unsummon them. Players who deal at least 50 zeal in damage earn Void Knight Commendation points and coins. The points buy combat experience or Void Knight equipment from a Void Knight.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#landers">Landers and requirements</a></li>
+      <li><a href="#game">Inside the game</a></li>
+      <li><a href="#pests">Pests</a></li>
+      <li><a href="#points">Zeal and Commendation points</a></li>
+      <li><a href="#rewards">Rewards</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Pest Control takes place at the Void Knight Outpost, a small island off Karamja. Talk to a squire at Port Sarim to travel to the outpost (the squire offers the line &ldquo;I'd like to go to your outpost.&rdquo;). On the outpost, three landers wait at the docks. Each lander serves a different combat level bracket and carries a separate queue of players.</p>
+    <p>When a game starts, the team is teleported to a private island. The Void Knight stands in the centre. Four portals surround the island and keep spawning pests. The team wins when all four portals are destroyed. The Void Knight is the only thing that can lose the game: if the Void Knight dies, the team fails.</p>
+    <p>After a win, every player who reached at least 50 zeal gets Commendation points and a coin reward. After a loss, the team gets a failure dialogue and no reward. The server code ends a game as a win when the 20-minute timer runs out and the Void Knight is still active, and as a loss when the Void Knight dies.</p>
+  </section>
+
+  <section class="article-section" id="landers" aria-labelledby="landers-heading">
+    <h2 id="landers-heading">Landers and requirements</h2>
+    <p>Each lander checks your combat level when you try to board. The server sends the message &ldquo;You need a combat level of X or higher to board this lander.&rdquo; if you are too low.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Lander</th><th scope="col">Combat level needed</th><th scope="col">Points per win</th><th scope="col">Portal health</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Novice</td><td>40</td><td>2</td><td>200</td></tr>
+          <tr><td>Intermediate</td><td>70</td><td>3</td><td>250</td></tr>
+          <tr><td>Veteran</td><td>100</td><td>4</td><td>250</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Novice lander is the one nearest the outpost path. The Intermediate and Veteran landers are registered as separate activities with their own waiting queues and their own departure timers. See <a href="skills.html#combat-level">combat level</a> in the skills guide for how the combat level is calculated.</p>
+    <h3>Team size and departure timer</h3>
+    <p>A game needs at least 5 players waiting (the server constant <code>MIN_TEAM_SIZE</code> is 5) and can hold up to 25 players (<code>MAX_TEAM_SIZE</code> is 25). The lander overlay shows the time to the next departure and the number of players ready.</p>
+    <ul>
+      <li>The departure timer counts 500 game ticks. Displayed time steps down from minutes to &ldquo;1 min&rdquo; and &ldquo;30 seconds&rdquo; as it runs out.</li>
+      <li>When 25 players are waiting, the timer jumps to 30 seconds so a full lander leaves quickly.</li>
+      <li>If fewer than 5 players are waiting when the timer ends, the timer resets to 1 minute and keeps waiting.</li>
+      <li>Players who are left over when a game fills up get a priority level. They join the next game ahead of new arrivals.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="game" aria-labelledby="game-heading">
+    <h2 id="game-heading">Inside the game</h2>
+    <p>When the game starts, the team appears at the south end of the island. A short dialogue from the Void Knight warns the team: &ldquo;You must defend the Void Knight while the portals are unsummoned. The ritual takes twenty minutes though, so you can help out by destroying them yourselves! Now GO GO GO!&rdquo;</p>
+    <h3>The four portals</h3>
+    <p>Each game spawns four portal NPCs around the island. The server shuffles which portal is which before the game starts. The portals are purple (western), blue (eastern), yellow (south-eastern) and red (south-western). Every portal starts behind a shield and cannot be attacked until its shield drops.</p>
+    <ul>
+      <li>The shields drop one at a time at 50, 100, 150 and 200 game ticks after the start. That is one shield every 30 seconds.</li>
+      <li>The order is random in each game. The squire and all players see a message such as &ldquo;The purple, western portal shield has dropped!&rdquo; when a shield falls.</li>
+      <li>Portal lifepoints are 200 in a Novice game and 250 in an Intermediate or Veteran game. The overlay shows each portal's lifepoints and turns the number red at 50 or below.</li>
+      <li>Destroying all four portals ends the game as a win, even before the 20-minute timer runs out.</li>
+    </ul>
+    <h3>The Void Knight</h3>
+    <p>The Void Knight stands in the centre of the island and has 200 lifepoints. The overlay shows the knight's lifepoints and turns them red at 50 or below. Pests attack the Void Knight, so the team must keep them away from the centre. If the knight dies, the game ends in a loss.</p>
+    <h3>Barricades, gates and trees</h3>
+    <p>The island has barricades and gates that slow the pests down. Pests can destroy them and open gaps. Players can repair damaged barricades and gates:</p>
+    <ul>
+      <li>You need a hammer and one log in your inventory to repair a barricade or gate.</li>
+      <li>A repair grants 5 zeal. The message tells you if you forgot the hammer or the logs: &ldquo;You'll need a hammer to make any repairs!&rdquo; or &ldquo;You'll need some logs to make any repairs!&rdquo;</li>
+      <li>Gates are opened and closed by clicking them. A gate that is too damaged cannot be moved: &ldquo;It's too damaged to be moved!&rdquo;</li>
+      <li>The trees on the island supply the logs for repairs. A squire warns that the trees do not grow back quickly, so the logs are a limited resource.</li>
+    </ul>
+    <p>When a game ends, the team is teleported back to the outpost. Players are healed and poison is cured. If the team lost, the reward dialogue says: &ldquo;The Void Knight was killed, another of our Order has fallen and that Island is lost.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="pests" aria-labelledby="pests-heading">
+    <h2 id="pests-heading">Pests</h2>
+    <p>Each portal spawns its own set of pests. The server has a separate handler for each pest type. The NPC combat levels and lifepoints come from the server cache.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Pest</th><th scope="col">What it does in the server code</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Brawler</td><td>Melee pest. Attacks players and barricades at close range.</td></tr>
+          <tr><td>Defiler</td><td>Ranged pest. Attacks the Void Knight from a distance.</td></tr>
+          <tr><td>Ravager</td><td>Attacks barricades and gates and walks toward them, opening a path for the other pests.</td></tr>
+          <tr><td>Shifter</td><td>Teleports around the island and attacks players and the knight.</td></tr>
+          <tr><td>Spinner</td><td>Moves to a damaged portal and heals it for one tenth of its maximum lifepoints per heal. Kill spinners first when a portal is under attack.</td></tr>
+          <tr><td>Splatter</td><td>Explodes when it gets close, damaging nearby players, NPCs and barricades.</td></tr>
+          <tr><td>Torcher</td><td>Casts fire spells at players and the knight from a distance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A portal keeps spawning new pests while it is alive. When a portal is destroyed, its remaining pests fall.</p>
+  </section>
+
+  <section class="article-section" id="points" aria-labelledby="points-heading">
+    <h2 id="points-heading">Zeal and Commendation points</h2>
+    <p>The server tracks two different numbers for each player:</p>
+    <ul>
+      <li><strong>Zeal</strong> is the damage you deal to pests and portals during one game. Each hit adds the damage dealt to your zeal. Repairing a barricade or gate adds 5 zeal.</li>
+      <li><strong>Void Knight Commendation points</strong> are the saved reward currency on your account. The game interface calls them &ldquo;Points&rdquo; and shows your total on the lander overlay.</li>
+    </ul>
+    <p>At the end of a won game, the server checks your zeal:</p>
+    <ul>
+      <li><strong>50 zeal or more:</strong> you get Commendation points for your lander (2 for Novice, 3 for Intermediate, 4 for Veteran) plus coins equal to your combat level x 10. The reward dialogue says: &ldquo;Congratulations! You managed to destroy all the portals! We've awarded you N Void Knight Commendation points. Please also accept these coins as a reward.&rdquo;</li>
+      <li><strong>Less than 50 zeal:</strong> you get no points and no coins. The reward dialogue says you did not reach the required amount of damage, so no reward can be granted.</li>
+    </ul>
+    <p>You can check your total by talking to a Void Knight or by looking at the Points line on a lander. You can also ask a Void Knight what a reward costs or exchange points with them.</p>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Rewards</h2>
+    <p>A Void Knight exchanges Commendation points for experience or items. The reward interface is component 267 in the server code (<code>PCRewardInterface.java</code>).</p>
+    <h3>Experience rewards</h3>
+    <p>You can spend points on Attack, Strength, Defence, Ranged, Magic, Hitpoints or Prayer experience. Each skill must be at least level 25 to buy experience in it. The interface offers 1, 10 or 100 points at a time.</p>
+    <div class="formula-box" aria-label="Pest Control experience formula">xpPerPoint = floor(level x level / 600) x N
+
+N = 35 for Attack, Strength, Defence and Hitpoints
+N = 32 for Ranged and Magic
+N = 18 for Prayer
+
+total XP = floor(points x xpPerPoint x bonus)
+bonus = 1.00 for 1 to 9 points
+bonus = 1.01 for 10 to 99 points
+bonus = 1.10 for 100 points or more</div>
+    <p>The level in the formula is your current level in the chosen skill. For example, at level 70 in Attack, one point gives <code>floor(70 x 70 / 600) x 35 = 8 x 35 = 280 XP</code>. Spending 100 points at once gives the 1.10 bonus, so 100 points at level 70 Attack give 30,800 XP.</p>
+    <h3>Item rewards</h3>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Reward</th><th scope="col">Points</th><th scope="col">Requirement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Void Knight Mace</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Top</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Robes</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Gloves</td><td>150</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Mage Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Ranger Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Melee Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Seal</td><td>10</td><td>None</td></tr>
+          <tr><td>Herb Pack</td><td>30</td><td>Herblore 25</td></tr>
+          <tr><td>Mineral Pack</td><td>15</td><td>Mining 25</td></tr>
+          <tr><td>Seed Pack</td><td>15</td><td>Farming 25</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Void skill requirements are 42 in Hitpoints, Attack, Defence, Strength, Ranged and Magic, and 22 Prayer. If you do not meet them, the game sends this message: &ldquo;You need level 42 in hitpoints, attack, defence, strength, ranged, magic, and 22 prayer to purchase the &hellip;&rdquo;. The Void Knight Seal needs no skill requirement.</p>
+    <p>The Mineral Pack gives coal and iron ore. The Seed Pack gives farming seeds. The Herb Pack gives a mix of herbs from the Herblore herb table. See <a href="equipment.html">Equipment</a> for the stats of the Void Knight armour and <a href="prayer.html">Prayer</a> for the Prayer requirement.</p>
+    <h3>Charms</h3>
+    <p>Void Knights also sell pest charms for Summoning: Spinner Charm, Ravager Charm, Torcher Charm and Shifter Charm. Each charm costs 2 points for 1 charm, 28 points for 14 charms or 56 points for 28 charms. See <a href="summoning.html">Summoning</a> for how familiars use charms.</p>
+  </section>
+
+  <section class="article-section" id="tips" aria-labelledby="tips-heading">
+    <h2 id="tips-heading">Tips</h2>
+    <ul>
+      <li><strong>Hit 50 zeal first.</strong> Damage below 50 zeal gives no points. Hit a few pests or a portal early in the game to secure your reward.</li>
+      <li><strong>Bring a hammer and logs.</strong> A repair gives 5 zeal and keeps the barricades up. The island trees are limited, so bring a few logs from the bank.</li>
+      <li><strong>Kill spinners first.</strong> A spinner heals its portal for one tenth of the portal's maximum lifepoints per heal. Clear spinners before you spend time on the portal itself.</li>
+      <li><strong>Spread out.</strong> Each shield drops in a random order. Send players to the portal whose shield has just fallen and keep one group near the Void Knight to stop Defilers and Torchers.</li>
+      <li><strong>Use the higher landers when you can.</strong> An Intermediate or Veteran win gives more points per game (3 or 4) than a Novice win (2), and the portal health is higher only in the Novice lander.</li>
+      <li><strong>Spend points on the skill you train.</strong> The XP formula grows with the square of your level, so high-level skills get much more XP per point.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page is based on the 2009Scape server source under <code>Server/src/main/content/minigame/pestcontrol/</code>:</p>
+    <ul>
+      <li><code>PestControlActivityPlugin.java</code>: lander types and combat level requirements (40, 70, 100), team limits (5 to 25), departure timer, landing messages, boat ordinal bonus points, the 20-minute end, and the coin reward.</li>
+      <li><code>PestControlSession.java</code>: the four portals and their shield timers (50, 100, 150 and 200 ticks), portal health by lander, the Void Knight NPC, zeal tracking and the end-of-game checks.</li>
+      <li><code>PCObjectHandler.java</code>: repair rules (hammer and logs, 5 zeal), gates, barricade object IDs and lander boarding.</li>
+      <li><code>monsters/PCBrawlerNPC.java</code>, <code>PCDefilerNPC.java</code>, <code>PCRavagerNPC.java</code>, <code>PCShifterNPC.java</code>, <code>PCSpinnerNPC.java</code>, <code>PCSplatterNPC.java</code>, <code>PCTorcherNPC.java</code> and <code>PCPortalNPC.java</code>: pest behaviour, spinner heal amount (one tenth of maximum lifepoints), splatter explosion damage and pest spawning.</li>
+      <li><code>reward/PCRewardInterface.java</code>: experience formula and bonus tiers, skill level 25 check, reward list and point prices, Void skill requirements (42 in six skills, 22 Prayer), pack contents and charm amounts.</li>
+      <li><code>SquireDialogue.java</code>: win, loss and no-reward dialogues, points message, and the outpost travel lines.</li>
+    </ul>
+    <p>The NPC levels, lifepoints and item names come from the server cache definitions used by these files. If a future server update changes a constant or price, this page must be updated from the source.</p>
+  </section>
+</article>

@@ -1,0 +1,383 @@
+<!--meta
+title: Prayer - 9Lite Wiki
+description: 9Lite Wiki guide to Prayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Prayer</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Prayer</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Prayer quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Combat</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/prayer.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Prayers</dt><dd>27</dd></div>
+      <div><dt>Maximum level</dt><dd>99 (13,034,431 XP)</dd></div>
+      <div><dt>Prayer points</dt><dd>Equal to base Prayer level</dd></div>
+      <div><dt>Combat level</dt><dd>Adds 0.25 &times; floor(Prayer / 2) to the base</dd></div>
+      <div><dt>Skillcape</dt><dd>Prayer cape from Brother Jered (99,000 gp)</dd></div>
+      <div><dt>Cape perk</dt><dd>Divine Favor</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Prayer is the combat support skill. It turns bones and other remains into Prayer experience, then spends prayer points on temporary combat boosts, protection prayers and utility effects such as Protect Item. Prayer also contributes to combat level through <code>0.25 &times; floor(Prayer / 2)</code> in the base term.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki. Where the source does not enforce something or leaves a feature unimplemented, that is stated.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Prayer starts at level 1 and levels up to 99 like every other skill. New characters have 1 Prayer, 0 Prayer XP and 1 prayer point. Prayer is one of the server's eight combat-flagged skills. Your prayer points are normally equal to your base Prayer level and are shown on the Prayer tab; they are not raised by level boosts for the purpose of unlocking prayers, because every Prayer requirement checks your base (static) Prayer level.</p>
+  <p>Activating a prayer spends no points immediately. Instead, while at least one prayer is active, the server runs a drain calculation every 2 game ticks (1.2 seconds). When prayer points reach 0, the server plays the empty-prayer sound, sends the message &ldquo;You have run out of prayer points; you must recharge at an altar.&rdquo; and turns every active prayer off.</p>
+  <div class="formula-box" aria-label="Prayer drain formula">Every 1.2 s, for each active prayer:
+points drained += 0.6 / (D &times; (1 + B / 30))
+
+D = the prayer's drain value (shown in the table below)
+B = total Prayer bonus from worn equipment
+
+With B = 0, one prayer drains 1 point every 2 &times; D seconds.
+Thick Skin (D = 12) drains 1 point every 24 seconds.
+A combined Prayer bonus of 30 halves the drain rate.</div>
+  <p>Several prayers can be active together, and their drain amounts are added. Many prayers cannot be stacked: activating a prayer turns off any active prayer in the same category, any prayer sharing its second category, or any prayer that would give a matching or conflicting combat boost. For example, the three Defence prayers share one category, Ranged and Magic boosts share the lime-green category, and the protection prayers share the light-brown category.</p>
+  <p>The three protection prayers block the matching combat style completely in player-versus-monster combat, while in player-versus-player combat they reduce damage to 60% of the roll. Some NPCs ignore protection prayers. The current source also has a set of non-combat uses: repairing or blessing another player's gravestone, blessing spirit shields, blessing symbols, and opening certain beacons and doors.</p>
+  <p>All Prayer experience is multiplied by the character's selected XP rate (1x, 2.5x, 5x, 10x or Scaled) in the same way as other skills. Brawling gloves (prayer) add another multiplier while worn, and Divine Favor can skip a drain tick while the Prayer cape is worn and skillcape perks are enabled.</p>
+  <p>Prayer supports the combat skills on the <a href="melee.html">Melee</a>, <a href="ranged.html">Ranged</a>, <a href="magic.html">Magic</a> and <a href="hitpoints.html">Hitpoints</a> pages. See also the <a href="skills.html">Skills overview</a>.</p>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <h3>Prayers</h3>
+  <p>The server defines 27 prayers. The drain value is the <code>drain</code> field in <code>PrayerType.java</code>, which is used by the formula above. Defence requirements default to 1 except where shown. Chivalry and Piety also call the King's Ransom requirement check; King's Ransom is not playable in the current source, so that check evaluates its central requirement list.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Prayer</th><th scope="col" class="num">Drain</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Thick Skin</td><td class="num">12</td><td>+5% Defence.</td></tr>
+        <tr><td class="num">4</td><td>Burst of Strength</td><td class="num">12</td><td>+5% Strength.</td></tr>
+        <tr><td class="num">7</td><td>Clarity of Thought</td><td class="num">12</td><td>+5% Attack.</td></tr>
+        <tr><td class="num">8</td><td>Sharp Eye</td><td class="num">12</td><td>+5% Ranged.</td></tr>
+        <tr><td class="num">9</td><td>Mystic Will</td><td class="num">12</td><td>+5% Magic.</td></tr>
+        <tr><td class="num">10</td><td>Rock Skin</td><td class="num">6</td><td>+10% Defence.</td></tr>
+        <tr><td class="num">13</td><td>Superhuman Strength</td><td class="num">6</td><td>+10% Strength.</td></tr>
+        <tr><td class="num">16</td><td>Improved Reflexes</td><td class="num">6</td><td>+10% Attack.</td></tr>
+        <tr><td class="num">19</td><td>Rapid Restore</td><td class="num">26</td><td>Halves the natural restore interval for all skills except Hitpoints, Prayer and Summoning: 100 ticks becomes 50 ticks while active.</td></tr>
+        <tr><td class="num">22</td><td>Rapid Heal</td><td class="num">18</td><td>Halves the natural Hitpoints restore interval: 100 ticks becomes 50 ticks while active. Shares the purple category with Rapid Restore, so they cannot both be active.</td></tr>
+        <tr><td class="num">25</td><td>Protect Items</td><td class="num">18</td><td>Keeps one extra item on death. The normal kept-item count rises from 3 to 4, or from 0 to 1 when skulled. Bounty Hunter turns it off.</td></tr>
+        <tr><td class="num">26</td><td>Hawk Eye</td><td class="num">6</td><td>+10% Ranged.</td></tr>
+        <tr><td class="num">27</td><td>Mystic Lore</td><td class="num">6</td><td>+10% Magic.</td></tr>
+        <tr><td class="num">28</td><td>Steel Skin</td><td class="num">3</td><td>+15% Defence.</td></tr>
+        <tr><td class="num">31</td><td>Ultimate Strength</td><td class="num">3</td><td>+15% Strength.</td></tr>
+        <tr><td class="num">34</td><td>Incredible Reflexes</td><td class="num">3</td><td>+15% Attack.</td></tr>
+        <tr><td class="num">35</td><td>Protect from Summoning</td><td class="num">2</td><td>Negates damage from familiars and gives accuracy 0 against you. Shares the magenta secondary category with Retribution, Redemption and Smite, so it cannot be used with them.</td></tr>
+        <tr><td class="num">37</td><td>Protect from Magic</td><td class="num">3</td><td>Blocks Magic damage in PvM; reduces Magic damage to 60% in PvP.</td></tr>
+        <tr><td class="num">40</td><td>Protect from Missiles</td><td class="num">3</td><td>Blocks Ranged damage in PvM; reduces Ranged damage to 60% in PvP.</td></tr>
+        <tr><td class="num">43</td><td>Protect from Melee</td><td class="num">4</td><td>Blocks Melee damage in PvM; reduces Melee damage to 60% in PvP.</td></tr>
+        <tr><td class="num">44</td><td>Eagle Eye</td><td class="num">3</td><td>+15% Ranged.</td></tr>
+        <tr><td class="num">45</td><td>Mystic Might</td><td class="num">3</td><td>+15% Magic.</td></tr>
+        <tr><td class="num">46</td><td>Retribution</td><td class="num">12</td><td>On death, deals 1 plus a random amount up to 25% of your Prayer level minus 1 to your killer if within 1 tile, and to other attackable targets within 1 tile in multi-combat.</td></tr>
+        <tr><td class="num">49</td><td>Redemption</td><td class="num">6</td><td>When a hit leaves you alive but below 10% of your maximum lifepoints, heals 25% of your base Prayer level, drains all prayer points and turns every prayer off.</td></tr>
+        <tr><td class="num">52</td><td>Smite</td><td class="num">2</td><td>When you deal damage to a target with prayer points, drains 25% of the damage dealt from the target's prayer points.</td></tr>
+        <tr><td class="num">60</td><td>Chivalry</td><td class="num">2</td><td>+15% Attack, +18% Strength and +20% Defence. Requires Defence 65 and passes the King's Ransom requirement check. Shares the pink category with the Attack prayers.</td></tr>
+        <tr><td class="num">70</td><td>Piety</td><td class="num">2</td><td>+20% Attack, +23% Strength and +25% Defence. Requires Defence 70 and passes the King's Ransom requirement check. Shares the pink category with the Attack prayers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Prayer boosts are applied to the effective stat as <code>floor(level + bonus &times; level)</code> in the Melee, Ranged and Magic accuracy and damage calculations. Chivalry and Piety are the only prayers with a Defence requirement or a quest requirement in the current source.</p>
+
+  <h3>Other unlocks and level gates</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Unlock or gate</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">2</td><td>Grave repair</td><td>You can repair another player's gravestone in the graveyard system. Each repair spends up to 5 prayer points and adds up to 5 minutes to the grave timer.</td></tr>
+        <tr><td class="num">22</td><td>Void Knight equipment</td><td>Pest Control's Void Knight rewards require Prayer 22 and level 42 in Attack, Defence, Strength, Hitpoints, Ranged and Magic for armour and the Void knight mace.</td></tr>
+        <tr><td class="num">25</td><td>Ancient mace</td><td>Equipping the Ancient mace is gated by Another Slice of H.A.M. That quest's central requirement table lists Prayer 25, so Prayer 25 is needed while that quest is not implemented.</td></tr>
+        <tr><td class="num">31</td><td>Monastery order and beacon</td><td>Abbot Langley lets players join the Monastery order at 31 Prayer. The All Fired Up beacon at the Monastery also requires 31 Prayer to light.</td></tr>
+        <tr><td class="num">35</td><td>Spirit of Summer</td><td>The central requirement table for Spirit of Summer lists Prayer 35. The quest is not playable in the current source, but the entry is part of the Summer's End prerequisite chain.</td></tr>
+        <tr><td class="num">40</td><td>Mitres</td><td>Saradomin, Guthix and Zamorak mitres require Prayer 40 and Magic 40 to wear.</td></tr>
+        <tr><td class="num">42</td><td>Legends' Quest</td><td>The central requirement table for Legends' Quest lists Prayer 42. The quest is not playable in the current source; its requirement list is still used by access checks that call <code>hasRequirement(player, Quests.LEGENDS_QUEST)</code>.</td></tr>
+        <tr><td class="num">43</td><td>Enakhra's Lament</td><td>The central requirement table for Enakhra's Lament lists Prayer 43. The quest is not playable in the current source.</td></tr>
+        <tr><td class="num">47</td><td>Rum Deal</td><td>The central requirement table for Rum Deal lists Prayer 47. The quest is not playable in the current source; the Fever Spider Slayer task is gated on it.</td></tr>
+        <tr><td class="num">50</td><td>Bless symbols; Great Brain Robbery</td><td>Using a God book on an unblessed or unpowered symbol requires Prayer 50 and 4 prayer points. Brother Jered can bless an unblessed symbol without this check. The Great Brain Robbery requirement table also lists Prayer 50; that quest is not playable in the current source.</td></tr>
+        <tr><td class="num">53</td><td>Monastery beacon keeper</td><td>The Monastery beacon keeper will watch a lit beacon for you only at 53 Prayer. This is separate from the 31 Prayer needed to light it.</td></tr>
+        <tr><td class="num">55</td><td>Summer's End</td><td>The central requirement table for Summer's End lists Prayer 55. The quest is not playable in the current source, but the requirement list gates equipping spirit shields and passing the Corporeal Beast cave prompt.</td></tr>
+        <tr><td class="num">60</td><td>Stoles, croziers and Chivalry</td><td>Saradomin, Guthix and Zamorak stoles and croziers require Prayer 60. Chivalry needs Prayer 60, Defence 65 and passes the King's Ransom requirement check.</td></tr>
+        <tr><td class="num">70</td><td>Piety, grave blessing and crests</td><td>Piety needs Prayer 70, Defence 70 and passes the King's Ransom requirement check. Blessing another player's grave requires Prayer 70 and spends up to 60 prayer points to add up to 60 minutes. The Guthix, Saradomin and Zamorak house crests from Sir Renitee also require Prayer 70.</td></tr>
+        <tr><td class="num">85</td><td>Bless a spirit shield</td><td>Using a holy elixir on a spirit shield at an eligible altar is intended to need Prayer 85; the POH altar handler enforces this, while <code>SpiritShieldBlessListener</code> sends the failure message without returning early in the current source. Brother Jered will also bless a spirit shield with a holy elixir for 1,000,000 gp, without a Prayer check.</td></tr>
+        <tr><td class="num">90</td><td>Attach a spirit shield sigil</td><td>Attaching an arcane, divine, elysian or spectral sigil to a blessed spirit shield requires Prayer 90 and Smithing 85.</td></tr>
+        <tr><td class="num">99</td><td>Prayer cape and hood</td><td>Brother Jered sells the Prayer cape and hood for 99,000 gp (two free inventory slots required; the cape is trimmed if you have more than one level 99). The Divine Favor perk rolls <code>RandomFunction.random(100) &lt;= 10</code> on each drain tick while the cape is worn in the cape slot; because <code>random(100)</code> returns 0-99, that is an 11% chance to skip that tick's drain.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Prayer bonus equipment</h3>
+  <p>Worn equipment reduces Prayer drain through its Prayer bonus. The server reads bonus index 12 from the item's <code>bonuses</code> array and adds all worn values together. These are representative items with a Prayer bonus; the item data contains many more, including god armour, Barrows and higher-tier equipment.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col" class="num">Prayer bonus</th><th scope="col">Requirement or source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Monk's robe top (544)</td><td>Chest</td><td class="num">+6</td><td>No skill requirement.</td></tr>
+        <tr><td>Monk's robe bottom (542)</td><td>Legs</td><td class="num">+5</td><td>No skill requirement.</td></tr>
+        <tr><td>Druid's robe top (540) and bottom (538)</td><td>Chest, legs</td><td class="num">+4 each</td><td>No skill requirement.</td></tr>
+        <tr><td>Holy symbol (1718) / Unholy symbol (1724)</td><td>Neck</td><td class="num">+8 each</td><td>No skill requirement. Bless an unblessed symbol with Brother Jered or a God book (50 Prayer, 4 points for the book method).</td></tr>
+        <tr><td>Initiate sallet (5574), hauberk (5575), cuisse (5576)</td><td>Head, chest, legs</td><td class="num">+3, +6, +5</td><td>Defence 20; Recruitment Drive completion is checked on equip.</td></tr>
+        <tr><td>Proselyte sallet (9672), hauberk (9674), cuisse (9676) or tasset (9678)</td><td>Head, chest, legs</td><td class="num">+4, +8, +5, +5</td><td>Defence 30 and Prayer 20; The Slug Menace completion is checked on equip.</td></tr>
+        <tr><td>Saradomin, Guthix or Zamorak mitre</td><td>Head</td><td class="num">+5</td><td>Prayer 40 and Magic 40.</td></tr>
+        <tr><td>Saradomin, Guthix or Zamorak stole</td><td>Neck</td><td class="num">+10</td><td>Prayer 60.</td></tr>
+        <tr><td>Saradomin, Guthix or Zamorak crozier</td><td>Weapon</td><td class="num">+6</td><td>Prayer 60.</td></tr>
+        <tr><td>Holy book (3840), Unholy book (3842), Book of Balance (3844)</td><td>Shield</td><td class="num">+5 each</td><td>Horror from the Deep completion is checked on equip.</td></tr>
+        <tr><td>Amulet of fury (6585)</td><td>Neck</td><td class="num">+5</td><td>No requirement in the item data.</td></tr>
+        <tr><td>Void knight mace (8841)</td><td>Weapon</td><td class="num">+6</td><td>Attack, Defence, Strength, Hitpoints, Ranged and Magic 42, plus Prayer 22.</td></tr>
+        <tr><td>Prayer cape(t) (9760)</td><td>Cape</td><td class="num">+4</td><td>Prayer 99. The untrimmed Prayer cape (9759) has 0 Prayer bonus in the current item data.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Prayer XP comes from burying or offering bones, the Ectofuntus, Mort'ton pyres, Barbarian pyre ships and several repeatable activities. There is no level requirement to bury bones.</p>
+
+  <h3>Burying bones</h3>
+  <p>Use the <strong>Bury</strong> option on any bone in your inventory. The action locks you for 2 ticks, plays the burying animation and removes one bone. Every bone handled by the bury listener is listed in <code>Bones.kt</code>:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Bone</th><th scope="col" class="num">Prayer XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Bones (item IDs 526, 2530, 3187)</td><td class="num">4.5</td><td>Basic bones. The Prayer Tutor names goblins and monkeys as common sources.</td></tr>
+        <tr><td>Wolf bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
+        <tr><td>Burnt bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
+        <tr><td>Karamja monkey bones; small and large zombie monkey bones</td><td class="num">5.0</td><td>Basic tier.</td></tr>
+        <tr><td>Bat bones</td><td class="num">5.3</td><td>Basic tier.</td></tr>
+        <tr><td>Big bones; jogre bones</td><td class="num">15.0</td><td>The Prayer Tutor names ogres and giants for big bones.</td></tr>
+        <tr><td>Small ninja monkey bones</td><td class="num">16.0</td><td>Monkey bones.</td></tr>
+        <tr><td>Burnt jogre bones</td><td class="num">16.0</td><td>Jogre remains.</td></tr>
+        <tr><td>Medium ninja monkey bones; gorilla bones; bearded gorilla bones</td><td class="num">18.0</td><td>Monkey bones.</td></tr>
+        <tr><td>Marinated jogre bones (items 3130 and 3133)</td><td class="num">18.0</td><td>Both source variants give 18 XP and cannot be ground into bonemeal.</td></tr>
+        <tr><td>Raw, cooked, burnt raw or burnt cooked pasty jogre bones</td><td class="num">17.0</td><td>No bonemeal ID in the current source.</td></tr>
+        <tr><td>Zogre bones</td><td class="num">22.5</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Shaikahan bones</td><td class="num">25.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Baby dragon bones</td><td class="num">30.0</td><td>The Prayer Tutor names baby dragons as the source.</td></tr>
+        <tr><td>Wyvern bones</td><td class="num">50.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Dragon bones</td><td class="num">72.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Fayrg bones</td><td class="num">84.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Raurg bones</td><td class="num">96.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Dagannoth bones</td><td class="num">125.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td>Ourg bones</td><td class="num">140.0</td><td>Highest bury XP in the bone table.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Monsters across Gielinor drop these bones, so bones can be buried wherever you train. The Prayer Tutor offers bone-burying jobs for the Draynor wheat field and Lumbridge Graveyard; burying ordinary bones inside the assigned area counts towards the job. Killing a ghast in the Mort Myre swamp awards 30 Prayer XP directly.</p>
+
+  <h3>Altars and Prayer points</h3>
+  <p>Using <strong>Pray</strong> or <strong>Pray-at</strong> on an altar in the server's altar list locks you for 3 ticks, plays the Prayer recharge animation and sound, and sets your Prayer level and prayer points to your base Prayer level. If you already have full points, the server says &ldquo;You already have full prayer points.&rdquo; Altars are found in churches, temples and shrines throughout Gielinor, including the Monastery; the source also explicitly ties the prayer-point recharge diary tasks to the Port Sarim altar at location 2995, 3177, 0 (object 39842) and the Seers' Village altar (objects 409 and 19145).</p>
+  <ul>
+    <li><strong>Boosted altars:</strong> object 2640 and the Altar of Nature (object 3521) in the Nature Grotto set Prayer points and temporary Prayer level to base + 2 instead of base.</li>
+    <li><strong>Elidinis Statuette (10439):</strong> recharges Prayer and also gives a temporary +7 Hitpoints boost.</li>
+    <li><strong>God Wars Dungeon altars:</strong> cannot be used in combat, have a 10-minute cooldown per player, and recharge Prayer to your base level plus the number of equipped protection items for that god.</li>
+    <li><strong>Chaos altars:</strong> most are handled as recharge altars, but object 412 is a trap that sends &ldquo;It's a trap!&rdquo; and teleports you to 2583, 9576, 0 (the Chaos Tunnels).</li>
+    <li><strong>Ancient and Lunar altars:</strong> these are spellbook altars handled by <code>MagicAltarListener</code>, not by the Prayer altar list. Praying at the Ancient altar drains all your Prayer points when it switches your spellbook; the Lunar altar does not recharge Prayer points either.</li>
+    <li><strong>Other scenery:</strong> the same recharge handler also accepts the decayed altar (37985), gorilla statues (4858 and 4859), the Altar of Guthix (410 and 28698) and a tribal statue (3863, which requires Tai Bwo Wannai Trio).</li>
+  </ul>
+
+  <h3>Player-owned house chapel altars</h3>
+  <p>Chapel altars accept bones through the <strong>Use</strong> option and multiply the bone's bury XP. Each lit incense burner adds +0.5 to the multiplier. Burners are lit with a tinderbox and a clean marrentill; burner building requires Construction 61 (oak), 65 (mahogany) or 69 (marble). Ironman players cannot use another player's altar.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col" class="num">Construction</th><th scope="col">Altar</th><th scope="col" class="num">No burners</th><th scope="col" class="num">Both burners lit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">56</td><td>Cloth-covered teak altar (13185)</td><td class="num">1.25x</td><td class="num">2.25x</td></tr>
+        <tr><td class="num">60</td><td>Mahogany altar (13188)</td><td class="num">1.50x</td><td class="num">2.50x</td></tr>
+        <tr><td class="num">64</td><td>Limestone altar (13191)</td><td class="num">1.75x</td><td class="num">2.75x</td></tr>
+        <tr><td class="num">70</td><td>Marble altar (13194)</td><td class="num">2.00x</td><td class="num">3.00x</td></tr>
+        <tr><td class="num">75</td><td>Gilded marble altar (13197)</td><td class="num">2.50x</td><td class="num">3.50x</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> The oak altar (Construction 45) and teak altar (Construction 50) are in the Prayer recharge list, but <code>BoneOfferPlugin</code> only registers bone-offering handlers for the cloth-covered teak altar and above. In the current source, oak and teak altars can recharge Prayer but cannot be used to offer bones.</div>
+
+  <h3>Ectofuntus (Port Phasmatys)</h3>
+  <p>The Ectofuntus is in Port Phasmatys in Morytania. It gives four times the bone's normal bury XP for each worship and is the main alternative to the player-owned house gilded altar. The steps are:</p>
+  <ol>
+    <li>Bring bones that have a bonemeal ID in <code>Bones.kt</code>, an empty pot (1931) and an empty bucket (1925). Pasty and marinated jogre bones cannot be ground.</li>
+    <li>Use the bones on the bone grinder's loader and wind the wheel; collect the pot of bonemeal from the bin. The grinder is upstairs in the Ectofuntus building.</li>
+    <li>Fill the empty bucket with ectoplasm from the ectoplasm pool, which is reached through the trapdoor in the Ectofuntus building.</li>
+    <li>Use the pot of bonemeal on the Ectofuntus while carrying the bucket of ectoplasm and worship it. You receive an empty pot and empty bucket back, gain <code>4 &times;</code> the bone's bury XP, and add one ecto charge.</li>
+    <li>Talk to the Ghost disciple to exchange ecto charges for ectotokens at 5 tokens per charge.</li>
+  </ol>
+  <p>Ectofuntus breakdown: crush bones at the bone grinder, fill a bucket with ectoplasm, then worship at the Ectofuntus with the bonemeal and ectoplasm. One worship produces one unit of power, worth 5 ectotokens from the Ghost disciple.</p>
+
+  <h3>Shades of Mort'ton pyres</h3>
+  <p>Make pyre logs by using sacred oil on ordinary logs (2-4 doses depending on the log), place the pyre logs on a funeral pyre in Mort'ton, add shade remains, and light the pyre with a tinderbox. Making the pyre logs gives Firemaking XP, and burning the pyre gives Firemaking XP plus the Prayer XP in the table below. A dash means those logs cannot burn that shade; the game says &ldquo;These logs are not powerful enough to burn this shade.&rdquo;</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Pyre logs</th><th scope="col" class="num">Firemaking</th><th scope="col" class="num">Oil doses</th><th scope="col" class="num">Loar</th><th scope="col" class="num">Phrin</th><th scope="col" class="num">Riyl</th><th scope="col" class="num">Asyn</th><th scope="col" class="num">Fyir</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Normal</td><td class="num">5</td><td class="num">2</td><td class="num">25</td><td class="num">37.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Oak</td><td class="num">20</td><td class="num">2</td><td class="num">33</td><td class="num">45.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Willow</td><td class="num">35</td><td class="num">3</td><td class="num">33.5</td><td class="num">46</td><td class="num">61</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Teak</td><td class="num">40</td><td class="num">3</td><td class="num">33.7</td><td class="num">46.2</td><td class="num">61.2</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Arctic pine</td><td class="num">47</td><td class="num">2</td><td class="num">33.9</td><td class="num">46.4</td><td class="num">61.4</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Maple</td><td class="num">50</td><td class="num">3</td><td class="num">34</td><td class="num">46.5</td><td class="num">61.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Mahogany</td><td class="num">55</td><td class="num">3</td><td class="num">34.3</td><td class="num">46.8</td><td class="num">61.8</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td>Eucalyptus</td><td class="num">63</td><td class="num">3</td><td class="num">34.4</td><td class="num">46.9</td><td class="num">61.9</td><td class="num">79.4</td><td class="num">&mdash;</td></tr>
+        <tr><td>Yew</td><td class="num">65</td><td class="num">4</td><td class="num">34.5</td><td class="num">47</td><td class="num">62</td><td class="num">79.5</td><td class="num">&mdash;</td></tr>
+        <tr><td>Magic</td><td class="num">80</td><td class="num">4</td><td class="num">35</td><td class="num">47.5</td><td class="num">62.5</td><td class="num">80</td><td class="num">100</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The columns are Shade remains in the order used by <code>MorttonPyreListeners</code>: Loar, Phrin, Riyl, Asyn and Fyir remains. Each completed pyre also leaves a shade key from the reward table.</p>
+
+  <h3>Barbarian pyre ships</h3>
+  <p>After starting the pyre-ship section of Barbarian Training, you can build and burn a pyre ship at a pyre site near Otto Godblessed. The ritual needs logs, a hatchet, a tinderbox or bow, and either chewed bones or mangled bones. Burning chewed bones lays the barbarian spirit to rest and adds bonus charges to your Prayer training; each charge makes the next bone you bury give 4 times its normal bury XP. Mangled bones instead release a ferocious barbarian spirit to fight and do not grant the prayer bonus.</p>
+  <p>Bonus charges by log type: normal and achey 1; oak and willow 2; teak, arctic pine and maple 3; mahogany, eucalyptus and yew 4; magic 5. The bonus applies only to burying bones, not to Ectofuntus or house-altar offerings.</p>
+
+  <h3>Other Prayer XP sources</h3>
+  <ul>
+    <li><strong>Pest Control:</strong> exchange Pest Control points for Prayer XP. For Prayer, XP per point is <code>floor(Prayer level &times; Prayer level / 600) &times; 18</code>. A single exchange of 10-99 points gets a 1% bonus, and 100 points or more gets a 10% bonus. Rewards are bought in 1, 10 or 100-point options.</li>
+    <li><strong>Tears of Guthix:</strong> after completing Tears of Guthix, you can return once a week. Juna gives the tears to your lowest-experience skill (ignoring Construction without a house, Herblore without Druidic Ritual, Runecraft without Rune Mysteries and Summoning without Wolf Whistle), so Prayer receives the XP whenever it is your lowest eligible skill. Each tear gives 60 XP once the chosen skill is level 30 or higher; below level 30 it gives <code>(level - 1) &times; 1.724137 + 10</code> XP per tear. A return visit needs either 1 new quest point or up to 100,000 total XP gained since the last visit.</li>
+    <li><strong>Ghasts:</strong> each ghast killed in Mort Myre gives 30 Prayer XP.</li>
+    <li><strong>Brawling gloves (prayer):</strong> 450 charges. While equipped, Prayer XP gains are increased by 50% when not skulled and by 300% when skulled, and one charge is used per XP gain; the gloves vanish when the last charge is used.</li>
+  </ul>
+
+  <h3>Restoring Prayer points with items</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Source</th><th scope="col">Prayer restored</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Prayer potion (4/3/2/1 doses)</td><td><code>floor(7 + 0.25 &times; Prayer level)</code></td><td>IDs 2434, 139, 141 and 143. The Herblore recipe is ranarr potion (unfinished) plus snape grass at level 38 (87.5 XP). A Holy wrench in the inventory adds 0.02 to the bonus in <code>PrayerEffect</code>.</td></tr>
+        <tr><td>Prayer mix (2/1 doses, IDs 11465/11467)</td><td>Same as a Prayer potion</td><td>Also heals 6 Hitpoints. Making it requires Barbarian Training and Herblore 42.</td></tr>
+        <tr><td>Super restore (4/3/2/1 doses)</td><td><code>8 + 0.25 &times; Prayer level</code>, rounded down</td><td>IDs 3024, 3026, 3028 and 3030. Also restores every other skill except Hitpoints by the same formula. Ordinary restore potions do not restore Prayer in this source.</td></tr>
+        <tr><td>Sanfew serum (4/3/2/1 doses)</td><td>Same as super restore</td><td>Also gives poison immunity for 90 seconds and cures disease. Requires Zogre Flesh Eaters and Herblore 65 to make.</td></tr>
+        <tr><td>Zamorak brew (4/3/2/1 doses)</td><td><code>ceil(0.10 &times; Prayer level)</code></td><td>IDs 2450, 189, 191 and 193. Also boosts Attack and Strength and drains Defence.</td></tr>
+        <tr><td>Ancient mace special attack</td><td>Restores equal to damage dealt, up to base Prayer level</td><td>Favour of the War God costs 100% special energy and also drains the target's Prayer points by the damage dealt.</td></tr>
+        <tr><td>Saradomin godsword special attack</td><td>25% of damage dealt, minimum 5</td><td>Healing Blade costs 50% special energy and heals half the damage dealt (minimum 10 Hitpoints).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> No ordinary NPC shop in the current <code>shops.json</code> is assigned to sell Prayer potions or super restores. The only shop entry containing Prayer potion(4) is &ldquo;Delicious Goods&rdquo; (shop ID 182), which has no NPC linked to it. Prayer potions are therefore player-made with Herblore or traded. The Holy wrench (item 6714) is checked by <code>PrayerEffect</code> but no acquisition path for it appears in the current source.</div>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>These NPCs teach, sell, bless or are directly involved in Prayer content. Coordinates are the first spawn in <code>npc_spawns.json</code>; locations are given by the region files and dialogue.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Prayer role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Prayer Tutor (4903)</td><td>Lumbridge church (spawn 3244, 3214)</td><td>Gives tips on protection prayers, Protect Item and bones. Offers bone-burying jobs in the Draynor wheat field (3107-3132, 3265-3293) and Lumbridge Graveyard (3238-3252, 3191-3204).</td></tr>
+        <tr><td>Father Aereck (456)</td><td>Lumbridge church (3244, 3205)</td><td>Starts The Restless Ghost, which rewards 1,125 Prayer XP.</td></tr>
+        <tr><td>Father Urhney (458)</td><td>Lumbridge Swamp (3148, 3175)</td><td>Gives the Ghostspeak amulet used in The Restless Ghost.</td></tr>
+        <tr><td>Abbot Langley (801)</td><td>Monastery, north of Falador (3058, 3485)</td><td>Heals 20% of your Hitpoints; lets you join the Monastery order at 31 Prayer.</td></tr>
+        <tr><td>Brother Jered (802)</td><td>Monastery, upper floor (3046, 3486, plane 1)</td><td>Sells the Prayer cape and hood for 99,000 gp; blesses an unblessed symbol into a holy symbol; blesses a spirit shield with a holy elixir for 1,000,000 gp.</td></tr>
+        <tr><td>Drezel (7690 / 7707)</td><td>Paterdomus Temple (3415, 3489, plane 2) and underground (3440, 9895, plane 0)</td><td>Quest NPC for Priest in Peril (1,406 Prayer XP) and Nature Spirit.</td></tr>
+        <tr><td>Necrovarus (1684)</td><td>Port Phasmatys (3660, 3517)</td><td>Ghost leader and creator of the Ectofuntus; central to the Port Phasmatys ghost storyline.</td></tr>
+        <tr><td>Ghost disciple (1686)</td><td>Port Phasmatys, Ectofuntus building (3657, 3516)</td><td>Explains the bone grinder and Ectofuntus, and exchanges ecto charges for ectotokens at 5 tokens per charge.</td></tr>
+        <tr><td>Juna (2023)</td><td>Tears of Guthix cave, deep in the Lumbridge Swamp Caves</td><td>Guardian of the Tears of Guthix; starts the quest and lets you collect tears once per week for your lowest eligible skill.</td></tr>
+        <tr><td>Thormac (389)</td><td>Sorcerer's Tower, south-west of Catherby (2704, 3405, plane 3)</td><td>Starts Scorpion Catcher, whose journal lists 31 Prayer as a requirement.</td></tr>
+        <tr><td>Davon (588)</td><td>Port Sarim (2803, 3152)</td><td>Runs Davon's Amulet Store, which lists the Holy symbol (1718) at a 300 gp base price and other amulets.</td></tr>
+        <tr><td>Sir Renitee (4249)</td><td>Falador</td><td>Provides the player's house crest; the Guthix, Saradomin and Zamorak crests require Prayer 70.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Shops and item sources: Brother Jered is the only Prayer cape and hood seller. The Ghost disciple is the source of ectotokens, which are also the currency used to pass the Port Phasmatys energy barrier. Holy symbols can be bought from Davon's list or created by blessing an unblessed symbol with Brother Jered or a God book. No standard NPC shop sells Prayer potions in the current data; see the note in the training section.</p>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>The following quests directly grant Prayer XP on completion. Each reward is multiplied by the character's XP rate.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col" class="num">Prayer XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>The Restless Ghost</td><td class="num">1,125</td><td>Free quest. 1 Quest Point, 1,125 Prayer XP.</td></tr>
+        <tr><td>Priest in Peril</td><td class="num">1,406</td><td>1 Quest Point. Also gives the Wolfbane dagger and the route to Canifis.</td></tr>
+        <tr><td>Recruitment Drive</td><td class="num">1,000</td><td>1 Quest Point. Also gives 1,000 Herblore XP, 1,000 Agility XP, an Initiate sallet and the Gaze of Saradomin reward.</td></tr>
+        <tr><td>Rag and Bone Man</td><td class="num">500</td><td>2 Quest Points. Also gives 500 Cooking XP.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>No other quest in the current source calls <code>rewardXP</code> or <code>addExperience</code> for Prayer in its completion code. Tears of Guthix is not a fixed quest reward, but its repeatable post-quest minigame can grant Prayer XP if Prayer is your lowest eligible skill; see the training section for the formula.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>No playable quest in the current source enforces a Prayer level in its own start dialogue. The server's central quest-requirement table, <code>Requirement.kt</code>, lists Prayer requirements for the quests below. For quests that are not implemented, the game still evaluates their requirement list in <code>hasRequirement</code> checks, so the listed Prayer level can gate access to items, areas or tasks that require that quest. <code>SkillReq.evaluate</code> always checks the base (static) level; its <code>soft</code> flag is currently ignored.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col" class="num">Prayer</th><th scope="col">Status and where the requirement is used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Scorpion Catcher</td><td class="num">31</td><td>Playable quest. Its journal displays &ldquo;Level 31 Prayer&rdquo; and <code>QuestRequirements.SCORP_CATCHER</code> lists Prayer 31. In the current source, Thormac's dialogue starts the quest without a Prayer check, so the requirement is shown in the journal but not enforced at quest start.</td></tr>
+        <tr><td>Legends' Quest</td><td class="num">42</td><td>Not a playable quest in the current source. Its requirement list includes Prayer 42 (plus Agility 50, Crafting 50, Herblore 45, Magic 56, Mining 52, Smithing 50, Strength 50, Thieving 50, Woodcutting 50 and 107 Quest Points). Access checks use it for the Cape of Legends, Dragon sq shield, Shadow Warrior Slayer tasks and some dungeon/shop gates.</td></tr>
+        <tr><td>Rum Deal</td><td class="num">47</td><td>Not playable in the current source. Required by the Fever Spider Slayer task through <code>Tasks.hasQuestRequirements</code>, so the Prayer 47 entry is checked when that task is offered or validated.</td></tr>
+        <tr><td>Enakhra's Lament</td><td class="num">43</td><td>Not playable in the current source. The requirement is listed in the central table; no additional access gate was found beyond that table and Juna's quest stories.</td></tr>
+        <tr><td>The Great Brain Robbery</td><td class="num">50</td><td>Not playable in the current source. Listed in the central requirement table with Prayer 50.</td></tr>
+        <tr><td>Another Slice of H.A.M.</td><td class="num">25</td><td>Not playable in the current source. Its requirement list includes Attack 15 and Prayer 25. <code>ItemQuestRequirementListener</code> uses it to gate equipping the Ancient mace.</td></tr>
+        <tr><td>Spirit of Summer</td><td class="num">35</td><td>Not playable in the current source. Its requirement list includes Prayer 35 and is a prerequisite for Summer's End.</td></tr>
+        <tr><td>Summer's End</td><td class="num">55</td><td>Not playable in the current source. Its requirement list includes Prayer 55. It gates equipping spirit shields and advancing through the Corporeal Beast cave warning.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Other quest-related Prayer checks worth knowing: Priest in Peril and Recruitment Drive grant Prayer XP but do not require it; King's Ransom has no Prayer requirement of its own, but Chivalry and Piety call <code>hasRequirement(player, Quests.KINGS_RANSOM)</code>, and that quest is not playable in the current source, so the check evaluates its central requirement list instead of a quest completion stage; the 31 Prayer Monastery order check from Abbot Langley and the 31/53 Prayer All Fired Up beacon checks are world gates, not quest requirements.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server and 9Lite repositories. The main references were <code>core/game/node/entity/player/link/prayer/Prayer.java</code>, <code>PrayerType.java</code> and <code>PrayerCategory.java</code> for prayer definitions, drain and restrictions; <code>core/game/node/entity/skill/Skills.java</code> for prayer points and XP; and <code>core/game/system/timer/impl/SkillRestore.kt</code> for Rapid Heal and Rapid Restore.</p>
+  <p>Training and restoration were checked in <code>content/global/skill/prayer/Bones.kt</code>, <code>BoneBuryListener.kt</code>, <code>PrayerAltarListener.kt</code>, <code>content/data/consumables/Consumables.java</code>, <code>effects/PrayerEffect.kt</code>, <code>effects/RestoreEffect.java</code>, <code>content/global/skill/herblore/FinishedPotion.kt</code> and <code>BarbarianPotion.kt</code>, <code>content/global/handlers/item/equipment/special/AncientMaceSpecialHandler.java</code> and <code>HealingBladeSpecialHandler.java</code>, <code>content/global/skill/slayer/Tasks.java</code>, <code>core/game/node/entity/combat/CombatSwingHandler.kt</code>, <code>Entity.java</code>, <code>DeathTask.java</code>, <code>ImpactHandler.java</code> and <code>Player.java</code>.</p>
+  <p>Alternative training was checked in <code>content/global/skill/construction/Decoration.java</code>, <code>decoration/chapel/BoneOfferPlugin.java</code>, <code>BurnerListener.kt</code> and <code>ShieldBlessingPlugin.kt</code>, <code>content/region/morytania/phas/handlers/PhasmatysZone.java</code>, <code>BoneGrinderListener.kt</code>, <code>EctoplasmFillPlugin.java</code> and <code>dialogue/GhostDiscipleDialogue.java</code>, <code>content/minigame/shadesofmortton/MorttonPyreListeners.kt</code>, <code>content/region/kandarin/handlers/PyreSiteListener.kt</code>, <code>content/minigame/pestcontrol/reward/PCRewardInterface.java</code>, <code>content/region/misthalin/lumbridge/quest/tearsofguthix/TearsOfGuthixMinigame.kt</code> and <code>TearsOfGuthix.kt</code>, <code>content/region/morytania/handlers/MortMyreGhastNPC.kt</code>, and the brawling glove classes.</p>
+  <p>Quest XP and requirements were checked in <code>content/region/misthalin/lumbridge/quest/therestlessghost/RestlessGhost.java</code>, <code>content/region/misthalin/quest/priestinperil/PriestInPeril.java</code>, <code>content/region/asgarnia/falador/quest/recruitmentdrive/RecruitmentDrive.kt</code>, <code>content/region/misthalin/silvarea/quest/ragandboneman/RagAndBoneMan.kt</code>, <code>content/region/kandarin/quest/scorpioncatcher/ScorpionCatcher.kt</code>, <code>core/game/requirement/Requirement.kt</code>, <code>core/api/ContentAPI.kt</code> and <code>content/global/handlers/item/ItemQuestRequirementListener.kt</code>. NPC and shop details came from <code>npc_configs.json</code>, <code>npc_spawns.json</code>, <code>shops.json</code>, <code>item_configs.json</code> and the relevant region dialogue files, including <code>PrayerTutorDialogue.java</code>, <code>AbbotLangleyDialogue.java</code> and <code>BrotherJeredDialogue.java</code>.</p>
+  <p>Source quirks recorded rather than smoothed over: the untrimmed Prayer cape has 0 Prayer bonus in <code>item_configs.json</code> while the trimmed cape has +4; the Holy wrench bonus is implemented in <code>PrayerEffect</code> but no acquisition path appears in the current source; Scorpion Catcher's journal lists 31 Prayer but its start dialogue does not enforce it; the 85 Prayer check in <code>SpiritShieldBlessListener</code> does not return early; and shop ID 182 has Prayer potions in its stock but no NPC assigned. Numbers describe the current source at the time of writing and may change if the server is updated.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

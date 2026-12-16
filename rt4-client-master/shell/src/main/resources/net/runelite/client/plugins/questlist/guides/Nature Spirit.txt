@@ -1,0 +1,45 @@
+# Nature Spirit
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value 110 - never the step it is on. The journal words name the later steps.
+start: 3415,3489,2
+requirements: The Restless Ghost and Priest in Peril completed. Level 18 Crafting is helpful.
+
+step: Talk to Drezel in the temple of Saradomin by the river Salve, at the east end of the Paterdomus temple.
+at: 3415,3489,2
+npc: Drezel
+line: i can start this quest by speaking to drezel in the temple
+stage: 0
+---
+step: Go south into the Mort Myre swamp, find the spirit of Filliman Tarlock, wear the ghostspeak amulet and talk to him.
+at: 3440,3336,0
+items: Ghostspeak amulet
+line: i need to look for filliman tarlock in the swamps
+stage: 1
+---
+step: Find the mirror from the washing bowl and show it to Filliman, then search the strange rock for his journal and give it to him.
+items: Mirror, Journal
+line: i think i need to convince this poor fellow
+---
+step: Agree to help Filliman become a nature spirit.
+line: filliman might need my help with his plan
+---
+step: Take the bloom spell to Drezel and ask to be blessed.
+at: 3415,3489,2
+npc: Drezel
+items: Druidic spell
+line: filliman gave me a 'bloom' spell but i need to be blessed
+---
+step: Cast bloom in the swamp, collect Mort Myre fungus and place it on the nature stone. Place the used spell on the spirit stone and stand on the south stone.
+at: 3440,3335,0
+items: Mort Myre fungus
+line: i need to collect 'something of nature'
+---
+step: Enter the grotto and talk to the Nature Spirit. Bring a silver sickle to be blessed.
+at: 3442,9734,0
+items: Silver sickle
+line: filliman has asked me to enter his grotto
+---
+step: Cast bloom in the swamp, fill a druid pouch, then use the pouch on a ghast and kill it. Repeat until three ghasts are dead, then return to the Nature Spirit.
+at: 3440,9738,1
+npc: Nature Spirit
+items: Silver sickle, Druid pouch
+line: filliman asked me to kill three ghasts

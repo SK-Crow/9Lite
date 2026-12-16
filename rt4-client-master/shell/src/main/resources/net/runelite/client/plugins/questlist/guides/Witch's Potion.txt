@@ -1,0 +1,25 @@
+# Witch's Potion
+start: 2968,3206,0
+requirements: none
+
+step: Talk to Hetty in her house in Rimmington, west of Port Sarim.
+at: 2968,3206,0
+npc: Hetty
+line: I can start this quest by speaking to Hetty who in her house in
+stage: 0
+---
+step: Collect an onion, a rat's tail, a piece of burnt meat and an eye of newt.
+items: Onion, Rat's tail, Burnt meat, Eye of newt
+line: Hetty needs me to bring her the following
+stage: 1
+---
+step: Give the four ingredients to Hetty.
+at: 2968,3206,0
+npc: Hetty
+items: Onion, Rat's tail, Burnt meat, Eye of newt
+---
+step: Drink from the cauldron to finish the quest.
+at: 2968,3206,0
+object: Cauldron
+option: drink from
+line: I should drink from the cauldron and improve my magic

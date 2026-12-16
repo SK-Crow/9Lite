@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Special pages - 9Lite Wiki</title>
+  <meta name="description" content="All pages, categories and recent changes on the 9Lite Wiki.">
+  <meta name="wiki-category" content="Tool">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Special pages</span>
+        </nav>
+
+        <article class="wiki-article">
+          <header class="article-header">
+            <p class="article-kicker">9Lite Wiki special page</p>
+            <h1>Special pages</h1>
+            <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Generated by tools/build.py from the wiki pages</p>
+          </header>
+
+          <div class="article-intro">
+            <p class="article-lead">Special pages collect wiki-wide lists: every page, every category and the most recent changes. All lists come from the wiki's own page files.</p>
+            <p class="article-note">This page is generated by <code>tools/build.py</code> each time the wiki is built. Do not edit <code>special-pages.html</code> by hand.</p>
+          </div>
+
+          <nav class="toc" aria-labelledby="toc-heading">
+            <h2 id="toc-heading">Contents</h2>
+            <ul>
+              <li><a href="#all-pages">All pages</a></li>
+              <li><a href="#categories">Categories</a></li>
+              <li><a href="#recent-changes">Recent changes</a></li>
+              <li><a href="#source-notes">Source notes</a></li>
+            </ul>
+          </nav>
+
+          <section class="article-section" id="all-pages" aria-labelledby="all-pages-heading">
+            <h2 id="all-pages-heading">All pages</h2>
+            <p>There are 268 pages in the wiki. The list is grouped by category and sorted by title.</p>
+            <h3>Browse (9)</h3>
+            <ul>
+              <li><a href="activities.html">Activities</a></li>
+              <li><a href="bestiary.html">Bestiary</a></li>
+              <li><a href="equipment.html">Equipment</a></li>
+              <li><a href="locations.html">Locations</a></li>
+              <li><a href="index.html">Main Page</a></li>
+              <li><a href="minigames.html">Minigames</a></li>
+              <li><a href="quests.html">Quests</a></li>
+              <li><a href="regions.html">Regions</a></li>
+              <li><a href="skills.html">Skills</a></li>
+            </ul>
+            <h3>Quest (149)</h3>
+            <ul>
+              <li><a href="a-souls-bane.html">A Soul's Bane</a></li>
+              <li><a href="a-tail-of-two-cats.html">A Tail of Two Cats</a></li>
+              <li><a href="all-fired-up.html">All Fired Up</a></li>
+              <li><a href="animal-magnetism.html">Animal Magnetism</a></li>
+              <li><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M</a></li>
+              <li><a href="as-a-first-resort.html">As a First Resort...</a></li>
+              <li><a href="back-to-my-roots.html">Back to my Roots</a></li>
+              <li><a href="between-a-rock.html">Between a Rock...</a></li>
+              <li><a href="big-chompy-bird-hunting.html">Big Chompy Bird Hunting</a></li>
+              <li><a href="biohazard.html">Biohazard</a></li>
+              <li><a href="black-knights-fortress.html">Black Knights' Fortress</a></li>
+              <li><a href="cabin-fever.html">Cabin Fever</a></li>
+              <li><a href="catapult-construction.html">Catapult Construction</a></li>
+              <li><a href="clock-tower.html">Clock Tower</a></li>
+              <li><a href="cold-war.html">Cold War</a></li>
+              <li><a href="contact.html">Contact!</a></li>
+              <li><a href="cooks-assistant.html">Cook's Assistant</a></li>
+              <li><a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a></li>
+              <li><a href="darkness-of-hallowvale.html">Darkness of Hallowvale</a></li>
+              <li><a href="dealing-with-scabaras.html">Dealing with Scabaras</a></li>
+              <li><a href="death-plateau.html">Death Plateau</a></li>
+              <li><a href="death-to-the-dorgeshuun.html">Death to the Dorgeshuun</a></li>
+              <li><a href="defender-of-varrock.html">Defender of Varrock</a></li>
+              <li><a href="demon-slayer.html">Demon Slayer</a></li>
+              <li><a href="desert-treasure.html">Desert Treasure</a></li>
+              <li><a href="devious-minds.html">Devious Minds</a></li>
+              <li><a href="dorics-quest.html">Doric's Quest</a></li>
+              <li><a href="dragon-slayer.html">Dragon Slayer</a></li>
+              <li><a href="dream-mentor.html">Dream Mentor</a></li>
+              <li><a href="druidic-ritual.html">Druidic Ritual</a></li>
+              <li><a href="dwarf-cannon.html">Dwarf Cannon</a></li>
+              <li><a href="eadgars-ruse.html">Eadgar&#x27;s Ruse</a></li>
+              <li><a href="eagles-peak.html">Eagles&#x27; Peak</a></li>
+              <li><a href="elemental-workshop-i.html">Elemental Workshop I</a></li>
+              <li><a href="elemental-workshop-ii.html">Elemental Workshop II</a></li>
+              <li><a href="enakhras-lament.html">Enakhra&#x27;s Lament</a></li>
+              <li><a href="enlightened-journey.html">Enlightened Journey</a></li>
+              <li><a href="ernest-the-chicken.html">Ernest the Chicken</a></li>
+              <li><a href="fairytale-i-growing-pains.html">Fairytale I - Growing Pains</a></li>
+              <li><a href="fairytale-ii-cure-a-queen.html">Fairytale II - Cure a Queen</a></li>
+              <li><a href="family-crest.html">Family Crest</a></li>
+              <li><a href="fight-arena.html">Fight Arena</a></li>
+              <li><a href="fishing-contest.html">Fishing Contest</a></li>
+              <li><a href="forgettable-tale.html">Forgettable Tale...</a></li>
+              <li><a href="garden-of-tranquility.html">Garden of Tranquility</a></li>
+              <li><a href="gertrudes-cat.html">Gertrude's Cat</a></li>
+              <li><a href="ghosts-ahoy.html">Ghosts Ahoy</a></li>
+              <li><a href="goblin-diplomacy.html">Goblin Diplomacy</a></li>
+              <li><a href="grim-tales.html">Grim Tales</a></li>
+              <li><a href="haunted-mine.html">Haunted Mine</a></li>
+              <li><a href="hazeel-cult.html">Hazeel Cult</a></li>
+              <li><a href="heroes-quest.html">Heroes' Quest</a></li>
+              <li><a href="holy-grail.html">Holy Grail</a></li>
+              <li><a href="horror-from-the-deep.html">Horror from the Deep</a></li>
+              <li><a href="icthlarins-little-helper.html">Icthlarin&#x27;s Little Helper</a></li>
+              <li><a href="imp-catcher.html">Imp Catcher</a></li>
+              <li><a href="in-aid-of-the-myreque.html">In Aid of the Myreque</a></li>
+              <li><a href="in-pyre-need.html">In Pyre Need</a></li>
+              <li><a href="in-search-of-the-myreque.html">In Search of the Myreque</a></li>
+              <li><a href="jungle-potion.html">Jungle Potion</a></li>
+              <li><a href="kenniths-concerns.html">Kennith&#x27;s Concerns</a></li>
+              <li><a href="kings-ransom.html">King&#x27;s Ransom</a></li>
+              <li><a href="land-of-the-goblins.html">Land of the Goblins</a></li>
+              <li><a href="legacy-of-seergaze.html">Legacy of Seergaze</a></li>
+              <li><a href="legends-quest.html">Legend&#x27;s Quest</a></li>
+              <li><a href="lost-city.html">Lost City</a></li>
+              <li><a href="lunar-diplomacy.html">Lunar Diplomacy</a></li>
+              <li><a href="making-history.html">Making History</a></li>
+              <li><a href="meeting-history.html">Meeting History</a></li>
+              <li><a href="merlins-crystal.html">Merlin's Crystal</a></li>
+              <li><a href="monks-friend.html">Monk's Friend</a></li>
+              <li><a href="monkey-madness.html">Monkey Madness</a></li>
+              <li><a href="mountain-daughter.html">Mountain Daughter</a></li>
+              <li><a href="mournings-end-part-i.html">Mourning&#x27;s End Part I</a></li>
+              <li><a href="mournings-end-part-ii.html">Mourning&#x27;s End Part II</a></li>
+              <li><a href="murder-mystery.html">Murder Mystery</a></li>
+              <li><a href="my-arms-big-adventure.html">My Arm&#x27;s Big Adventure</a></li>
+              <li><a href="myths-of-the-white-lands.html">Myths of the White Lands</a></li>
+              <li><a href="nature-spirit.html">Nature Spirit</a></li>
+              <li><a href="observatory-quest.html">Observatory Quest</a></li>
+              <li><a href="olafs-quest.html">Olaf&#x27;s Quest</a></li>
+              <li><a href="one-small-favour.html">One Small Favour</a></li>
+              <li><a href="perils-of-ice-mountain.html">Perils of Ice Mountain</a></li>
+              <li><a href="pirates-treasure.html">Pirate's Treasure</a></li>
+              <li><a href="plague-city.html">Plague City</a></li>
+              <li><a href="priest-in-peril.html">Priest in Peril</a></li>
+              <li><a href="prince-ali-rescue.html">Prince Ali Rescue</a></li>
+              <li><a href="rag-and-bone-man.html">Rag and Bone Man</a></li>
+              <li><a href="ratcatchers.html">Ratcatchers</a></li>
+              <li><a href="recipe-for-disaster.html">Recipe for Disaster</a></li>
+              <li><a href="recruitment-drive.html">Recruitment Drive</a></li>
+              <li><a href="regicide.html">Regicide</a></li>
+              <li><a href="rocking-out.html">Rocking Out</a></li>
+              <li><a href="romeo-juliet.html">Romeo &amp; Juliet</a></li>
+              <li><a href="roving-elves.html">Roving Elves</a></li>
+              <li><a href="royal-trouble.html">Royal Trouble</a></li>
+              <li><a href="rum-deal.html">Rum Deal</a></li>
+              <li><a href="rune-mysteries.html">Rune Mysteries</a></li>
+              <li><a href="scorpion-catcher.html">Scorpion Catcher</a></li>
+              <li><a href="sea-slug.html">Sea Slug</a></li>
+              <li><a href="shades-of-mortton.html">Shades of Mort&#x27;ton</a></li>
+              <li><a href="shadow-of-the-storm.html">Shadow of the Storm</a></li>
+              <li><a href="sheep-herder.html">Sheep Herder</a></li>
+              <li><a href="sheep-shearer.html">Sheep Shearer</a></li>
+              <li><a href="shield-of-arrav.html">Shield of Arrav</a></li>
+              <li><a href="shilo-village.html">Shilo Village</a></li>
+              <li><a href="smoking-kills.html">Smoking Kills</a></li>
+              <li><a href="spirit-of-summer.html">Spirit of Summer</a></li>
+              <li><a href="spirits-of-the-elid.html">Spirits of the Elid</a></li>
+              <li><a href="summers-end.html">Summer&#x27;s End</a></li>
+              <li><a href="swan-song.html">Swan Song</a></li>
+              <li><a href="swept-away.html">Swept Away</a></li>
+              <li><a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a></li>
+              <li><a href="tears-of-guthix.html">Tears of Guthix</a></li>
+              <li><a href="temple-of-ikov.html">Temple of Ikov</a></li>
+              <li><a href="the-dig-site.html">The Dig Site</a></li>
+              <li><a href="the-eyes-of-glouphrie.html">The Eyes of Glouphrie</a></li>
+              <li><a href="the-feud.html">The Feud</a></li>
+              <li><a href="the-fremennik-isles.html">The Fremennik Isles</a></li>
+              <li><a href="the-fremennik-trials.html">The Fremennik Trials</a></li>
+              <li><a href="the-giant-dwarf.html">The Giant Dwarf</a></li>
+              <li><a href="the-golem.html">The Golem</a></li>
+              <li><a href="the-grand-tree.html">The Grand Tree</a></li>
+              <li><a href="the-great-brain-robbery.html">The Great Brain Robbery</a></li>
+              <li><a href="the-hand-in-the-sand.html">The Hand in the Sand</a></li>
+              <li><a href="the-knights-sword.html">The Knight's Sword</a></li>
+              <li><a href="the-lost-tribe.html">The Lost Tribe</a></li>
+              <li><a href="the-path-of-glouphrie.html">The Path of Glouphrie</a></li>
+              <li><a href="the-restless-ghost.html">The Restless Ghost</a></li>
+              <li><a href="the-slug-menace.html">The Slug Menace</a></li>
+              <li><a href="the-tourist-trap.html">The Tourist Trap</a></li>
+              <li><a href="throne-of-miscellania.html">Throne of Miscellania</a></li>
+              <li><a href="toktz-ket-dill.html">TokTz-Ket-Dill</a></li>
+              <li><a href="tower-of-life.html">Tower of Life</a></li>
+              <li><a href="tree-gnome-village.html">Tree Gnome Village</a></li>
+              <li><a href="tribal-totem.html">Tribal Totem</a></li>
+              <li><a href="troll-romance.html">Troll Romance</a></li>
+              <li><a href="troll-stronghold.html">Troll Stronghold</a></li>
+              <li><a href="underground-pass.html">Underground Pass</a></li>
+              <li><a href="vampire-slayer.html">Vampire Slayer</a></li>
+              <li><a href="wanted.html">Wanted!</a></li>
+              <li><a href="watchtower.html">Watchtower</a></li>
+              <li><a href="waterfall-quest.html">Waterfall Quest</a></li>
+              <li><a href="what-lies-below.html">What Lies Below</a></li>
+              <li><a href="while-guthix-sleeps.html">While Guthix Sleeps</a></li>
+              <li><a href="witchs-house.html">Witch's House</a></li>
+              <li><a href="witchs-potion.html">Witch's Potion</a></li>
+              <li><a href="wolf-whistle.html">Wolf Whistle</a></li>
+              <li><a href="zogre-flesh-eaters.html">Zogre Flesh Eaters</a></li>
+            </ul>
+            <h3>Skill (22)</h3>
+            <ul>
+              <li><a href="agility.html">Agility</a></li>
+              <li><a href="construction.html">Construction</a></li>
+              <li><a href="cooking.html">Cooking</a></li>
+              <li><a href="crafting.html">Crafting</a></li>
+              <li><a href="farming.html">Farming</a></li>
+              <li><a href="firemaking.html">Firemaking</a></li>
+              <li><a href="fishing.html">Fishing</a></li>
+              <li><a href="fletching.html">Fletching</a></li>
+              <li><a href="herblore.html">Herblore</a></li>
+              <li><a href="hitpoints.html">Hitpoints</a></li>
+              <li><a href="hunter.html">Hunter</a></li>
+              <li><a href="magic.html">Magic</a></li>
+              <li><a href="melee.html">Melee (Attack, Strength and Defence)</a></li>
+              <li><a href="mining.html">Mining</a></li>
+              <li><a href="prayer.html">Prayer</a></li>
+              <li><a href="ranged.html">Ranged</a></li>
+              <li><a href="runecraft.html">Runecraft</a></li>
+              <li><a href="slayer.html">Slayer</a></li>
+              <li><a href="smithing.html">Smithing</a></li>
+              <li><a href="summoning.html">Summoning</a></li>
+              <li><a href="thieving.html">Thieving</a></li>
+              <li><a href="woodcutting.html">Woodcutting</a></li>
+            </ul>
+            <h3>Equipment (19)</h3>
+            <ul>
+              <li><a href="ammo-slot.html">Ammo slot</a></li>
+              <li><a href="body-slot.html">Body slot</a></li>
+              <li><a href="cape-slot.html">Cape slot</a></li>
+              <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+              <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+              <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+              <li><a href="equipment-sets.html">Equipment sets</a></li>
+              <li><a href="feet-slot.html">Feet slot</a></li>
+              <li><a href="hands-slot.html">Hands slot</a></li>
+              <li><a href="head-slot.html">Head slot</a></li>
+              <li><a href="legs-slot.html">Legs slot</a></li>
+              <li><a href="magic-equipment.html">Magic equipment</a></li>
+              <li><a href="melee-equipment.html">Melee equipment</a></li>
+              <li><a href="neck-slot.html">Neck slot</a></li>
+              <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+              <li><a href="ring-slot.html">Ring slot</a></li>
+              <li><a href="shield-slot.html">Shield slot</a></li>
+              <li><a href="special-attacks.html">Special attacks</a></li>
+              <li><a href="weapon-slot.html">Weapon slot</a></li>
+            </ul>
+            <h3>Monster (19)</h3>
+            <ul>
+              <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+              <li><a href="bosses.html">Bosses</a></li>
+              <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+              <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+              <li><a href="demons.html">Demons</a></li>
+              <li><a href="dragons.html">Dragons</a></li>
+              <li><a href="drop-tables.html">Drop table lookup</a></li>
+              <li><a href="giants.html">Giants</a></li>
+              <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+              <li><a href="kalphites.html">Kalphites</a></li>
+              <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+              <li><a href="combat-stats.html">Monster combat stats</a></li>
+              <li><a href="drops.html">Monster drops</a></li>
+              <li><a href="spawns.html">Monster spawns and respawns</a></li>
+              <li><a href="monster-variants.html">Monster variants</a></li>
+              <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+              <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+              <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+              <li><a href="undead.html">Undead</a></li>
+            </ul>
+            <h3>Minigame (19)</h3>
+            <ul>
+              <li><a href="barbarian-assault.html">Barbarian Assault</a></li>
+              <li><a href="barrows.html">Barrows</a></li>
+              <li><a href="blast-furnace.html">Blast Furnace</a></li>
+              <li><a href="bounty-hunter.html">Bounty Hunter</a></li>
+              <li><a href="castle-wars.html">Castle Wars</a></li>
+              <li><a href="clan-wars.html">Clan Wars</a></li>
+              <li><a href="duel-arena.html">Duel Arena</a></li>
+              <li><a href="fishing-trawler.html">Fishing Trawler</a></li>
+              <li><a href="fist-of-guthix.html">Fist of Guthix</a></li>
+              <li><a href="mage-arena.html">Mage Arena</a></li>
+              <li><a href="mage-training-arena.html">Mage Training Arena</a></li>
+              <li><a href="pest-control.html">Pest Control</a></li>
+              <li><a href="puro-puro.html">Puro Puro</a></li>
+              <li><a href="pyramid-plunder.html">Pyramid Plunder</a></li>
+              <li><a href="shades-of-mortton-minigame.html">Shades of Mort'ton minigame</a></li>
+              <li><a href="sorceress-garden.html">Sorceress's Garden</a></li>
+              <li><a href="great-orb-project.html">The Great Orb Project</a></li>
+              <li><a href="trouble-brewing.html">Trouble Brewing</a></li>
+              <li><a href="vinesweeper.html">Vinesweeper</a></li>
+            </ul>
+            <h3>Location (14)</h3>
+            <ul>
+              <li><a href="al-kharid.html">Al Kharid</a></li>
+              <li><a href="ardougne.html">Ardougne</a></li>
+              <li><a href="draynor.html">Draynor Village</a></li>
+              <li><a href="entrana.html">Entrana</a></li>
+              <li><a href="falador.html">Falador</a></li>
+              <li><a href="grand-exchange.html">Grand Exchange</a></li>
+              <li><a href="karamja.html">Karamja</a></li>
+              <li><a href="keldagrim.html">Keldagrim</a></li>
+              <li><a href="lumbridge.html">Lumbridge</a></li>
+              <li><a href="rellekka.html">Rellekka</a></li>
+              <li><a href="taverley.html">Taverley</a></li>
+              <li><a href="the-wilderness.html">The Wilderness</a></li>
+              <li><a href="varrock.html">Varrock</a></li>
+              <li><a href="yanille.html">Yanille</a></li>
+            </ul>
+            <h3>Guide (15)</h3>
+            <ul>
+              <li><a href="agility-shortcuts.html">Agility shortcuts</a></li>
+              <li><a href="banks.html">Banks</a></li>
+              <li><a href="calculators.html">Calculators</a></li>
+              <li><a href="champions-challenge.html">Champions' Challenge</a></li>
+              <li><a href="ironman-mode.html">Ironman mode</a></li>
+              <li><a href="money-making.html">Money making guide</a></li>
+              <li><a href="new-player-guide.html">New player guide</a></li>
+              <li><a href="penguin-hide-and-seek.html">Penguin Hide and Seek</a></li>
+              <li><a href="quest-rewards.html">Quest experience rewards</a></li>
+              <li><a href="shooting-stars.html">Shooting Stars</a></li>
+              <li><a href="shops.html">Shops</a></li>
+              <li><a href="skill-training.html">Skill training</a></li>
+              <li><a href="trading.html">Trading</a></li>
+              <li><a href="transportation.html">Transportation</a></li>
+              <li><a href="treasure-trails.html">Treasure Trails</a></li>
+            </ul>
+            <h3>Wiki page (2)</h3>
+            <ul>
+              <li><a href="about.html">About the 9Lite Wiki</a></li>
+              <li><a href="policies.html">Wiki policies and disclaimers</a></li>
+            </ul>
+          </section>
+
+          <section class="article-section" id="categories" aria-labelledby="categories-heading">
+            <h2 id="categories-heading">Categories</h2>
+            <table class="wiki-table">
+              <thead><tr><th scope="col">Category</th><th scope="col">Pages</th></tr></thead>
+              <tbody>
+                <tr><td>Browse</td><td class="num">9</td></tr>
+                <tr><td>Quest</td><td class="num">149</td></tr>
+                <tr><td>Skill</td><td class="num">22</td></tr>
+                <tr><td>Equipment</td><td class="num">19</td></tr>
+                <tr><td>Monster</td><td class="num">19</td></tr>
+                <tr><td>Minigame</td><td class="num">19</td></tr>
+                <tr><td>Location</td><td class="num">14</td></tr>
+                <tr><td>Guide</td><td class="num">15</td></tr>
+                <tr><td>Wiki page</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="article-section" id="recent-changes" aria-labelledby="recent-changes-heading">
+            <h2 id="recent-changes-heading">Recent changes</h2>
+            <p>The 20 pages with the most recent last-modified date.</p>
+            <table class="wiki-table">
+              <thead><tr><th scope="col">Page</th><th scope="col">Category</th><th scope="col">Last modified</th></tr></thead>
+              <tbody>
+                <tr><td><a href="about.html">About the 9Lite Wiki</a></td><td>Wiki page</td><td>16 December 2026</td></tr>
+                <tr><td><a href="activities.html">Activities</a></td><td>Browse</td><td>16 December 2026</td></tr>
+                <tr><td><a href="agility-shortcuts.html">Agility shortcuts</a></td><td>Guide</td><td>16 December 2026</td></tr>
+                <tr><td><a href="al-kharid.html">Al Kharid</a></td><td>Location</td><td>16 December 2026</td></tr>
+                <tr><td><a href="ardougne.html">Ardougne</a></td><td>Location</td><td>16 December 2026</td></tr>
+                <tr><td><a href="banks.html">Banks</a></td><td>Guide</td><td>16 December 2026</td></tr>
+                <tr><td><a href="barbarian-assault.html">Barbarian Assault</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="barrows.html">Barrows</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="barrows-brothers.html">Barrows brothers</a></td><td>Monster</td><td>16 December 2026</td></tr>
+                <tr><td><a href="bestiary.html">Bestiary</a></td><td>Browse</td><td>16 December 2026</td></tr>
+                <tr><td><a href="blast-furnace.html">Blast Furnace</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="bosses.html">Bosses</a></td><td>Monster</td><td>16 December 2026</td></tr>
+                <tr><td><a href="bounty-hunter.html">Bounty Hunter</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="calculators.html">Calculators</a></td><td>Guide</td><td>16 December 2026</td></tr>
+                <tr><td><a href="castle-wars.html">Castle Wars</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="champions-challenge.html">Champions' Challenge</a></td><td>Guide</td><td>16 December 2026</td></tr>
+                <tr><td><a href="clan-wars.html">Clan Wars</a></td><td>Minigame</td><td>16 December 2026</td></tr>
+                <tr><td><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></td><td>Monster</td><td>16 December 2026</td></tr>
+                <tr><td><a href="dagannoth-kings.html">Dagannoth Kings</a></td><td>Monster</td><td>16 December 2026</td></tr>
+                <tr><td><a href="demons.html">Demons</a></td><td>Monster</td><td>16 December 2026</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+            <h2 id="source-notes-heading">Source notes</h2>
+            <p>This page is generated from the page files by <code>tools/build.py</code>. Page names, categories and dates come from <code>content/*.html</code> and the page headers.</p>
+          </section>
+        </article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

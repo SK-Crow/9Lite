@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agility shortcuts - 9Lite Wiki</title>
+  <meta name="description" content="How Agility shortcuts work in 2009Scape: levels, XP, objects, failing, the grapple shortcuts and examples from the server source code.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Agility shortcuts</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Agility shortcuts</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Agility shortcuts quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Where they live</dt><dd><code>content/global/skill/agility/shortcuts/</code></dd></div>
+      <div><dt>How they are defined</dt><dd>In code, not in a data file</dd></div>
+      <div><dt>Shortcut classes</dt><dd>16 shortcut classes plus 7 grapple classes</dd></div>
+      <div><dt>Level check</dt><dd>Your current Agility level must be at least the shortcut level</dd></div>
+      <div><dt>Failure</dt><dd>Only for shortcuts with <code>canFail = true</code>; none set it in this source</dd></div>
+      <div><dt>Grapple gear</dt><dd>Mithril grapple and a crossbow in your equipment slots</dd></div>
+    </dl>
+    <p><a href="agility.html">Agility</a> &bull; <a href="skills.html">Skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Agility shortcuts are objects such as crumbling walls, pipes, log balances, monkey bars and stepping stones that let you cross a gap or enter an area. Each shortcut checks your Agility level and may give Agility XP when you use it.</p>
+  <p class="article-note">All levels, XP values and object IDs come from the shortcut classes in <code>content/global/skill/agility/shortcuts/</code> and <code>AgilityShortcut.java</code>. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#how">How shortcuts work</a></li>
+    <li><a href="#failing">Level checks and failing</a></li>
+    <li><a href="#examples">Shortcut examples</a></li>
+    <li><a href="#grapple">Grapple shortcuts</a></li>
+    <li><a href="#special">Special shortcuts</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="how" aria-labelledby="how-heading">
+  <h2 id="how-heading">How shortcuts work</h2>
+  <p>Each shortcut is a class in <code>content/global/skill/agility/shortcuts/</code>. Most of them extend the base class <code>AgilityShortcut</code>. The base class takes a list of object IDs, an Agility level, an XP value, an option name such as "climb-over" or "squeeze-through", and optional failure settings.</p>
+  <p>When you click the object option, the base class checks your Agility level, runs the movement or teleport, and then gives the XP. Some shortcuts are written as their own listener instead of extending the base class, for example the stiles, the stepping stones and the grapple shortcuts.</p>
+  <p>Agility shortcuts are not stored in <code>Server/data/configs/</code>. They are registered in code when the server starts, so the source is the only list of every shortcut.</p>
+</section>
+
+<section class="article-section" id="failing" aria-labelledby="failing-heading">
+  <h2 id="failing-heading">Level checks and failing</h2>
+  <p>If your Agility level is too low, the shortcut does not run and the game says "You need an Agility level of at least N to negotiate this obstacle.". The stepping stone class uses a slightly different message: "You need an agility level of N for this shortcut.".</p>
+  <p>The base class has a fail option (<code>canFail</code> and <code>failChance</code>). When it is on, the server calls <code>AgilityHandler.hasFailed(player, level, failChance)</code>:</p>
+  <ul>
+    <li>If your Agility level is more than 69 above the shortcut's requirement, you never fail.</li>
+    <li>Otherwise the failure chance is based on the difference between your level and the required level, multiplied by the shortcut's fail chance.</li>
+  </ul>
+  <p>In this source, no shortcut class in the <code>shortcuts/</code> folder sets <code>canFail</code> to true. So the Agility shortcuts in this folder either always work when you meet the level, or use their own handler. Agility obstacles on courses (logs, obstacles) are on the <a href="agility.html">Agility</a> page.</p>
+</section>
+
+<section class="article-section" id="examples" aria-labelledby="examples-heading">
+  <h2 id="examples-heading">Shortcut examples</h2>
+  <p>Levels and XP below are from the shortcut constructors. Object IDs are the scenery IDs the handler listens for.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Shortcut examples from the agility shortcut classes.</caption>
+      <thead><tr><th scope="col">Shortcut</th><th scope="col">Option</th><th scope="col" class="num">Level</th><th scope="col" class="num">XP</th><th scope="col">Object IDs</th></tr></thead>
+      <tbody>
+        <tr><td>Crumbling wall</td><td>climb-over</td><td class="num">5</td><td class="num">0</td><td>11844</td></tr>
+        <tr><td>Fence</td><td>jump-over</td><td class="num">13</td><td class="num">0</td><td>9300</td></tr>
+        <tr><td>Al Kharid pit</td><td>climb</td><td class="num">38</td><td class="num">0</td><td>9331, 9332</td></tr>
+        <tr><td>Strange floor</td><td>jump-over</td><td class="num">80</td><td class="num">0</td><td>9294</td></tr>
+        <tr><td>Zanaris squeeze</td><td>squeeze-past</td><td class="num">46</td><td class="num">0</td><td>12127</td></tr>
+        <tr><td>Bar squeeze (high level)</td><td>squeeze-through</td><td class="num">66</td><td class="num">1</td><td>9334, 9337</td></tr>
+        <tr><td>Bar squeeze (low level)</td><td>squeeze-through</td><td class="num">1</td><td class="num">0</td><td>2186</td></tr>
+        <tr><td>Monkey bars</td><td>swing across</td><td class="num">57</td><td class="num">20</td><td>2321</td></tr>
+        <tr><td>Monkey bars (other)</td><td>swing across</td><td class="num">1</td><td class="num">14</td><td>29375</td></tr>
+        <tr><td>Log balance</td><td>walk-across</td><td class="num">20</td><td class="num">5</td><td>2296</td></tr>
+        <tr><td>Log balance</td><td>walk-across</td><td class="num">48</td><td class="num">1</td><td>9322, 9324</td></tr>
+        <tr><td>Log balance</td><td>walk-across</td><td class="num">33</td><td class="num">1</td><td>35997, 35999</td></tr>
+        <tr><td>Log balance</td><td>cross</td><td class="num">1</td><td class="num">1</td><td>2332</td></tr>
+        <tr><td>Log balance</td><td>cross</td><td class="num">45</td><td class="num">1</td><td>3931, 3932, 3933</td></tr>
+        <tr><td>Stepping stones</td><td>cross</td><td class="num">30</td><td class="num">0</td><td>2335, 2333</td></tr>
+        <tr><td>Stepping stones</td><td>jump-onto</td><td class="num">31</td><td class="num">0</td><td>9315</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The tunnel shortcuts are 9309 and 9310 at level 26 ("climb-into"), 9302 and 9301 at level 16 ("climb-into" or "climb-under"), and 14922 at level 1 ("enter"). The rock climb shortcut handles ten rock objects at level 1, but the Arandar rocks near 2346, 3300 and 2338, 3281 need Agility level 59 or 85 depending on the exact object. Basalt rocks (objects 4550 to 4559) are level 1 and give no XP. The stile handler (12 stile objects, including the falconry stile 19222) has no Agility level check and gives no XP.</p>
+  <p>The pipes in <code>PipeShortcut.kt</code> are:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Pipe shortcuts from <code>PipeShortcut.kt</code>.</caption>
+      <thead><tr><th scope="col">Place (from source comment)</th><th scope="col" class="num">Level</th><th scope="col" class="num">XP</th><th scope="col">Object ID</th></tr></thead>
+      <tbody>
+        <tr><td>Brimhaven Dungeon (pipe between red dragons and black demons)</td><td class="num">22</td><td class="num">8.5</td><td>5099</td></tr>
+        <tr><td>Brimhaven Dungeon (pipe between moss giants)</td><td class="num">34</td><td class="num">10</td><td>5100</td></tr>
+        <tr><td>Barbarian Outpost</td><td class="num">35</td><td class="num">10</td><td>20210</td></tr>
+        <tr><td>Yanille Dungeon</td><td class="num">49</td><td class="num">0</td><td>2290</td></tr>
+        <tr><td>Edgeville Dungeon</td><td class="num">51</td><td class="num">10</td><td>29370</td></tr>
+        <tr><td>Taverley Dungeon</td><td class="num">70</td><td class="num">10</td><td>9293</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="grapple" aria-labelledby="grapple-heading">
+  <h2 id="grapple-heading">Grapple shortcuts</h2>
+  <p>Grapple shortcuts need a mithril grapple (item 9419) and a mithril, adamant, rune or Dorgeshuun crossbow in your equipment slots. They also check three skill levels: Agility, Ranged and Strength.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Grapple shortcut requirements from the <code>grapple/</code> classes.</caption>
+      <thead><tr><th scope="col">Place</th><th scope="col" class="num">Agility</th><th scope="col" class="num">Ranged</th><th scope="col" class="num">Strength</th></tr></thead>
+      <tbody>
+        <tr><td>Al Kharid (3246, 3179 to 3259, 3179)</td><td class="num">8</td><td class="num">37</td><td class="num">19</td></tr>
+        <tr><td>Falador (3033, 3390 to 3033, 3389, plane 1)</td><td class="num">11</td><td class="num">19</td><td class="num">37</td></tr>
+        <tr><td>Yanille (2556, 3072 to 2556, 3073, plane 1)</td><td class="num">11</td><td class="num">19</td><td class="num">37</td></tr>
+        <tr><td>Catherby (2866, 3429 to 2869, 3430)</td><td class="num">32</td><td class="num">35</td><td class="num">35</td></tr>
+        <tr><td>Water orb (2841, 3427 to 2841, 3433)</td><td class="num">36</td><td class="num">39</td><td class="num">22</td></tr>
+        <tr><td>Karamja (2874, 3127 to 2874, 3142)</td><td class="num">53</td><td class="num">42</td><td class="num">21</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>If you do not meet the checks, the grapple does not run and the game tells you the missing gear or the three skill levels. The <a href="ranged.html">Ranged</a> page covers crossbows, and the <a href="agility.html">Agility</a> page covers training the skill.</p>
+</section>
+
+<section class="article-section" id="special" aria-labelledby="special-heading">
+  <h2 id="special-heading">Special shortcuts</h2>
+  <ul>
+    <li><strong>Grand Exchange:</strong> two shortcuts (objects 9311 and 9312) link the exchange to the path west. Both need Agility level 21. See the <a href="grand-exchange.html">Grand Exchange</a> page.</li>
+    <li><strong>Wilderness:</strong> the Wilderness Agility Course has its own obstacles and gate; see <a href="the-wilderness.html">The Wilderness</a> and <a href="agility.html">Agility</a>.</li>
+    <li><strong>Shortcut objects with options:</strong> the option names in the tables above are the click options on the object. If the option is missing on an object you find, it is a different object ID.</li>
+    <li><strong>XP:</strong> a value of 0 means the shortcut gives no Agility XP in the code. Shortcuts that give XP give it once, when you cross the obstacle.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/agility/AgilityShortcut.java</code>: base class with object IDs, level, XP, option names, failure flag and chance, option registration and the level check message.</li>
+    <li><code>AgilityHandler.java</code>: <code>hasFailed</code> formula (no fail when the level is more than 69 above the requirement) and fail movement helper.</li>
+    <li><code>shortcuts/</code>: <code>AlKharidPitShortcut.java</code>, <code>BarSqueezeShortcut.java</code>, <code>BasaltRockShortcut.kt</code>, <code>CrumblingWallShortcut.java</code>, <code>FenceJumpShortcut.java</code>, <code>LogBalanceShortcut.java</code>, <code>MonkeyBarShortcut.java</code>, <code>PipeShortcut.kt</code>, <code>RockClimbShortcut.kt</code>, <code>RopeSwing.java</code>, <code>SteppingStoneShortcut.kt</code>, <code>StileShortcut.kt</code>, <code>StrangeFloorShortcut.java</code>, <code>TunnelShortcut.java</code> and <code>ZanarisSqueezeShortcut.java</code> for all shortcut levels, XP, object IDs and place comments.</li>
+    <li><code>shortcuts/grapple/</code>: <code>AbstractGrappleShortcut.kt</code>, <code>AlKharidGrapple.kt</code>, <code>FaladorGrapple.kt</code>, <code>YanilleGrapple.kt</code>, <code>CatherbyGrappleShortcut.kt</code>, <code>WaterOrbGrapple.kt</code> and <code>KaramjaGrapple.kt</code> for grapple gear, skill requirements and coordinates.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

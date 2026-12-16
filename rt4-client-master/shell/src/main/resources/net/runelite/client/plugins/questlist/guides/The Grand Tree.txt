@@ -1,0 +1,42 @@
+# The Grand Tree
+# Varp 150 is the quest's progress config: 0 not started, 1 in progress, 160 complete.
+start: 2465,3496,0
+requirements: 25 Agility and enough combat for a level 172 demon.
+
+step: Talk to King Narnode Shareen at the Grand Tree in the Gnome Stronghold.
+at: 2465,3496,0
+npc: King Narnode Shareen
+line: I can start this quest at the Grand Tree
+stage: 0
+---
+step: Travel to Hazelmere's dwelling on the island east of Yanille and talk to Hazelmere.
+at: 2678,3086,1
+npc: Hazelmere
+line: Hazelmere's dwelling is located on a towering hill
+stage: 1
+---
+step: Return to King Narnode Shareen and report what Hazelmere said.
+at: 2465,3496,0
+npc: King Narnode Shareen
+line: Report back to King Narnode Shareen
+---
+step: Talk to Glough in the Grand Tree, report back to the king, then speak to the prisoner Charlie at the top of the tree.
+at: 2479,3463,1
+npc: Glough
+line: Find Glough and notify him about the situation
+---
+step: Search Glough's home for clues and read his journal.
+line: Search Glough's home for clues
+---
+step: Use King Narnode's glider to fly to Karamja and give the lumber order to Charlie at the shipyard.
+items: Lumber order
+line: Bring the lumber order to Charlie
+---
+step: Search Glough's girlfriend Anita's house for his chest key, open Glough's chest for the invasion plans, and show them to King Narnode.
+at: 2390,3515,1
+items: Glough's key
+line: Search Glough's girlfriend's house for his chest keys
+---
+step: Use the four twigs from King Narnode on the tree pillars to open the trapdoor, defeat the Black Demon, and return to the king.
+items: Twigs
+line: Find a use for the strange twigs from King Narnode Shareen

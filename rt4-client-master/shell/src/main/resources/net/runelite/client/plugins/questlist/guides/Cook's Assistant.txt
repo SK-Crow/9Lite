@@ -1,0 +1,20 @@
+# Cook's Assistant
+start: 3209,3215,0
+requirements: none
+
+step: Talk to the Cook in the kitchen on the ground floor of Lumbridge Castle.
+at: 3209,3215,0
+npc: Cook
+line: I can start this quest by speaking to the Cook in the
+stage: 0
+---
+step: Collect a bucket of milk from a dairy cow in the cattle field east of Lumbridge, a pot of flour from the mill north-west of Lumbridge, and an egg from Groats' farm west of the cattle field.
+items: Bucket, Empty pot, Bucket of milk, Pot of flour, Egg
+line: bring him the following ingredients
+stage: 1
+---
+step: Give the bucket of milk, pot of flour and egg to the Cook, then talk to him again.
+at: 3209,3215,0
+npc: Cook
+items: Bucket of milk, Pot of flour, Egg
+line: I should return to the Cook

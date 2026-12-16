@@ -7,10 +7,10 @@
  * `MiningNode(fullId, emptyId, ...)`, and the mining listener replaces the rock
  * with `emptyId` for its respawn time (`MiningListener.handleMining`).
  *
- * The client is never told how long a rock stays empty - the server picks it
- * from a per-ore range scaled by the number of players online - so the plugin
- * watches the rock come back instead of counting a duration the server never
- * sent.
+ * The server picks how long a rock stays empty from the ore's own min/max range
+ * scaled by the number of players online (`MiningNode.getRespawnDuration`).
+ * `tools/gen_resource_respawns.py` copies those ranges for these ids into
+ * `resource_respawns.txt`, so `RespawnTimers` can calculate each rock's time.
  */
 package net.runelite.client.plugins.mining;
 

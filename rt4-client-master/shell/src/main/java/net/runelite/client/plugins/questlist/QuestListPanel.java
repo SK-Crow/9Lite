@@ -11,10 +11,10 @@
  * repository does not have), and the in-game journal already lists the quests,
  * so this is the dataset made visible and testable.
  *
- * Only the quests the server actually tracks are listed: 21 of the 149 in its
- * enum carry a progress config. The rest are dialogue-only in this build, so
- * there is no state to show, and they are counted in the header instead of
- * filling the panel with rows that never change.
+ * Only the quests the server actually tracks are listed: 65 of the 149 in its
+ * enum carry a progress config. The rest have none in this build, so there is
+ * no state to show, and they are counted in the header instead of filling the
+ * panel with rows that never change.
  */
 package net.runelite.client.plugins.questlist;
 
@@ -49,6 +49,7 @@ import net.runelite.client.ui.PluginPanel;
 import rt4.Camera;
 import rt4.Player;
 import rt4.PlayerList;
+import rt4.VarbitTypeList;
 import rt4.VarpDomain;
 
 public final class QuestListPanel extends PluginPanel
@@ -448,7 +449,7 @@ public final class QuestListPanel extends PluginPanel
 		{
 			if (guide.watchVarbit >= 0)
 			{
-				return VarpDomain.getVarbit(guide.watchVarbit);
+				return VarbitTypeList.archive == null ? -1 : VarpDomain.getVarbit(guide.watchVarbit);
 			}
 			if (guide.watchVarp >= 0)
 			{
@@ -462,7 +463,7 @@ public final class QuestListPanel extends PluginPanel
 			{
 				if (quest.varbit >= 0)
 				{
-					return VarpDomain.getVarbit(quest.varbit);
+					return VarbitTypeList.archive == null ? -1 : VarpDomain.getVarbit(quest.varbit);
 				}
 				return quest.varp >= 0 && quest.varp < VarpDomain.activeVarps.length
 					? VarpDomain.activeVarps[quest.varp] : -1;
@@ -703,7 +704,10 @@ public final class QuestListPanel extends PluginPanel
 			QuestSheet.cached(guideQuest), QuestSheet.doneLines(guideQuest));
 		final Set<String> carried = guide == null
 			? java.util.Collections.<String>emptySet() : QuestGuides.carriedNames();
-		final String signature = guideQuest + "|" + step + "|" + status + "|" + carried
+		// Always sample the bank container, even with no guide open, so the last
+		// contents are remembered when the player closes the bank.
+		final Set<String> banked = QuestGuides.bankNames();
+		final String signature = guideQuest + "|" + step + "|" + status + "|" + carried + "|" + banked
 			+ "|" + note + "|" + (guide == null);
 		if (signature.equals(lastGuideSignature))
 		{
@@ -765,7 +769,8 @@ public final class QuestListPanel extends PluginPanel
 				addGuideLine("Items:", MUTED_COLOR);
 				for (String item : items)
 				{
-					addGuideItem(item, carried.contains(item.toLowerCase(java.util.Locale.ROOT)));
+					final String key = item.toLowerCase(java.util.Locale.ROOT);
+					addGuideItem(item, carried.contains(key) ? 2 : banked.contains(key) ? 1 : 0);
 				}
 			}
 			if (step + 1 < total)
@@ -805,11 +810,13 @@ public final class QuestListPanel extends PluginPanel
 		guideBlock.add(line);
 	}
 
-	private void addGuideItem(String item, boolean have)
+	/** One item line: 2 = carried, 1 = in the bank, 0 = missing. */
+	private void addGuideItem(String item, int where)
 	{
-		final JLabel line = new JLabel(wrap("- " + item + (have ? " (have)" : " (missing)"), SHEET_COLS - 6));
+		final String suffix = where == 2 ? " (have)" : where == 1 ? " (bank)" : " (missing)";
+		final JLabel line = new JLabel(wrap("- " + item + suffix, SHEET_COLS - 6));
 		line.setFont(FontManager.getRunescapeSmallFont());
-		line.setForeground(have ? COMPLETE_COLOR : NOT_STARTED_COLOR);
+		line.setForeground(where > 0 ? COMPLETE_COLOR : NOT_STARTED_COLOR);
 		line.setAlignmentX(LEFT_ALIGNMENT);
 		guideBlock.add(line);
 	}
@@ -1044,6 +1051,10 @@ public final class QuestListPanel extends PluginPanel
 		{
 			return QuestData.Status.UNKNOWN;
 		}
+		if (quest.varbit >= 0 && VarbitTypeList.archive == null)
+		{
+			return QuestData.Status.UNKNOWN;
+		}
 		final int raw = quest.varbit >= 0
 			? VarpDomain.getVarbit(quest.varbit)
 			: VarpDomain.activeVarps[quest.varp];
@@ -1269,7 +1280,7 @@ public final class QuestListPanel extends PluginPanel
 		}
 		lastSheetSignature = signature;
 		// A tracked quest shows its steps under its own row, so the block is only
-		// for the quests this table does not list (128 of 149 on this server).
+		// for the quests this table does not list (84 of 149 on this server).
 		final boolean show = title != null && !title.isEmpty() && !lines.isEmpty()
 			&& !TRACKED.contains(title);
 		sheetBlock.setVisible(show);

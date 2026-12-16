@@ -1,0 +1,144 @@
+<!--meta
+title: About the 9Lite Wiki - 9Lite Wiki
+description: What the 9Lite Wiki covers for 2009Scape and the 9Lite client, how its pages are built from source-checked content files, and how to reuse its text.
+category: Wiki page
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">About the 9Lite Wiki</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki page</p>
+    <h1>About the 9Lite Wiki</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the wiki files in the 9Lite repository</p>
+  </header>
+
+  <aside class="article-side" aria-label="About the 9Lite Wiki quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Wiki name</dt><dd>9Lite Wiki</dd></div>
+        <div><dt>Subject</dt><dd>2009Scape and the 9Lite client</dd></div>
+        <div><dt>Skills covered</dt><dd>24</dd></div>
+        <div><dt>Quests covered</dt><dd>149</dd></div>
+        <div><dt>Regions</dt><dd>9</dd></div>
+        <div><dt>Activities</dt><dd>21</dd></div>
+        <div><dt>Text licence</dt><dd>CC BY-SA 4.0</dd></div>
+        <div><dt>Site type</dt><dd>Static HTML, CSS and JavaScript</dd></div>
+      </dl>
+      <p><a href="special-pages.html">See every page</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The 9Lite Wiki is the community encyclopaedia for 2009Scape, the open-source recreation of RuneScape as it was in 2009, and for the 9Lite client in this repository. It documents the 24 skills, 149 quests, equipment slots, monsters, drops, minigames and guides of the 2009 world.</p>
+    <p class="article-note">This page describes the wiki itself. Facts about the game on other pages come from the 2009Scape server source and the 9Lite client source, not from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#what-the-wiki-covers">What the wiki covers</a></li>
+      <li><a href="#how-the-wiki-is-built">How the wiki is built</a></li>
+      <li><a href="#search-and-tools">Search and tools</a></li>
+      <li><a href="#content-rule">Content rule</a></li>
+      <li><a href="#licence-and-contact">Licence and contact</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The 9Lite Wiki is a static website that ships in the 9Lite repository next to the game client. It is written and maintained by players of 2009Scape. The goal is simple: document every skill, quest, item, monster and corner of Gielinor from the game source itself.</p>
+    <p>The wiki is not part of the game client and does not connect to a game server. It is a set of flat HTML pages, one style sheet, one script and a few image and font files. You can open <code>index.html</code> from a local web server, or host the folder on any static web host.</p>
+    <p>The wiki is not affiliated with or endorsed by Jagex Limited. RuneScape is a trademark of Jagex Limited. 2009Scape is a separate open-source project.</p>
+  </section>
+
+  <section class="article-section" id="what-the-wiki-covers" aria-labelledby="what-the-wiki-covers-heading">
+    <h2 id="what-the-wiki-covers-heading">What the wiki covers</h2>
+    <p>The wiki groups its pages by category. The main groups are:</p>
+    <ul>
+      <li><strong>Skills:</strong> one page for every skill and combat style, plus the <a href="skills.html">Skills overview</a> with the experience table, combat level formula and XP rates.</li>
+      <li><strong>Quests:</strong> one guide for each of the 149 quests, with requirements, items, walkthrough, rewards and source notes. Start at the <a href="quests.html">List of quests</a>.</li>
+      <li><strong>Equipment:</strong> the worn slots, item stats, requirements, set effects, special attacks and repair. Start at <a href="equipment.html">Equipment</a>.</li>
+      <li><strong>Monsters:</strong> the <a href="bestiary.html">Bestiary</a>, <a href="bosses.html">bosses</a>, monster families, <a href="drops.html">drops</a> and <a href="drop-tables.html">drop tables</a>.</li>
+      <li><strong>Activities:</strong> the 21 server activities on the <a href="activities.html">Activities</a> page and the <a href="minigames.html">Minigames</a> hub.</li>
+      <li><strong>Regions:</strong> the 9 regions of Gielinor on the <a href="regions.html">Regions</a> page.</li>
+      <li><strong>Guides:</strong> <a href="new-player-guide.html">New player guide</a>, <a href="skill-training.html">Skill training</a>, <a href="quest-rewards.html">Quest experience rewards</a>, <a href="money-making.html">Money making guide</a> and <a href="calculators.html">Calculators</a>.</li>
+    </ul>
+    <p>The generated <a href="special-pages.html">Special pages</a> page lists every page, every category and the most recent changes.</p>
+  </section>
+
+  <section class="article-section" id="how-the-wiki-is-built" aria-labelledby="how-the-wiki-is-built-heading">
+    <h2 id="how-the-wiki-is-built-heading">How the wiki is built</h2>
+    <p>Every page is generated from a content file, so the sidebar, top bar, footer and dialogs exist only once in the build script. The files live in the <code>2009-wiki/</code> folder of the 9Lite repository:</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Path</th><th scope="col">What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>content/&lt;slug&gt;.html</code></td><td>One content file per page. A small front-matter comment holds the title, description, category, active tab and last-modified date. The rest is the HTML that goes inside <code>&lt;main&gt;</code>.</td></tr>
+          <tr><td><code>&lt;slug&gt;.html</code></td><td>The generated page. Do not edit it by hand; edit the content file and rebuild.</td></tr>
+          <tr><td><code>tools/build.py</code></td><td>Wraps every content file in the shared page shell. Also generates <code>special-pages.html</code> and the previous/next links on quest, skill and equipment pages.</td></tr>
+          <tr><td><code>tools/index.py</code></td><td>Builds <code>assets/search-index.js</code> and <code>assets/page-meta.js</code> from the pages.</td></tr>
+          <tr><td><code>tools/check.py</code></td><td>Checks links, titles, orphans, page structure, the search index and the page metadata.</td></tr>
+          <tr><td><code>assets/</code></td><td>Images, fonts, the article preview data (<code>articles.js</code>) and the two generated data files.</td></tr>
+          <tr><td><code>script.js</code> and <code>styles.css</code></td><td>The site script (search, previews, tools, checklists, filters) and the style sheet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>To rebuild the site after a content change, run this from the <code>2009-wiki/</code> folder:</p>
+    <div class="formula-box" aria-label="Build command">python3 tools/build.py all
+
+build.py: wraps content/*.html in the shared shell
+index.py: rebuilds the search index and page metadata
+check.py: checks links, orphans, structure and the generated data</div>
+    <p>The build script uses only the Python 3 standard library. There is no database and no build server. <code>tools/check.py</code> exits with an error if a link target is missing, a page has no inbound link, a title is duplicated or the generated data files are stale.</p>
+  </section>
+
+  <section class="article-section" id="search-and-tools" aria-labelledby="search-and-tools-heading">
+    <h2 id="search-and-tools-heading">Search and tools</h2>
+    <p>The search box in the top bar searches every page, not only the previews. Press <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump to the box. Results show the page category, the title and a short text snippet, and open the page as a normal link.</p>
+    <ul>
+      <li><strong>What links here</strong> lists every page whose content links to the page you are on.</li>
+      <li><strong>Related changes</strong> lists pages linked to or from this page, newest first.</li>
+      <li><strong>Page information</strong> shows the title, category, last-modified date, file size, links out, links in and description.</li>
+      <li><strong>Special pages</strong> lists all pages by category and the 20 most recently modified pages.</li>
+      <li><strong>Random page</strong> opens any article page at random.</li>
+      <li><strong>Printable version</strong> sends the page to your browser print dialog. <strong>Permanent link</strong> copies the page URL.</li>
+    </ul>
+    <p>Quest pages save checklist ticks in your browser with <code>localStorage</code>. Nothing is sent to a server.</p>
+  </section>
+
+  <section class="article-section" id="content-rule" aria-labelledby="content-rule-heading">
+    <h2 id="content-rule-heading">Content rule</h2>
+    <p>Numbers and rules on the wiki come from three places only:</p>
+    <ol>
+      <li>The 2009Scape server source and data in <code>2009scape-master/Server/src</code> and <code>2009scape-master/Server/data</code>.</li>
+      <li>The 9Lite client source in <code>rt4-client-master/</code>.</li>
+      <li>Existing wiki pages that already cite one of those sources.</li>
+    </ol>
+    <p>Pages do not copy text from other wikis. When a detail cannot be confirmed from the source, the page says so instead of guessing. Every article ends with a source notes section that lists the files or systems used. The full rules are on the <a href="policies.html">Wiki policies and disclaimers</a> page.</p>
+  </section>
+
+  <section class="article-section" id="licence-and-contact" aria-labelledby="licence-and-contact-heading">
+    <h2 id="licence-and-contact-heading">Licence and contact</h2>
+    <p>Text on the wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License. You may share and adapt the text, including for commercial use, if you give credit, link to the licence, say whether you made changes, and share your new work under the same licence.</p>
+    <p>Illustrations in the wiki are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client. The asset notes are in <code>2009-wiki/ASSETS.md</code> in the repository.</p>
+    <p>To ask a question, report a mistake or propose a page, use the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>. Code issues and page fixes can go to the <a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">9Lite issue tracker</a>. The source code lives at <a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">github.com/SK-Crow/9Lite</a>, and the server project is at <a href="https://2009scape.org/" target="_blank" rel="noopener">2009scape.org</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page was written from the files in this repository: <code>2009-wiki/tools/build.py</code>, <code>2009-wiki/tools/index.py</code>, <code>2009-wiki/tools/check.py</code>, <code>2009-wiki/script.js</code>, <code>2009-wiki/assets/articles.js</code>, the skill and quest counts on <code>index.html</code>, <code>2009-wiki/TODO.md</code> and the root <code>README.md</code>.</p>
+    <p>The 24 skill count and 149 quest count match the <a href="skills.html">Skills</a> and <a href="quests.html">Quests</a> pages. The 9 region and 21 activity counts are explained on the <a href="regions.html">Regions</a> and <a href="activities.html">Activities</a> pages.</p>
+    <div class="info-callout"><strong>Help improve this page.</strong> Something out of date or unclear? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+  </section>
+</article>

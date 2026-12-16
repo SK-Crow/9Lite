@@ -1,0 +1,35 @@
+# Waterfall Quest
+# Progress is varp 65: the server writes stage/10 into it, so 0 not started,
+# 1 after Almera, 2 after finding Hudon, 3 after the book, and 10 complete.
+start: 2520,3496,0
+requirements: Be able to fight level 84 giants.
+
+step: Talk to Almera in her house next to Baxtorian Falls.
+at: 2520,3496,0
+line: I can start this quest by speaking to Almera
+stage: 0
+---
+step: Board the raft and ride down the river to find Hudon on the island.
+at: 2512,3481,0
+line: I found Hudon a short raft ride down the river
+stage: 1
+---
+step: Search the bookcase in the tourist office near Hemenster for the book on Baxtorian and read it.
+stage: 2
+---
+step: Search the crate in the gnome cave under Tree Gnome Village for a key, open the gate to free Golrie, and ask him for Glarial's pebble.
+at: 2514,9580,0
+items: A key
+line: Glarial's pebble was hidden in a
+stage: 3
+---
+step: Use the pebble on Glarial's tombstone (carry no weapons, armour or runes) and enter the tomb; take Glarial's amulet from the chest and Glarial's urn of ashes from the coffin.
+items: Glarial's pebble, Glarial's amulet, Glarial's urn
+line: Inside the tomb I found Glarial's amulet and ashes
+---
+step: Wear Glarial's amulet and enter Baxtorian's home through the door in the waterfall; find the Chalice of Eternity in the treasure room.
+items: Glarial's amulet
+line: I have found a room containing the Chalice of Eternity
+---
+step: Use Glarial's ashes on the Chalice of Eternity to remove the treasure and complete the quest.
+items: Glarial's urn

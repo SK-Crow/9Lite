@@ -1,0 +1,38 @@
+# Garden of Tranquility
+# The server only writes the plain quest state to the client (0 not started,
+# 1 in progress, 60 complete), so the later steps move by Done or by the
+# journal's plant checklist.
+start: 3228,3477,0
+requirements: 25 Farming and Creature of Fenkenstrain.
+
+step: Talk to Queen Ellamaria in the eastern garden of Varrock Palace; she gives you the list and the trolley.
+at: 3228,3477,0
+items: List, Trolley
+line: To start this quest I need to speak to Queen Ellamaria
+stage: 0
+---
+step: Talk to the Wise Old Man in Draynor Village while wearing the Ring of Charos to get the Ring of Charos (a).
+at: 3088,3255,0
+items: Ring of Charos
+line: I need to speak to the wise old man
+stage: 1
+---
+step: Talk to Elstan near Falador and grow and harvest marigolds in his patch for delphinium seeds.
+at: 3056,3306,0
+items: Marigolds
+---
+step: Get orchid seeds from Lyra near Port Phasmatys by growing onions, and snowdrop seeds from Kragen near Ardougne by growing cabbages.
+---
+step: Ask Alain in Burthorpe about a stronger plant cure, make it from rune essence and a normal plant cure, and cure Bernald's diseased grapevines in Burthorpe for Burthorpe vine seeds.
+at: 2918,3535,0
+items: Plant cure, Rune essence, Hammer, Chisel
+---
+step: Get a white tree shoot from Dantaera near Catherby with secateurs, and get rose seeds from Brother Althric at the Monastery (throw the Ring of Charos down the Edgeville well first, then fish it back out).
+at: 2807,3464,0
+items: Secateurs
+---
+step: Push the statue of Saradomin from Falador and the statue of a Misthalin King from outside Lumbridge Castle to the garden with the trolley.
+items: Trolley
+---
+step: Plant all the seeds and shoots in the garden patches; when everything has grown, talk to Queen Ellamaria, then bring King Roald to see the garden.
+at: 3228,3477,0

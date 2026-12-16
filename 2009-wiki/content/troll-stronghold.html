@@ -1,0 +1,151 @@
+<!--meta
+title: Troll Stronghold - 9Lite Wiki
+description: Complete 2009Scape guide to Troll Stronghold: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Troll Stronghold</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="troll-stronghold">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Troll Stronghold</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Troll Stronghold quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe.</dd></div>
+      <div><dt>Requirements</dt><dd>
+        <ul class="req-list">
+          <li><a href="death-plateau.html">Death Plateau</a></li>
+          <li><a href="agility.html">Agility</a> 15</li>
+          <li><a href="thieving.html">Thieving</a> 30 for the cell keys</li>
+          <li>Able to defeat a level 113 Troll and a troll general</li>
+        </ul>
+      </dd></div>
+      <div><dt>Items required</dt><dd>12 coins to buy climbing boots from Tenzing (or climbing boots you already own); weapons, armour and food.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Dad, the level 113 Troll Champion, and one troll general.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Troll Stronghold follows on from Death Plateau. After the Imperial Guard attack is ambushed, Denulth asks you to rescue Dunstan's son Godric from the troll stronghold. You must defeat the Troll Champion Dad, enter the stronghold, kill a troll general for the prison key and free Godric and Mad Eadgar.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>With Death Plateau complete, Denulth and the Imperial Guard attack the troll camp. Trolls from the north ambush them and capture Godric, Dunstan's son, before the guards are driven back from the stronghold. Denulth asks you to rescue Godric on your own.</p>
+  <p>Inside the stronghold, Dad the Troll Champion blocks the way from the arena. After beating him, you need the prison key from a troll general, then the two cell keys held by the trolls Twig and Berry. Free Godric and Mad Eadgar, then tell Dunstan that his son is safe.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Quests:</strong> <a href="death-plateau.html">Death Plateau</a>.</li>
+    <li><strong>Skills:</strong> <a href="agility.html">Agility</a> 15 and <a href="thieving.html">Thieving</a> 30.</li>
+    <li><strong>Combat:</strong> you must be able to defeat Dad, a level 113 Troll Champion, and a troll general.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p><code>Requirement.kt</code> lists Death Plateau and Agility 15. The quest journal mentions Thieving 30 as useful, but the server's pickpocket action for Twig and Berry checks for level 30 Thieving, so you need it to get the cell keys.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li><strong>12 coins</strong> to buy climbing boots from Tenzing in his hut west of Burthorpe, unless you already own climbing boots.</li>
+  </ul>
+  <p>You do not need to bring a key or lockpick for the prison. The troll general drops the prison key, and Twig and Berry carry the cell keys.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Weapons, armour and food to defeat Dad and a troll general.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Starting the quest</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe. Ask "How goes your fight with the trolls?", then "Is there anything I can do to help?" and "I'll get Godric back!" to start the quest.</span></label></li>
+    <li><label><input type="checkbox"><span>Buy climbing boots from Tenzing in his hut west of Burthorpe for 12 coins if you do not already have a pair.</span></label></li>
+  </ul>
+
+  <h3>The Troll arena</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Travel up to Death Plateau and enter the Troll arena. Dad challenges you to a fight; accept his challenge and defeat him. Dad is a level 113 Troll Champion. When he surrenders at low lifepoints, you can choose to stop or keep fighting; either choice moves the quest on.</span></label></li>
+    <li><label><input type="checkbox"><span>After defeating Dad, leave the arena through the exit into the Troll Stronghold.</span></label></li>
+  </ul>
+
+  <h3>The prison</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Find and kill a troll general inside the stronghold. During the quest it drops the prison key.</span></label></li>
+    <li><label><input type="checkbox"><span>Find the prison door in the stronghold and use the prison key to unlock it.</span></label></li>
+    <li><label><input type="checkbox"><span>Pickpocket Twig for Cell key 1 and Berry for Cell key 2. You need Thieving 30; if a pickpocket fails, the troll attacks you, and you can try again.</span></label></li>
+    <li><label><input type="checkbox"><span>Use Cell key 1 on Mad Eadgar's cell door and Cell key 2 on Godric's cell door to free both prisoners.</span></label></li>
+  </ul>
+
+  <h3>Returning to Dunstan</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Return to Burthorpe and talk to Dunstan. Tell him that Godric is safe; he gives you the quest rewards and the quest completes.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>2 <strong>Mysterious lamps</strong>. Each lamp gives 10,000 experience in a skill of your choice. The chosen skill must be at least level 30 to use the lamp.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p>The following quests list Troll Stronghold as a prerequisite in <code>Requirement.kt</code>:</p>
+  <ul>
+    <li><a href="desert-treasure.html">Desert Treasure</a></li>
+    <li><a href="devious-minds.html">Devious Minds</a></li>
+    <li><a href="eadgars-ruse.html">Eadgar's Ruse</a></li>
+    <li><a href="troll-romance.html">Troll Romance</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/quest/trollstronghold/TrollStronghold.kt</code> &mdash; quest journal, requirements and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/quest/trollstronghold/TrollStrongholdListeners.kt</code> &mdash; arena doors, prison door, pickpocket checks, cell doors and stage changes.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/quest/trollstronghold/DenulthDialogueFile.kt</code>, <code>DunstanDialogueFile.kt</code>, <code>DadDialogue.kt</code>, <code>DadDialogueFile.kt</code>, <code>DadNpc.kt</code>, <code>TrollGeneralsNpc.kt</code> and <code>BerryAndTwigNpc.kt</code> &mdash; dialogue, Dad fight, troll general drop and Twig and Berry behaviour.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/dialogue/DenulthDialogue.kt</code>, <code>DunstanDialogue.kt</code> and <code>2009scape-master/Server/src/main/content/region/asgarnia/trollheim/dialogue/TenzingDialogue.kt</code> &mdash; quest start, completion dialogue and climbing boot price.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/Lamps.java</code> and <code>2009scape-master/Server/src/main/content/global/handlers/item/LampPlugin.java</code> &mdash; mysterious lamp experience and level 30 requirement.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; quest, skill and prerequisite entries.</li>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Troll Stronghold.txt</code> &mdash; start tile, item notes and condensed steps.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

@@ -1,0 +1,151 @@
+<!--meta
+title: The Knight&#x27;s Sword - 9Lite Wiki
+description: Complete 2009Scape guide to The Knight&#x27;s Sword: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">The Knight&#x27;s Sword</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="the-knights-sword">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>The Knight's Sword</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="The Knight's Sword quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to the Squire in the courtyard of the White Knights' Castle in southern Falador.</dd></div>
+      <div><dt>Requirements</dt><dd><a href="mining.html">Mining</a> 10.</dd></div>
+      <div><dt>Items required</dt><dd>Redberry pie, 2 iron bars, a pickaxe, 1 blurite ore (mined during the quest).</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>None required. Ice warriors and an ice giant guard the blurite cave.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Squire to Sir Vyvin has lost his master's family sword, an heirloom made by the Imcando dwarves. Track down the last Imcando smith, Thurgo, and help him forge a replica for a reward of 1 Quest Point and 12,725 Smithing XP.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Squire in the courtyard of the White Knights' Castle in southern Falador has lost Sir Vyvin's sword. The sword has been in Sir Vyvin's family for five generations and was originally made by the Imcando dwarves, a highly skilled tribe of dwarven smiths. The Squire doubts that anyone else can copy the design, so he asks you to track down an Imcando dwarf who can make a replacement.</p>
+  <p>Reldo, the librarian in Varrock Palace, explains that most Imcando dwarves died in the barbarian invasions about a century ago, but a few survivors live near the cliffs on the southern peninsula of Asgarnia. He advises you to bring them redberry pie, because they love it. On the southern coast you find Thurgo, an Imcando dwarf who agrees to forge a replica after he receives a redberry pie, a portrait of the original sword, two iron bars and some blurite ore.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> <a href="mining.html">Mining</a> 10.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>The quest journal and the client guide both list level 10 Mining. You need this level to mine blurite ore from the blurite rocks in the cave below Thurgo's hut. <code>Requirement.kt</code> stores the requirement as <code>SkillReq(Skills.MINING, 10, true)</code>, but the requirement check uses your base Mining level.</p>
+  <p>The journal also warns that you should not be afraid of level 57 Ice Warriors. Ice warriors and an ice giant guard the cave, but the quest does not require you to defeat them.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li>1 redberry pie, to give to Thurgo.</li>
+    <li>2 iron bars, to give to Thurgo with the blurite ore.</li>
+    <li>1 blurite ore, mined from the blurite rocks in the cave below Thurgo's hut.</li>
+    <li>A pickaxe, to mine the blurite ore.</li>
+  </ul>
+  <p>The portrait is obtained during the quest from the cupboard in Sir Vyvin's room, so you do not need to bring one.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Combat gear and food if you plan to fight the level 57 ice warriors or the ice giant in the cave below Thurgo's hut.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Getting started</h3>
+  <p>Start at the White Knights' Castle in southern Falador and offer to help the Squire replace the lost sword.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to the Squire in the courtyard of the White Knights' Castle in southern Falador. Ask him how life as a squire is, and he tells you that he has lost Sir Vyvin's sword.</span></label></li>
+    <li><label><input type="checkbox"><span>Offer to make a new sword, then ask whether the Imcando dwarves could make another one. Agree to track them down; the Squire sends you to Reldo in the Varrock Palace library.</span></label></li>
+    <li><label><input type="checkbox"><span>Travel to Varrock Palace and talk to Reldo in the library. Ask him what he knows about Imcando dwarves; he says a few live near the cliffs on the southern peninsula of Asgarnia and that they love redberry pie.</span></label></li>
+  </ul>
+
+  <h3>Thurgo and the portrait</h3>
+  <p>Thurgo is an Imcando dwarf who lives in a hut on the southern peninsula of Asgarnia, south of Falador. He will not help until he has eaten a redberry pie.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Get a redberry pie and go to Thurgo's hut south of Falador. Talk to Thurgo and choose to give him the redberry pie; he eats it and agrees to help you.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to Thurgo again and choose &ldquo;Something else.&rdquo; Ask him to make a special sword for one of Falador's knights. He agrees to try, but says he needs a picture of the original sword first.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the Squire in Falador Castle and tell him that the dwarf needs a picture. The Squire says the only picture he knows of is a small portrait of Sir Vyvin's father in a cupboard in Sir Vyvin's room.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to Sir Vyvin's room in the White Knights' Castle, open the cupboard and search it. You find and take the small portrait.</span></label></li>
+  </ul>
+
+  <h3>Forging the replica</h3>
+  <p>Take the portrait to Thurgo, then gather the materials he asks for from the cave below his hut.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Take the portrait back to Thurgo and choose &ldquo;Something else.&rdquo; He studies the portrait and asks for two iron bars and one blurite ore. He says the blurite is under the cliff below his hut, guarded by a powerful ice giant, and that you need some Mining experience to find it.</span></label></li>
+    <li><label><input type="checkbox"><span>Bring two iron bars. The journal also warns of level 57 ice warriors in the cave below Thurgo's hut.</span></label></li>
+    <li><label><input type="checkbox"><span>Enter the cave below Thurgo's hut, find the blurite rocks and mine one blurite ore with your pickaxe. You need Mining 10; the rocks give 17.5 Mining XP. Watch for the ice warriors and the ice giant.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Thurgo with the two iron bars and the blurite ore. Talk to him and tell him that you have them right here. He takes the materials and hands you a replica of Sir Vyvin's sword.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the Squire in Falador Castle with the sword. Choose &ldquo;Chat&rdquo; and give him the sword to complete the quest.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>12,725 <a href="smithing.html">Smithing</a> XP.</li>
+    <li>Unlock: after the quest, the furnace smelting interface shows Blurite and the server allows blurite bars to be smelted. Before completion, <code>SmeltingPulse.java</code> refuses blurite bars.</li>
+  </ul>
+  <p>The replica sword is given to the Squire and is not kept as a reward.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <ul>
+    <li><a href="defender-of-varrock.html">Defender of Varrock</a> lists The Knight's Sword as a prerequisite in <code>Requirement.kt</code>.</li>
+  </ul>
+  <p>No other quest in <code>Requirement.kt</code> lists The Knight's Sword as a prerequisite.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/The Knight's Sword.txt</code> &mdash; start tile, requirements and condensed steps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/TheKnightsSword.java</code> &mdash; quest journal, stages, rewards and Smithing XP.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/dialogue/FaladorSquireDialogue.java</code> &mdash; Squire dialogue, sword handover and quest completion.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/dialogue/ThuroDialogue.java</code> &mdash; Thurgo dialogue, redberry pie, portrait, materials and sword forging.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/varrock/quest/shieldofarrav/ReldoDialogue.java</code> &mdash; Reldo's Imcando dwarf information.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/handlers/FaladorNodePlugin.java</code> &mdash; Sir Vyvin's cupboard and the portrait.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/gather/SkillingResource.java</code> &mdash; blurite rock level and Mining XP.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/gather/mining/MiningListener.kt</code> &mdash; pickaxe check for mining.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/smithing/FurnaceOptionPlugin.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/smithing/smelting/SmeltingPulse.java</code> &mdash; blurite bar unlock after completion.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; Mining 10 requirement and the Defender of Varrock prerequisite entry.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

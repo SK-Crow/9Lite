@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Melee equipment - 9Lite Wiki</title>
+  <meta name="description" content="Melee equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Melee equipment</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Melee equipment</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Melee equipment quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Primary skills</dt><dd><a href="melee.html">Attack, Strength, Defence and Hitpoints</a></dd></div>
+      <div><dt>Melee attack bonuses</dt><dd>Stab, slash and crush</dd></div>
+      <div><dt>Weapon entries in config</dt><dd>906, including 219 two-handed and 94 with a special bar</dd></div>
+      <div><dt>Attack speed unit</dt><dd>Game ticks (0.6 seconds each)</dd></div>
+      <div><dt>Requirement check</dt><dd>Base skill levels only; boosts do not count</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Melee equipment covers the weapons you swing in close combat and the armour that keeps you standing while you use them. Attack controls your accuracy, Strength controls your damage, Defence reduces incoming hits and Hitpoints gives you the health to stay in the fight. In 2009Scape every item carries a 15-value <code>bonuses</code> array in <code>item_configs.json</code>, and <code>EquipmentContainer</code> adds those values together for combat.</p>
+  <p class="article-note">All numbers on this page come from <code>2009scape-master/Server/data/configs/item_configs.json</code>. The tables show stab, slash and crush attack bonuses, all six defence bonuses, Strength and Prayer. Magic and ranged attack bonuses, magic damage and ranged strength are left out of these melee tables; the full 15-value arrays are on the <a href="weapon-slot.html">weapon slot</a>, <a href="head-slot.html">head slot</a> and other slot pages. Sacred Clay <code>(class N)</code> items have inflated config bonuses and are not treated here as normal best-in-slot gear.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#attack-styles-and-speed">Attack styles and speed</a></li>
+    <li><a href="#melee-weapons">Melee weapons</a></li>
+    <li><a href="#armour-by-slot">Armour and accessories by slot</a></li>
+    <li><a href="#armour-progression">Armour progression and roles</a></li>
+    <li><a href="#set-bonuses-and-specials">Set bonuses and special attacks</a></li>
+    <li><a href="#requirements">Requirements and quest locks</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Melee uses four skills: <a href="melee.html">Attack</a> for accuracy, <a href="melee.html">Strength</a> for maximum damage, <a href="melee.html">Defence</a> for protection and <a href="melee.html">Hitpoints</a> for health. A weapon adds attack bonuses, Strength bonus and, in some cases, Prayer bonus. Armour adds defence bonuses, and some pieces also add Strength, Prayer or offensive attack bonuses.</p>
+  <p>The three melee attack bonuses are stab, slash and crush. Each weapon interface lets you choose attack styles that train different skills, and each style uses the matching attack bonus. The <a href="#melee-weapons">weapon table</a> lists the main weapons with their exact config values. The <a href="#armour-by-slot">armour table</a> lists representative pieces for each slot; every item in each slot is on the <a href="weapon-slot.html">weapon</a>, <a href="head-slot.html">head</a>, <a href="body-slot.html">body</a>, <a href="legs-slot.html">legs</a>, <a href="shield-slot.html">shield</a>, <a href="hands-slot.html">hands</a>, <a href="feet-slot.html">feet</a>, <a href="neck-slot.html">neck</a>, <a href="cape-slot.html">cape</a> and <a href="ring-slot.html">ring</a> slot pages.</p>
+  <p>Melee gear sits alongside the <a href="ranged-equipment.html">ranged equipment</a> and <a href="magic-equipment.html">magic equipment</a> guides. The <a href="equipment-stats.html">equipment bonuses</a> page explains the shared 15-value bonus array, and the <a href="equipment-requirements.html">equipment requirements</a> page covers the equip check in detail.</p>
+</section>
+
+<section class="article-section" id="attack-styles-and-speed" aria-labelledby="attack-styles-and-speed-heading">
+  <h2 id="attack-styles-and-speed-heading">Attack styles and speed</h2>
+  <p>Each weapon belongs to a weapon interface defined in <code>WeaponInterface.java</code>. The interface decides which attack styles you can select and which melee bonus each style uses. The table below lists the melee interfaces used by the weapons on this page.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Melee weapon interfaces and their attack styles from <code>WeaponInterface.java</code>.</caption>
+      <thead>
+        <tr><th scope="col">Interface</th><th scope="col">Attack styles</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Sword / dagger</th><td>Accurate stab, aggressive stab, aggressive slash, defensive stab</td></tr>
+        <tr><th scope="row">Scimitar</th><td>Accurate slash, aggressive slash, controlled stab, defensive slash</td></tr>
+        <tr><th scope="row">Mace</th><td>Accurate crush, aggressive crush, controlled stab, defensive crush</td></tr>
+        <tr><th scope="row">Claws</th><td>Accurate slash, aggressive slash, controlled stab, defensive slash</td></tr>
+        <tr><th scope="row">Whip</th><td>Accurate slash, controlled slash, defensive slash</td></tr>
+        <tr><th scope="row">Axe</th><td>Accurate slash, aggressive slash, aggressive crush, defensive slash</td></tr>
+        <tr><th scope="row">Two-handed sword</th><td>Accurate slash, aggressive slash, aggressive crush, defensive slash</td></tr>
+        <tr><th scope="row">Warhammer / maul</th><td>Accurate crush, aggressive crush, defensive crush</td></tr>
+        <tr><th scope="row">Spear</th><td>Controlled stab, controlled slash, controlled crush, defensive stab</td></tr>
+        <tr><th scope="row">Halberd</th><td>Controlled stab, aggressive slash, defensive stab</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Accurate favours Attack, aggressive favours Strength, controlled shares experience and defensive favours Defence. In <code>MeleeSwingHandler.calculateHit</code>, an aggressive style adds 3 to effective Strength and a controlled style adds 1. The style also picks which weapon attack bonus is used in the accuracy calculation.</p>
+  <p>Attack speed is stored as <code>attack_speed</code> in game ticks, and each tick is 0.6 seconds. Common melee speeds are 4 ticks (2.4 seconds), 5 ticks (3.0 seconds), 6 ticks (3.6 seconds) and 7 ticks (4.2 seconds). Scimitars, daggers, whips and dragon claws use 4 ticks; longswords, maces, spears and Barrows flails use 5 ticks; battleaxes and godswords use 6 ticks; two-handed swords, granite mauls, halberds and Dharok's greataxe use 7 ticks. A two-handed weapon occupies the weapon and shield slots, so it cannot be used with a shield or defender.</p>
+</section>
+
+<section class="article-section" id="melee-weapons" aria-labelledby="melee-weapons-heading">
+  <h2 id="melee-weapons-heading">Melee weapons</h2>
+  <p>The table lists representative melee weapons across the tiers. Attack bonuses are shown as stab/slash/crush. Speed is in game ticks, with a note for two-handed weapons and other important traits. Quest restrictions come from <code>ItemQuestRequirementListener.kt</code>. Not every weapon entry has a special attack handler; see <a href="special-attacks.html">special attacks</a> for the full list.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable melee weapons with stats from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col">Attack (stab/slash/crush)</th><th scope="col" class="num">Strength</th><th scope="col" class="num">Speed (ticks)</th><th scope="col">Skill requirements</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Rune scimitar</th><td>7 / 45 / -2</td><td class="num">44</td><td class="num">4</td><td>Attack 40</td><td>One-handed</td></tr>
+        <tr><th scope="row">Dragon dagger</th><td>40 / 25 / -4</td><td class="num">40</td><td class="num">4</td><td>Attack 60</td><td>One-handed; Lost City; special attack</td></tr>
+        <tr><th scope="row">Dragon scimitar</th><td>8 / 67 / -2</td><td class="num">66</td><td class="num">4</td><td>Attack 60</td><td>One-handed; Monkey Madness; special attack</td></tr>
+        <tr><th scope="row">Dragon longsword</th><td>58 / 69 / -2</td><td class="num">71</td><td class="num">5</td><td>Attack 60</td><td>One-handed; Lost City; special attack</td></tr>
+        <tr><th scope="row">Dragon mace</th><td>40 / -2 / 60</td><td class="num">55</td><td class="num">5</td><td>Attack 60</td><td>One-handed; Heroes' Quest; +5 Prayer; special attack</td></tr>
+        <tr><th scope="row">Dragon battleaxe</th><td>-2 / 70 / 65</td><td class="num">85</td><td class="num">6</td><td>Attack 60</td><td>One-handed; Heroes' Quest; special attack</td></tr>
+        <tr><th scope="row">Dragon 2h sword</th><td>-4 / 92 / 80</td><td class="num">93</td><td class="num">7</td><td>Attack 60</td><td>Two-handed; special attack</td></tr>
+        <tr><th scope="row">Dragon claws</th><td>41 / 57 / -4</td><td class="num">56</td><td class="num">4</td><td>Attack 60</td><td>Two-handed in the config; special attack</td></tr>
+        <tr><th scope="row">Dragon halberd</th><td>70 / 95 / 0</td><td class="num">89</td><td class="num">7</td><td>Attack 60, Strength 30</td><td>Two-handed; Regicide; special attack</td></tr>
+        <tr><th scope="row">Dragon spear</th><td>55 / 55 / 55</td><td class="num">60</td><td class="num">5</td><td>Attack 60</td><td>Two-handed; special attack</td></tr>
+        <tr><th scope="row">Abyssal whip</th><td>0 / 82 / 0</td><td class="num">82</td><td class="num">4</td><td>Attack 70</td><td>One-handed; special attack; no stab or crush bonus</td></tr>
+        <tr><th scope="row">Granite maul</th><td>0 / 0 / 81</td><td class="num">79</td><td class="num">7</td><td>Attack 50, Strength 50</td><td>Two-handed; special attack</td></tr>
+        <tr><th scope="row">Armadyl godsword</th><td>0 / 132 / 80</td><td class="num">132</td><td class="num">6</td><td>Attack 75</td><td>Two-handed; +8 Prayer; special attack</td></tr>
+        <tr><th scope="row">Bandos godsword</th><td>0 / 132 / 80</td><td class="num">132</td><td class="num">6</td><td>Attack 75</td><td>Two-handed; +8 Prayer; special attack</td></tr>
+        <tr><th scope="row">Saradomin godsword</th><td>0 / 132 / 80</td><td class="num">132</td><td class="num">6</td><td>Attack 75</td><td>Two-handed; +8 Prayer; special attack</td></tr>
+        <tr><th scope="row">Zamorak godsword</th><td>0 / 132 / 80</td><td class="num">132</td><td class="num">6</td><td>Attack 75</td><td>Two-handed; +8 Prayer; special attack</td></tr>
+        <tr><th scope="row">Saradomin sword</th><td>0 / 82 / 60</td><td class="num">82</td><td class="num">4</td><td>Attack 70</td><td>Two-handed; +2 Prayer; special attack</td></tr>
+        <tr><th scope="row">Zamorakian spear</th><td>85 / 65 / 65</td><td class="num">75</td><td class="num">4</td><td>Attack 70</td><td>Two-handed; +2 Prayer; special attack</td></tr>
+        <tr><th scope="row">Dharok's greataxe</th><td>-4 / 103 / 95</td><td class="num">105</td><td class="num">7</td><td>Attack 70, Strength 70</td><td>Two-handed; Barrows set weapon</td></tr>
+        <tr><th scope="row">Verac's flail</th><td>68 / -2 / 82</td><td class="num">72</td><td class="num">5</td><td>Attack 70</td><td>Two-handed; +6 Prayer; Barrows set weapon</td></tr>
+        <tr><th scope="row">Guthan's warspear</th><td>75 / 75 / 75</td><td class="num">75</td><td class="num">5</td><td>Attack 70</td><td>Two-handed; Barrows set weapon</td></tr>
+        <tr><th scope="row">Torag's hammers</th><td>-4 / -4 / 85</td><td class="num">72</td><td class="num">5</td><td>Attack 70, Strength 70</td><td>Two-handed; Barrows set weapon</td></tr>
+        <tr><th scope="row">Vesta's longsword</th><td>106 / 121 / -2</td><td class="num">118</td><td class="num">5</td><td>Attack 78</td><td>One-handed; PvP weapon; special attack</td></tr>
+        <tr><th scope="row">Vesta's spear</th><td>133 / 113 / 120</td><td class="num">122</td><td class="num">5</td><td>Attack 78</td><td>Two-handed; PvP weapon; special attack</td></tr>
+        <tr><th scope="row">Statius's warhammer</th><td>-4 / -4 / 123</td><td class="num">114</td><td class="num">6</td><td>Attack 78</td><td>One-handed; PvP weapon; special attack</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The config includes many variants of these weapons: poisoned dragon daggers and spears, charged or degraded PvP pieces, and corrupt PvP versions. Corrupt Vesta's longsword and corrupt Statius's warhammer keep the same attack, Strength and speed values as their normal versions but require only Attack 20 and have no special attack flag in the config. The full weapon list, including tools, thrown weapons, bows, crossbows and staves, is on the <a href="weapon-slot.html">weapon slot</a> page.</p>
+  <p>Weapon choice is a trade between accuracy, damage and speed. Scimitars and daggers attack every 4 ticks; longswords trade a tick for higher stab and Strength; battleaxes and godswords hit harder on a 6-tick cycle; 2h swords, mauls and halberds are slower 7-tick two-handed weapons. The Abyssal whip has the highest slash and Strength values of the one-handed fast weapons at Attack 70, but it has no stab or crush bonus and its whip interface cannot use an aggressive Strength style. Godswords share 132 slash and 132 Strength bonus with +8 Prayer at Attack 75.</p>
+</section>
+
+<section class="article-section" id="armour-by-slot" aria-labelledby="armour-by-slot-heading">
+  <h2 id="armour-by-slot-heading">Armour and accessories by slot</h2>
+  <p>Armour adds defence bonuses against stab, slash, crush, magic, ranged and summoning. Melee armour usually has negative magic and ranged attack bonuses, which matters if you switch to another combat style. The tables below list representative melee pieces with exact config values. Defence bonuses are shown in the order stab/slash/crush/magic/ranged/summoning. Requirements in the table are skill levels; quest locks are noted where the source checks them.</p>
+
+  <h3>Head, body and legs</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Melee head, body and legs equipment from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Attack (stab/slash/crush)</th><th scope="col">Defence (stab/slash/crush/magic/ranged/summoning)</th><th scope="col" class="num">Strength</th><th scope="col" class="num">Prayer</th><th scope="col">Requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Rune full helm</th><td>Head</td><td>0 / 0 / 0</td><td>30 / 32 / 27 / -1 / 30 / 7</td><td class="num">0</td><td class="num">0</td><td>Defence 40</td></tr>
+        <tr><th scope="row">Dragon full helm</th><td>Head</td><td>0 / 0 / 0</td><td>45 / 48 / 41 / -1 / 46 / 12</td><td class="num">0</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Helm of neitiznot</th><td>Head</td><td>0 / 0 / 0</td><td>31 / 29 / 34 / 3 / 30 / 8</td><td class="num">3</td><td class="num">3</td><td>Defence 55; The Fremennik Isles</td></tr>
+        <tr><th scope="row">Slayer helmet</th><td>Head</td><td>0 / 0 / 0</td><td>30 / 32 / 27 / 0 / 30 / 7</td><td class="num">0</td><td class="num">0</td><td>Defence 10; Smoking Kills</td></tr>
+        <tr><th scope="row">Void melee helm</th><td>Head</td><td>0 / 0 / 0</td><td>6 / 6 / 6 / 6 / 6 / 6</td><td class="num">0</td><td class="num">0</td><td>Attack, Strength, Defence, Hitpoints, Ranged and Magic 42; Prayer 22</td></tr>
+        <tr><th scope="row">Verac's helm</th><td>Head</td><td>0 / 0 / 0</td><td>55 / 58 / 54 / 0 / 56 / 15</td><td class="num">0</td><td class="num">3</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Dharok's helm</th><td>Head</td><td>0 / 0 / 0</td><td>45 / 48 / 44 / -1 / 51 / 15</td><td class="num">0</td><td class="num">0</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Rune platebody</th><td>Body</td><td>0 / 0 / 0</td><td>82 / 80 / 72 / -6 / 80 / 40</td><td class="num">0</td><td class="num">0</td><td>Defence 40; Dragon Slayer</td></tr>
+        <tr><th scope="row">Dragon platebody</th><td>Body</td><td>0 / 0 / 0</td><td>109 / 107 / 97 / -6 / 106 / 50</td><td class="num">0</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Fighter torso</th><td>Body</td><td>0 / 0 / 0</td><td>66 / 85 / 62 / -6 / 67 / 40</td><td class="num">4</td><td class="num">0</td><td>Defence 40</td></tr>
+        <tr><th scope="row">Dharok's platebody (also Guthan's and Torag's)</th><td>Body</td><td>0 / 0 / 0</td><td>122 / 120 / 107 / -6 / 132 / 60</td><td class="num">0</td><td class="num">0</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Verac's brassard</th><td>Body</td><td>0 / 0 / 0</td><td>81 / 95 / 85 / 0 / 81 / 60</td><td class="num">0</td><td class="num">5</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Bandos chestplate</th><td>Body</td><td>0 / 0 / 0</td><td>98 / 93 / 105 / -6 / 133 / 52</td><td class="num">4</td><td class="num">1</td><td>Defence 65</td></tr>
+        <tr><th scope="row">Void knight top</th><td>Body</td><td>0 / 0 / 0</td><td>45 / 45 / 45 / 45 / 45 / 45</td><td class="num">0</td><td class="num">0</td><td>Attack, Strength, Defence, Hitpoints, Ranged and Magic 42; Prayer 22</td></tr>
+        <tr><th scope="row">Proselyte hauberk</th><td>Body</td><td>0 / 0 / 0</td><td>65 / 63 / 55 / -6 / 63 / 30</td><td class="num">0</td><td class="num">8</td><td>Defence 30, Prayer 20; The Slug Menace</td></tr>
+        <tr><th scope="row">Initiate hauberk</th><td>Body</td><td>0 / 0 / 0</td><td>46 / 44 / 38 / -6 / 44 / 20</td><td class="num">0</td><td class="num">6</td><td>Defence 20; Recruitment Drive</td></tr>
+        <tr><th scope="row">Rune platelegs</th><td>Legs</td><td>0 / 0 / 0</td><td>51 / 49 / 47 / -4 / 49 / 15</td><td class="num">0</td><td class="num">0</td><td>Defence 40</td></tr>
+        <tr><th scope="row">Dragon platelegs</th><td>Legs</td><td>0 / 0 / 0</td><td>68 / 66 / 63 / -4 / 65 / 20</td><td class="num">0</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Dharok's platelegs (also Torag's)</th><td>Legs</td><td>0 / 0 / 0</td><td>85 / 82 / 83 / -4 / 92 / 30</td><td class="num">0</td><td class="num">0</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Verac's plateskirt</th><td>Legs</td><td>0 / 0 / 0</td><td>85 / 82 / 83 / 0 / 84 / 30</td><td class="num">0</td><td class="num">4</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Guthan's chainskirt</th><td>Legs</td><td>0 / 0 / 0</td><td>75 / 72 / 73 / -4 / 82 / 30</td><td class="num">0</td><td class="num">0</td><td>Defence 70</td></tr>
+        <tr><th scope="row">Bandos tassets</th><td>Legs</td><td>0 / 0 / 0</td><td>71 / 63 / 66 / -4 / 93 / 25</td><td class="num">2</td><td class="num">1</td><td>Defence 65</td></tr>
+        <tr><th scope="row">Void knight robe</th><td>Legs</td><td>0 / 0 / 0</td><td>30 / 30 / 30 / 30 / 30 / 15</td><td class="num">0</td><td class="num">0</td><td>Attack, Strength, Defence, Hitpoints, Ranged and Magic 42; Prayer 22</td></tr>
+        <tr><th scope="row">Proselyte cuisse</th><td>Legs</td><td>0 / 0 / 0</td><td>33 / 31 / 29 / -4 / 31 / 10</td><td class="num">0</td><td class="num">5</td><td>Defence 30, Prayer 20; The Slug Menace</td></tr>
+        <tr><th scope="row">Initiate cuisse</th><td>Legs</td><td>0 / 0 / 0</td><td>24 / 22 / 20 / -4 / 22 / 5</td><td class="num">0</td><td class="num">5</td><td>Defence 20; Recruitment Drive</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Dharok's, Guthan's and Torag's platebodies share the same defensive values. Dharok's and Torag's platelegs share 85/82/83 defence and 92 ranged defence, while Guthan's chainskirt has lower defence (75/72/73) and a smaller magic penalty. Verac's helm, brassard and plateskirt trade some defence for Prayer bonus. Proselyte tassets have the same stats as the cuisse, and Initiate tassets match the cuisse; the full slot lists show the tasset variants.</p>
+
+  <h3>Shield, hands, feet, neck, cape and ring</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Melee shield and accessory equipment from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Attack (stab/slash/crush)</th><th scope="col">Defence (stab/slash/crush/magic/ranged/summoning)</th><th scope="col" class="num">Strength</th><th scope="col" class="num">Prayer</th><th scope="col">Requirements</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Rune defender</th><td>Shield</td><td>20 / 19 / 18</td><td>20 / 19 / 18 / -3 / -2 / 8</td><td class="num">5</td><td class="num">0</td><td>Attack 40, Defence 40</td></tr>
+        <tr><th scope="row">Toktz-ket-xil</th><td>Shield</td><td>0 / 0 / 0</td><td>40 / 42 / 38 / 0 / 65 / 60</td><td class="num">5</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Dragon sq shield</th><td>Shield</td><td>0 / 0 / 0</td><td>50 / 52 / 48 / 0 / 50 / 50</td><td class="num">0</td><td class="num">0</td><td>Defence 60; Legends' Quest</td></tr>
+        <tr><th scope="row">Dragonfire shield</th><td>Shield</td><td>0 / 0 / 0</td><td>20 / 25 / 22 / 10 / 22 / 17</td><td class="num">7</td><td class="num">0</td><td>Defence 75</td></tr>
+        <tr><th scope="row">Barrows gloves</th><td>Hands</td><td>12 / 12 / 12</td><td>12 / 12 / 12 / 6 / 12 / 6</td><td class="num">12</td><td class="num">0</td><td>Defence 41; Recipe for Disaster</td></tr>
+        <tr><th scope="row">Dragon gauntlets</th><td>Hands</td><td>0 / 0 / 0</td><td>14 / 15 / 15 / -1 / 14 / 14</td><td class="num">3</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Combat bracelet</th><td>Hands</td><td>7 / 7 / 7</td><td>5 / 5 / 5 / 3 / 5 / 5</td><td class="num">6</td><td class="num">0</td><td>None</td></tr>
+        <tr><th scope="row">Regen bracelet</th><td>Hands</td><td>8 / 8 / 8</td><td>6 / 6 / 6 / 3 / 6 / 5</td><td class="num">7</td><td class="num">0</td><td>None</td></tr>
+        <tr><th scope="row">Void knight gloves</th><td>Hands</td><td>0 / 0 / 0</td><td>6 / 6 / 6 / 6 / 6 / 6</td><td class="num">0</td><td class="num">0</td><td>Attack, Strength, Defence, Hitpoints, Ranged and Magic 42; Prayer 22</td></tr>
+        <tr><th scope="row">Dragon boots</th><td>Feet</td><td>0 / 0 / 0</td><td>16 / 17 / 18 / 0 / 0 / 15</td><td class="num">4</td><td class="num">0</td><td>Defence 60</td></tr>
+        <tr><th scope="row">Rune boots</th><td>Feet</td><td>0 / 0 / 0</td><td>12 / 13 / 14 / 0 / 0 / 10</td><td class="num">2</td><td class="num">0</td><td>Defence 40</td></tr>
+        <tr><th scope="row">Bandos boots</th><td>Feet</td><td>0 / 0 / 0</td><td>17 / 18 / 19 / 0 / 0 / 15</td><td class="num">0</td><td class="num">1</td><td>Defence 65</td></tr>
+        <tr><th scope="row">Amulet of fury</th><td>Neck</td><td>10 / 10 / 10</td><td>15 / 15 / 15 / 15 / 15 / 15</td><td class="num">8</td><td class="num">5</td><td>None</td></tr>
+        <tr><th scope="row">Amulet of strength</th><td>Neck</td><td>0 / 0 / 0</td><td>0 / 0 / 0 / 0 / 0 / 0</td><td class="num">10</td><td class="num">0</td><td>None</td></tr>
+        <tr><th scope="row">Berserker necklace</th><td>Neck</td><td>-10 / -10 / -10</td><td>-20 / -20 / -20 / -20 / -20 / -20</td><td class="num">7</td><td class="num">3</td><td>None</td></tr>
+        <tr><th scope="row">Fire cape</th><td>Cape</td><td>1 / 1 / 1</td><td>11 / 11 / 11 / 11 / 11 / 11</td><td class="num">4</td><td class="num">2</td><td>None</td></tr>
+        <tr><th scope="row">Berserker ring</th><td>Ring</td><td>0 / 0 / 0</td><td>0 / 0 / 4 / 0 / 0 / 0</td><td class="num">4</td><td class="num">0</td><td>None</td></tr>
+        <tr><th scope="row">Warrior ring</th><td>Ring</td><td>0 / 4 / 0</td><td>0 / 4 / 0 / 0 / 0 / 0</td><td class="num">0</td><td class="num">0</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Rune defender is the highest defender in the item config and gives +20 stab, +19 slash, +18 crush and +5 Strength alongside solid melee defence. The Dragonfire shield gives +7 Strength and 75 Defence requirement; its charged variant has the same stat array. Toktz-ket-xil is a one-handed shield with +5 Strength and high ranged defence at Defence 60. Barrows gloves are stored as item id 7462 with the config name <code>Gloves</code>; the table uses the common name. The Amulet of glory (not shown) gives +10 to all attack bonuses, +3 to all defence bonuses, +6 Strength and +3 Prayer, while the cape slot also has the Cape of legends with 7 defence in every category.</p>
+</section>
+
+<section class="article-section" id="armour-progression" aria-labelledby="armour-progression-heading">
+  <h2 id="armour-progression-heading">Armour progression and roles</h2>
+  <p>Melee armour is built around Defence level requirements. Rune is the standard level 40 metal set. Dragon equipment needs Defence 60 for the full helm, platebody, platelegs, boots and gauntlets. Barrows armour needs Defence 70 for the melee helms, bodies and legs. Bandos chestplate, tassets and boots need Defence 65, while Armadyl chestplate and helmet are aimed at ranged users (Defence 70, Ranged 70) rather than melee. PvP gear such as Vesta's and Statius's pieces needs level 78 in the relevant skill; their corrupt versions lower the requirement to 20 in the config.</p>
+  <p>Several sets fill specific roles:</p>
+  <ul>
+    <li><strong>Strength and offence:</strong> Fighter torso gives +4 Strength at Defence 40. Bandos chestplate gives +4 Strength, Bandos tassets give +2 and Bandos boots give +1 Prayer. Barrows gloves give +12 to all melee attack styles and +12 Strength at Defence 41.</li>
+    <li><strong>Prayer:</strong> Proselyte hauberk and cuisse give +8 and +5 Prayer, while Initiate hauberk and cuisse give +6 and +5. Verac's helm, brassard and plateskirt give +3, +5 and +4 Prayer. The Amulet of fury (+5) and Fire cape (+2) are common Prayer choices.</li>
+    <li><strong>Void melee:</strong> the full Void melee set needs <a href="head-slot.html">Void melee helm</a>, <a href="body-slot.html">Void knight top</a>, <a href="legs-slot.html">Void knight robe</a> and <a href="hands-slot.html">Void knight gloves</a>, plus 42 in the combat skills and 22 Prayer. When worn, <code>Player.isWearingVoid(CombatStyle.MELEE)</code> is true and <code>MeleeSwingHandler.getSetMultiplier</code> adds 10% to effective Attack and Strength.</li>
+    <li><strong>Slayer:</strong> the <a href="head-slot.html">Slayer helmet</a> requires Smoking Kills to equip and gives all five Slayer protection flags (nose peg, earmuffs, face mask, black mask and spiny helmet) in one head-slot item. When the target is your Slayer task, the black mask or Slayer helmet multiplies effective Attack and Strength by 1.1667 in <code>MeleeSwingHandler</code>.</li>
+    <li><strong>PvP:</strong> Vesta's and Statius's equipment has high offensive and defensive bonuses and degrades in combat. The corrupt versions keep the same main bonuses with lower requirements. See <a href="equipment-repair.html">equipment repair and degradation</a> for how charges work.</li>
+  </ul>
+  <p>Two-handed weapons cannot be worn with a shield or defender. The <a href="equipment-requirements.html">equipment requirements</a> page explains the two-handed check in <code>EquipmentContainer</code>. Every piece in a slot, including lower tiers such as bronze, iron, steel, mithril and adamant, is listed on the relevant slot page.</p>
+</section>
+
+<section class="article-section" id="set-bonuses-and-specials" aria-labelledby="set-bonuses-and-specials-heading">
+  <h2 id="set-bonuses-and-specials-heading">Set bonuses and special attacks</h2>
+  <p>The server defines several matching-set bonuses in <code>ArmourSet.java</code>, <code>MeleeSwingHandler.kt</code> and <code>SlayerEquipmentFlags.kt</code>. The <a href="equipment-sets.html">equipment sets</a> page covers every set in detail; the melee-relevant effects are summarised here.</p>
+  <ul>
+    <li><strong>Dharok's set:</strong> in <code>MeleeSwingHandler.getSetMultiplier</code>, wearing the full Dharok's set with the greataxe applies a Strength multiplier of <code>1.0 + (maximum lifepoints - current lifepoints) * 0.01</code>. At 99 maximum Hitpoints and 1 Hitpoint left, the multiplier is 1.98; at full health it is 1.0.</li>
+    <li><strong>Verac's set:</strong> with a full Verac's set, <code>MeleeSwingHandler.swing</code> has a 1-in-4 chance to set the Verac armour effect, which lets the attack skip the normal melee accuracy check.</li>
+    <li><strong>Guthan's set:</strong> <code>ArmourSet.GUTHAN</code> defines a 25% chance to heal the estimated hit when the set effect triggers. The <a href="equipment-sets.html">equipment sets</a> page records the full trigger path.</li>
+    <li><strong>Void melee:</strong> the full Void set adds 10% to effective Attack and Strength, as noted above.</li>
+    <li><strong>Berserker necklace:</strong> with an obsidian melee weapon listed in <code>ArmourSet.BERSERKER_NECKLACE_SETS</code>, the necklace's combination adds 20% to effective Strength in <code>MeleeSwingHandler.getSetMultiplier</code>.</li>
+    <li><strong>Slayer helmet and black mask:</strong> on a Slayer task, <code>SlayerEquipmentFlags.getDamAccBonus</code> returns 1.1667 for the black mask or Slayer helmet boost.</li>
+  </ul>
+  <p>The table below lists melee weapons with a dedicated special attack handler. The energy cost is the <code>SPECIAL_ENERGY</code> value in the handler class, out of 100. The <a href="special-attacks.html">special attacks</a> page explains special energy and covers ranged and other handlers too.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Melee special attacks registered in the <code>special/</code> handler folder.</caption>
+      <thead>
+        <tr><th scope="col">Weapon</th><th scope="col">Special</th><th scope="col" class="num">Energy cost</th><th scope="col">Handler</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Dragon dagger (all variants)</th><td>Puncture</td><td class="num">25%</td><td><code>PunctureSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon scimitar</th><td>Sever</td><td class="num">55%</td><td><code>SeverSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon longsword</th><td>Cleave</td><td class="num">25%</td><td><code>CleaveSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon mace</th><td>Shatter</td><td class="num">25%</td><td><code>ShatterSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon battleaxe</th><td>Rampage</td><td class="num">100%</td><td><code>RampageSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon halberd</th><td>Sweep</td><td class="num">30%</td><td><code>SweepSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon spear (and other spears)</th><td>Shove</td><td class="num">25%</td><td><code>ShoveSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon 2h sword</th><td>Powerstab</td><td class="num">60%</td><td><code>PowerstabSpecialHandler</code></td></tr>
+        <tr><th scope="row">Dragon claws</th><td>Slice and Dice</td><td class="num">50%</td><td><code>SliceAndDiceSpecialHandler</code></td></tr>
+        <tr><th scope="row">Granite maul</th><td>Quick Smash</td><td class="num">50%</td><td><code>QuickSmashSpecialHandler</code></td></tr>
+        <tr><th scope="row">Abyssal whip</th><td>Energy Drain</td><td class="num">50%</td><td><code>EnergyDrainSpecialHandler</code></td></tr>
+        <tr><th scope="row">Armadyl godsword</th><td>Judgement</td><td class="num">50%</td><td><code>JudgementSpecialHandler</code></td></tr>
+        <tr><th scope="row">Bandos godsword</th><td>Warstrike</td><td class="num">100%</td><td><code>WarstrikeSpecialHandler</code></td></tr>
+        <tr><th scope="row">Saradomin godsword</th><td>Healing Blade</td><td class="num">50%</td><td><code>HealingBladeSpecialHandler</code></td></tr>
+        <tr><th scope="row">Zamorak godsword</th><td>Ice Cleave</td><td class="num">60%</td><td><code>IceCleaveSpecialHandler</code></td></tr>
+        <tr><th scope="row">Saradomin sword</th><td>Saradomin's Lightning</td><td class="num">100%</td><td><code>SaradominsLightningHandler</code></td></tr>
+        <tr><th scope="row">Vesta's longsword</th><td>Feint</td><td class="num">25%</td><td><code>FeintSpecialHandler</code></td></tr>
+        <tr><th scope="row">Statius's warhammer</th><td>Smash</td><td class="num">35%</td><td><code>SmashSpecialHandler</code></td></tr>
+        <tr><th scope="row">Vesta's spear</th><td>Spear Wall</td><td class="num">50%</td><td><code>SpearWallSpecialHandler</code></td></tr>
+        <tr><th scope="row">Rune claws</th><td>Impale</td><td class="num">25%</td><td><code>ImpaleSpecialHandler</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements and quest locks</h2>
+  <p>Skill requirements in <code>item_configs.json</code> are stored as <code>{skillId,level}</code> pairs joined by a hyphen. <code>ItemDefinition.hasRequirement</code> checks your base skill level, so temporary boosts do not let you equip an item early. Quest restrictions are separate: <code>ItemQuestRequirementListener.kt</code> registers equip checks for many 2009Scape items.</p>
+  <ul>
+    <li><a href="lost-city.html">Lost City</a>: Dragon dagger (including poisoned variants) and Dragon longsword.</li>
+    <li><a href="monkey-madness.html">Monkey Madness</a>: Dragon scimitar.</li>
+    <li><a href="heroes-quest.html">Heroes' Quest</a>: Dragon mace and Dragon battleaxe.</li>
+    <li><a href="regicide.html">Regicide</a>: Dragon halberd.</li>
+    <li><a href="dragon-slayer.html">Dragon Slayer</a>: Rune platebody (and the trimmed, gold-trimmed and god platebody variants listed in the listener) and green d'hide body. The source comment notes that higher-tier dragonhide bodies are not restricted.</li>
+    <li><a href="recipe-for-disaster.html">Recipe for Disaster</a>: Barrows gloves (item id 7462, config name <code>Gloves</code>).</li>
+    <li><a href="smoking-kills.html">Smoking Kills</a>: Slayer helmet.</li>
+    <li><a href="the-fremennik-isles.html">The Fremennik Isles</a>: Helm of neitiznot. <a href="the-fremennik-trials.html">The Fremennik Trials</a> unlocks the Fremennik helms and Fremennik armour pieces listed in <code>fremennikTrialsEquipment</code>.</li>
+    <li><a href="recruitment-drive.html">Recruitment Drive</a>: Initiate armour. <a href="the-slug-menace.html">The Slug Menace</a>: Proselyte armour.</li>
+    <li><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M.</a>: Ancient mace. <a href="shadow-of-the-storm.html">Shadow of the Storm</a>: Darklight. <a href="legends-quest.html">Legends' Quest</a>: Dragon sq shield.</li>
+  </ul>
+  <p>Void Knight equipment requires 42 Attack, Strength, Defence, Hitpoints, Ranged and Magic, plus 22 Prayer at the config level; the full set bonus also requires the matching Void helm and all four pieces. Vesta's and Statius's melee PvP equipment needs Attack 78 for weapons or Defence 78 for armour. Their corrupt versions need Attack 20 for weapons or Defence 20 for armour in the config, and the corrupt weapons have no special attack flag. The <a href="equipment-requirements.html">equipment requirements</a> page lists the complete set of equip checks and slot restrictions.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; all weapon and armour stats, speeds, requirements, two-handed flags and special-bar flags used in the tables.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/WeaponInterface.java</code> &mdash; weapon interfaces, attack styles and melee interface names.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MeleeSwingHandler.kt</code> &mdash; style Strength adjustments, hit calculation, Dharok, Verac, Void, Berserker necklace and black mask/Slayer boost handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/ArmourSet.java</code> and <code>Player.java</code> &mdash; Barrows set piece lists, set effects and <code>isWearingVoid</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerEquipmentFlags.kt</code> and <code>SlayerManager.kt</code> &mdash; Slayer protection flags and the 1.1667 black mask/Slayer helmet boost.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ItemQuestRequirementListener.kt</code> &mdash; quest-locked melee equipment checks.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/special/</code> &mdash; dedicated special attack handlers and their energy costs.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/skill/Skills.java</code> &mdash; <code>getMaximumLifepoints</code> used by the Dharok multiplier.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-prev" href="equipment-requirements.html"><span class="pager-label">Previous</span><span class="pager-title">Equipment requirements</span></a>
+          <a class="pager-link pager-next" href="ranged-equipment.html"><span class="pager-label">Next</span><span class="pager-title">Ranged equipment</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

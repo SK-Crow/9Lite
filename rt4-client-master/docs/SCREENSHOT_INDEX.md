@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 633 |
-| mentioned by a step | 351 |
+| screenshots on disk | 655 |
+| mentioned by a step | 373 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -997,6 +997,67 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 697
 
 * `idle_notifier_movement.png`
+
+## Screenshots for step 698
+
+* `idle_notifier_panel.png`
+
+## Screenshots for step 699
+
+* `respawn_timer_calibrated.png`
+
+## Screenshots for step 700
+
+* `quest_helper_edge_arrow.png`
+* `quest_helper_world_arrow.png`
+
+## Screenshots for step 701
+
+* `bot_chat_context.png`
+
+## Screenshots for step 703
+
+* `smelt_all_menu.png`
+* `smelt_all_result.png`
+
+## Screenshots for step 704
+
+* `bank_placeholder_menu.png`
+* `bank_placeholder_restored.png`
+* `bank_placeholder_zero.png`
+
+## Screenshots for step 705
+
+* `boss_timers_kbd.png`
+* `boss_timers_kbd_last_seconds.png`
+
+## Screenshots for step 709
+
+* `quest_helper_cook_journal_live.png`
+* `quest_helper_zogre_live.png`
+* `quest_list_65_live.png`
+
+## Screenshots for step 710
+
+* `quest_helper_creature_journal_live.png`
+
+## Screenshots for step 711
+
+* `quest_list_status_63_live.png`
+* `quest_list_status_golem_live.png`
+* `quest_list_status_zogre_live.png`
+
+## Screenshots for step 713
+
+* `bot_chat_comma_live.png`
+
+## Screenshots for step 714
+
+* `bank_placeholder_drag.png`
+
+## Screenshots for step 716
+
+* `bank_value.png`
 
 ## Referenced outside a numbered step
 

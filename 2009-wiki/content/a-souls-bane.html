@@ -1,0 +1,105 @@
+<!--meta
+title: A Soul&#x27;s Bane - 9Lite Wiki
+description: A Soul&#x27;s Bane quest status, requirements and source notes for 2009Scape. This quest is not playable in the server.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">A Soul&#x27;s Bane</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>A Soul's Bane</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="A Soul's Bane quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-disabled">Disabled</span></dd></div>
+      <div><dt>Quest points</dt><dd>1 (tracked, unavailable)</dd></div>
+      <div><dt>Start point</dt><dd>Not available (quest disabled).</dd></div>
+      <div><dt>Requirements</dt><dd>None.</dd></div>
+      <div><dt>Items required</dt><dd>Not available.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Not available.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">A Soul's Bane is one of the 149 quests in the 2009Scape quest list, but it cannot be played in this server. The quest class, plugin and Launa dialogue are entirely inside comment blocks, so the server never registers the quest and it cannot be started or completed.</p>
+  <p class="article-note">This page records what the server and client source contain for this quest. It contains no invented steps, items or rewards.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p><code>Quests.kt</code> contains the enum entry <code>Quests.A_SOULS_BANE</code>. The files that would implement the quest are in <code>2009scape-master/Server/src/main/content/region/misthalin/quest/asoulsbane/</code>. The quest class (<code>ASoulsBane.java</code>), its plugin (<code>ASoulsBanePlugin.java</code>) and the Launa dialogue (<code>SoulsBaneLaunaDialogue.kt</code>) are all wrapped in block comments, so the server never registers a quest class for A Soul's Bane.</p>
+  <p>The only uncommented code file in that folder is <code>ASoulsBaneListeners.kt</code>. It contains listeners for entering the rift and climbing out with a rope, but it has no quest stages, dialogue or completion logic. The commented files contain journal text about Launa and her missing son Tolna, a rift north-west of the Dig Site, and rooms for anger, fear, confusion and hopelessness, but none of that content is active in this server.</p>
+  <p>The 9Lite client has a guide file for A Soul's Bane. That guide has no stage lines, and its header explains that the server never starts the quest because the class is inside a block comment, so the quest varp stays at 0. The client's <code>QuestData.java</code> still lists A Soul's Bane with 1 quest point.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p><code>Requirement.kt</code> has an entry for A Soul's Bane with no skill, quest or quest point requirements, and the commented journal also says there are no minimum requirements. None of this can start the quest because the quest class is disabled.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <p>No required item list is active because the quest cannot be started. The commented plugin includes an unfinished handler for using a rope on the rift edge, but that code is disabled along with the rest of the quest.</p>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+  <div class="info-callout"><strong>No walkthrough:</strong> A Soul's Bane cannot be started or completed in this server. The quest class, plugin and Launa dialogue are commented out, so there are no usable steps and no checkboxes. The client guide file exists, but it has no stage lines and states that this server never starts the quest.</div>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>No rewards can be claimed in this server because the quest is disabled. The client tracker lists 1 quest point for A Soul's Bane, but no active quest class exists to award it.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p>No other quest in <code>Requirement.kt</code> lists A Soul's Bane as a prerequisite.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/data/Quests.kt</code> &mdash; enum entry <code>Quests.A_SOULS_BANE</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/quest/asoulsbane/ASoulsBane.java</code> &mdash; quest class and metadata, entirely commented out.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/quest/asoulsbane/ASoulsBanePlugin.java</code> &mdash; plugin handlers, entirely commented out.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/quest/asoulsbane/SoulsBaneLaunaDialogue.kt</code> &mdash; Launa dialogue, entirely commented out.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/quest/asoulsbane/ASoulsBaneListeners.kt</code> &mdash; uncommented rift-entry and rope-exit listeners.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; <code>SOUL_BANE</code> requirement entry with no requirements.</li>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/A Soul's Bane.txt</code> &mdash; client guide with no stage lines and a note that the server never starts the quest.</li>
+    <li><code>rt4-client-master/shell/src/main/java/net/runelite/client/plugins/questlist/QuestData.java</code> &mdash; tracked quest point value.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client data. They are not copied from another wiki.</p>
+</section>
+        </article>

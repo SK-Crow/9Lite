@@ -1,0 +1,114 @@
+<!--meta
+title: Draynor Village - 9Lite Wiki
+description: Draynor Village and Draynor Manor in 2009Scape: the market, the shops, the bank, the manor zones, the three quests that start there and the travel links from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Draynor Village</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Draynor Village</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Draynor Village quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Misthalin</dd></div>
+        <div><dt>Reference tile</dt><dd>3081, 3247 (Diango in the market)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misthalin/draynor</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>3: wine, seeds and toys</dd></div>
+        <div><dt>Quests that start here</dt><dd>3, two of them in Draynor Manor</dd></div>
+        <div><dt>Nearby</dt><dd>Draynor Manor, Lumbridge, Draynor jail</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Draynor Village is a small village west of Lumbridge, next to the sea. It has a market, a bank, a jail and a few shops. Draynor Manor stands on the hill to the north, the home of the Wise Old Man and the start of two quests.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/misthalin/draynor/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest pages.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The server folder for Draynor holds the village market and manor handlers, the dialogues for the villagers, and the quests Vampire Slayer, Ernest the Chicken and Animal Magnetism. The market zone covers the tiles from 3074, 3245 to 3086, 3255. Entering it ticks off the first Lumbridge achievement diary task for visiting the Draynor Village market.</p>
+    <p>Draynor Village sits between Lumbridge to the east and the road to Falador to the north. Draynor Manor is north of the village on the road to Barbarian Village.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Draynor Market:</strong> the stalls and their traders are between 3074, 3245 and 3086, 3255. Olivia sells seeds and Diango sells toys. Fortunato sells wine.</li>
+      <li><strong>Draynor Bank:</strong> the bank and its guard have their own dialogues in the village folder. See <a href="banks.html">Banks</a> for the bank system.</li>
+      <li><strong>Wise Old Man&rsquo;s house:</strong> the Wise Old Man stands at 3088, 3255 inside the village. His house has its own listener in <code>WiseOldManHouseListener.kt</code>.</li>
+      <li><strong>Draynor jail:</strong> the jail and its guards, including Joe and Leela, have dialogue files in the village folder.</li>
+      <li><strong>Village services:</strong> Aggie the witch, Miss Schism and Martin the Master Gardener have their own dialogues. A sewer entrance is handled by <code>DraynorNodePlugin.java</code>.</li>
+      <li><strong>Draynor Manor:</strong> the manor house zone covers 3097, 3373 to 3119, 3364. The courtyard zone covers 3090, 3363 to 3126, 3354. The manor has a chair NPC, a fountain dialogue, a shortcut listener and the storm cloud behaviour. Professor Oddenstein is inside. The two manor quests start outside the gates.</li>
+      <li><strong>Skilling spots:</strong> the village coast and the trees around the bank are used for skilling. See <a href="skills.html">Skills</a> for the skill pages.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Draynor Village from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Fortunato&rsquo;s Fine Wine</td><td>Fortunato</td><td>Jug of wine (128), jug of vinegar (1), bottle of wine (500), jug (1)</td></tr>
+          <tr><td>Draynor Seed Market</td><td>Olivia (NPC 2572, 2233)</td><td>Potato seed (8), onion seed (10), cabbage seed (25), tomato seed (10), sweetcorn seed, strawberry seed, watermelon seed (56), barley seed (38), jute seed (86), herb seeds and flower seeds</td></tr>
+          <tr><td>Diango&rsquo;s Toy Store</td><td>Diango (NPC 970)</td><td>Toy horsey (150), spinning plate (75), toy kite (100)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>See <a href="shops.html">Shops</a> for stock and price rules.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="vampire-slayer.html">Vampire Slayer</a>: talk to Morgan in Draynor Village (3100, 3268).</li>
+      <li><a href="ernest-the-chicken.html">Ernest the Chicken</a>: talk to Veronica outside Draynor Manor at 3110, 3330.</li>
+      <li><a href="animal-magnetism.html">Animal Magnetism</a>: talk to Ava in Draynor Manor.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> the road east leads to Lumbridge across the River Lum. The road north leads to Draynor Manor and on to Falador. The road south follows the coast.</li>
+      <li><strong>Nearby transport:</strong> the Lumbridge canoe station is a short walk east. See <a href="transportation.html">Transportation</a> for the full list of routes.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/draynor/</code>: <code>dialogue/</code> (Morgan, Olivia, Diango, Fortunato, the Wise Old Man, Aggie, bank and jail guards), <code>handlers/</code> (market zone, manor house and courtyard zones, manor plugin, shortcut listener, village node plugin, Wise Old Man house), <code>quest/</code> (<code>anma</code>, <code>ernest</code>, <code>vampire</code>).</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

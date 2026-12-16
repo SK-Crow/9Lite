@@ -1,0 +1,399 @@
+<!--meta
+title: Runecraft - 9Lite Wiki
+description: 9Lite Wiki guide to Runecraft in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Runecraft</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Runecraft</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Runecraft quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Production</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/runecraft.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Unlocked by</dt><dd>Rune Mysteries</dd></div>
+      <div><dt>Rune altars</dt><dd>13 rune altars (Air to Blood) plus Ourania</dd></div>
+      <div><dt>Highest altar rune</dt><dd>Blood at level 77; Soul at 90 has no altar and is only crafted through Ourania rolls</dd></div>
+      <div><dt>Essence pouches</dt><dd>Small, medium, large and giant: 3, 6, 9 and 12 essence</dd></div>
+      <div><dt>Skillcape</dt><dd>99,000 gp from Aubury at level 99; Abyss Warping perk</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Runecraft turns rune essence and pure essence into runes at altars hidden behind mysterious ruins or reached through the Abyss. It is unlocked by Rune Mysteries, which gives the air talisman and access to the Rune Essence Mine. Runes supply every spellbook, and higher levels unlock multiple runes per essence, combination runes, essence pouches, the Runecraft Guild and the Ourania altar.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Runecraft is a production skill. You take essence to a rune altar and bind it into runes. The base experience for each rune is listed in <code>Rune.java</code>; using essence on an altar processes the whole matching essence stack in one action. Normal runes can use either rune essence or pure essence, while all higher runes and all combination runes need pure essence.</p>
+  <p>To enter a mysterious ruin you need to have completed Rune Mysteries. You can use a matching talisman on the ruins, or enter with a matching tiara or talisman staff equipped. An omni-talisman, omni-tiara or omni-talisman staff works for every ruin. The law altar also applies the Entrana restriction, so you cannot bring armour or weaponry there. The cosmic altar needs Lost City, the astral altar needs Lunar Diplomacy, the death altar needs Mourning's End Part II and the blood altar needs Legacy of Seergaze.</p>
+  <p>Rune essence is mined at the Rune Essence Mine run by the wizards. Below Mining level 30 the mine gives rune essence; at Mining 30 or higher it gives pure essence instead. Essence mining always succeeds and its speed depends on the pickaxe you use. The mine is reached through the teleport spells of Aubury in Varrock, Wizard Sedridor under the Wizards' Tower, Wizard Distentor in the Magic Guild and Wizard Cromperty in Ardougne.</p>
+  <p>Multiple runes per essence come from the level thresholds in <code>Rune.java</code>. At the default <code>world.runecrafting_formula_revision</code> of 530, the server uses the deterministic thresholds shown below. If the setting is raised to 573 or higher, the server instead rolls a chance between the current multiple tier and the next one. Completing the Lumbridge Easy achievement diary also gives a 10% chance of one extra elemental rune (air, water, earth or fire) per essence.</p>
+  <p>Runecraft is not one of the server's combat skills. Normal world XP multipliers apply to it. At level 99, Aubury in Varrock sells the Runecraft cape for 99,000 coins. When skillcape perks are enabled, the cape's Abyss Warping perk gives up to three daily teleports to a rune altar you can access.</p>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>These are all the runes defined in <code>Rune.java</code>. The "Multiple runes" column shows the Runecraft levels at which the number of runes made from one essence increases; the first number (1) means one rune per essence. The Soul rune exists at level 90, but its altar is commented out in <code>RunecraftingData.kt</code>; it can only come from the Ourania altar's random rolls.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Rune</th><th scope="col">Level</th><th scope="col">XP per essence</th><th scope="col">Multiple rune levels</th><th scope="col">Essence</th><th scope="col">Access</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air</td><td class="num">1</td><td class="num">5</td><td>1, 11, 22, 33, 44, 55, 66, 77, 88, 99, 110</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Mind</td><td class="num">2</td><td class="num">5.5</td><td>1, 14, 28, 42, 56, 70, 84, 98, 112</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Water</td><td class="num">5</td><td class="num">6</td><td>1, 19, 38, 57, 76, 95, 114</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Earth</td><td class="num">9</td><td class="num">6.5</td><td>1, 26, 52, 78, 104</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Fire</td><td class="num">14</td><td class="num">7</td><td>1, 35, 70, 105</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Body</td><td class="num">20</td><td class="num">7.5</td><td>1, 46, 92, 138</td><td>Rune or pure</td><td>Rune Mysteries</td></tr>
+        <tr><td>Cosmic</td><td class="num">27</td><td class="num">8</td><td>1, 59, 118</td><td>Pure only</td><td>Lost City complete; Zanaris</td></tr>
+        <tr><td>Chaos</td><td class="num">35</td><td class="num">8.5</td><td>1, 74, 148</td><td>Pure only</td><td>Rune Mysteries; Wilderness</td></tr>
+        <tr><td>Astral</td><td class="num">40</td><td class="num">8.7</td><td>1, 82, 164</td><td>Pure only</td><td>Lunar Diplomacy complete; Lunar Isle</td></tr>
+        <tr><td>Nature</td><td class="num">44</td><td class="num">9</td><td>1, 91, 182</td><td>Pure only</td><td>Rune Mysteries; Karamja</td></tr>
+        <tr><td>Law</td><td class="num">54</td><td class="num">9.5</td><td>1, 110</td><td>Pure only</td><td>Rune Mysteries; Entrana restriction</td></tr>
+        <tr><td>Death</td><td class="num">65</td><td class="num">10</td><td>1, 131</td><td>Pure only</td><td>Mourning's End Part II complete</td></tr>
+        <tr><td>Blood</td><td class="num">77</td><td class="num">10.5</td><td>1, 154</td><td>Pure only</td><td>Legacy of Seergaze complete</td></tr>
+        <tr><td>Soul</td><td class="num">90</td><td class="num">11</td><td>None (no altar)</td><td>Pure, via Ourania only</td><td>No soul altar in the current source; crafted only via Ourania rolls</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>At level 99 the highest multiples are: air 10 per essence at level 99, mind 8 at 98, water 6 at 95, earth 4 at 78, fire 3 at 70, body 3 at 92, cosmic 2 at 59, chaos 2 at 74, astral 2 at 82 and nature 2 at 91. Law, death, blood and soul remain at one rune per essence below level 99.</p>
+
+  <h3>Talismans, tiaras and staves</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">How it works</th><th scope="col">How to get it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Talisman</td><td>Use it on the matching mysterious ruins to teleport inside, or use it on the matching altar with a silver tiara or Runecraft staff. Its Locate option points toward its ruin.</td><td>The air talisman comes from Rune Mysteries. The Runecraft Guild token exchange sells air, mind, water, earth, fire and body talismans for 50 tokens, and cosmic, chaos, nature and law talismans for 125 tokens.</td></tr>
+        <tr><td>Tiara</td><td>Equip it in the head slot and use the Enter option on the matching ruins. Grants Runecraft XP when made, listed in the table below.</td><td>Use a talisman, a silver tiara and the matching altar. Requires access to that altar.</td></tr>
+        <tr><td>Runecraft staff</td><td>Used with a talisman at the matching altar to make a talisman staff. A talisman staff also automatically passes the eyes obstacle in the Abyss.</td><td>Buy from Wizard Elriss in the Runecraft Guild for 10,000 tokens.</td></tr>
+        <tr><td>Talisman staff</td><td>Equip it in the weapon slot and use the Enter option on the matching ruins. Also passes the Abyss eyes obstacle without a Thieving roll.</td><td>Use a Runecraft staff and the matching talisman on the matching altar. This gives no Runecraft XP.</td></tr>
+        <tr><td>Elemental talisman</td><td>Works on the air, water, earth and fire ruins. Its Locate option cannot identify one ruin.</td><td>Exists as an item in the server data; no source purchase or drop was found in the runecraft files.</td></tr>
+        <tr><td>Omni-talisman</td><td>Works on every ruin for which you meet the quest requirements and can be made into an omni-tiara or omni-talisman staff.</td><td>Show Wizard Elriss each of the 12 talismans or tiaras (air, mind, water, earth, fire, body, cosmic, chaos, nature, law, death and blood). Each first showing gives 1,134.75 Runecraft XP (13,617 XP for all 12).</td></tr>
+        <tr><td>Omni-tiara / omni-talisman staff</td><td>Equip and enter any ruin whose requirements you meet.</td><td>Wizard Korvak combines an omni-talisman with a silver tiara or a Runecraft staff.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tiara enchanting XP</h3>
+  <p>Using a silver tiara at an altar with the matching talisman creates that rune's tiara and gives the following Runecraft XP. No Runecraft level is checked by the enchanting handler itself, but you must reach the altar and meet its quest requirement.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Tiara</th><th scope="col">XP</th><th scope="col">Tiara</th><th scope="col">XP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air</td><td class="num">25</td><td>Cosmic</td><td class="num">40</td></tr>
+        <tr><td>Mind</td><td class="num">27.5</td><td>Chaos</td><td class="num">43.5</td></tr>
+        <tr><td>Water</td><td class="num">30</td><td>Astral</td><td class="num">43.5</td></tr>
+        <tr><td>Earth</td><td class="num">32.5</td><td>Nature</td><td class="num">45</td></tr>
+        <tr><td>Fire</td><td class="num">35</td><td>Law</td><td class="num">47.5</td></tr>
+        <tr><td>Body</td><td class="num">37.5</td><td>Death</td><td class="num">50</td></tr>
+        <tr><td>Blood</td><td class="num">52.5</td><td>Omni</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Combination runes</h3>
+  <p>Use one of the two opposing elemental runes or talismans on the matching altar while carrying pure essence. Each attempt uses pure essence and the opposing rune; without a binding necklace the success chance is 1 in 3. A binding necklace makes every attempt succeed and loses one charge per combine action. The Lunar spell Magic Imbue (level 82 Magic, 2 astral, 7 fire and 7 water runes) removes the talisman requirement for a short time (20 game ticks).</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Combination rune</th><th scope="col">Level</th><th scope="col">XP</th><th scope="col">Altars</th><th scope="col">Runestones used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mist</td><td class="num">6</td><td class="num">8.0</td><td>Water or Air</td><td>Air and Water</td></tr>
+        <tr><td>Dust</td><td class="num">10</td><td class="num">8.3</td><td>Earth or Air</td><td>Air and Earth</td></tr>
+        <tr><td>Mud</td><td class="num">13</td><td class="num">9.3</td><td>Earth or Water</td><td>Water and Earth</td></tr>
+        <tr><td>Smoke</td><td class="num">15</td><td class="num">8.5</td><td>Fire or Air</td><td>Air and Fire</td></tr>
+        <tr><td>Steam</td><td class="num">19</td><td class="num">9.3</td><td>Water or Fire</td><td>Water and Fire</td></tr>
+        <tr><td>Lava</td><td class="num">23</td><td class="num">10.0</td><td>Fire or Earth</td><td>Earth and Fire</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Essence pouches</h3>
+  <p>Pouches store one type of essence and let you carry more essence per trip. Fill, empty and check them from the pouch options. The active pouch system is <code>PouchManager.kt</code>, reached through <code>RunePouchPlugin.kt</code>. Each essence added uses one charge on medium and larger pouches.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Pouch</th><th scope="col">Runecraft level</th><th scope="col">Capacity</th><th scope="col">Charges</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Small pouch</td><td class="num">1</td><td class="num">3</td><td>Does not degrade</td><td>Reward from the Enter the Abyss miniquest.</td></tr>
+        <tr><td>Medium pouch</td><td class="num">25</td><td class="num">6</td><td class="num">264</td><td>Degrades when charges run out. Wizard Korvak gives a free replacement for a lost medium pouch if you have already obtained one.</td></tr>
+        <tr><td>Large pouch</td><td class="num">50</td><td class="num">9</td><td class="num">186</td><td>Wizard Korvak repairs it for 9,000 gp or sells one for 25,000 gp. It only sells one large pouch per player.</td></tr>
+        <tr><td>Giant pouch</td><td class="num">75</td><td class="num">12</td><td class="num">140</td><td>Wizard Korvak repairs it for 12,000 gp or sells one for 50,000 gp. It only sells one giant pouch per player.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>When a medium, large or giant pouch runs out of charges its capacity drops and it changes to its degraded item. Further use can degrade it again until it disappears. Wizard Korvak in the Runecraft Guild and the Dark mage in the centre of the Abyss can restore pouches. The Abyssal creatures in the Abyss can drop the next pouch you do not own: small, medium, large, then giant.</p>
+
+  <h3>Runecraft Guild rewards</h3>
+  <p>Wizard Elriss exchanges Runecraft Guild tokens from the Great Orb Project. The exchange is coded in <code>TokenExchangeInterface.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Reward</th><th scope="col">Token price</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air, mind, water, earth, fire or body talisman</td><td class="num">50</td></tr>
+        <tr><td>Cosmic, chaos, nature or law talisman</td><td class="num">125</td></tr>
+        <tr><td>Runecrafter robes: hat, robe, skirt or gloves (blue, green or yellow)</td><td class="num">1,000 each</td></tr>
+        <tr><td>Air altar tab / mind altar tab / water altar tab</td><td class="num">30 / 32 / 34</td></tr>
+        <tr><td>Earth altar tab / fire altar tab / body altar tab</td><td class="num">36 / 37 / 38</td></tr>
+        <tr><td>Cosmic altar tab / chaos altar tab / astral altar tab</td><td class="num">39 / 40 / 41</td></tr>
+        <tr><td>Nature altar tab / law altar tab / death altar tab / blood altar tab</td><td class="num">42 / 43 / 44 / 45</td></tr>
+        <tr><td>Runecraft Guild teleport tab</td><td class="num">15</td></tr>
+        <tr><td>Runecraft staff</td><td class="num">10,000</td></tr>
+        <tr><td>Pure essence (one per token)</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <p>Runecraft is trained by crafting runes at altars. The main route is to mine essence at the Rune Essence Mine, take it to a rune altar and use it on the altar. The Rune Essence Mine has seven possible landing points chosen at random when a wizard teleports you there: 2911, 4832; 2913, 4837; 2930, 4850; 2894, 4811; 2896, 4845; 2922, 4820; and 2931, 4813. At Mining 30 or higher the mine gives pure essence instead of rune essence.</p>
+
+  <h3>Rune altars and locations</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Rune</th><th scope="col">Level / XP</th><th scope="col">Mysterious ruins or altar</th><th scope="col">Access and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air</td><td class="num">1 / 5</td><td>Ruins at 2983, 3292; altar at 2841, 4829</td><td>Rune Mysteries. Eligible for the Lumbridge Easy diary bonus.</td></tr>
+        <tr><td>Mind</td><td class="num">2 / 5.5</td><td>Ruins at 2980, 3514; altar at 2793, 4828</td><td>Rune Mysteries.</td></tr>
+        <tr><td>Water</td><td class="num">5 / 6</td><td>Ruins at 3183, 3163; altar at 3482, 4838</td><td>Rune Mysteries. The Lumbridge Easy diary task is completed by crafting a water rune here.</td></tr>
+        <tr><td>Earth</td><td class="num">9 / 6.5</td><td>Ruins at 3304, 3475; altar at 2655, 4830</td><td>Rune Mysteries. Entering the Earth altar completes a Varrock Easy diary task.</td></tr>
+        <tr><td>Fire</td><td class="num">14 / 7</td><td>Ruins at 3312, 3253; altar at 2574, 4849</td><td>Rune Mysteries. Eligible for the Lumbridge Easy diary bonus.</td></tr>
+        <tr><td>Body</td><td class="num">20 / 7.5</td><td>Ruins at 3051, 3443; altar at 2521, 4834</td><td>Rune Mysteries.</td></tr>
+        <tr><td>Cosmic</td><td class="num">27 / 8</td><td>Ruins at 2406, 4375; altar at 2162, 4833</td><td>Lost City must be complete. The ruins are in Zanaris.</td></tr>
+        <tr><td>Chaos</td><td class="num">35 / 8.5</td><td>Ruins at 3058, 3589; altar at 2275, 4847, plane 3</td><td>Rune Mysteries. The ruins are in the Wilderness.</td></tr>
+        <tr><td>Astral</td><td class="num">40 / 8.7</td><td>Astral altar object 17010 on Lunar Isle (around 2151-2156, 3862-3864)</td><td>Lunar Diplomacy must be complete. There is no overworld mysterious ruin; the server blocks crafting astral runes away from Lunar Isle.</td></tr>
+        <tr><td>Nature</td><td class="num">44 / 9</td><td>Ruins at 2869, 3021; altar at 2400, 4835</td><td>Rune Mysteries. The ruins are in Karamja, north of Shilo Village. Crafting nature runes here completes a Karamja Hard diary task.</td></tr>
+        <tr><td>Law</td><td class="num">54 / 9.5</td><td>Ruins at 2857, 3379; altar at 2464, 4819</td><td>Rune Mysteries. The ruins are on Entrana, and the Entrana equipment restriction is checked before you enter or leave through the law rift.</td></tr>
+        <tr><td>Death</td><td class="num">65 / 10</td><td>Ruins at 1862, 4639; altar at 2208, 4830</td><td>Mourning's End Part II must be complete.</td></tr>
+        <tr><td>Blood</td><td class="num">77 / 10.5</td><td>Ruins at 3561, 9779; altar at 2467, 4889, plane 1</td><td>Legacy of Seergaze must be complete.</td></tr>
+        <tr><td>Soul</td><td class="num">90 / 11</td><td>No altar</td><td>The soul altar is commented out in <code>RunecraftingData.kt</code>. Soul runes are only crafted by rolling them at the Ourania altar.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each altar can also be reached with an altar teleport tab bought from Wizard Elriss for 30 to 45 tokens. A tab teleports you to the altar's ruins and checks the same quest requirements as entering normally. The Runecraft Guild tab costs 15 tokens and teleports to the guild. Tabs can be used only if the requirement check passes; otherwise the server sends "A strange power blocks your teleport."</p>
+
+  <h3>Ourania altar</h3>
+  <p>The Ourania altar is object 26847 in the Ourania altar area in Kandarin, with Eniola at 3270, 4856 underground. It is reached with the Lunar spell Ourania Teleport (level 71 Magic; 2 astral, 1 law and 6 earth runes), which teleports to 2469, 3247. The altar only accepts pure essence. Every pure essence is turned into one random rune and gives twice that rune's normal experience; multiple runes are not made here. The random table is indexed by <code>level / 10</code>, so level 99 uses the final row. Unlike the other altars, Ourania can produce soul runes even though the soul altar is disabled.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Rune from Ourania</th><th scope="col">Chance at level 1</th><th scope="col">Chance at level 99</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air</td><td class="num">50%</td><td class="num">1%</td></tr>
+        <tr><td>Mind</td><td class="num">25%</td><td class="num">1%</td></tr>
+        <tr><td>Water</td><td class="num">12%</td><td class="num">2%</td></tr>
+        <tr><td>Earth</td><td class="num">6%</td><td class="num">3%</td></tr>
+        <tr><td>Fire</td><td class="num">3%</td><td class="num">3%</td></tr>
+        <tr><td>Body</td><td class="num">1.5%</td><td class="num">4%</td></tr>
+        <tr><td>Cosmic</td><td class="num">0.85%</td><td class="num">5%</td></tr>
+        <tr><td>Chaos</td><td class="num">0.6%</td><td class="num">6%</td></tr>
+        <tr><td>Astral</td><td class="num">0.45%</td><td class="num">9.5%</td></tr>
+        <tr><td>Nature</td><td class="num">0.3%</td><td class="num">13.5%</td></tr>
+        <tr><td>Law</td><td class="num">0.15%</td><td class="num">14.5%</td></tr>
+        <tr><td>Death</td><td class="num">0.08%</td><td class="num">15.5%</td></tr>
+        <tr><td>Blood</td><td class="num">0.05%</td><td class="num">13%</td></tr>
+        <tr><td>Soul</td><td class="num">0.02%</td><td class="num">9%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Eniola offers banking at the Ourania altar. To use the bank she charges 20 runes of one rune type from a list of air, mind, water, earth, fire, body, cosmic, chaos, astral, law, death, blood, nature or soul runes. She can also open your Grand Exchange collection box for the same 20-rune fee. By comparison, the Lunar spell teleport is safe and repeatable if you have the Magic level and runes.</p>
+
+  <h3>The Abyss</h3>
+  <p>After Rune Mysteries, the Mage of Zamorak gives you the Enter the Abyss miniquest. You must carry his scrying orb while teleporting to the Rune Essence Mine from three different locations. When you return to him at Varrock's Chaos Temple, he gives 1,000 Runecraft XP, a small pouch, the abyssal book and access to the Abyss teleport. One Mage of Zamorak stands in the Wilderness at 3105, 3554 and another stands in Varrock's Chaos Temple at 3259, 3385. The teleport handler in <code>AbyssPlugin.kt</code> is attached to NPC 2259; the two placed Mage of Zamorak NPCs in the spawn config are 2257 and 2260, so that handler is a source quirk worth knowing.</p>
+  <p>The Abyss teleport lands you at a random point on the outer ring. You must pass one of the 12 obstacles to reach the inner ring, where rifts lead to the altars. The teleport drains 100 prayer points and applies a skull timer. No talisman is needed at a rift, but the same quest requirements are checked: cosmic needs Lost City, law checks the Entrana restriction, death needs Mourning's End Part II and blood needs Legacy of Seergaze. The Abyss has no astral, Ourania or soul rift.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Abyss obstacle</th><th scope="col">Skill</th><th scope="col">Tool or item</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rock</td><td>Mining</td><td>Pickaxe</td><td>The chance to break through is based on your Mining level.</td></tr>
+        <tr><td>Tendrils</td><td>Woodcutting</td><td>Axe</td><td>The chance to chop through is based on your Woodcutting level.</td></tr>
+        <tr><td>Boil</td><td>Firemaking</td><td>Tinderbox</td><td>The chance to burn it down is based on your Firemaking level.</td></tr>
+        <tr><td>Eyes</td><td>Thieving</td><td>None, or a talisman staff equipped</td><td>A talisman staff makes the check succeed automatically. Otherwise the chance is based on your Thieving level.</td></tr>
+        <tr><td>Gap</td><td>Agility</td><td>None</td><td>The chance to squeeze through is based on your Agility level.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each obstacle check succeeds with a chance equal to <code>(level + 1) / 100</code>, where level is the relevant skill level; a level 99 skill succeeds every time. The Abyssal creatures (NPC IDs 2263, 2264 and 2265) can also drop the next pouch you do not own, with a 12 in 750 roll on death.</p>
+
+  <h3>Runecraft Guild and Great Orb Project</h3>
+  <p>The Runecraft Guild is a pocket dimension shadow of the Wizards' Tower, reached through the portal at 3106, 3160, plane 1. Entry needs level 50 Runecraft. The guild contains Wizard Elriss (token exchange), Wizard Korvak (pouch repairs, pouch sales and omni-tiara/staff), Wizard Acantha and Wizard Vief (Great Orb Project teams) and a map table. Talking to Acantha or Vief joins the green or yellow team for the Great Orb Project.</p>
+  <p>In the Great Orb Project, teams push coloured orbs toward altars for two minutes per altar. The current minigame code awards 100 tokens for each altar your team wins, 10 tokens for each altar lost and 25 for a tie, plus 200 tokens for an overall win (100 for a draw). Wizard Elriss's dialogue still says 50 tokens per captured altar and 100 for an overall win, so the code is the reliable source. Participants also receive pure essence equal to their team's score minus half the opposing team's score plus one, with a minimum of one. While you are on a Great Orb Project team, crafting at the eight minigame altars (air, mind, water, earth, fire, body, chaos and nature) doubles the base experience for those runes.</p>
+
+  <h3>Other XP sources and bonuses</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Bonus</th><th scope="col">Requirement</th><th scope="col">Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Air/water/earth runecraft gloves</td><td>10 / 20 / 30 Runecraft, purchased with Fist of Guthix rewards</td><td>1,000 charges each. Each essence of the matching elemental rune uses one charge and doubles the XP for that essence; the gloves crumble when the charges reach zero.</td></tr>
+        <tr><td>Lumbridge Easy achievement diary</td><td>Complete the Lumbridge Easy diary</td><td>About a 10% chance per essence to add one extra air, water, fire or earth rune.</td></tr>
+        <tr><td>Wizard Elriss talisman display</td><td>Show each of the 12 talismans or tiaras once</td><td>1,134.75 Runecraft XP per shown item, up to 13,617 XP. Gives an omni-talisman after all 12 are shown.</td></tr>
+        <tr><td>Tiara enchanting</td><td>Silver tiara, matching talisman and altar access</td><td>One-time XP between 25 and 52.5 per tiara, as listed in the unlocks table.</td></tr>
+        <tr><td>Tears of Guthix</td><td>Rune Mysteries complete; Runecraft must be your lowest eligible skill</td><td>Weekly Tears of Guthix XP can go into Runecraft. The minigame excludes Runecraft as a reward if Rune Mysteries is not complete.</td></tr>
+        <tr><td>Abyss Warping (Runecraft cape perk)</td><td>Level 99 Runecraft; skillcape perks enabled</td><td>Up to three daily uses. Opens an altar menu (air, mind, water, earth, fire, body, cosmic, chaos, astral, nature, law, death, blood) and teleports you to that altar if its requirement check passes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Low levels (1-27):</strong> Get rune essence from the Rune Essence Mine and train on air, mind, water, earth, fire and body altars. Air runes are fast at 11, 22 and 33 Runecraft; water runes become multiple at 19; earth at 26.</li>
+    <li><strong>Mid levels (27-54):</strong> Do Lost City and train cosmic runes from 27 (double at 59). Body runes double at 46. Chaos at 35 in the Wilderness doubles at 74. Nature runes at 44 double at 91. Astral runes at 40 need Lunar Diplomacy.</li>
+    <li><strong>High levels (54-99):</strong> Law runes at 54, death runes at 65 and blood runes at 77 are the main altar routes. Collect the four essence pouches to carry 30 essence per trip and repair them with Wizard Korvak or the Dark mage. Use Ourania's random runes if you value the rune variety and 2x XP; use the Abyss if you have the quests and want direct rifts without talismans.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <p>These are the main Runecraft NPCs, their locations and their roles. Coordinates are from <code>npc_spawns.json</code> unless noted.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Duke Horacio</td><td>Lumbridge Castle, upper floor</td><td>Starts Rune Mysteries and hands you the air talisman.</td></tr>
+        <tr><td>Wizard Sedridor</td><td>Wizards' Tower basement, 3105, 9569</td><td>Rune Mysteries quest NPC; teleports you to the Rune Essence Mine.</td></tr>
+        <tr><td>Aubury</td><td>Varrock rune shop, 3253, 3403</td><td>Rune Mysteries quest NPC; runs a large rune shop; teleports to the Rune Essence Mine; sells the Runecraft cape for 99,000 gp to level 99 players.</td></tr>
+        <tr><td>Wizard Distentor</td><td>Magic Guild, Yanille, 2590, 3084</td><td>Teleports you to the Rune Essence Mine.</td></tr>
+        <tr><td>Wizard Cromperty</td><td>Ardougne, 2682, 3323 (defined in <code>EssenceTeleport.kt</code>)</td><td>Teleports you to the Rune Essence Mine. There is no static spawn entry for him in <code>npc_spawns.json</code>.</td></tr>
+        <tr><td>Rat Burgiss</td><td>Road south of Varrock</td><td>Starts What Lies Below, which gives 8,000 Runecraft XP and requires 35 Runecraft.</td></tr>
+        <tr><td>Mage of Zamorak</td><td>Wilderness at 3105, 3554; Varrock's Chaos Temple at 3259, 3385</td><td>Starts Enter the Abyss after Rune Mysteries and provides the Abyss teleport after the miniquest.</td></tr>
+        <tr><td>Dark mage</td><td>Centre of the Abyss, 3039, 4834</td><td>Repairs all of your essence pouches for free.</td></tr>
+        <tr><td>Wizard Elriss</td><td>Runecraft Guild, 1691, 5469, plane 2</td><td>Exchanges Runecraft Guild tokens; creates the omni-talisman after you show all 12 talismans or tiaras.</td></tr>
+        <tr><td>Wizard Korvak</td><td>Runecraft Guild, 1697, 5463, plane 2</td><td>Repairs large pouches for 9,000 gp and giant pouches for 12,000 gp; sells one large pouch for 25,000 gp and one giant pouch for 50,000 gp; gives a free replacement for a lost medium pouch if you have already obtained one; makes omni-tiaras and omni-talisman staves.</td></tr>
+        <tr><td>Wizard Acantha</td><td>Runecraft Guild, 1694, 5473, plane 2</td><td>Green team leader for the Great Orb Project.</td></tr>
+        <tr><td>Wizard Vief</td><td>Runecraft Guild, 1698, 5462, plane 2</td><td>Yellow team leader for the Great Orb Project.</td></tr>
+        <tr><td>Eniola</td><td>Ourania altar area, 3270, 4856</td><td>Offers bank access and Grand Exchange collection for 20 runes of one accepted type.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Rune shops</h3>
+  <p>These shops sell runes in <code>shops.json</code>. The stock summaries list the rune types and the main quantities.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Shop</th><th scope="col">Keeper and location</th><th scope="col">Rune stock</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Aubury's Rune Shop</td><td>Aubury, Varrock, 3253, 3403</td><td>Air, water, earth, fire, mind and body (5,000 each); chaos and death (500 each).</td></tr>
+        <tr><td>Betty's Magic Emporium</td><td>Betty, Port Sarim, 3011, 3257</td><td>Air, water, earth and fire (300 each); mind and body (100 each); chaos (30); death (10). Also sells eye of newt and wizard hats.</td></tr>
+        <tr><td>Ali's Discount Wares#runes</td><td>Ali Morrisane, Al Kharid, 3304, 3211</td><td>Air, water, earth, fire, nature, law, chaos, death, mind, body and cosmic (300 each); blood and soul (100 each).</td></tr>
+        <tr><td>Magic Guild Store</td><td>Magic Store owner, Magic Guild, Yanille, 2588, 3091, plane 1</td><td>Air, water, earth, fire, mind and body (5,000 each); chaos, nature, death, law, blood and soul (250 each); battlestaves and elemental staves.</td></tr>
+        <tr><td>Baba Yaga's Magic Shop</td><td>Baba Yaga, Lunar Isle, 2450, 4647</td><td>Air, water, earth, fire, mind and body (1,000 each); chaos, nature and death (300 each); law, blood, soul and astral (100 each); battlestaves, staves and the Moonclan manual.</td></tr>
+        <tr><td>Lundail's Arena-side Rune Shop</td><td>Lundail, Mage Arena, 2541, 4715</td><td>Air, water, earth, fire, mind and body (1,000 each); nature, chaos, cosmic and death (300 each); law (100).</td></tr>
+        <tr><td>Void Knight Magic Store</td><td>Squire, Void Knights' Outpost, 2658, 2652</td><td>Air, water, earth, fire, mind and body; chaos and death.</td></tr>
+        <tr><td>TzHaar-Mej-Roh's Rune Store</td><td>TzHaar-Mej-Roh, TzHaar City, 4655, 5172</td><td>Air, water, earth, fire, mind, body, chaos and death.</td></tr>
+        <tr><td>Battle Runes</td><td>Mage of Zamorak (shop NPC IDs 2257, 2258 and 2259)</td><td>Air, water, earth, fire, mind and body (100 each); chaos and death (30 each).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> The Magic Guild Store, Baba Yaga's shop and Ali's rune stall are separate shops in <code>shops.json</code>. The two shops named "Magic Emporium" and "Magic Guild Store" with no NPC IDs in the file are not included in the table because no keeper is assigned to them in the source.</div>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Rune Mysteries unlocks Runecraft, gives 1 Quest Point and an air talisman from Duke Horacio, but it grants no Runecraft XP. The following quest and miniquest do grant Runecraft XP in the current server source.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Runecraft XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>What Lies Below</td><td class="num">8,000</td><td>Started by Rat Burgiss south of Varrock. Rewarded in <code>WhatLiesBelow.java</code> when the quest is finished. The quest also requires Rune Mysteries, 42 Mining and the ability to defeat a level 47 enemy, but only the 35 Runecraft requirement belongs to this skill.</td></tr>
+        <tr><td>Enter the Abyss (miniquest)</td><td class="num">1,000</td><td>Started by the Mage of Zamorak after Rune Mysteries. Tracked by varp 492 rather than the <code>Quests</code> enum. Rewarded in <code>ZamorakMageDialogue.java</code> along with a small pouch and the abyssal book.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Wizard Elriss also gives 1,134.75 Runecraft XP for each of the 12 talismans or tiaras you show him, up to 13,617 XP. That is a guild activity rather than a quest. Tears of Guthix can place weekly XP in Runecraft when it is your lowest eligible skill and Rune Mysteries is complete.</p>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>These are the quests with a Runecraft level requirement in the server source. What Lies Below is playable and checks the requirement in its own code. Devious Minds and The Slug Menace appear in the central <code>Requirement.kt</code> table but have no quest class or dialogue implementation in this source tree, so they cannot be completed yet.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Runecraft level</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>What Lies Below</td><td class="num">35</td><td>Playable. Listed in <code>Requirement.kt</code> and shown in the quest journal. <code>WLBelowPlugin.java</code> checks level 35 Runecraft when you try to make the infused wand and stops you with a level message if you do not meet it.</td></tr>
+        <tr><td>Devious Minds</td><td class="num">50</td><td>Listed in <code>Requirement.kt</code> with Smithing 65, Runecraft 50, Fletching 50, Wanted!, Troll Stronghold and Doric's Quest. No quest implementation was found in the current source.</td></tr>
+        <tr><td>The Slug Menace</td><td class="num">30</td><td>Listed in <code>Requirement.kt</code> with Crafting 30, Runecraft 30, Slayer 30, Thieving 30, Wanted! and Sea Slug. No quest implementation was found in the current source.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> No other quest in the source hard-checks Runecraft. If you find a quest that asks for a Runecraft level but does not appear here, it is either a non-playable definition or a soft recommendation in journal text.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server repository. The main references are:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/Rune.java</code> for rune levels, XP and multiple thresholds.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/RunecraftingData.kt</code> for talismans, tiaras, staves, mysterious ruins, altars and rifts.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/RuneCraftPulse.java</code> for crafting rules, Ourania odds and XP, Fist of Guthix gloves, Great Orb Project XP, combination runes and the formula revision behaviour.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/RunecraftingPlugin.java</code>, <code>MysteriousRuinListener.kt</code>, <code>TalismanEnchantingListener.kt</code>, <code>CombinationRune.java</code> and <code>CombinationRunePlugin.java</code> for altar access and item interactions.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/PouchManager.kt</code> and <code>RunePouchPlugin.kt</code> for the active pouch capacities, charges and decay; <code>abyss/AbyssalNPC.java</code> for pouch drops.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/runecrafting/abyss/AbyssPlugin.kt</code>, <code>AbyssalNPC.java</code>, <code>DarkMageDialogue.java</code> and <code>ZamorakMageDialogue.java</code> for the Enter the Abyss miniquest, Abyss teleport, obstacles and teleport drain/skull effect.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/wiztower/handlers/rcguild/WizardElrissDialogue.kt</code>, <code>WizardKorvakDialogue.kt</code>, <code>TokenExchangeInterface.kt</code> and <code>RunecraftingGuildListeners.kt</code> for Runecraft Guild entry, rewards, pouch services and the omni-talisman.</li>
+    <li><code>2009scape-master/Server/src/main/content/minigame/greatorbproject/OrbProjSession.kt</code> and <code>OrbProjUtils.kt</code> for Great Orb Project tokens, pure essence and doubled altar XP.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/magic/lunar/LunarListeners.kt</code> and <code>MagicImbueSpell.java</code> for Ourania Teleport and Magic Imbue.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/iface/bank/BankChargeInterface.kt</code> and <code>content/region/kandarin/dialogue/EniolaDialogue.kt</code>, <code>EniolaListener.kt</code> for Eniola's 20-rune bank fee.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/travel/EssenceTeleport.kt</code>, <code>content/global/handlers/item/TeleTabsListener.kt</code> and <code>content/global/skill/gather/mining/MiningListener.kt</code> for the Rune Essence Mine, essence teleports, pure essence at Mining 30 and altar teleport tabs.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/skillcapeperks/SkillcapePerks.kt</code> for the Runecraft cape's Abyss Warping perk.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/quest/runemysteries/RuneMysteries.java</code>, <code>content/region/misthalin/varrock/quest/whatliesbelow/WhatLiesBelow.java</code>, <code>WLBelowPlugin.java</code> and <code>core/game/requirement/Requirement.kt</code> for quest rewards and requirements.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/skill/Skills.java</code> and <code>core/ServerConstants.kt</code> for the skill order, XP rates and the default Runecraft formula revision of 530.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code> for item names, shop stock, NPC names and spawn coordinates.</li>
+  </ul>
+  <p>Numbers on this page describe the current source at the time of writing and may change if the server is updated. Some source quirks are noted on the page: the soul altar is disabled, the Abyss teleport action is attached to NPC 2259 while the placed Mage of Zamorak NPCs are 2257 and 2260, Wizard Cromperty has no static spawn entry, and Wizard Elriss's dialogue and the Great Orb Project code quote different token rewards.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

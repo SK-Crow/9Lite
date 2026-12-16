@@ -1,0 +1,192 @@
+<!--meta
+title: Recruitment Drive - 9Lite Wiki
+description: Complete 2009Scape guide to Recruitment Drive: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Recruitment Drive</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="recruitment-drive">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Recruitment Drive</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Recruitment Drive quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Sir Amik Varze on the upper floor of Falador Castle.</dd></div>
+      <div><dt>Requirements</dt><dd><a href="druidic-ritual.html">Druidic Ritual</a>, <a href="black-knights-fortress.html">Black Knights' Fortress</a>.</dd></div>
+      <div><dt>Items required</dt><dd>None. You must have an empty inventory, no equipped items and no familiar to start the test.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Sir Leye, in one possible test room. Only a female character can defeat him.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Sir Amik Varze recommends you to the Temple Knights. Sir Tiffy Cashien takes you to a secret training ground and tests your wits in five puzzle rooms chosen at random from seven. Pass them all to become a Temple Knight and earn 1 Quest Point, three experience rewards and an Initiate sallet.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>After your work for the White Knights, Sir Amik Varze in Falador Castle offers to put your name forward to a secret organisation: the Temple Knights. He has already done so, and tells you to meet Sir Tiffy Cashien in Falador Park for testing.</p>
+  <p>Sir Tiffy explains that the Temple Knights want brains rather than muscle. He takes you to a hidden training ground where you must pass five separate intelligence tests. Each room is a self-contained puzzle, and you may not bring items, equipment or a familiar inside. You can quit at any time through a portal, but quitting a room clears all progress and makes you start again from the first room.</p>
+  <p>The seven possible rooms are a fox, chicken and grain crossing; a statue memory test; a fight against Sir Leye; a patience test with Sir Tinley; a door lock with Sir Ren Itchood; a chemistry and key puzzle with Miss Cheevers; and riddles with Ms Hynn Terprett. Each run selects five of the seven rooms in a random order.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> <a href="druidic-ritual.html">Druidic Ritual</a> and <a href="black-knights-fortress.html">Black Knights' Fortress</a>.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>Sir Amik Varze only offers the quest if both prerequisite quests are complete. <code>Requirement.kt</code> lists Druidic Ritual and Black Knights' Fortress as requirements for Recruitment Drive.</p>
+  <p>You also need an empty inventory, no equipped items and no familiar before Sir Tiffy Cashien will begin the test. He refuses to start while you carry anything or have a familiar out.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <p>None. Every item you need is supplied inside the test rooms, and your inventory and equipment are cleared between rooms.</p>
+  <p>Before you speak to Sir Tiffy to enter the training grounds, bank all your items, take off all equipment and dismiss any familiar. He checks all three conditions before he starts the test.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>None. Leave your items at the bank so that you can start the test straight away.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Getting started</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Sir Amik Varze upstairs in Falador Castle and ask if he has any quests for you. When he offers to put your name forward to the Temple Knights, choose "Yes please". He says he has already put you forward and tells you to meet Sir Tiffy Cashien in Falador Park.</span></label></li>
+    <li><label><input type="checkbox"><span>Empty your inventory and equipment, dismiss any familiar, then go to Falador Park and talk to Sir Tiffy Cashien. Ask about the testing or the organisation, then choose "Yes, let's go!" to be taken to the secret training grounds.</span></label></li>
+  </ul>
+  <div class="info-callout"><strong>Test rules:</strong> Each run picks five of the seven rooms below in a random order. You cannot take items or equipment inside. Every room is a self-contained puzzle. Using the quit portal fails the test, returns you to Sir Tiffy and resets all progress, so you must start again from the first room. Logging out also takes you out of the training grounds. You can talk to Sir Tiffy to retry as many times as you need.</div>
+
+  <h3>Room: Fox, chicken and grain (Sir Spishyus)</h3>
+  <p>Talk to Sir Spishyus. You must move a fox, a chicken and a bag of grain across a precarious bridge. Carry one item at a time: carrying more than one makes the bridge too heavy. Never leave the fox unattended with the chicken, or the chicken unattended with the grain, on either side of the bridge. Pick up an item to carry it, cross the bridge, then put the item down on the far side.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Pick up the chicken, cross the bridge to the far side and put the chicken down. Return alone to the starting side.</span></label></li>
+    <li><label><input type="checkbox"><span>Pick up the fox, cross to the far side and put the fox down. Pick up the chicken and carry it back to the starting side, then put it down.</span></label></li>
+    <li><label><input type="checkbox"><span>Pick up the grain, cross to the far side and put the grain down. Return alone to the starting side.</span></label></li>
+    <li><label><input type="checkbox"><span>Pick up the chicken, cross to the far side and put it down with the fox and grain. The room is solved.</span></label></li>
+  </ul>
+
+  <h3>Room: Missing statue (Lady Table)</h3>
+  <p>Lady Table tests your observation. She shows you a set of statues with one statue missing from the full set. You have 10 seconds to memorise the 12 statues that are present, and she mixes up their order. The room then dims and she brings the missing statue back. Touch the statue that was not there when you memorised the set.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Lady Table and study the 12 statues during the 10-second memorisation window. When the lights come back and the missing statue has been added, touch the statue that was not there before.</span></label></li>
+  </ul>
+
+  <h3>Room: Sir Leye (Sir Kuam Ferentse)</h3>
+  <p>Talk to Sir Kuam Ferentse. He summons Sir Leye, who is blessed by Saradomin to be undefeatable by any man. A female character can defeat him. Against a male character, Sir Leye restores to full health whenever a killing blow lands, so a male character cannot finish him.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Sir Kuam Ferentse and defeat Sir Leye. If your character is male, leave through the quit portal, change to a female character at the Make-over Mage south-west of Falador (tile 2914, 3322; 3,000 coins), then talk to Sir Tiffy Cashien in Falador Park to restart the test.</span></label></li>
+  </ul>
+  <p>If your character's gender changed after you accepted the quest from Sir Amik Varze, Sir Tiffy gives you 3,000 coins and a Makeover voucher when you finish the quest.</p>
+
+  <h3>Room: Patience (Sir Tinley)</h3>
+  <p>Sir Tinley gives you one clue: "Patience". Talking to him starts a short wait. Do not move and do not talk to him again until he congratulates you. Moving or talking early fails the room.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Sir Tinley, then stand still and wait without moving or talking until he tells you that you have passed.</span></label></li>
+  </ul>
+
+  <h3>Room: Door lock (Sir Ren Itchood)</h3>
+  <p>Sir Ren Itchood gives you a four-line riddle. The four-letter password for the door lock is the first letter of each line. He chooses one of six riddles, so the possible passwords are BITE, FISH, LAST, MEAT, RAIN and TIME. You can ask for a different clue if you want a simpler riddle. A wrong password fails the room.</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Ask Sir Ren Itchood for his riddle, take the first letter of each of the four lines to get the password, open the door lock, set the four letters and press Enter.</span></label></li>
+  </ul>
+
+  <h3>Room: Riddles (Ms Hynn Terprett)</h3>
+  <p>Ms Hynn Terprett chooses one of five riddles at random. Answer correctly and she lets you through; a wrong answer fails the room and resets the test.</p>
+  <ul>
+    <li><strong>Fingers on everything's left hand:</strong> enter <strong>0</strong>.</li>
+    <li><strong>Which statement is true?</strong> Choose <strong>"The number of false statements here is three."</strong></li>
+    <li><strong>Husband four times older than daughter; in 20 years he is twice her age:</strong> the daughter is <strong>10</strong>.</li>
+    <li><strong>Death choices, with wolves not fed for over a month:</strong> choose <strong>the wolves</strong>.</li>
+    <li><strong>Four buckets at 32, 33, 34 and 35 degrees Fahrenheit; which stone sinks last?</strong> Choose <strong>Bucket A (32 degrees)</strong>.</li>
+  </ul>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Ms Hynn Terprett and give the correct answer to her riddle.</span></label></li>
+  </ul>
+
+  <h3>Room: Miss Cheevers' puzzle</h3>
+  <p>Talk to Miss Cheevers. You must leave through the opposite door. The room has limited supplies, so do not waste them. Shelves hold chemical vials and powders, crates hold the tin and tools, the chest holds shears, and the bookshelves hold a knife, a magnet and Alchemical notes. A metal spade lies on the floor at the east side of the room (tile 2473, 4941).</p>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Pick up the metal spade from the floor and use it on the Bunsen burner to burn away the wooden handle, leaving a metal spade with no handle.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the headless metal spade on the stone door to slide it into the hole. Pour cupric sulphate and a vial of liquid onto the spade, wait for it to expand, then pull the spade to open the stone door.</span></label></li>
+    <li><label><input type="checkbox"><span>Search the shelves and crates for tin, gypsum, a vial of liquid, tin ore powder, cupric ore powder, and one of bronze wire, chisel or knife.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the gypsum on the tin, then use a vial of liquid on the tin to make a hardening mixture. Use the mixture on the key hanging by the door to make an impression of the key in the tin.</span></label></li>
+    <li><label><input type="checkbox"><span>Add tin ore powder and cupric ore powder to the impression in either order. Heat the filled impression on the Bunsen burner to make a duplicate bronze key, then use bronze wire, a chisel or a knife on the tin to prise out the key.</span></label></li>
+    <li><label><input type="checkbox"><span>Open the exit door with the duplicate bronze key and walk through it to the next room.</span></label></li>
+  </ul>
+
+  <h3>Finishing the test</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>After passing the fifth room, follow the cutscene back to Falador Park and finish the conversation with Sir Tiffy Cashien to become a Temple Knight and complete the quest.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>1,000 <a href="prayer.html">Prayer</a> XP.</li>
+    <li>1,000 <a href="herblore.html">Herblore</a> XP.</li>
+    <li>1,000 <a href="agility.html">Agility</a> XP.</li>
+    <li>An Initiate sallet (helmet).</li>
+    <li>The Gaze of Saradomin, as listed on the quest reward screen. After the quest, Sir Tiffy Cashien explains it as the Temple Knight death and respawn benefit. You can ask him "Can I switch respawns please?" to change your respawn point between Falador and Lumbridge.</li>
+    <li>Access to Sir Tiffy Cashien's armour shop. He says he can sell up to Initiate level equipment.</li>
+    <li>If your character's gender changed after you accepted the quest: 3,000 coins and a Makeover voucher.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p><a href="wanted.html">Wanted!</a> lists Recruitment Drive as a prerequisite in <code>Requirement.kt</code>. Wanted! is not implemented in this server.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Recruitment Drive.txt</code> &mdash; start point, room list and condensed steps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/recruitmentdrive/RecruitmentDrive.kt</code> &mdash; quest journal, stages and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/recruitmentdrive/RecruitmentDriveListeners.kt</code> &mdash; room shuffling, access rules and progress handling.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/recruitmentdrive/SirAmikVarzeDialogueFile.kt</code> &mdash; quest offer and requirement checks.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/recruitmentdrive/SirTiffyCashienDialogueFile.kt</code> &mdash; test start, empty-inventory check and quest completion.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/quest/recruitmentdrive/SirSpishyusDialogue.kt</code>, <code>LadyTableDialogue.kt</code>, <code>SirKuamFerentseDialogue.kt</code>, <code>SirLeyeBehavior.kt</code>, <code>SirTinleyDialogue.kt</code>, <code>SirRenItchwoodDialogue.kt</code>, <code>MsHynnTerprettDialogue.kt</code> and <code>MissCheeversDialogue.kt</code> &mdash; room dialogue, puzzle rules and solutions.</li>
+    <li><code>2009scape-master/Server/data/configs/ground_spawns.json</code> &mdash; metal spade spawn in Miss Cheevers' room.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; item names used in the walkthrough and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/dialogue/SirTiffyCashienDialogue.kt</code> &mdash; Gaze of Saradomin explanation, respawn switching and armour shop.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/dialogue/MakeOverMageDialogue.java</code>, <code>2009scape-master/Server/src/main/content/global/handlers/iface/MakeOverInterface.kt</code> and <code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; Make-over Mage cost, location, voucher use and gender change handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; prerequisite quests and reverse requirement for Wanted!.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

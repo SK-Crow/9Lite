@@ -1,0 +1,847 @@
+<!--meta
+title: Undead - 9Lite Wiki
+description: Undead monsters in 2009Scape, including skeletons, zombies, ghosts, shades, mummies, ankou, revenants, banshees and spectres.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Undead</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>Undead</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Undead quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Editorial names</dt><dd>62</dd></div>
+      <div><dt>Fightable variants</dt><dd>587</dd></div>
+      <div><dt>Combat level range</dt><dd>1 to 159</dd></div>
+      <div><dt>Lifepoints range</dt><dd>2 to 420</dd></div>
+      <div><dt>Static spawn points</dt><dd>1,099</dd></div>
+      <div><dt>Names with static spawns</dt><dd>25 of 62</dd></div>
+      <div><dt>Undead-flagged Slayer tasks</dt><dd>8 of 93</dd></div>
+      <div><dt>Curated bosses</dt><dd>0</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Undead is an editorial Bestiary family for the ghosts, skeletons, zombies, shades, mummies, revenants and other unliving monsters in 2009Scape. The family uses name patterns to group 62 monster names, which cover 587 fightable NPC variants in the server cache and <code>npc_configs.json</code>. The group is not a stored game faction, and the server uses several different checks for undead-related effects.</p>
+  <p class="article-note">Stats in this article are effective values: any missing stat in <code>npc_configs.json</code> falls back to <code>floor(combat level / 2)</code> in <code>NPC.initConfig</code>. The tables include every fightable variant in the family, including quest and minigame variants, and they exclude attackable definitions with combat level 0. For full per-NPC stats, use <a href="monster-variants.html">Monster variants</a>; for drop chances, use <a href="drop-tables.html">Drop table lookup</a>; for spawn counts, use <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#groups">Main groups</a></li>
+    <li><a href="#stats">Stats and variants</a></li>
+    <li><a href="#classification">Undead rules in the source</a></li>
+    <li><a href="#slayer">Slayer tasks and the undead flag</a></li>
+    <li><a href="#monsters">All undead monsters</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The 62 names in this family are selected by name patterns in the Bestiary data pack. They include skeletons, zombies, ghosts, ghouls, shades, mummies, ankou, revenants, banshees, aberrant spectres, vampires, crawling hands and names that start with or contain <em>Undead</em>. There are 587 fightable variants behind those names. None of them is in the curated boss list on the <a href="bosses.html">Bosses</a> page, although some individual variants are dangerous quest or minigame encounters.</p>
+  <p>The family spans almost the whole level range. Undead chicken is the lowest-level qualifying name at combat level 1, while Shade and Zombie tie for the highest maximum combat level at 159. Lifepoints range from 2 on Zombie rat to 420 on a Skeleton variant. Across the 62 names, 25 have at least one static spawn row in <code>npc_spawns.json</code>, giving 1,099 spawn points in total. The other 37 names have no static spawn points; they are reached through quests, minigames, summoning or scripted encounters, or exist only as cache definitions.</p>
+  <p>Most names in the group have at least one drop table: 49 of the 62 names are linked to a drop table. Two names, Giant skeleton and Mummy, have at least one variant flagged <code>poison_immune</code> in <code>npc_configs.json</code>. No monster in this editorial group has a variant flagged <code>poisonous</code>. Aggression is mixed: 31 of the 62 names have at least one aggressive variant, while the rest are never flagged aggressive in the config.</p>
+</section>
+
+<section class="article-section" id="groups" aria-labelledby="groups-heading">
+  <h2 id="groups-heading">Main groups</h2>
+  <p>The family is easier to read in the groups below. The generated table at the end of the page lists every name, so the groups here highlight the patterns and the most common members.</p>
+  <ul>
+    <li><strong>Skeletons and skeletal creatures:</strong> Skeleton, Giant skeleton, Skeleton Champion, Skeleton Hellhound, Skeleton Mage, Skeleton brute, Skeleton fremennik, Skeleton heavy, Skeleton hero, Skeleton thug and Skeleton warlord. Skeleton alone has 54 variants and 309 static spawn points, making it the largest source of undead spawn points in this family.</li>
+    <li><strong>Zombies:</strong> Zombie, Armoured zombie, Dried zombie, Monkey Zombie, Summoned Zombie, Zombie hand, Zombie pirate, Zombie rat, Zombie swab and Zombies Champion. Zombie has 88 variants, the largest variant count of any undead name, and 177 static spawn points.</li>
+    <li><strong>Ghosts and ghouls:</strong> Ghost and Ghostly warrior form the ghost names, while Ghoul and Ghoul Champion form the ghoul names. Ghoul is included here as an editorial grouping even though some server checks do not classify it as undead.</li>
+    <li><strong>Shades:</strong> Shade plus the named shades Asyn Shade, Fiyr Shade, Loar Shade, Phrin Shade and Riyl Shade. The named shades are separate NPC names in the cache, while Shade itself covers several lower and higher variants. Slayer task Shade also lists some Shade IDs.</li>
+    <li><strong>Mummies and ankou:</strong> Mummy and Mummy warrior, plus the three Ankou variants. Mummy has 23 variants and 135 static spawn points; Ankou has 3 variants and 42 static spawn points.</li>
+    <li><strong>Banshees, spectres and crawling hands:</strong> Banshee, Mighty banshee and Banshee mistress; Aberrant spectre; Crawling Hand. Only Banshee, Aberrant spectre and Crawling Hand are mapped to the Banshees, Aberrant spectres and Crawling hand Slayer tasks in the data pack. Mighty banshee and Banshee mistress have no task mapping, while all 10 fightable Crawling Hand variants map to the Crawling hand task.</li>
+    <li><strong>Vampires:</strong> Vampire, Vampire bat and Flying female vampire, plus Revenant vampire in the revenant group. The vampire task is not flagged undead in <code>Tasks.java</code>.</li>
+    <li><strong>Revenants:</strong> Fourteen names from Revenant imp at level 7 to Revenant dragon at level 135, including Revenant demon, Revenant knight, Revenant dark beast, Revenant ork, Revenant cyclops and the lower-level revenant types. None has a static spawn row in <code>npc_spawns.json</code>.</li>
+    <li><strong>Undead variants and other names:</strong> Undead chicken, Undead cow, Undead hero, Undead Lumberjack, Undead one and Undead troll. Undead chicken is on the Birds task, not an undead-flagged task, while Undead one and Undead troll have no task mapping in the task data.</li>
+  </ul>
+  <p>The name-based grouping also overlaps other family pages. Revenant dragon appears in the name-based <a href="dragons.html">Dragons</a> table and Revenant demon appears in the name-based <a href="demons.html">Demons</a> table, but both are classified as Undead here. Their cache names start with Revenant, and the melee Salve check treats any name containing <em>Revenant</em> as undead.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Stats and variants</h2>
+  <p>Combat level comes from the cache NPC definition, not from <code>npc_configs.json</code>. Effective lifepoints and combat stats use the config value when present, and otherwise use <code>floor(combat level / 2)</code> from <code>NPC.initConfig</code>. The examples below show how widely variants of the same name can differ.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Selected undead names with levels, lifepoints, variants, static spawns and Slayer task mapping. Values combine all fightable variants of the name.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Monster</th>
+          <th scope="col" class="num">Combat level</th>
+          <th scope="col" class="num">Lifepoints</th>
+          <th scope="col" class="num">Variants</th>
+          <th scope="col" class="num">Static spawns</th>
+          <th scope="col">Slayer task</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Undead chicken</th><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">7</td><td>Birds</td></tr>
+        <tr><th scope="row">Crawling Hand</th><td class="num">7-12</td><td class="num">5-18</td><td class="num">10</td><td class="num">17</td><td>Crawling hand</td></tr>
+        <tr><th scope="row">Ghost</th><td class="num">19-79</td><td class="num">20-42</td><td class="num">30</td><td class="num">70</td><td>Ghosts</td></tr>
+        <tr><th scope="row">Banshee</th><td class="num">23</td><td class="num">22</td><td class="num">1</td><td class="num">7</td><td>Banshees</td></tr>
+        <tr><th scope="row">Vampire</th><td class="num">25-77</td><td class="num">50-60</td><td class="num">4</td><td class="num">40</td><td>Vampires</td></tr>
+        <tr><th scope="row">Ghoul</th><td class="num">42</td><td class="num">50</td><td class="num">1</td><td class="num">22</td><td>Ghouls</td></tr>
+        <tr><th scope="row">Skeleton</th><td class="num">13-142</td><td class="num">11-420</td><td class="num">54</td><td class="num">309</td><td>Skeletons</td></tr>
+        <tr><th scope="row">Zombie</th><td class="num">13-159</td><td class="num">9-159</td><td class="num">88</td><td class="num">177</td><td>Zombies</td></tr>
+        <tr><th scope="row">Shade</th><td class="num">14-159</td><td class="num">8-170</td><td class="num">7</td><td class="num">9</td><td>Shade</td></tr>
+        <tr><th scope="row">Mummy</th><td class="num">84-125</td><td class="num">49-90</td><td class="num">23</td><td class="num">135</td><td>None</td></tr>
+        <tr><th scope="row">Aberrant spectre</th><td class="num">96</td><td class="num">48-90</td><td class="num">8</td><td class="num">24</td><td>Aberrant spectres</td></tr>
+        <tr><th scope="row">Revenant dragon</th><td class="num">135</td><td class="num">155</td><td class="num">2</td><td class="num">0</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Skeleton shows the widest lifepoint spread: its 54 variants start at 11 lifepoints and reach 420 on the highest variant. Zombie and Shade reach combat level 159, while Skeleton hero is level 149 and Flying female vampire reaches level 140 across its 12 variants. Revenant dragon has 2 variants at level 135 with 155 lifepoints each; Revenant demon has 2 variants at level 98 with 80 lifepoints each.</p>
+  <p>Attack speed defaults to 5 ticks, and many undead entries use that default. Some lower-tier entries, such as several Skeleton and Zombie variants, configure 4 ticks. Aggression is also mixed: Zombie, Ghost, Ankou, Mummy and Skeleton have aggressive variants, while Crawling Hand and Shade are not flagged aggressive in the config. Only a small number of undead variants set <code>combat_style</code>: some Skeleton entries and Skeleton Mage are set to Magic, Aberrant spectre is set to Magic, and Mighty banshee is set to Ranged. Most undead variants leave <code>combat_style</code> unset, so the Bestiary does not infer an attack style for them.</p>
+</section>
+
+<section class="article-section" id="classification" aria-labelledby="classification-heading">
+  <h2 id="classification-heading">Undead rules in the source</h2>
+  <p>The server does not use one shared undead flag for monsters. Different systems use NPC names, Slayer task flags or Slayer equipment flags, so the same monster can count as undead for one effect and not for another.</p>
+  <h3 id="task-flags-heading">Slayer task flags</h3>
+  <p><code>Tasks.java</code> gives each task an <code>undead</code> boolean. Only eight of the 93 tasks set it to true: Aberrant spectres, Ankou, Banshees, Crawling hand, Ghosts, Shade, Skeletons and Zombies. When an NPC is initialised, <code>NPC.java</code> sets its task with <code>task = Tasks.forId(getId())</code>, which uses the first task that lists that NPC ID. Some undead-looking monsters are not on an undead-flagged task: Ghouls and Vampires both have <code>undead=false</code> in <code>Tasks.java</code>, and the Ghouls task tip explicitly says that ghouls are not undead. Revenants are not listed in any Slayer task, so they have no task-based undead flag.</p>
+  <h3 id="crumble-onyx-heading">Crumble Undead and onyx bolts</h3>
+  <p>Crumble Undead is a level 39 Magic spell that costs 24.5 experience per cast and uses 2 earth runes, 2 air runes and 1 chaos rune. Its cast check requires the target to be an NPC whose task is present and whose task has <code>undead=true</code>. The spell has explicit exceptions for Zogre and Skogre IDs and for Slash Bash (NPC ID 2060), so those targets can be affected even though their task is not an undead task. In practice, the spell follows the eight undead-flagged Slayer tasks rather than the 62-name editorial family.</p>
+  <p>Onyx bolts have a separate check in <code>BoltEffect.java</code>. Their special effect cannot fire if the victim is an NPC whose task is present and has <code>undead=true</code>. This uses the same task flag as Crumble Undead, not the Salve name check below.</p>
+  <h3 id="salve-heading">Salve amulet melee boost</h3>
+  <p>The Salve amulet (item ID 4081) and Salve amulet(e) (item ID 10588) both occupy the neck slot. Their item examines say they increase accuracy and strength by 15% and 20% respectively when fighting the undead. In <code>MeleeSwingHandler.kt</code>, the code applies a multiplier of 1.15 or 1.2 to effective melee attack and strength when the amulet is worn and the target's name passes <code>checkUndead</code>. The source has this Salve check in the melee handler only; the ranged and magic swing handlers do not contain a matching Salve check.</p>
+  <p><code>checkUndead</code> is a hardcoded name check, not a task check. It matches exact names Aberrant spectre, Ankou, Crawling Hand, Ghost, Ghast, Mummy, Tarn, Skogre, Tortured Soul and Zogre; it also matches names containing <em>anshee</em>, <em>Revenant</em>, <em>Shade</em>, <em>keleton</em>, <em>Undead</em> or <em>ombie</em>. This means some names in the editorial family do not receive the Salve multiplier: Ghoul, Ghoul Champion, Vampire, Flying female vampire, Ghostly warrior and Mummy warrior are examples. Conversely, names outside the 62-name editorial list, such as Ghast, Tarn, Skogre, Tortured Soul and Zogre, match the Salve check or the spell exceptions. The Bestiary keeps the wider 62-name editorial group, and this section records the code-level difference.</p>
+  <h3 id="banshee-spectre-heading">Banshee and aberrant spectre protection</h3>
+  <p>Banshee NPCs such as Banshee (ID 1612) use <code>BansheeNPC.java</code>, which checks the earmuffs flag from <code>SlayerEquipmentFlags</code>. If the attacker does not have earmuffs, the Banshee's on-impact check neutralises the player's hits, and its combat handler drains 50% of the player's static Attack, Strength, Defence, Ranged, Magic, Prayer and Agility levels. Banshee can also bind the player's movement briefly and heals 1 lifepoint when it deals damage.</p>
+  <p>Aberrant spectres use <code>AberrantSpectreNPC.java</code> and a Magic swing handler. Without the nose peg flag, the spectre neutralises the player's hits and drains 50% of the same set of static skill levels on impact. These protection checks are handled by the weapon and equipment flag system in <code>SlayerEquipmentFlags.kt</code>, not by the generic undead checks.</p>
+</section>
+
+<section class="article-section" id="slayer" aria-labelledby="slayer-heading">
+  <h2 id="slayer-heading">Slayer tasks and the undead flag</h2>
+  <p>Eight Slayer tasks carry the <code>undead</code> flag. The table lists their Slayer level requirement, minimum combat check and offering masters. Task assignment itself does not use the undead flag; the flag is read by Crumble Undead and onyx bolts as described above.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Slayer tasks with <code>undead=true</code> in <code>Tasks.java</code>, with requirements and offering masters from <code>Tasks.java</code> and <code>Master.java</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th scope="col" class="num">Slayer level</th>
+          <th scope="col" class="num">Combat check</th>
+          <th scope="col">Offering masters</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Aberrant spectres</th><td class="num">60</td><td class="num">65</td><td>Vannaka, Chaeldar, Sumona, Duradel</td></tr>
+        <tr><th scope="row">Ankou</th><td class="num">1</td><td class="num">40</td><td>Vannaka</td></tr>
+        <tr><th scope="row">Banshees</th><td class="num">15</td><td class="num">20</td><td>Turael, Mazchna, Vannaka, Chaeldar, Sumona</td></tr>
+        <tr><th scope="row">Crawling hand</th><td class="num">5</td><td class="num">1</td><td>Turael, Mazchna, Vannaka, Chaeldar</td></tr>
+        <tr><th scope="row">Ghosts</th><td class="num">1</td><td class="num">13</td><td>Turael, Mazchna</td></tr>
+        <tr><th scope="row">Shade</th><td class="num">1</td><td class="num">30</td><td>Mazchna, Vannaka</td></tr>
+        <tr><th scope="row">Skeletons</th><td class="num">1</td><td class="num">15</td><td>Turael, Mazchna</td></tr>
+        <tr><th scope="row">Zombies</th><td class="num">1</td><td class="num">10</td><td>Turael, Mazchna</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Several other names in the editorial group belong to tasks that are not flagged undead: Ghouls, Vampires, Hobgoblins (Revenant hobgoblin), Pyrefiends (Revenant pyrefiend), Werewolves (Revenant werewolf) and Birds (Undead chicken). For the full task list, master weights and reward costs, see <a href="slayer-tasks.html">Slayer</a>. For creatures with special Slayer requirements and protections, see <a href="slayer-monsters.html">Slayer creatures</a>.</p>
+</section>
+
+<section class="article-section" id="monsters" aria-labelledby="monsters-heading">
+  <h2 id="monsters-heading">All undead monsters</h2>
+  <p>The table lists all 62 names in the editorial Undead family, with their combat level range, lifepoints range, variant count, static spawn count, Slayer task and boss status. Use the filter box to search by name, level, Slayer task or boss status.</p>
+  <div class="equip-table-tools" data-equipment-tools="undead">
+  <label for="bestiary-filter-undead">Filter undead monsters</label>
+  <input type="search" id="bestiary-filter-undead" data-equipment-filter="undead" placeholder="Search this group by name, level or Slayer task" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="undead" aria-live="polite">Showing all 62 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Monster names grouped as undead by name: skeletons, zombies, ghosts, ghouls, shades, mummies, ankou, revenants, banshees, spectres, vampires, crawling hands and undead variants.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-undead" data-equipment-table="undead" data-equipment-noun="monsters">
+<caption>Monster names grouped as undead by name: skeletons, zombies, ghosts, ghouls, shades, mummies, ankou, revenants, banshees, spectres, vampires, crawling hands and undead variants.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Slayer task</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Shade</th>
+<td>Undead</td>
+<td class="num">14–159</td>
+<td class="num">8–170</td>
+<td class="num">7</td>
+<td class="num">9</td>
+<td>Shade <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie</th>
+<td>Undead</td>
+<td class="num">13–159</td>
+<td class="num">9–159</td>
+<td class="num">88</td>
+<td class="num">177</td>
+<td>Zombies <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton hero</th>
+<td>Undead</td>
+<td class="num">149</td>
+<td class="num">75</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton</th>
+<td>Undead</td>
+<td class="num">13–142</td>
+<td class="num">11–420</td>
+<td class="num">54</td>
+<td class="num">309</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Flying female vampire</th>
+<td>Undead</td>
+<td class="num">110–140</td>
+<td class="num">55–100</td>
+<td class="num">12</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant dragon</th>
+<td>Undead</td>
+<td class="num">135</td>
+<td class="num">155</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton brute</th>
+<td>Undead</td>
+<td class="num">132</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton heavy</th>
+<td>Undead</td>
+<td class="num">132</td>
+<td class="num">91</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton thug</th>
+<td>Undead</td>
+<td class="num">132</td>
+<td class="num">87</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton warlord</th>
+<td>Undead</td>
+<td class="num">132</td>
+<td class="num">92</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Monkey Zombie</th>
+<td>Undead</td>
+<td class="num">82–129</td>
+<td class="num">60–90</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td>Zombies <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant knight</th>
+<td>Undead</td>
+<td class="num">126</td>
+<td class="num">143</td>
+<td class="num">14</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mummy</th>
+<td>Undead</td>
+<td class="num">84–125</td>
+<td class="num">49–90</td>
+<td class="num">23</td>
+<td class="num">135</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead troll</th>
+<td>Undead</td>
+<td class="num">74–125</td>
+<td class="num">37–62</td>
+<td class="num">16</td>
+<td class="num">19</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Fiyr Shade</th>
+<td>Undead</td>
+<td class="num">120</td>
+<td class="num">110</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Shade <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant dark beast</th>
+<td>Undead</td>
+<td class="num">120</td>
+<td class="num">140</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Banshee mistress</th>
+<td>Undead</td>
+<td class="num">111</td>
+<td class="num">55</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dried zombie</th>
+<td>Undead</td>
+<td class="num">89–110</td>
+<td class="num">68</td>
+<td class="num">3</td>
+<td class="num">9</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant ork</th>
+<td>Undead</td>
+<td class="num">105</td>
+<td class="num">105</td>
+<td class="num">18</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Asyn Shade</th>
+<td>Undead</td>
+<td class="num">100</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Shade <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant skeleton</th>
+<td>Undead</td>
+<td class="num">80–100</td>
+<td class="num">85–100</td>
+<td class="num">3</td>
+<td class="num">45</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant demon</th>
+<td>Undead</td>
+<td class="num">98</td>
+<td class="num">80</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton Hellhound</th>
+<td>Undead</td>
+<td class="num">97</td>
+<td class="num">48</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Aberrant spectre</th>
+<td>Undead</td>
+<td class="num">96</td>
+<td class="num">48–90</td>
+<td class="num">8</td>
+<td class="num">24</td>
+<td>Aberrant spectres <small>(level 60)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead hero</th>
+<td>Undead</td>
+<td class="num">92</td>
+<td class="num">46</td>
+<td class="num">12</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mighty banshee</th>
+<td>Undead</td>
+<td class="num">90</td>
+<td class="num">85</td>
+<td class="num">1</td>
+<td class="num">20</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant hellhound</th>
+<td>Undead</td>
+<td class="num">90</td>
+<td class="num">80</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie hand</th>
+<td>Undead</td>
+<td class="num">90</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">6</td>
+<td>Crawling hand <small>(level 5)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ankou</th>
+<td>Undead</td>
+<td class="num">75–86</td>
+<td class="num">60–66</td>
+<td class="num">3</td>
+<td class="num">42</td>
+<td>Ankou <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Armoured zombie</th>
+<td>Undead</td>
+<td class="num">85</td>
+<td class="num">42–62</td>
+<td class="num">11</td>
+<td class="num">32</td>
+<td>Zombies <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghoul Champion</th>
+<td>Undead</td>
+<td class="num">85</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Ghouls <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton Mage</th>
+<td>Undead</td>
+<td class="num">16–83</td>
+<td class="num">8–80</td>
+<td class="num">2</td>
+<td class="num">6</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant cyclops</th>
+<td>Undead</td>
+<td class="num">82</td>
+<td class="num">110</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Riyl Shade</th>
+<td>Undead</td>
+<td class="num">80</td>
+<td class="num">76</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Shade <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghost</th>
+<td>Undead</td>
+<td class="num">19–79</td>
+<td class="num">20–42</td>
+<td class="num">30</td>
+<td class="num">70</td>
+<td>Ghosts <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Vampire</th>
+<td>Undead</td>
+<td class="num">25–77</td>
+<td class="num">50–60</td>
+<td class="num">4</td>
+<td class="num">40</td>
+<td>Vampires <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant werewolf</th>
+<td>Undead</td>
+<td class="num">75</td>
+<td class="num">65</td>
+<td class="num">14</td>
+<td class="num">0</td>
+<td>Werewolves <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead one</th>
+<td>Undead</td>
+<td class="num">61–73</td>
+<td class="num">45–47</td>
+<td class="num">10</td>
+<td class="num">66</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead Lumberjack</th>
+<td>Undead</td>
+<td class="num">30–70</td>
+<td class="num">15–100</td>
+<td class="num">72</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant vampire</th>
+<td>Undead</td>
+<td class="num">68</td>
+<td class="num">60</td>
+<td class="num">13</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Phrin Shade</th>
+<td>Undead</td>
+<td class="num">60</td>
+<td class="num">56</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant hobgoblin</th>
+<td>Undead</td>
+<td class="num">60</td>
+<td class="num">72</td>
+<td class="num">7</td>
+<td class="num">0</td>
+<td>Hobgoblins <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton fremennik</th>
+<td>Undead</td>
+<td class="num">40–60</td>
+<td class="num">10–35</td>
+<td class="num">9</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie pirate</th>
+<td>Undead</td>
+<td class="num">57</td>
+<td class="num">50–52</td>
+<td class="num">43</td>
+<td class="num">20</td>
+<td>Zombies <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie swab</th>
+<td>Undead</td>
+<td class="num">55</td>
+<td class="num">48</td>
+<td class="num">6</td>
+<td class="num">0</td>
+<td>Zombies <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Mummy warrior</th>
+<td>Undead</td>
+<td class="num">54</td>
+<td class="num">27</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant pyrefiend</th>
+<td>Undead</td>
+<td class="num">52</td>
+<td class="num">48</td>
+<td class="num">8</td>
+<td class="num">0</td>
+<td>Pyrefiends <small>(level 30)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombies Champion</th>
+<td>Undead</td>
+<td class="num">51</td>
+<td class="num">37</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant icefiend</th>
+<td>Undead</td>
+<td class="num">45</td>
+<td class="num">40</td>
+<td class="num">9</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Vampire bat</th>
+<td>Undead</td>
+<td class="num">44</td>
+<td class="num">44</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghostly warrior</th>
+<td>Undead</td>
+<td class="num">42</td>
+<td class="num">21</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ghoul</th>
+<td>Undead</td>
+<td class="num">42</td>
+<td class="num">50</td>
+<td class="num">1</td>
+<td class="num">22</td>
+<td>Ghouls <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Loar Shade</th>
+<td>Undead</td>
+<td class="num">40</td>
+<td class="num">38</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Shade <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Skeleton Champion</th>
+<td>Undead</td>
+<td class="num">40</td>
+<td class="num">58</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant goblin</th>
+<td>Undead</td>
+<td class="num">15–37</td>
+<td class="num">24–34</td>
+<td class="num">28</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Banshee</th>
+<td>Undead</td>
+<td class="num">23</td>
+<td class="num">22</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Banshees <small>(level 15)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Summoned Zombie</th>
+<td>Undead</td>
+<td class="num">13</td>
+<td class="num">22</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Crawling Hand</th>
+<td>Undead</td>
+<td class="num">7–12</td>
+<td class="num">5–18</td>
+<td class="num">10</td>
+<td class="num">17</td>
+<td>Crawling hand <small>(level 5)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant imp</th>
+<td>Undead</td>
+<td class="num">7</td>
+<td class="num">20</td>
+<td class="num">8</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zombie rat</th>
+<td>Undead</td>
+<td class="num">3</td>
+<td class="num">2</td>
+<td class="num">3</td>
+<td class="num">10</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead cow</th>
+<td>Undead</td>
+<td class="num">2</td>
+<td class="num">8</td>
+<td class="num">1</td>
+<td class="num">5</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Undead chicken</th>
+<td>Undead</td>
+<td class="num">1</td>
+<td class="num">3</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Birds <small>(level 1)</small></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">This editorial grouping uses name patterns and includes Revenant dragon, Revenant demon and other revenants, even where another family page also mentions them.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; monster stats, lifepoints, attack speed, aggression, poison flags, combat style and Slayer XP fields.</li>
+    <li><code>2009scape-master/Server/data/cache/</code> and <code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> &mdash; NPC names, combat levels from cache opcode 95 and attack options.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; effective stat defaults in <code>initConfig</code> and task assignment with <code>Tasks.forId(getId())</code>.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; static spawn locations counted by variant.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> and <code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; drop table coverage and Salve amulet item entries (IDs 4081 and 10588).</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code> and <code>Master.java</code> &mdash; Slayer task IDs, <code>undead</code> flags, level requirements, combat checks and offering masters.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MeleeSwingHandler.kt</code> &mdash; Salve amulet melee multipliers and the <code>checkUndead</code> name check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/magic/modern/CrumbleUndead.java</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/BoltEffect.java</code> &mdash; task-flag checks for Crumble Undead and onyx bolts.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/BansheeNPC.java</code>, <code>AberrantSpectreNPC.java</code> and <code>SlayerEquipmentFlags.kt</code> &mdash; earmuffs and nose peg protection flags and the stat-drain and hit-neutralising behaviour.</li>
+  </ul>
+  <p class="table-note">The editorial family list comes from the Bestiary data pack name patterns. It is not a flag in the game data. No weakness mechanic is applied to these monsters by the server source.</p>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

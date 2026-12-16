@@ -1,0 +1,493 @@
+<!--meta
+title: Giants - 9Lite Wiki
+description: Giant-named monsters in 2009Scape, from hill and moss giants to fire giants, ice giants, giant spiders and the Giant Mole.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Giants</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>Giants</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Giants quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Giant monster names</dt><dd>29</dd></div>
+      <div><dt>Fightable variants</dt><dd>84</dd></div>
+      <div><dt>Static spawn points</dt><dd>671</dd></div>
+      <div><dt>Classic giant humanoids</dt><dd>4</dd></div>
+      <div><dt>Names on Slayer tasks</dt><dd>8</dd></div>
+      <div><dt>Names with drop tables</dt><dd>17</dd></div>
+      <div><dt>Curated bosses</dt><dd>1 (Giant Mole)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Giants is an editorial name grouping on the 9Lite Wiki. It collects all 29 fightable monster names in the server cache that contain the word Giant, from the four classic giant humanoids to giant rats, spiders, bats, crabs, the Giant Mole and the Giant Champion. The grouping is based on exact NPC names, not on a faction field in the server data.</p>
+  <p class="article-note">The 29 names have 84 fightable definitions in total, all with entries in <code>npc_configs.json</code>. Twenty names have static spawn points and 17 have drop tables. Eight names appear in Slayer task ID lists. The tables use the same effective-stat rule as the rest of the Bestiary: a missing stat in the config falls back to <code>floor(combat level / 2)</code> in <code>NPC.initConfig</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#classic-giants">Classic giant humanoids</a></li>
+    <li><a href="#giant-beasts">Giant beasts and critters</a></li>
+    <li><a href="#giant-encounters">Large giant encounters</a></li>
+    <li><a href="#slayer-tasks">Slayer tasks for giants</a></li>
+    <li><a href="#drops">Drops and guaranteed items</a></li>
+    <li><a href="#all-giants">All giant-named monsters</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Bestiary index has 870 fightable monster names. A name search for Giant gives 29 of them. The group is wider than the classic hill, moss, fire and ice giants: it also includes giant animals, insects, a crypt rat and crypt spider, the Giant Mole boss and the Giant Champion from the Champion's Challenge activity. Exact name casing matters in the data: Giant Lobster and Giant lobster are two separate names with one and two definitions respectively.</p>
+  <p>The server does not store a Giant faction or family flag. The grouping is therefore editorial and comes from the exact names in the cache NPC definitions. Of the 29 names, 28 are placed in the Giants category used by the Bestiary overview and filters. The exception is Giant skeleton, which the name rules place in the Undead category. The table on this page shows the broader category for each row so this overlap stays visible.</p>
+  <p>Across the group there are 84 fightable variants. Eighteen names have at least one variant with the <code>aggressive</code> flag in <code>npc_configs.json</code>, including all four classic giant humanoids and the Giant Mole encounter. Only one giant variant sets <code>combat_style</code>: Giant chinchompa is configured as Ranged. For the other giant variants the config leaves the field unset, so this page does not assume an attack style for them.</p>
+  <p>Twenty of the 29 names have static spawn points in <code>npc_spawns.json</code>, giving 671 points in total. The most common are Giant spider (140 points), Giant rat (97), Giant bat (94), Moss giant (64) and Fire giant (52). The other nine names have no static spawn row; some are quest, activity or scripted encounters. For counts by NPC definition, see <a href="monster-variants.html">Monster variants</a> and <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="classic-giants" aria-labelledby="classic-giants-heading">
+  <h2 id="classic-giants-heading">Classic giant humanoids</h2>
+  <p>Four names form the classic giant humanoids: Hill Giant, Moss giant, Ice giant and Fire giant. All four are aggressive, have multiple variants and have their own drop table with guaranteed Big bones. Their stats are simple melee-style blocks: attack, strength and defence are equal for Fire giant and Ice giant, while Hill Giant has a higher defence than attack or strength and Moss giant uses 30 in all three primary melee stats at its level 42 base.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Classic giant humanoids in the server cache and <code>npc_configs.json</code>. Stat values are effective values for the named variant or range shown.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Monster</th>
+          <th scope="col" class="num">Level</th>
+          <th scope="col" class="num">LP</th>
+          <th scope="col" class="num">Variants</th>
+          <th scope="col" class="num">Static spawns</th>
+          <th scope="col">Attack / Strength / Defence</th>
+          <th scope="col" class="num">Attack speed</th>
+          <th scope="col">Slayer task</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Hill Giant</th><td class="num">28</td><td class="num">35</td><td class="num">6</td><td class="num">42</td><td>18 / 22 / 26</td><td class="num">6</td><td>Hill giants</td></tr>
+        <tr><th scope="row">Moss giant</th><td class="num">42-84</td><td class="num">60-120</td><td class="num">7</td><td class="num">64</td><td>30 / 30 / 30 at level 42; 60 / 60 / 60 at level 84</td><td class="num">6 or 5</td><td>Moss giants</td></tr>
+        <tr><th scope="row">Ice giant</th><td class="num">53</td><td class="num">70</td><td class="num">5</td><td class="num">34</td><td>40 / 40 / 40</td><td class="num">5</td><td>Ice giants</td></tr>
+        <tr><th scope="row">Fire giant</th><td class="num">86</td><td class="num">111</td><td class="num">8</td><td class="num">52</td><td>65 / 65 / 65</td><td class="num">5</td><td>Fire giants</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Hill Giant is the lowest-level classic giant at level 28 with 35 LP and attack speed 6 ticks. Moss giant has the widest level range: the common level 42 variants have 60 LP and attack speed 6, the level 84 variant (NPC ID 1681) has 120 LP and attack speed 5, and two level 48 variants have 85 LP. Ice giant is level 53 with 70 LP, and Fire giant is level 86 with 111 LP.</p>
+  <p>The Slayer task names for these four are Hill giants, Moss giants, Ice giants and Fire giants. Their Slayer level requirement is 1. The higher combat checks mean they become available as tasks at different combat levels: 25 for Hill giants, 40 for Moss giants, 50 for Ice giants and 65 for Fire giants. The <a href="slayer-tasks.html">Slayer</a> page lists every task, master weight and assignment requirement.</p>
+</section>
+
+<section class="article-section" id="giant-beasts" aria-labelledby="giant-beasts-heading">
+  <h2 id="giant-beasts-heading">Giant beasts and critters</h2>
+  <p>Most Giant names are animals or small creatures scaled up. They vary widely in level: Giant rat ranges from level 3 to level 26 across 15 variants, while Giant scarab ranges from level 191 to level 206 across three variants with 103 to 571 LP. The giant rats and spiders are common low-level spawns, and their Slayer task membership comes from the broader task lists.</p>
+  <ul>
+    <li><strong>Rodents and other small beasts:</strong> Giant rat has 15 variants, levels 3-26 and 97 static spawns; the level 3 variant has 5 LP and 2/3/2 attack/strength/defence. Giant crypt rat has 3 variants at level 76 with 70 LP and 18 spawns. Angry giant rat has 5 variants at levels 45-47 and 2 spawns. Blessed giant rat has 2 variants at level 9 with 17 LP and no static spawns. Giant chinchompa is a single level 42, 41 LP variant with no static spawns; it is the only giant variant with <code>combat_style</code> set to Ranged.</li>
+    <li><strong>Bats and spiders:</strong> Giant bat has 2 variants at level 27 with 32 LP, 94 static spawns and membership in the Bats task. Giant spider has 3 variants from level 2 to level 50, 5 to 50 LP and 140 static spawns; it is in the Spiders task. Giant crypt spider is level 79 with 80 LP and 5 spawns.</li>
+    <li><strong>Insects and swarms:</strong> Giant wasp has 2 variants at level 66 with 37 or 85 LP and 12 static spawns. Giant mosquito is level 13 with 90 LP, 29 spawns and attack speed 10 ticks. Giant ant worker is level 40 with 50 LP and 13 spawns; Giant ant soldier is level 58 with 71 LP and 11 spawns. Giant scarab has 3 variants at levels 191-206 with no static spawns.</li>
+    <li><strong>Aquatic and plant creatures:</strong> Giant crab is level 60 with 30 LP and 7 spawns. Giant Lobster is level 45 with 82 LP and no spawns, while the separately named Giant lobster has 2 variants at levels 32-60 with 3 spawns. Giant Rock Crab has 2 variants at level 137 with 180 LP and 1 spawn. Giant Sea Snake is level 149 with 385 LP and no static spawns. Giant frog is level 99 with 100 LP and 1 spawn. Giant snail has 3 variants at levels 80-139 with no static spawns. Giant ent is level 137 with 111 LP and no static spawns.</li>
+    <li><strong>Undead and special:</strong> Giant skeleton has 3 variants at levels 80-100 with 85-100 LP, 45 spawns and membership in the Skeletons task. It is placed in the Undead category by the Bestiary name rules even though its name contains Giant.</li>
+  </ul>
+  <p>Giant spider and Giant rat show why variant counts matter. Giant spider's level 2 variant has 5 LP and 1/1/1/1/1 stats, while its level 50 variant has 50 LP and much higher stats. Similarly, Giant rat has 15 variants across levels 3-26. Use the generated table below or <a href="monster-variants.html">Monster variants</a> to separate individual NPC IDs instead of treating each name as one stat block.</p>
+</section>
+
+<section class="article-section" id="giant-encounters" aria-labelledby="giant-encounters-heading">
+  <h2 id="giant-encounters-heading">Large giant encounters</h2>
+  <p>Several giant names are large scripted or activity encounters rather than ordinary overworld monsters. None of Giant Roc, Giant Sea Snake, Giant scarab, Giant snail, Giant ent or Giant Champion has a static spawn row in <code>npc_spawns.json</code>. Their stats still appear in the cache and config, so they are included in the table below.</p>
+  <p><strong>Giant Mole</strong> is the only name in the giant grouping on the curated boss list. It is level 230 with 200 LP and 200/200/200 attack/strength/defence, plus 200 magic and 1 ranged, attack speed 4 ticks, one static spawn and one variant. Its guaranteed drops are Big bones, Mole claw (1) and Mole skin (1-3). The main table has 22 entries, including Adamant longsword, Air rune x105, Amulet of strength, Blood rune x15 and Death rune x7. <code>GiantMoleNPC.java</code> gives it a digging behaviour between twelve dig locations; its mud splatter can extinguish a player's open light source. See <a href="bosses.html">Bosses</a> for the wider boss list.</p>
+  <p><strong>Giant Champion</strong> is level 56 with 70 LP, 36 attack, 44 strength, 52 defence, attack speed 4 ticks and the aggressive flag. Its NPC ID 3058 is included in the Hill giants Slayer task ID list. In the Champion's Challenge activity, <code>GiantChampionNPC.kt</code> blocks ranged and magic hits with the message "You can use only melee in this challenge." Defeating it awards 280 Slayer experience and 280 Hitpoints experience. Its drop table is the shared Champion's Challenge table for ten champion NPCs, with Bones as the guaranteed drop and no main weighted entries.</p>
+  <p>Other large giant-named encounters have varied stat profiles. Giant Roc is level 172 with 285 LP and 55 in all five combat stats. Giant Sea Snake is level 149 with 385 LP and 33 attack, 33 strength, 45 defence, 45 ranged and 74 magic. Giant Rock Crab is level 137 with 180 LP and 50 attack, 80 strength, 200 defence and 68 magic. Giant scarab has variants at level 191 with 571 LP and at level 206 with 103 LP; the highest-level variant is not the one with the most lifepoints. These differences make the separate variant rows important.</p>
+</section>
+
+<section class="article-section" id="slayer-tasks" aria-labelledby="slayer-tasks-heading">
+  <h2 id="slayer-tasks-heading">Slayer tasks for giants</h2>
+  <p>Eight of the 29 giant names appear in at least one Slayer task ID list in <code>Tasks.java</code>. Task levels, combat checks, master weights and task amount overrides are all in the Slayer data. Slayer XP for a matching task kill is the target's maximum lifepoints, not the raw <code>slayer_exp</code> config field; Dragon Slayer gloves add 15% only to tasks flagged as dragon, and none of these giant tasks has that flag.</p>
+  <ul>
+    <li><strong>Hill giants:</strong> Slayer level 1, combat check 25, offered by Mazchna (weight 7) and Vannaka (weight 7). The task ID list includes the six Hill Giant definitions and the Giant Champion (ID 3058).</li>
+    <li><strong>Moss giants:</strong> Slayer level 1, combat check 40, offered by Vannaka (weight 7).</li>
+    <li><strong>Ice giants:</strong> Slayer level 1, combat check 50, offered by Vannaka (weight 7). Vannaka uses a task-specific amount of 30-60 instead of his default range.</li>
+    <li><strong>Fire giants:</strong> Slayer level 1, combat check 65, offered by Vannaka (weight 7), Chaeldar (weight 12), Sumona (weight 10) and Duradel (weight 7).</li>
+    <li><strong>Bats:</strong> Slayer level 1, combat check 5, offered by Turael and Mazchna (weight 7 each). The task ID list includes Giant bat IDs 78 and 3711 alongside a regular bat.</li>
+    <li><strong>Skeletons:</strong> Slayer level 1, combat check 15, offered by Turael and Mazchna (weight 7 each). The task ID list includes Giant skeleton IDs 1973 and 5359.</li>
+    <li><strong>Spiders:</strong> Slayer level 1, combat check 1, offered by Turael (weight 6). The task ID list includes Giant spider IDs 59 and 60.</li>
+  </ul>
+  <p>There is no separate Giant Slayer task. Giant rats, the large giant encounters and the Giant Mole have no task of their own; Giant bat appears only in the Bats task. Giant Champion is unusual because it is included in the Hill giants task despite being level 56 with 70 LP, while Hill Giant itself is level 28 with 35 LP. See <a href="slayer-tasks.html">Slayer</a> and <a href="slayer-monsters.html">Slayer creatures</a> for the full task rules and special equipment requirements.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops and guaranteed items</h2>
+  <p>Seventeen of the 29 giant names have a drop table. For the classic humanoids, all four tables have a guaranteed drop of Big bones and a weighted main roll. Moss giant, Fire giant and Ice giant also have a tertiary table with a 0.25% chance of a Long bone and a 0.02% chance of a Curved bone; Hill Giant has no tertiary entries. All four have a charm table with explicit Nothing entries, plus gold, crimson, green and blue charm chances.</p>
+  <p>The main tables differ by giant. Fire giant's most common listed main entry is Coins x60 at 31.2%, followed by the Herb drop table slot at 14.8% and the Gem drop table slot at 8.59%. Moss giant has an Uncommon seed drop table slot at 27.3%, Coins x37 at 14.8% and a Steel bar at 4.69%. Hill Giant's biggest main entry is the Allotment seed drop table slot at 14.1%, followed by Coins x38 at 10.9% and Limpwurt root at 8.59%. Ice giant's top entry is Coins x117 at 25.0%, followed by Coins x53 at 9.38% and Coins x196 at 7.81%.</p>
+  <p>Other giant drop tables are simpler. Giant rat guarantees Bones and Raw rat meat; Giant bat guarantees Bat bones; Giant spider has two tables, one with a weighted main roll and one that rolls Nothing at 100%. Giant Mole guarantees Big bones, Mole claw and Mole skin (1-3). Giant Champion's shared activity table guarantees Bones and has no main entries. For the full method, including how guaranteed, main, charm and tertiary rolls are combined, see <a href="drops.html">Monster drops</a> and <a href="drop-tables.html">Drop table lookup</a>.</p>
+</section>
+
+<section class="article-section" id="all-giants" aria-labelledby="all-giants-heading">
+  <h2 id="all-giants-heading">All giant-named monsters</h2>
+  <p>The generated table lists all 29 fightable names containing Giant in the server cache, sorted by highest combat level within the group and then by name. It includes the classic humanoids, giant beasts and critters, Giant Mole and Giant Champion. Use the filter box to search by name, category, level or Slayer task.</p>
+  <p>The Category column uses the Bestiary editorial categories, so Giant skeleton appears as Undead rather than Giants. Lifepoints and combat level are shown as ranges where a name has several variants. Static spawns count the dash-separated locations in <code>npc_spawns.json</code> across all variants; zero means no static row, not that the monster cannot be encountered.</p>
+  <div class="equip-table-tools" data-equipment-tools="giants">
+  <label for="bestiary-filter-giants">Filter giant-named monsters</label>
+  <input type="search" id="bestiary-filter-giants" data-equipment-filter="giants" placeholder="Search this group by name, level or Slayer task" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="giants" aria-live="polite">Showing all 29 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="All monster names containing Giant in the server cache, from hill, moss, fire and ice giants to giant rats, spiders, bats and the Giant Mole boss.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-giants" data-equipment-table="giants" data-equipment-noun="monsters">
+<caption>All monster names containing Giant in the server cache, from hill, moss, fire and ice giants to giant rats, spiders, bats and the Giant Mole boss.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Slayer task</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Giant Mole</th>
+<td>Giants</td>
+<td class="num">230</td>
+<td class="num">200</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant scarab</th>
+<td>Giants</td>
+<td class="num">191–206</td>
+<td class="num">103–571</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Roc</th>
+<td>Giants</td>
+<td class="num">172</td>
+<td class="num">285</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Sea Snake</th>
+<td>Giants</td>
+<td class="num">149</td>
+<td class="num">385</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant snail</th>
+<td>Giants</td>
+<td class="num">80–139</td>
+<td class="num">40–69</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant ent</th>
+<td>Giants</td>
+<td class="num">137</td>
+<td class="num">111</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Rock Crab</th>
+<td>Giants</td>
+<td class="num">137</td>
+<td class="num">180</td>
+<td class="num">2</td>
+<td class="num">1</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant skeleton</th>
+<td>Undead</td>
+<td class="num">80–100</td>
+<td class="num">85–100</td>
+<td class="num">3</td>
+<td class="num">45</td>
+<td>Skeletons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant frog</th>
+<td>Giants</td>
+<td class="num">99</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Fire giant</th>
+<td>Giants</td>
+<td class="num">86</td>
+<td class="num">111</td>
+<td class="num">8</td>
+<td class="num">52</td>
+<td>Fire giants <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Moss giant</th>
+<td>Giants</td>
+<td class="num">42–84</td>
+<td class="num">60–120</td>
+<td class="num">7</td>
+<td class="num">64</td>
+<td>Moss giants <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant crypt spider</th>
+<td>Giants</td>
+<td class="num">79</td>
+<td class="num">80</td>
+<td class="num">1</td>
+<td class="num">5</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant crypt rat</th>
+<td>Giants</td>
+<td class="num">76</td>
+<td class="num">70</td>
+<td class="num">3</td>
+<td class="num">18</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant wasp</th>
+<td>Giants</td>
+<td class="num">66</td>
+<td class="num">37–85</td>
+<td class="num">2</td>
+<td class="num">12</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant crab</th>
+<td>Giants</td>
+<td class="num">60</td>
+<td class="num">30</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant lobster</th>
+<td>Giants</td>
+<td class="num">32–60</td>
+<td class="num">30–128</td>
+<td class="num">2</td>
+<td class="num">3</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant ant soldier</th>
+<td>Giants</td>
+<td class="num">58</td>
+<td class="num">71</td>
+<td class="num">1</td>
+<td class="num">11</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Champion</th>
+<td>Giants</td>
+<td class="num">56</td>
+<td class="num">70</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Hill giants <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ice giant</th>
+<td>Giants</td>
+<td class="num">53</td>
+<td class="num">70</td>
+<td class="num">5</td>
+<td class="num">34</td>
+<td>Ice giants <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant spider</th>
+<td>Giants</td>
+<td class="num">2–50</td>
+<td class="num">5–50</td>
+<td class="num">3</td>
+<td class="num">140</td>
+<td>Spiders <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Angry giant rat</th>
+<td>Giants</td>
+<td class="num">45–47</td>
+<td class="num">10–50</td>
+<td class="num">5</td>
+<td class="num">2</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Lobster</th>
+<td>Giants</td>
+<td class="num">45</td>
+<td class="num">82</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant chinchompa</th>
+<td>Giants</td>
+<td class="num">42</td>
+<td class="num">41</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant ant worker</th>
+<td>Giants</td>
+<td class="num">40</td>
+<td class="num">50</td>
+<td class="num">1</td>
+<td class="num">13</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Hill Giant</th>
+<td>Giants</td>
+<td class="num">28</td>
+<td class="num">35</td>
+<td class="num">6</td>
+<td class="num">42</td>
+<td>Hill giants <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant bat</th>
+<td>Giants</td>
+<td class="num">27</td>
+<td class="num">32</td>
+<td class="num">2</td>
+<td class="num">94</td>
+<td>Bats <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant rat</th>
+<td>Giants</td>
+<td class="num">3–26</td>
+<td class="num">5–26</td>
+<td class="num">15</td>
+<td class="num">97</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant mosquito</th>
+<td>Giants</td>
+<td class="num">13</td>
+<td class="num">90</td>
+<td class="num">1</td>
+<td class="num">29</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Blessed giant rat</th>
+<td>Giants</td>
+<td class="num">9</td>
+<td class="num">17</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">This is an editorial name grouping rather than a game faction. It includes the Giant Mole boss and giant beasts as well as the classic giant humanoids.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; attack, strength, defence, ranged, magic, lifepoints, attack speed, aggression, poison, combat style, Slayer fields and other NPC flags for all 84 giant variants.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; <code>initConfig</code> defaults: missing combat stats and lifepoints use <code>combatLevel / 2</code>; attack speed defaults to 5 ticks and respawn delay to 17 ticks.</li>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> &mdash; combat levels come from the cache NPC definition (opcode 95), not from the JSON config.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>2009scape-master/Server/src/main/core/game/system/config/NPCSpawner.kt</code> &mdash; static spawn points and the <code>loc_data</code> format.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code>, <code>2009scape-master/Server/src/main/core/api/utils/NPCDropTable.kt</code> and <code>2009scape-master/Server/src/main/core/api/utils/WeightBasedTable.kt</code> &mdash; guaranteed, main, charm and tertiary drop rolls and the computed chances.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> &mdash; Slayer task IDs, combat checks, level requirements, master weights and task amount overrides.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/handlers/GiantMoleNPC.java</code> &mdash; Giant Mole digging locations, teleporting and mud splatter effect on open light sources.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/cchallenge/npc/GiantChampionNPC.kt</code> &mdash; Champion's Challenge combat restriction and 280 Slayer and Hitpoints experience reward.</li>
+    <li>The 29-name list is an editorial grouping of exact cache names containing Giant. It is not a stored faction. Giant skeleton is in the Undead category under the Bestiary category rules, even though its name is included in this group. <code>NPCConfigParser.kt</code> parses a field named <code>weakness</code>, but no server combat code reads it, so this page does not present weakness values as gameplay.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

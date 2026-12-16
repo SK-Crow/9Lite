@@ -1,0 +1,35 @@
+# The Dig Site
+start: 3364,3342,0
+requirements: 10 Agility, 10 Herblore, 25 Thieving.
+
+step: Talk to the Examiner at the Digsite Exam Centre.
+at: 3364,3342,0
+line: I can start this quest by speaking to the Examiner
+stage: 0
+---
+step: Take the Examiner's letter to the Curator at Varrock Museum and return the letter of recommendation to the Examiner.
+at: 3257,3447,0
+line: I need to return the letter of recommendation
+stage: 1
+---
+step: Study for and pass the three Earth Science exams at the Exam Centre; ask the students in the green, purple and orange tops for the answers, and return an animal skull, a lucky mascot and an opal for their help.
+items: Animal skull, Lucky mascot, Opal
+---
+step: Find the ancient talisman on the dig site and show it to the archaeological expert at the Exam Centre for an invitation letter.
+items: Ancient talisman
+line: I need a find from the digsite to impress the Expert
+---
+step: Use the invitation letter on a workman at a winch, tie a rope to the winch, and climb down the dig shaft.
+items: Invitation letter, Rope
+line: I need to take the letter to a workman near a winch
+---
+step: Go down the dig shaft and search the brick wall to find the secret room behind it.
+line: I need to investigate the dig shafts
+---
+step: Make the chemical compound (mix ammonium nitrate and nitroglycerin with ground charcoal and arcenia root) and pour it on the bricks.
+items: Ammonium nitrate, Nitroglycerin, Ground charcoal, Arcenia root
+line: I need to find a way to move the rocks blocking the way in
+---
+step: Light the compound with a tinderbox, enter the secret room, take the stone tablet, and show it to the archaeological expert at the Exam Centre.
+items: Tinderbox, Stone tablet
+line: I need to ignite the explosive compound and blow up the

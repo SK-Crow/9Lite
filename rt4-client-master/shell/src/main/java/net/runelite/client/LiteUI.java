@@ -55,6 +55,10 @@ public final class LiteUI {
 			pluginToggleTest();
 			return;
 		}
+		if (hasArg(args, "--boss-timer-test")) {
+			bossTimerTest();
+			return;
+		}
 		if (hasArg(args, "--doorkicker-test")) {
 			doorKickerTest();
 			return;
@@ -103,6 +107,10 @@ public final class LiteUI {
 			questHelperTest();
 			return;
 		}
+		if (hasArg(args, "--quest-arrow-test")) {
+			questArrowTest();
+			return;
+		}
 		if (hasArg(args, "--press-text-test")) {
 			pressTextTest();
 			return;
@@ -123,6 +131,14 @@ public final class LiteUI {
 			botChatTest();
 			return;
 		}
+		if (hasArg(args, "--bot-random-event-test")) {
+			botRandomEventTest();
+			return;
+		}
+		if (hasArg(args, "--bot-gear-test")) {
+			botGearTest();
+			return;
+		}
 		if (hasArg(args, "--bot-reach-test")) {
 			botReachTest();
 			return;
@@ -137,6 +153,10 @@ public final class LiteUI {
 		}
 		if (hasArg(args, "--keyremap-test")) {
 			keyRemapTest();
+			return;
+		}
+		if (hasArg(args, "--input-cancel-test")) {
+			inputCancelTest();
 			return;
 		}
 		if (hasArg(args, "--progress-bar-test")) {
@@ -169,6 +189,10 @@ public final class LiteUI {
 		}
 		if (hasArg(args, "--ground-items-test")) {
 			groundItemsTest();
+			return;
+		}
+		if (hasArg(args, "--bank-value-test")) {
+			bankValueTest();
 			return;
 		}
 		if (hasArg(args, "--error-popup-test")) {
@@ -859,6 +883,45 @@ public final class LiteUI {
 			throw new IllegalStateException("swapper-test: a button click runs " + buttonOption
 				+ " and opensMenu=" + buttonOpensMenu);
 		}
+		// Smelting (interface 311) has no All row: only Smelt 1/5/10/X, all action 8
+		// buttons. With Make All ticked the plugin adds Smelt All <bar> from the Smelt X
+		// row, as the top and left-click row; unticked, the menu is left alone.
+		configManager.setConfiguration("menuentryswapper", "makeAll", true);
+		swapperMenu(8, "Cancel", "Smelt X <col=ff9040>Bronze", "Smelt 10 <col=ff9040>Bronze",
+			"Smelt 5 <col=ff9040>Bronze", "Smelt 1 <col=ff9040>Bronze");
+		rt4.MiniMenu.actions[0] = 1005;
+		for (int i = 1; i < rt4.MiniMenu.size; i++) {
+			rt4.MiniMenu.intArgs2[i] = (311 << 16) | (12 + i);
+		}
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int smeltRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final String smeltTop = rt4.MiniMenu.size == 6
+			? rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString() : "size=" + rt4.MiniMenu.size;
+		final String smeltOption = smeltRow < 0 ? "none" : rt4.MiniMenu.ops[smeltRow].toString();
+		System.out.println("swapper-test smeltAll row=" + smeltRow + " option=" + smeltOption
+			+ " top=" + smeltTop + " action=" + (smeltRow < 0 ? -1 : rt4.MiniMenu.actions[smeltRow])
+			+ " widget=" + (smeltRow < 0 ? -1 : rt4.MiniMenu.intArgs2[smeltRow]));
+		if (rt4.MiniMenu.size != 6 || !"Smelt All <col=ff9040>Bronze".equals(smeltTop)
+			|| smeltRow != 5 || rt4.MiniMenu.actions[5] != 8 || rt4.MiniMenu.intArgs2[5] != rt4.MiniMenu.intArgs2[1]) {
+			throw new IllegalStateException("swapper-test: smelt all row=" + smeltRow + " option="
+				+ smeltOption + " top=" + smeltTop + " size=" + rt4.MiniMenu.size);
+		}
+		if (!net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin
+			.isSmeltAllOption("Smelt All <col=ff9040>Bronze", (311 << 16) | 13)
+			|| net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin
+			.isSmeltAllOption("Smelt All <col=ff9040>Bronze", (300 << 16) | 13)) {
+			throw new IllegalStateException("swapper-test: the Smelt All click check reads the wrong row");
+		}
+		configManager.setConfiguration("menuentryswapper", "makeAll", false);
+		swapperMenu(8, "Cancel", "Smelt X <col=ff9040>Bronze", "Smelt 10 <col=ff9040>Bronze",
+			"Smelt 5 <col=ff9040>Bronze", "Smelt 1 <col=ff9040>Bronze");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int smeltOffRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		System.out.println("swapper-test smeltAllOff row=" + smeltOffRow + " size=" + rt4.MiniMenu.size);
+		if (smeltOffRow != -1 || rt4.MiniMenu.size != 5) {
+			throw new IllegalStateException("swapper-test: smelt all changed the menu with Make All off");
+		}
 		final java.util.function.Predicate<String> all =
 			net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin::isProductionAll;
 		// Every verb cache script 1111 can build, and the rows it must leave alone.
@@ -869,7 +932,8 @@ public final class LiteUI {
 		// All" and the " but one" rows must not.
 		final String[] promoted = {"make all", "make all swords", "cook all", "cook all shrimps",
 			"roast all", "offer all", "sell all", "bake all", "cut all", "teleport all",
-			"select all", "take all", "return all", "heat all", "add all"};
+			"select all", "take all", "return all", "heat all", "add all", "smelt all",
+			"smelt all bronze"};
 		final String[] rejected = {"all", "cook", "make 1 sword", "make x swords", "cook 5",
 			"cook x", "smelt 10 bronze", "take 1", "add 5", "withdraw all",
 			"withdraw all but one", "deposit all", "deposit all but one", "make all but one"};
@@ -997,6 +1061,196 @@ public final class LiteUI {
 	}
 
 	/**
+	 * Step 717: the pure parts of BigBeefDick's random event handler. These are
+	 * the answers the game's own dialogue and choice interfaces ask for, with no
+	 * world and no model.
+	 */
+	private static void botRandomEventTest() {
+		expect("baguette".equals(rt4.BotRandomEvent.sandwichItemFromWords("Have a baguette, dear.")),
+			"bot-random-event-test: baguette request not read");
+		expect("square sandwich".equals(rt4.BotRandomEvent
+			.sandwichItemFromWords("Have a square sandwich, dear.")),
+			"bot-random-event-test: square sandwich request not read");
+		expect(rt4.BotRandomEvent.sandwichItemFromWords("Have a magic lamp, dear.") == null,
+			"bot-random-event-test: an unknown food was taken as a request");
+		expect(rt4.BotRandomEvent.sandwichChild("baguette") == 7
+			&& rt4.BotRandomEvent.sandwichChild("triangle sandwich") == 8
+			&& rt4.BotRandomEvent.sandwichChild("square sandwich") == 9
+			&& rt4.BotRandomEvent.sandwichChild("roll") == 10
+			&& rt4.BotRandomEvent.sandwichChild("meat pie") == 11
+			&& rt4.BotRandomEvent.sandwichChild("kebab") == 12
+			&& rt4.BotRandomEvent.sandwichChild("chocolate bar") == 13,
+			"bot-random-event-test: Sandwich Lady child map is wrong");
+		expect(rt4.BotRandomEvent.certerOptionChild(
+			new String[]{"An axe.", "A fish.", "A staff."}) == 9,
+			"bot-random-event-test: Certer fish answer not button 9");
+		expect(rt4.BotRandomEvent.certerOptionChild(
+			new String[]{"A pair of shears.", "A bowl.", "A bow."}) == 8,
+			"bot-random-event-test: Certer shears answer not button 8");
+		expect(rt4.BotRandomEvent.certerOptionChild(
+			new String[]{"An arrow.", "A staff.", "A bow."}) == -1,
+			"bot-random-event-test: Certer false choices were taken as an answer");
+		expect(rt4.BotRandomEvent.mimeChildForAnimation(857) == 2
+			&& rt4.BotRandomEvent.mimeChildForAnimation(860) == 3
+			&& rt4.BotRandomEvent.mimeChildForAnimation(861) == 4
+			&& rt4.BotRandomEvent.mimeChildForAnimation(866) == 5
+			&& rt4.BotRandomEvent.mimeChildForAnimation(1130) == 6
+			&& rt4.BotRandomEvent.mimeChildForAnimation(1129) == 7
+			&& rt4.BotRandomEvent.mimeChildForAnimation(1131) == 8
+			&& rt4.BotRandomEvent.mimeChildForAnimation(1128) == 9
+			&& rt4.BotRandomEvent.mimeChildForAnimation(858) == -1,
+			"bot-random-event-test: Mime animation map is wrong");
+		expect(rt4.BotRandomEvent.foresterPheasantFromWords(
+			"Can you kill the one tailed pheasant please. Bring me the raw pheasant when you're done.") == 2459
+			&& rt4.BotRandomEvent.foresterPheasantFromWords(
+			"Can you kill the two tailed pheasant please.") == 2460
+			&& rt4.BotRandomEvent.foresterPheasantFromWords(
+			"Can you kill the three tailed pheasant please.") == 2461
+			&& rt4.BotRandomEvent.foresterPheasantFromWords(
+			"Can you kill the four tailed pheasant please.") == 2462
+			&& rt4.BotRandomEvent.foresterPheasantFromWords("Thanks, you may leave.") == -1,
+			"bot-random-event-test: Freaky Forester task is wrong");
+		expect(rt4.BotRandomEvent.pilloryChild(9753, 9749, 9750, 9751) == 8
+			&& rt4.BotRandomEvent.pilloryChild(9754, 9749, 9750, 9751) == 9
+			&& rt4.BotRandomEvent.pilloryChild(9756, 9749, 9750, 9752) == 10
+			&& rt4.BotRandomEvent.pilloryChild(9753, 9750, 9751, 9752) == -1
+			&& rt4.BotRandomEvent.pilloryChild(9000, 9749, 9750, 9751) == -1,
+			"bot-random-event-test: Pillory key match is wrong");
+		expect(rt4.BotRandomEvent.surpriseExamChild(
+			new int[]{329, 385, 333}, new int[]{329, 315, 5325, 5329}) == 11
+			&& rt4.BotRandomEvent.surpriseExamChild(
+			new int[]{5325, 5329, 5343}, new int[]{329, 315, 5341, 1277}) == 12
+			&& rt4.BotRandomEvent.surpriseExamChild(
+			new int[]{329, 5325, 333}, new int[]{329, 315, 5325, 5329}) == -1
+			&& rt4.BotRandomEvent.surpriseExamChild(
+			new int[]{1277, 1171, 1139}, new int[]{329, 315, 385, 333}) == -1,
+			"bot-random-event-test: Surprise Exam answer map is wrong");
+		expect(rt4.BotRandomEvent.surpriseDoorFromWords("Please exit through the red cross door.") == 2188
+			&& rt4.BotRandomEvent.surpriseDoorFromWords("Please exit through the blue star door.") == 2189
+			&& rt4.BotRandomEvent.surpriseDoorFromWords("Please exit through the purple circle door.") == 2192
+			&& rt4.BotRandomEvent.surpriseDoorFromWords("Please exit through the green square door.") == 2193
+			&& rt4.BotRandomEvent.surpriseDoorFromWords("Please exit through the door.") == -1,
+			"bot-random-event-test: Surprise Exam door hint is wrong");
+		expect(rt4.BotRandomEvent.quizAnswerChild(8829, 8828, 8829) == 4
+			&& rt4.BotRandomEvent.quizAnswerChild(8831, 8837, 8835) == 3
+			&& rt4.BotRandomEvent.quizAnswerChild(8832, 8830, 8833) == 4
+			&& rt4.BotRandomEvent.quizAnswerChild(8831, 8834, 8835) == 5
+			&& rt4.BotRandomEvent.quizAnswerChild(8828, 8836, 8837) == 5
+			&& rt4.BotRandomEvent.quizAnswerChild(1, 2, 3) == -1
+			&& rt4.BotRandomEvent.quizAnswerChild(8828, 8829, 8829) == 3,
+			"bot-random-event-test: Quiz Master answer map is wrong");
+		expect(rt4.BotRandomEvent.drillTaskFromWords("Go to this mat and jog on the spot!") == 0
+			&& rt4.BotRandomEvent.drillTaskFromWords("Go to this mat and do some sit ups!") == 1
+			&& rt4.BotRandomEvent.drillTaskFromWords("Go to this mat and do some pushups!") == 2
+			&& rt4.BotRandomEvent.drillTaskFromWords("Go to this mat and do some starjumps!") == 3
+			&& rt4.BotRandomEvent.drillTaskFromWords("Well I'll be, you actually did it private.") == -1,
+			"bot-random-event-test: Drill Demon exercise words are wrong");
+		expect(rt4.BotRandomEvent.drillVarbitForMat(10076) == 1335
+			&& rt4.BotRandomEvent.drillVarbitForMat(10079) == 1338
+			&& rt4.BotRandomEvent.drillVarbitForMat(10080) == -1
+			&& rt4.BotRandomEvent.drillMatIdForTask(0, 1, 3, 0, 2) == 10078
+			&& rt4.BotRandomEvent.drillMatIdForTask(3, 1, 3, 0, 2) == 10077
+			&& rt4.BotRandomEvent.drillMatIdForTask(1, 0, 0, 0, 0) == -1
+			&& rt4.BotRandomEvent.drillMatIdForTask(4, 0, 1, 2, 3) == -1,
+			"bot-random-event-test: Drill Demon mat map is wrong");
+		expect(rt4.BotRandomEvent.candleVarbit(0) == 1771
+			&& rt4.BotRandomEvent.candleVarbit(10) == 1781
+			&& rt4.BotRandomEvent.candleVarbit(11) == -1
+			&& rt4.BotRandomEvent.candleX(0) == 1967
+			&& rt4.BotRandomEvent.candleX(1) == 1968
+			&& rt4.BotRandomEvent.candleX(10) == 1967
+			&& rt4.BotRandomEvent.candleY(0) == 4997
+			&& rt4.BotRandomEvent.candleY(10) == 5007
+			&& rt4.BotRandomEvent.candleY(11) == -1
+			&& rt4.BotRandomEvent.candleMoveChild(1968, 5002, 5) == 3
+			&& rt4.BotRandomEvent.candleMoveChild(1968, 5002, 6) == 1
+			&& rt4.BotRandomEvent.candleMoveChild(1967, 5003, 6) == 3
+			&& rt4.BotRandomEvent.candleMoveChild(1967, 5003, 7) == 2
+			&& rt4.BotRandomEvent.candleMoveChild(1968, 5001, 3) == 4
+			&& rt4.BotRandomEvent.candleMoveChild(1968, 5002, 11) == -1,
+			"bot-random-event-test: Candlelight candle map is wrong");
+					expect(rt4.BotRandomEvent.evilZoneForLook(0, 9) == 0
+			&& rt4.BotRandomEvent.evilZoneForLook(-1, -11) == 1
+			&& rt4.BotRandomEvent.evilZoneForLook(12, 0) == 2
+			&& rt4.BotRandomEvent.evilZoneForLook(-14, 0) == 3
+			&& rt4.BotRandomEvent.evilZoneForLook(0, 0) == -1,
+			"bot-random-event-test: Evil Bob cutscene direction is wrong");
+		expect(rt4.BotRandomEvent.isMazeDoorId(3628)
+			&& rt4.BotRandomEvent.isMazeDoorId(3632)
+			&& !rt4.BotRandomEvent.isMazeDoorId(3626)
+			&& !rt4.BotRandomEvent.isMazeDoorId(3634),
+			"bot-random-event-test: Maze door ids are wrong");
+		expect(rt4.BotRandomEvent.isHandledNpcId(3117)
+			&& rt4.BotRandomEvent.isHandledNpcId(409)
+			&& rt4.BotRandomEvent.isHandledNpcId(956)
+			&& rt4.BotRandomEvent.isHandledNpcId(2476)
+			&& rt4.BotRandomEvent.isHandledNpcId(2538)
+			&& rt4.BotRandomEvent.isHandledNpcId(411)
+			&& rt4.BotRandomEvent.isHandledNpcId(407)
+			&& rt4.BotRandomEvent.isHandledNpcId(1056)
+			&& rt4.BotRandomEvent.isHandledNpcId(2458)
+			&& rt4.BotRandomEvent.isHandledNpcId(2459)
+			&& rt4.BotRandomEvent.isHandledNpcId(2462)
+			&& rt4.BotRandomEvent.isHandledNpcId(2791)
+			&& rt4.BotRandomEvent.isHandledNpcId(6117)
+			&& rt4.BotRandomEvent.isHandledNpcId(2477)
+			&& rt4.BotRandomEvent.isHandledNpcId(2790)
+			&& rt4.BotRandomEvent.isHandledNpcId(3207)
+			&& rt4.BotRandomEvent.isHandledNpcId(6564)
+			&& rt4.BotRandomEvent.isHandledNpcId(2479)
+			&& rt4.BotRandomEvent.isHandledNpcId(2481)
+			&& rt4.BotRandomEvent.isHandledNpcId(410)
+			&& !rt4.BotRandomEvent.isHandledNpcId(1),
+			"bot-random-event-test: handled event NPC ids are wrong");
+		expect(rt4.BotRandomEvent.isHostileId(411)
+			&& rt4.BotRandomEvent.isHostileId(2468)
+			&& rt4.BotRandomEvent.isHostileId(408)
+			&& !rt4.BotRandomEvent.isHostileId(409),
+			"bot-random-event-test: hostile event NPC ids are wrong");
+		System.out.println("bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 drill=0,3,10078:-1 candle=3,1,2,-1 evil=0,1,2,3:-1 maze=3628,3632:3626 handled=true hostile=true");
+	}
+
+	/**
+	 * Step 729: BotGear's pure selection. It reads the bundled equipment table and
+	 * picks the best upgrade for the slot over what is worn; the cache is not loaded.
+	 */
+	private static void botGearTest() {
+		expect(rt4.BotGear.gearTableSizeForTest() > 3000,
+			"bot-gear-test: the bundled equipment table did not load");
+		expect(rt4.BotGear.gearScoreForTest(4151) > rt4.BotGear.gearScoreForTest(1291),
+			"bot-gear-test: the Abyssal whip does not score above the Bronze longsword");
+		// Worn Bronze longsword, bag has Bronze longsword then Abyssal whip.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1291, 4151}, new int[]{1291}) == 4151,
+			"bot-gear-test: the whip was not chosen over the worn longsword");
+		// Bag order must not decide: Bronze longsword, Rune scimitar, then whip.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1291, 1333, 4151}, new int[]{}) == 4151,
+			"bot-gear-test: bag order won over the best weapon");
+		// The old longsword in the bag must not replace the worn whip.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1291, 1333}, new int[]{4151}) == -1,
+			"bot-gear-test: a weaker weapon replaced the whip");
+		// Armour by defence and strength: Bronze, Iron, then Rune platebody.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1117, 1115, 1127}, new int[]{1117}) == 1127,
+			"bot-gear-test: the best platebody was not chosen");
+		// Two-handed sword versus a worn longsword and wooden shield.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1319}, new int[]{1291, 1171}) == 1319,
+			"bot-gear-test: the Rune 2h sword was not chosen over the Bronze pair");
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1307}, new int[]{1291, 1171}) == -1,
+			"bot-gear-test: a Bronze 2h sword replaced a better longsword and shield");
+		// A shield must not pull off a worn two-handed weapon on its own.
+		expect(rt4.BotGear.chooseUpgradeForTest(
+			new int[]{1201}, new int[]{1319}) == -1,
+			"bot-gear-test: a shield replaced a two-handed weapon");
+		System.out.println("bot-gear-test table=" + rt4.BotGear.gearTableSizeForTest()
+			+ " whip=4151 over=1291 bag=4151 downgrade=-1 armour=1127 twohanded=1319:-1 shield=1201:-1");
+	}
+
+	/**
 	 * Step 624: the bot's two chat guards. A crude line is never said privately and at most once
 	 * in fifteen minutes publicly, and a line that only copies the player is not said at all.
 	 * The owner measured "hop retard get rekt or get fucked" as an answer to "to do what", and a
@@ -1005,7 +1259,7 @@ public final class LiteUI {
 	private static void botGuardTest() {
 		expect(rt4.BotChat.isRude("hop retard get rekt or get fucked")
 			&& rt4.BotChat.isRude("Hop Idiot")
-			&& !rt4.BotChat.isRude("nice drop mate"),
+			&& !rt4.BotChat.isRude("nice drop friend"),
 			"bot-guard-test: the crude words are not recognised");
 		expect(!rt4.BotChat.rudeAllowed(true, 0L, 900000L),
 			"bot-guard-test: a private reply may carry a crude line");
@@ -1014,7 +1268,7 @@ public final class LiteUI {
 			&& rt4.BotChat.rudeAllowed(false, 1000L, 1000L + rt4.BotChat.RUDE_MS),
 			"bot-guard-test: a public crude line is not held to one in fifteen minutes");
 		expect(rt4.BotChat.sameWords("What are you doing today?", "what   are you doing today")
-			&& !rt4.BotChat.sameWords("smashing cows mate", "what are you doing today"),
+			&& !rt4.BotChat.sameWords("smashing cows friend", "what are you doing today"),
 			"bot-guard-test: a copy of the player's line would be said");
 		System.out.println("bot-guard-test rude=true private=false gap=" + rt4.BotChat.RUDE_MS
 			+ " copy=true");
@@ -1034,18 +1288,71 @@ public final class LiteUI {
 			"bot-chat-test: a real answer reads as a copy of the question");
 		expect(rt4.BotBrain.claimsSomethingElse("woodcutting nearly a level"),
 			"bot-chat-test: a skill the bot is not doing was allowed");
-		expect(!rt4.BotBrain.claimsSomethingElse("not much mate, what about you"),
+		expect(!rt4.BotBrain.claimsSomethingElse("not much friend, what about you"),
 			"bot-chat-test: a plain answer was taken for a skill claim");
 		expect(!rt4.BotBrain.answers("you are doing that you don't have an axe",
 			"You aren't doing that, you don't have an axe.", null),
 			"bot-chat-test: a copied line was fit to send");
-		expect(rt4.BotBrain.answers("sounds rough mate, gl with it", "you don't have an axe", null),
+		expect(rt4.BotBrain.answers("sounds rough friend, gl with it", "you don't have an axe", null),
 			"bot-chat-test: a real answer was not fit to send");
-		expect("just chilling here mate, you?".equals(rt4.BotBrain.honestLine("Nick")),
+		expect("just chilling here what about you".equals(rt4.BotBrain.honestLine("Nick")),
 			"bot-chat-test: the fallback claims work the bot is not doing");
 		expect(!rt4.BotBrain.claimsSomethingElse(rt4.BotBrain.honestLine("Nick")),
 			"bot-chat-test: the fallback names a skill");
 		// Step 639: only a-z, 0-9 and the printable QWERTY symbols may be typed.
+		// Step 701: per-person conversation history, the model prompt's roles, and a
+		// follow-up answer when the player replies to the bot's own question.
+		rt4.BotChat.clearConversations();
+		rt4.BotChat.rememberHeard("Nicholas", "i am mining silver");
+		rt4.BotChat.rememberReply("Nicholas", "what are you up to");
+		final long second = rt4.BotChat.rememberHeard("Nicholas", "mining silver");
+		rt4.BotChat.rememberHeard("Bob", "selling lobsters");
+		final java.util.List<rt4.BotChat.Turn> turns = rt4.BotChat.conversation("nicholas");
+		final java.util.List<rt4.BotChat.Turn> before = rt4.BotChat.conversationBefore("Nicholas", second);
+		expect(turns.size() == 3 && turns.get(1).bot
+				&& "what are you up to".equals(turns.get(1).text)
+				&& before.size() == 2 && before.get(0).bot == false && before.get(1).bot
+				&& rt4.BotChat.conversation("Bob").size() == 1,
+			"bot-chat-test: the per-person conversation history is wrong");
+		final String prompt = rt4.BotBrain.buildRequest("Nicholas", "mining silver", before, 1);
+		expect(prompt.contains("\"role\":\"assistant\"")
+				&& prompt.contains("\"content\":\"what are you up to\"")
+				&& prompt.contains("Nicholas says to you: i am mining silver")
+				&& prompt.indexOf("Nicholas says to you: mining silver")
+					== prompt.lastIndexOf("Nicholas says to you: mining silver")
+				&& !prompt.contains("selling lobsters"),
+			"bot-chat-test: the model prompt lost the conversation or repeated the new line");
+		expect("nice good luck with the mining".equals(
+				rt4.BotBrain.reply("Nicholas", "mining silver", before)),
+			"bot-chat-test: a short answer did not get a follow-up reply");
+		expect("nice im just chilling here".equals(
+				rt4.BotBrain.fallbackLine("Nicholas", "i just finished a long mining trip with the boys", before)),
+			"bot-chat-test: a longer follow-up was not answered as a follow-up");
+		expect("just chilling here what about you".equals(
+				rt4.BotBrain.reply("Nicholas", "what about you", before)),
+			"bot-chat-test: asking the bot back did not answer with its own job");
+		rt4.BotChat.clearConversations();
+		rt4.BotChat.rememberHeard("Nicholas", "what are you doing");
+		rt4.BotChat.rememberReply("Nicholas", "just chilling here what about you");
+		final long noMark = rt4.BotChat.rememberHeard("Nicholas", "mining silver");
+		expect("nice good luck with the mining".equals(rt4.BotBrain.reply("Nicholas",
+				"mining silver", rt4.BotChat.conversationBefore("Nicholas", noMark))),
+			"bot-chat-test: a question whose mark clean() removed was not seen as a question");
+		expect("just chilling here what about you".equals(rt4.BotBrain.fallbackLine("Bob", "hi", null)),
+			"bot-chat-test: a first line lost the normal fallback");
+		expect("hey, you?".equals(rt4.BotChat.chatText("hey, you?").toString()),
+			"bot-chat-test: chat text did not keep its comma");
+		expect("hey nice".equals(rt4.BotChat.safe("hey mate nice")),
+			"bot-chat-test: mate was not removed from the line");
+		expect("Looking,you?".equals(rt4.BotChat.withoutMate("Looking,mate,you?")),
+			"bot-chat-test: mate with commas around it was not removed cleanly");
+		expect(!rt4.BotBrain.claimsSomethingElse("nice good luck with the mining", "i am mining silver")
+				&& rt4.BotBrain.claimsSomethingElse("im mining silver", "i am mining silver"),
+			"bot-chat-test: the player's own skill was confused with the bot's job");
+		expect(!rt4.BotBrain.answers("mining silver", "mining silver", null)
+				&& !rt4.BotBrain.answers("what are you up to", "mining silver", before),
+			"bot-chat-test: a copied or repeated line was fit to send");
+		rt4.BotChat.clearConversations();
 		final String typed = rt4.BotBrain.ascii("heyœwhat\u2019s up \u2013 nice");
 		expect("heyoewhat's up - nice".equals(typed),
 			"bot-chat-test: a unicode line was not flattened: " + typed);
@@ -1053,7 +1360,7 @@ public final class LiteUI {
 			"bot-chat-test: a character outside the keyboard survived");
 		expect(rt4.BotChat.safe("hey there") != null && rt4.BotChat.safe("\u2603") == null,
 			"bot-chat-test: the last gate did not stop a line that cannot be typed");
-		System.out.println("bot-chat-test parrot=true claim=true answer=true typed=" + typed
+		System.out.println("bot-chat-test parrot=true claim=true answer=true context=3 followup=true typed=" + typed
 			+ " fallback=" + rt4.BotBrain.honestLine("Nick"));
 	}
 
@@ -1264,16 +1571,67 @@ public final class LiteUI {
 		System.out.println("press-text-test words=" + words.size() + " first=" + words.get(0));
 	}
 
+	/** Step 700: the Quest Helper world arrow and line geometry, with no world. */
+	private static void questArrowTest() {
+		final double eps = 1e-6;
+		final double north = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.screenAngle(0, 10, 0);
+		final double east = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.screenAngle(10, 0, 0);
+		final double turnedEast = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.screenAngle(10, 0, Math.PI / 2);
+		expect(Math.abs(north) < eps, "quest-arrow-test: north is not up: " + north);
+		expect(Math.abs(east - Math.PI / 2) < eps, "quest-arrow-test: east is not right: " + east);
+		expect(Math.abs(turnedEast - Math.PI) < eps,
+			"quest-arrow-test: a quarter-turn camera did not turn east down: " + turnedEast);
+		final int[] top = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.edgeTip(0, 0, 765, 503, 0, 18);
+		final int[] right = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.edgeTip(0, 0, 765, 503, Math.PI / 2, 18);
+		expect(top != null && top[0] == 382 && top[1] == 18,
+			"quest-arrow-test: the north edge tip is wrong: " + (top == null ? "null" : top[0] + "," + top[1]));
+		expect(right != null && right[0] == 746 && right[1] == 251,
+			"quest-arrow-test: the east edge tip is wrong: " + (right == null ? "null" : right[0] + "," + right[1]));
+		final int[] arrow = net.runelite.client.plugins.questlist.QuestWorldOverlay
+			.edgeArrow(0, 382, 18, 10);
+		expect(arrow.length == 6 && arrow[0] == 382 && arrow[1] == 18
+				&& arrow[3] > arrow[1] && arrow[5] > arrow[1],
+			"quest-arrow-test: the edge arrow does not point up from its tip");
+		expect("1 tile".equals(net.runelite.client.plugins.questlist.QuestWorldOverlay
+				.distanceLabel(0, -1))
+				&& "12 tiles".equals(net.runelite.client.plugins.questlist.QuestWorldOverlay
+				.distanceLabel(12, 3)),
+			"quest-arrow-test: the distance label is wrong");
+		System.out.println("quest-arrow-test north=0 east=90 turned=180 edge=" + top[0] + "," + top[1]
+			+ " arrow=3 label=12 tiles");
+	}
+
 	private static void questHelperTest() {
 		final java.util.List<String> problems = net.runelite.client.plugins.questlist.QuestGuides.problems();
 		if (!problems.isEmpty()) {
 			throw new IllegalStateException("quest-helper-test: " + problems);
 		}
 		final int count = net.runelite.client.plugins.questlist.QuestGuides.count();
-		if (count != net.runelite.client.plugins.questlist.QuestData.QUESTS.length) {
+		if (count == 0 || count > net.runelite.client.plugins.questlist.QuestData.QUESTS.length) {
 			throw new IllegalStateException("quest-helper-test: " + count + " guides for "
 				+ net.runelite.client.plugins.questlist.QuestData.QUESTS.length + " tracked quests");
 		}
+		// Only some tracked quests have a written guide; every guide file must
+		// still belong to a quest the generated table lists.
+		for (String guideName : net.runelite.client.plugins.questlist.QuestGuides.names()) {
+			boolean tracked = false;
+			for (net.runelite.client.plugins.questlist.QuestData.Quest quest
+				: net.runelite.client.plugins.questlist.QuestData.QUESTS) {
+				if (quest.name.equals(guideName)) {
+					tracked = true;
+					break;
+				}
+			}
+			if (!tracked) {
+				throw new IllegalStateException("quest-helper-test: guide for untracked quest " + guideName);
+			}
+		}
+		int guided = 0;
 		int steps = 0;
 		int marked = 0;
 		int staged = 0;
@@ -1283,8 +1641,9 @@ public final class LiteUI {
 			final net.runelite.client.plugins.questlist.QuestGuides.Guide guide =
 				net.runelite.client.plugins.questlist.QuestGuides.of(quest.name);
 			if (guide == null) {
-				throw new IllegalStateException("quest-helper-test: no guide for " + quest.name);
+				continue;
 			}
+			guided++;
 			if (guide.steps.size() < 3 || guide.steps.size() > 12) {
 				throw new IllegalStateException("quest-helper-test: " + quest.name + " has "
 					+ guide.steps.size() + " steps");
@@ -1323,6 +1682,10 @@ public final class LiteUI {
 						+ " matched a value no step names");
 				}
 			}
+		}
+		if (guided != count) {
+			throw new IllegalStateException("quest-helper-test: checked " + guided
+				+ " guides of " + count);
 		}
 		// Step 582: every journal phrase lands on its own step, in every guide. A phrase
 		// that names the wrong step would move the player to a step they have not reached
@@ -2044,7 +2407,8 @@ public final class LiteUI {
 			"quest-helper-test: the item block reads \"" + itemsShown + "\"");
 		System.out.println("quest-helper-test items listed=" + itemsShown.contains("Items:")
 			+ " missing=" + itemsShown.contains("- Oil can (missing)"));
-		System.out.println("quest-helper-test guides=" + count + " steps=" + steps
+		System.out.println("quest-helper-test guides=" + count + " tracked="
+			+ net.runelite.client.plugins.questlist.QuestData.QUESTS.length + " steps=" + steps
 			+ " marked=" + marked + " staged=" + staged + " lined=" + lined
 			+ " auto=" + (autoChecked ? "varp907" : "skipped"));
 	}
@@ -2931,6 +3295,102 @@ public final class LiteUI {
 	 * what it already had. This drives the client's own reporting path with plain
 	 * stacks (no cache, no models) and checks the amounts the shell is told.
 	 */
+	/**
+	 * 9Lite: the Bank Value plugin's totals, text and title update. Real table
+	 * entries: 315 Shrimps is 3 coins on the market, and the fake item types give
+	 * it a shop cost of 100 (60 high alchemy). Item 990315 is the same Shrimps
+	 * noted, so it must count as 315. Coins (995) are 1 each for alchemy.
+	 */
+	private static void bankValueTest() {
+		rt4.ObjType shrimp = new rt4.ObjType();
+		shrimp.cost = 100;
+		rt4.ObjTypeList.types.put(shrimp, 315L);
+		rt4.ObjType noted = new rt4.ObjType();
+		noted.cost = 100;
+		noted.certtemplate = 0;
+		noted.certlink = 315;
+		rt4.ObjTypeList.types.put(noted, 990315L);
+
+		final net.runelite.client.plugins.bankvalue.BankValuePlugin.Value value =
+			net.runelite.client.plugins.bankvalue.BankValuePlugin.calculate(
+				new int[]{315, 990315, 995, -1, 0},
+				new int[]{10, 5, 1000, 4, 7});
+		expect(value.ge == 1045L && value.ha == 1900L,
+			"bank-value-test totals: ge=" + value.ge + " ha=" + value.ha);
+
+		final String geOnly = net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(1045L, 1900L, true, false, false);
+		expect(" (1,045)".equals(geOnly), "bank-value-test GE only: \"" + geOnly + "\"");
+		final String both = net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(1045L, 1900L, true, true, false);
+		expect(" (GE: 1,045) (HA: 1,900)".equals(both),
+			"bank-value-test both: \"" + both + "\"");
+		final String haOnly = net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(1045L, 1900L, false, true, false);
+		expect(" (1,900)".equals(haOnly), "bank-value-test HA only: \"" + haOnly + "\"");
+		final String exact = net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(12345678L, 9000000L, true, true, true);
+		expect(" (GE: 12,345,678) (HA: 9,000,000)".equals(exact),
+			"bank-value-test exact: \"" + exact + "\"");
+		final String shortForm = net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(12345678L, 9000000L, true, true, false);
+		expect(" (GE: 12.3M) (HA: 9M)".equals(shortForm),
+			"bank-value-test short: \"" + shortForm + "\"");
+		expect(net.runelite.client.plugins.bankvalue.BankValuePlugin
+			.formatValueText(0L, 0L, true, true, false).isEmpty(),
+			"bank-value-test: zero totals were not blank");
+
+		// The title path: a fake 762/24 and a real-looking container 95.
+		rt4.Component[][] beforeComponents = rt4.InterfaceList.components;
+		rt4.InterfaceList.components = new rt4.Component[
+			net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_INTERFACE + 1][];
+		rt4.Component[] bankChildren = new rt4.Component[
+			net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_TITLE_CHILD + 1];
+		rt4.Component title = new rt4.Component();
+		title.id = net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_TITLE_COMPONENT;
+		title.text = rt4.JagString.of("Bank of RuneScape");
+		bankChildren[net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_TITLE_CHILD] = title;
+		rt4.InterfaceList.components[
+			net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_INTERFACE] = bankChildren;
+
+		rt4.HashTable beforeContainers = rt4.Inv.objectContainerCache;
+		rt4.Inv.objectContainerCache = new rt4.HashTable(32);
+		rt4.Inv bank = new rt4.Inv();
+		bank.objectIds = new int[]{315, 990315, 995};
+		bank.objectStackSizes = new int[]{10, 5, 1000};
+		rt4.Inv.objectContainerCache.put(bank,
+			net.runelite.client.plugins.bankvalue.BankValuePlugin.BANK_CONTAINER);
+
+		java.io.File configFile = new java.io.File("9lite-config-bank-value-test.json");
+		configFile.delete();
+		ConfigManager configManager = new ConfigManager(configFile);
+		configManager.setConfiguration("bank", "showGE", true);
+		configManager.setConfiguration("bank", "showHA", true);
+		configManager.setConfiguration("bank", "showExact", false);
+		net.runelite.client.plugins.bankvalue.BankValuePlugin plugin =
+			new net.runelite.client.plugins.bankvalue.BankValuePlugin(configManager);
+		plugin.startUp();
+		plugin.update();
+		final String fullTitle = title.text.toString();
+		expect("Bank of RuneScape (GE: 1,045) (HA: 1,900)".equals(fullTitle),
+			"bank-value-test title: \"" + fullTitle + "\"");
+		configManager.setConfiguration("bank", "showGE", false);
+		plugin.startUp();
+		plugin.update();
+		expect("Bank of RuneScape (1,900)".equals(title.text.toString()),
+			"bank-value-test settings change: \"" + title.text + "\"");
+		plugin.shutDown();
+		expect("Bank of RuneScape".equals(title.text.toString()),
+			"bank-value-test shutdown restore: \"" + title.text + "\"");
+		configFile.delete();
+		rt4.Inv.objectContainerCache = beforeContainers;
+		rt4.InterfaceList.components = beforeComponents;
+		rt4.ObjTypeList.types.remove(315L);
+		rt4.ObjTypeList.types.remove(990315L);
+		System.out.println("bank-value-test ge=" + value.ge + " ha=" + value.ha
+			+ " title=\"" + fullTitle + "\" exact=\"" + exact + "\"");
+	}
+
 	private static void groundItemsTest() {
 		final java.util.List<String> events = new java.util.ArrayList<>();
 		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
@@ -3348,6 +3808,51 @@ public final class LiteUI {
 		}
 	}
 
+	private static void bossTimerTest() {
+		java.util.List<net.runelite.client.plugins.bosstimer.BossData.Boss> bosses =
+			net.runelite.client.plugins.bosstimer.BossData.all();
+		expect(bosses.size() == 13, "expected 13 timed bosses, got " + bosses.size());
+		net.runelite.client.plugins.bosstimer.BossData.Boss kbd =
+			net.runelite.client.plugins.bosstimer.BossData.forId(50);
+		expect(kbd != null && "King Black Dragon".equals(kbd.name)
+			&& kbd.respawnTicks == 50 && kbd.iconItemId == 7980, "King Black Dragon entry is wrong");
+		net.runelite.client.plugins.bosstimer.BossData.Boss kqFirst =
+			net.runelite.client.plugins.bosstimer.BossData.forId(1158);
+		net.runelite.client.plugins.bosstimer.BossData.Boss kqSecond =
+			net.runelite.client.plugins.bosstimer.BossData.forId(1160);
+		expect(kqFirst != null && kqFirst == kqSecond && kqFirst.respawnTicks == 45,
+			"Kalphite Queen forms do not share one 45-tick entry");
+		net.runelite.client.plugins.bosstimer.BossData.Boss td =
+			net.runelite.client.plugins.bosstimer.BossData.forId(8349);
+		for (int id = 8349; id <= 8366; id++) {
+			expect(net.runelite.client.plugins.bosstimer.BossData.forId(id) == td,
+				"Tormented demon id " + id + " is not on the shared entry");
+		}
+		expect(td != null && td.respawnTicks == 100, "Tormented demon respawn is not 100 ticks");
+		expect(net.runelite.client.plugins.bosstimer.BossData.forId(2745) == null,
+			"TzTok-Jad must not have a respawn timer");
+		expect(net.runelite.client.plugins.bosstimer.BossData.forId(7133) == null
+			&& net.runelite.client.plugins.bosstimer.BossData.forId(7134) == null,
+			"Bork must not have a respawn timer");
+		expect(net.runelite.client.plugins.bosstimer.BossData.forId(5247) == null,
+			"Penance Queen must not have a respawn timer");
+
+		net.runelite.client.plugins.bosstimer.RespawnTimerBox box =
+			new net.runelite.client.plugins.bosstimer.RespawnTimerBox(kbd, 1_000_000L);
+		expect("0:30".equals(box.textAt(1_000_000L)), "30s timer at start is not 0:30");
+		expect("0:24".equals(box.textAt(1_005_900L)), "30s timer at 5.9s is not 0:24");
+		expect(java.awt.Color.WHITE.equals(box.colorAt(1_000_000L)), "timer is red at start");
+		expect(java.awt.Color.RED.brighter().equals(box.colorAt(1_028_000L)),
+			"timer is not red in its last 10%");
+		expect(!box.expiredAt(1_029_999L) && box.expiredAt(1_030_000L),
+			"timer expiry boundary is wrong");
+		expect("King Black Dragon".equals(box.getTooltip()) && "King Black Dragon".equals(box.getName()),
+			"timer tooltip or name is wrong");
+		System.out.println("boss-timer-test bosses=" + bosses.size()
+			+ " kbd=" + kbd.respawnTicks + " kq=" + kqFirst.respawnTicks
+			+ " td=" + td.respawnTicks + " display=" + box.textAt(1_005_900L));
+	}
+
 	private static void infoboxTest() {
 		java.io.File file = new java.io.File("9lite-config-infobox-test.json");
 		file.delete();
@@ -3578,6 +4083,34 @@ public final class LiteUI {
 		rt4.InterfaceList.components = null;
 		rt4.ChatInput.unlock();
 		file.delete();
+	}
+
+	/**
+	 * Checks that the Escape input cancel scan finds an open chatbox input box
+	 * and ignores one whose parent layer has been hidden, the way a closed
+	 * "Enter the amount:" box leaves its field.
+	 */
+	private static void inputCancelTest() {
+		rt4.InterfaceList.components = new rt4.Component[753][];
+		rt4.InterfaceList.components[752] = new rt4.Component[6];
+		rt4.Component layer = new rt4.Component();
+		layer.id = 752 << 16 | 3;
+		rt4.InterfaceList.components[752][3] = layer;
+		rt4.Component field = new rt4.Component();
+		field.id = 752 << 16 | 5;
+		field.overlayer = layer.id;
+		field.onDialogAbort = new Object[]{"script138"};
+		rt4.InterfaceList.components[752][5] = field;
+
+		rt4.Component open = rt4.ChatInput.activeDialogAbort();
+		layer.hidden = true;
+		rt4.Component closed = rt4.ChatInput.activeDialogAbort();
+		System.out.println("input-cancel-test open=" + (open == null ? "null" : open.id)
+			+ " closed=" + (closed == null ? "null" : closed.id));
+		if (open != field || closed != null) {
+			throw new IllegalStateException("input-cancel-test: visible box or hidden layer wrong");
+		}
+		rt4.InterfaceList.components = null;
 	}
 
 	private static java.awt.event.KeyEvent key(int id, int keyCode, char keyChar) {

@@ -1,0 +1,157 @@
+<!--meta
+title: Jungle Potion - 9Lite Wiki
+description: Complete 2009Scape guide to Jungle Potion: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Jungle Potion</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="jungle-potion">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Jungle Potion</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Jungle Potion quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Trufitus Shakaya in the main hut in Tai Bwo Wannai, Karamja.</dd></div>
+      <div><dt>Requirements</dt><dd><a href="herblore.html">Herblore</a> 3, <a href="druidic-ritual.html">Druidic Ritual</a>.</dd></div>
+      <div><dt>Items required</dt><dd>None. You collect and clean five grimy herbs during the quest.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>None.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Trufitus Shakaya in Tai Bwo Wannai needs five jungle herbs to make a potion that will let him commune with the gods. Find each herb in turn, clean it and bring it back to him to earn 1 Quest Point and 775 Herblore XP.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Trufitus Shakaya of Tai Bwo Wannai is worried about his people. Many of the villagers have fled into the jungle, and Trufitus wants to commune with the gods to learn what will happen to them. He asks you to collect the herbs for a special potion that will help him do so.</p>
+  <p>The herbs grow in different places around Tai Bwo Wannai and in the caves to the north. Trufitus gives you a clue for each herb only after you bring him the previous one. Each herb must be picked yourself and cleaned before he accepts it.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> <a href="herblore.html">Herblore</a> 3.</li>
+    <li><strong>Quests:</strong> <a href="druidic-ritual.html">Druidic Ritual</a>.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>The client guide header says there are no requirements, but the server data and quest code both check requirements. <code>Requirement.kt</code> lists Herblore 3 and Druidic Ritual for Jungle Potion. The herb cleaning code also requires Druidic Ritual to be complete and checks your Herblore level before it lets you clean the quest herbs.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <p>None. You do not need to bring any tools or containers. You find the five herbs grimy during the quest and clean them yourself.</p>
+  <p>Cleaning each grimy herb uses the <strong>Clean</strong> action on the herb, needs Druidic Ritual and Herblore 3, and grants 2.5 Herblore XP. Trufitus will not accept a grimy herb, and he will not accept herbs you did not pick yourself.</p>
+  <p>The five herbs are snake weed, ardrigal, sito foil, volencia moss and rogue's purse.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>None. You do not need any equipment for this quest.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+  <p>You can give each clean herb to Trufitus by talking to him and choosing "Of course!", or by using the herb on him. Bring the herbs one at a time in the order he asks for them.</p>
+
+  <h3>Starting the quest</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Trufitus Shakaya in the main hut in Tai Bwo Wannai, Karamja. Ask about the village and accept his challenge when he asks for help collecting herbs.</span></label></li>
+  </ul>
+
+  <h3>Snake weed</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Go south-west of Tai Bwo Wannai to the marshy area where the ground is soft and meets the water. Search the marshy jungle vines for a grimy snake weed. The search can fail, so keep trying until you find one.</span></label></li>
+    <li><label><input type="checkbox"><span>Clean the grimy snake weed with the Clean action, then give the clean snake weed to Trufitus.</span></label></li>
+  </ul>
+
+  <h3>Ardrigal</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Go to the small peninsula east of Tai Bwo Wannai, just past where the cliffs meet the sand. Search the palm trees for a grimy ardrigal.</span></label></li>
+    <li><label><input type="checkbox"><span>Clean the grimy ardrigal and give the clean ardrigal to Trufitus.</span></label></li>
+  </ul>
+
+  <h3>Sito foil</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Search the scorched earth near Tai Bwo Wannai for a grimy sito foil. Trufitus hints that it grows where the ground has been blackened by the living flame.</span></label></li>
+    <li><label><input type="checkbox"><span>Clean the grimy sito foil and give the clean sito foil to Trufitus.</span></label></li>
+  </ul>
+
+  <h3>Volencia moss</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Search the rocks south-east of Tai Bwo Wannai for a grimy volencia moss. Trufitus says it clings to rocks with high metal content in a frequently disturbed area.</span></label></li>
+    <li><label><input type="checkbox"><span>Clean the grimy volencia moss and give the clean volencia moss to Trufitus.</span></label></li>
+  </ul>
+
+  <h3>Rogue's purse</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Go to the cave entrance in the cliffs east of Tai Bwo Wannai (near tile 2823, 3120). Search the rocks and choose "Yes, I'll enter the cave" to climb down into the cavern.</span></label></li>
+    <li><label><input type="checkbox"><span>In the cavern, search the fungus-covered cavern wall for a grimy rogue's purse. The search can fail, so keep trying until you find one.</span></label></li>
+    <li><label><input type="checkbox"><span>Clean the grimy rogue's purse, climb back out of the cave using the hand holds, and return to Trufitus in Tai Bwo Wannai.</span></label></li>
+    <li><label><input type="checkbox"><span>Give the clean rogue's purse to Trufitus. He finishes the potion and communes with the gods, completing the quest.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>775 <a href="herblore.html">Herblore</a> XP.</li>
+    <li>2.5 Herblore XP for each of the five herbs you clean (12.5 XP in total from cleaning).</li>
+    <li>After the quest, ten Tai Bwo Wannai villagers appear in the village. The quest completion code enables their varbits.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p><code>Requirement.kt</code> lists Jungle Potion as a prerequisite for these quests:</p>
+  <ul>
+    <li><a href="zogre-flesh-eaters.html">Zogre Flesh Eaters</a> (playable in this server).</li>
+    <li><a href="shilo-village.html">Shilo Village</a> (not implemented in this server).</li>
+    <li><a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a> (not implemented in this server).</li>
+    <li><a href="my-arms-big-adventure.html">My Arm's Big Adventure</a> (not implemented in this server).</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Jungle Potion.txt</code> &mdash; start point and condensed herb steps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/quest/junglepotion/JunglePotion.kt</code> &mdash; quest journal, stages, rewards and villager varbits.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/quest/junglepotion/JunglePotionListeners.kt</code> &mdash; herb locations, scenery searches and cave entrance.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/quest/junglepotion/TrufitusJPDialogue.kt</code> &mdash; dialogue, herb clues and hand-in logic.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/handlers/TrufitusHandler.kt</code> &mdash; item hand-in handling and herb stages.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/herblore/HerbCleanListener.kt</code> and <code>Herbs.java</code> &mdash; cleaning action, Druidic Ritual check, Herblore level and XP values for the five herbs.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; Herblore 3 and Druidic Ritual requirements, and reverse requirements for other quests.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

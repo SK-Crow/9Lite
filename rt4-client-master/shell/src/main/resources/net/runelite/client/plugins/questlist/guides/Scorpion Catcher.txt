@@ -1,0 +1,40 @@
+# Scorpion Catcher
+start: 2704,3405,3
+requirements: Level 31 Prayer.
+
+step: Talk to Thormac in the Sorcerer's Tower south-west of Catherby and take his scorpion cage.
+at: 2704,3405,3
+npc: Thormac
+line: i can start this quest by speaking to thormac who is in the
+stage: 0
+---
+step: Talk to the Seer in Seers' Village about the missing scorpions.
+at: 2709,3485,0
+npc: Seer
+line: i need to go to the seers' village and talk to the seer
+stage: 1
+---
+step: Catch the first scorpion in the secret room in Taverley Dungeon, near the spiders and two coffins.
+at: 2877,9797,0
+items: Scorpion cage
+line: the first kharid scorpion is in a secret room near some
+---
+step: Return to the Seer for the location of the second scorpion.
+at: 2709,3485,0
+npc: Seer
+line: i should go back to the seer and ask about the other
+---
+step: Talk to Peksa in the Barbarian Village, then catch the second scorpion at the Barbarian Outpost.
+at: 3076,3429,0
+npc: Peksa
+items: Scorpion cage
+line: the second kharid scorpion has been in a village of
+---
+step: Catch the third scorpion in the upstairs room of the Monastery, on the table with brown clothing.
+at: 3058,3488,1
+items: Scorpion cage
+---
+step: Take all three scorpions in the cage back to Thormac for the reward.
+at: 2704,3405,3
+npc: Thormac
+line: i need to take the kharid scorpions to thormac

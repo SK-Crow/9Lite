@@ -1,0 +1,33 @@
+# Fight Arena
+start: 2568,3200,0
+requirements: Be able to defeat a level 137 enemy.
+
+step: Talk to Lady Servil north-west of the Khazard port.
+at: 2568,3200,0
+line: i can start this quest by speaking to lady servil
+stage: 0
+---
+step: Borrow Khazard armour and a helmet from the stand on the north-east edge of town, wear them, and enter the arena.
+items: Khazard armour, Khazard helmet
+line: i found some khazard armour in the armoury
+stage: 1
+---
+step: Find Jeremy Servil in a prison cell; he tells you the bald, fat guard has the keys.
+line: i found lady servil's son, jeremy servil, in one of the prison cells
+---
+step: Talk to the lazy guard, bring him a Khali brew from the bar, and take his cell keys when he passes out.
+items: Khali brew, Khazard cell keys
+line: i found the guard jeremy mentioned. he said that he'd like a drink,
+---
+step: Free Jeremy from the cell and go to the Fight Arena to save Sir Servil.
+line: i found and freed jeremy, who told me that his father
+---
+step: Defeat the ogre in the arena to save Sir Servil.
+line: i had to fight a large ogre to stop it killing sir servil
+---
+step: Defeat the colossal scorpion and Bouncer the dog, then General Khazard himself.
+line: i was led to the fight arena and forced to fight a colossal scorpion
+---
+step: Return to Lady Servil for the reward.
+at: 2568,3200,0
+line: i escaped from the arena and returned to lady servil

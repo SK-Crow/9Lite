@@ -1,0 +1,398 @@
+<!--meta
+title: Dragons - 9Lite Wiki
+description: Dragon monsters in 2009Scape, including chromatic dragons, metallic dragons, brutal green dragon, Revenant dragon and King Black Dragon.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Dragons</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary family</p>
+  <h1>Dragons</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Dragons quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Dragon-named monsters</dt><dd>15</dd></div>
+      <div><dt>Fightable definitions</dt><dd>38</dd></div>
+      <div><dt>Category split</dt><dd>14 Dragons, 1 Undead</dd></div>
+      <div><dt>Highest combat level</dt><dd>Mithril dragon, 304</dd></div>
+      <div><dt>Boss</dt><dd>King Black Dragon, 276</dd></div>
+      <div><dt>Dragon Slayer tasks</dt><dd>8 tasks, 7 flagged dragon</dd></div>
+      <div><dt>Static spawn points</dt><dd>110 across 13 names</dd></div>
+      <div><dt>Dedicated NPC handlers</dt><dd>5 classes</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Dragons are a high-level monster group in 2009Scape. The Bestiary name group contains 15 monster names and 38 fightable definitions, from green dragons at combat level 79 to the mithril dragon at combat level 304 and the King Black Dragon at 276. Most have a dedicated combat handler with a dragonfire attack, and eight of them are listed in Slayer dragon tasks.</p>
+  <p class="article-note">This page uses an editorial name grouping: every fightable NPC whose name contains Dragon. It includes the six adult chromatic and metallic dragon lines, their baby variants, the brutal green dragon, the King Black Dragon and the Revenant dragon. The Revenant dragon is an undead revenant and is placed in the Undead category, not the Dragons category, in the Bestiary tables.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#groups">Chromatic, metallic and other dragons</a></li>
+    <li><a href="#stats">Notable stats and variants</a></li>
+    <li><a href="#handlers">Dedicated NPC handlers</a></li>
+    <li><a href="#dragonfire">Dragonfire and protection</a></li>
+    <li><a href="#slayer">Dragon Slayer tasks</a></li>
+    <li><a href="#drops">Drops and dragon eggs</a></li>
+    <li><a href="#all-dragons">All dragon-named monsters</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The 15 names in this group come from the server cache and <code>npc_configs.json</code>. A fightable definition here means a cache NPC with an <code>Attack</code> option, a positive combat level and a valid name. There are 38 such definitions across the 15 names because several dragons have multiple NPC IDs with the same name. Of the 15 names, 14 fit the editorial Dragons category; the Revenant dragon fits Undead instead. All 15 names have aggressive definitions except the two Revenant dragon IDs, whose <code>aggressive</code> flag is not set.</p>
+  <p>Every dragon name except the generic <strong>Baby dragon</strong> has a drop table. That generic Baby dragon uses NPC ID 51, has combat level 48, 160 lifepoints and effective stats of 102 Attack, 103 Strength, 112 Defence, 80 Ranged and 116 Magic. It has no static spawn row, no Slayer task and no drop table. The other baby dragons have 50 lifepoints and belong to the red, blue and black dragon tasks. You can find the full definition list on the <a href="monster-variants.html">monster variants</a> page and the name index on the <a href="bestiary.html">Bestiary overview</a>.</p>
+  <p>The King Black Dragon is the only boss in this group and has a dedicated page at <a href="king-black-dragon.html">King Black Dragon</a>. The Revenant dragon is part of the wilderness revenant system and does not use the chromatic, metal or other dragon handlers. The <a href="undead.html">Undead</a> page covers that group.</p>
+</section>
+
+<section class="article-section" id="groups" aria-labelledby="groups-heading">
+  <h2 id="groups-heading">Chromatic, metallic and other dragons</h2>
+  <p>The server source uses separate NPC classes for different dragon families. <code>ChromaticDragonNPC</code> handles the adult green, blue, red and black dragons. <code>MetalDragonNPC</code> handles bronze, iron and steel dragons. Mithril dragons have their own <code>MithrilDragonNPC</code> class, the brutal green dragon has <code>BrutalDragonNPC</code>, and the King Black Dragon has <code>KingBlackDragonNPC</code>.</p>
+  <p>The chromatic adults are Green dragon (combat level 79), Blue dragon (111), Red dragon (152) and Black dragon (227). Each of those four colours has five adult IDs in the handler, and all 20 appear as fightable definitions. Their baby versions are Baby blue dragon (48), Baby red dragon (48 and 65), Baby black dragon (83) and the generic Baby dragon (48). The metallic adults are Bronze dragon (131), Iron dragon (189), Steel dragon (246) and Mithril dragon (304). There are two fightable Steel dragon definitions: ID 1592 and ID 3590. They share the same combat level and lifepoints but have different effective combat stats.</p>
+  <p>The remaining names are the Brutal green dragon (227), the King Black Dragon (276) and the Revenant dragon (135). <code>ChromaticDragonBehavior</code> covers the adult green, blue, red and black dragons for its dragon egg handling, but it does not include the baby dragons. The current source classes also do not list the baby dragon IDs in their dedicated handler lists, so the source does not give the baby dragons the custom breath handler described below.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Notable stats and variants</h2>
+  <p>Combat levels come from the cache NPC definition, while lifepoints, combat stats, attack speed and flags come from <code>npc_configs.json</code>. Where a stat is missing from the config, <code>NPC.initConfig</code> uses <code>floor(combat level / 2)</code>; the values below are the effective values after that rule. The <a href="combat-stats.html">Monster combat stats</a> page explains the field rules in detail.</p>
+  <p>Some useful reference points from the dragon definitions:</p>
+  <ul>
+    <li><strong>Mithril dragon (ID 5363):</strong> the highest-level dragon at 304, with 254 lifepoints, 268 Attack, 268 Strength, 268 Defence, 168 Ranged and 168 Magic. It has attack speed 4 and 7 static spawn points.</li>
+    <li><strong>King Black Dragon (ID 50):</strong> level 276 with 240 lifepoints and 240 Attack, Strength, Defence and Magic. It has 1 Ranged and attack speed 5. Its single static spawn point is in the cache spawn data, and it is flagged as a boss.</li>
+    <li><strong>Steel dragon (IDs 1592 and 3590):</strong> both are level 246 with 210 lifepoints. ID 1592 has 215 Attack, Strength and Defence, 1 Ranged and 100 Magic; ID 3590 has 234 Attack, 229 Strength, 238 Defence, 185 Ranged and 72 Magic.</li>
+    <li><strong>Brutal green dragon (ID 5362):</strong> level 227 with 175 lifepoints, 268 Attack, 168 Strength, 168 Defence, 0 Ranged and 168 Magic. It is the only dragon-name variant with the <code>poison_immune</code> flag set.</li>
+    <li><strong>Black dragon and Brutal green dragon:</strong> both reach level 227, but the black dragon has five variants at 190 lifepoints each, while the brutal green dragon is a single variant.</li>
+    <li><strong>Revenant dragon (IDs 6998 and 6999):</strong> level 135 with 155 lifepoints and effective stats of 85 Attack, 85 Strength, 85 Defence, 85 Ranged and 67 Magic. Neither variant is aggressive and neither is in a Slayer task.</li>
+  </ul>
+  <p>All 38 fightable dragon definitions leave <code>combat_style</code> unset in <code>npc_configs.json</code>. Do not treat the config's <code>weakness</code> field as a gameplay weakness: <code>NPCConfigParser</code> parses it, but no server combat code reads it. This page therefore avoids weakness claims and describes only the handlers and config values that the source uses.</p>
+</section>
+
+<section class="article-section" id="handlers" aria-labelledby="handlers-heading">
+  <h2 id="handlers-heading">Dedicated NPC handlers</h2>
+  <p>The server registers dragon handlers by NPC ID. The table lists the handler classes relevant to this group and the definitions they cover. A name without a listed handler uses the default NPC combat handling unless another plugin assigns behaviour to it.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Dedicated dragon NPC handlers in the server source.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Handler</th>
+          <th scope="col">Covered definitions</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ChromaticDragonNPC</code></td><td>Adult Green, Blue, Red and Black dragons</td><td>Uses a dragonfire switch attack with maximum hit 52. The handler's ID list covers the five adult IDs for each of the four colours. It also lists ID 8629 for a lava dragon, but that ID is outside this cache's definition range.</td></tr>
+        <tr><td><code>MetalDragonNPC</code></td><td>Bronze, Iron and Steel dragons (IDs 1590, 1591, 1592 and 3590)</td><td>Uses a dragonfire switch attack with maximum hit 52 and a projectile for the breath.</td></tr>
+        <tr><td><code>BrutalDragonNPC</code></td><td>Brutal green dragon (ID 5362)</td><td>Uses melee, magic and dragonfire switch attacks. The dragonfire switch has maximum hit 52.</td></tr>
+        <tr><td><code>MithrilDragonNPC</code></td><td>Mithril dragon (ID 5363)</td><td>Uses melee, magic, dragonfire and ranged attacks. The dragonfire switch has maximum hit 52. <code>sendImpact</code> caps melee damage at 28 and magic or ranged damage at 18.</td></tr>
+        <tr><td><code>KingBlackDragonNPC</code></td><td>King Black Dragon (ID 50)</td><td>When in melee distance it uses melee with a 7 in 10 chance; otherwise it uses ranged dragonfire. The dragonfire maximum hit is 56, and the handler chooses one of four <code>FireType</code> breaths on each swing.</td></tr>
+        <tr><td>No dedicated class in these handlers</td><td>Baby dragon, Baby blue dragon, Baby red dragon, Baby black dragon, Revenant dragon</td><td>The baby dragon IDs do not appear in the handler ID lists above. The Revenant dragon is handled through the revenant system instead of a dragon handler.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The King Black Dragon page describes its <code>FireType</code> breaths, melee and ranged selection, and drop table in more detail. Its handler can also trigger extra effects from <code>FireType</code>: shocking breath can drain a random skill by 5 with a 30% chance, toxic breath applies poison with strength 40, and icy breath applies a 7-tick frozen timer. Fiery breath has no extra status effect. The KBD handler adds 10 unprotectable damage to the dragonfire maximum hit when the selected breath is not fiery breath.</p>
+</section>
+
+<section class="article-section" id="dragonfire" aria-labelledby="dragonfire-heading">
+  <h2 id="dragonfire-heading">Dragonfire and protection</h2>
+  <p>The shared breath code lives in <code>DragonfireSwingHandler</code>, with the maximum-hit calculation in <code>ContentAPI.kt</code>. <code>ChromaticDragonNPC</code>, <code>MetalDragonNPC</code>, <code>BrutalDragonNPC</code> and <code>MithrilDragonNPC</code> create their breath through <code>DragonfireSwingHandler.get</code> with a maximum hit of 52 and the fiery flag set. <code>KingBlackDragonNPC</code> uses its own combat handler and a dragonfire maximum hit of 56. The damage is applied as <code>CombatStyle.MAGIC</code>, and the handler uses a fixed accuracy value of 4000 for the dragonfire calculation.</p>
+  <p>For a player victim, <code>calculateDragonfireMaxHit</code> checks the equipped shield, the antifire potion timer and the Protect from Magic prayer. It applies the following reductions:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Normal dragonfire protection rules in <code>calculateDragonfireMaxHit</code> and <code>hasDragonfireShieldProtection</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Protection</th>
+          <th scope="col">Source check</th>
+          <th scope="col">Effect on maximum hit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Anti-dragon shield</td><td>Item ID 1540 in the shield slot</td><td>Reduces the maximum hit by 90% against normal dragonfire.</td></tr>
+        <tr><td>Dragonfire shield</td><td>Item ID 11283 (charged) or 11284 (uncharged) in the shield slot</td><td>Reduces the maximum hit by 90%. It is accepted for both normal and wyvern fire.</td></tr>
+        <tr><td>Antifire potion</td><td>Antifire potions 2452, 2454, 2456 and 2458, or antifire mix 11505 and 11507, using the <code>dragonfire:immunity</code> timer</td><td>Reduces the maximum hit by 10% against normal dragonfire. The timer lasts 600 ticks and clears on death. It does not protect against wyvern fire.</td></tr>
+        <tr><td>Shield and potion together</td><td>Both checks above</td><td>The two reductions add to 100%, so the breath is fully absorbed.</td></tr>
+        <tr><td>Protect from Magic only</td><td>Prayer active with neither shield nor potion</td><td>Reduces the maximum hit by 60%.</td></tr>
+        <tr><td>Protect from Magic with shield or potion</td><td>Prayer active and a shield or potion check succeeds</td><td>The prayer reduction is not added in that branch; only the shield 90% or potion 10% reduction applies.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>When a dragonfire breath hits a player carrying a dragonfire shield, <code>DragonfireSwingHandler.visualizeImpact</code> also charges the shield. If the shield is the uncharged ID 11284, the code replaces it with ID 11283 and sets its charge to 0. If the shield charge is below 1000, the code adds 20 charge and sends the message that the shield glows more brightly; at 1000 charge it sends the message that the shield is already fully charged.</p>
+  <p>The same handler supports non-fiery breath for wyverns by passing the <code>fire</code> flag as false. In that mode, <code>hasDragonfireShieldProtection</code> accepts the Elemental shield (2890), Mind shield (9731) or dragonfire shields instead of the anti-dragon shield, and the antifire potion check is disabled. Wyverns are outside this page's dragon name group and have separate Slayer mechanics on the <a href="slayer-monsters.html">Slayer creatures</a> page.</p>
+  <p>Each of the chromatic, metal, brutal green, mithril and King Black Dragon handlers overrides <code>getDragonfireProtection</code> to return <code>0x2 | 0x4 | 0x8</code>. In the non-player branch of <code>calculateDragonfireMaxHit</code>, those three bits mark shield, potion and prayer protection as present, so dragonfire damage calculated against those NPCs is reduced to 0. This is a property of those handler classes, not a weakness table in the config.</p>
+</section>
+
+<section class="article-section" id="slayer" aria-labelledby="slayer-heading">
+  <h2 id="slayer-heading">Dragon Slayer tasks</h2>
+  <p><code>Tasks.java</code> contains eight Slayer tasks for dragon names. Every one has a Slayer level requirement of 1; the master requirements and each task's combat check decide who can receive it. <code>SlayerUtils.generate</code> compares the task's <code>combatCheck</code> with the player's current combat level and then selects by master weight. Seven of the eight tasks set the <code>dragon</code> flag to true. Red dragons is constructed with the <code>dragon</code> flag false in the source, so Dragon Slayer gloves do not give the 15% bonus on a Red dragons task.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Dragon Slayer tasks in <code>Tasks.java</code> and their weights in <code>Master.java</code>. All eight tasks require Slayer level 1.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th scope="col" class="num">Combat check</th>
+          <th scope="col">Masters (weight)</th>
+          <th scope="col">Task amount override</th>
+          <th scope="col">Dragon flag</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Green dragons</th><td class="num">52</td><td>Vannaka (6)</td><td>Vannaka 30-60</td><td>Yes</td></tr>
+        <tr><th scope="row">Blue dragons</th><td class="num">65</td><td>Vannaka (7), Chaeldar (8), Sumona (5)</td><td>Master default</td><td>Yes</td></tr>
+        <tr><th scope="row">Bronze dragons</th><td class="num">75</td><td>Chaeldar (11)</td><td>Chaeldar 30-60</td><td>Yes</td></tr>
+        <tr><th scope="row">Iron dragons</th><td class="num">80</td><td>Chaeldar (12), Sumona (7), Duradel (5)</td><td>Chaeldar 30-60; Sumona 30-60; Duradel 40-80</td><td>Yes</td></tr>
+        <tr><th scope="row">Steel dragons</th><td class="num">85</td><td>Duradel (7)</td><td>Duradel 40-80</td><td>Yes</td></tr>
+        <tr><th scope="row">Black dragons</th><td class="num">80</td><td>Duradel (9)</td><td>Duradel 40-80</td><td>Yes</td></tr>
+        <tr><th scope="row">Mithril dragons</th><td class="num">60</td><td>Duradel (9)</td><td>Duradel 4-8</td><td>Yes</td></tr>
+        <tr><th scope="row">Red dragons</th><td class="num">1</td><td>Sumona (5)</td><td>Sumona 30-60</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The task ID lists include the baby dragons: baby black dragons are in Black dragons, baby blue dragons are in Blue dragons, and baby red dragons are in Red dragons. The King Black Dragon is also in Black dragons, and the brutal green dragon is in Green dragons. The generic Baby dragon ID 51 and the Revenant dragon are not in any task list.</p>
+  <p>On a matching task kill, <code>SlayerManager</code> grants Slayer experience equal to the target NPC's maximum lifepoints. If the task has the <code>dragon</code> flag and the player wears Dragon Slayer gloves (item ID 12862), the experience is multiplied by 1.15 and <code>FOGGlovesManager.updateCharges</code> consumes gloves charges. The raw <code>slayer_exp</code> field in <code>npc_configs.json</code> is parsed but not read by <code>SlayerManager</code>, so it is not the actual XP value. For the full master, task and reward tables, see the <a href="slayer-tasks.html">Slayer</a> page.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops and dragon eggs</h2>
+  <p>Fourteen of the 15 names have at least one drop table in <code>drop_tables.json</code>. The generic Baby dragon (ID 51) has no table. The King Black Dragon table covers IDs 50 and 2642; ID 2642 is a cache definition with combat level 0 and no Attack option, so it is not one of the 38 fightable variants. The King Black Dragon is also one of the NPCs in <code>NPCDropTables.MESSAGE_NPCS</code>, so eligible drops from it broadcast a message to nearby players. Other dragons are not in that announcement list. See <a href="drops.html">Monster drops</a> and the <a href="drop-tables.html">drop table lookup</a> for the rolling rules and full entries.</p>
+  <p><code>ChromaticDragonBehavior</code> runs after a drop table roll for the adult green, blue, red and black dragon IDs. It removes any dragon egg item from the rolled drops and then adds a matching egg only if the killer has a static Summoning level of at least 99 and a 1 in 1000 roll succeeds. The matching eggs are green dragon egg (12479), blue dragon egg (12478), red dragon egg (12477) and black dragon egg (12480). The behaviour's ID lists cover only the adult chromatic dragons; the baby dragons, brutal green dragon, mithril dragon and King Black Dragon are not part of that egg behaviour.</p>
+  <p>Dragons are commonly killed for their bones and other drops. The drop table chances are calculated by weight in each section; guaranteed entries always drop, while the main, charm and tertiary sections roll separately. The <a href="drops.html">Monster drops</a> page explains how <code>WeightBasedTable</code> and <code>NPCDropTable</code> combine those rolls.</p>
+</section>
+
+<section class="article-section" id="all-dragons" aria-labelledby="all-dragons-heading">
+  <h2 id="all-dragons-heading">All dragon-named monsters</h2>
+  <p>The table below lists all 15 names that contain Dragon, including the Revenant dragon. It shows the category, combat level range, lifepoint range, number of variants, static spawn points, Slayer task and boss flag. Use the filter box to search by name, level, category or Slayer task.</p>
+<div class="equip-table-tools" data-equipment-tools="dragons">
+  <label for="bestiary-filter-dragons">Filter dragon monsters</label>
+  <input type="search" id="bestiary-filter-dragons" data-equipment-filter="dragons" placeholder="Search this group by name, level or Slayer task" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="dragons" aria-live="polite">Showing all 15 monsters.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Monster names containing Dragon in the server cache, including chromatic dragons, metallic dragons, brutal green dragon, Revenant dragon and King Black Dragon.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-dragons" data-equipment-table="dragons" data-equipment-noun="monsters">
+<caption>Monster names containing Dragon in the server cache, including chromatic dragons, metallic dragons, brutal green dragon, Revenant dragon and King Black Dragon.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Slayer task</th>
+<th scope="col">Boss</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Mithril dragon</th>
+<td>Dragons</td>
+<td class="num">304</td>
+<td class="num">254</td>
+<td class="num">1</td>
+<td class="num">7</td>
+<td>Mithril dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Dragons</td>
+<td class="num">276</td>
+<td class="num">240</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Black dragons <small>(level 1)</small></td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Steel dragon</th>
+<td>Dragons</td>
+<td class="num">246</td>
+<td class="num">210</td>
+<td class="num">2</td>
+<td class="num">4</td>
+<td>Steel dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Black dragon</th>
+<td>Dragons</td>
+<td class="num">227</td>
+<td class="num">190</td>
+<td class="num">5</td>
+<td class="num">8</td>
+<td>Black dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Brutal green dragon</th>
+<td>Dragons</td>
+<td class="num">227</td>
+<td class="num">175</td>
+<td class="num">1</td>
+<td class="num">8</td>
+<td>Green dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Iron dragon</th>
+<td>Dragons</td>
+<td class="num">189</td>
+<td class="num">165</td>
+<td class="num">1</td>
+<td class="num">13</td>
+<td>Iron dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Red dragon</th>
+<td>Dragons</td>
+<td class="num">152</td>
+<td class="num">140</td>
+<td class="num">5</td>
+<td class="num">10</td>
+<td>Red dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Revenant dragon</th>
+<td>Undead</td>
+<td class="num">135</td>
+<td class="num">155</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bronze dragon</th>
+<td>Dragons</td>
+<td class="num">131</td>
+<td class="num">122</td>
+<td class="num">1</td>
+<td class="num">6</td>
+<td>Bronze dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Blue dragon</th>
+<td>Dragons</td>
+<td class="num">111</td>
+<td class="num">105</td>
+<td class="num">5</td>
+<td class="num">4</td>
+<td>Blue dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Baby black dragon</th>
+<td>Dragons</td>
+<td class="num">83</td>
+<td class="num">50</td>
+<td class="num">1</td>
+<td class="num">9</td>
+<td>Black dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Green dragon</th>
+<td>Dragons</td>
+<td class="num">79</td>
+<td class="num">75</td>
+<td class="num">5</td>
+<td class="num">24</td>
+<td>Green dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Baby red dragon</th>
+<td>Dragons</td>
+<td class="num">48–65</td>
+<td class="num">50</td>
+<td class="num">4</td>
+<td class="num">7</td>
+<td>Red dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Baby blue dragon</th>
+<td>Dragons</td>
+<td class="num">48</td>
+<td class="num">50</td>
+<td class="num">3</td>
+<td class="num">9</td>
+<td>Blue dragons <small>(level 1)</small></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Baby dragon</th>
+<td>Dragons</td>
+<td class="num">48</td>
+<td class="num">160</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Dragons overlap several categories: <a href="undead.html">Revenant dragon</a> is an undead revenant, while the chromatic and metallic dragons use dragonfire and dragon slayer mechanics covered in the article.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; dragon lifepoints, combat stats, attack speeds, aggression, poison immunity and Slayer task membership fallback fields. The <code>weakness</code> and <code>slayer_exp</code> fields are present here but are not read by combat or <code>SlayerManager</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> &mdash; combat levels come from cache NPC definitions (opcode 95), not from the JSON config.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; <code>NPC.initConfig</code> fills missing combat stats and lifepoints with <code>floor(combat level / 2)</code>. Its default <code>getDragonfireProtection</code> returns 0.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/npc/ChromaticDragonNPC.java</code>, <code>ChromaticDragonBehavior.kt</code> and <code>MetalDragonNPC.java</code> &mdash; adult chromatic and metal dragon handlers, dragonfire attack setup, egg drop behaviour and handler ID lists. <code>ChromaticDragonNPC</code> also lists ID 8629 for a lava dragon, which is outside the server cache range ending at 8590.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/BrutalDragonNPC.java</code> and <code>MithrilDragonNPC.java</code> &mdash; brutal green and mithril dragon handlers, including the mithril damage caps in <code>sendImpact</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/KingBlackDragonNPC.java</code> &mdash; King Black Dragon handler, melee and breath selection, breath maximum hit 56 and random <code>FireType</code> selection.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/equipment/special/DragonfireSwingHandler.java</code> &mdash; shared dragonfire swing, maximum hit calculation call, dragonfire shield charging and the non-fiery wyvern mode.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> &mdash; <code>hasDragonfireShieldProtection</code> and <code>calculateDragonfireMaxHit</code> protection checks and damage reductions.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/consumables/Consumables.java</code> and <code>2009scape-master/Server/src/main/core/game/system/timer/impl/DragonFireImmunity.kt</code> &mdash; antifire potion and mix timer setup (600 ticks) and expiration messages.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/FireType.java</code> &mdash; the four King Black Dragon breath types and their extra effects.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code>, <code>Master.java</code> and <code>SlayerManager.kt</code> &mdash; dragon task IDs, task levels and master weights, the <code>dragon</code> flag, task combat checks and Slayer experience with Dragon Slayer gloves.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>2009scape-master/Server/data/configs/drop_tables.json</code> &mdash; static spawn points and drop tables; 13 dragon names have static spawn rows.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

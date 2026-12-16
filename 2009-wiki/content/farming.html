@@ -1,0 +1,483 @@
+<!--meta
+title: Farming - 9Lite Wiki
+description: 9Lite Wiki guide to Farming in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.
+category: Skill
+tab: skills.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="skills.html">Skills</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Farming</span>
+        </nav>
+
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki skill guide</p>
+  <h1>Farming</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Farming quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Gathering</dd></div>
+      <div><dt>Icon</dt><dd><span class="skill-icon"><img src="assets/skill-icons/farming.svg" alt="" width="25" height="25"></span></dd></div>
+      <div><dt>Maximum level</dt><dd>99</dd></div>
+      <div><dt>Patch types</dt><dd>22</dd></div>
+      <div><dt>Standard crops</dt><dd>60 plus the scarecrow</dd></div>
+      <div><dt>Quest crops</dt><dd>9 (Garden of Tranquility)</dd></div>
+      <div><dt>Compost bins</dt><dd>4</dd></div>
+      <div><dt>Farming cape</dt><dd>99,000 gp from Martin the Master Gardener</dd></div>
+    </dl>
+    <p><a href="skills.html">Back to all skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Farming grows crops in patches across Gielinor. You plant seeds, wait for growth cycles, protect the crop from disease and then harvest vegetables, herbs, flowers, hops, berries, fruit and tree produce. Farming supplies herbs for <a href="herblore.html">Herblore</a>, food for <a href="cooking.html">Cooking</a> and ingredients for other skills such as <a href="summoning.html">Summoning</a>.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki. The tables list all 70 entries in the server's <code>Plantable.kt</code>: 60 standard crops, the scarecrow and 9 Garden of Tranquility quest plants.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#unlocks">What you can do</a></li>
+    <li><a href="#training">Training methods and locations</a></li>
+    <li><a href="#npcs">NPCs</a></li>
+    <li><a href="#quest-xp">Quests that grant XP</a></li>
+    <li><a href="#quest-reqs">Quests that require this skill</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Farming uses a patch-and-timer system. Each patch has a type, such as an allotment, herb patch or fruit tree patch, and only crops that match that patch type can be planted there. Most patches begin with weeds. You rake the weeds, optionally treat the soil with compost or supercompost, plant the crop and then leave it to grow through several stages. Growth continues while you are offline. When the crop is ready, you harvest it for Farming XP and produce.</p>
+  <p>The server stores your patches in the <code>farming:crops</code> timer. Growth updates run every 500 ticks (5 minutes) and are synchronised to the clock at :05. A patch advances one growth stage per cycle once enough time has passed. The growth timer also runs an offline catch-up pass when you log in, so crops can progress while you are away.</p>
+  <p>Some patches are checkable: trees, fruit trees, bushes, spirit trees, cacti and calquat trees. When a checkable crop reaches maturity you use the <strong>Check-health</strong> option for a large chunk of XP. Harvestable crops such as fruit trees, bushes, cacti and calquat trees then produce fruit or berries that regrow over time. Fully grown patches cannot catch disease or die, and they are safe until you harvest them. A Githan spirit in the farming patch zones tells players these two rules when a player with Farming level 15 or lower stands near a patch for a while.</p>
+  <p>Farming is a <a href="skills.html#gathering-skills">gathering skill</a> in the 9Lite Wiki skill list. Its main products feed other skills:</p>
+  <ul>
+    <li><a href="herblore.html">Herblore</a>: herb patches supply most grimy herbs, including ranarr, snapdragon and torstol.</li>
+    <li><a href="cooking.html">Cooking</a>: allotments and fruit trees supply potatoes, onions, cabbages, tomatoes, sweetcorn, strawberries, watermelons and fruit.</li>
+    <li><a href="summoning.html">Summoning</a>: evil turnip seeds and spirit weed are grown in special patches, and some summoning ingredients come from farming produce.</li>
+    <li><a href="construction.html">Construction</a>: a few garden tree and plant decorations built in a player-owned house grant Farming XP equal to their Construction XP.</li>
+  </ul>
+  <p>At level 99 you can buy the Farming cape from Martin the Master Gardener in Draynor Village for 99,000 gp. The purchase also gives the matching hood. A player with more than one level 99 receives the trimmed cape (item 9811) instead of the untrimmed cape (item 9810). The cape's <strong>Seed attraction</strong> perk plucks 10 random seeds from the cape once per day. The seeds come from <code>Plantable.values()</code>, excluding the scarecrow and the tree, fruit tree and spirit tree entries.</p>
+  <div class="info-callout"><strong>Note:</strong> Unlike most combat and gathering skills, Farming has only one direct quest XP reward in the current source: Garden of Tranquility gives 5,000 Farming XP. The skill is trained mainly by planting, checking health and harvesting your own patches.</div>
+</section>
+
+<section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
+  <h2 id="unlocks-heading">What you can do</h2>
+  <p>Each crop unlocks at the Farming level in its row. Plant XP is awarded when the seed or sapling is planted. Harvest XP is awarded for each harvested item where the crop has a harvest step. Check-health XP is awarded once when a checkable crop is inspected at maturity. Growth time is the number of growth stages multiplied by the patch type's minutes per stage from <code>PatchType.kt</code>.</p>
+  <p>Allotments take three seeds per planting. Hops patches take four seeds, except jute which takes three. Every other patch takes one seed, sapling, spore or tuber. Plantable crops check your current Farming level when you plant them, so a boost can let you plant a crop above your base level.</p>
+
+  <h3>Allotments</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Seed</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Grow time</th><th scope="col">Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Potato seed</td><td class="num">8</td><td class="num">9</td><td>40 min</td><td>Compost &times;2 and marigolds</td></tr>
+        <tr><td class="num">5</td><td>Onion seed</td><td class="num">9.5</td><td class="num">10.5</td><td>40 min</td><td>Potatoes(10) and marigolds</td></tr>
+        <tr><td class="num">7</td><td>Cabbage seed</td><td class="num">10</td><td class="num">11.5</td><td>40 min</td><td>Onions(10) and rosemary</td></tr>
+        <tr><td class="num">12</td><td>Tomato seed</td><td class="num">12.5</td><td class="num">14</td><td>40 min</td><td>Cabbages(10) &times;2 and marigolds</td></tr>
+        <tr><td class="num">20</td><td>Sweetcorn seed</td><td class="num">17</td><td class="num">19</td><td>60 min</td><td>Jute fibre &times;10 and a scarecrow</td></tr>
+        <tr><td class="num">31</td><td>Strawberry seed</td><td class="num">26</td><td class="num">29</td><td>60 min</td><td>Apples(5)</td></tr>
+        <tr><td class="num">47</td><td>Watermelon seed</td><td class="num">48.5</td><td class="num">54.5</td><td>80 min</td><td>Curry leaf &times;10 and nasturtiums</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Hops</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Seed</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Grow time</th><th scope="col">Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">3</td><td>Barley seed</td><td class="num">8.5</td><td class="num">9.5</td><td>40 min</td><td>Compost &times;3</td></tr>
+        <tr><td class="num">4</td><td>Hammerstone hop seed</td><td class="num">9</td><td class="num">10</td><td>40 min</td><td>Marigolds</td></tr>
+        <tr><td class="num">8</td><td>Asgarnian hop seed</td><td class="num">10.9</td><td class="num">12</td><td>50 min</td><td>Onions(10)</td></tr>
+        <tr><td class="num">13</td><td>Jute plant seed</td><td class="num">13</td><td class="num">14.5</td><td>50 min</td><td>Barley malt &times;6</td></tr>
+        <tr><td class="num">16</td><td>Yanillian hop seed</td><td class="num">14.5</td><td class="num">16</td><td>60 min</td><td>Tomatoes(5)</td></tr>
+        <tr><td class="num">21</td><td>Krandorian hop seed</td><td class="num">17.5</td><td class="num">19.5</td><td>70 min</td><td>Cabbages(10) &times;3</td></tr>
+        <tr><td class="num">28</td><td>Wildblood hop seed</td><td class="num">23</td><td class="num">26</td><td>80 min</td><td>Nasturtiums</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Flowers and the scarecrow</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Seed or item</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Grow time</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">2</td><td>Marigold seed</td><td class="num">8.5</td><td class="num">47</td><td>20 min</td><td>Protects potato, onion and tomato allotments when grown.</td></tr>
+        <tr><td class="num">11</td><td>Rosemary seed</td><td class="num">12</td><td class="num">66.5</td><td>20 min</td><td>Protects cabbage allotments when grown.</td></tr>
+        <tr><td class="num">23</td><td>Scarecrow</td><td class="num">25 on assembly</td><td>&mdash;</td><td>Placed</td><td>Made from a hay sack and a watermelon; placed in a flower patch to protect sweetcorn.</td></tr>
+        <tr><td class="num">24</td><td>Nasturtium seed</td><td class="num">19.5</td><td class="num">111</td><td>20 min</td><td>Protects watermelon allotments when grown.</td></tr>
+        <tr><td class="num">25</td><td>Woad seed</td><td class="num">20.5</td><td class="num">115.5</td><td>20 min</td><td>Harvest item is woad leaf.</td></tr>
+        <tr><td class="num">26</td><td>Limpwurt seed</td><td class="num">21.5</td><td class="num">120</td><td>20 min</td><td>Harvest item is limpwurt root.</td></tr>
+        <tr><td class="num">52</td><td>White lily seed</td><td class="num">42</td><td class="num">250</td><td>20 min</td><td>Protects all allotment crops when grown.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The scarecrow is made by using a watermelon on a hay sack at level 23, which gives 25 Farming XP. Woad and limpwurt start with three harvests; the other flowers start with one. A grown white lily protects every allotment crop in the same group, in addition to the crop-specific flower protection from <code>Plantable.kt</code>.</p>
+
+  <h3>Herbs</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Seed or tuber</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Grow time</th><th scope="col">Harvest</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">9</td><td>Guam seed</td><td class="num">11</td><td class="num">12.5</td><td>80 min</td><td>Grimy guam</td></tr>
+        <tr><td class="num">14</td><td>Marrentill seed</td><td class="num">13.5</td><td class="num">15</td><td>80 min</td><td>Grimy marrentill</td></tr>
+        <tr><td class="num">19</td><td>Tarromin seed</td><td class="num">16</td><td class="num">18</td><td>80 min</td><td>Grimy tarromin</td></tr>
+        <tr><td class="num">26</td><td>Harralander seed</td><td class="num">21.5</td><td class="num">24</td><td>80 min</td><td>Grimy harralander</td></tr>
+        <tr><td class="num">29</td><td>Gout tuber</td><td class="num">105</td><td class="num">45</td><td>80 min</td><td>Goutweed</td></tr>
+        <tr><td class="num">32</td><td>Ranarr seed</td><td class="num">27</td><td class="num">30.5</td><td>80 min</td><td>Grimy ranarr</td></tr>
+        <tr><td class="num">36</td><td>Spirit weed seed</td><td class="num">32</td><td class="num">36</td><td>80 min</td><td>Grimy spirit weed</td></tr>
+        <tr><td class="num">38</td><td>Toadflax seed</td><td class="num">34</td><td class="num">38.5</td><td>80 min</td><td>Grimy toadflax</td></tr>
+        <tr><td class="num">44</td><td>Irit seed</td><td class="num">43</td><td class="num">48.5</td><td>80 min</td><td>Grimy irit</td></tr>
+        <tr><td class="num">50</td><td>Avantoe seed</td><td class="num">54.5</td><td class="num">61.5</td><td>80 min</td><td>Grimy avantoe</td></tr>
+        <tr><td class="num">56</td><td>Kwuarm seed</td><td class="num">69</td><td class="num">78</td><td>80 min</td><td>Grimy kwuarm</td></tr>
+        <tr><td class="num">62</td><td>Snapdragon seed</td><td class="num">87.5</td><td class="num">98.5</td><td>80 min</td><td>Grimy snapdragon</td></tr>
+        <tr><td class="num">67</td><td>Cadantine seed</td><td class="num">106.5</td><td class="num">120</td><td>80 min</td><td>Grimy cadantine</td></tr>
+        <tr><td class="num">73</td><td>Lantadyme seed</td><td class="num">134.5</td><td class="num">151.5</td><td>80 min</td><td>Grimy lantadyme</td></tr>
+        <tr><td class="num">79</td><td>Dwarf weed seed</td><td class="num">170.5</td><td class="num">192</td><td>80 min</td><td>Grimy dwarf weed</td></tr>
+        <tr><td class="num">85</td><td>Torstol seed</td><td class="num">199.5</td><td class="num">224.5</td><td>80 min</td><td>Grimy torstol</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All herb crops take four stages of 20 minutes each. Herb patches use a herb-specific life-save formula based on your Farming level, capped at 80. See the training section for magic secateurs and the farming boosts that help herb runs.</p>
+
+  <h3>Bushes</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Seed</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Check XP</th><th scope="col">Grow time</th><th scope="col">Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">10</td><td>Redberry seed</td><td class="num">11.5</td><td class="num">4.5</td><td class="num">64</td><td>100 min</td><td>Cabbages(10) &times;4</td></tr>
+        <tr><td class="num">22</td><td>Cadavaberry seed</td><td class="num">18</td><td class="num">7</td><td class="num">102.5</td><td>120 min</td><td>Tomatoes(5) &times;3</td></tr>
+        <tr><td class="num">36</td><td>Dwellberry seed</td><td class="num">31.5</td><td class="num">12</td><td class="num">177.5</td><td>140 min</td><td>Strawberries(5) &times;3</td></tr>
+        <tr><td class="num">48</td><td>Jangerberry seed</td><td class="num">50.5</td><td class="num">19</td><td class="num">284.5</td><td>160 min</td><td>Watermelon &times;6</td></tr>
+        <tr><td class="num">59</td><td>Whiteberry seed</td><td class="num">78</td><td class="num">29</td><td class="num">437.5</td><td>160 min</td><td>Mushroom &times;8</td></tr>
+        <tr><td class="num">70</td><td>Poison ivy seed</td><td class="num">120</td><td class="num">45</td><td class="num">675</td><td>160 min</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Trees</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Sapling</th><th scope="col">Plant XP</th><th scope="col">Check XP</th><th scope="col">Grow time</th><th scope="col">Harvest</th><th scope="col">Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">15</td><td>Oak sapling</td><td class="num">14</td><td class="num">467.3</td><td>160 min</td><td>Oak roots</td><td>Tomatoes(5)</td></tr>
+        <tr><td class="num">30</td><td>Willow sapling</td><td class="num">25</td><td class="num">1,456.5</td><td>240 min</td><td>Willow roots, willow branches</td><td>Apples(5)</td></tr>
+        <tr><td class="num">45</td><td>Maple sapling</td><td class="num">45</td><td class="num">3,403.4</td><td>320 min</td><td>Maple roots</td><td>Oranges(5)</td></tr>
+        <tr><td class="num">60</td><td>Yew sapling</td><td class="num">81</td><td class="num">7,069.9</td><td>400 min</td><td>Yew roots</td><td>Cactus spine &times;10</td></tr>
+        <tr><td class="num">75</td><td>Magic sapling</td><td class="num">145.5</td><td class="num">13,768.3</td><td>480 min</td><td>Magic roots</td><td>Coconut &times;25</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Tree saplings are made in plant pots: fill a plant pot with a gardening trowel, use a tree seed on it, water the seedling and wait 5 minutes for it to become a sapling. A grown willow yields up to 6 willow branches, which regrow in 5 minutes per branch. Tree patch harvests use secateurs; the harvest item in <code>Plantable.kt</code> is the tree's roots.</p>
+
+  <h3>Fruit trees</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Sapling</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Check XP</th><th scope="col">Grow time</th><th scope="col">Protection</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">27</td><td>Apple tree sapling</td><td class="num">22</td><td class="num">8.5</td><td class="num">1,199.5</td><td>16 h</td><td>Sweetcorn &times;9</td></tr>
+        <tr><td class="num">33</td><td>Banana tree sapling</td><td class="num">28</td><td class="num">10.5</td><td class="num">1,750.5</td><td>16 h</td><td>Apples(5) &times;4</td></tr>
+        <tr><td class="num">39</td><td>Orange tree sapling</td><td class="num">35.5</td><td class="num">13.5</td><td class="num">2,470.2</td><td>16 h</td><td>Strawberries(5) &times;3</td></tr>
+        <tr><td class="num">42</td><td>Curry tree sapling</td><td class="num">40</td><td class="num">15</td><td class="num">2,906.9</td><td>16 h</td><td>Bananas(5) &times;5</td></tr>
+        <tr><td class="num">51</td><td>Pineapple plant</td><td class="num">57</td><td class="num">21.5</td><td class="num">4,605.7</td><td>16 h</td><td>Watermelon &times;10</td></tr>
+        <tr><td class="num">57</td><td>Papaya tree sapling</td><td class="num">72</td><td class="num">27</td><td class="num">6,146.4</td><td>16 h</td><td>Pineapple &times;10</td></tr>
+        <tr><td class="num">68</td><td>Palm tree sapling</td><td class="num">110.5</td><td class="num">41.5</td><td class="num">10,150.1</td><td>16 h</td><td>Papaya fruit &times;15</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Fruit trees grow through six stages of 160 minutes each. After check-health they hold up to 6 fruit and regrow one fruit every 40 minutes. Picking uses the fruit-picking option and needs no tool.</p>
+
+  <h3>Special patches</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Crop</th><th scope="col">Plant XP</th><th scope="col">Harvest XP</th><th scope="col">Check XP</th><th scope="col">Grow time</th><th scope="col">Protection and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">42</td><td>Evil turnip seed</td><td class="num">41</td><td class="num">46</td><td>&mdash;</td><td>5 min</td><td>No protection; one stage. Cannot catch disease.</td></tr>
+        <tr><td class="num">53</td><td>Mushroom spore</td><td class="num">61.5</td><td class="num">57.7</td><td>&mdash;</td><td>3 h</td><td>No protection; yields mushrooms.</td></tr>
+        <tr><td class="num">55</td><td>Cactus seed</td><td class="num">66.5</td><td class="num">25</td><td class="num">374</td><td>7 h</td><td>No protection; holds up to 3 spines, regrowing one every 60 minutes.</td></tr>
+        <tr><td class="num">63</td><td>Belladonna seed</td><td class="num">91</td><td class="num">128</td><td>&mdash;</td><td>5 h 20 min</td><td>No protection; yields cave nightshade.</td></tr>
+        <tr><td class="num">72</td><td>Calquat tree sapling</td><td class="num">130.5</td><td class="num">48.5</td><td class="num">12,096</td><td>21 h 20 min</td><td>Poison ivy berries &times;8. Farmer refuses to protect until Jungle Potion is complete.</td></tr>
+        <tr><td class="num">83</td><td>Spirit tree sapling</td><td class="num">199.5</td><td>&mdash;</td><td class="num">19,301</td><td>59 h</td><td>Monkey nuts &times;5, monkey bar &times;1 and ground tooth &times;1. Only one spirit tree can be planted at a time.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Garden of Tranquility quest plants</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Level</th><th scope="col">Plant</th><th scope="col">Patch</th><th scope="col">Growth</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Vine seed</td><td>Vine patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>Pink orchid seed</td><td>Pink orchid patch</td><td>15 min</td><td>Quest only; grown in a plant pot.</td></tr>
+        <tr><td class="num">1</td><td>Yellow orchid seed</td><td>Yellow orchid patch</td><td>15 min</td><td>Quest only; grown in a plant pot.</td></tr>
+        <tr><td class="num">1</td><td>Snowdrop seed</td><td>Snowdrop patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>Delphinium seed</td><td>Delphinium patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>Pink rose seed</td><td>Pink rose patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>Red rose seed</td><td>Red rose patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>White rose seed</td><td>White rose patch</td><td>15 min</td><td>Quest only; no Farming XP.</td></tr>
+        <tr><td class="num">1</td><td>White tree sapling</td><td>White tree patch</td><td>10 h 40 min</td><td>Quest only. After Garden of Tranquility it yields up to 4 white tree fruit at 12 XP per fruit.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Garden of Tranquility quest patches cannot catch disease or die. The quest uses them to grow the plants Queen Ellamaria asks for; the white tree patch remains harvestable after the quest.</p>
+</section>
+
+<section class="article-section" id="training" aria-labelledby="training-heading">
+  <h2 id="training-heading">Training methods and locations</h2>
+  <h3>The Farming loop</h3>
+  <ol>
+    <li><strong>Rake the weeds.</strong> A new patch has three weed stages. Each rake gives 4 Farming XP and produces weeds. Rake until the patch is empty and weeded.</li>
+    <li><strong>Treat the soil (optional).</strong> Use compost or supercompost on an empty, weeded patch. This gives 18.5 XP for compost or 26 XP for supercompost and adds harvest lives. It must be done before planting.</li>
+    <li><strong>Plant the crop.</strong> Use the seed, sapling, spore or tuber on the matching patch with the right tool. Allotments need a seed dibber and three seeds; hops need a seed dibber and four seeds (three for jute); herbs, flowers and mushrooms need a seed dibber; tree, fruit tree, spirit tree, calquat and white tree patches need a spade and one sapling. The game checks your Farming level and gives the planting XP shown in the tables above.</li>
+    <li><strong>Water and protect.</strong> Use a watering can on allotments, flowers and hops. A watering can has 8 doses and can be refilled at water sources. Watered patches skip the disease roll for that growth cycle. Farmers, flowers, scarecrows and white lilies can also protect crops.</li>
+    <li><strong>Wait for growth.</strong> Patches advance one stage when the farming timer reaches the stage time. If a patch is not protected and not watered, it can catch disease on a growth cycle. A diseased crop dies on its next growth update unless cured.</li>
+    <li><strong>Cure or clear.</strong> Use plant cure on a diseased crop, or secateurs on a checkable tree, bush, fruit tree, spirit tree or calquat. Use a spade to dig out a dead crop. Digging a living crop opens a confirmation dialogue.</li>
+    <li><strong>Check and harvest.</strong> Use Check-health on a grown checkable patch for its check-health XP, then harvest with a spade or secateurs as appropriate. Fruit, berries, cactus spines and calquat fruit use the pick options and regrow over time.</li>
+  </ol>
+
+  <h3>Training methods and XP</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Requirement</th><th scope="col">XP</th><th scope="col">Location and notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rake weeds</td><td>Rake</td><td class="num">4 per weed</td><td>Any weedy patch. Three weeds per new patch, so 12 XP to clear it.</td></tr>
+        <tr><td>Plant a crop</td><td>Seed/sapling, seed dibber or spade, Farming level</td><td>Plant XP in the tables above</td><td>Matching patch. Allotments use 3 seeds; hops use 4 seeds (3 for jute); other patches use 1.</td></tr>
+        <tr><td>Apply compost or supercompost</td><td>Empty, weeded patch</td><td class="num">18.5 compost<br>26 supercompost</td><td>Any patch. Adds +1/+2 harvest amount where applicable and +1/+2 crop lives.</td></tr>
+        <tr><td>Check health</td><td>Grown tree, fruit tree, bush, spirit tree, cactus or calquat</td><td>Check XP in the tables above</td><td>Use Check-health at the patch. Large one-off XP, especially for magic trees (13,768.3) and spirit trees (19,301).</td></tr>
+        <tr><td>Harvest crops</td><td>Spade for spade-based patches; secateurs for tree patches; pick option for fruit and berries</td><td>Harvest XP in the tables above</td><td>Allotments, hops, flowers and herbs use a lives system. Fruit trees hold up to 6 fruit, bushes 4 berries, cacti 3 spines and calquat trees 6 fruit. Fruit trees and calquat regrow one fruit per 40 minutes; bushes regrow one berry per 20 minutes; cacti regrow one spine per 60 minutes.</td></tr>
+        <tr><td>Compost bin</td><td>Compost bin, 15 compostable items, bucket</td><td class="num">4.5 normal compost per bucket<br>8.5 supercompost per bucket</td><td>Four bins: Falador, Catherby, Port Phasmatys and Ardougne. Put 15 items in, close the bin and wait 35&ndash;50 minutes. All tomatoes become rotten tomatoes (4.5 XP per bucket to take); every item must be on the supercompost list to make supercompost.</td></tr>
+        <tr><td>Make a scarecrow</td><td>Farming 23, hay sack, watermelon</td><td class="num">25</td><td>Use a watermelon on a hay sack. Place the scarecrow in a flower patch to protect sweetcorn.</td></tr>
+        <tr><td>Grow saplings</td><td>Tree seed, filled plant pot, gardening trowel, watering can</td><td>No XP until planted</td><td>Put a tree seed in a filled plant pot, water it and wait 5 minutes. It becomes a sapling and can be planted in the matching tree patch.</td></tr>
+        <tr><td>Vinesweeper</td><td>Farming level (activity); Farmer Blinkin at Winkin's Farm</td><td>Points converted to XP</td><td>Trade Vinesweeper points for Farming XP at Farmer Blinkin. At Farming 40 or higher, 1 point gives 1 XP; below 40 the source uses <code>max(1.0, 2.0 &times; (40 &minus; level) / 10.0)</code> points per XP. Tool leprechauns can teleport you to Winkin's Farm.</td></tr>
+        <tr><td>Sorceress's Garden</td><td>Seasonal garden access</td><td class="num">30 / 40 / 50 / 60 per pick</td><td>Picking sq'irk fruit or herbs gives Farming XP for the winter, spring, autumn and summer seasons respectively, alongside Thieving XP.</td></tr>
+        <tr><td>Tears of Guthix</td><td>Completed Tears of Guthix quest</td><td>Weekly XP to lowest skill</td><td>If Farming is your lowest skill, the weekly minigame in the Lumbridge Swamp Caves gives XP to Farming.</td></tr>
+        <tr><td>POH garden decorations</td><td>Construction level for the decoration</td><td>Equal to Construction XP</td><td>A range of garden tree and plant decorations (object IDs 13411&ndash;13436) also award Farming XP when built, as listed in <code>BuildingUtils.java</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Compost and disease</h3>
+  <p>Compost and supercompost both increase the number of harvest lives. A crop starts with 3 lives; compost adds 1 and supercompost adds 2. For most patches, compost also adds 1 to the harvest amount and supercompost adds 2. Flower, belladonna, mushroom and evil turnip patches do not get the harvest-amount bonus, but they still get the extra lives.</p>
+  <p>Unprotected, unwatered crops can catch disease on a growth cycle. The base roll is out of 128 with a threshold of 17. Compost reduces the threshold by 8 (to 9) and supercompost reduces it by 13 (to 4). A grown crop, a protected crop, a watered crop for that cycle, a flower-protected crop, a quest patch, the Troll Stronghold herb patch, evil turnip patches and poison ivy cannot catch disease on that cycle. A diseased crop becomes dead on its next growth cycle. Plant cure works on normal patches; secateurs or magic secateurs cure trees, bushes, fruit trees, spirit trees and calquat trees. A dead crop is cleared with a spade and must be replanted.</p>
+  <p>To make supercompost, all 15 items placed in the bin must be on the supercompost list: watermelon, pineapple, calquat fruit, oak roots, willow roots, maple roots, yew roots, magic roots, coconut, coconut shell, papaya fruit, jangerberries, white berries, poison ivy berries, and clean or grimy toadflax, avantoe, kwuarm, cadantine, dwarf weed, torstol, lantadyme or snapdragon. If any other item is added, the bin makes normal compost. If all 15 items are tomatoes, it makes rotten tomatoes instead.</p>
+  <p>Watering is available only for allotments, flowers and hops. It prevents the disease roll for the growth cycle in which the patch is watered. You can refill watering cans at any water source, and the Lunar spell Humidify can also fill watering cans.</p>
+
+  <h3>Patch locations</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Patch type</th><th scope="col">Locations from FarmingPatch.kt</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Allotments</td><td>South Falador (2), Catherby (2), East Ardougne (2), Port Phasmatys (2), Harmony Island (1)</td><td>Allotment crops need 3 seeds. South Falador, Catherby, Ardougne and Port Phasmatys each have a nearby farmer. Harmony Island's patch is registered in the enum, but no quest gate is checked in the Farming code.</td></tr>
+        <tr><td>Hops</td><td>Entrana, Lumbridge, McGrubor's Wood, Yanille</td><td>Hops need 4 seeds (3 for jute). Entrana forbids weapons and armour.</td></tr>
+        <tr><td>Flowers</td><td>South Falador, Catherby, East Ardougne, Port Phasmatys</td><td><code>WILDERNESS_FLOWER</code> exists in the enum, but it is not added to <code>FarmingPatch.patchNodes</code>, so it is not active in the current source.</td></tr>
+        <tr><td>Herbs</td><td>Catherby, South Falador, East Ardougne, Port Phasmatys, Troll Stronghold</td><td>The Troll Stronghold patch is disease-free and My Arm tends it. Use of the patch checks the My Arm's Big Adventure requirement in <code>UseWithPatchHandler.kt</code>.</td></tr>
+        <tr><td>Trees</td><td>North Falador, Taverley, Gnome Stronghold, Lumbridge, Varrock</td><td>Plant with a spade. Check-health gives the large XP once the tree is grown.</td></tr>
+        <tr><td>Fruit trees</td><td>Gnome Stronghold, Catherby, Tree Gnome Village, Brimhaven, Lletya</td><td>Six stages of 160 minutes. Fruit regrows every 40 minutes.</td></tr>
+        <tr><td>Bushes</td><td>Champions' Guild, Rimmington, East Ardougne, Etceteria</td><td>Each bush holds 4 berries and regrows berries every 20 minutes.</td></tr>
+        <tr><td>Spirit trees</td><td>Port Sarim, Etceteria, Karamja</td><td>Only one spirit tree can be planted at a time; the planting code checks all three spirit tree patches.</td></tr>
+        <tr><td>Belladonna</td><td>Draynor Manor</td><td>Level 63; one patch.</td></tr>
+        <tr><td>Mushrooms</td><td>Canifis</td><td>Level 53; one patch.</td></tr>
+        <tr><td>Cactus</td><td>Al Kharid</td><td>Level 55; one patch; yields up to 3 spines.</td></tr>
+        <tr><td>Calquat</td><td>Tai Bwo Wannai</td><td>Level 72; one patch; protected by Imiago.</td></tr>
+        <tr><td>Evil turnip</td><td>One patch registered as object 23760</td><td>Level 42; five-minute growth. The server's farming files do not name a location for this patch.</td></tr>
+        <tr><td>Garden of Tranquility</td><td>Varrock Palace east garden (9 patches)</td><td>Quest-only patches for vine, delphinium, snowdrop, pink and yellow orchids, roses and the white tree. They cannot catch disease.</td></tr>
+        <tr><td>Compost bins</td><td>Falador, Catherby, Port Phasmatys, Ardougne</td><td>15 items per bin; 35&ndash;50 minutes to rot after closing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Boosts, tools and helpers</h3>
+  <ul>
+    <li><strong>Garden pie</strong> boosts Farming by 3. <strong>Cider</strong> boosts Farming by 1, and <strong>mature cider</strong> boosts it by 2; both cider types reduce Attack and Strength.</li>
+    <li><strong>A Compost mound familiar</strong> can boost Farming by <code>1 + floor(2% of your base Farming level)</code> if your Farming level is not already boosted.</li>
+    <li><strong>Magic secateurs</strong> are made by using secateurs on the Nature Spirit with 40,000 gp; the handler checks the Fairytale I - Growing Pains requirement. They cure disease on checkable patches and improve harvest life-save rolls. For herbs, the save threshold is raised by 10% (<code>ceil(1.10 &times; herbSaveLow)</code>).</li>
+    <li><strong>Giant Ent</strong> can double the harvest of fruit trees, bushes, belladonna and cactus. <strong>Wolpertinger</strong> doubles berry yield and XP from bushes.</li>
+    <li><strong>Tool leprechauns</strong> store your rake, seed dibber, spade, secateurs or magic secateurs, watering can, gardening trowel, buckets (up to 31), compost and supercompost (up to 255 each). They also note harvest produce for you and can teleport you to Winkin's Farm.</li>
+    <li>Empty sacks hold 10 potatoes, onions or cabbages. Baskets hold 5 apples, bananas, oranges, strawberries or tomatoes.</li>
+    <li><strong>Inspect</strong> on a patch reports whether it needs weeding, is growing, is diseased, is dead, is fully grown and whether it is protected.</li>
+    <li>Gardeners can sell spare tools: a rake for 15 gp, a watering can for 25 gp and a gardening trowel for 15 gp according to <code>GardenerDialoguePlugin.kt</code>.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="npcs" aria-labelledby="npcs-heading">
+  <h2 id="npcs-heading">NPCs</h2>
+  <h3>Farmers who protect patches</h3>
+  <p>Each farmer below has a right-click <strong>Pay</strong> option for the listed patches. Protection prevents disease and death until harvest. Tree-patch farmers can also remove a grown tree for 200 gp. The payment for each crop is the protection item in the crop tables above. Farmers do not protect herb, flower, mushroom, belladonna, cactus, evil turnip or quest patches.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Farmer</th><th scope="col">Patch or location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Lyra</td><td>Port Phasmatys allotments</td></tr>
+        <tr><td>Elstan</td><td>South Falador allotments</td></tr>
+        <tr><td>Heskel</td><td>North Falador tree patch</td></tr>
+        <tr><td>Alain</td><td>Taverley tree patch</td></tr>
+        <tr><td>Dantaera</td><td>Catherby allotments</td></tr>
+        <tr><td>Ellena</td><td>Catherby fruit tree patch</td></tr>
+        <tr><td>Garth</td><td>Brimhaven fruit tree patch</td></tr>
+        <tr><td>Gileth</td><td>Tree Gnome Village fruit tree patch</td></tr>
+        <tr><td>Amaethwr</td><td>Lletya fruit tree patch</td></tr>
+        <tr><td>Selena</td><td>Yanille hops patch</td></tr>
+        <tr><td>Kragen</td><td>East Ardougne allotments</td></tr>
+        <tr><td>Bolongo</td><td>Gnome Stronghold fruit tree patch</td></tr>
+        <tr><td>Prissy Scilla</td><td>Gnome Stronghold tree patch</td></tr>
+        <tr><td>Fayeth</td><td>Lumbridge tree patch</td></tr>
+        <tr><td>Treznor</td><td>Varrock tree patch</td></tr>
+        <tr><td>Vasquen</td><td>Lumbridge hops patch</td></tr>
+        <tr><td>Rhonen</td><td>McGrubor's Wood hops patch</td></tr>
+        <tr><td>Francis</td><td>Entrana hops patch</td></tr>
+        <tr><td>Dreven</td><td>Champions' Guild bush patch</td></tr>
+        <tr><td>Taria</td><td>Rimmington bush patch</td></tr>
+        <tr><td>Torrell</td><td>East Ardougne bush patch</td></tr>
+        <tr><td>Frizzy Skernip</td><td>Port Sarim spirit tree patch</td></tr>
+        <tr><td>Yulf Squecks</td><td>Etceteria spirit tree patch</td></tr>
+        <tr><td>Praistan Ebola</td><td>Karamja spirit tree patch</td></tr>
+        <tr><td>Imiago</td><td>Tai Bwo Wannai calquat patch</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tool leprechauns and other helpers</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">NPC</th><th scope="col">Location</th><th scope="col">Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tool leprechaun</td><td>26 spawn points at farming patches across Gielinor</td><td>Stores farming tools, buckets, compost and supercompost; notes harvest produce into banknotes; teleports to Winkin's Farm.</td></tr>
+        <tr><td>Tool Leprechaun (Leprechaun Larry)</td><td>White Wolf Mountain (2826, 3685)</td><td>Runs Leprechaun Larry's Farming Supplies and offers the tool store. His examine text says he is sunbathing on a mountain.</td></tr>
+        <tr><td>Teclyn</td><td>Lletya (2347, 3165)</td><td>Tool leprechaun for the Lletya patch; stores tools and teleports to Winkin's Farm.</td></tr>
+        <tr><td>Goth leprechaun</td><td>(2987, 3691)</td><td>Tool storage and Winkin's Farm teleport. The dialogue file notes that he should appear after Spirit of Summer but is currently defaulted as not unlocked.</td></tr>
+        <tr><td>Martin the Master Gardener</td><td>Draynor Village market (3077, 3257)</td><td>Sells the Farming cape for 99,000 gp to players with 99 Farming and gives its hood. Players with more than one level 99 receive the trimmed cape instead.</td></tr>
+        <tr><td>My Arm</td><td>Troll Stronghold herb patch</td><td>Tends the Troll Stronghold herb patch; the patch is disease-free.</td></tr>
+        <tr><td>Githan</td><td>Farming patch zones (temporary spawn)</td><td>Appears for players with Farming level 15 or lower after 500 ticks and again after 1,000 ticks in the zone, giving tips about offline growth and fully grown crops.</td></tr>
+        <tr><td>Farmer Blinkin</td><td>Winkin's Farm</td><td>Runs Vinesweeper; points can be exchanged for Farming XP.</td></tr>
+        <tr><td>Queen Ellamaria</td><td>Varrock Palace east garden</td><td>Starts Garden of Tranquility, the only playable quest that gives direct Farming XP and requires Farming.</td></tr>
+        <tr><td>Gardeners</td><td>Gardening NPCs at patches</td><td>Can sell a spare rake for 15 gp, watering can for 25 gp and gardening trowel for 15 gp (<code>GardenerDialoguePlugin.kt</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Shops</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Location</th><th scope="col">Stock</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Vanessa's Farming Shop</td><td>Vanessa</td><td>Catherby</td><td rowspan="4">All four farming shops have the same initial stock: basket (10), compost (300), empty sack (10), plant cure (10), plant pot (100), rake (10), secateurs (10), seed dibber (10), spade (10), gardening trowel (10), bucket (100), watering can (30) and amulet of farming(8) (10). They also have buy-back slots for common produce with no initial stock.</td></tr>
+        <tr><td>Alice's Farming Shop</td><td>Alice</td><td>Port Phasmatys area</td></tr>
+        <tr><td>Sarah's Farming Shop</td><td>Sarah</td><td>South Falador</td></tr>
+        <tr><td>Richard's Farming Shop</td><td>Richard</td><td>East Ardougne</td></tr>
+        <tr><td>Draynor Seed Market</td><td>Olivia</td><td>Draynor Village market</td><td>Potato seed (20), onion seed (10), cabbage seed (10), barley seed (20), jute seed (5), rosemary seed (20), marigold seed (20), hammerstone seed (20), Asgarnian seed (10) and Yanillian seed (5). Its definition also includes tomato, sweetcorn, strawberry, watermelon, Krandorian and wildblood seeds with 0 initial stock.</td></tr>
+        <tr><td>Leprechaun Larry's Farming Supplies.</td><td>Tool Leprechaun</td><td>White Wolf Mountain</td><td>Rake, seed dibber, secateurs, spade, gardening trowel, watering can, bucket, plant cure, cocktail glass and rock.</td></tr>
+        <tr><td>The Garden Centre</td><td>Garden supplier</td><td>Spawning at 3009, 3380</td><td>Bagged trees and plants for Construction, such as bagged oak, willow, maple, yew and magic trees, hedges and flowers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Olivia is also listed in <code>npc_configs.json</code> under NPC ID 2233 with no spawn entry; the spawned seed merchant in Draynor Village is NPC ID 2572. The four farming shops sell tools and supplies but no seeds; Draynor Seed Market is the seed shop.</p>
+</section>
+
+<section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
+  <h2 id="quest-xp-heading">Quests that grant XP</h2>
+  <p>Only one quest gives direct Farming XP in the current 2009Scape source:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Farming XP</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Garden of Tranquility</td><td class="num">5,000</td><td>Requires Farming 25 and Creature of Fenkenstrain. Rewards 2 quest points, 5,000 Farming XP, an apple tree seed, an acorn, 5 guam seeds and a Supercompost Potion. It also introduces nine quest-only patches in the Varrock Palace garden. The finish code calls <code>rewardXP(player, Skills.FARMING, 5000.0)</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Related XP sources that are not direct quest rewards:</p>
+  <ul>
+    <li><strong>Troll Stronghold</strong> gives two mysterious lamps. Each lamp gives 10,000 XP to a skill of your choice, but <code>Lamps.java</code> requires the chosen skill to be at least level 30. Farming is one of the skills you can choose.</li>
+    <li><strong>Tears of Guthix</strong> gives weekly XP to your lowest skill. If Farming is your lowest skill, the XP goes into Farming.</li>
+    <li><strong>Garden of Tranquility</strong> also leaves the Varrock Palace white tree patch harvestable after the quest; its white tree fruit gives 12 Farming XP each, up to 4 fruit.</li>
+    <li>No other playable quest file in <code>content/region</code> calls <code>rewardXP</code>, <code>addExperience</code> or <code>drawReward</code> with Farming XP in the current source.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
+  <h2 id="quest-reqs-heading">Quests that require this skill</h2>
+  <p>The central requirement table <code>Requirement.kt</code> lists nine quests with a Farming requirement. Only Garden of Tranquility has a playable quest class and enforces the requirement. While Guthix Sleeps has a quest class but is disabled. The remaining seven appear only in the requirement table and have no playable quest class in the current source.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Quest</th><th scope="col">Farming level</th><th scope="col">Status in this server</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Forgettable Tale...</td><td class="num">17</td><td>Requirement table only</td><td>No playable quest class. <code>Requirement.kt</code> also lists Cooking 22, The Giant Dwarf and Fishing Contest.</td></tr>
+        <tr><td>Garden of Tranquility</td><td class="num">25</td><td>Playable and enforced</td><td>Checked by <code>GardenOfTranquility.hasRequirements()</code> in Queen Ellamaria's dialogue. Also requires Creature of Fenkenstrain. This is the only playable quest that enforces a Farming level and it rewards 5,000 Farming XP.</td></tr>
+        <tr><td>Spirit of Summer</td><td class="num">26</td><td>Requirement table only</td><td>No playable quest class.</td></tr>
+        <tr><td>My Arm's Big Adventure</td><td class="num">29</td><td>Requirement table only</td><td>No playable quest class. Its requirement check gates use of the Troll Stronghold herb patch in <code>UseWithPatchHandler.kt</code>.</td></tr>
+        <tr><td>Enlightened Journey</td><td class="num">30</td><td>Requirement table only</td><td>No playable quest class.</td></tr>
+        <tr><td>Rum Deal</td><td class="num">40</td><td>Requirement table only</td><td>No playable quest class.</td></tr>
+        <tr><td>Grim Tales</td><td class="num">45</td><td>Requirement table only</td><td>No playable quest class.</td></tr>
+        <tr><td>Fairytale II - Cure a Queen</td><td class="num">49</td><td>Requirement table only</td><td>No playable quest class.</td></tr>
+        <tr><td>While Guthix Sleeps</td><td class="num">65</td><td>Quest class disabled</td><td><code>WhileGuthixSleeps.kt</code> has <code>//@Initializable</code> commented out and the class comment says it is not completed. Its journal lists a Farming 65 requirement, and <code>Requirement.kt</code> includes Farming 65.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-callout"><strong>Note:</strong> Some other quest gossip lines mention Farming as a topic or recommendation, but they do not impose a Farming level. They are not listed here as hard requirements.</div>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config files. The main references are:</p>
+  <ul>
+    <li>Farming code: <code>content/global/skill/farming/Plantable.kt</code>, <code>PatchType.kt</code>, <code>FarmingPatch.kt</code>, <code>Patch.kt</code>, <code>Farmers.kt</code>, <code>UseWithPatchHandler.kt</code>, <code>CropHarvester.kt</code>, <code>FruitAndBerryPicker.kt</code>, <code>HealthChecker.kt</code>, <code>PatchRaker.kt</code>, <code>CompostBin.kt</code>, <code>CompostBins.kt</code>, <code>CompostType.kt</code>, <code>timers/CropGrowth.kt</code>, <code>timers/Compost.kt</code>, <code>timers/SeedlingGrowth.kt</code>, <code>SeedOnPlantPot.kt</code>, <code>FarmerPayOptionDialogue.kt</code>, <code>FarmerPayOptionHandler.kt</code>, <code>InspectionHandler.kt</code>, <code>FarmingPatchZone.kt</code>, <code>ToolLeprechaunInterface.kt</code>, <code>ToolLeprechaunDialogue.kt</code>, <code>ToolLeprechaunHandler.kt</code>, <code>LeprechaunNoter.kt</code>, <code>BasketsAndSacks.kt</code>, <code>SackBasketOptionHandler.kt</code>, <code>FruitTreeChopper.kt</code>, <code>timers/StumpGrowth.kt</code>, <code>WaterSourceListener.kt</code>.</li>
+    <li>Quests and requirements: <code>content/region/misthalin/varrock/quest/gardenoftranquility/GardenOfTranquility.kt</code>, <code>QueenEllamariaDialogue.kt</code>, <code>content/region/kandarin/quest/whileguthixsleeps/WhileGuthixSleeps.kt</code>, <code>core/game/requirement/Requirement.kt</code>. The Garden of Tranquility finish code supplies the only direct Farming XP quest reward.</li>
+    <li>Other content: <code>content/minigame/vinesweeper/Vinesweeper.kt</code>, <code>content/minigame/sorceress/GardenObjectsPlugin.kt</code>, <code>content/global/skill/skillcapeperks/SkillcapePerks.kt</code>, <code>Skillcape.kt</code>, <code>core/game/global/Skillcape.java</code>, <code>content/global/skill/summoning/familiar/GiantEntNPC.java</code>, <code>WolpertingerNPC.java</code>, <code>CompostMoundNPC.java</code>, <code>content/data/consumables/Consumables.java</code>, <code>content/data/Lamps.java</code>, <code>content/global/skill/construction/BuildingUtils.java</code>, <code>content/global/handlers/item/GrandSeedPodHandler.kt</code>, <code>WatermelonOnSack.kt</code>, <code>content/region/misthalin/draynor/dialogue/MartinTheMasterGardener.java</code>, <code>content/region/misthalin/lumbridge/quest/tearsofguthix/TearsOfGuthixMinigame.kt</code>, <code>content/global/dialogue/GardenerDialoguePlugin.kt</code>, <code>content/global/handlers/item/withobject/WaterSourceListener.kt</code>.</li>
+    <li>Config and data: <code>Server/data/configs/item_configs.json</code>, <code>shops.json</code>, <code>npc_configs.json</code>, <code>npc_spawns.json</code>.</li>
+  </ul>
+  <p>Source quirks worth knowing:</p>
+  <ul>
+    <li>Seed <code>requirements</code> strings in <code>item_configs.json</code> are inconsistent for low-level seeds (for example onion seed <code>{5,19}</code> and cabbage seed <code>{7,19}</code>) and are not used by the planting code. <code>UseWithPatchHandler.kt</code> checks <code>Plantable.requiredLevel</code> from <code>Plantable.kt</code> instead; the levels on this page come from <code>Plantable.kt</code>.</li>
+    <li>The <code>WILDERNESS_FLOWER</code> patch exists in the enum but is intentionally left out of <code>FarmingPatch.patchNodes</code> in this source.</li>
+    <li>The <code>EVIL_TURNIP</code> patch object 23760 is registered, but the server's farming files do not give it a named location. Harmony Island's allotment is also registered without a Farming-code quest check.</li>
+    <li>The amulet of farming(8) is sold by the four farming shops and appears in <code>ChargedItem.kt</code>, but no Farming effect handler for it was found in the current source.</li>
+    <li>The magic secateurs handler checks the Fairytale I - Growing Pains requirement even though there is no playable Fairytale I quest class. The requirement table resolves that check through its Lost City and Nature Spirit prerequisites.</li>
+    <li>While Guthix Sleeps is disabled in the current source even though its class, journal and requirement entry exist. Most other quests with Farming in <code>Requirement.kt</code> have no playable quest class.</li>
+    <li>Githan's dialogue notes that crops grow while you are away and that fully grown patches never catch disease or die, which matches the <code>CropGrowth</code> offline catch-up code and the disease check in <code>Patch.grow</code>.</li>
+  </ul>
+  <p>Numbers on this page describe the current source at the time of writing and may change if the server is updated.</p>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a number that differs from the live server? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+        </article>

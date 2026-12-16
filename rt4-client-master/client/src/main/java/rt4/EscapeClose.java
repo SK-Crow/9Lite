@@ -13,12 +13,14 @@
  * Escape closes one by showing the inventory tab again, which is the tab
  * 2009scape itself starts on.
  *
- * Deliberately not taken:
- * - while a chat line is being typed (the player is writing a message);
- * - while a component is listening for keys: that is a server dialog, the
- *   options interface or the "Enter the amount" box, and the 2009 scripts
- *   already answer Escape themselves where they want to (see the note in
- *   InterfaceList.processSubInterface).
+ 	 * A chatbox input box ("Enter the amount:", a name or string prompt, the Grand
+	 * Exchange search) is cancelled first through the component's own
+	 * onDialogAbort script, the same hook the server's abort packet would run.
+	 * For the shared input box it also sends a zero count reply, which the server
+	 * ignores while clearing the pending input handler.
+ *
+ * Still left alone:
+ * - while a chat line is being typed (the player is writing a message).
  */
 package rt4;
 
@@ -39,6 +41,12 @@ public final class EscapeClose {
 		if (code != ESCAPE) {
 			return false;
 		}
+		// An input box laid over the chatbox gets Escape before the chat line
+		// check: the line underneath is still focused and, with Key Remapping
+		// off, unlocked too.
+		if (cancelInput()) {
+			return true;
+		}
 		// Only a chat line the player is typing in keeps the key: every other key
 		// hook - a dialog's options, the amount box - is attached to a window that
 		// Escape is meant to close.
@@ -49,6 +57,32 @@ public final class EscapeClose {
 			return true;
 		}
 		return closeTab();
+	}
+
+	/** Runs the open input box's own abort hook and clears a count reply. */
+	private static boolean cancelInput() {
+		final Component input = ChatInput.activeDialogAbort();
+		if (input == null) {
+			return false;
+		}
+		// Script108 opens the amount, name and string boxes on this field. Script138
+		// hides it, but the server still holds the input callback until its usual
+		// reply arrives; a zero count reply is ignored by the server and clears
+		// that callback for every input type.
+		final boolean inputBox = input.id == (752 << 16 | 5);
+		final HookRequest request = new HookRequest();
+		request.arguments = input.onDialogAbort;
+		request.source = input;
+		ScriptRunner.run(request);
+		if (inputBox) {
+			Protocol.outboundBuffer.p1isaac(ClientProt.RESUME_P_COUNTDIALOG);
+			Protocol.outboundBuffer.p4(0);
+		}
+		if (Boolean.getBoolean("9lite.debugEscape")) {
+			System.out.println("Escape: cancelled input "
+				+ (input.id >>> 16) + "/" + (input.id & 0xFFFF));
+		}
+		return true;
 	}
 
 	/** Closes the top-level window the same way its X does. */

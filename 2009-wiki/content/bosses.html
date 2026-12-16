@@ -1,0 +1,421 @@
+<!--meta
+title: Bosses - 9Lite Wiki
+description: Notable 2009Scape bosses with combat levels, lifepoints, variants, static spawns and links to detailed boss pages.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Bosses</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary guide</p>
+  <h1>Bosses</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Bosses quick facts">
+  <figure class="article-figure">
+    <img src="assets/tiles/bestiary.svg" alt="An open bestiary showing sketches of a dragon and a goblin" width="800" height="600">
+    <figcaption>The Bestiary tile from the 9Lite Wiki.</figcaption>
+  </figure>
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Curated boss names</dt><dd>23</dd></div>
+      <div><dt>Tracked kill counters</dt><dd>16</dd></div>
+      <div><dt>Drop announcement IDs</dt><dd>29 (24 in cache)</dd></div>
+      <div><dt>Highest combat level</dt><dd>Corporeal Beast, 785</dd></div>
+      <div><dt>Boss names with static spawns</dt><dd>13 of 23</dd></div>
+      <div><dt>Fightable boss variants</dt><dd>46</dd></div>
+      <div><dt>Player-facing boss flag</dt><dd>None in config</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Bosses are the strongest and most distinctive monster encounters in 2009Scape. They include the four God Wars Dungeon generals, the three Dagannoth Kings, the six Barrows brothers, the King Black Dragon, the Kalphite Queen, TzTok-Jad and the Corporeal Beast. Their combat levels range from 98 for Ahrim the Blighted and Karil the Tainted to 785 for the Corporeal Beast, and their lifepoints range from 71 for the Penance Queen to 2,000 for the Corporeal Beast.</p>
+  <p class="article-note">The Bestiary does not have a boss flag in <code>npc_configs.json</code>. The 23 names on this page are a curated list built from the server's own boss tracking, drop announcement list, minigame encounters and quest bosses. The table below uses monster-level aggregates from the server cache and configs, so a boss name with several NPC definitions shows its combat level and lifepoints as a range.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#how-the-list-is-built">How the boss list is built</a></li>
+    <li><a href="#tracking-and-announcements">Kill counters and drop announcements</a></li>
+    <li><a href="#encounter-groups">Boss encounters by group</a></li>
+    <li><a href="#variants-and-stats">Variants, levels and lifepoints</a></li>
+    <li><a href="#spawns-and-instances">Static spawns and instanced fights</a></li>
+    <li><a href="#families-and-pages">Categories and detailed pages</a></li>
+    <li><a href="#all-bosses">All 23 bosses</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Each NPC definition in the server cache supplies a name, combat level and interaction options, while <code>npc_configs.json</code> supplies lifepoints, combat stats, attack speed and other behaviour flags. A definition is treated as fightable for the Bestiary when its cache options include <code>Attack</code>, its combat level is above 0 and its name is not empty. That rule gives 2,666 fightable variants and 870 unique names across the whole Bestiary. The 23 curated boss names cover 46 of those variants.</p>
+  <p>Bosses matter for three reasons that appear directly in the source. First, several bosses have kill counters tracked in player statistics. Second, some bosses use the shared announcement list that tells nearby players about rare drops. Third, bosses often have larger lifepoint pools, multiple forms or minions and higher-value drop tables than ordinary monsters. The <a href="drops.html">Monster drops</a> page explains drop-table rolling, and the <a href="drop-tables.html">drop table lookup</a> lets you search exact chances.</p>
+  <p>Combat levels on this page come from the server cache definitions, not from a formula applied to the config stats. Lifepoints come from the <code>lifepoints</code> config value, or from the <code>NPC.initConfig</code> default when that field is absent. For the full stat treatment, including the default rule and the highest stats in the game, see <a href="combat-stats.html">Monster combat stats</a> and <a href="monster-variants.html">Monster variants</a>.</p>
+</section>
+
+<section class="article-section" id="how-the-list-is-built" aria-labelledby="how-the-list-is-built-heading">
+  <h2 id="how-the-list-is-built-heading">How the boss list is built</h2>
+  <p>There is no single boss flag that covers this whole list. The <code>BossKillCounter</code> enum in the server tracks kill counts for 16 boss entries: King Black Dragon, Bork, Dagannoth Supreme, Dagannoth Prime, Dagannoth Rex, Chaos Elemental, Giant Mole, Commander Zilyana, K'ril Tsutsaroth, General Graardor, Kree'arra, TzTok-Jad, Kalphite Queen, Corporeal Beast, Tormented demon and Penance Queen. Barrows chest openings use a separate counter, and the six Barrows brothers are not in the kill-counter enum.</p>
+  <p>The curated list adds the six Barrows brothers and the Balance Elemental to those 16 tracked entries. This gives 23 names. The Balance Elemental is a high-level quest encounter with three fightable definitions in the cache; it is not in the kill-counter enum and does not use the drop announcement list. The Barrows brothers are fightable minigame opponents with their own reward system.</p>
+  <p>The drop announcement list, <code>NPCDropTables.MESSAGE_NPCS</code>, is not the same as the boss list. It lists 29 NPC IDs. Twenty-four resolve in this cache: 15 boss IDs across 14 boss names because Bork has two IDs, plus nine God Wars Dungeon bodyguard minion IDs. The other five IDs, 8610 to 8614, have no NPC definition here. The list does not include the Barrows brothers, Tormented demons, Penance Queen or Balance Elemental. The overlap and the differences are why this page documents both the curated list and the announcement list separately.</p>
+</section>
+
+<section class="article-section" id="tracking-and-announcements" aria-labelledby="tracking-and-announcements-heading">
+  <h2 id="tracking-and-announcements-heading">Kill counters and drop announcements</h2>
+  <p><code>BossKillCounter</code> stores counters in player saved data and increments them when a boss combat handler calls <code>addToBossKillCount</code>. The enum has 16 values: the King Black Dragon, Bork (NPC IDs 7133 and 7134), the three Dagannoth Kings, Chaos Elemental, Giant Mole, the four God Wars bosses, TzTok-Jad, Kalphite Queen, Corporeal Beast, Tormented demon (18 NPC IDs) and Penance Queen. It also has a separate <code>addToBarrowsChestCount</code> method for Barrows chest openings.</p>
+  <p><code>NPCDropTables.MESSAGE_NPCS</code> lists 29 NPC IDs. Twenty-four of those IDs resolve to NPC definitions in this server cache; IDs 8610, 8611, 8612, 8613 and 8614 have no definition here. The 24 present IDs cover 14 curated boss names plus nine God Wars bodyguard minions. Bork contributes two IDs (7133 and 7134). Bones and ashes are excluded from announcement messages, and a message is sent to players within 10 tiles of the killer.</p>
+  <p>The generated boss table marks <code>Drop announcement</code> as Yes when any variant of that boss name is in <code>MESSAGE_NPCS</code>. It is No for Barrows brothers, Tormented demon, Penance Queen and Balance Elemental. A No result does not mean the monster has no loot; it means its drops do not use the shared announcement broadcast list.</p>
+</section>
+
+<section class="article-section" id="encounter-groups" aria-labelledby="encounter-groups-heading">
+  <h2 id="encounter-groups-heading">Boss encounters by group</h2>
+  <p>Several bosses are fought as part of a recognised group encounter. The table lists the main groups and their detailed Bestiary pages. Combat levels are the cache levels for each boss name.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Main boss encounter groups in 2009Scape, with combat levels and detailed Bestiary pages.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Encounter group</th>
+          <th scope="col">Bosses and combat levels</th>
+          <th scope="col">Detailed page</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">God Wars Dungeon</th><td>General Graardor 624; K'ril Tsutsaroth 650; Kree'arra 580; Commander Zilyana 596</td><td><a href="god-wars-bosses.html">God Wars bosses</a></td></tr>
+        <tr><th scope="row">Dagannoth Kings</th><td>Dagannoth Supreme, Dagannoth Prime and Dagannoth Rex, all 303</td><td><a href="dagannoth-kings.html">Dagannoth Kings</a></td></tr>
+        <tr><th scope="row">Barrows</th><td>Dharok the Wretched, Guthan the Infested, Torag the Corrupted and Verac the Defiled 115; Ahrim the Blighted and Karil the Tainted 98</td><td><a href="barrows-brothers.html">Barrows brothers</a></td></tr>
+        <tr><th scope="row">Fight Caves</th><td>TzTok-Jad 702</td><td><a href="tzhaar.html">TzHaar and Fight Caves</a></td></tr>
+        <tr><th scope="row">Kalphite Hive</th><td>Kalphite Queen 333</td><td><a href="kalphites.html">Kalphites</a></td></tr>
+        <tr><th scope="row">Wilderness lair</th><td>King Black Dragon 276</td><td><a href="king-black-dragon.html">King Black Dragon</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The remaining curated bosses do not have a dedicated group page: the Corporeal Beast at level 785, Balance Elemental at 454, Tormented demon at 450, Chaos Elemental at 305, Bork at 267, Giant Mole at 230 and Penance Queen at 209. The Corporeal Beast has the highest combat level and the largest lifepoint pool in the set, at 2,000 lifepoints.</p>
+</section>
+
+<section class="article-section" id="variants-and-stats" aria-labelledby="variants-and-stats-heading">
+  <h2 id="variants-and-stats-heading">Variants, levels and lifepoints</h2>
+  <p>A single boss name can map to several NPC definitions. Tormented demon has 18 fightable variants, the Kalphite Queen has 4, Balance Elemental has 3 and Bork has 2. The other 19 boss names each have one fightable definition in the filtered Bestiary set. These variants explain why the table shows ranges for some names even when every variant has the same combat level or lifepoints: for example, all 18 Tormented demon variants are level 450 with 326 lifepoints, while the Kalphite Queen variants are all level 333 with 255 lifepoints.</p>
+  <p>Lifepoint totals also vary widely across the group. Penance Queen has 71 lifepoints, the Barrows brothers have 100 each, Giant Mole has 200, Balance Elemental has 227, Chaos Elemental has 250, TzTok-Jad has 250, K'ril Tsutsaroth and the other God Wars generals have 255, Kalphite Queen has 255, the Dagannoth Kings have 255, King Black Dragon has 240, Bork has 300, Tormented demon has 326 and Corporeal Beast has 2,000.</p>
+  <p>Do not read too much into a boss's combat level alone. The cache combat level and the config stats are separate sources. For example, the King Black Dragon is level 276 in the cache with 240 lifepoints, while the four God Wars generals have levels from 580 to 650 and 255 lifepoints each. Use <a href="monster-variants.html">Monster variants</a> when you need per-definition attack, strength, defence, ranged, magic and attack speed values.</p>
+</section>
+
+<section class="article-section" id="spawns-and-instances" aria-labelledby="spawns-and-instances-heading">
+  <h2 id="spawns-and-instances-heading">Static spawns and instanced fights</h2>
+  <p><code>npc_spawns.json</code> lists 3,259 static NPC rows and 13,826 dash-separated spawn points. Of the 23 curated boss names, 13 have at least one static spawn point for their variants: King Black Dragon, Kalphite Queen, Chaos Elemental, Dagannoth Supreme, Dagannoth Prime, Dagannoth Rex, General Graardor, K'ril Tsutsaroth, Kree'arra, Commander Zilyana, Corporeal Beast, Giant Mole and Tormented demon. Tormented demon has six static spawn points across its variants; the other listed bosses have one each in this dataset.</p>
+  <p>The ten boss names with no static spawn row are TzTok-Jad, Bork, Penance Queen, Balance Elemental and the six Barrows brothers. These encounters are created by scripts, minigames or quest handlers rather than by the static spawn file. In particular, TzTok-Jad is spawned by the Fight Caves, the Barrows brothers are spawned in their crypts, and the Penance Queen belongs to a minigame encounter. Missing static spawn data does not mean the fight is unavailable. For how spawn rows are parsed and what the coordinate fields mean, see <a href="spawns.html">Monster spawns and respawns</a>.</p>
+  <p>The generated table below reports static spawn points only, summed across all variants of a name. It also reports whether the name has at least one matching row in <code>drop_tables.json</code>. TzTok-Jad, Penance Queen, Balance Elemental and the Barrows brothers have no NPC drop table in that file; their rewards come from minigame or quest systems. Bork has a drop table and appears in the announcement list; Tormented demon has a drop table but is not in the announcement list.</p>
+</section>
+
+<section class="article-section" id="families-and-pages" aria-labelledby="families-and-pages-heading">
+  <h2 id="families-and-pages-heading">Categories and detailed pages</h2>
+  <p>The larger Bestiary family pages group monsters by name. Among the bosses, the King Black Dragon belongs to the <a href="dragons.html">Dragons</a> group, the Kalphite Queen to <a href="kalphites.html">Kalphites</a>, the Giant Mole to <a href="giants.html">Giants</a>, the Tormented demon to <a href="demons.html">Demons</a> and TzTok-Jad to the <a href="tzhaar.html">TzHaar and Fight Caves</a> group. The God Wars bosses, Dagannoth Kings, Barrows brothers, Corporeal Beast, Chaos Elemental, Bork and Balance Elemental fall under the editorial Other category unless their name matches a family pattern.</p>
+  <p>Detailed pages cover the largest encounters: <a href="king-black-dragon.html">King Black Dragon</a>, <a href="god-wars-bosses.html">God Wars bosses</a>, <a href="dagannoth-kings.html">Dagannoth Kings</a> and <a href="barrows-brothers.html">Barrows brothers</a>. The <a href="tzhaar.html">TzHaar and Fight Caves</a> page covers TzTok-Jad and the <a href="kalphites.html">Kalphites</a> page covers the Kalphite Queen. Slayer task information for bosses that appear in task ID lists is on the <a href="slayer-tasks.html">Slayer</a> page.</p>
+</section>
+
+<section class="article-section" id="all-bosses" aria-labelledby="all-bosses-heading">
+  <h2 id="all-bosses-heading">All 23 bosses</h2>
+  <p>The table lists every curated boss name with its editorial category, combat level range, lifepoints range, variant count, static spawn points, drop announcement status and whether a drop table exists. Use the filter box to search by boss name, level or category. Rank is by highest combat level of the name, so names with variants are placed by their highest level.</p>
+  <div class="equip-table-tools" data-equipment-tools="bosses">
+  <label for="bestiary-filter-bosses">Filter bosses</label>
+  <input type="search" id="bestiary-filter-bosses" data-equipment-filter="bosses" placeholder="Search by boss name, level or category" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="bosses" aria-live="polite">Showing all 23 bosses.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Notable boss monsters in the server cache, with combat level range, lifepoints, variants, static spawn points and drop announcement status.">
+<table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-bosses" data-equipment-table="bosses" data-equipment-noun="bosses">
+<caption>Notable boss monsters in the server cache, with combat level range, lifepoints, variants, static spawn points and drop announcement status.</caption>
+<thead><tr>
+<th scope="col">Boss</th>
+<th scope="col">Category</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Variants</th>
+<th scope="col" class="num">Spawns</th>
+<th scope="col">Drop announcement</th>
+<th scope="col">Drop table</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Corporeal Beast</th>
+<td>Other</td>
+<td class="num">785</td>
+<td class="num">2,000</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzTok-Jad</th>
+<td>TzHaar</td>
+<td class="num">702</td>
+<td class="num">250</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">K'ril Tsutsaroth</th>
+<td>Other</td>
+<td class="num">650</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">General Graardor</th>
+<td>Other</td>
+<td class="num">624</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Commander Zilyana</th>
+<td>Other</td>
+<td class="num">596</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kree'arra</th>
+<td>Other</td>
+<td class="num">580</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Balance Elemental</th>
+<td>Other</td>
+<td class="num">454</td>
+<td class="num">227</td>
+<td class="num">3</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tormented demon</th>
+<td>Demons</td>
+<td class="num">450</td>
+<td class="num">326</td>
+<td class="num">18</td>
+<td class="num">6</td>
+<td></td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td>Kalphites</td>
+<td class="num">333</td>
+<td class="num">255</td>
+<td class="num">4</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chaos Elemental</th>
+<td>Other</td>
+<td class="num">305</td>
+<td class="num">250</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Other</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td>Dragons</td>
+<td class="num">276</td>
+<td class="num">240</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bork</th>
+<td>Other</td>
+<td class="num">267</td>
+<td class="num">300</td>
+<td class="num">2</td>
+<td class="num">0</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Mole</th>
+<td>Giants</td>
+<td class="num">230</td>
+<td class="num">200</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Penance Queen</th>
+<td>Other</td>
+<td class="num">209</td>
+<td class="num">71</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dharok the Wretched</th>
+<td>Other</td>
+<td class="num">115</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Guthan the Infested</th>
+<td>Other</td>
+<td class="num">115</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Torag the Corrupted</th>
+<td>Other</td>
+<td class="num">115</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Verac the Defiled</th>
+<td>Other</td>
+<td class="num">115</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Ahrim the Blighted</th>
+<td>Other</td>
+<td class="num">98</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Karil the Tainted</th>
+<td>Other</td>
+<td class="num">98</td>
+<td class="num">100</td>
+<td class="num">1</td>
+<td class="num">0</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">This is a curated list of notable repeatable bosses and high-level encounters, not a flag stored on NPCs. Drop announcement shows whether the definition appears in <code>NPCDropTables.MESSAGE_NPCS</code>. Some quest bosses and bosses in instanced encounters have no static spawn point.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/cache/def/impl/NPCDefinition.java</code> and the server cache NPC index (index 18) &mdash; NPC names, combat levels (opcode 95) and interaction options such as <code>Attack</code>.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; lifepoints, combat stats, defaults used when a field is missing, attack speed and respawn delay defaults.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; drop table coverage and the 29-entry <code>MESSAGE_NPCS</code> announcement list. Twenty-four IDs resolve in the cache; 8610 to 8614 do not. Bones and ashes are excluded from drop messages, which are sent to players within 10 tiles.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; 16 tracked boss kill-counter entries and the separate <code>addToBarrowsChestCount</code> method.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>2009scape-master/Server/src/main/core/game/system/config/NPCSpawner.kt</code> &mdash; static spawn rows, dash-separated <code>loc_data</code> points and the spawn loading rules.</li>
+    <li><code>2009scape-master/Server/src/main/content/minigame/barrows/</code> and <code>2009scape-master/Server/src/main/content/region/wilderness/handlers/</code>, <code>2009scape-master/Server/src/main/content/region/asgarnia/trollheim/handlers/gwd/</code>, <code>2009scape-master/Server/src/main/content/region/fremennik/waterbirth/handlers/</code>, <code>2009scape-master/Server/src/main/content/region/desert/handlers/</code> and <code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/</code> &mdash; boss encounter scripts used to identify group and instanced fights.</li>
+    <li>The curated 23-name list is editorial. It combines the 16 <code>BossKillCounter</code> names with the six Barrows brothers (covered by the separate chest counter) and Balance Elemental. There is no boss flag in <code>npc_configs.json</code>, and <code>MESSAGE_NPCS</code> is a drop-message list, not a boss list.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

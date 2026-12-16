@@ -390,8 +390,8 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	 *
 	 * <p>In a browser this error navigates to {@code error_game_<name>.ws}, a page
 	 * that explains what went wrong. There is no browser here and the navigation
-	 * fails inside the client's own {@code try}; the loading screen's text comes
-	 * from the cache and cannot be changed from the shell. So the reason goes where
+	 * fails inside the client's own {@code try}. The loading line under the bar is
+	 * set by the core client itself (step 736), so the shell adds the reason where
 	 * a user can see it without reading a log: the window title and a popup. The log line still
 	 * gets the server, because that is what has to be started or edited.</p>
 	 */
@@ -411,6 +411,17 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 			}
 		}
 		net.runelite.client.ui.LiteErrorDialog.show(message, fatalDetail(error));
+	}
+
+	/** Clears the stale error title and popup after the update server answers. */
+	@Override
+	public void updateServerRecovered() {
+		for (java.awt.Window window : java.awt.Window.getWindows()) {
+			if (window instanceof ContainableFrame && window.isShowing()) {
+				((ContainableFrame) window).setTitle("9Lite");
+			}
+		}
+		net.runelite.client.ui.LiteErrorDialog.dismiss();
 	}
 
 	/**
@@ -878,7 +889,8 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 
 	private static boolean isObjectAction(int code) {
 		return code == MiniMenu.LOC_ACTION_1 || code == MiniMenu.LOC_ACTION_2 || code == MiniMenu.LOC_ACTION_3
-			|| code == MiniMenu.LOC_ACTION_4 || code == MiniMenu.LOC_ACTION_5 || code == MiniMenu.LOC_ACTION_EXAMINE;
+			|| code == MiniMenu.LOC_ACTION_4 || code == MiniMenu.LOC_ACTION_5 || code == MiniMenu.LOC_ACTION_EXAMINE
+			|| code == MiniMenu.OBJ_LOC_ACTION;
 	}
 
 	private static boolean isNpcAction(int code) {
@@ -933,6 +945,8 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				return MenuAction.PLAYER_FIFTH_OPTION;
 			case MiniMenu.LOC_ACTION_EXAMINE:
 				return MenuAction.EXAMINE_OBJECT;
+			case MiniMenu.OBJ_LOC_ACTION:
+				return MenuAction.ITEM_USE_ON_GAME_OBJECT;
 			case MiniMenu.OBJSTACK_ACTION_1:
 				return MenuAction.GROUND_ITEM_FIRST_OPTION;
 			case MiniMenu.OBJSTACK_ACTION_2:
@@ -947,6 +961,7 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				return MenuAction.WIDGET_CLOSE;
 			case MiniMenu.LITE_TILE_MARK:
 			case MiniMenu.LITE_INVENTORY_TAG:
+			case MiniMenu.LITE_BANK_PLACEHOLDER:
 				// 9Lite entries the client does not dispatch; the plugin that put
 				// them there reads the click itself.
 				return MenuAction.RUNELITE;

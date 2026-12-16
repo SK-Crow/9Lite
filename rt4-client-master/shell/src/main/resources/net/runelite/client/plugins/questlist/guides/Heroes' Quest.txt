@@ -1,0 +1,37 @@
+# Heroes' Quest
+# Varp 188 is the quest's progress config: 0 not started, 1 in progress, 15 complete.
+start: 2903,3511,0
+requirements: 55 Quest Points, Shield of Arrav, Lost City, Merlin's Crystal, Dragon Slayer, 25 Herblore, 50 Mining, 53 Fishing, 53 Cooking.
+
+step: Talk to Achietties at the Heroes' Guild north of Taverley and apply to join.
+at: 2903,3511,0
+npc: Achietties
+line: I can start this quest by speaking to Achietties
+stage: 0
+---
+step: Get an Entranan firebird feather on Entrana: wear ice gloves and take it from the firebird.
+items: Ice gloves
+line: I should check on Entrana
+stage: 1
+---
+step: Ask Gerrant in Port Sarim about lava eels; mix his blamish snail slime with harralander and water for blamish oil, use it on a fishing rod, catch a raw lava eel with bait in Taverley Dungeon or the Wilderness lava maze, and cook it.
+npc: Gerrant
+items: Oily fishing rod, Fishing bait
+line: A cooked lava eel - I should speak to a Fishing Expert
+---
+step: Get the Master Thieves' Armband. Phoenix Gang: talk to Straven in Varrock, ask Alfonse the waiter in Brimhaven about gherkins, then speak to Charlie the cook round the back. Black Arm Gang: talk to Katrine in Varrock, say 'four leaved clover' to Trobert in Brimhaven, take Hartigen's ID papers, and wear a black full helm, black platebody and black platelegs to pass Garv.
+line: He told me I can get one by stealing Pete's Candlestick
+---
+step: Enter Scarface Pete's hideout and work with a player in the other gang: one kills Grip for his key ring, then open the treasure room door with it and search the chest for two candlesticks.
+items: Grips' key ring
+line: Maybe another player can help to get through this door
+---
+step: Give your candlestick to your gang leader (Straven or Katrine) for the Master Thieves' Armband.
+items: Pete's candlestick
+line: I gave Straven Scarface Pete's candlestick
+---
+step: Give Achietties the firebird feather, cooked lava eel and Master Thieves' Armband.
+at: 2903,3511,0
+npc: Achietties
+items: Fire feather, Lava eel, Thieves' armband
+line: Now that I have all the required items

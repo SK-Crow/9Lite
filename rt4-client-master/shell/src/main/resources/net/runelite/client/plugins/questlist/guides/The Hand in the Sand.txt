@@ -1,0 +1,47 @@
+# The Hand in the Sand
+# Varbit 1527 is the quest's progress config: 0 not started, 1 in progress, 160 complete.
+start: 2549,3100,0
+requirements: 17 Thieving and 49 Crafting.
+
+step: Talk to Bert by the sandpit in Yanille.
+at: 2549,3100,0
+npc: Bert
+line: I can start this quest by speaking to Bert
+stage: 0
+---
+step: Show the sandy hand to the Guard Captain in the Dragon Inn, south of the sandpit.
+at: 2551,3079,0
+npc: Guard Captain
+items: Sandy hand
+line: I need to speak to the Guard Captain
+stage: 1
+---
+step: Ring the bell at the Wizards' Guild in Yanille, talk to Zavistic Rarve, then ask Bert why his hours have changed.
+at: 2588,3088,0
+npc: Zavistic Rarve
+line: Find out why Bert's hours have changed
+---
+step: Get Bert's copy of the rota, go to the Sand Corp Offices in Brimhaven, ask Sandy about his rota, and pickpocket Sandy for his copy and a piece of sand.
+at: 2788,3176,0
+npc: Sandy
+items: Bert's rota
+line: I should ask Sandy in the Sand Corp Offices in
+---
+step: Show both rotas to Bert for his magic scroll, then ring the bell at the Wizards' Guild in Yanille and give the scroll to Zavistic Rarve.
+items: Bert's rota, Sandy's rota
+line: Ring the bell at the Wizard Guild in Yanille
+---
+step: Take sand to Betty in Port Sarim and make the truth serum: add redberries to her bottled water, add white berries for pink dye, use the dye on a lantern lens, then stand in her doorway and use the rose tinted lens on the vial on her counter.
+npc: Betty
+items: Sand, Redberries, White berries, Lantern lens
+line: Betty in Port Sarim will guide you on how to make some Truth Serum
+---
+step: In Brimhaven, distract Sandy, pour the truth serum into his coffee mug, activate the magical orb, and question Sandy until he confesses.
+items: Truth serum, Magical orb
+line: Find a way to get Sandy to drink the Truth Serum
+---
+step: Return to Zavistic Rarve in Yanille with a bucket of sand and five earth runes, then search the sandpit on Entrana for the wizard's head and give it to Zavistic.
+at: 2588,3088,0
+npc: Zavistic Rarve
+items: Bucket of sand, Earth rune
+line: Visit the sandpit on the island of Entrana and return

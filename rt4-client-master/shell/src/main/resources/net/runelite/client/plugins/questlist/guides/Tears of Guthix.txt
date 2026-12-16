@@ -1,0 +1,26 @@
+# Tears of Guthix
+# Quest varbit 451 holds 0 not started, 1 in progress, 2 complete
+# (TearsOfGuthix.kt: Quest(..., 449, 451, 0, 1, 2)).
+watch: varbit 451
+start: 3251,9516,2
+requirements: 43 Quest Points, 49 Firemaking, 20 Crafting, 20 Mining.
+
+step: Travel through the Lumbridge Swamp Caves to Juna the serpent in the chasm and tell her a story.
+at: 3251,9516,2
+line: I can start this quest by speaking to Juna the serpent
+stage: 0
+---
+step: Cross the chasm with a lit sapphire lantern and a light creature to reach the cave on its south side.
+at: 3229,9504,2
+items: Sapphire lantern
+stage: 1
+---
+step: Mine a magic stone from the Guthix-infused rocks in the cave.
+items: Pickaxe
+---
+step: Use a chisel on the magic stone to make a stone bowl.
+items: Chisel, Magic stone
+---
+step: Return to Juna with the stone bowl and give it to her. She lets you into the Tears of Guthix cave and the quest ends.
+at: 3251,9516,2
+items: Stone bowl

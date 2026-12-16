@@ -1,0 +1,108 @@
+<!--meta
+title: Trouble Brewing - 9Lite Wiki
+description: Trouble Brewing in 2009Scape: what the server source has (the area zone and the rum teleport effect) and what it does not have (the playable minigame, rewards and shops).
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Trouble Brewing</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Trouble Brewing</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Trouble Brewing quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Team minigame (not playable in this server)</dd></div>
+        <div><dt>Location</dt><dd>Trouble Brewing area, region 15150</dd></div>
+        <div><dt>Source folder</dt><dd><code>content/minigame/troublebrewing/</code></dd></div>
+        <div><dt>Files in the folder</dt><dd>1: <code>TroubleBrewingArea.kt</code></dd></div>
+        <div><dt>Playable</dt><dd>No: no game, teams, timer or rewards in the source</dd></div>
+        <div><dt>Related code</dt><dd>Rum teleport effect in <code>Consumables.java</code></dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Trouble Brewing is not playable in this server. The server has a folder for it, but the folder holds only one small file that marks the area. There is no waiting room, no team setup, no brewing game, no score and no reward shop in the source. This page records what exists so players do not look for a game that the server does not run.</p>
+    <p class="article-note">This page states what the 2009Scape server source contains for this server. It does not describe the minigame from another wiki or the live game.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#what-exists">What exists in the source</a></li>
+      <li><a href="#what-is-missing">What is missing</a></li>
+      <li><a href="#rum">The rum teleport effect</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>The server handles Trouble Brewing in <code>Server/src/main/content/minigame/troublebrewing/</code>. In a search of the whole server source, the only file that sets up any Trouble Brewing game logic is <code>TroubleBrewingArea.kt</code>. The other references are the zone type number, an NPC contact entry and two rum drinks.</p>
+    <p>The home page and the <a href="minigames.html">Minigames</a> hub list Trouble Brewing because the server has a folder with that name. The folder name does not mean the game works.</p>
+  </section>
+
+  <section class="article-section" id="what-exists" aria-labelledby="what-exists-heading">
+    <h2 id="what-exists-heading">What exists in the source</h2>
+    <ul>
+      <li><strong>The area zone:</strong> <code>TroubleBrewingArea.kt</code> is a <code>MapArea</code> on the region borders of region 15150. When a player enters the region, it sets the zone type to <code>ZoneType.TROUBLE_BREWING</code>. That is all the file does.</li>
+      <li><strong>Zone type 4:</strong> the equipment tab interface comments note that zone type 4 is Trouble Brewing, and an NPC contact list includes Honest Jimmy (NPC 4362) with a commented-out Trouble Brewing line.</li>
+      <li><strong>Rum drinks:</strong> red and blue Trouble Brewing rum (items 8940 and 8941) exist as drinks. See the next section.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="what-is-missing" aria-labelledby="what-is-missing-heading">
+    <h2 id="what-is-missing-heading">What is missing</h2>
+    <p>These parts of the minigame have no code in the server source:</p>
+    <ul>
+      <li>A lobby, waiting area, team join or team balancing.</li>
+      <li>A game session, timer, scoreboard or win check.</li>
+      <li>Brewing objects, water collection, ingredients, bottles or boilers.</li>
+      <li>Reward tickets, the reward shop or any reward items.</li>
+      <li>An NPC shop or dialogue with Honest Jimmy.</li>
+    </ul>
+    <p>Do not expect a Trouble Brewing game to start when you enter the area. The server only marks the zone.</p>
+  </section>
+
+  <section class="article-section" id="rum" aria-labelledby="rum-heading">
+    <h2 id="rum-heading">The rum teleport effect</h2>
+    <p>The two Trouble Brewing rums are the only active Trouble Brewing content in the server:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead>
+          <tr><th scope="col">Drink</th><th scope="col" class="num">Item ID</th><th scope="col">Force chat on drinking</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trouble Brewing rum (red)</td><td class="num">8940</td><td>&ldquo;Oh gods! It tastes like burning!&rdquo;</td></tr>
+          <tr><td>Trouble Brewing rum (blue)</td><td class="num">8941</td><td>&ldquo;My Liver! My Liver is melting!&rdquo;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>When you drink either rum, your character says the line, then after a few game ticks the drink teleports you to 3813, 3022, the Trouble Brewing area. The effect is in <code>TroubleBrewingRumEffect.java</code>.</p>
+    <p>If you want a working minigame here, that is a server change, not a wiki change. See <a href="activities.html">Activities</a> for the activities that do work.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>Server/src/main/content/minigame/troublebrewing/TroubleBrewingArea.kt</code>: the whole folder. It registers region 15150 and sets <code>ZoneType.TROUBLE_BREWING</code> on entry.</li>
+      <li><code>Server/src/main/content/data/consumables/effects/TroubleBrewingRumEffect.java</code>: the rum force chat, delay and teleport to 3813, 3022.</li>
+      <li><code>Server/src/main/content/data/consumables/Consumables.java</code>: the two rum drink entries (items 8940 and 8941).</li>
+      <li>A source search for <code>troublebrewing</code> and <code>Trouble Brewing</code> finds only these files, the zone type reference and an NPC contact comment.</li>
+    </ul>
+  </section>
+</article>

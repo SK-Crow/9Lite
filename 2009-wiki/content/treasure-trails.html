@@ -1,0 +1,186 @@
+<!--meta
+title: Treasure Trails - 9Lite Wiki
+description: Treasure Trails (clue scrolls) in 2009Scape: easy, medium and hard clue types, map, coordinate and emote clues, Uri and wizards, casket steps and reward tables from the server source.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Treasure Trails</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Treasure Trails</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Treasure Trails quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Clue scroll activity</dd></div>
+      <div><dt>Clue levels</dt><dd>Easy, medium and hard</dd></div>
+      <div><dt>Clue definitions</dt><dd>131: 33 easy, 57 medium, 41 hard</dd></div>
+      <div><dt>Clue types</dt><dd>Map, coordinate and emote</dd></div>
+      <div><dt>Trail length</dt><dd>1&ndash;4 steps (easy), 1&ndash;5 (medium), 1&ndash;7 (hard)</dd></div>
+      <div><dt>Caskets</dt><dd>Easy 2714, medium 2717, hard 2720</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/ttrail/</code></dd></div>
+      <div><dt>Reward data</dt><dd><code>Server/data/configs/clue_rewards.json</code></dd></div>
+    </dl>
+    <p><a href="activities.html">All activities</a> &bull; <a href="drop-tables.html">Drop tables</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Treasure Trails are clue scroll hunts. A clue scroll gives a riddle, a map picture or a set of coordinates. Solve the clue to get a casket. Open the casket to get the next clue, or your final reward if the trail is complete.</p>
+  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/ttrail/</code> and <code>Server/data/configs/clue_rewards.json</code>. The page also says what the source does not implement.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-clues">Getting clues</a></li>
+    <li><a href="#trail-steps">Trail steps and caskets</a></li>
+    <li><a href="#clue-types">Clue types</a></li>
+    <li><a href="#map-clues">Map clues</a></li>
+    <li><a href="#coordinate-clues">Coordinate clues</a></li>
+    <li><a href="#emote-clues">Emote clues</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Treasure Trails are handled by a group of classes in <code>content/global/activity/ttrail/</code>: <code>ClueScrollPlugin</code> is the base class, and <code>MapCluePlugin.kt</code>, <code>CoordinateCluePlugin.java</code> and <code>EmoteCluePlugin.kt</code> register the individual clues. Each clue has its own item ID, level and solve method.</p>
+  <p>Your progress is saved with your player file in a <code>treasureTrails</code> block. It stores the current clue ID, the trail length, the trail stage and the number of clues you have completed at each level.</p>
+  <p>You can have only one clue at a time. While you hold a clue scroll or a casket in your inventory or bank, the server will not let another clue scroll drop for you, and you cannot pick one up from the ground. The message is "A magical force prevents you from picking the clue scroll up."</p>
+</section>
+
+<section class="article-section" id="getting-clues" aria-labelledby="getting-clues-heading">
+  <h2 id="getting-clues-heading">Getting clues</h2>
+  <p>Monsters drop clue scrolls. Clue scroll entries are in the main monster drop tables: placeholder item IDs 1 (easy), 5733 (medium) and 12070 (hard) become a random clue scroll of that level when the table is rolled. The <a href="drop-tables.html">drop tables page</a> lists the monsters and their clue scroll entries.</p>
+  <p>Use <strong>Read</strong> on a clue scroll to open its clue interface. Map clues show a map picture, and emote and coordinate clues show text on interface 345. A clue scroll item that has no registered clue behind it is removed when you read it, with the message "Unused clue scroll item! Removed."</p>
+  <p>The list of clue scroll item IDs the server accepts is in <code>TreasureTrailPlugin.java</code> and <code>TreasureTrailManager.java</code>. Not every ID in that list has a clue definition yet.</p>
+</section>
+
+<section class="article-section" id="trail-steps" aria-labelledby="trail-steps-heading">
+  <h2 id="trail-steps-heading">Trail steps and caskets</h2>
+  <p>When you solve a clue, the scroll is replaced by a casket of the same level: casket 2714 for easy, 2717 for medium and 2720 for hard. The trail length is chosen at random when the trail starts with <code>RandomFunction.random(min, max)</code>. That call never returns the maximum value, so the rolled lengths are 1&ndash;4 for easy, 1&ndash;5 for medium and 1&ndash;7 for hard:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Trail length and casket item IDs from <code>ClueLevel.java</code>.</caption>
+      <thead><tr><th scope="col">Level</th><th scope="col" class="num">Minimum steps</th><th scope="col" class="num">Maximum steps rolled</th><th scope="col">Casket item ID</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td class="num">1</td><td class="num">4</td><td>2714</td></tr>
+        <tr><td>Medium</td><td class="num">1</td><td class="num">5</td><td>2717</td></tr>
+        <tr><td>Hard</td><td class="num">1</td><td class="num">7</td><td>2720</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><code>ClueLevel.java</code> also defines maximum fields of 5, 6 and 8, but the roll uses the maximum minus one.</p>
+  <p>Use <strong>Open</strong> on the casket. If the trail is not complete, the casket is replaced by a new clue scroll and you see "You've found another clue!". If the trail is complete, the casket is removed and you get your rewards on interface 364. The chat shows "Well done, you've completed the Treasure Trail!", your completed clue count for that level and the approximate coin value of the reward.</p>
+  <p>Your completed clue counts are saved per level for easy, medium and hard.</p>
+</section>
+
+<section class="article-section" id="clue-types" aria-labelledby="clue-types-heading">
+  <h2 id="clue-types-heading">Clue types</h2>
+  <p>The source registers 131 clues. Each one is a map, coordinate or emote clue:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Registered clue counts by type and level, from <code>CoordinateCluePlugin.java</code>, <code>EmoteCluePlugin.kt</code> and <code>MapCluePlugin.kt</code>.</caption>
+      <thead><tr><th scope="col">Type</th><th scope="col">How you solve it</th><th scope="col" class="num">Easy</th><th scope="col" class="num">Medium</th><th scope="col" class="num">Hard</th><th scope="col" class="num">Total</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#map-clues">Map</a></td><td>Dig at the spot on the picture, or search a crate</td><td class="num">7</td><td class="num">10</td><td class="num">8</td><td class="num">25</td></tr>
+        <tr><td><a href="#coordinate-clues">Coordinate</a></td><td>Dig at the given coordinates; hard clues also spawn a wizard</td><td class="num">0</td><td class="num">31</td><td class="num">26</td><td class="num">57</td></tr>
+        <tr><td><a href="#emote-clues">Emote</a></td><td>Wear the items, do the emote and talk to Uri, or fight a double agent</td><td class="num">26</td><td class="num">16</td><td class="num">7</td><td class="num">49</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td class="num">33</td><td class="num">57</td><td class="num">41</td><td class="num">131</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Two coordinate clues in <code>CoordinateCluePlugin.java</code> are commented out and not registered: clue 2837 ("gorad-coord") and clue 2847 ("east-karamja-coord").</p>
+</section>
+
+<section class="article-section" id="map-clues" aria-labelledby="map-clues-heading">
+  <h2 id="map-clues-heading">Map clues</h2>
+  <p>A map clue shows a picture of the place. You must have the clue scroll in your inventory when you solve it. There are two ways to solve a map clue:</p>
+  <ul>
+    <li><strong>Dig</strong> with a spade at the exact tile. The server registers a dig action for the clue location. On success you see "You've found a casket!" and the scroll is replaced by a casket.</li>
+    <li><strong>Search</strong> the correct crate object. Five clues are crate clues: Mcgruber crate (clue 2743, object 357, at 2658, 3488), Ardougne crate (2747, object 354, at 2565, 3248), Wilderness crate (2773, object 354, at 3026, 3628), goblin crate (2774, object 18506, at 2457, 3182) and Lumber Yard crate (3538, object 2620, at 3309, 3503).</li>
+  </ul>
+  <p>If you dig in the wrong place, you see "You dig but find nothing." If you search the wrong crate, or dig or search the right spot without the clue in your inventory, you see "Nothing interesting happens."</p>
+</section>
+
+<section class="article-section" id="coordinate-clues" aria-labelledby="coordinate-clues-heading">
+  <h2 id="coordinate-clues-heading">Coordinate clues</h2>
+  <p>A coordinate clue gives a latitude and longitude on interface 345. Go to that tile and dig with a spade. All registered coordinate clues are medium or hard.</p>
+  <p>On a <strong>hard</strong> coordinate clue, the first dig does not give the casket. Instead, a wizard appears next to you and attacks:</p>
+  <ul>
+    <li>Outside the Wilderness: a Saradomin wizard (NPC 1264), who says "For Saradomin!".</li>
+    <li>Inside the Wilderness: a Zamorak wizard (NPC 1007), who says "Die human!".</li>
+  </ul>
+  <p>You must kill the wizard, then dig again. The server remembers that you killed the wizard for that clue ID. If you dig again while the wizard is still alive, nothing happens.</p>
+  <div class="info-callout"><strong>Note:</strong> the source defines items for the sextant (2574), watch (2575) and chart (2576) and a Clock Tower location constant (2440, 3161). Only the sextant has a handler: "Look through" opens interface 365, and the interface plugin handles only one button, which shows "You need to get the horizon in the middle of the eye piece.". The watch and chart have no handlers. In this server the coordinate is printed on the clue itself, so you do not need the sextant to read it.</div>
+</section>
+
+<section class="article-section" id="emote-clues" aria-labelledby="emote-clues-heading">
+  <h2 id="emote-clues-heading">Emote clues</h2>
+  <p>An emote clue tells you a place, an emote and a set of items. Stand inside the clue's area while you have the clue scroll in your inventory, wear the items, then do the emote.</p>
+  <p>Some clues also need a second emote, called the commence emote in the code. The main emote spawns Uri (or the double agent) and clears the recorded commence emote. Do the commence emote after that, while Uri is present, so the server records it. Uri checks it before he speaks. For example, the Digsite clue text asks you to Beckon, and to Bow or Curtsy before you talk to Uri. The code records only a Bow as the commence emote for that clue; a Curtsy is not accepted.</p>
+  <p>When you do the main emote in the right area:</p>
+  <ul>
+    <li><strong>Easy and medium clues:</strong> Uri (NPC 5141) appears next to you.</li>
+    <li><strong>Hard clues:</strong> a Double agent (NPC 5145) appears instead and attacks you, saying "I expect you to die!". After you kill it, the server records the kill for that clue ID. Do the main emote again; Uri (NPC 5141) then appears. If the clue has a commence emote, do it again before you talk to Uri. Talk to him and you get the casket.</li>
+  </ul>
+  <p>Talk to Uri. He checks that the commence emote was recorded (if the clue has one), that any "empty slot" rule is met (the games room clue needs nothing equipped) and that you wear each listed item. When a group of items is listed, any item in that group counts, such as any charge of the ring of duelling. If a check fails, Uri says "I do not believe we have any business, Comrade.".</p>
+  <p>If the checks pass, Uri says a random quote. Reply "What?" and he gives you a casket ("You've been given a casket!"). Uri and the double agent disappear when you move more than 10 tiles away or log out.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>Rewards come from <code>Server/data/configs/clue_rewards.json</code>. It has four weighted tables: easy, medium, hard and rare.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Clue reward tables from <code>clue_rewards.json</code>, with example items.</caption>
+      <thead><tr><th scope="col">Table</th><th scope="col" class="num">Entries</th><th scope="col">Example items</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td class="num">125</td><td>Blue, black and white berets; black trimmed and gold-trimmed armour; headbands</td></tr>
+        <tr><td>Medium</td><td class="num">104</td><td>Adamant trimmed armour; headbands; ranger boots</td></tr>
+        <tr><td>Hard</td><td class="num">115</td><td>Rune trimmed armour; magic composite bow; top hat; rune cane; god stoles and croziers</td></tr>
+        <tr><td>Rare</td><td class="num">18</td><td>Gilded armour; 3rd age armour; Amulet of glory(t)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>When a completed casket is opened, the server calls <code>RandomFunction.random(1, 6)</code>, which gives 1 to 5 items. For a hard clue, it also calls <code>RandomFunction.random(4, 6)</code>, which gives 4 or 5, and uses the larger number. The code never rolls 6. Each roll adds the items from the table for that clue level. Every entry in the easy, medium and hard tables has weight 5.</p>
+  <p>Hard clues also roll the rare table. The rare roll happens only when <code>RandomFunction.random(100)</code> returns 50, which is a 1 in 100 chance. The rare table has 18 entries: the Amulet of glory(t) has weight 50, the five gilded armour pieces have weight 30, and the twelve 3rd age pieces have weight 10.</p>
+  <p>Reward items go to your inventory, or on the ground under you if your inventory is full. The reward scroll also shows the total coin value of the items.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> 131 clue scrolls across map, coordinate and emote types; clue scroll drops from monster drop tables; reading clues; digging and crate searching; hard coordinate clue wizards; emote checks and Uri; hard emote double agents; casket steps and trail lengths; the four reward tables; per-level completed clue counts saved with the player.</li>
+    <li><strong>Not implemented or partly built:</strong> watch and chart items; the sextant controls (only one button message); the two commented-out coordinate clues; any clue type other than map, coordinate and emote; any use for clue scroll item IDs that have no registered plugin (reading one removes it).</li>
+    <li><strong>Note on the reward roll:</strong> the hard rare table roll is a 1 in 100 check on a single random number. It is not a guarantee after 100 clues.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/ttrail/ClueScrollPlugin.java</code>, <code>ClueLevel.java</code>, <code>TreasureTrailManager.java</code>, <code>TreasureTrailPlugin.java</code>: clue registry, trail length, caskets, reward rolls, clue counts, "clue already held" checks.</li>
+    <li><code>ClueScrollPlugin.java</code> also contains the item plugin that blocks clue pickups and drops while you hold a clue, and the sextant component plugin.</li>
+    <li><code>MapCluePlugin.kt</code> and <code>MapClueScroll.kt</code>: 25 map clues, dig actions, crate searches.</li>
+    <li><code>CoordinateCluePlugin.java</code> and <code>CoordinateClueScroll.java</code>: 57 active coordinate clues, sextant/watch/chart item IDs, hard clue wizard spawns.</li>
+    <li><code>EmoteCluePlugin.kt</code> and <code>EmoteClueScroll.kt</code>: 49 emote clues, emote zones, equipment groups, empty slot rules, Uri and double agent spawns.</li>
+    <li><code>UriNPC.java</code>, <code>SaradominWizardNPC.java</code>, <code>ZamorakWizardNPC.java</code>: NPC behaviour, Uri dialogue checks and quotes.</li>
+    <li><code>Server/data/configs/clue_rewards.json</code> and <code>core/game/system/config/ClueRewardParser.kt</code>: reward tables and weights.</li>
+    <li><code>core/tools/RandomFunction.java</code>: <code>random(max)</code> returns 0 to max-1; <code>random(a, b)</code> returns the smaller of a and b plus a random value below their difference.</li>
+  </ul>
+</section>
+</article>

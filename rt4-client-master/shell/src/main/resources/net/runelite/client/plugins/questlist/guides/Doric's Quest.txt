@@ -1,0 +1,22 @@
+# Doric's Quest
+start: 2953,3450,0
+requirements: none
+
+step: Talk to Doric in his house north of Falador.
+at: 2953,3450,0
+npc: Doric
+line: I can start this quest by speaking to Doric who is North of
+stage: 0
+---
+step: Mine 6 clay from the rocks around Doric's house.
+items: Clay
+line: I need to collect the following materials and bring them all
+stage: 1
+---
+step: Mine 4 copper ore and 2 iron ore.
+items: Copper ore, Iron ore
+---
+step: Bring the 6 clay, 4 copper ore and 2 iron ore back to Doric.
+at: 2953,3450,0
+npc: Doric
+items: Clay, Copper ore, Iron ore

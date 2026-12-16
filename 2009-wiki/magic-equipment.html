@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magic equipment - 9Lite Wiki</title>
+  <meta name="description" content="Magic equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.">
+  <meta name="wiki-category" content="Equipment">
+  <meta name="wiki-modified" content="2026-12-15">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab active" href="equipment.html" aria-current="page">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="equipment.html">Equipment</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Magic equipment</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki equipment guide</p>
+  <h1>Magic equipment</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Magic equipment quick facts">
+  <section class="quick-facts equipment-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Staff-interface weapon entries</dt><dd>92 in the item config</dd></div>
+      <div><dt>Highest standard Magic attack weapon</dt><dd>+20, Master wand</dd></div>
+      <div><dt>Highest Magic attack armour</dt><dd>+35, Zuriel's robe top</dd></div>
+      <div><dt>God cape Magic attack</dt><dd>+10 for each of the three god capes</dd></div>
+      <div><dt>Void mage accuracy</dt><dd>1.3&times; effective Magic level with a full set</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Magic equipment is the gear worn to cast combat spells. Staves and wands take the weapon slot, while robes, jewellery and shields raise Magic attack and Magic defence or add Prayer bonus. In 2009Scape, the important stats come from the 15-value <code>bonuses</code> array in <code>item_configs.json</code>: Magic attack is index 3, Magic defence is index 8 and Prayer bonus is index 12.</p>
+  <p class="article-note">This page covers equipment only. For the Magic skill itself, see <a href="magic.html">Magic training</a>. For the full explanation of every bonus field, see <a href="equipment-stats.html">Equipment bonuses</a>. Stats below are the raw values from <code>item_configs.json</code>; variants such as charged or degraded copies usually share the base item's bonuses.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#magic-bonuses">Magic bonuses in 2009Scape</a></li>
+    <li><a href="#magic-weapons">Magic weapons</a></li>
+    <li><a href="#magic-armour">Magic armour and robes</a></li>
+    <li><a href="#other-magic-gear">Other magic gear</a></li>
+    <li><a href="#casting-and-autocast">Casting and autocast</a></li>
+    <li><a href="#requirements-and-restrictions">Requirements and quest locks</a></li>
+    <li><a href="#sets-and-special-attacks">Sets and special attacks</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Magic gear falls into four groups: staves and wands in the weapon slot, robes and other armour in the head, body, legs, hands and feet slots, jewellery and capes, and off-hand items in the shield slot. A staff or wand with the <code>STAFF</code> weapon interface gives five attack styles: Accurate, Aggressive and Defensive use the staff as a melee crush weapon, while Defensive cast and Cast use the Magic attack bonus. This is defined by the <code>STAFF</code> entry in <code>WeaponInterface.java</code>.</p>
+  <p>The main offensive stat is the Magic attack bonus (index 3). The main defensive stat against spells is the Magic defence bonus (index 8), though the defence roll also uses 30% of the Defence level and 70% of the Magic level before applying that bonus. Prayer bonus (index 12) slows prayer point drain. Strength bonus on a staff (index 11) helps when you use its melee styles, not when you cast spells.</p>
+  <p>Two-handed weapons block the shield slot. In this item config, Ahrim's staff is the only notable magic weapon marked <code>two_handed: true</code>; Zuriel's staff is not marked two-handed. Equipment checks, including the shield conflict, live in <code>EquipmentContainer.java</code> and <code>EquipHandler.kt</code>. See <a href="equipment-requirements.html">Equipment requirements</a> for those rules.</p>
+</section>
+
+<section class="article-section" id="magic-bonuses" aria-labelledby="magic-bonuses-heading">
+  <h2 id="magic-bonuses-heading">Magic bonuses in 2009Scape</h2>
+  <p><code>MagicSwingHandler.calculateAccuracy</code> adds 8 to the player's effective Magic level, applies prayer boosts and multiplies by the total Magic attack bonus plus 64. A full Void mage set multiplies the effective Magic level by 1.3 through <code>getSetMultiplier</code>; details are in the Void section below. <code>MagicSwingHandler.calculateDefence</code> builds the victim's defence level as 30% Defence plus 70% Magic plus 8, then multiplies by the Magic defence bonus plus 64.</p>
+  <p>For the attacker's hit, normal combat spells supply a base maximum hit from their spell class in <code>SpellType.java</code>. <code>MagicSwingHandler.calculateHit</code> returns that base value scaled by level modifiers plus 1 for players when the base is 2 or more. The magic-damage field needs care in this server:</p>
+  <ul>
+    <li>Index 13 is the magic-damage field read by <code>DefaultCombatSpell</code> for NPC spells and by <code>SalamanderSwingHandler</code> for magic attacks. In <code>MagicSwingHandler.calculateHit</code>, index 13 is used only in the non-player branch; the player low-damage branch reads index 14.</li>
+    <li>In <code>item_configs.json</code>, the only visible-slot entries with a non-zero index 13 are <code>Corrupt dragon mace</code> (+5), its <code>(deg)</code> variant (+5) and <code>Chaps (class 4)</code> (+1). No ordinary staff or robe has a magic-damage value there.</li>
+    <li><code>Zuriel's staff</code> stores 10 in index 14, the field <code>RangeSwingHandler</code> reads as ranged strength.</li>
+  </ul>
+  <p>For ordinary magic gear in 2009Scape, treat Magic attack as the accuracy stat and Magic defence as the defensive stat; do not expect a percentage magic-damage bonus from standard robes or staves. The full field list is on <a href="equipment-stats.html">Equipment bonuses</a>.</p>
+</section>
+
+<section class="article-section" id="magic-weapons" aria-labelledby="magic-weapons-heading">
+  <h2 id="magic-weapons-heading">Magic weapons</h2>
+  <p>Elemental staffs, battlestaves and mystic staffs supply their matching elemental rune while equipped. Combination battlestaves supply two elements: lava staffs cover fire and earth, mud staffs cover earth and water, and steam staffs cover fire and water, as listed in <code>MagicStaff.java</code>. Wands use the staff interface and have Magic-only requirements but no <code>attack_speed</code> in the config, so <code>EquipmentContainer.java</code> applies its default of 4 ticks (2.4 seconds).</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable magic weapons. Speed is the <code>attack_speed</code> in game ticks (0.6 seconds each). Requirements are skill levels from <code>item_configs.json</code>; quest locks are separate.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Weapon</th>
+          <th scope="col" class="num">Magic attack</th>
+          <th scope="col" class="num">Magic defence</th>
+          <th scope="col">Other bonuses</th>
+          <th scope="col">Requirements</th>
+          <th scope="col">Speed</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Staff of air / Staff of water</th>
+          <td class="num">+10</td>
+          <td class="num">+10</td>
+          <td>Strength +3</td>
+          <td>None</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies air or water runes.</td>
+        </tr>
+        <tr>
+          <th scope="row">Staff of earth</th>
+          <td class="num">+10</td>
+          <td class="num">+10</td>
+          <td>Strength +5</td>
+          <td>None</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies earth runes.</td>
+        </tr>
+        <tr>
+          <th scope="row">Staff of fire</th>
+          <td class="num">+10</td>
+          <td class="num">+10</td>
+          <td>Strength +6</td>
+          <td>None</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies fire runes.</td>
+        </tr>
+        <tr>
+          <th scope="row">Air / water / earth / fire battlestaff</th>
+          <td class="num">+12</td>
+          <td class="num">+12</td>
+          <td>Strength +35</td>
+          <td>Attack 30, Magic 30</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies the matching elemental rune.</td>
+        </tr>
+        <tr>
+          <th scope="row">Mystic air / water / earth / fire staff</th>
+          <td class="num">+14</td>
+          <td class="num">+14</td>
+          <td>Strength +50</td>
+          <td>Attack 40, Magic 40</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies the matching elemental rune.</td>
+        </tr>
+        <tr>
+          <th scope="row">Lava / mud / steam battlestaff</th>
+          <td class="num">+12</td>
+          <td class="num">+12</td>
+          <td>Strength +35</td>
+          <td>Attack 30, Magic 30</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies two elements: fire and earth, earth and water, or fire and water.</td>
+        </tr>
+        <tr>
+          <th scope="row">Mystic lava / mud / steam staff</th>
+          <td class="num">+14</td>
+          <td class="num">+14</td>
+          <td>Strength +50</td>
+          <td>Attack 40, Magic 40</td>
+          <td>5 (3.0 s)</td>
+          <td>Supplies the same two elements as the battlestaff version.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ancient staff</th>
+          <td class="num">+15</td>
+          <td class="num">+15</td>
+          <td>Strength +50; Prayer -1</td>
+          <td>Attack 50, Magic 50</td>
+          <td>4 (2.4 s)</td>
+          <td>Requires Desert Treasure to equip; needed for Ancient Magicks autocast with the Ancient spellbook.</td>
+        </tr>
+        <tr>
+          <th scope="row">Master wand</th>
+          <td class="num">+20</td>
+          <td class="num">+20</td>
+          <td>None</td>
+          <td>Magic 60</td>
+          <td>4 (2.4 s) default</td>
+          <td>Highest Magic attack among standard weapons; no <code>attack_speed</code> is set, so the default 4 ticks applies.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ahrim's staff</th>
+          <td class="num">+15</td>
+          <td class="num">+15</td>
+          <td>Strength +68</td>
+          <td>Attack 70, Magic 70</td>
+          <td>6 (3.6 s)</td>
+          <td>Two-handed; degrades in combat; part of the Ahrim's set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Zuriel's staff</th>
+          <td class="num">+18</td>
+          <td class="num">+18</td>
+          <td>Strength +72; index 14 bonus +10</td>
+          <td>Attack 78, Magic 78</td>
+          <td>6 (3.6 s)</td>
+          <td>Degrades to dust; not marked <code>two_handed</code>; can autocast Ancient Magicks. Corrupt version needs Magic 20 and has the same bonuses.</td>
+        </tr>
+        <tr>
+          <th scope="row">Slayer's staff</th>
+          <td class="num">+12</td>
+          <td class="num">+10</td>
+          <td>Strength +35</td>
+          <td>Slayer 55, Magic 50</td>
+          <td>4 (2.4 s)</td>
+          <td>Required to cast Magic Dart; has a restricted autocast spell list.</td>
+        </tr>
+        <tr>
+          <th scope="row">Void knight mace</th>
+          <td class="num">+8</td>
+          <td class="num">+2</td>
+          <td>Strength +38; Prayer +6</td>
+          <td>Attack 42, Defence 42, Strength 42, Hitpoints 42, Ranged 42, Magic 42, Prayer 22</td>
+          <td>5 (3.0 s)</td>
+          <td>Can replace the Guthix staff for Claws of Guthix; has a restricted autocast spell list.</td>
+        </tr>
+        <tr>
+          <th scope="row">Saradomin / Guthix / Zamorak staff</th>
+          <td class="num">+6</td>
+          <td class="num">+6</td>
+          <td>Strength +2</td>
+          <td>None</td>
+          <td>4 (2.4 s)</td>
+          <td>Required for the matching god spell; see Casting and autocast.</td>
+        </tr>
+        <tr>
+          <th scope="row">Iban's staff</th>
+          <td class="num">+10</td>
+          <td class="num">+10</td>
+          <td>Strength +50</td>
+          <td>None</td>
+          <td>5 (3.0 s)</td>
+          <td>Required to cast Iban Blast.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The other wands follow the same pattern as the Master wand: Beginner wand gives +5 Magic attack and defence at Magic 45, Apprentice wand gives +10 at Magic 50, and Teacher wand gives +15 at Magic 55. Other staves in the config include the Lunar staff (+13 Magic attack and defence, +15 Strength, +3 Prayer, Magic 65, 5 ticks), the Dramen staff (+10 Magic attack and defence, +10 Strength, 4 ticks) and most talisman staves (+5 Magic attack, +33 Strength). Sacred Clay staffs, including the class 5 staff with its inflated config bonuses, are Stealing Creation items and are not normal best-in-slot gear.</p>
+</section>
+
+<section class="article-section" id="magic-armour" aria-labelledby="magic-armour-heading">
+  <h2 id="magic-armour-heading">Magic armour and robes</h2>
+  <p>Magic robes trade melee protection for Magic attack and Magic defence. Mystic, Infinity, Splitbark, Lunar, 3rd age, Ahrim's and Zuriel's are the main sets. In the table, the Defence column lists stab / slash / crush / ranged / summoning defence; Magic defence has its own column. A dash means no bonus or penalty in that field.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable head, body and legs magic armour. Defence order is stab / slash / crush / ranged / summoning.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Slot</th>
+          <th scope="col">Item</th>
+          <th scope="col" class="num">Magic attack</th>
+          <th scope="col" class="num">Magic defence</th>
+          <th scope="col">Other bonuses</th>
+          <th scope="col">Defence (St/Sl/Cr/Rg/Su)</th>
+          <th scope="col">Requirements</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Head</th>
+          <td>3rd age mage hat</td>
+          <td class="num">+8</td>
+          <td class="num">+8</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 12</td>
+          <td>Defence 30, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Infinity hat</td>
+          <td class="num">+6</td>
+          <td class="num">+6</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 7</td>
+          <td>Defence 25, Magic 50</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Mystic hat</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 4</td>
+          <td>Defence 20, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Splitbark helm</td>
+          <td class="num">+3</td>
+          <td class="num">+3</td>
+          <td>Ranged attack -2</td>
+          <td>10 / 9 / 11 / 0 / 7</td>
+          <td>Defence 40, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Lunar helm</td>
+          <td class="num">+3</td>
+          <td class="num">+2</td>
+          <td>Ranged attack -2</td>
+          <td>8 / 7 / 10 / 0 / 7</td>
+          <td>Defence 40, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Ahrim's hood</td>
+          <td class="num">+6</td>
+          <td class="num">+6</td>
+          <td>Ranged attack -2</td>
+          <td>15 / 13 / 16 / 0 / 15</td>
+          <td>Defence 70, Magic 70</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Farseer helm</td>
+          <td class="num">+6</td>
+          <td class="num">+6</td>
+          <td>Melee and ranged attack -5</td>
+          <td>8 / 10 / 12 / 0 / 7</td>
+          <td>Defence 45</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Healer hat</td>
+          <td class="num">+7</td>
+          <td class="num">+8</td>
+          <td>Melee and ranged attack -5</td>
+          <td>6 / 8 / 10 / 0 / 7</td>
+          <td>Defence 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Mitre (Saradomin, Guthix or Zamorak)</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>Prayer +5</td>
+          <td>0 / 0 / 0 / 0 / 4</td>
+          <td>Prayer 40, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Head</th>
+          <td>Zuriel's hood</td>
+          <td class="num">+8</td>
+          <td class="num">+8</td>
+          <td>Ranged attack -2</td>
+          <td>20 / 16 / 22 / 0 / 15</td>
+          <td>Defence 78, Magic 78</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Ahrim's robetop</td>
+          <td class="num">+30</td>
+          <td class="num">+30</td>
+          <td>Ranged attack -10</td>
+          <td>52 / 37 / 63 / 0 / 60</td>
+          <td>Defence 70, Magic 70</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Zuriel's robe top</td>
+          <td class="num">+35</td>
+          <td class="num">+35</td>
+          <td>Ranged attack -10</td>
+          <td>63 / 45 / 74 / 0 / 60</td>
+          <td>Defence 78, Magic 78</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>3rd age robe top</td>
+          <td class="num">+24</td>
+          <td class="num">+24</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 24</td>
+          <td>Defence 30, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Infinity top</td>
+          <td class="num">+22</td>
+          <td class="num">+22</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 20</td>
+          <td>Defence 25, Magic 50</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Mystic robe top</td>
+          <td class="num">+20</td>
+          <td class="num">+20</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 20</td>
+          <td>Defence 20, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Battle robe top 100</td>
+          <td class="num">+26</td>
+          <td class="num">+26</td>
+          <td>&mdash;</td>
+          <td>17 / 15 / 20 / 0 / 30</td>
+          <td>Defence 50, Magic 60</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Splitbark body</td>
+          <td class="num">+10</td>
+          <td class="num">+15</td>
+          <td>Ranged attack -10</td>
+          <td>36 / 26 / 42 / 0 / 40</td>
+          <td>Defence 40, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>Lunar torso</td>
+          <td class="num">+10</td>
+          <td class="num">+12</td>
+          <td>Ranged attack -10</td>
+          <td>34 / 22 / 40 / 0 / 35</td>
+          <td>Defence 40, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Body</th>
+          <td>God robe top (Saradomin, Guthix or Zamorak)</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>Prayer +4</td>
+          <td>0 / 0 / 0 / 0 / 4</td>
+          <td>Prayer 20</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Ahrim's robeskirt</td>
+          <td class="num">+22</td>
+          <td class="num">+22</td>
+          <td>Ranged attack -7</td>
+          <td>33 / 30 / 36 / 0 / 30</td>
+          <td>Defence 70, Magic 70</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Zuriel's robe bottom</td>
+          <td class="num">+25</td>
+          <td class="num">+24</td>
+          <td>Ranged attack -7</td>
+          <td>38 / 35 / 44 / 0 / 30</td>
+          <td>Defence 78, Magic 78</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>3rd age robe</td>
+          <td class="num">+19</td>
+          <td class="num">+19</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 20</td>
+          <td>Defence 30, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Infinity bottoms</td>
+          <td class="num">+17</td>
+          <td class="num">+17</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 17</td>
+          <td>Defence 25, Magic 50</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Mystic robe bottom</td>
+          <td class="num">+15</td>
+          <td class="num">+15</td>
+          <td>&mdash;</td>
+          <td>0 / 0 / 0 / 0 / 15</td>
+          <td>Defence 20, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Battle robe bottom 100</td>
+          <td class="num">+20</td>
+          <td class="num">+20</td>
+          <td>&mdash;</td>
+          <td>14 / 11 / 16 / 0 / 23</td>
+          <td>Defence 50, Magic 60</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Splitbark legs</td>
+          <td class="num">+7</td>
+          <td class="num">+10</td>
+          <td>Ranged attack -7</td>
+          <td>22 / 20 / 25 / 0 / 15</td>
+          <td>Defence 40, Magic 40</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>Lunar legs</td>
+          <td class="num">+7</td>
+          <td class="num">+9</td>
+          <td>Ranged attack -7</td>
+          <td>20 / 19 / 23 / 0 / 20</td>
+          <td>Defence 40, Magic 65</td>
+        </tr>
+        <tr>
+          <th scope="row">Legs</th>
+          <td>God robe legs (Saradomin, Guthix or Zamorak)</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>Prayer +4</td>
+          <td>0 / 0 / 0 / 0 / 4</td>
+          <td>Prayer 20</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Corrupt Zuriel's hood, robe top and robe bottom have the same bonuses as the normal pieces but require Defence 20 and Magic 20 instead of 78. Battle robes lose power at lower charge states: the 0-charge top gives +7 Magic attack and the 0-charge bottom gives +6, instead of +26 and +20 at 100. The 3rd age pieces have no melee or ranged attack penalties in the config.</p>
+  <p>Lower-tier robes include Wizard hat (+2 Magic attack and defence, no requirement), Wizard robe (+3 Magic attack and defence, no requirement) and Wizard boots (+4 Magic attack and defence, Magic 20). Prayer robes are Monk's robe body (+6 Prayer) and legs (+5 Prayer) with no requirements, Druid's robe top and legs (+4 Prayer each) with no requirements, and the god robe tops and legs above (+4 Magic attack, +4 Magic defence and +4 Prayer at Prayer 20).</p>
+</section>
+
+<section class="article-section" id="other-magic-gear" aria-labelledby="other-magic-gear-heading">
+  <h2 id="other-magic-gear-heading">Other magic gear</h2>
+  <p>Capes, amulets, gloves, boots, rings and shields supply the rest of a magic set. Magic defence and other defensive stats are included where they help explain the item.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Notable magic gear outside the head, body, legs and weapon slots. Bonuses are from <code>item_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Slot</th>
+          <th scope="col">Item</th>
+          <th scope="col" class="num">Magic attack</th>
+          <th scope="col" class="num">Magic defence</th>
+          <th scope="col">Other bonuses</th>
+          <th scope="col">Requirements</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Cape</th>
+          <td>Saradomin / Guthix / Zamorak cape</td>
+          <td class="num">+10</td>
+          <td class="num">+10</td>
+          <td>Defence 1 / 1 / 2 / 0 / 5</td>
+          <td>None</td>
+          <td>God capes; any god cape plus the Charge spell raises god spell maximum hit from 20 to 30.</td>
+        </tr>
+        <tr>
+          <th scope="row">Cape</th>
+          <td>Magic cape</td>
+          <td class="num">0</td>
+          <td class="num">+9</td>
+          <td>All defences +9; no Magic attack</td>
+          <td>Magic 99</td>
+          <td>Skillcape with the Librarian Magus perk; see <a href="cape-slot.html">Cape slot</a>.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>3rd age amulet</td>
+          <td class="num">+15</td>
+          <td class="num">+10</td>
+          <td>&mdash;</td>
+          <td>Defence 30, Magic 65</td>
+          <td>Highest Magic attack on a neck item in the config.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>Amulet of magic</td>
+          <td class="num">+10</td>
+          <td class="num">0</td>
+          <td>&mdash;</td>
+          <td>None</td>
+          <td>Cheap Magic attack boost.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>Amulet of glory</td>
+          <td class="num">+10</td>
+          <td class="num">+3</td>
+          <td>All attack +10; all defence +3; Strength +6; Prayer +3</td>
+          <td>None</td>
+          <td>Balanced amulet with teleport charges in its other variants.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>Amulet of fury</td>
+          <td class="num">+10</td>
+          <td class="num">+15</td>
+          <td>All attack +10; all defence +15; Strength +8; Prayer +5</td>
+          <td>None</td>
+          <td>High defence and Prayer bonus.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>Saradomin / Guthix / Zamorak stole</td>
+          <td class="num">+2</td>
+          <td class="num">+2</td>
+          <td>Prayer +10</td>
+          <td>Prayer 60</td>
+          <td>Prayer bonus neck item.</td>
+        </tr>
+        <tr>
+          <th scope="row">Neck</th>
+          <td>Unholy symbol</td>
+          <td class="num">+2</td>
+          <td class="num">0</td>
+          <td>Prayer +8</td>
+          <td>None</td>
+          <td>Low-level Prayer symbol.</td>
+        </tr>
+        <tr>
+          <th scope="row">Hands</th>
+          <td>Mystic gloves</td>
+          <td class="num">+3</td>
+          <td class="num">+3</td>
+          <td>&mdash;</td>
+          <td>Defence 20, Magic 40</td>
+          <td>Part of the Mystic set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Hands</th>
+          <td>Infinity gloves</td>
+          <td class="num">+5</td>
+          <td class="num">+5</td>
+          <td>&mdash;</td>
+          <td>Defence 25, Magic 50</td>
+          <td>Part of the Infinity set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Hands</th>
+          <td>Lunar gloves</td>
+          <td class="num">+4</td>
+          <td class="num">+2</td>
+          <td>Ranged attack -1; Defence 2 / 1 / 1 / 0 / 1</td>
+          <td>Defence 40, Magic 65</td>
+          <td>Part of the Lunar set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Hands</th>
+          <td>Splitbark gauntlets</td>
+          <td class="num">+2</td>
+          <td class="num">+2</td>
+          <td>Ranged attack -1; Defence 3 / 2 / 4 / 0 / 3</td>
+          <td>Defence 40, Magic 40</td>
+          <td>Part of the Splitbark set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Hands</th>
+          <td>Barrows gloves (config name <code>Gloves</code>)</td>
+          <td class="num">+6</td>
+          <td class="num">+6</td>
+          <td>Stab/slash/crush/ranged attack +12; stab/slash/crush/ranged defence +12; Strength +12; Summoning defence +6</td>
+          <td>Defence 41</td>
+          <td>Requires Recipe for Disaster to equip; item id 7462.</td>
+        </tr>
+        <tr>
+          <th scope="row">Feet</th>
+          <td>Mystic boots</td>
+          <td class="num">+3</td>
+          <td class="num">+3</td>
+          <td>&mdash;</td>
+          <td>Defence 20, Magic 40</td>
+          <td>Part of the Mystic set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Feet</th>
+          <td>Infinity boots</td>
+          <td class="num">+5</td>
+          <td class="num">+5</td>
+          <td>&mdash;</td>
+          <td>Defence 25, Magic 50</td>
+          <td>Highest Magic attack on boots in the config (+5); Wizard boots give +4 with only a Magic 20 requirement.</td>
+        </tr>
+        <tr>
+          <th scope="row">Feet</th>
+          <td>Wizard boots</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>&mdash;</td>
+          <td>Magic 20</td>
+          <td>Magic-only requirement.</td>
+        </tr>
+        <tr>
+          <th scope="row">Feet</th>
+          <td>Splitbark boots</td>
+          <td class="num">+2</td>
+          <td class="num">+2</td>
+          <td>Ranged attack -1; Defence 3 / 2 / 4 / 0 / 9</td>
+          <td>Defence 40, Magic 40</td>
+          <td>Part of the Splitbark set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Feet</th>
+          <td>Lunar boots</td>
+          <td class="num">+2</td>
+          <td class="num">+2</td>
+          <td>Ranged attack -1; Defence 1 / 2 / 2 / 0 / 2</td>
+          <td>Defence 40, Magic 65</td>
+          <td>Part of the Lunar set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ring</th>
+          <td>Seers ring</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>&mdash;</td>
+          <td>None</td>
+          <td>Highest Magic attack on a ring in the config.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ring</th>
+          <td>Lunar ring</td>
+          <td class="num">+2</td>
+          <td class="num">+2</td>
+          <td>&mdash;</td>
+          <td>Defence 40, Magic 65</td>
+          <td>Part of the Lunar set.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ring</th>
+          <td>Beacon ring</td>
+          <td class="num">+2</td>
+          <td class="num">+1</td>
+          <td>&mdash;</td>
+          <td>None</td>
+          <td>Magic attack ring with no skill requirement.</td>
+        </tr>
+        <tr>
+          <th scope="row">Ring</th>
+          <td>Explorer's ring 3</td>
+          <td class="num">+1</td>
+          <td class="num">+1</td>
+          <td>Prayer +1</td>
+          <td>None</td>
+          <td>Small Magic and Prayer boost.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shield</th>
+          <td>Arcane spirit shield</td>
+          <td class="num">+20</td>
+          <td class="num">+2</td>
+          <td>Defence 53 / 55 / 73 / 52 / 65; Prayer +3</td>
+          <td>Defence 75, Magic 65, Prayer 70</td>
+          <td>Requires Summer's End to equip. No separate magic-damage effect was found in the combat handlers; its Magic bonus is +20 attack and +2 defence.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shield</th>
+          <td>Mage's book</td>
+          <td class="num">+15</td>
+          <td class="num">+15</td>
+          <td>Summoning defence +15</td>
+          <td>Magic 60</td>
+          <td>Listed in the Mage Training Arena shop; no separate effect found in the combat handlers.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shield</th>
+          <td>Unholy book</td>
+          <td class="num">+8</td>
+          <td class="num">0</td>
+          <td>Attack +8 in all styles; Prayer +5</td>
+          <td>None</td>
+          <td>Requires Horror from the Deep to equip; one of the god books.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shield</th>
+          <td>Book of balance</td>
+          <td class="num">+4</td>
+          <td class="num">+4</td>
+          <td>Attack and defence +4 in all styles; Prayer +5</td>
+          <td>None</td>
+          <td>Requires Horror from the Deep to equip; one of the god books.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shield</th>
+          <td>Holy book</td>
+          <td class="num">0</td>
+          <td class="num">+8</td>
+          <td>Defence +8 in all styles; Prayer +5</td>
+          <td>None</td>
+          <td>Requires Horror from the Deep to equip; one of the god books.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The three god capes have no skill requirements in the config and give +10 Magic attack and defence. The Lunar set also includes the Lunar cape, Lunar amulet (+1 Magic attack and defence, Defence 40 and Magic 65) and Lunar staff; none of the Lunar pieces has a set effect in <code>ArmourSet.java</code>. Skillcape perks are outside the item bonuses; see <a href="cape-slot.html">Cape slot</a> for the Magic cape's Librarian Magus perk.</p>
+  <h3>Void mage set</h3>
+  <p>The Void mage set uses the Void mage helm (id 11663), Void knight top (id 8839 or 10611), Void knight robe (id 8840) and Void knight gloves (id 8842). Every piece requires 42 Attack, Defence, Strength, Hitpoints, Ranged and Magic plus 22 Prayer. None of the pieces gives Magic attack; their defence is 6 in every style for the helm and gloves, 45 for the top (40 on id 10611, with no summoning defence) and 30 for the robe (15 summoning defence). When the full set is worn, <code>MagicSwingHandler.getSetMultiplier</code> returns 1.3 for Magic, and <code>MagicSwingHandler.calculateAccuracy</code> uses that to multiply the effective Magic level by 1.3. <code>Player.isWearingVoid(CombatStyle.MAGIC)</code> performs the exact four-piece check.</p>
+</section>
+
+<section class="article-section" id="casting-and-autocast" aria-labelledby="casting-and-autocast-heading">
+  <h2 id="casting-and-autocast-heading">Casting and autocast</h2>
+  <p>Staff and wand interfaces can autocast spells, subject to the rules in <code>WeaponInterface.canAutocast</code>. The Lunar spellbook cannot be autocast. The Ancient spellbook can only be autocast with an Ancient staff or Zuriel's staff, because those two names are the ones checked by the code. While on the modern spellbook, wielding an Ancient staff or Zuriel's staff blocks autocast entirely; switch to the Ancient spellbook or use another staff.</p>
+  <ul>
+    <li><strong>Elemental rune substitution:</strong> <code>SpellUtils.hasRunes</code> calls <code>MagicStaff.java</code> to see if the weapon in slot 3 supplies a required rune. Staffs of air, water, earth and fire; their battlestaff and mystic versions; and the lava, mud and steam combination staves cover the rune types listed in that enum. Combination staves cover two elements each.</li>
+    <li><strong>Magic Dart:</strong> <code>MagicDart.cast</code> requires the Slayer's staff (id 4170) in the weapon slot. The spell is spell id 31, and the Slayer's staff has its own restricted autocast list in <code>WeaponInterface.java</code>.</li>
+    <li><strong>Iban Blast:</strong> <code>IbanBlast.cast</code> requires Iban's staff (id 1409) in the weapon slot.</li>
+    <li><strong>God spells:</strong> Saradomin Strike needs a Saradomin staff, Guthix claws needs a Guthix staff or a Void knight mace, and Flames of Zamorak needs a Zamorak staff. <code>GodSpells.meetsRequirements</code> also checks the player's Mage Arena cast count for that god spell unless the player is inside the Mage Arena. The Charge spell's timer plus any of the three god capes raises the god spell maximum hit from 20 to 30 in <code>SpellType.GOD_STRIKE</code>.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="requirements-and-restrictions" aria-labelledby="requirements-and-restrictions-heading">
+  <h2 id="requirements-and-restrictions-heading">Requirements and quest locks</h2>
+  <p>Skill requirements in <code>item_configs.json</code> are stored as <code>{skillId,level}</code> pairs. <code>ItemDefinition.hasRequirement</code> checks your base static level, so skill boosts do not count for equipping. The tables above list the skill requirements for each notable item; for the general system, see <a href="equipment-requirements.html">Equipment requirements</a>.</p>
+  <p>Quest checks are handled separately by <code>ItemQuestRequirementListener.kt</code>. The magic-related checks in that file are:</p>
+  <ul>
+    <li>Ancient staff: <a href="desert-treasure.html">Desert Treasure</a>.</li>
+    <li>God books (Holy book, Unholy book and Book of balance, plus their damaged versions): <a href="horror-from-the-deep.html">Horror from the Deep</a>.</li>
+    <li>Spirit shields, including the Arcane spirit shield: <a href="summers-end.html">Summer's End</a>.</li>
+    <li>Barrows gloves (item id 7462, named <code>Gloves</code> in the config): <a href="recipe-for-disaster.html">Recipe for Disaster</a>.</li>
+  </ul>
+  <p>The wands, Infinity robes and Mage's book appear in the Mage Training Arena shop stock in <code>MTAShop.java</code>; their equip requirements are the Magic and Defence levels shown above. The listener adds no extra equip check for Lunar equipment.</p>
+  <p>Ahrim's staff is marked <code>two_handed: true</code>, so it cannot be worn with a shield. The Corrupt Zuriel's pieces and normal Zuriel's pieces degrade and are covered on <a href="equipment-repair.html">Equipment repair and degradation</a>. For slot tables, see <a href="weapon-slot.html">Weapon slot</a>, <a href="body-slot.html">Body slot</a>, <a href="head-slot.html">Head slot</a>, <a href="legs-slot.html">Legs slot</a>, <a href="shield-slot.html">Shield slot</a>, <a href="cape-slot.html">Cape slot</a>, <a href="neck-slot.html">Neck slot</a>, <a href="hands-slot.html">Hands slot</a>, <a href="feet-slot.html">Feet slot</a> and <a href="ring-slot.html">Ring slot</a>.</p>
+</section>
+
+<section class="article-section" id="sets-and-special-attacks" aria-labelledby="sets-and-special-attacks-heading">
+  <h2 id="sets-and-special-attacks-heading">Sets and special attacks</h2>
+  <p>Ahrim's set is the only magic armour set with an effect in <code>ArmourSet.java</code>. Wearing all four pieces (hood, staff, robetop and robeskirt) gives a 25% chance on a hit to reduce the target's Strength level by 5. The effect is in <code>ArmourSet.AHRIM.effect</code>, and <code>MagicSwingHandler.getArmourSet</code> returns it when the full set is worn. See <a href="equipment-sets.html">Equipment sets</a> for all set effects and <a href="equipment-repair.html">Equipment repair and degradation</a> for Barrows repair costs.</p>
+  <p>Void mage is the other notable set: its four pieces give the 1.3&times; effective Magic level accuracy multiplier described above. No set effect is defined in <code>ArmourSet.java</code> for Mystic, Infinity, Splitbark, Lunar, 3rd age, Zuriel's, Battle robes or the god robes. None of the staff or wand entries in <code>item_configs.json</code> has <code>has_special</code> set, so magic weapons do not use the special attack bar; see <a href="special-attacks.html">Special attacks</a> for the weapons that do.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; bonuses, requirements, weapon interfaces, attack speeds and two-handed flags for the items listed.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MagicSwingHandler.kt</code> &mdash; Magic accuracy and defence rolls, hit calculation, Void mage multiplier and the Ahrim set hook.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/spell/MagicStaff.java</code>, <code>MagicSpell.java</code>, <code>SpellType.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/magic/SpellUtils.kt</code> &mdash; staff rune substitution, spell maximum hits and the god cape check.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/equipment/WeaponInterface.java</code>, <code>EquipmentContainer.java</code> and <code>ArmourSet.java</code> &mdash; staff attack styles, autocast rules, default attack speed, shield conflict and the Ahrim effect.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/magic/modern/GodSpells.java</code>, <code>IbanBlast.java</code>, <code>MagicDart.java</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/player/Player.java</code> &mdash; staff checks for god spells, Iban Blast and Magic Dart, plus the Void set check.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ItemQuestRequirementListener.kt</code> and <code>2009scape-master/Server/src/main/content/minigame/mta/MTAShop.java</code> &mdash; quest-locked equipment and Mage Training Arena shop stock.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and item configuration. They are not copied from another wiki.</p>
+</section>
+
+<nav class="equipment-nav" aria-label="Equipment pages">
+  <h2>Equipment pages</h2>
+  <ul>
+    <li><a href="equipment.html">Equipment</a></li>
+    <li><a href="equipment-stats.html">Equipment bonuses</a></li>
+    <li><a href="equipment-requirements.html">Equipment requirements</a></li>
+    <li><a href="equipment-repair.html">Equipment repair and degradation</a></li>
+    <li><a href="head-slot.html">Head slot</a></li>
+    <li><a href="cape-slot.html">Cape slot</a></li>
+    <li><a href="neck-slot.html">Neck slot</a></li>
+    <li><a href="weapon-slot.html">Weapon slot</a></li>
+    <li><a href="body-slot.html">Body slot</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+    <li><a href="legs-slot.html">Legs slot</a></li>
+    <li><a href="hands-slot.html">Hands slot</a></li>
+    <li><a href="feet-slot.html">Feet slot</a></li>
+    <li><a href="ring-slot.html">Ring slot</a></li>
+    <li><a href="ammo-slot.html">Ammo slot</a></li>
+    <li><a href="melee-equipment.html">Melee equipment</a></li>
+    <li><a href="ranged-equipment.html">Ranged equipment</a></li>
+    <li><a href="magic-equipment.html">Magic equipment</a></li>
+    <li><a href="equipment-sets.html">Equipment sets</a></li>
+    <li><a href="special-attacks.html">Special attacks</a></li>
+  </ul>
+</nav>
+        </article>
+        <nav class="pager" aria-label="Pages in this category">
+          <a class="pager-link pager-prev" href="ranged-equipment.html"><span class="pager-label">Previous</span><span class="pager-title">Ranged equipment</span></a>
+          <a class="pager-link pager-next" href="equipment-repair.html"><span class="pager-label">Next</span><span class="pager-title">Equipment repair and degradation</span></a>
+        </nav>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

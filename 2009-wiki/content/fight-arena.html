@@ -1,0 +1,146 @@
+<!--meta
+title: Fight Arena - 9Lite Wiki
+description: Complete 2009Scape guide to Fight Arena: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Fight Arena</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="fight-arena">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Fight Arena</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Fight Arena quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>2</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Lady Servil beside her broken cart, just north-west of the Khazard port.</dd></div>
+      <div><dt>Requirements</dt><dd>None enforced. You should be able to defeat a level 137 enemy.</dd></div>
+      <div><dt>Items required</dt><dd>5 coins for a Khali brew. Khazard armour and a helmet are borrowed during the quest.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Khazard Ogre, Khazard Scorpion, Bouncer and General Khazard.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Lady Servil's husband and son have been kidnapped by General Khazard and forced to fight in his arena. She asks you to rescue them. You disguise yourself as a Khazard guard, free her son Jeremy, and then fight your way through the arena to earn the family's freedom.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Lady Servil is stranded beside a broken cart north-west of the Khazard port. She tells you that General Khazard ambushed her family while they were travelling north. He kidnapped her husband, Sir Servil, and their son, Jeremy, and sent them to fight in his battle arena to the south.</p>
+  <p>The Khazard settlement has an armoury on its north-east edge. By borrowing a suit of Khazard armour and a helmet, you can pass the guards and enter the arena compound. Once inside, you find Jeremy in a prison cell and work out how to get the cell keys from the lazy guard. Freeing Jeremy leads to a series of arena fights against Khazard's creatures and, at the end, against General Khazard himself.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>The quest has an entry in <code>Requirement.kt</code> with no skill, prerequisite quest or quest point checks. The quest journal and the client guide advise that you must be able to defeat a level 137 enemy, which is Bouncer, the last creature General Khazard sends against you before he fights you himself.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li>5 coins to buy a Khali brew from the Khazard barman.</li>
+    <li>Khazard armour and a Khazard helmet. You borrow both pieces from the armour stand in the armoury on the north-east edge of the Khazard settlement. You need two free inventory slots to take both pieces.</li>
+  </ul>
+  <p>The Khali brew and the Khazard cell keys are supplied during the quest. You must wear both the armour and the helmet to enter the arena compound as a guard.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Combat equipment and food for the four arena fights. These are recommendations only; the quest does not check for them.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Getting into the arena</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Lady Servil beside her broken cart north-west of the Khazard port (start tile 2568, 3200). Ask if you can help her. She explains that General Khazard kidnapped her husband Sir Servil and her son Jeremy to fight in his arena, and you agree to rescue them.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the armoury on the north-east edge of the Khazard settlement and use the armour stand to borrow Khazard armour and a Khazard helmet. You need two free inventory slots. Wear both pieces.</span></label></li>
+    <li><label><input type="checkbox"><span>Wearing the Khazard armour and helmet, open the main door of the arena compound. The guards let you in because you look like one of them.</span></label></li>
+  </ul>
+
+  <h3>Freeing Jeremy Servil</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Find Jeremy Servil in one of the prison cells in the compound and talk to him. He tells you that the bald, fat, lazy guard is in charge of the cell keys.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to the lazy Khazard guard. He complains that he is bored and wants a drink, and he warns that too much Khali brew would make him fall asleep.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the Khazard barman and choose &ldquo;I'd like a Khali brew please.&rdquo; Pay the 5 coins for the Khali brew.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the lazy guard and talk to him. When he asks for the drink, give him the Khali brew. He drinks it, falls asleep, and gives you his Khazard cell keys.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the Khazard cell keys on Jeremy's cell door to free him. A cutscene plays, and Jeremy tells you that his father has been taken to the arena.</span></label></li>
+  </ul>
+
+  <h3>The arena fights</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>When the cutscene ends, defeat the Khazard Ogre in the arena. After it falls, General Khazard appears and agrees to free the Servils if you stay and fight for him. His guards then take you to the prison cells.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to Hengrad in the cell block. When the guards arrive, follow the cutscene into the arena and defeat the Khazard Scorpion.</span></label></li>
+    <li><label><input type="checkbox"><span>After the scorpion falls, General Khazard sends out Bouncer, his pet dog. Defeat Bouncer.</span></label></li>
+    <li><label><input type="checkbox"><span>General Khazard releases the Servils and then attacks you himself. Defeat General Khazard.</span></label></li>
+    <li><label><input type="checkbox"><span>After General Khazard falls, talk to Jeremy. He is grateful, and you are free to leave the arena.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Lady Servil beside her broken cart north-west of the Khazard port and talk to her. She thanks you, and the quest finishes with your rewards.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>2 Quest Points.</li>
+    <li>1,000 coins.</li>
+    <li>12,175 <a href="melee.html">Attack</a> experience.</li>
+    <li>2,175 <a href="thieving.html">Thieving</a> experience.</li>
+  </ul>
+  <p>These are the rewards listed by the quest's finish code and reward interface.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p>No other quest in <code>Requirement.kt</code> lists Fight Arena as a prerequisite.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Fight Arena.txt</code> &mdash; start tile, item summary and condensed steps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/FightArena.kt</code> &mdash; quest journal, stages, finish method and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/FightArenaListeners.kt</code> &mdash; armour stand, arena doors, lazy guard and cell key listeners.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/dialogue/LadyServilDialogue.kt</code> &mdash; quest start and completion dialogue.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/dialogue/JeremyServilADialogue.kt</code> and <code>JeremyServilBDialogue.kt</code> &mdash; Jeremy's cell dialogue and rescue dialogue.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/dialogue/ALazyGuardDialogue.kt</code> &mdash; lazy guard, Khali brew and cell keys.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/dialogue/KhazardBarmanDialogue.kt</code> &mdash; Khali brew price and purchase.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/dialogue/GeneralKhazardDialogue.kt</code> and <code>HengradDialogue.kt</code> &mdash; arena fight sequence and dialogue.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/npc/OgreNPC.kt</code>, <code>ScorpionNPC.kt</code>, <code>BouncerNPC.kt</code> and <code>GeneralNPC.kt</code> &mdash; combat encounters and stage changes.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/arena/cutscenes/</code> &mdash; crate-freeing, imprisonment and arena fight cutscenes.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; requirement entry for Fight Arena.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

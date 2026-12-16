@@ -1,0 +1,176 @@
+<!--meta
+title: Castle Wars - 9Lite Wiki
+description: Castle Wars in 2009Scape: how to join, the arena rules, team items, the game timer, Lanthus' ticket shop and what the server source does and does not implement.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Castle Wars</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>Castle Wars</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Castle Wars quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Team combat minigame</dd></div>
+      <div><dt>Location</dt><dd>Castle Wars lobby in Kandarin</dd></div>
+      <div><dt>Teams</dt><dd>Saradomin and Zamorak</dd></div>
+      <div><dt>Game length</dt><dd>20 minutes</dd></div>
+      <div><dt>Lobby wait</dt><dd>5 minutes between games</dd></div>
+      <div><dt>Reward currency</dt><dd>Castle wars ticket (item 4067)</dd></div>
+      <div><dt>Shop NPC</dt><dd>Lanthus, NPC 1526</dd></div>
+      <div><dt>World setting</dt><dd><code>enable_castle_wars</code> (off by default)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Castle Wars is a team minigame between Saradomin and Zamorak at the Castle Wars arena in Kandarin. Players join a team through a portal, wait in a team room for the next game, and then fight for 20 minutes with team cloaks and supplies from the arena tables.</p>
+  <p class="article-note">Everything here comes from the Castle Wars code in <code>content/minigame/castlewars/</code> and the server config. The portals only work when the world setting <code>enable_castle_wars</code> is true, and it is <code>false</code> in <code>worldprops/default.conf</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#joining">Joining and waiting</a></li>
+    <li><a href="#rules">Arena rules</a></li>
+    <li><a href="#game">Starting and ending a game</a></li>
+    <li><a href="#items">Arena items and objects</a></li>
+    <li><a href="#rewards">Rewards and Lanthus' shop</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Castle Wars is handled by a set of classes in <code>content/minigame/castlewars/</code>: the team waiting rooms, the game area, the lobby, the manual book, the overlay and Lanthus' dialogue and shop. The arena has Saradomin and Zamorak teams with separate waiting rooms, respawn rooms and castles.</p>
+  <p>The lobby bank area is a small zone around the bank chest next to the lobby. Lanthus (NPC 1526) stands in the lobby at 2443, 3089, plane 0. He sells the ticket rewards, gives out the manual, and explains the rules.</p>
+</section>
+
+<section class="article-section" id="joining" aria-labelledby="joining-heading">
+  <h2 id="joining-heading">Joining and waiting</h2>
+  <p>Three portals in the lobby let you pick a side:</p>
+  <ul>
+    <li><strong>Saradomin portal (object 4387):</strong> enters the Saradomin waiting room.</li>
+    <li><strong>Zamorak portal (object 4388):</strong> enters the Zamorak waiting room.</li>
+    <li><strong>Guthix portal (object 4408):</strong> sends you to the team with fewer waiting players. If both teams have the same number, the game picks a side at random.</li>
+  </ul>
+  <p>When you enter a waiting room, the game gives you your team's hooded cloak (item 4041 for Saradomin, 4042 for Zamorak) and puts you in that team's waiting list. You cannot take the cloak off while you are in a Castle Wars area. If you log out inside a Castle Wars area, the game moves you back to the lobby bank area and removes the team items.</p>
+  <p>The waiting room overlay shows a countdown. The countdown only starts when both teams have at least one waiting player. When a game is running, the lobby shows the remaining time plus the 5-minute break.</p>
+  <h3>Waiting room surprises</h3>
+  <p>The waiting area checks the god items you wear. If you follow one god but enter another god's room while wearing items of that god's rival, the game turns you into a creature for the wait:</p>
+  <ul>
+    <li>Guthix room with a Saradomin or Zamorak god item: you become a sheep.</li>
+    <li>Zamorak room with a Saradomin or Guthix god item: you become an imp.</li>
+    <li>Saradomin room with a Zamorak or Guthix god item: you become a rabbit.</li>
+  </ul>
+  <p>While transformed, your tabs are hidden and running is disabled. In this source the checks for the Zamorak and Saradomin rooms are written without brackets, so a Guthix item can trigger them in either room. This is reported as the source behaves, not as intended design.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">Arena rules</h2>
+  <p>Lanthus states the rules in his dialogue, and the portal code enforces the main ones:</p>
+  <ul>
+    <li>You cannot wear hats, capes or helms when you join. The portal answers "You can't wear hats, capes, or helms in the arena." if your head or cape slot is filled.</li>
+    <li>You cannot bring coins or noted items into the arena. The message is "You can't take non-combat items into the arena.". The same check applies to items carried by a burden beast familiar.</li>
+    <li>Team colours are given at the portal, and you cannot take them off in the arena.</li>
+    <li>Lanthus says that attacking your own team or your team's defences is not allowed. The source in this folder does not contain a rule check for team damage; the arena relies on normal team zones.</li>
+    <li>Your own gear, potions and runes are allowed. The manual and Lanthus both describe the rule set.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="game" aria-labelledby="game-heading">
+  <h2 id="game-heading">Starting and ending a game</h2>
+  <p>A game lasts 20 minutes (<code>CastleWars.gameTimeMinutes</code>). The cooldown in the lobby is 5 minutes (<code>gameCooldownMinutes</code>). When the waiting countdown reaches zero, every waiting player moves into their team's respawn room and the game timer starts. A teleblock timer is placed on players in the game area for the length of the game.</p>
+  <p>Players in the game area get the team status overlay (interface 58 for Saradomin, 59 for Zamorak). When the game clock reaches zero, all players in the game move back to the lobby bank area and the team lists are cleared. Leaving the game area removes the team item if you are not in another Castle Wars area.</p>
+  <div class="info-callout"><strong>Note:</strong> the game area code sets and counts the game clock, moves players in and out and tracks the two team lists. It does not contain a flag capture handler, a score counter or a win check. The overlay helper has a <code>sendGameUpdate</code> method with placeholder score values, and no code calls it.</div>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Arena items and objects</h2>
+  <p>Both castles have supply tables. Using Take-from on a table gives one item; if your inventory is full, the game tells you so.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Castle Wars supply table items from <code>CastleWars.kt</code>.</caption>
+      <thead><tr><th scope="col">Table</th><th scope="col">Item given</th><th scope="col" class="num">Item ID</th></tr></thead>
+      <tbody>
+        <tr><td>Toolkit table</td><td>Toolkit</td><td class="num">4051</td></tr>
+        <tr><td>Rock table</td><td>Rock</td><td class="num">4043</td></tr>
+        <tr><td>Barricade table</td><td>Barricade</td><td class="num">4053</td></tr>
+        <tr><td>Climbing rope table</td><td>Climbing rope</td><td class="num">4047</td></tr>
+        <tr><td>Explosive potion table</td><td>Explosive potion</td><td class="num">4045</td></tr>
+        <tr><td>Pickaxe table</td><td>Bronze pickaxe</td><td class="num">1265</td></tr>
+        <tr><td>Bandages table</td><td>Bandages</td><td class="num">4049</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Other arena objects in the source:</p>
+  <ul>
+    <li><strong>Castle walls:</strong> use a climbing rope on battlements 4446 or 4447 to place a rope and climb to the top. The wall becomes a rope wall until the rope is gone.</li>
+    <li><strong>Water tap (object 4482):</strong> use an empty bucket on the tap to fill it. A bucket of water is item 1929.</li>
+    <li><strong>Stepping stones (object 4411):</strong> the jump-to option walks your character across with the jump animation and sound.</li>
+    <li><strong>Castle Wars manual (item 4055):</strong> read it to see the game manual. Lanthus gives you one if you ask. The manual describes the standard, toolkit, bandages, explosive potion, barricade, bucket, tinderbox, pickaxe, catapult and rock rules.</li>
+  </ul>
+  <p>The team banners are items 4037 (Saradomin) and 4039 (Zamorak). The team cloaks are 4041 and 4042.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards and Lanthus' shop</h2>
+  <p>Lanthus (NPC 1526) trades Castle Wars rewards for Castle wars tickets (item 4067). Lanthus says that players on the winning team get 2 tickets and that every player gets 1 ticket in a draw. The end-of-game code in this source does not award tickets by itself, so this page does not promise a ticket payout.</p>
+  <p>His shop is titled "Castle Wars Ticket Exchange" and uses the ticket as its currency. The shop stock is in <code>shops.json</code>:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Castle Wars ticket exchange stock and prices from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+      <thead><tr><th scope="col" class="num">Item ID</th><th scope="col">Item</th><th scope="col" class="num">Base price (tickets)</th></tr></thead>
+      <tbody>
+        <tr><td class="num">4068</td><td>Decorative sword</td><td class="num">50</td></tr>
+        <tr><td class="num">4069</td><td>Decorative armour</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4070</td><td>Decorative armour</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4071</td><td>Decorative helm</td><td class="num">40</td></tr>
+        <tr><td class="num">4072</td><td>Decorative shield</td><td class="num">60</td></tr>
+        <tr><td class="num">4503&ndash;4507</td><td>Decorative sword, armour, armour, helm, shield</td><td class="num">50 / &mdash; / &mdash; / 40 / 60</td></tr>
+        <tr><td class="num">4508&ndash;4512</td><td>Decorative sword, armour, armour, helm, shield</td><td class="num">50 / &mdash; / &mdash; / 40 / 60</td></tr>
+        <tr><td class="num">4513</td><td>Castlewars hood</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4514</td><td>Castlewars cloak</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4515</td><td>Castlewars hood</td><td class="num">&mdash;</td></tr>
+        <tr><td class="num">4516</td><td>Castlewars cloak</td><td class="num">&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The item config uses the same names ("Decorative sword", "Decorative armour", "Decorative helm", "Decorative shield") for several item IDs; the IDs differ but the config names do not. A dash means the item config has no <code>shop_price</code> value for that item. The shop stock line gives 100 of each listed item. Prices use the ticket price field from the item config.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <p>Castle Wars in this server is partly built. Check the list before you plan a game:</p>
+  <ul>
+    <li><strong>In the source:</strong> team portals and waiting rooms, team cloaks, the waiting countdown, the 20-minute game clock and team lists, respawn rooms, lobby bank area, Lanthus and his shop, the manual book, supply tables, rope climbing on the walls, the water tap and the stepping stones.</li>
+    <li><strong>Not found in the source:</strong> a flag capture handler, a score counter on capture, a win condition, ticket awards at game end, catapult controls, barricade placing, explosive potion use on barricades and tunnels, pickaxe mining of the tunnels, and tinderbox fire setting.</li>
+    <li><strong>World setting:</strong> the portals check <code>GameWorld.settings.enable_castle_wars</code>. It is <code>false</code> in <code>worldprops/default.conf</code>, and the config parser defaults it to false. A server operator must set <code>enable_castle_wars = true</code> for players to join.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/castlewars/CastleWars.kt</code>: object IDs, item IDs, NPC IDs, game length, cooldown, supply table map and lobby bank area.</li>
+    <li><code>CastleWarsListeners.kt</code>: portal handling, Guthix team balancing, join checks for helms, capes, coins and noted items, supply table taking, rope on battlements, water tap and stepping stones.</li>
+    <li><code>areas/CastleWarsWaitingArea.kt</code>, <code>areas/CastleWarsGameArea.kt</code>, <code>areas/CastleWarsArea.kt</code> and <code>areas/CastleWarsRespawnArea.kt</code>: waiting room lists and countdown, team cloaks, waiting room transformations, game clock, respawn moves, leave and logout handling.</li>
+    <li><code>Lanthus.kt</code>, <code>CastlewarsBook.kt</code> and <code>CastleWarsOverlay.kt</code>: Lanthus' dialogue, manual text, shop opening and the placeholder game update method.</li>
+    <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> (Lanthus at 2443, 3089, 0) and <code>worldprops/default.conf</code> plus <code>ServerConfigParser.kt</code>: shop stock, item names and prices, NPC location and the default-off world setting.</li>
+  </ul>
+</section>
+</article>

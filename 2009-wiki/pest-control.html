@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pest Control - 9Lite Wiki</title>
+  <meta name="description" content="Pest Control guide for 2009Scape: Void Knight Outpost landers, combat level requirements, portals, pests, zeal, commendation points and rewards from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Pest Control</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Pest Control</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Pest Control quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Void Knight Outpost, off Karamja</dd></div>
+        <div><dt>Type</dt><dd>Co-op combat activity</dd></div>
+        <div><dt>Landers</dt><dd>Novice (combat 40), Intermediate (70), Veteran (100)</dd></div>
+        <div><dt>Team size</dt><dd>5 to 25 players</dd></div>
+        <div><dt>Time limit</dt><dd>20 minutes per game</dd></div>
+        <div><dt>Reward currency</dt><dd>Void Knight Commendation points</dd></div>
+        <div><dt>Rewards</dt><dd>Combat XP, Void Knight equipment, packs and charms</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Pest Control is a team combat activity for up to 25 players at the Void Knight Outpost. A team boards a lander, fights waves of pests on a small island and destroys four portals to unsummon them. Players who deal at least 50 zeal in damage earn Void Knight Commendation points and coins. The points buy combat experience or Void Knight equipment from a Void Knight.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#landers">Landers and requirements</a></li>
+      <li><a href="#game">Inside the game</a></li>
+      <li><a href="#pests">Pests</a></li>
+      <li><a href="#points">Zeal and Commendation points</a></li>
+      <li><a href="#rewards">Rewards</a></li>
+      <li><a href="#tips">Tips</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Pest Control takes place at the Void Knight Outpost, a small island off Karamja. Talk to a squire at Port Sarim to travel to the outpost (the squire offers the line &ldquo;I'd like to go to your outpost.&rdquo;). On the outpost, three landers wait at the docks. Each lander serves a different combat level bracket and carries a separate queue of players.</p>
+    <p>When a game starts, the team is teleported to a private island. The Void Knight stands in the centre. Four portals surround the island and keep spawning pests. The team wins when all four portals are destroyed. The Void Knight is the only thing that can lose the game: if the Void Knight dies, the team fails.</p>
+    <p>After a win, every player who reached at least 50 zeal gets Commendation points and a coin reward. After a loss, the team gets a failure dialogue and no reward. The server code ends a game as a win when the 20-minute timer runs out and the Void Knight is still active, and as a loss when the Void Knight dies.</p>
+  </section>
+
+  <section class="article-section" id="landers" aria-labelledby="landers-heading">
+    <h2 id="landers-heading">Landers and requirements</h2>
+    <p>Each lander checks your combat level when you try to board. The server sends the message &ldquo;You need a combat level of X or higher to board this lander.&rdquo; if you are too low.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Lander</th><th scope="col">Combat level needed</th><th scope="col">Points per win</th><th scope="col">Portal health</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Novice</td><td>40</td><td>2</td><td>200</td></tr>
+          <tr><td>Intermediate</td><td>70</td><td>3</td><td>250</td></tr>
+          <tr><td>Veteran</td><td>100</td><td>4</td><td>250</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Novice lander is the one nearest the outpost path. The Intermediate and Veteran landers are registered as separate activities with their own waiting queues and their own departure timers. See <a href="skills.html#combat-level">combat level</a> in the skills guide for how the combat level is calculated.</p>
+    <h3>Team size and departure timer</h3>
+    <p>A game needs at least 5 players waiting (the server constant <code>MIN_TEAM_SIZE</code> is 5) and can hold up to 25 players (<code>MAX_TEAM_SIZE</code> is 25). The lander overlay shows the time to the next departure and the number of players ready.</p>
+    <ul>
+      <li>The departure timer counts 500 game ticks. Displayed time steps down from minutes to &ldquo;1 min&rdquo; and &ldquo;30 seconds&rdquo; as it runs out.</li>
+      <li>When 25 players are waiting, the timer jumps to 30 seconds so a full lander leaves quickly.</li>
+      <li>If fewer than 5 players are waiting when the timer ends, the timer resets to 1 minute and keeps waiting.</li>
+      <li>Players who are left over when a game fills up get a priority level. They join the next game ahead of new arrivals.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="game" aria-labelledby="game-heading">
+    <h2 id="game-heading">Inside the game</h2>
+    <p>When the game starts, the team appears at the south end of the island. A short dialogue from the Void Knight warns the team: &ldquo;You must defend the Void Knight while the portals are unsummoned. The ritual takes twenty minutes though, so you can help out by destroying them yourselves! Now GO GO GO!&rdquo;</p>
+    <h3>The four portals</h3>
+    <p>Each game spawns four portal NPCs around the island. The server shuffles which portal is which before the game starts. The portals are purple (western), blue (eastern), yellow (south-eastern) and red (south-western). Every portal starts behind a shield and cannot be attacked until its shield drops.</p>
+    <ul>
+      <li>The shields drop one at a time at 50, 100, 150 and 200 game ticks after the start. That is one shield every 30 seconds.</li>
+      <li>The order is random in each game. The squire and all players see a message such as &ldquo;The purple, western portal shield has dropped!&rdquo; when a shield falls.</li>
+      <li>Portal lifepoints are 200 in a Novice game and 250 in an Intermediate or Veteran game. The overlay shows each portal's lifepoints and turns the number red at 50 or below.</li>
+      <li>Destroying all four portals ends the game as a win, even before the 20-minute timer runs out.</li>
+    </ul>
+    <h3>The Void Knight</h3>
+    <p>The Void Knight stands in the centre of the island and has 200 lifepoints. The overlay shows the knight's lifepoints and turns them red at 50 or below. Pests attack the Void Knight, so the team must keep them away from the centre. If the knight dies, the game ends in a loss.</p>
+    <h3>Barricades, gates and trees</h3>
+    <p>The island has barricades and gates that slow the pests down. Pests can destroy them and open gaps. Players can repair damaged barricades and gates:</p>
+    <ul>
+      <li>You need a hammer and one log in your inventory to repair a barricade or gate.</li>
+      <li>A repair grants 5 zeal. The message tells you if you forgot the hammer or the logs: &ldquo;You'll need a hammer to make any repairs!&rdquo; or &ldquo;You'll need some logs to make any repairs!&rdquo;</li>
+      <li>Gates are opened and closed by clicking them. A gate that is too damaged cannot be moved: &ldquo;It's too damaged to be moved!&rdquo;</li>
+      <li>The trees on the island supply the logs for repairs. A squire warns that the trees do not grow back quickly, so the logs are a limited resource.</li>
+    </ul>
+    <p>When a game ends, the team is teleported back to the outpost. Players are healed and poison is cured. If the team lost, the reward dialogue says: &ldquo;The Void Knight was killed, another of our Order has fallen and that Island is lost.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="pests" aria-labelledby="pests-heading">
+    <h2 id="pests-heading">Pests</h2>
+    <p>Each portal spawns its own set of pests. The server has a separate handler for each pest type. The NPC combat levels and lifepoints come from the server cache.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Pest</th><th scope="col">What it does in the server code</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Brawler</td><td>Melee pest. Attacks players and barricades at close range.</td></tr>
+          <tr><td>Defiler</td><td>Ranged pest. Attacks the Void Knight from a distance.</td></tr>
+          <tr><td>Ravager</td><td>Attacks barricades and gates and walks toward them, opening a path for the other pests.</td></tr>
+          <tr><td>Shifter</td><td>Teleports around the island and attacks players and the knight.</td></tr>
+          <tr><td>Spinner</td><td>Moves to a damaged portal and heals it for one tenth of its maximum lifepoints per heal. Kill spinners first when a portal is under attack.</td></tr>
+          <tr><td>Splatter</td><td>Explodes when it gets close, damaging nearby players, NPCs and barricades.</td></tr>
+          <tr><td>Torcher</td><td>Casts fire spells at players and the knight from a distance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A portal keeps spawning new pests while it is alive. When a portal is destroyed, its remaining pests fall.</p>
+  </section>
+
+  <section class="article-section" id="points" aria-labelledby="points-heading">
+    <h2 id="points-heading">Zeal and Commendation points</h2>
+    <p>The server tracks two different numbers for each player:</p>
+    <ul>
+      <li><strong>Zeal</strong> is the damage you deal to pests and portals during one game. Each hit adds the damage dealt to your zeal. Repairing a barricade or gate adds 5 zeal.</li>
+      <li><strong>Void Knight Commendation points</strong> are the saved reward currency on your account. The game interface calls them &ldquo;Points&rdquo; and shows your total on the lander overlay.</li>
+    </ul>
+    <p>At the end of a won game, the server checks your zeal:</p>
+    <ul>
+      <li><strong>50 zeal or more:</strong> you get Commendation points for your lander (2 for Novice, 3 for Intermediate, 4 for Veteran) plus coins equal to your combat level x 10. The reward dialogue says: &ldquo;Congratulations! You managed to destroy all the portals! We've awarded you N Void Knight Commendation points. Please also accept these coins as a reward.&rdquo;</li>
+      <li><strong>Less than 50 zeal:</strong> you get no points and no coins. The reward dialogue says you did not reach the required amount of damage, so no reward can be granted.</li>
+    </ul>
+    <p>You can check your total by talking to a Void Knight or by looking at the Points line on a lander. You can also ask a Void Knight what a reward costs or exchange points with them.</p>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Rewards</h2>
+    <p>A Void Knight exchanges Commendation points for experience or items. The reward interface is component 267 in the server code (<code>PCRewardInterface.java</code>).</p>
+    <h3>Experience rewards</h3>
+    <p>You can spend points on Attack, Strength, Defence, Ranged, Magic, Hitpoints or Prayer experience. Each skill must be at least level 25 to buy experience in it. The interface offers 1, 10 or 100 points at a time.</p>
+    <div class="formula-box" aria-label="Pest Control experience formula">xpPerPoint = floor(level x level / 600) x N
+
+N = 35 for Attack, Strength, Defence and Hitpoints
+N = 32 for Ranged and Magic
+N = 18 for Prayer
+
+total XP = floor(points x xpPerPoint x bonus)
+bonus = 1.00 for 1 to 9 points
+bonus = 1.01 for 10 to 99 points
+bonus = 1.10 for 100 points or more</div>
+    <p>The level in the formula is your current level in the chosen skill. For example, at level 70 in Attack, one point gives <code>floor(70 x 70 / 600) x 35 = 8 x 35 = 280 XP</code>. Spending 100 points at once gives the 1.10 bonus, so 100 points at level 70 Attack give 30,800 XP.</p>
+    <h3>Item rewards</h3>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Reward</th><th scope="col">Points</th><th scope="col">Requirement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Void Knight Mace</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Top</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Robes</td><td>250</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Gloves</td><td>150</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Mage Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Ranger Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Melee Helm</td><td>200</td><td>Void skill requirements</td></tr>
+          <tr><td>Void Knight Seal</td><td>10</td><td>None</td></tr>
+          <tr><td>Herb Pack</td><td>30</td><td>Herblore 25</td></tr>
+          <tr><td>Mineral Pack</td><td>15</td><td>Mining 25</td></tr>
+          <tr><td>Seed Pack</td><td>15</td><td>Farming 25</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Void skill requirements are 42 in Hitpoints, Attack, Defence, Strength, Ranged and Magic, and 22 Prayer. If you do not meet them, the game sends this message: &ldquo;You need level 42 in hitpoints, attack, defence, strength, ranged, magic, and 22 prayer to purchase the &hellip;&rdquo;. The Void Knight Seal needs no skill requirement.</p>
+    <p>The Mineral Pack gives coal and iron ore. The Seed Pack gives farming seeds. The Herb Pack gives a mix of herbs from the Herblore herb table. See <a href="equipment.html">Equipment</a> for the stats of the Void Knight armour and <a href="prayer.html">Prayer</a> for the Prayer requirement.</p>
+    <h3>Charms</h3>
+    <p>Void Knights also sell pest charms for Summoning: Spinner Charm, Ravager Charm, Torcher Charm and Shifter Charm. Each charm costs 2 points for 1 charm, 28 points for 14 charms or 56 points for 28 charms. See <a href="summoning.html">Summoning</a> for how familiars use charms.</p>
+  </section>
+
+  <section class="article-section" id="tips" aria-labelledby="tips-heading">
+    <h2 id="tips-heading">Tips</h2>
+    <ul>
+      <li><strong>Hit 50 zeal first.</strong> Damage below 50 zeal gives no points. Hit a few pests or a portal early in the game to secure your reward.</li>
+      <li><strong>Bring a hammer and logs.</strong> A repair gives 5 zeal and keeps the barricades up. The island trees are limited, so bring a few logs from the bank.</li>
+      <li><strong>Kill spinners first.</strong> A spinner heals its portal for one tenth of the portal's maximum lifepoints per heal. Clear spinners before you spend time on the portal itself.</li>
+      <li><strong>Spread out.</strong> Each shield drops in a random order. Send players to the portal whose shield has just fallen and keep one group near the Void Knight to stop Defilers and Torchers.</li>
+      <li><strong>Use the higher landers when you can.</strong> An Intermediate or Veteran win gives more points per game (3 or 4) than a Novice win (2), and the portal health is higher only in the Novice lander.</li>
+      <li><strong>Spend points on the skill you train.</strong> The XP formula grows with the square of your level, so high-level skills get much more XP per point.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>This page is based on the 2009Scape server source under <code>Server/src/main/content/minigame/pestcontrol/</code>:</p>
+    <ul>
+      <li><code>PestControlActivityPlugin.java</code>: lander types and combat level requirements (40, 70, 100), team limits (5 to 25), departure timer, landing messages, boat ordinal bonus points, the 20-minute end, and the coin reward.</li>
+      <li><code>PestControlSession.java</code>: the four portals and their shield timers (50, 100, 150 and 200 ticks), portal health by lander, the Void Knight NPC, zeal tracking and the end-of-game checks.</li>
+      <li><code>PCObjectHandler.java</code>: repair rules (hammer and logs, 5 zeal), gates, barricade object IDs and lander boarding.</li>
+      <li><code>monsters/PCBrawlerNPC.java</code>, <code>PCDefilerNPC.java</code>, <code>PCRavagerNPC.java</code>, <code>PCShifterNPC.java</code>, <code>PCSpinnerNPC.java</code>, <code>PCSplatterNPC.java</code>, <code>PCTorcherNPC.java</code> and <code>PCPortalNPC.java</code>: pest behaviour, spinner heal amount (one tenth of maximum lifepoints), splatter explosion damage and pest spawning.</li>
+      <li><code>reward/PCRewardInterface.java</code>: experience formula and bonus tiers, skill level 25 check, reward list and point prices, Void skill requirements (42 in six skills, 22 Prayer), pack contents and charm amounts.</li>
+      <li><code>SquireDialogue.java</code>: win, loss and no-reward dialogues, points message, and the outpost travel lines.</li>
+    </ul>
+    <p>The NPC levels, lifepoints and item names come from the server cache definitions used by these files. If a future server update changes a constant or price, this page must be updated from the source.</p>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

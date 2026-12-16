@@ -217,6 +217,38 @@ public final class ChatInput {
 		return component(INPUT_COMPONENT);
 	}
 
+	/** The "Enter the amount" text field, interface 752 component 5. */
+	private static final int AMOUNT_COMPONENT = 752 << 16 | 5;
+
+	/**
+	 * Answers the game's "Enter the amount:" box with {@code amount}, as if the
+	 * player had typed it and pressed Enter: each digit goes to the box's own key
+	 * script (clientscript 112), then Enter does too. That script sends the count
+	 * reply and hides the box, so the chatbox returns to normal behind it.
+	 * Returns false when the box is not showing.
+	 */
+	public static boolean submitAmount(int amount) {
+		Component field = component(AMOUNT_COMPONENT);
+		if (field == null || field.onKey == null || !isVisible(field)) {
+			return false;
+		}
+		final String digits = Integer.toString(amount);
+		for (int i = 0; i < digits.length(); i++) {
+			runInputKey(field, -1, digits.charAt(i));
+		}
+		runInputKey(field, Keyboard.KEY_ENTER, -1);
+		return true;
+	}
+
+	private static void runInputKey(Component field, int keyCode, int keyChar) {
+		HookRequest request = new HookRequest();
+		request.arguments = field.onKey.clone();
+		request.source = field;
+		request.keyCode = keyCode;
+		request.keyChar = keyChar;
+		ScriptRunner.run(request);
+	}
+
 	/** A component by its interface-and-child id, or null when it is not loaded. */
 	public static Component component(int id) {
 		Component[][] all = InterfaceList.components;
@@ -282,6 +314,34 @@ public final class ChatInput {
 			return isFocused();
 		}
 		return !locked;
+	}
+
+	/**
+	 * The visible component that owns an open chatbox input box's abort hook,
+	 * or null when no input box is open.
+	 *
+	 * <p>The game attaches its abort script to the input field: script138 on
+	 * 752:5 for "Enter the amount:", "Enter name:" and string input, and
+	 * script572 on 389:9 for the Grand Exchange search. Like
+	 * {@link #isDialogOpen()}, the scan ignores a field whose parent layer is
+	 * hidden, which is how a closed box leaves its hook behind.</p>
+	 */
+	public static Component activeDialogAbort() {
+		Component[][] all = InterfaceList.components;
+		if (all == null) {
+			return null;
+		}
+		for (Component[] components : all) {
+			if (components == null) {
+				continue;
+			}
+			for (Component component : components) {
+				if (component != null && component.onDialogAbort != null && isVisible(component)) {
+					return component;
+				}
+			}
+		}
+		return null;
 	}
 
 	/**

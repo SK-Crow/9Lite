@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Champions' Challenge - 9Lite Wiki</title>
+  <meta name="description" content="Champions' Challenge in 2009Scape: champion scroll drops, Larxus, the ten champions and their fight rules, arena entry, and Hitpoints and Slayer XP rewards from the server source.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Champions' Challenge</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Champions' Challenge</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Champions' Challenge quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Combat challenge activity</dd></div>
+      <div><dt>Champions</dt><dd>10</dd></div>
+      <div><dt>Scroll drop</dt><dd>1 in 5000; needs 32+ quest points</dd></div>
+      <div><dt>Start NPC</dt><dd>Larxus, NPC 3050, at 3187, 9758</dd></div>
+      <div><dt>Arena</dt><dd>Region 12696 under the Champions' Guild</dd></div>
+      <div><dt>Reward</dt><dd>Hitpoints XP and Slayer XP</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/cchallenge/</code></dd></div>
+      <div><dt>Quest points needed</dt><dd>32 for champion scroll drops</dd></div>
+    </dl>
+    <p><a href="quests.html">Quests</a> &bull; <a href="combat-mechanics.html">Combat mechanics</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Ten monster races have a champion who waits under the Champions' Guild. Kill monsters of a race to get a champion scroll. Take the scroll to Larxus in the guild basement and beat the champion under the arena rules for that race to earn Hitpoints and Slayer XP.</p>
+  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/cchallenge/</code>. The source has no rewards other than XP, and it has no Grand Champion fight.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#scrolls">Champion scrolls</a></li>
+    <li><a href="#starting">Starting a challenge</a></li>
+    <li><a href="#rules">The champions and their rules</a></li>
+    <li><a href="#arena">The arena</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Champions' Challenge is in <code>content/global/activity/cchallenge/</code>. <code>ChampionScrollsDropHandler.kt</code> watches monster kills for the ten champion scrolls. <code>ChampionChallengeListener.kt</code> handles scroll reading, Larxus, the arena ladders and the portcullis. Each champion has its own NPC class in <code>cchallenge/npc/</code>.</p>
+  <p>Larxus (NPC 3050) stands at 3187, 9758 in the Champions' Guild basement. He explains: "This is the champions' arena. The champions of various races use it to duel those they deem worthy of the honour. If you find a challenge scroll in your travels, bring it here to face your challenger."</p>
+</section>
+
+<section class="article-section" id="scrolls" aria-labelledby="scrolls-heading">
+  <h2 id="scrolls-heading">Champion scrolls</h2>
+  <p>Each champion has one champion scroll item. All ten use the same item name, "Champion scroll", and differ by item ID.</p>
+  <p>A champion scroll can drop when you kill a monster of the matching race, if you have at least 32 quest points. The roll is 1 in 5000 in normal mode (1 in 5 in dev mode). On a hit the scroll appears on the ground under the monster and you see "A Champion's scroll falls to the ground as you slay your opponent.".</p>
+  <p>Use <strong>Read</strong> on a scroll to see the challenge message on interface 222, which ends with the champion's title, such as "Champion of Imps". Use the scroll on Larxus to ask for the fight.</p>
+  <p>Races with scroll drops include imps, goblins (including cave goblins and goblin guards), skeletons, zombies, giants, hobgoblins, jogres, lesser demons, ghouls and earth warriors. The handler lists the exact NPC IDs for each race.</p>
+</section>
+
+<section class="article-section" id="starting" aria-labelledby="starting-heading">
+  <h2 id="starting-heading">Starting a challenge</h2>
+  <ol>
+    <li>Use your champion scroll on Larxus. He reads the scroll and states the fight rule for that champion, then asks "Do you still want to proceed?".</li>
+    <li>Choose "Yes, let me at him!" to accept. Larxus then checks for a familiar or pet. If you have one, he says "Sorry, but I'm not going to let you down there with that follower." and the challenge does not start.</li>
+    <li>If you have no follower, Larxus says "Your challenger is ready, please go down through the trapdoor when you're ready." and the server marks your challenge as started.</li>
+    <li>Go down through the trapdoor (object 10558, opened to 10559) into the arena. Open the portcullis (object 10553). The server then removes the scroll from your inventory and spawns your champion. If you open the portcullis without arranging a challenge, Larxus says "You need to arrange a challenge with me before you enter the arena.".</li>
+  </ol>
+  <p>The scroll is consumed when you enter the arena, not when you talk to Larxus.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">The champions and their rules</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Titles, NPC IDs, varbits and rewards from <code>ChampionChallengeListener.kt</code> and <code>cchallenge/npc/*.kt</code>. Titles are the names in the challenge message.</caption>
+      <thead><tr><th scope="col">Champion</th><th scope="col">Scroll</th><th scope="col">NPC</th><th scope="col">Champion title</th><th scope="col" class="num">XP (HP and Slayer)</th><th scope="col" class="num">Varbit</th></tr></thead>
+      <tbody>
+        <tr><td>Imp</td><td>6803</td><td>3062</td><td>Champion of Imps</td><td class="num">160</td><td class="num">1457</td></tr>
+        <tr><td>Goblin</td><td>6801</td><td>3060</td><td>Champion of Goblins</td><td class="num">128</td><td class="num">1455</td></tr>
+        <tr><td>Skeleton</td><td>6806</td><td>3065</td><td>Champion of Skeletons</td><td class="num">232</td><td class="num">1460</td></tr>
+        <tr><td>Zombie</td><td>6807</td><td>3066</td><td>Champion of Zombies</td><td class="num">240</td><td class="num">1461</td></tr>
+        <tr><td>Giant</td><td>6800</td><td>3058</td><td>Champion of Giants</td><td class="num">280</td><td class="num">1454</td></tr>
+        <tr><td>Hobgoblin</td><td>6802</td><td>3061</td><td>Champion of Hobgoblins</td><td class="num">232</td><td class="num">1456</td></tr>
+        <tr><td>Ghoul</td><td>6799</td><td>3059</td><td>Champion of Ghouls</td><td class="num">400</td><td class="num">1453</td></tr>
+        <tr><td>Earth warrior</td><td>6798</td><td>3057</td><td>Champion of Earth Warriors</td><td class="num">432</td><td class="num">1452</td></tr>
+        <tr><td>Jogre</td><td>6804</td><td>3063</td><td>Champion of Jogres</td><td class="num">480</td><td class="num">1458</td></tr>
+        <tr><td>Lesser demon</td><td>6805</td><td>3064</td><td>Champion of Lesser Demons</td><td class="num">592</td><td class="num">1459</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Larxus states these rules for each fight:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Rule text from <code>LarxusDialogue.kt</code> and the related check in each champion NPC class.</caption>
+      <thead><tr><th scope="col">Champion</th><th scope="col">Rule</th><th scope="col">Code check in the champion class</th></tr></thead>
+      <tbody>
+        <tr><td>Earth warrior</td><td>No Prayers</td><td>At spawn, if you carry or wear prayer items (prayer potions and mixes, super restores, prayer cape or hood, Falador shields 1&ndash;3), you are teleported behind the doors instead of starting the fight.</td></tr>
+        <tr><td>Ghoul</td><td>Only weapons; no other items</td><td>Magic hits are blocked with "You can use only weapons in this challenge." and set to 0. The code also checks two-handed melee weapons.</td></tr>
+        <tr><td>Giant</td><td>Only Melee; no Ranged or Magic</td><td>Ranged and Magic hits are blocked with "You can use only melee in this challenge.".</td></tr>
+        <tr><td>Goblin</td><td>Only Magic; no Melee or Ranged</td><td>Melee and Ranged hits are blocked with "You can use only spells in this challenge.".</td></tr>
+        <tr><td>Hobgoblin</td><td>No Melee attacks</td><td>Melee hits are blocked with "You cannot use melee in this challenge.".</td></tr>
+        <tr><td>Imp</td><td>No Special Attacks</td><td>When the maximum hit is 0, the hit is cancelled with "Larxus said you couldn't use special attacks in this duel.".</td></tr>
+        <tr><td>Jogre</td><td>No Ranged attacks</td><td>Ranged hits and degrading weapons are blocked with "You cannot use ranged weapons.".</td></tr>
+        <tr><td>Lesser demon</td><td>No Weapons or Armour</td><td>If you wear any item, hits are cancelled with "You cannot wear any equipment in this challenge.".</td></tr>
+        <tr><td>Skeleton</td><td>Only Ranged; no Melee or Magic</td><td>Melee and Magic hits are blocked with "You can use only ranged weapons in this challenge.".</td></tr>
+        <tr><td>Zombie</td><td>No Magic attacks</td><td>Magic hits are blocked with "You cannot use spells in this challenge.".</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">For the allowed combat style in these classes, the check sets the hit to the target's maximum hit after cancelling the normal roll. The blocked-style messages and zero hits are what the source contains. Treat the exact damage result as source behaviour, not as a balanced rule.</p>
+</section>
+
+<section class="article-section" id="arena" aria-labelledby="arena-heading">
+  <h2 id="arena-heading">The arena</h2>
+  <p>The arena is region 12696, under the Champions' Guild. The ladders connect the guild basement (3190, 9758) with the guild ground floor (3190, 3356) and the arena (3182 to 3185, 9758). The trapdoor (10558, open 10559) and the champion statue (10556, open 10557) also link the basement and arena areas.</p>
+  <p>The champion spawns at 3170, 9758 and attacks you. A hint arrow points to the champion. The arena zone blocks cannons, fires and random events. Each champion despawns after 288 game ticks (about 2.9 minutes) if you have not killed it.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <p>When you kill a champion, you see interface 63 with "Well done, you defeated the &lt;name&gt; Champion!", a picture of that champion's scroll, and the XP amounts. You get the same amount of Hitpoints XP and Slayer XP as listed in the table above. The server also sets the champion's varbit to 1, which records that you have defeated that champion.</p>
+  <p>The source gives no items, no coins and no other rewards for a champion kill.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source implements</h2>
+  <ul>
+    <li><strong>In the source:</strong> all ten champion scroll drops with the 32 quest point check, scroll reading, Larxus dialogue and rule checks, familiar and pet check, arena entry, all ten champion NPCs with rule enforcement and timeouts, XP and varbit on kill.</li>
+    <li><strong>Not in the source:</strong> a Grand Champion fight, item rewards, or the other champion races from later updates. The handler lists the races in <code>ChampionScrollsDropHandler.kt</code>.</li>
+    <li><strong>Rule checks:</strong> the checks are in each champion class as described in the rules table. The Earth warrior fight checks carried prayer items at spawn; the other fights check the attack style or gear.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/cchallenge/ChampionChallengeListener.kt</code>: scroll item IDs and texts, Larxus interactions, ladders, trapdoor, champion statue, portcullis, arena zone and restrictions.</li>
+    <li><code>ChampionScrollsDropHandler.kt</code> and <code>ChampionScrollsEventHookBase.kt</code>: NPC groups, quest point requirement, 1 in 5000 roll, drop message.</li>
+    <li><code>LarxusDialogue.kt</code>: challenge rules text, options, follower check, start attribute.</li>
+    <li><code>cchallenge/npc/*.kt</code>: ten champion classes with spawn, checkImpact rules, finalizeDeath rewards, varbits and timers.</li>
+    <li><code>Server/data/configs/npc_spawns.json</code>: Larxus (3050) at 3187, 9758.</li>
+    <li><code>Server/data/configs/item_configs.json</code>: ten Champion scroll items 6798 to 6807.</li>
+  </ul>
+</section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

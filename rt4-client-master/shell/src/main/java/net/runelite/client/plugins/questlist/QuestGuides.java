@@ -27,7 +27,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import rt4.BankPlaceholders;
 import rt4.Component;
+import rt4.InterfaceList;
+import rt4.Inv;
 import rt4.InventoryBounds;
 import rt4.ObjType;
 import rt4.ObjTypeList;
@@ -677,10 +680,17 @@ public final class QuestGuides
 	// ---- items ----
 
 	/**
-	 * "Egg (have), Pot of flour (missing)". The carried set is lower case; names
-	 * that the cache cannot resolve are shown as they are written in the guide.
+	 * "Egg (have), Pot of flour (bank), Rope (missing)". The carried and banked
+	 * sets are lower case; names that the cache cannot resolve are shown as they
+	 * are written in the guide. Keeping this overload for callers with no bank.
 	 */
 	public static String itemLine(List<String> items, Set<String> carried)
+	{
+		return itemLine(items, carried, Collections.<String>emptySet());
+	}
+
+	/** Like {@link #itemLine(List, Set)}, with the items held in the bank too. */
+	public static String itemLine(List<String> items, Set<String> carried, Set<String> banked)
 	{
 		if (items == null || items.isEmpty())
 		{
@@ -693,8 +703,9 @@ public final class QuestGuides
 			{
 				out.append(", ");
 			}
-			out.append(item).append(carried.contains(item.toLowerCase(Locale.ROOT))
-				? " (have)" : " (missing)");
+			final String key = item.toLowerCase(Locale.ROOT);
+			out.append(item).append(carried.contains(key) ? " (have)"
+				: banked.contains(key) ? " (bank)" : " (missing)");
 		}
 		return out.toString();
 	}
@@ -722,6 +733,64 @@ public final class QuestGuides
 			}
 		}
 		return names;
+	}
+
+	/** Bank item names seen while the bank was open; the server clears container 95 on close. */
+	private static Set<String> rememberedBankNames = Collections.emptySet();
+
+	/** Drops the remembered bank contents, so a logout or account switch cannot show stale items. */
+	public static void clearBankNames()
+	{
+		rememberedBankNames = Collections.emptySet();
+	}
+
+	/** The item names in the bank (raw container 95), lower case. */
+	public static Set<String> bankNames()
+	{
+		final Set<String> names = new LinkedHashSet<>();
+		// The client keeps container 95 after logout until the next login resets
+		// the session. Do not read it outside the world, or the login screen would
+		// put the old account's bank back into the remembered set after a clear.
+		if (rt4.client.gameState != 30)
+		{
+			return rememberedBankNames;
+		}
+		try
+		{
+			final Inv bank = (Inv) Inv.objectContainerCache.get(BankPlaceholders.BANK_CONTAINER);
+			if (bank == null || bank.objectIds == null || bank.objectStackSizes == null)
+			{
+				return rememberedBankNames;
+			}
+			for (int i = 0; i < bank.objectIds.length; i++)
+			{
+				// Container 95 stores the item id already zero-based (Protocol passes
+				// itemId - 1 to Inv.updateContainer), unlike the interface's objTypes.
+				final int raw = bank.objectIds[i];
+				if (raw < 0 || i >= bank.objectStackSizes.length || bank.objectStackSizes[i] <= 0)
+				{
+					continue;
+				}
+				final ObjType type = ObjTypeList.get(raw);
+				if (type != null && type.name != null)
+				{
+					names.add(type.name.toString().toLowerCase(Locale.ROOT));
+				}
+			}
+			// Only update the remembered set while the bank interface is open, so
+			// closing the bank keeps the last known contents instead of clearing them.
+			if (InterfaceList.getComponent(BankPlaceholders.BANK_MENU_COMPONENT_ID) != null
+				|| !names.isEmpty())
+			{
+				rememberedBankNames = Collections.unmodifiableSet(new LinkedHashSet<>(names));
+				return rememberedBankNames;
+			}
+		}
+		catch (RuntimeException ignored)
+		{
+			// The bank table may not be loaded yet; an empty set means no bank check.
+		}
+		return rememberedBankNames;
 	}
 
 	/** Resolves a guide's item name through the cache table, like Item Stats does. */

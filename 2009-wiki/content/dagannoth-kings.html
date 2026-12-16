@@ -1,0 +1,1099 @@
+<!--meta
+title: Dagannoth Kings - 9Lite Wiki
+description: Dagannoth Supreme, Dagannoth Prime and Dagannoth Rex in 2009Scape, with stats, combat mechanics and drop table chances.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Dagannoth Kings</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Dagannoth Kings</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Dagannoth Kings quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>303 each</dd></div>
+      <div><dt>Lifepoints</dt><dd>255 each</dd></div>
+      <div><dt>Attack styles</dt><dd>Supreme ranged; Prime magic; Rex melee</dd></div>
+      <div><dt>Only damaged by</dt><dd>Supreme melee; Prime ranged; Rex magic</dd></div>
+      <div><dt>Attack speed</dt><dd>4 ticks</dd></div>
+      <div><dt>Respawn delay</dt><dd>60 ticks</dd></div>
+      <div><dt>Static spawns</dt><dd>One spawn point each</dd></div>
+      <div><dt>Slayer task</dt><dd>Dagannoths (Slayer level 1)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Dagannoth Kings are three level 303 bosses in the Waterbirth Dungeon: Dagannoth Supreme, Dagannoth Prime and Dagannoth Rex. Each king uses one combat style and is immune to two styles. Each king can only be damaged with a specific combat style. They are fought together in the same chamber, alongside spinolyps and other dungeon monsters.</p>
+  <p class="article-note">All three kings have one fightable cache definition each: Supreme is ID 2881, Prime is ID 2882 and Rex is ID 2883. They share combat level 303, 255 lifepoints, attack speed 4 ticks, aggression and a 60 tick respawn delay. Their differences are in their combat stats, combat styles, style immunities, hit caps and drop tables.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#combat-mechanics">Combat mechanics</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#waterbirth">Waterbirth Dungeon</a></li>
+    <li><a href="#entrance-hazards">Entrance doors and hazards</a></li>
+    <li><a href="#slayer-killcount">Slayer and kill count</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The three Dagannoth Kings sit in the lower part of the Waterbirth Dungeon. The server handles them with a dedicated <code>DagannothKingNPC</code> class, which maps each NPC ID to a <code>DagType</code>. That type supplies the king's attack style, vulnerable style, immune style and hit cap. The class also handles style immunity, target switching and boss kill counting.</p>
+  <p>All three kings are aggressive and have 255 lifepoints. Each has one static spawn point in <code>npc_spawns.json</code>: Supreme at (2907, 4440, 0), Prime at (2910, 4457, 0) and Rex at (2923, 4443, 0). The spawn points are close together, so a fight with one king can easily pull the others or the spinolyps that spawn around the room. Their shared chamber is in region 11589, which is one of the regions registered by <code>WaterBirthDungeonZone</code>.</p>
+  <p>The kings appear in the <a href="bosses.html">Bosses</a> overview and in <a href="monster-variants.html">Monster variants</a> under their individual names. For the general drop rules, see <a href="drops.html">Monster drops</a>; for a searchable list of every drop table entry, see <a href="drop-tables.html">Drop table lookup</a>.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>Combat level comes from the cache NPC definition, while the combat statistics come from <code>npc_configs.json</code>. All three kings are level 303 and have 255 lifepoints. Supreme has 128 defence, 255 ranged and 255 magic. Prime has 255 defence, 1 ranged and 255 magic. Rex has 255 defence, 255 ranged and 1 magic. All three have 255 attack and 255 strength, attack speed 4 ticks, and the aggressive flag set.</p>
+  <p>None of the three is flagged poisonous or poison immune in the config. Their respawn delay is set to 60 ticks in <code>npc_configs.json</code>, rather than the 17 tick default in <code>NPC.java</code>. Each has a single fightable definition, so there are no alternate level or stat variants to track.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-dks-stat" data-equipment-table="dks-stat" data-equipment-noun="definitions">
+<caption>The three Dagannoth Kings in the server cache and <code>npc_configs.json</code>.</caption>
+<thead><tr>
+<th scope="col" class="num">ID</th>
+<th scope="col">Monster</th>
+<th scope="col" class="num">Level</th>
+<th scope="col" class="num">LP</th>
+<th scope="col" class="num">Att</th>
+<th scope="col" class="num">Str</th>
+<th scope="col" class="num">Def</th>
+<th scope="col" class="num">Rng</th>
+<th scope="col" class="num">Mag</th>
+<th scope="col" class="num">Speed</th>
+<th scope="col">Aggressive</th>
+<th scope="col" class="num">Spawns</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="num">2881</th>
+<td class="equip-item-col">Dagannoth Supreme</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">128</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="num">2882</th>
+<td class="equip-item-col">Dagannoth Prime</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">255</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<th scope="row" class="num">2883</th>
+<td class="equip-item-col">Dagannoth Rex</td>
+<td class="num">303</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">255</td>
+<td class="num">1</td>
+<td class="num">4</td>
+<td>Yes</td>
+<td class="num">1</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">All three kings are level 303. Lifepoints, combat stats and attack speed come from <code>npc_configs.json</code>.</p>
+</section>
+
+<section class="article-section" id="combat-mechanics" aria-labelledby="combat-mechanics-heading">
+  <h2 id="combat-mechanics-heading">Combat mechanics</h2>
+  <p>The style rules are hard-coded in <code>DagType</code> and enforced by <code>DagannothKingNPC.checkImpact</code>. Each king is immune to its own attack style and one other style. <code>DagType.isImmune</code> returns true for both, and <code>checkImpact</code> calls <code>state.neutralizeHits()</code> when the attacker's style is immune. Only the remaining style can deal damage to that king.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Dagannoth King combat styles and style immunities from <code>DagannothKingNPC.java</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">King</th>
+          <th scope="col">NPC ID</th>
+          <th scope="col">Attacks with</th>
+          <th scope="col">Immune to</th>
+          <th scope="col">Only damaged by</th>
+          <th scope="col" class="num">Hit cap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Dagannoth Supreme</th><td class="num">2881</td><td>Ranged</td><td>Ranged and magic</td><td>Melee</td><td class="num">30</td></tr>
+        <tr><th scope="row">Dagannoth Prime</th><td class="num">2882</td><td>Magic</td><td>Magic and melee</td><td>Ranged</td><td class="num">61</td></tr>
+        <tr><th scope="row">Dagannoth Rex</th><td class="num">2883</td><td>Melee</td><td>Melee and ranged</td><td>Magic</td><td class="num">28</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The attack style and immunity columns come from <code>DagType</code> constants in <code>DagannothKingNPC.java</code>. The hit caps are passed to the same enum constants and applied in <code>DagannothKingNPC.sendImpact</code>.</p>
+  <p>When a king's estimated hit would exceed its hit cap, <code>sendImpact</code> replaces it with a random value from <code>maxHit - 5</code> up to one below the cap. The caps are 30 for Supreme, 61 for Prime and 28 for Rex. The config's <code>combat_style</code> field agrees with the class for Supreme (ranged) and Prime (magic). Rex has no value in that config field, but <code>DagType.REX</code> sets his attack style to melee. Do not use the config's <code>weakness</code> field to judge these fights: no combat code reads it, and the style immunity is defined by <code>DagType.isImmune</code>.</p>
+  <p>Supreme and Prime can switch targets during a fight. In <code>sendImpact</code>, if the king is not Rex and <code>RandomFunction.random(5)</code> is 2 or less, the server collects other players within 9 tiles. If more than one player is nearby, it chooses one at random, stops the current combat pulse, pauses aggression for 2 ticks and attacks the chosen player. With <code>RandomFunction.random(5)</code> returning values 0 to 4, that condition occurs on 3 of 5 hits, or 60% of the time. Rex has no target-switch branch in this class.</p>
+  <p>When a king dies, <code>finalizeDeath</code> calls <code>BossKillCounter.addToBossKillCount</code> for IDs 2881, 2882 and 2883. That records a separate kill count for each king and sends the player a kill count message. General combat speed and aggression flags are covered in <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>Each king has its own drop table: table IDs 253 for Supreme, 254 for Prime and 255 for Rex. Every kill drops <strong>Dagannoth bones</strong> and <strong>Dagannoth hide</strong>, because both are in the guaranteed section. The guaranteed entries do not use up the main weighted roll.</p>
+  <p>The main tables contain 31 entries for Supreme, 32 for Prime and 37 for Rex. Each main table has a total weight of 128, so each entry's chance is its weight divided by 128. None of the three tables has charm or tertiary entries. All three include a Rare drop table slot at 6.25% (1 in 16) and a Gem drop table slot at 7.81% (1 in 12.8).</p>
+  <p>Notable fixed-chance entries at 1 in 128 include the Archers ring, Seercull and Dragon axe from Supreme; the Seers ring, Mud battlestaff, Farseer helm and Dragon axe from Prime; and the Berserker ring, Warrior ring and Dragon axe from Rex. Each king's table also has a hard clue scroll slot at 1 in 128. The full combined table below lists every guaranteed and main entry with its calculated chance and quantity.</p>
+  <p>All three IDs appear in <code>NPCDropTables.MESSAGE_NPCS</code>. When one of these kings drops an item that is not a bone or ash, the server broadcasts a drop message to players within 10 tiles. For the general section and weight rules, see <a href="drops.html">Monster drops</a> and <a href="drop-tables.html">Drop table lookup</a>.</p>
+  <div class="equip-table-tools" data-equipment-tools="dks-drops">
+  <label for="bestiary-filter-dks-drops">Filter these drops</label>
+  <input type="search" id="bestiary-filter-dks-drops" data-equipment-filter="dks-drops" placeholder="Search by item, section or chance" autocomplete="off">
+  <span class="equip-table-count" data-equipment-count="dks-drops" aria-live="polite">Showing all 106 drop entries.</span>
+</div>
+<div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Drop table entries for the three Dagannoth Kings, with chances calculated from &lt;code&gt;drop_tables.json&lt;/code&gt; weights.">
+<table class="wiki-table equipment-table bestiary-table drop-table" id="bestiary-table-dks-drops" data-equipment-table="dks-drops" data-equipment-noun="drop entries">
+<caption>Drop table entries for the three Dagannoth Kings, with chances calculated from <code>drop_tables.json</code> weights.</caption>
+<thead><tr>
+<th scope="col">Monster(s)</th>
+<th scope="col">Drop</th>
+<th scope="col" class="num">Quantity</th>
+<th scope="col">Chance</th>
+<th scope="col">Section</th>
+<th scope="col">Notes</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Dagannoth bones</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Dagannoth hide</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Earth battlestaff</td>
+<td class="num">1</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Earth talisman</td>
+<td class="num">25–75</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Gem drop table</td>
+<td class="num">1</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td>Gem drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Shark</td>
+<td class="num">5</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Rare drop table</td>
+<td class="num">1</td>
+<td>6.25% (1 in 16.0)</td>
+<td>Main</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Air talisman</td>
+<td class="num">25–75</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Rare seed drop table</td>
+<td class="num">1</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td>Rare seed drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Water talisman</td>
+<td class="num">25–75</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Air rune</td>
+<td class="num">100–200</td>
+<td>4.69% (1 in 21.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Earth rune</td>
+<td class="num">50–100</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Grimy ranarr</td>
+<td class="num">1</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Oyster pearls</td>
+<td class="num">1</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Pure essence</td>
+<td class="num">150</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Water battlestaff</td>
+<td class="num">1</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Air battlestaff</td>
+<td class="num">1</td>
+<td>3.12% (1 in 32.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Coins</td>
+<td class="num">972</td>
+<td>2.34% (1 in 42.7)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Blood rune</td>
+<td class="num">25–75</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Death rune</td>
+<td class="num">25–75</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Law rune</td>
+<td class="num">25–75</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Mud rune</td>
+<td class="num">25–75</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Nature rune</td>
+<td class="num">25–75</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Battlestaff</td>
+<td class="num">1–10</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Clue scroll (hard)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Dragon axe</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Farseer helm</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Fremennik blade</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Fremennik helm</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Fremennik shield</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Mud battlestaff</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Seers ring</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Skeletal bottoms</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td>Skeletal top</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Dagannoth bones</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Dagannoth hide</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Steel kiteshield</td>
+<td class="num">1</td>
+<td>13.3% (1 in 7.53)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Mithril warhammer</td>
+<td class="num">1</td>
+<td>8.59% (1 in 11.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Coins</td>
+<td class="num">156</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Gem drop table</td>
+<td class="num">1</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td>Gem drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Mithril ore</td>
+<td class="num">25</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Rare drop table</td>
+<td class="num">1</td>
+<td>6.25% (1 in 16.0)</td>
+<td>Main</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Adamant axe</td>
+<td class="num">1</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Bass</td>
+<td class="num">5</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Grimy ranarr</td>
+<td class="num">1</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Steel platebody</td>
+<td class="num">1</td>
+<td>3.12% (1 in 32.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Swordfish</td>
+<td class="num">5</td>
+<td>3.12% (1 in 32.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Adamantite bar</td>
+<td class="num">1</td>
+<td>2.34% (1 in 42.7)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Mithril pickaxe</td>
+<td class="num">1</td>
+<td>2.34% (1 in 42.7)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Adamant platebody</td>
+<td class="num">1</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Coal</td>
+<td class="num">100</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Fremennik blade</td>
+<td class="num">1</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Antifire potion(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Berserker ring</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Clue scroll (hard)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Dragon axe</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Fremennik helm</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Fremennik shield</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Iron ore</td>
+<td class="num">150</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Mithril 2h sword</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Prayer potion(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Restore potion(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Ring of life</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Rock-shell legs</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Rock-shell plate</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Rune axe</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Shark</td>
+<td class="num">5</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Steel bar</td>
+<td class="num">15–30</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Super attack(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Super defence(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Super strength(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Warrior ring</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td>Zamorak brew(2)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Dagannoth bones</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Dagannoth hide</td>
+<td class="num">1</td>
+<td>Always</td>
+<td>Guaranteed</td>
+<td>Always dropped</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Coins</td>
+<td class="num">156</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Gem drop table</td>
+<td class="num">1</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td>Gem drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Mithril knife</td>
+<td class="num">25–50</td>
+<td>7.81% (1 in 12.8)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Rare drop table</td>
+<td class="num">1</td>
+<td>6.25% (1 in 16.0)</td>
+<td>Main</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Rare seed drop table</td>
+<td class="num">1</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td>Rare seed drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Red d'hide vamb</td>
+<td class="num">1</td>
+<td>5.47% (1 in 18.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Oyster pearls</td>
+<td class="num">1</td>
+<td>4.69% (1 in 21.3)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Adamant dart</td>
+<td class="num">10–25</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Grimy ranarr</td>
+<td class="num">1</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Iron knife</td>
+<td class="num">200–500</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Maple logs</td>
+<td class="num">50–150</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Opal bolt tips</td>
+<td class="num">10–30</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Rune bolts</td>
+<td class="num">2–12</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Rune thrownaxe</td>
+<td class="num">5–10</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Shark</td>
+<td class="num">5</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Steel arrow</td>
+<td class="num">50–250</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Steel knife</td>
+<td class="num">50–150</td>
+<td>3.91% (1 in 25.6)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Iron arrow</td>
+<td class="num">200–500</td>
+<td>3.12% (1 in 32.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Yew logs</td>
+<td class="num">50–150</td>
+<td>2.34% (1 in 42.7)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Runite limbs</td>
+<td class="num">1</td>
+<td>1.56% (1 in 64.0)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Archer helm</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Archers ring</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Clue scroll (hard)</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Dragon axe</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Feather</td>
+<td class="num">250–500</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Fremennik blade</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Fremennik helm</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Fremennik shield</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Seercull</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Spined body</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td>Spined chaps</td>
+<td class="num">1</td>
+<td>0.781% (1 in 128)</td>
+<td>Main</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Chance is the entry weight divided by the total weight of its section. Each king has a separate drop table.</p>
+</section>
+
+<section class="article-section" id="waterbirth" aria-labelledby="waterbirth-heading">
+  <h2 id="waterbirth-heading">Waterbirth Dungeon</h2>
+  <p><code>WaterBirthDungeonZone</code> covers the dungeon area from (2423, 10090) to (2585, 10195) and registers regions 7236, 7492, 7748 and 11589. It registers the plugins for <code>DagannothKingNPC</code>, <code>SpinolypNPC</code>, the door support NPCs and the dungeon option handler. The kings themselves spawn on plane 0 at three fixed tiles, and each has a 60 tick respawn delay.</p>
+  <p>Waterbirth Island is reached by sea from Rellekka. Jarvald's boat takes the player to Waterbirth Island at (2544, 3759, 0). Before The Fremennik Trials is complete, the dialogue charges 1,000 coins for the trip; after the quest, the travel branch has no coin check. The Lunar spell Waterbirth Teleport requires level 72 Magic and teleports the caster to (2527, 3739, 0). The island zone covers (2487, 3711) to (2565, 3776).</p>
+  <p>Eight static spinolyp spawns surround the kings at (2908, 4435), (2924, 4436), (2924, 4460), (2908, 4463), (2901, 4458), (2928, 4441), (2929, 4449) and (2902, 4437), all on plane 0. Each spinolyp is level 76 with 75 lifepoints, an aggressive flag and a 55 tick respawn delay. <code>SpinolypNPC</code> locks their movement, makes them aggressive with no tolerance, and gives them a magic or ranged attack with a 12 tile attack distance.</p>
+  <p>Spinolyp attacks always calculate defence as ranged defence. A successful magic hit drains 1 prayer point. A successful ranged hit has a 1 in 20 chance to apply poison with strength 30. These extra hits and prayer drain make the spinolyps a constant complication when fighting any of the three kings.</p>
+  <p>The dungeon also contains ordinary Dagannoths (levels 88 and 90), Wallasalki (level 98) and scripted Dagannoth spawns (level 42). The static spawn file also places ordinary Dagannoths and Wallasalki in the Waterbirth and surrounding area, separate from the three king spawns.</p>
+</section>
+
+<section class="article-section" id="entrance-hazards" aria-labelledby="entrance-hazards-heading">
+  <h2 id="entrance-hazards-heading">Entrance doors and hazards</h2>
+  <p><code>WaterBirthDungeonZone</code> also handles the dungeon entrance doors, scenery IDs 8958, 8959 and 8960. Opening one from the west side requires both pressure pads behind the door to be active. A pad is active if a local player is standing on it or if a pet rock item (item ID 3695) is on the ground at that location. From the east side, where the player's x coordinate is 2492 or higher, the pressure pad check is skipped. An opened door is replaced with scenery 8962 for 30 ticks.</p>
+  <p>Three door supports are NPCs with IDs 2440, 2443 and 2446, at (2545, 10145, 0), (2543, 10143, 0) and (2545, 10141, 0). Each support has 1 lifepoint and cannot be attacked in melee. A player within 3 tiles gets the message <em>The door is propped securely shut from this side...</em> and cannot attack it. Ranged or magic attacks can destroy a support from farther away. While a support is intact, the zone blocks movement onto its tile. After it is destroyed, it transforms and returns after 55 ticks.</p>
+  <p>The zone also has an egg hazard. When a player is at (2545, 10144, 0) or (2545, 10142, 0) while an egg NPC (ID 2449) exists at (2546, 10142, 0) or (2546, 10144, 0), the eggs transform and spawn aggressive, walking Dagannoth spawns (ID 2454, level 42, 67 lifepoints) on the west side of the eggs. The spawns do not respawn and attack the player. The eggs revert and non-combat spawns are cleared after 45 ticks, or after 10 ticks in development mode.</p>
+  <p>The static spawn file has one entry each for Supreme, Prime and Rex, and all other dungeon monsters are spawned from the same <code>npc_spawns.json</code> file or from scripted zone logic. The static spawn mechanics and location format are covered in <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="slayer-killcount" aria-labelledby="slayer-killcount-heading">
+  <h2 id="slayer-killcount-heading">Slayer and kill count</h2>
+  <p>All three kings are valid targets for the <strong>Dagannoths</strong> Slayer task. The task requires Slayer level 1, has a combat check of 75 and requires the quest <a href="quests.html">Horror from the Deep</a> to be assigned. It is offered by Vannaka, Chaeldar, Sumona and Duradel. The task uses each master's default assignment range because it has no per-task range override in <code>Master.java</code>.</p>
+  <p>When a player kills a king while on a Dagannoths task, <code>SlayerManager</code> grants Slayer experience equal to the target's maximum lifepoints, which is 255 for each king. The <code>slayer_exp</code> field in <code>npc_configs.json</code> is not used by this reward path. The task tips in <code>Tasks.java</code> note that Dagannoths are aggressive sea creatures.</p>
+  <p>Each king has its own tracked kill count through <code>BossKillCounter</code>. The counters are <code>DAGANNOTH_SUPREME</code>, <code>DAGANNOTH_PRIME</code> and <code>DAGANNOTH_REX</code>. This is separate from the Slayer task counter. For the full Slayer task system, including masters, points and rewards, see <a href="slayer-tasks.html">Slayer</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/waterbirth/handlers/DagannothKingNPC.java</code> &mdash; NPC IDs 2881, 2882 and 2883, <code>DagType</code> styles and immunities, hit caps, target switching, <code>getLevelMod</code> for Prime and boss kill counter calls.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/waterbirth/handlers/WaterBirthDungeonZone.java</code> &mdash; dungeon zone borders and regions, entrance doors 8958 to 8960, pressure pads and pet rock item 3695, door supports 2440, 2443 and 2446, egg spawns and the 55 tick support respawn.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/waterbirth/handlers/SpinolypNPC.java</code> &mdash; spinolyp movement lock, attack styles, 12 tile attack distance, prayer drain and ranged poison roll.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/waterbirth/handlers/WaterBirthIslandZone.java</code>, <code>2009scape-master/Server/src/main/content/region/fremennik/rellekka/dialogue/JarvaldDialogue.kt</code> and <code>2009scape-master/Server/src/main/content/global/skill/magic/lunar/LunarListeners.kt</code> &mdash; Waterbirth Island zone, Jarvald's 1,000 coin boat trip and the level 72 Waterbirth Teleport landing tile.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> and <code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; effective stats, lifepoints, attack speeds, respawn delays, flags and static spawn coordinates. The table and page use effective stats after <code>NPC.initConfig</code> defaults.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code>, <code>2009scape-master/Server/src/main/core/api/utils/NPCDropTable.kt</code> and <code>2009scape-master/Server/src/main/core/api/utils/WeightBasedTable.kt</code> &mdash; drop sections, weights, guaranteed entries and chance calculation.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; <code>MESSAGE_NPCS</code> drop announcements for IDs 2881 to 2883 and the 10 tile broadcast radius.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Tasks.java</code> and <code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> &mdash; Dagannoths task requirements, offered masters and assignment ranges; <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerManager.kt</code> &mdash; task XP uses maximum lifepoints.</li>
+    <li><code>2009scape-master/Server/src/main/core/tools/RandomFunction.java</code> &mdash; <code>random(5)</code> returns 0 to 4, so the Supreme and Prime target-switch condition is 3 in 5 hits.</li>
+    <li>Caveat: <code>DagannothKingNPC.getLevelMod</code> returns 3.5 for Prime, but the only caller, <code>2009scape-master/Server/src/main/core/game/node/entity/combat/MagicSwingHandler.kt</code>, takes its NPC branch before reading <code>getLevelMod</code>. The override therefore does not change Prime's magic damage in this source tree. The config field named <code>weakness</code> is also not read by combat code; style immunity comes from <code>DagType.isImmune</code>.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>

@@ -1,0 +1,191 @@
+<!--meta
+title: Vinesweeper - 9Lite Wiki
+description: Vinesweeper in 2009Scape: Winkin's Farm, digging and flagging holes, points, farmers, rabbits, the reward shop and trading points for Farming XP from the server source.
+category: Minigame
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Vinesweeper</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Vinesweeper</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Vinesweeper quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Farming minigame</dd></div>
+        <div><dt>Location</dt><dd>Winkin's Farm, region 6473</dd></div>
+        <div><dt>Needed items</dt><dd>Spade (952), flags (12625), ogleroots (12624)</dd></div>
+        <div><dt>Main NPCs</dt><dd>Farmer Blinkin (7131), Mrs. Winkin (7132)</dd></div>
+        <div><dt>Reward currency</dt><dd>Vinesweeper points</dd></div>
+        <div><dt>Shop</dt><dd>Interface 686</dd></div>
+        <div><dt>Points saved</dt><dd>Yes, on your account</dd></div>
+      </dl>
+      <p><a href="minigames.html">Back to all minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Vinesweeper is a Farming minigame at Winkin's Farm. Seeds are hidden under the field. Dig holes to find out how many seeds are next to you, plant flags on the holes you think hold seeds, and let the farmers dig them up for points. Spend points on seeds and Farming XP in the shop inside.</p>
+    <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source for this server, not copied from another wiki.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#field">The field</a></li>
+      <li><a href="#digging">Digging and inspecting</a></li>
+      <li><a href="#flags">Planting flags</a></li>
+      <li><a href="#points">Earning points</a></li>
+      <li><a href="#farmers">Farmers and rabbits</a></li>
+      <li><a href="#shops">Flags, spades and ogleroots</a></li>
+      <li><a href="#rewards">Reward shop</a></li>
+      <li><a href="#xp">Trading points for XP</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Winkin's Farm is a hidden area reached through a portal. Mrs. Winkin (NPC 7132) is inside near the shop, and Farmer Blinkin (NPC 7131) is outside in the field. The code is in <code>content/minigame/vinesweeper/</code>.</p>
+    <p>While you are in the farm, an overlay shows your Vinesweeper points. The game saves your points on your account, so they stay when you leave and log out.</p>
+  </section>
+
+  <section class="article-section" id="field" aria-labelledby="field-heading">
+    <h2 id="field-heading">The field</h2>
+    <p>The field is a large grid of holes. At any time some holes hide seeds. The server refills the field when it starts and when farmers clear flags.</p>
+    <ul>
+      <li>The number of seeds is the smaller of <strong>300</strong> and <strong>13% of the holes</strong> on the field.</li>
+      <li>There are four instruction signs in the farm. Use <code>read</code> on a sign to open its instruction interface.</li>
+      <li>Leave through the portal. The portal takes you back to where you came in, or to 3052, 3304 if the game has no saved return point.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="digging" aria-labelledby="digging-heading">
+    <h2 id="digging-heading">Digging and inspecting</h2>
+    <ul>
+      <li><strong>Dig a hole:</strong> use <code>dig</code> on a hole, or use a spade (item 952) on it. You must carry a spade or the game says: &ldquo;You need a spade to dig here.&rdquo;</li>
+      <li><strong>No seed:</strong> you get <strong>1 point</strong>. The hole shows a number from 0 to 8: the number of seeds in the eight holes around it. If the number is 0, the game also digs the surrounding holes for you, which opens up the field quickly.</li>
+      <li><strong>Seed:</strong> you lose <strong>10 points</strong> (but not below zero) and the hole becomes a dead plant. The message is: &ldquo;Oh dear! It looks like you dug up a potato seed by mistake.&rdquo;</li>
+      <li><strong>Inspect a hole:</strong> use <code>inspect</code> to check a hole without digging. The answer is not always clear: some results are jokes and do not tell you if a seed is there. The useful lines are: &ldquo;You notice a seed hidden in the dirt.&rdquo; and &ldquo;You are certain there is no seed planted here.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="flags" aria-labelledby="flags-heading">
+    <h2 id="flags-heading">Planting flags</h2>
+    <p>Use <code>flag</code> on a hole, or use a flag (item 12625) on it, to mark it for a farmer. You need a flag in your inventory; otherwise the game says: &ldquo;You do not have a flag to place in the patch.&rdquo; A flag costs one flag item each time.</p>
+    <p>When you flag a hole, a nearby farmer walks to it. The farmer digs the flag up:</p>
+    <ul>
+      <li><strong>If the flag was on a seed:</strong> the farmer says &ldquo;Ah! A seed. Points for everyone near me!&rdquo;, awards points and clears the holes around the flag. You get a new flag.</li>
+      <li><strong>If there was no seed:</strong> the farmer says &ldquo;Hmm, no seeds planted here, I'm afraid.&rdquo; and &ldquo;I'll have to keep this 'ere flag. Sorry.&rdquo; The flag is lost and you get no points.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="points" aria-labelledby="points-heading">
+    <h2 id="points-heading">Earning points</h2>
+    <p>Points come from digging empty holes (+1) and from farmers finding a seed under your flag. For a flag on a seed:</p>
+    <div class="formula-box" aria-label="Vinesweeper flag reward formula">points = random(level, 4 x level)
+
+level = your current Farming level</div>
+    <p>The roll picks a random number from your Farming level up to four times your Farming level. You also get <strong>1 flag</strong> back. Other players near the farmer when the seed is found get <strong>half</strong> of those points. Digging a seed costs 10 points.</p>
+    <p>The reward shop also talks about points saved as a number on your account. The overlay shows your total, and the source stores it in the saved attribute <code>vinesweeper:points</code>.</p>
+  </section>
+
+  <section class="article-section" id="farmers" aria-labelledby="farmers-heading">
+    <h2 id="farmers-heading">Farmers and rabbits</h2>
+    <ul>
+      <li><strong>Farmers at a flag:</strong> when you plant a flag, the game sends nearby farmers and rabbits to that hole. A farmer digs the flag up and clears the 7x7 area around it, then the holes in that area are restored.</li>
+      <li><strong>Farmers after a dig-up:</strong> if you dig up a seed by mistake, the game sends nearby farmers to clear the dead plant and the number markers around it.</li>
+      <li><strong>Rabbits:</strong> rabbits run across the field toward flagged holes. If a rabbit reaches a flag on a seed first, it eats the seed, says &ldquo;Squeak!&rdquo; and turns the hole into a dead plant. Feed a rabbit an ogleroot (item 12624) with the <code>feed</code> option to stop it. Feeding gives <strong>30 Hunter XP</strong> and makes the rabbit disappear for 50 game ticks, then it comes back at its spawn.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Flags, spades and ogleroots</h2>
+    <ul>
+      <li><strong>Buying flags:</strong> talk to Farmer Blinkin or Mrs. Winkin and choose the flags option. The game checks your stored flags first and gives them back. You can hold up to <strong>10 flags</strong>; a full set of 10 costs <strong>500 coins per missing flag</strong> (for example, 5 flags cost 2,500 coins).</li>
+      <li><strong>Spade:</strong> Mrs. Winkin sells a spade for <strong>5 coins</strong>.</li>
+      <li><strong>Ogleroots:</strong> Farmer Blinkin has a <code>buy-roots</code> option. He sells ogleroots for <strong>10 coins each</strong>, for feeding rabbits. Any ogleroots you leave with are returned when you leave the farm, and you get your coins back.</li>
+      <li><strong>Leaving:</strong> when you leave the farm, leftover flags are stored for you and you get 10 coins for each leftover ogleroot.</li>
+      <li><strong>Nothing but the truth:</strong> Blinkin explains the farm grows magical ogleroots and that the farmers give out points for flags and keep flags placed on empty holes.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+    <h2 id="rewards-heading">Reward shop</h2>
+    <p>Mrs. Winkin's trade option opens the Vinesweeper reward shop (interface 686). Prices are in Vinesweeper points.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Reward shop prices from <code>Vinesweeper.kt</code>.</caption>
+        <thead>
+          <tr><th scope="col" class="num">Points</th><th scope="col">Item</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">5</td><td>Asgarnian seed, redberry seed, cadavaberry seed, dwellberry seed</td></tr>
+          <tr><td class="num">10</td><td>Tomato seed, guam seed, marrentill seed, tarromin seed, nasturtium seed, jangerberry seed</td></tr>
+          <tr><td class="num">20</td><td>Krandorian seed</td></tr>
+          <tr><td class="num">25</td><td>Whiteberry seed</td></tr>
+          <tr><td class="num">30</td><td>Woad seed, poison ivy seed</td></tr>
+          <tr><td class="num">50</td><td>Flag</td></tr>
+          <tr><td class="num">70</td><td>Limpwurt seed</td></tr>
+          <tr><td class="num">100</td><td>Acorn</td></tr>
+          <tr><td class="num">150</td><td>Sweetcorn seed</td></tr>
+          <tr><td class="num">165</td><td>Strawberry seed</td></tr>
+          <tr><td class="num">680</td><td>Watermelon seed</td></tr>
+          <tr><td class="num">1,000</td><td>Kwuarm seed</td></tr>
+          <tr><td class="num">1,800</td><td>Willow seed</td></tr>
+          <tr><td class="num">4,000</td><td>Ranarr seed</td></tr>
+          <tr><td class="num">5,000</td><td>Compost potion (4 doses)</td></tr>
+          <tr><td class="num">10,000</td><td>Pineapple seed</td></tr>
+          <tr><td class="num">12,000</td><td>Maple seed</td></tr>
+          <tr><td class="num">29,000</td><td>Yew seed</td></tr>
+          <tr><td class="num">35,000</td><td>Palm tree seed</td></tr>
+          <tr><td class="num">55,000</td><td>Spirit seed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>You can buy 1, 5, 10 or a custom amount. If you do not have enough points, the game says: &ldquo;You don't have enough points for that.&rdquo; If your inventory is full, the item drops at your feet. Use the <code>Value</code> option in the shop to hear an item's price.</p>
+  </section>
+
+  <section class="article-section" id="xp" aria-labelledby="xp-heading">
+    <h2 id="xp-heading">Trading points for XP</h2>
+    <p>The shop has a button to trade all your points for Farming XP. The rate depends on your Farming level:</p>
+    <div class="formula-box" aria-label="Vinesweeper points to XP formula">pointsPerXp = max(1.0, 2.0 x (40 - Farming level) / 10)
+Farm XP = floor(points / pointsPerXp)
+
+At Farming level 40 or higher: 1 point = 1 Farming XP.
+At Farming level 1: about 7.8 points = 1 Farming XP.</div>
+    <p class="table-note">The server code has a comment saying &ldquo;TODO: more precise formula&rdquo;, so the low-level rate may change in a future server update.</p>
+    <p>See <a href="farming.html">Farming</a> for the seeds you can buy and the levels to plant them, and <a href="hunter.html">Hunter</a> for the rabbits and Hunter XP.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> the field and seed placement, digging and numbers, inspecting, flags, farmers and rabbits clearing flags, feeding rabbits, point saving, the reward shop, XP trading, flag and root buying, the spade, the instruction signs and the portal exit.</li>
+      <li><strong>Not implemented:</strong> the tutorial opening is commented out; the shop tutorial interface 685 is never opened.</li>
+      <li><strong>Source messages:</strong> a few failure messages in the source are marked <code>TODO (crash): authenticity</code> and give simple text.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>Vinesweeper.kt</code>: area borders, overlay, portal and signs, hole and flag handlers, inspect texts, seed placement (300 or 13%), farmer and rabbit clearing radius (3), feeding (30 Hunter XP, 50-tick respawn), shop interface and rewards, XP formula, flag storage on leave and root refund.</li>
+      <li><code>VinesweeperDialogues.kt</code>: Blinkin and Winkin dialogues, flag buying (500 coins per missing flag up to 10), spade for 5 coins, ogleroots for 10 coins each, farmer overhead lines.</li>
+      <li><code>Server/data/configs/item_configs.json</code>: item names for flags (12625), ogleroots (12624), spade (952), seeds and rewards.</li>
+    </ul>
+  </section>
+</article>

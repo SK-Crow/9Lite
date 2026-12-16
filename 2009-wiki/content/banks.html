@@ -1,0 +1,147 @@
+<!--meta
+title: Banks - 9Lite Wiki
+description: How banks work in 2009Scape: bank booths, bankers, chests, deposit boxes, tabs, note mode, search, bank PIN and ironman rules from the server source.
+category: Guide
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Banks</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Banks</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Banks quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Bank size</dt><dd>496 slots</dd></div>
+      <div><dt>Bank tabs</dt><dd>9 tabs plus the main tab</dd></div>
+      <div><dt>Bank booth objects</dt><dd>32 usable IDs plus 4 unusable IDs in the handler</dd></div>
+      <div><dt>Bank chest objects</dt><dd>9 IDs</dd></div>
+      <div><dt>Deposit box objects</dt><dd>8 IDs</dd></div>
+      <div><dt>Quick-open booth setting</dt><dd><code>BANK_BOOTH_QUICK_OPEN = false</code></dd></div>
+      <div><dt>Bank PIN</dt><dd>Required unless the account has no PIN or the world is in dev mode</dd></div>
+    </dl>
+    <p><a href="trading.html">Trading</a> &bull; <a href="shops.html">Shops</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">A bank stores your items and coins in one place. You can open a bank at a booth, a chest, a deposit box or with a banker NPC. The bank window has a main tab, nine tabs, note mode, insert mode and a search button.</p>
+  <p class="article-note">All details on this page come from the bank code in <code>core/game/container/impl/BankContainer.java</code>, the bank interface handlers and the scenery handlers. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#opening">Opening and closing a bank</a></li>
+    <li><a href="#deposit">Depositing items</a></li>
+    <li><a href="#withdraw">Withdrawing items</a></li>
+    <li><a href="#interface">Bank buttons</a></li>
+    <li><a href="#tabs">Tabs and search</a></li>
+    <li><a href="#pin">Bank PIN</a></li>
+    <li><a href="#rules">Rules and limits</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="opening" aria-labelledby="opening-heading">
+  <h2 id="opening-heading">Opening and closing a bank</h2>
+  <p>The bank opens interface 762 with the inventory panel 763. The bank holds up to 496 item slots (<code>ServerConstants.BANK_SIZE</code>) and has nine tabs plus the main tab.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Ways to open a bank in the source.</caption>
+      <thead><tr><th scope="col">Object or NPC</th><th scope="col">Option</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Bank booth (32 object IDs)</td><td>Use-quickly or Bank</td><td>Opens the bank. The handler is in <code>BankBoothListener.kt</code>.</td></tr>
+        <tr><td>Bank booth</td><td>Use</td><td>With <code>BANK_BOOTH_QUICK_OPEN = false</code>, walks to the banker and opens the banker dialogue. If no banker is found, opens the bank.</td></tr>
+        <tr><td>Bank booth</td><td>Collect</td><td>Opens the Grand Exchange collection box.</td></tr>
+        <tr><td>Bank chest (9 object IDs)</td><td>Bank or Use</td><td>Opens the bank directly.</td></tr>
+        <tr><td>Banker NPC</td><td>Bank</td><td>Opens the bank directly. Banker NPCs have their own dialogue for Talk-to and Collect.</td></tr>
+        <tr><td>Deposit box (8 object IDs)</td><td>Deposit</td><td>Opens deposit interface 11. You can deposit items but cannot see your bank items.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Four bank booth objects are in an "inoperable" list in the source and do not open a bank: objects 12800, 12801, 36262 and 35648. Booths and chests both call the same bank open function.
+  <p>When the bank closes, the inventory listener is removed, the single tab closes and the search flag is cleared.</p>
+</section>
+
+<section class="article-section" id="deposit" aria-labelledby="deposit-heading">
+  <h2 id="deposit-heading">Depositing items</h2>
+  <p>In the bank window, right-click an inventory item and choose Deposit 1, 5, 10, Last X, Deposit X or All. Noted items are turned back into their unnoted form when they go into the bank.</p>
+  <ul>
+    <li><strong>Items that cannot be banked:</strong> the item config has a <code>bankable</code> flag. If it is false, the game says "A magical force prevents you from banking this item".</li>
+    <li><strong>Full bank:</strong> if the bank has no room, the game says "There is not enough space left in your bank.".</li>
+    <li><strong>Active tab:</strong> if you have selected a custom tab (not the main tab) and the bank does not already hold that item, the new item is placed in that tab.</li>
+    <li><strong>Deposit box:</strong> the deposit box interface (11) shows your inventory with Deposit 1, 5, 10, Deposit-X and Deposit-All options. It does not show your bank contents.</li>
+  </ul>
+  <p>You can also use an item on a bank booth to turn it into bank notes. This is on while <code>BANK_BOOTH_NOTE_ENABLED = true</code> and allowed for ultimate ironman accounts while <code>BANK_BOOTH_NOTE_UIM = true</code>. If the item has no noted form, the game says "This item can't be noted.".</p>
+</section>
+
+<section class="article-section" id="withdraw" aria-labelledby="withdraw-heading">
+  <h2 id="withdraw-heading">Withdrawing items</h2>
+  <p>Right-click an item in the bank and choose Withdraw 1, 5, 10, Last X, Withdraw X, All or All-but-one. The bank always stacks the same item in one slot. If your inventory cannot hold the full amount, the server takes as much as fits and tells you when nothing fits ("Not enough space in your inventory.").</p>
+  <p><strong>Note mode:</strong> when note mode is on, withdrawals come out as bank notes if the item can be noted. If the item has no noted form, the bank gives you the normal item and says "This item can't be withdrawn as a note.".</p>
+  <p><strong>Last X:</strong> the bank remembers the last X amount, starting at 50. The value is sent to the client with varp 1249.</p>
+</section>
+
+<section class="article-section" id="interface" aria-labelledby="interface-heading">
+  <h2 id="interface-heading">Bank buttons</h2>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Bank main window buttons from <code>BankInterface.kt</code>.</caption>
+      <thead><tr><th scope="col">Button</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+        <tr><td>Insert mode (button 14)</td><td>Turns insert mode on or off. With insert mode on, a withdrawn item leaves its slot empty instead of shifting the other items.</td></tr>
+        <tr><td>Note mode (button 16)</td><td>Turns note mode on or off for withdrawals.</td></tr>
+        <tr><td>Deposit Beast of Burden (button 18)</td><td>Opens a menu: Deposit Inventory, Deposit Worn Equipment, Deposit Beast of Burden, Cancel.</td></tr>
+        <tr><td>Search (button 20)</td><td>Starts a bank search.</td></tr>
+        <tr><td>Help (button 23)</td><td>Opens a menu: Check Bank Value, Banking Assistance, Close. Check Bank Value shows what your bank is worth in coins.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The bank also has an Examine option on its items and a coin amount display for large coin stacks. When you open the bank, the help interface 767 has a Close button that returns to the bank.</p>
+</section>
+
+<section class="article-section" id="tabs" aria-labelledby="tabs-heading">
+  <h2 id="tabs-heading">Tabs and search</h2>
+  <p>The bank has a main tab and nine custom tabs. Right-click a tab button to set the next deposited items to that tab or to collapse the tab. The tab sizes are stored in varbits 4885 and up. Clicking the Search button starts a search of your bank items; the search state resets when you click an item, a tab or any other bank button.</p>
+  <p>Sorting uses the <code>HASH</code> sort type for the bank container, and the bank container always stacks items with the same ID.</p>
+</section>
+
+<section class="article-section" id="pin" aria-labelledby="pin-heading">
+  <h2 id="pin-heading">Bank PIN</h2>
+  <p>Before the bank opens, the server checks the bank PIN. If the PIN is not unlocked and the world is not in dev mode, the bank PIN interface opens first (type 1). The same check applies to the Grand Exchange booth. You can set, change or delete a PIN from the bank interface. The Grand Exchange page notes the same rule.</p>
+</section>
+
+<section class="article-section" id="rules" aria-labelledby="rules-heading">
+  <h2 id="rules-heading">Rules and limits</h2>
+  <ul>
+    <li><strong>Ultimate ironman:</strong> the bank code returns early for ultimate ironman accounts, so they cannot open a bank. The bank booth handler also blocks them.</li>
+    <li><strong>Lunar Isle:</strong> the Lunar Isle bank requires the Seal of Passage. Without it, the booth opens the banker dialogue instead of the bank.</li>
+    <li><strong>Odovacar:</strong> the travelling banker Odovacar (NPC 5383) charges 100 coins each time you use his bank. If you do not have 100 coins, he says "You need 100 coins to use the travelling bank.".</li>
+    <li><strong>Other banks:</strong> the source also has a bank in the Grand Exchange (clerk NPC 6535 has a bank option) and bank chests at several locations, such as Lumbridge Castle and the Grand Exchange.</li>
+    <li><strong>Bank value:</strong> the Check Bank Value option adds up the value of all items in your bank and shows it in coins.</li>
+  </ul>
+  <p>For moving items between players, see <a href="trading.html">Trading</a> and the <a href="grand-exchange.html">Grand Exchange</a>. For store prices, see <a href="shops.html">Shops</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/container/impl/BankContainer.java</code>: bank size, tab count, open and close, deposit and withdraw, note mode, insert mode, bank PIN check, ultimate ironman check.</li>
+    <li><code>content/global/handlers/iface/bank/BankInterface.kt</code>: main window buttons, deposit beast of burden menu, help menu, tab buttons, search, inventory deposit options and coin examine.</li>
+    <li><code>content/global/handlers/iface/bank/BankDepositBoxInterface.kt</code>, <code>BankChargeInterface.kt</code>, <code>BankUtils.kt</code>: deposit box handling, ZMI bank charge interface and X-amount helper.</li>
+    <li><code>content/global/handlers/scenery/BankBoothListener.kt</code>, <code>BankChestListener.kt</code>, <code>BankDepositBoxListener.kt</code> and <code>content/global/handlers/npc/BankerNPC.kt</code>: booth, chest, deposit box and banker interactions, item-to-notes on booth, Lunar Isle and Odovacar rules.</li>
+    <li><code>content/global/dialogue/BankDepositDialogue.kt</code> and <code>BankHelpDialogue.kt</code>: deposit menu and bank value menu.</li>
+    <li><code>core/ServerConstants.kt</code>: bank size 496, quick-open, note and UIM settings; <code>core/game/node/entity/player/link/BankPinManager.java</code>: bank PIN flow.</li>
+  </ul>
+</section>
+</article>

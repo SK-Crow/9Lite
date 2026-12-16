@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mage Arena - 9Lite Wiki</title>
+  <meta name="description" content="Mage Arena guide for 2009Scape: Kolodion's five forms, the god capes and staves, the arena battle mages, god spell rules and the Chamber Guardian shop from the server source.">
+  <meta name="wiki-category" content="Minigame">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Mage Arena</span>
+</nav>
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki minigame guide</p>
+    <h1>Mage Arena</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Mage Arena quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Location</dt><dd>Mage Arena, deep in the Wilderness</dd></div>
+        <div><dt>Type</dt><dd>Solo magic challenge and PvP arena</dd></div>
+        <div><dt>Requirement</dt><dd>Magic 60</dd></div>
+        <div><dt>Challenge</dt><dd>Kolodion (NPC 905), five forms</dd></div>
+        <div><dt>Rewards</dt><dd>One god cape, one matching god staff, and the god spells</dd></div>
+        <div><dt>Shop</dt><dd>Chamber Guardian (NPC 904): god staves, 80,000 gp each</dd></div>
+        <div><dt>Server folder</dt><dd><code>content/minigame/magearena/</code></dd></div>
+      </dl>
+      <p><a href="magic.html">Magic</a> &bull; <a href="minigames.html">All minigames</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">The Mage Arena is a magic arena in the deep Wilderness. Talk to Kolodion in the arena building to start a one-on-one magic duel. He fights you in five forms in a row. If you beat all five, a pool takes you to a chamber where you choose a god. Praying at that god's statue gives you a god cape, and the Chamber Guardian gives you the matching god staff. You can then fight battle mages of other gods in the arena and train the three god spells to use them outside.</p>
+    <p class="article-note">Every number, item and message on this page comes from <code>content/minigame/magearena/</code>, <code>GodSpells.java</code>, <code>GodType.java</code>, the lever handlers and the item configuration.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview and how to get there</a></li>
+      <li><a href="#kolodion">The challenge against Kolodion</a></li>
+      <li><a href="#gods">Choosing a god</a></li>
+      <li><a href="#items">God capes and god staves</a></li>
+      <li><a href="#spells">God spells</a></li>
+      <li><a href="#battle">The arena and battle mages</a></li>
+      <li><a href="#shop">Lundail and the staff shop</a></li>
+      <li><a href="#source-status">What the source implements</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview and how to get there</h2>
+    <p>The Mage Arena is run by Kolodion, NPC 905, at 2540, 4719, plane 0. Lundail (NPC 903) runs a rune shop beside him at 2541, 4715. The Chamber Guardian (NPC 904) stands in the god chamber at 2507, 4693. The arena zone itself is the cave around 3093, 3914 to 3115, 3952.</p>
+    <p>The levers in and around the Wilderness are in <code>WildernessLeverPlugin.java</code>:</p>
+    <ul>
+      <li>The Ardougne lever (object 1814) teleports into the Wilderness at 3154, 3923.</li>
+      <li>The Mage's cave lever (objects 5959 and 5960) connects 3090, 3956 outside with 2539, 4712 in the Mage Arena building.</li>
+      <li>The arena lever (objects 9706 and 9707) connects 3105, 3956 with the arena cave at 3105, 3951. Object 9706 refuses entry until you have beaten Kolodion: Kolodion's voice says &ldquo;You're not allowed in there. Come downstairs if you want to enter my arena.&rdquo;</li>
+    </ul>
+    <p>A teleblock timer stops the levers from working: &ldquo;A magical force has stopped you from teleporting.&rdquo; The area is in the Wilderness, so see <a href="the-wilderness.html">The Wilderness</a> before you travel.</p>
+  </section>
+
+  <section class="article-section" id="kolodion" aria-labelledby="kolodion-heading">
+    <h2 id="kolodion-heading">The challenge against Kolodion</h2>
+    <p>Talk to Kolodion. If your Magic level is below 60 he refuses: &ldquo;Do not waste my time with trivial questions. I am the Great Kolodion, master of battle magic. I have an arena to run.&rdquo; and &ldquo;Hah! A wizard of your level? Don't be absurd.&rdquo;</p>
+    <p>At Magic 60 or higher he explains the arena. Choose &ldquo;Can I fight here?&rdquo; then agree to fight. He says: &ldquo;Before I can accept you in, we must duel.&rdquo; and &ldquo;I must first check that you are up to scratch.&rdquo; You are teleported to 3105, 3934 and the duel begins.</p>
+    <h3>The five forms</h3>
+    <p>Kolodion fights in order. Each time you defeat a form, he changes into the next one and is fully healed.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">Form</th><th scope="col">NPC</th><th scope="col">Line when he changes</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Human, 907</td><td>&ldquo;You must prove yourself... now!&rdquo;</td></tr>
+          <tr><td class="num">2</td><td>Ogre, 908</td><td>&ldquo;This is only the beginning; you can't beat me!&rdquo;</td></tr>
+          <tr><td class="num">3</td><td>Spider, 909</td><td>&ldquo;Foolish mortal; I am unstoppable.&rdquo;</td></tr>
+          <tr><td class="num">4</td><td>Ghost, 910</td><td>&ldquo;Now you feel it.. The dark energy.&rdquo;</td></tr>
+          <tr><td class="num">5</td><td>Demon, 911</td><td>&ldquo;Aaaaaaarrgghhhh! The power!&rdquo;</td></tr>
+          <tr><td class="num">Done</td><td>End form, 906</td><td>No line; the fight ends.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Rules of the duel:</p>
+    <ul>
+      <li>Only Magic attacks work on Kolodion, and only Magic attacks work anywhere in the Mage Arena zone. Melee and Ranged are blocked there.</li>
+      <li>Kolodion casts a random attack spell and can change spell during the fight (spell IDs 41, 42 and 43: the three god spells).</li>
+      <li>Only the player in the session can attack Kolodion, and other players cannot attack that player during the session.</li>
+      <li>If you leave the arena zone, the session closes and the fight ends. Logging out also closes it and moves you to 2540, 4717.</li>
+      <li>When the fifth form falls, you are moved to 2540, 4717 and your account is marked as having beaten Kolodion.</li>
+      <li>If you leave in the middle of the fight, your account remembers the form you reached. Talking to Kolodion again resumes the fight from that form: &ldquo;Let us continue with our battle.&rdquo;</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="gods" aria-labelledby="gods-heading">
+    <h2 id="gods-heading">Choosing a god</h2>
+    <p>After you beat Kolodion, step into the magic pool at 2542, 4720 (object 2878). Kolodion says: &ldquo;Step into the magic pool. It will take you to a chamber. There, you must decide which god you will represent in the arena.&rdquo; With his permission, the pool teleports you to the god chamber at 2509, 4689. The pool at 2509, 4687 (object 2879) takes you back to 2542, 4718.</p>
+    <p>In the chamber there are three statues:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">God</th><th scope="col">Statue object</th><th scope="col">Cape given</th><th scope="col">Staff given</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin</td><td>2873</td><td>Saradomin cape, 2412</td><td>Saradomin staff, 2415</td></tr>
+          <tr><td>Guthix</td><td>2875</td><td>Guthix cape, 2413</td><td>Guthix staff, 2416</td></tr>
+          <tr><td>Zamorak</td><td>2874</td><td>Zamorak cape, 2414</td><td>Zamorak staff, 2417</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol>
+      <li>Pray at the statue of your chosen god. You kneel and chant, and the cape appears on the floor south of the statue.</li>
+      <li>Pick up the cape. You can only carry one sacred cape. If you already own a god cape, the statue gives no answer: &ldquo;...but there is no response.&rdquo;</li>
+      <li>Talk to the Chamber Guardian. If you wear or carry a god cape, he says: &ldquo;Good, good, I hope you have chosen well. I will now present you with a magic staff.&rdquo; and gives you the matching staff if you have one free inventory slot.</li>
+      <li>You can change your choice later by getting a different cape, but you cannot hold two capes at once. If you have a cape and try to take another god's cape from the floor, the new cape is destroyed: &ldquo;You may only possess one sacred cape at a time.&rdquo; and &ldquo;The conflicting powers of the capes drive them apart.&rdquo;</li>
+    </ol>
+    <p>If you drop the cape, it is destroyed with a god-specific message. For example, the Saradomin cape &ldquo;disappears in a flash of light as it touches the ground&rdquo;. If you lose your cape, pray at the statue again to get a new one. To replace a staff, buy one from the guardian.</p>
+  </section>
+
+  <section class="article-section" id="items" aria-labelledby="items-heading">
+    <h2 id="items-heading">God capes and god staves</h2>
+    <p>Both the capes and the staves are untradeable. The capes are cape-slot items with the same bonuses:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col">Bonuses (attack / defence)</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin, Guthix or Zamorak cape</td><td>Cape</td><td>Attack: +10 magic. Defence: +1 stab, +1 slash, +2 crush, +10 magic, +0 ranged, +5 summoning. No Prayer bonus. Weight 0.4 kg.</td></tr>
+          <tr><td>Saradomin, Guthix or Zamorak staff</td><td>Weapon</td><td>Magic attack +6, Magic defence +6, Strength +2, Prayer 0. One-handed, 4-tick attack speed, weight 2.0 to 2.2 kg.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Values from <code>item_configs.json</code>. The staves have a shop price of 80,000 gp and an attack speed of 4 ticks. See <a href="equipment.html">Equipment</a> for the full tables and <a href="magic.html">Magic</a> for the spell requirements.</p>
+  </section>
+
+  <section class="article-section" id="spells" aria-labelledby="spells-heading">
+    <h2 id="spells-heading">God spells</h2>
+    <p>The Mage Arena unlocks three level 60 spells on the modern spellbook: Saradomin Strike, Claws of Guthix and Flames of Zamorak. Each gives 35 Magic XP and needs the matching god staff equipped. Claws of Guthix also works with a Void Knight mace (item 8841).</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Spell</th><th scope="col">Staff</th><th scope="col">Runes</th><th scope="col">Effect on hit</th></tr></thead>
+        <tbody>
+          <tr><td>Saradomin Strike</td><td>Saradomin staff</td><td>2 blood, 2 fire, 4 air</td><td>Lowers the target's Prayer points by 1</td></tr>
+          <tr><td>Claws of Guthix</td><td>Guthix staff or Void Knight mace</td><td>2 blood, 1 fire, 4 air</td><td>Drains the target's Defence</td></tr>
+          <tr><td>Flames of Zamorak</td><td>Zamorak staff</td><td>2 blood, 4 fire, 1 air</td><td>Drains the target's Magic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each spell has its own cast counter on your account. Before you can cast a god spell outside the Mage Arena, you must cast it inside the arena first:</p>
+    <ul>
+      <li>Below 100 casts: &ldquo;You need to cast Saradomin strike N more times inside the Mage Arena.&rdquo; (or the name of your spell).</li>
+      <li>At 100 casts: &ldquo;You can now cast Saradomin strike outside the Arena.&rdquo;</li>
+      <li>Without the right staff: &ldquo;You need to wear a Saradomin staff to cast this spell.&rdquo;</li>
+    </ul>
+    <p>The Charge spell (level 80) boosts the god spells. See the <a href="magic.html">Magic page</a> for the spell tables, levels and rune costs, and <a href="prayer.html">Prayer</a> for how Prayer drain works.</p>
+  </section>
+
+  <section class="article-section" id="battle" aria-labelledby="battle-heading">
+    <h2 id="battle-heading">The arena and battle mages</h2>
+    <p>Once you have beaten Kolodion, you can use the arena lever and enter the arena cave itself. In the cave the arena zone has these rules:</p>
+    <ul>
+      <li>Only Magic attacks work there. Melee and Ranged are blocked.</li>
+      <li>Three battle mages fight for the gods: Saradomin (NPC 913), Zamorak (NPC 912) and Guthix (NPC 914). They cast the god spell of their god.</li>
+      <li>A battle mage does not attack players of its own god, or players who are in a session with Kolodion, and it speaks lines such as &ldquo;Hail Saradomin!&rdquo; and &ldquo;Feel the wrath of Saradomin.&rdquo;</li>
+      <li>Casting a god spell on a battle mage counts toward your 100 casts.</li>
+      <li>Other players who are fighting Kolodion cannot be attacked by you, and you cannot attack them.</li>
+    </ul>
+    <p>This is the place to train your god spell: each successful cast that is not a splash adds 1 to that spell's counter until it reaches 100.</p>
+  </section>
+
+  <section class="article-section" id="shop" aria-labelledby="shop-heading">
+    <h2 id="shop-heading">Lundail and the staff shop</h2>
+    <p>Lundail (NPC 903) stands by the arena pool. Ask &ldquo;What are you selling?&rdquo; to open Lundail's Arena-side Rune Shop. His stock is all in coins:</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Item</th><th scope="col" class="num">Stock</th></tr></thead>
+        <tbody>
+          <tr><td>Air, water, earth, fire runes</td><td class="num">1,000 each</td></tr>
+          <tr><td>Mind, body runes</td><td class="num">1,000 each</td></tr>
+          <tr><td>Nature rune</td><td class="num">300</td></tr>
+          <tr><td>Chaos rune</td><td class="num">300</td></tr>
+          <tr><td>Death rune</td><td class="num">300</td></tr>
+          <tr><td>Law rune</td><td class="num">100</td></tr>
+          <tr><td>Cosmic rune</td><td class="num">300</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lundail also explains the building above: &ldquo;Few return, most get fried, hence the smell.&rdquo;</p>
+    <p>The Chamber Guardian sells spare god staves. After you have claimed your first staff, talk to him again and choose &ldquo;What do you have to offer?&rdquo; to open the Mage Arena Staffs shop. He stocks 5 of each staff: Saradomin staff (2415), Guthix staff (2416) and Zamorak staff (2417), at 80,000 gp each.</p>
+  </section>
+
+  <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+    <h2 id="source-status-heading">What the source implements</h2>
+    <ul>
+      <li><strong>In the source:</strong> the Magic 60 check, the five-form Kolodion fight, resuming a fight from your saved form, the god chamber pool, the three statues and capes, the Chamber Guardian and his staff shop, the three god spells and the 100-cast rule, the arena zone with Magic-only combat, the three battle mages, the levers, and Lundail's rune shop.</li>
+      <li><strong>Saved progress:</strong> the account data stores the Kolodion stage and current form, whether you have started, beaten or been rewarded, and the separate cast count for each god spell.</li>
+      <li><strong>No separate reward:</strong> the cape, the staff and the spell counters are the whole reward. There is no token or points shop.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>KolodionDialogue.java</code> (NPC 905): level 60 check, dialogue options, the re-fight and reward conversations, the speech when beaten, and the teleport to the arena at 3105, 3934.</li>
+      <li><code>KolodionSession.java</code> and <code>KolodionNPC.java</code>: the five forms (NPCs 907 to 911 and end form 906), transformation, full restore, Magic-only attack rule, random spell choice (41, 42, 43) and the end teleport to 2540, 4717.</li>
+      <li><code>MageArenaZone.java</code>: zone borders, Magic-only attack rule, session rules, closing the session when you leave and the logout move to 2540, 4717.</li>
+      <li><code>MageArenaPlugin.java</code>: the pools 2878 and 2879 and their destinations (2542, 4718 and 2509, 4689), the statues 2873 to 2875, cape take and drop rules.</li>
+      <li><code>GodType.java</code>: cape, staff, statue and battle mage IDs for Saradomin, Guthix and Zamorak, and the cape destroy messages.</li>
+      <li><code>ChamberGuardianDialogue.java</code> (NPC 904): cape check, staff gift, shop opening and the &ldquo;YOU SHOULD NOT BE IN HERE!&rdquo; line.</li>
+      <li><code>LundailDialogue.java</code> (NPC 903) and <code>MageArenaNPC.java</code> (NPCs 912, 913, 914): rune shop, battle mage spells and lines.</li>
+      <li><code>content/global/skill/magic/modern/GodSpells.java</code>: spell levels, XP, runes, staff checks, the 100-cast rule and the spell effects.</li>
+      <li><code>content/region/kandarin/ardougne/handlers/WildernessLeverPlugin.java</code>: the Ardougne, Mage's cave and arena levers.</li>
+      <li><code>Server/data/configs/shops.json</code>: Lundail's stock (shop 118) and the Mage Arena Staffs shop (shop 176). <code>item_configs.json</code>: cape and staff bonuses, slots and prices. <code>npc_spawns.json</code>: NPC positions.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

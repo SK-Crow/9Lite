@@ -135,6 +135,19 @@ public final class DialogueKeys {
 		return true;
 	}
 
+	/** Whether any dialogue with a visible Continue button is showing. */
+	public static boolean continueShowing() {
+		if (busy()) {
+			return false;
+		}
+		for (int interfaceId : CONTINUE_INTERFACES) {
+			if (continueButton(interfaceId) != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether an options dialogue is showing, so a number key means an option. */
 	public static boolean optionsShowing() {
 		for (int interfaceId : OPTION_INTERFACES) {

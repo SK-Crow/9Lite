@@ -1,0 +1,120 @@
+<!--meta
+title: Falador - 9Lite Wiki
+description: Falador in 2009Scape: the White Knights Castle, the park and party room, the Mining Guild, the shops, the four quests that start there and the travel links from the server source.
+category: Location
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Falador</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Falador</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Falador quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Asgarnia</dd></div>
+        <div><dt>Reference tile</dt><dd>2974, 3343 (Squire in the castle courtyard)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/asgarnia/falador</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>5: general store, maces, shields, garden centre, Temple Knights</dd></div>
+        <div><dt>Quests that start here</dt><dd>4</dd></div>
+        <div><dt>Nearby</dt><dd>Doric&rsquo;s house, the Dwarven Mine, Taverley, Draynor Manor</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#asgarnia">Asgarnia</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Falador is the white-walled capital of Asgarnia, west of Lumbridge and Varrock. The White Knights&rsquo; Castle stands in the south of the city, the park and party room are in the centre, and the Mining Guild entrance is at the south-east. The city has a general store, weapon and armour shops and the Temple Knights&rsquo; reward shop.</p>
+    <p class="article-note">All places, spawns, shop stock and quest starts come from the server files in <code>content/region/asgarnia/falador/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest pages.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Falador is the main city of the <code>asgarnia/falador</code> folder. The files cover the castle, the park and party room, the shops, the Mining Guild, the make-over mage and the hairdresser, the Rising Sun Inn and the city&rsquo;s contribution to the Asgarnia achievement diary.</p>
+    <p>The city sits between Taverley to the west and the road to Lumbridge and Varrock to the east. Doric&rsquo;s house is just north of the city wall, and the Dwarven Mine entrance is in the south-east corner.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>White Knights&rsquo; Castle:</strong> the Squire stands in the courtyard at 2974, 3343. Sir Amik Varze is on the upper floor at 2962, 3337 and Sir Vyvin is at 2985, 3343, 2. Sir Vyvin&rsquo;s cupboard has a portrait and a search option.</li>
+      <li><strong>Falador Park and party room:</strong> Party Pete stands at 3052, 3373. The party room has balloons, a drop party lever and a chest viewer. The park also has a gardener and the estate agent door (object 11708).</li>
+      <li><strong>Mining Guild:</strong> the guild plugin governs entry. Inside, a squeeze-through shortcut (object 30868) needs 42 Agility and links 3035, 9806 with 3028, 9806. The mine cart (object 5020) only works after you visit Keldagrim.</li>
+      <li><strong>Dwarven Mine:</strong> the mine and the mole cave handlers are in the city folder. The Giant Mole NPC is registered in <code>GiantMoleNPC.java</code>.</li>
+      <li><strong>Doric&rsquo;s house:</strong> north of Falador at 2953, 3450. Doric gives Doric&rsquo;s Quest and lets you use his anvils after it.</li>
+      <li><strong>Services:</strong> the make-over mage and hairdresser change your appearance. The Rising Sun Inn has a bartender. Flynn sells maces and Cassie sells shields on the same street.</li>
+      <li><strong>Temple Knights:</strong> Sir Tiffy Cashien in the park sells the Initiate and Proselyte armour sets and starts Recruitment Drive.</li>
+      <li><strong>Wanted poster:</strong> the city files include the wanted poster handler and the bank notices.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Falador from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Falador General Store</td><td>Shopkeeper (NPC 526), Shop assistant (NPC 527)</td><td>Empty pot (1), jug (1), shears (1), bucket (2), bowl (4), cake tin (10), tinderbox (1), chisel (14), hammer (13), newcomer map (1), security book (2)</td></tr>
+          <tr><td>Flynn&rsquo;s Mace Market</td><td>Flynn (NPC 580)</td><td>Bronze mace (18), iron mace (80), steel mace (225), mithril mace (585), adamant mace (1440)</td></tr>
+          <tr><td>Cassie&rsquo;s Shield Shop</td><td>Cassie (NPC 581)</td><td>Wooden shield (20), bronze sq shield (48), bronze kiteshield (86), iron sq shield (168), plus iron, steel and mithril shields at 0 stock</td></tr>
+          <tr><td>The Garden Centre</td><td>Garden supplier (NPC 4251)</td><td>Bagged trees and plants, hedges and flowers for player-owned houses</td></tr>
+          <tr><td>Sir Tiffy Cashien</td><td>Sir Tiffy Cashien (NPC 2290)</td><td>Initiate sallet (6000), cuisse (8000), hauberk (10000); Proselyte sallet (8000), cuisse (10000), hauberk (12000), tasset (10000)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Temple Knights&rsquo; stock uses coins as its currency. See <a href="shops.html">Shops</a> for how buying and selling works.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="the-knights-sword.html">The Knight&rsquo;s Sword</a>: talk to the Squire in the White Knights&rsquo; Castle courtyard.</li>
+      <li><a href="black-knights-fortress.html">Black Knights&rsquo; Fortress</a>: talk to Sir Amik Varze in Falador Castle.</li>
+      <li><a href="recruitment-drive.html">Recruitment Drive</a>: talk to Sir Amik Varze on the upper floor of Falador Castle.</li>
+      <li><a href="dorics-quest.html">Doric&rsquo;s Quest</a>: talk to Doric in his house north of Falador (2953, 3450).</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> the east gate road leads to Barbarian Village and Varrock. The south road leads to Port Sarim and Rimmington. The path north-west climbs towards Taverley and White Wolf Mountain.</li>
+      <li><strong>Mining Guild and Dwarven Mine:</strong> the mine cart links to Keldagrim once you have visited Keldagrim (see <a href="keldagrim.html">Keldagrim</a>).</li>
+      <li><strong>Agility shortcut:</strong> the 42 Agility squeeze-through inside the Mining Guild is described on <a href="agility-shortcuts.html">Agility shortcuts</a>.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for the full list of routes.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/</code>: <code>dialogue/</code> (Sir Amik Varze, Sir Vyvin, the Squire, Sir Tiffy Cashien, Flynn, Cassie, Party Pete and others), <code>handlers/</code> (Falador nodes, Mining Guild, Giant Mole, wanted poster, bank notices, party room), <code>diary/</code> (achievement diary) and <code>quest/</code> (four quest folders).</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

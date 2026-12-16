@@ -1,0 +1,156 @@
+<!--meta
+title: Murder Mystery - 9Lite Wiki
+description: Complete 2009Scape guide to Murder Mystery: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Murder Mystery</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="murder-mystery">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Murder Mystery</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Murder Mystery quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>3</dd></div>
+      <div><dt>Start point</dt><dd>Talk to a guard outside Sinclair Mansion, north of Seer's Village (start tile 2741, 3562).</dd></div>
+      <div><dt>Requirements</dt><dd>None.</dd></div>
+      <div><dt>Items required</dt><dd>Empty pot(s) or pot(s) of flour, and flypaper (see Items required).</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>None.</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">A guard at Sinclair Mansion asks you to solve the murder of Lord Sinclair. You must examine the crime scene, question the family, collect forensic evidence and prove which of the six Sinclair children killed their father. The killer is chosen at random for each player, so the evidence changes between playthroughs.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The guards at Sinclair Mansion are baffled by the murder of Lord Sinclair. The guard tells you that Mary the maid found the body in the study next to his bedroom on the east wing of the ground floor. The door was locked from the inside, Lord Sinclair had been stabbed, and there was an odd smell in the room.</p>
+  <p>The killer is one of Lord Sinclair's six children: Anna, Bob, Carol, David, Elizabeth or Frank. The server chooses the killer at random when you accept the quest from the guard. You need to prove the killer's identity with four pieces of evidence: a coloured thread caught on the smashed study window, the fact that the guard dog did not bark at the killer, the killer's lie about buying poison, and a fingerprint match on the murder weapon.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p><code>Requirement.kt</code> has an entry for Murder Mystery with no skill, prerequisite quest or quest point requirements. The guard starts the quest with no checks.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li>Empty pot(s), or pot(s) of flour &mdash; the flour barrel in the Sinclair Mansion kitchen gives a pot of flour when you use an empty pot on it. One pot of flour is consumed each time you dust evidence, and you get an empty pot back.</li>
+    <li>Flypaper &mdash; take pieces from the sacks at the crime scene. Each piece is used up when you lift one fingerprint, and the sacks have plenty more.</li>
+  </ul>
+  <p>You can take the criminal's dagger and the pungent pot from the crime scene during the quest. The six silver items are hidden in the suspects' barrels. The guard takes all Murder Mystery evidence items from your inventory, bank and equipment when the quest ends.</p>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Empty inventory space for evidence, plus a way to return to Seer's Village between trips.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Starting the investigation</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to a guard outside Sinclair Mansion, north of Seer's Village. Ask "What's going on here?" and choose "Sure, I'll help." The guard starts the quest and secretly picks one of the six Sinclair children as the killer.</span></label></li>
+    <li><label><input type="checkbox"><span>Investigate the smashed window in the study. Some thread is caught on a loose nail; take it. The colour is red, green or blue, and each colour matches the trousers of two suspects.</span></label></li>
+    <li><label><input type="checkbox"><span>Take the flimsy criminal's dagger and the pungent pot from the crime scene, then search the sacks to take pieces of flypaper. You can return to the sacks for more flypaper later.</span></label></li>
+  </ul>
+
+  <h3>The guard dog</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Investigate the sturdy wooden gate with the guard dog. The dog barks loudly at you, which means an intruder could not have got past it quietly. The killer must be someone the dog knew, so it was one of the family.</span></label></li>
+  </ul>
+
+  <h3>Poison and suspects</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to the Poison Salesman in Seers' Village. Choose "Talk about the Murder Mystery Quest", then "I'm investigating the murder at the Sinclair house". Ask "Who did you sell Poison to at the house?" and finish the dialogue; he says he sold a bottle to each of Anna, Bob, Carol, David, Elizabeth and Frank. This unlocks the poison question when you talk to the suspects.</span></label></li>
+    <li><label><input type="checkbox"><span>Ask each of the six suspects "Why'd you buy poison the other day?" Each one names a place where they used it: Anna names the compost heap, Bob the beehive, Carol the drain, David the spiders' nest upstairs between the servants' quarters, Elizabeth the fountain, and Frank the family crest.</span></label></li>
+    <li><label><input type="checkbox"><span>Inspect all six named spots. At the killer's spot there is no sign of poison: the spot is clean or full of healthy creatures. The other five spots show dead insects or a faint smell of poison. The clean spot proves that suspect lied about buying poison.</span></label></li>
+  </ul>
+
+  <h3>Fingerprints</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Search each suspect's barrel at the mansion to collect their silver item: Anna's necklace, Bob's cup, Carol's bottle, David's book, Elizabeth's needle and Frank's pot.</span></label></li>
+    <li><label><input type="checkbox"><span>Take empty pots to the kitchen flour barrel to fill them with flour. Use a pot of flour on the criminal's dagger and on the silver items you want to test. The flour coats the item and the pot becomes empty.</span></label></li>
+    <li><label><input type="checkbox"><span>Use flypaper on the flour-coated dagger to lift the murderer's fingerprint; you receive an Unknown print. Use flypaper on each flour-coated silver item to lift that suspect's print. Each lift uses one piece of flypaper.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the Unknown print on the suspects' prints one by one. When you use it on the killer's print, the fingerprints match and the Unknown print becomes the Killer's print. Wrong comparisons clear that suspect and destroy their print.</span></label></li>
+  </ul>
+
+  <h3>Closing the case</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Return to a guard at Sinclair Mansion and choose "I know who did it!", then "It was one of his family!" Choose a suspect and show the three proofs when asked: the thread matches the killer's clothes, the killer lied about the poison at the clean spot, and the killer's fingerprint matches the dagger.</span></label></li>
+    <li><label><input type="checkbox"><span>After the guard agrees, hand over the evidence. The guard arrests the killer, takes all Murder Mystery evidence from your inventory, bank and equipment, and the quest completes.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>3 Quest Points.</li>
+    <li>2,000 coins.</li>
+    <li>1,406 <a href="crafting.html">Crafting</a> XP.</li>
+  </ul>
+  <p>All evidence items from the Murder Mystery item range are removed from your inventory, bank and equipment when the quest finishes.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p><code>Requirement.kt</code> lists Murder Mystery as a prerequisite for:</p>
+  <ul>
+    <li><a href="kings-ransom.html">King's Ransom</a></li>
+    <li><a href="recipe-for-disaster.html">Recipe for Disaster</a></li>
+  </ul>
+  <p>No other quest in <code>Requirement.kt</code> lists Murder Mystery as a prerequisite. Both of these quests are listed as not implemented in this server; the requirement is still recorded in the source enum.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Murder Mystery.txt</code> &mdash; start tile, clues and condensed steps.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/murdermystery/MurderMystery.kt</code> &mdash; quest definition, random killer selection, journal stages and rewards.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/murdermystery/MurderMysteryListeners.kt</code> &mdash; crime scene items, guard dog gate, poison spots, barrels, flour dusting and fingerprint matching.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/murdermystery/GuardDialogue.kt</code> &mdash; quest start, accusation dialogue and final evidence handover.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/murdermystery/FlypaperDialogue.kt</code> &mdash; taking flypaper from the sacks.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/quest/murdermystery/AnnaDialogue.kt</code>, <code>BobDialogue.kt</code>, <code>CarolDialogue.kt</code>, <code>DavidDialogue.kt</code>, <code>ElizabethDialogue.kt</code> and <code>FrankDialogue.kt</code> &mdash; suspect alibis, thread colours and poison spots.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/fremennik/rellekka/quest/thefremenniktrials/PoisonSalesman.kt</code> &mdash; poison sale clue for Murder Mystery.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/handlers/SinclairFlourBarrelPlugin.java</code> &mdash; taking flour from the kitchen barrel with an empty pot.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; requirements for later quests that use Murder Mystery.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> &mdash; item names and examines.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

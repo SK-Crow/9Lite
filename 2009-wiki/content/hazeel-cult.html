@@ -1,0 +1,151 @@
+<!--meta
+title: Hazeel Cult - 9Lite Wiki
+description: Complete 2009Scape guide to Hazeel Cult: start point, requirements, items, checkbox walkthrough, rewards and source notes.
+category: Quest
+tab: quests.html
+modified: 2026-12-15
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="quests.html">Quests</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Hazeel Cult</span>
+        </nav>
+        <article class="wiki-article" data-quest-checklist="hazeel-cult">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki quest guide</p>
+  <h1>Hazeel Cult</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-15">15 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Hazeel Cult quick facts">
+  <section class="quick-facts quest-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Status</dt><dd><span class="quest-status quest-status-playable">Playable</span></dd></div>
+      <div><dt>Quest points</dt><dd>1</dd></div>
+      <div><dt>Start point</dt><dd>Talk to Sir Ceril Carnillean at the Carnillean house, west of Ardougne Zoo.</dd></div>
+      <div><dt>Requirements</dt><dd>None.</dd></div>
+      <div><dt>Items required</dt><dd>None needed. Poison, Hazeel's mark, the chest key and the Carnillean armour are supplied during the quest.</dd></div>
+      <div><dt>Enemies to defeat</dt><dd>Alomone (Carnillean path only).</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Sir Ceril Carnillean asks you to recover a stolen family armour from a cult that keeps breaking into his house. You can side with the Carnilleans and expose the cult, or join the cult and help bring Lord Hazeel back. The quest rewards 1 Quest Point, 2,000 coins and 1,500 Thieving XP.</p>
+  <p class="article-note">All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#items">Items required</a></li>
+    <li><a href="#walkthrough">Walkthrough</a></li>
+    <li><a href="#rewards">Rewards</a></li>
+    <li><a href="#required-for">Required for completing</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Sir Ceril Carnillean is angry because cultists keep breaking into his house, west of Ardougne Zoo. They first stole a suit of family armour months ago, and they have broken in four times since without taking anything else. He believes the cult hangs out near a cave in the forest south of the city and asks you to recover the armour.</p>
+  <p>In the cave, a cultist called Clivet tells a different story. He says the house was built by Lord Hazeel, a Mahjarrat follower of Zamorak, and that the Carnillean family took it from him. Clivet asks you to help restore Hazeel. You can accept his poison and join the cult, or refuse him and follow the cult through the sewer system to the hideout. Your choice changes the rest of the quest and the post-quest dialogue.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements</h2>
+  <ul>
+    <li><strong>Skills:</strong> None.</li>
+    <li><strong>Quests:</strong> None.</li>
+    <li><strong>Quest points:</strong> None.</li>
+  </ul>
+  <p>The quest chapter and its dialogue do not check any skill levels, prerequisite quests or quest points. Its entry in <code>Requirement.kt</code> is empty.</p>
+</section>
+
+<section class="article-section" id="items" aria-labelledby="items-heading">
+  <h2 id="items-heading">Items required</h2>
+  <ul>
+    <li>None. You do not need to bring any items to start or finish the quest.</li>
+  </ul>
+  <h3>Quest items supplied</h3>
+  <ul>
+    <li><strong>Poison:</strong> Clivet gives it to you if you join the cult on Hazeel's path.</li>
+    <li><strong>Hazeel's mark:</strong> Clivet gives it to you after you use the poison. It identifies you to the cult and is needed to board the cult raft.</li>
+    <li><strong>Chest key:</strong> Found by searching the crate in the Carnillean house basement on Hazeel's path. It opens the chest with the Hazeel scroll.</li>
+    <li><strong>Carnillean armour:</strong> Dropped by Alomone on the Carnillean path. You must return it to Ceril.</li>
+  </ul>
+  <h3>Recommended</h3>
+  <ul>
+    <li>Combat gear and food for Alomone if you choose the Carnillean path. The Hazeel path has no required fights.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <h2 id="walkthrough-heading">Walkthrough</h2>
+
+  <h3>Getting started</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>Talk to Sir Ceril Carnillean at the Carnillean house, west of Ardougne Zoo. Ask what is wrong, then agree to help recover the stolen family armour.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the cave south of Ardougne, near the Clock Tower, and talk to Clivet. He says the house belonged to Lord Hazeel and asks you to join the cult. Choose a side when he offers you the choice.</span></label></li>
+  </ul>
+
+  <h3>Hazeel path</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>At Clivet, choose "So what would I have to do?" and then "Ok, count me in." He gives you a bottle of poison and marks you as a follower of Hazeel.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the Carnillean house and use the poison on the cooking range in the kitchen. The poison dissolves into the soup. The family dog, Scruffy, eats it and dies instead of the Carnilleans.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to Clivet in the cave. He says the poison did not kill the Carnilleans, but he gives you Hazeel's mark anyway. He explains that the mark shows the correct sewer valve settings and that the valves open the way to the cult hideout.</span></label></li>
+    <li><label><input type="checkbox"><span>Turn the five sewer valves. Turn valve 1 right (across the bridge south of the Carnillean house), valve 2 right (behind the Carnillean house), valve 3 left (north of the cave), valve 4 right (south of the zoo's penguin cage) and valve 5 right (south-east of valve 4, past the monk). The order does not matter.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the cave and board the raft beside Clivet. With the valves set and Hazeel's mark in your inventory, the raft carries you through the sewer to the cult hideout.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to Alomone, the cult leader. He says Hazeel needs the ancient words of summoning and believes a magical scroll is hidden in the Carnillean mansion. He tells you that Butler Jones is an agent of the cult and sends you back to the mansion to find it.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the Carnillean house, enter the basement and search the crate. You find an old rusty chest key.</span></label></li>
+    <li><label><input type="checkbox"><span>Go to the upper floor with the chest key in your inventory and knock at the suspicious wall. It opens a secret passage.</span></label></li>
+    <li><label><input type="checkbox"><span>Use the chest key on the locked chest and search the open chest. You find the Hazeel scroll.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the cave and board the raft back to the cult hideout. Talk to Alomone and give him the Hazeel scroll. He reads it, Lord Hazeel rises from the coffin, and Hazeel gives you some ancient coins. The quest completes.</span></label></li>
+  </ul>
+
+  <h3>Carnillean path</h3>
+  <ul class="quest-checklist">
+    <li><label><input type="checkbox"><span>At Clivet, refuse his offer. Choose "You're crazy, I'd never help you." or "I've heard enough of your rubbish." He calls you a fool, vanishes, and says you will never find the hideout.</span></label></li>
+    <li><label><input type="checkbox"><span>Turn the five sewer valves. Turn valve 1 right (across the bridge south of the Carnillean house), valve 2 right (behind the Carnillean house), valve 3 left (north of the cave), valve 4 right (south of the zoo's penguin cage) and valve 5 right (south-east of valve 4, past the monk). The order does not matter.</span></label></li>
+    <li><label><input type="checkbox"><span>Board the raft beside Clivet's spot in the cave to travel through the sewer to the cult hideout.</span></label></li>
+    <li><label><input type="checkbox"><span>Talk to Alomone in the hideout. He admits that Butler Jones is in the cult, then attacks you. Kill Alomone.</span></label></li>
+    <li><label><input type="checkbox"><span>Take the Carnillean armour from the ground where Alomone fell.</span></label></li>
+    <li><label><input type="checkbox"><span>Return to the Carnillean house and talk to Sir Ceril with the armour. If he asks you to come upstairs, talk to him upstairs. He takes the armour, gives you 5 coins and gives Jones 1,995 coins. Jones denies everything and Ceril sends you away. The screen says you have "kind of" completed the quest, but you are not finished yet.</span></label></li>
+    <li><label><input type="checkbox"><span>Search the wardrobe in the Carnillean house (the dialogue calls it a cupboard). You find a bottle of poison and a mysterious amulet and show them to Ceril. Ceril recognises the amulet from the cultists who broke in, Jones is arrested, and Ceril apologises and rewards you. The quest completes.</span></label></li>
+  </ul>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards</h2>
+  <ul>
+    <li>1 Quest Point.</li>
+    <li>2,000 coins.</li>
+    <li>1,500 <a href="thieving.html">Thieving</a> XP.</li>
+  </ul>
+  <p>On the Carnillean path, Ceril also gives you 5 coins during the confrontation before you find the final evidence; the quest reward screen then gives the normal 2,000 coins. Your choice of side changes the quest journal and some post-quest dialogue, but there are no other item rewards or permanent unlocks.</p>
+</section>
+
+<section class="article-section" id="required-for" aria-labelledby="required-for-heading">
+  <h2 id="required-for-heading">Required for completing</h2>
+  <p>No other quest in <code>Requirement.kt</code> lists Hazeel Cult as a prerequisite.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>rt4-client-master/shell/src/main/resources/net/runelite/client/plugins/questlist/guides/Hazeel Cult.txt</code> &mdash; start tile, item hints and the order of the two quest paths.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/hazeelcult/HazeelCult.kt</code> &mdash; quest journal, stages, Thieving XP reward and coin reward.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/hazeelcult/HazeelCultListeners.kt</code> &mdash; sewer valve settings, raft travel, poison use, basement crate, chest key, secret passage and Hazeel scroll.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/hazeelcult/CerilCarnilleanDialogue.kt</code> and <code>WardrobeRevealDialogue.kt</code> &mdash; starting dialogue, armour return, fake ending and final evidence.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/hazeelcult/ClivetDialogue.kt</code> &mdash; joining the cult, poison and Hazeel's mark.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/ardougne/quest/hazeelcult/AlomoneDialogue.kt</code> and <code>AlomoneNPC.kt</code> &mdash; both hideout conversations, the Alomone fight and the armour drop.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> &mdash; empty requirement entry.</li>
+  </ul>
+  <p>All details on this page are taken from the 2009Scape server source and the 9Lite client guide data. They are not copied from another wiki.</p>
+</section>
+        </article>

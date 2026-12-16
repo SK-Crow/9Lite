@@ -297,11 +297,11 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-46 plugins are registered by `LitePluginManager` (counted by
+48 plugins are registered by `LitePluginManager` (counted by
 `--plugin-toggle-test`) and listed with their
 panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
 Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, XP Drops, Item
-Charges, Boosts, Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
+Charges, Boosts, Timers, Boss Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
 Regeneration Meter, Custom Cursor, Minimap zoom, Combat Level, NPC and Player
 Indicators, Chat Filter, Chat Notifications, Loot Tracker, Mining, Fishing,
 Woodcutting, Farming, Quest List with its Quest Helper guide, XP Drops, Drops, Shop
@@ -467,22 +467,50 @@ display:
 
 ## Known issues
 
+* **BigBeefDick handles the kidnap and puzzle random events, with limits.** Step 717 added a handler
+  for the simple talk events (Genie, Drunken Dwarf, Rick Turpentine), Sandwich Lady, Certer, the hostile
+  event monsters, Strange Plant and Swarm (it runs away, because Swarm has no Attack option). Step 719
+  handles the Mime event: it reads the mime's animation and presses the matching emote button three
+  times. Step 720 handles the Freaky Forester event: it reads the requested pheasant from the
+  dialogue, kills that pheasant, takes the raw pheasant to the forester and enters the exit portal. Step
+  721 handles the Pillory event: it clicks Unlock on cage wall 6836, reads the lock and key model IDs
+  on interface 189 and presses the matching key button three times until it escapes. Step 722 handles
+  the Surprise Exam: it talks to Mr. Mordaut across the desk, reads the pattern and answer item IDs on
+  interface 103, presses the missing-item button until three answers are correct, reads the door hint
+  and opens the matching exit door (2188, 2189, 2192 or 2193). Step 723 handles the Quiz Master:
+  it answers the odd-model questions on interface 191 from the server's model sets and takes the
+  1000 Coins prize. Step 724 handles the Drill Demon: it reads Sergeant Damien's ordered exercise,
+  uses the mat whose sign varbit matches that exercise, and repeats until four exercises are
+  correct. Step 725 handles Candlelight: it walks to each candle stand, moves the interface 178
+  camera to each unlit tall candle and lights it, closes the interface, then talks to Pious Pete
+  for the reward. Step 726 handles Evil Bob: it reads the servant's fishing-spot cutscene, fishes
+  at that side, uncooks the fish at the pot, gives it to Evil Bob and enters the exit portal. Step
+  727 handles the Maze: it walks the loaded scene with its own BFS, opens the closed autowalk doors
+  on the way, reroutes around a door that refuses from the current side, and touches the center
+  shrine once inside the chamber. Maze chests are not opened. A reconnect while already locked in
+  a Pillory cage, in the middle of a Surprise Exam, a Drill Demon, Candlelight, Evil Bob or the Maze
+  is not handled. Hostile event monsters eat food below 60% hitpoints and run away below 35% with no
+  food (Step 718). Step 728 fixes gear swaps: gear already worn at login is not worn back after a
+  better weapon goes on, and a live Evil Chicken kill with an Abyssal whip dropped and picked up 83
+  Feathers. With the Bronze longsword the bot damaged the chicken but did not kill it before the
+  180 s event timeout. Step 729 makes BotGear choose the best item in the bag by its equipment stats
+  instead of the first equippable item: it scores weapons by melee attack and strength, armour by
+  defence, strength and prayer, and arrows by ranged attack, compares against what is worn, and never
+  equips a downgrade; a two-handed weapon is scored with the shield it keeps or replaces. Measured
+  live: with the Bronze longsword worn and the Rune scimitar before the Abyssal whip in the bag, the
+  bot wielded the whip and kept it (`PROGRESS.md` Step 729).
 * **The Loot Tracker guesses the source of a drop.** The server never says which NPC dropped what, so a
   kill is inferred from the NPC list and a record takes that NPC's name only when the loot is picked up
   within about fifteen seconds of the kill (step 390, measured end to end in step 391: one `Man` kill, its
   coins and its bones, both records named `Man`). A pickup with no kill behind it is titled `Loot`, and two
   kills close together credit the later one. Loot taken from a tile that still holds another item is
   reported since step 390 (`SceneGraph.setObjStack`); before that such a pickup was not recorded at all.
-* **A dead server leaves the client on "Connecting to update server".** Since step 276 the window
-  title says why - `9Lite - Cannot reach the update server at <host> - is it running?` - and the log
-  names `ip_management` and `server_port` from `config.json`, so the fix is visible without reading a log.
-  The client still retries `openSocket` on its own; changing the host on the loading screen is
-  `docs/QUESTIONS.md` #12. Before that step the client gave no sign at all.
-  Pointed at a closed port, the log says `error_game_js5connect` while the window shows a
-  black screen, the sidebar and the loading bar, retrying `openSocket` forever and telling the
-  user nothing (measured, `docs/PROGRESS.md` step 257). In a browser that error would open an
-  explanation page; the shell has no browser, so the navigation fails silently inside its own
-  `try`. Options are in `docs/QUESTIONS.md` #11.
+* **A dead server shows why and keeps retrying.** Since step 736 the line under the loading bar
+  reads `Cannot reach server, retrying...` when the update server is unreachable, while the client
+  keeps retrying `openSocket` instead of stopping on `js5connect`/`js5io`. The popup and window title
+  from steps 276 and 302 still name the host, and the log carries `ip_management` and `server_port`
+  from `config.json` plus `error_game_<name>`. Changing the host on the loading screen is
+  `docs/QUESTIONS.md` #12. Terminal update errors (out of date, crc, full) still stop the client.
 
 * **A chatbox input box has no cancel key.** "Enter the amount:" (fletching X,
   bank Withdraw-X) is submitted with Enter; Escape does nothing, because the
@@ -540,8 +568,9 @@ display:
   Since step 392 the panel takes the subject of the option the hover text is showing
   (`MiniMenu.hoveredInterfaceSubject`) and resolves it to an item by name, so a bank slot shows its
   four lines (`docs/screenshots/bank_item_stats_coins_392.png`,
-  `docs/screenshots/bank_item_stats_bones_392.png`). A shop's stock should use the same path but was
-  not run; treat that as unverified.
+  `docs/screenshots/bank_item_stats_bones_392.png`). A shop's stock uses the same path and was
+  verified live at the Lumbridge General Store in step 744 (`Empty pot / Value: 1 / High alch: 1 /
+  GE: 1` on hover).
 
 * **Fifteen of the Configuration tab's 34 options are hidden because nothing reads them.** Step 283
   audited every option against the code; the ones with no consumer carry `hidden = true` instead of

@@ -37718,3 +37718,2931 @@ Continue with the next RuneLite parity gap from the remaining plugin list.
 ### Next
 
 Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 698 - Idle Notifier: notices in the top-left panel stack (2026-12-15)
+
+### What changed
+
+* Idle Notifier no longer posts `NotificationFired`, so its notices no longer
+  draw in the top-right notice box over the minimap. The plugin now implements
+  `OverlayPainter` and draws a panel in the top-left column through
+  `PanelLayout`, the same stack as the Mining, Fishing, Woodcutting, Boosts and
+  Status Bars panels. The panel is titled "Idle Notifier" in brand orange, with
+  each message below in white. It keeps up to three notices for five seconds,
+  the same lifetime as the top-right notice box.
+* All Idle Notifier messages use it: idle animation, movement idle, low
+  hitpoints, low prayer, low run energy and restored run energy. The idle
+  animation branch now calls the plugin's own `notify` helper instead of
+  posting the event directly. `LitePluginManager` passes the `OverlayLayer`
+  into the plugin in place of the `EventBus`.
+* Updated the plugin header comment and `docs/PLUGINS.md`.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar` passed.
+* Live on the local server (headless `:99`, account `BigBeefDick`): with
+  `idlenotifier` on and the defaults, the client logged in and after the 5 s
+  idle delay showed the "Idle Notifier" panel with "You are now idle!" above
+  the Hitpoints/Prayer/Run energy boxes at the top left
+  (`docs/screenshots/idle_notifier_panel.png`).
+
+### Not verified
+
+* The other Idle Notifier messages (movement, hitpoints, prayer, energy) use
+  the same `notify` path but were not seen live; the screenshot shows only the
+  idle animation message.
+* The panel was not checked again after its 5 s lifetime expired.
+* SD only.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b698`; `/tmp/b698` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+\n
+## Step 699 - Respawn timers remember each object's measured time (2026-12-15)
+
+### What changed
+
+* `RespawnTimers` now saves the first full cycle measured for a resource
+  object id in the `respawnTimers` config group (`mining.<fullId>` or
+  `woodcutting.<fullId>`, milliseconds) in `9lite-config.json`. A later
+  depletion of that object looks the saved time up and counts down at once,
+  across logins, plugin restarts and scene reloads. The value is calibrated
+  once per object id and later cycles do not overwrite it.
+* The full resource id is remembered from the `GameObjectSpawned` and new
+  `GameObjectDespawned` handlers. The despawn handler is needed because the
+  initial scene load does not send spawn events for existing objects, so the
+  full rock or tree id is taken from the removal event just before the empty
+  one appears. A depleted object whose full id has never been seen still
+  counts up until its first cycle, and a shared empty id does not borrow
+  another ore's time.
+* The tracker now keys tiles by world coordinates and projects them against
+  the current scene origin, so a region reload does not lose or move the
+  active timer. `clear()` drops only the session state; saved calibrations
+  stay.
+* `MiningPlugin` and `WoodcuttingPlugin` pass the config manager and skill
+  prefix to the tracker and handle `GameObjectDespawned`. Header comments and
+  `docs/PLUGINS.md` are updated.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar` passed.
+* Offline harness `RespawnTimersCheck` (in `/tmp/b699`, not committed):
+  first cycle unknown counts up, calibration saved, calibration measured,
+  a new `ConfigManager`/tracker uses the saved calibration, a shared empty id
+  without the full id counts up, a second cycle does not overwrite the saved
+  value, a despawn event names the depleted object and `clear()` keeps the
+  calibration. All labels ended `ok`.
+* Live on the local server (headless `:99`, account `BigBeefDick`,
+  `::tele 3285 3365` to the Varrock east mine, `::item 1265 1` bronze
+  pickaxe): the first tin rock mined showed the unknown `0s` timer and on
+  respawn saved `mining.11957: 2391` in `9lite-config.json`. The client and
+  server were then restarted and the account logged in again; mining the same
+  rock showed the yellow-and-orange progress pie counting down `2` at once
+  from the saved 2391 ms (`docs/screenshots/respawn_timer_calibrated.png`).
+
+### Not verified
+
+* Woodcutting's stump calibration was not tested live; it uses the same
+  `RespawnTimers` class and the same despawn/spawn handler pattern.
+* A resource whose full id has never been seen (fresh login beside an
+  already-depleted rock) still counts up on its first cycle; this was checked
+  in the harness only for the shared-empty-id case.
+* HD and a resizable window were not tested; this run was SD.
+* The test account `BigBeefDick` was left at the Varrock east mine with the
+  bronze pickaxe, tin ore and Mining level 3 from this run.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest b699`; `/tmp/b699` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Continue with the next RuneLite parity gap from the remaining plugin list.
+
+## Step 700 - Quest Helper world arrow and ground line, and the BigBeefDick `œ` to-do
+
+The owner asked to put the `BigBeefDick` chat `œ` bug on the to-do list, then
+start the Quest Helper step named at the end of the plan: the world arrow and
+the line to the marked tile.
+
+### What changed
+
+* **Bug list.** `docs/README_9LITE.md` `Known issues` now opens with the
+  `BigBeefDick` `œ` bug. The root cause is `BotChat.say` and `sayPrivate`
+  passing chat text through `JagString.parse`, which reads bytes 40 to 45
+  (`(`, `)`, `*`, `+`, `,`, `-`) as escape prefixes. In the owner's screenshot
+  `woo, attack 6!` becomes `wooœattack 6!` because `, ` decodes as byte
+  `0x9C`, which the font draws as `œ`; `mate, you?` becomes `mateœyou?`. The
+  to-do entry says the fix is to use `JagString.of` for chat text, and says it
+  is not fixed yet.
+* **World overlay.** New `QuestWorldOverlay` draws the selected place in the
+  game view, and `QuestListPlugin.paint` hands it the selected place and the
+  config after its existing journal read:
+  * the red ground tile from Step 400 stays, now bounded by
+    `SceneGraph.SIZE` instead of a hard-coded 104;
+  * a blue line (`#2F9BFF`) runs on the terrain from the player's fine
+    position to the marked tile's centre, sampled once per tile and projected
+    at height 0 so it follows slopes; it draws only when the mark is on the
+    player's plane and inside the loaded scene;
+  * a blue downward arrow draws over the marked tile when its centre projects
+    into the game view;
+  * when the mark is in the loaded scene but off the game view, or outside
+    the loaded scene, a blue arrow at the edge of the view's inner ellipse
+    points toward it and shows the tile distance in the game font with a black
+    shadow (the camera yaw uses the same rotation as `ScriptRunner.projectToScreen`);
+  * a mark on another plane draws nothing in the world view; the minimap dot
+    and the panel's floors line carry it, as before.
+* **Settings.** `QuestListConfig` gains position 9 `worldArrow` (**Show the
+  world arrow**) and position 10 `worldLine` (**Draw the world line**), both
+  on by default.
+* **Self test.** `--quest-arrow-test` checks the pure geometry: north is up,
+  east is right, a quarter-turn camera turns east down, the edge tip sits on
+  the view ellipse at the margin, the edge arrow points outward from its tip,
+  and the distance label uses `tile`/`tiles`. It is in `tools/selfcheck.sh`
+  and the line is listed in `docs/QUEST_HELPER_CHECK.md`.
+* **Docs.** `docs/PLUGINS.md` (Quest Helper row) and
+  `docs/QUEST_HELPER_PLAN.md` record what landed and what is still missing;
+  `docs/SETTINGS.md` (321 settings in 44 groups) and
+  `docs/SCREENSHOT_INDEX.md` were regenerated.
+
+### Checks
+
+* `gradlew :shell:jar` passed and `--quest-arrow-test` printed
+  `quest-arrow-test north=0 east=90 turned=180 edge=382,18 arrow=3 label=12 tiles`
+  with exit 0.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` built
+  `../9Lite-1.0.0-x86_64.AppImage` at 09:28, 80,189,944 bytes.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including the new `--quest-arrow-test`.
+* **Live on the local server (headless `:99`, account `BigBeefDick`, SD).**
+  The Quest Helper panel was opened and The Restless Ghost selected (step 2,
+  Father Urhney, 3148,3175). From Lumbridge at 3222,3218 the panel showed the
+  mark 74 tiles south-west; after `::tele 3148 3155` the game view showed the
+  blue ground line from the player up to the shack door, the red marked tile,
+  and the blue downward arrow above it (`docs/screenshots/quest_helper_world_arrow.png`).
+  After `::tele 3215 3215` it showed the blue line toward the mark and the
+  edge arrow with `67 tiles` (`docs/screenshots/quest_helper_edge_arrow.png`).
+
+### Not verified
+
+* HD and a resizable window were not tested; the live run was SD fixed mode.
+* The edge arrow was seen only for a mark on the same plane; the different-plane
+  skip was read in the code, not exercised live.
+* RuneLite's 3D arrow model and its per-quest path are still not built; the
+  line is straight from the player's tile to the marked tile.
+* The `œ` bug itself is only recorded, not fixed.
+* The test account `BigBeefDick` was left at 3215,3215 in Lumbridge.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest`; `/tmp/b700` was
+  removed; Xvfb was stopped.
+
+### Next
+
+Fix the BigBeefDick `œ` chat bug (use `JagString.of` for chat text), or continue
+the Quest Helper with bank checks for steps that name items in the bank.
+
+## Step 701 - BigBeefDick remembers the conversation (2026-12-15)
+
+The owner showed a private chat where the bot asked "What are you up to",
+got "Mining silver", and answered "Standing about mateœyou?" as if it had not
+heard the answer. The bot had no memory of earlier lines: every answer was
+built from the current message alone.
+
+* **Per-person memory.** `BotChat` now keeps a `Turn` list for each lowercased
+  player name: up to 12 turns and 10 minutes since the oldest turn. A player
+  line is recorded at answer time in `BotChat.ask` (so the context is always
+  the turns before the current line, never the line twice); the bot's reply is
+  recorded in `rememberReply` only after it is really sent. `--bot-chat-test`
+  clears it with `clearConversations`. `BotPlay.saySomething` now uses
+  `BotChat.recentTurns` instead of `BotChat.recent`.
+* **Model prompt.** `BotBrain.reply` and `buildRequest` now take the turn list.
+  The request sends at most the last 8 earlier turns, with the player's lines
+  as `user` messages and the bot's own sent lines as `assistant` messages.
+  The system prompt says this is an ongoing conversation, not to repeat its
+  own words, and includes a follow-up example.
+* **Follow-up reply.** Because the bundled Qwen2.5-0.5B model often repeated
+  its previous question even with context, `BotBrain.reply` has a
+  deterministic `followUp` path: a short answer (at most 6 words, not a
+  question) to a question in the bot's last turn gets an on-topic reply such
+  as "mining silver" -> "nice mate good luck with the mining"; the phrase is
+  taken from the player's word or the bot's own real job. `fallbackLine` also
+  uses the context so it does not ask the same question again.
+* **Guards.** `asksQuestion` now sees a question whose `?` was removed by
+  `clean()` (a line ending in "you", or question phrases), `claimsSomethingElse`
+  allows a skill the player named unless the bot itself is claiming it, and
+  `answers` keeps the conversation wording. Small talk has a "what about you"
+  row that answers with the bot's real job.
+* **Self test.** `--bot-chat-test` now covers earlier context in the model
+  request, a follow-up to "mining silver", and a question with its mark removed
+  by `clean()`.
+* **Docs.** `docs/PLUGINS.md` (BigBeefDick row) records Step 701 and the new
+  screenshot `docs/screenshots/bot_chat_context.png`.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  passed.
+* `java ... net.runelite.client.LiteUI --bot-chat-test` passed with exit 0 and
+  printed `bot-chat-test parrot=true claim=true answer=true context=3
+  followup=true typed=heyoewhat's up - nice fallback=just chilling here mate, you?`.
+* **Harness with the real model (bundled llama-server on 8099, Qwen2.5-0.5B).**
+  `/tmp/b701/ChatContextCheck.java` drove `BotChat` and `BotBrain.buildRequest`
+  against the real personality: `ready=true context=2`,
+  `reply1=nice mate good luck with the mining`, `reply2=just chilling here mate you`.
+  The harness was deleted with `/tmp/b701`.
+* **Live local server with two clients (SD, headless `:99`).** The headless bot
+  logged in as `Tutbot11` (`-D9lite.botHeadless=true -D9lite.botUser=Tutbot11`)
+  and the visible player logged in as `BigBeefDick`; both stood at 3238,3209.
+  In public chat the player said `Tutbot11 what are you doing`; the bot log
+  showed `answering Bigbeefdick now (0 earlier turns)`, `small talk ... just
+  chilling here mate, you?`, `say just chilling here mate you offset=21`, and
+  the player's chat box showed `Tutbot11: Just chilling here mate you`.
+  The player then said `Tutbot11 mining silver`; the bot log showed
+  `answering Bigbeefdick now (2 earlier turns)`, `follow-up for Bigbeefdick:
+  nice mate good luck with the mining`, `say nice mate good luck with the
+  mining offset=25`, and the player's chat box showed all four lines
+  (`docs/screenshots/bot_chat_context.png`). The `œ` bug did not appear on
+  these lines.
+* `python3 tools/gen_settings.py` wrote 321 settings in 44 groups and
+  `python3 tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md`
+  (1316 lines, including `bot_chat_context.png`).
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` built
+  `../9Lite-1.0.0-x86_64.AppImage` at 09:48, 80,206,328 bytes.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--bot-chat-test` (`parrot=true claim=true answer=true context=3
+  followup=true`).
+
+### Not verified
+
+* The live run used public chat, not a private message; both use the same
+  `listen`/`ask`/`rememberReply` path, but the private packet path was not
+  tested live in this step.
+* Live conversation beyond the two public lines (and the harness's two model
+  calls) was not tested; the weak model's own long replies are still only
+  controlled by the prompt and guards.
+* HD and resizable windows were not tested.
+* The `œ` bug in `BotChat.say`/`sayPrivate` (JagString.parse) is still open.
+* The test account `BigBeefDick` was left at 3238,3209 near Lumbridge.
+
+### Cleanup
+
+* Test server and clients stopped with `tools/killtest`; the manual llama-server
+  on 8099 was stopped; `/tmp/b701` was removed; Xvfb was stopped.
+
+### Next
+
+Fix the BigBeefDick `œ` chat bug (`JagString.of` for chat text), then add the
+next Quest Helper missing feature.
+
+## Step 702 - BigBeefDick random events to-do (2026-12-15)
+
+The owner reported that BigBeefDick does not handle random events at all and
+asked for a to-do entry for that plugin. No code changed.
+
+* **Bug list.** `docs/README_9LITE.md` `Known issues` has a new BigBeefDick
+  entry: the bot does not detect a random event, talk to its NPC, or pick the
+  right choice, so it can fail the event or be teleported away. It is marked
+  as a to-do and not fixed yet.
+* **Plugin table.** `docs/PLUGINS.md` row 30 (BigBeefDick) has the same to-do
+  note.
+* **Checks.** Documentation only; no build or selfcheck was needed.
+
+### Next
+
+Record random-event handling as the next BigBeefDick feature, or fix the `œ`
+chat bug first.
+
+## Step 703 - Smelt All: smelting gets an All row worth 100 (2026-12-15)
+
+The owner asked that when the smelting interface opens, the first option
+should be "All", even though the game has no All button: set it to 100 or
+something. The smelting interface (311) only builds Smelt 1/5/10/X, all
+action 8 buttons, so there was nothing for **Make All** to promote.
+
+* **Menu row.** `MenuEntrySwapperPlugin.addSmeltAllRow()` runs in
+  `onPostMenuSort` while **Make All** is ticked and interface 311 is on the
+  menu. It finds the bar's `Smelt X <bar>` row, adds `Smelt All <bar>` as the
+  last row (the top of the right-click menu) and copies that X row's action 8,
+  key and component id (`20381709` for Bronze). `Smelt All` is added to
+  `PRODUCTION_ALL_VERBS`, and `clickableRow()` now accepts action 8 as well as
+  41 and interface options, so `leftClickMenuEntry()` claims the top row and a
+  plain left click runs it. With **Make All** off the menu is left untouched.
+  A Bar with no X row is skipped, and an existing Smelt All row stops a
+  duplicate being added on the following frame.
+* **Amount 100.** `MenuOptionClicked` arms a pending answer for a
+  `Smelt All` click on a component of interface 311. On the next tick with the
+  amount box open, `ChatInput.submitAmount(100)` sends the digits `1`, `0`,
+  `0` and Enter to the box's own key script (clientscript 112), exactly as
+  typing them would. The script writes `100*` into 752:5, sends
+  `RESUME_P_COUNTDIALOG` with 100 and hides the box itself, so the chatbox
+  comes back normally. Waiting stops after 10 ticks or when Make All is off.
+  (An earlier attempt wrote the packet directly; the server smelted the bars
+  but the amount box stayed on screen, so the key script is the path kept.)
+* **Config comment.** `MenuEntrySwapperConfig` notes the added Smelt All row
+  and the amount 100; no setting was added or changed.
+
+### Screenshots
+
+* `docs/screenshots/smelt_all_menu.png` - right-clicking the Bronze bar:
+  Choose Option / **Smelt All Bronze** / Smelt 1 Bronze / Smelt 5 Bronze /
+  Smelt 10 Bronze / Smelt X Bronze / Cancel.
+* `docs/screenshots/smelt_all_result.png` - after a plain left click on the
+  bar with 2 copper and 2 tin: 2 bronze bars in the inventory, the smelting
+  interface back, and no amount box left open.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  passed.
+* `java ... net.runelite.client.LiteUI --swapper-test` passed with exit 0,
+  printing `swapper-test smeltAll row=5 option=Smelt All <col=ff9040>Bronze
+  top=Smelt All <col=ff9040>Bronze action=8 widget=20381709`,
+  `swapper-test smeltAllOff row=-1 size=5`, and
+  `swapper-test verbs promoted=17/17 rejected=14/14`. That covers the row on
+  top, left-click claiming it, no duplicate on a second sort, the click-target
+  check, and no row while Make All is off.
+* **Live local server (headless Xvfb, BigBeefDick at Al Kharid furnace
+  3276,3186, `-D9lite.debugClick=true -D9lite.debugChat=true`).**
+  - Right-click menu showed `Smelt All Bronze` on top above Smelt 1/5/10/X
+    and Cancel (`Click: mouse 40,420 button 2 ... menuSize 6 last action=8
+    ... op=Smelt All <col=ff9040>Bronze`).
+  - Plain left click with 2 copper and 2 tin (`Click: mouse 40,420 button 1
+    menuOpen false menuSize 6 ... op=Smelt All ...`) logged
+    `Swapper: smelt all clicked; waiting for amount box` and
+    `Swapper: smelt all entered 100`; the field dump showed `text=[100*]`,
+    the inventory gained 2 bronze bars, and the smelting interface returned
+    with no prompt left.
+  - Right-clicking the same top row with 1 copper and 1 tin logged the same
+    two Swapper lines and added a third bronze bar.
+  - An earlier build with 5 copper and 5 tin made 5 bronze bars and showed
+    the ores requirement message after the ores ran out; the final key-script
+    build was the one checked with 2 and 1 ores.
+
+* `python3 tools/gen_settings.py` wrote 321 settings in 44 groups and
+  `python3 tools/gen_screenshot_index.py` wrote `docs/SCREENSHOT_INDEX.md`
+  (1321 lines, including the two new screenshots).
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` built
+  `../9Lite-1.0.0-x86_64.AppImage` at 10:31, 80,214,520 bytes.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--swapper-test`.
+
+### Not verified
+
+* Only Bronze bars were tried live; the other bars use the same copied X-row
+  mechanism but were not smelted in game.
+* Unique/quest bars that do not have an X button were not checked.
+* HD and resizable windows were not tested.
+
+### Cleanup
+
+* `tools/killtest` stopped the b703 test server and clients; `/tmp/b703` was
+  removed; the Xvfb container was stopped.
+
+### Next
+
+Try one non-Bronze bar (for example iron) and a bar with no X row in game.
+
+## Step 704 - Bank placeholders from a right-click menu (2026-12-15)
+
+2009scape's bank container has only real stacks, so a withdrawn item leaves no
+empty slot. The **Bank Placeholders** plugin (on by default, `bankplaceholders`
+config group) builds a client-side virtual view of the bank and remembers the
+marked items between sessions.
+
+### What changed
+
+* **Virtual bank view.** New `rt4.BankPlaceholders` keeps a map of marked
+  `itemId -> visual slot`, a snapshot of raw container 95, and the virtual
+  entries the bank script sees. `Inv.getItemType`, `getItemCount` and
+  `getSlotTotal` answer from that view when container 95 is read and the
+  plugin is enabled. A marked item that is absent from the raw bank becomes a
+  placeholder entry with visual raw slot `-1`; its script count is `1` so the
+  bank script still creates the ordinary slot component, and the render path
+  draws it faded with no number. Marked items that are present stay in their
+  remembered virtual slot, so depositing into an empty placeholder refills the
+  same slot.
+* **Drawing.** In `Cs1ScriptRunner`'s type-5 item branch, a placeholder
+  component under `762/73` is drawn with `drawText=false`, count `0` and local
+  alpha `128` (`renderAlpha` gets `256 - 128 = 128`, a 50% fade). A normal item
+  keeps the game's own icon and count, including when it refills a marked slot.
+* **Right-click menu.** `MiniMenu` remembers the last bank item and visual slot
+  (`lastBankItem`, `lastBankSlot`), reset while the menu is closed. After the
+  menu sort, `appendBankPlaceholderEntries()` adds **Placeholder** or **Remove
+  placeholder** (new action `LITE_BANK_PLACEHOLDER = 1603`, mapped to
+  `MenuAction.RUNELITE`). The row is inserted at `size - 1` so a plain left
+  click still runs the game's top withdraw option.
+* **Clicks and swaps.** `BankPlaceholdersPlugin` handles the `RUNELITE` row
+  click (mark/unmark the hovered item at its visual slot) and remaps
+  `762/73` server rows from visual slots to raw container slots. A row on an
+  empty placeholder is neutralised (`action 1005`); a real item row sends the
+  raw slot. Bank drag-swaps remap the two visual slots to raw slots, swap any
+  saved marks, and drop swaps that involve an empty placeholder.
+* **Keeping slots aligned.** On a raw container change, a removed unmarked
+  item shifts saved mark slots greater than its old visual position down by
+  one; removing a marked item keeps its slot. `Inv.clear()` and
+  `Inv.delete(95)` reset the raw snapshot without losing saved slots.
+* **Persistence.** The plugin loads `bankplaceholders.placeholders` (a
+  comma-separated `itemId:slot` list) on startup, saves changes on a mark,
+  unmark or game tick, and stores `995:0` for a marked Coins stack in slot 0.
+* **Plugin registration.** Added to `LitePluginManager` and documented in
+  `docs/PLUGINS.md`; no setting was added.
+
+### Screenshots
+
+* `docs/screenshots/bank_placeholder_menu.png` - right-clicking Coins in the
+  bank shows **Placeholder** in the item's menu.
+* `docs/screenshots/bank_placeholder_zero.png` - after withdrawing all Coins,
+  the empty Coins slot stays at slot 0 as a faded icon with no count while the
+  Bronze bar stays at slot 1; this is after a full client restart and relogin.
+* `docs/screenshots/bank_placeholder_restored.png` - after Deposit-All the
+  marked slot holds Coins again with its normal icon and count `100`.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  passed.
+* **Live local server (headless Xvfb, BigBeefDick at Al Kharid bank
+  3276,3186).**
+  - Right-clicking Coins (slot 0) showed the menu row **Placeholder**; clicking
+    it wrote `"bankplaceholders": { "placeholders": "995:0" }` to
+    `9lite-config.json`.
+  - Withdraw-All took all 100 Coins to the inventory; bank slot 0 showed a
+    faded Coins icon with no number and slot 1 still showed the Bronze bar
+    with count 3. A left click on the empty placeholder did nothing (the
+    inventory count and bank stayed unchanged).
+  - Deposit-All put all 100 Coins back into the marked slot 0, drawn normally
+    with count `100`; the menu then showed **Remove placeholder**.
+  - After killing and restarting the client and logging in again, opening the
+    bank showed the same empty placeholder at slot 0 (faded, no number) and
+    the Bronze bar at slot 1, with `placeholders` still `995:0`.
+* `python3 tools/gen_settings.py` and `python3 tools/gen_screenshot_index.py`
+  were run before the AppImage build.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` built
+  `../9Lite-1.0.0-x86_64.AppImage`.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check.
+
+### Not verified
+
+* Drag-swapping a marked or placeholder slot, and clicking **Remove
+  placeholder**, were not tried live.
+* Bank tabs, bank search and a full bank layout were not tested.
+* HD and resizable windows were not tested.
+
+### Cleanup
+
+* `tools/killtest` stopped the b704 test server and clients; `/tmp/b704` was
+  removed; the Xvfb container was stopped.
+
+### Next
+
+Try drag-swapping placeholders and removing one live, then check bank tabs
+and search with placeholders present.
+
+## Step 705 - Boss Timers plugin (2026-12-15)
+
+The owner asked for the respawn timers item: a client-side **Boss Timers**
+plugin that shows a countdown infobox when a 2009scape boss dies.
+
+### What changed
+
+* **Boss data.** `tools/gen_bosses.py` reads 2009scape's `BossKillCounter.kt`
+  and `npc_configs.json` (`respawn_delay` in 600 ms ticks) and writes
+  `shell/src/main/resources/net/runelite/client/plugins/bosstimer/bosses.txt`:
+  13 bosses and 31 NPC ids. Respawn times are King Black Dragon 50 ticks
+  (0:30), Dagannoth Kings 60 (0:36), Chaos Elemental and Tormented demon 100
+  (1:00), Giant Mole 56 (0:33.6), the four GWD bosses 150 (1:30), Kalphite
+  Queen 45 (0:27) and Corporeal Beast 80 (0:48). Kalphite Queen's two forms
+  (1158/1160) share one entry, as do Tormented demon's 18 ids (8349-8366).
+  TzTok-Jad (no `respawn_delay`), Bork (`isRespawn(false)` in its cutscene)
+  and Penance Queen (Barbarian Assault minigame) are left out. Each boss uses
+  one of its own drops as the icon (e.g. KBD 7980, Kalphite Queen 7981,
+  Tormented demon 14472). `--check` catches a stale resource.
+* **Plugin.** New `plugins/bosstimer` package: `BossData` parses the resource,
+  `RespawnTimerBox` is the infobox (boss icon, `m:ss` text, boss name as
+  tooltip, white countdown and `Color.RED.brighter()` for the last 10%,
+  removed when expired) and `BossTimersPlugin` subscribes to `NpcDespawned`,
+  `NpcSpawned`, `GameTick` and `GameStateChanged`. It uses the same
+  false-despawn guards as NPC Indicators: a candidate must be within 15 tiles,
+  the first three ticks after login/scene changes are quiet, a despawn is held
+  for one tick and cancelled by a same-boss spawn at the same place, and a
+  player jump of more than 8 tiles or a scene-origin change drops pending
+  candidates. One timer per boss; a new death replaces it; shutdown and
+  logout remove the boxes. Logs `Boss Timers: <name> died (id N), timer m:ss`
+  and `Boss Timers: <name> timer ended`.
+* **Registration and test.** Registered in `LitePluginManager` (plugin count
+  47 -> 48; defaults on:37 off:11) and added `--boss-timer-test` to `LiteUI`
+  and `tools/selfcheck.sh`. The test checks the 13-boss table, KBD 50 ticks,
+  shared KQ/TD entries, the three exclusions, `0:30`/`0:24` formatting, the
+  last-10% red colour and the expiry boundary.
+* **Docs.** `docs/PLUGINS.md` adds the Boss Timers row and marks item 29 done;
+  `docs/README_9LITE.md` updates the plugin count and list;
+  `docs/SETTINGS.md` (321 settings, 44 groups) and `docs/SCREENSHOT_INDEX.md`
+  were regenerated. No settings were added (`bosstimer` config group).
+
+### Screenshots
+
+* `docs/screenshots/boss_timers_kbd.png` - King Black Dragon drops on the
+  floor and the infobox at the top left showing the boss icon and `0:11`.
+* `docs/screenshots/boss_timers_kbd_last_seconds.png` - the same infobox at
+  `0:01`, red, in its last 10%.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  passed.
+* `tools/vx env JAVA_HOME="$PWD/.tools/jdk-11" ./gradlew --no-daemon :shell:runShell --args=--boss-timer-test`
+  printed `boss-timer-test bosses=13 kbd=50 kq=45 td=100 display=0:24`.
+* **Live local server (headless Xvfb, BigBeefDick, SD, `tools/testworld.conf`).**
+  - After an initial teleport to the dark Giant Mole lair without a light
+    killed the character (darkness insects, 0/10 HP), it respawned at
+    Lumbridge. `::god`, `::1hit` and 99 Attack/Strength/Hitpoints were enabled,
+    then `::tele 2271 4696 0` went to the King Black Dragon lair.
+  - Killing the King Black Dragon logged `Boss Timers: King Black Dragon died
+    (id 50), timer 0:30` and `Infoboxes: drawing 1 box(es) in 1 column(s)`;
+    the box drew its icon and countdown at the top left. At `0:01` the text
+    was red (`boss_timers_kbd_last_seconds.png`).
+  - After 30 s `Boss Timers: King Black Dragon timer ended` logged and the KBD
+    respawned in the same moment (`Pos: ... npc 2275,4700 (id 50)`).
+  - A second kill drew the timer again (`0:11` white, `boss_timers_kbd.png`),
+    and `::tele 3222 3218 0` away from the live KBD produced no third timer
+    (the `died` log count stayed 2).
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` built
+  `../9Lite-1.0.0-x86_64.AppImage` (77M, 80235000 bytes).
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--boss-timer-test` and `--plugin-toggle-test plugins=48
+  started=48 stopped=48 failures=0 defaults=on:37 off:11`.
+
+### Not verified
+
+* Only the King Black Dragon was killed live. The other bosses' respawn times
+  and icons were checked against the generated data by `--boss-timer-test`,
+  not seen in the game.
+* Hovering a boss timer for its tooltip, toggling the plugin off while a timer
+  is running, and logging out while a timer is shown were not tried live.
+* HD and resizable windows were not tested; the live run was fixed SD.
+
+### Cleanup
+
+* `tools/killtest` stopped the b705 server and client; `/tmp/b705` was removed;
+  the Xvfb container was stopped. The owner's running client was not touched.
+
+### Next
+
+Try a boss with multiple forms or spawns live (Kalphite Queen or Tormented
+Demon), and check the timer tooltip, logout removal and plugin toggle.
+
+## Step 706 - Resource respawn timers calculated per node (2026-12-15)
+
+The owner saw that after the first resource respawn calibration finished, the
+other timed resources shared that first calibrated time. The timer now
+calculates every depletion's own respawn time from 2009scape's respawn rates
+instead of matching one saved first calibration.
+
+### What changed
+
+* **Respawn rate table.** New `tools/gen_resource_respawns.py` reads
+  2009scape's `MiningNode.java` and `WoodcuttingNode.java` and writes
+  `shell/src/main/resources/net/runelite/client/plugins/overlay/resource_respawns.txt`:
+  476 entries (390 mining rock ids and 86 tree ids), each with the server's
+  minimum and maximum respawn ticks. Only ids the client already tracks are
+  written; the two `respawnRate = -1` trees and untracked Rune essence are left
+  out. `--check` catches a stale resource.
+* **Calculation.** New `plugins/overlay/RespawnRates.java` loads that table and
+  copies the server's own `getRespawnDuration()` formula:
+  `ticks = (int) (min + ((max - min) / (2000 / players)))`, with
+  `MAX_PLAYERS = 2000` from `ServerConstants.kt` and 600 ms ticks. The online
+  player count comes from the current world's world-list entry plus one for the
+  local player (fallback 1 when the list is not loaded).
+* **Timers.** `RespawnTimers` removes the saved per-id first calibration and the
+  `respawnTimers` config group. On every depleted spawn it asks `RespawnRates`
+  for that node id's calculated duration, so copper (4 ticks at one player),
+  iron (15), coal (50) and yew (100) each count down from their own time even
+  on the first depletion. A tile's last measured cycle remains only as fallback
+  for an id missing from the table. `MiningPlugin`, `WoodcuttingPlugin` and the
+  nodes classes pass the skill name instead of `ConfigManager` and have updated
+  header comments.
+* `docs/PLUGINS.md` Woodcutting and Mining rows describe the calculated timers
+  (step 699's shared calibration is retired). No settings changed.
+
+### Checks
+
+* `python3 tools/gen_resource_respawns.py --check` printed
+  `resource_respawns.txt is current (476 entries, 390 mining, 86 woodcutting)`.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  passed.
+* Temporary offline harness `RespawnRatesCheck` (in `/tmp`, removed after the
+  run): copper 4 ticks / 2400 ms at one player and 5 ticks / 3000 ms at 500
+  players, iron 9000 ms, coal 30000 ms, yew 60000 ms, unknown id -1; two
+  `RespawnTimers` entries created together kept their own times (copper 2400 ms
+  and iron 9000 ms) instead of sharing one. All labels printed `ok`.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` rebuilt
+  `../9Lite-1.0.0-x86_64.AppImage` (77M).
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--plugin-toggle-test plugins=48 started=48 stopped=48 failures=0
+  defaults=on:37 off:11`.
+
+### Not verified
+
+* The timers were not run in a live client this step; the formula and timer
+  entries were checked by the offline harness and selfcheck only.
+* The world-list player count is read once at client start (before login) and
+  not refreshed during play, so on a busy server the player count can be
+  slightly stale; the formula still uses that resource's own range.
+* HD and resizable windows were not tested.
+
+### Cleanup
+
+* The `/tmp/resp706` harness was removed and the Xvfb container was stopped;
+  the owner's running client was not touched.
+
+### Next
+
+* Check a rock and a tree live to confirm their first timers count down at once.
+
+## Step 707 - Quest table includes Kotlin quest classes (2026-12-15)
+
+The quest list tracked only 21 of 2009scape's 72 quest classes because
+`tools/gen_quests.py` matched only Java `super(Quests.X, ...)` calls. It skipped
+the 44 Kotlin quest classes that pass their progress config in the class header
+`class X : Quest(Quests.X, ...)`.
+
+### What changed
+
+* `tools/gen_quests.py` now parses both forms, resolves named constants from the
+  server's own `const val` / `static final int` definitions, and reads
+  `Vars.VARP_QUEST_CHOMPY_293` from the ConstLib jar's `Vars.class` constant
+  pool. It still reads the commented-out `ASoulsBane.java` source entry, which
+  the server build counts as one of its 65 configured quests.
+* Regenerated `QuestData.java`: 65 tracked rows (was 21), 124 quest points,
+  header now says 65 of 149 have a progress config and the other 84 have none.
+  The panel header therefore shows 84 untracked quests instead of 128.
+* `--quest-helper-test` now allows the 21 written guides to cover a subset of
+  the 65 tracked quests, while still failing on a guide for an untracked quest
+  or a guide that fails to parse. `guides/index.txt` stays at 21 quests.
+* `QuestListPanel` guards varbit reads when `VarbitTypeList.archive` is not
+  loaded (the offline test has no cache), returning UNKNOWN instead of throwing
+  in the panel's refresh thread.
+* Updated `docs/QUEST_HELPER_PLAN.md`, `docs/QUEST_HELPER_CHECK.md` and
+  `QuestListPanel` header comments to match the 65 tracked / 21 guided counts.
+
+### Checks
+
+* `python3 tools/gen_quests.py` wrote 65 quests (149 in the enum, 124 quest
+  points); the parsed Kotlin constants include `Vars.VARP_QUEST_CHOMPY_293 = 293`,
+  `VARBIT_QUEST_PROGRESS_1527 = 1527`, `EW2_STAGE = 2639` and `GOT_VARP_1 = 553`.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` passed.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` rebuilt
+  `../9Lite-1.0.0-x86_64.AppImage` (77M).
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--quest-sort-test rows=65 name=A Soul's Bane most=Merlin's Crystal
+  (6p) fewest=A Soul's Bane` and `--quest-helper-test guides=21 tracked=65
+  steps=142 marked=69 staged=20 lined=20 auto=varp907`.
+* Documentation checks: `gen_settings.py --check`, `check_plugins.py` (48
+  plugins), `check_screenshots.py` (364 referenced), `gen_screenshot_index.py
+  --check` and `check_guide_lines.py` (96 phrases in 20 guides) all passed.
+
+### Not verified
+
+* The new rows were not opened in a live client; their values come from the
+  server classes and are covered by the generated table and the offline test.
+* HD and resizable windows were not tested.
+
+### Cleanup
+
+* Temporary files were removed and the Xvfb container was stopped; the owner's
+  running client was not touched.
+
+### Next
+
+* Write guides for more of the 65 tracked quests, or check a new row live.
+
+## Step 708 - Guides for all 65 tracked quests (2026-12-15)
+
+All 65 tracked quests now have a written guide. Step 707 fixed the quest
+table to 65 rows, and 21 of them had guides; the other 44 had none. Six
+parallel agents read the 2009scape server's own quest classes, dialogue and
+spawn data for the 44 quests and wrote one guide file per quest.
+
+### What changed
+
+* 44 new guide files in
+  `shell/src/main/resources/net/runelite/client/plugins/questlist/guides/`,
+  from Cook's Assistant and Doric's Quest to Troll Stronghold, All Fired Up
+  and While Guthix Sleeps. `guides/index.txt` lists all 65 tracked quests in
+  `QuestData` order.
+* Totals: 65 guides, 439 steps, 223 steps with a map tile, 62 start tiles,
+  64 guides with `stage:` lines and 64 with `line:` journal phrases. A Soul's
+  Bane still has none, because its server class is commented out. 7 guides
+  carry a `watch:` line for a varbit or secondary varp: The Restless Ghost,
+  The Tourist Trap, Horror from the Deep, Tears of Guthix, All Fired Up,
+  Desert Treasure and Elemental Workshop II.
+* While Guthix Sleeps is not initialised in this server build
+  (`//@Initializable`), so its guide covers only the not-started journal page,
+  the requirements and the start.
+* `docs/PLUGINS.md`, `docs/QUEST_HELPER_PLAN.md` and
+  `docs/QUEST_HELPER_CHECK.md` now give the 65-guide, 439-step, 345-phrase
+  counts (330 distinct phrases in `check_guide_lines.py`).
+
+### Checks
+
+* `python3 tools/check_guide_lines.py` printed
+  `guide-lines: 330 phrases in 64 guides, all found in the server's text`.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` passed.
+* Direct headless `--quest-helper-test` printed
+  `phrases=345 land on their own step` and
+  `guides=65 tracked=65 steps=439 marked=223 staged=64 lined=64 auto=varp907`,
+  exit 0.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh` rebuilt
+  `../9Lite-1.0.0-x86_64.AppImage` (77M).
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed every check,
+  including `--quest-helper-test guides=65 tracked=65 steps=439 marked=223
+  staged=64 lined=64 auto=varp907` and `guide-lines: 330 phrases in 64 guides`.
+
+### Not verified
+
+* The 44 new guides were not played in a live client. Their steps, tiles,
+  items and journal phrases come from the server source and are covered by
+  the offline tests; whether every phrase appears on the journal sheet at the
+  right time is not measured live.
+* Some guides have no map tile for steps where the server source gives no
+  coordinate (for example Creature of Fenkenstrain has no start tile), and the
+  two branch quests Hazeel Cult and Heroes' Quest use one branch's journal
+  wording in their `line:` phrases, so journal auto-advance matches that
+  branch only.
+* HD and resizable windows were not tested.
+
+### Cleanup
+
+* The AppImage was rebuilt and checked; the Xvfb container was stopped after
+  the checks; the owner's running client was not touched.
+
+### Next
+
+* Check a few new guides and their rows live, or add world markers where the
+  new guides still have no tile.
+
+## Step 709 - Live check of the 65-row quest list and new guides (2026-12-15)
+
+Steps 707 and 708 were offline-only. This step opened the Quest List panel
+and the new guides in a live client against the local 2009scape server.
+
+### What was run
+
+* Server: `2009scape-master/builddir/server.jar` on 127.0.0.1:43595, JDK 11,
+  tag `live708srv`.
+* Client: the rebuilt `../9Lite-1.0.0-x86_64.AppImage` through `tools/vx`
+  (Xvfb :99 with openbox), fresh data directory `/tmp/live708/data` with
+  `config.json` pointed at 127.0.0.1, `-D9lite.forceSD=true`,
+  `-D9lite.journalDump=true`, logged in as `hdtab1` and clicked
+  `Click Here To Play`.
+* Panel opened with the map-pin sidebar button at `(1259,352)`.
+
+### Measured
+
+* Header: `60 of 65 done, 114 quest points` and
+  `84 more quests have no progress in this server build` - live proof of the
+  65-row table and the 84 untracked count (was 128).
+* New rows visible in the panel: Creature of Fenkenstrain (In progress, 2 quest
+  points), The Golem (In progress, 1 quest point), Zogre Flesh Eaters (In
+  progress, 1 quest point), While Guthix Sleeps (State unknown), All Fired Up
+  (Complete, 1 quest point), Big Chompy Bird Hunting (Complete, 2 quest
+  points), Clock Tower (Complete, 1 quest point), Cook's Assistant (Complete,
+  1 quest point) and Death Plateau (Complete, 2 quest points).
+* Zogre Flesh Eaters guide:
+  `guide=Zogre Flesh Eaters step=1 steps=8 saved=0 varp=81933 mark=step 1 of Zogre Flesh Eaters note=none`.
+  The panel showed Needs, Step 1 of 8, the next step, Done / Mark step / Hide
+  guide, `Marked: Zogre Flesh Eaters - far to the west` and the world-edge
+  arrow reading `606 tiles`.
+* The Golem guide:
+  `guide=The Golem step=1 steps=8 saved=0 varp=1034 mark=step 1 of The Golem note=none`.
+  The panel showed Needs, Step 1 of 8, the next step and the edge arrow, with
+  `Marked: The Golem - far to the east`.
+* Creature of Fenkenstrain guide:
+  `guide=Creature of Fenkenstrain step=1 steps=7 saved=0 varp=8 mark=none note=none`.
+  The panel showed Needs, Step 1 of 7, the next step and Done / Hide guide only
+  (no Mark step, because the guide has no tile).
+* Clock Tower:
+  `guide=Clock Tower step=done steps=6 saved=6 varp=8 mark=start of Clock Tower note=none`.
+* Opened Cook's Assistant's journal sheet from the game's quest tab:
+  `journal-dump title=Cook's Assistant todo=QUEST COMPLETE! ... guide=Cook's Assistant step=done steps=5 saved=5 varp=2 mark=start of Cook's Assistant note=none`.
+  The panel showed `Guide: Cook's Assistant` / `Quest complete.` and
+  `Marked: Cook's Assistant - 55 tiles north-west`, with the edge arrow.
+* Screenshots: `docs/screenshots/quest_list_65_live.png`,
+  `docs/screenshots/quest_helper_zogre_live.png` and
+  `docs/screenshots/quest_helper_cook_journal_live.png`.
+
+### Not verified
+
+* Journal-word advance for a new guide on a quest part-way through was not
+  tested live; only the completed Cook's Assistant sheet and the offline phrase
+  tests cover the new `line:` phrases.
+* HD and resizable windows were not tested; the session ran in SD fixed-window
+  mode.
+* No code changed, so no new build or selfcheck was needed; the docs checks
+  (`gen_screenshot_index.py --check`, `check_screenshots.py`) passed.
+
+### Cleanup
+
+* Test client and server stopped via `tools/killtest`; the Xvfb container was
+  stopped; `/tmp/live708` was removed; the owner's client was not touched.
+
+### Next
+
+* Check a new guide's journal-word advance live on a quest in progress, or add
+  tiles to the new guides that still have none.
+
+## Step 710 - Live journal-word advance on a new guide (2026-12-15)
+
+### Goal
+
+* Check that a new guide's `line:` phrase moves the guide forward from the
+  game journal on a quest in progress, not through the quest stage.
+
+### Setup
+
+* Local server `2009scape-master/Server` with `-D9lite.testRun=live709srv`,
+  headless AppImage `../9Lite-1.0.0-x86_64.AppImage` through `tools/vx`
+  (Xvfb :99 and openbox), fresh data directory `/tmp/live709/data` with
+  `config.json` pointed at 127.0.0.1, `-D9lite.forceSD=true` and
+  `-D9lite.journalDump=true`.
+* Logged in as `tutbot1` (tutorial complete; Cook's Assistant stage 10).
+* Opened Quest List with the map-pin sidebar button at `(1259,352)` and the
+  game's quest tab with the blue star tab icon at `(855,340)`.
+
+### Measured
+
+* Quest List header: `0 of 65 done, 0 quest points` and
+  `84 more quests have no progress in this server build`; Cook's Assistant
+  and The Golem were the only tracked rows shown as In progress.
+* Opened Cook's Assistant's journal sheet from the game quest tab:
+  `journal-dump title=Cook's Assistant ... guide=Cook's Assistant step=2 steps=5 saved=1 varp=1 mark=start of Cook's Assistant, this step has no tile note=stage`.
+  The panel showed `Guide: Cook's Assistant` / `Step 2 of 5` /
+  `Your quest stage set this step.` The sheet's remembered to-do list held
+  only the first 12 lines, ending at `There's a cattle field east`, so only
+  the milk phrase from steps 2-4 was in memory.
+* Used the chat command `::setqueststage 41 2` on `tutbot1` (the save
+  `2009scape-master/Server/data/players/tutbot1.json` now has Creature of
+  Fenkenstrain at stage 2), then opened Creature of Fenkenstrain's journal
+  sheet from the members' quest list:
+  `journal-dump title=Creature of Fenkenstrain todo=... | I need to find these body parts for | Fenkenstrain | ... done= guide=Creature of Fenkenstrain step=3 steps=7 saved=2 varp=0 mark=start of Cook's Assistant, this step has no tile note=journal`.
+  This is live proof that a new guide's journal phrase advances it from step
+  2 to step 3, and `note=journal` says the phrase chose the step.
+* Screenshot: `docs/screenshots/quest_helper_creature_journal_live.png`.
+* Found while testing, not fixed in this step:
+  * The Golem reads raw varp 437, which the server also fills with statuette
+    varbits (350-352 and others); on `tutbot1` with save stage 0 the raw value
+    is 1024 and both the panel and the game's quest list show In progress.
+    The stage value is varbit 346 (varp 437 bits 0-4), with 10 meaning done.
+  * Zogre Flesh Eaters reads raw varp 455, which the server also fills with
+    varbits 488, 495 and 496; the stage value is varbit 487 (varp 455 bits
+    0-4), with 13 meaning done.
+  * Creature of Fenkenstrain's `updateVarps` writes varp 399 = 8 for every
+    stage of 8 or more, including 100, so the constructor's complete value 9
+    is never sent and the completed quest reads In progress.
+  * Cook's Assistant's sheet lists all three ingredient to-do paragraphs at
+    once. Its guide has those three phrases on steps 2, 3 and 4; after the
+    milk lines leave the to-do list, the flour and egg lines should both fit
+    in the 12-line memory and the furthest-match rule would jump to step 4
+    (egg) ahead of step 3 (flour). The guide needs one gathering step or
+    different phrases.
+
+### Not verified
+
+* Cook's Assistant with milk, flour or egg in the inventory was not tested
+  live; the possible step 3/4 jump comes from the server's `drawJournal`
+  conditions and the cached-line cap.
+* HD and resizable windows were not tested; the session ran in SD fixed-window
+  mode.
+* No code changed, so no new build or selfcheck was needed. The docs checks
+  (`gen_screenshot_index.py --check`, `check_screenshots.py`) passed.
+
+### Cleanup
+
+* Test client and server stopped via `tools/killtest`; the Xvfb container was
+  stopped; `/tmp/live709` was removed; port 43595 is free; no tagged test
+  process is left. The test command left `tutbot1` at Creature of
+  Fenkenstrain stage 2.
+
+### Next
+
+* Fix the status readout for The Golem (varbit 346), Zogre Flesh Eaters
+  (varbit 487) and Creature of Fenkenstrain (complete value 8 vs 9), then fix
+  the Cook's Assistant guide's overlapping ingredient lines, or add tiles to
+  the new guides that still have none.
+
+## Step 711 - Status fixes and Cook's Assistant guide cleanup (2026-12-15)
+
+### Changed
+
+* `tools/gen_quests.py` now has `STATUS_OVERRIDES` for the three quests whose
+  server class writes a different value after the base class syncs the
+  constructor varp:
+  * The Golem reads varbit 346 (varp 437 bits 0-4), where `updateVarps`
+    writes the client stage 0/1/5/10, instead of raw varp 437 polluted by
+    the statuette varbits.
+  * Zogre Flesh Eaters reads varbit 487 (varp 455 bits 0-4), where the quest
+    stage stays, instead of raw varp 455 polluted by varbits 488, 495 and
+    496.
+  * Creature of Fenkenstrain uses complete value 8, because `updateVarps`
+    writes varp 399 = 8 at stage 100; no code sets stage 8 in this server
+    tree.
+* Regenerated `QuestData.java`: Zogre `varp=455, varbit=487`, Creature
+  `varp=399, varbit=-1, complete=8`, Golem `varp=437, varbit=346`. The
+  generated header lists the three corrections. `dump.varbit` confirms
+  varbit 346 is varplayer_437 bits 0-4 and varbit 487 is varplayer_455 bits
+  0-4.
+* Rewrote `guides/Cook's Assistant.txt` from 5 steps to 3: talk to the Cook;
+  collect the milk, flour and egg (`line: bring him the following
+  ingredients`, stage 1); give them to the Cook and talk again (`line:
+  I should return to the Cook`). The journal's opening ingredients line is
+  present throughout the gathering stage, and the return line appears only
+  after all three are handed in, so the guide no longer jumps between the
+  three ingredient paragraphs.
+* Updated the current counts in `docs/QUEST_HELPER_CHECK.md`: 343 phrases and
+  437 guide steps.
+
+### Measured
+
+* `python3 tools/gen_quests.py`: wrote 65 quests (149 in the server's enum,
+  124 quest points).
+* `python3 tools/check_guide_lines.py`: `328 phrases in 64 guides, all found
+  in the server's text`.
+* `:shell:jar` build passed.
+* Direct `--quest-helper-test`: `phrases=343 land on their own step` and
+  `guides=65 tracked=65 steps=437 marked=223 staged=64 lined=64
+  auto=varp907`; exit 0.
+* AppImage rebuilt: `../9Lite-1.0.0-x86_64.AppImage` (80251384 bytes).
+* Live headless check with the local server and the rebuilt AppImage, fresh
+  data directory `/tmp/live711b`, logged in as `hdtab1` (all saved quest stages
+  100):
+  * Quest List header changed from `60 of 65 done, 114 quest points` to
+    `63 of 65 done, 118 quest points`.
+  * Creature of Fenkenstrain now reads Complete, 2 quest points.
+  * Scrolling the panel shows The Golem Complete, 1 quest point and Zogre
+    Flesh Eaters Complete, 1 quest point.
+  * The only non-complete rows left at the top are A Soul's Bane (Not started)
+    and While Guthix Sleeps (State unknown).
+  * Screenshots: `docs/screenshots/quest_list_status_63_live.png`,
+    `docs/screenshots/quest_list_status_golem_live.png` and
+    `docs/screenshots/quest_list_status_zogre_live.png`.
+* Docs checks (`gen_screenshot_index.py --check`, `check_screenshots.py`) and
+  `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` were run after this log
+  entry.
+
+### Not verified
+
+* The Cook's Assistant guide was not opened live with partial ingredients;
+  the offline phrase test and server journal conditions cover its three
+  steps, but the real sheet during milk/flour/egg hand-in was not viewed.
+* The Golem's Not started state on an unstarted save was not viewed live;
+  the completed `hdtab1` save proves the varbit 346 read works end to end.
+* HD and resizable windows were not tested; the session ran in SD fixed-window
+  mode.
+
+### Cleanup
+
+* Test client and server stopped via `tools/killtest`; the Xvfb container was
+  stopped; `/tmp/live711b` was removed; port 43595 is free; no tagged test
+  process is left. `hdtab1` was only logged in, not changed.
+
+### Next
+
+* Check the Cook's Assistant guide live with partial ingredients, or add tiles
+  to the new guides that still have none.
+
+## Step 712 - Bank Value to-do entry (2026-12-15)
+
+The owner asked to add RuneLite's **Bank Value** plugin to the to-do list. No
+code changed.
+
+* `docs/PLUGINS.md` - **The requested set** gains row 31, **Bank Value**, with
+  RuneLite reference `bank`, the data it needs (the bank item container and
+  `ItemPrices`) and status `requested 2026-12-15, **to-do**`. It lists
+  RuneLite's `bank` value options: GE total, high-alchemy total and exact bank
+  value.
+* No other doc changed; this is a requested plugin, not a bug in the client.
+
+### Next
+
+* Build the Bank Value plugin, or continue with the next item on the list.
+
+## Step 713 - BigBeefDick: remove "mate" and fix the `œ` chat glyph (2026-12-15)
+
+The owner showed a private message line `Looking for a fight mateœyou?` and
+`Nice mate im looking for a fight here`, and asked for "mate" to be removed and
+the `œ` bug to be fixed.
+
+### What changed
+
+* **`œ` fixed.** `BotChat.say` and `BotChat.sayPrivate` built their `JagString`
+  with `JagString.parse`, which reads bytes 40-45 (including `,`) as escape
+  prefixes, so `mate, you?` became `mateœyou?`. Both now use the new
+  `BotChat.chatText` (`JagString.of`), for the message and the private name.
+* **"mate" removed from every BotBrain phrase.** `honestLine` now returns
+  `doingPhrase() + " what about you"`; `fallbackLine`, `followUp`, all
+  `SMALL_TALK` lines and the model prompt example no longer contain the word.
+* **Final guard.** `BotChat.withoutMate` strips the word "mate" with any stray
+  separators; `BotChat.safe` applies it before the ASCII gate, and
+  `BotBrain.clean` applies it too. The BigBeefDick personality prompt now says
+  "Never say the word \"mate\"." So model output also cannot say it.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* `--bot-chat-test` exit 0:
+  `bot-chat-test parrot=true claim=true answer=true context=3 followup=true typed=heyoewhat's up - nice fallback=just chilling here what about you`.
+  It now checks `chatText("hey, you?").toString()` is `hey, you?`,
+  `safe("hey mate nice")` is `hey nice`, and
+  `withoutMate("Looking,mate,you?")` is `Looking,you?`.
+* `--bot-guard-test` exit 0: `rude=true private=false gap=900000 copy=true`.
+* **Live, local server, SD, `hdtab1`:** AppImage launched with
+  `-D9lite.botTell=hdtab1|Looking,mate,you?`. Client log:
+  `Bot: tell hdtab1: Looking,you?`. The chat box showed
+  `To Hdtab1: Looking,you?` and `From [icon]Hdtab1: Looking,you?` - comma kept,
+  no `œ`, no "mate" (`docs/screenshots/bot_chat_comma_live.png`).
+* AppImage rebuilt (`../9Lite-1.0.0-x86_64.AppImage`, 77M); docs checks and
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed:
+  `selfcheck: all checks passed`.
+
+### Files
+
+`client/src/main/java/rt4/BotChat.java`, `client/src/main/java/rt4/BotBrain.java`,
+`shell/src/main/java/net/runelite/client/LiteUI.java`,
+`shell/src/main/resources/net/runelite/client/plugins/bigbeefdick/personality.txt`,
+`docs/README_9LITE.md` (Known issues bullet removed), `docs/PLUGINS.md`,
+`docs/PROGRESS.md`, `docs/SCREENSHOT_INDEX.md`,
+`docs/screenshots/bot_chat_comma_live.png`.
+
+### Next
+
+* Check the next item on the to-do list.
+
+## Step 714 - Bank placeholders drag and swap like regular items (2026-12-15)
+
+The owner reported that an empty bank placeholder was locked in place: it could
+not be moved or swapped with regular items.
+
+### What changed
+
+* **Client-side placeholder swaps.** `BankPlaceholders.onVisualSwap` now works
+  for any two visual bank slots. A marked item moves its `slot`; an unmarked
+  real item moved by a placeholder swap gets a saved local visual slot in a new
+  `order` map. `rebuild()` inserts both marked items and moved real items at
+  their saved visual slots, so a placeholder can swap with an unmarked or marked
+  real item at any distance and regular items keep their relative order.
+* **Bank drag release.** `Cs1ScriptRunner` recognises a bank-slot drag only
+  under interface `762/73` (so inventory drags no longer touch bank marks). If
+  either slot is an empty placeholder, it sends no server swap packet and calls
+  `onVisualSwap`; both real items still send the normal server swap and call
+  `onVisualSwap` for saved marks.
+* **Live redraw.** `BankPlaceholders.notifyViewChanged()` adds container 95 to
+  the client's local inventory-update queue after a mark, unmark or visual
+  swap. The bank container callback runs again and redraws the moved icons
+  without any server container packet. Before this, the saved order changed but
+  the bank still showed the old icons.
+* **Persistence.** `BankPlaceholdersPlugin` saves moved real items in the new
+  `bankplaceholders.order` key (`itemId:slot`) and keeps `placeholders` for
+  marked items. On a raw container change, a withdrawn unmarked item's order
+  entry is dropped and saved slots before it shift down; deposits refill the
+  marked slot normally.
+* **Docs.** `docs/PLUGINS.md` Bank Placeholders row updated.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* **Local Java harness (no server):** marked item `100` at slot 0, raw bank
+  `100,200,300`; withdrew `100` to make a placeholder; swapped visual slots
+  0 and 2 -> view `300,200,100p` (`marks=100:2 order=300:0`); swapped 2 and 1
+  -> `300,100p,200`; restarted with saved config -> same view; redeposited
+  `100` -> real stack at visual slot 1; withdrew it again -> placeholder still
+  at slot 1; withdrew `200` -> order entry dropped and view `300,100p`;
+  swapped placeholder back to 0 -> `100p,300`.
+* **Live local server (headless Xvfb, SD, `BigBeefDick`):**
+  - Deposited 100 Coins, marked Coins as a placeholder in bank slot 1, then
+    Withdraw-All: slot 1 became the faded Coins placeholder and slot 0 stayed
+    Bronze bar (3); config showed `placeholders: "995:1"`.
+  - Drag-swapped the placeholder at slot 1 onto the Bronze bar at slot 0.
+    The bank redrew as faded Coins placeholder at slot 0 and Bronze bar (3) at
+    slot 1; config showed `placeholders: "995:0"`, `order: "2349:1"`. A client
+    restart with that config showed the same swapped layout.
+  - Drag-swapped the Bronze bar at slot 1 onto the placeholder at slot 0. The
+    bank redrew as Bronze bar (3) at slot 0 and faded Coins placeholder at slot
+    1; config showed `placeholders: "995:1"`, `order: "2349:0"`.
+  - Drag-swapped the placeholder at slot 1 onto the Bronze bar at slot 0 again.
+    The bank redrew as faded Coins placeholder at slot 0 and Bronze bar (3) at
+    slot 1; config showed `placeholders: "995:0"`, `order: "2349:1"`.
+  - Screenshot: `docs/screenshots/bank_placeholder_drag.png` (clean bank view
+    after the placeholder was dragged onto the Bronze bar).
+* `python3 tools/gen_screenshot_index.py` and the docs checks passed.
+* AppImage rebuilt (`../9Lite-1.0.0-x86_64.AppImage`, 77M);
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed:
+  `selfcheck: all checks passed`.
+
+### Not tested live
+
+* Three-item non-adjacent swaps were covered by the local harness, not live.
+* Bank tabs, bank search and HD/resizable windows were not tested.
+
+### Cleanup
+
+* Test client and server stopped via `tools/killtest`; `/tmp/live714` was
+  removed; port 43595 is free.
+
+### Next
+
+* Check the next item on the to-do list.
+
+## Step 715 - BigBeefDick waits for its clicked tile before walking again (2026-12-15)
+
+The owner reported that BigBeefDick walked too quickly and in circles because it
+clicked a new walk before getting to the place it had just clicked.
+
+### What changed
+
+* **One walk at a time.** `BotActions` now remembers the world tile of the last
+  accepted walk click and its plane. `walking()` reports true while the player is
+  on the way: it clears when the player stands on that tile with an empty movement
+  queue, when a far walk finishes, after a short stopped grace or after the
+  distance-based timeout. A new `walkTo` or `walkDirect` returns true without
+  clicking while a walk is running.
+* **No probe packet.** `walkTo` used `PathFinder.findPath` to check the route,
+  and that call sent a minimap walk packet by itself before the menu row sent a
+  second one. It now uses `PathFinder.planPath`, which records the route and
+  sends nothing; the menu row sends the single walk click.
+* **Callers wait instead of retrying.** `BotPlay.wander` and `walkBeside`,
+  `BotWalk.step`, `BotPlan.stepTrip`, `BotAttack.walkTowardNearest` and
+  `attackNearest` return while a walk is active. `BotFollow.stillWalking` also
+  checks `BotActions.walking()`. Urgent overrides (`BotAttack.flee`,
+  `BotPlay.stepAside`, `BotCook.stepAside`, the stuck button and stall recovery)
+  call `BotActions.forgetWalk()` before their new click.
+* **Docs.** `docs/PLUGINS.md` BigBeefDick row updated.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* **Live local server (headless Xvfb, SD, `BigBeefDick`):**
+  - Forced `-D9lite.botGoalNow=wander` with a stub model server on port 8200
+    that answered `/health` and held the planning request, so the wander goal ran
+    its full 60 s. The log recorded 12 stroll steps and ended with `that is enough
+    wander for now (the time is up)`.
+  - After `Bot: walk to 66,50 path=true` the next stroll started `from 66,50`;
+    after `Bot: walk to 78,50 path=true` the next started `from 78,50`.
+  - Repeated calls while moving were suppressed: ground-item walking attempts to
+    `53,51` during the first click logged no new `Bot: walk to` until the stopped
+    grace released, and the earlier shop run logged repeated `shop walking`
+    lines at shrinking distances with no extra clicks between them.
+  - Missed or hesitated clicks (`my hand slipped`, `let me look`) sent no
+    packet and activated no wait, so the next try could click at once.
+
+### Not tested live
+
+* The owner's HD window and the visual movement in a windowed session were not
+  checked; the runs were headless SD against the local server.
+* A fight flee and the Stuck button were built only; they were not run live in
+  this step.
+
+### Cleanup
+
+* Test client, local server and stub model stopped; `/tmp/live715` was removed;
+  port 43595 is free; no tagged test process is left.
+
+### Next
+
+* Check the next item on the to-do list.
+
+## Step 716 - Bank Value plugin (2026-12-15)
+
+The next requested plugin: RuneLite's bank value display in the bank title.
+
+### What changed
+
+* **New plugin.** `shell/src/main/java/net/runelite/client/plugins/bankvalue/BankValueConfig.java`
+  and `BankValuePlugin.java`, registered in `LitePluginManager` after Bank Placeholders.
+  The `bank` config group has `showGE` (on), `showHA` (off) and `showExact` (off).
+* **Real bank only.** The plugin reads bank container 95 directly from
+  `Inv.objectContainerCache`, so empty placeholders from Bank Placeholders are not
+  counted. Noted items use `ItemPrices`' canonical item id. Coins (995) count as
+  1 coin each for high alchemy. Unknown market prices count as 0.
+* **Title update.** On each game tick the title component 762/24 is read and its
+  suffix rebuilt from the plain base title: `(1,045)` for GE alone, `(GE: 1,045)
+  (HA: 1,900)` for both, `(1,900)` for HA alone, and exact digits with commas
+  when `showExact` is on. The base title is restored on a settings refresh and on
+  shutdown, so suffixes are not doubled.
+* **Tests and docs.** New offline `--bank-value-test` in `LiteUI` and in
+  `tools/selfcheck.sh`. `docs/SETTINGS.md` regenerated (324 settings, 45 groups);
+  `docs/PLUGINS.md` updated; `docs/screenshots/bank_value.png` saved.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* `net.runelite.client.LiteUI --bank-value-test` passed and printed:
+  `bank-value-test ge=1045 ha=1900 title="Bank of RuneScape (GE: 1,045) (HA: 1,900)" exact=" (GE: 12,345,678) (HA: 9,000,000)"`.
+  The test covers GE/HA totals, noted items, coins, empty slots, all value text
+  modes, title update, settings change and shutdown restore.
+* **Live headless local server (Xvfb with openbox, SD, normal client, saved
+  account, `BigBeefDick`):** the bank opened and logged
+  `BankValue: ge=15 ha=15 title="Bank of RuneScape (15)"`. Screenshot
+  `docs/screenshots/bank_value.png` shows `Bank of RuneScape (15)` over the bank.
+* The build artifacts were rebuilt into the AppImage and the docs checks and
+  `tools/selfcheck.sh` passed (see the final message for the exact checks run).
+
+### Not tested live
+
+* Only the default GE setting was checked live. `showHA`, `showExact` and the
+  settings-change restore were checked offline, not in a live bank window.
+* The owner's HD window and a real-GPU bank view were not checked.
+
+### Cleanup
+
+* Test client, local server and `/tmp/live716` removed; port 43595 is free; no
+  tagged test process is left.
+
+## Step 717 - BigBeefDick random events (2026-12-15)
+
+The next item after Bank Value: the bot now answers the random events it can,
+instead of ignoring them.
+
+### What changed
+
+* **New handler.** `client/src/main/java/rt4/BotRandomEvent.java`. It detects
+  handled event NPCs in `NpcList`, walks beside them and uses the client's own
+  menu rows and interface buttons.
+* **Simple talk events.** Genie 409, Drunken Dwarf 956 and Rick Turpentine 2476:
+  talk with NPC option 0; existing dialogue handling continues the conversation.
+* **Choice interfaces.** Sandwich Lady 3117 opens interface 297; the requested
+  food is read from her line `Have a <item>, dear.` and the matching child 7-13
+  is pressed. Certer 2538 opens interface 184; labels are read from children 1-3
+  and the matching answer button is child 8-10 (the server maps the click as
+  `button - 7`).
+* **Hostile monsters.** Evil Chicken (2463-2468), River Troll (391-396), Rock
+  Golem (413-418), Zombie (419-424), Shade (425-431), Tree Spirit (438-443) and
+  the transformed Strange Plant 408 are attacked through their own Attack
+  option, above the ordinary fight level limit. `BotAttack` gained
+  `npcActionFor`, `attackOptionFor` and `attackTarget`.
+* **Strange Plant 407.** Clicks Pick (NPC option 0), waiting 3 s between tries.
+  The server ends the event and gives Strange fruit 464 when the fruit is picked.
+* **Swarm 411.** The server gives Swarm no client Attack option. The handler runs
+  about ten tiles away with Ctrl held (run energy) until the server ends the
+  event when the player is more than ten tiles away.
+* **Command and timing fixes.** Bot cheat commands now use `JagString.of`, so a
+  `-` in an argument such as `::revent BigBeefDick -e GENIE` is not read as an
+  escape. `-D9lite.botCommandDelayMs` delays the test command after login so the
+  event spawn is not missed.
+* **Planner hooks.** `BotPlan` checks event interfaces before the modal test,
+  records dialogue before dialogue handling and runs the event loop before
+  talking and planning.
+* **Offline test.** `--bot-random-event-test` in `LiteUI` and in
+  `tools/selfcheck.sh`; helpers are tested there.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* `LiteUI --bot-random-event-test` passed and printed:
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 handled=true hostile=true`.
+* **Live headless local server** (`testworld.conf`, SD, `BigBeefDick`, with
+  `-D9lite.botFoodTarget=0 -D9lite.botCommandDelayMs=12000`):
+  * Genie: notice, talk and continue; lamp 2528 in the backpack.
+  * Sandwich Lady asked for a roll: pressed child 10; reward roll 6963 in the
+    backpack.
+  * Certer read `A bowl.` and pressed child 9; uncut sapphire 1623 in the
+    backpack.
+  * Strange Plant: clicked Pick before the fruit was ready (server answered
+    `The fruit isn't ready to be picked.`), then picked the grown fruit in two
+    runs; two Strange fruits 464 were in the backpack after a clean logout and
+    the server ended each event.
+  * Evil Chicken 2467: noticed `ops=1=Attack`, clicked Attack, then the player
+    faced the chicken, played attack animation 390, the chicken's hitpoints bar
+    fell 255 -> 238 -> 199 -> 179 and Attack xp rose from 13036353 to 13036360.
+    The 70 s test window ended before the kill; a complete hostile kill/event end
+    was not observed.
+  * Swarm 411: noticed with empty `ops=`, ran to 54,40 then 54,30; the server
+    ended the event and the logout cleared the player cleanly (no stuck session).
+* The build artifacts were rebuilt into the AppImage and the docs checks and
+  `tools/selfcheck.sh` passed (see the final message for the exact checks run).
+
+### Not tested live / known limits
+
+* A hostile event monster was damaged and gave Attack xp, but no hostile event
+  was seen through to its kill and event end. The other hostile ids use the same
+  handler and attack path but were not run live.
+* Maze, Mime, Evil Bob, Drill Demon, Surprise Exam, Pillory, Freaky Forester,
+  Quiz Master and Candlelight (kidnap and puzzle events) are not handled, so the
+  bot can still fail them or be teleported away. This is recorded in
+  `docs/README_9LITE.md` Known issues.
+* No UI was added; a real-GPU or HD window was not checked.
+
+### Cleanup
+
+* Test client, local server, `/tmp/live717` and `/tmp/offline717` removed; port
+  43595 is free; no tagged test process is left.
+
+## Step 718 - BigBeefDick survives hostile random events (2026-12-15)
+
+A longer live test found that the Step 717 handler attacked hostile event
+monsters but still died: the event loop owns the character, so the planner's
+eat and flee rules never ran.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`: while a hostile event owns the
+  character, eat food with no reserve when hitpoints are below 60%, at most once
+  every 1.5 s. With no food, run away below 35% hitpoints so the server ends the
+  event when the NPC is out of range (the base event ends beyond 10 tiles, the
+  Evil Chicken beyond 8). Reset the eat timer when the event ends.
+* No other files changed. This is a small follow-up to Step 717.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 handled=true hostile=true`.
+* **Before the fix, live Evil Chicken:** the bot attacked and fought at 60% to
+  58% hitpoints, did not eat or leave, was killed (`Oh dear, you are dead!`) and
+the event ended.
+* **With food, live Evil Chicken:** `::item 385 10` gave 10 sharks; the bot ate
+  four with `It heals some health.`, stayed alive at 58-60% hitpoints through
+  the fight, and the event ended with 6 sharks left. The chicken was not killed:
+  Attack xp only rose from 13,036,368 to 13,036,385 (17 xp), so a hostile kill is
+  still unverified.
+* **With no food, live Evil Chicken:** `::empty` cleared the bag; at 33% and 29%
+  hitpoints the bot logged `no food, running away`, the server ended the event,
+  and the bot survived at 30 of 99 hitpoints. A clean logout followed after the
+  test client timed out; the server logged `Player cleared`.
+
+### Not tested live / known limits
+
+* A hostile event monster was survived with food and escaped without food, but
+  no hostile event was killed. The other hostile ids use the same path and were
+  not run live.
+* Maze, Mime, Evil Bob, Drill Demon, Surprise Exam, Pillory, Freaky Forester,
+  Quiz Master and Candlelight are still not handled.
+
+### Cleanup
+
+* Test client, local server, `/tmp/live718` and `/tmp/offline718` removed; port
+  43595 is free; no tagged test process is left.
+
+## Step 719 - BigBeefDick handles the Mime random event (2026-12-15)
+
+The Mime kidnap event uses an interface with eight emote buttons. The server
+animates the mime with one of eight animations, opens interface 188, and checks
+the button the player presses. The bot now reads the mime NPC's own animation,
+maps it to the matching button, and presses it.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`: add Mime NPC 1056 to the
+  handled events. Record the mime's emote animation (857, 860, 861, 866, 1130,
+  1129, 1131, 1128) and press child 2 to 9 on interface 188. Three correct
+  presses return the player to where they came from.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the Mime animation-to-child map.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 handled=true hostile=true`.
+* **Live Mime test** on the local test server with `::revent BigBeefDick -e MIME`:
+  the bot noticed Mime (id 1056), read animations 857, 861 and 857, and pressed
+  children 2, 4 and 2. The server logged success count 1, 2 and 3. The bot got
+  Mime gloves as the reward, was returned to its original place near Al Kharid,
+  and the handler logged `random event ended`. One earlier round failed while
+  the scene loaded; the event repeats until three rounds succeed.
+
+### Not tested live / known limits
+
+* Only one live Mime event was run; it succeeded. The first round after the
+  teleport can be missed while the scene loads, because the game blocks clicks
+  during loading; the event repeats and the bot can still finish it.
+* Maze, Evil Bob, Drill Demon, Surprise Exam, Pillory, Freaky Forester, Quiz
+  Master and Candlelight are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live719`,
+  `/tmp/offline719` and the live logs removed; owner PID 63707 was not touched.
+
+## Step 720 - BigBeefDick handles the Freaky Forester random event (2026-12-15)
+
+The Freaky Forester kidnaps the player to a fenced area with four kinds of
+pheasant. The forester says which one to kill (one, two, three or four tails).
+The right kill drops a raw pheasant (6178), which the player must take back to
+the forester and then enter the exit portal.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Freaky Forester NPC 2458 and pheasants 2459 to 2462 to handled events.
+  * Read the task from the dialogue words ("one tailed pheasant" to 2459, and
+    so on). If the bot is already inside the area without a dialogue (for
+    example after a reconnect), talk to the forester to get the saved task line.
+  * Attack the requested pheasant, take the raw pheasant drop first when it is
+    on the ground, talk to the forester to hand it in, then find scenery 8972 in
+    the scene tiles and click its Enter option.
+* `client/src/main/java/rt4/BotActions.java`: add `takeItem(id)` and
+  `hasDropNear(id, radius)` so the handler can take the raw pheasant, which the
+  ordinary pickup choice leaves on the ground as raw food.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the four pheasant phrases and handled ids.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 handled=true hostile=true`.
+* **Earlier live run:** the bot killed the requested one-tailed pheasant
+  (2459), but kept clicking the dying NPC until the drop-first check was added.
+* **Resumed live run:** the client had been stopped inside the event area. On
+  login the bot asked the forester for the saved task, parsed 2459, killed it,
+  took raw pheasant 6178, handed it in, entered the exit portal and got a
+  Lederhosen hat (6182).
+* **Clean live run** with `::revent BigBeefDick -e FREAKY_FORESTER`: the
+  forester asked for the two-tailed pheasant (2460). The bot attacked it, took
+  raw pheasant 6178 at 56,46, talked to hand it in, entered the exit portal at
+  67,48, and the handler logged `random event ended`. The reward was a
+  Lederhosen top (6180); the bot then returned to its normal plan.
+
+### Not tested live / known limits
+
+* Only the one-tailed (2459) and two-tailed (2460) tasks were run live. The
+  three-tailed (2461) and four-tailed (2462) phrases are covered by the offline
+  test, not a live event.
+* The wrong-pheasant path (raw pheasant 6179) was not run live.
+* Maze, Evil Bob, Drill Demon, Surprise Exam, Pillory, Quiz Master and
+  Candlelight are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live720`,
+  `/tmp/offline720` and the live logs removed; owner PID 63707 was not touched.
+
+## Step 721 - BigBeefDick handles the Pillory random event (2026-12-15)
+
+The Pillory Guard NPC 2791 kidnaps the player and locks them in a cage wall
+(6836). The player clicks Unlock on the cage, receives interface 189 with a
+rotating lock model on child 4 and three key models on children 5 to 7, and
+presses the matching key button child 8, 9 or 10. Three matching keys release
+the player and give a reward from the Certer loot table.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Pillory Guard NPC 2791 to handled events. Seeing the guard starts the
+    Pillory mode; while it is active the handler runs before other dialogue and
+    plan work.
+  * Find cage wall 6836 around the player in scene tiles, including wall and
+    decoration objects, click its Unlock option through a bot menu row, and
+    wait four seconds after each press.
+  * Read the model ids on interface 189: lock models 9753 to 9756 on child 4,
+    key models 9749 to 9752 on children 5 to 7. Press the matching child 8, 9
+    or 10. When the cage is gone, log `random event ended` and clear the state.
+* `client/src/main/java/rt4/DialogueKeys.java`, `BotThink.java`,
+  `BotPlan.java`: add a check for visible Continue or option dialogues. The
+  Pillory plain notices ("Solve the pillory puzzle...", "You've escaped!") use
+  a hidden Continue button; without this the bot waited on the notice and never
+  clicked the cage. `observeDialogue` also ignores hidden notices.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the Pillory lock-to-key child map.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 handled=true hostile=true`.
+* **Live Pillory test** with `::revent BigBeefDick -e PILLORY`: the bot noticed
+  Pillory Guard (id 2791), clicked the cage at 54,56, read interface 189 and
+  pressed children 10, 8 and 8. The game said `You've escaped!`, the cage was
+  gone, the handler logged `random event ended`, and the bot got a spinach roll
+  (1969); free backpack slots went from 26 to 25. The bot returned to its
+  original place near Varrock (3222,3399) and resumed its normal plan.
+
+### Not tested live / known limits
+
+* Only one live Pillory event was run; it succeeded with all three key presses
+  correct. All four lock models and key models are covered by the offline
+  child map, not separate live events.
+* A reconnect while already locked in the cage without seeing the guard is not
+  handled; the bot does not solve a pillory it cannot see start.
+* Maze, Evil Bob, Drill Demon, Surprise Exam, Quiz Master and Candlelight are
+  still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live721`,
+  `/tmp/offline721` and the live logs removed; owner PID 63707 was not touched.
+
+## Step 722 - BigBeefDick handles the Surprise Exam random event (2026-12-16)
+
+The Surprise Exam kidnaps the player to Mr. Mordaut's room. Talking to NPC 6117
+opens question interface 103, which shows three pattern items on children 6 to 8
+and four answer items on children 10 to 13. The right answer is the item from
+the same item set that is missing from the pattern. After three correct answers,
+Mr. Mordaut names a coloured door; clicking that door scenery returns the player
+to the world and gives a Book of Knowledge (11640).
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Mr. Mordaut NPC 6117, interface 103, the four item sets, and exit doors
+    2188, 2189, 2192 and 2193 to the handler.
+  * Read item IDs on interface 103 from `Component.objId` for if3 components,
+    falling back to `modelId` for older model interfaces such as the Pillory.
+  * Map the missing pattern item to answer child 10 to 13, press it, and wait
+    between presses. Parse Mr. Mordaut's door hint (red cross, blue star, purple
+    circle, green square) and click the matching door's Open option.
+  * Click Mr. Mordaut directly from the exam tile instead of walking beside him,
+    because the desk blocks the tiles around him.
+  * Add `active()` so event ownership is visible outside the plan.
+* `client/src/main/java/rt4/BotQuest.java`, `BotPlan.java`: keep an active quest
+guide or shop trip from stealing a random event's dialogue; event dialogues go
+to the plain talk reader.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the Surprise Exam answer map, door hints and
+  Mr. Mordaut's handled NPC ID.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with the Step 722 additions.
+* **Earlier live attempts:** the old walk-beside call was blocked by the exam
+  desk; interface child reads returned 2632 because interface 103 stores item IDs
+  in `objId`; and an active Restless Ghost guide took over Mr. Mordaut's dialogue
+  and walked the bot away. All three were fixed before the clean run.
+* **Clean live run** with `::revent BigBeefDick -e SURPRISE_EXAM`: the bot
+  noticed Mr. Mordaut (6117) at 54,46 and pressed children 13, 10 and 13 for
+  patterns `309,311,303`, `303,11323,311` and `329,315,385`. The game named the
+  red cross door; the bot logged `opens the red cross door at 49,46`, returned to
+  the world, and logged `random event ended`. The player save showed a Book of
+  Knowledge (11640, amount 1) in inventory slot 3 and no `supexam` attributes.
+
+### Not tested live / known limits
+
+* Only the red cross door was opened live. The blue star, purple circle and
+  green square door hints and IDs are covered by the offline test, not separate
+  live events.
+* A reconnect in the middle of a Surprise Exam was not tested.
+* Maze, Evil Bob, Drill Demon, Quiz Master and Candlelight are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live722`,
+  `/tmp/offline722` and the live logs removed; owner PID 63707 was not touched.
+
+## Step 723 - BigBeefDick handles the Quiz Master random event (2026-12-16)
+
+The Quiz Master (NPC 2477) kidnaps the player to the quiz room and opens the
+talk automatically. Interface 191 shows three models on children 6 to 8; the
+player picks the odd one out by pressing child 3, 4 or 5. Four correct answers
+win the prize. The server shuffles one of five model sets into the children and
+takes the first model of that set, before the shuffle, as the answer.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Quiz Master NPC 2477, interface 191, and the five model sets from the
+    server. Map the three shown models to the odd model's child 3, 4 or 5, and
+    press it with a wait between presses.
+  * Read the shown model IDs from `Component.modelId`, because IF_SETMODEL
+    writes that field even on an if3 interface.
+  * Handle the winner options directly: when the dialogue offers `1000 Coins`
+    and `Random Item`, choose the coin option without asking the model.
+  * Remember the quiz talk from its words and add `quizActive` to `active()`, so
+    an active quest guide cannot take over the conversation before the NPC is
+    noticed. Talk to the Quiz Master again if the automatic opening talk was
+    missed, and clear the quiz state when the event ends.
+* `client/src/main/java/rt4/BotPlan.java`: call the event dialogue handler
+  before the generic talk reader, so the prize options are answered by the
+  event handler.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the Quiz Master model-set child map and handled
+  NPC ID 2477.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 handled=true hostile=true`.
+* **Live Quiz Master test** with `::revent BigBeefDick -e QUIZ_MASTER`: the bot
+  noticed Quiz Master (id 2477), clicked talk, was taken to the quiz room, and
+  answered four questions by pressing children 3, 3, 5 and 3 for models
+  `8835,8834,8831`, `8831,8837,8835`, `8829,8829,8828` and
+  `8837,8836,8828`. It chose option 1 for 1000 Coins, picked up the 995 coin
+  stack (`have 1000`), logged `random event ended`, and returned to Lumbridge
+  to resume its normal plan. The player save had 995 amount 1003 in inventory
+  slot 4, location 3248,3216,0 and no quiz or `supexam` attributes.
+
+### Not tested live / known limits
+
+* Only one live Quiz Master run was done. Four model sets appeared live; the
+  fifth set and all orderings are covered by the offline test only.
+* The `Random Item` prize was not chosen live; the handler always chooses
+  `1000 Coins` when it is offered.
+* A reconnect in the middle of a Quiz Master event was not tested.
+* Maze, Evil Bob, Drill Demon and Candlelight are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live723`,
+  `/tmp/offline723` and the live logs removed; owner PID 63707 was not touched.
+
+## Step 724 - BigBeefDick handles the Drill Demon random event (2026-12-16)
+
+The Drill Demon kidnaps the player to Sergeant Damien's exercise area. Sergeant
+Damien orders one of four exercises: jog (0), sit-ups (1), push-ups (2) or star
+jumps (3). Each of the four mats (scenery 10076 to 10079) shows a sign stored in
+varbits 1335 to 1338. The player must use the mat whose sign matches the ordered
+exercise. Four correct exercises win the event.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Sergeant Damien NPC 2790, the four mat IDs and their varbit mapping.
+  * Read the ordered exercise from the dialogue words, read the four mat signs
+    with `VarpDomain.getVarbit`, find the mat whose sign matches, walk beside it
+    and click its Use option. Wait 12 seconds after a click so the animation can
+    finish before the next click.
+  * Add `drillActive` to `active()` so an active quest guide cannot take over
+    the opening dialogue. Ask Sergeant Damien again if the task is unknown, and
+    clear the task when the event ends.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the Drill Demon exercise parser, mat-to-varbit
+  map and mat selection, plus handled NPC ID 2790.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 drill=0,3,10078:-1 handled=true hostile=true`.
+* **Live Drill Demon runs** with `::revent BigBeefDick -e DRILL_DEMON`:
+  * First run: the bot read signs `2,1,0,3` and used mat 10077 for sit-ups,
+    then completed three more exercises and got a Camo helmet (6656). This run
+    showed repeated mat clicks while the exercise animation was running, so the
+    wait after a click was raised from 5 to 12 seconds.
+  * Second run: the bot read the signs and clicked one mat per exercise:
+    mat 10078 for jog with signs `1,2,0,3`, mat 10076 for push-ups with signs
+    `2,1,0,3`, mat 10076 for jog with signs `0,1,3,2`, and mat 10078 for star
+    jumps with signs `1,0,3,2`. It got a Camo top (6654), logged
+    `random event ended`, and returned to Lumbridge. The player save had Camo
+    helmet (6656) in slot 5 and Camo top (6654) in slot 6 at 3242,3214,0, with
+    no Drill Demon attributes.
+
+### Not tested live / known limits
+
+* Two live runs used the event, but mat 10079 was not selected live. Its ID,
+  varbit and selection are covered by the offline test only.
+* The Camo bottoms reward and the 500-coin fallback were not reached live.
+* A reconnect in the middle of a Drill Demon event was not tested.
+* Maze, Evil Bob and Candlelight are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live724`,
+  `/tmp/live724b`, `/tmp/offline724` and the live logs removed.
+
+## Step 725 - BigBeefDick handles the Candlelight random event (2026-12-16)
+
+The Candlelight event puts the player in a chapel with 11 candle stands. Six are
+tall and unlit and must be lit; the other five are short and cannot be lit.
+Clicking a candle stand opens interface 178, where buttons 1/2/4/5 move the
+camera west/east/south/north, button 3 lights the candle in view, and button 9
+closes the interface. When all tall candles are lit, talking to Pious Pete
+(NPC 3207 or 6564) returns the player and gives a Certer loot reward.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Candlelight interface 178, the 11 candle positions (`x` 1967 or 1968,
+    `y` 4997 to 5007), varbits 1771 to 1781, the four camera move buttons, the
+    light and close buttons, Pious Pete NPC IDs 3207 and 6564, and the chapel
+    area check.
+  * Walk to the server's destination tile (1970 on the candle row) before
+    clicking a candle stand's `light` option, instead of trying to stand beside
+    the blocked stand itself. Track the camera from the clicked stand, press
+    the direction buttons toward the first unlit candle, then press light.
+  * Clear the client's please-wait marker before each Candlelight press:
+    moving the camera does not redraw interface 178, so the server never clears
+    it. Close with button 9 when no unlit candle remains, then talk to Pious
+    Pete. Reset the state when the event ends or the player leaves the chapel.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the candle position, varbit and camera move
+  checks, plus handled NPC IDs 3207 and 6564.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0` after the live fixes.
+* `LiteUI --bot-random-event-test` passed with
+  `bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 drill=0,3,10078:-1 candle=3,1,2,-1 handled=true hostile=true`.
+* **Live Candlelight runs** with `::revent BigBeefDick -e CANDLELIGHT`:
+  * First run reached the chapel and opened interface 178, but the bot tried to
+    stand beside the candle stand and the walk was blocked. The second run
+    reached the correct stand tile and pressed child 1, then stalled because
+    the please-wait marker stayed set. Both causes were fixed.
+  * Final run walked to the candle row, moved the camera and lit all six tall
+    candles (indices 0, 3, 6, 8, 9 and 10) with button 3, closed the interface
+    with button 9, talked to Pious Pete, logged `random event ended`, and
+    returned to Lumbridge at 3244,3216,0. Coins went from 1003 to 1483 (a
+    480-coin Certer reward). The save had no `original-loc` attribute; the
+    server's `candlelight:candle-array` attribute remained in the save.
+
+### Not tested live / known limits
+
+* One live run completed the puzzle. A different camera starting side and the
+  five short (unlightable) candles were not hit live; their positions and
+  varbits are covered by the offline test.
+* A reconnect in the middle of a Candlelight event was not tested.
+* The server leaves `candlelight:candle-array` in the player save after the
+  event finishes. The bot does not read that attribute.
+* Maze and Evil Bob are still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live725c`,
+  the earlier live test directories and the live logs removed; owner PID 63707
+  was not touched.
+
+## Step 726 - BigBeefDick handles the Evil Bob random event (2026-12-16)
+
+Evil Bob kidnaps the player to Scape2009 island. The player talks to Servant 2481,
+whose cutscene shows which side of the island holds the correct fishing spot.
+The player fishes there with the small fishing net (303), uncooks the cooked
+fishlike thing (6202 good or 6206 bad) at scenery 8985, gives the raw fish (6200
+or 6204) to Evil Bob (2479), then enters portal 8987 for the reward dialogue and
+the return to the normal world.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add Evil Bob NPCs 2479 and 2481, cutscene interface 186, fishing spot 8986,
+    uncooking pot 8985, exit portal 8987, small fishing net 303 and the four fish
+    item IDs.
+  * Read the cutscene look direction from `Camera.lockedLookAtX/Y` against the
+    player's scene tile: north 0, south 1, east 2, west 3. Pick the nearby fishing
+    spot 8986 closest to that side of the island.
+  * Talk to the servant, click the spot's `net` option, use the cooked fish on the
+    pot, use the raw fish on Evil Bob, then enter the portal. Use the client's own
+    item-on-object and item-on-NPC menu actions.
+  * Handle the Evil Bob dialogue options (`Why not?`), detect the start, rejected
+    fish, second-fish request and catnap lines, wait after each interaction, and
+    wait 6 seconds after asking the servant so the cutscene is not interrupted.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with the four cutscene direction checks and handled
+  NPC IDs 2479 and 2481.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0` after the final timing fix.
+* `LiteUI --bot-random-event-test` passed with
+  `... candle=3,1,2,-1 evil=0,1,2,3:-1 handled=true hostile=true`.
+* **Live Evil Bob runs** with `::revent BigBeefDick -e EVIL_BOB`:
+  * First run: the cutscene showed the west spot; the bot fished at 38,47, got
+    good fish 6202, uncooked it at 52,50, gave raw fish 6200 to Evil Bob, entered
+    portal 51,49, got 650 Fishing XP (60 to 710, level 7) and returned to
+    Lumbridge. The log showed duplicate hand-in and portal clicks, so the waits
+    were raised to 5 seconds after feeding and 9 seconds after entering the portal.
+  * A second run exposed a race: the bot asked the servant again before the first
+    cutscene loaded, which set the servant's talk flag but never started the
+    cutscene. A 6-second wait after asking the servant was added, and the event
+    save attributes were cleared for the next test.
+  * Final run: the cutscene showed the east spot; the bot fished at 71,48, got
+    6202, uncooked it at 54,46, gave raw fish 6200 with one click, entered the
+    portal with one click, got 650 Fishing XP (710 to 1360, level 11), logged
+    `random event ended`, and returned to 3242,3216,0. The save kept the
+    server's `evilbob:fishingzone` attribute; no other Evil Bob attributes and no
+    `original-loc` remained.
+
+### Not tested live / known limits
+
+* Live runs used the west and east cutscenes. North and south are covered by the
+  offline direction test only.
+* The wrong-fish path (`absolutely disgusting`, asking the servant again and
+  fetching another fish) was not hit live; it is handled from the server code.
+* A reconnect in the middle of Evil Bob was not tested.
+* The server leaves `evilbob:fishingzone` in the player save after the event.
+* Maze is still not handled.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live726*` and
+  the live logs removed; owner PID 63707 was not touched.
+
+## Step 727 - BigBeefDick handles the Maze random event (2026-12-16)
+
+The Maze event puts the player in region 11591 with overlay interface 209 and
+asks them to reach the center shrine before the timer runs out. The maze walls
+are wall objects, the doors are autowalk wall doors 3628 to 3632, and the 3x3
+center shrine is scenery 3634 with a `touch` option.
+
+### What changed
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Add the Mysterious Old Man (410), Maze timer interface 209, door IDs 3628 to
+    3632 and center shrine 3634; include Maze in `active()` and the handled NPC
+    list. Add `isMazeDoorId(int)` for the offline test.
+  * Start the Maze handler from `handleInterface()` while the player is in the
+    Maze area or overlay 209 is open, because the overlay can change the
+    top-level interface. Let the opening NPC dialogue close first, then run the
+    Maze walk.
+  * Find the shrine and its 3x3 center bounds, run a BFS over the loaded scene
+    collision map treating closed maze doors as passable, and walk one tile at a
+    time. Closed doors are opened from an adjacent tile when they are the next
+    step (or when the next step crosses the wall the player is standing on).
+  * Handle autowalk doors: a door click moves the player, so a successful attempt
+    is cleared by a position change (or the door disappearing) with a short
+    settle pause. A door that does not open from one adjacent tile is blocked
+    only for that approach direction for 60 seconds, so the BFS routes around or
+    tries another side instead of looping on the same door. Wait while the
+    player is walking before choosing or opening a door.
+  * Touch the shrine only when within one tile of its center (inside the shrine
+    chamber), wait 9 seconds between touch attempts, and wait for teleport out.
+    Clear the Maze state, blocked steps and old NPC id after the event ends so
+    the end log prints once.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: extend
+  `--bot-random-event-test` with Maze door ID checks (3628 and 3632 true,
+  3626 and 3634 false) and handled NPC 410; output ends
+  `... maze=3628,3632:3626 handled=true hostile=true`.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with
+  `... candle=3,1,2,-1 evil=0,1,2,3:-1 maze=3628,3632:3626 handled=true hostile=true`.
+* **Live Maze runs** with `::revent BigBeefDick -e MAZE`:
+  * Early runs showed the opening dialogue blocking the handler until it was
+    allowed to close, and a door loop when the fallback reopened the same door
+    from the player's tile. The handler now checks the blocked wall step and
+    waits for walking to stop before a door click.
+  * A run reached 52,56 and was refused from the wrong side of door 52,57
+    (`I can't reach that.`); the handler recorded that approach step, rerouted
+    around the maze and reached the center shrine at 39,31, teleported back to
+    Lumbridge and got the reward (142 Feathers in inventory slot 7).
+  * The final run opened doors 56,54; 49,56; 42,56; 38,54; 43,52; 31,50;
+    36,48; 26,41; 31,44; 34,42; 30,31; 44,42; 40,40; 46,32; 40,28; and 38,32,
+    rerouted once after door 34,42 refused from 33,42, touched the shrine once
+    from inside the chamber, logged `random event ended` once, and returned to
+    Lumbridge. After the run the save had no `maze:*` attributes and no
+    `original-loc` attribute.
+
+### Not tested live / known limits
+
+* Not all eight starting points were tested live.
+* Maze chests (3635/3636) are not opened.
+* One-way walls are not recognised by coordinate; the handler relies on the
+  server refusal to block that approach step and reroute.
+* A reconnect in the middle of the Maze was not tested.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live727*` and
+  the live logs removed; the test save location was reset to 3242,3216,0; owner
+  PID 63707 was not touched.
+
+## Step 728 - BigBeefDick kills a hostile random event (2026-12-16)
+
+Step 718 showed that the bot could survive a hostile event with food, but not
+kill the monster. A live run with an Evil Chicken (id 2467) and a Bronze
+longsword did 76 damage in 180 s (Attack xp 13,036,443 to 13,036,462): the
+level-70 Defence chicken has 105 life points, and the Bronze longsword's low
+Strength bonus was too slow. The bot did attack continuously and ate Sharks
+below 60% hitpoints.
+
+A second live run gave the bot an Abyssal whip. BotGear wielded it, then the
+next check wore the Bronze longsword back, because the longsword had been worn
+at login and was not in `WORN_ONCE` when it fell into the bag. The whip was
+then in the bag and skipped, so the bot stayed on the weaker weapon.
+
+### What changed
+
+* `client/src/main/java/rt4/BotGear.java`: on each bag scan, add every item
+  already on the body to `WORN_ONCE` before choosing what to wear. Gear that
+  was worn at login or traded for a better item is not put back on, so the new
+  weapon stays equipped.
+* No server files changed.
+
+### Measured
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-random-event-test` passed with the earlier random event checks
+  (`... handled=true hostile=true`).
+* **Live hostile kill** with `::revent BigBeefDick -e EVIL_CHICKEN` and an
+  Abyssal whip in slot 8:
+  * BotGear logged `wield Abyssal whip from slot 8`; the next check did not
+    put the Bronze longsword back, and the save kept the whip equipped in slot 3.
+  * The bot attacked Evil Chicken (id 2467), ate one Shark at 58% hitpoints,
+    and killed it; Attack xp rose from 13,036,487 to 13,036,514.
+  * A Feather stack (item 314) dropped at 45,45. The bot took it and logged
+    `random event ended` once; Feathers in slot 7 went from 142 to 225 (+83).
+* **Live weak-weapon limit:** with only the Bronze longsword equipped, the bot
+  damaged the chicken but did not kill it before the 180 s event timeout.
+
+### Not tested live / known limits
+
+* Only Evil Chicken (id 2467) was killed live. Other hostile ids (River Troll,
+  Rock Golem, Zombie, Shade, Tree Spirit, other Evil Chicken ids) use the same
+  handler and were not killed live.
+* The bot does not shop for or find a better weapon during an event; it kills
+  only if its current or carried weapon does enough damage before the timeout.
+* BotGear still wears the first equippable item it finds in bag order, not the
+  one with the best stats.
+
+### Cleanup
+
+* Test client and local server stopped with `tools/killtest`; `/tmp/live728*`,
+  `/tmp/live729*` and `/tmp/live730*` and their logs removed; the test save was
+  restored to its pre-test inventory and equipment, with location 3242,3216,0;
+  owner PID 63707 was not touched.
+
+## Step 729 - BotGear chooses the best gear by stats (2026-12-16)
+
+Step 728 left a known limit: BotGear wore the first equippable item in bag
+order, not the best one. The bot now reads the same generated equipment table
+as the Item Stats tooltip and picks the best upgrade for each slot.
+
+### What changed
+
+* `client/src/main/java/rt4/BotGear.java`:
+  * Load the bundled `equipment.txt` table (`/rt4/equipment.txt`, 3,192
+    equippable items) and score each item for its slot: weapons by the best
+    melee attack plus strength (attack speed breaks a tie), armour and shields
+    by the five defence bonuses plus strength, prayer and melee attack, and
+    arrows by ranged attack.
+  * Score the candidate against the item worn in that slot (read from the worn
+    containers), and equip only an upgrade. A weapon and shield are scored
+    together; a two-handed weapon does not replace a better weapon-and-shield
+    pair, and a shield is not put on while a two-handed weapon is worn.
+  * A lower item already in the bag is left alone, so the old weapon does not
+    come back after an upgrade. Items with no table entry keep the old
+    first-equippable fallback.
+  * Offline hooks: `chooseUpgradeForTest`, `gearScoreForTest` and
+    `gearTableSizeForTest`.
+* `tools/gen_equipment.py`: writes the same table to both the shell resource and
+  the new client resource `client/src/main/resources/rt4/equipment.txt`;
+  `--check` verifies both copies.
+* `shell/src/main/java/net/runelite/client/LiteUI.java` and
+  `tools/selfcheck.sh`: new `--bot-gear-test` covers the table load, whip over
+  longsword, bag order, blocked downgrade, armour, and two-handed/shield cases.
+* No server files changed.
+
+### Measured
+
+* `python3 tools/gen_equipment.py --check`:
+  `equipment.txt is current (3192 items, 2 copies)`.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* `LiteUI --bot-gear-test`:
+  `bot-gear-test table=3192 whip=4151 over=1291 bag=4151 downgrade=-1 armour=1127 twohanded=1319:-1 shield=1201:-1`.
+  `--bot-random-event-test` and `--itemstats-test` also passed.
+* **Live headless local server (SD, offscreen, temporary account `GearTest729`
+  copied from `maxlevel1.json`):** worn Bronze longsword (id 1291) and Wooden
+  shield (1171); bag held Rune scimitar (1333) in slot 0 and Abyssal whip (4151)
+  in slot 8. The log showed:
+  * `Bot: wield Abyssal whip from slot 8 (best 181 over 29), worn before: Wooden shield Bronze longsword`
+  * `Bot: gear nothing in the bag to put on, worn: Wooden shield Abyssal whip`
+
+  The saved player file after logout had equipment slot 3 = 4151 and slot 5 =
+  1171, with 1333 and 1291 in the bag: the whip stayed on and neither weaker
+  weapon replaced it.
+  * A first run on a copied `hdtab1.json` save with Attack 46 could not wield the
+    whip; the server refused it and the next check equipped the Rune scimitar
+    instead (`gear nothing in the bag ... worn: Wooden shield Rune scimitar`),
+    proving the retry/fallback path.
+
+### Not tested live / known limits
+
+* Armour upgrades, two-handed weapon swaps and arrows were checked offline only.
+* Unknown gear with no table entry was not exercised live.
+* The real-GPU/HD client was not checked for this item; gear choice does not
+  touch rendering.
+
+### Cleanup
+
+* Our test client was stopped by its own `gearlive729` PID, not with a global
+  kill; temporary `/tmp/gearlive*` files and the temporary save
+  `geartest729.json` were removed. The existing tagged `rec729` test session and
+  its local server were left running and untouched.
+
+## Step 730 - Bank placeholder drag to another tab (2026-12-16)
+
+The owner reported that dragging an empty bank placeholder onto another bank
+tab moved the next real item in the bank to that tab.
+
+### What changed
+
+* `client/src/main/java/rt4/Cs1ScriptRunner.java`: a drag that starts on a bank
+  item (`762/73`) now maps the dragged visual slot to the real container 95
+  slot before sending the slot-switch packet. If the dragged slot is an empty
+  placeholder (no server slot), no packet is sent. This applies to bank tabs
+  and any other drag target, not only bank-slot swaps.
+* `client/src/main/java/rt4/BankPlaceholders.java`:
+  * `bankTabIndexForComponent` recognises the bank tab components (`762/41`
+    and `762/74` for the main tab, `762/39` down to `762/25` for tabs 1 to 8).
+  * `onVisualTabMove` moves the dragged item's saved visual slot to the end of
+    the target tab on the client (using the bank tab count varbits 4885-4892),
+    so a placeholder dragged to another tab stays in that tab without a server
+    packet. Real items still send the mapped server slot and also keep their
+    visual slot in the target tab.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+
+### Not tested live
+
+* Dragging an empty placeholder onto another bank tab was not run against the
+  local server in this session. The fix is compile-checked only.
+
+## Step 731 - Bank placeholder movement audit (2026-12-16)
+
+The owner asked to brainstorm every way a bank placeholder could cause a
+movement bug, test each one, and fix each one. Removing an empty placeholder
+must shift later items left; removing one with stock must not shift anything.
+
+### Brainstormed bug classes
+
+1. Mark/unmark with stock vs. empty, including middle placeholders and
+   multiple placeholders in one tab.
+2. Withdraw/deposit before, after and into a placeholder, including partial
+   stack changes and refilling a placeholder.
+3. Multiple tabs: deposits/withdrawals in earlier or later tabs, empty tabs,
+   the main tab, and tab-count varbits 4885-4892.
+4. Dragging a placeholder to another tab, an empty tab, the main tab, or the
+   same tab.
+5. Swaps: placeholder with real item (same/cross tab), placeholder with
+   placeholder, real items around a placeholder, marked real items, and
+   insert mode.
+6. Cross-tab placeholder swaps where the server must move the real item.
+7. Tab collapse with empty or stocked placeholders, including several
+   placeholders in the collapsed tab.
+8. Bank clear/restore, logout/restart persistence, and a placeholder in a tab
+   whose raw count is zero.
+9. Marking an item that is not in the current view (phantom placeholder).
+
+### What changed
+
+* `client/src/main/java/rt4/BankPlaceholders.java`:
+  * The view is now split per tab. Raw container changes are transformed tab
+    by tab, and empty placeholders add one slot to their tab's count varbit.
+  * `Mark` stores its tab. `saveConfig()` writes `itemId:slot:tab`; older
+    `itemId:slot` strings are still parsed.
+  * `normalizeMarkTabs()` and `computeAdjustedCountsFromMarkTabs()` keep each
+    mark's tab aligned with its raw item (when stocked) or visual slot (when
+    empty), including tabs whose raw count is zero.
+  * `unmark()` removes an empty placeholder (later items shift left) and turns
+    a stocked placeholder into an `order` entry at the same slot (no shift).
+  * `transformForRawChange()` now updates the raw snapshot before normalizing,
+    orders real placements by raw slot when anchors are missing or crossed,
+    does not freeze tabs on a tab move, and detects a real tab collapse (old
+    tab items moved to the main tab) instead of treating a withdrawal as a
+    collapse.
+  * `onVisualSwap()` and `onVisualTabMove()` set the moved mark's tab before
+    normalizing; `mark()` ignores an item that is not in the view.
+* `client/src/main/java/rt4/VarpDomain.java`: `getVarbit` applies
+  `BankPlaceholders.adjustVarbit`; `getVarbitRaw` reads the unadjusted value.
+* `client/src/main/java/rt4/Cs1ScriptRunner.java`: a cross-tab swap between an
+  empty placeholder and a real item sends a server tab move for the real item
+  to the placeholder's tab.
+* `docs/PLUGINS.md`: Bank Placeholders row updated for the tab-aware view and
+  the `itemId:slot:tab` config format.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* Local Java harness (`/tmp/BankPlaceholderHarness.java`, compiled against
+  `client/build/libs/client-1.0.0.jar`) ran 70+ scenarios with fake varbits and
+  container 95. All passed, including:
+  * unmark with stock (no shift) and unmark empty (shift), with later
+    placeholders and in the main tab;
+  * withdraw/deposit before, after and into placeholders, partial stacks, and
+    refilling a placeholder;
+  * deposits into earlier tabs shifting later placeholders, empty tabs, and
+    tab-count varbit checks;
+  * dragging placeholders to another tab, an empty tab, the main tab, the same
+    tab, and from a tab with multiple items;
+  * placeholder-real swaps same/cross tab, placeholder-placeholder swaps,
+    real-real swaps around a placeholder, marked-real swaps, and insert mode;
+  * cross-tab placeholder swaps followed by the server tab move;
+  * tab collapse with empty, stocked and multiple placeholders;
+  * bank clear/restore, save/load round trips including a zero-count tab and
+    the `order` key, and ignoring a mark for an item not in view.
+
+### Not tested live
+
+* No live local-server/client run was done for this rewrite. The harness
+  exercises `BankPlaceholders` directly, not the real bank interface, menu
+  clicks or drag packets.
+* Bank search, HD and resizable windows were not tested.
+
+### Cleanup
+
+* The leftover `tabdrag731` test server/client was stopped with
+  `tools/killtest`; `/tmp/tabdrag731*` and the temporary harness files were
+  removed.
+
+## Step 732 - Respawn timer 0 after leaving and returning (2026-12-16)
+
+The owner reported that a resource respawn timer still showed 0 after the
+resource respawned if they left the area and came back.
+
+### Cause
+
+`Rt4EventBridge.locChanged` only announces server-driven loc changes; the
+initial scene load after a region reload does not send `GameObjectSpawned` for
+existing locs. If a resource respawned while the player was away, the old
+`RespawnTimers` entry was never removed. Its countdown had already reached 0,
+so it stayed at 0 until the 5-minute forget limit.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/overlay/RespawnTimers.java`:
+  * Added `ZERO_GRACE = 1_000L`.
+  * Added `pruneExpired(long now)`, called by `paint`, which drops an entry
+    after `FORGET` or, for a known duration, once it has shown 0 for 1 second
+    (`elapsed >= duration + ZERO_GRACE`).
+  * Unknown-duration entries still count up and are dropped after `FORGET`.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* Temporary offline harness `RespawnTimersCheck` (in `/tmp`, removed after the
+  run) passed: a known copper timer stays for 999 ms at 0 and is removed at
+  1000 ms; a stale entry left by leaving and returning is removed; an unknown
+  id still counts up and is removed after 5 minutes; a real respawn event
+  still clears the entry immediately.
+
+### Not tested live
+
+* The fix was not run in a live client. The harness calls `pruneExpired`
+  directly and checks the active map, not the rendered overlay.
+
+### Cleanup
+
+* `/tmp/RespawnTimersCheck.java` and `/tmp/rtcheck` were removed.
+
+## Step 733 - Farming leftovers and Quest Helper leftovers (2026-12-16)
+
+The owner asked to finish the remaining non-BigBeefDick items on the requested
+list: the farming tracker's nearby list plus compost/protection on patches, and
+the quest helper's 3D arrow, per-quest path and bank checks.
+
+### Farming
+
+2009scape keeps a patch's compost and protection on the server only; neither is
+in the patch varbit. As in RuneLite's farming tracker, `FarmingExtras` learns
+them from the game's own messages and stores them per varbit in the `farming`
+config:
+
+* `tools/gen_farming.py` now writes RuneLite's map square (`regionId`, from
+  RuneLite's `FarmingWorld`) for every patch, and `FarmingData.Bin` carries its
+  square too. `--check` stays current.
+* `FarmingPanel` puts the patches and bins in the player's map square under a
+  **Nearby** heading above the alphabetical region list, once per row.
+* Compost is read from "You treat the ... with compost/supercompost", "This ...
+  has already been treated with ..." and "The soil has been treated with ..."
+  / "The soil has not been treated." inspect lines. Protection is read from the
+  inspect line "A nearby gardener is looking after this patch for you." and from
+  the farmer's payment dialogue in NPC chatbox interfaces 241-248 (the same
+  source RuneLite's PaymentTracker reads). The farmer NPC ids and their patches
+  come from 2009scape's `Farmers.kt`; a two-patch farmer's South option picks the
+  second patch.
+* The panel shows a third muted line under a patch with its compost and/or
+  protection, e.g. "supercompost, protected". Digging a patch ("You have
+  successfully cleared this patch for new crops.") clears both.
+* `FarmingPlugin` remembers the last clicked patch/farmer for 30 seconds so the
+  chat line can be matched to it.
+
+### Quest Helper
+
+* `QuestWorldOverlay` now draws a shaded 3D arrow over the marked tile: a square
+  shaft, shoulder ring and point projected from the tile at several heights with
+  the client's own projection, sorted far-to-near. If the 3D points cannot be
+  projected, the old 2D arrow is used.
+* `QuestWorldOverlay` draws the ground line along the client's own pathfinder
+  (`PathFinder.planPath`) from the player's tile to the marked tile when both are
+  in the loaded scene, cached and replanned when the player or target moves or
+  once a second. If no route is found it falls back to the straight line.
+* `QuestGuides.bankNames()` reads raw bank container 95 and `itemLine` / the
+  panel's item lines mark an item as `(have)`, `(bank)` or `(missing)`; the panel
+  signature includes the bank set so opening the bank updates the lines.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* `python3 tools/gen_farming.py` wrote 45 patches, 69 crops and 22 patch types;
+  `--check` reports the file current.
+* A temporary offline harness in `/tmp/check733` (removed after the run) passed
+  27 checks: compost and protection message parsing, clear message, farmer patch
+  lookup including South options and a non-farmer, map-square calculation,
+  Falador farm region 12083 matching four patches and the bin, unknown region
+  handling, the panel note text, and `QuestGuides.itemLine` with have/bank/
+  missing.
+
+### Not tested live
+
+* No live local-server/client run was done. The panel's Nearby section, the
+  third note line, the 3D arrow, the planned route and the bank item lines were
+  not looked at on screen. The NPC dialogue interface ids 241-248 come from
+  2009scape's `DialogueInterpreter`; the actual farmer Pay dialogue was not
+  exercised in a live client.
+* The pathfinder route and 3D arrow projection were not measured in game.
+
+### Cleanup
+
+* `/tmp/check733` was removed.
+
+## Step 734 - Plugin defaults: apply the DEFAULTS_DECISION recommendation (2026-12-16)
+
+The owner asked for the next recommended step after Step 733. `QUESTIONS.md` #9 and
+`DEFAULTS_DECISION.md` were the last open product call: RuneLite-disabled plugins that 9Lite
+started with on. The decision sheet recommends flipping the no-gap plugins and keeping the ones
+that fill gaps in the base 2009scape client.
+
+### Changed
+
+* `woodcutting`, `mining` and `logouttimer` now declare `enabledByDefault = false`, matching
+  RuneLite.
+* `tileindicators`, `statusbars`, `menuentryswapper` and `chatnotifications` now declare
+  `enabledByDefault = true` explicitly with a comment naming the reason. `keyremapping` already
+  declared `true`; its comment now cites `DEFAULTS_DECISION.md`.
+* `customcursor`, `inventorytags` and `idlenotifier` were already `false` from step 244.
+* Existing profiles keep their saved plugin state because `LitePluginManager` prefers the stored
+  value over the default; only fresh profiles see the new on/off counts.
+* Docs updated: `docs/DEFAULTS_DECISION.md`, `docs/QUESTIONS.md` #9, `docs/PLUGINS.md`
+  "Defaults vs RuneLite".
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* `net.runelite.client.LiteUI --plugin-toggle-test` in a temporary HOME and data directory:
+  `plugin-toggle-test plugins=49 started=49 stopped=49 failures=0 defaults=on:35 off:14`,
+  exit 0 (was 49 plugins, 38 on, 11 off before this step).
+
+### Not tested live
+
+* No live client window was opened; the fresh-profile default change is proven by
+  `--plugin-toggle-test`, not by looking at the plugin list in the sidebar.
+
+### Next
+
+* BigBeefDick remains deferred by the owner. `QUESTIONS.md` #11 (clear message when the update
+  server is down) is still open and needs a UI choice.
+
+## Step 735 - Live verification of Steps 733 and 734 (2026-12-16)
+
+The owner asked to start the live headless verification of Step 733 (Farming Nearby/compost/
+protection; Quest Helper 3D arrow, path and bank checks) and Step 734 (plugin defaults).
+
+### Method
+
+* Local server from `2009scape-master/Server` with `tools/testworld.conf` (`-D9lite.testRun=step733`),
+  client through `tools/vx` on Xvfb with `-D9lite.testRun=step733 -D9lite.forceSD=true
+  -D9lite.debugLogin=true -D9lite.debugClicks=true`, data in `/tmp/step733`.
+* Logged in as `Step733`, skipped the tutorial, teleported with `::tele` and set varbits with
+  `::setvarbit`.
+
+### What was seen live
+
+* Farming panel at the Falador farm: the **Nearby** heading appeared above the region list with
+  S Falador Allotment NW/SE, Flower C, Herb NE and the Falador compost bin row
+  `Ready (supercompost)`.
+* With `compost_708 = supercompost` and `protected_708 = true` in `9lite-config.json`, the
+  S Falador Allotment NW row showed the third muted line `supercompost, protected`. That verifies
+  the note line rendering, not the chat messages that fill it.
+* Quest Helper for Cook's Assistant showed the blue 3D arrow over the Cook and the blue planned
+  path line from the player to the target.
+* Quest Helper for Vampire Slayer showed step 2 with `- Beer (missing)` in red; after
+  `::item 1917 1` it showed `- Beer (have)` in green; after depositing the beer in the Varrock
+  west bank and closing the bank it showed `- Beer (bank)` in green.
+* Plugins sidebar (fresh data directory): Woodcutting, Mining and Logout Timer were off;
+  Key Remapping, Menu Entry Swapper, Status Bars, Tile Indicators and Chat Notifications were on.
+
+### Found and fixed during the live run
+
+* `QuestGuides.bankNames` used `ObjTypeList.get(raw - 1)`, but container 95 already stores
+  zero-based item ids (`Protocol` passes `itemId - 1` to `Inv.updateContainer`), so bank checks
+  missed every item.
+* The server clears container 95 when the bank closes, so the first read while the bank was
+  open was lost. `bankNames()` now remembers the last names seen while the bank is open and
+  `QuestListPanel.renderGuide()` samples the bank on every refresh, even with no guide open.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0; the client was restarted with the rebuilt jars for the bank check.
+
+### Not tested live
+
+* The farmer Pay dialogue and the inspect messages were not exercised in the live client; the
+  third note line was verified by loading the saved extras config.
+* Bank withdraw/deposit beyond the single beer check and the bank placeholder view were not
+  exercised in this run.
+
+### Cleanup
+
+* Test client and server stopped with `tools/killtest`; `/tmp/step733` removed.
+
+## Step 736 - Loading line when the update server is unreachable (2026-12-16)
+
+The owner chose the loading-bar text for `docs/QUESTIONS.md` #11: replace it with
+`Cannot reach server, retrying...` when the update server cannot be reached.
+
+### Changed
+
+* `client/src/main/java/rt4/LocalizedText.java`: added `MAINLOAD_RETRY` with
+  `JagString.parse("Cannot reach server)1 retrying...")`. The comma is `)1` in the client
+  font encoding; a literal comma renders as a missing-glyph box.
+* `client/src/main/java/rt4/client.java`: added `js5Retrying`, set after a failed update-server
+  connect and cleared on success and on terminal errors. `mainLoad` state 30 shows
+  `MAINLOAD_RETRY` while retrying.
+* `js5connect` and `js5io` are now transient: they still call `error()` (so the existing popup
+  and title stay) but no longer set `gameState = 1000`, so the retry loop keeps running.
+  `js5connect_outofdate`, `js5crc` and `js5connect_full` still set `gameState = 1000`.
+* `Rt4EventBridge` comment updated; `docs/QUESTIONS.md` #11 and `docs/README_9LITE.md` updated.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* Headless run against the closed port `127.0.0.2:43595` (`docs/PROGRESS.md` Step 735 method):
+  the loading screen showed `Cannot reach server, retrying...` with the comma drawn correctly,
+  the log recorded `error_game_js5connect` and the host message, and `openSocket` repeated after
+  the error (4 attempts in the log), so the client kept retrying.
+
+### Not tested live
+
+* Recovery after a real update server starts later was not exercised; only repeated retries
+  against a closed port were seen.
+
+## Step 737 - Clear remembered Quest Helper bank names on logout (2026-12-16)
+
+### Changed
+
+* `QuestGuides.clearBankNames()` drops the remembered bank item names.
+* `QuestListPlugin` clears them in `startUp()` and `shutDown()`, on
+  `GameStateChanged` to `LOGIN_SCREEN` or `HOPPING`, and when `LOGGED_IN` arrives for a
+  different account (`Player.name37`) than the one whose bank was last sampled. It also
+  refreshes the panel on logout and account switch so a stale `(bank)` line is rebuilt.
+
+### Found and fixed during the live run
+
+* The first live logout still showed `- Beer (bank)` on the login screen. The client keeps
+  container 95 after logout until the next login calls `Inv.clear()`, so `bankNames()` was
+  called by the panel refresh, read that stale container and put the names back in the
+  remembered set. `QuestGuides.bankNames()` now returns the remembered set without reading
+  the container while `rt4.client.gameState != 30` (not in the world).
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step737`, Varrock west
+  bank, Quest Helper Vampire Slayer step 2:
+  * Beer was missing before the bank visit, then `- Beer (bank)` while the bank was open and
+    after closing it.
+  * After logging out with the real logout button, the login screen showed `- Beer (missing)`
+    (was `- Beer (bank)` before the `gameState` guard).
+  * After logging back in as the same account, the guide again showed `- Beer (missing)`
+    until the bank was opened.
+
+### Not tested live
+
+* A direct account switch without passing through the login screen (the `LOGGED_IN` name
+  comparison) was not separately triggered; the normal logout path was verified. The second
+  account save (`step737b`) was prepared for the run.
+
+## Step 738 - Live verify Step 731 bank placeholders and fix restart persistence (2026-12-16)
+
+Live headless check of the Step 731 bank placeholder rewrite found two bugs that the
+offline harness did not cover, and both were fixed.
+
+### Found and fixed
+
+* **Moved real item not remembered.** `BankPlaceholders.onVisualSwap` changed the
+  client-side view but did not add unmarked real items in the affected tabs to the
+  `order` map unless the server would also change the container. A drag-swap of a
+  placeholder onto a real item looked correct until restart, then the real item
+  returned to its old slot. `onVisualSwap` now calls `freezeTab` for the source and
+  target tabs on every visual swap, so all unmarked real items keep their saved visual
+  slots.
+* **Saved layout collapsed on login.** After a client restart, the first tick after
+  login rebuilt the view from the empty bank container cache before the bank opened,
+  which dropped every `order` entry and reset the saved placeholder slots to 0. The
+  bank then opened with the placeholder first and the real items appended.
+  `BankPlaceholders.rebuild` now leaves the saved marks and order alone when the
+  first snapshot has an empty container and the bank interface is not open. Added
+  `isBankOpen()` using `InterfaceList.openInterfaces`.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* Live headless SD run against the local server (`tools/testworld.conf`), account
+  `Step741`, Varrock west bank:
+  * Right-click **Placeholder** on Coins wrote `placeholders: "995:0:0"` (checked in
+    the earlier `Step738` setup run); Withdraw-All left a faded Coins placeholder.
+    Deposit-All refilled the marked slot; **Remove placeholder** on the stocked item
+    kept its visual slot (`order: "995:1"`).
+  * With Coins marked in slot 0, Beer in slot 1 and 3 Bronze bars in slot 2, dragging
+    the empty Coins placeholder onto the Bronze bar moved Bronze to slot 0 and the
+    placeholder to slot 2: `order: "1917:1,2349:0"`,
+    `placeholders: "995:2:0"`.
+  * After killing and restarting the client, the config still had the same `order`
+    and `placeholders` before login and after login. Opening the bank showed Bronze
+    at slot 0, Beer at slot 1 and the faded Coins placeholder at slot 2.
+  * Right-click **Remove placeholder** on the empty placeholder removed it and left
+    Bronze and Beer in place; config kept `order: "1917:1,2349:0"` with no
+    `placeholders` key.
+
+### Not tested live
+
+* Bank tabs, tab collapse, cross-tab placeholder swaps, insert mode, bank search and
+  HD/resizable windows were not exercised live in this run.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step738`, `/tmp/step739`,
+  `/tmp/step740` and `/tmp/step741` were removed; test player saves `step738.json`
+  through `step741.json` were removed.
+
+## Step 739 - Live verify bank placeholders in tabs, insert mode and search (2026-12-16)
+
+Continued the live Step 731 bank placeholder check with the remaining banks cases. No
+code changed in this step.
+
+### Tested
+
+* Live headless SD run against the local server (`tools/testworld.conf`), account
+  `Step742`, 800x506 window:
+  * Dragged Beer onto the plus tab: Tab 2 was created with Beer. After closing and
+    reopening the bank, main items and the Tab 2 section showed correctly.
+  * Marked Coins in the main bank, withdrew all Coins, then dragged the empty Coins
+    placeholder onto the Tab 2 tab icon. Config changed from `placeholders:
+    "995:1:0"` to `"995:1:1"`, and Tab 2 showed Beer then the faded Coins
+    placeholder.
+  * Dragged the Tab 2 placeholder onto the real Bronze bar in the main list. Config
+    became `order: "1917:0,2349:1"`, `placeholders: "995:2:0"`. After closing and
+    reopening the bank, main showed the Coins placeholder and Tab 2 showed Beer and
+    Bronze together. The immediate redraw before reopening kept Bronze in the top row
+    until the bank refreshed.
+  * Right-clicked the Tab 2 icon and chose **Collapse tab 2**. The tab heading
+    disappeared and the bank showed one row with the Coins placeholder, Beer and
+    Bronze; config was `order: "1917:1,2349:2"`, `placeholders: "995:0:0"`.
+  * Clicked the bottom insert-mode button (it highlighted) and dragged Beer onto the
+    Coins placeholder. The row became Beer, faded Coins placeholder, Bronze; config
+    was `order: "1917:0,2349:2"`, `placeholders: "995:1:0"`.
+  * Bank search for `bronze` returned only the Bronze bar. After reopening the bank,
+    search for `coin` showed the faded Coins placeholder and the chat line
+    `Search for 'coin' returned 1 result.` A second search clicked while search
+    results were still active did not reopen the prompt; reopening the bank reset it.
+
+### Not tested live
+
+* Multiple empty placeholders in a collapsed tab, HD and resizable windows were not
+  exercised in this run.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step742` and
+  `2009scape-master/Server/data/players/step742.json` were removed.
+
+## Step 740 - Live verify Step 732 respawn timer cleanup (2026-12-16)
+
+Live check of the Step 732 respawn timer fix. No code changed in this step.
+
+### Tested
+
+* Live headless SD run against the local server (`tools/testworld.conf`), account
+  `Step743`, Varrock east mine, mining plugin enabled in `9lite-config.json`.
+* Teleported to `3285 3365`, clicked the tin rock (`11957`), and waited for the
+  inventory to change. The screenshot just before leaving showed the active
+  yellow respawn pie with `3` on the depleted rock and the chat line `You manage
+  to mine some tin.`
+* Teleported away to Lumbridge (`3222 3218`), waited 4 seconds for the tin
+  timer to expire and the rock to respawn, then teleported back to `3283 3365`.
+  The same rock tile now showed the full rock with no lingering timer or `0`.
+
+### Not tested live
+
+* A return before the respawn timer expires (remaining timer should still be
+  drawn at the correct remaining time) was not separately exercised in this
+  run.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step743` and
+  `2009scape-master/Server/data/players/step743.json` were removed.
+
+## Step 741 - Live verify Step 733 farming extras (2026-12-16)
+
+Live check of the Step 733 farming extras: inspect messages, compost treatment and
+farmer Pay dialogue. Found and fixed one live bug.
+
+### Changed
+
+* `shell/src/main/java/net/runelite/client/rt4/Rt4EventBridge.java`: added
+  `MiniMenu.OBJ_LOC_ACTION` to `isObjectAction` and mapped it to
+  `MenuAction.ITEM_USE_ON_GAME_OBJECT`.
+* `shell/src/main/java/net/runelite/client/plugins/farming/FarmingPlugin.java`:
+  added `MenuAction.ITEM_USE_ON_GAME_OBJECT` to `isObjectAction`.
+
+### Live finding and fix
+
+* Using an item on a farming patch sends RT4 `MiniMenu.OBJ_LOC_ACTION` (14), which
+  the bridge did not map to `MenuAction.ITEM_USE_ON_GAME_OBJECT`, and the farming
+  plugin did not treat it as an object action. Compost use therefore did not set
+  `lastPatchVarbit` or learn the treatment message unless the patch had been
+  inspected first.
+* After the fix, using Supercompost directly on the flower patch (`728`) without a
+  prior inspect showed `You treat the flower patch with supercompost.` and saved
+  `farming.compost_728: "supercompost"` in `9lite-config.json`.
+
+### Tested
+
+* Live headless SD run against the local server (`tools/testworld.conf`), account
+  `Step744`, 800x506 window:
+  * Inspected the flower patch through the right-click menu (`Click: action 50 id
+    7847 ... menu`); chat showed `This is a flower patch. The soil has not been
+    treated. The patch needs weeding.` and config saved `farming.attuned: "728"`.
+  * Used Supercompost directly on the flower patch after a client restart with no
+    prior inspect; chat showed `You treat the flower patch with supercompost.` and
+    config saved `farming.compost_728: "supercompost"`.
+  * With a growing potato patch (`708`) and 2 compost buckets, right-clicked Elstan
+    and chose `Pay (North-west) Elstan`; the dialogue asked `Pay 2 buckets of
+    compost?`. Clicking `Yes` showed `That'll do nicely, sir. Leave it with me -
+    I'll make sure those crops grow for you.` and config saved
+    `farming.protected_708: "true"`.
+  * Inspected the protected allotment patch (`Click: action 50 id 8550 ... menu`);
+    chat showed `This is an allotment. The soil has not been treated. The patch has
+    something growing in it.` and `A nearby gardener is looking after this patch
+    for you.`
+  * Opened the Farming sidebar panel; Nearby showed `S Falador Allotment NW`,
+    `potato seed (40m)` and the note line `protected`.
+
+### Not tested live
+
+* The `supercompost` note line in the panel was not shown in this run because the
+  flower patch was empty; only the saved `compost_728` config value was checked.
+* The farmer Pay flow was tested with a test save whose patch state was set to a
+  growing potato crop; planting and growing the crop through normal gameplay was
+  not exercised in this run.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step744` and
+  `2009scape-master/Server/data/players/step744.json` were removed.
+
+## Step 742 - Live verify update-server recovery and clear the stale error (2026-12-16)
+
+Continued the Step 736 check with the one case it left unverified: the update server starts
+after the client is already retrying.
+
+### Found and fixed
+
+* The client reached the login screen after the local server started, but the error popup
+  and the window title (`9Lite - Cannot reach the update server...`) stayed up.
+* Added `LiteHooks.Listener.updateServerRecovered()` and its static call. In `client.java`,
+  when `js5MasterIndex` becomes ready after a transient retry (`js5Retrying` was true), it
+  calls the hook and clears `js5Retrying`.
+* `Rt4EventBridge.updateServerRecovered()` resets the window title to `9Lite` and closes the
+  error popup through `LiteErrorDialog.dismiss()`.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_SUCCESSFUL`, exit 0.
+* Live headless SD run, local server stopped at first:
+  * Client pointed at `127.0.0.1` showed `Cannot reach server, retrying...`; the window title
+    was `9Lite - Cannot reach the update server at 127.0.0.1 - is it running?` and the error
+    popup was open.
+  * Started the local server (`tools/testworld.conf`) while the client was still retrying.
+    The client logged `openSocket(127.0.0.1:43595)` and loaded the login interface (`Login:
+    744:432 ... Log In`).
+  * After recovery the window title was `9Lite`, the error popup was closed, and only the
+    login window was present; the screenshot showed the normal login screen.
+
+### Not tested live
+
+* Recovery from a terminal error (`js5connect_outofdate`, `js5crc`, `js5connect_full`) still
+  stops the client as intended; those paths were not re-run in this step.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step742` and
+  `2009scape-master/Server/data/players/step742.json` were removed.
+
+## Step 743 - Live verify respawn timer after leaving and returning before it expires (2026-12-16)
+
+Completed the Step 740 check with the remaining case: the player leaves the rock and returns
+while the respawn timer is still running. No code changed in this step.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step743` (test save
+  set to tutorial complete), Mining plugin enabled in `9lite-config.json`, 800x506 window.
+* Spawned a tin rock (`11957`) at `3285,3365` with the server's `::object` command and stood
+  at `3285,3366`. Set Mining to 99 with `::setlevel mining 99` so the rock depleted quickly.
+* Clicked the tin rock, then followed the client log/screenshots:
+  * The rock displayed the yellow respawn pie with `3` after mining completed.
+  * Teleported to Lumbridge (`3222,3218`) and immediately back to the mine (`3285,3366`).
+    The client log showed the intermediate `3222,3218` position, and the first screenshot
+    after returning showed the same tin rock still depleted with the yellow respawn pie and
+    `3` on it.
+  * The next screenshot showed the full tin rock with no timer, as expected after expiry.
+
+### Not tested live
+
+* The round trip used the server's `::tele` command and a spawned tin rock rather than a
+  natural rock; normal movement and a natural tin rock were exercised in Step 740.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step743` and
+  `2009scape-master/Server/data/players/step743.json` were removed.
+
+## Step 744 - Live verify item stats over shop stock (2026-12-16)
+
+Completed the Step 392 open item: the item-stats hover panel over a shop's stock. No code
+changed in this step.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step744` (test save
+  set to tutorial complete), 800x506 window, Item Stats plugin enabled by default.
+* Opened the Lumbridge General Store shelf through the shopkeeper: `Trade Shopkeeper` ->
+  `Click here to continue` -> `Yes, please. What are you selling?` (interfaces 620 and 621).
+* Hovered the first shelf item (`Empty pot`). The hover panel appeared beside the pointer with
+  `Empty pot`, `Value: 1`, `High alch: 1` and `GE: 1`, and the game's own top-left hover text
+  read `Value Empty pot / 5 more options`.
+
+### Not tested live
+
+* Other shop layouts, the trade window and the bank Withdraw-X dialog were not exercised in
+  this step; the bank and backpack paths were covered in step 392.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step744` and
+  `2009scape-master/Server/data/players/step744.json` were removed.
+
+## Step 745 - Live verify multiple placeholders in a collapsed bank tab (2026-12-16)
+
+Completed the remaining live item from Step 739: more than one empty placeholder in
+one collapsed bank tab. No code changed in this step.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step745`
+  (test save set to tutorial complete), 800x506 window, Bank Placeholders enabled.
+* Set up Tab 2 with two empty placeholders and one real stack: Coins placeholder at
+  slot 0, Bones placeholder at slot 1, Bronze bar x3 at slot 2, config
+  `placeholders: "995:0:1,526:1:1"`.
+* Right-clicked the Tab 2 icon in the View all view and chose **Collapse tab 2**.
+  The tab heading and icon disappeared, and the row showed both faded placeholders
+  followed by the Bronze bar with its `3` stack count.
+* Config became `placeholders: "526:1:0,995:0:0"`. Closing and reopening the bank
+  kept the same row with both placeholders and the Bronze bar.
+
+### Observed outside the placeholder view
+
+* A tab that holds only empty placeholders (raw tab count zero) does not collapse:
+  the server's collapse moves only real items, so the tab stays with its placeholders.
+* Collapsing the currently selected tab leaves the bank view empty until the tab is
+  reopened or the client restarts. The same blank view happened with a tab that had
+  only a real Bronze bar and no placeholders, so it is not caused by the placeholder
+  view.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step745` and
+  `2009scape-master/Server/data/players/step745.json` were removed.
+
+## Step 746 - Live verify bank placeholders in a resizable window (2026-12-16)
+
+Completed the resizable-window part of the open bank placeholder check from Steps 731,
+738 and 739. No code changed in this step.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step746`
+  (test save set to tutorial complete), 800x506 window, Bank Placeholders enabled,
+  `graphics.resizableSd: "true"` in `9lite-config.json`.
+* The client logged `Canvas: mode 0 -> 0 (resizable SD), canvas 773x506` and drew
+  the resizable frame with the bank window shifted right.
+* Opened the bank with `::bank`: the seeded Coins placeholder at slot 0 was drawn
+  faded, with the real Bronze bar x3 at slot 1.
+* Dragged the empty Coins placeholder onto the Bronze bar. The row changed to Bronze
+  at slot 0 and the faded Coins placeholder at slot 1; config updated to
+  `placeholders: "995:1:0"` and `order: "2349:0"`.
+* Closed and reopened the bank; the same order and config remained.
+
+### Not tested live
+
+* HD in a resizable window was not tested: `docs/GPU.md` records that JOGL
+  segfaults on Xvfb with Mesa software GL before a frame is drawn. HD still needs a
+  user check on the real GPU.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step746` and
+  `2009scape-master/Server/data/players/step746.json` were removed.
+
+## Step 747 - Live verify Farming panel supercompost note on a growing crop (2026-12-16)
+
+Completed the remaining live item from Step 741: the Farming panel `supercompost`
+note line on a growing crop. No code changed in this step.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step747`
+  (test save set to tutorial complete), 800x506 window, Farming plugin default-on
+  with `farming.onlyShowAttuned: "false"`.
+* Set the South Falador Allotment NW patch (varbit 708) to empty and weeded, then
+  used Supercompost (item 6034) on the patch. Chat showed
+  `You treat the allotment with supercompost.` and config saved
+  `farming.compost_708: "supercompost"`; `farming.attuned` included `708`.
+* Planted Potato seeds (item 5318) on the treated patch with a Seed dibber
+  (item 5343) in the inventory. Chat showed `You plant 3 potato seeds in the
+  allotment.` and the patch showed the first crop stage.
+* Opened the Farming sidebar panel. The Nearby section listed
+  `S Falador Allotment NW`, `potato seed (40m)`, and the note line
+  `supercompost`.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step747` and
+  `2009scape-master/Server/data/players/step747.json` were removed.
+
+## Step 748 - Live verify combined Farming note and fix farmer payment tracking (2026-12-16)
+
+Completed the remaining Step 741 case: the combined `supercompost, protected`
+note line after a crop was planted and treated through normal gameplay, with
+Elstan paid for protection. Found and fixed one live bug.
+
+### Found and fixed
+
+* The first payment to Elstan showed the correct dialogue and server protection,
+  but `9lite-config.json` did not get `farming.protected_708`; the later inspect
+  message did save it. `FarmingPlugin.npcDialogueText()` scanned every loaded
+  chatbox interface 241-248 without checking whether the server still had that
+  interface open. Closed interfaces keep their old children, so a stale
+  interface can hide the active payment dialogue.
+* `FarmingPlugin.npcDialogueText()` now skips interfaces that are not in
+  `InterfaceList.openInterfaces`, using the same open check as
+  `DialogueKeys`. Built with
+  `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`, exit 0.
+
+### Tested
+
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step748`
+  (test save set to tutorial complete), 800x506 window, Farming plugin
+  default-on with `farming.onlyShowAttuned: "false"`.
+* Treated the South Falador Allotment NW patch (varbit 708) with Supercompost
+  and planted Potato seeds through normal use-on-patch clicks. Chat showed
+  `You treat the allotment with supercompost.` and
+  `You plant 3 potato seeds in the allotment.`; config saved
+  `farming.compost_708: "supercompost"`.
+* After the fix, reset the test save's `patch-paidprot` to false and removed
+  `protected_708`, then paid Elstan through `Pay (North-west) Elstan` with 2
+  compost buckets. The dialog showed `Pay 2 buckets of compost?` and
+  `That'll do nicely, sir...`; `9lite-config.json` saved
+  `farming.protected_708: "true"` while the payment dialogue was open.
+* Opened the Farming sidebar panel. The Nearby section listed
+  `S Falador Allotment NW`, `potato seed (40m)`, and the combined note line
+  `supercompost, protected`.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step748` and
+  `2009scape-master/Server/data/players/step748.json` were removed.
+
+## Step 749 - Select the All tab when the selected bank tab collapses (2026-12-16)
+
+Fixed the blank bank view seen in Steps 739 and 745 when the player collapses
+the currently selected bank tab.
+
+### Changed
+
+* `client/src/main/java/rt4/BankTabSelection.java`: when the bank is open and
+  the selected tab varbit (4893) points at a tab whose count (varbits
+  4885-4892, including placeholder-adjusted counts) is zero, send the same
+  button click a player makes on the All tab (bank 762 child 41). The click is
+  sent once per collapsed tab.
+* `client/src/main/java/rt4/Protocol.java`: calls `BankTabSelection.loop()`
+  after the varp poll in the client cycle, so it runs after the server's tab
+  count updates arrive.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`, exit 0.
+* Live headless SD run, local server (`tools/testworld.conf`), account
+  `Step749`, 800x506 window, Bank Placeholders config present.
+* Opened the bank with `::bank`, deposited 5 Bones, dragged the Bones stack to
+  the plus tab to create Tab 2, selected Tab 2, then right-clicked its icon and
+  chose **Collapse tab 2**.
+* The log showed `Bank: selected tab 1 is empty -> click All tab` and
+  `Button: 762/41 child -1 op 1 opBase`, once. The bank then showed the All tab
+  with the 5 Bones instead of an empty view.
+
+### Not tested live
+
+* A collapsed tab holding only empty placeholders was not re-run; its adjusted
+  count is read through `VarpDomain.getVarbit`, so a placeholder-only tab is
+  left selected.
+
+### Cleanup
+
+* `tools/killtest` stopped the test client and server; `/tmp/step749` and
+  `2009scape-master/Server/data/players/step749.json` were removed.
+
+## Step 750 - HD checks on the real GPU (2026-12-16)
+
+Ran the open HD checklist on `tools/vx-gpu` (headless weston + Xwayland on the
+RTX 4090, driver 620.85.02). No client code changed.
+
+### What was run
+
+* Server: local `2009scape-master/Server` with `tools/testworld.conf` (tag `step750`).
+* Client: classpath build (`shell.jar` + `client-1.0.0.jar`) inside `tools/vx-gpu`
+  with `VX_GPU_SCREEN=2560x1440`, fresh data `/tmp/step750/data` and home
+  `/tmp/step750/home`, prefs `jagex_runescape_preferences.dat` with byte 14
+  (`windowMode`) = 2, `-DclientHomeOverride=/tmp/step750/home`, account `Step750`
+  in Lumbridge, `graphics.showStats = true` at TOP_LEFT.
+* A stale `Xvfb :98` from an earlier run in the `xvfb` container was holding the
+  display name, so Xwayland could not start and `glxinfo` first reported
+  `llvmpipe`. Stopped that Xvfb, restarted weston/Xwayland, and the client saw
+  the RTX 4090.
+* Startup GPU log:
+  `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 (NVIDIA Corporation), GL 4.6.0 NVIDIA 620.85.02, driver max MSAA 32x`,
+  `MSAA: driver offers 2,4,8 samples`, `MSAA: requested 4x, using 4x`,
+  `Anisotropy: requested 4x, using 4x (driver max 16x)`.
+
+### Measured
+
+* **Sidebar open and close in HD.** Resized the window to 1280x800:
+  `Canvas: container Applet 1249x800, frame 1249x800, canvas 1249x800, mode 2,
+  raster 512x512, HD`. Clicking the wrench opened the Configuration sidebar; the
+  window widened to 1522x800 while the canvas stayed 1249x800, and the world
+  stayed filled to the panel with no black strip or stretch. Closing the sidebar
+  returned the window to 1280x800 with the canvas still 1249x800. The current
+  layout therefore widens the window instead of shrinking the canvas to 1007px.
+* **HD -> SD -> HD with the sidebar open.** `::wm0` logged
+  `Canvas: mode 2 -> 0, canvas 765x503, raster 512x512, SD`; the readout changed
+  to `SD (software raster)` and the fixed 765x503 frame stayed drawn next to the
+  Configuration sidebar. `::wm2` logged `Canvas: mode 0 -> 2, canvas 1249x800,
+  raster 765x503, SD`, then re-requested MSAA 4x and anisotropy 4x with the GPU
+  line; the readout returned to `HD MSAA 4x of 4x aniso 4x of 32x` and the
+  sidebar stayed drawn with no black or flicker.
+* **HD resize.** Moved the window to 0,0 and resized it to 1600x1000 with the
+  sidebar open: `Canvas: container Applet 1327x1000, frame 1327x1000, canvas
+  1327x1000, mode 2, raster 512x512, HD` and `mode 2 -> 2`. The readout kept
+  `Scene 136 (17 chunks) draw 97 of 97` and MSAA 4x / aniso 4x. No
+  `hs_err_pid*.log` was created in `client/`; the log had no `Error:` or
+  `Exception` lines.
+
+### Not verified
+
+* Switching through the in-game Options menu (this run used `::wm0` / `::wm2`,
+  which call the same display-mode path).
+* The owner's own desktop/KWin window, the HD tooltip smear and F11 fullscreen.
+
+### Cleanup
+
+* `tools/killtest` stopped the tagged client and server; weston and Xwayland
+  stopped in `9lite-hd`; the `xvfb` container was stopped; `/tmp/step750` and
+  `2009scape-master/Server/data/players/step750.json` were removed.

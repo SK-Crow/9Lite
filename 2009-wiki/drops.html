@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monster drops - 9Lite Wiki</title>
+  <meta name="description" content="How 2009Scape drop tables work: guaranteed drops, weighted main rolls, charm and tertiary tables, clue scroll slots and shared drop tables.">
+  <meta name="wiki-category" content="Monster">
+  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab active" href="bestiary.html" aria-current="page">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Monster drops</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary mechanics</p>
+  <h1>Monster drops</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Monster drops quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Drop tables</dt><dd>448</dd></div>
+      <div><dt>Covered NPC IDs</dt><dd>2,156</dd></div>
+      <div><dt>Fightable variants covered</dt><dd>1,764 of 2,666</dd></div>
+      <div><dt>Monster names covered</dt><dd>459 of 870</dd></div>
+      <div><dt>Total table entries</dt><dd>9,422</dd></div>
+      <div><dt>Guaranteed entries</dt><dd>447 in 344 tables</dd></div>
+      <div><dt>Weighted main entries</dt><dd>8,042 in 364 tables</dd></div>
+      <div><dt>Charm / tertiary entries</dt><dd>892 / 41</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Monster drops in 2009Scape come from 448 drop tables in <code>drop_tables.json</code>. Each table is attached to one or more NPC IDs and can hold four sections: guaranteed <code>default</code> items, a weighted <code>main</code> roll, a separate <code>charm</code> roll and an optional <code>tertiary</code> roll. Every kill rolls each non-empty section once.</p>
+  <p class="article-note">The counts and chances on this page come from the drop config, the server cache NPC definitions and <code>npc_configs.json</code>. Drop chances are calculated from the raw weights in the config. They do not include later changes made by loot share, item plugins, the bone crusher or shared bonus tables.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#table-structure">Drop table structure</a></li>
+    <li><a href="#rolling-rules">Rolling rules</a></li>
+    <li><a href="#chances">How chances are calculated</a></li>
+    <li><a href="#nothing-and-slots">Nothing entries and special slots</a></li>
+    <li><a href="#shared-tables">Shared tables and coverage</a></li>
+    <li><a href="#announcements">Drop announcements</a></li>
+    <li><a href="#lookup">Full drop table lookup</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Drop tables are defined in <code>2009scape-master/Server/data/configs/drop_tables.json</code>. The file contains 448 table objects. Each object has an <code>ids</code> string, a <code>default</code> list, a <code>main</code> list, a <code>charm</code> list and usually a <code>tertiary</code> list. The <code>ids</code> value lists the NPC definitions that use the table. <code>DropTableParser.kt</code> splits that string on commas and assigns the same <code>NPCDropTable</code> instance to every listed NPC definition.</p>
+  <p>The tables cover 2,156 unique NPC IDs. Of those, 1,764 are fightable variants in the Bestiary set and 459 unique monster names have at least one covered variant. The other covered IDs include non-attackable NPCs and definitions outside the filtered fightable set. This means the Bestiary's 870 names do not all have a drop table: many quest, event, pet and dynamically handled definitions have no entries in <code>drop_tables.json</code>.</p>
+  <p>Every entry in a table has an <code>id</code>, <code>minAmount</code>, <code>maxAmount</code> and <code>weight</code>. <code>DropTableParser</code> rejects a table entry when <code>minAmount</code> is greater than <code>maxAmount</code>. The parser stores entries as <code>WeightedItem</code> objects and marks entries from the <code>default</code> array as guaranteed. <code>WeightedItem.getItem()</code> creates an <code>Item</code> with a random amount between the two values.</p>
+</section>
+
+<section class="article-section" id="table-structure" aria-labelledby="table-structure-heading">
+  <h2 id="table-structure-heading">Drop table structure</h2>
+  <p>The four section keys have different roles. <code>default</code> entries are guaranteed drops. <code>main</code>, <code>charm</code> and <code>tertiary</code> entries are selected by weight. In the parser order, <code>main</code> is parsed first into the outer <code>NPCDropTable</code>, <code>charm</code> goes into a private charm table, <code>tertiary</code> goes into a private tertiary table when the key exists, and <code>default</code> is added last with <code>isAlways = true</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+        <caption>Drop table sections in <code>drop_tables.json</code> and their entry counts in the 448 tables.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Section</th>
+            <th scope="col">Role</th>
+            <th scope="col" class="num">Entries</th>
+            <th scope="col" class="num">Tables with entries</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>default</code></th><td>Guaranteed drops. Added to every roll and excluded from the weighted total.</td><td class="num">447</td><td class="num">344</td></tr>
+          <tr><th scope="row"><code>main</code></th><td>One weighted roll per kill, in addition to guaranteed drops.</td><td class="num">8,042</td><td class="num">364</td></tr>
+          <tr><th scope="row"><code>charm</code></th><td>Separate charm roll, always rolled once per kill. Tables use explicit Nothing entries for no charm.</td><td class="num">892</td><td class="num">183</td></tr>
+          <tr><th scope="row"><code>tertiary</code></th><td>Optional separate weighted roll for special extras.</td><td class="num">41</td><td class="num">16</td></tr>
+        </tbody>
+    </table>
+  </div>
+  <p>The table below gives the same section summary as a generated reference. It shows the roll rule for each section and the total number of entries and tables. Some tables have empty or absent sections, so the number of tables using a section is not always 448. For example, 344 tables have at least one guaranteed entry, 364 have at least one main entry, 183 have a charm entry and only 16 have a tertiary entry.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-drop-sections" data-equipment-table="drop-sections" data-equipment-noun="sections">
+<caption>Drop table sections in <code>drop_tables.json</code>, their roll behaviour and entry counts across all 448 tables.</caption>
+<thead><tr>
+<th scope="col">Section</th>
+<th scope="col">Roll rule</th>
+<th scope="col" class="num">Entries</th>
+<th scope="col" class="num">Tables using it</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Guaranteed</th>
+<td>Always dropped; excluded from the weighted roll and from total weight.</td>
+<td class="num">447</td>
+<td class="num">344</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Main</th>
+<td>One weighted roll per kill in addition to guaranteed drops.</td>
+<td class="num">8,042</td>
+<td class="num">364</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Charm</th>
+<td>One weighted roll per kill; tables use explicit Nothing entries for no charm.</td>
+<td class="num">892</td>
+<td class="num">183</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tertiary</th>
+<td>One weighted roll per kill, rolled separately from the main table.</td>
+<td class="num">41</td>
+<td class="num">16</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Chance of an entry is its weight divided by the total weight of its section. Guaranteed entries are held in <code>guaranteedItems</code> and are never part of <code>totalWeight</code>.</p>
+</section>
+
+<section class="article-section" id="rolling-rules" aria-labelledby="rolling-rules-heading">
+  <h2 id="rolling-rules-heading">Rolling rules</h2>
+  <p><code>NPCDropTables.drop()</code> calls <code>table.roll(looter, 1)</code>. <code>NPCDropTable.roll()</code> then adds three results to one list: the charm table roll, the tertiary table roll and the main table roll. Each of those calls uses the same <code>times</code> value, so a normal kill with <code>times = 1</code> rolls the charm section once, the tertiary section once and the main section once.</p>
+  <p><code>WeightBasedTable.roll()</code> handles one table roll in two steps. First it copies every guaranteed item into the drop list. Then, if the table has any non-guaranteed items, it makes one weighted selection from them. A guaranteed item is stored in <code>guaranteedItems</code>, not in the weighted list, and its weight is not added to <code>totalWeight</code>. As a result, a table with only guaranteed entries still drops those items, while its weighted main roll does nothing.</p>
+  <p>The weighted selection picks at most one entry per table roll. It draws a random number from zero up to <code>totalWeight</code>, subtracts each entry's weight in list order and selects the entry that makes the remainder zero or negative. For a table with several main entries, this is a single choice: killing a monster once cannot give two different main-table entries unless another section, a guaranteed entry or a script adds them separately.</p>
+  <p>Amounts are rolled per selected entry between <code>minAmount</code> and <code>maxAmount</code>. <code>NPCDropTables.createDrop()</code> then creates ground items. It skips null items, item ID 0 and a null drop location. It also checks the bone crusher setting and item plugins before creating the ground item, so the final item on the floor can differ from the raw table entry.</p>
+</section>
+
+<section class="article-section" id="chances" aria-labelledby="chances-heading">
+  <h2 id="chances-heading">How chances are calculated</h2>
+  <p>Within a weighted section, the chance of an entry is its weight divided by the total weight of all non-guaranteed entries in that same section. The formula is the same for <code>main</code>, <code>charm</code> and <code>tertiary</code> entries. Entries in <code>default</code> are not on this scale: they are guaranteed and are shown as <code>Always</code>.</p>
+  <p>For example, a Goblin table has one guaranteed entry, Bones, and 37 main entries with weights that add up to a single weighted roll. The main table includes Coins at about 27.3% and Hammer at about 11.7%, while several rarer entries share about 3.91% each. Its charm table separately gives Nothing at about 88.9% and Gold charm at about 9.66%. These percentages describe the chance to select each entry on its own section's roll; they are not combined into a single drop probability for the whole kill.</p>
+  <p>The Bestiary lookup reports each entry as a percentage and, where useful, as a rough <code>1 in N</code> ratio. Ratios are rounded. Percentages are calculated from the stored weights and rounded for display. A small number of entries in the config carry weight 0; they display as 0% and contribute nothing to the weighted total. Weights are floating-point values, so small rounding differences between the displayed percentage and the raw weight are expected.</p>
+  <p>Charm rolls are worth checking separately because many tables contain a large Nothing weight. The charm table is always rolled, even when the result is no charm. This is why the charm section does not mean every kill gives a charm, and why a low charm percentage is not necessarily an error in the data.</p>
+</section>
+
+<section class="article-section" id="nothing-and-slots" aria-labelledby="nothing-and-slots-heading">
+  <h2 id="nothing-and-slots-heading">Nothing entries and special slots</h2>
+  <p>Item ID 0 is used in weighted tables as a <code>Nothing</code> entry. It takes part in the weight calculation, so it reduces the chance of the other entries in that section, but it does not create an item. <code>WeightBasedTable.convertWeightedItems()</code> explicitly skips ID 0, and <code>NPCDropTables.createDrop()</code> also returns early for an item with ID 0. In this dataset there are 368 Nothing entries across 228 tables, mostly in charm tables and main tables.</p>
+  <p>Several item IDs in the drop config are not normal items. They are slot markers that make the server resolve a clue scroll or a shared drop table. <code>WeightBasedTable</code> contains constants for these slots and converts them during <code>convertWeightedItems()</code>. The display names in the table below are the effects, not the placeholder item names stored in <code>item_configs.json</code>.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-special-slots" data-equipment-table="special-slots" data-equipment-noun="special slots">
+<caption>Special item IDs used inside <code>drop_tables.json</code> to point at clue scrolls or shared drop tables, with their entry and table counts.</caption>
+<thead><tr>
+<th scope="col">Special slot</th>
+<th scope="col" class="num">Item ID</th>
+<th scope="col" class="num">Entries</th>
+<th scope="col" class="num">Tables</th>
+<th scope="col">Effect</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">Nothing</th>
+<td class="num">0</td>
+<td class="num">368</td>
+<td class="num">228</td>
+<td>Nothing: the roll produces no item.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Rare drop table</th>
+<td class="num">31</td>
+<td class="num">145</td>
+<td class="num">145</td>
+<td>Rare drop table slot: rolls the shared rare drop table.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Clue scroll (hard)</th>
+<td class="num">12070</td>
+<td class="num">67</td>
+<td class="num">67</td>
+<td>Clue scroll slot: gives a random hard clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Clue scroll (medium)</th>
+<td class="num">5733</td>
+<td class="num">65</td>
+<td class="num">65</td>
+<td>Clue scroll slot: gives a random medium clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Herb drop table</th>
+<td class="num">14424</td>
+<td class="num">68</td>
+<td class="num">63</td>
+<td>Herb drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Gem drop table</th>
+<td class="num">14426</td>
+<td class="num">64</td>
+<td class="num">63</td>
+<td>Gem drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Clue scroll (easy)</th>
+<td class="num">1</td>
+<td class="num">41</td>
+<td class="num">40</td>
+<td>Clue scroll slot: gives a random easy clue scroll.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Uncommon seed drop table</th>
+<td class="num">14422</td>
+<td class="num">14</td>
+<td class="num">14</td>
+<td>Uncommon seed drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Rare seed drop table</th>
+<td class="num">14428</td>
+<td class="num">8</td>
+<td class="num">8</td>
+<td>Rare seed drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Allotment seed drop table</th>
+<td class="num">14430</td>
+<td class="num">4</td>
+<td class="num">4</td>
+<td>Allotment seed drop table slot.</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">CELE minor drop table</th>
+<td class="num">799</td>
+<td class="num">1</td>
+<td class="num">1</td>
+<td>CELE minor drop table slot.</td>
+</tr>
+</tbody></table></div>
+<p class="table-note">Item ID 0 is skipped during drop conversion, so a roll on Nothing drops no item. The clue and shared-table slots are translated in <code>WeightBasedTable.convertWeightedItems</code> and its subclasses.</p>
+  <p>When a clue scroll slot is selected, the server calls <code>ClueScrollPlugin.getClue()</code> with the matching clue level. When a shared table slot is selected, the server calls that table's <code>retrieve()</code> method. The chance shown for the slot in the lookup is the chance to reach the slot in the monster's table; it is not the chance of any particular reward inside the shared table. The rare drop table slot is the most common shared slot, appearing 145 times across 145 tables.</p>
+  <p>Some shared slots have extra handling. The herb table slot checks whether the receiver is a player wearing Irit, Avantoe, Kwuarm or Cadantine gloves, and can return the matching grimy herb while consuming a glove charge. The uncommon seed table slot and herb table slot are also marked as special slots in the roll loop. For ordinary page-level lookups, treat the displayed chance as the chance to hit the slot itself.</p>
+</section>
+
+<section class="article-section" id="shared-tables" aria-labelledby="shared-tables-heading">
+  <h2 id="shared-tables-heading">Shared tables and coverage</h2>
+  <p>A single drop table can be assigned to many NPC IDs. <code>DropTableParser.kt</code> loops over every ID in the <code>ids</code> string and assigns the same table object to each NPC's <code>dropTables.table</code>. This is why a table can list several variants of the same monster, such as the Goblin table covering multiple goblin IDs, or several different names when one table is intended for a group. For example, the Werewolves table covers 42 NPC IDs and 21 names in the cache, and the comment in the config describes it as covering werewolves and their human form in Canifis.</p>
+  <p>Shared tables do not combine weights across monsters. The table is one object, so every NPC ID that points to it uses the same entries and the same total weight. Two variants that share a table therefore have identical main, charm, tertiary and guaranteed drop chances. The monster lookup on the <a href="drop-tables.html">drop table lookup</a> page shows the combined list of names for each table and the number of entries in each section.</p>
+  <p>Drop table coverage is not the same as the full fightable Bestiary list. The cache has 2,666 fightable variants, but 1,764 of them have a table in <code>drop_tables.json</code>. Some of the remaining variants are quest bosses, scripted NPCs, minigame enemies or definitions whose drops are handled in code instead of a JSON table. <a href="monster-variants.html">Monster variants</a> shows every fightable definition and whether it has a drop table.</p>
+  <p>The generated lookup also lists the guaranteed entries, main entries, charm entries and tertiary entries in one searchable table. That includes entries with a <code>Nothing</code> label, because ignoring Nothing would make the other percentages look larger than they are. Use the section column to tell a guaranteed drop from a weighted main, charm or tertiary entry.</p>
+</section>
+
+<section class="article-section" id="announcements" aria-labelledby="announcements-heading">
+  <h2 id="announcements-heading">Drop announcements</h2>
+  <p><code>NPCDropTables.java</code> defines a <code>MESSAGE_NPCS</code> array of 29 NPC IDs. When one of those NPCs drops an item, <code>sendDropMessage()</code> sends a message to the killer and to nearby players within 10 tiles. The message is sent only when the item name does not contain <code>bone</code> or <code>ashes</code>, checked case-insensitively. If the killer is the receiver, the message starts with <code>You received:</code>; for other nearby players it names the killer and says that the player received a drop.</p>
+  <p>Of the 29 IDs in <code>MESSAGE_NPCS</code>, 24 have a definition in this server cache. IDs 8610, 8611, 8612, 8613 and 8614 are not present in the cache and are not listed in this page's table. The present entries include the King Black Dragon, Bork (two IDs), the three Dagannoth Kings, the Chaos Elemental, the Giant Mole, the four God Wars bosses, nine of their bodyguard minions, TzTok-Jad, the Kalphite Queen and the Corporeal Beast.</p>
+  <div class="table-scroll">
+<table class="wiki-table equipment-table bestiary-table compact-table" id="bestiary-table-announcements" data-equipment-table="announcements" data-equipment-noun="NPCs">
+<caption>NPC definitions in <code>NPCDropTables.MESSAGE_NPCS</code> that exist in the server cache. Drops from these NPCs broadcast a message to nearby players.</caption>
+<thead><tr>
+<th scope="col">Monster</th>
+<th scope="col" class="num">NPC ID</th>
+<th scope="col" class="num">Combat level</th>
+<th scope="col" class="num">LP</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row" class="equip-item-col">King Black Dragon</th>
+<td class="num">50</td>
+<td class="num">276</td>
+<td class="num">240</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bork</th>
+<td class="num">7133</td>
+<td class="num">267</td>
+<td class="num">300</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Bork</th>
+<td class="num">7134</td>
+<td class="num">267</td>
+<td class="num">300</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Supreme</th>
+<td class="num">2881</td>
+<td class="num">303</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Prime</th>
+<td class="num">2882</td>
+<td class="num">303</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Dagannoth Rex</th>
+<td class="num">2883</td>
+<td class="num">303</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Chaos Elemental</th>
+<td class="num">3200</td>
+<td class="num">305</td>
+<td class="num">250</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Giant Mole</th>
+<td class="num">3340</td>
+<td class="num">230</td>
+<td class="num">200</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Commander Zilyana</th>
+<td class="num">6247</td>
+<td class="num">596</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">K'ril Tsutsaroth</th>
+<td class="num">6203</td>
+<td class="num">650</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">General Graardor</th>
+<td class="num">6260</td>
+<td class="num">624</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kree'arra</th>
+<td class="num">6222</td>
+<td class="num">580</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">TzTok-Jad</th>
+<td class="num">2745</td>
+<td class="num">702</td>
+<td class="num">250</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Kalphite Queen</th>
+<td class="num">1160</td>
+<td class="num">333</td>
+<td class="num">255</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Corporeal Beast</th>
+<td class="num">8133</td>
+<td class="num">785</td>
+<td class="num">2,000</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Tstanon Karlak</th>
+<td class="num">6204</td>
+<td class="num">145</td>
+<td class="num">142</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Zakl'n Gritch</th>
+<td class="num">6206</td>
+<td class="num">142</td>
+<td class="num">150</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Balfrug Kreeyath</th>
+<td class="num">6208</td>
+<td class="num">151</td>
+<td class="num">161</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Sergeant Strongstack</th>
+<td class="num">6261</td>
+<td class="num">141</td>
+<td class="num">128</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Sergeant Steelwill</th>
+<td class="num">6263</td>
+<td class="num">142</td>
+<td class="num">127</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Sergeant Grimspike</th>
+<td class="num">6265</td>
+<td class="num">142</td>
+<td class="num">146</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Wingman Skree</th>
+<td class="num">6223</td>
+<td class="num">143</td>
+<td class="num">121</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Flockleader Geerin</th>
+<td class="num">6225</td>
+<td class="num">149</td>
+<td class="num">132</td>
+</tr>
+<tr>
+<th scope="row" class="equip-item-col">Flight Kilisa</th>
+<td class="num">6227</td>
+<td class="num">159</td>
+<td class="num">133</td>
+</tr>
+</tbody></table></div>
+<p class="table-note"><code>MESSAGE_NPCS</code> has 29 entries. Five IDs (8610–8614) have no NPC definition in this cache; the other 24 are listed. Bone and ash drops are excluded from announcements in <code>sendDropMessage</code>.</p>
+  <p>The list is a message filter, not a boss flag. It contains bodyguard minions such as Tstanon Karlak, Sergeant Strongstack and Wingman Skree, and it includes Bork twice for his two definitions. Some notable high-level monsters on the <a href="bosses.html">Bosses</a> page are not in the announcement list, while TzTok-Jad is in the list but has no drop table in <code>drop_tables.json</code>. The table therefore shows which NPCs can trigger an announced drop message, rather than how difficult they are.</p>
+  <p>Announcements are only one part of the drop process. <code>createDrop()</code> applies the bone crusher and item plugins before it calls <code>sendDropMessage()</code>. A drop that is handled or transformed by those hooks may not reach the announcement step in the same form as its raw table entry.</p>
+</section>
+
+<section class="article-section" id="lookup" aria-labelledby="lookup-heading">
+  <h2 id="lookup-heading">Full drop table lookup</h2>
+  <p>The <a href="drop-tables.html">drop table lookup</a> page contains every one of the 9,422 entries in <code>drop_tables.json</code> in one searchable table. Filter by monster name, item name, section or note to see each entry's quantity, computed chance and section. It covers the 448 tables, including tables that are attached only to non-attackable NPCs and tables with no fightable variants.</p>
+  <p>For monster-specific statistics and variants, use <a href="monster-variants.html">Monster variants</a>. For combat level and lifepoints, see <a href="combat-stats.html">Monster combat stats</a> and <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>. Boss pages such as <a href="king-black-dragon.html">King Black Dragon</a>, <a href="god-wars-bosses.html">God Wars bosses</a>, <a href="dagannoth-kings.html">Dagannoth Kings</a> and <a href="kalphites.html">Kalphites</a> include their own drop summaries alongside this shared reference.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> &mdash; 448 drop tables with <code>ids</code>, <code>default</code>, <code>main</code>, <code>charm</code> and <code>tertiary</code> entries, amounts and weights.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/DropTableParser.kt</code> &mdash; loads the JSON, parses each section, validates <code>minAmount &lt;= maxAmount</code> and assigns one table to every NPC ID in <code>ids</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/utils/NPCDropTable.kt</code> &mdash; rolls charm, tertiary and main tables in that order.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/utils/WeightBasedTable.kt</code> &mdash; separates guaranteed drops from weighted entries, calculates <code>totalWeight</code>, performs one weighted roll per roll call, converts clue and shared-table slots and skips item ID 0.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/utils/WeightedItem.kt</code> &mdash; stores item ID, minimum and maximum amount, weight and the guaranteed flag; rolls amounts with <code>RandomFunction.random(minAmt, maxAmt)</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; calls the drop roll on death, creates ground items, handles bone crusher and item plugins, defines <code>MESSAGE_NPCS</code> and filters bone and ash drops from announcements.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> and <code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; item display names and NPC statistics used for coverage counts. Chances and entry counts on this page were computed from the raw drop config.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="slayer-tasks.html">Slayer tasks and masters</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="king-black-dragon.html">King Black Dragon</a></li>
+    <li><a href="god-wars-bosses.html">God Wars bosses</a></li>
+    <li><a href="dagannoth-kings.html">Dagannoth Kings</a></li>
+    <li><a href="barrows-brothers.html">Barrows brothers</a></li>
+    <li><a href="dragons.html">Dragons</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="undead.html">Undead</a></li>
+    <li><a href="slayer-monsters.html">Slayer creatures</a></li>
+    <li><a href="kalphites.html">Kalphites</a></li>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+  </ul>
+</nav>
+        </article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261216c"></script>
+  <script src="assets/search-index.js?v=20261216c"></script>
+  <script src="assets/page-meta.js?v=20261216c"></script>
+  <script src="script.js?v=20261216c"></script>
+</body>
+</html>

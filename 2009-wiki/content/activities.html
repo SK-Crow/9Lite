@@ -1,0 +1,247 @@
+<!--meta
+title: Activities - 9Lite Wiki
+description: All 21 activities in 2009Scape: the server minigame folders with short descriptions, rewards and links to related skill, quest and region pages.
+category: Browse
+tab:
+modified: 2026-12-16
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Activities</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki activity guide</p>
+    <h1>Activities</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server source and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Activities quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Activities listed</dt><dd>21</dd></div>
+        <div><dt>Count on the main page</dt><dd>21 activities</dd></div>
+        <div><dt>Server source folder</dt><dd><code>Server/src/main/content/minigame</code></dd></div>
+        <div><dt>Combat and PvP activities</dt><dd>9</dd></div>
+        <div><dt>Skilling activities</dt><dd>12</dd></div>
+        <div><dt>Global activities (extra)</dt><dd>5</dd></div>
+      </dl>
+      <p><a href="minigames.html">Minigames hub</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">2009Scape has 21 activities, also called minigames. The server keeps each one in its own folder under <code>2009scape-master/Server/src/main/content/minigame</code>, and the main page count of 21 activities matches that list. This page lists all 21, grouped into combat activities and skilling activities, with links to the pages that cover their skills, quests and rewards.</p>
+    <p class="article-note">Activity names and descriptions come from the 2009Scape server source folders named on each entry. Trainings, rewards and requirements stated on this page come from the linked wiki skill and quest pages, which cite the same source.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#how-activities-work">How activities work</a></li>
+      <li><a href="#combat-activities">Combat and PvP activities</a></li>
+      <li><a href="#skilling-activities">Skilling activities</a></li>
+      <li><a href="#global-activities">Global activities</a></li>
+      <li><a href="#related-pages">Related pages</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="how-activities-work" aria-labelledby="how-activities-work-heading">
+    <h2 id="how-activities-work-heading">How activities work</h2>
+    <p>An activity in 2009Scape is a self-contained game mode with its own area, rules and rewards. Each one lives in a folder under <code>Server/src/main/content/minigame</code>. The folder list has 21 entries, and the main page of the wiki shows 21 activities. That is the basis for the count on this page.</p>
+    <p>Activities are not all the same kind of content. Some are fights against other players or teams, such as Castle Wars and the Duel Arena. Some are skilling routines with a timer or points, such as the Fishing Trawler and the Mage Training Arena. Some sit alongside a quest, such as Barrows with the Barrows brothers or the Mage Arena with the god spells.</p>
+    <p>The server also has five folders under <code>content/global/activity</code> for global activities. They are random events and repeatable tasks rather than minigames, and they are listed in their own section below.</p>
+    <div class="info-callout"><strong>Note:</strong> Activity folders can change when the server source changes. If a folder is renamed or added, update this page and its last-modified date.</div>
+  </section>
+
+  <section class="article-section" id="combat-activities" aria-labelledby="combat-activities-heading">
+    <h2 id="combat-activities-heading">Combat and PvP activities</h2>
+    <p>These nine activities centre on fighting monsters, other players or both.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Activity</th><th scope="col">Server folder</th><th scope="col">What it is</th><th scope="col">Related pages</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><a href="barbarian-assault.html">Barbarian Assault</a></strong></td>
+            <td><code>barbassault</code></td>
+            <td>A team activity at the Barbarian Outpost. The folder holds the activity area and the Captain Cain dialogue.</td>
+            <td><a href="melee.html">Melee</a>, <a href="skills.html">Skills</a></td>
+          </tr>
+          <tr>
+            <td><strong>Barrows</strong></td>
+            <td><code>barrows</code></td>
+            <td>Six burial mounds in Morytania. Disturb a sarcophagus or open a door and the brother for that crypt wakes. Loot the chest for runes, coins and Barrows equipment.</td>
+            <td><a href="barrows.html">Barrows</a>, <a href="barrows-brothers.html">Barrows brothers</a>, <a href="equipment-sets.html">Equipment sets</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="bounty-hunter.html">Bounty Hunter</a></strong></td>
+            <td><code>bountyhunter</code></td>
+            <td>A player-versus-player hunt in the Wilderness craters at Edgeville. Each player gets a target. The folder defines low-level and mid-level craters.</td>
+            <td><a href="the-wilderness.html">The Wilderness</a>, <a href="magic.html">Magic</a>, <a href="prayer.html">Prayer</a></td>
+          </tr>
+          <tr>
+            <td><strong>Castle Wars</strong></td>
+            <td><code>castlewars</code></td>
+            <td>A team game where two sides defend their castle and try to take the enemy flag. Lanthus explains the rules and says the winning team gets 2 Castle Wars tickets and a draw gives everyone 1 ticket. The source has no flag-capture or end-of-game code that awards tickets yet.</td>
+            <td><a href="castle-wars.html">Castle Wars</a>, <a href="minigames.html">Minigames</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="clan-wars.html">Clan Wars</a></strong></td>
+            <td><code>clanwars</code></td>
+            <td>Clan against clan fights set up through the challenge room. The folder holds the challenge option and the clan wars area.</td>
+            <td><a href="minigames.html">Minigames</a>, <a href="the-wilderness.html">The Wilderness</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="duel-arena.html">Duel Arena</a></strong></td>
+            <td><code>duel</code></td>
+            <td>One-on-one duels in Al Kharid. Players choose friendly or staked duels and pick rules before the fight.</td>
+            <td><a href="combat-mechanics.html">Combat mechanics</a>, <a href="magic.html">Magic</a></td>
+          </tr>
+          <tr>
+            <td><strong>Fist of Guthix</strong></td>
+            <td><code>fog</code></td>
+            <td>The cave minigame with Fist of Guthix tokens. The lobby, waiting room and Reggie's token shop are in the source; the one-versus-one match is not. Tokens buy rewards such as the swordfish and shark gloves listed on the Fishing page.</td>
+            <td><a href="fist-of-guthix.html">Fist of Guthix</a>, <a href="fishing.html">Fishing</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="mage-arena.html">Mage Arena</a></strong></td>
+            <td><code>magearena</code></td>
+            <td>The challenge against Kolodion deep in the Wilderness. Winning unlocks the god staves and god capes.</td>
+            <td><a href="magic.html">Magic</a>, <a href="magic-equipment.html">Magic equipment</a></td>
+          </tr>
+          <tr>
+            <td><strong>Pest Control</strong></td>
+            <td><code>pestcontrol</code></td>
+            <td>A group combat game at the Void Knight Outpost. Players defend the Void Knight and spend Void Knight commendations on Void equipment.</td>
+            <td><a href="pest-control.html">Pest Control</a>, <a href="melee.html">Melee</a>, <a href="equipment-sets.html">Equipment sets</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="article-section" id="skilling-activities" aria-labelledby="skilling-activities-heading">
+    <h2 id="skilling-activities-heading">Skilling activities</h2>
+    <p>These twelve activities reward skilling levels, experience or points.</p>
+    <div class="table-scroll">
+      <table class="wiki-table">
+        <thead>
+          <tr><th scope="col">Activity</th><th scope="col">Server folder</th><th scope="col">What it is</th><th scope="col">Related pages</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>All Fired Up</strong></td>
+            <td><code>allfiredup</code></td>
+            <td>Light beacons across Gielinor. The beacon list defines each beacon's Firemaking level and experience, from 43 Firemaking upward, and the reward from King Roald includes the Flame gloves and Ring of Fire.</td>
+            <td><a href="all-fired-up.html">All Fired Up</a>, <a href="firemaking.html">Firemaking</a>, <a href="hands-slot.html">Hands slot</a>, <a href="ring-slot.html">Ring slot</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="blast-furnace.html">Blast Furnace</a></strong></td>
+            <td><code>blastfurnace</code></td>
+            <td>The blast furnace in Keldagrim. It smelts ore into bars and is part of the Smithing training route.</td>
+            <td><a href="smithing.html">Smithing</a>, <a href="the-giant-dwarf.html">The Giant Dwarf</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="fishing-trawler.html">Fishing Trawler</a></strong></td>
+            <td><code>fishingtrawler</code></td>
+            <td>A group fishing trip from the Port Khazard docks. The crew repairs leaks and nets fish before the boat returns. Level 15 Fishing is the minimum listed on the Fishing page.</td>
+            <td><a href="fishing.html">Fishing</a>, <a href="minigames.html">Minigames</a></td>
+          </tr>
+          <tr>
+            <td><strong>Gnome Cooking</strong></td>
+            <td><code>gnomecooking</code></td>
+            <td>Cooking and food delivery work in the gnome restaurant. The folder tracks delivery jobs, tips and food delivery tokens.</td>
+            <td><a href="cooking.html">Cooking</a>, <a href="the-grand-tree.html">The Grand Tree</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="great-orb-project.html">Great Orb Project</a></strong></td>
+            <td><code>greatorbproject</code></td>
+            <td>A Runecrafting activity at the Runecrafting Guild. Two teams move orbs at the altars and earn tokens.</td>
+            <td><a href="runecraft.html">Runecraft</a>, <a href="rune-mysteries.html">Rune Mysteries</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="mage-training-arena.html">Mage Training Arena</a></strong></td>
+            <td><code>mta</code></td>
+            <td>Magic practice rooms north of Al Kharid. Each room awards its own pizazz points, which buy magic rewards such as the Mage's book and Bones to Peaches.</td>
+            <td><a href="magic.html">Magic</a>, <a href="magic-equipment.html">Magic equipment</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="puro-puro.html">Puro-Puro</a></strong></td>
+            <td><code>puropuro</code></td>
+            <td>The impling maze reached through a rotating crop circle. Hunter 17 is needed to push through the wheat, and the Elnock Inquisitor trades implings for rewards.</td>
+            <td><a href="hunter.html">Hunter</a>, <a href="bestiary.html">Bestiary</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="pyramid-plunder.html">Pyramid Plunder</a></strong></td>
+            <td><code>pyramidplunder</code></td>
+            <td>A Thieving game inside the pyramid north-east of Sophanem. Players sneak past mummies and traps to loot urns and chests, with a rare chance at the Pharaoh's sceptre.</td>
+            <td><a href="thieving.html">Thieving</a>, <a href="agility.html">Agility</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="shades-of-mortton-minigame.html">Shades of Mort'ton</a></strong></td>
+            <td><code>shadesofmortton</code></td>
+            <td>Build pyres in Mort'ton, burn shade remains with pyre logs and loot the shade chests. The folder defines the pyre log and shade chest rewards.</td>
+            <td><a href="shades-of-mortton.html">Shades of Mort'ton</a>, <a href="firemaking.html">Firemaking</a>, <a href="prayer.html">Prayer</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="sorceress-garden.html">Sorceress's Garden</a></strong></td>
+            <td><code>sorceress</code></td>
+            <td>The garden in Al Kharid. Players sneak past elementals to reach the sq'irk trees and make sq'irk juice.</td>
+            <td><a href="thieving.html">Thieving</a>, <a href="cooking.html">Cooking</a>, <a href="farming.html">Farming</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="trouble-brewing.html">Trouble Brewing</a></strong></td>
+            <td><code>troublebrewing</code></td>
+            <td>A team brewing activity. The folder sets the Trouble Brewing zone when a player enters the game area.</td>
+            <td><a href="minigames.html">Minigames</a>, <a href="cooking.html">Cooking</a></td>
+          </tr>
+          <tr>
+            <td><strong><a href="vinesweeper.html">Vinesweeper</a></strong></td>
+            <td><code>vinesweeper</code></td>
+            <td>A Farming game at Winkin's Farm. Players put flags on tiles where they think seeds are planted; farmers give points that can be traded for seeds or Farming experience.</td>
+            <td><a href="farming.html">Farming</a>, <a href="hunter.html">Hunter</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="article-section" id="global-activities" aria-labelledby="global-activities-heading">
+    <h2 id="global-activities-heading">Global activities</h2>
+    <p>These five folders sit under <code>content/global/activity</code>. They are random events and repeatable tasks rather than minigames, so they are not part of the count of 21 activities.</p>
+    <ul>
+      <li><strong><a href="champions-challenge.html">Champion's Challenge</a></strong> (<code>cchallenge</code>): fight champion monsters after collecting a champion scroll. The folder holds the challenge listener and champion NPCs for goblins, giants, hobgoblins, imps, jogres and others.</li>
+      <li><strong>Jobs</strong> (<code>jobs</code>): short work tasks for employers, such as bone burying, combat jobs and production jobs.</li>
+      <li><strong><a href="penguin-hide-and-seek.html">Penguin Hide and Seek</a></strong> (<code>penguinhns</code>): find and spy on penguin spies hidden around Gielinor, including bushes, rocks, crates and toadstools in Misthalin, Asgarnia and Kandarin.</li>
+      <li><strong><a href="shooting-stars.html">Shooting Star</a></strong> (<code>shootingstar</code>): mine falling stars for Mining experience and rewards. See <a href="mining.html">Mining</a>.</li>
+      <li><strong><a href="treasure-trails.html">Treasure Trails</a></strong> (<code>ttrail</code>): clue scrolls with coordinate, emote and map clues.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="related-pages" aria-labelledby="related-pages-heading">
+    <h2 id="related-pages-heading">Related pages</h2>
+    <ul>
+      <li><a href="minigames.html">Minigames hub</a>: the main three team minigames and links to each activity.</li>
+      <li><a href="regions.html">Regions</a>: where each activity is on the world map.</li>
+      <li><a href="skills.html">Skills</a>: all 24 skills and the training methods that mention activities.</li>
+      <li><a href="quests.html">List of quests</a>: quests that unlock or run alongside activities.</li>
+      <li><a href="barrows.html">Barrows</a>, <a href="castle-wars.html">Castle Wars</a>, <a href="fist-of-guthix.html">Fist of Guthix</a> and <a href="pest-control.html">Pest Control</a>.</li>
+      <li><a href="locations.html">Locations</a>: town pages for the main cities and areas.</li>
+      <li><a href="shops.html">Shops</a>, <a href="banks.html">Banks</a>, <a href="trading.html">Trading</a>, <a href="transportation.html">Transportation</a>, <a href="agility-shortcuts.html">Agility shortcuts</a> and <a href="ironman-mode.html">Ironman mode</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <p>The list of 21 activities comes from the 21 folders in <code>2009scape-master/Server/src/main/content/minigame</code>: <code>allfiredup</code>, <code>barbassault</code>, <code>barrows</code>, <code>blastfurnace</code>, <code>bountyhunter</code>, <code>castlewars</code>, <code>clanwars</code>, <code>duel</code>, <code>fishingtrawler</code>, <code>fog</code>, <code>gnomecooking</code>, <code>greatorbproject</code>, <code>magearena</code>, <code>mta</code>, <code>pestcontrol</code>, <code>puropuro</code>, <code>pyramidplunder</code>, <code>shadesofmortton</code>, <code>sorceress</code>, <code>troublebrewing</code> and <code>vinesweeper</code>.</p>
+    <p>Short descriptions use the files inside those folders. Examples: <code>castlewars/Lanthus.kt</code> has Lanthus say that the winning team gets 2 Castle Wars Tickets and a draw gives 1 ticket, and the page notes that the end-of-game code does not award tickets yet; <code>allfiredup/AFUBeacon.kt</code> lists the beacon levels and experience; <code>vinesweeper/VinesweeperDialogues.kt</code> describes flags and points at Winkin's Farm; <code>fishingtrawler/FishingTrawlerActivity.kt</code> sets the Port Khazard dock tile; <code>bountyhunter/CraterType.java</code> defines the low-level and mid-level craters. The global activities section uses the five folders in <code>Server/src/main/content/global/activity</code>.</p>
+    <p>Rewards, requirements and training notes come from the linked wiki pages: <a href="fishing.html">Fishing</a>, <a href="magic.html">Magic</a>, <a href="thieving.html">Thieving</a>, <a href="hunter.html">Hunter</a>, <a href="farming.html">Farming</a>, <a href="firemaking.html">Firemaking</a>, <a href="smithing.html">Smithing</a>, <a href="runecraft.html">Runecraft</a>, <a href="cooking.html">Cooking</a>, <a href="shades-of-mortton.html">Shades of Mort'ton</a> and <a href="all-fired-up.html">All Fired Up</a>.</p>
+    <div class="info-callout"><strong>Help improve this page.</strong> Found an activity detail that differs from the source? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+  </section>
+</article>
