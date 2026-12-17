@@ -487,9 +487,14 @@ display:
   at that side, uncooks the fish at the pot, gives it to Evil Bob and enters the exit portal. Step
   727 handles the Maze: it walks the loaded scene with its own BFS, opens the closed autowalk doors
   on the way, reroutes around a door that refuses from the current side, and touches the center
-  shrine once inside the chamber. Maze chests are not opened. A reconnect while already locked in
-  a Pillory cage, in the middle of a Surprise Exam, a Drill Demon, Candlelight, Evil Bob or the Maze
-  is not handled. Hostile event monsters eat food below 60% hitpoints and run away below 35% with no
+  shrine once inside the chamber. Maze chests are not opened. A reconnect is resumed from the
+  event area or scene: the Pillory cage tiles, the Maze area, the Candlelight chapel and Evil Bob's
+  island; the Surprise Exam, Drill Demon, Quiz Master and Freaky Forester from their event NPCs.
+  A reconnect during an opening cutscene or dialogue was not tested (step 752); live
+  reconnects in Candlelight and Evil Bob (step 753) and in Pillory, Maze, Surprise Exam,
+  Drill Demon, Quiz Master, Freaky Forester and Mime (step 754) resumed and completed
+  each event. Simple talk events (Genie, Drunken Dwarf, Rick Turpentine, Certer, Sandwich
+  Lady) end server-side when the event NPC despawns on logout. Hostile event monsters eat food below 60% hitpoints and run away below 35% with no
   food (Step 718). Step 728 fixes gear swaps: gear already worn at login is not worn back after a
   better weapon goes on, and a live Evil Chicken kill with an Abyssal whip dropped and picked up 83
   Feathers. With the Bronze longsword the bot damaged the chicken but did not kill it before the
@@ -511,11 +516,6 @@ display:
   from steps 276 and 302 still name the host, and the log carries `ip_management` and `server_port`
   from `config.json` plus `error_game_<name>`. Changing the host on the loading screen is
   `docs/QUESTIONS.md` #12. Terminal update errors (out of date, crc, full) still stop the client.
-
-* **A chatbox input box has no cancel key.** "Enter the amount:" (fletching X,
-  bank Withdraw-X) is submitted with Enter; Escape does nothing, because the
-  client has no Escape handler and the abort scripts only run when the server
-  asks (stock 2009scape behaviour).
 
 * **Monitor refresh on Wayland** comes from `xrandr` rather than AWT, which
   reports 60 Hz for every XWayland screen whatever the panel is doing; the `FPS:`
@@ -587,10 +587,15 @@ display:
   overlay colour (the box background **and the hover tooltip's**, default `70,61,50,156`) are read by
   `InfoBoxOverlay` from `RuneLiteConfig`. The in-game interfaces draw with the game's own font renderer and
   ignore all four, and this build's own panels (item stats, XP tracker) keep their own backgrounds.
-* **Escape closes the window you have open** (step 388): the bank, a shop, a dialog, the options
-  screen - it sends the same close the X button sends - and on a side tab it goes back to the
-  inventory. It does not fire while you are typing in the chat line. Modelled on RuneLite, which
-  closes the current interface on Escape; this client had no Escape handling at all before.
+* **Escape closes the window you have open** (step 388) and **cancels a chatbox input box**
+  ("Enter the amount:", name or string prompts, the Grand Exchange search; live-checked in step
+  755): it runs the component's own `onDialogAbort` script, sends a zero count reply for
+  interface 752:5, closes the current window with the same close the X button sends, or on a
+  side tab returns to the inventory. It does not fire while you are typing in the chat line.
+  When the window is fullscreen, Escape leaves fullscreen first and the game does not receive
+  that key press (step 756: the key is consumed before the game sees it).
+  Modelled on RuneLite, which closes the current interface on Escape; this client had no
+  Escape handling at all before.
 * **Clicking an infobox dismisses it** (step 290), as in RuneLite: the column claims the left press, the
   box is removed and the rest of the row shifts along. A press anywhere else is not claimed - the client
   handles it as if the hook did not exist - a ground click still walks the character (measured in step 296). `-D9lite.debugMouse=true` prints each press with its canvas
@@ -655,8 +660,10 @@ display:
   is stored as `keyCode:modifiers` (`122:0` for `F11`, `122:128` for `Ctrl+F11`), so hand-editing
   `9lite-config.json` needs that format or the default silently wins. **Not proved headless: a real
   `F11` press.** The virtual display reports a Ctrl bit on every function key (measured: `KEY
-  code=122 mods=512`), so the live run used the same binding with the Ctrl bit written into the
-  config; your desktop is the check for the plain key.
+  code=122 mods=512`), so the live run used the same binding with that bit written into the
+  config; your desktop is the check for the plain key. **Escape leaves fullscreen too since step
+  756** (live-checked with the same `122:512` test binding: Escape logged
+  `fullscreen: off, back to 806x533 at 237,134`).
 
 * **HD on a real GPU was measured on 2026-12-04** (step 303, RTX 4090, driver 620.73.04):
   HD starts from a seeded profile (`Canvas: mode 0 -> 2`), the context reports

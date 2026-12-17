@@ -25,7 +25,7 @@ modified: 2026-12-16
     <dl>
       <div><dt>Region folder</dt><dd><code>content/region/misc/keldagrim/</code></dd></div>
       <div><dt>Type</dt><dd>Underground dwarven city</dd></div>
-      <div><dt>Bank</dt><dd>Bankers at 2836&ndash;2838, 10205</dd></div>
+      <div><dt>Bank</dt><dd>Bankers at 2836 and 2838, 10205</dd></div>
       <div><dt>Blast Furnace</dt><dd>Smithing 60, or 2500 coins for 10 minutes</dd></div>
       <div><dt>Carts arrive at</dt><dd>Grand Exchange, White Wolf Mountain, Ice Mountain</dd></div>
       <div><dt>Boatman trip</dt><dd>Free, sets the Keldagrim visited flag</dd></div>
@@ -62,9 +62,9 @@ modified: 2026-12-16
   <h2 id="travel-heading">Getting there</h2>
   <ul>
     <li><strong>Grand Exchange trapdoor:</strong> object 28094 opens a dialogue. If the Keldagrim visited flag is set, it offers "Travel to Keldagrim". If not, it says "Perhaps I should visit Keldagrim first." The cart travel methods check the requirement for The Giant Dwarf.</li>
-    <li><strong>Mine cart network:</strong> from Keldagrim, the conductor (NPC 2182) offers three destinations: Grand Exchange (3140, 3507), White Wolf Mountain (2875, 9871) and Ice Mountain (2997, 9837). From the outside, the Ice Mountain conductor (NPC 2180) charges 150 coins, or 75 coins with a ring of Charos, and the White Wolf Mountain conductor (NPC 2181) charges 100 coins, or 50 coins with a ring of Charos. Both only take players who have visited Keldagrim before, and both call the same cart travel method.</li>
-    <li><strong>Dwarven Boatman:</strong> at 2888, 10227. His trip to 2838, 10127 is free for humans and sets the Keldagrim visited flag. The return trip arrives at 2892, 10225. His dialogue notes that the trip should be replaced with The Giant Dwarf quest.</li>
-    <li><strong>Dwarven Ferryman:</strong> crosses the River Kelda for 2 coins. One side is at 2839, 10128 and the other at 2855, 10144; the first crossing lands at 2836, 10143.</li>
+    <li><strong>Mine cart network:</strong> from Keldagrim, the conductor (NPC 2182) offers three destinations: Grand Exchange (3140, 3507), White Wolf Mountain (2875, 9871) and Ice Mountain (2997, 9837). From the outside, the Ice Mountain conductor (NPC 2180) charges 150 coins, or 75 coins with a ring of Charos (a), and the White Wolf Mountain conductor (NPC 2181) charges 100 coins, or 50 coins with a ring of Charos (a). Both only take players who have visited Keldagrim before, and both call the same cart travel method.</li>
+    <li><strong>Dwarven Boatman:</strong> NPC 2205 at 2842, 10129 (outside) and NPC 2206 at 2888, 10227 (inside Keldagrim). The trip from outside to Keldagrim is free for humans, lands at 2892, 10225 and sets the Keldagrim visited flag. The return trip from Keldagrim lands at 2838, 10127. The dialogue has a placeholder option to start The Giant Dwarf quest.</li>
+    <li><strong>Dwarven Ferryman:</strong> crosses the River Kelda for 2 coins. One side is at 2839, 10128 and the other at 2855, 10144. The crossing from 2839, 10128 lands at 2836, 10143, and the crossing from 2855, 10144 lands at 2864, 10133.</li>
     <li><strong>City doorways:</strong> object 23286 with enter moves you to 2941, 10179. Object 23287 with enter moves you to 2435, 5535. Objects 5973 and 5998 with go-through move you to 2838, 10125 and 2780, 10161. Object 5014 with enter moves you to 2730, 3713.</li>
     <li><strong>Mine carts elsewhere:</strong> the mine cart object 5020 in the Falador area says "You must visit Keldagrim before you are allowed to ride mine carts."</li>
   </ul>
@@ -88,8 +88,8 @@ modified: 2026-12-16
   <h2 id="blast-furnace-heading">Blast Furnace</h2>
   <p>The Blast Furnace is the large smelting works in Keldagrim. Its constants are in <code>content/minigame/blastfurnace/BlastConsts.kt</code> and the full guide is on the <a href="blast-furnace.html">Blast Furnace page</a>.</p>
   <ul>
-    <li><strong>Entrance:</strong> stairs at 2930, 10196 lead down to 1939, 4956 and the furnace floor at 1940, 4958. The exit stairs return you to 2931, 10197.</li>
-    <li><strong>Requirement:</strong> Smithing 60 to enter for free. Below 60, the door offers 10 minutes for a fee of 2500 coins, halved to 1250 coins with a ring of Charos.</li>
+    <li><strong>Entrance:</strong> the entrance stairs (object 9084) are at 2930, 10196 and take you to 1940, 4958. The exit stairs (object 9138) return you to 2931, 10197.</li>
+    <li><strong>Requirement:</strong> Smithing 60 to enter for free. Below 60, the door offers 10 minutes for a fee of 2500 coins, halved to 1250 coins with a ring of Charos (a).</li>
     <li><strong>Limits:</strong> the furnace tracks a shared coal supply up to 226, ore up to 28, bars up to 28 and coke up to 15.</li>
     <li><strong>Machines:</strong> the conveyor belt (9100), pedals (9097), stove (three heat states), pump (9090), coke (9088), temperature gauge (9089), sink (9143) and bar dispenser.</li>
   </ul>
@@ -115,7 +115,7 @@ modified: 2026-12-16
         <tr><td>Silver Cog Silver Stall</td><td>Gulldamar at 2885, 10196</td><td>Unstrung symbols, silver ore and silver bars</td></tr>
         <tr><td>Carefree Crafting Stall</td><td>Nolar at 2885, 10207</td><td>Chisels, ring and necklace moulds, needles, thread and balls of wool</td></tr>
         <tr><td>Keldagrim's Best Bread</td><td>Randivor at 2892, 10212</td><td>Bread, cake and chocolate slices</td></tr>
-        <tr><td>Quality Armour Shop</td><td>Saro at 2826, 10197</td><td>Chainbodies, med helms, sq shields and kiteshields from steel to adamant</td></tr>
+        <tr><td>Quality Armour Shop</td><td>Saro at 2826, 10197</td><td>Steel, mithril, black and adamant chainbodies; steel, mithril and adamant med helms; steel square shield; black kiteshield</td></tr>
         <tr><td>Keldagrim Stonemason</td><td>Stonemason at 2849, 10183</td><td>Limestone bricks, marble blocks, gold leaf and magic stones</td></tr>
       </tbody>
     </table>
@@ -127,7 +127,7 @@ modified: 2026-12-16
   <h2 id="source-status-heading">What the source implements</h2>
   <ul>
     <li><strong>Implemented:</strong> the city area, shops, bank, Blast Furnace, boatman and ferryman, mine cart travel in both directions, the city doors and the shop and NPC dialogues.</li>
-    <li><strong>Quest status:</strong> <a href="the-giant-dwarf.html">The Giant Dwarf</a> appears in <code>Quests.kt</code> and in the requirement table, but the server has no quest class for it. The boatman dialogue has a placeholder line for starting the quest, and the cart travel methods call the quest requirement check. This page describes the travel code as written and does not promise that every route passes that check.</li>
+    <li><strong>Quest status:</strong> <a href="the-giant-dwarf.html">The Giant Dwarf</a> appears in <code>Quests.kt</code> and in the <code>QuestRequirements</code> table, but the server has no quest class for it. The boatman dialogue has a placeholder line for starting the quest, and the cart travel methods call the quest requirement check. This page describes the travel code as written and does not promise that every route passes that check.</li>
     <li><strong>No faction war:</strong> the Consortium companies have directors and secretaries in the spawn data, but the source does not contain the quest storyline around them.</li>
   </ul>
 </section>

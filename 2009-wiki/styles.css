@@ -789,6 +789,15 @@ img { max-width: 100%; }
   stroke-width: 2;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
+.skill-link .skill-icon {
+  width: 25px;
+  height: 25px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.skill-link .skill-icon img { display: block; width: 25px; height: 25px; }
 .skill-red { background: linear-gradient(#bd5441, #7b2d22); }
 .skill-purple { background: linear-gradient(#8765ab, #4e356a); }
 .skill-green { background: linear-gradient(#5e954a, #345c2c); }
@@ -1924,6 +1933,14 @@ ul.quest-checklist { list-style: none; margin: 8px 0 14px; padding: 0; clear: bo
 .equipment-table td.num.neg { color: #8a2e1f; }
 .equipment-table td.num.zero { color: #8b8172; }
 .equipment-table tbody th[scope="row"] { font-weight: 600; }
+.equipment-table .item-icon {
+  display: inline-block;
+  width: 36px;
+  height: 32px;
+  margin: -6px 6px -6px 0;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
 .table-note { margin: 7px 0 14px; color: #5e5142; font-size: 11px; line-height: 1.5; }
 .slot-summary-table { min-width: 620px; }
 .equipment-nav {

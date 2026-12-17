@@ -59,7 +59,7 @@ modified: 2026-12-16
   <p>A shop has two stock views in the interface:</p>
   <ul>
     <li><strong>Main stock:</strong> the items the shop always sells, with the amount and restock rate from <code>shops.json</code>.</li>
-    <li><strong>Player stock:</strong> items that players have sold to the shop. General stores have this tab, and some shops share it.</li>
+    <li><strong>Player stock:</strong> items that players have sold to the shop. All general stores share one player-stock container. Other shops have their own player-stock container, but they only buy items on their main stock list, so it stays empty.</li>
   </ul>
   <p>For other ways to turn items into coins, see the <a href="money-making.html">money making guide</a> and the <a href="grand-exchange.html">Grand Exchange</a>.</p>
 </section>
@@ -73,7 +73,7 @@ modified: 2026-12-16
     <li>NPC 7601 opens interface 732.</li>
     <li>Siegfried Erkle (NPC 933) only trades with players who have at least 40 quest points. His message is "I'm sorry, adventurer, but you need 40 quest points to buy from me."</li>
     <li>The Fur Trader (NPC 1316) only trades after The Fremennik Trials. Before that he says "I don't sell to outerlanders."</li>
-    <li>The Candle Maker (NPC 562) opens shop 56 during Merlin's Crystal after a certain quest stage; before that he opens his normal shop.</li>
+    <li>The Candle Maker (NPC 562) opens shop 56 during Merlin's Crystal when the quest stage is above 60; before that he opens his normal shop.</li>
   </ul>
   <p>Administrators can open any shop by ID with the command <code>::openshop &lt;shop-id&gt;</code>.</p>
 </section>
@@ -93,9 +93,9 @@ modified: 2026-12-16
       </tbody>
     </table>
   </div>
-  <p>Between these points the multiplier is scaled in a straight line and rounded up, with a minimum price of 1 coin. When you buy several items in one trade, the server charges the new, higher price for each item as the stock falls.</p>
+  <p>Between these points the multiplier is scaled in a straight line, rounded down to a whole number by integer division. The final price is rounded up, with a minimum price of 1 coin. When you buy several items in one trade, the server charges the new, higher price for each item as the stock falls.</p>
   <p>Four items have a fixed price that does not change with stock: spirit shards (25 coins), pouch (1 coin), Magic cape (99,000 coins) and Magic cape (t) (99,000 coins).</p>
-  <p>Shops that use another currency (tokkul, archery tickets, Castle Wars tickets or trading sticks) do not use the stock multiplier. They use the item's currency price from the item config and multiply it by the amount you buy.</p>
+  <p>Tokkul, archery ticket and Castle Wars ticket shops do not use the stock multiplier. They use the item's price field for that currency from the item config and multiply it by the amount you buy. Trading-stick shops use the same item value and stock multiplier as coin shops, then multiply that single price by the amount you buy.</p>
 </section>
 
 <section class="article-section" id="selling" aria-labelledby="selling-heading">
@@ -104,16 +104,16 @@ modified: 2026-12-16
   <ul>
     <li><strong>Base sell price:</strong> the item's alchemy value. Shops marked <code>high_alch = 1</code> in <code>shops.json</code> pay the high alchemy value; all other shops pay the low alchemy value.</li>
     <li><strong>Overstock:</strong> if the shop already holds more of the item than its normal stock, the price drops by 3% of the item's value for each extra item, up to 10 items. The price never drops below 1 coin.</li>
-    <li><strong>Shops that do not buy:</strong> a non-general shop will not buy an item it does not stock. Shops do not buy their own currency either.</li>
+    <li><strong>Shops that do not buy:</strong> a non-general shop will not buy an item it does not stock. The sell code also rejects coins, tokkul and archery tickets with "You can't sell currency to a shop." Castle Wars tickets and trading sticks are not in that check, but a non-general shop will not buy them because it does not stock them.</li>
     <li><strong>Noted items:</strong> you can sell noted items. The shop uses the unnoted item ID.</li>
     <li><strong>Tokkul:</strong> selling an item for tokkul pays one tenth of its tokkul price, rounded down.</li>
   </ul>
-  <p>When a shop buys from you, the item goes into the shop's player stock. In a general store, other players can then buy it from the player stock tab.</p>
+  <p>When a shop buys from you, the item goes into the shop's stock. If the item is in the shop's own stock list, it goes into the main stock; other items go into player stock. General stores share one player-stock container, so other players can buy those items from the player stock tab.</p>
 </section>
 
 <section class="article-section" id="stock" aria-labelledby="stock-heading">
   <h2 id="stock-heading">Stock, restock and player stock</h2>
-  <p>The stock string in <code>shops.json</code> looks like <code>{itemId,amount,restockRate}</code> entries joined by dashes. An amount of <code>inf</code> becomes unlimited. If the rate is missing, the server uses 100 ticks.</p>
+  <p>The stock string in <code>shops.json</code> looks like <code>{itemId,amount,restockRate}</code> entries joined by dashes. The parser turns an amount of <code>inf</code> into -1; no shop in the current data uses <code>inf</code>. If the rate is missing, the server uses 100 ticks.</p>
   <ul>
     <li><strong>Restock:</strong> on each game tick the server checks every shop. An item with rate 0 never restocks. Other items move one step toward their normal stock when the game tick is a multiple of their rate. If the shop holds less than normal, it gains 1; if it holds more, it loses 1.</li>
     <li><strong>Personal shops off by default:</strong> the world setting <code>personalized_shops</code> is <code>false</code> in <code>worldprops/default.conf</code>. All players on a world share the same shop stock. When the setting is on, each player gets a separate copy, except shops marked <code>force_shared</code>.</li>
@@ -137,7 +137,7 @@ modified: 2026-12-16
       </tbody>
     </table>
   </div>
-  <p>Tokkul, archery ticket and Castle Wars ticket shops read their prices from dedicated price fields in <code>item_configs.json</code>. Shops with coin prices use the item value and the stock rule above.</p>
+  <p>Tokkul, archery ticket and Castle Wars ticket shops read their prices from dedicated price fields in <code>item_configs.json</code>. Coin and trading-stick shops use the item value and the stock rule above.</p>
 </section>
 
 <section class="article-section" id="rules" aria-labelledby="rules-heading">
@@ -145,7 +145,7 @@ modified: 2026-12-16
   <ul>
     <li><strong>Out of stock:</strong> the game says "This item is out of stock." and does not sell it.</li>
     <li><strong>Inventory space:</strong> if you cannot carry the whole amount, the game says "You don't have enough inventory space to buy that many." and returns your coins.</li>
-    <li><strong>Ironman accounts:</strong> ironman players cannot buy from player stock in shops. They also cannot buy items from shared main stock that are above the normal stock level. Personal shops and shared shops both check this.</li>
+    <li><strong>Ironman accounts:</strong> ironman players cannot buy from player stock in shops. They also cannot buy main-stock items that are above the normal stock level when the shop stock is shared (when <code>personalized_shops</code> is off, or the shop has <code>force_shared</code>). A personal shop does not run this overstock check.</li>
     <li><strong>Buy limits:</strong> the shop code does not set a per-item buy limit. Stock runs out when the shop's amount reaches 0, and restocks at the item's rate.</li>
     <li><strong>No shop tax:</strong> the shop code takes no fee from buys or sells.</li>
   </ul>

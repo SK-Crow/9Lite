@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -225,14 +225,14 @@
     <li>The other player must be active and must not have an interface open, and neither player can be busy. The message is "Other player is busy at the moment.".</li>
     <li>The area must allow the request (<code>zoneMonitor.canRequest</code>) and the request type must allow it.</li>
   </ul>
-  <p>Both players see a message, and the request stays open for a short time. If the target already sent a trade request to you, the trade opens at once. The trade is also used by some server bots, such as the Doubling Money bots, when they receive a trade request.</p>
+  <p>Both players see a message. The request stays open until the other player answers it, or either player sends another request; the code has no timer that cancels it. If the target already sent a trade request to you, the trade opens at once. The trade is also used by some server bots, such as the Doubling Money bots, when they receive a trade request.</p>
 </section>
 
 <section class="article-section" id="screens" aria-labelledby="screens-heading">
   <h2 id="screens-heading">The two trade screens</h2>
   <p>The trade has two stages:</p>
   <ol>
-    <li><strong>Offer screen (interface 335):</strong> shows your inventory and your offer, the other player's offer on the right, and the other player's free inventory slots ("Trading With: &lt;name&gt;" and "&lt;name&gt; has N free inventory slots."). Your tabs are closed during this screen.</li>
+    <li><strong>Offer screen (interface 335):</strong> shows your inventory and your offer, the other player's offer on the right, and the other player's free inventory slots ("Trading With: &lt;name&gt;" and "&lt;name&gt; has N free inventory slots.", or "has no free inventory slots." when there are none). Your tabs are closed during this screen.</li>
     <li><strong>Confirm screen (interface 334):</strong> shows a summary of both offers. Each side has a list of the items offered. If an offer has more than 14 item stacks, the list is split into two columns.</li>
   </ol>
   <p>Both players must press Accept on the first screen to reach the confirm screen. When both press Accept on the confirm screen, the server swaps the items and closes the windows.</p>
@@ -240,8 +240,8 @@
 
 <section class="article-section" id="offering" aria-labelledby="offering-heading">
   <h2 id="offering-heading">Offering and removing items</h2>
-  <p>On the offer screen you can right-click an inventory item to Offer, Offer 1, Offer 5, Offer 10, Offer All or Offer X. On your own offer list the options are Remove, Remove 1, Remove 5, Remove 10, Remove All and Remove X.</p>
-  <p>When you offer an item, it leaves your inventory and sits in your trade container (28 slots). If you remove it, it goes back to your inventory. In the Offer X dialog you can type a number; on the confirm screen's X dialog, <code>k</code> adds three zeros and <code>m</code> adds six zeros.</p>
+  <p>On the offer screen, left-click an inventory item to offer one, or right-click it for Offer 5, Offer 10, Offer All or Offer X. On your own offer list, left-click to remove one, or right-click for Remove 5, Remove 10, Remove All or Remove X.</p>
+  <p>When you offer an item, it leaves your inventory and sits in your trade container (28 slots). If you remove it, it goes back to your inventory. In the Offer X and Remove X dialogs you can type a number; <code>k</code> adds three zeros, and in the Remove X dialog <code>m</code> adds six zeros.</p>
   <p>The offer list shows the other player's items too, with Examine.</p>
 </section>
 
@@ -249,9 +249,9 @@
   <h2 id="finishing-heading">Accepting, changing and declining</h2>
   <ul>
     <li><strong>Waiting messages:</strong> when you accept first, the screen shows "Waiting for other player...". When the other player has accepted, it shows "Other player has accepted.".</li>
-    <li><strong>Changing an offer:</strong> if either player adds or removes an item or changes an offer, both Accepted flags are cleared and the trade goes back to the offer screen state. Red text (varps 1042 and 1043) and a flashing slot alert show which side changed its offer.</li>
-    <li><strong>Inventory space check:</strong> before the trade moves to the confirm screen, the server checks that both players have space for the items they will get. If not, it cancels both accepts and sends "Other player doesn't have enough space in their inventory for this trade.".</li>
-    <li><strong>Decline or close:</strong> pressing Decline, or closing the trade window, closes the interface and returns all offered items to their owners. The other player sees "Other player has declined trade!" in red.</li>
+    <li><strong>Changing an offer:</strong> if either player offers or removes an item while an accept is set, both Accepted flags are cleared. Removing an item also marks that side as modified: red text (varps 1042 and 1043) and a flashing slot alert show which side changed its offer.</li>
+    <li><strong>Inventory space check:</strong> before the trade moves to the confirm screen, the server checks that both players have space for the items they will get. If not, it cancels both accepts. The blocked player sees "You don't have enough inventory space for this." and the other player sees "Other player doesn't have enough space in their inventory for this trade.".</li>
+    <li><strong>Decline or close:</strong> pressing Decline closes the trade and returns all offered items to their owners; the other player sees "Other player has declined trade!" in red. Closing the trade window also closes it for both players and returns all offered items to their owners.</li>
     <li><strong>On completion:</strong> items are added to the other player's inventory. If the inventory is full, leftover items drop on the ground under the player.</li>
     <li><strong>Trade log:</strong> the server writes each completed trade to the player monitor log (<code>PlayerMonitor.logTrade</code>).</li>
   </ul>
@@ -260,7 +260,7 @@
 <section class="article-section" id="rules" aria-labelledby="rules-heading">
   <h2 id="rules-heading">Rules and limits</h2>
   <ul>
-    <li><strong>Tradeable items only:</strong> items marked untradeable in the item config cannot be offered. The message is "You can't trade this item.".</li>
+    <li><strong>Tradeable items only:</strong> items marked untradeable in the item config cannot be offered. The message is "You can't trade this item.". In dev mode the server skips this check.</li>
     <li><strong>Ironman accounts:</strong> ironman players cannot trade items, with one exception in the code: five quest items (IDs 11174, 11173, 759, 1586 and 1577) for Shield of Arrav and Heroes' Quest can still be traded.</li>
     <li><strong>Item named Coins:</strong> an item whose name is "Coins" but whose ID is not 995 is rejected.</li>
     <li><strong>Own bots:</strong> the server blocks trades between a player and their own bot accounts if the IP address, MAC address or computer name matches.</li>
@@ -346,9 +346,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

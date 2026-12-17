@@ -57,7 +57,7 @@ modified: 2026-12-16
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
     <p>The garden belongs to Aadeela the Sorceress. Her house is in Al Kharid, and the Sorceress's Apprentice (NPC 5532) works on the ground floor at 3320, 3138. The garden code is in <code>content/minigame/sorceress/</code> and uses a set of separate areas called the Winter, Spring, Autumn and Summer gardens.</p>
-    <p>In each garden you pick sq'irk fruit from the sq'irk tree, or pick the herb patch. The season decides the level needed, the fruit, the XP and the run energy restored by the juice (see the tables below).</p>
+    <p>In each garden you pick sq'irk fruit from the sq'irk tree, or pick the herb patch. The season decides the level needed, the fruit and the XP (see the tables below).</p>
   </section>
 
   <section class="article-section" id="entering" aria-labelledby="entering-heading">
@@ -67,7 +67,7 @@ modified: 2026-12-16
       <li>The apprentice's <code>teleport</code> option needs <em>Prince Ali Rescue</em> complete. If you have not finished the quest, she cannot send you through. You must also have spoken to her before the <code>teleport</code> option works.</li>
       <li>The teleport puts you just inside the garden at 2912, 5474.</li>
       <li>To leave, drink from the fountain (object 21764). It takes you out of the garden.</li>
-      <li>If you log out inside the garden, the game moves you to the respawn point of the season garden you are in.</li>
+      <li>If you log out while picking fruit or a herb, the game moves you to that garden's respawn point.</li>
     </ul>
   </section>
 
@@ -94,7 +94,7 @@ modified: 2026-12-16
   <section class="article-section" id="elementals" aria-labelledby="elementals-heading">
     <h2 id="elementals-heading">Elementals and gates</h2>
     <h3>Elementals</h3>
-    <p>Each garden has elemental guardians (NPC IDs 5533 to 5558). They walk fixed paths back and forth and can spot you when you are in their line of sight, up to four tiles in front of them, and no object blocks the view.</p>
+    <p>Each garden has elemental guardians (NPC IDs 5533 to 5558). They walk fixed paths back and forth and can spot you when you are in their line of sight, on their own tile or up to three tiles in front of them, and no object blocks the view.</p>
     <ul>
       <li>If an elemental spots you, it says: &ldquo;You've been spotted by an elemental and teleported out of its garden.&rdquo;</li>
       <li>It teleports you back to the start of the season garden you are in, not out of the whole minigame.</li>
@@ -144,7 +144,7 @@ modified: 2026-12-16
     <ul>
       <li><code>GardenObjectsPlugin.kt</code>: season definitions (tree IDs, levels, Thieving and Farming XP, fruit, juice, fruit amounts, gate IDs, respawn points), herb definitions, picking and teleport sequence, sq'irk juice making, Osman reward and the SQ'IRK dialogue.</li>
       <li><code>SorceressGardenObject.java</code>: gate lock Thieving check.</li>
-      <li><code>SorceressElementalNPC.java</code>: elemental NPC IDs 5533 to 5558, patrol paths, detection rule (up to four tiles in front, line of sight) and teleport back to the garden start.</li>
+      <li><code>SorceressElementalNPC.java</code>: elemental NPC IDs 5533 to 5558, patrol paths, detection rule (same row or column, up to three tiles ahead, line of sight) and teleport back to the garden start.</li>
       <li><code>SorceressApprenticeDialogue.java</code> and <code>SorceressApprenticePlugin.java</code>: teleport option, first conversation flag and <code>Prince Ali Rescue</code> requirement.</li>
       <li><code>data/configs/npc_spawns.json</code>: Sorceress's Apprentice at 3320, 3138 and Aadeela at 3323, 3138.</li>
     </ul>

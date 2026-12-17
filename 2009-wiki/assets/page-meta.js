@@ -311,7 +311,7 @@ window.WIKI_PAGE_META = {
   "title": "About the 9Lite Wiki",
   "category": "Wiki page",
   "modified": "2026-12-16",
-  "size": 27734,
+  "size": 27794,
   "description": "What the 9Lite Wiki covers for 2009Scape and the 9Lite client, how its pages are built from source-checked content files, and how to reuse its text.",
   "linksOut": [
    "special-pages.html",
@@ -426,7 +426,7 @@ window.WIKI_PAGE_META = {
   "title": "Agility shortcuts",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 28745,
+  "size": 29184,
   "description": "How Agility shortcuts work in 2009Scape: levels, XP, objects, failing, the grapple shortcuts and examples from the server source code.",
   "linksOut": [
    "agility.html",
@@ -511,7 +511,7 @@ window.WIKI_PAGE_META = {
   "title": "Al Kharid",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 24954,
+  "size": 25074,
   "description": "Al Kharid in 2009Scape: the palace, the bazaar shops, the Shantay Pass and the 10 coin toll gate, Prince Ali Rescue and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -557,7 +557,7 @@ window.WIKI_PAGE_META = {
   "title": "Ammo slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 140045,
+  "size": 157410,
   "description": "All ammo-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "ranged-equipment.html",
@@ -674,7 +674,7 @@ window.WIKI_PAGE_META = {
   "title": "Ardougne",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 27801,
+  "size": 27992,
   "description": "Ardougne in 2009Scape: East and West Ardougne, the zoo and market, the lever to the Wilderness, shops, quests and travel from the server source.",
   "linksOut": [
    "biohazard.html",
@@ -743,7 +743,7 @@ window.WIKI_PAGE_META = {
   "title": "Banks",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 27125,
+  "size": 27470,
   "description": "How banks work in 2009Scape: bank booths, bankers, chests, deposit boxes, tabs, note mode, search, bank PIN and ironman rules from the server source.",
   "linksOut": [
    "trading.html",
@@ -767,7 +767,7 @@ window.WIKI_PAGE_META = {
   "title": "Barbarian Assault",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 24239,
+  "size": 24261,
   "description": "Barbarian Assault in 2009Scape: what the server source has (the area and Captain Cain's Fighter torso shop) and what is missing from this server.",
   "linksOut": [
    "minigames.html",
@@ -868,7 +868,7 @@ window.WIKI_PAGE_META = {
   "title": "Bestiary",
   "category": "Browse",
   "modified": "2026-12-16",
-  "size": 222434,
+  "size": 222447,
   "description": "Browse 870 fightable monster names in 2009Scape, with combat levels, lifepoints, variants, Slayer tasks, static spawns and bosses.",
   "linksOut": [
    "monster-variants.html",
@@ -1027,7 +1027,7 @@ window.WIKI_PAGE_META = {
   "title": "Blast Furnace",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 34191,
+  "size": 34235,
   "description": "Blast Furnace guide for 2009Scape: Keldagrim entrance and fee, the ore, coal, coke and bar limits, pumper, pedaler, stove and repairs from the server source.",
   "linksOut": [
    "smithing.html",
@@ -1047,7 +1047,7 @@ window.WIKI_PAGE_META = {
   "title": "Body slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 298542,
+  "size": 343873,
   "description": "All body-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -1104,7 +1104,7 @@ window.WIKI_PAGE_META = {
   "title": "Bosses",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 41406,
+  "size": 41419,
   "description": "Notable 2009Scape bosses with combat levels, lifepoints, variants, static spawns and links to detailed boss pages.",
   "linksOut": [
    "drops.html",
@@ -1158,7 +1158,7 @@ window.WIKI_PAGE_META = {
   "title": "Bounty Hunter",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 31670,
+  "size": 31740,
   "description": "Bounty Hunter in 2009Scape: the low, mid and high level craters, targets, skulls, penalties, the Bounty Locate spell and ratings from the server source.",
   "linksOut": [
    "minigames.html",
@@ -1231,7 +1231,7 @@ window.WIKI_PAGE_META = {
   "title": "Cape slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 171687,
+  "size": 191137,
   "description": "All cape-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -1321,7 +1321,7 @@ window.WIKI_PAGE_META = {
   "title": "Champions' Challenge",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 29025,
+  "size": 29127,
   "description": "Champions' Challenge in 2009Scape: champion scroll drops, Larxus, the ten champions and their fight rules, arena entry, and Hitpoints and Slayer XP rewards from the server source.",
   "linksOut": [
    "quests.html",
@@ -1338,7 +1338,7 @@ window.WIKI_PAGE_META = {
   "title": "Clan Wars",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 27631,
+  "size": 27760,
   "description": "Clan Wars in 2009Scape: how clan leaders challenge another clan, the Challenge Hall portal, the battlefield, the two-minute start and the win rules from the server source.",
   "linksOut": [
    "minigames.html",
@@ -2161,7 +2161,7 @@ window.WIKI_PAGE_META = {
   "title": "Draynor Village",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 23320,
+  "size": 23335,
   "description": "Draynor Village and Draynor Manor in 2009Scape: the market, the shops, the bank, the manor zones, the three quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -2206,7 +2206,7 @@ window.WIKI_PAGE_META = {
   "title": "Drop table lookup",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 1625929,
+  "size": 1625984,
   "description": "Search every drop table entry in 2009Scape by monster or item, with computed drop chances and guaranteed drops.",
   "linksOut": [
    "drops.html",
@@ -2339,7 +2339,7 @@ window.WIKI_PAGE_META = {
   "title": "Duel Arena",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 34825,
+  "size": 34961,
   "description": "Duel Arena guide for 2009Scape: friendly and staked duels, all duel rules, stakes, the six arenas, forfeiting and victory from the server source.",
   "linksOut": [
    "minigames.html",
@@ -2518,7 +2518,7 @@ window.WIKI_PAGE_META = {
   "title": "Entrana",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 24751,
+  "size": 24984,
   "description": "Entrana in 2009Scape: the holy island, the monks' boat from Port Sarim, the weapon and armour ban, the church, shops, the Dramen tree cave and quests from the server source.",
   "linksOut": [
    "lost-city.html",
@@ -2793,7 +2793,7 @@ window.WIKI_PAGE_META = {
   "title": "Equipment",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 32382,
+  "size": 32410,
   "description": "Browse equipment in 2009Scape: 11 worn slots, bonuses, requirements, repair, combat styles, equipment sets and special attacks.",
   "linksOut": [
    "equipment-stats.html",
@@ -2929,7 +2929,7 @@ window.WIKI_PAGE_META = {
   "title": "Falador",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 24592,
+  "size": 24805,
   "description": "Falador in 2009Scape: the White Knights Castle, the park and party room, the Mining Guild, the shops, the four quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -3028,7 +3028,7 @@ window.WIKI_PAGE_META = {
   "title": "Feet slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 98431,
+  "size": 111601,
   "description": "All feet-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -3180,7 +3180,7 @@ window.WIKI_PAGE_META = {
   "title": "Fishing Trawler",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 33501,
+  "size": 33536,
   "description": "Fishing Trawler guide for 2009Scape: Port Khazard boarding, the 10-minute trip, leaks, bailing, net repairs, sinking, loot rolls and Fishing XP from the server source.",
   "linksOut": [
    "fishing.html",
@@ -3472,7 +3472,7 @@ window.WIKI_PAGE_META = {
   "title": "God Wars bosses",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 70289,
+  "size": 70302,
   "description": "General Graardor, K'ril Tsutsaroth, Kree'arra and Commander Zilyana in 2009Scape, with stats, minions and drop table chances.",
   "linksOut": [
    "bosses.html",
@@ -3552,7 +3552,7 @@ window.WIKI_PAGE_META = {
   "title": "The Great Orb Project",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 35212,
+  "size": 35358,
   "description": "The Great Orb Project guide for 2009Scape: Runecrafting Guild teams, the eight altars, orbs, barriers, round scoring, tokens and rewards from the server source.",
   "linksOut": [
    "runecraft.html",
@@ -3594,7 +3594,7 @@ window.WIKI_PAGE_META = {
   "title": "Hands slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 159907,
+  "size": 174127,
   "description": "All hands-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -3709,7 +3709,7 @@ window.WIKI_PAGE_META = {
   "title": "Head slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 471619,
+  "size": 541976,
   "description": "All head-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -4097,7 +4097,7 @@ window.WIKI_PAGE_META = {
   "title": "Welcome to the 9Lite Wiki!",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 31303,
+  "size": 31344,
   "description": "The community encyclopaedia for 2009Scape: skills, quests, equipment, monsters, minigames and guides from the 2009 era of Gielinor.",
   "linksOut": [
    "about.html",
@@ -4155,7 +4155,7 @@ window.WIKI_PAGE_META = {
   "title": "Ironman mode",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 29460,
+  "size": 30969,
   "description": "Ironman mode in 2009Scape: the modes in the server source, how to choose a mode on Tutorial Island, Standard, Ultimate and Hardcore rules and what the source does and does not enforce.",
   "linksOut": [
    "new-player-guide.html",
@@ -4254,7 +4254,7 @@ window.WIKI_PAGE_META = {
   "title": "Karamja",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 32091,
+  "size": 32884,
   "description": "Karamja in 2009Scape: Brimhaven, Tai Bwo Wannai, Shilo Village, Musa Point and the TzHaar city, with shops, quests, travel and the Agility Arena from the server source.",
   "linksOut": [
    "fishing.html",
@@ -4285,7 +4285,7 @@ window.WIKI_PAGE_META = {
   "title": "Keldagrim",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 28136,
+  "size": 28396,
   "description": "Keldagrim in 2009Scape: the dwarven city, mine carts and boat travel, the Blast Furnace, Consortium, shops and what the source implements, from the server source.",
   "linksOut": [
    "the-giant-dwarf.html",
@@ -4510,7 +4510,7 @@ window.WIKI_PAGE_META = {
   "title": "Legs slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 252198,
+  "size": 288792,
   "description": "All legs-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -4650,7 +4650,7 @@ window.WIKI_PAGE_META = {
   "title": "Lumbridge",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 24843,
+  "size": 24847,
   "description": "Lumbridge in 2009Scape: the castle, the church, the swamp and caves, the shops, the quests that start there and the canoe route, from the server source.",
   "linksOut": [
    "locations.html",
@@ -4710,7 +4710,7 @@ window.WIKI_PAGE_META = {
   "title": "Mage Arena",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 33677,
+  "size": 33782,
   "description": "Mage Arena guide for 2009Scape: Kolodion's five forms, the god capes and staves, the arena battle mages, god spell rules and the Chamber Guardian shop from the server source.",
   "linksOut": [
    "magic.html",
@@ -4729,7 +4729,7 @@ window.WIKI_PAGE_META = {
   "title": "Mage Training Arena",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 32317,
+  "size": 32480,
   "description": "Mage Training Arena in 2009Scape: the four training rooms, entry levels, Pizazz points, the rewards shop prices and what the server source implements.",
   "linksOut": [
    "minigames.html",
@@ -5508,7 +5508,7 @@ window.WIKI_PAGE_META = {
   "title": "Neck slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 128512,
+  "size": 145056,
   "description": "All neck-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -5677,7 +5677,7 @@ window.WIKI_PAGE_META = {
   "title": "Penguin Hide and Seek",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 25106,
+  "size": 25457,
   "description": "Penguin Hide and Seek in 2009Scape: how the weekly penguins spawn, spying for points, Larry's hints, spy notebook, coin and XP rewards, and what the server source implements.",
   "linksOut": [
    "activities.html",
@@ -5913,7 +5913,7 @@ window.WIKI_PAGE_META = {
   "title": "Puro Puro",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 28468,
+  "size": 28639,
   "description": "Puro Puro in 2009Scape: crop circle locations, entering the wheat maze, imp defenders, Elnock Inquisitor exchanges and the jar generator from the server source.",
   "linksOut": [
    "minigames.html",
@@ -5931,7 +5931,7 @@ window.WIKI_PAGE_META = {
   "title": "Pyramid Plunder",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 29948,
+  "size": 30450,
   "description": "Pyramid Plunder in 2009Scape: entering the pyramid near Sophanem, the eight treasure rooms, urns, sarcophagi, golden chests, XP tables and the Pharaoh's sceptre from the server source.",
   "linksOut": [
    "minigames.html",
@@ -6119,7 +6119,7 @@ window.WIKI_PAGE_META = {
   "title": "Quests",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 121576,
+  "size": 121599,
   "description": "Browse all 149 quests in 2009Scape, with quest points, requirements, start points and checkbox walkthroughs for every playable quest in the server.",
   "linksOut": [
    "animal-magnetism.html",
@@ -6859,7 +6859,7 @@ window.WIKI_PAGE_META = {
   "title": "Ring slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 82603,
+  "size": 87774,
   "description": "All ring-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -7134,7 +7134,7 @@ window.WIKI_PAGE_META = {
   "title": "Shades of Mort'ton minigame",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 31722,
+  "size": 32025,
   "description": "Shades of Mort'ton minigame in 2009Scape: pyre logs, funeral pyres, shade remains rewards, the shade catacombs, chest keys and chest loot tables from the server source.",
   "linksOut": [
    "minigames.html",
@@ -7273,7 +7273,7 @@ window.WIKI_PAGE_META = {
   "title": "Shield slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 220205,
+  "size": 250496,
   "description": "All shield-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -7357,8 +7357,8 @@ window.WIKI_PAGE_META = {
   "title": "Shooting Stars",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 30966,
-  "description": "Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprint and Ring of the Star Sprite from the server source.",
+  "size": 31715,
+  "description": "Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.",
   "linksOut": [
    "mining.html",
    "activities.html"
@@ -7374,7 +7374,7 @@ window.WIKI_PAGE_META = {
   "title": "Shops",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 30432,
+  "size": 31232,
   "description": "How NPC shops work in 2009Scape: stock, restock, buy and sell prices, player stock, currencies, ironman rules and shop examples from the server source.",
   "linksOut": [
    "money-making.html",
@@ -7747,7 +7747,7 @@ window.WIKI_PAGE_META = {
   "title": "Sorceress's Garden",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 27214,
+  "size": 27206,
   "description": "Sorceress's Garden in 2009Scape: getting in through the apprentice, the four season gardens, gate Thieving levels, sq'irk fruit and juice XP, elementals and herbs from the server source.",
   "linksOut": [
    "minigames.html",
@@ -8335,7 +8335,7 @@ window.WIKI_PAGE_META = {
   "title": "Taverley",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 23660,
+  "size": 23695,
   "description": "Taverley in 2009Scape: the Druids Circle, the summoning and herblore shops, Taverley Dungeon, the crystal chest, the three quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -9007,7 +9007,7 @@ window.WIKI_PAGE_META = {
   "title": "Trading",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 24632,
+  "size": 25011,
   "description": "Player-to-player trading in 2009Scape: trade requests, the two trade screens, item rules, ironman limits, declining and what the server source does.",
   "linksOut": [
    "grand-exchange.html",
@@ -9029,7 +9029,7 @@ window.WIKI_PAGE_META = {
   "title": "Transportation",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 29770,
+  "size": 30287,
   "description": "Ways to travel in 2009Scape: canoes on the River Lum, gnome gliders, ships and ferries, spirit trees and the rune essence teleport, from the server source.",
   "linksOut": [
    "regions.html",
@@ -9065,7 +9065,7 @@ window.WIKI_PAGE_META = {
   "title": "Treasure Trails",
   "category": "Guide",
   "modified": "2026-12-16",
-  "size": 32219,
+  "size": 33147,
   "description": "Treasure Trails (clue scrolls) in 2009Scape: easy, medium and hard clue types, map, coordinate and emote clues, Uri and wizards, casket steps and reward tables from the server source.",
   "linksOut": [
    "activities.html",
@@ -9176,7 +9176,7 @@ window.WIKI_PAGE_META = {
   "title": "Trouble Brewing",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 22408,
+  "size": 22535,
   "description": "Trouble Brewing in 2009Scape: what the server source has (the area zone and the rum teleport effect) and what it does not have (the playable minigame, rewards and shops).",
   "linksOut": [
    "minigames.html",
@@ -9342,7 +9342,7 @@ window.WIKI_PAGE_META = {
   "title": "Varrock",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 26141,
+  "size": 26390,
   "description": "Varrock in 2009Scape: the palace, Varrock Square, the museum, the Champions Guild, the shops, the nine quests that start there and the transport links from the server source.",
   "linksOut": [
    "locations.html",
@@ -9371,7 +9371,7 @@ window.WIKI_PAGE_META = {
   "title": "Vinesweeper",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 29664,
+  "size": 29763,
   "description": "Vinesweeper in 2009Scape: Winkin's Farm, digging and flagging holes, points, farmers, rabbits, the reward shop and trading points for Farming XP from the server source.",
   "linksOut": [
    "minigames.html",
@@ -9468,7 +9468,7 @@ window.WIKI_PAGE_META = {
   "title": "Weapon slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 669711,
+  "size": 769133,
   "description": "All weapon-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -9703,7 +9703,7 @@ window.WIKI_PAGE_META = {
   "title": "Yanille",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 25749,
+  "size": 25775,
   "description": "Yanille in 2009Scape: the walled town, Magic Guild, Hunter Emporium, bank, shops, the Yanille Agility Dungeon and The Hand in the Sand from the server source.",
   "linksOut": [
    "the-hand-in-the-sand.html",

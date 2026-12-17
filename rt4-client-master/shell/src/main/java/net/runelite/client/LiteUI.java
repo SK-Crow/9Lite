@@ -1207,7 +1207,21 @@ public final class LiteUI {
 			&& rt4.BotRandomEvent.isHostileId(408)
 			&& !rt4.BotRandomEvent.isHostileId(409),
 			"bot-random-event-test: hostile event NPC ids are wrong");
-		System.out.println("bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 drill=0,3,10078:-1 candle=3,1,2,-1 evil=0,1,2,3:-1 maze=3628,3632:3626 handled=true hostile=true");
+		expect(rt4.BotRandomEvent.inCandleAreaAt(1920, 4992)
+			&& rt4.BotRandomEvent.inCandleAreaAt(1983, 5055)
+			&& !rt4.BotRandomEvent.inCandleAreaAt(1919, 4992)
+			&& rt4.BotRandomEvent.inEvilAreaAt(3400, 4762)
+			&& rt4.BotRandomEvent.inEvilAreaAt(3443, 4793)
+			&& !rt4.BotRandomEvent.inEvilAreaAt(3444, 4793)
+			&& rt4.BotRandomEvent.inMazeAreaAt(2880, 4544)
+			&& rt4.BotRandomEvent.inMazeAreaAt(2943, 4607)
+			&& !rt4.BotRandomEvent.inMazeAreaAt(2944, 4607)
+			&& rt4.BotRandomEvent.isPilloryCageTileAt(3226, 3407, 0)
+			&& rt4.BotRandomEvent.isPilloryCageTileAt(2608, 3105, 0)
+			&& !rt4.BotRandomEvent.isPilloryCageTileAt(3226, 3407, 1)
+			&& !rt4.BotRandomEvent.isPilloryCageTileAt(3227, 3407, 0),
+			"bot-random-event-test: reconnect area map is wrong");
+		System.out.println("bot-random-event-test sandwich=baguette,9,13 certer=9,8 mime=2,9,858:-1 forester=2459,2462:-1 pillory=8,10:-1 exam=11,12:-1 door=2189:-1 quiz=4,3,5,-1 drill=0,3,10078:-1 candle=3,1,2,-1 evil=0,1,2,3:-1 maze=3628,3632:3626 handled=true hostile=true resume=candle,evil,maze,pillory");
 	}
 
 	/**
@@ -3130,10 +3144,12 @@ public final class LiteUI {
 		final boolean on = net.runelite.client.ui.Fullscreen.toggle(frame);
 		Thread.sleep(500);
 		final boolean deviceOn = net.runelite.client.ui.Fullscreen.isFullscreen(frame);
+		final boolean activeOn = net.runelite.client.ui.Fullscreen.isActive(frame);
 		final java.awt.Rectangle full = frame.getBounds();
 		final boolean off = net.runelite.client.ui.Fullscreen.toggle(frame);
 		Thread.sleep(500);
 		final boolean deviceOff = net.runelite.client.ui.Fullscreen.isFullscreen(frame);
+		final boolean activeOff = net.runelite.client.ui.Fullscreen.isActive(frame);
 		final java.awt.Rectangle after = frame.getBounds();
 		javax.swing.SwingUtilities.invokeAndWait(frame::dispose);
 
@@ -3145,13 +3161,14 @@ public final class LiteUI {
 			&& Math.abs(full.height - screen.height) <= 32;
 		final boolean restored = after.width == before.width && after.height == before.height;
 		System.out.println("fullscreen-test on=" + on + " " + full.width + "x" + full.height
-			+ " device=" + deviceOn + ", off=" + off + " " + after.width + "x" + after.height
-			+ " device=" + deviceOff + " screen=" + screen.width + "x" + screen.height);
-		if (!on || !deviceOn || !fills) {
+			+ " device=" + deviceOn + " active=" + activeOn + ", off=" + off + " "
+			+ after.width + "x" + after.height + " device=" + deviceOff + " active=" + activeOff
+			+ " screen=" + screen.width + "x" + screen.height);
+		if (!on || !deviceOn || !activeOn || !fills) {
 			throw new IllegalStateException("fullscreen-test: the window did not fill the screen ("
 				+ full.width + "x" + full.height + " wanted " + screen.width + "x" + screen.height + ")");
 		}
-		if (off || deviceOff || !restored) {
+		if (off || deviceOff || activeOff || !restored) {
 			throw new IllegalStateException("fullscreen-test: the window did not come back ("
 				+ after.width + "x" + after.height + " wanted " + before.width + "x" + before.height + ")");
 		}

@@ -83,16 +83,16 @@ modified: 2026-12-16
       <li><strong>Water:</strong> the percentage of water in the hull, from 0 to 100%. The boat sinks at 100% (500 units of water).</li>
       <li><strong>Net:</strong> whether the net is in good condition or ripped.</li>
       <li><strong>Fish:</strong> the total number of fish caught so far, or &ldquo;Nothing&rdquo;.</li>
-      <li><strong>Time:</strong> the minutes left in the trip, rounding up.</li>
+      <li><strong>Time:</strong> the whole minutes left plus 1.</li>
     </ul>
-    <p>The trip lasts 600 seconds (10 minutes). During the trip the boat also has Murphy, an NPC (463) who walks along the deck and calls out warnings, and five seagulls (NPC 1179). Murphy's lines depend on the state of the boat: calm lines at low water, worried lines above 200 water, &ldquo;The water is coming in matey!&rdquo; when there is a leak, &ldquo;Arrh! Check that net!&rdquo; when the net rips, and a line about sinking when the boat goes down.</p>
-    <p>The trip area blocks teleports, cannons, fires, followers and random events. For the Fishing skill itself, see <a href="fishing.html">Fishing</a>.</p>
+    <p>The trip lasts 600 seconds (10 minutes). During the trip the boat also has Murphy, an NPC (463) who walks along the deck and calls out warnings, and five seagulls (NPC 1179). Murphy's lines depend on the state of the boat: calm lines at low water, worried lines at 200 water or more, &ldquo;The water is coming in matey!&rdquo; when there is a leak, &ldquo;Arrh! Check that net!&rdquo; when the net rips, and a line about sinking when the boat goes down.</p>
+    <p>The trip area blocks teleports, cannons, fires and random events. For the Fishing skill itself, see <a href="fishing.html">Fishing</a>.</p>
   </section>
 
   <section class="article-section" id="leaks" aria-labelledby="leaks-heading">
     <h2 id="leaks-heading">Leaks and water</h2>
     <ul>
-      <li><strong>How leaks start:</strong> in every tick of the trip there is a 9% chance that the boat opens another leak. A leak replaces a patched hole on the deck with a leaking hole (scenery 2167, patched hole is 2168).</li>
+      <li><strong>How leaks start:</strong> in every tick of the trip there is a 10% chance that the boat opens another leak. A leak replaces a patched hole on the deck with a leaking hole (scenery 2167, patched hole is 2168 or 2177).</li>
       <li><strong>How many holes:</strong> the boat has a pool of at most 16 and at least 5 hole positions. The number is the crew size, with a minimum of 5 and a maximum of 16. The positions are on the north and south sides of the boat, in columns 29 to 36.</li>
       <li><strong>Water rise:</strong> each tick, the water goes up by the number of holes that are leaking right now. There is no other source of water and no natural drain.</li>
       <li><strong>Repairing a hole:</strong> click Fill on the leaking hole. You need swamp paste (item 1941), which is used up, and the hole becomes patched. If you have no swamp paste: &ldquo;You need swamp paste to repair this.&rdquo;</li>
@@ -105,7 +105,7 @@ modified: 2026-12-16
   <section class="article-section" id="net" aria-labelledby="net-heading">
     <h2 id="net-heading">The net and the catch</h2>
     <ul>
-      <li>Every 15 ticks the game checks the net. There is a 10% chance the net tears; otherwise 3 fish are added to the catch.</li>
+      <li>Every 15 ticks, while the net is not ripped, the game checks the net. There is an 11% chance the net tears; otherwise 3 fish are added to the catch.</li>
       <li>When the net tears, Murphy calls &ldquo;Arrh! Check that net!&rdquo; and the net stops adding fish until it is repaired.</li>
       <li>Inspect the net (scenery 2164 or 2165) to open the dialogue. If the net is torn it says &ldquo;The net is ripped and needs repair.&rdquo; and asks &ldquo;Repair the net?&rdquo;. If it is sound it says &ldquo;The net is in perfect condition&rdquo;.</li>
       <li>Repairing the net uses one rope (item 954): &ldquo;You repair the net.&rdquo; Without rope: &ldquo;You need rope to repair this net.&rdquo;</li>
@@ -130,9 +130,9 @@ modified: 2026-12-16
     <div class="formula-box" aria-label="Fishing Trawler reward rolls">
 rolls = ceil(total fish caught / number of players on the boat)
 
-Fishing XP at the net = floor(0.015 x Fishing level x Fishing level x rolls)</div>
+Fishing XP at the net = 0.015 x Fishing level x Fishing level x rolls</div>
     <p>Inspect the net on the dock (object 2166) to claim the reward. If you have no rolls you say: &ldquo;I'd better not go stealing other people's fish.&rdquo; With rolls, the net asks &ldquo;Skip Junk Items?&rdquo; with Yes and No, then rolls your loot that many times.</p>
-    <p>Loot goes straight to your bank. Ultimate Ironman accounts get the items noted and dropped instead, because they cannot use a bank. The chat names the items by group: &ldquo;Fish: ...&rdquo;, &ldquo;Misc: ...&rdquo; and &ldquo;Junk: ...&rdquo;, followed by &ldquo;Your reward has been sent to your bank:&rdquo; for other accounts.</p>
+    <p>Loot goes straight to your bank. Ultimate Ironman accounts get fish noted and dropped, and other items dropped unnoted, because they cannot use a bank. The chat names the items by group: &ldquo;Fish: ...&rdquo;, &ldquo;Misc: ...&rdquo; and &ldquo;Junk: ...&rdquo;, followed by &ldquo;Your reward has been sent to your bank:&rdquo; for other accounts.</p>
     <h3>Loot table</h3>
     <p>The table below is the weighted table in <code>TrawlerLoot.kt</code>. The weights are relative: the higher the weight, the more often the item appears. The fish entry has weight 1430 and then rolls a fish from the fish list.</p>
     <div class="table-scroll">

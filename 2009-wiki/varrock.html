@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -194,9 +194,9 @@
         <div><dt>Region</dt><dd>Misthalin</dd></div>
         <div><dt>Reference tile</dt><dd>3203, 3424 (Gypsy Aris in Varrock Square)</dd></div>
         <div><dt>Server folder</dt><dd><code>region/misthalin/varrock</code></dd></div>
-        <div><dt>Shops in the source</dt><dd>8 in and around the city</dd></div>
+        <div><dt>Shops in the source</dt><dd>7 shops (8 shop entries)</dd></div>
         <div><dt>Quests that start here</dt><dd>9</dd></div>
-        <div><dt>Nearby</dt><dd>Grand Exchange, Champions&rsquo; Guild, museum, River Lum</dd></div>
+        <div><dt>Nearby</dt><dd>Grand Exchange, Champions&rsquo; Guild, museum, Lumber Yard</dd></div>
       </dl>
       <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
     </section>
@@ -221,7 +221,7 @@
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>Varrock is a walled city on the River Lum. The palace is at the north end, Varrock Square is in the middle and the banks have door handlers in the city files. The server folder holds dialogues for the shopkeepers, guards, palace staff and museum workers, plus handlers for the banks, the sewers, the Grand Exchange and the guilds.</p>
+    <p>Varrock is a walled city north of Lumbridge. The palace is at the north end, Varrock Square is in the middle and the banks have door handlers in the city files. The server folder holds dialogues for the shopkeepers, guards, palace staff and museum workers, plus handlers for the banks, the sewers, the Grand Exchange and the guilds.</p>
     <p>The city is a hub for new players. The museum explains the history of the kingdom, the Champions&rsquo; Guild tests your quest points and combat level, and the Grand Exchange links the city to the player market.</p>
   </section>
 
@@ -231,14 +231,14 @@
       <li><strong>Varrock Palace:</strong> King Roald stands at 3220, 3471 and Reldo keeps the palace library at 3208, 3496. The library holds the census interface, opened by reading the Varrock census object (37209).</li>
       <li><strong>Varrock Square:</strong> the fountain in the centre. Gypsy Aris is in her tent at 3203, 3424 and Romeo stands by the fountain. Varrock Herald seller Benny is nearby.</li>
       <li><strong>Varrock Museum:</strong> the museum interface and its handlers are in <code>MuseumInteractionListener.kt</code>, <code>MuseumInterfaceListener.kt</code> and the museum dialogues. The curator and the information clerk deal with the Shield of Arrav exhibit.</li>
-      <li><strong>Champions&rsquo; Guild:</strong> south-west of the city on the road. The Guildmaster is at 3190, 3358. The door scales with your quest points and combat level, and the guild is the start of Dragon Slayer.</li>
-      <li><strong>Cooking Guild:</strong> the guild door handler checks the Cooking level and gives you the Varrock armour 3 message when you enter.</li>
-      <li><strong>Sewers and manhole:</strong> the Varrock manhole opens and closes with sound effects and leads to the Varrock Sewer MapArea.</li>
+      <li><strong>Champions&rsquo; Guild:</strong> south-west of the city on the road. The Guildmaster is at 3190, 3358. The door needs 32 quest points, and the guild is the start of Dragon Slayer.</li>
+      <li><strong>Cooking Guild:</strong> the guild door handler checks for Cooking 32 and a chef&rsquo;s hat, cooking cape or Varrock armour 3. Players who wear Varrock armour 3 get a special greeting.</li>
+      <li><strong>Sewers and manhole:</strong> the Varrock manhole opens and closes with sound effects.</li>
       <li><strong>Banks:</strong> the west bank door and the east bank are handled in the city files. The bank system is described on the <a href="banks.html">Banks page</a>.</li>
       <li><strong>Zaff&rsquo;s staff shop, Aubury&rsquo;s rune shop and the Apothecary:</strong> all three have their own dialogues. Aubury is at 3253, 3403.</li>
       <li><strong>Gertrude&rsquo;s house:</strong> west of the city at 3151, 3410, start of Gertrude&rsquo;s Cat.</li>
       <li><strong>Grand Exchange:</strong> north-west of the city, covered on the <a href="grand-exchange.html">Grand Exchange page</a>. The guide and clerks are in the Varrock folder.</li>
-      <li><strong>Lumber Yard and Sawmill:</strong> the sawmill operator and the crate handler sit south-west of the city on the road to Lumbridge.</li>
+      <li><strong>Lumber Yard and Sawmill:</strong> the sawmill operator (3302, 3492) and the crate handler sit east of the city.</li>
       <li><strong>Surok:</strong> the Chaos Elemental storyline in <code>dialogue/surok/</code> and <code>HuntForSurokPlugin.java</code> is part of What Lies Below.</li>
     </ul>
   </section>
@@ -254,12 +254,13 @@
           <tr><td>Lowe&rsquo;s Archery Emporium</td><td>Lowe (NPC 550)</td><td>Bronze arrow (7), iron arrow (20), steel arrow (46), mithril arrow (76), adamant arrow (172), bronze bolts (3), shortbows (50 to 400), crossbow (70), longbows (80 to 640)</td></tr>
           <tr><td>Thessalia&rsquo;s Fine Clothes</td><td>Thessalia (NPC 548)</td><td>White apron (2), leather body (20), leather gloves (6), leather boots (6), brown apron (2), skirts (2 to 3), cape (20), silk (21), priest gown (5)</td></tr>
           <tr><td>Aubury&rsquo;s Rune Shop</td><td>Aubury (NPC 553)</td><td>Fire, water, air, earth, mind and body runes (17 each, body 16), chaos rune (140), death rune (310)</td></tr>
-          <tr><td>Horvik&rsquo;s Armour Shop</td><td>Horvik (NPC 549)</td><td>Bronze to mithril chainbodies, sq shields, platelegs, plateskirts and platebodies, plus studded body and chaps</td></tr>
+          <tr><td>Horvik&rsquo;s Armour Shop</td><td>Horvik (NPC 549)</td><td>Bronze and iron chainbodies, sq shields, platelegs and plateskirts; bronze to mithril platebodies; studded body and chaps</td></tr>
           <tr><td>Staff Shop</td><td>Zaff (NPC 546)</td><td>Staff (15), magic staff (200), staff of air, water, earth and fire (1500 each)</td></tr>
           <tr><td>Varrock Sword Shop</td><td>Shopkeeper (NPC 551), Shop assistant (NPC 552)</td><td>Bronze to adamant swords, longswords and daggers</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="table-note">Horvik has two shop entries (129 and 132) with the same stock, so the 8 entries are 7 shops.</p>
     <p>See <a href="shops.html">Shops</a> for how stock, prices and restocking work.</p>
   </section>
 
@@ -282,7 +283,7 @@
     <h2 id="travel-heading">Getting there</h2>
     <ul>
       <li><strong>Champions&rsquo; Guild canoe station:</strong> south-west of the city, on the River Lum at 3204, 3343. You launch at 3202, 3343 and land at 3199, 3344.</li>
-      <li><strong>Spirit tree:</strong> a spirit tree grows at 3184, 3508 near the Grand Exchange. It teleports to the other spirit trees and to Brimhaven and Etceteria.</li>
+      <li><strong>Spirit tree:</strong> a spirit tree grows at 3184, 3508 near the Grand Exchange. With Tree Gnome Village complete, it teleports to Tree Gnome Village, Tree Gnome Stronghold, Battlefield of Khazard and the Grand Exchange, plus a spirit tree you planted at Port Sarim, Brimhaven or Etceteria.</li>
       <li><strong>On foot:</strong> the road north goes to Edgeville and the Wilderness ditch. The road south goes to the Champions&rsquo; Guild and Lumbridge. The west road leads to Barbarian Village and Falador.</li>
     </ul>
     <p>See <a href="transportation.html">Transportation</a> for the full list of routes.</p>
@@ -362,9 +363,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

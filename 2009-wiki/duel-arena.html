@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -242,10 +242,10 @@
       <li>When the other player accepts, both players see the rules interface: 637 for a friendly duel, 631 for a staked duel. Your opponent's name and combat level are shown.</li>
       <li>Either player can change the rules or the stake. Any change resets both Accept buttons.</li>
       <li>When both players have accepted, a second screen shows a summary of the rules and the stake: interface 639 for friendly, 626 for staked. Both players must accept again. The messages say: &ldquo;Accepted stake and duel options.&rdquo;</li>
-      <li>If a player closes the window at any point, the duel is declined. The other player sees: &ldquo;Other player declined stake and duel options.&rdquo; (staked) or &ldquo;Other player declined duel options.&rdquo; (friendly). Any staked items go back to their owner.</li>
+      <li>If a player closes the rules or summary window, the duel is declined. The other player sees: &ldquo;Other player declined stake and duel options.&rdquo; (staked) or &ldquo;Other player declined duel options.&rdquo; (friendly). Any staked items go back to their owner (or to their bank if their inventory is full).</li>
     </ol>
     <div class="info-callout"><strong>Request tip:</strong> if the other player has just sent you a request of the same type, using Challenge on them answers that request instead of opening the type menu.</div>
-    <p>Before the second Accept is allowed, the server checks that both players have space in their inventory for any equipment that the rules will remove and for the stake. If not: &ldquo;You do not have enough space for the items removed and/or the stake.&rdquo; The other player sees: &ldquo;Your opponent does not have enough space for the items removed and/or the stake.&rdquo;</p>
+    <p>When both players accept the first screen, the server checks that both players have space in their inventory for any equipment that the rules will remove and for the stake. If not: &ldquo;You do not have enough space for the items removed and/or the stake.&rdquo; The other player sees: &ldquo;Your opponent does not have enough space for the items removed and/or the stake.&rdquo;</p>
   </section>
 
   <section class="article-section" id="rules" aria-labelledby="rules-heading">
@@ -285,7 +285,7 @@
     <ul>
       <li>You cannot turn on No Ranged, No Melee and No Magic all at once: &ldquo;You can't have No Ranged, No Melee AND No Magic, how would you fight?&rdquo;</li>
       <li>No Movement and Obstacles cancel each other: &ldquo;You can't have obstacles if you want No Movement.&rdquo; or &ldquo;You can't have No Movement in an area with obstacles.&rdquo;</li>
-      <li>Turning on No Weapon or No Shield warns both players: &ldquo;Beware: You won't be able to use two-handed weapons such as bows.&rdquo;</li>
+      <li>Turning on No Weapon or No Shield warns the player who turns it on: &ldquo;Beware: You won't be able to use two-handed weapons such as bows.&rdquo;</li>
       <li>Fun Weapons needs a fun weapon in your inventory or equipment. If either player does not have one, the Accept is blocked: &ldquo;Fun Weapons is selected but you don't have a 'fun weapon'.&rdquo; and &ldquo;Fun Weapons is selected but your opponent does not have a 'fun weapon'.&rdquo;</li>
     </ul>
     <p>Equipment rules take effect when the fight starts. The server removes the matching equipped items (and a two-handed weapon if No Shield is on), restores boosted stats for No Food or No Drinks, and stops prayers for No Prayer. During the fight the matching actions are blocked with messages such as &ldquo;You can't eat in this fight.&rdquo;, &ldquo;You can't equip that during this duel.&rdquo;, &ldquo;Use of prayer has been turned off for this duel.&rdquo; and &ldquo;Melee has been turned off for this duel.&rdquo;</p>
@@ -308,7 +308,7 @@
       <li>Items are moved out of your inventory into the stake when offered, and back when removed.</li>
       <li>Changing your stake resets both Accept buttons.</li>
       <li>In the summary screen your stake and your opponent's stake are listed; an empty stake shows &ldquo;Absolutely nothing!&rdquo;.</li>
-      <li>If the duel is declined, the stake is returned to your inventory.</li>
+      <li>If the duel is declined, the stake is returned to your inventory (or your bank if your inventory is full).</li>
     </ul>
     <p>For the value of items and how trading works elsewhere, see <a href="grand-exchange.html">Grand Exchange</a> and <a href="equipment.html">Equipment</a>.</p>
   </section>
@@ -369,7 +369,7 @@
     <p>The arenas are safe zones. They block fires, cannons, random events and followers. After a duel, players return to the lobby at one of ten tiles around 3371, 3275.</p>
     <h3>NPCs</h3>
     <ul>
-      <li><strong>Mubariz (NPC 957):</strong> the information kiosk on the upper walkway at 3314, 3241. He explains the arena, the six duel arenas, the walkways to watch and challenge, stakes and rules. If you say you will challenge him, he answers: &ldquo;Ho! Ho! Ho!&rdquo;.</li>
+      <li><strong>Mubariz (NPC 957):</strong> the information kiosk at 3314, 3241 (also at 3314, 3240 on the upper floor). He explains the arena, the six duel arenas, the walkways to watch and challenge, stakes and rules. If you say you will challenge him, he answers: &ldquo;Ho! Ho! Ho!&rdquo;.</li>
       <li><strong>Afrah (NPC 968):</strong> a spectator with a set of short random lines, mostly about watching duels.</li>
       <li><strong>Zahwa (NPC 963):</strong> stands at 3375, 3274 and only says: &ldquo;Ughhhh....&rdquo;</li>
     </ul>
@@ -388,8 +388,8 @@
   <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
     <h2 id="source-notes-heading">Source notes</h2>
     <ul>
-      <li><code>DuelArenaActivity.java</code>: arena zone (3325, 3201 to 3396, 3280), the six arena definitions, request types, interfaces 640, 638, 631, 632 and 633/634, the scoreboard (commented-out SQL), the spawn list and the scoreboard object 3192.</li>
-      <li><code>DuelSession.java</code>: the rule toggles and conflicts, interfaces 637, 639, 626, the accept two-step, the inventory-space check, stake release, reward to bank fallback, forfeit and timeout handling.</li>
+      <li><code>DuelArenaActivity.java</code>: arena zone (3325, 3201 to 3396, 3280), the six arena definitions, request types, interfaces 640, 638 and 632, the scoreboard (commented-out SQL), the respawn list and the scoreboard object 3192.</li>
+      <li><code>DuelSession.java</code>: the rule toggles and conflicts, interfaces 637, 639, 626, 631, 633 and 634, the accept two-step, the inventory-space check, stake release, reward to bank fallback, forfeit and timeout handling.</li>
       <li><code>DuelArea.java</code>: the countdown, rule enforcement during combat, teleport and logout blocks, the drop block, the forfeit trapdoor object 3203, start locations and the respawn tiles.</li>
       <li><code>StakeContainer.java</code>: 28-slot stake container, tradeable-only rule, offer and withdraw actions, release and the bank fallback.</li>
       <li><code>DuelRule.java</code>: the full rule list and their messages.</li>
@@ -463,9 +463,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

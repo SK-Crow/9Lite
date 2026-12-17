@@ -26,7 +26,7 @@ modified: 2026-12-16
         <div><dt>Type</dt><dd>Magic training minigame</dd></div>
         <div><dt>Location</dt><dd>Mage Training Arena, north of the Duel Arena</dd></div>
         <div><dt>Guild entrance</dt><dd>Magic level 7</dd></div>
-        <div><dt>Needed item</dt><dd>Pizazz progress hat (item 6885)</dd></div>
+        <div><dt>Needed item</dt><dd>Progress hat (item 6885)</dd></div>
         <div><dt>Rooms</dt><dd>Telekinetic Theatre, Alchemists' Playground, Enchantment Chamber, Creature Graveyard</dd></div>
         <div><dt>Reward currency</dt><dd>Four types of Pizazz points</dd></div>
         <div><dt>Rewards NPC</dt><dd>Rewards Guardian, NPC 3103</dd></div>
@@ -57,7 +57,7 @@ modified: 2026-12-16
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>The Mage Training Arena is the building north of the Duel Arena. The guild entrance object (10721) needs a Magic level of 7. Inside, speak to the Entrance Guardian (NPC 3097). He starts you in the arena and gives you a Pizazz progress hat (item 6885). You must carry the hat to enter any of the four rooms: if you do not have it, the room tells you to talk to the Entrance Guardian.</p>
+    <p>The Mage Training Arena is the building north of the Duel Arena. The guild entrance object (10721) needs a Magic level of 7. Inside, speak to the Entrance Guardian (NPC 3097). He starts you in the arena and gives you a Progress hat (item 6885). You must carry the hat to enter any of the four rooms: if you do not have it, the room tells you to talk to the Entrance Guardian.</p>
     <p>Each room has its own entrance object and its own overlay that shows your Pizazz points for that room:</p>
     <div class="table-scroll">
       <table class="wiki-table">
@@ -77,7 +77,7 @@ modified: 2026-12-16
 
   <section class="article-section" id="telekinetic" aria-labelledby="telekinetic-heading">
     <h2 id="telekinetic-heading">Telekinetic Theatre</h2>
-    <p>Talk to the Telekinetic Guardian at the entrance. The room gives you a random maze from a set of ten. A statue (item 6888) stands in the maze. Cast Telekinetic Grab on the statue to move it one tile in the direction you face. Move the statue to the end of the maze to solve it.</p>
+    <p>Use the Telekinetic Theatre entrance to start a random maze from a set of ten. The Telekinetic Guardian (NPC 3098) stands in the maze and explains the task. A statue (item 6888) stands in the maze. Stand on the side of the maze you want the statue to move toward, then cast Telekinetic Grab on the statue to move it one tile in that direction. Move the statue to the end of the maze to solve it.</p>
     <ul>
       <li>You can use the statue's <code>observe</code> option to look down on the maze, and <code>reset</code> to put the statue back at the start.</li>
       <li>Solving one maze gives <strong>2 Telekinetic Pizazz points</strong>.</li>
@@ -92,7 +92,7 @@ modified: 2026-12-16
     <ul>
       <li>Use the alchemy spell on an item to turn it into arena coins (item 8890). You can only carry arena coins inside the room, and you cannot bring normal coins in.</li>
       <li>Deposit your arena coins in the chute to earn points. Every 100 coins deposited gives <strong>1 Alchemist Pizazz point</strong>, and the deposit gives <strong>2 Magic XP per coin</strong>.</li>
-      <li>When you leave, the arena pays you back one tenth of the coins you deposited. The coins go straight into your bank.</li>
+      <li>When you leave, the arena pays you back 10 coins for each 100 coins you deposited (rounded down to whole hundreds). The coins go straight into your bank.</li>
       <li>If you try to deposit 12,000 coins or more at once, the arena ejects you and gives you no reward.</li>
       <li>Low Level Alchemy gives 31 Magic XP, High Level Alchemy gives 65 Magic XP and needs level 55.</li>
     </ul>
@@ -114,7 +114,7 @@ modified: 2026-12-16
     <h2 id="graveyard-heading">Creature Graveyard</h2>
     <p>The Creature Graveyard has bone piles. Take animal bones from a pile, then cast Bones to Bananas (or Bones to Peaches, once you unlock it) to turn the bones into fruit. Deposit the fruit in the chute.</p>
     <ul>
-      <li>Every <strong>16 bananas or peaches</strong> deposited gives <strong>1 Graveyard Pizazz point</strong>, <strong>50 Magic XP</strong> and one rune (nature, fire or death).</li>
+      <li>Every <strong>16 bananas or peaches</strong> deposited gives <strong>1 Graveyard Pizazz point</strong>, <strong>50 Magic XP</strong> and one rune (nature, water or earth).</li>
       <li>You cannot bring bananas or peaches into the room. The fruit must come from bones.</li>
       <li>If you die in the room, the arena takes up to 10 Graveyard Pizazz points from you.</li>
     </ul>
@@ -185,7 +185,7 @@ modified: 2026-12-16
       <li><code>MTAType.java</code>: the four rooms, entry requirements (Magic 33, 21, 7 and 15), item bans (coins, bananas, peaches) and exit locations.</li>
       <li><code>MTAZone.java</code>: overlays, teleport block, item cleanup on leave and logout.</li>
       <li><code>impl/TelekineticZone.java</code>: statue movement, 10 mazes, 2 points per maze, 5-maze bonus (8 points, 1,000 Magic XP, 10 law runes), observe and reset.</li>
-      <li><code>impl/AlchemistZone.java</code> and <code>MTAListeners.kt</code>: five alchemy items, cost shuffle every 53 ticks, free item, chute deposit (100 coins = 1 point, 2 Magic XP per coin), 12,000 coin ejection limit, 10% coin return on exit, Low Alchemy 31 XP and High Alchemy 65 XP.</li>
+      <li><code>impl/AlchemistZone.java</code> and <code>MTAListeners.kt</code>: five alchemy items, cost shuffle every 53 ticks, free item, chute deposit (100 coins = 1 point, 2 Magic XP per coin), 12,000 coin ejection limit, 10 coins per 100 deposited returned on exit, Low Alchemy 31 XP and High Alchemy 65 XP.</li>
       <li><code>impl/EnchantingZone.java</code> and <code>EnchantSpell.kt</code>: shape objects and items, bonus shape every 36 ticks, 1 point for the bonus shape, every tenth shape giving spell-level points, dragonstones giving double points, 20 orbs for 3 runes, 25% reduced spell XP.</li>
       <li><code>impl/GraveyardZone.java</code>: bone piles, 16 fruit for 1 point, 50 Magic XP and one rune, 10-point death penalty.</li>
       <li><code>MTAShop.java</code>: item and rune prices, wand upgrade rules, Bones to Peaches single purchase, stock of 100 and restock timer.</li>

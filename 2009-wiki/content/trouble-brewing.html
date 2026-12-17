@@ -52,7 +52,7 @@ modified: 2026-12-16
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>The server handles Trouble Brewing in <code>Server/src/main/content/minigame/troublebrewing/</code>. In a search of the whole server source, the only file that sets up any Trouble Brewing game logic is <code>TroubleBrewingArea.kt</code>. The other references are the zone type number, an NPC contact entry and two rum drinks.</p>
+    <p>The server handles Trouble Brewing in <code>Server/src/main/content/minigame/troublebrewing/</code>. In a search of the whole server source, the only file that sets up any Trouble Brewing game logic is <code>TroubleBrewingArea.kt</code>. Other references include the zone type number, an NPC contact entry, the two rum drinks, a Brimhaven bartender who sells one rum and the Brewin' guide book.</p>
     <p>The home page and the <a href="minigames.html">Minigames</a> hub list Trouble Brewing because the server has a folder with that name. The folder name does not mean the game works.</p>
   </section>
 
@@ -102,7 +102,7 @@ modified: 2026-12-16
       <li><code>Server/src/main/content/minigame/troublebrewing/TroubleBrewingArea.kt</code>: the whole folder. It registers region 15150 and sets <code>ZoneType.TROUBLE_BREWING</code> on entry.</li>
       <li><code>Server/src/main/content/data/consumables/effects/TroubleBrewingRumEffect.java</code>: the rum force chat, delay and teleport to 3813, 3022.</li>
       <li><code>Server/src/main/content/data/consumables/Consumables.java</code>: the two rum drink entries (items 8940 and 8941).</li>
-      <li>A source search for <code>troublebrewing</code> and <code>Trouble Brewing</code> finds only these files, the zone type reference and an NPC contact comment.</li>
+      <li>A source search for <code>troublebrewing</code> and <code>Trouble Brewing</code> finds these files, the zone type reference, an NPC contact comment, a Brewin' guide item comment and a Brimhaven bartender rum entry.</li>
     </ul>
   </section>
 </article>

@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -267,7 +267,7 @@
       <li>The default clan chat cannot be used: &ldquo;You can't use the main clan chat for this.&rdquo;</li>
       <li>Your clan must be in a war: &ldquo;Your clan has to be in a war.&rdquo;</li>
     </ul>
-    <p>During the two-minute wait, entering the portal puts you in the viewing area as a spectator, not on a team. Once the wall comes down, joining the portal adds you to your clan's team list and teleports you to your clan's side of the battlefield. The challenger's clan spawns near the north side (local 34, 10 plus a small spread) and the challenged clan near the south side (local 26, 118 plus a small spread).</p>
+    <p>While the 200-tick wall timer is running, the portal adds you to your clan's team list and teleports you to your clan's side of the battlefield. After the wall timer ends, the portal sends you to the viewing area instead. The challenger's clan spawns near the south side (local 34, 10 plus a small spread) and the challenged clan near the north side (local 26, 118 plus a small spread).</p>
     <p>The war only knows the two clans that accepted the challenge. A player whose clan is not one of those two cannot attack or be attacked as part of the war.</p>
   </section>
 
@@ -295,7 +295,7 @@
       <li>You can only attack players who are on the other clan's team list. Attacking a clan mate gives: &ldquo;You can only attack players in a different clan.&rdquo;</li>
       <li>Attacking a player who is not in the war gives: &ldquo;You can't attack this player.&rdquo;</li>
       <li>Attack checks apply to familiars too: a familiar's owner stands in for it when the server checks teams.</li>
-      <li>There is no cost to die. Death sends you to the viewing room beside the battlefield rather than out of the war. Your clan team list loses you, and you can watch the rest of the fight. The two viewing rooms are on opposite sides of the battlefield.</li>
+      <li>There is no cost to die. Death sends you to the viewing room beside the battlefield rather than out of the war. Your clan team list loses you, and you can watch the rest of the fight. The two viewing areas are beside the middle of the battlefield.</li>
     </ul>
   </section>
 
@@ -316,7 +316,7 @@
     <h2 id="source-status-heading">What the source implements</h2>
     <ul>
       <li><strong>In the source:</strong> the Challenge Hall and Challenge option, rank checks, the war request, the private battlefield, the two team lists, the two-minute wall, the countdown overlay, spectators, leaving, and the win and loss screens.</li>
-      <li><strong>Not found:</strong> scoring, kill counts, rewards or a time limit after the wall falls. A war only ends when one clan runs out of players. There is also no dedicated rule for a player who logs out during the fight beyond being moved to the leave area and removed from the team list.</li>
+      <li><strong>Not found:</strong> scoring, kill counts, rewards or a time limit after the wall falls. A war only ends when one clan runs out of players. There is also no dedicated rule for a player who logs out during the fight beyond being moved to the leave area and removed from the team list. The portal's join check is tied to the wall timer, so it adds players to teams during the wait and sends them to the viewing area after the wall falls.</li>
     </ul>
   </section>
 
@@ -394,9 +394,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

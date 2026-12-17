@@ -59,7 +59,7 @@ modified: 2026-12-16
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>The Blast Furnace sits in a cave under Keldagrim. Its map area is the box 1934, 4955 to 1958, 4975. The stairs down are object 9084 at about 2930, 10196, and the stairs or portal up are object 9138 at the furnace exit, which leads back to 1939, 4956.</p>
+    <p>The Blast Furnace sits in a cave under Keldagrim. Its map area is the box 1934, 4955 to 1958, 4975. The stairs down are object 9084 at about 2930, 10196, and the exit stairs are object 9138, which lead back to 2931, 10197.</p>
     <p>The machine has four parts that players help with:</p>
     <ul>
       <li><strong>The stove</strong> burns coke and heats the furnace. It shows cold, warm or hot scenery depending on its temperature.</li>
@@ -78,9 +78,9 @@ modified: 2026-12-16
       <li>&ldquo;You must be Smithing Level 60 or higher in order to enter the Blast Furnace&rdquo;</li>
       <li>&ldquo;However, you may enter for 10 minutes if you pay the entrance fee. (2,500 gp)&rdquo;</li>
     </ul>
-    <p>The fee is 2,500 gp. If you wear a Ring of Charos (item 6465), the fee is halved to 1,250 gp. If you do not have the coins, the dialogue says: &ldquo;You don't have enough gold to cover the entrance fee!&rdquo;</p>
+    <p>The fee is 2,500 gp. If you wear a Ring of charos(a) (item 6465), the fee is halved to 1,250 gp. If you do not have the coins, the dialogue says: &ldquo;You don't have enough gold to cover the entrance fee!&rdquo;</p>
     <p>Paying starts a timer of 1,000 ticks, which is 10 minutes. While the timer runs you can go in and out without paying again. When the timer ends, if you are still inside the Blast Furnace, you are moved to the exit. If you leave before it ends, the timer keeps running.</p>
-    <p>Use the exit object 9138 to climb up to 1939, 4956. Inside, the entrance point is 1940, 4958.</p>
+    <p>Use the exit object 9138 to climb up to 2931, 10197. Inside, the entrance point is 1940, 4958.</p>
   </section>
 
   <section class="article-section" id="machine" aria-labelledby="machine-heading">
@@ -92,7 +92,7 @@ modified: 2026-12-16
       <li><strong>Smelting:</strong> when the furnace temperature is between 51 and 66, ore that has reached the furnace is turned into bars. Outside that range nothing smelts in that tick.</li>
       <li><strong>Bars:</strong> each player has their own bar stock, up to 28 bars of each type. Finished bars cannot be taken until they are cooled.</li>
     </ol>
-    <p>The stove is scenery object 9085 (cold), 9086 (warm) or 9087 (hot). Use a spadeful of coke on the stove (object 9088) to refuel it. Use a spade on the coke pile to get a spadeful of coke (item 6448). Emptying a spadeful gives the spade back. Refuelling needs Firemaking 30 and gives 5 Firemaking XP. The stove is full at 15 coke: &ldquo;The stove is already full of coke!&rdquo;</p>
+    <p>The stove is scenery object 9085 (cold), 9086 (warm) or 9087 (hot). Use a spadeful of coke on the stove (objects 9085 to 9087) to refuel it. Use a spade on the coke pile (object 9088) to get a spadeful of coke (item 6448). Emptying a spadeful gives the spade back. Refuelling needs Firemaking 30 and gives 5 Firemaking XP. The stove is full at 15 coke: &ldquo;The stove is already full of coke!&rdquo;</p>
     <p>Read the temperature gauge (object 9089) to open the furnace temperature interface 30. Use the dispenser (objects 9093 to 9096) to open the bar stock interface 28. Fill a bucket at the sink (object 9143) next to the furnace.</p>
   </section>
 
@@ -106,7 +106,7 @@ modified: 2026-12-16
       <li>When the furnace temperature is 100 and the pump is running, there is a 1 in 5 chance per update that you are burned for 20% of your maximum lifepoints: &ldquo;A blast of hot air cooks you a bit.&rdquo; Your action stops.</li>
       <li>If the stove temperature is 0, the pump gives no XP.</li>
     </ul>
-    <p>Pumping also stops when a pipe, belt or cog breaks, because the state clears the pumper for that tick.</p>
+    <p>Pumping stops when a pipe breaks, and pedalling stops when the belt or cog breaks. The furnace does not heat while any of the four parts is broken.</p>
     <h3>Pedalling</h3>
     <p>Use the pedals (object 9097). You need Agility above 30, and only one player can pedal at a time. The message says &ldquo;You need an Agility level of 30 to do that.&rdquo; if you do not meet the level.</p>
     <ul>

@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -266,7 +266,7 @@
     <div class="formula-box" aria-label="Vinesweeper flag reward formula">points = random(level, 4 x level)
 
 level = your current Farming level</div>
-    <p>The roll picks a random number from your Farming level up to four times your Farming level. You also get <strong>1 flag</strong> back. Other players near the farmer when the seed is found get <strong>half</strong> of those points. Digging a seed costs 10 points.</p>
+    <p>The roll picks a random number from your Farming level up to one less than four times your Farming level. You also get <strong>1 flag</strong> back. Other players near the farmer when the seed is found get <strong>half</strong> of those points. Digging a seed costs 10 points.</p>
     <p>The reward shop also talks about points saved as a number on your account. The overlay shows your total, and the source stores it in the saved attribute <code>vinesweeper:points</code>.</p>
   </section>
 
@@ -275,14 +275,14 @@ level = your current Farming level</div>
     <ul>
       <li><strong>Farmers at a flag:</strong> when you plant a flag, the game sends nearby farmers and rabbits to that hole. A farmer digs the flag up and clears the 7x7 area around it, then the holes in that area are restored.</li>
       <li><strong>Farmers after a dig-up:</strong> if you dig up a seed by mistake, the game sends nearby farmers to clear the dead plant and the number markers around it.</li>
-      <li><strong>Rabbits:</strong> rabbits run across the field toward flagged holes. If a rabbit reaches a flag on a seed first, it eats the seed, says &ldquo;Squeak!&rdquo; and turns the hole into a dead plant. Feed a rabbit an ogleroot (item 12624) with the <code>feed</code> option to stop it. Feeding gives <strong>30 Hunter XP</strong> and makes the rabbit disappear for 50 game ticks, then it comes back at its spawn.</li>
+      <li><strong>Rabbits:</strong> rabbits run across the field toward flagged holes. If a rabbit reaches a flag on a seed first, it eats the seed and turns the hole into a dead plant. Feed a rabbit an ogleroot (item 12624) with the <code>feed</code> option to stop it. The rabbit says &ldquo;Squeak!&rdquo;, you get <strong>30 Hunter XP</strong>, and the rabbit disappears for 50 game ticks before it comes back at its spawn.</li>
     </ul>
   </section>
 
   <section class="article-section" id="shops" aria-labelledby="shops-heading">
     <h2 id="shops-heading">Flags, spades and ogleroots</h2>
     <ul>
-      <li><strong>Buying flags:</strong> talk to Farmer Blinkin or Mrs. Winkin and choose the flags option. The game checks your stored flags first and gives them back. You can hold up to <strong>10 flags</strong>; a full set of 10 costs <strong>500 coins per missing flag</strong> (for example, 5 flags cost 2,500 coins).</li>
+      <li><strong>Buying flags:</strong> talk to Farmer Blinkin or Mrs. Winkin and choose the flags option. The game checks your stored flags first and gives them back. On your first request, the source uses a default of 10 stored flags, so you get 10 flags. You can hold up to <strong>10 flags</strong>; a full set of 10 costs <strong>500 coins per missing flag</strong> (for example, 5 flags cost 2,500 coins).</li>
       <li><strong>Spade:</strong> Mrs. Winkin sells a spade for <strong>5 coins</strong>.</li>
       <li><strong>Ogleroots:</strong> Farmer Blinkin has a <code>buy-roots</code> option. He sells ogleroots for <strong>10 coins each</strong>, for feeding rabbits. Any ogleroots you leave with are returned when you leave the farm, and you get your coins back.</li>
       <li><strong>Leaving:</strong> when you leave the farm, leftover flags are stored for you and you get 10 coins for each leftover ogleroot.</li>
@@ -330,7 +330,7 @@ level = your current Farming level</div>
     <h2 id="xp-heading">Trading points for XP</h2>
     <p>The shop has a button to trade all your points for Farming XP. The rate depends on your Farming level:</p>
     <div class="formula-box" aria-label="Vinesweeper points to XP formula">pointsPerXp = max(1.0, 2.0 x (40 - Farming level) / 10)
-Farm XP = floor(points / pointsPerXp)
+Farm XP = points / pointsPerXp
 
 At Farming level 40 or higher: 1 point = 1 Farming XP.
 At Farming level 1: about 7.8 points = 1 Farming XP.</div>
@@ -421,9 +421,9 @@ At Farming level 1: about 7.8 points = 1 Farming XP.</div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

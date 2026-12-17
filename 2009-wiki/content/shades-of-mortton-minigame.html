@@ -143,14 +143,15 @@ modified: 2026-12-16
           <tr><th scope="col">Key trim</th><th scope="col" class="num">Common</th><th scope="col" class="num">Uncommon</th><th scope="col" class="num">Rare</th></tr>
         </thead>
         <tbody>
-          <tr><td>Red</td><td class="num">80%</td><td class="num">15%</td><td class="num">5%</td></tr>
-          <tr><td>Brown</td><td class="num">70%</td><td class="num">20%</td><td class="num">10%</td></tr>
-          <tr><td>Crimson</td><td class="num">60%</td><td class="num">25%</td><td class="num">15%</td></tr>
-          <tr><td>Black</td><td class="num">50%</td><td class="num">30%</td><td class="num">20%</td></tr>
-          <tr><td>Purple</td><td class="num">40%</td><td class="num">35%</td><td class="num">25%</td></tr>
+          <tr><td>Red</td><td class="num">85%</td><td class="num">10%</td><td class="num">5%</td></tr>
+          <tr><td>Brown</td><td class="num">80%</td><td class="num">10%</td><td class="num">10%</td></tr>
+          <tr><td>Crimson</td><td class="num">75%</td><td class="num">10%</td><td class="num">15%</td></tr>
+          <tr><td>Black</td><td class="num">70%</td><td class="num">10%</td><td class="num">20%</td></tr>
+          <tr><td>Purple</td><td class="num">65%</td><td class="num">10%</td><td class="num">25%</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="table-note">The source stores these as thresholds: a roll from 1 to the rare value gives rare, up to the uncommon value gives uncommon, and the rest gives common.</p>
     <h3>What the chests give</h3>
     <ul>
       <li><strong>Bronze chests:</strong> steel, black and mithril weapons and armour, staves, bars, chaos runes, an amulet of defence, a sapphire ring and an easy clue scroll.</li>
@@ -168,12 +169,13 @@ modified: 2026-12-16
         </thead>
         <tbody>
           <tr><td>Bronze</td><td class="num">400 to 600</td><td class="num">6 to 9</td></tr>
-          <tr><td>Steel</td><td class="num">900 to 1,100</td><td class="num">20 to 35</td></tr>
+          <tr><td>Steel</td><td class="num">900 to 1,100</td><td class="num">20 to 34</td></tr>
           <tr><td>Black</td><td class="num">1,500 to 2,000</td><td class="num">15 to 25</td></tr>
           <tr><td>Silver</td><td class="num">3,600 to 7,000</td><td class="num">32 to 50</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="table-note">The steel swamp paste roll uses <code>random(20, 35)</code>, which stops at 34; the source comment says 20 to 35.</p>
     <ul>
       <li><strong>Coins:</strong> the game rolls a number in the chest tier's coin range. If the roll is higher than the value of the main item, you get one third of the difference as coins.</li>
       <li><strong>Swamp paste:</strong> the roll uses 10% (the code compares a roll of 100 to 10, though the comment says 5%).</li>
@@ -183,7 +185,7 @@ modified: 2026-12-16
   <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
     <h2 id="source-status-heading">What the source implements</h2>
     <ul>
-      <li><strong>In the source:</strong> pyre log making, funeral pyres, shade remains rewards, shade catacombs doors, chest unlocking, chest loot rolls and the temple zone type.</li>
+      <li><strong>In the source:</strong> pyre log making, funeral pyres, shade remains rewards, shade catacombs doors, chest unlocking and chest loot rolls.</li>
       <li><strong>Not found in this folder:</strong> the temple building and sanctity repair minigame from the quest (the Loar shade kill hooks and sanctity code are commented out with TODOs), the serum making and olive oil steps, and sanctity rewards.</li>
       <li><strong>Data note:</strong> the comments in <code>ShadeChestRewards.kt</code> say the loot lists come from archived RuneHQ pages checked against OSRS, and the rarity bands are the author's best guess. Treat chest odds as source behaviour, not exact 2009 data.</li>
     </ul>

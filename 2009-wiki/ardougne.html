@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -201,7 +201,7 @@
 </aside>
 
 <div class="article-intro">
-  <p class="article-lead">Ardougne is the largest city in Kandarin. East Ardougne holds the market, the zoo, the castle and two banks. West Ardougne sits behind the plague wall and is watched by the Mourners. The Clock Tower, the Monastery and the Fight Arena lie just outside the city.</p>
+  <p class="article-lead">Ardougne is a large city in Kandarin. East Ardougne holds the market, the zoo, the castle and two banks. West Ardougne sits behind the plague wall and is watched by the Mourners. The Clock Tower, the Monastery and the Fight Arena lie just outside the city.</p>
   <p class="article-note">Everything here comes from the Ardougne and West Ardougne folders in the 2009Scape server source and from the server config files. Where the source is incomplete, this page says so.</p>
 </div>
 
@@ -229,7 +229,7 @@
   <p>East Ardougne holds most of the services in the city:</p>
   <ul>
     <li><strong>Market square:</strong> stalls for bread, gems, silver, spices and fur stand around the square. The stall owners and their stock are in the shops table below.</li>
-    <li><strong>Ardougne Zoo:</strong> the zoo keeper stands at 2611, 3269. The penguin keeper offers a penguin egg when you talk to him. Monkeys, penguins and other animals have spawns in and around the zoo.</li>
+    <li><strong>Ardougne Zoo:</strong> the zoo keeper stands at 2611, 3269. The penguin keeper offers a penguin egg when you talk to him if you have Summoning 30 and do not already have one. Monkeys, penguins and other animals have spawns in and around the zoo.</li>
     <li><strong>Castle:</strong> King Lathas stands at 2577, 3298 on the first floor.</li>
     <li><strong>Carnillean house:</strong> Sir Ceril Carnillean is at 2565, 3271. This is the start of <a href="hazeel-cult.html">Hazeel Cult</a>.</li>
     <li><strong>Flying Horse Inn:</strong> Lucien is at 2573, 3321. This is the start of <a href="temple-of-ikov.html">Temple of Ikov</a>.</li>
@@ -244,7 +244,7 @@
 
 <section class="article-section" id="west-ardougne" aria-labelledby="west-ardougne-heading">
   <h2 id="west-ardougne-heading">West Ardougne</h2>
-  <p>West Ardougne is the walled part of the city. The main gate doors (objects 9738 and 9330) open only when you have the <a href="biohazard.html">Biohazard</a> requirement. Before that, a Mourner at 2559, 3302 turns you away with "Oi! What are you doing? Get away from there!".</p>
+  <p>West Ardougne is the walled part of the city. The main gate doors (objects 9738 and 9330) open only when you have the <a href="biohazard.html">Biohazard</a> requirement. Before that, if you stand at the door (2556, 3298 to 2557, 3301), you pull on the large wooden doors and they will not open. From elsewhere, the gate shows a Mourner (NPC 2349) at 2559, 3302 saying "Oi! What are you doing? Get away from there!".</p>
   <p>Inside the walls, the gas mask rule applies while you are in the West Ardougne borders (about 2511, 3266 to 2556, 3334 and the blocks to the west). If you try to take off a gas mask (item 1506) before Biohazard is complete, your character says "I should probably keep the gas mask on whilst I'm in West Ardougne."</p>
   <ul>
     <li><strong>Mourner headquarters:</strong> Head Mourner at 2542, 3286. The doors lead to the headquarters area.</li>
@@ -272,7 +272,7 @@
         <tr><td>Ardougne Spice Stall</td><td>Spice seller at 2659, 3296</td><td>Spice, knives, garlic</td></tr>
         <tr><td>Ardougne Fur Stall</td><td>Fur trader at 2663, 3296</td><td>Bear fur, grey wolf fur, kebbit furs and other furs</td></tr>
         <tr><td>Zenesha's Platebody Shop</td><td>Zenesha at 2660, 3291</td><td>Bronze, iron, steel, black and mithril platebodies</td></tr>
-        <tr><td>West Ardougne General Store</td><td>Chadwell at 2464, 3287</td><td>Pots, ropes, buckets, tinderboxes, hammers, food and basic tools</td></tr>
+        <tr><td>West Ardougne General Store</td><td>Chadwell at 2464, 3287</td><td>Pots, ropes, buckets, tinderboxes, hammers, a bronze pickaxe, leather boots, a shortbow, bronze arrows and food</td></tr>
       </tbody>
     </table>
   </div>
@@ -288,7 +288,7 @@
     <li><a href="temple-of-ikov.html">Temple of Ikov</a>: starts with Lucien at 2573, 3321.</li>
     <li><a href="hazeel-cult.html">Hazeel Cult</a>: starts with Sir Ceril Carnillean at 2565, 3271.</li>
     <li><a href="monks-friend.html">Monk's Friend</a>: starts with Brother Omad at 2604, 3209.</li>
-    <li><a href="fight-arena.html">Fight Arena</a>: starts with Lady Servil near the Khazard arena north-east of the city.</li>
+    <li><a href="fight-arena.html">Fight Arena</a>: starts with Lady Servil near the Khazard arena south of the city.</li>
     <li><a href="sheep-herder.html">Sheep Herder</a>: starts with Councillor Halgrive at 2616, 3302.</li>
   </ul>
   <p>For the full list, see <a href="quests.html">Quests</a> and <a href="quest-rewards.html">Quest experience rewards</a>.</p>
@@ -297,12 +297,12 @@
 <section class="article-section" id="travel" aria-labelledby="travel-heading">
   <h2 id="travel-heading">Getting there</h2>
   <ul>
-    <li><strong>Ship to Brimhaven:</strong> the charter and ferry routes list Ardougne at 2683, 3268 and Brimhaven at 2775, 3234 in <code>Ships.java</code>.</li>
+    <li><strong>Ship to Brimhaven:</strong> the ship routes land at Ardougne (2683, 3268) and Brimhaven (2775, 3234) in <code>Ships.java</code>.</li>
     <li><strong>Wilderness lever:</strong> objects 1814 and 1815 link 2561, 3311 with 3154, 3923.</li>
     <li><strong>Arandar:</strong> the huge gates west of the city open only with <a href="regicide.html">Regicide</a>.</li>
     <li><strong>Fairy or spirit trees:</strong> see <a href="transportation.html">Transportation</a> for the full list of travel methods in the source.</li>
   </ul>
-  <p>The main path leads north to the Clock Tower and the Monastery, east to the Fight Arena and the Khazard area, and west through the wall gates to West Ardougne and the Arandar pass. See <a href="regions.html">Regions</a> for the full region map and <a href="locations.html">Locations</a> for other towns.</p>
+  <p>The main path leads south to the Clock Tower, the Monastery and the Fight Arena, and west through the wall gates to West Ardougne and the Arandar pass. See <a href="regions.html">Regions</a> for the full region map and <a href="locations.html">Locations</a> for other towns.</p>
 </section>
 
 <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
@@ -381,9 +381,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

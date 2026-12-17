@@ -40646,3 +40646,367 @@ RTX 4090, driver 620.85.02). No client code changed.
 * `tools/killtest` stopped the tagged client and server; weston and Xwayland
   stopped in `9lite-hd`; the `xvfb` container was stopped; `/tmp/step750` and
   `2009scape-master/Server/data/players/step750.json` were removed.
+
+## Step 751 - Slayer, Barrows and Hunter plugins (2026-12-16)
+
+Added the three tracker plugins from the recommendations (not the DPS counter).
+All three are enabled by default, registered in `LitePluginManager`, and have
+sidebar panels that refresh on their own timers.
+
+### Added
+
+* **Slayer** (`plugins/slayer/SlayerData.java`, `SlayerConfig.java`, `SlayerPanel.java`,
+  `SlayerPlugin.java`): reads varp 2502 (the server writes `taskFlags >> 4`), task
+  ordinal in bits 0-6 and remaining in bits 7-14, points flag in bit 16. Task names
+  and NPC ids come from 2009scape's `Tasks.java` through `tools/gen_slayer.py` and
+  `tasks.txt` (93 tasks). Overlay, sidebar panel, task-NPC tile highlight, and
+  completion chat lines parsed for the session's points, streak and total.
+* **Barrows** (`plugins/barrows/BarrowsData.java`, `BarrowsConfig.java`,
+  `BarrowsPanel.java`, `BarrowsPlugin.java`): reads varp 453 (bits 0-5 brothers,
+  bit 16 chest, bits 17+ kill count). Reward estimate uses `RewardChest.kt`:
+  `killed + 1` rolls at 1/(450 - 58 * killed). Overlay while the varp is non-zero,
+  panel with all six brothers/chest/kill count/chance, remaining-brother highlight.
+* **Hunter** (`plugins/hunter/HunterTraps.java`, `HunterConfig.java`, `HunterPanel.java`,
+  `HunterPlugin.java`): trap scenery ids from the server's `Traps.java`,
+  `TrapSetting`, `DeadfallSetting` and `NetTrapSetting`; placed/catching/caught/failed
+  states, 100-tick (60 s) lifetime from placement, restarted when caught, removed on
+  despawn, expiry or scene-origin change. Panel and overlay show name, state and
+  `m:ss` left; traps are tracked from `GameObjectSpawned`/`GameObjectDespawned` while
+  watching (ownership is not known to the client; static net scenery is excluded).
+* `LitePluginManager` registrations before Drops, `docs/PLUGINS.md` rows, and
+  regenerated `docs/SETTINGS.md` (332 settings in 48 groups).
+
+### Tested
+
+* `python3 tools/gen_slayer.py --check`: `tasks.txt is current (93 tasks)`, exit 0.
+* `python3 tools/check_plugins.py`: 52 registered plugins, 52 descriptors, every
+  registered plugin documented, exit 0.
+* `python3 tools/gen_settings.py --check`: `docs/SETTINGS.md is current`, exit 0.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`, exit 0.
+* `--plugin-toggle-test` in a temporary HOME/data directory printed
+  `plugin-toggle-test plugins=52 started=52 stopped=52 failures=0 defaults=on:38 off=14`.
+  Under the direct classpath run AWT's event dispatch thread kept the JVM alive after
+  the result line, so the process was stopped after 8 s.
+* Live headless SD run, local server (`tools/testworld.conf`), account `Step751`
+  (test save set to tutorial complete), 800x506 bounds, fresh `/tmp/step751` data/home:
+  * Slayer: `::setslayertask 81 5` showed `Slayer: Cows / Remaining: 5` over the
+    game view and the Slayer panel showed `Slayer task / Cows / Remaining: 5` with
+    `Points are not yet enabled for this account.` and dash counters. `::npc 81 1`
+    spawned a cow with the red task-NPC tile highlight under it.
+  * Barrows: `::setconfig 453 1638421` showed `Barrows: 3/6 brothers / Chest: Opened /
+    Item chance: 1.4%` and the panel listed Ahrim/Guthan/Torag Killed,
+    Dharok/Karil/Verac Alive, Chest Opened, Kill count 12 and `4 rolls at 1/276`.
+    `::npc 2026 1` spawned Dharok with the orange remaining-brother tile highlight.
+  * Hunter: `::object 19175` logged `Hunter: Bird snare Set at 70,61`; the overlay
+    showed `Bird snare Set 0:58` with a cyan tile and the panel showed `Bird snare /
+    Set 0:58`. `::object 19180` logged `Hunter: Bird snare caught at 70,61` and the
+    overlay showed the green Caught state. After 60 s the trap expired and its
+    overlay and panel row disappeared.
+
+### Not tested live
+
+* Slayer completion chat lines and the points/streak/total counters; only the
+  no-points task state was seen. Other task ordinals/NPCs were not exercised.
+* A real Barrows run (killing brothers and opening the chest through the minigame);
+  the live check set varp 453 with `::setconfig` and spawned a brother NPC.
+* Real Hunter trap placement/catching with items, and trap types other than the
+  bird snare; the live check spawned trap scenery with `::object`. Static net-trap
+  exclusion and trap ownership limitations were not seen live.
+* Non-default config toggles and highlight colours were not clicked through in
+  the client (defaults were used in the live run).
+
+### Cleanup
+
+* `tools/killtest` stopped the tagged client and server; `/tmp/step751` and
+  `2009scape-master/Server/data/players/step751.json` were removed.
+
+## Step 752 - Android todo entry and random-event reconnect resume (2026-12-16)
+
+The owner asked to add Android to the todo list as the absolute last item after
+BigBeefDick, then to continue with the next queued task.
+
+### Android todo entry
+
+* `docs/PLUGINS.md`: "The requested set" gains row 32, **Android app**, marked
+  queued and absolute last, after BigBeefDick: a separate Android project (not
+  this Swing/JOGL shell), SD first, real-device testing; "real OSRS mobile
+  feel" is harder and HD is a large renderer project. No Android code started.
+
+### BigBeefDick reconnect resume
+
+* `client/src/main/java/rt4/BotRandomEvent.java`:
+  * Added pure area helpers (`inCandleAreaAt`, `inEvilAreaAt`, `inMazeAreaAt`,
+    `isPilloryCageTileAt`) and used them from the existing checks.
+  * `active()` now also treats the event areas as active after a reconnect.
+  * `loop()` resumes Candlelight from the chapel area and Evil Bob from the
+    island area when the login reset cleared their flags, resetting the
+    transient zone/fish state and logging `resumed in the chapel` /
+    `resumed on the island`. Maze already resumes from its area in
+    `handleInterface()`, Pillory from the cage tiles, and Surprise Exam, Drill
+    Demon, Quiz Master and Freaky Forester from their event NPCs.
+* `shell/src/main/java/net/runelite/client/LiteUI.java`: `--bot-random-event-test`
+  now checks the reconnect area boundaries and prints `resume=candle,evil,maze,pillory`.
+* `docs/README_9LITE.md`: the Known issues paragraph now says reconnects resume
+  from the event area or NPC and that reconnects during an opening cutscene or
+  dialogue are not tested.
+
+### Tested
+
+* `python3 tools/check_plugins.py`: 52 registered plugins, 52 descriptors,
+  every registered plugin documented, exit 0.
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`, exit 0.
+* `LiteUI --bot-random-event-test` (headless): passed with the area checks and
+  printed `... handled=true hostile=true resume=candle,evil,maze,pillory`, exit 0.
+
+### Not tested live
+
+* No local server or client window was run for this step; a real reconnect in
+  each random event was not exercised. The area and cage checks are covered by
+  the offline test only.
+
+### Cleanup
+
+* No temporary files or test processes were left; `/tmp` and player saves were
+  not changed.
+
+## Step 753 - Live random-event reconnect verification (2026-12-16)
+
+The Step 752 reconnect paths were verified live in a headless SD client against
+the local server (`tools/testworld.conf`), using throwaway copies of
+`bigbeefdick.json` as `step752bot*` saves.
+
+### Tested live
+
+* **Candlelight reconnect**: `::revent step752bot2 -e CANDLELIGHT` started the
+  event and moved the bot into the chapel; the client was killed 1 s after
+  `random event Candlelight started`. The same account was restarted without a
+  command. The log showed `random event Candlelight resumed in the chapel`, the
+  bot lit all the tall candles, closed the interface, talked to Pious Pete,
+  returned to the Lumbridge area and logged `random event ended`.
+* **Evil Bob reconnect**: `::revent step752bot4 -e EVIL_BOB` moved the bot to
+  the island; the client was killed 1 s after `resumed on the island`. The same
+  account was restarted without a command. The log showed `Evil Bob cannot see
+  the servant`, then found the servant, asked for the fishing spot, fished,
+  uncooked the fish, gave it to Evil Bob, entered the exit portal, returned to
+  Lumbridge and logged `random event ended`.
+
+### Notes
+
+* The server logged `Invalid attribute type for key: candlelight:candle-array`
+  from `PlayerSaver` on disconnect; the bot still resumed by area and completed
+  the event. This is a server-side save warning, not a client change.
+* Both disconnects happened right after the event started, before any candles
+  were lit or fish caught. A disconnect at a later point in the event, or
+  during an opening cutscene/dialogue, was not tested.
+
+### Cleanup
+
+* `tools/killtest` stopped the tagged test server; the tagged clients were
+  stopped by PID. `/tmp/step752` and all `step752bot*.json` test saves were
+  removed; `tools/killtest --list` reported no test process running.
+
+## Step 754 - Live reconnect verification for the remaining random events (2026-12-16)
+
+The remaining Step 752 reconnect paths were verified live in a headless SD
+client against the local server (`tools/testworld.conf`), using throwaway
+copies of `bigbeefdick.json` as `s754*` saves. Each run started the event with
+`::revent <account> -e <EVENT>`, killed the client about 0.3 s after the event
+was underway, then restarted the same account without a command.
+
+### Tested live
+
+* **Pillory**: killed after `Pillory clicks the cage`; reconnect logged
+  `Pillory resumed in the cage`, clicked the cage, pressed the key children and
+  logged `random event ended`.
+* **Maze**: killed after `Maze started`; reconnect logged `Maze started`, walked
+  the maze, opened doors, touched the center shrine at 63,63, returned to
+  Lumbridge and logged `random event ended`. A first run with a 180 s wait only
+  reached door 56,61; the second run with a 360 s wait finished.
+* **Surprise Exam**: killed after `Surprise Exam pressed child`; reconnect found
+  Mr. Mordaut, talked, answered the pattern questions, opened the red cross door
+  and logged `random event ended`.
+* **Drill Demon**: killed after `Drill Demon uses mat`; reconnect found Sergeant
+  Damien, asked for the exercise, used the mats for push-ups and sit-ups,
+  returned to Lumbridge and logged `random event ended`.
+* **Quiz Master**: killed after `Quiz Master pressed child`; reconnect logged
+  `Quiz Master started`, answered the questions, chose the 1000 Coins prize and
+  logged `random event ended`.
+* **Freaky Forester**: killed after `Freaky Forester attacks pheasant`;
+  reconnect ate the pheasant, talked to the forester, handed it in, entered the
+  exit portal and logged `random event ended`.
+* **Mime**: killed after `Mime pressed child`; reconnect found the Mime, read
+  the animations, pressed children 9, 9 and 4, and logged `random event ended`.
+
+### Not tested / limits
+
+* Simple talk events (`CERTER`, `SANDWICH_LADY`) finish in a few seconds, so the
+  kill after the first log line landed after the event had already been solved;
+  they were not tested mid-event. Server source `RandomEventNPC.tick()` calls
+  `terminate()` when `!player.isActive`, so a simple talk event NPC disappears
+  on logout and there is nothing for the client to resume.
+* The reconnect still happens right after the event action starts, not at every
+  later step of each event.
+
+### Cleanup
+
+* `tools/killtest` stopped the tagged test server; each tagged client was
+  stopped by PID. `/tmp/step754`, all `step754*.json` and `s754*.json` test
+  saves were removed; `tools/killtest --list` reported no test process running.
+
+## Step 755 - Live check of Escape cancelling a chatbox input box (2026-12-16)
+
+`docs/README_9LITE.md` still said a chatbox input box had no cancel key, but
+`rt4/EscapeClose` already has `cancelInput()` (run the component's
+`onDialogAbort` script and send `RESUME_P_COUNTDIALOG` 0 for 752:5). The path
+was live-checked in a headful SD client on the virtual display.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` (`-D9lite.testRun=step755srv`), a
+  throwaway save `s755esc.json`, and a windowed test client with
+  `-D9lite.botUser`, `-D9lite.botCommand="::resetpassword"`,
+  `-D9lite.debugEscape=true`, `-D9lite.debugKeys=true` and
+  `-D9lite.debugChat=true`.
+* The server's `::resetpassword` opened `Enter Current Password:` on interface
+  752:5; `chat-dump` showed `dialog=true` and component 49283076 with that
+  text. Sending Escape with `xdotool` to the focused `9Lite - S755esc` window
+  logged `KEY code=27 ... source=GameCanvas`, then
+  `Escape: cancelled input 752/5`. The next `chat-dump` showed `dialog=false`
+  and the normal chat line focused again, so the input box was cancelled.
+
+### Changed
+
+* `docs/README_9LITE.md` known issues: removed the stale bullet saying a
+  chatbox input box has no cancel key; the Escape bullet now says Escape also
+  cancels chatbox input boxes through the component's abort hook.
+
+### Cleanup
+
+* Tagged client and server stopped; `/tmp/step755` and `s755esc.json` removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 756 - Escape leaves fullscreen (2026-12-16)
+
+Step 393 left one item open in its "not implemented" list: "Escape leaving fullscreen: not
+implemented. F11 toggles back, and losing focus is left to the window manager." That is now
+implemented and checked live.
+
+### Changed
+
+* `net.runelite.client.ui.Fullscreen.isActive(JFrame)` (new): true while this class has put the
+  frame into fullscreen and not taken it out. It also covers the maximised fallback, where the
+  display has no full-screen window and `isFullscreen` is false.
+* `ClientUI.dispatchWindowKeyEvent`: when the frame is focused, fullscreen is active and the
+  event is a pressed Escape, it calls `toggleFullscreen()`, consumes the event and returns true.
+  The game does not receive that press, so Escape leaves fullscreen first; the next Escape works
+  in the game as before.
+* `LiteUI --fullscreen-test`: also checks `Fullscreen.isActive` is true after on and false after
+  off.
+
+### Checked
+
+* Build `JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar` passed.
+* `LiteUI --fullscreen-test` under `tools/vx`:
+  `on=true 1282x827 device=true active=true, off=false 800x600 device=false active=false
+  screen=1280x800`, `fullscreen-test: ok`.
+* Live windowed SD client on the virtual display with `-D9lite.debugKeys=true` and a temporary
+  config binding fullscreen to `122:512` (Xvfb adds mods=512 to F11; logged as `Alt+F11`):
+  pressing F11 logged `KEY code=122 ext=122 mods=512 focused=true source=GameCanvas`,
+  `HOTKEY 'Alt+F11' match=true`, `fullscreen: on, display full-screen window, 1280x800`, and
+  `xdotool getwindowgeometry` reported the window at 0,0 1280x800. Pressing Escape logged
+  `KEY code=27 ext=27 mods=0 focused=true source=GameCanvas` and
+  `fullscreen: off, back to 806x533 at 237,134`; the window came back to 1278x773 at 1,22 and no
+  game key handler line followed the Escape, so that press was consumed by the fullscreen exit.
+
+### Limits
+
+* The live check was on the login/canvas screen without a server or logged-in player; the same
+  window path runs while logged in. The plain `F11` key on the owner's desktop is still the check
+  for the default binding, as in step 393.
+* The maximised fallback of `isActive` was not forced live; its record is the same map `toggle`
+  uses, and `--fullscreen-test` covered the display-fullscreen path.
+
+### Cleanup
+
+* Tagged client stopped with `tools/killtest`; `/tmp/step756` removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 757 - Live verify Slayer completion chat lines and counters (2026-12-16)
+
+Completed the first open live item from Step 751: Slayer task completion chat
+lines and the panel's points, streak and total counters. No client code
+changed.
+
+### Tested live
+
+* Local server from `2009scape-master/Server` with a copy of `tools/testworld.conf`
+  set to `world_id = "2"` (`-D9lite.testRun=step757srv`, port 43596), because an
+  existing untagged server (pid 2086637, `/tmp/wiki-shots2`) was already on
+  43595; that server was left running and untouched. The throwaway save
+  `s757slayer.json` came from `bigbeefdick.json` with a completed non-Turael
+  Slayer task state: master MAZCHNA (ordinal 1), task COWS (ordinal 20), amount
+  1, canEarnPoints bit 20 and `totalTasks = 5`.
+* A normal windowed SD client (NOT `-D9lite.botUser`, because a bot-flagged
+  client starts only the BigBeefDick panel and skips every other plugin) logged
+  in through the normal login form and welcome screen on the virtual display.
+* `::setslayertask 81 1` and `::finishtask` were typed into the chat line; the
+  spawned cow was killed with a normal left click. The chat showed the two
+  server lines exactly:
+  `You've completed 1 tasks in a row and received 2 points, with a total of 2`
+  and `You have completed 6 tasks in total. Return to a Slayer master.`
+* `::setslayertask 81 5` then opened a Cows task with 5 remaining. The Slayer
+  sidebar panel showed `Cows / Remaining: 5` and under **Progress**:
+  `Points 2`, `Task streak 1`, `Tasks completed 6`.
+* A first attempt with the Turael master showed the server's own no-points
+  line (`Tasks from Turael do not award points.`) and correctly left the
+  counters blank; this confirmed the test save's master field mattered, not a
+  plugin bug.
+
+### Not tested live
+
+* Slayer point/streak milestones at 10, 50 and the 64000 cap; only the normal
+  first-completion line was seen.
+* Other task ordinals and NPCs beyond Cows; the task-to-NPC mapping test in
+  `--bot-random-event-test`/generated `tasks.txt` was not re-run here.
+* The panel text was read from screenshots on the virtual display; no HD run.
+
+### Cleanup
+
+* Our tagged client and server were stopped by exact PID; `/tmp/step757` and
+  `2009scape-master/Server/data/players/s757slayer.json` were removed;
+  `tools/killtest --list` reported no test process running. The pre-existing
+  server on 43595 was not touched.
+
+## Step 758 - Live verify Slayer milestones, points cap and another task ordinal (2026-12-16)
+
+Continued the Step 757 live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` (`world_id = "1"`, port 43595) and
+  a normal windowed SD client logged in as the throwaway `s758slayer` save.
+* **10-task milestone:** started with `taskStreak = 9`, `totalTasks = 5`,
+  `rewardFlags = 0`, master MAZCHNA, task COWS with amount 1 and canEarnPoints.
+  `::setslayertask 81 1`, `::finishtask` and one normal cow kill produced:
+  `You've completed 10 tasks in a row and received 5 points, with a total of 5`
+  and `You have completed 6 tasks in total. Return to a Slayer master.`
+  Then `::setslayertask 100 5` showed `Goblins / Remaining: 5` and the panel
+  showed `Points 5`, `Task streak 10`, `Tasks completed 6`.
+* **50-task milestone and 64000 cap:** started with `taskStreak = 49`,
+  `totalTasks = 5`, `rewardFlags = 63990 << 15`, master MAZCHNA and the same
+  cow task. The completion showed
+  `You've completed 50 tasks in a row and received 15 points, with a total of 64000`
+  and `You have completed 6 tasks in total. Return to a Slayer master.`
+  Then `::setslayertask 100 5` showed `Goblins / Remaining: 5` and the panel
+  showed `Points 64000`, `Task streak 50`, `Tasks completed 6`. The server
+  clamped 63990 + 15 = 64005 to 64000 before sending the chat line.
+* The Turael no-points branch, the 64000 cap with the line not sent once
+  points reach 64000, and other task NPCs were not checked again in this step.
+
+### Cleanup
+
+* Tested client and server were stopped by exact PID; `/tmp/step758` and
+  `2009scape-master/Server/data/players/s758slayer.json` were removed;
+  `tools/killtest --list` reported no test process running.

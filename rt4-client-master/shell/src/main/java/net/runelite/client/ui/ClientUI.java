@@ -747,6 +747,15 @@ public class ClientUI
 			return false;
 		}
 
+		// 9Lite: Escape leaves fullscreen first, before the game sees the key.
+		if (ev.getID() == KeyEvent.KEY_PRESSED && ev.getKeyCode() == KeyEvent.VK_ESCAPE
+			&& Fullscreen.isActive(frame))
+		{
+			toggleFullscreen();
+			ev.consume();
+			return true;
+		}
+
 		for (var listener : keyListeners)
 		{
 			switch (ev.getID())
@@ -1135,7 +1144,8 @@ public class ClientUI
 
 	/**
 	 * 9Lite: the fullscreen key (F11 by default, see {@link Fullscreen}). The
-	 * game keeps running in the same canvas; only the window changes.
+	 * game keeps running in the same canvas; only the window changes. Escape
+	 * also leaves fullscreen when it is on (see dispatchWindowKeyEvent).
 	 */
 	public void toggleFullscreen()
 	{

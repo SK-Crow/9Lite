@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -240,9 +240,9 @@
     <li>Use your champion scroll on Larxus. He reads the scroll and states the fight rule for that champion, then asks "Do you still want to proceed?".</li>
     <li>Choose "Yes, let me at him!" to accept. Larxus then checks for a familiar or pet. If you have one, he says "Sorry, but I'm not going to let you down there with that follower." and the challenge does not start.</li>
     <li>If you have no follower, Larxus says "Your challenger is ready, please go down through the trapdoor when you're ready." and the server marks your challenge as started.</li>
-    <li>Go down through the trapdoor (object 10558, opened to 10559) into the arena. Open the portcullis (object 10553). The server then removes the scroll from your inventory and spawns your champion. If you open the portcullis without arranging a challenge, Larxus says "You need to arrange a challenge with me before you enter the arena.".</li>
+    <li>Open the trapdoor (object 10558, opened to 10559) and climb down. Open the portcullis (object 10553). The server then removes the scroll from your inventory and spawns your champion. If you open the portcullis without arranging a challenge, Larxus says "You need to arrange a challenge with me before you enter the arena.".</li>
   </ol>
-  <p>The scroll is consumed when you enter the arena, not when you talk to Larxus.</p>
+  <p>The scroll is consumed when you open the portcullis, not when you talk to Larxus.</p>
 </section>
 
 <section class="article-section" id="rules" aria-labelledby="rules-heading">
@@ -271,7 +271,7 @@
       <caption>Rule text from <code>LarxusDialogue.kt</code> and the related check in each champion NPC class.</caption>
       <thead><tr><th scope="col">Champion</th><th scope="col">Rule</th><th scope="col">Code check in the champion class</th></tr></thead>
       <tbody>
-        <tr><td>Earth warrior</td><td>No Prayers</td><td>At spawn, if you carry or wear prayer items (prayer potions and mixes, super restores, prayer cape or hood, Falador shields 1&ndash;3), you are teleported behind the doors instead of starting the fight.</td></tr>
+        <tr><td>Earth warrior</td><td>No Prayers</td><td>At spawn, if you carry or wear prayer items (prayer potions and prayer mixes, super restore potions and mixes, prayer cape or hood, Falador shields 1&ndash;3), you are teleported behind the doors instead of starting the fight.</td></tr>
         <tr><td>Ghoul</td><td>Only weapons; no other items</td><td>Magic hits are blocked with "You can use only weapons in this challenge." and set to 0. The code also checks two-handed melee weapons.</td></tr>
         <tr><td>Giant</td><td>Only Melee; no Ranged or Magic</td><td>Ranged and Magic hits are blocked with "You can use only melee in this challenge.".</td></tr>
         <tr><td>Goblin</td><td>Only Magic; no Melee or Ranged</td><td>Melee and Ranged hits are blocked with "You can use only spells in this challenge.".</td></tr>
@@ -284,13 +284,13 @@
       </tbody>
     </table>
   </div>
-  <p class="table-note">For the allowed combat style in these classes, the check sets the hit to the target's maximum hit after cancelling the normal roll. The blocked-style messages and zero hits are what the source contains. Treat the exact damage result as source behaviour, not as a balanced rule.</p>
+  <p class="table-note">For the allowed combat style in these classes, the check cancels the normal roll and sets the hit to the attack's maximum hit. The blocked-style messages and zero hits are what the source contains. Treat the exact damage result as source behaviour, not as a balanced rule.</p>
 </section>
 
 <section class="article-section" id="arena" aria-labelledby="arena-heading">
   <h2 id="arena-heading">The arena</h2>
-  <p>The arena is region 12696, under the Champions' Guild. The ladders connect the guild basement (3190, 9758) with the guild ground floor (3190, 3356) and the arena (3182 to 3185, 9758). The trapdoor (10558, open 10559) and the champion statue (10556, open 10557) also link the basement and arena areas.</p>
-  <p>The champion spawns at 3170, 9758 and attacks you. A hint arrow points to the champion. The arena zone blocks cannons, fires and random events. Each champion despawns after 288 game ticks (about 2.9 minutes) if you have not killed it.</p>
+  <p>The arena is region 12696, under the Champions' Guild. The ladders connect the guild basement (3190, 9758) with the guild ground floor (3190, 3356), and ladders at 3184, 9758 and 3183, 9758 link the basement and the arena (3182 to 3185, 9758). The trapdoor (10558, open 10559) and the champion statue (10556, open 10557) have open handlers; the opened objects have Climb-down options.</p>
+  <p>The champion spawns at 3170, 9758 and attacks you. A hint arrow points to the champion. The arena zone blocks cannons, fires and random events. Each champion despawns after about 289 game ticks (about 2.9 minutes) if you have not killed it.</p>
 </section>
 
 <section class="article-section" id="rewards" aria-labelledby="rewards-heading">
@@ -385,9 +385,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

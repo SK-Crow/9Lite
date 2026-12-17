@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -249,7 +249,7 @@
         </tbody>
       </table>
     </div>
-    <p>Use the <code>enter</code> option on the centre of the circle to travel to Puro Puro. You cannot enter if you carry an imp box: a magic box (10025), imp-in-a-box (10027) or imp-in-a-box (10028). The dialogue says the portal is offended by your imp boxes. When you enter, the game remembers where you came from. The exit object in Puro Puro sends you back to that spot. If the exit spot is no longer valid, it sends you to 3158, 3300 instead.</p>
+    <p>Use the <code>enter</code> option on the centre of the circle to travel to Puro Puro. You cannot enter if you carry an imp box: a magic box (10025), imp-in-a-box (10027) or imp-in-a-box (10028). The dialogue says the portal is offended by your imp boxes. When you enter, the game remembers where you came from. The exit object in Puro Puro sends you back to that spot. If the game has no saved spot for you, it sends you to 3158, 3300 instead.</p>
   </section>
 
   <section class="article-section" id="maze" aria-labelledby="maze-heading">
@@ -274,8 +274,8 @@
     <p>Imp defenders (NPC 6074) walk around the maze. About once every ten of their game ticks, an imp near you checks for a jarred impling in your inventory. If it finds one, it tries to free the impling.</p>
     <ul>
       <li>When an imp defender succeeds, it says &ldquo;Be free!&rdquo;, removes one jarred impling from your inventory and leaves an empty impling jar on the ground near the imp.</li>
-      <li>The chance to stop an imp uses your Thieving level in the source, from a low of 35 at level 1 to a high of 280 at level 90, plus a bonus of 20 if you carry imp repellent (11262).</li>
-      <li>An imp defender needs 25 to 100 game ticks before it can try again.</li>
+      <li>The imp's success roll compares a random number from 0 to 100 with your Thieving success roll. The source passes 35 at level 1 and 280 at level 90 to the skill success formula, plus 20 if you carry imp repellent (11262). The source comment says this gives a 14% chance to avoid the imp at level 1 and 100% at level 90 (level 82 with imp repellent).</li>
+      <li>An imp defender needs 25 to 99 game ticks before it can try again.</li>
       <li>Imp repellent protects the jars you carry. You can get it from Elnock or buy it from other players.</li>
     </ul>
   </section>
@@ -286,7 +286,7 @@
     <ul>
       <li><strong>First supplies:</strong> the first time you ask him for spare equipment, he gives you a butterfly net (10010), one imp repellent (11262) and six impling jars (11260). The second time, he offers to sell you jars instead.</li>
       <li><strong>Buying jars:</strong> after the free supplies, he sells <strong>5 impling jars for 25,000 coins</strong>. He says: &ldquo;Young one, that is the price you pay for forgetting to save some impling jars!&rdquo;</li>
-      <li><strong>Impling scroll:</strong> if you do not own an impling collector's scroll (11273), he gives you one. Use <code>toggle-view</code> on the scroll while you are in Puro Puro to see how many of each impling you have caught. The scroll only works inside Puro Puro.</li>
+      <li><strong>Impling scroll:</strong> if you do not own an impling collector's scroll (11273), he offers you one. Use <code>toggle-view</code> on the scroll while you are in Puro Puro to see how many of each impling you have caught. The scroll only works inside Puro Puro.</li>
       <li><strong>Trade option:</strong> use <code>trade</code> on Elnock or choose the exchange option in his dialogue to open the exchange window (interface 540).</li>
     </ul>
   </section>
@@ -332,7 +332,7 @@
       <li><code>CropCircleController.kt</code>: eight circle locations, 1,500-tick timer, news message, login message, enter and exit objects, and the imp box block.</li>
       <li><code>PuroPuroPlugin.java</code>: region 10307, minimap state, Hunter 17 wheat check, wheat wilt and regrow timer, impling scroll toggle, jar generator charges and the <code>trade</code> option on Elnock.</li>
       <li><code>ElnockInquisitorDialogue.java</code>: first supplies (net, one repellent, six jars), 5 jars for 25,000 coins, free scroll, and the four exchange recipes with their item IDs.</li>
-      <li><code>ImpDefenderBehavior.kt</code>: imp defender roll, 35 to 280 Thieving-based chance, +20 for imp repellent, 25 to 100 tick cooldown, jar stealing and empty jar drop.</li>
+      <li><code>ImpDefenderBehavior.kt</code>: imp defender roll, 35 to 280 Thieving-based chance, +20 for imp repellent, 25 to 99 tick cooldown, jar stealing and empty jar drop.</li>
       <li><code>FairyAerykaDialogue.java</code> and <code>WanderingImplingDialogue.java</code>: other dialogues in Puro Puro.</li>
     </ul>
     <p>Item names come from <code>Server/data/configs/item_configs.json</code>. The impling tiers, Hunter levels and loot come from the Hunter code and are listed on <a href="hunter.html">Hunter</a>.</p>
@@ -403,9 +403,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

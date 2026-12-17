@@ -71,7 +71,7 @@ modified: 2026-12-16
         </tbody>
       </table>
     </div>
-    <p class="table-note">The maximum is not listed for the high crater. For the other craters the code compares your combat level with the next crater's minimum plus 5. Messages use the exact numbers: &ldquo;You need a combat level of 50 to enter this crater.&rdquo; and &ldquo;Your combat level has to be below 105 to enter this crater.&rdquo; for example.</p>
+    <p class="table-note">The maximum is not listed for the high crater. For the other craters the code compares your combat level with the next crater's minimum plus 5. Messages use the exact numbers: &ldquo;You need a combat level of 50 to enter this crater.&rdquo; and &ldquo;Your combat level has to be below 100 to enter this crater.&rdquo; for example.</p>
     <p>Ironman accounts cannot enter: <code>CraterType.canEnter</code> checks the ironman restriction and returns false. You also cannot enter while you have a familiar or follower: &ldquo;You can't bring a follower into the crater.&rdquo;</p>
   </section>
 
@@ -94,7 +94,7 @@ modified: 2026-12-16
     <ul>
       <li>Every 10 ticks the game checks each player and finds a target if they have none.</li>
       <li>A target must be another player in the same crater who is not already hunting someone. The game picks the player with the smallest combat level difference.</li>
-      <li>A hint arrow points from you to your target, and your name appears in the overlay.</li>
+      <li>A hint arrow points from you to your target, and your target's name appears in the overlay.</li>
       <li>If no target is free, the overlay says &ldquo;No one&rdquo; and the hint arrow is cleared.</li>
       <li>When a target leaves or logs out, the hunter is told: &ldquo;Your target has left. You shall be found a new target.&rdquo; or &ldquo;Your target has logged out. You shall be found a new target.&rdquo;</li>
       <li>When a target dies, their hunter is told: &ldquo;Your target has died. You shall be found a new target.&rdquo;</li>
@@ -150,7 +150,7 @@ modified: 2026-12-16
     <h2 id="ratings-heading">Ratings and scoreboards</h2>
     <p>Killing your target gives 1 Hunter rating: &ldquo;You killed NAME. They were your target, so your Hunter PvP rating increases!&rdquo;</p>
     <p>Two scoreboards keep the top 10 names and scores: Hunters (interface 654, viewed with object 28116) and Rogues (interface 655, viewed with object 28115). The boards start with every place showing &ldquo;Nobody yet&rdquo; and 0.</p>
-    <div class="info-callout"><strong>Note:</strong> In this source the scoreboard save and load code is commented out. Ratings exist on your account, but the boards show the starting list and are not saved between server restarts.</div>
+    <div class="info-callout"><strong>Note:</strong> In this source the scoreboard save and load code is commented out. The boards update in memory during a server run, but they reset to the starting list when the server restarts.</div>
     <p>Bounty Hunter gives no coins, items or experience. For the rewards of other activities, see <a href="minigames.html">Minigames</a> and <a href="money-making.html">Money making</a>.</p>
   </section>
 
@@ -182,7 +182,7 @@ modified: 2026-12-16
     <h2 id="source-status-heading">What the source implements</h2>
     <ul>
       <li><strong>In the source:</strong> all three craters, entry and exit objects, the waiting room and timer, target matching and hint arrows, skulls and skull values, target and rogue ratings, pick-up and exit penalties, Protect Item rules, the Bounty Locate spell, and the two scoreboard interfaces.</li>
-      <li><strong>Not found:</strong> the high-level crater is blocked by <code>UnimplementedCraterArea.kt</code>. That area checks the high crater box (3200, 5632 to 3391, 5823) and sends a &ldquo;banker&rdquo; watchdog NPC who says &ldquo;This is unimplemented content, and you are now stuck. Don't worry, I'll get you out of here!&rdquo; and teleports you to 3179, 3685. The high crater cannot be reached by the entry object path in normal play. The scoreboard storage code is commented out.</li>
+      <li><strong>Not found:</strong> the high-level crater is blocked by <code>UnimplementedCraterArea.kt</code>. That area checks the high crater box (3200, 5632 to 3391, 5823) and sends a &ldquo;banker&rdquo; watchdog NPC who says &ldquo;This is unimplemented content, and you are now stuck. Don't worry, I'll get you out of here!&rdquo; and teleports you to 3179, 3685. The entry object for the high crater starts the activity, but UnimplementedCraterArea removes any player who enters the high crater box. The scoreboard storage code is commented out.</li>
     </ul>
     <p>For the surrounding area, see <a href="the-wilderness.html">The Wilderness</a>. For combat rules, see <a href="combat-mechanics.html">Combat mechanics</a>.</p>
   </section>

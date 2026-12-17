@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -234,13 +234,13 @@
 
   <section class="article-section" id="joining" aria-labelledby="joining-heading">
     <h2 id="joining-heading">Joining a team</h2>
-    <p>Talk to a joining wizard in the guild. Wizard Acantha (NPC 8031) leads the Green team and Wizard Vief (NPC 8030) leads the Yellow team. The other guild wizards (NPCs 8033 to 8040) put you on the team with fewer waiting players, or pick a random team if the teams are level.</p>
+    <p>Talk to a joining wizard in the guild. Wizard Acantha (NPC 8031) leads the Green team and Wizard Vief (NPC 8030) leads the Yellow team. The other guild wizards (NPCs 8033 to 8040) put you on the Green team if Green has fewer waiting players; otherwise they pick a random team.</p>
     <p>After you confirm &ldquo;Are you sure you want to join?&rdquo; the server checks:</p>
     <ul>
       <li>No other game is running: &ldquo;There is an active game running. Try joining again once that game is finished. Current round: N of 8.&rdquo;</li>
       <li>You are not serving an abandon penalty: &ldquo;You recently abandoned a game and must wait before joining a team.&rdquo;</li>
       <li>Your team is not full (maximum 5 per team): &ldquo;That team is currently full.&rdquo;</li>
-      <li>You are not already on a team: &ldquo;You are already on a team.&rdquo;</li>
+      <li>The source has a check for an existing team with the message &ldquo;You are already assigned to a team.&rdquo;, but its condition uses OR, so a player already in one lobby is not blocked by it.</li>
       <li>You have at least 2 free inventory slots, nothing in your head slot and nothing in your weapon slot. If not, the wizard refuses and says you need your head, right hand and two free inventory slots for the equipment.</li>
     </ul>
     <p>When the first human joins and there are fewer than 2 players waiting, the game adds two bots to each team so both teams have two players. Bots play the same orb game as players.</p>
@@ -273,7 +273,7 @@
     <ol>
       <li>The game starts at the guild. A portal NPC (8019) opens at the guild start and leads to the Air altar. A hint arrow points to it. The wizards call out: &ldquo;Stop dawdling and enter the portal to the Air Altar.&rdquo; (Acantha) or &ldquo;What are you waiting for? The portal is open!&rdquo; (Vief).</li>
       <li>Enter the portal to move to the next altar. You have 50 ticks (30 seconds) to enter before you are moved to the next altar by force.</li>
-      <li>At each altar the round starts after a short delay of 5 ticks. Three orbs of each team appear near the altar, 4 to 7 tiles from the scoring zone.</li>
+      <li>At each altar the round starts after a short delay of 5 ticks. Three orbs of each team appear near the altar, 4 to 7 tiles from the centre of the scoring zone.</li>
       <li>The round lasts 200 ticks (2 minutes). When the timer ends, the team with more orbs in the altar's scoring zone wins the round. A tie is possible.</li>
       <li>A portal opens to the next altar. The altar order is: Air, Mind, Water, Earth, Fire, Body, Chaos and Nature.</li>
       <li>After the Nature altar the game ends. The final portal returns you to the guild and shows your result in a dialogue from your team's wizard.</li>
@@ -291,7 +291,7 @@
       <li>You can reach an orb from up to 10 tiles away if you have line of sight.</li>
       <li>The orb only moves while you stand still. If you move, the link breaks. It also breaks if the orb gets more than 10 tiles away or you lose line of sight.</li>
       <li>Only one player can work an orb at a time: &ldquo;Someone else is already interacting with this orb.&rdquo;</li>
-      <li>In the last 50 ticks (30 seconds) of a round you can only interact with your own team's orbs: &ldquo;You can only interact with the green orbs in the last 30 seconds of the round.&rdquo; (or yellow).</li>
+      <li>When fewer than 50 ticks remain (about the last 30 seconds) of a round, you can only interact with your own team's orbs: &ldquo;You can only interact with the green orbs in the last 30 seconds of the round.&rdquo; (or yellow).</li>
       <li>Use the change-wand option on an orb to switch between attract and repel. The server also swaps the matching wand between your weapon slot and inventory.</li>
       <li>When an orb reaches the altar scoring zone, it scores one point for its team, fades out and a new orb of that team appears.</li>
     </ul>
@@ -316,7 +316,7 @@ essence = max(1, your team's orbs scored - floor(other team's orbs scored / 2) +
     <p>When the Nature round ends, the game awards Runecrafting guild tokens (item 13650) to each player:</p>
     <div class="table-scroll">
       <table class="wiki-table compact-table">
-        <thead><tr><th scope="col">Result</th><th scope="col" class="num">Tokens for the winning team</th><th scope="col" class="num">Tokens for the losing team</th></tr></thead>
+        <thead><tr><th scope="col">Result</th><th scope="col" class="num">Your team</th><th scope="col" class="num">Other team</th></tr></thead>
         <tbody>
           <tr><td>Win an altar</td><td class="num">100</td><td class="num">10</td></tr>
           <tr><td>Lose an altar</td><td class="num">10</td><td class="num">100</td></tr>
@@ -390,7 +390,7 @@ essence = max(1, your team's orbs scored - floor(other team's orbs scored / 2) +
     <ul>
       <li><code>OrbProjLobby.kt</code>: team join checks, team limit 5, kits, bot filling, lobby time 100 ticks, start conditions, overlay text.</li>
       <li><code>OrbProjSession.kt</code>: altar list and coordinates, round time 200 ticks, grace 50 ticks, spawn delay 5 ticks, orbs, portal handling, essence and token formulas, result dialogues, abandon penalties, safety timeout (3,000 ticks).</li>
-      <li><code>OrbProjRound.kt</code>: three orbs per team, spawn placement 4 to 7 tiles from the score zone, attract and repel movement, 10-tile range and line of sight, standing-still rule, and scoring when an orb enters the 5 by 5 score zone.</li>
+      <li><code>OrbProjRound.kt</code>: three orbs per team, spawn placement 4 to 7 tiles from the centre of the score zone, attract and repel movement, 10-tile range and line of sight, standing-still rule, and scoring when an orb enters the 5 by 5 score zone.</li>
       <li><code>OrbProjMinigame.kt</code>: joining wizards, portals, barriers (objects 38377 and 38378), wand swaps, 30-second last-round rule, hat lock, destroy handling, Wizard Elriss (NPC 8032) and the robe bonus TODO.</li>
       <li><code>OrbProjUtils.kt</code>, <code>OrbProjOverlay.kt</code> and <code>OrbProjAbandonTimer.kt</code>: item and NPC IDs, overlay interface 781 and the abandon penalty timer.</li>
       <li><code>content/region/misthalin/wiztower/handlers/rcguild/TokenExchangeInterface.kt</code>: the reward list and token prices.</li>
@@ -462,9 +462,9 @@ essence = max(1, your team's orbs scored - floor(other team's orbs scored / 2) +
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

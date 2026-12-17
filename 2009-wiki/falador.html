@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -194,7 +194,7 @@
         <div><dt>Region</dt><dd>Asgarnia</dd></div>
         <div><dt>Reference tile</dt><dd>2974, 3343 (Squire in the castle courtyard)</dd></div>
         <div><dt>Server folder</dt><dd><code>region/asgarnia/falador</code></dd></div>
-        <div><dt>Shops in the source</dt><dd>5: general store, maces, shields, garden centre, Temple Knights</dd></div>
+        <div><dt>Shops in the source</dt><dd>6: general store, maces, shields, chainbodies, garden centre, Temple Knights</dd></div>
         <div><dt>Quests that start here</dt><dd>4</dd></div>
         <div><dt>Nearby</dt><dd>Doric&rsquo;s house, the Dwarven Mine, Taverley, Draynor Manor</dd></div>
       </dl>
@@ -230,11 +230,11 @@
     <ul>
       <li><strong>White Knights&rsquo; Castle:</strong> the Squire stands in the courtyard at 2974, 3343. Sir Amik Varze is on the upper floor at 2962, 3337 and Sir Vyvin is at 2985, 3343, 2. Sir Vyvin&rsquo;s cupboard has a portrait and a search option.</li>
       <li><strong>Falador Park and party room:</strong> Party Pete stands at 3052, 3373. The party room has balloons, a drop party lever and a chest viewer. The park also has a gardener and the estate agent door (object 11708).</li>
-      <li><strong>Mining Guild:</strong> the guild plugin governs entry. Inside, a squeeze-through shortcut (object 30868) needs 42 Agility and links 3035, 9806 with 3028, 9806. The mine cart (object 5020) only works after you visit Keldagrim.</li>
+      <li><strong>Mining Guild:</strong> entry needs Mining 60. Inside, a squeeze-through shortcut (object 30868) needs 42 Agility and links 3035, 9806 with 3028, 9806. The mine cart (object 5020) only works after you visit Keldagrim.</li>
       <li><strong>Dwarven Mine:</strong> the mine and the mole cave handlers are in the city folder. The Giant Mole NPC is registered in <code>GiantMoleNPC.java</code>.</li>
       <li><strong>Doric&rsquo;s house:</strong> north of Falador at 2953, 3450. Doric gives Doric&rsquo;s Quest and lets you use his anvils after it.</li>
-      <li><strong>Services:</strong> the make-over mage and hairdresser change your appearance. The Rising Sun Inn has a bartender. Flynn sells maces and Cassie sells shields on the same street.</li>
-      <li><strong>Temple Knights:</strong> Sir Tiffy Cashien in the park sells the Initiate and Proselyte armour sets and starts Recruitment Drive.</li>
+      <li><strong>Services:</strong> the make-over mage and hairdresser change your appearance. The Rising Sun Inn has a bartender. Flynn sells maces, Cassie sells shields and Wayne sells chainbodies in the city.</li>
+      <li><strong>Temple Knights:</strong> Sir Tiffy Cashien in the park sells the Initiate and Proselyte armour sets.</li>
       <li><strong>Wanted poster:</strong> the city files include the wanted poster handler and the bank notices.</li>
     </ul>
   </section>
@@ -248,7 +248,8 @@
         <tbody>
           <tr><td>Falador General Store</td><td>Shopkeeper (NPC 526), Shop assistant (NPC 527)</td><td>Empty pot (1), jug (1), shears (1), bucket (2), bowl (4), cake tin (10), tinderbox (1), chisel (14), hammer (13), newcomer map (1), security book (2)</td></tr>
           <tr><td>Flynn&rsquo;s Mace Market</td><td>Flynn (NPC 580)</td><td>Bronze mace (18), iron mace (80), steel mace (225), mithril mace (585), adamant mace (1440)</td></tr>
-          <tr><td>Cassie&rsquo;s Shield Shop</td><td>Cassie (NPC 581)</td><td>Wooden shield (20), bronze sq shield (48), bronze kiteshield (86), iron sq shield (168), plus iron, steel and mithril shields at 0 stock</td></tr>
+          <tr><td>Cassie&rsquo;s Shield Shop</td><td>Cassie (NPC 577)</td><td>Wooden shield (20), bronze sq shield (48), bronze kiteshield (86), iron sq shield (168), plus iron kiteshield, steel sq shield, steel kiteshield and mithril sq shield at 0 stock</td></tr>
+          <tr><td>Wayne&rsquo;s Chains</td><td>Wayne (NPC 581)</td><td>Bronze (60), iron (210), steel (750), black (1440), mithril (1950) and adamant (4800) chainbodies</td></tr>
           <tr><td>The Garden Centre</td><td>Garden supplier (NPC 4251)</td><td>Bagged trees and plants, hedges and flowers for player-owned houses</td></tr>
           <tr><td>Sir Tiffy Cashien</td><td>Sir Tiffy Cashien (NPC 2290)</td><td>Initiate sallet (6000), cuisse (8000), hauberk (10000); Proselyte sallet (8000), cuisse (10000), hauberk (12000), tasset (10000)</td></tr>
         </tbody>
@@ -350,9 +351,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -190,7 +190,7 @@
     <dl>
       <div><dt>Where they live</dt><dd><code>content/global/skill/agility/shortcuts/</code></dd></div>
       <div><dt>How they are defined</dt><dd>In code, not in a data file</dd></div>
-      <div><dt>Shortcut classes</dt><dd>16 shortcut classes plus 7 grapple classes</dd></div>
+      <div><dt>Shortcut classes</dt><dd>15 in <code>shortcuts/</code> plus 6 grapple classes</dd></div>
       <div><dt>Level check</dt><dd>Your current Agility level must be at least the shortcut level</dd></div>
       <div><dt>Failure</dt><dd>Only for shortcuts with <code>canFail = true</code>; none set it in this source</dd></div>
       <div><dt>Grapple gear</dt><dd>Mithril grapple and a crossbow in your equipment slots</dd></div>
@@ -219,7 +219,7 @@
 <section class="article-section" id="how" aria-labelledby="how-heading">
   <h2 id="how-heading">How shortcuts work</h2>
   <p>Each shortcut is a class in <code>content/global/skill/agility/shortcuts/</code>. Most of them extend the base class <code>AgilityShortcut</code>. The base class takes a list of object IDs, an Agility level, an XP value, an option name such as "climb-over" or "squeeze-through", and optional failure settings.</p>
-  <p>When you click the object option, the base class checks your Agility level, runs the movement or teleport, and then gives the XP. Some shortcuts are written as their own listener instead of extending the base class, for example the stiles, the stepping stones and the grapple shortcuts.</p>
+  <p>When you click the object option, the base class checks your Agility level, runs the movement or teleport, and then gives the XP. Some shortcuts are written as their own listener instead of extending the base class, for example the stiles, the stepping stones, the rope swing and the grapple shortcuts.</p>
   <p>Agility shortcuts are not stored in <code>Server/data/configs/</code>. They are registered in code when the server starts, so the source is the only list of every shortcut.</p>
 </section>
 
@@ -261,7 +261,7 @@
       </tbody>
     </table>
   </div>
-  <p>The tunnel shortcuts are 9309 and 9310 at level 26 ("climb-into"), 9302 and 9301 at level 16 ("climb-into" or "climb-under"), and 14922 at level 1 ("enter"). The rock climb shortcut handles ten rock objects at level 1, but the Arandar rocks near 2346, 3300 and 2338, 3281 need Agility level 59 or 85 depending on the exact object. Basalt rocks (objects 4550 to 4559) are level 1 and give no XP. The stile handler (12 stile objects, including the falconry stile 19222) has no Agility level check and gives no XP.</p>
+  <p>The tunnel shortcuts are 9309 and 9310 at level 26 ("climb-into"), 9302 and 9301 at level 16 ("climb-into" or "climb-under"), and 14922 at level 1 ("enter"). The tunnel object 14922 also needs the Swan Song quest. The rock climb class registers ten rock objects at level 1, but its run method checks higher levels for some of them: the Eagles Peak rock (19849) needs level 25, the four God Wars rocks (26323, 26324, 26327 and 26328) need level 60, and the Arandar rocks (9296 and 9297) need level 59, 85 or 68 depending on the tile you stand on. Basalt rocks (objects 4550 to 4559) are level 1 and give no XP. The stile handler (12 stile objects, including the falconry stile 19222) has no Agility level check and gives no XP. The Zanaris squeeze has two objects near the cosmic altar (2408, 4395 and 2415, 4402) that need Agility level 66. The bar squeeze class also needs Priest in Peril, unless you are at y 3159 to 3161.</p>
   <p>The pipes in <code>PipeShortcut.kt</code> are:</p>
   <div class="table-scroll">
     <table class="wiki-table compact-table">
@@ -384,9 +384,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

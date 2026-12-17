@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -268,10 +268,10 @@
   <p>The source has two ship systems: the Seaman ferry and the ship charter.</p>
 
   <h3>Seaman ferry (Port Sarim to Karamja)</h3>
-  <p>The Seaman at Port Sarim takes you to Karamja. You need to have completed Pirate's Treasure to use the Pay-fare option. The fare is 30 coins. If you wear the Karamja gloves (a Karamja diary reward), the fare is 15 coins. Without the quest, the message is "You may only use the Pay-fare option after completing Pirate's Treasure.".</p>
+  <p>The Seamen at Port Sarim (NPCs 376, 377 and 378) take you to Karamja. You need to have completed Pirate's Treasure to use the Pay-fare option. The fare is 30 coins. If you have completed the easy Karamja achievement diary, the fare is 15 coins. Without Pirate's Treasure, the Pay-fare option says "You may only use the Pay-fare option after completing Pirate's Treasure.".</p>
 
   <h3>Ship charter</h3>
-  <p>Trader Crewmembers (NPC 4651) sell charter trips from ten ports: Brimhaven, Catherby, Karamja, Mos Le'Harmless, Port Khazard, Port Phasmatys, Port Sarim, the Shipyard, Port Tyras and Oo'glog. Choose a destination on interface 95, then confirm the fare in the dialogue.</p>
+  <p>Trader Crewmembers (NPCs 4650 to 4656) sell charter trips from ten ports: Brimhaven, Catherby, Karamja, Mos Le'Harmless, Port Khazard, Port Phasmatys, Port Sarim, the Shipyard, Port Tyras and Oo'glog. Choose a destination on interface 95, then confirm the fare in the dialogue. Crandor is also in the destination list with a Dragon Slayer check. The map code hides the marker and name for Crandor, the Shipyard and Oo'glog on interface 95.</p>
   <div class="table-scroll">
     <table class="wiki-table compact-table">
       <caption>Charter quest requirements from <code>ShipCharter.java</code>.</caption>
@@ -279,7 +279,7 @@
       <tbody>
         <tr><td>Port Phasmatys</td><td>Priest in Peril</td></tr>
         <tr><td>Crandor</td><td>Dragon Slayer</td></tr>
-        <tr><td>Port Tyras</td><td>Regicide progress</td></tr>
+        <tr><td>Port Tyras</td><td>Regicide complete</td></tr>
         <tr><td>Shipyard</td><td>The Grand Tree</td></tr>
         <tr><td>Mos Le'Harmless</td><td>Cabin Fever</td></tr>
         <tr><td>All other ports</td><td>No quest check</td></tr>
@@ -291,7 +291,7 @@
   <ul>
     <li>Completing Cabin Fever halves the fare.</li>
     <li>Wearing the Ring of Charos halves the fare.</li>
-    <li>Karamja gloves give a 15-coin fare for four routes: Brimhaven to Port Khazard, Port Sarim to Karamja, Karamja to Port Sarim, and Port Khazard to Brimhaven.</li>
+    <li>Having a Karamja achievement diary reward item (such as the Karamja gloves) in your inventory or equipment gives a 15-coin fare for four routes: Brimhaven to Port Khazard, Port Sarim to Karamja, Karamja to Port Sarim, and Port Khazard to Brimhaven.</li>
   </ul>
   <p>The charter code has a second ship list in <code>Ships.java</code> with 16 routes, including Port Sarim to Entrana, Port Sarim to Crandor, Ardougne to Brimhaven, Cairn Isle to Port Khazard, and Port Sarim to Pest Control. Each route has a travel delay and an arrival message.</p>
 </section>
@@ -314,7 +314,7 @@
       </tbody>
     </table>
   </div>
-  <p>You can plant only one spirit tree at a time. The extra destination appears in the menu only when your planted tree is in that place. Planting a spirit tree needs Farming level 83 and a spirit sapling; see <a href="farming.html">Farming</a> for the crop details. Teleporting to the Grand Exchange tree completes a Varrock diary task. Spirit trees have no coin fare and no other skill requirement in the code.</p>
+  <p>You can plant only one spirit tree at a time. The extra destination appears in the menu only when your planted tree is in that place. Planting a spirit tree needs Farming level 83 and a spirit sapling; see <a href="farming.html">Farming</a> for the crop details. Teleporting to the Grand Exchange tree completes a Varrock diary task. Using a spirit tree has no coin fare and no skill requirement in the code.</p>
 </section>
 
 <section class="article-section" id="essence" aria-labelledby="essence-heading">
@@ -324,9 +324,9 @@
     <li><strong>Aubury (NPC 553):</strong> Varrock rune shop, stands at 3253, 3403.</li>
     <li><strong>Wizard Sedridor (NPC 300):</strong> Wizards' Tower basement, stands at 3105, 9569.</li>
     <li><strong>Wizard Distentor (NPC 462):</strong> Magic Guild in Yanille, stands at 2590, 3084.</li>
-    <li><strong>Cromperty (NPC 2328):</strong> in Ardougne, stands at 2682, 3323.</li>
+    <li><strong>Wizard Cromperty (NPC 2328):</strong> in Ardougne. The spawn data places NPC 844 (Horacio) at 2683, 3323, and the teleport and dialogue code treats NPC 844 as Cromperty. The return point in the code is 2682, 3323.</li>
   </ul>
-  <p>The wizard casts a spell on you, then sends you to one of seven random spots in the mine (between 2911, 4832 and 2931, 4850). The teleport needs no runes and no quest. The mine exit teleports you back to the wizard who sent you, not to your last location. The Scrying orb (item 5519 and its charged form) records teleport information as you use it. For mining and runecrafting in the mine, see <a href="runecraft.html">Runecraft</a> and <a href="mining.html">Mining</a>.</p>
+  <p>The wizard casts a spell on you, then sends you to one of seven fixed spots in the mine (x 2894 to 2931, y 4811 to 4850). The teleport needs no runes, but you must complete Rune Mysteries. The mine exit teleports you back to the wizard who sent you, not to your last location. The Scrying orb (item 5519) records teleport information when you carry it and varp 492 is 2; it becomes item 5518 when it has enough. For mining and runecrafting in the mine, see <a href="runecraft.html">Runecraft</a> and <a href="mining.html">Mining</a>.</p>
   <p>For spell teleports (teleport spells and home teleport), see the <a href="magic.html">Magic</a> page. For the Grand Exchange and its shortcuts, see the <a href="grand-exchange.html">Grand Exchange</a> page.</p>
 </section>
 
@@ -407,9 +407,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ modified: 2026-12-16
     <h2 id="facts-heading">Quick facts</h2>
     <dl>
       <div><dt>Bank size</dt><dd>496 slots</dd></div>
-      <div><dt>Bank tabs</dt><dd>9 tabs plus the main tab</dd></div>
+      <div><dt>Bank tabs</dt><dd>8 tabs plus the main tab</dd></div>
       <div><dt>Bank booth objects</dt><dd>32 usable IDs plus 4 unusable IDs in the handler</dd></div>
       <div><dt>Bank chest objects</dt><dd>9 IDs</dd></div>
       <div><dt>Deposit box objects</dt><dd>8 IDs</dd></div>
@@ -34,7 +34,7 @@ modified: 2026-12-16
 </aside>
 
 <div class="article-intro">
-  <p class="article-lead">A bank stores your items and coins in one place. You can open a bank at a booth, a chest, a deposit box or with a banker NPC. The bank window has a main tab, nine tabs, note mode, insert mode and a search button.</p>
+  <p class="article-lead">A bank stores your items and coins in one place. You can open a bank at a booth, a chest, a deposit box or with a banker NPC. The bank window has a main tab, eight tabs, note mode, insert mode and a search button.</p>
   <p class="article-note">All details on this page come from the bank code in <code>core/game/container/impl/BankContainer.java</code>, the bank interface handlers and the scenery handlers. They are not copied from another wiki.</p>
 </div>
 
@@ -54,22 +54,22 @@ modified: 2026-12-16
 
 <section class="article-section" id="opening" aria-labelledby="opening-heading">
   <h2 id="opening-heading">Opening and closing a bank</h2>
-  <p>The bank opens interface 762 with the inventory panel 763. The bank holds up to 496 item slots (<code>ServerConstants.BANK_SIZE</code>) and has nine tabs plus the main tab.</p>
+  <p>The bank opens interface 762 with the inventory panel 763. The bank holds up to 496 item slots (<code>ServerConstants.BANK_SIZE</code>) and has eight tabs plus the main tab.</p>
   <div class="table-scroll">
     <table class="wiki-table compact-table">
       <caption>Ways to open a bank in the source.</caption>
       <thead><tr><th scope="col">Object or NPC</th><th scope="col">Option</th><th scope="col">Result</th></tr></thead>
       <tbody>
         <tr><td>Bank booth (32 object IDs)</td><td>Use-quickly or Bank</td><td>Opens the bank. The handler is in <code>BankBoothListener.kt</code>.</td></tr>
-        <tr><td>Bank booth</td><td>Use</td><td>With <code>BANK_BOOTH_QUICK_OPEN = false</code>, walks to the banker and opens the banker dialogue. If no banker is found, opens the bank.</td></tr>
+        <tr><td>Bank booth</td><td>Use</td><td>With <code>BANK_BOOTH_QUICK_OPEN = false</code>, finds the banker at the booth and opens the banker dialogue. If no adjacent banker is found, nothing opens.</td></tr>
         <tr><td>Bank booth</td><td>Collect</td><td>Opens the Grand Exchange collection box.</td></tr>
         <tr><td>Bank chest (9 object IDs)</td><td>Bank or Use</td><td>Opens the bank directly.</td></tr>
-        <tr><td>Banker NPC</td><td>Bank</td><td>Opens the bank directly. Banker NPCs have their own dialogue for Talk-to and Collect.</td></tr>
+        <tr><td>Banker NPC</td><td>Bank</td><td>Opens the bank directly. Talk-to opens their dialogue and Collect opens the Grand Exchange collection box.</td></tr>
         <tr><td>Deposit box (8 object IDs)</td><td>Deposit</td><td>Opens deposit interface 11. You can deposit items but cannot see your bank items.</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Four bank booth objects are in an "inoperable" list in the source and do not open a bank: objects 12800, 12801, 36262 and 35648. Booths and chests both call the same bank open function.
+  <p>Four bank booth objects are in an "inoperable" list in the source and do not open a bank: objects 12800, 12801, 36262 and 35648. Booths and chests both call the same bank open function.</p>
   <p>When the bank closes, the inventory listener is removed, the single tab closes and the search flag is cleared.</p>
 </section>
 
@@ -99,7 +99,7 @@ modified: 2026-12-16
       <caption>Bank main window buttons from <code>BankInterface.kt</code>.</caption>
       <thead><tr><th scope="col">Button</th><th scope="col">Action</th></tr></thead>
       <tbody>
-        <tr><td>Insert mode (button 14)</td><td>Turns insert mode on or off. With insert mode on, a withdrawn item leaves its slot empty instead of shifting the other items.</td></tr>
+        <tr><td>Insert mode (button 14)</td><td>Turns insert mode on or off. This changes how you move items in the bank: with insert mode on, the moved item goes into the new slot and the other items shift along; with insert mode off, the two items swap places.</td></tr>
         <tr><td>Note mode (button 16)</td><td>Turns note mode on or off for withdrawals.</td></tr>
         <tr><td>Deposit Beast of Burden (button 18)</td><td>Opens a menu: Deposit Inventory, Deposit Worn Equipment, Deposit Beast of Burden, Cancel.</td></tr>
         <tr><td>Search (button 20)</td><td>Starts a bank search.</td></tr>
@@ -107,18 +107,18 @@ modified: 2026-12-16
       </tbody>
     </table>
   </div>
-  <p>The bank also has an Examine option on its items and a coin amount display for large coin stacks. When you open the bank, the help interface 767 has a Close button that returns to the bank.</p>
+  <p>The bank also has an Examine option on its items and a coin amount display for large coin stacks. The Banking Assistance option closes the bank and opens interface 767; the Close button in that interface opens the bank again.</p>
 </section>
 
 <section class="article-section" id="tabs" aria-labelledby="tabs-heading">
   <h2 id="tabs-heading">Tabs and search</h2>
-  <p>The bank has a main tab and nine custom tabs. Right-click a tab button to set the next deposited items to that tab or to collapse the tab. The tab sizes are stored in varbits 4885 and up. Clicking the Search button starts a search of your bank items; the search state resets when you click an item, a tab or any other bank button.</p>
+  <p>The bank has a main tab and eight custom tabs. Click a tab button (Open) to set the next deposited items to that tab. Right-click a tab button and choose Collapse to collapse the tab. The tab sizes are stored in varbits 4885 to 4892. Clicking the Search button starts a search of your bank items; the search state resets when you click an item in the bank or your inventory, when you use a tab button, and when the bank opens.</p>
   <p>Sorting uses the <code>HASH</code> sort type for the bank container, and the bank container always stacks items with the same ID.</p>
 </section>
 
 <section class="article-section" id="pin" aria-labelledby="pin-heading">
   <h2 id="pin-heading">Bank PIN</h2>
-  <p>Before the bank opens, the server checks the bank PIN. If the PIN is not unlocked and the world is not in dev mode, the bank PIN interface opens first (type 1). The same check applies to the Grand Exchange booth. You can set, change or delete a PIN from the bank interface. The Grand Exchange page notes the same rule.</p>
+  <p>Before the bank opens, the server checks the bank PIN. If the PIN is not unlocked and the world is not in dev mode, the bank PIN interface opens first (type 1). The same check applies to the Grand Exchange collection box and the exchange interface. You can set, change or delete a PIN from a banker's dialogue (I'd like to check my PIN settings). The Grand Exchange page notes the same rule.</p>
 </section>
 
 <section class="article-section" id="rules" aria-labelledby="rules-heading">
@@ -126,7 +126,7 @@ modified: 2026-12-16
   <ul>
     <li><strong>Ultimate ironman:</strong> the bank code returns early for ultimate ironman accounts, so they cannot open a bank. The bank booth handler also blocks them.</li>
     <li><strong>Lunar Isle:</strong> the Lunar Isle bank requires the Seal of Passage. Without it, the booth opens the banker dialogue instead of the bank.</li>
-    <li><strong>Odovacar:</strong> the travelling banker Odovacar (NPC 5383) charges 100 coins each time you use his bank. If you do not have 100 coins, he says "You need 100 coins to use the travelling bank.".</li>
+    <li><strong>Odovacar:</strong> the travelling banker Odovacar (NPC 5383) charges 100 coins each time you use his bank. If you do not have 100 coins, the game says "You need 100 coins to use the travelling bank.".</li>
     <li><strong>Other banks:</strong> the source also has a bank in the Grand Exchange (clerk NPC 6535 has a bank option) and bank chests at several locations, such as Lumbridge Castle and the Grand Exchange.</li>
     <li><strong>Bank value:</strong> the Check Bank Value option adds up the value of all items in your bank and shows it in coins.</li>
   </ul>

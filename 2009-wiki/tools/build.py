@@ -29,7 +29,7 @@ from pathlib import Path
 WIKI_ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = WIKI_ROOT / "content"
 TOOLS_DIR = Path(__file__).resolve().parent
-ASSET_VERSION = "20261216c"
+ASSET_VERSION = "20261216d"
 SPECIAL_SLUG = "special-pages"
 
 MONTHS = [
@@ -543,10 +543,10 @@ def render_dialogs() -> str:
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>
 """

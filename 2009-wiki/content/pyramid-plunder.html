@@ -58,7 +58,7 @@ modified: 2026-12-16
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>Pyramid Plunder is handled by the files in <code>content/minigame/pyramidplunder/</code>. The Guardian Mummy (NPC 4476) stands near the pyramid. He explains the game and starts your run. A run lasts <strong>500 game ticks</strong> (five minutes). An overlay (interface 428) shows the time left and the room you are in.</p>
+    <p>Pyramid Plunder is handled by the files in <code>content/minigame/pyramidplunder/</code>. The Guardian Mummy (NPC 4476) stands in the Guardian Mummy's room inside the pyramid. He explains the game and starts your run. A run lasts <strong>500 game ticks</strong> (five minutes). An overlay (interface 428) shows the time left and the room you are in.</p>
   </section>
 
   <section class="article-section" id="entering" aria-labelledby="entering-heading">
@@ -100,17 +100,17 @@ modified: 2026-12-16
     <h2 id="urns-heading">Urns</h2>
     <p>Urns come in three states: sealed, snake and charmed.</p>
     <ul>
-      <li><strong>Search a sealed urn:</strong> you get its Thieving XP and one artefact if you succeed. The success roll needs your Thieving level to be above <code>room number x 4</code>. If you fail, you are bitten, take 1 to 4 damage and are poisoned.</li>
+      <li><strong>Search a sealed urn:</strong> you get its Thieving XP and one artefact if you succeed. The success roll is a random number from 0 to your Thieving level minus 1, and it must be above <code>room number x 4</code>. If you fail, you are bitten, take 1 to 4 damage and are poisoned.</li>
       <li><strong>Check for snakes:</strong> this turns a sealed urn into a snake urn. The snakes can be charmed before you search.</li>
       <li><strong>Charm snake:</strong> needs a snake charm (item 4605). It turns the urn into a charmed urn.</li>
-      <li><strong>Search a charmed urn:</strong> the success roll needs your Thieving level to be above <code>room number x 2</code>, so it is easier to pass, but you get only 66% of the urn XP.</li>
+      <li><strong>Search a charmed urn:</strong> the success roll is a random number from 0 to your Thieving level minus 1, and it must be above <code>room number x 2</code>, so it is easier to pass, but you get only 66% of the urn XP.</li>
       <li>An urn you have already looted says: &ldquo;You've already looted this urn.&rdquo;</li>
     </ul>
   </section>
 
   <section class="article-section" id="sarcophagus" aria-labelledby="sarcophagus-heading">
     <h2 id="sarcophagus-heading">Sarcophagus</h2>
-    <p>Use <code>open</code> on the sarcophagus to push the lid. The game rolls against your Strength level until the roll is below your level; the lid takes a while to move. When it opens you get Strength XP from the table above, then one of these:</p>
+    <p>Use <code>open</code> on the sarcophagus to push the lid. The game rolls against your Strength level until the roll is not above your level; the lid takes a while to move. When it opens you get Strength XP from the table above, then one of these:</p>
     <ul>
       <li>1-in-25 chance: a mummy appears and attacks you.</li>
       <li>Otherwise, a chance at the Pharaoh's sceptre.</li>
@@ -120,11 +120,11 @@ modified: 2026-12-16
 
   <section class="article-section" id="chest" aria-labelledby="chest-heading">
     <h2 id="chest-heading">Golden chest</h2>
-    <p>Use <code>search</code> on the golden chest. When it opens you get Thieving XP from the table above, then one of these:</p>
+    <p>Use <code>search</code> on the golden chest. When it opens, one of these happens:</p>
     <ul>
-      <li>1-in-25 chance: a swarm appears and attacks you. You also take 1 to 4 damage.</li>
-      <li>Otherwise, a chance at the Pharaoh's sceptre.</li>
-      <li>Otherwise, one artefact from the golden chest tier (tier 3), which has the best chance of a higher-value artefact.</li>
+      <li>1-in-25 chance: a swarm appears and attacks you. You take 1 to 4 damage and get no Thieving XP.</li>
+      <li>Otherwise, you get Thieving XP from the table above and a chance at the Pharaoh's sceptre.</li>
+      <li>If the sceptre roll fails, you get one artefact from the golden chest tier (tier 3), which has the best chance of a higher-value artefact.</li>
     </ul>
   </section>
 
@@ -162,8 +162,9 @@ modified: 2026-12-16
     <h3>Pharaoh's sceptre</h3>
     <ul>
       <li>Sarcophagi and golden chests can give a Pharaoh's sceptre (item 9050). The chance is 1 in 1,500 in room 1, 1 in 1,350 in room 2, 1 in 1,250 in room 3, 1 in 1,150 in room 4, and 1 in 1,000 in rooms 5 to 8.</li>
-      <li>When you find one, the game expels you from the pyramid and then gives you the sceptre. It also posts a news message with your name.</li>
-      <li>The sceptre has three charges. Its teleport options are <code>Jalsavrah</code> (the Guardian Mummy's room), <code>Jaleustrophos</code> (the pyramid near Sophanem) and <code>Jaldraocht</code> (the pyramid in the desert). Using the teleport needs <em>Icthlarin's Little Helper</em> complete.</li>
+      <li>When you find one, the game expels you from the pyramid and then gives you the sceptre. It also posts a news message with your name. The sceptre you find is item 9050, which has no charges.</li>
+      <li>Use a sceptre with fewer than three charges on the Guardian Mummy to recharge it to item 9044 (three charges). He takes 24 pottery or ivory artefacts (the lowest tier), 12 stone artefacts or 6 gold artefacts.</li>
+      <li>A charged sceptre has three charges. Its teleport options are <code>Jalsavrah</code> (the Guardian Mummy's room), <code>Jaleustrophos</code> (the pyramid near Sophanem) and <code>Jaldraocht</code> (the pyramid in the desert). Using the teleport needs <em>Icthlarin's Little Helper</em> complete.</li>
       <li>Each teleport uses one charge. At zero charges the sceptre says: &ldquo;You have used up all the charges on this sceptre.&rdquo;</li>
     </ul>
   </section>
@@ -186,7 +187,7 @@ modified: 2026-12-16
       <li><code>PlunderData.kt</code>: eight room definitions, spear directions, door and entrance varbits, and the three artefact tiers.</li>
       <li><code>PlunderUtils.kt</code>: 500-tick timer, room level formula, XP tables, urn success rolls, artefact rolls, sceptre chance and expel messages.</li>
       <li><code>GuardianMummyDialogue.kt</code>: Guardian Mummy explanation and start dialogue.</li>
-      <li><code>PharaohSceptre.kt</code> and <code>RechargeSceptre.java</code>: sceptre charges, teleport options and Icthlarin's Little Helper check.</li>
+      <li><code>PharaohSceptre.kt</code> and <code>RechargeSceptre.java</code>: sceptre charges, teleport options, Icthlarin's Little Helper check and recharging on the Guardian Mummy with artefacts.</li>
       <li><code>TarikDialogue.kt</code> (under <code>content/region/desert/sophanem/dialogue/</code>): sets the <code>tarik-spoken-to</code> flag needed to search the pyramid entrance.</li>
     </ul>
     <p>Item names come from <code>Server/data/configs/item_configs.json</code>.</p>

@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -195,7 +195,7 @@
         <div><dt>Reference tile</dt><dd>3081, 3247 (Diango in the market)</dd></div>
         <div><dt>Server folder</dt><dd><code>region/misthalin/draynor</code></dd></div>
         <div><dt>Shops in the source</dt><dd>3: wine, seeds and toys</dd></div>
-        <div><dt>Quests that start here</dt><dd>3, two of them in Draynor Manor</dd></div>
+        <div><dt>Quests that start here</dt><dd>3, two around Draynor Manor</dd></div>
         <div><dt>Nearby</dt><dd>Draynor Manor, Lumbridge, Draynor jail</dd></div>
       </dl>
       <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
@@ -203,7 +203,7 @@
   </aside>
 
   <div class="article-intro">
-    <p class="article-lead">Draynor Village is a small village west of Lumbridge, next to the sea. It has a market, a bank, a jail and a few shops. Draynor Manor stands on the hill to the north, the home of the Wise Old Man and the start of two quests.</p>
+    <p class="article-lead">Draynor Village is a small village west of Lumbridge, next to the sea. It has a market, a bank, a jail and a few shops. Draynor Manor stands on the hill to the north and is the start of two quests.</p>
     <p class="article-note">Everything here comes from the server files in <code>content/region/misthalin/draynor/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest pages.</p>
   </div>
 
@@ -221,7 +221,7 @@
 
   <section class="article-section" id="overview" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>The server folder for Draynor holds the village market and manor handlers, the dialogues for the villagers, and the quests Vampire Slayer, Ernest the Chicken and Animal Magnetism. The market zone covers the tiles from 3074, 3245 to 3086, 3255. Entering it ticks off the first Lumbridge achievement diary task for visiting the Draynor Village market.</p>
+    <p>The server folder for Draynor holds the village market and manor handlers, the dialogues for the villagers, and the quests Vampire Slayer, Ernest the Chicken and Animal Magnetism. The market zone covers the tiles from 3074, 3245 to 3086, 3255. Entering it ticks off the beginner Lumbridge achievement diary task for visiting the Draynor Village market.</p>
     <p>Draynor Village sits between Lumbridge to the east and the road to Falador to the north. Draynor Manor is north of the village on the road to Barbarian Village.</p>
   </section>
 
@@ -231,9 +231,9 @@
       <li><strong>Draynor Market:</strong> the stalls and their traders are between 3074, 3245 and 3086, 3255. Olivia sells seeds and Diango sells toys. Fortunato sells wine.</li>
       <li><strong>Draynor Bank:</strong> the bank and its guard have their own dialogues in the village folder. See <a href="banks.html">Banks</a> for the bank system.</li>
       <li><strong>Wise Old Man&rsquo;s house:</strong> the Wise Old Man stands at 3088, 3255 inside the village. His house has its own listener in <code>WiseOldManHouseListener.kt</code>.</li>
-      <li><strong>Draynor jail:</strong> the jail and its guards, including Joe and Leela, have dialogue files in the village folder.</li>
+      <li><strong>Draynor jail:</strong> the jail and its guard Joe, plus Leela, have dialogue files in the village folder.</li>
       <li><strong>Village services:</strong> Aggie the witch, Miss Schism and Martin the Master Gardener have their own dialogues. A sewer entrance is handled by <code>DraynorNodePlugin.java</code>.</li>
-      <li><strong>Draynor Manor:</strong> the manor house zone covers 3097, 3373 to 3119, 3364. The courtyard zone covers 3090, 3363 to 3126, 3354. The manor has a chair NPC, a fountain dialogue, a shortcut listener and the storm cloud behaviour. Professor Oddenstein is inside. The two manor quests start outside the gates.</li>
+      <li><strong>Draynor Manor:</strong> the manor house zone covers 3097, 3373 to 3119, 3364. The courtyard zone covers 3090, 3363 to 3126, 3354. The manor has a chair NPC, a fountain dialogue, a shortcut listener and the storm cloud behaviour. Professor Oddenstein is inside. Veronica waits outside the gates for Ernest the Chicken, and Ava lives inside for Animal Magnetism.</li>
       <li><strong>Skilling spots:</strong> the village coast and the trees around the bank are used for skilling. See <a href="skills.html">Skills</a> for the skill pages.</li>
     </ul>
   </section>
@@ -246,7 +246,7 @@
         <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
         <tbody>
           <tr><td>Fortunato&rsquo;s Fine Wine</td><td>Fortunato</td><td>Jug of wine (128), jug of vinegar (1), bottle of wine (500), jug (1)</td></tr>
-          <tr><td>Draynor Seed Market</td><td>Olivia (NPC 2572, 2233)</td><td>Potato seed (8), onion seed (10), cabbage seed (25), tomato seed (10), sweetcorn seed, strawberry seed, watermelon seed (56), barley seed (38), jute seed (86), herb seeds and flower seeds</td></tr>
+          <tr><td>Draynor Seed Market</td><td>Olivia (NPC 2572, 2233)</td><td>Potato seed (8), onion seed (10), cabbage seed (25), tomato seed (10), sweetcorn seed, strawberry seed, watermelon seed (56), barley seed (38), jute seed (86), flower seeds and hop seeds</td></tr>
           <tr><td>Diango&rsquo;s Toy Store</td><td>Diango (NPC 970)</td><td>Toy horsey (150), spinning plate (75), toy kite (100)</td></tr>
         </tbody>
       </table>
@@ -344,9 +344,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

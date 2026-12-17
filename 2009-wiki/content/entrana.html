@@ -59,16 +59,16 @@ modified: 2026-12-16
 
 <section class="article-section" id="boat" aria-labelledby="boat-heading">
   <h2 id="boat-heading">The monks' boat and the item ban</h2>
-  <p>Monks of Entrana (NPCs 657, 658, 2728 and 2729) stand at Port Sarim at 3043&ndash;3048, 3234&ndash;3236. Monks 2730, 2731 and 658 stand on Entrana at 2832&ndash;2835, 3335&ndash;3336. Use the "take-boat" option to sail. The Port Sarim to Entrana route lands at 2834, 3331, and the Entrana to Port Sarim route lands at 3048, 3234. The first crossing to Entrana also marks a Falador diary task.</p>
+  <p>Monks of Entrana (NPCs 657, 2728 and 2729) stand at Port Sarim at 3043&ndash;3048, 3234&ndash;3236. Monks 2730, 2731 and 658 stand on Entrana at 2832&ndash;2835, 3335&ndash;3336. Use the "take-boat" option to sail. The Port Sarim to Entrana route lands at 2834, 3331, and the Entrana to Port Sarim route lands at 3048, 3234. The first crossing to Entrana also marks a Falador diary task.</p>
   <p>Before the boat sails, the monk checks your items with <code>ItemDefinition.canEnterEntrana</code>:</p>
   <ul>
     <li>The check looks at your inventory and your equipment.</li>
     <li>You may not bring a familiar other than a pet.</li>
-    <li>An item is allowed if it has no stat bonuses, or if it is an ammo, neck or ring item.</li>
-    <li>An allowed list covers some special items, such as penance gloves, ice gloves, boots of lightness, climbing boots, spotted capes, the Saradomin, Zamorak and Guthix capes and cloaks, the four god books, wizard boots, combat and regen bracelets, monks' robes, priest gowns, druids' robes, flowers and ghostly robes. A runecraft cape is allowed when the skillcape perks setting is on.</li>
+    <li>An item is allowed if it has no stat bonuses, or if it is an ammo, neck or ring item. Items with a summon action are not allowed.</li>
+    <li>An allowed list covers some special items, such as penance gloves, ice gloves, boots of lightness, climbing boots, spotted capes, the Saradomin, Zamorak and Guthix capes and cloaks, the god books (holy, unholy and balance, and their damaged forms), wizard boots, combat and regen bracelets, monks' robes, priest gowns, druids' robes, flowers and ghostly robes. Runecraft cape (t) is always allowed, and the normal Runecraft cape is allowed when the skillcape perks setting is on.</li>
     <li>A banned list blocks the dwarf cannon pieces, the Zamorak stole and the explorer's rings.</li>
   </ul>
-  <p>If the check fails, the monk says: "NO WEAPONS OR ARMOUR are permitted on holy Entrana AT ALL. We will not allow you to travel there in breach of mighty Saradomin's edict." The same check applies if you try to enter the Vinesweeper area on the island while carrying banned items.</p>
+  <p>If the check fails, the monk says: "NO WEAPONS OR ARMOUR are permitted on holy Entrana AT ALL. We will not allow you to travel there in breach of mighty Saradomin's edict." The same check applies if you try to enter the Vinesweeper area on the island while carrying banned items; the message is "The power of Saradomin prevents you from taking armour or weaponry to Entrana."</p>
 </section>
 
 <section class="article-section" id="places" aria-labelledby="places-heading">

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shooting Stars - 9Lite Wiki</title>
-  <meta name="description" content="Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprint and Ring of the Star Sprite from the server source.">
+  <meta name="description" content="Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.">
   <meta name="wiki-category" content="Guide">
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -215,7 +215,7 @@
     <li><a href="#mining">Mining a star</a></li>
     <li><a href="#star-sprite">The Star Sprite</a></li>
     <li><a href="#mining-bonus">Mining bonus</a></li>
-    <li><a href="#blueprint-ring">Ancient Blueprint and the ring</a></li>
+    <li><a href="#blueprint-ring">Ancient Blueprints and the ring</a></li>
     <li><a href="#source-status">What the source implements</a></li>
     <li><a href="#source-notes">Source notes</a></li>
   </ul>
@@ -252,9 +252,9 @@
 
 <section class="article-section" id="finding-star" aria-labelledby="finding-star-heading">
   <h2 id="finding-star-heading">Finding a star</h2>
-  <p>The 43 crash sites are in <code>crash_locations</code> in <code>ShootingStar.kt</code>. They include banks and mining sites in many regions, for example Canifis Bank, Falador East Bank, Varrock east bank, Al Kharid bank, Yanille Bank, Lletya bank, the Crafting Guild, the Rimmington mining site, the Karamja mining site, Rellekka mining site, Jatizso mine, Lunar Isle mine, Miscellania coal mine, Nardah mining site and several Wilderness sites (North Edgeville mining site, Southern wilderness mine, Wilderness hobgoblin mine, Pirates' Hideout mine, Lava Maze mining site, Mage Arena bank).</p>
+  <p>The 43 crash sites are in <code>crash_locations</code> in <code>ShootingStar.kt</code>. They include banks and mining sites in many regions, for example Canifis Bank, Falador East Bank, Varrock east bank, Al Kharid bank, Yanille Bank, Lletya bank, the Crafting Guild, the Rimmington mining site, the Karamja mining site, Relleka mining site, Jatizso mine, Lunar Isle mine, Miscellania coal mine, Nardah mining site and several Wilderness sites (North Edgeville mining site, Southern wilderness mine, Wilderness hobgoblin mine, Pirates' Hideout mine, Lava Maze mining site, Mage Arena bank).</p>
   <p>Use <strong>Prospect</strong> on the star to hear its size, the Mining level needed for the current layer and the stardust left in that layer.</p>
-  <p>The Shooting Star noticeboard (object 38669) opens a scoreboard of the last five players who found a star. It shows the name and how many minutes ago they found it. A player who finds a star that is not yet discovered gets a discovery bonus of 75 times their Mining level in Mining XP. The server also announces that player as the discoverer.</p>
+  <p>The Shooting Star noticeboard (object 38669) opens a scoreboard of the last five players who found a star. It shows the player name and an "N minutes ago" value. A player who finds a star that is not yet discovered gets a discovery bonus of 75 times their Mining level in Mining XP. The server also announces that player as the discoverer.</p>
 </section>
 
 <section class="article-section" id="mining" aria-labelledby="mining-heading">
@@ -279,34 +279,33 @@
       </tbody>
     </table>
   </div>
-  <p>The turn-in also gives a 15-minute Mining bonus (see below). If you have already turned in stardust that day or hold no stardust, the sprite says "Hello, strange creature.".</p>
-  <p>There is a 1 in 500 chance that the sprite also drops an Ancient Blueprint if you do not already have one in your inventory or bank. The sprite stays for up to 25,000 + 25,000/3 ticks from the start of the star event; the server removes it after that time.</p>
+  <p>The turn-in also gives a 15-minute Mining bonus (see below). If you do not carry the blueprint, and you have already turned in stardust that day or hold no stardust, the sprite says "Hello, strange creature.".</p>
+  <p>There is a 1 in 500 chance that the sprite also drops Ancient Blueprints if you do not already have the item in your inventory or bank. The sprite stays for up to 25,000 + 25,000/3 ticks from the start of the star event; the server removes it after that time.</p>
 </section>
 
 <section class="article-section" id="mining-bonus" aria-labelledby="mining-bonus-heading">
   <h2 id="mining-bonus-heading">Mining bonus</h2>
   <p>The Star Sprite's bonus is a timer of 1500 game ticks (15 minutes). When the timer reaches 500 ticks left, you see "You have 5 minutes of your mining bonus left.". When it runs out, you see "Your mining bonus has run out!".</p>
-  <p>While the bonus is active, the Mining listener rolls 1 in 5 for each ore you mine. On a hit you get a second ore and the message "...you manage to mine a second ore thanks to the Star Sprite.".</p>
+  <p>While the bonus is active, the Mining listener calls <code>RandomFunction.getRandom(5)</code>, which returns 0 to 5, and checks for 3: a 1 in 6 chance. On a hit you get a second ore and the message "...you manage to mine a second ore thanks to the Star Sprite.".</p>
 </section>
 
 <section class="article-section" id="blueprint-ring" aria-labelledby="blueprint-ring-heading">
-  <h2 id="blueprint-ring-heading">Ancient Blueprint and the ring</h2>
-  <p>The Ring of the Star Sprite is an optional extra controlled by the world setting <code>shooting_star_ring</code>. It is <code>false</code> in <code>worldprops/default.conf</code> (line 133), so the ring and the blueprint do not appear on a default server.</p>
-  <p>When <code>shooting_star_ring</code> is true:</p>
+  <h2 id="blueprint-ring-heading">Ancient Blueprints and the ring</h2>
+  <p>The Ancient Blueprints item (14651) and the Ring of the Star Sprite (14652) are optional extras. The world setting <code>shooting_star_ring</code> (line 133 of <code>Server/worldprops/default.conf</code>) is <code>false</code> by default. This setting controls only the blueprint drop while mining a star. The Star Sprite's 1 in 500 blueprint drop, the ring crafting dialogue and the ring's rub and operate options are not gated by the setting.</p>
   <ul>
-    <li><strong>Blueprint drop:</strong> mining a star can drop an Ancient Blueprint (item 14651) if you do not already have one. The chance depends on the star level: 1 in 10,000 at level 1, 1 in 5000 at level 2, 1 in 4000 at level 3, 1 in 3000 at level 4, 1 in 2000 at level 5, 1 in 1000 at level 6, 1 in 750 at level 7, 1 in 500 at level 8 and 1 in 250 at level 9. The server sends a news message.</li>
-    <li><strong>Crafting the ring:</strong> show the blueprint to the Star Sprite, then talk to it again with a ring mould (1592), a dragonstone (1615), a silver bar (2355) and 200 stardust. The sprite gives you the Ring of the Star Sprite (item 14652). The code removes the mould, dragonstone, silver bar and 200 stardust; it does not remove the blueprint.</li>
-    <li><strong>Teleport:</strong> rub or operate the ring to travel next to the active star. If the sprite is still trapped, the ring asks "Teleport to the star?"; if the sprite is already free, it says "The star sprite has already been freed.". Wilderness locations show an extra warning line first. Some locations have requirements: Canifis Bank needs Priest in Peril, Burgh de Rott bank needs In Aid of the Myreque, the Crafting Guild needs Crafting 40, Lletya bank needs Mourning's End Part I, Jatizso mine needs The Fremennik Isles, South Crandor mining site needs Dragon Slayer, Shilo Village mining site needs Shilo Village, Mos Le'Harmless bank needs Cabin Fever, Lunar Isle mine needs Lunar Diplomacy and Miscellania coal mine needs The Fremennik Trials. If you do not meet the requirement, the message is "Magical forces prevent your teleportation.". The ring works once per day per player; after that it says "The ring is still recharging.".</li>
-    <li><strong>Turn-in bonus:</strong> if you wear the ring when you give stardust to the sprite, the code rolls for an extra effect: 1 in 3 adds 500 ticks to your Mining bonus timer, 1 in 5 gives an extra copy of one of the four reward items, and 1 in 25 clears the daily turn-in flag.</li>
+    <li><strong>Blueprint drop while mining (needs <code>shooting_star_ring = true</code>):</strong> mining a star can drop Ancient Blueprints (item 14651) if you do not already have the item. The chance depends on the star level: 1 in 10,000 at level 1, 1 in 5000 at level 2, 1 in 4000 at level 3, 1 in 3000 at level 4, 1 in 2000 at level 5, 1 in 1000 at level 6, 1 in 750 at level 7, 1 in 500 at level 8 and 1 in 250 at level 9. The server sends a news message.</li>
+    <li><strong>Crafting the ring:</strong> talk to the Star Sprite with the blueprint in your inventory to show it. Then talk to it again with the blueprint, a ring mould (1592), a dragonstone (1615), a silver bar (2355) and 200 stardust. The sprite gives you the Ring of the Star Sprite (item 14652). The code removes the dragonstone, silver bar and 200 stardust; it does not remove the ring mould or the blueprint.</li>
+    <li><strong>Teleport:</strong> rub or operate the ring to travel next to the active star. The first line is "The star sprite is still trapped." if the sprite is still trapped, or "The star sprite has already been freed." if the sprite is free. For Wilderness locations, the ring next shows "WARNING: The star is located in the wilderness." After that it asks "Teleport to the star?" with Yes and No options. Some locations have requirements: Canifis Bank needs Priest in Peril, Burgh de Rott bank needs In Aid of the Myreque, the Crafting Guild needs Crafting 40, Lletya bank needs Mourning's End Part I, Jatizso mine needs The Fremennik Isles, South Crandor mining site needs Dragon Slayer, Shilo Village mining site needs Shilo Village, Mos Le'Harmless bank needs Cabin Fever, Lunar Isle mine needs Lunar Diplomacy and Miscellania coal mine needs The Fremennik Trials. If you do not meet the requirement, the message is "Magical forces prevent your teleportation.". The ring works once per day per player; after that it says "The ring is still recharging.".</li>
+    <li><strong>Turn-in bonus:</strong> if you wear the ring when you give stardust to the sprite, the code checks in order: a 1 in 3 roll adds 500 ticks to your Mining bonus timer; if that roll fails, a 1 in 5 roll gives an extra copy of one of the four reward items; if that also fails, a 1 in 25 roll clears the daily turn-in flag.</li>
   </ul>
 </section>
 
 <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
   <h2 id="source-status-heading">What the source implements</h2>
   <ul>
-    <li><strong>In the source:</strong> one world star with 9 levels and 43 crash sites, news and login messages, prospect and mine options, discoverer bonus and noticeboard, dust and XP rewards, process of degrading to the Star Sprite, daily stardust turn-in with runes, gold ore, coins and Mining bonus, extra-ore bonus in the Mining listener, and the optional blueprint and ring behind <code>shooting_star_ring</code>.</li>
+    <li><strong>In the source:</strong> one world star with 9 levels and 43 crash sites, news and login messages, prospect and mine options, discoverer bonus and noticeboard, dust and XP rewards, process of degrading to the Star Sprite, daily stardust turn-in with runes, gold ore, coins and Mining bonus, extra-ore bonus in the Mining listener, the Star Sprite's 1 in 500 blueprint drop, ring crafting and ring use, and the blueprint drop while mining that is gated by <code>shooting_star_ring</code>.</li>
     <li><strong>Not implemented:</strong> the star chart scenery objects (25578 to 25583) open interface 104 with no content code, so they show an empty interface; the code has a TODO for bonus gems from mining a star; the three bot miners at levels 6 to 9 are server bots, not players.</li>
-    <li><strong>Off by default:</strong> <code>shooting_star_ring = false</code> in <code>Server/worldprops/default.conf</code>.</li>
+    <li><strong>Off by default:</strong> <code>shooting_star_ring = false</code> in <code>Server/worldprops/default.conf</code>. With the default value, mining a star never drops the blueprint, but the sprite's 1 in 500 blueprint drop, ring crafting and ring use still work.</li>
   </ul>
 </section>
 
@@ -319,7 +318,7 @@
     <li><code>StarSpriteDialogue.kt</code> and <code>StarBonus.kt</code>: stardust turn-in, reward amounts, blueprints, ring crafting and bonus timer.</li>
     <li><code>MiningListener.kt</code>: the extra-ore roll while the Star Bonus timer is active.</li>
     <li><code>StarChartPlugin.java</code>: star chart scenery handler (opens interface 104, no content).</li>
-    <li><code>Server/data/configs/item_configs.json</code>: stardust 13727, Ancient Blueprint 14651, Ring of the Star Sprite 14652.</li>
+    <li><code>Server/data/configs/item_configs.json</code>: Stardust 13727, Ancient Blueprints 14651, Ring of the Star Sprite 14652.</li>
     <li><code>Server/worldprops/default.conf</code> line 133: <code>shooting_star_ring = false</code>.</li>
   </ul>
 </section>
@@ -389,9 +388,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

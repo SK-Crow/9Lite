@@ -54,6 +54,17 @@ public final class Fullscreen
 	}
 
 	/**
+	 * Whether this class has put the frame into fullscreen and not taken it out
+	 * yet. Unlike {@link #isFullscreen(JFrame)}, this also covers the maximised
+	 * fallback used when the display has no full-screen windows. Escape uses this
+	 * so it leaves both kinds.
+	 */
+	public static boolean isActive(JFrame frame)
+	{
+		return frame != null && SAVED.containsKey(frame);
+	}
+
+	/**
 	 * Fills the screen, or puts the window back. The toggle decides by its own
 	 * record rather than by the window state, so a window the player had already
 	 * maximised is not mistaken for a fullscreen one on the first press.

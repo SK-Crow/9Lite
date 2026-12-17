@@ -9,7 +9,7 @@
   <meta name="wiki-modified" content="2026-12-16">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261216d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -189,7 +189,7 @@
     <h2 id="facts-heading">Quick facts</h2>
     <dl>
       <div><dt>Type</dt><dd>Weekly spy activity</dd></div>
-      <div><dt>Penguins per week</dt><dd>5</dd></div>
+      <div><dt>Penguins per week</dt><dd>10 (five 1-point and five 2-point)</dd></div>
       <div><dt>Penguin types</dt><dd>1-point and 2-point penguins</dd></div>
       <div><dt>Point cap</dt><dd>50</dd></div>
       <div><dt>Quest reward boost</dt><dd>Cold War (full penguin points)</dd></div>
@@ -226,7 +226,7 @@
 
 <section class="article-section" id="spawns" aria-labelledby="spawns-heading">
   <h2 id="spawns-heading">Where penguins spawn</h2>
-  <p>The spawner places five penguins: one 1-point penguin and one 2-point penguin for each of five cycle positions. The positions come from a 32-week cycle that starts on 2 September 2008. Each week, the code adds the number of weeks since that date to the base positions 0, 9, 18, 27 and 4, then takes the result modulo 32.</p>
+  <p>The spawner places ten penguins: one 1-point penguin and one 2-point penguin for each of five cycle positions. The positions come from a 32-week cycle that starts on 2 September 2008. Each week, the code adds the number of weeks since that date to the base positions 0, 9, 18, 27 and 4, then takes the result modulo 32.</p>
   <p>The penguins use NPC IDs for scenery disguises:</p>
   <div class="table-scroll">
     <table class="wiki-table compact-table">
@@ -265,7 +265,7 @@
   <p>Larry (NPC 5424) is at 2594, 3269, near the Ardougne Zoo. His dialogue has three options:</p>
   <ul>
     <li><strong>"Can I have a spy notebook?"</strong> He gives you a Spy notebook (item 13732). Use <strong>Read</strong> on the notebook to see "Total points: N".</li>
-    <li><strong>"Can I have a hint?"</strong> He says "Here, I know one is..." and gives the hint string of a random spawned penguin.</li>
+    <li><strong>"Can I have a hint?"</strong> He says "Yes, give me just one moment..." and then says "One is " plus the hint string of a random spawned penguin, such as "One is located in the southern desert."</li>
     <li><strong>"I'd like to turn in my points."</strong> If you have no points, he says "Uh, you don't have any points to turn in.". If you have points, he asks how you want to be rewarded.</li>
   </ul>
   <p>Turn-in rewards:</p>
@@ -279,14 +279,14 @@
       </tbody>
     </table>
   </div>
-  <p>The hold on the experience lamp closes after one skill is chosen, and your points are cleared when you redeem them.</p>
+  <p>You select a skill and click Confirm. The interface then closes and your points are set to 0.</p>
 </section>
 
 <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
   <h2 id="source-status-heading">What the source implements</h2>
   <ul>
-    <li><strong>In the source:</strong> five penguins per generated cycle from a 32-week date cycle, scenery disguises with walking, the Halloween pumpkin swap, the Spy-on option with a 7-tile reach, per-player and per-penguin tagging, a 50-point cap, Cold War point boost, Larry's notebook, hint and turn-in dialogue, coin reward and XP lamp.</li>
-    <li><strong>Weekly reset caveat:</strong> the spawner can calculate any week, but the manager only generates a new spawn list when the store file has no <code>spawned-penguins</code> entry. The activity files contain no scheduled weekly reset, so the list and the tags stay as stored until the store file is cleared or a developer command changes it.</li>
+    <li><strong>In the source:</strong> ten penguins per generated cycle (five 1-point and five 2-point) from a 32-week date cycle, scenery disguises with walking, the Halloween pumpkin swap, the Spy-on option with a 7-tile reach, per-player and per-penguin tagging, a 50-point cap, Cold War point boost, Larry's notebook, hint and turn-in dialogue, coin reward and XP lamp.</li>
+    <li><strong>Weekly reset caveat:</strong> the spawner can calculate any week, but the manager only generates a new spawn list at server startup, when the store file has no <code>spawned-penguins</code> entry. The activity files contain no scheduled weekly reset. The server core clears any store archive with "weekly" in its name at 00:00:00 on Monday, if the server is running; the running server keeps the current penguins and tags until the next restart. The admin command <code>::renewpenguins &lt;week_offset&gt;</code> replaces the spawned penguins and clears the tags at once.</li>
     <li><strong>Note:</strong> the spying handler does not check whether you have started or finished Cold War; the quest only changes the number of points per penguin.</li>
   </ul>
 </section>
@@ -369,9 +369,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216c"></script>
-  <script src="assets/search-index.js?v=20261216c"></script>
-  <script src="assets/page-meta.js?v=20261216c"></script>
-  <script src="script.js?v=20261216c"></script>
+  <script src="assets/articles.js?v=20261216d"></script>
+  <script src="assets/search-index.js?v=20261216d"></script>
+  <script src="assets/page-meta.js?v=20261216d"></script>
+  <script src="script.js?v=20261216d"></script>
 </body>
 </html>

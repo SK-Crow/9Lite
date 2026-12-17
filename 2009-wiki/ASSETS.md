@@ -39,7 +39,7 @@ The files are WOFF2 (TrueType inside a WOFF2 container). The repository does
 not record the download source or the conversion step that made these woff2
 files. Ask the person who added them before the wiki is published.
 
-## Original illustrations (`assets/*.svg`, `assets/tiles/`, `assets/updates/`)
+## Original illustrations (`assets/*.svg`)
 
 The page footer states: "Illustrations are original artwork made for the
 9Lite Wiki." These files are hand-written SVG artwork created for the wiki.
@@ -51,20 +51,26 @@ says otherwise.
 | `assets/logo.svg` | 9Lite Wiki logo (open book emblem) used in the sidebar and mobile bar |
 | `assets/favicon.svg` | Small 64x64 site icon |
 | `assets/bg.svg` | Parchment map page background (1600x2600, used by `styles.css`) |
-| `assets/tiles/equipment.svg` | Armour rack with shields and swords; Equipment tile on the main page |
-| `assets/tiles/skills.svg` | Skilling camp with tree, campfire, pond and anvil; Skills tile and Summoning preview |
-| `assets/tiles/quests.svg` | Quest map, sword, compass and candle; Quests tile and Quest experience rewards preview |
-| `assets/tiles/bestiary.svg` | Open bestiary with monster sketches; Bestiary tile and Slayer preview |
-| `assets/tiles/calculators.svg` | Abacus, coin stacks, ledger and scales; Calculators tile and Money making preview |
-| `assets/tiles/minigames.svg` | Castle arena battle with red and blue banners; Minigames tile and minigame previews |
-| `assets/updates/grand-exchange.svg` | Medieval trading hall; Grand Exchange featured card |
-| `assets/updates/barrows.svg` | Misty burial mounds with a glowing crypt; Barrows featured card |
-| `assets/updates/legends-quest.svg` | Hero approaching a jungle temple; Legends' Quest featured card |
+| `assets/skill-icons/*.svg` (24 files, 25x25) | Original SVG skill icons used on skill pages and the homepage Skill training section |
+
+The generated slot/topic illustrations (`assets/tiles/`, `assets/updates/`) were
+removed on 16 December 2026. Their places on the homepage, hub pages and
+preview dialogs are now real in-game screenshots or item icons, listed below.
 
 ## Screenshots and in-game icons
 
 | File | Origin | Status |
 |---|---|---|
+| `assets/screenshots/grand-exchange.png` (440x330) | In-game screenshot of the Grand Exchange on the local 2009Scape test server, 9Lite client in SD mode, 16 December 2026 | Captured from the 9Lite client by the wiki authors. Contains RuneScape game artwork owned by Jagex Limited; used to document the game. |
+| `assets/screenshots/barrows.png` (440x330) | In-game screenshot of a Barrows burial mound in Morytania, 16 December 2026 | Same as above. |
+| `assets/screenshots/legends-quest.png` (440x330) | In-game screenshot of the path to the Legends' Guild in Kandarin, 16 December 2026 | Same as above. |
+| `assets/screenshots/equipment.png` (466x350) | In-game screenshot of the worn equipment interface in Lumbridge, 16 December 2026 | Same as above. |
+| `assets/screenshots/skills.png` (650x488) | Crop of `assets/skills-tab.png` showing the Skills tab header and the first rows of skills | Same as above. |
+| `assets/screenshots/quests.png` (466x350) | In-game screenshot of the quest journal in Lumbridge, 16 December 2026 | Same as above. |
+| `assets/screenshots/bestiary.png` (440x330) | In-game screenshot of the King Black Dragon in its lair, 16 December 2026 | Same as above. |
+| `assets/screenshots/minigames.png` (440x330) | In-game screenshot of the Castle Wars lobby with team banners and portals, 16 December 2026 | Same as above. |
+| `assets/screenshots/calculators.png` (800x600) | Composite of 12 item icons (coins, logs, ores, fish, herbs, bow string, rune, bones) on a plain background, made for the Calculators tile | Uses the cache-rendered item icons below; same Jagex artwork note as the screenshots. |
+| `assets/item-icons/*.png` (3,203 files, 36x32) | Item inventory icons rendered from the local 2009Scape cache with the 9Lite client's own `Inv.renderSoftwareSprite` code, 16 December 2026 | Same as above. Used on the 11 equipment slot pages and the Calculators tile. |
 | `assets/skills-tab.png` (650x1080) | Screenshot of the in-game Skills tab from the 9Lite client on a max-level test character | Captured from the 9Lite client by the wiki authors. Contains RuneScape game interface artwork, which is owned by Jagex Limited. Used to document the game; confirm before redistributing outside the project. |
 | `assets/skill-icons/*.svg` (24 files, 25x25) | Original SVG skill icons (attack, defence, strength, hitpoints, ranged, prayer, magic, cooking, woodcutting, fletching, fishing, firemaking, crafting, smithing, mining, herblore, agility, thieving, slayer, farming, runecraft, hunter, construction, summoning) | Made for the 9Lite Wiki; same licence as the wiki (CC BY-SA 4.0). The earlier cache sprite PNGs were removed on 16 December 2026. |
 
