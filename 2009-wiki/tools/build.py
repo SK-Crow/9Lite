@@ -29,7 +29,7 @@ from pathlib import Path
 WIKI_ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = WIKI_ROOT / "content"
 TOOLS_DIR = Path(__file__).resolve().parent
-ASSET_VERSION = "20261216d"
+ASSET_VERSION = "20261217b"
 SPECIAL_SLUG = "special-pages"
 
 MONTHS = [

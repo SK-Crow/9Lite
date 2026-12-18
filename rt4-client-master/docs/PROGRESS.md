@@ -41010,3 +41010,619 @@ Continued the Step 757 live checks. No client code changed.
 * Tested client and server were stopped by exact PID; `/tmp/step758` and
   `2009scape-master/Server/data/players/s758slayer.json` were removed;
   `tools/killtest --list` reported no test process running.
+
+## Step 759 - Live verify real Hunter bird snare placement, catch, failure and expiry (2026-12-16)
+
+Continued the Step 751 and 757 live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` (`world_id = "1"`, port 43595) and
+  a normal windowed SD client logged in as the throwaway `s759hunter` save.
+  The save's Hunter level was 1, so the first attempts used the normal success
+  chance; `::setlevel hunter 99` was used only on the last attempt to force the
+  success path.
+* Placed a `Bird snare` item (`10006`, added with `::item`) through the normal
+  inventory right-click menu: **Lay Bird snare**. The server sent
+  `You begin setting up the trap.`; the client logged
+  `Click: action 47 ... key 10006 ... menu` and then
+  `Hunter: Bird snare Set at 68,66`. The overlay showed
+  `Bird snare Set 1:00` (cyan tile).
+* Spawned walking birds with `::npc 5073 ... true` (these are server-spawned
+  NPCs, not wild birds from a hunter area). One bird entered the snare:
+  the client logged `Hunter: Bird snare caught at 67,66`, the overlay showed
+  `Bird snare Caught 0:57` with a green tile, and the Hunter panel row read
+  `Bird snare / Caught 0:58`.
+* A later level-1 attempt failed: the Hunter panel showed
+  `Bird snare / Failed 0:31` (and later `0:41`) in red, matching the server's
+  fail object id `19174`. After the timer, the panel showed `No traps nearby.`
+  and the chat showed `The bird snare that you laid has fallen over.` The
+  expired trap returned a `Bird snare` ground item, which the client showed
+  in its ground-item overlay.
+* After `::setlevel hunter 99`, a new trapping attempt succeeded: the log
+  showed `Hunter: Bird snare Set at 64,66` and
+  `Hunter: Bird snare caught at 64,66`; the Hunter panel showed the caught
+  row `Bird snare / Caught 0:58` in green alongside the earlier
+  `Failed 0:00` row, and the overlay showed both tiles and labels.
+* The Hunter sidebar was opened from its toolbar button; hovering the right
+  strip showed its tooltip `Hunter`. The panel was checked from screenshots
+  on the virtual display.
+
+### Not tested live
+
+* Other trap types (box trap, rabbit snare, imp box, deadfall, net traps) and
+  the Catching state for a bird snare between the failed/caught transforms.
+* Static net-trap scenery exclusion, trap ownership limits, trap dismantle,
+  and baited/smoked traps were not exercised in this live run.
+
+### Cleanup
+
+* Tested client and server were stopped by exact PID; `/tmp/step759` and
+  `2009scape-master/Server/data/players/s759hunter.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 760 - Live verify a real Barrows brother kill, reward chest and plugin panel (2026-12-16)
+
+Continued the Step 751 live checks with a real Barrows run. No client code
+changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` (`world_id = "1"`, port 43595) and
+  a normal windowed SD client logged in as the throwaway `s760barrows` save
+  (copied from `bigbeefdick.json` with `barrowBrothers` all false,
+  `barrowKills = 0` and `barrowTunnelIndex = 5`).
+* `::tele 3555 9697 3` put the player in Ahrim's crypt by the sarcophagus
+  (object `6821` at `3555,9698,3`). Direct teleport was used because the
+  Morytania overworld border rejects characters without Priest in Peril
+  (Abidor Crank dialogue teleported the test character out).
+* Right-clicking the sarcophagus and choosing **Search Sarcophagus** logged
+  `Click: action 42 id 6821 ... menu`; the server sent
+  `You dare disturb my rest!` and spawned Ahrim (NPC `2025`). The first tries
+  used the save's cosmetic camo/lederhosen gear and bronze longsword, dealt
+  little damage and were killed by Ahrim. For the successful run the character
+  was given and equipped an Abyssal whip (`4151`) and rune helm, platelegs and
+  kiteshield (`1163`, `1079`, `1201`) with `::item` and inventory menu **Wield**,
+  and used `::setlevel hitpoints 99` during the fight.
+* Ahrim was attacked through the normal NPC right-click menu (**Attack Ahrim
+  the Blighted**; `Click: action 16 ... key 3072 ... menu`). After his death the
+  own Barrows overlay immediately showed `Barrows: 1/6 brothers / Chest:
+  Closed / Item chance: 0.5%`, matching 2 rolls at 1/392 from the server's
+  reward formula (`1 - (1 - 1/392)^2 = 0.509%`).
+* `::tele 3551 9692 0` reached the central tunnel chest (raw map object `10284`
+  at `3551,9692,0`; the server handles it as chest `6774`/`6775`). Choosing
+  **Open Chest** logged `Click: action 42 id 10284 ... menu`, sent
+  `You dare steal from us!` (the tunnel brother spawn) and changed the overlay
+  to `Barrows: 1/6 brothers / Chest: Opened / Item chance: 0.5%`.
+* Searching the opened chest opened the round `TRAIL_REWARD_364` reward
+  interface showing a blood-rune drop (`565` x37) and coins (`995` x159). The
+  chat showed `Your Barrows chest count is: 1.` and the player save already
+  recorded `barrowBrothers[0] = true`, `barrowKills = 1`, `barrowTunnelIndex = 5`.
+* Opening the **Barrows** sidebar icon (right toolbar strip, `1266,88`) showed
+  the panel: Ahrim `Killed`, Dharok/Guthan/Karil/Torag/Verac `Alive`, Chest
+  `Opened`, Kill count `1`, and under **Reward chance** `Barrows item 0.5%`
+  with `2 rolls at 1/392 for at least one item.` All values matched the live
+  server varp and the server's reward formula.
+
+### Not tested live
+
+* Killing the tunnel brother spawned by opening the chest, the chest's Close /
+  empty state, leaving the area to reset the run, and the chest count beyond
+  one. Only Ahrim's crypt and brother were run; the other five crypts,
+  brothers, puzzle doors and tunnel navigation were not exercised.
+* Non-default Barrows config toggles and the remaining-brother highlight were
+  not clicked through in this run (they were checked in Step 751 with a
+  spawned NPC). The panel was read from screenshots on the virtual display.
+
+### Cleanup
+
+* Tagged client and server (`step760n`, `step760srv`) were stopped by exact
+  PID; `/tmp/step760` and
+  `2009scape-master/Server/data/players/s760barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 761 - Finish the Barrows live checks: tunnel brother, chest states, reset and config (2026-12-16)
+
+Continued the Step 760 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` (`world_id = "1"`, port 43595) and
+  a normal windowed SD client logged in as the throwaway `s761barrows` save
+  (copied from `bigbeefdick.json` with `barrowBrothers` all false,
+  `barrowKills = 0`, `barrowTunnelIndex = 0` and equipment ids replaced in the
+  save with an Abyssal whip and rune helm/body/legs/kiteshield).
+* `::tele 3551 9692 0` reached the central tunnel chest. Right-clicking raw
+  object `10284` and choosing **Open Chest** logged
+  `Click: action 42 id 10284 ... menu`, sent `You dare steal from us!` and
+  spawned the tunnel index 0 brother Ahrim (NPC `2025`); the overlay showed
+  `Barrows: 0/6 brothers / Chest: Opened / Item chance: 0.0%`. Ahrim was
+  attacked with the normal NPC menu (**Attack**, `Click: action 16 ...`) and
+  killed with the whip while sending `::setlevel hitpoints 99` during the
+  fight. The overlay changed to `Barrows: 1/6 brothers / Chest: Opened /
+  Item chance: 0.5%`.
+* Right-clicking the opened chest and choosing **Search Chest** opened the
+  round `TRAIL_REWARD_364` reward interface, logged
+  `Your Barrows chest count is: 1.` and added the reward items to the
+  inventory. Searching the opened chest again logged `The chest is empty.`
+  **Close Chest** logged `Click: action 50 id 10284 ... menu` and changed the
+  overlay back to `Chest: Closed` while keeping `1/6 brothers` and `0.5%`.
+* With the default config, `::npc 2026 1` spawned a Dharok near the player:
+  the orange tile outline appeared under him, and the **Barrows** sidebar
+  panel (`1266,88`) showed Ahrim `Killed`, the other five `Alive`, Chest
+  `Closed`, Kill count `1`, `Barrows item 0.5%` and `2 rolls at 1/392 for at
+  least one item.`
+* Leaving with `::tele 3222 3218 0` closed the server minimap state, but the
+  client overlay and panel kept the old varp value. Re-entering with
+  `::tele 3551 9692 0` sent the reset config: the overlay disappeared and the
+  panel showed all six brothers `Alive`, Chest `Closed`, Kill count `0`,
+  `Barrows item 0.0%` and `Kill a brother to roll for a Barrows item.` This
+  matches the documented overlay rule (`varp != 0`) and 2009scape's
+  `BarrowsActivityPlugin` leaving varp 453 stale until the next enter.
+* Non-default config was loaded by writing `data/9lite-config.json` and
+  restarting the client (not clicked through the settings UI):
+  `showOverlay=false` and `highlightBrothers=false` hid the overlay and the
+  tile highlight with `::setconfig 453 1` and a spawned Dharok while the panel
+  still showed Ahrim `Killed` and `0.5%` (so the varp was active); changing
+  to `showOverlay=true`, `highlightBrothers=true` and `highlightColor`
+  `ff00ffff` showed the `1/6 brothers / Chest: Closed / 0.5%` overlay and a
+  cyan tile outline instead of the default orange.
+
+### Not tested live
+
+* The other five crypts/sarcophagi (Dharok, Guthan, Karil, Torag, Verac),
+  puzzle doors, tunnel navigation and a chest count beyond one were not
+  exercised.
+* Barrows settings were not clicked through the Configuration sidebar; the
+  non-default values were tested from the config file and screen checks were
+  read from screenshots on the virtual display.
+
+### Cleanup
+
+* Tagged client and server (`step761n`, `step761srv`) were stopped by exact
+  PID; `/tmp/step761` and
+  `2009scape-master/Server/data/players/s761barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 762 - Live verify Dharok's crypt sarcophagus, brother kill and panel (2026-12-16)
+
+Continued the Step 760/761 Barrows live checks with a second crypt. No client
+code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s762barrows` save (all skills static/dynamic 99,
+  equipment ids replaced with whip and rune pieces, all `barrowBrothers` false,
+  `barrowKills = 0`, `barrowTunnelIndex = 0`).
+* `::objects` at `3554,9714,3` printed `Chunk static objects`,
+  `Chunk dynamic objects` and `RegionManager` entries
+  `0: [Scenery 6771, [3554, 9714, 3], type=10, rot=3] *RA`, matching
+  Dharok's sarcophagus object `6771`.
+* Right-clicking at `540,155` opened **Search Sarcophagus**; choosing it logged
+  `Click: action 42 id 6771 key 29082304815426 arg1 66 arg2 66 ... menu`,
+  sent `You don't find anything.` and spawned Dharok (NPC `2026`). A first
+  attempt without protection died to Dharok (respawned at Lumbridge); after
+  `::god` (test-only admin command) the sarcophagus was searched again and
+  Dharok was attacked through the normal NPC menu
+  (**Attack Dharok the Wretched (level 115)**; `Click: action 16 id 0 key 3072
+  ... menu`).
+* After the kill the overlay showed `Barrows: 1/6 brothers / Chest: Closed /
+  Item chance: 0.5%` and the HUD showed `Kill Count: 1`. Opening the Barrows
+  sidebar showed Dharok `Killed`, Ahrim/Guthan/Karil/Torag/Verac `Alive`, Chest
+  `Closed`, Kill count `1`, `Barrows item 0.5%` and `2 rolls at 1/392 for at
+  least one item.`
+
+### Not tested live
+
+* The remaining four crypts (Guthan, Karil, Torag, Verac), puzzle doors,
+  tunnel navigation and a chest count beyond one were not exercised.
+
+### Cleanup
+
+* Tagged client and server (`step762n`, `step762srv`) were stopped by exact
+  PID; `/tmp/step762` and
+  `2009scape-master/Server/data/players/s762barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 763 - Live verify remaining Barrows crypts, puzzle door and tunnel walking (2026-12-16)
+
+Continued the Step 760-762 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s763barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune equipment). `::god` was enabled for the brother fights.
+* **Guthan:** right-clicking the sarcophagus at `3538,9703,3` showed **Search
+  Sarcophagus**; choosing it logged `Click: action 42 id 6773 key
+  29090892652490 arg1 74 arg2 63 ... menu` and spawned Guthan NPC `2027`.
+  Attacking through the NPC menu (`Click: action 16 ...`) killed him; the
+  overlay showed `Barrows: 1/6 brothers / Chest: Closed / Item chance: 0.5%`,
+  the HUD showed `Kill Count: 1`, and the Barrows panel showed Guthan
+  `Killed`.
+* **Karil:** sarcophagus `6822` at `3550,9682,3` logged `Click: action 42 id
+  6822 key 29301344998742 arg1 86 arg2 42 ... menu` and spawned Karil NPC
+  `2028`. After the kill the overlay showed `2/6 brothers / Chest: Closed /
+  0.9%`, the HUD showed `Kill Count: 2`, and the panel showed Guthan and Karil
+  `Killed`, Kill count `2`, `Barrows item 0.9%` and `3 rolls at 1/334 for at
+  least one item.`
+* **Torag:** sarcophagus `6772` at `3569,9685,3` logged `Click: action 42 id
+  6772 key 29086596637377 arg1 65 arg2 69 ... menu` and spawned Torag NPC
+  `2029`. The fight completed after teleporting to the valid crypt floor
+  `3569,9686,3` (teleporting to `3564,9685` or `3568,9683` landed in black
+  void where melee could not hit). Overlay `3/6 brothers / Chest: Closed /
+  1.4%`, HUD `Kill Count: 3`, panel Torag `Killed`, Kill count `3`,
+  `Barrows item 1.4%` and `4 rolls at 1/276 for at least one item.`
+* **Verac:** sarcophagus `6823` at `3573,9705,3` logged `Click: action 42 id
+  6823 key 29305639972037 arg1 69 arg2 89 ... menu` and spawned Verac NPC
+  `2030`. After the kill the overlay showed `4/6 brothers / Chest: Closed /
+  2.3%`, the HUD showed `Kill Count: 4`, and the panel showed Guthan, Karil,
+  Torag and Verac `Killed`, Ahrim and Dharok `Alive`, Chest `Closed`, Kill
+  count `4`, `Barrows item 2.3%` and `5 rolls at 1/218 for at least one
+  item.`
+* **Puzzle door:** offline cache definitions showed wrapper `6720` has
+  children `[6714, 6715, -1]` and `configFileId 473` (varbit 473 = varp 452
+  bit 14); child `6714` has option `Open`, child `6715` has no options.
+  Wrapper `6739` has children `[6733, 6734, -1]` with the same varbit, and
+  `6733` has `Open` while `6734` has none. At `3540,9695,0` the door at
+  `3541,9695,0` showed **Open Door** (two entries for the two leaves);
+  choosing it logged `Click: action 42 id 6724 key 28880438043589 arg1 69
+  arg2 71 ... menu` and opened interface 25 (shapes puzzle: 7-, 6- and
+  5-sided shapes, square answer). Clicking the left square closed the
+  interface and sent `You hear the doors' locking mechanism grind open.`
+  (setting `barrow:solvedpuzzle`). Choosing **Open Door** again logged
+  `Click: action 9 id 0 key 1 arg1 -1 arg2 1638402` and `Click: action 60 id
+  0 key 0 arg1 68 arg2 -43`, and the player moved from `3540,9695` to
+  `3541,9695` (the door tile), showing the door opened.
+* **Wrong puzzle answer:** after leaving to Lumbridge and re-entering,
+  `::setvarp 452 14 0` restored **Open Door**; interface 25 opened with the
+  squares puzzle. Clicking the middle option closed the interface and sent
+  `You got the puzzle wrong! You can hear the catacombs moving around you.`;
+  `shuffleCatacombs` changed varp 452 and the door no longer showed **Open
+  Door**. With varp 452 bit 14 set, the doors use child `6715`/`6734` (no
+  options) and block movement; only bit 14 clear exposes **Open Door**.
+* **Tunnel navigation:** teleporting to the tunnel chest room at
+  `3551,9695,0` showed the chest and torches, the overlay `Barrows: 4/6
+  brothers / Chest: Closed / Item chance: 2.3%`, the black minimap
+  (`MinimapState 2`) and the unchanged Barrows panel. Clicking the floor at
+  `(300,180)` moved the player to `3548,9697` (client `Pos:` log), so tunnel
+  walking works and the overlay/panel/minimap stayed correct. The corridor at
+  `3551,9704,0` was also checked; the closed doors at `3551,9701` and
+  `3551,9705` blocked movement when they used child `6715`/`6734`.
+
+### Not tested live
+
+* Walking through a solved puzzle door into the room beyond the door tile
+  (the door at `3541,9695` connects the north and south rooms; the tile east
+  of it is wall/void).
+* A full tunnel route between rooms, tunnel brother combat overlay
+  (`varp 1270` / `MINI_TUNNELS`) beyond Step 761, and a chest count above 4.
+
+### Cleanup
+
+* Tagged client and server (`step763n`, `step763srv`) were stopped by exact
+  PID; `/tmp/step763` and
+  `2009scape-master/Server/data/players/s763barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 764 - Live Barrows 5/6 and 6/6 kills, tunnel chest brother and reward chest (2026-12-16)
+
+Continued the Step 760-763 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s764barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces) with `::god` and `::1hit` enabled.
+* Killing Dharok (`6771`), Guthan (`6773`), Karil (`6822`), Torag (`6772`) and
+  Verac (`6823`) through their sarcophagi and the normal attack menu (with
+  `::1hit`; Verac and Torag needed repeated attacks because a miss still rolls
+  accuracy before the one-hit effect applies) updated the overlay and HUD:
+  `1/6` through `5/6 brothers`, `Kill Count: 1` through `5`, and item chance
+  `0.5%` through `3.7%`.
+* Searching Ahrim's sarcophagus (`6821` at `3555,9698,3`) while
+  `barrowTunnelIndex = 0` opened `TunnelEntranceDialogue` (`You find a hidden
+  tunnel, do you want to enter?`) instead of spawning Ahrim, matching
+  `BarrowsCrypt.openSarcophagus` (`index == barrowTunnelIndex`).
+* Teleporting to the tunnel chest room at `3551,9695,0` and choosing
+  **Open Chest** on the chest (`10284`) set the overlay to `5/6 brothers /
+  Chest: Opened / Item chance: 3.7%` and spawned the tunnel-index brother
+  Ahrim (NPC `2025`). Killing him through the normal attack menu gave
+  `Barrows: 6/6 brothers / Chest: Opened / Item chance: 8.7%`, HUD
+  `Kill Count: 6`, and the panel/highlight no longer had a remaining brother.
+* Choosing **Search Chest** after the sixth kill opened the reward interface
+  with the loot and the chat line `Your Barrows chest count is: 1.` (the
+  lifetime chest counter; the active run's kill count was 6).
+
+### Not tested live
+
+* A full walk through a solved puzzle door into the next room, and a full
+  room-to-room tunnel route. Step 763 checked the door opening and the player
+  moving onto the door tile, and tunnel walking inside the chest room; the
+  remaining route was not completed in this session.
+
+### Cleanup
+
+* Tagged client and server (`step764n`, `step764srv`) were stopped by exact
+  PID; `/tmp/step764` and
+  `2009scape-master/Server/data/players/s764barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 765 - Live Barrows solved puzzle door and room-to-room tunnel route (2026-12-16)
+
+Continued the Step 760-764 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s765barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces).
+* Puzzle door `6724` at `3541,9695,0`: after entering Barrows, `::setvarp 452
+  14 0` cleared the door varbit (setting it before entering was overwritten by
+  `BarrowsActivityPlugin.enter` shuffling varp 452 when it was 0). The door
+  showed **Open Door** and opened interface 25. Wrong answers on the left and
+  middle buttons sent `You got the puzzle wrong! You can hear the catacombs
+  moving around you.` and shuffled varp 452; the right button sent `You hear
+  the doors' locking mechanism grind open.` Opening the door again moved the
+  player from `3540,9695` to the door tile `3541,9695`.
+* Tiles beyond door `6724` (`3542,9695`, `3541,9694`, `3541,9696`) were void or
+  wall: teleporting to them landed on the tile but rendered black with no
+  floor, and `3541,9696` was not walkable. This door has no room beyond on
+  those sides.
+* Puzzle door `6720` at `3551,9701,0`: with `barrow:solvedpuzzle` still active
+  from door `6724`, **Open Door** moved the player from `3551,9700` to the door
+  tile `3551,9701`. After teleporting to the corridor at `3551,9702`, clicking
+  the chest/floor walked the player through the open door into the chest room
+  at `3550,9698` (`Pos:` changed from `3551,9702` to `3550,9698`; the screen
+  showed the chest room with torches and chest `10284`). The black minimap and
+  the side panel stayed intact.
+
+### Not tested live
+
+* A fresh puzzle solve at door `6720` (`barrow:solvedpuzzle` persisted from
+  door `6724`), other tunnel doors and a longer multi-room route.
+* The Barrows overlay during the route (no brothers were killed in this run).
+
+### Cleanup
+
+* Tagged client and server (`step765n`, `step765srv`) were stopped by exact
+  PID; `/tmp/step765` and
+  `2009scape-master/Server/data/players/s765barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 766 - Live Barrows fresh puzzle solve and two-door tunnel route (2026-12-16)
+
+Continued the Step 760-765 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s766barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces) with `::god` and `::1hit` enabled.
+* Killed Dharok through his sarcophagus (`6771` at `3554,9714,3`) and the
+  normal attack menu. The overlay showed `Barrows: 1/6 brothers / Chest:
+  Closed / Item chance: 0.5%` and the HUD showed `Kill Count: 1`.
+* Puzzle door `6720` at `3551,9701,0`: after entering Barrows, `::setvarp 452
+  14 0` cleared the door varbit. **Open Door** opened interface 25 (the lines
+  puzzle). Wrong answers on the middle and left buttons sent `You got the
+  puzzle wrong! You can hear the catacombs moving around you.` and shuffled
+  varp 452; the right button sent `You hear the doors' locking mechanism grind
+  open.` Opening the door moved the player from `3551,9700` to the door tile
+  `3551,9701`, and opening it again moved the player through to the corridor at
+  `3551,9702`.
+* Walked north from `3551,9702`; the click opened door `6739` (with
+  `barrow:solvedpuzzle` still active) and the player walked through into the
+  room at `3551,9706` and on to `3550,9716`. The screen showed the skeleton
+  room, and the overlay (`1/6 brothers / Chest: Closed / 0.5%`), black minimap
+  and side panel stayed intact through the route.
+
+### Not tested live
+
+* A fresh puzzle solve at door `6739` (`barrow:solvedpuzzle` persisted from
+  door `6720`), other tunnel doors and longer routes.
+* Opening the chest or reward interface during the route.
+
+### Cleanup
+
+* Tagged client and server (`step766n`, `step766srv`) were stopped by exact
+  PID; `/tmp/step766` and
+  `2009scape-master/Server/data/players/s766barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 767 - Live Barrows fresh puzzle at door 6739 and chest/reward check (2026-12-17)
+
+Continued the Step 760-766 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s767barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces).
+* Teleported to corridor `3551,9704,0` and cleared the door varbit with
+  `::setvarp 452 14 0`. Puzzle door `6739` at `3551,9705,0` showed **Open
+  Door** and opened interface 25 with a fresh puzzle (`barrow:solvedpuzzle` was
+  false). Several wrong answers sent `You got the puzzle wrong! You can hear
+  the catacombs moving around you.` and shuffled varp 452; the correct answer
+  on the triangle-on-circles puzzle sent `You hear the doors' locking
+  mechanism grind open.`
+* Opening door `6739` moved the player from `3551,9704` to the door tile
+  `3551,9705`; clicking north moved the player into the room at `3551,9706`.
+* Teleported to `3550,9695,0` (west of the chest `10284` at `3551,9695,0`).
+  Right-clicking the chest showed **Open Chest**; choosing it set the overlay to
+  `Barrows: 0/6 brothers / Chest: Opened / Item chance: 0.0%`, sent `You dare
+  steal from us!` and spawned the tunnel-index brother Ahrim with the yellow
+  highlight. Choosing **Search Chest** opened the reward interface with 36
+  coins and a rune item, and the chat logged `Your Barrows chest count is: 1.`
+  The overlay stayed at `0/6 brothers / Chest: Opened / 0.0%`.
+
+### Not tested live
+
+* Other tunnel doors and longer multi-room routes.
+* A fresh puzzle solve at the other puzzle doors.
+
+### Cleanup
+
+* Tagged client and server (`step767n`, `step767srv`) were stopped by exact
+  PID; `/tmp/step767` and
+  `2009scape-master/Server/data/players/s767barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 768 - Live Barrows fresh puzzle at door 6744 and corridor map check (2026-12-17)
+
+Continued the Step 760-767 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s768barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces).
+* Teleported to the west room at `3557,9695,0` and cleared the door varbit with
+  `::setvarp 452 14 0`. The puzzle door at `3558,9694` (`6744`) showed **Open
+  Door** and opened interface 25 with a fresh triangle-on-circles puzzle
+  (`barrow:solvedpuzzle` was false). The middle answer sent `You hear the
+  doors' locking mechanism grind open.`
+* Opening door `6744` moved the player from `3557,9695` to `3557,9694` (click
+  log: action 42 id `6744`, player `3557,9694`).
+* Map flag check for the `3558..3562, 9694..9695` corridor: the middle tiles
+  `3559..3561` have flags `0x402`/`0x4020` (void/wall), and teleporting to
+  `3559,9695` rendered black void. The doors at `3558` and `3562` are dead-end
+  doors with no walkable corridor between them.
+
+### Not tested live
+
+* Doors `6727`/`6746` at `3551,9684`/`3551,9688`, `6743`/`6724` at
+  `3541,9694`/`3545,9695`, and `6725`/`6744` at `3562,9694`/`3562,9695`.
+* A longer multi-room route beyond the `3551,9701..9705` corridor.
+
+### Cleanup
+
+* Tagged client and server (`step768n`, `step768srv`) were stopped by exact
+  PID; `/tmp/step768` and
+  `2009scape-master/Server/data/players/s768barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 769 - Live Barrows doors 6727/6746 and 3551,9684..9688 corridor (2026-12-17)
+
+Continued the Step 760-768 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s769barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces).
+* Teleported to corridor `3551,9686,0` and cleared the door varbit with
+  `::setvarp 452 14 0`. The big door at `3551,9684` (`6727`) showed **Open
+  Door** and opened interface 25 with a fresh puzzle. The first answer was
+  wrong and shuffled varp 452; after reopening, the shapes sequence (7, 6, 5
+  sides) was solved with the middle square answer, which sent `You hear the
+  doors' locking mechanism grind open.`
+* Opening door `6727` moved the player from `3551,9686` to the door tile
+  `3551,9684` (click log: action 42 id `6727`, scene `71,68`, player
+  `3551,9684`).
+* Teleported to the north room at `3551,9689,0`. Right-clicking door `6746` at
+  `3551,9688` showed **Open Door**; with `barrow:solvedpuzzle` active it opened
+  without a puzzle and moved the player to the door tile `3551,9688` (click
+  log: action 42 id `6746`, scene `71,72`).
+* The corridor tiles `3551..3552, 9685..9687` are walkable (`0x10080`/`0x1008`
+  flags), and doors `6727`/`6746` connect the rooms at `3551,9683` and
+  `3551,9689`.
+
+### Not tested live
+
+* Doors `6743`/`6724` at `3541,9694`/`3545,9695` and `6725`/`6744` at
+  `3562,9694`/`3562,9695`.
+* A fresh puzzle solve at door `6746` (`barrow:solvedpuzzle` persisted from
+  `6727`).
+
+### Cleanup
+
+* Tagged client and server (`step769n`, `step769srv`) were stopped by exact
+  PID; `/tmp/step769` and
+  `2009scape-master/Server/data/players/s769barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 770 - Live Barrows fresh puzzle at door 6746 and remaining corridor flags (2026-12-17)
+
+Continued the Step 760-769 Barrows live checks. No client code changed.
+
+### Tested live
+
+* Local server with `tools/testworld.conf` and a normal windowed SD client
+  logged in as the throwaway `s770barrows` save (all skills 99, all
+  `barrowBrothers` false, `barrowKills = 0`, `barrowTunnelIndex = 0`, whip and
+  rune pieces).
+* Teleported to the north room at `3551,9689,0` and cleared the door varbit with
+  `::setvarp 452 14 0`. Door `6746` at `3551,9688` showed **Open Door** and
+  opened interface 25 with a fresh puzzle. The first lines puzzle answer was
+  wrong and shuffled varp 452; after reopening, the triangle-on-circles puzzle
+  was solved with the middle answer, which sent `You hear the doors' locking
+  mechanism grind open.`
+* Opening door `6746` moved the player from `3551,9689` to the door tile
+  `3551,9688` (click log: action 42 id `6746`, scene `71,64`).
+* Map flag check for the remaining corridors: in `3541..3545, 9694..9695` the
+  middle tiles `3542..3544` are void/wall (`0x402`/`0x4020`), so doors `6743`
+  at `3541,9694` and `6724` at `3545,9695` are dead ends; in `3558..3562,
+  9694..9695` the middle tiles `3559..3561` are void/wall, so doors `6725` at
+  `3562,9694` and `6744` at `3562,9695` are dead ends (only the single tile
+  `3563,9694`/`3563,9695` is walkable east of them).
+
+### Not tested live
+
+* Opening doors `6743`/`6724` at `3541,9694`/`3545,9695`.
+* Opening doors `6725`/`6744` at `3562,9694`/`3562,9695`.
+
+### Cleanup
+
+* Tagged client and server (`step770n`, `step770srv`) were stopped by exact
+  PID; `/tmp/step770` and
+  `2009scape-master/Server/data/players/s770barrows.json` were removed;
+  `tools/killtest --list` reported no test process running.
+
+## Step 771 - Remaining dead-end doors live check retry (2026-12-17)
+
+Retried doors `6743`/`6724` near `3541,9694`/`3541,9695` from `3540,9695`
+and doors `6725`/`6744` at `3562,9694`/`3562,9695` from `3563,9694` after
+clearing the client's saved username. No client code changed.
+
+### Tested live
+
+* A fresh `/tmp/step771/data` without `9lite-config.json`, a 11-character
+  throwaway save `s771barrws` at `3222,3218,0`, and manual login avoided the
+  saved-username/tutorial problem.
+* At `3540,9695`, right-clicking `560,240` showed two **Open Door** options.
+  The top option logged `Click: action 42 id 6743 ... arg1 69 arg2 70` and
+  opened interface 25. A shapes-puzzle wrong middle answer shuffled varp 452;
+  the next puzzle was the 7,6,5 polygon sequence and the left square answer
+  sent `You hear the doors' locking mechanism grind open.` Clicking door
+  `6743` again opened it, and the door tile `3541,9694` was standable
+  afterwards.
+* At `3563,9694`, right-clicking `450,260` showed two **Open Door** options.
+  The top option logged `Click: action 42 id 6725 ... arg1 90 arg2 70` and
+  opened interface 25. The 2x2 squares puzzle left answer sent the grind-open
+  message. Clicking door `6725` again opened it; clicking west moved the
+  player to `3561,9695` through the opened doorway.
+* Door `6744` at `3562,9695` logged
+  `Click: action 42 id 6744 ... arg1 90 arg2 71` from `3563,9694` with the
+  solved state and moved the player to `3563,9695`, so the paired door opened
+  without a second puzzle.
+
+### Not verified live
+
+* Door `6724` at `3541,9695` was not clicked independently: after door `6743`
+  opened, the tile `3541,9695` could be stood on by teleport but the nearby
+  door target showed only **Walk here**, and after a server restart the
+  probed spots near `3540,9695` also showed only **Walk here**.
+
+### Cleanup
+
+* Tagged client and server (`step771n`, `step771srv`) were stopped by exact
+  PID; `/tmp/step771` and `s771barrws.json` were removed;
+  `tools/killtest --list` reported no test process running.

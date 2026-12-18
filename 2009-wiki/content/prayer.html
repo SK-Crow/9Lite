@@ -125,7 +125,7 @@ A combined Prayer bonus of 30 halves the drain rate.</div>
       <tbody>
         <tr><td class="num">2</td><td>Grave repair</td><td>You can repair another player's gravestone in the graveyard system. Each repair spends up to 5 prayer points and adds up to 5 minutes to the grave timer.</td></tr>
         <tr><td class="num">22</td><td>Void Knight equipment</td><td>Pest Control's Void Knight rewards require Prayer 22 and level 42 in Attack, Defence, Strength, Hitpoints, Ranged and Magic for armour and the Void knight mace.</td></tr>
-        <tr><td class="num">25</td><td>Ancient mace</td><td>Equipping the Ancient mace is gated by Another Slice of H.A.M. That quest's central requirement table lists Prayer 25, so Prayer 25 is needed while that quest is not implemented.</td></tr>
+        <tr><td class="num">25</td><td><img class="item-icon" src="assets/item-icons/11061.png" alt="" width="38" height="34" loading="lazy">Ancient mace</td><td>Equipping the Ancient mace is gated by Another Slice of H.A.M. That quest's central requirement table lists Prayer 25, so Prayer 25 is needed while that quest is not implemented.</td></tr>
         <tr><td class="num">31</td><td>Monastery order and beacon</td><td>Abbot Langley lets players join the Monastery order at 31 Prayer. The All Fired Up beacon at the Monastery also requires 31 Prayer to light.</td></tr>
         <tr><td class="num">35</td><td>Spirit of Summer</td><td>The central requirement table for Spirit of Summer lists Prayer 35. The quest is not playable in the current source, but the entry is part of the Summer's End prerequisite chain.</td></tr>
         <tr><td class="num">40</td><td>Mitres</td><td>Saradomin, Guthix and Zamorak mitres require Prayer 40 and Magic 40 to wear.</td></tr>
@@ -139,7 +139,7 @@ A combined Prayer bonus of 30 halves the drain rate.</div>
         <tr><td class="num">70</td><td>Piety, grave blessing and crests</td><td>Piety needs Prayer 70, Defence 70 and passes the King's Ransom requirement check. Blessing another player's grave requires Prayer 70 and spends up to 60 prayer points to add up to 60 minutes. The Guthix, Saradomin and Zamorak house crests from Sir Renitee also require Prayer 70.</td></tr>
         <tr><td class="num">85</td><td>Bless a spirit shield</td><td>Using a holy elixir on a spirit shield at an eligible altar is intended to need Prayer 85; the POH altar handler enforces this, while <code>SpiritShieldBlessListener</code> sends the failure message without returning early in the current source. Brother Jered will also bless a spirit shield with a holy elixir for 1,000,000 gp, without a Prayer check.</td></tr>
         <tr><td class="num">90</td><td>Attach a spirit shield sigil</td><td>Attaching an arcane, divine, elysian or spectral sigil to a blessed spirit shield requires Prayer 90 and Smithing 85.</td></tr>
-        <tr><td class="num">99</td><td>Prayer cape and hood</td><td>Brother Jered sells the Prayer cape and hood for 99,000 gp (two free inventory slots required; the cape is trimmed if you have more than one level 99). The Divine Favor perk rolls <code>RandomFunction.random(100) &lt;= 10</code> on each drain tick while the cape is worn in the cape slot; because <code>random(100)</code> returns 0-99, that is an 11% chance to skip that tick's drain.</td></tr>
+        <tr><td class="num">99</td><td><img class="item-icon" src="assets/item-icons/9759.png" alt="" width="38" height="34" loading="lazy">Prayer cape and <img class="item-icon" src="assets/item-icons/9761.png" alt="" width="38" height="34" loading="lazy">hood</td><td>Brother Jered sells the Prayer cape and hood for 99,000 gp (two free inventory slots required; the cape is trimmed if you have more than one level 99). The Divine Favor perk rolls <code>RandomFunction.random(100) &lt;= 10</code> on each drain tick while the cape is worn in the cape slot; because <code>random(100)</code> returns 0-99, that is an 11% chance to skip that tick's drain.</td></tr>
       </tbody>
     </table>
   </div>
@@ -152,19 +152,19 @@ A combined Prayer bonus of 30 halves the drain rate.</div>
         <tr><th scope="col">Item</th><th scope="col">Slot</th><th scope="col" class="num">Prayer bonus</th><th scope="col">Requirement or source</th></tr>
       </thead>
       <tbody>
-        <tr><td>Monk's robe top (544)</td><td>Chest</td><td class="num">+6</td><td>No skill requirement.</td></tr>
-        <tr><td>Monk's robe bottom (542)</td><td>Legs</td><td class="num">+5</td><td>No skill requirement.</td></tr>
-        <tr><td>Druid's robe top (540) and bottom (538)</td><td>Chest, legs</td><td class="num">+4 each</td><td>No skill requirement.</td></tr>
-        <tr><td>Holy symbol (1718) / Unholy symbol (1724)</td><td>Neck</td><td class="num">+8 each</td><td>No skill requirement. Bless an unblessed symbol with Brother Jered or a God book (50 Prayer, 4 points for the book method).</td></tr>
-        <tr><td>Initiate sallet (5574), hauberk (5575), cuisse (5576)</td><td>Head, chest, legs</td><td class="num">+3, +6, +5</td><td>Defence 20; Recruitment Drive completion is checked on equip.</td></tr>
-        <tr><td>Proselyte sallet (9672), hauberk (9674), cuisse (9676) or tasset (9678)</td><td>Head, chest, legs</td><td class="num">+4, +8, +5, +5</td><td>Defence 30 and Prayer 20; The Slug Menace completion is checked on equip.</td></tr>
-        <tr><td>Saradomin, Guthix or Zamorak mitre</td><td>Head</td><td class="num">+5</td><td>Prayer 40 and Magic 40.</td></tr>
-        <tr><td>Saradomin, Guthix or Zamorak stole</td><td>Neck</td><td class="num">+10</td><td>Prayer 60.</td></tr>
-        <tr><td>Saradomin, Guthix or Zamorak crozier</td><td>Weapon</td><td class="num">+6</td><td>Prayer 60.</td></tr>
-        <tr><td>Holy book (3840), Unholy book (3842), Book of Balance (3844)</td><td>Shield</td><td class="num">+5 each</td><td>Horror from the Deep completion is checked on equip.</td></tr>
-        <tr><td>Amulet of fury (6585)</td><td>Neck</td><td class="num">+5</td><td>No requirement in the item data.</td></tr>
-        <tr><td>Void knight mace (8841)</td><td>Weapon</td><td class="num">+6</td><td>Attack, Defence, Strength, Hitpoints, Ranged and Magic 42, plus Prayer 22.</td></tr>
-        <tr><td>Prayer cape(t) (9760)</td><td>Cape</td><td class="num">+4</td><td>Prayer 99. The untrimmed Prayer cape (9759) has 0 Prayer bonus in the current item data.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/544.png" alt="" width="38" height="34" loading="lazy">Monk's robe top (544)</td><td>Chest</td><td class="num">+6</td><td>No skill requirement.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/542.png" alt="" width="38" height="34" loading="lazy">Monk's robe bottom (542)</td><td>Legs</td><td class="num">+5</td><td>No skill requirement.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/540.png" alt="" width="38" height="34" loading="lazy">Druid's robe top (540) and <img class="item-icon" src="assets/item-icons/538.png" alt="" width="38" height="34" loading="lazy">bottom (538)</td><td>Chest, legs</td><td class="num">+4 each</td><td>No skill requirement.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1718.png" alt="" width="38" height="34" loading="lazy">Holy symbol (1718) / <img class="item-icon" src="assets/item-icons/1724.png" alt="" width="38" height="34" loading="lazy">Unholy symbol (1724)</td><td>Neck</td><td class="num">+8 each</td><td>No skill requirement. Bless an unblessed symbol with Brother Jered or a God book (50 Prayer, 4 points for the book method).</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/5574.png" alt="" width="38" height="34" loading="lazy">Initiate sallet (5574), <img class="item-icon" src="assets/item-icons/5575.png" alt="" width="38" height="34" loading="lazy">hauberk (5575), <img class="item-icon" src="assets/item-icons/5576.png" alt="" width="38" height="34" loading="lazy">cuisse (5576)</td><td>Head, chest, legs</td><td class="num">+3, +6, +5</td><td>Defence 20; Recruitment Drive completion is checked on equip.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/9672.png" alt="" width="38" height="34" loading="lazy">Proselyte sallet (9672), <img class="item-icon" src="assets/item-icons/9674.png" alt="" width="38" height="34" loading="lazy">hauberk (9674), <img class="item-icon" src="assets/item-icons/9676.png" alt="" width="38" height="34" loading="lazy">cuisse (9676) or <img class="item-icon" src="assets/item-icons/9678.png" alt="" width="38" height="34" loading="lazy">tasset (9678)</td><td>Head, chest, legs</td><td class="num">+4, +8, +5, +5</td><td>Defence 30 and Prayer 20; The Slug Menace completion is checked on equip.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10452.png" alt="" width="38" height="34" loading="lazy">Saradomin mitre, <img class="item-icon" src="assets/item-icons/10454.png" alt="" width="38" height="34" loading="lazy">Guthix mitre or <img class="item-icon" src="assets/item-icons/10456.png" alt="" width="38" height="34" loading="lazy">Zamorak mitre</td><td>Head</td><td class="num">+5</td><td>Prayer 40 and Magic 40.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10470.png" alt="" width="38" height="34" loading="lazy">Saradomin stole, <img class="item-icon" src="assets/item-icons/10472.png" alt="" width="38" height="34" loading="lazy">Guthix stole or <img class="item-icon" src="assets/item-icons/10474.png" alt="" width="38" height="34" loading="lazy">Zamorak stole</td><td>Neck</td><td class="num">+10</td><td>Prayer 60.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10440.png" alt="" width="38" height="34" loading="lazy">Saradomin crozier, <img class="item-icon" src="assets/item-icons/10442.png" alt="" width="38" height="34" loading="lazy">Guthix crozier or <img class="item-icon" src="assets/item-icons/10444.png" alt="" width="38" height="34" loading="lazy">Zamorak crozier</td><td>Weapon</td><td class="num">+6</td><td>Prayer 60.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3840.png" alt="" width="38" height="34" loading="lazy">Holy book (3840), <img class="item-icon" src="assets/item-icons/3842.png" alt="" width="38" height="34" loading="lazy">Unholy book (3842), <img class="item-icon" src="assets/item-icons/3844.png" alt="" width="38" height="34" loading="lazy">Book of Balance (3844)</td><td>Shield</td><td class="num">+5 each</td><td>Horror from the Deep completion is checked on equip.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/6585.png" alt="" width="38" height="34" loading="lazy">Amulet of fury (6585)</td><td>Neck</td><td class="num">+5</td><td>No requirement in the item data.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/8841.png" alt="" width="38" height="34" loading="lazy">Void knight mace (8841)</td><td>Weapon</td><td class="num">+6</td><td>Attack, Defence, Strength, Hitpoints, Ranged and Magic 42, plus Prayer 22.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/9760.png" alt="" width="38" height="34" loading="lazy">Prayer cape(t) (9760)</td><td>Cape</td><td class="num">+4</td><td>Prayer 99. The untrimmed Prayer cape (9759) has 0 Prayer bonus in the current item data.</td></tr>
       </tbody>
     </table>
   </div>
@@ -182,26 +182,26 @@ A combined Prayer bonus of 30 halves the drain rate.</div>
         <tr><th scope="col">Bone</th><th scope="col" class="num">Prayer XP</th><th scope="col">Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td>Bones (item IDs 526, 2530, 3187)</td><td class="num">4.5</td><td>Basic bones. The Prayer Tutor names goblins and monkeys as common sources.</td></tr>
-        <tr><td>Wolf bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
-        <tr><td>Burnt bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/526.png" alt="" width="38" height="34" loading="lazy">Bones (item IDs 526, 2530, 3187)</td><td class="num">4.5</td><td>Basic bones. The Prayer Tutor names goblins and monkeys as common sources.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/2859.png" alt="" width="38" height="34" loading="lazy">Wolf bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/528.png" alt="" width="38" height="34" loading="lazy">Burnt bones</td><td class="num">4.5</td><td>Basic tier.</td></tr>
         <tr><td>Karamja monkey bones; small and large zombie monkey bones</td><td class="num">5.0</td><td>Basic tier.</td></tr>
-        <tr><td>Bat bones</td><td class="num">5.3</td><td>Basic tier.</td></tr>
-        <tr><td>Big bones; jogre bones</td><td class="num">15.0</td><td>The Prayer Tutor names ogres and giants for big bones.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/530.png" alt="" width="38" height="34" loading="lazy">Bat bones</td><td class="num">5.3</td><td>Basic tier.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/532.png" alt="" width="38" height="34" loading="lazy">Big bones; <img class="item-icon" src="assets/item-icons/3125.png" alt="" width="38" height="34" loading="lazy">jogre bones</td><td class="num">15.0</td><td>The Prayer Tutor names ogres and giants for big bones.</td></tr>
         <tr><td>Small ninja monkey bones</td><td class="num">16.0</td><td>Monkey bones.</td></tr>
-        <tr><td>Burnt jogre bones</td><td class="num">16.0</td><td>Jogre remains.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3127.png" alt="" width="38" height="34" loading="lazy">Burnt jogre bones</td><td class="num">16.0</td><td>Jogre remains.</td></tr>
         <tr><td>Medium ninja monkey bones; gorilla bones; bearded gorilla bones</td><td class="num">18.0</td><td>Monkey bones.</td></tr>
-        <tr><td>Marinated jogre bones (items 3130 and 3133)</td><td class="num">18.0</td><td>Both source variants give 18 XP and cannot be ground into bonemeal.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3130.png" alt="" width="38" height="34" loading="lazy"><img class="item-icon" src="assets/item-icons/3133.png" alt="" width="38" height="34" loading="lazy">Marinated jogre bones (items 3130 and 3133)</td><td class="num">18.0</td><td>Both source variants give 18 XP and cannot be ground into bonemeal.</td></tr>
         <tr><td>Raw, cooked, burnt raw or burnt cooked pasty jogre bones</td><td class="num">17.0</td><td>No bonemeal ID in the current source.</td></tr>
-        <tr><td>Zogre bones</td><td class="num">22.5</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Shaikahan bones</td><td class="num">25.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Baby dragon bones</td><td class="num">30.0</td><td>The Prayer Tutor names baby dragons as the source.</td></tr>
-        <tr><td>Wyvern bones</td><td class="num">50.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Dragon bones</td><td class="num">72.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Fayrg bones</td><td class="num">84.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Raurg bones</td><td class="num">96.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Dagannoth bones</td><td class="num">125.0</td><td>Can be ground for the Ectofuntus.</td></tr>
-        <tr><td>Ourg bones</td><td class="num">140.0</td><td>Highest bury XP in the bone table.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/4812.png" alt="" width="38" height="34" loading="lazy">Zogre bones</td><td class="num">22.5</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3123.png" alt="" width="38" height="34" loading="lazy">Shaikahan bones</td><td class="num">25.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/7839.png" alt="" width="38" height="34" loading="lazy">Baby dragon bones</td><td class="num">30.0</td><td>The Prayer Tutor names baby dragons as the source.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/6812.png" alt="" width="38" height="34" loading="lazy">Wyvern bones</td><td class="num">50.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/536.png" alt="" width="38" height="34" loading="lazy">Dragon bones</td><td class="num">72.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/4830.png" alt="" width="38" height="34" loading="lazy">Fayrg bones</td><td class="num">84.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/4832.png" alt="" width="38" height="34" loading="lazy">Raurg bones</td><td class="num">96.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/6729.png" alt="" width="38" height="34" loading="lazy">Dagannoth bones</td><td class="num">125.0</td><td>Can be ground for the Ectofuntus.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/4834.png" alt="" width="38" height="34" loading="lazy">Ourg bones</td><td class="num">140.0</td><td>Highest bury XP in the bone table.</td></tr>
       </tbody>
     </table>
   </div>
@@ -255,16 +255,16 @@ A combined Prayer bonus of 30 halves the drain rate.</div>
         <tr><th scope="col">Pyre logs</th><th scope="col" class="num">Firemaking</th><th scope="col" class="num">Oil doses</th><th scope="col" class="num">Loar</th><th scope="col" class="num">Phrin</th><th scope="col" class="num">Riyl</th><th scope="col" class="num">Asyn</th><th scope="col" class="num">Fyir</th></tr>
       </thead>
       <tbody>
-        <tr><td>Normal</td><td class="num">5</td><td class="num">2</td><td class="num">25</td><td class="num">37.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Oak</td><td class="num">20</td><td class="num">2</td><td class="num">33</td><td class="num">45.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Willow</td><td class="num">35</td><td class="num">3</td><td class="num">33.5</td><td class="num">46</td><td class="num">61</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Teak</td><td class="num">40</td><td class="num">3</td><td class="num">33.7</td><td class="num">46.2</td><td class="num">61.2</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Arctic pine</td><td class="num">47</td><td class="num">2</td><td class="num">33.9</td><td class="num">46.4</td><td class="num">61.4</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Maple</td><td class="num">50</td><td class="num">3</td><td class="num">34</td><td class="num">46.5</td><td class="num">61.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Mahogany</td><td class="num">55</td><td class="num">3</td><td class="num">34.3</td><td class="num">46.8</td><td class="num">61.8</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
-        <tr><td>Eucalyptus</td><td class="num">63</td><td class="num">3</td><td class="num">34.4</td><td class="num">46.9</td><td class="num">61.9</td><td class="num">79.4</td><td class="num">&mdash;</td></tr>
-        <tr><td>Yew</td><td class="num">65</td><td class="num">4</td><td class="num">34.5</td><td class="num">47</td><td class="num">62</td><td class="num">79.5</td><td class="num">&mdash;</td></tr>
-        <tr><td>Magic</td><td class="num">80</td><td class="num">4</td><td class="num">35</td><td class="num">47.5</td><td class="num">62.5</td><td class="num">80</td><td class="num">100</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3438.png" alt="" width="38" height="34" loading="lazy">Normal</td><td class="num">5</td><td class="num">2</td><td class="num">25</td><td class="num">37.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3440.png" alt="" width="38" height="34" loading="lazy">Oak</td><td class="num">20</td><td class="num">2</td><td class="num">33</td><td class="num">45.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3442.png" alt="" width="38" height="34" loading="lazy">Willow</td><td class="num">35</td><td class="num">3</td><td class="num">33.5</td><td class="num">46</td><td class="num">61</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/6211.png" alt="" width="38" height="34" loading="lazy">Teak</td><td class="num">40</td><td class="num">3</td><td class="num">33.7</td><td class="num">46.2</td><td class="num">61.2</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10808.png" alt="" width="38" height="34" loading="lazy">Arctic pine</td><td class="num">47</td><td class="num">2</td><td class="num">33.9</td><td class="num">46.4</td><td class="num">61.4</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3444.png" alt="" width="38" height="34" loading="lazy">Maple</td><td class="num">50</td><td class="num">3</td><td class="num">34</td><td class="num">46.5</td><td class="num">61.5</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/6213.png" alt="" width="38" height="34" loading="lazy">Mahogany</td><td class="num">55</td><td class="num">3</td><td class="num">34.3</td><td class="num">46.8</td><td class="num">61.8</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/12583.png" alt="" width="38" height="34" loading="lazy">Eucalyptus</td><td class="num">63</td><td class="num">3</td><td class="num">34.4</td><td class="num">46.9</td><td class="num">61.9</td><td class="num">79.4</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3446.png" alt="" width="38" height="34" loading="lazy">Yew</td><td class="num">65</td><td class="num">4</td><td class="num">34.5</td><td class="num">47</td><td class="num">62</td><td class="num">79.5</td><td class="num">&mdash;</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/3448.png" alt="" width="38" height="34" loading="lazy">Magic</td><td class="num">80</td><td class="num">4</td><td class="num">35</td><td class="num">47.5</td><td class="num">62.5</td><td class="num">80</td><td class="num">100</td></tr>
       </tbody>
     </table>
   </div>

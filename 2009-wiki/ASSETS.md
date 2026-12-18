@@ -1,6 +1,6 @@
 # 9Lite Wiki asset notes
 
-Last checked: 16 December 2026.
+Last checked: 18 December 2026.
 
 This file records where each file in `2009-wiki/assets/` comes from and what
 licence applies. Check each row before you reuse an asset outside this wiki.
@@ -70,7 +70,7 @@ preview dialogs are now real in-game screenshots or item icons, listed below.
 | `assets/screenshots/bestiary.png` (440x330) | In-game screenshot of the King Black Dragon in its lair, 16 December 2026 | Same as above. |
 | `assets/screenshots/minigames.png` (440x330) | In-game screenshot of the Castle Wars lobby with team banners and portals, 16 December 2026 | Same as above. |
 | `assets/screenshots/calculators.png` (800x600) | Composite of 12 item icons (coins, logs, ores, fish, herbs, bow string, rune, bones) on a plain background, made for the Calculators tile | Uses the cache-rendered item icons below; same Jagex artwork note as the screenshots. |
-| `assets/item-icons/*.png` (3,203 files, 36x32) | Item inventory icons rendered from the local 2009Scape cache with the 9Lite client's own `Inv.renderSoftwareSprite` code, 16 December 2026 | Same as above. Used on the 11 equipment slot pages and the Calculators tile. |
+| `assets/item-icons/*.png` (4,532 files, 38x34) | Item inventory icons rendered from the local 2009Scape cache with the 9Lite client's own `Inv.renderSoftwareSprite` code, with a 1-pixel black outline and a 1-pixel transparent border (38x34) like the OSRS Wiki item images, 17 December 2026; table coverage expanded 18 December 2026 | Same as above. Used on 79 content pages (the 11 equipment slot pages, drop tables, shops, skilling, quest and minigame tables) and the Calculators tile. |
 | `assets/skills-tab.png` (650x1080) | Screenshot of the in-game Skills tab from the 9Lite client on a max-level test character | Captured from the 9Lite client by the wiki authors. Contains RuneScape game interface artwork, which is owned by Jagex Limited. Used to document the game; confirm before redistributing outside the project. |
 | `assets/skill-icons/*.svg` (24 files, 25x25) | Original SVG skill icons (attack, defence, strength, hitpoints, ranged, prayer, magic, cooking, woodcutting, fletching, fishing, firemaking, crafting, smithing, mining, herblore, agility, thieving, slayer, farming, runecraft, hunter, construction, summoning) | Made for the 9Lite Wiki; same licence as the wiki (CC BY-SA 4.0). The earlier cache sprite PNGs were removed on 16 December 2026. |
 

@@ -754,8 +754,25 @@ public final class BankPlaceholders {
 			rawById.put(item.itemId, item);
 		}
 		for (Mark mark : marks.values()) {
-			if (!rawById.containsKey(mark.itemId) && mark.tab >= 1 && mark.tab <= TAB_COUNT) {
-				adjusted[mark.tab]++;
+			if (mark.tab < 0 || mark.tab > TAB_COUNT) {
+				continue;
+			}
+			final Raw real = rawById.get(mark.itemId);
+			final int rawTab = real != null
+				? tabOfRawSlot(real.slot, lastRawTabCounts, lastRaw.size()) : -1;
+			if (real == null) {
+				if (mark.tab >= 1) {
+					adjusted[mark.tab]++;
+				}
+			} else if (rawTab != mark.tab) {
+				// A refilled placeholder stays in its placeholder tab even when
+				// the server put the raw stack in another tab.
+				if (mark.tab >= 1) {
+					adjusted[mark.tab]++;
+				}
+				if (rawTab >= 1) {
+					adjusted[rawTab] = Math.max(0, adjusted[rawTab] - 1);
+				}
 			}
 		}
 		lastAdjustedTabCounts = adjusted;
@@ -774,7 +791,11 @@ public final class BankPlaceholders {
 		for (Mark mark : marks.values()) {
 			final Raw real = rawById.get(mark.itemId);
 			if (real != null) {
-				mark.tab = tabOfRawSlot(real.slot, lastRawTabCounts, lastRaw.size());
+				// Keep a valid saved/visual tab: a refilled placeholder stays in
+				// its old tab even when the raw stack is in the main tab.
+				if (mark.tab < 0 || mark.tab > TAB_COUNT) {
+					mark.tab = tabOfRawSlot(real.slot, lastRawTabCounts, lastRaw.size());
+				}
 			} else if (mark.tab < 0 || mark.tab > TAB_COUNT) {
 				mark.tab = 0;
 			}
@@ -820,6 +841,10 @@ public final class BankPlaceholders {
 		for (Raw item : raw) {
 			rawById.put(item.itemId, item);
 		}
+		final Map<Integer, Raw> oldRawById = new HashMap<>();
+		for (Raw item : lastRaw) {
+			oldRawById.put(item.itemId, item);
+		}
 		for (Iterator<Integer> it = order.keySet().iterator(); it.hasNext(); ) {
 			final int itemId = it.next();
 			if (marks.containsKey(itemId) || !rawById.containsKey(itemId)) {
@@ -854,7 +879,24 @@ public final class BankPlaceholders {
 		for (Mark mark : marks.values()) {
 			final Raw real = rawById.get(mark.itemId);
 			if (real != null) {
-				targetTab.put(mark.itemId, tabOfRawSlot(real.slot, rawTabCounts, raw.size()));
+				int tab;
+				if (!oldRawById.containsKey(mark.itemId)) {
+					// Refilling an empty placeholder: keep it in the placeholder's
+					// tab and anchored visual position, not the raw stack's tab.
+					tab = mark.tab;
+					if (tab < 0 || tab > TAB_COUNT) {
+						tab = findTabOfItem(oldTabs, mark.itemId);
+					}
+					if (tab < 0) {
+						tab = tabForOldSlot(mark.slot);
+					}
+					if (tab >= 1 && tab <= TAB_COUNT && isTabCollapsed(tab, raw, rawTabCounts)) {
+						tab = 0;
+					}
+				} else {
+					tab = tabOfRawSlot(real.slot, rawTabCounts, raw.size());
+				}
+				targetTab.put(mark.itemId, tab);
 			} else {
 				int tab = mark.tab;
 				if (tab < 0 || tab > TAB_COUNT) {
@@ -961,11 +1003,15 @@ public final class BankPlaceholders {
 				}
 				int rawSlotKey = 0;
 				final Raw realPlacement = rawById.get(entry.itemId);
-				if (realPlacement != null) {
+				if (realPlacement != null && !entry.placeholder) {
+					final boolean refilled = !oldRawById.containsKey(entry.itemId);
 					for (Raw item : newRaw) {
 						if (item.slot < realPlacement.slot) {
 							rawSlotKey++;
 						}
+					}
+					if (refilled && prevId < 0 && nextId < 0) {
+						rawSlotKey = 0;
 					}
 				}
 				int key;
@@ -982,7 +1028,8 @@ public final class BankPlaceholders {
 				} else if (n != null) {
 					key = n;
 				} else {
-					key = realPlacement != null ? rawSlotKey : 0;
+					key = realPlacement != null && (entry.placeholder || oldRawById.containsKey(entry.itemId))
+						? rawSlotKey : 0;
 				}
 				key = Math.max(0, Math.min(key, newRaw.size()));
 				placements.add(new Placement(key, entry.itemId, entry, i));
