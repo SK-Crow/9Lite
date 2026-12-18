@@ -25,12 +25,29 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 WIKI_ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = WIKI_ROOT / "content"
 TOOLS_DIR = Path(__file__).resolve().parent
-ASSET_VERSION = "20261217b"
+ASSET_VERSION = "20261218a"
+SITE_URL = "https://sk-crow.github.io/9Lite/"
 SPECIAL_SLUG = "special-pages"
+NOT_FOUND_SLUG = "404"
+RECENT_CHANGES_LIMIT = 8
+RECENT_CHANGES_VISIBLE = 5
+SEARCH_FILTERS = [
+    ("", "All categories"),
+    ("Quest", "Quests"),
+    ("Location", "Locations"),
+    ("Skill", "Skills"),
+    ("Equipment", "Equipment"),
+    ("Monster", "Bestiary"),
+    ("Minigame", "Minigames"),
+    ("Guide", "Guides"),
+    ("Browse", "Browse"),
+    ("Wiki page", "Wiki pages"),
+]
 
 MONTHS = [
     "January", "February", "March", "April", "May", "June",
@@ -71,18 +88,6 @@ TABS = [
     ("skills.html", "Skills"),
     ("quests.html", "Quests"),
     ("bestiary.html", "Bestiary"),
-]
-
-# Recent changes shown in the sidebar.  (slug, title, category, date, hidden)
-RECENT_CHANGES = [
-    ("grand-exchange", "Grand Exchange", "Location", "16 December 2026", False),
-    ("barrows", "Barrows", "Minigame", "16 December 2026", False),
-    ("castle-wars", "Castle Wars", "Minigame", "16 December 2026", False),
-    ("fist-of-guthix", "Fist of Guthix", "Minigame", "16 December 2026", False),
-    ("pest-control", "Pest Control", "Minigame", "16 December 2026", False),
-    ("money-making", "Money making guide", "Guide", "16 December 2026", True),
-    ("new-player-guide", "New player guide", "Guide", "16 December 2026", True),
-    ("about", "About the 9Lite Wiki", "Wiki page", "16 December 2026", True),
 ]
 
 # Guides group in the sidebar.  (href-or-slug, label, optional)  Optional links
@@ -168,6 +173,28 @@ def write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def page_url(slug: str) -> str:
+    """Public URL for a page (index uses the site root)."""
+    return SITE_URL + ("" if slug == "index" else slug + ".html")
+
+
+def recent_changes(fragments, limit: int = RECENT_CHANGES_LIMIT):
+    """Return (slug, title, category, long_date, iso_date) sorted newest first."""
+    items = []
+    for slug, (meta, body) in fragments.items():
+        if slug in ("index", SPECIAL_SLUG, NOT_FOUND_SLUG):
+            continue
+        items.append((
+            slug,
+            display_title(meta, body),
+            meta["category"],
+            long_date(meta["modified"]),
+            meta["modified"],
+        ))
+    items.sort(key=lambda item: (-int(item[4].replace("-", "") or 0), item[1].lower()))
+    return items[:limit]
+
+
 # ---------------------------------------------------------------------------
 # Content fragments
 # ---------------------------------------------------------------------------
@@ -209,6 +236,8 @@ def load_content():
             meta["category"] = "Browse"
         meta.setdefault("tab", "")
         meta.setdefault("modified", "2026-12-16")
+        if not meta.get("verified"):
+            meta["verified"] = meta["modified"]
         meta["home"] = meta.get("home", "").lower() in ("true", "yes", "1")
         fragments[slug] = (meta, body)
     return fragments
@@ -301,12 +330,12 @@ def article_link(pid: str, label: str, cls: str, page_exists) -> str:
 # Shell
 # ---------------------------------------------------------------------------
 
-def render_sidebar(home: bool, page_exists) -> str:
+def render_sidebar(home: bool, page_exists, recent_items) -> str:
     home_href = "#top" if home else "index.html"
     portal_href = "#help-us-improve" if home else "index.html#help-us-improve"
 
-    recent_items = []
-    for slug, title, category, date_label, hidden in RECENT_CHANGES:
+    recent_rows = []
+    for idx, (slug, title, category, date_label, _iso_date) in enumerate(recent_items):
         inner = (
             f'<span class="recent-title">{title}</span>'
             f'<span class="recent-meta">{date_label} &bull; {category}</span>'
@@ -315,9 +344,10 @@ def render_sidebar(home: bool, page_exists) -> str:
             item = f'<a class="recent-link" href="{slug}.html">{inner}</a>'
         else:
             item = f'<button type="button" class="recent-link" data-article="{slug}">{inner}</button>'
+        hidden = idx >= RECENT_CHANGES_VISIBLE
         cls = ' class="recent-extra" hidden' if hidden else ""
-        recent_items.append(f"          <li{cls}>{item}</li>")
-    recent_html = "\n".join(recent_items)
+        recent_rows.append(f"          <li{cls}>{item}</li>")
+    recent_html = "\n".join(recent_rows)
 
     guide_items = []
     for target, label, optional in GUIDES:
@@ -414,6 +444,15 @@ def render_tabs(active_tab: str, home: bool) -> str:
     return "\n".join(lines)
 
 
+def render_search_filters() -> str:
+    options = "\n".join(
+        f'              <option value="{value}">{label}</option>'
+        for value, label in SEARCH_FILTERS
+    )
+    return (f'            <select class="search-category" id="search-category" '
+            f'aria-label="Filter search by category">\n{options}\n            </select>')
+
+
 def render_topbar(active_tab: str, home: bool) -> str:
     return f"""      <header class="top-bar">
         <div class="top-left">
@@ -432,23 +471,30 @@ def render_topbar(active_tab: str, home: bool) -> str:
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+{render_search_filters()}
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
       </header>"""
 
 
-def render_footer(iso_date: str, page_exists) -> str:
+def render_footer(iso_date: str, page_exists, verified_date: str = "") -> str:
     date_label = long_date(iso_date)
+    verified_date = verified_date or iso_date
+    verified_label = long_date(verified_date)
     about_link = article_link(
         "about", "About the 9Lite Wiki", "link-btn", page_exists)
     policies_link = article_link(
         "policies", "Disclaimers", "link-btn", page_exists)
     return f"""        <footer class="page-footer">
-          <p>This page was last modified on <time datetime="{iso_date}T12:00:00">{date_label}, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="{iso_date}T12:00:00">{date_label}, at 12:00</time>. Last verified on <time datetime="{verified_date}">{verified_label}</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -501,7 +547,7 @@ def render_pager(slug: str, meta: dict, fragments, orders) -> str:
 
 
 def render_dialogs() -> str:
-    return """  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    return f"""  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
     <div class="dialog-head">
       <span class="dialog-kicker" id="dialog-category">Article preview</span>
       <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
@@ -543,10 +589,10 @@ def render_dialogs() -> str:
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v={ASSET_VERSION}"></script>
+  <script src="assets/search-index.js?v={ASSET_VERSION}"></script>
+  <script src="assets/page-meta.js?v={ASSET_VERSION}"></script>
+  <script src="script.js?v={ASSET_VERSION}"></script>
 </body>
 </html>
 """
@@ -556,9 +602,14 @@ def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists
     home = bool(meta.get("home"))
     description = meta.get("description", "").replace('"', "&quot;")
     modified = meta.get("modified", "2026-12-16")
+    verified = meta.get("verified", modified) or modified
+    noindex = slug == NOT_FOUND_SLUG or bool(meta.get("noindex"))
+    canonical = "" if noindex else f'  <link rel="canonical" href="{page_url(slug)}">\n'
+    robots_meta = '  <meta name="robots" content="noindex">\n' if noindex else ""
     fragment = transform_fragment(body, page_exists)
     pager = "" if home or slug == SPECIAL_SLUG else render_pager(slug, meta, fragments, orders)
-    footer = render_footer(modified, page_exists)
+    footer = render_footer(modified, page_exists, verified)
+    recent_items = recent_changes(fragments)
     main_class = "page-card" if home else "page-card article-page"
     home_href = "#top" if home else "index.html"
 
@@ -576,7 +627,8 @@ def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists
   <meta name="description" content="{description}">
   <meta name="wiki-category" content="{meta.get("category", "Browse")}">
   <meta name="wiki-modified" content="{modified}">
-  <meta name="theme-color" content="#c0a886">
+  <meta name="wiki-verified" content="{verified}">
+{robots_meta}{canonical}  <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css?v={ASSET_VERSION}">
 </head>
@@ -603,7 +655,7 @@ def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists
   <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
 
   <div class="site-frame">
-{render_sidebar(home, page_exists)}
+{render_sidebar(home, page_exists, recent_items)}
 
     <div class="wiki-column">
 {render_topbar(meta.get("tab", ""), home)}
@@ -675,7 +727,7 @@ def build_special_pages_body(fragments) -> str:
           <header class="article-header">
             <p class="article-kicker">9Lite Wiki special page</p>
             <h1>Special pages</h1>
-            <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Generated by tools/build.py from the wiki pages</p>
+            <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Generated by tools/build.py from the wiki pages</p>
           </header>
 
           <div class="article-intro">
@@ -726,6 +778,65 @@ def build_special_pages_body(fragments) -> str:
           </section>
         </article>
 """
+
+
+def build_not_found_body() -> str:
+    return """        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Page not found</span>
+        </nav>
+
+        <article class="wiki-article">
+          <header class="article-header">
+            <p class="article-kicker">9Lite Wiki</p>
+            <h1>Page not found</h1>
+            <p class="article-meta">The page you asked for does not exist on this wiki.</p>
+          </header>
+
+          <div class="article-intro">
+            <p class="article-lead">The address may be old, or it may have a typing error. Use the search box at the top, or return to the <a href="index.html">Main Page</a>.</p>
+          </div>
+
+          <section class="article-section" id="popular-pages" aria-labelledby="popular-pages-heading">
+            <h2 id="popular-pages-heading">Popular pages</h2>
+            <ul>
+              <li><a href="quests.html">Quests</a>: all 149 quests in the 2009Scape quest list.</li>
+              <li><a href="skills.html">Skills</a>: all 24 skills and training methods.</li>
+              <li><a href="equipment.html">Equipment</a>: worn slots, sets, stats and special attacks.</li>
+              <li><a href="bestiary.html">Bestiary</a>: monsters, bosses, drops and spawns.</li>
+              <li><a href="locations.html">Locations</a>: town pages and region links.</li>
+              <li><a href="special-pages.html">Special pages</a>: every wiki page by category.</li>
+            </ul>
+          </section>
+        </article>
+"""
+
+
+def write_site_files(fragments) -> None:
+    """Write sitemap.xml and robots.txt for the GitHub Pages URL."""
+    entries = []
+    for slug, (meta, _body) in sorted(fragments.items()):
+        entries.append((page_url(slug), meta.get("modified", "")))
+    entries.append((SITE_URL + SPECIAL_SLUG + ".html", "2026-12-18"))
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for url, lastmod in entries:
+        lines.append("  <url>")
+        lines.append(f"    <loc>{xml_escape(url)}</loc>")
+        if lastmod:
+            lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    write(WIKI_ROOT / "sitemap.xml", "\n".join(lines) + "\n")
+    robots = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        f"Sitemap: {SITE_URL}sitemap.xml\n"
+    )
+    write(WIKI_ROOT / "robots.txt", robots)
 
 
 # ---------------------------------------------------------------------------
@@ -831,7 +942,8 @@ def build() -> int:
         "description": "All pages, categories and recent changes on the 9Lite Wiki.",
         "category": "Tool",
         "tab": "",
-        "modified": "2026-12-16",
+        "modified": "2026-12-18",
+        "verified": "2026-12-18",
         "home": False,
     }
     special_body = build_special_pages_body(fragments)
@@ -839,7 +951,22 @@ def build() -> int:
           render_page(SPECIAL_SLUG, special_meta, special_body, fragments,
                       orders, page_exists))
 
-    print(f"build: wrote {len(fragments)} content pages + {SPECIAL_SLUG}.html")
+    not_found_meta = {
+        "title": "Page not found - 9Lite Wiki",
+        "description": "The page you asked for does not exist on the 9Lite Wiki.",
+        "category": "Tool",
+        "tab": "",
+        "modified": "2026-12-18",
+        "verified": "2026-12-18",
+        "home": False,
+        "noindex": True,
+    }
+    write(WIKI_ROOT / f"{NOT_FOUND_SLUG}.html",
+          render_page(NOT_FOUND_SLUG, not_found_meta, build_not_found_body(),
+                      fragments, orders, page_exists))
+
+    write_site_files(fragments)
+    print(f"build: wrote {len(fragments)} content pages + {SPECIAL_SLUG}.html + {NOT_FOUND_SLUG}.html, sitemap.xml and robots.txt")
     print("build: categories " + ", ".join(
         f"{k}={v}" for k, v in sorted(categories.items())))
     return 0

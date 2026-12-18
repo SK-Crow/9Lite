@@ -1,0 +1,121 @@
+<!--meta
+title: Barbarian Village - 9Lite Wiki
+description: Barbarian Village in 2009Scape: Peksa's Helmet Shop, the Stronghold of Security, the Stronghold of Player Safety, the pottery house, the canoe station, fishing spots, Scorpion Catcher and the routes there, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Barbarian Village</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Barbarian Village</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Barbarian Village quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Misthalin</dd></div>
+        <div><dt>Reference tile</dt><dd>3076, 3429 (Peksa in Peksa&rsquo;s Helmet Shop)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misthalin/barbvillage</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>1: Peksa&rsquo;s Helmet Shop</dd></div>
+        <div><dt>Quests that start here</dt><dd>None. Scorpion Catcher has a step with Peksa.</dd></div>
+        <div><dt>Activities</dt><dd>Stronghold of Security, Stronghold of Player Safety, Barbarian Village canoe station</dd></div>
+        <div><dt>Nearby</dt><dd>Edgeville, Draynor Manor, Varrock west gate, the River Lum</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Barbarian Village is a small village in Misthalin beside the River Lum, south of Edgeville. It has Peksa&rsquo;s Helmet Shop, a pottery house, a canoe station and fishing spots on the river. Two large dungeons sit under and beside the village: the Stronghold of Security and the Stronghold of Player Safety. The barbarians who live here can be fought, including Gunthor the Brave.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/misthalin/barbvillage/</code>, the travel, fishing, crafting and fishing spot files they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Barbarian Village sits in the <code>misthalin/barbvillage</code> folder of the server source. The folder holds dialogues for the barbarians, Gunthor the Brave, Litara, Peksa and Sigurd, the <code>BarbarianNPC.java</code> handler, and two stronghold folders: <code>stronghold/</code> for the Stronghold of Security and <code>stronghold/playersafety/</code> for the Stronghold of Player Safety.</p>
+    <p>The village is west of the River Lum and south of Edgeville. The barbarians (NPC IDs 12, 3246 to 3253, 3255 to 3263 and 5909) answer with &ldquo;What do you want, outerlander?&rdquo; and offer a &ldquo;Let&rsquo;s fight!&rdquo; option that starts combat. Gunthor the Brave (NPC 199, 3079, 3443) says &ldquo;You look funny.&rdquo; and attacks. The <code>BarbarianNPC.java</code> handler makes barbarians shout &ldquo;YEEEEEEEEAARRRGGGGHHHHHHHH&rdquo; on some hits.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Peksa&rsquo;s Helmet Shop:</strong> Peksa (NPC 538) stands at 3076, 3429. Peksa&rsquo;s dialogue offers his shop and opens it when you say you are interested. He sells medium and full helmets from bronze to adamant. During <a href="scorpion-catcher.html">Scorpion Catcher</a> he also has a dialogue option about the Kharid scorpion he once kept.</li>
+      <li><strong>Stronghold of Security:</strong> Litara (NPC 4376, 3081, 3421) points to the hole in the ground that leads into the Stronghold of Security. The climb-down scenery (16154) takes you to 1859, 5243, 0, and the exit ladder returns to 3081, 3421. The stronghold has four levels and four rewards: the Gift of Peace (2,000 coins and the Flap emote), the Grain of Plenty (3,000 coins and the Slap Head emote), the Box of Health (5,000 coins and the Idea emote) and the Cradle of Life (a choice of fancy boots, item 9005, or fighting boots, item 9006, and the Stamp Foot emote). Each level has a portal shortcut into its treasure room once you have claimed that level&rsquo;s reward.</li>
+      <li><strong>Stronghold of Player Safety:</strong> the jail and training centre in <code>stronghold/playersafety/</code> include the Misthalin Training Centre of Excellence. Professor Henry (NPC 7143) stands at 3082, 3459. He gives a Player Safety test paper (item 12626); answer the questions, then return the paper to him. He rewards you with two antique lamps (items 12627 and 12628), the Safety First emote and access to the Stronghold of Player Safety dungeon. Guard (NPC 7142) only lets you upstairs after you have read the jail plaques in the cells.</li>
+      <li><strong>Barbarian Village canoe station:</strong> Sigurd (NPC 3329) stands at 3112, 3414 beside the station on the River Lum. The station scenery is 12341 and its varbit is 1841. The station spans 3112, 3409 to 3112, 3411 on the River Lum, and the canoe destination is 3109, 3415. Sigurd&rsquo;s dialogue explains canoeing. See <a href="#travel">Getting there</a> and <a href="woodcutting.html">Woodcutting</a>.</li>
+      <li><strong>Potter&rsquo;s house:</strong> Tassie Slipcast (NPC 1793) stands at 3085, 3410. <code>FirePotteryPulse.java</code> names the pottery wheel and kiln in the Barbarian Village potter&rsquo;s house, and the same file checks the potter&rsquo;s house at 3085, 3408. See <a href="crafting.html">Crafting</a>.</li>
+      <li><strong>River Lum fishing:</strong> the Barbarian fishing area in <code>FishSpots.kt</code> has spots at 3110, 3432 to 3110, 3434 and at 3104, 3424 to 3104, 3425. Two Fishing spot spawns (NPC 309) stand at 3104, 3424 and 3104, 3425. The river uses lure and bait fishing for trout, salmon and pike. See <a href="fishing.html">Fishing</a>.</li>
+      <li><strong>Skull sceptre:</strong> invoking the skull sceptre (item 9013) teleports you to 3081, 3421 in Barbarian Village. Each use takes 200 charges, and the sceptre crumbles when its charges run out. See <a href="#travel">Getting there</a>.</li>
+      <li><strong>Nearby Edgeville:</strong> the road north leads to Edgeville and its bank and furnace. See <a href="edgeville.html">Edgeville</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Peksa&rsquo;s Helmet Shop in <code>shops.json</code>, with base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Peksa&rsquo;s Helmet Shop</td><td>Peksa (NPC 538)</td><td><img class="item-icon" src="assets/item-icons/1139.png" alt="" width="38" height="34" loading="lazy">Bronze med helm (24), <img class="item-icon" src="assets/item-icons/1137.png" alt="" width="38" height="34" loading="lazy">Iron med helm (84), <img class="item-icon" src="assets/item-icons/1141.png" alt="" width="38" height="34" loading="lazy">Steel med helm (300), <img class="item-icon" src="assets/item-icons/1143.png" alt="" width="38" height="34" loading="lazy">Mithril med helm (780), <img class="item-icon" src="assets/item-icons/1145.png" alt="" width="38" height="34" loading="lazy">Adamant med helm (1,920), <img class="item-icon" src="assets/item-icons/1155.png" alt="" width="38" height="34" loading="lazy">Bronze full helm (44), <img class="item-icon" src="assets/item-icons/1153.png" alt="" width="38" height="34" loading="lazy">Iron full helm (61), <img class="item-icon" src="assets/item-icons/1157.png" alt="" width="38" height="34" loading="lazy">Steel full helm (550), <img class="item-icon" src="assets/item-icons/1159.png" alt="" width="38" height="34" loading="lazy">Mithril full helm (1,430), <img class="item-icon" src="assets/item-icons/1161.png" alt="" width="38" height="34" loading="lazy">Adamant full helm (3,520)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Peksa&rsquo;s shop is not a general store, so it only buys helmets on its stock list. The shop starts with 5 bronze med helms, 3 iron med helms, 3 steel med helms, 1 mithril med helm, 1 adamant med helm, 4 bronze full helms, 3 iron full helms, 2 steel full helms, 1 mithril full helm and 1 adamant full helm. See <a href="shops.html">Shops</a> for the full shop system.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <p>No quest starts in Barbarian Village. One quest has a step here:</p>
+    <ul>
+      <li><a href="scorpion-catcher.html">Scorpion Catcher</a>: during the quest, talk to Peksa (NPC 538, 3076, 3429). He says he once had a Kharid scorpion, gave it to his brother Ivor at the Barbarian Outpost and hid it in Ivor&rsquo;s bed. His quest dialogue opens when you ask about the scorpion.</li>
+    </ul>
+    <p>The full quest list is on <a href="quests.html">Quests</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> a signpost at 3100, 3418 reads &ldquo;North to Edgeville.&rdquo;, &ldquo;South to Draynor Manor.&rdquo;, &ldquo;East to Varrock west gate.&rdquo; and &ldquo;West to Barbarian Village.&rdquo; See <a href="edgeville.html">Edgeville</a>, <a href="draynor.html">Draynor</a> and <a href="varrock.html">Varrock</a>.</li>
+      <li><strong>Canoe station:</strong> Sigurd (NPC 3329, 3112, 3414) stands at the Barbarian Village station on the River Lum. The five stations are Lumbridge, the Champion&rsquo;s Guild, Barbarian Village, Edgeville and the Wilderness Pond. The canoe types in <code>CanoeListener.kt</code> are a log (Woodcutting 12, 1 station), dugout (27, 2 stations), stable dugout (42, 3 stations) and waka (57, 4 stations). A canoe sinks at the end of the trip. See <a href="woodcutting.html">Woodcutting</a> and <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>Skull sceptre teleport:</strong> invoke the skull sceptre (item 9013) to teleport to 3081, 3421 at the Stronghold of Security entrance. Each use spends 200 charges. See the Stronghold of Security above.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/barbvillage/dialogue/</code>: <code>BarbarianDialogue.java</code>, <code>GunthorBraveDialogue.java</code>, <code>LitaraDialogue.java</code>, <code>PeksaDialogue.kt</code> and <code>SigurdDialogue.java</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/barbvillage/handlers/BarbarianNPC.java</code>: barbarian NPC IDs and combat chat line.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/barbvillage/stronghold/</code>: <code>StrongHoldSecurityPlugin.java</code>, <code>GiftOfPeaceDialogue.java</code>, <code>GrainOfPlentyDialogue.java</code>, <code>BoxOfHealthDialogue.java</code> and <code>CradleOfLifeDialogue.java</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/barbvillage/stronghold/playersafety/</code>: <code>ProfessorHenryDialogue.kt</code>, <code>GuardDialogue.kt</code>, <code>PlayerSafetyTest.kt</code> and <code>StrongHoldOfPlayerSafetyListener.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/travel/canoe/CanoeListener.kt</code>: canoe station and canoe types. <code>content/global/handlers/item/SkullSceptreOption.java</code>: skull sceptre teleport and charges.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/fishing/FishSpots.kt</code>, <code>FishingSpot.kt</code> and <code>content/global/skill/crafting/pottery/FirePotteryPulse.java</code>: Barbarian fishing spots and the pottery house. <code>content/region/kandarin/quest/scorpioncatcher/</code>: Peksa&rsquo;s Scorpion Catcher dialogue.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/handlers/scenery/SignpostListener.kt</code>: signpost at 3100, 3418.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

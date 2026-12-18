@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Sarim - 9Lite Wiki</title>
+  <meta name="description" content="Port Sarim in 2009Scape: the docks, the six shops, the ships to Entrana, Karamja, Crandor and the charter ports, the jail, the pub and Pirate's Treasure, from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/port-sarim.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Port Sarim</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Port Sarim</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Port Sarim quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Asgarnia</dd></div>
+        <div><dt>Reference tile</dt><dd>3041, 3194 (Trader Stan at the charter dock)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/asgarnia/portsarim</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>6</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Pirate&rsquo;s Treasure</dd></div>
+        <div><dt>Nearby</dt><dd>Rimmington and Falador; by ship Entrana, Karamja and Crandor</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#asgarnia">Asgarnia</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Port Sarim is the port town of Asgarnia. It has a long dock, six shops, a pub and a jail. Ships leave for Entrana, Karamja, Crandor and the charter ports. Redbeard Frank stands at 3053, 3249 and starts Pirate&rsquo;s Treasure.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/asgarnia/portsarim/</code>, the ship and travel code under <code>content/global/travel/ship/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest files. Coordinates are tiles from the spawn data and handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Port Sarim sits in the <code>asgarnia/portsarim</code> folder of the server source. The folder holds dialogues for the shopkeepers, the dock NPCs and the pub, handlers for the docks, ship gangplanks, jail doors and Wydin&rsquo;s back room, and the Pirate&rsquo;s Treasure quest.</p>
+    <p>The port is part of Asgarnia, in the same region folder as Rimmington and Falador. The docks have several ships side by side. Each ship has its own gangplank objects and handler in <code>PortsObjectPlugin.java</code>.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Docks and charter ship:</strong> Trader Stan (NPC 4650) stands at 3041, 3194 with his crew at 3040, 3192 and 3038, 3192. Trader Stan&rsquo;s Trading Post is a general store. The charter ship gangplanks (objects 17404 and 17405) lead between the dock and the ship deck.</li>
+      <li><strong>Entrana ferry:</strong> Monks of Entrana stand at the ferry landing (NPC 2728 at 3043, 3235, NPC 2729 at 3047, 3234 and NPC 657 at 3048, 3236). Use &ldquo;take-boat&rdquo; and a monk searches you. You may not carry weapons or armour onto holy Entrana. The boat lands at 2834, 3331 on Entrana, and the return trip lands at 3048, 3234 in Port Sarim.</li>
+      <li><strong>Karamja ferry:</strong> Captain Tobias (NPC 376) stands at 3027, 3217. Seaman Lorris (NPC 377) and Seaman Thresnor (NPC 378) stand at 3028, 3223 and 3028, 3220. The trip to Karamja costs 30 coins, or 15 coins if you have completed the easy Karamja achievement diary. The Pay-fare quick option works only after Pirate&rsquo;s Treasure. You can also charm them with a Ring of charos(a) equipped for a free trip.</li>
+      <li><strong>Crandor and the Lady Lumbridge:</strong> Klarense (NPC 744) stands at 3047, 3204 on the dock next to the Lady Lumbridge. He offers to sell the ship during <a href="dragon-slayer.html">Dragon Slayer</a>. The ship gangplank is object 2593.</li>
+      <li><strong>Pest Control ship:</strong> a Squire (NPC 3790) stands at 3041, 3203 and offers passage to the Void Knight outpost. See <a href="pest-control.html">Pest Control</a>.</li>
+      <li><strong>The Rusty Anchor:</strong> the pub has a bartender (NPC 734) at 3045, 3256 who sells a pint of beer for 2 coins. Jack Seagull (NPC 2690), Longbow Ben (NPC 2691) and Ahab (NPC 2692) stand nearby at 3048&ndash;3049, 3256&ndash;3258. Ahab guards his beer: trying to take it makes him shout &ldquo;Oi! Get yer hands off me beer!&rdquo;</li>
+      <li><strong>Jail:</strong> Wormbrain (NPC 745) is held in the jail at 3013, 3189. The jail doors (objects 9565 and 9563) only say that the door is securely locked when opened. You can attack Wormbrain only during the part of Dragon Slayer that needs him; otherwise the game says he is already in prison. A guard (NPC 2704) stands near the jail at 3019, 3185. Talking to him makes him mutter in his sleep, and the player says &ldquo;Maybe I should let him sleep.&rdquo;</li>
+      <li><strong>Wydin&rsquo;s back room:</strong> if you try to open the door (object 2069) without wearing a white apron (item 1005), Wydin starts a dialogue instead. A banana crate (object 2071) inside the shop can be searched; it holds your Karamjan rum during Pirate&rsquo;s Treasure.</li>
+      <li><strong>Elemental wizards:</strong> four elemental wizards stand north of the port at 3001&ndash;3002, 3266&ndash;3268: Fire wizard (NPC 2709), Water wizard (NPC 2710), Earth wizard (NPC 2711) and Air wizard (NPC 2712). Hitting one with a spell of its own element heals it and makes it say &ldquo;Gratias tibi ago.&rdquo;</li>
+      <li><strong>Shops:</strong> six shops are in the town. The table below lists each shop, its shopkeeper and its stock.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Port Sarim from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Betty&rsquo;s Magic Emporium</td><td>Betty (NPC 583, 3011, 3257)</td><td><img class="item-icon" src="assets/item-icons/554.png" alt="" width="38" height="34" loading="lazy">Fire rune (17), <img class="item-icon" src="assets/item-icons/555.png" alt="" width="38" height="34" loading="lazy">Water rune (17), <img class="item-icon" src="assets/item-icons/556.png" alt="" width="38" height="34" loading="lazy">Air rune (17), <img class="item-icon" src="assets/item-icons/557.png" alt="" width="38" height="34" loading="lazy">Earth rune (17), <img class="item-icon" src="assets/item-icons/558.png" alt="" width="38" height="34" loading="lazy">Mind rune (17), <img class="item-icon" src="assets/item-icons/559.png" alt="" width="38" height="34" loading="lazy">Body rune (16), <img class="item-icon" src="assets/item-icons/562.png" alt="" width="38" height="34" loading="lazy">Chaos rune (140), <img class="item-icon" src="assets/item-icons/560.png" alt="" width="38" height="34" loading="lazy">Death rune (310), <img class="item-icon" src="assets/item-icons/221.png" alt="" width="38" height="34" loading="lazy">Eye of newt (3), <img class="item-icon" src="assets/item-icons/579.png" alt="" width="38" height="34" loading="lazy">Wizard hat (2), <img class="item-icon" src="assets/item-icons/1017.png" alt="" width="38" height="34" loading="lazy">Wizard hat (2)</td></tr>
+          <tr><td>Brian&rsquo;s Battleaxe Bazaar</td><td>Brian (NPC 559, 3026, 3252)</td><td><img class="item-icon" src="assets/item-icons/1375.png" alt="" width="38" height="34" loading="lazy">Bronze battleaxe (52), <img class="item-icon" src="assets/item-icons/1363.png" alt="" width="38" height="34" loading="lazy">Iron battleaxe (182), <img class="item-icon" src="assets/item-icons/1365.png" alt="" width="38" height="34" loading="lazy">Steel battleaxe (650), <img class="item-icon" src="assets/item-icons/1367.png" alt="" width="38" height="34" loading="lazy">Black battleaxe (1248), <img class="item-icon" src="assets/item-icons/1369.png" alt="" width="38" height="34" loading="lazy">Mithril battleaxe (1690), <img class="item-icon" src="assets/item-icons/1371.png" alt="" width="38" height="34" loading="lazy">Adamant battleaxe (4160)</td></tr>
+          <tr><td>Gerrant&rsquo;s Fishy Business</td><td>Gerrant (NPC 558, 3013, 3225)</td><td><img class="item-icon" src="assets/item-icons/303.png" alt="" width="38" height="34" loading="lazy">Small fishing net (40), <img class="item-icon" src="assets/item-icons/307.png" alt="" width="38" height="34" loading="lazy">Fishing rod (5), <img class="item-icon" src="assets/item-icons/309.png" alt="" width="38" height="34" loading="lazy">Fly fishing rod (5), <img class="item-icon" src="assets/item-icons/311.png" alt="" width="38" height="34" loading="lazy">Harpoon (45), <img class="item-icon" src="assets/item-icons/301.png" alt="" width="38" height="34" loading="lazy">Lobster pot (20), <img class="item-icon" src="assets/item-icons/13431.png" alt="" width="38" height="34" loading="lazy">Crayfish cage (20), <img class="item-icon" src="assets/item-icons/313.png" alt="" width="38" height="34" loading="lazy">Fishing bait (3), <img class="item-icon" src="assets/item-icons/314.png" alt="" width="38" height="34" loading="lazy">Feather (6), <img class="item-icon" src="assets/item-icons/317.png" alt="" width="38" height="34" loading="lazy">Raw shrimps (6), <img class="item-icon" src="assets/item-icons/327.png" alt="" width="38" height="34" loading="lazy">Raw sardine (7), <img class="item-icon" src="assets/item-icons/345.png" alt="" width="38" height="34" loading="lazy">Raw herring, <img class="item-icon" src="assets/item-icons/321.png" alt="" width="38" height="34" loading="lazy">Raw anchovies (16), <img class="item-icon" src="assets/item-icons/335.png" alt="" width="38" height="34" loading="lazy">Raw trout (7), <img class="item-icon" src="assets/item-icons/349.png" alt="" width="38" height="34" loading="lazy">Raw pike, <img class="item-icon" src="assets/item-icons/331.png" alt="" width="38" height="34" loading="lazy">Raw salmon (36), <img class="item-icon" src="assets/item-icons/359.png" alt="" width="38" height="34" loading="lazy">Raw tuna, <img class="item-icon" src="assets/item-icons/377.png" alt="" width="38" height="34" loading="lazy">Raw lobster, <img class="item-icon" src="assets/item-icons/371.png" alt="" width="38" height="34" loading="lazy">Raw swordfish</td></tr>
+          <tr><td>Grum&rsquo;s Gold Exchange</td><td>Grum (NPC 556, 3012, 3244)</td><td><img class="item-icon" src="assets/item-icons/1635.png" alt="" width="38" height="34" loading="lazy">Gold ring, <img class="item-icon" src="assets/item-icons/1637.png" alt="" width="38" height="34" loading="lazy">Sapphire ring, <img class="item-icon" src="assets/item-icons/1639.png" alt="" width="38" height="34" loading="lazy">Emerald ring, <img class="item-icon" src="assets/item-icons/1641.png" alt="" width="38" height="34" loading="lazy">Ruby ring (2025), <img class="item-icon" src="assets/item-icons/1643.png" alt="" width="38" height="34" loading="lazy">Diamond ring (3172), <img class="item-icon" src="assets/item-icons/1654.png" alt="" width="38" height="34" loading="lazy">Gold necklace (450), <img class="item-icon" src="assets/item-icons/1656.png" alt="" width="38" height="34" loading="lazy">Sapphire necklace (945), <img class="item-icon" src="assets/item-icons/1658.png" alt="" width="38" height="34" loading="lazy">Emerald necklace (1425), <img class="item-icon" src="assets/item-icons/1660.png" alt="" width="38" height="34" loading="lazy">Ruby necklace (870), <img class="item-icon" src="assets/item-icons/1662.png" alt="" width="38" height="34" loading="lazy">Diamond necklace (3307), <img class="item-icon" src="assets/item-icons/1692.png" alt="" width="38" height="34" loading="lazy">Gold amulet (350), <img class="item-icon" src="assets/item-icons/1694.png" alt="" width="38" height="34" loading="lazy">Sapphire amulet (810), <img class="item-icon" src="assets/item-icons/1696.png" alt="" width="38" height="34" loading="lazy">Emerald amulet (1147), <img class="item-icon" src="assets/item-icons/1698.png" alt="" width="38" height="34" loading="lazy">Ruby amulet (2025), <img class="item-icon" src="assets/item-icons/1700.png" alt="" width="38" height="34" loading="lazy">Diamond amulet (3307), <img class="item-icon" src="assets/item-icons/11069.png" alt="" width="38" height="34" loading="lazy">Gold bracelet (165), <img class="item-icon" src="assets/item-icons/11072.png" alt="" width="38" height="34" loading="lazy">Sapphire bracelet (1035), <img class="item-icon" src="assets/item-icons/11076.png" alt="" width="38" height="34" loading="lazy">Emerald bracelet, <img class="item-icon" src="assets/item-icons/11085.png" alt="" width="38" height="34" loading="lazy">Ruby bracelet (2325), <img class="item-icon" src="assets/item-icons/11092.png" alt="" width="38" height="34" loading="lazy">Diamond bracelet (3422)</td></tr>
+          <tr><td>Trader Stan&rsquo;s Trading Post</td><td>Trader Stan (NPC 4650, 3041, 3194) and Trader Crewmembers (NPCs 4651&ndash;4656)</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2), <img class="item-icon" src="assets/item-icons/954.png" alt="" width="38" height="34" loading="lazy">Rope (18), <img class="item-icon" src="assets/item-icons/946.png" alt="" width="38" height="34" loading="lazy">Knife (25), <img class="item-icon" src="assets/item-icons/2114.png" alt="" width="38" height="34" loading="lazy">Pineapple (2), <img class="item-icon" src="assets/item-icons/1963.png" alt="" width="38" height="34" loading="lazy">Banana (2), <img class="item-icon" src="assets/item-icons/2108.png" alt="" width="38" height="34" loading="lazy">Orange (70), Glassblowing pipe (5), <img class="item-icon" src="assets/item-icons/1783.png" alt="" width="38" height="34" loading="lazy">Bucket of sand, <img class="item-icon" src="assets/item-icons/401.png" alt="" width="38" height="34" loading="lazy">Seaweed (5), <img class="item-icon" src="assets/item-icons/1781.png" alt="" width="38" height="34" loading="lazy">Soda ash, <img class="item-icon" src="assets/item-icons/301.png" alt="" width="38" height="34" loading="lazy">Lobster pot (20), <img class="item-icon" src="assets/item-icons/307.png" alt="" width="38" height="34" loading="lazy">Fishing rod (5), Swamp paste (38), <img class="item-icon" src="assets/item-icons/9629.png" alt="" width="38" height="34" loading="lazy">Tyras helm (1265), <img class="item-icon" src="assets/item-icons/3226.png" alt="" width="38" height="34" loading="lazy">Raw rabbit (67), <img class="item-icon" src="assets/item-icons/1025.png" alt="" width="38" height="34" loading="lazy">Eyepatch (2)</td></tr>
+          <tr><td>Wydin&rsquo;s Food Store</td><td>Wydin (NPC 557, 3012, 3203)</td><td><img class="item-icon" src="assets/item-icons/1933.png" alt="" width="38" height="34" loading="lazy">Pot of flour (14), <img class="item-icon" src="assets/item-icons/2132.png" alt="" width="38" height="34" loading="lazy">Raw beef (58), <img class="item-icon" src="assets/item-icons/2138.png" alt="" width="38" height="34" loading="lazy">Raw chicken (60), <img class="item-icon" src="assets/item-icons/1965.png" alt="" width="38" height="34" loading="lazy">Cabbage, <img class="item-icon" src="assets/item-icons/1963.png" alt="" width="38" height="34" loading="lazy">Banana (2), Redberries (3), <img class="item-icon" src="assets/item-icons/2309.png" alt="" width="38" height="34" loading="lazy">Bread (24), <img class="item-icon" src="assets/item-icons/1973.png" alt="" width="38" height="34" loading="lazy">Chocolate bar (20), <img class="item-icon" src="assets/item-icons/1985.png" alt="" width="38" height="34" loading="lazy">Cheese (3), <img class="item-icon" src="assets/item-icons/1982.png" alt="" width="38" height="34" loading="lazy">Tomato (25), <img class="item-icon" src="assets/item-icons/1550.png" alt="" width="38" height="34" loading="lazy">Garlic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prices in brackets are base shop prices from <code>item_configs.json</code>. Items without a number have no <code>shop_price</code> entry. Trader Stan&rsquo;s Trading Post is a general store, so it buys most items. Several stock lines start at 0 in the shop config, such as all of Grum&rsquo;s jewellery. Items without an icon have no item icon file in the wiki. See <a href="shops.html">Shops</a> for stock and price rules.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="pirates-treasure.html">Pirate&rsquo;s Treasure</a>: talk to Redbeard Frank at 3053, 3249. He asks for a bottle of Karamjan rum in exchange for One-Eyed Hector&rsquo;s chest key. The quest has no requirements and gives 2 Quest Points.</li>
+    </ul>
+    <p>Betty also has extra dialogue during <a href="the-hand-in-the-sand.html">The Hand in the Sand</a>, but that quest does not start in Port Sarim. See <a href="quests.html">Quests</a> for every quest.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>From Entrana:</strong> talk to a monk of Entrana at the landing and choose &ldquo;take-boat&rdquo;. The boat arrives at 3048, 3234. Weapons and armour are not allowed on Entrana, and monks search you before the trip. See <a href="entrana.html">Entrana</a>.</li>
+      <li><strong>From Karamja:</strong> the ferry lands at 3029, 3217. The fare rules are the same as for the trip out. See <a href="karamja.html">Karamja</a>.</li>
+      <li><strong>Charter ship:</strong> Trader Stan and his crew sell charter trips from Port Sarim. Destinations in the charter list include Catherby, Brimhaven, Karamja, Port Khazard, Oo&rsquo;glog, Mos Le&rsquo;Harmless, Port Phasmatys, the Shipyard, Port Tyras and Crandor. Some routes need a quest: Port Phasmatys needs <a href="priest-in-peril.html">Priest in Peril</a>, Crandor needs <a href="dragon-slayer.html">Dragon Slayer</a>, the Shipyard needs <a href="the-grand-tree.html">The Grand Tree</a>, Mos Le&rsquo;Harmless needs <a href="cabin-fever.html">Cabin Fever</a>, and Port Tyras checks <a href="regicide.html">Regicide</a>. See <a href="transportation.html">Transportation</a> for fares and details.</li>
+      <li><strong>From Crandor:</strong> the return route in <code>Ships.java</code> lands at 2834, 3335. See <a href="dragon-slayer.html">Dragon Slayer</a> for the Lady Lumbridge.</li>
+      <li><strong>From Pest Control:</strong> talk to the squire at the Void Knight outpost to sail back to Port Sarim. The ship arrives at 3041, 3198. See <a href="pest-control.html">Pest Control</a>.</li>
+      <li><strong>From Cairn Isle:</strong> the route in <code>Ships.java</code> lands at 3048, 3234.</li>
+      <li><strong>On foot:</strong> the Asgarnia region folder also holds Rimmington and Falador. See <a href="transportation.html">Transportation</a> for other travel routes.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/portsarim/</code>: <code>dialogue/</code> (Redbeard Frank, Betty, Grum, Wydin, Brian, Klarense, Monk of Entrana, the bartender, Ahab, Jack Seagull and Longbow Ben), <code>handlers/</code> (PortSarimPlugin, PortsObjectPlugin, WydinDoorPlugin, AhabBeerInteraction, SeamanListener, ElementalWizardNPC), <code>quest/piratestreasure/</code> (PiratesTreasure, PiratesTreasurePlugin, GardenerNPC).</li>
+      <li><code>2009scape-master/Server/src/main/content/global/travel/ship/Ships.java</code>: ship landing tiles for Entrana, Karamja, Crandor, Cairn Isle and Pest Control. <code>SeamanDialogue.kt</code>: Karamja ferry fares and the Pay-fare option. <code>ShipCharter.java</code>: charter destinations and quest checks. <code>content/minigame/pestcontrol/SquireDialogue.java</code>: the trip to and from the Void Knight outpost.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, item names, NPC names and spawn tiles.</li>
+      <li><code>2009scape-master/Server/src/main/core/cache/def/impl/ItemDefinition.java</code>: the <code>canEnterEntrana</code> item check called by the Monk of Entrana dialogue.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
+</body>
+</html>

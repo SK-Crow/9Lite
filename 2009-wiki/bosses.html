@@ -7,9 +7,11 @@
   <meta name="description" content="Notable 2009Scape bosses with combat levels, lifepoints, variants, static spawns and links to detailed boss pages.">
   <meta name="wiki-category" content="Monster">
   <meta name="wiki-modified" content="2026-12-16">
+  <meta name="wiki-verified" content="2026-12-16">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/bosses.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -188,7 +206,7 @@
 
 <aside class="article-side" aria-label="Bosses quick facts">
   <figure class="article-figure">
-    <img src="assets/screenshots/bestiary.png" alt="The King Black Dragon in its lair, a boss from the 9Lite bestiary" width="1200" height="900">
+    <img src="assets/screenshots/bestiary.webp" alt="The King Black Dragon in its lair, a boss from the 9Lite bestiary" width="1200" height="900">
     <figcaption>The Bestiary tile from the 9Lite Wiki.</figcaption>
   </figure>
   <section class="quick-facts" aria-labelledby="facts-heading">
@@ -242,7 +260,7 @@
 <section class="article-section" id="tracking-and-announcements" aria-labelledby="tracking-and-announcements-heading">
   <h2 id="tracking-and-announcements-heading">Kill counters and drop announcements</h2>
   <p><code>BossKillCounter</code> stores counters in player saved data and increments them when a boss combat handler calls <code>addToBossKillCount</code>. The enum has 16 values: the King Black Dragon, Bork (NPC IDs 7133 and 7134), the three Dagannoth Kings, Chaos Elemental, Giant Mole, the four God Wars bosses, TzTok-Jad, Kalphite Queen, Corporeal Beast, Tormented demon (18 NPC IDs) and Penance Queen. It also has a separate <code>addToBarrowsChestCount</code> method for Barrows chest openings.</p>
-  <p><code>NPCDropTables.MESSAGE_NPCS</code> lists 29 NPC IDs. Twenty-four of those IDs resolve to NPC definitions in this server cache; IDs 8610, 8611, 8612, 8613 and 8614 have no definition here. The 24 present IDs cover 14 curated boss names plus nine God Wars bodyguard minions. Bork contributes two IDs (7133 and 7134). Bones and ashes are excluded from announcement messages, and a message is sent to players within 10 tiles of the killer.</p>
+  <p><code>NPCDropTables.MESSAGE_NPCS</code> lists 29 NPC IDs. Twenty-four of those IDs resolve to NPC definitions in the 2009Scape server cache; IDs 8610, 8611, 8612, 8613 and 8614 have no definition here. The 24 present IDs cover 14 curated boss names plus nine God Wars bodyguard minions. Bork contributes two IDs (7133 and 7134). Bones and ashes are excluded from announcement messages, and a message is sent to players within 10 tiles of the killer.</p>
   <p>The generated boss table marks <code>Drop announcement</code> as Yes when any variant of that boss name is in <code>MESSAGE_NPCS</code>. It is No for Barrows brothers, Tormented demon, Penance Queen and Balance Elemental. A No result does not mean the monster has no loot; it means its drops do not use the shared announcement broadcast list.</p>
 </section>
 
@@ -587,7 +605,7 @@
 </nav>
         </article>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-16">16 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -651,9 +669,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

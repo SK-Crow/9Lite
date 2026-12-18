@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canifis - 9Lite Wiki</title>
+  <meta name="description" content="Canifis in 2009Scape: the werewolf town in Morytania, its shops, the tavern and bank, Mazchna, the quest that starts there and how to get there, from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/canifis.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Canifis</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Canifis</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Canifis quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Morytania</dd></div>
+        <div><dt>Reference tile</dt><dd>3495, 3469 (Roavar in The Hair of the Dog tavern)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/morytania/canifis</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>4: general store, haberdashery, meat emporium and Slayer Equipment</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Creature of Fenkenstrain (signpost in the centre)</dd></div>
+        <div><dt>Nearby</dt><dd>Slayer Tower, Werewolf Agility Course, Paterdomus route, swamp trapdoor shortcut</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#morytania">Morytania</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Canifis is the first town in Morytania, past the temple of Paterdomus. It is a werewolf town: the villagers look human until you attack them without a Wolfbane dagger, and then they turn into werewolves. The town has a bank, a tavern called The Hair of the Dog and four shops. Mazchna, a Slayer master, stands in the town, and a signpost in the centre starts a quest.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/morytania/canifis/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest files. Coordinates are tiles from the spawn data.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Canifis sits in the <code>morytania/canifis</code> folder of the server source. The folder holds dialogues for Barker, Fidelio, Roavar, Rufus, Sbott, the Taxidermist and the human werewolves. It also holds handlers for the werewolf transformation and the Taxidermist's trade.</p>
+    <p>The town lies beyond the temple of Paterdomus. See <a href="priest-in-peril.html">Priest in Peril</a> for the route through the temple's holy barrier.</p>
+    <p>The 20 human-form villagers have NPC IDs 6026 to 6045. If a player attacks one without the Wolfbane dagger (item 2952) equipped, the villager turns into a werewolf with NPC ID 6006 to 6025. The code in <code>CanafisWerewolfNPC.kt</code> swaps the NPC and keeps the remaining lifepoints. The human-form dialogue has ten random lines. If you wear the Ring of Charos (item 4202) or Ring of Charos (a) (item 6465), the villagers think you are a werewolf and use friendly lines.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>The Hair of the Dog tavern:</strong> Roavar (NPC 1042) stands at 3495, 3469. He sells a pint of Moonlight Mead for 5 coins (item 2955). During <a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>, he sells a pickled brain for 50 coins.</li>
+      <li><strong>General Store (Canifis):</strong> Fidelio (NPC 1040) stands at 3475, 3494. His dialogue offers sample bottles for storing snail slime.</li>
+      <li><strong>Barker&rsquo;s Haberdashery:</strong> Barker (NPC 1039) stands at 3500, 3505. He sells clothes and capes.</li>
+      <li><strong>Rufus&rsquo;s Meat Emporium:</strong> Rufus (NPC 1038) stands at 3508, 3494. He sells raw meat only and says he has no cooked food.</li>
+      <li><strong>Sbott:</strong> Sbott (NPC 1041) stands at 3490, 3500. He tans hides through the tanning interface. See <a href="crafting.html">Crafting</a> for the hides and costs.</li>
+      <li><strong>Taxidermist:</strong> the Taxidermist (NPC 4246) stands at 3479, 3484. He preserves big bass, big swordfish, big shark, crawling hand, cockatrice head, basilisk head, kurask head, abyssal head, King Black Dragon heads and Kalphite Queen head. The fee runs from 1,000 coins for a big bass or crawling hand to 50,000 coins for King Black Dragon heads or a Kalphite Queen head.</li>
+      <li><strong>Canifis Bank:</strong> six Banker NPCs (ID 1036) stand in a row at 3514, 3478 to 3514, 3483. <code>BankerNPC.kt</code> handles them. The bank is also a shooting star crash site at 3504, 3487; see <a href="shooting-stars.html">Shooting stars</a>.</li>
+      <li><strong>Mazchna:</strong> the Slayer master (NPC 8274) stands at 3514, 3513. He shares the Slayer Equipment shop entry with other Slayer masters. See <a href="slayer.html">Slayer</a>.</li>
+      <li><strong>Signpost:</strong> a note pinned to the signpost in the centre of Canifis starts <a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>.</li>
+      <li><strong>Malak:</strong> Malak (NPC 1920) stands at 3497, 3478. He is the Canifis contact for the Diamond of Blood step of <a href="desert-treasure.html">Desert Treasure</a>.</li>
+      <li><strong>Canifis mushroom patch:</strong> the town has one mushroom patch, usable at Farming level 53. See <a href="farming.html">Farming</a>.</li>
+      <li><strong>Nearby Werewolf Agility Course:</strong> the trapdoor above the werewolf cavern is guarded by a werewolf (NPC 1665) at 3544, 3462, east of Canifis. You need the Ring of Charos or Ring of Charos (a) equipped to enter. See <a href="agility.html">Agility</a>.</li>
+      <li><strong>Nearby Slayer Tower:</strong> the server Slayer Tower map zone covers 3401, 3527 to 3459, 3585, north-west of Canifis. The tower has its own doors and statue handler in <code>SlayerTowerPlugin.java</code>. See <a href="slayer.html">Slayer</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Canifis from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>General Store (Canifis)</td><td>Fidelio (NPC 1040)</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2), Sample bottle (5)</td></tr>
+          <tr><td>Barker&rsquo;s Haberdashery</td><td>Barker (NPC 1039)</td><td>Five clothing sets, 650 each:<br><img class="item-icon" src="assets/item-icons/2894.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2896.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2898.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2900.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2902.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2904.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2906.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2908.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2910.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2912.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2914.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2916.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2918.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2920.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2922.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2924.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2926.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2928.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2930.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2932.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2934.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2936.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2938.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2940.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2942.png" alt="" width="38" height="34" loading="lazy">Gloves<br>Capes, 20 each: <img class="item-icon" src="assets/item-icons/1007.png" alt="" width="38" height="34" loading="lazy">Cape (bright red), <img class="item-icon" src="assets/item-icons/1019.png" alt="" width="38" height="34" loading="lazy">Cape (warm black), <img class="item-icon" src="assets/item-icons/1021.png" alt="" width="38" height="34" loading="lazy">Cape (thick blue), <img class="item-icon" src="assets/item-icons/1023.png" alt="" width="38" height="34" loading="lazy">Cape (thick yellow), <img class="item-icon" src="assets/item-icons/1027.png" alt="" width="38" height="34" loading="lazy">Cape (thick green)</td></tr>
+          <tr><td>Rufus&rsquo;s Meat Emporium</td><td>Rufus (NPC 1038)</td><td><img class="item-icon" src="assets/item-icons/2132.png" alt="" width="38" height="34" loading="lazy">Raw beef (58), <img class="item-icon" src="assets/item-icons/2138.png" alt="" width="38" height="34" loading="lazy">Raw chicken (60), <img class="item-icon" src="assets/item-icons/2134.png" alt="" width="38" height="34" loading="lazy">Raw rat meat (1), <img class="item-icon" src="assets/item-icons/2136.png" alt="" width="38" height="34" loading="lazy">Raw bear meat (8), <img class="item-icon" src="assets/item-icons/335.png" alt="" width="38" height="34" loading="lazy">Raw trout (7), <img class="item-icon" src="assets/item-icons/349.png" alt="" width="38" height="34" loading="lazy">Raw pike, <img class="item-icon" src="assets/item-icons/331.png" alt="" width="38" height="34" loading="lazy">Raw salmon (36), <img class="item-icon" src="assets/item-icons/383.png" alt="" width="38" height="34" loading="lazy">Raw shark</td></tr>
+          <tr><td>Slayer Equipment</td><td>Mazchna (NPC 8274); the shop is shared with other Slayer masters</td><td><img class="item-icon" src="assets/item-icons/4155.png" alt="" width="38" height="34" loading="lazy">Enchanted gem (1), <img class="item-icon" src="assets/item-icons/4156.png" alt="" width="38" height="34" loading="lazy">Mirror shield (5000), <img class="item-icon" src="assets/item-icons/4158.png" alt="" width="38" height="34" loading="lazy">Leaf-bladed spear (31000), <img class="item-icon" src="assets/item-icons/4160.png" alt="" width="38" height="34" loading="lazy">Broad arrow (90), <img class="item-icon" src="assets/item-icons/4161.png" alt="" width="38" height="34" loading="lazy">Bag of salt (10), <img class="item-icon" src="assets/item-icons/4162.png" alt="" width="38" height="34" loading="lazy">Rock hammer (500), <img class="item-icon" src="assets/item-icons/4164.png" alt="" width="38" height="34" loading="lazy">Face mask (200), <img class="item-icon" src="assets/item-icons/4166.png" alt="" width="38" height="34" loading="lazy">Earmuffs (200), <img class="item-icon" src="assets/item-icons/4168.png" alt="" width="38" height="34" loading="lazy">Nose peg (200), <img class="item-icon" src="assets/item-icons/4170.png" alt="" width="38" height="34" loading="lazy">Slayer&rsquo;s staff (21000), <img class="item-icon" src="assets/item-icons/4551.png" alt="" width="38" height="34" loading="lazy">Spiny helmet (650), Fishing explosive (60), <img class="item-icon" src="assets/item-icons/6696.png" alt="" width="38" height="34" loading="lazy">Ice cooler (1), <img class="item-icon" src="assets/item-icons/6720.png" alt="" width="38" height="34" loading="lazy">Slayer gloves (200), <img class="item-icon" src="assets/item-icons/7051.png" alt="" width="38" height="34" loading="lazy">Unlit bug lantern (130), <img class="item-icon" src="assets/item-icons/7159.png" alt="" width="38" height="34" loading="lazy">Insulated boots (200), <img class="item-icon" src="assets/item-icons/7421.png" alt="" width="38" height="34" loading="lazy">Fungicide spray 10 (300), <img class="item-icon" src="assets/item-icons/7432.png" alt="" width="38" height="34" loading="lazy">Fungicide (10), <img class="item-icon" src="assets/item-icons/8923.png" alt="" width="38" height="34" loading="lazy">Witchwood icon (900), <img class="item-icon" src="assets/item-icons/10952.png" alt="" width="38" height="34" loading="lazy">Slayer bell (150), <img class="item-icon" src="assets/item-icons/13279.png" alt="" width="38" height="34" loading="lazy">Unfinished broad bolts (50), <img class="item-icon" src="assets/item-icons/13278.png" alt="" width="38" height="34" loading="lazy">Broad arrow heads (50)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The general store is a general store in the shop data, so it buys most items. Prices are the base <code>shop_price</code> values in <code>item_configs.json</code>. Stocks start at the quantities in <code>shops.json</code>. Rufus starts with 0 raw trout, raw pike, raw salmon and raw shark in stock, and <code>item_configs.json</code> has no <code>shop_price</code> for raw pike or raw shark. Item icons show where an icon file exists. See <a href="shops.html">Shops</a> for the full shop system.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>: read the note on the signpost in the centre of Canifis. The note asks for a &lsquo;Braindead Butler&rsquo; at the castle north-east of the town.</li>
+    </ul>
+    <p><a href="desert-treasure.html">Desert Treasure</a> does not start in Canifis, but Malak in the town is part of its Diamond of Blood step. The quest list on <a href="quests.html">Quests</a> shows every quest.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot from Misthalin:</strong> the temple of Paterdomus guards the pass from Misthalin. Completing <a href="priest-in-peril.html">Priest in Peril</a> lets you pass the holy barrier and take the road to Canifis.</li>
+      <li><strong>Fairy ring:</strong> the code CKS teleports to 3447, 3470, labelled &ldquo;Morytania: Canifis&rdquo;. It checks <a href="priest-in-peril.html">Priest in Peril</a> for access.</li>
+      <li><strong>Trapdoor shortcut:</strong> <code>BarrowsTunnelShortcut.java</code> handles an underground shortcut from the Canifis trapdoor to the swamp. Scenery 5055 leads to 3477, 9845 underground, and the climb-up scenery 5054 returns to 3496, 3465. See <a href="barrows.html">Barrows</a>.</li>
+      <li><strong>Nearby:</strong> the Werewolf Agility Course and Slayer Tower are a short walk from the town. See <a href="agility.html">Agility</a> and <a href="slayer.html">Slayer</a>.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for other routes.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/canifis/dialogue/</code>: <code>BarkerDialogue.java</code>, <code>FilelioDialogue.java</code>, <code>HumanWerewolfDialogue.kt</code>, <code>RoavarDialogue.kt</code>, <code>RufusDialogue.java</code>, <code>SbottDialogue.kt</code> and <code>TaxidermistDialogue.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/canifis/handlers/</code>: <code>CanafisWerewolfNPC.kt</code> (werewolf transformation), <code>RoavarOptionPlugin.java</code> and <code>TaxidermistInteraction.kt</code> (trophy fees).</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/creatureoffenkenstrain/</code>: signpost start and <code>RoavarDialogueFile.kt</code> for the pickled brain.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/handlers/BarrowsTunnelShortcut.java</code>: trapdoor and tree shortcut tiles.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerTowerZone.java</code> and <code>SlayerTowerPlugin.java</code>: Slayer Tower zone and doors.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/werewolfagility/</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerTowerZone.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/farming/FarmingPatch.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/iface/FairyRingInterface.kt</code>, <code>2009scape-master/Server/src/main/content/global/activity/shootingstar/ShootingStar.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/npc/BankerNPC.kt</code> and the <code>MalakDialogue.kt</code> / <code>DesertTreasure.kt</code> files in the desert quest folder.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
+</body>
+</html>

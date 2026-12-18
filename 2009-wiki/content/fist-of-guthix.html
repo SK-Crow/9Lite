@@ -36,7 +36,7 @@ modified: 2026-12-16
 </aside>
 
 <div class="article-intro">
-  <p class="article-lead">Fist of Guthix is the minigame cave complex where players spend Fist of Guthix tokens on combat gear and special gloves. In this server the lobby, the waiting room, the reward NPC Reggie and the whole reward shop work, and the glove bonuses work in the skills that use them. The one-versus-one match itself is not in the source.</p>
+  <p class="article-lead">Fist of Guthix is the minigame cave complex where players spend Fist of Guthix tokens on combat gear and special gloves. In the 2009Scape server the lobby, the waiting room, the reward NPC Reggie and the whole reward shop work, and the glove bonuses work in the skills that use them. The one-versus-one match itself is not in the source.</p>
   <p class="article-note">This page comes from the Fist of Guthix code in <code>content/minigame/fog/</code>, the glove handlers in <code>content/global/handlers/item/equipment/fistofguthixgloves/</code> and the skill code that calls them.</p>
 </div>
 
@@ -147,7 +147,7 @@ modified: 2026-12-16
 
 <section class="article-section" id="match" aria-labelledby="match-heading">
   <h2 id="match-heading">What the source does not include</h2>
-  <p>This server build has the Fist of Guthix reward loop but not the match. Check the list before you plan a game:</p>
+  <p>The 2009Scape server build has the Fist of Guthix reward loop but not the match. Check the list before you plan a game:</p>
   <ul>
     <li><strong>In the source:</strong> the lobby and waiting room zones, the two ladders, the lobby rating overlay, Reggie's dialogue, token buying when the world setting is on, the reward shop interface and all glove effects and charges.</li>
     <li><strong>Not found in the source:</strong> the portal or matchmaking that pairs two players, the role swap between hunter and hunted, the Fist of Guthix stone, the charging timer and rating changes, the minigame arena and its entry rules. The <code>FOGPlayer</code> class has fields for the hunted role and charges, but no code creates or updates a match.</li>

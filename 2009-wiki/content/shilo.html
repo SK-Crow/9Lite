@@ -1,0 +1,126 @@
+<!--meta
+title: Shilo Village (town) - 9Lite Wiki
+description: Shilo Village in 2009Scape: the bank, Obli's General Store, Fernahei's Fishing Hut, Duradel and the Slayer Equipment shop, Seravel and the Lady of the Waves, Kaleb Paramaya, the cart and the Shilo Village quest entry, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Shilo Village</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Shilo Village</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Shilo Village quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Karamja</dd></div>
+        <div><dt>Reference tile</dt><dd>2826, 2958 (Obli in Obli&rsquo;s General Store)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/karamja/shilo</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>3 entries: Obli&rsquo;s General Store, Fernahei&rsquo;s Fishing Hut and the shared Slayer Equipment shop</dd></div>
+        <div><dt>Bank</dt><dd>2 Bankers at 2852, 2953 and 2853, 2953</dd></div>
+        <div><dt>Quests that start here</dt><dd>None in the Shilo folder; the Shilo Village quest is listed but not built yet</dd></div>
+        <div><dt>Nearby</dt><dd>Brimhaven by cart; Cairn Island and the Lady of the Waves ship to the west</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#karamja">Karamja</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Shilo Village is a town in southern Karamja. It has a bank, Obli&rsquo;s General Store, Fernahei&rsquo;s Fishing Hut, Seravel selling tickets for the Lady of the Waves, and Duradel as a Slayer master. Kaleb Paramaya hands out the medium Karamja Achievement Diary gloves, and a cart links the village with Brimhaven. The Shilo Village quest is listed in the 2009Scape server source, but no quest class exists for it, so it is not built yet.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/karamja/shilo/</code>, other Karamja and travel files, and the spawn and shop data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data and handlers. Where the source is inconsistent, this page says so.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Shilo Village sits in the <code>karamja/shilo</code> folder of the server source. The folder holds dialogue plugins for Fernahei, Obli, Seravel and Kaleb Paramaya, plus item handlers for the Tattered scroll (item 607) and the Crumpled scroll (item 608). Its handlers cover the cart to Brimhaven and a broken cart barrier that players can jump over.</p>
+    <p>The town lies in southern Karamja, south of Tai Bwo Wannai and west of the jungle. The cart arrives at 2834, 2951 and Vigroy stands next to it at 2834, 2956. The bank is inside the village at 2852, 2953 and 2853, 2953. The Lady of the Waves and Captain Shanks are to the west, near Cairn Island; Seravel sells the ship ticket inside the village. See <a href="karamja.html">Karamja</a> for the wider island.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Shilo Village bank:</strong> two Bankers (NPC 499) stand at 2852, 2953 and 2853, 2953. This is the bank listed for Karamja; Brimhaven has no bank. See <a href="banks.html">Banks</a>.</li>
+      <li><strong>Obli&rsquo;s General Store:</strong> Obli (NPC 516) stands at 2826, 2958. His dialogue offers to show you his items and opens the shop. It is a general store with 22 stock lines, including tools, leather armour, food, a machete and a rope.</li>
+      <li><strong>Fernahei&rsquo;s Fishing Hut:</strong> Fernahei (NPC 517) stands at 2870, 2970. His dialogue says &ldquo;Welcome to Fernahei&rsquo;s Fishing Shop Bwana!&rdquo; and opens the shop. He sells fishing rods, bait and feathers, and raw trout, raw pike and raw salmon; the three raw fish lines start at 0 stock and raw pike has no <code>shop_price</code> in <code>item_configs.json</code>.</li>
+      <li><strong>Duradel:</strong> the Slayer master (NPC 8275) stands at 2869, 2982 on the upper floor. <code>Master.java</code> sets his requirements to combat level 100 and Slayer 50, with task amounts 130 to 200 and streak points at 15, 75 and 225. He uses the shared Slayer Equipment shop entry (shop 159). The Karamja Achievement Diary hard task list includes getting a Slayer task from Duradel or Lapalok in Shilo Village. See <a href="slayer.html">Slayer</a> and <a href="slayer-tasks.html">Slayer tasks</a>.</li>
+      <li><strong>Kaleb Paramaya:</strong> NPC 512 stands at 2862, 2995 on the upper floor. His dialogue gives out the medium Karamja Achievement Diary gloves and replacements when the medium tasks are done. He also says the different Karamja gloves can be claimed from him, from a jungle forester near the Kharazi Jungle, or from Pirate Jackie the Fruit in Brimhaven. Pirate Jackie&rsquo;s dialogue handles the easy gloves and Kaleb handles the medium pair.</li>
+      <li><strong>Seravel and the Lady of the Waves:</strong> Seravel (NPC 514) stands at 2870, 2974 on the upper floor. He sells the Ship ticket (item 621) for the Lady of the Waves and says the ship can take you to Port Sarim or Port Khazard. His dialogue says tickets cost 25 gold pieces, but the code removes 20 coins from the inventory and the error message also says 25. The ship lies west of Shilo Village and south of Cairn Island.</li>
+      <li><strong>Cart to Brimhaven:</strong> Vigroy (NPC 511) stands at 2834, 2956 next to the cart object 2265. He offers a 10-coin ride to Brimhaven. The cart code calls <code>hasRequirement(player, Quests.SHILO_VILLAGE)</code>, which checks the requirements for the Shilo Village quest entry (Jungle Potion, Crafting 20, Agility 32, and a 5-quest-point check in the shared requirement code). The trip lands at 2780, 3212 in Brimhaven and completes the medium diary task for using the carts.</li>
+      <li><strong>Broken cart barrier:</strong> object 2216 has a look-at handler in <code>BrokenCartBypass.java</code>. With the Shilo Village requirements met, it jumps the player between 2876, 2952 and 2880, 2952. A source comment calls this a temporary fix to allow people into Shilo Village by foot until the Shilo Village quest is added.</li>
+      <li><strong>Readable scrolls:</strong> the Tattered scroll (item 607) and Crumpled scroll (item 608) can be read through message interfaces 220 and 222. The code comments say they are received during the Shilo Village quest. The Tattered scroll tells of Bervirius and Rashiliyia; the Crumpled scroll tells of Rashiliyia&rsquo;s revenge. These handlers exist even though the quest is not built.</li>
+      <li><strong>Other village NPCs:</strong> the spawn data also places Yohnus (NPC 513) at 2857, 2962, Yanni Salika (NPC 515) at 2834, 2987 and Mosol Rei (NPC 500) at 2880, 2951. Their examine texts call Yohnus the local blacksmith, Yanni Salika a buyer and seller of antiques and Mosol Rei a warrior from Shilo Village. The Shilo folder has no dialogue handler for these three.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops linked to Shilo Village NPCs in <code>shops.json</code> and base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Obli&rsquo;s General Store</td><td>Obli (NPC 516, 2826, 2958)</td><td><img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), <img class="item-icon" src="assets/item-icons/229.png" alt="" width="38" height="34" loading="lazy">Vial (5), <img class="item-icon" src="assets/item-icons/233.png" alt="" width="38" height="34" loading="lazy">Pestle and mortar (4), <img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1351.png" alt="" width="38" height="34" loading="lazy">Bronze axe (20), <img class="item-icon" src="assets/item-icons/1265.png" alt="" width="38" height="34" loading="lazy">Bronze pickaxe (1), <img class="item-icon" src="assets/item-icons/1349.png" alt="" width="38" height="34" loading="lazy">Iron axe (56), <img class="item-icon" src="assets/item-icons/1129.png" alt="" width="38" height="34" loading="lazy">Leather body (20), <img class="item-icon" src="assets/item-icons/1059.png" alt="" width="38" height="34" loading="lazy">Leather gloves (6), <img class="item-icon" src="assets/item-icons/1061.png" alt="" width="38" height="34" loading="lazy">Leather boots (6), <img class="item-icon" src="assets/item-icons/2142.png" alt="" width="38" height="34" loading="lazy">Cooked meat (5), <img class="item-icon" src="assets/item-icons/2309.png" alt="" width="38" height="34" loading="lazy">Bread (24), <img class="item-icon" src="assets/item-icons/952.png" alt="" width="38" height="34" loading="lazy">Spade (5), <img class="item-icon" src="assets/item-icons/36.png" alt="" width="38" height="34" loading="lazy">Candle (24), <img class="item-icon" src="assets/item-icons/596.png" alt="" width="38" height="34" loading="lazy">Unlit torch (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/970.png" alt="" width="38" height="34" loading="lazy">Papyrus (15), <img class="item-icon" src="assets/item-icons/973.png" alt="" width="38" height="34" loading="lazy">Charcoal (45), <img class="item-icon" src="assets/item-icons/227.png" alt="" width="38" height="34" loading="lazy">Vial of water (10), <img class="item-icon" src="assets/item-icons/975.png" alt="" width="38" height="34" loading="lazy">Machete (52), <img class="item-icon" src="assets/item-icons/954.png" alt="" width="38" height="34" loading="lazy">Rope (18)</td></tr>
+          <tr><td>Fernahei&rsquo;s Fishing Hut</td><td>Fernahei (NPC 517, 2870, 2970)</td><td><img class="item-icon" src="assets/item-icons/307.png" alt="" width="38" height="34" loading="lazy">Fishing rod (5), <img class="item-icon" src="assets/item-icons/309.png" alt="" width="38" height="34" loading="lazy">Fly fishing rod (5), <img class="item-icon" src="assets/item-icons/313.png" alt="" width="38" height="34" loading="lazy">Fishing bait (3), <img class="item-icon" src="assets/item-icons/314.png" alt="" width="38" height="34" loading="lazy">Feather (6), <img class="item-icon" src="assets/item-icons/335.png" alt="" width="38" height="34" loading="lazy">Raw trout (7), <img class="item-icon" src="assets/item-icons/349.png" alt="" width="38" height="34" loading="lazy">Raw pike, <img class="item-icon" src="assets/item-icons/331.png" alt="" width="38" height="34" loading="lazy">Raw salmon (36)</td></tr>
+          <tr><td>Slayer Equipment</td><td>Duradel (NPC 8275, 2869, 2982); the shop is shared with other Slayer masters</td><td><img class="item-icon" src="assets/item-icons/4155.png" alt="" width="38" height="34" loading="lazy">Enchanted gem (1), <img class="item-icon" src="assets/item-icons/4156.png" alt="" width="38" height="34" loading="lazy">Mirror shield (5000), <img class="item-icon" src="assets/item-icons/4158.png" alt="" width="38" height="34" loading="lazy">Leaf-bladed spear (31000), <img class="item-icon" src="assets/item-icons/4160.png" alt="" width="38" height="34" loading="lazy">Broad arrow (90), <img class="item-icon" src="assets/item-icons/4161.png" alt="" width="38" height="34" loading="lazy">Bag of salt (10), <img class="item-icon" src="assets/item-icons/4162.png" alt="" width="38" height="34" loading="lazy">Rock hammer (500), <img class="item-icon" src="assets/item-icons/4164.png" alt="" width="38" height="34" loading="lazy">Face mask (200), <img class="item-icon" src="assets/item-icons/4166.png" alt="" width="38" height="34" loading="lazy">Earmuffs (200), <img class="item-icon" src="assets/item-icons/4168.png" alt="" width="38" height="34" loading="lazy">Nose peg (200), <img class="item-icon" src="assets/item-icons/4170.png" alt="" width="38" height="34" loading="lazy">Slayer&rsquo;s staff (21000), <img class="item-icon" src="assets/item-icons/4551.png" alt="" width="38" height="34" loading="lazy">Spiny helmet (650), Fishing explosive (60), <img class="item-icon" src="assets/item-icons/6696.png" alt="" width="38" height="34" loading="lazy">Ice cooler (1), <img class="item-icon" src="assets/item-icons/6720.png" alt="" width="38" height="34" loading="lazy">Slayer gloves (200), <img class="item-icon" src="assets/item-icons/7051.png" alt="" width="38" height="34" loading="lazy">Unlit bug lantern (130), <img class="item-icon" src="assets/item-icons/7159.png" alt="" width="38" height="34" loading="lazy">Insulated boots (200), <img class="item-icon" src="assets/item-icons/7421.png" alt="" width="38" height="34" loading="lazy">Fungicide spray 10 (300), <img class="item-icon" src="assets/item-icons/7432.png" alt="" width="38" height="34" loading="lazy">Fungicide (10), <img class="item-icon" src="assets/item-icons/8923.png" alt="" width="38" height="34" loading="lazy">Witchwood icon (900), <img class="item-icon" src="assets/item-icons/10952.png" alt="" width="38" height="34" loading="lazy">Slayer bell (150), <img class="item-icon" src="assets/item-icons/13279.png" alt="" width="38" height="34" loading="lazy">Unfinished broad bolts (50), <img class="item-icon" src="assets/item-icons/13278.png" alt="" width="38" height="34" loading="lazy">Broad arrow heads (50)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prices in brackets are base <code>shop_price</code> values from <code>item_configs.json</code>. Raw pike has no <code>shop_price</code> entry. The three raw fish lines in Fernahei&rsquo;s shop start at 0 stock. Obli&rsquo;s General Store is a general store; the other two shops are not. Chisel and Fishing explosive have no item icon file, so their names are plain text. See <a href="shops.html">Shops</a> for stock and price rules.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <p>No quest class or start point sits in the <code>karamja/shilo</code> folder.</p>
+    <ul>
+      <li><a href="shilo-village.html">Shilo Village</a> is listed in <code>Quests.kt</code> as <code>Quests.SHILO_VILLAGE</code>, and <code>Requirement.kt</code> gives it requirements: <a href="jungle-potion.html">Jungle Potion</a>, <a href="crafting.html">Crafting</a> 20 and <a href="agility.html">Agility</a> 32. No class in the 2009Scape server source extends <code>Quest</code> for it, so the quest cannot be started or completed; it is not built yet. Its quest page records what the source contains.</li>
+      <li>The Shilo Village entry is also listed as a requirement for <a href="legends-quest.html">Legend&rsquo;s Quest</a>, <a href="lunar-diplomacy.html">Lunar Diplomacy</a> and <a href="one-small-favour.html">One Small Favour</a> in <code>Requirement.kt</code>. Because the quest itself is not built, those checks cannot be completed through normal play.</li>
+      <li>The Tattered scroll and Crumpled scroll handlers say the items are received during the Shilo Village quest. They can be read through their message interfaces, but there is no quest class to hand them out.</li>
+      <li>The Karamja Achievement Diary is not a quest. Its medium glove reward comes from Kaleb Paramaya, and its hard task list includes getting a Slayer task from Duradel or Lapalok in Shilo Village. See <a href="quests.html">Quests</a> for the full quest list.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Cart from Brimhaven:</strong> Vigroy (NPC 511) at 2834, 2956 and the cart object 2265 offer a ride to Brimhaven for 10 coins. The dialogue calls <code>hasRequirement(player, Quests.SHILO_VILLAGE)</code>, which checks the requirements for the Shilo Village quest entry: Jungle Potion, Crafting 20, Agility 32 and a 5-quest-point check in the shared requirement code. The trip lands at 2780, 3212 in Brimhaven and completes the medium diary task for using the carts. Hajedy (NPC 510) at 2780, 3211 and cart object 2230 run the Brimhaven side. See <a href="brimhaven.html">Brimhaven</a>.</li>
+      <li><strong>Broken cart barrier:</strong> object 2216 at 2876&ndash;2880, 2952 has a look-at option that jumps the player to the other side when the Shilo Village requirement check passes. A source comment calls this a temporary fix to allow people into Shilo Village by foot until the Shilo Village quest is added.</li>
+      <li><strong>Lady of the Waves:</strong> Seravel (NPC 514) at 2870, 2974 sells the Ship ticket (item 621). Seravel&rsquo;s dialogue says the ticket costs 25 gold pieces, but the code removes 20 coins; Captain Shanks (NPC 518) at 2764, 2959 also sells a ticket for a random 20 to 50 coins if you have none. With a ticket, Captain Shanks sails to Port Khazard (2676, 3170) or Port Sarim (3048, 3234) and takes the ticket. Seravel says the ship lies west of Shilo Village and south of Cairn Island. See <a href="port-sarim.html">Port Sarim</a>, <a href="ardougne.html">Ardougne</a> and <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>On foot:</strong> the jungle paths lead north to Tai Bwo Wannai and west toward Cairn Island and Brimhaven. See <a href="karamja.html">Karamja</a> and <a href="transportation.html">Transportation</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/shilo/dialogue/</code>: <code>CrumpledScroll.kt</code>, <code>FernaheiDialogue.kt</code>, <code>KalebParamaya.java</code>, <code>ObliDialogue.kt</code>, <code>SeravelDialogue.java</code> and <code>TatteredScroll.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/shilo/handlers/</code>: <code>BrokenCartBypass.java</code> and <code>ShiloCart.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/dialogue/CaptainShanksDialogue.java</code> and <code>2009scape-master/Server/src/main/content/global/travel/ship/Ships.java</code>: Captain Shanks, ship ticket use and the Cairn Island sailings.</li>
+      <li><code>2009scape-master/Server/src/main/content/data/Quests.kt</code>, <code>2009scape-master/Server/src/main/core/game/requirement/Requirement.kt</code> and <code>core/game/node/entity/player/link/quest/QuestRepository.java</code>: the Shilo Village quest entry and requirement entry; no quest class is registered for it.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code>: Duradel&rsquo;s NPC ID, combat and Slayer requirements, task amounts and streak points; <code>2009scape-master/Server/src/main/content/region/karamja/diary/KaramjaAchievementDiary.kt</code>: diary tasks and glove rewards.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, item names, NPC names, examines and spawn tiles.</li>
+    </ul>
+  </section>
+</article>

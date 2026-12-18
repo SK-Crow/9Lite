@@ -6,10 +6,12 @@
   <title>Special pages - 9Lite Wiki</title>
   <meta name="description" content="All pages, categories and recent changes on the 9Lite Wiki.">
   <meta name="wiki-category" content="Tool">
-  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/special-pages.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -182,7 +200,7 @@
           <header class="article-header">
             <p class="article-kicker">9Lite Wiki special page</p>
             <h1>Special pages</h1>
-            <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Generated by tools/build.py from the wiki pages</p>
+            <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Generated by tools/build.py from the wiki pages</p>
           </header>
 
           <div class="article-intro">
@@ -202,7 +220,7 @@
 
           <section class="article-section" id="all-pages" aria-labelledby="all-pages-heading">
             <h2 id="all-pages-heading">All pages</h2>
-            <p>There are 268 pages in the wiki. The list is grouped by category and sorted by title.</p>
+            <p>There are 280 pages in the wiki. The list is grouped by category and sorted by title.</p>
             <h3>Browse (9)</h3>
             <ul>
               <li><a href="activities.html">Activities</a></li>
@@ -458,18 +476,30 @@
               <li><a href="trouble-brewing.html">Trouble Brewing</a></li>
               <li><a href="vinesweeper.html">Vinesweeper</a></li>
             </ul>
-            <h3>Location (14)</h3>
+            <h3>Location (26)</h3>
             <ul>
               <li><a href="al-kharid.html">Al Kharid</a></li>
               <li><a href="ardougne.html">Ardougne</a></li>
+              <li><a href="barbarian-village.html">Barbarian Village</a></li>
+              <li><a href="brimhaven.html">Brimhaven</a></li>
+              <li><a href="burthorpe.html">Burthorpe</a></li>
+              <li><a href="canifis.html">Canifis</a></li>
+              <li><a href="catherby.html">Catherby</a></li>
               <li><a href="draynor.html">Draynor Village</a></li>
+              <li><a href="edgeville.html">Edgeville</a></li>
               <li><a href="entrana.html">Entrana</a></li>
               <li><a href="falador.html">Falador</a></li>
               <li><a href="grand-exchange.html">Grand Exchange</a></li>
               <li><a href="karamja.html">Karamja</a></li>
               <li><a href="keldagrim.html">Keldagrim</a></li>
               <li><a href="lumbridge.html">Lumbridge</a></li>
+              <li><a href="nardah.html">Nardah</a></li>
+              <li><a href="port-sarim.html">Port Sarim</a></li>
               <li><a href="rellekka.html">Rellekka</a></li>
+              <li><a href="rimmington.html">Rimmington</a></li>
+              <li><a href="seers-village.html">Seers&rsquo; Village</a></li>
+              <li><a href="shilo.html">Shilo Village</a></li>
+              <li><a href="tai-bwo-wannai.html">Tai Bwo Wannai</a></li>
               <li><a href="taverley.html">Taverley</a></li>
               <li><a href="the-wilderness.html">The Wilderness</a></li>
               <li><a href="varrock.html">Varrock</a></li>
@@ -511,7 +541,7 @@
                 <tr><td>Equipment</td><td class="num">19</td></tr>
                 <tr><td>Monster</td><td class="num">19</td></tr>
                 <tr><td>Minigame</td><td class="num">19</td></tr>
-                <tr><td>Location</td><td class="num">14</td></tr>
+                <tr><td>Location</td><td class="num">26</td></tr>
                 <tr><td>Guide</td><td class="num">15</td></tr>
                 <tr><td>Wiki page</td><td class="num">2</td></tr>
               </tbody>
@@ -524,26 +554,26 @@
             <table class="wiki-table">
               <thead><tr><th scope="col">Page</th><th scope="col">Category</th><th scope="col">Last modified</th></tr></thead>
               <tbody>
+                <tr><td><a href="barbarian-village.html">Barbarian Village</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="brimhaven.html">Brimhaven</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="burthorpe.html">Burthorpe</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="canifis.html">Canifis</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="catherby.html">Catherby</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="drop-tables.html">Drop table lookup</a></td><td>Monster</td><td>18 December 2026</td></tr>
+                <tr><td><a href="edgeville.html">Edgeville</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="locations.html">Locations</a></td><td>Browse</td><td>18 December 2026</td></tr>
+                <tr><td><a href="spawns.html">Monster spawns and respawns</a></td><td>Monster</td><td>18 December 2026</td></tr>
+                <tr><td><a href="nardah.html">Nardah</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="port-sarim.html">Port Sarim</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="quests.html">Quests</a></td><td>Browse</td><td>18 December 2026</td></tr>
+                <tr><td><a href="regions.html">Regions</a></td><td>Browse</td><td>18 December 2026</td></tr>
+                <tr><td><a href="rimmington.html">Rimmington</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="seers-village.html">Seers&rsquo; Village</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="shilo.html">Shilo Village</a></td><td>Location</td><td>18 December 2026</td></tr>
+                <tr><td><a href="shops.html">Shops</a></td><td>Guide</td><td>18 December 2026</td></tr>
+                <tr><td><a href="tai-bwo-wannai.html">Tai Bwo Wannai</a></td><td>Location</td><td>18 December 2026</td></tr>
                 <tr><td><a href="about.html">About the 9Lite Wiki</a></td><td>Wiki page</td><td>16 December 2026</td></tr>
                 <tr><td><a href="activities.html">Activities</a></td><td>Browse</td><td>16 December 2026</td></tr>
-                <tr><td><a href="agility-shortcuts.html">Agility shortcuts</a></td><td>Guide</td><td>16 December 2026</td></tr>
-                <tr><td><a href="al-kharid.html">Al Kharid</a></td><td>Location</td><td>16 December 2026</td></tr>
-                <tr><td><a href="ardougne.html">Ardougne</a></td><td>Location</td><td>16 December 2026</td></tr>
-                <tr><td><a href="banks.html">Banks</a></td><td>Guide</td><td>16 December 2026</td></tr>
-                <tr><td><a href="barbarian-assault.html">Barbarian Assault</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="barrows.html">Barrows</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="barrows-brothers.html">Barrows brothers</a></td><td>Monster</td><td>16 December 2026</td></tr>
-                <tr><td><a href="bestiary.html">Bestiary</a></td><td>Browse</td><td>16 December 2026</td></tr>
-                <tr><td><a href="blast-furnace.html">Blast Furnace</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="bosses.html">Bosses</a></td><td>Monster</td><td>16 December 2026</td></tr>
-                <tr><td><a href="bounty-hunter.html">Bounty Hunter</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="calculators.html">Calculators</a></td><td>Guide</td><td>16 December 2026</td></tr>
-                <tr><td><a href="castle-wars.html">Castle Wars</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="champions-challenge.html">Champions' Challenge</a></td><td>Guide</td><td>16 December 2026</td></tr>
-                <tr><td><a href="clan-wars.html">Clan Wars</a></td><td>Minigame</td><td>16 December 2026</td></tr>
-                <tr><td><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></td><td>Monster</td><td>16 December 2026</td></tr>
-                <tr><td><a href="dagannoth-kings.html">Dagannoth Kings</a></td><td>Monster</td><td>16 December 2026</td></tr>
-                <tr><td><a href="demons.html">Demons</a></td><td>Monster</td><td>16 December 2026</td></tr>
               </tbody>
             </table>
           </section>
@@ -554,7 +584,7 @@
           </section>
         </article>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -618,9 +648,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

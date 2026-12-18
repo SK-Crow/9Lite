@@ -1,0 +1,124 @@
+<!--meta
+title: Rimmington - 9Lite Wiki
+description: Rimmington in 2009Scape: the village west of Port Sarim, its general store, crafting and archery shops, Hetty's Witch's Potion quest, the bush patch and the routes there, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Rimmington</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Rimmington</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Rimmington quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Asgarnia</dd></div>
+        <div><dt>Reference tile</dt><dd>2947, 3217 (Shopkeeper in the general store)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/asgarnia/rimmington</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>3: Rimmington General Store, Rommik&rsquo;s Crafty Supplies and Brian&rsquo;s Archery Supplies</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Witch&rsquo;s Potion</dd></div>
+        <div><dt>Nearby</dt><dd>Port Sarim, Falador, Rimmington house portal, Rimmington mining site</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#asgarnia">Asgarnia</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Rimmington is a small village in Asgarnia, west of Port Sarim. It has a general store, a crafting shop, an archery shop and the house of Hetty the witch. Hetty starts the Witch&rsquo;s Potion quest, and the village has a Farming bush patch, a player-owned house portal and a mining site nearby.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/asgarnia/rimmington/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the shared handlers those files use. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Rimmington sits in the <code>asgarnia/rimmington</code> folder of the server source. The folder holds dialogue files for Anja, Brian, Hengel, Hetty, the shopkeepers and Rommik, one handler file and the files for Witch&rsquo;s Potion. The three shops in the village are in <code>shops.json</code>, and the village NPC spawns are in <code>npc_spawns.json</code>.</p>
+    <p>Rimmington lies west of Port Sarim, as the Witch&rsquo;s Potion journal says. Anja tells a lost player to walk north-east from her house to reach Falador. The village has no bank in the server data. See <a href="port-sarim.html">Port Sarim</a> and <a href="falador.html">Falador</a> for the neighbouring towns.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Rimmington General Store:</strong> Shopkeeper (NPC 530) stands at 2947, 3217 and the Shop assistant (NPC 531) stands at 2947, 3212. <code>RimmingtonShopKeeperDialogue.kt</code> opens the shop and explains that you can buy the items in stock and sell most items to the shop. The shop is a general store in <code>shops.json</code>.</li>
+      <li><strong>Rommik&rsquo;s Crafty Supplies:</strong> Rommik (NPC 585) stands at 2946, 3205. His dialogue asks whether you want crafting equipment and opens shop 71. The shop sells moulds, a chisel, a needle and thread.</li>
+      <li><strong>Brian&rsquo;s Archery Supplies:</strong> Brian (NPC 1860) stands at 2957, 3203. His dialogue asks whether you want archery equipment and opens shop 46. Adamant arrows have no starting stock even though they are listed in the shop data.</li>
+      <li><strong>Hetty&rsquo;s house:</strong> Hetty (NPC 307) stands at 2968, 3206. She starts <a href="witchs-potion.html">Witch&rsquo;s Potion</a> and her cauldron is the quest&rsquo;s finishing point. The quest dialogue calls her &ldquo;an old woman&rdquo; and she asks for four potion ingredients.</li>
+      <li><strong>Hengel and Anja&rsquo;s house:</strong> Hengel (NPC 2683) stands upstairs at 2967, 3212 and Anja (NPC 2684) stands upstairs at 2965, 3213. Their dialogue files handle visitors who enter their house. If a player says they are lost, Anja says to walk north-east when leaving the house to reach Falador.</li>
+      <li><strong>Rimmington bush patch:</strong> Taria (NPC 2336) stands at 2938, 3221 and looks after the Rimmington bush patch. A Tool leprechaun (NPC 3021) stands at 2940, 3225. <code>FarmingPatch.kt</code> names the patch <code>RIMMINGTON_BUSH</code>. See <a href="farming.html">Farming</a>.</li>
+      <li><strong>Rimmington house portal:</strong> <code>HouseLocation.RIMMINGTON</code> is at 2953, 3224 and costs 5,000 coins. <code>EstateAgentDialogue.kt</code> offers Rimmington as a starting house and as a portal move destination. See <a href="construction.html">Construction</a>.</li>
+      <li><strong>Rimmington mining site:</strong> <code>ShootingStar.kt</code> lists &ldquo;Rimmington mining site&rdquo; at 2974, 3240 as a shooting star landing site. See <a href="shooting-stars.html">Shooting stars</a>.</li>
+      <li><strong>Spade scenery:</strong> <code>RimmingtonListeners.kt</code> handles scenery 9662 with the option <code>take</code>. It gives a spade and replaces the scenery for 50 ticks.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops linked to Rimmington NPCs in <code>shops.json</code>, with base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Rimmington General Store</td><td>Shopkeeper (NPC 530) and Shop assistant (NPC 531); general store</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2)</td></tr>
+          <tr><td>Rommik&rsquo;s Crafty Supplies</td><td>Rommik (NPC 585)</td><td>Chisel (14), <img class="item-icon" src="assets/item-icons/1592.png" alt="" width="38" height="34" loading="lazy">Ring mould (5), <img class="item-icon" src="assets/item-icons/1597.png" alt="" width="38" height="34" loading="lazy">Necklace mould (5), <img class="item-icon" src="assets/item-icons/1595.png" alt="" width="38" height="34" loading="lazy">Amulet mould (5), <img class="item-icon" src="assets/item-icons/1733.png" alt="" width="38" height="34" loading="lazy">Needle (1), <img class="item-icon" src="assets/item-icons/1734.png" alt="" width="38" height="34" loading="lazy">Thread (4), <img class="item-icon" src="assets/item-icons/1599.png" alt="" width="38" height="34" loading="lazy">Holy mould (5), <img class="item-icon" src="assets/item-icons/2976.png" alt="" width="38" height="34" loading="lazy">Sickle mould (10), <img class="item-icon" src="assets/item-icons/5523.png" alt="" width="38" height="34" loading="lazy">Tiara mould (100), <img class="item-icon" src="assets/item-icons/9434.png" alt="" width="38" height="34" loading="lazy">Bolt mould (25), <img class="item-icon" src="assets/item-icons/11065.png" alt="" width="38" height="34" loading="lazy">Bracelet mould (5)</td></tr>
+          <tr><td>Brian&rsquo;s Archery Supplies</td><td>Brian (NPC 1860)</td><td><img class="item-icon" src="assets/item-icons/886.png" alt="" width="38" height="34" loading="lazy">Steel arrow (46), <img class="item-icon" src="assets/item-icons/888.png" alt="" width="38" height="34" loading="lazy">Mithril arrow (76), <img class="item-icon" src="assets/item-icons/890.png" alt="" width="38" height="34" loading="lazy">Adamant arrow (172), <img class="item-icon" src="assets/item-icons/843.png" alt="" width="38" height="34" loading="lazy">Oak shortbow (164), <img class="item-icon" src="assets/item-icons/845.png" alt="" width="38" height="34" loading="lazy">Oak longbow (160), <img class="item-icon" src="assets/item-icons/849.png" alt="" width="38" height="34" loading="lazy">Willow shortbow (200), <img class="item-icon" src="assets/item-icons/847.png" alt="" width="38" height="34" loading="lazy">Willow longbow (320), <img class="item-icon" src="assets/item-icons/853.png" alt="" width="38" height="34" loading="lazy">Maple shortbow (400), <img class="item-icon" src="assets/item-icons/851.png" alt="" width="38" height="34" loading="lazy">Maple longbow (640)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prices are the base <code>shop_price</code> values in <code>item_configs.json</code>. The general store buys most items. Rommik sells crafting tools and moulds, and Brian sells arrows and bows. Adamant arrows are listed with zero starting stock. Item icons show where an icon file exists; the chisel has no icon file. See <a href="shops.html">Shops</a> for the full shop system, <a href="crafting.html">Crafting</a> for the moulds and <a href="ranged.html">Ranged</a> for the bows and arrows.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="witchs-potion.html">Witch&rsquo;s Potion</a>: talk to Hetty in her house at 2968, 3206. Bring her an onion, a rat&rsquo;s tail, a piece of burnt meat and an eye of newt, then drink from her cauldron. The quest rewards 1 Quest Point and 325 Magic XP. See <a href="magic.html">Magic</a> for the skill.</li>
+    </ul>
+    <p>The <code>region/asgarnia/rimmington/quest/witchpotion/</code> folder holds only Witch&rsquo;s Potion. The full quest list is on <a href="quests.html">Quests</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot from Port Sarim or Falador:</strong> the Witch&rsquo;s Potion journal describes Rimmington as west of Port Sarim. In Anja&rsquo;s dialogue, she tells a lost player to walk north-east from her house to reach Falador.</li>
+      <li><strong>Signpost:</strong> <code>SignpostListener.kt</code> sets a signpost line that reads &ldquo;South to Rimmington.&rdquo;</li>
+      <li><strong>Rimmington house portal:</strong> the portal at 2953, 3224 is one of the player-owned house locations. Estate agents offer Rimmington for 5,000 coins, and <code>EstateAgentDialogue.kt</code> can move a house to the Rimmington portal. See <a href="construction.html">Construction</a>.</li>
+      <li><strong>Nearby:</strong> Port Sarim lies to the east, Falador to the north-east, the Rimmington bush patch is at Taria&rsquo;s farm and the Rimmington mining site is at 2974, 3240.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for the other routes and teleports in the server source, and <a href="port-sarim.html">Port Sarim</a> and <a href="falador.html">Falador</a> for the neighbouring towns.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/rimmington/dialogue/</code>: <code>AnjaDialogue.kt</code>, <code>BrianArcheryDialogue.kt</code>, <code>HengelDialogue.kt</code>, <code>HettyDialogue.kt</code>, <code>RimmingtonShopKeeperDialogue.kt</code> and <code>RommikDialogue.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/rimmington/handler/RimmingtonListeners.kt</code>: the spade scenery 9662.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/rimmington/quest/witchpotion/</code>: <code>WitchsPotion.kt</code>, <code>HettyWitchsPotionDialogue.kt</code> and <code>WitchsPotionListeners.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/activity/shootingstar/ShootingStar.kt</code>: Rimmington mining site at 2974, 3240.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/construction/HouseLocation.java</code> and <code>EstateAgentDialogue.kt</code>: the Rimmington house portal at 2953, 3224 and its 5,000 coin cost.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/farming/Farmers.kt</code> and <code>FarmingPatch.kt</code>: Taria and the Rimmington bush patch.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/handlers/scenery/SignpostListener.kt</code>: &ldquo;South to Rimmington.&rdquo;</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

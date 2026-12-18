@@ -4,7 +4,7 @@ window.WIKI_ARTICLES = {
     title: 'Grand Exchange',
     href: 'grand-exchange.html',
     category: 'Featured article',
-    image: 'assets/screenshots/grand-exchange.png',
+    image: 'assets/screenshots/grand-exchange.webp',
     alt: 'The Grand Exchange in 2009Scape with clerks and players at the booths',
     summary: "The Grand Exchange is Gielinor's central trading hub. Players place buy and sell offers for almost any tradeable item, and the exchange matches them automatically. In 2009Scape it is the fastest way to turn skilling supplies and monster drops into coins.",
     keywords: 'ge trade market buying selling offers keldagrim'
@@ -13,7 +13,7 @@ window.WIKI_ARTICLES = {
     title: 'Barrows',
     href: 'barrows.html',
     category: 'Featured article',
-    image: 'assets/screenshots/barrows.png',
+    image: 'assets/screenshots/barrows.webp',
     alt: 'Dharok the Wretched awake beside his sarcophagus in the Barrows crypt',
     summary: "Barrows is a high-risk combat minigame in southern Morytania. Adventurers dig into six burial mounds, defeat the brothers, and loot the chest for runes, coins and the iconic Barrows armour sets. Each set carries a unique effect that changes how you fight.",
     keywords: 'morytania brothers dharok verac guthan karil torag ahrim crypt armour'
@@ -22,7 +22,7 @@ window.WIKI_ARTICLES = {
     title: "Legends' Quest",
     href: 'legends-quest.html',
     category: 'Featured article',
-    image: 'assets/screenshots/legends-quest.png',
+    image: 'assets/screenshots/legends-quest.webp',
     alt: "The gated path to the Legends' Guild in Kandarin with armoured guards and the guild entrance",
     summary: "Legends' Quest is one of the toughest quests of the 2009 era. It sends you across Gielinor for rare artifacts and ends with a fight against the demon Nezikchened. High requirements and a long journey make it a milestone for any quest cape seeker.",
     keywords: 'nezikchened quest guide jungle temple champions guild'
@@ -31,8 +31,8 @@ window.WIKI_ARTICLES = {
     title: 'Equipment',
     href: 'equipment.html',
     category: 'Browse',
-    image: 'assets/screenshots/equipment.png',
-    alt: 'The worn equipment panel in 9Lite showing rune armour, an amulet of glory, a fire cape and an abyssal whip',
+    image: 'assets/screenshots/equipment.webp',
+    alt: 'The worn equipment panel in 9Lite showing rune armour, an amulet of glory, a fire cape and an abyssal whip, centered over the Lumbridge castle courtyard',
     summary: 'Browse every worn slot, combat style, set effect and special attack in 2009Scape. Equipment pages include generated item tables with attack, defence, strength, prayer, magic and ranged stats from the server item config.',
     keywords: 'armour armor weapons gear dragon rune shield sword helmet slot bonuses special attacks sets repair'
   },
@@ -40,8 +40,8 @@ window.WIKI_ARTICLES = {
     title: 'Skills',
     href: 'skills.html',
     category: 'Skills guide',
-    image: 'assets/screenshots/skills.png',
-    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
+    image: 'assets/screenshots/skills.webp',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376, centered over the Lumbridge castle courtyard',
     summary: 'Explore all 24 skills in 2009Scape: how experience and levels work, combat level, XP rates, and source-based training notes for every skill from Attack to Summoning.',
     keywords: 'skill training levels xp experience attack defence strength hitpoints prayer magic ranged slayer hunter construction summoning runecraft'
   },
@@ -49,8 +49,8 @@ window.WIKI_ARTICLES = {
     title: 'Quests',
     href: 'quests.html',
     category: 'Browse',
-    image: 'assets/screenshots/quests.png',
-    alt: 'The quest journal in 9Lite showing quest points and the free quests list',
+    image: 'assets/screenshots/quests.webp',
+    alt: 'The quest journal in 9Lite showing quest points and the free quests list, centered over the Lumbridge castle courtyard',
     summary: "Browse all 149 quests in 2009Scape, with quest points, requirements, start points and checkbox walkthroughs for every playable quest in the server.",
     keywords: "quest list cook's assistant dragon slayer while guthix sleeps recipe for disaster guide"
   },
@@ -58,7 +58,7 @@ window.WIKI_ARTICLES = {
     title: 'Bestiary',
     href: 'bestiary.html',
     category: 'Browse',
-    image: 'assets/screenshots/bestiary.png',
+    image: 'assets/screenshots/bestiary.webp',
     alt: 'The King Black Dragon in its lair, a boss from the 9Lite bestiary',
     summary: 'Browse 870 fightable monster names in 2009Scape, with combat levels, lifepoints, variants, stat mechanics, drops, spawns, Slayer tasks and bosses.',
     keywords: 'monster monsters npc boss slayer drops combat stats spawns variants'
@@ -67,7 +67,7 @@ window.WIKI_ARTICLES = {
     title: 'Calculators',
     href: 'calculators.html',
     category: 'Browse',
-    image: 'assets/screenshots/calculators.png',
+    image: 'assets/screenshots/calculators.webp',
     alt: 'A grid of item icons for skilling supplies and coins',
     summary: 'Plan your levels with experience tables and skilling calculators for the 2009 skill set. Check how many logs, ores, fish or herbs you need for the next level.',
     keywords: 'calculator xp experience planner skilling levels'
@@ -76,7 +76,7 @@ window.WIKI_ARTICLES = {
     title: 'Minigames',
     href: 'minigames.html',
     category: 'Browse',
-    image: 'assets/screenshots/minigames.png',
+    image: 'assets/screenshots/minigames.webp',
     alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Jump into Castle Wars, Pest Control, Fishing Trawler, Fist of Guthix, Barrows and more. Learn the rules, rewards and best strategies for each activity.',
     keywords: 'activities castle wars pest control fishing trawler fist of guthix barrows trouble brewing'
@@ -85,8 +85,8 @@ window.WIKI_ARTICLES = {
     title: 'Summoning',
     href: 'summoning.html',
     category: 'Popular page',
-    image: 'assets/screenshots/skills.png',
-    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
+    image: 'assets/screenshots/skills.webp',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376, centered over the Lumbridge castle courtyard',
     summary: 'Summoning is the 24th skill and the newest in the 2009 world. Bind familiars with pouches and spirit shards, then use them for combat, skilling and travel. Start with the Wolf Whistle quest to unlock the skill.',
     keywords: 'summoning familiar pouch spirit shards wolf whistle pet'
   },
@@ -94,7 +94,7 @@ window.WIKI_ARTICLES = {
     title: 'Slayer',
     href: 'slayer.html',
     category: 'Popular page',
-    image: 'assets/screenshots/bestiary.png',
+    image: 'assets/screenshots/bestiary.webp',
     alt: 'The King Black Dragon in its lair, a boss from the 9Lite bestiary',
     summary: 'Slayer assigns monsters to kill for experience and reward points. Higher levels unlock stronger creatures, better drops and the Slayer helmet. Spend points on ability upgrades and useful gear.',
     keywords: 'slayer master task points helmet monsters'
@@ -103,7 +103,7 @@ window.WIKI_ARTICLES = {
     title: 'Castle Wars',
     href: 'castle-wars.html',
     category: 'Popular page',
-    image: 'assets/screenshots/minigames.png',
+    image: 'assets/screenshots/minigames.webp',
     alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Castle Wars is a team-based minigame where two sides try to capture the enemy flag and return it to their own castle. It has been a community favourite since 2004. Pick a team, grab your gear and defend the flag.',
     keywords: 'castle wars minigame flag team pvp kandarin'
@@ -119,7 +119,7 @@ window.WIKI_ARTICLES = {
     title: 'Fist of Guthix',
     href: 'fist-of-guthix.html',
     category: 'Popular page',
-    image: 'assets/screenshots/minigames.png',
+    image: 'assets/screenshots/minigames.webp',
     alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Fist of Guthix is a tactical minigame in the Wilderness where one player carries a stone while the other hunts them. Earn Fist of Guthix tokens for rewards. Stealth, stamina and map knowledge decide the winner.',
     keywords: 'fist of guthix fog minigame tokens wilderness hunter stone'
@@ -128,7 +128,7 @@ window.WIKI_ARTICLES = {
     title: 'Pest Control',
     href: 'pest-control.html',
     category: 'Popular page',
-    image: 'assets/screenshots/minigames.png',
+    image: 'assets/screenshots/minigames.webp',
     alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Pest Control is a co-op combat minigame at the Void Knight Outpost. Defend the Void Knight from monsters and spend commendations on Void equipment. It is a fast way to train combat with a group.',
     keywords: 'pest control void knight outpost minigame commendations combat'
@@ -137,8 +137,8 @@ window.WIKI_ARTICLES = {
     title: 'Skill training',
     href: 'skill-training.html',
     category: 'Guide',
-    image: 'assets/screenshots/skills.png',
-    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
+    image: 'assets/screenshots/skills.webp',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376, centered over the Lumbridge castle courtyard',
     summary: 'New to Gielinor or starting a new account? These guides cover efficient training routes for every skill, from low-level starter spots to high-level methods.',
     keywords: 'skill training guide efficient routes starter methods xp'
   },
@@ -146,7 +146,7 @@ window.WIKI_ARTICLES = {
     title: 'Money making guide',
     href: 'money-making.html',
     category: 'Guide',
-    image: 'assets/screenshots/calculators.png',
+    image: 'assets/screenshots/calculators.webp',
     alt: 'A grid of item icons for skilling supplies and coins',
     summary: 'Compare reliable methods for earning coins in 2009Scape, from low-level skilling to high-level bossing and processing. Every method lists requirements, expected profit and risk.',
     keywords: 'money making guide coins profit gp skilling bossing'
@@ -155,8 +155,8 @@ window.WIKI_ARTICLES = {
     title: 'Quest experience rewards',
     href: 'quest-rewards.html',
     category: 'Guide',
-    image: 'assets/screenshots/quests.png',
-    alt: 'The quest journal in 9Lite showing quest points and the free quests list',
+    image: 'assets/screenshots/quests.webp',
+    alt: 'The quest journal in 9Lite showing quest points and the free quests list, centered over the Lumbridge castle courtyard',
     summary: 'See which quests give the best experience rewards so you can plan early levels and save time. Use the list to choose the right quest order for your account.',
     keywords: 'quest experience rewards xp lamps levels plan'
   },

@@ -8,8 +8,10 @@ Usage:
   python3 tools/check.py
 """
 
+import glob
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +35,14 @@ MAIN_RE = re.compile(r"<main\b", re.I)
 ANCHOR_SKIP = {"", "top", "main-content", "search-wrap"}
 PLACEHOLDER_TEXT = "coming with the full wiki"
 MAX_EXAMPLES = 8
+SITE_URL = "https://sk-crow.github.io/9Lite/"
+MAX_SCREENSHOT_BYTES = 300 * 1024
+MAX_SCREENSHOT_TOTAL = 3 * 1024 * 1024
+MAX_PAGE_BYTES = 3 * 1024 * 1024
+MAX_SEARCH_BYTES = 300 * 1024
+META_RE = re.compile(r'<meta\s+name="(wiki-[^"]+)"\s+content="([^"]*)"', re.I)
+CANONICAL_RE = re.compile(r'<link\s+rel="canonical"\s+href="([^"]*)"', re.I)
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 ERRORS = []
 WARNINGS = []
@@ -118,10 +128,414 @@ def check_titles(names, docs):
 
 def check_orphans(names, docs, inbound):
     for name in names:
-        if name == "index.html":
+        if name in ("index.html", "404.html"):
             continue
         if not inbound.get(name):
             error("orphan", name)
+
+
+def check_duplicate_ids(docs):
+    for name in sorted(docs):
+        counts = {}
+        for double, single in ID_RE.findall(docs[name]):
+            value = double if double != "" or single == "" else single
+            counts[value] = counts.get(value, 0) + 1
+        for value, count in sorted(counts.items()):
+            if count > 1:
+                error(
+                    "duplicate-id",
+                    '%s: id="%s" appears %d times' % (name, value, count),
+                )
+
+
+def local_path(value):
+    """Return a local path from a URL, or None for external and anchor URLs."""
+    text = (value or "").strip()
+    if not text:
+        return None
+    low = text.lower()
+    if low.startswith(
+        ("http://", "https://", "//", "mailto:", "javascript:", "data:", "tel:", "#")
+    ):
+        return None
+    path = text.split("#", 1)[0].split("?", 1)[0].strip()
+    return path or None
+
+
+def check_local_assets(names, docs):
+    for name in names:
+        for value in content_hrefs(docs[name]):
+            path = local_path(value)
+            if not path or path.lower().endswith(".html"):
+                continue
+            full = os.path.normpath(os.path.join(ROOT, path.lstrip("/")))
+            if not os.path.isfile(full):
+                error("missing-asset", "%s -> %s" % (name, path))
+
+
+def get_image_size(path):
+    """Read (width, height) for PNG, GIF, WebP, JPEG and SVG without extra modules."""
+    try:
+        with open(path, "rb") as handle:
+            data = handle.read(512 * 1024)
+    except OSError:
+        return None
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+        return (
+            int.from_bytes(data[16:20], "big"),
+            int.from_bytes(data[20:24], "big"),
+        )
+    if data[:6] in (b"GIF87a", b"GIF89a") and len(data) >= 10:
+        return (
+            int.from_bytes(data[6:8], "little"),
+            int.from_bytes(data[8:10], "little"),
+        )
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
+        chunk = data[12:16]
+        if chunk == b"VP8X":
+            return (
+                1 + int.from_bytes(data[24:27], "little"),
+                1 + int.from_bytes(data[27:30], "little"),
+            )
+        if chunk == b"VP8L" and len(data) >= 25:
+            bits = int.from_bytes(data[21:25], "little")
+            return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+        if chunk == b"VP8 " and data[23:26] == b"\x9d\x01\x2a":
+            return (
+                int.from_bytes(data[26:28], "little") & 0x3FFF,
+                int.from_bytes(data[28:30], "little") & 0x3FFF,
+            )
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 7 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            while i < len(data) and data[i] == 0xFF:
+                i += 1
+            if i >= len(data):
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > len(data):
+                break
+            seglen = int.from_bytes(data[i:i + 2], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                          0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and i + 6 < len(data):
+                height = int.from_bytes(data[i + 3:i + 5], "big")
+                width = int.from_bytes(data[i + 5:i + 7], "big")
+                return (width, height)
+            if seglen < 2:
+                break
+            i += seglen
+    head = data[:500].decode("utf-8", "replace")
+    if "<svg" in head:
+        match = re.search(r"<svg\b[^>]*>", head, re.S)
+        if match:
+            tag = match.group(0)
+            wm = re.search(r'\bwidth="([\d.]+)(?:px)?"', tag)
+            hm = re.search(r'\bheight="([\d.]+)(?:px)?"', tag)
+            if wm and hm:
+                return (int(round(float(wm.group(1)))), int(round(float(hm.group(1)))))
+            vb = re.search(
+                r'viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"', tag
+            )
+            if vb:
+                return (int(round(float(vb.group(1)))), int(round(float(vb.group(2)))))
+    return None
+
+
+def check_images(names, docs):
+    dims = {}
+    for name in names:
+        for tag in IMG_RE.findall(docs[name]):
+            attrs = wiki_index.attr_map(tag)
+            src = (attrs.get("src") or "").strip()
+            if not src:
+                continue
+            path = local_path(src)
+            if not path:
+                continue
+            full = os.path.normpath(os.path.join(ROOT, path.lstrip("/")))
+            if not os.path.isfile(full):
+                continue
+            classes = (attrs.get("class") or "").split()
+            if "item-icon" in classes and not re.fullmatch(
+                r"assets/item-icons/\d+\.png", path.lstrip("/")
+            ):
+                error("item-icon-path", "%s -> %s" % (name, path))
+            width_attr = attrs.get("width")
+            height_attr = attrs.get("height")
+            if width_attr is None and height_attr is None:
+                continue
+            if full not in dims:
+                dims[full] = get_image_size(full)
+            size = dims[full]
+            if not size:
+                error("image-size", "%s: cannot read dimensions of %s" % (name, path))
+                continue
+            try:
+                shown_w = int(str(width_attr).strip().rstrip("px")) if width_attr else None
+                shown_h = int(str(height_attr).strip().rstrip("px")) if height_attr else None
+            except ValueError:
+                shown_w = shown_h = None
+            if shown_w != size[0] or shown_h != size[1]:
+                error(
+                    "image-size",
+                    "%s: %s is %dx%d but HTML says %sx%s"
+                    % (name, path, size[0], size[1], width_attr or "?", height_attr or "?"),
+                )
+
+
+def read_content(name):
+    path = os.path.join(ROOT, "content", name)
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def check_quests_data(docs):
+    hub = read_content("quests.html")
+    rows = re.findall(
+        r'<tr\s+data-quest-status="(playable|unavailable)">(.*?)</tr>',
+        hub,
+        re.S,
+    )
+    counts = {"playable": 0, "unavailable": 0}
+    for status, row in rows:
+        counts[status] += 1
+        if status == "unavailable":
+            if ">Not complete<" not in row:
+                error("quest-status-text", "unavailable row lacks Not complete label: %s" % row[:100])
+            link = re.search(r'<a href="([^"]+\.html)">', row)
+            if link and 'class="quest-status-banner"' not in docs.get(link.group(1), ""):
+                error("quest-banner", "%s has no not-complete banner" % link.group(1))
+            elif link:
+                page_doc = docs.get(link.group(1), "")
+                if "not built yet" not in page_doc:
+                    error("quest-banner-wording", "%s banner lacks 'not built yet'" % link.group(1))
+        elif ">Complete<" not in row:
+            error("quest-status-text", "complete row lacks Complete label: %s" % row[:100])
+        if re.search(r'class="quest-status[^"]*"\s*>\s*(?:Playable|Not playable)', row):
+            error("quest-old-label", "old quest status label in quests.html")
+    for label, key in (("Complete", "playable"), ("Not complete", "unavailable")):
+        match = re.search(
+            r'<div><dt>%s</dt><dd>(\d+)</dd></div>' % re.escape(label), hub
+        )
+        if not match:
+            error("quest-facts", "quests.html lacks quick fact %s" % label)
+        elif int(match.group(1)) != counts[key]:
+            error(
+                "quest-facts-count",
+                "quests.html says %s = %s but table has %d"
+                % (label, match.group(1), counts[key]),
+            )
+        button = re.search(
+            r'data-quest-filter="%s"[^>]*>%s \((\d+)\)<' % (key, re.escape(label)), hub
+        )
+        if not button:
+            error("quest-filter-label", "quest filter label missing: %s" % label)
+        elif int(button.group(1)) != counts[key]:
+            error(
+                "quest-filter-count",
+                "quest filter says %s (%s) but table has %d"
+                % (label, button.group(1), counts[key]),
+            )
+    banner_count = sum(
+        1 for name in docs if 'class="quest-status-banner"' in docs[name]
+    )
+    if banner_count != counts["unavailable"]:
+        error(
+            "quest-banner-count",
+            "%d pages have the not-complete banner but the hub lists %d"
+            % (banner_count, counts["unavailable"]),
+        )
+
+
+def check_locations_data(docs):
+    hub = read_content("locations.html")
+    match = re.search(r"id=\"town-table\".*?<tbody>(.*?)</tbody>", hub, re.S)
+    if not match:
+        error("locations-table", "locations.html lacks the town table")
+        return
+    hrefs = re.findall(r'<tr><td><a href="([^"]+\.html)">', match.group(1))
+    fact = re.search(r"<div><dt>Town pages on this wiki</dt><dd>(\d+)</dd></div>", hub)
+    if not fact:
+        error("locations-count", "locations.html lacks the town page count")
+    elif int(fact.group(1)) != len(hrefs):
+        error(
+            "locations-count",
+            "locations.html says %s town pages but the table has %d"
+            % (fact.group(1), len(hrefs)),
+        )
+    if len(hrefs) != len(set(hrefs)):
+        error("locations-duplicate", "locations.html lists a town page more than once")
+    for href in hrefs:
+        if href not in docs:
+            error("locations-target", "locations.html -> %s (missing)" % href)
+            continue
+        category = re.search(r'<meta name="wiki-category" content="([^"]+)">', docs[href])
+        if not category or category.group(1) != "Location":
+            error("locations-category", "%s is not a Location page" % href)
+    regions = read_content("regions.html")
+    count_match = re.search(r"all (\d+) town pages", regions)
+    if not count_match:
+        error("regions-count", "regions.html lacks the town page count")
+    elif int(count_match.group(1)) != len(hrefs):
+        error(
+            "regions-count",
+            "regions.html says all %s town pages but Locations lists %d"
+            % (count_match.group(1), len(hrefs)),
+        )
+
+
+def check_special_pages(names, docs):
+    document = docs.get("special-pages.html", "")
+    match = re.search(r"There are (\d+) pages in the wiki", document)
+    expected = len(names) - 2
+    if not match:
+        error("special-pages-count", "special-pages.html lacks the page count")
+    elif int(match.group(1)) != expected:
+        error(
+            "special-pages-count",
+            "special-pages.html says %s pages, expected %d"
+            % (match.group(1), expected),
+        )
+    section = re.search(
+        r'<section[^>]*id="all-pages".*?</section>', document, re.S
+    )
+    if not section:
+        error("special-pages-list", "special-pages.html lacks the all-pages list")
+        return
+    listed = set(re.findall(r'<li><a href="([^"]+\.html)">', section.group(0)))
+    wanted = {name for name in names if name not in ("special-pages.html", "404.html")}
+    for name in sorted(wanted - listed):
+        error("special-pages-list", "special-pages.html misses %s" % name)
+    for name in sorted(listed - wanted):
+        error("special-pages-list", "special-pages.html lists unknown %s" % name)
+
+
+def check_dates_and_wording(names, docs):
+    for name in names:
+        document = docs[name]
+        metas = dict(META_RE.findall(document))
+        modified = metas.get("wiki-modified", "")
+        verified = metas.get("wiki-verified", "")
+        if not DATE_RE.match(modified):
+            error("bad-date", "%s has bad wiki-modified %r" % (name, modified))
+        if not DATE_RE.match(verified):
+            error("missing-meta-verified", "%s has bad wiki-verified %r" % (name, verified))
+        if modified and verified and verified < modified:
+            error(
+                "verified-before-modified",
+                "%s is verified %s before modified %s" % (name, verified, modified),
+            )
+        foot_mod = re.search(r'last modified on <time datetime="([^"]+)"', document)
+        foot_ver = re.search(r'Last verified on <time datetime="([^"]+)"', document)
+        if not foot_mod or foot_mod.group(1) != modified + "T12:00:00":
+            error("footer-date", "%s footer modified date does not match meta" % name)
+        if not foot_ver or foot_ver.group(1) != verified:
+            error("footer-date", "%s footer verified date does not match meta" % name)
+        if re.search(r"\bthis server\b", document, re.I):
+            error("wording-this-server", name)
+
+
+def check_budgets(names):
+    shots = [
+        path for path in glob.glob(os.path.join(ASSETS, "screenshots", "*"))
+        if os.path.isfile(path)
+    ]
+    skills_tab = os.path.join(ASSETS, "skills-tab.webp")
+    if os.path.isfile(skills_tab):
+        shots.append(skills_tab)
+    total = 0
+    for path in sorted(shots):
+        size = os.path.getsize(path)
+        total += size
+        if size > MAX_SCREENSHOT_BYTES:
+            error(
+                "screenshot-weight",
+                "%s is %.1f KB (limit %d KB)"
+                % (os.path.relpath(path, ROOT), size / 1024.0, MAX_SCREENSHOT_BYTES // 1024),
+            )
+    if total > MAX_SCREENSHOT_TOTAL:
+        error(
+            "screenshot-total",
+            "screenshots total %.1f MB (limit %.0f MB)"
+            % (total / 1024.0 / 1024.0, MAX_SCREENSHOT_TOTAL / 1024.0 / 1024.0),
+        )
+    for name in names:
+        size = os.path.getsize(os.path.join(ROOT, name))
+        if size > MAX_PAGE_BYTES:
+            error(
+                "page-weight",
+                "%s is %.2f MB (limit %.0f MB)"
+                % (name, size / 1024.0 / 1024.0, MAX_PAGE_BYTES / 1024.0 / 1024.0),
+            )
+    manifest = os.path.join(ASSETS, "search-index.js")
+    if os.path.isfile(manifest) and os.path.getsize(manifest) > MAX_SEARCH_BYTES:
+        error(
+            "search-weight",
+            "assets/search-index.js is %.1f KB (limit %d KB)"
+            % (os.path.getsize(manifest) / 1024.0, MAX_SEARCH_BYTES // 1024),
+        )
+
+
+def check_site_files(names, docs):
+    sitemap_path = os.path.join(ROOT, "sitemap.xml")
+    robots_path = os.path.join(ROOT, "robots.txt")
+    if not os.path.isfile(sitemap_path):
+        error("missing-sitemap", "sitemap.xml")
+    else:
+        with open(sitemap_path, "r", encoding="utf-8", errors="replace") as handle:
+            sitemap = handle.read()
+        locs = set(wiki_index.html.unescape(x) for x in re.findall(r"<loc>(.*?)</loc>", sitemap))
+        expected = {
+            SITE_URL + ("" if name == "index.html" else name)
+            for name in names
+            if name != "404.html"
+        }
+        for url in sorted(expected - locs):
+            error("sitemap-missing", url)
+        for url in sorted(locs - expected):
+            error("sitemap-extra", url)
+    if not os.path.isfile(robots_path):
+        error("missing-robots", "robots.txt")
+    else:
+        with open(robots_path, "r", encoding="utf-8", errors="replace") as handle:
+            robots = handle.read()
+        if "Sitemap: " + SITE_URL + "sitemap.xml" not in robots:
+            error("robots-sitemap", "robots.txt lacks the sitemap line")
+    for name in names:
+        document = docs[name]
+        canonical = CANONICAL_RE.search(document)
+        expected_url = SITE_URL + ("" if name == "index.html" else name)
+        if name == "404.html":
+            if canonical:
+                error("canonical-404", "404.html must not have a canonical link")
+            if '<meta name="robots" content="noindex">' not in document:
+                error("404-noindex", "404.html lacks a noindex robots meta tag")
+        elif not canonical:
+            error("missing-canonical", name)
+        elif canonical.group(1) != expected_url:
+            error("canonical-mismatch", "%s -> %s" % (name, canonical.group(1)))
+
+
+def check_generated_tables():
+    script = os.path.join(ROOT, "tools", "gen_tables.py")
+    if not os.path.isfile(script):
+        error("missing-gen-tables", "tools/gen_tables.py")
+        return
+    result = subprocess.run(
+        [sys.executable, script, "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        message = (result.stdout.strip() + " " + result.stderr.strip()).strip()
+        error("stale-data-tables", message.replace("\n", "; ")[:500])
 
 
 def check_structure(names, docs):
@@ -213,12 +627,25 @@ def main():
                 inbound[target].add(name)
 
     internal_count = check_links(names, docs, ids_by_page)
+    check_duplicate_ids(docs)
+    check_local_assets(names, docs)
+    check_images(names, docs)
     check_titles(names, docs)
     check_orphans(names, docs, inbound)
     check_structure(names, docs)
     check_index_outputs(names)
+    check_quests_data(docs)
+    check_locations_data(docs)
+    check_special_pages(names, docs)
+    check_dates_and_wording(names, docs)
+    check_budgets(names)
+    check_site_files(names, docs)
+    check_generated_tables()
 
-    orphans = sum(1 for name in names if name != "index.html" and not inbound[name])
+    orphans = sum(
+        1 for name in names
+        if name not in ("index.html", "404.html") and not inbound[name]
+    )
 
     error_kinds = {}
     for kind, message in ERRORS:

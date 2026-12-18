@@ -1,0 +1,129 @@
+<!--meta
+title: Edgeville - 9Lite Wiki
+description: Edgeville in 2009Scape: the bank, general store, furnace, Edgeville Monastery, Edgeville Dungeon, Oziach, the quests linked to the town and the routes there, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Edgeville</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Edgeville</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Edgeville quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Misthalin</dd></div>
+        <div><dt>Reference tile</dt><dd>3096, 3491 (bankers in the Edgeville bank)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misthalin/edgeville</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>1 in Edgeville: Edgeville General Store. Oziach&rsquo;s Armour is west of the town.</dd></div>
+        <div><dt>Quests that start here</dt><dd>None. Dragon Slayer uses Oziach west of Edgeville.</dd></div>
+        <div><dt>Nearby</dt><dd>Edgeville Monastery, Edgeville Dungeon, Grand Exchange, Varrock, Barbarian Village</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Edgeville is a small town in western Misthalin, on the road between Varrock and the Wilderness. It has a bank, a general store, a furnace and a canoe station. The Edgeville Monastery stands to the west, Edgeville Dungeon lies below the town, and Oziach the armorer lives in a hut by the cliffs west of Edgeville.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/misthalin/edgeville/</code>, the monastery and quest files they use, the travel and skilling handlers, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Edgeville sits in the <code>misthalin/edgeville</code> folder of the server source. The folder holds dialogues for Brother Bordiss, the Edgeville monk, the Edgeville shopkeepers and Hari. It also holds <code>EdgevilleNodePlugin.java</code>, which handles the Edgeville dungeon trapdoor, a climb at 12265, the dungeon&rsquo;s Wilderness gates and the rosebushes in the area.</p>
+    <p>The town is on the River Lum. The bank and the general store sit around the centre, the furnace is at 3107, 3500, and the canoe station is on the river east of the bank. The Edgeville Monastery is a short walk west of the town, and the Grand Exchange and Varrock lie to the east. The Wilderness gate and ditch lie to the north.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Edgeville bank:</strong> four Banker spawns stand in the bank at 3096, 3489; 3096, 3491; 3096, 3493 and 3097, 3494 (NPC IDs 44, 45 and 2759). <code>BankerNPC.kt</code> handles the bank dialogue and bank access.</li>
+      <li><strong>Edgeville General Store:</strong> the Shopkeeper (NPC 528) stands at 3078, 3512 and the Shop assistant (NPC 529) stands at 3079, 3507. <code>EdgevilleShopKeeperDialogue.java</code> opens the shop and explains how to buy and sell.</li>
+      <li><strong>Edgeville furnace:</strong> the furnace stands at 3107, 3500. <code>SmeltingPulse.java</code> uses that tile to check for the Edgeville furnace. See <a href="smithing.html">Smithing</a> for the bars and experience.</li>
+      <li><strong>Edgeville canoe station:</strong> Hari (NPC 3330) stands at 3132, 3508 on the River Lum. The canoe station scenery is 12342 and its varbit is 1842. Hari&rsquo;s dialogue explains how to chop the station tree and shape a canoe. See <a href="#travel">Getting there</a> and <a href="woodcutting.html">Woodcutting</a>.</li>
+      <li><strong>Edgeville Monastery:</strong> Abbot Langley (NPC 801) stands at 3058, 3485 and the monastery Monk (NPC 7727) walks the building. Both heal 20% of your maximum Hitpoints when you ask them. Brother Bordiss (NPC 7724, 3054, 3503) combines a blessed spirit shield (item 13736) with a sigil for 1,500,000 coins: Arcane sigil (13746) gives an arcane spirit shield (13738), Elysian sigil (13750) an Elysian spirit shield (13742), Divine sigil (13748) a divine spirit shield (13740), and Spectral sigil (13752) a spectral spirit shield (13744). The white, pink and red rosebushes at the monastery are used in <a href="garden-of-tranquility.html">Garden of Tranquillity</a>.</li>
+      <li><strong>Edgeville Dungeon:</strong> <code>EdgevilleNodePlugin.java</code> handles the dungeon trapdoor (scenery 26933 and 26934) and the two dungeon gates to the Wilderness (scenery 29319 and 29320). The dungeon holds Vannaka, a Slayer master (NPC 1597 at 3147, 9914), and Chronozon, the demon for <a href="family-crest.html">Family Crest</a>. The dungeon pipe shortcut at 3150, 9906 needs Agility 51 and gives 10 XP. See <a href="slayer.html">Slayer</a>, <a href="agility-shortcuts.html">Agility shortcuts</a> and <a href="the-wilderness.html">The Wilderness</a>.</li>
+      <li><strong>Oziach&rsquo;s hut:</strong> Oziach (NPC 747, 3069, 3516) lives by the cliffs west of Edgeville. He is part of <a href="dragon-slayer.html">Dragon Slayer</a> and opens his armour shop after you complete the quest.</li>
+      <li><strong>All Fired Up beacon:</strong> the beacon near Edgeville is at 3087, 3516 and needs Firemaking 62. See <a href="all-fired-up.html">All Fired Up</a>.</li>
+      <li><strong>North Edgeville mining site:</strong> a shooting star crash site at 3101, 3569, north of the town. See <a href="grand-exchange.html">Grand Exchange</a> for the nearby hub and <a href="varrock.html">Varrock</a> for the next town south-east.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops linked to Edgeville in <code>shops.json</code>, with base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Edgeville General Store</td><td>Shopkeeper (NPC 528) and Shop assistant (NPC 529)</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2)</td></tr>
+          <tr><td>Oziach&rsquo;s Armour</td><td>Oziach (NPC 747), west of Edgeville; opens after Dragon Slayer</td><td><img class="item-icon" src="assets/item-icons/1127.png" alt="" width="38" height="34" loading="lazy">Rune platebody (65,000), <img class="item-icon" src="assets/item-icons/1135.png" alt="" width="38" height="34" loading="lazy">Green d&rsquo;hide body (7,800)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Edgeville General Store is a general store in <code>shops.json</code>, so it buys most items. The shop data starts with 30 empty pots, 30 jugs and 10 of each other stock item. Oziach refuses to sell anything until Dragon Slayer is complete. After the quest he sells rune platebodies and green d&rsquo;hide bodies from his hut west of Edgeville. See <a href="shops.html">Shops</a> for the full shop system.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <p>No quest starts in Edgeville itself. These quests have steps in or near the town:</p>
+    <ul>
+      <li><a href="dragon-slayer.html">Dragon Slayer</a>: starts at the Champions&rsquo; Guild south-west of Varrock. Oziach, in his hut west of Edgeville (3069, 3516), gives the challenge to slay Elvarg and takes Elvarg&rsquo;s head at the end.</li>
+      <li><a href="family-crest.html">Family Crest</a>: Johnathon says Chronozon took the crest piece into Edgeville Dungeon. Enter the dungeon through the Edgeville ladder and defeat Chronozon for the piece.</li>
+      <li><a href="garden-of-tranquility.html">Garden of Tranquillity</a>: the white, pink and red rosebushes at the Edgeville Monastery are used for the rose seeds, and the Edgeville well is used to fish up the Ring of Charos (a).</li>
+      <li><a href="all-fired-up.html">All Fired Up</a>: the beacon near Edgeville at 3087, 3516 is part of the beacon chain. It needs Firemaking 62.</li>
+    </ul>
+    <p>The full quest list is on <a href="quests.html">Quests</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> a signpost at 3100, 3418 reads &ldquo;North to Edgeville.&rdquo;, &ldquo;South to Draynor Manor.&rdquo;, &ldquo;East to Varrock west gate.&rdquo; and &ldquo;West to Barbarian Village.&rdquo; The road north from the town leads to the Wilderness ditch. See <a href="barbarian-village.html">Barbarian Village</a>, <a href="varrock.html">Varrock</a>, <a href="grand-exchange.html">Grand Exchange</a> and <a href="draynor.html">Draynor</a>.</li>
+      <li><strong>Fairy ring:</strong> the code DKR lands at 3129, 3496, labelled &ldquo;Misthalin: Edgeville&rdquo;. See <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>Ancient Magicks Home Teleport:</strong> the home teleport in the Ancient Magicks spellbook lands at 3087, 3495. See <a href="magic.html">Magic</a>.</li>
+      <li><strong>Canoe station:</strong> Hari (NPC 3330, 3132, 3508) runs the Edgeville station on the River Lum. The five stations are Lumbridge, the Champion&rsquo;s Guild, Barbarian Village, Edgeville and the Wilderness Pond. The canoe types in <code>CanoeListener.kt</code> are a log (Woodcutting 12, 1 station), dugout (27, 2 stations), stable dugout (42, 3 stations) and waka (57, 4 stations). A canoe sinks at the end of the trip. See <a href="woodcutting.html">Woodcutting</a> and <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>Edgeville Dungeon:</strong> the dungeon trapdoor is handled by <code>EdgevilleNodePlugin.java</code>. Below ground, a pipe shortcut at 3150, 9906 needs Agility 51 (10 XP), and the two gates (29319 and 29320) lead into the Wilderness side of the dungeon. See <a href="agility-shortcuts.html">Agility shortcuts</a> and <a href="the-wilderness.html">The Wilderness</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/edgeville/dialogue/</code>: <code>BrotherBordissDialogue.kt</code>, <code>EdgevilleMonkDialogue.java</code>, <code>EdgevilleShopKeeperDialogue.java</code> and <code>HariDialogue.java</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/edgeville/handlers/EdgevilleNodePlugin.java</code>: dungeon trapdoor, climb at 12265, Wilderness gates and rosebushes.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/monastery/dialogue/AbbotLangleyDialogue.java</code>, <code>BrotherJeredDialogue.java</code> and <code>handlers/MonasteryPlugin.java</code>: monastery healing and access to the upper floor.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/varrock/quest/dragonslayer/OziachDialogue.java</code>, <code>GuildmasterDialogue.java</code> and <code>DragonSlayer.kt</code>: Oziach, his shop and Dragon Slayer.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/varrock/quest/familycrest/JohnathonDialogue.kt</code> and <code>FamilyCrest.kt</code>: Chronozon in Edgeville Dungeon.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/varrock/quest/gardenoftranquility/GardenOfTranquilityListeners.kt</code> and <code>BrotherAlthricDialogue.kt</code>: Edgeville Monastery rosebushes and the Edgeville well.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/travel/canoe/CanoeListener.kt</code>: canoe station, canoe types and levels. <code>content/global/handlers/iface/FairyRingInterface.kt</code>: DKR destination. <code>content/global/skill/magic/ancient/AncientTeleportPlugin.java</code>: Ancient Magicks Home Teleport landing tile.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/smithing/smelting/SmeltingPulse.java</code>: Edgeville furnace tile. <code>content/global/skill/agility/shortcuts/PipeShortcut.kt</code>: Edgeville Dungeon pipe shortcut. <code>content/global/skill/slayer/Master.java</code>: Vannaka. <code>content/global/activity/shootingstar/ShootingStar.kt</code> and <code>content/minigame/allfiredup/AFUBeacon.kt</code>: nearby activity locations.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names and tiles.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/handlers/scenery/SignpostListener.kt</code>: signpost at 3100, 3418.</li>
+    </ul>
+  </section>
+</article>

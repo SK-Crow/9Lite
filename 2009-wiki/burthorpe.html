@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Burthorpe - 9Lite Wiki</title>
+  <meta name="description" content="Burthorpe in 2009Scape: the Imperial Guard camp, Burthorpe Castle, the Toad and Chicken inn, the Warriors' Guild, the Heroes' Guild, the shops, the quests that start there and how to get there, from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/burthorpe.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Burthorpe</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Burthorpe</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Burthorpe quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Asgarnia</dd></div>
+        <div><dt>Reference tile</dt><dd>2898, 3528 (Denulth at the Imperial Guard camp)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/asgarnia/burthorpe</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>7 shop entries linked to Burthorpe NPCs</dd></div>
+        <div><dt>Quests that start here</dt><dd>3</dd></div>
+        <div><dt>Nearby</dt><dd>Taverley, White Wolf Mountain, Death Plateau</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#asgarnia">Asgarnia</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Burthorpe is a fortified town in northern Asgarnia, north of Taverley and under White Wolf Mountain. It holds the Imperial Guard camp, Burthorpe Castle, the Toad and Chicken inn, the Warriors&rsquo; Guild and the Heroes&rsquo; Guild. Two troll quests start at the Imperial Guard camp, and the Heroes&rsquo; Quest starts at the Heroes&rsquo; Guild. The town is also the home of the starter Slayer master, Turael.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/asgarnia/burthorpe/</code>, the spawn and shop data under <code>Server/data/configs/</code>, the quest files and the existing quest pages. Coordinates are tiles from the spawn data.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Burthorpe sits in the <code>asgarnia/burthorpe</code> folder of the server source. The folder holds dialogues for the townsfolk, soldiers and guild staff, handlers for the Warriors&rsquo; Guild and the Heroes&rsquo; Guild, and the quest files for Death Plateau, Troll Stronghold and Heroes&rsquo; Quest.</p>
+    <p>The town lies north of Taverley, at the foot of White Wolf Mountain. The Imperial Guard camp is in the middle of the town, Burthorpe Castle stands on the hill to its north, and the Toad and Chicken inn is just south of the castle. The Warriors&rsquo; Guild is on the western side of the town and the Heroes&rsquo; Guild is in the south-east, north of Taverley. Patrols of Imperial Guard soldiers walk the streets, and the guard worries about raids from the trolls on Death Plateau.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Imperial Guard camp:</strong> Denulth (NPC 1060, 2898, 3528) stands in his tent. He is the commander of the Imperial Guard and starts <a href="death-plateau.html">Death Plateau</a> and then <a href="troll-stronghold.html">Troll Stronghold</a>. Sergeant NPCs and Imperial Guard soldiers stand around the camp.</li>
+      <li><strong>Burthorpe Castle:</strong> Eohric (NPC 1080, 2900, 3567, upper floor) is inside the castle, with guards and archers on the walls. The castle equipment room and its stone ball puzzle are part of Death Plateau.</li>
+      <li><strong>Toad and Chicken inn:</strong> Tostig (NPC 1079, 2906, 3537) is the barman, and Harold (NPC 1078, 2905, 3540, upper floor) stays upstairs. Tostig serves Asgarnian ale, Wizard&rsquo;s mind bomb and Dwarven stout. Harold plays dice and gives an IOU during Death Plateau.</li>
+      <li><strong>Warriors&rsquo; Guild:</strong> Ghommal (NPC 4285, 2880, 3546) guards the entrance. You may enter when your Attack and Strength levels add up to at least 130, or when either Attack or Strength is 99. Inside are Ajjat (NPC 4288, 2851, 3554), the training officer and Attack skillcape seller; Shanomi (NPC 4290, 2854, 3542); Sloane (NPC 4297, 2856, 3549, upper floor); and the guild shops. The guild rooms include the dummy room (Attack training for 2 tokens per correct dummy), the animation room (animate a bronze, iron, steel, black, mithril, adamant or rune armour set for 5 to 40 tokens), the barrel balancing room, the shot put room (Strength training and 2 extra tokens for the heavier shot), the catapult room (Defence training) and the cyclopes room run by Kamfreena (NPC 4289, 2845, 3539, top floor). The cyclopes room needs at least 100 Warrior Guild tokens to enter; 10 tokens are taken when you enter and more crumble away over time. The cyclopes can drop bronze to rune defenders. Ajjat exchanges earned tokens for token items.</li>
+      <li><strong>Heroes&rsquo; Guild:</strong> Achietties (NPC 796, 2903, 3511) stands at the door. The guild doors open only after <a href="heroes-quest.html">Heroes&rsquo; Quest</a> is complete. Helemos (NPC 797, 2900, 3511, upper floor) runs the Happy Heroes Hemporium inside. A fountain in the guild recharges dragonstone jewellery after Heroes&rsquo; Quest; skills necklaces and combat bracelets also need Legends&rsquo; Quest completed.</li>
+      <li><strong>Dunstan&rsquo;s smithy:</strong> Dunstan (NPC 1082, 2919, 3576) works at his anvil. After Death Plateau he lets you use his anvil. He also fits spikes to climbing boots for an iron bar during the troll quests.</li>
+      <li><strong>Burthorpe Supplies:</strong> Wistan (NPC 1083, 2931, 3546) runs the general store.</li>
+      <li><strong>Slayer master:</strong> Turael (NPC 8273, 2931, 3536) is the lowest-level Slayer master. He needs combat level 3 and gives no Slayer points. He also trades a blessed axe for a mithril axe and a holy symbol of Saradomin during <a href="animal-magnetism.html">Animal Magnetism</a>. See <a href="slayer.html">Slayer</a> for his task list.</li>
+      <li><strong>Burthorpe vinery:</strong> Bernald (NPC 2580, 2918, 3535) looks after the Burthorpe vines for <a href="garden-of-tranquility.html">Garden of Tranquillity</a>.</li>
+      <li><strong>All Fired Up beacon:</strong> the beacon near Burthorpe is at 2940, 3565. See <a href="all-fired-up.html">All Fired Up</a>.</li>
+      <li><strong>Burthorpe Games Rooms:</strong> a games area listed as the first games necklace destination, at 2899, 3563. Rachael and Sam welcome players there and offer board games such as Draughts, Runelink, Runesquares and Runeversi.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops linked to Burthorpe NPCs in <code>shops.json</code> and base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Burthorpe Supplies</td><td>Wistan (NPC 1083)</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2)</td></tr>
+          <tr><td>The Toad and Chicken</td><td>Tostig (NPC 1079); Sam and Rachael also open it</td><td><img class="item-icon" src="assets/item-icons/1905.png" alt="" width="38" height="34" loading="lazy">Asgarnian ale (3), <img class="item-icon" src="assets/item-icons/1907.png" alt="" width="38" height="34" loading="lazy">Wizard&rsquo;s mind bomb (3), <img class="item-icon" src="assets/item-icons/1913.png" alt="" width="38" height="34" loading="lazy">Dwarven stout (3)</td></tr>
+          <tr><td>Warriors&rsquo; Guild Potion Shop</td><td>Lilly (NPC 4294)</td><td><img class="item-icon" src="assets/item-icons/115.png" alt="" width="38" height="34" loading="lazy">Strength potion(3) (780), <img class="item-icon" src="assets/item-icons/121.png" alt="" width="38" height="34" loading="lazy">Attack potion(3) (560), <img class="item-icon" src="assets/item-icons/133.png" alt="" width="38" height="34" loading="lazy">Defence potion(3) (114)</td></tr>
+          <tr><td>Warriors&rsquo; Guild Food Shop</td><td>Lidio (NPC 4293)</td><td><img class="item-icon" src="assets/item-icons/333.png" alt="" width="38" height="34" loading="lazy">Trout (7), <img class="item-icon" src="assets/item-icons/365.png" alt="" width="38" height="34" loading="lazy">Bass (270), <img class="item-icon" src="assets/item-icons/2289.png" alt="" width="38" height="34" loading="lazy">Plain pizza (200), <img class="item-icon" src="assets/item-icons/6705.png" alt="" width="38" height="34" loading="lazy">Potato with cheese (350), <img class="item-icon" src="assets/item-icons/2003.png" alt="" width="38" height="34" loading="lazy">Stew (20)</td></tr>
+          <tr><td>Warriors&rsquo; Guild Armoury</td><td>Anton (NPC 4295)</td><td><img class="item-icon" src="assets/item-icons/1363.png" alt="" width="38" height="34" loading="lazy">Iron battleaxe (182), <img class="item-icon" src="assets/item-icons/1365.png" alt="" width="38" height="34" loading="lazy">Steel battleaxe (650), <img class="item-icon" src="assets/item-icons/1369.png" alt="" width="38" height="34" loading="lazy">Mithril battleaxe (1690), <img class="item-icon" src="assets/item-icons/1277.png" alt="" width="38" height="34" loading="lazy">Bronze sword (33), <img class="item-icon" src="assets/item-icons/1279.png" alt="" width="38" height="34" loading="lazy">Iron sword (91), <img class="item-icon" src="assets/item-icons/1281.png" alt="" width="38" height="34" loading="lazy">Steel sword (412), <img class="item-icon" src="assets/item-icons/1283.png" alt="" width="38" height="34" loading="lazy">Black sword (624), <img class="item-icon" src="assets/item-icons/1285.png" alt="" width="38" height="34" loading="lazy">Mithril sword (266), <img class="item-icon" src="assets/item-icons/1287.png" alt="" width="38" height="34" loading="lazy">Adamant sword (2080), <img class="item-icon" src="assets/item-icons/1307.png" alt="" width="38" height="34" loading="lazy">Bronze 2h sword (160), <img class="item-icon" src="assets/item-icons/1309.png" alt="" width="38" height="34" loading="lazy">Iron 2h sword (260), <img class="item-icon" src="assets/item-icons/1311.png" alt="" width="38" height="34" loading="lazy">Steel 2h sword (1000), <img class="item-icon" src="assets/item-icons/1313.png" alt="" width="38" height="34" loading="lazy">Black 2h sword (2400), <img class="item-icon" src="assets/item-icons/1315.png" alt="" width="38" height="34" loading="lazy">Mithril 2h sword (3000), <img class="item-icon" src="assets/item-icons/1317.png" alt="" width="38" height="34" loading="lazy">Adamant 2h sword (6400), <img class="item-icon" src="assets/item-icons/1211.png" alt="" width="38" height="34" loading="lazy">Adamant dagger (816), <img class="item-icon" src="assets/item-icons/1301.png" alt="" width="38" height="34" loading="lazy">Adamant longsword (3200), <img class="item-icon" src="assets/item-icons/1297.png" alt="" width="38" height="34" loading="lazy">Black longsword (960)</td></tr>
+          <tr><td>Happy Heroes Hemporium</td><td>Helemos (NPC 797)</td><td><img class="item-icon" src="assets/item-icons/1377.png" alt="" width="38" height="34" loading="lazy">Dragon battleaxe (200000), <img class="item-icon" src="assets/item-icons/1434.png" alt="" width="38" height="34" loading="lazy">Dragon mace (50000)</td></tr>
+          <tr><td>Slayer Equipment</td><td>Turael (NPC 8273) and other Slayer masters</td><td><img class="item-icon" src="assets/item-icons/4155.png" alt="" width="38" height="34" loading="lazy">Enchanted gem (1), <img class="item-icon" src="assets/item-icons/4156.png" alt="" width="38" height="34" loading="lazy">Mirror shield (5000), <img class="item-icon" src="assets/item-icons/4158.png" alt="" width="38" height="34" loading="lazy">Leaf-bladed spear (31000), <img class="item-icon" src="assets/item-icons/4160.png" alt="" width="38" height="34" loading="lazy">Broad arrow (90), <img class="item-icon" src="assets/item-icons/4161.png" alt="" width="38" height="34" loading="lazy">Bag of salt (10), <img class="item-icon" src="assets/item-icons/4162.png" alt="" width="38" height="34" loading="lazy">Rock hammer (500), <img class="item-icon" src="assets/item-icons/4164.png" alt="" width="38" height="34" loading="lazy">Face mask (200), <img class="item-icon" src="assets/item-icons/4166.png" alt="" width="38" height="34" loading="lazy">Earmuffs (200), <img class="item-icon" src="assets/item-icons/4168.png" alt="" width="38" height="34" loading="lazy">Nose peg (200), <img class="item-icon" src="assets/item-icons/4170.png" alt="" width="38" height="34" loading="lazy">Slayer&rsquo;s staff (21000), <img class="item-icon" src="assets/item-icons/4551.png" alt="" width="38" height="34" loading="lazy">Spiny helmet (650), Fishing explosive (60), <img class="item-icon" src="assets/item-icons/6696.png" alt="" width="38" height="34" loading="lazy">Ice cooler (1), <img class="item-icon" src="assets/item-icons/6720.png" alt="" width="38" height="34" loading="lazy">Slayer gloves (200), <img class="item-icon" src="assets/item-icons/7051.png" alt="" width="38" height="34" loading="lazy">Unlit bug lantern (130), <img class="item-icon" src="assets/item-icons/7159.png" alt="" width="38" height="34" loading="lazy">Insulated boots (200), <img class="item-icon" src="assets/item-icons/7421.png" alt="" width="38" height="34" loading="lazy">Fungicide spray 10 (300), <img class="item-icon" src="assets/item-icons/7432.png" alt="" width="38" height="34" loading="lazy">Fungicide (10), <img class="item-icon" src="assets/item-icons/8923.png" alt="" width="38" height="34" loading="lazy">Witchwood icon (900), <img class="item-icon" src="assets/item-icons/10952.png" alt="" width="38" height="34" loading="lazy">Slayer bell (150), <img class="item-icon" src="assets/item-icons/13279.png" alt="" width="38" height="34" loading="lazy">Unfinished broad bolts (50), <img class="item-icon" src="assets/item-icons/13278.png" alt="" width="38" height="34" loading="lazy">Broad arrow heads (50)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Burthorpe Supplies is a general store, so it buys most items. The Toad and Chicken shop is the bar. The three Warriors&rsquo; Guild shops are inside the guild, and the Slayer Equipment shop is shared by Turael and the other Slayer masters. The Happy Heroes Hemporium sells dragon battleaxes and dragon maces to Heroes&rsquo; Guild members. See <a href="shops.html">Shops</a> for the full shop system and <a href="slayer-tasks.html">Slayer tasks</a> for Turael&rsquo;s tasks.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="death-plateau.html">Death Plateau</a>: talk to Denulth in his tent at the Imperial Guard camp (2898, 3528).</li>
+      <li><a href="troll-stronghold.html">Troll Stronghold</a>: talk to Denulth in the same camp after Death Plateau. He asks you to rescue Dunstan&rsquo;s son Godric.</li>
+      <li><a href="heroes-quest.html">Heroes&rsquo; Quest</a>: talk to Achietties at the Heroes&rsquo; Guild door (2903, 3511) north of Taverley.</li>
+    </ul>
+    <p>Other quests use Burthorpe NPCs but start elsewhere. Turael trades the blessed axe during <a href="animal-magnetism.html">Animal Magnetism</a>, and Bernald gives Burthorpe vine seeds during <a href="garden-of-tranquility.html">Garden of Tranquillity</a>. The full quest list is on <a href="quests.html">Quests</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Games necklace:</strong> the &ldquo;Burthorpe Games Room&rdquo; option teleports you to 2899, 3563, next to the Burthorpe Games Rooms.</li>
+      <li><strong>Combat bracelet:</strong> the &ldquo;Warriors&rsquo; Guild&rdquo; option teleports you to 2878, 3546, just outside the guild.</li>
+      <li><strong>On foot:</strong> the road north from Taverley leads into Burthorpe. From the town the path goes north to Death Plateau and White Wolf Mountain. Tenzing&rsquo;s hut lies west of Burthorpe and his secret path climbs to the Death Plateau during Death Plateau.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for the teleport items and other routes, and <a href="taverley.html">Taverley</a> for the neighbouring town.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/</code>: <code>dialogue/</code> (Denulth, Wistan, Tostig, Harold, Eohric, Dunstan, Ghommal, Ajjat, Helemos, Rachael and Sam, Bernald and other townsfolk), <code>handlers/</code> (<code>BurthorpeOptionPlugin.java</code>, <code>HeroGuildPlugin.java</code>) and <code>handlers/wguild/</code> (Warriors&rsquo; Guild rooms, tokens, doors and cyclopes).</li>
+      <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/quest/</code>: <code>deathplateau/</code>, <code>trollstronghold/</code> and <code>heroesquest/</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/data/EnchantedJewellery.kt</code>: games necklace and combat bracelet teleport destinations and tiles.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/Master.java</code> and <code>SlayerMasterDialogue.java</code>: Turael&rsquo;s requirements, points and blessed axe trade.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names, examines and tiles.</li>
+      <li><code>2009scape-master/Server/src/main/content/minigame/allfiredup/AFUBeacon.kt</code> and <code>AFURepairClimbHandler.kt</code>: the Burthorpe beacon tile.</li>
+      <li><code>2009-wiki/content/</code> quest pages: <a href="death-plateau.html">Death Plateau</a>, <a href="troll-stronghold.html">Troll Stronghold</a>, <a href="heroes-quest.html">Heroes&rsquo; Quest</a>, <a href="animal-magnetism.html">Animal Magnetism</a> and <a href="garden-of-tranquility.html">Garden of Tranquillity</a>.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
+</body>
+</html>

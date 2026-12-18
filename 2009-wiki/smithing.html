@@ -7,9 +7,11 @@
   <meta name="description" content="9Lite Wiki guide to Smithing in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.">
   <meta name="wiki-category" content="Skill">
   <meta name="wiki-modified" content="2026-12-15">
+  <meta name="wiki-verified" content="2026-12-15">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/smithing.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -205,7 +223,7 @@
 
 <div class="article-intro">
   <p class="article-lead">Smithing turns ores into metal bars and bars into weapons, armour, tools and ammunition. You smelt ores at a furnace, then forge bars at an anvil with a hammer. Higher Smithing opens stronger metal tiers, cannonballs, the Blast Furnace and special items such as dragon shields and godswords.</p>
-  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for the 2009Scape server, not copied from another wiki.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -582,7 +600,7 @@ Runite   75 XP per bar</div>
       <tbody>
         <tr><td><img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer</td><td>Required for anvil work</td><td>Not consumed. Sold by many general stores for 13 gp, including Lumbridge, Falador, Edgeville, Al Kharid, Varrock, Rimmington and Burthorpe; also sold by Drogo's Mining Emporium and Smithing Smiths Shop.</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/9795.png" alt="" width="38" height="34" loading="lazy">Smithing cape and <img class="item-icon" src="assets/item-icons/9797.png" alt="" width="38" height="34" loading="lazy">hood</td><td>Barefisted Smithing perk</td><td>Bought together from Thurgo for 99,000 gp at Smithing 99. If you have more than one level 99, Thurgo sells the trimmed cape instead. The perk lets you smith without a hammer and changes the smithing animation.</td></tr>
-        <tr><td><img class="item-icon" src="assets/item-icons/1913.png" alt="" width="38" height="34" loading="lazy">Dwarven stout</td><td>+1 Smithing and Mining; -2 Attack, Strength and Defence</td><td>Mature Dwarven stout gives +2 Smithing and Mining and -7 Attack, Strength and Defence. The Lighthouse Store and The Toad and Chicken sell Dwarven stout in this server.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1913.png" alt="" width="38" height="34" loading="lazy">Dwarven stout</td><td>+1 Smithing and Mining; -2 Attack, Strength and Defence</td><td>Mature Dwarven stout gives +2 Smithing and Mining and -7 Attack, Strength and Defence. The Lighthouse Store and The Toad and Chicken sell Dwarven stout in the 2009Scape server.</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/776.png" alt="" width="38" height="34" loading="lazy">Goldsmith gauntlets</td><td>Gold bar XP: 22.5 to 56.2</td><td>Only affects smelting normal gold bars at a furnace.</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/2568.png" alt="" width="38" height="34" loading="lazy">Ring of forging</td><td>Guarantees iron bar smelting</td><td>Has 140 charges; each iron bar smelted uses one charge. When the charges run out the ring disintegrates.</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/11756.png" alt="" width="38" height="34" loading="lazy">Varrock armour</td><td>Chance of an extra bar at the Edgeville furnace</td><td>10% chance when you have the ores for a second bar. Eligible bars depend on the Varrock diary tier: easy up to steel, medium up to mithril, hard up to adamant. Runite is never doubled.</td></tr>
@@ -621,7 +639,7 @@ Runite   75 XP per bar</div>
       </tbody>
     </table>
   </div>
-  <p>Many shops sell hammers for 13 gp. They include the general stores at Edgeville, Al Kharid, Burthorpe, Falador, Lumbridge, Rimmington and Varrock, plus the Shantay Pass Shop, Smithing Smiths Shop in Mos Le'Harmless and many others. Ali the Smith in Al Kharid has dialogue about his plans for a smithy, but he has no shop or training in this server.</p>
+  <p>Many shops sell hammers for 13 gp. They include the general stores at Edgeville, Al Kharid, Burthorpe, Falador, Lumbridge, Rimmington and Varrock, plus the Shantay Pass Shop, Smithing Smiths Shop in Mos Le'Harmless and many others. Ali the Smith in Al Kharid has dialogue about his plans for a smithy, but he has no shop or training in the 2009Scape server.</p>
 </section>
 
 <section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
@@ -648,7 +666,7 @@ Runite   75 XP per bar</div>
 
 <section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
   <h2 id="quest-reqs-heading">Quests that require this skill</h2>
-  <p>The server defines quest requirements in the central <code>Requirement.kt</code> table and in individual quest code. The first table lists every quest with a Smithing requirement that has a playable quest class in this server. The second table lists the remaining Smithing entries in the requirement table whose quests are not implemented here.</p>
+  <p>The server defines quest requirements in the central <code>Requirement.kt</code> table and in individual quest code. The first table lists every quest with a Smithing requirement that has a playable quest class in the 2009Scape server. The second table lists the remaining Smithing entries in the requirement table whose quests are not implemented here.</p>
   <h3>Playable quests with a Smithing requirement</h3>
   <div class="table-scroll">
     <table class="wiki-table">
@@ -666,7 +684,7 @@ Runite   75 XP per bar</div>
   </div>
 
   <h3>Requirement table entries for quests not playable here</h3>
-  <p>These quests have Smithing requirements in <code>Requirement.kt</code> and are referenced by other content, but no playable <code>Quest</code> class is registered for them in this server. They cannot currently be started or completed.</p>
+  <p>These quests have Smithing requirements in <code>Requirement.kt</code> and are referenced by other content, but no playable <code>Quest</code> class is registered for them in the 2009Scape server. They cannot currently be started or completed.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
@@ -708,7 +726,7 @@ Runite   75 XP per bar</div>
           <a class="pager-link pager-next" href="mining.html"><span class="pager-label">Next</span><span class="pager-title">Mining</span></a>
         </nav>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-15">15 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -772,9 +790,9 @@ Runite   75 XP per bar</div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

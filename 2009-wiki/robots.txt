@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sk-crow.github.io/9Lite/sitemap.xml

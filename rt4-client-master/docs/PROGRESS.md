@@ -42290,3 +42290,248 @@ toolbar buttons.
   `tools/killtest`, removed
   `2009scape-master/Server/data/players/step783abcde.json` and `/tmp/step783`
   (plus its logs). The owner's AppImage (PID 3852010) was not touched.
+
+## Step 784 - Bank Organizer combat sort by type and tier (2026-12-18)
+
+Changed the Bank Organizer's Combat tab order so item price is no longer the main
+quality key. Weapons come before armour. Weapons sort by weapon type (dagger, sword,
+longsword, scimitar, mace, battleaxe, 2h sword, claws, halberd, spear, whip, bow,
+crossbow, staff, wand) and then by material tier (bronze, iron, steel, black,
+white/initiate/proselyte, mithril, adamant, rune, dragon, named sets). Armour sorts by
+piece in the requested order (full helm, med helm, platebody, chainbody, platelegs,
+plateskirt, gloves/gauntlets, boots), then by material tier; shields, capes, amulets
+and rings follow. Barrows, d'hide, mystic, rock-shell, granite, void, crystal, god
+and 3rd age items have their own tiers. Unknown materials use a fallback tier and
+then price.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/bankorganizer/BankOrganizerPlugin.java`:
+  `PlanItem` carries `kind`, `rank` and `tier`; added `weaponName`, `armourName`,
+  `gearKind`, `weaponRank`, `armourRank` and `materialTier`; the comparator for the
+  Combat tab now compares style, kind (weapon/armour/other), rank, tier, then price
+  and name. Non-combat tabs still sort low to high by value.
+* `docs/PLUGINS.md` and `docs/README_9LITE.md`: updated the Bank Organizer description.
+
+### Tested live
+
+* Tagged `step784srv` / `step784client` with a throwaway save `step784abcde.json`
+  (copy of `testertest12.json` with 80 bank items covering daggers, swords,
+  longswords, scimitars, maces, battleaxes, full/med helms, platebodies,
+  chainbodies, platelegs, plateskirts, gloves, boots, shields, capes, amulets,
+  rings, bows, a staff, d'hide and barrows), SD only via `tools/vx`.
+* Clicking Sort logged and applied the order: weapons first grouped by type
+  (all daggers bronze->dragon, then swords, longswords, scimitars, maces,
+  battleaxes), then armour by piece (full helm bronze->rune, then med helm,
+  Dharok's helm, platebody, chainbody, platelegs, plateskirt, gloves, boots,
+  defender/shield, amulet, ring), then ranged weapons and armour, then magic
+  weapons and armour. Example rows: `Bronze dagger` tier 10 before `Iron dagger`
+  tier 20; `Rune longsword` rank 30 tier 70; Dharok's helm rank 10 tier 92;
+  Rock-shell gloves tier 62. Tab counts were `78 0 0 0 0 0 0 0`; Bones and Coins
+  stayed in the main tab. Unsort and re-Sort both worked.
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar
+  :shell:jar`.
+
+### Not verified live
+
+* Weapons types without bank entries in this run (2h sword, claws, halberd, spear,
+  whip, crossbow, wand) use the same rank function but were not seen in game.
+* HD was not tested; the owner AppImage was not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged processes with `tools/killtest`, removed
+  `2009scape-master/Server/data/players/step784abcde.json` and `/tmp/step784`.
+  The owner's AppImage process was not touched.
+
+## Step 785 - Barrows panel stops rebuilding every second (2026-12-18)
+
+The Barrows sidebar panel rebuilt all of its Swing components every second
+(`removeAll` then re-add in `refresh`), which made the rows shift slightly and
+snap back on each timer tick. The panel now builds its labels once and updates
+only their text and colours, and skips the update when varp 453 has not changed.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/barrows/BarrowsPanel.java`:
+  rows are created once in the constructor; `refresh()` updates the existing
+  labels in place and returns early when the varp value is unchanged.
+
+### Tested
+
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`.
+* Not verified live in a running client; the change removes the per-second
+  component rebuild that caused the layout shift.
+
+## Step 786 - Bank Organizer skill grouping and level order (2026-12-18)
+
+Extended the Bank Organizer so every non-combat tab groups items by skill kind,
+puts the skill's own tools first, and orders each group by level to obtain.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/bankorganizer/BankOrganizerPlugin.java`:
+  `PlanItem` now carries `group` and `level`; the comparator sorts non-combat
+  tabs by group, then required level, then value/name. Added keyword classifiers
+  and group/level tables:
+  - Mining & Smithing: pickaxes first (bronze/iron, steel, mithril, adamant,
+    rune, dragon), then ores (clay/essence, copper/tin, blurite, iron, silver,
+    coal, gold, mithril, adamantite, runite), then bars in smelting order, then
+    smithing tools.
+  - Woodcutting, Firemaking & Fletching: axes first, then logs by Woodcutting
+    level, tinderbox, fletching supplies (bow/crossbow strings, shafts, feathers,
+    knife, flax, limbs, stocks), then unstrung bows in Fletching-level order.
+  - Fishing & Cooking: fishing tools first, then raw fish by Fishing level,
+    cooked fish by Cooking level, then ingredients. Cooked fish moved here from
+    Supplies. Butterfly net is excluded from the fishing net match.
+  - Farming & Herblore: farming tools first, then seeds/saplings in planting-level
+    order, herbs in Herblore cleaning-level order, compost/weeds and vials.
+  - Runes & Ammo: runes first in Runecrafting-level order, talismans, then arrows,
+    bolts, darts, javelins, knives/thrownaxes in Fletching-level order and
+    cannonballs.
+  - Crafting & Hunter: crafting tools first, gems in Crafting-level order,
+    hides/leather by d'hide tier, then Hunter tools and impling jars by Hunter
+    level. Hunter tools and moulds are routed to Crafting before the equipment
+    slot check so they are not put in Combat.
+  - Potions, Food & Supplies: potions ordered by Herblore level, then food ordered
+    by Cooking level.
+* `docs/PLUGINS.md` and `docs/README_9LITE.md`: updated the Bank Organizer text.
+
+### Tested live
+
+* Tagged `step786srv` / `step786client` with a throwaway save `step786abcde.json`
+  (copy of `testertest12.json` with 235 bank items across every tab), SD only
+  via `tools/vx`.
+* Clicking Sort produced tab counts `19 19 49 24 26 37 30 28`; Unsort and re-Sort
+  worked. Log order verified, for example Mining: Bronze pickaxe, Iron pickaxe,
+  Steel pickaxe, Mithril pickaxe, Adamant pickaxe, Rune pickaxe, then Clay, Rune
+  essence, Copper ore, Tin ore, Iron ore, Pure essence, Coal, Gold ore, Mithril
+  ore, Adamantite ore, Runite ore (L85), then Bronze bar ... Runite bar (L85),
+  then Hammer. Farming: tools, then Potato seed (L1), Marigold seed (L2), Onion
+  seed (L5), Guam seed (L9), Ranarr seed (L32), Snapdragon seed (L62), Torstol
+  seed (L85), then herbs (Grimy guam L3 ... Torstol L75), Weeds, Compost, Vials.
+  Crafting: Chisel, Needle, Wool, Thread, Ball of wool, Ring mould, then Opal to
+  Dragonstone, then Cowhide/Leather to Black dragonhide, then Noose wand, Bird
+  snare, Butterfly net, Impling jars, Box trap, Teasing stick, Dragon impling jar.
+  Fishing: Fishing bait/rod/Small net, Big net, Fly rod, Harpoon, Lobster pot,
+  then raw fish (shrimp L1 ... Manta ray L81), cooked fish (Shrimps L1 ... Manta
+  ray L91), then ingredients. Combat still grouped weapons before armour by type,
+  piece and material tier.
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`.
+
+### Not verified live
+
+* Items not present in the test bank use the same tables; some rare items (for
+  example Anvil, Dough, Milk, Pie, Pizza, Rune bolts and Spirit tree sapling
+  names missing from the 498 item dump) were not seen in game.
+* HD was not tested; the owner AppImage was not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged processes with `tools/killtest`, removed
+  `2009scape-master/Server/data/players/step786abcde.json` and `/tmp/step786`.
+  The owner's AppImage process was not touched.
+
+## Step 787 - Live verify sorted bank drags and placeholders (2026-12-18)
+
+Tested dragging inside and between sorted Bank Organizer tabs and placeholders
+while the organizer was active. No code changed.
+
+### Tested live
+
+* Tagged `step787srv` / `step787client` with a throwaway save `step787abcde.json`
+  (28 items across Combat, Supplies, Runes, Mining, Woodcutting, Fishing and
+  main), SD only via `tools/vx`.
+* Sort produced tab counts `5 1 2 10 5 3 0 0`. Inside Combat, dragging Bronze
+  dagger onto Rune scimitar swapped them (layout began `1333:1,1203:1,1205:1`);
+  inside Mining, dragging Rune scimitar onto Bronze pickaxe swapped them.
+* Between tabs: dragging Rune scimitar from Combat onto the Mining tab button
+  appended it to Mining (`1333:4`, tab counts changed); dragging Hammer from
+  Mining onto Combat appended it to Combat; dragging Bronze dagger onto the All
+  tab moved it to the main tab (`1205:0`).
+* Placeholders: marked Copper ore from its right-click menu (`placeholders:
+  "436:..."`), withdrew the whole stack, and saw the faded empty placeholder at
+  its sorted Mining slot. Left-clicking the empty placeholder did nothing
+  (action 1005, bank count unchanged). Dragging the placeholder onto Bronze bar
+  swapped them inside the tab; dragging it onto the Combat tab button moved it
+  to the end of Combat. Depositing one Copper ore refilled the placeholder in
+  the same slot; Remove placeholder removed the mark and left the item in its
+  slot (`order` saved).
+* Restarted only the client: `BankOrganizer: started layout=...` restored the
+  sorted layout and tab contents. A marked Air rune placeholder stayed faded in
+  Runes & Ammo; clicking it did nothing, and dragging it onto Air talisman
+  swapped the two (`1438:3,556:3`).
+* Build before the run passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew
+  --no-daemon :client:jar :shell:jar`.
+
+### Not verified live
+
+* Insert-mode drag, dragging items between two tabs from the All tab view, bank
+  search, HD and the owner AppImage rebuild were not tested.
+
+### Cleanup
+
+* Stopped only the tagged processes with `tools/killtest`, removed
+  `2009scape-master/Server/data/players/step787abcde.json` and `/tmp/step787`.
+  The owner's AppImage process was not touched.
+
+## Step 788 - Sort currencies first, summoning, and remaining skill items (2026-12-18)
+
+* `BankOrganizerPlugin.java`: main-tab currencies now have a fixed usage order and
+  always sort before all other main-tab items: Coins, Tokkul, Castle wars ticket,
+  Archery ticket, Agility arena ticket, Ecto-token, Warrior guild token, Fist of
+  guthix token, Champions token, then the remaining tickets/tokens. Main-tab misc,
+  quest and random-event items follow, ordered by value then name.
+* Summoning items go to tab 8 (Crafting, Hunter & Summoning) in groups: charms
+  (Gold, Green, Crimson, Obsidian, Blue, void charms, Abyssal, Talon beast) by
+  first use level, pouches by Summoning level from the server pouch table, scrolls
+  by Summoning level from the server scroll table, spirit shards, then summoning
+  potions. Non-summoning pouches and scrolls stay in the main tab.
+* Wider item coverage so only misc, quest and random-event items stay in main:
+  Herblore secondaries go to Farming & Herblore; Prayer bones/ashes to Supplies;
+  cooking ingredients, plural produce and brewing items to Fishing & Cooking;
+  planks, nails, saw and magic string to Wood/Firemaking/Fletching/Construction;
+  glass, sand, soda ash, orbs, battlestaff and pottery to Crafting; arrowheads and
+  cannon balls to Runes & Ammo; armour and d'hide sets and Dharok's axe to Combat.
+* `docs/PLUGINS.md` and `docs/README_9LITE.md`: updated the Bank Organizer text.
+
+### Tested live
+
+* Tagged `step788srv` / `step788client` with a throwaway save `step788abcde.json`
+  (77 bank items across all eight tabs and main, including all 20 currencies and
+  summoning items), SD only via `tools/vx`.
+* Sort logged tab counts `5 4 4 0 4 5 5 26`. Main-tab order was all 20 currencies
+  by rank (Coins, Tokkul, Castle wars ticket, Archery ticket, Agility arena ticket,
+  Ecto-token, Warrior guild token, Fist of guthix token, Champions token,
+  Gnomecopter ticket, Paramaya ticket, Ship ticket, Minecart ticket, Frog token,
+  Sphinx's token, Dragon token, Crunchy claw token, Old coin, Ancient coin, Reward
+  token), then Clue scroll, Snake charm, Druid pouch and Small pouch.
+* Combat held Bronze dagger, Dharok's axe 0, Rune platebody, Adamant armour set (l)
+  and Barrows - ahrim's set. Supplies put Attack potion(4) first, then Ashes, Big
+  bones and Bones. Runes & Ammo held Air rune, Arrowheads, Cannon ball and Cannon
+  balls. Wood put Bronze nails, Saw, Plank then Oak plank. Fishing & Cooking held
+  Raw shrimps, Shrimps, Grapes, Potatoes(5) and Sweetcorn. Farming & Herblore held
+  Spirit weed seed, then Eye of newt, White berries, Snape grass and Potato cactus.
+* Tab 8 held the 8 test charms in level order (Gold, Green, Crimson, Obsidian,
+  Blue, Ravager, Abyssal, Talon beast), then Pouch and the test pouches by Summoning
+  level (Spirit wolf through Steel titan), scrolls (Howl, Dreadfowl strike, Titan's
+  con., and in the first run Winter storage and Steel of legends), Spirit shards,
+  Summoning potion(1)/(4), then Bucket of sand, Soda ash, Molten glass, Unpowered
+  orb, Air orb and Battlestaff. Spirit weed seed stayed in Farming; Snake charm,
+  Druid pouch, Small pouch and Clue scroll stayed in main.
+* Viewed the main tab and tab 8 screenshots: the main view shows the currency rows
+  first, and tab 8 shows charms first, then pouches, scrolls, shards and supplies.
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`.
+
+### Not verified live
+
+* Not every item in the 5895-name dump was placed in a live bank; coverage was
+  checked by script against the dump and the test bank covers samples of each new
+  group. Some rare items may still land in main as misc.
+* HD and the owner AppImage rebuild were not tested.
+
+### Cleanup
+
+* Stopped only the tagged processes with `tools/killtest`, removed
+  `2009scape-master/Server/data/players/step788abcde.json` and `/tmp/step788`.
+  The owner's AppImage process was not touched.

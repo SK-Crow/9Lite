@@ -3,7 +3,10 @@
   'use strict';
 
   const articles = window.WIKI_ARTICLES || {};
-  const siteIndex = Array.isArray(window.WIKI_SEARCH_INDEX) ? window.WIKI_SEARCH_INDEX : [];
+  const searchManifest = window.WIKI_SEARCH_MANIFEST || null;
+  const siteIndex = searchManifest && Array.isArray(searchManifest.entries)
+    ? searchManifest.entries
+    : (Array.isArray(window.WIKI_SEARCH_INDEX) ? window.WIKI_SEARCH_INDEX : []);
   const pageMeta = window.WIKI_PAGE_META || {};
   const pageList = Array.isArray(window.WIKI_PAGE_LIST) ? window.WIKI_PAGE_LIST : Object.keys(pageMeta);
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -21,6 +24,7 @@
   const toolContent = $('#tool-content');
   const toast = $('#toast');
   const searchInput = $('#wiki-search');
+  const searchCategory = $('#search-category');
   const searchResults = $('#search-results');
   const sidebar = $('#sidebar');
   const scrim = $('#sidebar-scrim');
@@ -37,6 +41,10 @@
 
   const searchIndex = [];
   const indexed = new Set();
+  const byHref = new Map();
+  const shardState = new Map();
+  const shardSpecs = searchManifest && Array.isArray(searchManifest.shards) ? searchManifest.shards : [];
+  let pendingShards = 0;
 
   function addSearchEntry(entry) {
     if (!entry || !entry.title) return;
@@ -47,22 +55,27 @@
     const headings = Array.isArray(entry.headings) ? entry.headings.join(' ') : (entry.headings || '');
     const text = entry.text || '';
     const summary = entry.summary || text;
-    const keywords = String(entry.keywords || '');
     const category = entry.category || 'Page';
     const title = entry.title;
-    searchIndex.push({
+    const keywords = String(entry.keywords || (category + ' ' + headings));
+    const item = {
       id: id,
       href: href,
       title: title,
       category: category,
       summary: summary,
       text: text,
+      shard: entry.shard || '',
+      keywords: keywords,
+      headings: headings,
       titleLower: title.toLowerCase(),
       categoryLower: category.toLowerCase(),
       keywordsLower: keywords.toLowerCase(),
       headingsLower: headings.toLowerCase(),
       haystack: [title, category, headings, keywords, text, summary].join(' ').toLowerCase()
-    });
+    };
+    searchIndex.push(item);
+    byHref.set(href, item);
   }
 
   siteIndex.forEach(addSearchEntry);
@@ -80,11 +93,51 @@
     });
   });
 
-  const randomPool = pageList.filter((href) => href && href !== 'index.html' && href !== 'special-pages.html');
+  function applyShardFile(file) {
+    const spec = shardSpecs.find((shard) => shard.file === file);
+    if (!spec) return;
+    const rows = (window.WIKI_SEARCH_SHARD && window.WIKI_SEARCH_SHARD[spec.category]) || {};
+    Object.keys(rows).forEach((href) => {
+      const item = byHref.get(href);
+      if (!item) return;
+      item.text = rows[href] || '';
+      item.haystack = [item.title, item.category, item.headings, item.keywords, item.text, item.summary].join(' ').toLowerCase();
+    });
+  }
+
+  function ensureShards(category) {
+    if (!shardSpecs.length) return false;
+    let waiting = false;
+    shardSpecs.forEach((spec) => {
+      if (category && spec.category !== category) return;
+      const file = spec.file;
+      const state = shardState.get(file);
+      if (state === 'loaded') return;
+      waiting = true;
+      if (state === 'loading') return;
+      shardState.set(file, 'loading');
+      pendingShards += 1;
+      const script = document.createElement('script');
+      script.src = 'assets/' + file + '?v=' + encodeURIComponent(searchManifest.version || '1');
+      script.async = true;
+      const finish = (ok) => {
+        shardState.set(file, 'loaded');
+        if (ok) applyShardFile(file);
+        pendingShards = Math.max(0, pendingShards - 1);
+        if (pendingShards === 0 && searchInput && searchInput.value.trim()) renderSearch();
+      };
+      script.onload = () => finish(true);
+      script.onerror = () => finish(false);
+      document.head.appendChild(script);
+    });
+    return waiting || pendingShards > 0;
+  }
+
+  const randomPool = pageList.filter((href) => href && href !== 'index.html' && href !== 'special-pages.html' && href !== '404.html');
   if (!randomPool.length) {
     Object.keys(articles).forEach((id) => {
       const href = articles[id].href || (id + '.html');
-      if (href !== 'index.html' && href !== 'special-pages.html' && !randomPool.includes(href)) randomPool.push(href);
+      if (href !== 'index.html' && href !== 'special-pages.html' && href !== '404.html' && !randomPool.includes(href)) randomPool.push(href);
     });
   }
 
@@ -229,8 +282,15 @@
   }
 
   function makeSnippet(item, tokens) {
-    const base = (item.summary || item.text || '').replace(/\s+/g, ' ').trim();
+    const summary = (item.summary || '').replace(/\s+/g, ' ').trim();
+    const text = (item.text || '').replace(/\s+/g, ' ').trim();
+    const hasToken = (value) => {
+      const lower = value.toLowerCase();
+      return tokens.some((token) => lower.includes(token));
+    };
+    let base = summary && hasToken(summary) ? summary : (text && hasToken(text) ? text : (summary || text));
     if (!base) return '';
+    if (!text && !summary) return '';
     if (base.length <= 110) return base;
     const lower = base.toLowerCase();
     let hit = -1;
@@ -249,6 +309,7 @@
   function renderSearch() {
     if (!searchInput || !searchResults) return;
     const raw = searchInput.value.trim().toLowerCase();
+    const categoryFilter = searchCategory ? searchCategory.value : '';
     searchResults.innerHTML = '';
     currentResults = [];
     activeResult = -1;
@@ -258,8 +319,10 @@
       return;
     }
 
+    const loadingShards = ensureShards(categoryFilter);
     const tokens = raw.split(/\s+/).filter(Boolean);
     currentResults = searchIndex
+      .filter((item) => !categoryFilter || item.category === categoryFilter)
       .filter((item) => tokens.every((token) => item.haystack.includes(token)))
       .map((item) => {
         const title = item.titleLower;
@@ -280,10 +343,14 @@
     if (!currentResults.length) {
       const empty = document.createElement('div');
       empty.className = 'search-empty';
-      const strong = document.createElement('strong');
-      strong.textContent = 'No pages found. ';
-      empty.appendChild(strong);
-      empty.appendChild(document.createTextNode('Try "Barrows", "Summoning" or "quests".'));
+      if (loadingShards) {
+        empty.textContent = 'Searching all pages…';
+      } else {
+        const strong = document.createElement('strong');
+        strong.textContent = 'No pages found. ';
+        empty.appendChild(strong);
+        empty.appendChild(document.createTextNode('Try "Barrows", "Summoning" or "quests".'));
+      }
       searchResults.appendChild(empty);
     } else {
       currentResults.forEach((item, index) => {
@@ -309,6 +376,13 @@
         searchResults.appendChild(link);
       });
       updateActiveResult(0);
+    }
+
+    if (loadingShards) {
+      const note = document.createElement('div');
+      note.className = 'search-empty search-loading';
+      note.textContent = 'Loading full page text…';
+      searchResults.appendChild(note);
     }
 
     searchResults.hidden = false;
@@ -347,6 +421,13 @@
       const link = event.target.closest('a.search-result');
       if (link) closeSearch();
     });
+
+    if (searchCategory) {
+      searchCategory.addEventListener('change', () => {
+        if (searchInput.value.trim()) renderSearch();
+        else closeSearch();
+      });
+    }
 
     let initialQuery = '';
     try {
@@ -454,6 +535,7 @@
       ['Title', meta.title || ''],
       ['Category', meta.category || 'Page'],
       ['Last modified', formatDate(meta.modified)],
+      ['Last verified', formatDate(meta.verified || meta.modified)],
       ['Page size', typeof meta.size === 'number' ? (meta.size / 1024).toFixed(1) + ' KB' : ''],
       ['Links out', ((meta.linksOut || []).length) + ' pages'],
       ['Links in', ((meta.linksIn || []).length) + ' pages'],
@@ -656,9 +738,9 @@
       } else if (statusFilter === 'all') {
         count.textContent = 'Showing all ' + rows.length + ' quests.';
       } else if (statusFilter === 'playable') {
-        count.textContent = 'Showing ' + visible + ' playable quest' + (visible === 1 ? '' : 's') + '.';
+        count.textContent = 'Showing ' + visible + ' complete quest' + (visible === 1 ? '' : 's') + '.';
       } else {
-        count.textContent = 'Showing ' + visible + ' not playable quest' + (visible === 1 ? '' : 's') + '.';
+        count.textContent = 'Showing ' + visible + ' not complete quest' + (visible === 1 ? '' : 's') + '.';
       }
     };
 

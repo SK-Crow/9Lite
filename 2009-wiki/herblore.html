@@ -7,9 +7,11 @@
   <meta name="description" content="9Lite Wiki guide to Herblore in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.">
   <meta name="wiki-category" content="Skill">
   <meta name="wiki-modified" content="2026-12-15">
+  <meta name="wiki-verified" content="2026-12-15">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/herblore.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -206,7 +224,7 @@
 
 <div class="article-intro">
   <p class="article-lead">Herblore turns grimy herbs and other ingredients into potions, poisons, herb tars and barbarian mixes. It is unlocked by completing Druidic Ritual, and it is not one of the eight combat skills, so it does not change your combat level.</p>
-  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for the 2009Scape server, not copied from another wiki.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -234,7 +252,7 @@
   <h2 id="overview-heading">Overview</h2>
   <p>Herblore is a production skill. You clean a grimy herb, add it to a vial of water (or coconut milk) to make an unfinished potion, then add a second ingredient to finish the potion. Finished potions can restore skills, boost combat stats, cure poison and disease, protect from dragonfire, poison weapons or supply quest items. The same workshop also makes herb tars and Barbarian mixes.</p>
   <p>You cannot use Herblore until you complete <strong>Druidic Ritual</strong>. The source enforces this in several places: <code>HerbCleanListener.kt</code> and <code>HerblorePulse.java</code> check for the quest and send &ldquo;You must complete the Druidic Ritual quest before you can use Herblore.&rdquo;, <code>HerbTarPulse.java</code> uses the same gate, and <code>ExperienceInterface.kt</code> blocks assigning XP lamps to Herblore until the quest is complete. Tears of Guthix also skips Herblore while Druidic Ritual is incomplete.</p>
-  <p>Making an unfinished potion gives <strong>0 Herblore XP</strong> in this server. XP comes from cleaning herbs, adding the second ingredient to finish a potion, making herb tars and making Barbarian mixes.</p>
+  <p>Making an unfinished potion gives <strong>0 Herblore XP</strong> in the 2009Scape server. XP comes from cleaning herbs, adding the second ingredient to finish a potion, making herb tars and making Barbarian mixes.</p>
 
   <div class="formula-box" aria-label="Herblore bonus formula">
 Skill potion boost = base bonus + (percentage bonus x base level)
@@ -292,7 +310,7 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
   <p>The five jungle herbs (snake weed, ardrigal, sito foil, volencia moss and rogue's purse) are found by searching scenery in Karamja during <a href="#quest-xp">Jungle Potion</a>. Clean snake weed is used in Sanfew serum and Relicym's balm; clean rogue's purse is used in Relicym's balm. Once you have completed Jungle Potion, Trufitus gives 1&ndash;5 coins for spare clean jungle herbs.</p>
 
   <h3 id="unlocks-unfinished">Unfinished potions</h3>
-  <p>Use a clean herb on a vial of water, or on coconut milk for the four coconut-milk recipes. Unfinished potions give 0 XP in this server. Levels come from <code>UnfinishedPotion.kt</code>.</p>
+  <p>Use a clean herb on a vial of water, or on coconut milk for the four coconut-milk recipes. Unfinished potions give 0 XP in the 2009Scape server. Levels come from <code>UnfinishedPotion.kt</code>.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
@@ -330,7 +348,7 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
-        <tr><th scope="col">Level</th><th scope="col">Potion</th><th scope="col">XP</th><th scope="col">Unfinished potion + secondary</th><th scope="col">Effect in this server</th></tr>
+        <tr><th scope="col">Level</th><th scope="col">Potion</th><th scope="col">XP</th><th scope="col">Unfinished potion + secondary</th><th scope="col">Effect in the 2009Scape server</th></tr>
       </thead>
       <tbody>
         <tr><td class="num">3</td><td><img class="item-icon" src="assets/item-icons/121.png" alt="" width="38" height="34" loading="lazy">Attack potion</td><td class="num">25</td><td>Guam potion (unf) + eye of newt</td><td>Attack +3 + 10% of base level.</td></tr>
@@ -481,7 +499,7 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
         <tr><td>Plant and harvest herb seeds</td><td>9&ndash;85</td><td>Herb patches: Catherby, south of Falador, Ardougne, Port Phasmatys and Troll Stronghold</td><td>Plant a herb seed in a herb patch and return later to harvest grimy herbs. Planting gives 11 XP (guam) to 199.5 XP (torstol); harvesting gives 12.5 XP to 224.5 XP. The Troll Stronghold patch is disease-free and is looked after by My Arm, but <code>UseWithPatchHandler.kt</code> requires the central requirement-table entry for My Arm's Big Adventure before it can be used.</td></tr>
         <tr><td>Gather grimy herb drops</td><td>Any</td><td>Monster drops across Gielinor</td><td>Many monsters roll on the shared herb drop table or have grimy herbs in their own drop table. Common sources include Druids, Guards, Hobgoblins, Mummies, Ice trolls, Turoth, Ankou, Basilisks, Cave crawlers and Cave horrors.</td></tr>
         <tr><td>Buy tools and eye of newt</td><td>Any</td><td>Jatix's Herblore Shop (Taverley), Frincos' Fabulous Herb Store (Entrana), Grud's Herblore Stall (shops.json 102), Betty's Magic Emporium (Port Sarim), general stores</td><td>Vials cost 5 gp, pestle and mortar 4 gp and eye of newt 3 gp from Herblore shops. Jatix stocks 300 vials, 10 pestle and mortar and 1,000 eye of newt; Frincos and Grud's stall stock 10 of each; Betty stocks 100 eye of newt. General stores also sell vials and vials of water.</td></tr>
-        <tr><td>Make unfinished potions</td><td>3&ndash;82</td><td>Anywhere</td><td>Gives 0 XP in this server. Make them in bulk at a bank before mixing; do not train on this step.</td></tr>
+        <tr><td>Make unfinished potions</td><td>3&ndash;82</td><td>Anywhere</td><td>Gives 0 XP in the 2009Scape server. Make them in bulk at a bank before mixing; do not train on this step.</td></tr>
         <tr><td>Mix finished potions</td><td>3&ndash;82</td><td>Anywhere, usually a bank</td><td>Add the secondary ingredient to an unfinished potion. Gives 25 XP at level 3 to 190 XP at level 82. Early Attack potions use eye of newt from Jatix; Prayer potions at 38, Super restores at 63 and Saradomin brews at 81 are higher-level targets.</td></tr>
         <tr><td>Make herb tars</td><td>19&ndash;44</td><td>Anywhere with a pestle and mortar and swamp tar</td><td>Each action uses 15 swamp tar and one herb and gives 30&ndash;72.5 XP while producing 15 tar. Useful if you have swamp tar and low-level herbs.</td></tr>
         <tr><td>Make Barbarian mixes</td><td>4&ndash;85</td><td>Otto's Grotto, in the Baxtorian Falls area</td><td>After training with Otto Godblessed, combine a 2-dose potion with roe or caviar. Gives 8&ndash;58 XP. Roe works only for Attack, Antipoison, Relicym's, Strength and Restore mixes; caviar works for all. See the mixes table above.</td></tr>
@@ -575,7 +593,7 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
 
 <section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
   <h2 id="quest-xp-heading">Quests that grant XP</h2>
-  <p>Six quests in this server give direct Herblore XP, for a total of 7,350 base Herblore XP before your XP rate multiplier. Amounts are taken from each quest's <code>finish</code> method.</p>
+  <p>Six quests in the 2009Scape server give direct Herblore XP, for a total of 7,350 base Herblore XP before your XP rate multiplier. Amounts are taken from each quest's <code>finish</code> method.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
@@ -660,7 +678,7 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
           <a class="pager-link pager-next" href="agility.html"><span class="pager-label">Next</span><span class="pager-title">Agility</span></a>
         </nav>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-15T12:00:00">15 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-15">15 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -724,9 +742,9 @@ Flat boosts (such as Magic potion's +4) ignore the level multiplier.
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

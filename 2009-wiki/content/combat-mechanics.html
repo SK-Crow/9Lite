@@ -574,7 +574,7 @@ modified: 2026-12-16
 
 <section class="article-section" id="unused-config-fields" aria-labelledby="unused-config-fields-heading">
   <h2 id="unused-config-fields-heading">Config fields without combat use</h2>
-  <p>Some fields in <code>npc_configs.json</code> look like combat data but are not read by the combat code in this server:</p>
+  <p>Some fields in <code>npc_configs.json</code> look like combat data but are not read by the combat code in the 2009Scape server:</p>
   <ul>
     <li><code>weakness</code> is parsed as an integer by <code>NPCConfigParser</code>, but no server combat class calls <code>getConfiguration("weakness")</code> or reads the stored value. It is not a working weakness system, and the Bestiary does not present these values as elemental or combat weaknesses.</li>
     <li><code>clue_level</code> is converted to a <code>ClueLevel</code> enum when the config loads. No server code reads the stored NPC config value; clue scrolls come from drop table slots such as item IDs 1, 5733 and 12070. The <a href="drops.html">monster drops</a> and <a href="drop-tables.html">drop table lookup</a> pages cover those slots.</li>

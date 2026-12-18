@@ -38,7 +38,7 @@ modified: 2026-12-15
 
 <div class="article-intro">
   <p class="article-lead">Construction builds and furnishes a player-owned house. You buy a starter house from an Estate Agent, build rooms at door hotspots, then fill furniture hotspots with planks, nails, stone, cloth, gold leaf, marble and magic stones. Higher levels unlock new rooms, styles, servants, teleports and better furniture, up to the Demonic throne at level 99.</p>
-  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for the 2009Scape server, not copied from another wiki.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -76,7 +76,7 @@ modified: 2026-12-15
 
   <h3>Skillcape and other notes</h3>
   <p>The Construction cape costs 99,000 gp from an Estate Agent and requires level 99 Construction (item requirement <code>{22,99}</code>). Its perk is <code>NONE // TODO</code> in <code>SkillcapePerks.kt</code>, so the cape has no special effect in this source. The hood is sold for the same price and also requires 99 Construction.</p>
-  <div class="info-callout"><strong>Source check:</strong> Rooms give no Construction XP in this server. The XP tables in <a href="#training">Training methods and locations</a> therefore list only furniture, plants and flatpacks. Flatpack production at a workbench also skips the nail cost that in-house furniture building uses.</div>
+  <div class="info-callout"><strong>Source check:</strong> Rooms give no Construction XP in the 2009Scape server. The XP tables in <a href="#training">Training methods and locations</a> therefore list only furniture, plants and flatpacks. Flatpack production at a workbench also skips the nail cost that in-house furniture building uses.</div>
 </section>
 
 <section class="article-section" id="unlocks" aria-labelledby="unlocks-heading">
@@ -967,7 +967,7 @@ modified: 2026-12-15
 
 <section class="article-section" id="quest-xp" aria-labelledby="quest-xp-heading">
   <h2 id="quest-xp-heading">Quests that grant XP</h2>
-  <p>No quest in the current quest source calls <code>rewardXP</code> or <code>addExperience</code> with Construction in its <code>finish</code> code. There is therefore no direct Construction XP reward from any quest in this server. One quest gives experience lamps that can be spent on Construction, and one quest lamp exists in the data but is not reachable because its quest is not implemented.</p>
+  <p>No quest in the current quest source calls <code>rewardXP</code> or <code>addExperience</code> with Construction in its <code>finish</code> code. There is therefore no direct Construction XP reward from any quest in the 2009Scape server. One quest gives experience lamps that can be spent on Construction, and one quest lamp exists in the data but is not reachable because its quest is not implemented.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
@@ -975,7 +975,7 @@ modified: 2026-12-15
       </thead>
       <tbody>
         <tr><td>Troll Stronghold</td><td class="num">2 x 10,000 (lamps)</td><td>No direct Construction XP. The quest gives two Mysterious lamps. Each lamp can be assigned to Construction if your Construction level is at least 30. The quest also gives 1 Quest Point and access to the God Wars Dungeon area.</td></tr>
-        <tr><td>One Small Favour</td><td class="num">10,000 (lamp)</td><td><code>Lamps.java</code> defines a 10,000 XP lamp for this quest with a minimum level of 30, including Construction, but this source tree has no One Small Favour quest implementation. The lamp cannot be obtained from a playable quest in this server.</td></tr>
+        <tr><td>One Small Favour</td><td class="num">10,000 (lamp)</td><td><code>Lamps.java</code> defines a 10,000 XP lamp for this quest with a minimum level of 30, including Construction, but this source tree has no One Small Favour quest implementation. The lamp cannot be obtained from a playable quest in the 2009Scape server.</td></tr>
       </tbody>
     </table>
   </div>

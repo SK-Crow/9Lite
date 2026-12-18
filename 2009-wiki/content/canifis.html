@@ -1,0 +1,129 @@
+<!--meta
+title: Canifis - 9Lite Wiki
+description: Canifis in 2009Scape: the werewolf town in Morytania, its shops, the tavern and bank, Mazchna, the quest that starts there and how to get there, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Canifis</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Canifis</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Canifis quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Morytania</dd></div>
+        <div><dt>Reference tile</dt><dd>3495, 3469 (Roavar in The Hair of the Dog tavern)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/morytania/canifis</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>4: general store, haberdashery, meat emporium and Slayer Equipment</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Creature of Fenkenstrain (signpost in the centre)</dd></div>
+        <div><dt>Nearby</dt><dd>Slayer Tower, Werewolf Agility Course, Paterdomus route, swamp trapdoor shortcut</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#morytania">Morytania</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Canifis is the first town in Morytania, past the temple of Paterdomus. It is a werewolf town: the villagers look human until you attack them without a Wolfbane dagger, and then they turn into werewolves. The town has a bank, a tavern called The Hair of the Dog and four shops. Mazchna, a Slayer master, stands in the town, and a signpost in the centre starts a quest.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/morytania/canifis/</code>, the spawn and shop data under <code>Server/data/configs/</code> and the quest files. Coordinates are tiles from the spawn data.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Canifis sits in the <code>morytania/canifis</code> folder of the server source. The folder holds dialogues for Barker, Fidelio, Roavar, Rufus, Sbott, the Taxidermist and the human werewolves. It also holds handlers for the werewolf transformation and the Taxidermist's trade.</p>
+    <p>The town lies beyond the temple of Paterdomus. See <a href="priest-in-peril.html">Priest in Peril</a> for the route through the temple's holy barrier.</p>
+    <p>The 20 human-form villagers have NPC IDs 6026 to 6045. If a player attacks one without the Wolfbane dagger (item 2952) equipped, the villager turns into a werewolf with NPC ID 6006 to 6025. The code in <code>CanafisWerewolfNPC.kt</code> swaps the NPC and keeps the remaining lifepoints. The human-form dialogue has ten random lines. If you wear the Ring of Charos (item 4202) or Ring of Charos (a) (item 6465), the villagers think you are a werewolf and use friendly lines.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>The Hair of the Dog tavern:</strong> Roavar (NPC 1042) stands at 3495, 3469. He sells a pint of Moonlight Mead for 5 coins (item 2955). During <a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>, he sells a pickled brain for 50 coins.</li>
+      <li><strong>General Store (Canifis):</strong> Fidelio (NPC 1040) stands at 3475, 3494. His dialogue offers sample bottles for storing snail slime.</li>
+      <li><strong>Barker&rsquo;s Haberdashery:</strong> Barker (NPC 1039) stands at 3500, 3505. He sells clothes and capes.</li>
+      <li><strong>Rufus&rsquo;s Meat Emporium:</strong> Rufus (NPC 1038) stands at 3508, 3494. He sells raw meat only and says he has no cooked food.</li>
+      <li><strong>Sbott:</strong> Sbott (NPC 1041) stands at 3490, 3500. He tans hides through the tanning interface. See <a href="crafting.html">Crafting</a> for the hides and costs.</li>
+      <li><strong>Taxidermist:</strong> the Taxidermist (NPC 4246) stands at 3479, 3484. He preserves big bass, big swordfish, big shark, crawling hand, cockatrice head, basilisk head, kurask head, abyssal head, King Black Dragon heads and Kalphite Queen head. The fee runs from 1,000 coins for a big bass or crawling hand to 50,000 coins for King Black Dragon heads or a Kalphite Queen head.</li>
+      <li><strong>Canifis Bank:</strong> six Banker NPCs (ID 1036) stand in a row at 3514, 3478 to 3514, 3483. <code>BankerNPC.kt</code> handles them. The bank is also a shooting star crash site at 3504, 3487; see <a href="shooting-stars.html">Shooting stars</a>.</li>
+      <li><strong>Mazchna:</strong> the Slayer master (NPC 8274) stands at 3514, 3513. He shares the Slayer Equipment shop entry with other Slayer masters. See <a href="slayer.html">Slayer</a>.</li>
+      <li><strong>Signpost:</strong> a note pinned to the signpost in the centre of Canifis starts <a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>.</li>
+      <li><strong>Malak:</strong> Malak (NPC 1920) stands at 3497, 3478. He is the Canifis contact for the Diamond of Blood step of <a href="desert-treasure.html">Desert Treasure</a>.</li>
+      <li><strong>Canifis mushroom patch:</strong> the town has one mushroom patch, usable at Farming level 53. See <a href="farming.html">Farming</a>.</li>
+      <li><strong>Nearby Werewolf Agility Course:</strong> the trapdoor above the werewolf cavern is guarded by a werewolf (NPC 1665) at 3544, 3462, east of Canifis. You need the Ring of Charos or Ring of Charos (a) equipped to enter. See <a href="agility.html">Agility</a>.</li>
+      <li><strong>Nearby Slayer Tower:</strong> the server Slayer Tower map zone covers 3401, 3527 to 3459, 3585, north-west of Canifis. The tower has its own doors and statue handler in <code>SlayerTowerPlugin.java</code>. See <a href="slayer.html">Slayer</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Canifis from <code>shops.json</code> and <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>General Store (Canifis)</td><td>Fidelio (NPC 1040)</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">Jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">Shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">Bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">Bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">Cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), Chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">Newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">Security book (2), Sample bottle (5)</td></tr>
+          <tr><td>Barker&rsquo;s Haberdashery</td><td>Barker (NPC 1039)</td><td>Five clothing sets, 650 each:<br><img class="item-icon" src="assets/item-icons/2894.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2896.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2898.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2900.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2902.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2904.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2906.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2908.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2910.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2912.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2914.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2916.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2918.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2920.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2922.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2924.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2926.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2928.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2930.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2932.png" alt="" width="38" height="34" loading="lazy">Gloves<br><img class="item-icon" src="assets/item-icons/2934.png" alt="" width="38" height="34" loading="lazy">Boots, <img class="item-icon" src="assets/item-icons/2936.png" alt="" width="38" height="34" loading="lazy">Robe top, <img class="item-icon" src="assets/item-icons/2938.png" alt="" width="38" height="34" loading="lazy">Robe bottoms, <img class="item-icon" src="assets/item-icons/2940.png" alt="" width="38" height="34" loading="lazy">Hat, <img class="item-icon" src="assets/item-icons/2942.png" alt="" width="38" height="34" loading="lazy">Gloves<br>Capes, 20 each: <img class="item-icon" src="assets/item-icons/1007.png" alt="" width="38" height="34" loading="lazy">Cape (bright red), <img class="item-icon" src="assets/item-icons/1019.png" alt="" width="38" height="34" loading="lazy">Cape (warm black), <img class="item-icon" src="assets/item-icons/1021.png" alt="" width="38" height="34" loading="lazy">Cape (thick blue), <img class="item-icon" src="assets/item-icons/1023.png" alt="" width="38" height="34" loading="lazy">Cape (thick yellow), <img class="item-icon" src="assets/item-icons/1027.png" alt="" width="38" height="34" loading="lazy">Cape (thick green)</td></tr>
+          <tr><td>Rufus&rsquo;s Meat Emporium</td><td>Rufus (NPC 1038)</td><td><img class="item-icon" src="assets/item-icons/2132.png" alt="" width="38" height="34" loading="lazy">Raw beef (58), <img class="item-icon" src="assets/item-icons/2138.png" alt="" width="38" height="34" loading="lazy">Raw chicken (60), <img class="item-icon" src="assets/item-icons/2134.png" alt="" width="38" height="34" loading="lazy">Raw rat meat (1), <img class="item-icon" src="assets/item-icons/2136.png" alt="" width="38" height="34" loading="lazy">Raw bear meat (8), <img class="item-icon" src="assets/item-icons/335.png" alt="" width="38" height="34" loading="lazy">Raw trout (7), <img class="item-icon" src="assets/item-icons/349.png" alt="" width="38" height="34" loading="lazy">Raw pike, <img class="item-icon" src="assets/item-icons/331.png" alt="" width="38" height="34" loading="lazy">Raw salmon (36), <img class="item-icon" src="assets/item-icons/383.png" alt="" width="38" height="34" loading="lazy">Raw shark</td></tr>
+          <tr><td>Slayer Equipment</td><td>Mazchna (NPC 8274); the shop is shared with other Slayer masters</td><td><img class="item-icon" src="assets/item-icons/4155.png" alt="" width="38" height="34" loading="lazy">Enchanted gem (1), <img class="item-icon" src="assets/item-icons/4156.png" alt="" width="38" height="34" loading="lazy">Mirror shield (5000), <img class="item-icon" src="assets/item-icons/4158.png" alt="" width="38" height="34" loading="lazy">Leaf-bladed spear (31000), <img class="item-icon" src="assets/item-icons/4160.png" alt="" width="38" height="34" loading="lazy">Broad arrow (90), <img class="item-icon" src="assets/item-icons/4161.png" alt="" width="38" height="34" loading="lazy">Bag of salt (10), <img class="item-icon" src="assets/item-icons/4162.png" alt="" width="38" height="34" loading="lazy">Rock hammer (500), <img class="item-icon" src="assets/item-icons/4164.png" alt="" width="38" height="34" loading="lazy">Face mask (200), <img class="item-icon" src="assets/item-icons/4166.png" alt="" width="38" height="34" loading="lazy">Earmuffs (200), <img class="item-icon" src="assets/item-icons/4168.png" alt="" width="38" height="34" loading="lazy">Nose peg (200), <img class="item-icon" src="assets/item-icons/4170.png" alt="" width="38" height="34" loading="lazy">Slayer&rsquo;s staff (21000), <img class="item-icon" src="assets/item-icons/4551.png" alt="" width="38" height="34" loading="lazy">Spiny helmet (650), Fishing explosive (60), <img class="item-icon" src="assets/item-icons/6696.png" alt="" width="38" height="34" loading="lazy">Ice cooler (1), <img class="item-icon" src="assets/item-icons/6720.png" alt="" width="38" height="34" loading="lazy">Slayer gloves (200), <img class="item-icon" src="assets/item-icons/7051.png" alt="" width="38" height="34" loading="lazy">Unlit bug lantern (130), <img class="item-icon" src="assets/item-icons/7159.png" alt="" width="38" height="34" loading="lazy">Insulated boots (200), <img class="item-icon" src="assets/item-icons/7421.png" alt="" width="38" height="34" loading="lazy">Fungicide spray 10 (300), <img class="item-icon" src="assets/item-icons/7432.png" alt="" width="38" height="34" loading="lazy">Fungicide (10), <img class="item-icon" src="assets/item-icons/8923.png" alt="" width="38" height="34" loading="lazy">Witchwood icon (900), <img class="item-icon" src="assets/item-icons/10952.png" alt="" width="38" height="34" loading="lazy">Slayer bell (150), <img class="item-icon" src="assets/item-icons/13279.png" alt="" width="38" height="34" loading="lazy">Unfinished broad bolts (50), <img class="item-icon" src="assets/item-icons/13278.png" alt="" width="38" height="34" loading="lazy">Broad arrow heads (50)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The general store is a general store in the shop data, so it buys most items. Prices are the base <code>shop_price</code> values in <code>item_configs.json</code>. Stocks start at the quantities in <code>shops.json</code>. Rufus starts with 0 raw trout, raw pike, raw salmon and raw shark in stock, and <code>item_configs.json</code> has no <code>shop_price</code> for raw pike or raw shark. Item icons show where an icon file exists. See <a href="shops.html">Shops</a> for the full shop system.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>: read the note on the signpost in the centre of Canifis. The note asks for a &lsquo;Braindead Butler&rsquo; at the castle north-east of the town.</li>
+    </ul>
+    <p><a href="desert-treasure.html">Desert Treasure</a> does not start in Canifis, but Malak in the town is part of its Diamond of Blood step. The quest list on <a href="quests.html">Quests</a> shows every quest.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot from Misthalin:</strong> the temple of Paterdomus guards the pass from Misthalin. Completing <a href="priest-in-peril.html">Priest in Peril</a> lets you pass the holy barrier and take the road to Canifis.</li>
+      <li><strong>Fairy ring:</strong> the code CKS teleports to 3447, 3470, labelled &ldquo;Morytania: Canifis&rdquo;. It checks <a href="priest-in-peril.html">Priest in Peril</a> for access.</li>
+      <li><strong>Trapdoor shortcut:</strong> <code>BarrowsTunnelShortcut.java</code> handles an underground shortcut from the Canifis trapdoor to the swamp. Scenery 5055 leads to 3477, 9845 underground, and the climb-up scenery 5054 returns to 3496, 3465. See <a href="barrows.html">Barrows</a>.</li>
+      <li><strong>Nearby:</strong> the Werewolf Agility Course and Slayer Tower are a short walk from the town. See <a href="agility.html">Agility</a> and <a href="slayer.html">Slayer</a>.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for other routes.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/canifis/dialogue/</code>: <code>BarkerDialogue.java</code>, <code>FilelioDialogue.java</code>, <code>HumanWerewolfDialogue.kt</code>, <code>RoavarDialogue.kt</code>, <code>RufusDialogue.java</code>, <code>SbottDialogue.kt</code> and <code>TaxidermistDialogue.kt</code>.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/canifis/handlers/</code>: <code>CanafisWerewolfNPC.kt</code> (werewolf transformation), <code>RoavarOptionPlugin.java</code> and <code>TaxidermistInteraction.kt</code> (trophy fees).</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/quest/creatureoffenkenstrain/</code>: signpost start and <code>RoavarDialogueFile.kt</code> for the pickled brain.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/handlers/BarrowsTunnelShortcut.java</code>: trapdoor and tree shortcut tiles.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerTowerZone.java</code> and <code>SlayerTowerPlugin.java</code>: Slayer Tower zone and doors.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/werewolfagility/</code>, <code>2009scape-master/Server/src/main/content/global/skill/slayer/SlayerTowerZone.java</code>, <code>2009scape-master/Server/src/main/content/global/skill/farming/FarmingPatch.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/iface/FairyRingInterface.kt</code>, <code>2009scape-master/Server/src/main/content/global/activity/shootingstar/ShootingStar.kt</code>, <code>2009scape-master/Server/src/main/content/global/handlers/npc/BankerNPC.kt</code> and the <code>MalakDialogue.kt</code> / <code>DesertTreasure.kt</code> files in the desert quest folder.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names and tiles.</li>
+    </ul>
+  </section>
+</article>

@@ -320,8 +320,16 @@ Regeneration Meter, Screenshot, Shop Stock, Slayer, Status Bars, Tile Indicators
 Timers, Woodcutting, XP Drops and XP Tracker.
 
 Recent plugin work: Bank Organizer adds **Sort** and **Unsort** buttons to the bank;
-Sort fills all eight numbered tabs by category and low-to-high value and Unsort
-returns every item to the main tab. Slayer, Barrows, Hunter, God Wars and Fight
+Sort puts every item into its category tab, keeping only misc, quest and random-event
+items in the main tab (with currencies always first there, ordered by use: Coins,
+Tokkul, Castle wars ticket, Archery ticket, Agility arena ticket, then other
+tickets/tokens). Weapons come before armour, weapons order by type then material
+tier, and armour by piece (full helm, med helm, platebody, chainbody, platelegs,
+plateskirt, gloves, boots) then material tier. Every other tab groups by skill item
+kind, puts the skill's tools first and orders each group by level to obtain, for
+example pickaxes then ores then bars in Mining & Smithing. Summoning items are
+grouped in tab 8 (charms, pouches, scrolls, spirit shards, potions) by Summoning
+level. Unsort returns every item to the main tab. Slayer, Barrows, Hunter, God Wars and Fight
 Caves have panels
 and overlays (see `docs/PLUGINS.md` for live-check status). Bank Placeholders
 keeps a refilled item in its tab and visual slot, and a cross-tab drag updates on

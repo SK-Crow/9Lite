@@ -38,7 +38,7 @@ modified: 2026-12-15
 
 <div class="article-intro">
   <p class="article-lead">Firemaking turns logs and a few other items into fires. Higher levels unlock better logs, lower failure rates, special light sources, pyre burning and the beacon network from <a href="skills.html#skill-firemaking">All Fired Up</a>.</p>
-  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for this server, not copied from another wiki. Where the server differs from later versions of RuneScape, the difference is noted.</p>
+  <p class="article-note">Every number and rule on this page is taken from the 2009Scape server source and config data for the 2009Scape server, not copied from another wiki. Where the server differs from later versions of RuneScape, the difference is noted.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -77,7 +77,7 @@ Bow-fire uses the same formula with the log's bow-fire level.
     <li><strong>Pyrelord and Forge Regent:</strong> when these familiars light a log, the Firemaking XP is the log's normal burn XP plus 10.</li>
     <li><strong>Temporary boosts:</strong> Pyrelord +3, Forge Regent +4 and Lava titan +10 Firemaking. These boost the level check, not the XP gained.</li>
   </ul>
-  <div class="info-callout"><strong>Not in this server:</strong> the source has no bonfire mechanic, no Fire of Nourishment and no Firemaking urns, and the term &ldquo;clamp&rdquo; does not appear in the Firemaking code. Firemaking here uses the 2009 system of individual fires on the ground. Coloured fires and Barbarian bow-fire do exist.</div>
+  <div class="info-callout"><strong>Not in the 2009Scape server:</strong> the source has no bonfire mechanic, no Fire of Nourishment and no Firemaking urns, and the term &ldquo;clamp&rdquo; does not appear in the Firemaking code. Firemaking here uses the 2009 system of individual fires on the ground. Coloured fires and Barbarian bow-fire do exist.</div>
   <p>Related pages: <a href="woodcutting.html">Woodcutting</a> supplies logs, <a href="cooking.html">Cooking</a> uses fires, <a href="prayer.html">Prayer</a> benefits from pyre ships and Mort'ton pyres, and <a href="agility.html">Agility</a> is needed for some beacon repairs and the beacon climb shortcuts.</p>
 </section>
 
@@ -223,7 +223,7 @@ Bow-fire uses the same formula with the log's bow-fire level.
       </tbody>
     </table>
   </div>
-  <div class="info-callout"><strong>Quest status:</strong> Mort'ton pyre code exists, but Shades of Mort'ton is not implemented as a playable quest in this server (there is no quest class for it). The Shade Catacombs door also checks completion of that quest, so the full pyre loop is not normally accessible. The pyre mechanics remain in the source and the pyre logs are tradeable.</div>
+  <div class="info-callout"><strong>Quest status:</strong> Mort'ton pyre code exists, but Shades of Mort'ton is not implemented as a playable quest in the 2009Scape server (there is no quest class for it). The Shade Catacombs door also checks completion of that quest, so the full pyre loop is not normally accessible. The pyre mechanics remain in the source and the pyre logs are tradeable.</div>
 
   <h3>All Fired Up and the beacon network</h3>
   <p>After completing All Fired Up, you can fill and light 14 beacons from the River Salve to the Frozen Waste Plateau. Each beacon has its own Firemaking level and base XP. Lighting a beacon also adds a bonus based on how many beacons are lit at once.</p>
@@ -357,13 +357,13 @@ Bow-fire uses the same formula with the log's bow-fire level.
       </tbody>
     </table>
   </div>
-  <div class="info-callout"><strong>While Guthix Sleeps:</strong> its reward scroll says &ldquo;Talk to Idria to receive 4 x 100,000 XP.&rdquo; No Idria NPC or reward handler exists in the current source, so that reward cannot be claimed. The quest class exists in <code>WhileGuthixSleeps.kt</code>, but its <code>@Initializable</code> annotation is commented out with the note &ldquo;Uncomment the @Initializable when it's done&rdquo;, so the quest is disabled in this server. Its other listed rewards are 5 quest points, a lump of dragon metal and 5,000 coins.</div>
+  <div class="info-callout"><strong>While Guthix Sleeps:</strong> its reward scroll says &ldquo;Talk to Idria to receive 4 x 100,000 XP.&rdquo; No Idria NPC or reward handler exists in the current source, so that reward cannot be claimed. The quest class exists in <code>WhileGuthixSleeps.kt</code>, but its <code>@Initializable</code> annotation is commented out with the note &ldquo;Uncomment the @Initializable when it's done&rdquo;, so the quest is disabled in the 2009Scape server. Its other listed rewards are 5 quest points, a lump of dragon metal and 5,000 coins.</div>
   <p>No other quest file in the current source calls <code>rewardXP</code> or <code>addExperience</code> for Firemaking. Achievement diary lamps use the same lamp interface and can also be spent on Firemaking if the skill meets the lamp's minimum level; they are not quests and are listed in <code>Lamps.java</code>.</p>
 </section>
 
 <section class="article-section" id="quest-reqs" aria-labelledby="quest-reqs-heading">
   <h2 id="quest-reqs-heading">Quests that require this skill</h2>
-  <p>Four playable quests enforce a Firemaking level in this server.</p>
+  <p>Four playable quests enforce a Firemaking level in the 2009Scape server.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>
@@ -379,7 +379,7 @@ Bow-fire uses the same formula with the log's bow-fire level.
   </div>
 
   <h3>Requirements on quests not playable in this source</h3>
-  <p>The central <code>QuestRequirements</code> table also defines Firemaking requirements for the following quests, but none of them has a quest class registered in this server, so they cannot be started normally. They are included for completeness and for future server updates.</p>
+  <p>The central <code>QuestRequirements</code> table also defines Firemaking requirements for the following quests, but none of them has a quest class registered in the 2009Scape server, so they cannot be started normally. They are included for completeness and for future server updates.</p>
   <div class="table-scroll">
     <table class="wiki-table">
       <thead>

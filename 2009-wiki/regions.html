@@ -6,10 +6,12 @@
   <title>Regions - 9Lite Wiki</title>
   <meta name="description" content="The nine named regions of Gielinor in 2009Scape: server region folders, main areas, quests and related pages for each region of the world.">
   <meta name="wiki-category" content="Browse">
-  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/regions.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -182,7 +200,7 @@
   <header class="article-header">
     <p class="article-kicker">9Lite Wiki region guide</p>
     <h1>Regions</h1>
-    <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server source and 9Lite client source code</p>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server source and 9Lite client source code</p>
   </header>
 
   <aside class="article-side" aria-label="Regions quick facts">
@@ -258,7 +276,7 @@
     <h2 id="asgarnia-heading">Asgarnia</h2>
     <p>Asgarnia is the kingdom south of Misthalin and west of the Wilderness. The server folder holds handlers for Falador, Burthorpe, Taverley, Port Sarim, Rimmington, Goblin Village, Mudskipper Point, White Wolf Mountain, Trollheim, Trollweiss and the Dwarven Mine.</p>
     <p>Falador is the white-walled capital with the White Knights' Castle and the park. Burthorpe sits at the foot of White Wolf Mountain and is the start point for the troll quests. Taverley is the home of the Druids' Circle and the pet shop. Port Sarim and Rimmington sit on the southern coast.</p>
-    <p>Town pages: <a href="falador.html">Falador</a> and <a href="taverley.html">Taverley</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
+    <p>Town pages: <a href="falador.html">Falador</a>, <a href="taverley.html">Taverley</a>, <a href="burthorpe.html">Burthorpe</a>, <a href="port-sarim.html">Port Sarim</a> and <a href="rimmington.html">Rimmington</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="the-knights-sword.html">The Knight's Sword</a>, <a href="black-knights-fortress.html">Black Knights' Fortress</a>, <a href="recruitment-drive.html">Recruitment Drive</a>, <a href="dorics-quest.html">Doric's Quest</a>, <a href="goblin-diplomacy.html">Goblin Diplomacy</a>, <a href="pirates-treasure.html">Pirate's Treasure</a>, <a href="witchs-potion.html">Witch's Potion</a>, <a href="wolf-whistle.html">Wolf Whistle</a>, <a href="druidic-ritual.html">Druidic Ritual</a>, <a href="death-plateau.html">Death Plateau</a>, <a href="troll-stronghold.html">Troll Stronghold</a>, <a href="heroes-quest.html">Heroes' Quest</a>, <a href="fishing-contest.html">Fishing Contest</a>.</li>
       <li><strong>Training:</strong> <a href="mining.html">Mining</a> at the Dwarven Mine, <a href="smithing.html">Smithing</a> at Doric's anvils north of Falador (after <a href="dorics-quest.html">Doric's Quest</a>) and <a href="fishing.html">Fishing</a> around Port Sarim.</li>
@@ -270,7 +288,7 @@
     <h2 id="desert-heading">Kharidian Desert</h2>
     <p>The Kharidian Desert is the hot southern land behind the Shantay Pass. The server folder <code>desert</code> covers Al Kharid, the Bedabin Camp, Nardah, Pollnivneach, Sophanem and Ullek.</p>
     <p>Al Kharid is the gate city with the palace, furnace and Duel Arena. South of the pass are the bandit camps, the Bedabin Camp, Pollnivneach and the ruined city of Uzer. Sophanem is the walled town next to the Pyramid Plunder pyramid. The Agility Pyramid stands east of Sophanem.</p>
-    <p>Town page: <a href="al-kharid.html">Al Kharid</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
+    <p>Town pages: <a href="al-kharid.html">Al Kharid</a> and <a href="nardah.html">Nardah</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="prince-ali-rescue.html">Prince Ali Rescue</a>, <a href="the-golem.html">The Golem</a>, <a href="the-tourist-trap.html">The Tourist Trap</a>, <a href="desert-treasure.html">Desert Treasure</a>.</li>
       <li><strong>Training:</strong> <a href="agility.html">Agility</a> at the Agility Pyramid, <a href="thieving.html">Thieving</a> at Pyramid Plunder, <a href="magic.html">Magic</a> at the Mage Training Arena north of Al Kharid.</li>
@@ -294,7 +312,7 @@
     <h2 id="kandarin-heading">Kandarin</h2>
     <p>Kandarin is the large kingdom between the Sinclair Mansion, Ardougne and the Feldip Hills. The server folder <code>kandarin</code> covers East and West Ardougne, Catherby, Seers' Village, Yanille, Witchaven, the Gnome Stronghold, the Feldip Hills, Piscatoris, the Observatory and the guilds.</p>
     <p>East Ardougne is the big city in the south-west, with West Ardougne behind the plague wall. Catherby sits under White Wolf Mountain, Seers' Village is the banking village near Camelot, and Yanille is the walled town in the south. The Tree Gnome Stronghold is west of the mountain range, with the Feldip Hills to its south.</p>
-    <p>Town pages: <a href="ardougne.html">Ardougne</a> and <a href="yanille.html">Yanille</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
+    <p>Town pages: <a href="ardougne.html">Ardougne</a>, <a href="yanille.html">Yanille</a>, <a href="catherby.html">Catherby</a> and <a href="seers-village.html">Seers&rsquo; Village</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="plague-city.html">Plague City</a>, <a href="clock-tower.html">Clock Tower</a>, <a href="temple-of-ikov.html">Temple of Ikov</a>, <a href="hazeel-cult.html">Hazeel Cult</a>, <a href="monks-friend.html">Monk's Friend</a>, <a href="the-hand-in-the-sand.html">The Hand in the Sand</a>, <a href="merlins-crystal.html">Merlin's Crystal</a>, <a href="elemental-workshop-i.html">Elemental Workshop I</a>, <a href="murder-mystery.html">Murder Mystery</a>, <a href="observatory-quest.html">Observatory Quest</a>, <a href="the-grand-tree.html">The Grand Tree</a>, <a href="tree-gnome-village.html">Tree Gnome Village</a>, <a href="waterfall-quest.html">Waterfall Quest</a>, <a href="big-chompy-bird-hunting.html">Big Chompy Bird Hunting</a>, <a href="zogre-flesh-eaters.html">Zogre Flesh Eaters</a>, <a href="fight-arena.html">Fight Arena</a>.</li>
       <li><strong>Training:</strong> <a href="agility.html">Agility</a> at the Seers' Village course, <a href="farming.html">Farming</a> at Catherby and Ardougne patches, <a href="fishing.html">Fishing</a> in Catherby, <a href="thieving.html">Thieving</a> in Ardougne.</li>
@@ -306,7 +324,7 @@
     <h2 id="karamja-heading">Karamja</h2>
     <p>Karamja is the tropical island south of Asgarnia. The server folder <code>karamja</code> holds Brimhaven, Shilo Village, Tai Bwo Wannai and the TzHaar city.</p>
     <p>Musa Point is the ferry landing. Brimhaven has the Agility Arena and the docks to Port Sarim. Tai Bwo Wannai is the tribal village in the south, and Shilo Village is the fenced town reached through the jungle. The TzHaar city sits inside the volcano with the Fight Caves and the Fight Pit.</p>
-    <p>Town page: <a href="karamja.html">Karamja</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
+    <p>Town pages: <a href="karamja.html">Karamja</a>, <a href="brimhaven.html">Brimhaven</a>, <a href="shilo.html">Shilo Village</a> and <a href="tai-bwo-wannai.html">Tai Bwo Wannai</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="jungle-potion.html">Jungle Potion</a>, <a href="tribal-totem.html">Tribal Totem</a>, <a href="shilo-village.html">Shilo Village</a>, <a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a>, <a href="toktz-ket-dill.html">TokTz-Ket-Dill</a>, <a href="legends-quest.html">Legends' Quest</a>, <a href="while-guthix-sleeps.html">While Guthix Sleeps</a>.</li>
       <li><strong>Monsters:</strong> <a href="tzhaar.html">TzHaar</a> and the <a href="bosses.html">bosses</a> page.</li>
@@ -318,7 +336,7 @@
     <h2 id="misthalin-heading">Misthalin</h2>
     <p>Misthalin is the central kingdom where new players start. The server folder <code>misthalin</code> covers Lumbridge, Varrock, Draynor, Edgeville, Barbarian Village, the Wizards' Tower, the Digsite, Dorgesh-Kaan and Silvarea.</p>
     <p>Lumbridge is the starting town with the castle and the swamp to the south. Varrock is the busy northern city with the palace, the Grand Exchange to its north-west and the Champions' Guild to the south-west. Draynor Village and Draynor Manor sit west of Lumbridge. The Digsite lies east of Varrock. The Dorgesh-Kaan cave system is under the Lumbridge area.</p>
-    <p>Town pages: <a href="lumbridge.html">Lumbridge</a>, <a href="varrock.html">Varrock</a> and <a href="draynor.html">Draynor</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
+    <p>Town pages: <a href="lumbridge.html">Lumbridge</a>, <a href="varrock.html">Varrock</a>, <a href="draynor.html">Draynor</a>, <a href="edgeville.html">Edgeville</a> and <a href="barbarian-village.html">Barbarian Village</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="cooks-assistant.html">Cook's Assistant</a>, <a href="the-restless-ghost.html">The Restless Ghost</a>, <a href="the-lost-tribe.html">The Lost Tribe</a>, <a href="tears-of-guthix.html">Tears of Guthix</a>, <a href="vampire-slayer.html">Vampire Slayer</a>, <a href="ernest-the-chicken.html">Ernest the Chicken</a>, <a href="animal-magnetism.html">Animal Magnetism</a>, <a href="imp-catcher.html">Imp Catcher</a>, <a href="demon-slayer.html">Demon Slayer</a>, <a href="dragon-slayer.html">Dragon Slayer</a>, <a href="all-fired-up.html">All Fired Up</a>, <a href="priest-in-peril.html">Priest in Peril</a>, <a href="garden-of-tranquility.html">Garden of Tranquillity</a>, <a href="family-crest.html">Family Crest</a>, <a href="what-lies-below.html">What Lies Below</a>, <a href="the-dig-site.html">The Dig Site</a>, <a href="elemental-workshop-ii.html">Elemental Workshop II</a>, <a href="gertrudes-cat.html">Gertrude's Cat</a>, <a href="rune-mysteries.html">Rune Mysteries</a>.</li>
       <li><strong>Places:</strong> the <a href="grand-exchange.html">Grand Exchange</a> north-west of Varrock, <a href="lost-city.html">Lost City</a> for Entrana and Crandor, <a href="rune-mysteries.html">Rune Mysteries</a> for the Wizards' Tower.</li>
@@ -330,6 +348,7 @@
     <h2 id="morytania-heading">Morytania</h2>
     <p>Morytania is the dark land east of the River Salve. The server folder <code>morytania</code> holds Canifis, Burgh de Rott, Port Phasmatys, the Mort Myre swamp and the werewolf agility area.</p>
     <p>The temple of Paterdomus guards the only pass from Misthalin. Canifis is the first town and the werewolf village. Mort'ton and the Sanguinesti region lie further south, with Barrows in the southern burial mounds and the Slayer Tower north of Canifis.</p>
+    <p>Town page: <a href="canifis.html">Canifis</a>. See <a href="locations.html">Locations</a> for all town pages.</p>
     <ul>
       <li><strong>Quests:</strong> <a href="nature-spirit.html">Nature Spirit</a>, <a href="creature-of-fenkenstrain.html">Creature of Fenkenstrain</a>, <a href="haunted-mine.html">Haunted Mine</a>, <a href="shades-of-mortton.html">Shades of Mort'ton</a>, <a href="in-aid-of-the-myreque.html">In Aid of the Myreque</a>, <a href="in-search-of-the-myreque.html">In Search of the Myreque</a>, <a href="in-pyre-need.html">In Pyre Need</a>, <a href="legacy-of-seergaze.html">Legacy of Seergaze</a>, <a href="darkness-of-hallowvale.html">Darkness of Hallowvale</a>.</li>
       <li><strong>Activities:</strong> <a href="barrows.html">Barrows</a> and <a href="barrows-brothers.html">the Barrows brothers</a>, <a href="activities.html#skilling-activities">Shades of Mort'ton</a>.</li>
@@ -381,7 +400,7 @@
       <li><a href="skills.html">Skills</a>: all 24 skills and the training methods that list locations.</li>
       <li><a href="bestiary.html">Bestiary</a>, <a href="bosses.html">Bosses</a> and <a href="monster-variants.html">Monster variants</a>.</li>
       <li><a href="the-wilderness.html">The Wilderness</a>, <a href="barrows.html">Barrows</a> and <a href="grand-exchange.html">Grand Exchange</a>.</li>
-      <li><a href="locations.html">Locations</a>: town pages for Lumbridge, Varrock, Falador, Al Kharid, Draynor, Taverley, Ardougne, Yanille, Karamja, Entrana, Rellekka and Keldagrim.</li>
+      <li><a href="locations.html">Locations</a>: all 24 town pages, including Lumbridge, Varrock, Falador, Al Kharid, Draynor, Taverley, Burthorpe, Port Sarim, Ardougne, Yanille, Catherby, Canifis, Karamja, Entrana, Rellekka, Keldagrim, Edgeville, Barbarian Village, Rimmington, Seers&rsquo; Village, Brimhaven, Shilo Village, Tai Bwo Wannai and Nardah.</li>
       <li><a href="transportation.html">Transportation</a>, <a href="shops.html">Shops</a> and <a href="agility-shortcuts.html">Agility shortcuts</a>.</li>
       <li><a href="special-pages.html">Special pages</a>: all wiki pages by category.</li>
     </ul>
@@ -396,7 +415,7 @@
   </section>
 </article>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -460,9 +479,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

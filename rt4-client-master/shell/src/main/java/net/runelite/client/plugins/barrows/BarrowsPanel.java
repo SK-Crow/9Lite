@@ -3,6 +3,9 @@
  *
  * Reads varp 453 each second and lists the six brothers, the chest and the
  * Barrows item chance from 2009scape's own reward formula.
+ *
+ * The labels are built once and only their text and colours change, so the
+ * panel does not rebuild or re-layout its rows on every tick.
  */
 package net.runelite.client.plugins.barrows;
 
@@ -30,6 +33,12 @@ public final class BarrowsPanel extends PluginPanel {
 	private static final Color VALUE_COLOR = new Color(170, 255, 170);
 
 	private final JPanel list = new JPanel();
+	private final JLabel[] brotherStatus = new JLabel[BarrowsData.BROTHER_NAMES.length];
+	private final JLabel chestStatus = createValueLabel();
+	private final JLabel killCount = createValueLabel();
+	private final JLabel itemChance = createValueLabel();
+	private final JLabel rewardNote = new JLabel();
+	private int lastVarp = Integer.MIN_VALUE;
 
 	public BarrowsPanel() {
 		setLayout(new BorderLayout());
@@ -38,6 +47,7 @@ public final class BarrowsPanel extends PluginPanel {
 		list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
 		list.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
+		buildRows();
 		add(list, BorderLayout.CENTER);
 		refresh();
 
@@ -46,39 +56,68 @@ public final class BarrowsPanel extends PluginPanel {
 		timer.start();
 	}
 
-	/** Rebuilds the panel from varp 453. */
+	private void buildRows() {
+		list.add(header("Brothers"));
+		for (int i = 0; i < BarrowsData.BROTHER_NAMES.length; i++) {
+			brotherStatus[i] = createValueLabel();
+			list.add(box(BarrowsData.BROTHER_NAMES[i], brotherStatus[i]));
+		}
+		list.add(header("Chest"));
+		list.add(box("Chest", chestStatus));
+		list.add(box("Kill count", killCount));
+
+		list.add(header("Reward chance"));
+		list.add(box("Barrows item", itemChance));
+		rewardNote.setFont(FontManager.getRunescapeSmallFont());
+		rewardNote.setForeground(MUTED_COLOR);
+		rewardNote.setBorder(new EmptyBorder(4, 6, 4, 6));
+		rewardNote.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+		list.add(rewardNote);
+	}
+
+	/** Updates the panel from varp 453 without rebuilding its components. */
 	public void refresh() {
 		if (!SwingUtilities.isEventDispatchThread()) {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
 		final int varp = BarrowsData.activeVarp();
+		if (varp == lastVarp) {
+			return;
+		}
+		lastVarp = varp;
 		final int killed = BarrowsData.brothersKilled(varp);
 
-		list.add(header("Brothers"));
-		for (int i = 0; i < BarrowsData.BROTHER_NAMES.length; i++) {
+		for (int i = 0; i < brotherStatus.length; i++) {
 			final boolean done = BarrowsData.isBrotherKilled(varp, i);
-			list.add(box(BarrowsData.BROTHER_NAMES[i], done ? "Killed" : "Alive",
-				done ? DONE_COLOR : TEXT_COLOR));
+			brotherStatus[i].setText(done ? "Killed" : "Alive");
+			brotherStatus[i].setForeground(done ? DONE_COLOR : TEXT_COLOR);
 		}
-		list.add(header("Chest"));
-		list.add(box("Chest", BarrowsData.isChestOpened(varp) ? "Opened" : "Closed",
-			BarrowsData.isChestOpened(varp) ? VALUE_COLOR : TEXT_COLOR));
-		list.add(box("Kill count", String.valueOf(BarrowsData.killCount(varp)), VALUE_COLOR));
+		final boolean opened = BarrowsData.isChestOpened(varp);
+		chestStatus.setText(opened ? "Opened" : "Closed");
+		chestStatus.setForeground(opened ? VALUE_COLOR : TEXT_COLOR);
+		killCount.setText(String.valueOf(BarrowsData.killCount(varp)));
 
-		list.add(header("Reward chance"));
 		if (killed > 0) {
 			final double chance = BarrowsData.itemChance(killed) * 100.0;
-			list.add(box("Barrows item", String.format(Locale.US, "%.1f%%", chance), VALUE_COLOR));
+			itemChance.setText(String.format(Locale.US, "%.1f%%", chance));
+			itemChance.setForeground(VALUE_COLOR);
 			final String detail = (killed + 1) + " rolls at 1/" + BarrowsData.rollRate(killed);
-			list.add(note(detail + " for at least one item."));
+			rewardNote.setText("<html>" + detail + " for at least one item.</html>");
 		} else {
-			list.add(box("Barrows item", "0.0%", MUTED_COLOR));
-			list.add(note("Kill a brother to roll for a Barrows item."));
+			itemChance.setText("0.0%");
+			itemChance.setForeground(MUTED_COLOR);
+			rewardNote.setText("<html>Kill a brother to roll for a Barrows item.</html>");
 		}
 		list.revalidate();
 		list.repaint();
+	}
+
+	private static JLabel createValueLabel() {
+		final JLabel label = new JLabel();
+		label.setFont(FontManager.getRunescapeSmallFont());
+		label.setForeground(TEXT_COLOR);
+		return label;
 	}
 
 	private static JPanel header(String text) {
@@ -93,7 +132,7 @@ public final class BarrowsPanel extends PluginPanel {
 		return holder;
 	}
 
-	private static JPanel box(String title, String value, Color valueColor) {
+	private static JPanel box(String title, JLabel valueLabel) {
 		final JPanel box = new JPanel();
 		box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
 		box.setBackground(ColorScheme.DARKER_GRAY_COLOR);
@@ -102,10 +141,6 @@ public final class BarrowsPanel extends PluginPanel {
 		final JLabel titleLabel = new JLabel(title);
 		titleLabel.setFont(FontManager.getRunescapeSmallFont());
 		titleLabel.setForeground(MUTED_COLOR);
-
-		final JLabel valueLabel = new JLabel(value);
-		valueLabel.setFont(FontManager.getRunescapeSmallFont());
-		valueLabel.setForeground(valueColor);
 
 		box.add(titleLabel);
 		box.add(valueLabel);
@@ -116,14 +151,5 @@ public final class BarrowsPanel extends PluginPanel {
 		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
 		holder.add(box, BorderLayout.CENTER);
 		return holder;
-	}
-
-	private static JLabel note(String text) {
-		final JLabel label = new JLabel("<html>" + text + "</html>");
-		label.setFont(FontManager.getRunescapeSmallFont());
-		label.setForeground(MUTED_COLOR);
-		label.setBorder(new EmptyBorder(4, 6, 4, 6));
-		label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-		return label;
 	}
 }

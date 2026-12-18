@@ -21,7 +21,7 @@ modified: 2026-12-16
 
 <aside class="article-side" aria-label="Bosses quick facts">
   <figure class="article-figure">
-    <img src="assets/screenshots/bestiary.png" alt="The King Black Dragon in its lair, a boss from the 9Lite bestiary" width="1200" height="900">
+    <img src="assets/screenshots/bestiary.webp" alt="The King Black Dragon in its lair, a boss from the 9Lite bestiary" width="1200" height="900">
     <figcaption>The Bestiary tile from the 9Lite Wiki.</figcaption>
   </figure>
   <section class="quick-facts" aria-labelledby="facts-heading">
@@ -75,7 +75,7 @@ modified: 2026-12-16
 <section class="article-section" id="tracking-and-announcements" aria-labelledby="tracking-and-announcements-heading">
   <h2 id="tracking-and-announcements-heading">Kill counters and drop announcements</h2>
   <p><code>BossKillCounter</code> stores counters in player saved data and increments them when a boss combat handler calls <code>addToBossKillCount</code>. The enum has 16 values: the King Black Dragon, Bork (NPC IDs 7133 and 7134), the three Dagannoth Kings, Chaos Elemental, Giant Mole, the four God Wars bosses, TzTok-Jad, Kalphite Queen, Corporeal Beast, Tormented demon (18 NPC IDs) and Penance Queen. It also has a separate <code>addToBarrowsChestCount</code> method for Barrows chest openings.</p>
-  <p><code>NPCDropTables.MESSAGE_NPCS</code> lists 29 NPC IDs. Twenty-four of those IDs resolve to NPC definitions in this server cache; IDs 8610, 8611, 8612, 8613 and 8614 have no definition here. The 24 present IDs cover 14 curated boss names plus nine God Wars bodyguard minions. Bork contributes two IDs (7133 and 7134). Bones and ashes are excluded from announcement messages, and a message is sent to players within 10 tiles of the killer.</p>
+  <p><code>NPCDropTables.MESSAGE_NPCS</code> lists 29 NPC IDs. Twenty-four of those IDs resolve to NPC definitions in the 2009Scape server cache; IDs 8610, 8611, 8612, 8613 and 8614 have no definition here. The 24 present IDs cover 14 curated boss names plus nine God Wars bodyguard minions. Bork contributes two IDs (7133 and 7134). Bones and ashes are excluded from announcement messages, and a message is sent to players within 10 tiles of the killer.</p>
   <p>The generated boss table marks <code>Drop announcement</code> as Yes when any variant of that boss name is in <code>MESSAGE_NPCS</code>. It is No for Barrows brothers, Tormented demon, Penance Queen and Balance Elemental. A No result does not mean the monster has no loot; it means its drops do not use the shared announcement broadcast list.</p>
 </section>
 

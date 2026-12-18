@@ -6,10 +6,12 @@
   <title>Monster spawns and respawns - 9Lite Wiki</title>
   <meta name="description" content="Static monster spawn points, default respawn delay and the most common spawns in 2009Scape npc_spawns.json.">
   <meta name="wiki-category" content="Monster">
-  <meta name="wiki-modified" content="2026-12-16">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/spawns.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261217b">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -79,14 +81,14 @@
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">16 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="barrows.html"><span class="recent-title">Barrows</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="castle-wars.html"><span class="recent-title">Castle Wars</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="fist-of-guthix.html"><span class="recent-title">Fist of Guthix</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li><a class="recent-link" href="pest-control.html"><span class="recent-title">Pest Control</span><span class="recent-meta">16 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="money-making.html"><span class="recent-title">Money making guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="new-player-guide.html"><span class="recent-title">New player guide</span><span class="recent-meta">16 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">16 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -163,9 +165,25 @@
         </div>
         <div class="top-actions">
           <div class="search-wrap" id="search-wrap">
-            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-            <kbd class="search-kbd" title="Press / to search">/</kbd>
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
             <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
           </div>
         </div>
@@ -183,7 +201,7 @@
 <header class="article-header">
   <p class="article-kicker">Bestiary mechanics</p>
   <h1>Monster spawns and respawns</h1>
-  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
 </header>
 
 <aside class="article-side" aria-label="Monster spawns and respawns quick facts">
@@ -274,7 +292,8 @@
   <h2 id="top-spawns-heading">Most common static spawns</h2>
   <p>The table below ranks fightable monster names by their total static points, adding together every variant ID with that name. Rat is first with 393 points across 5 variants, followed by Skeleton with 309 points across 54 variants, Goblin with 225 points across 73 variants and Zombie with 177 points across 88 variants. Names with many variants can rank highly even when individual variants have only a few points.</p>
   <p>The counts are static location points, not guaranteed distinct tiles: two rows or segments can refer to the same coordinates. They still give a clear picture of where the server places large numbers of low-level and mid-level monsters.</p>
-  <div class="table-scroll">
+  <!-- BEGIN GENERATED spawn-top -->
+<div class="table-scroll">
 <table class="wiki-table equipment-table bestiary-table monster-table" id="bestiary-table-spawn-top" data-equipment-table="spawn-top" data-equipment-noun="monsters">
 <caption>The 25 fightable monster names with the most static spawn points in <code>npc_spawns.json</code>.</caption>
 <thead><tr>
@@ -284,183 +303,34 @@
 <th scope="col" class="num">Spawn points</th>
 <th scope="col" class="num">Variants</th>
 </tr></thead><tbody>
-<tr>
-<th scope="row" class="equip-item-col">Rat</th>
-<td>Beasts</td>
-<td class="num">1</td>
-<td class="num">393</td>
-<td class="num">5</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Skeleton</th>
-<td>Undead</td>
-<td class="num">13–142</td>
-<td class="num">309</td>
-<td class="num">54</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Goblin</th>
-<td>Humanoids</td>
-<td class="num">2–25</td>
-<td class="num">225</td>
-<td class="num">73</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Zombie</th>
-<td>Undead</td>
-<td class="num">13–159</td>
-<td class="num">177</td>
-<td class="num">88</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Dagannoth</th>
-<td>Other</td>
-<td class="num">74–135</td>
-<td class="num">154</td>
-<td class="num">12</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Giant spider</th>
-<td>Giants</td>
-<td class="num">2–50</td>
-<td class="num">140</td>
-<td class="num">3</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Mummy</th>
-<td>Undead</td>
-<td class="num">84–125</td>
-<td class="num">135</td>
-<td class="num">23</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Gnome</th>
-<td>Humanoids</td>
-<td class="num">1–3</td>
-<td class="num">126</td>
-<td class="num">6</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Guard</th>
-<td>Humanoids</td>
-<td class="num">10–45</td>
-<td class="num">103</td>
-<td class="num">50</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Giant rat</th>
-<td>Giants</td>
-<td class="num">3–26</td>
-<td class="num">97</td>
-<td class="num">15</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Giant bat</th>
-<td>Giants</td>
-<td class="num">27</td>
-<td class="num">94</td>
-<td class="num">2</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Chicken</th>
-<td>Beasts</td>
-<td class="num">1–3</td>
-<td class="num">84</td>
-<td class="num">8</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Spider</th>
-<td>Beasts</td>
-<td class="num">1–24</td>
-<td class="num">81</td>
-<td class="num">4</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Hobgoblin</th>
-<td>Humanoids</td>
-<td class="num">28–54</td>
-<td class="num">78</td>
-<td class="num">9</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Ogre</th>
-<td>Humanoids</td>
-<td class="num">53–63</td>
-<td class="num">77</td>
-<td class="num">5</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Jungle spider</th>
-<td>Beasts</td>
-<td class="num">37–44</td>
-<td class="num">73</td>
-<td class="num">6</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Ghost</th>
-<td>Undead</td>
-<td class="num">19–79</td>
-<td class="num">70</td>
-<td class="num">30</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Gnome guard</th>
-<td>Humanoids</td>
-<td class="num">23</td>
-<td class="num">69</td>
-<td class="num">2</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Snake</th>
-<td>Beasts</td>
-<td class="num">5–35</td>
-<td class="num">67</td>
-<td class="num">3</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Black Knight</th>
-<td>Humanoids</td>
-<td class="num">32–33</td>
-<td class="num">66</td>
-<td class="num">4</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Gnome woman</th>
-<td>Humanoids</td>
-<td class="num">1</td>
-<td class="num">66</td>
-<td class="num">2</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Undead one</th>
-<td>Undead</td>
-<td class="num">61–73</td>
-<td class="num">66</td>
-<td class="num">10</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Pirate</th>
-<td>Humanoids</td>
-<td class="num">23–57</td>
-<td class="num">65</td>
-<td class="num">26</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Dwarf</th>
-<td>Humanoids</td>
-<td class="num">7–20</td>
-<td class="num">64</td>
-<td class="num">14</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Moss giant</th>
-<td>Giants</td>
-<td class="num">42–84</td>
-<td class="num">64</td>
-<td class="num">7</td>
-</tr>
+<tr><th scope="row" class="equip-item-col">Rat</th><td>Beasts</td><td class="num">1</td><td class="num">393</td><td class="num">5</td></tr>
+<tr><th scope="row" class="equip-item-col">Skeleton</th><td>Undead</td><td class="num">13–142</td><td class="num">309</td><td class="num">54</td></tr>
+<tr><th scope="row" class="equip-item-col">Goblin</th><td>Humanoids</td><td class="num">2–25</td><td class="num">225</td><td class="num">73</td></tr>
+<tr><th scope="row" class="equip-item-col">Zombie</th><td>Undead</td><td class="num">13–159</td><td class="num">177</td><td class="num">88</td></tr>
+<tr><th scope="row" class="equip-item-col">Dagannoth</th><td>Other</td><td class="num">74–135</td><td class="num">154</td><td class="num">12</td></tr>
+<tr><th scope="row" class="equip-item-col">Giant spider</th><td>Giants</td><td class="num">2–50</td><td class="num">140</td><td class="num">3</td></tr>
+<tr><th scope="row" class="equip-item-col">Mummy</th><td>Undead</td><td class="num">84–125</td><td class="num">135</td><td class="num">23</td></tr>
+<tr><th scope="row" class="equip-item-col">Gnome</th><td>Humanoids</td><td class="num">1–3</td><td class="num">126</td><td class="num">6</td></tr>
+<tr><th scope="row" class="equip-item-col">Guard</th><td>Humanoids</td><td class="num">10–45</td><td class="num">103</td><td class="num">50</td></tr>
+<tr><th scope="row" class="equip-item-col">Giant rat</th><td>Giants</td><td class="num">3–26</td><td class="num">97</td><td class="num">15</td></tr>
+<tr><th scope="row" class="equip-item-col">Giant bat</th><td>Giants</td><td class="num">27</td><td class="num">94</td><td class="num">2</td></tr>
+<tr><th scope="row" class="equip-item-col">Chicken</th><td>Beasts</td><td class="num">1–3</td><td class="num">84</td><td class="num">8</td></tr>
+<tr><th scope="row" class="equip-item-col">Spider</th><td>Beasts</td><td class="num">1–24</td><td class="num">81</td><td class="num">4</td></tr>
+<tr><th scope="row" class="equip-item-col">Hobgoblin</th><td>Humanoids</td><td class="num">28–54</td><td class="num">78</td><td class="num">9</td></tr>
+<tr><th scope="row" class="equip-item-col">Ogre</th><td>Humanoids</td><td class="num">53–63</td><td class="num">77</td><td class="num">5</td></tr>
+<tr><th scope="row" class="equip-item-col">Jungle spider</th><td>Beasts</td><td class="num">37–44</td><td class="num">73</td><td class="num">6</td></tr>
+<tr><th scope="row" class="equip-item-col">Ghost</th><td>Undead</td><td class="num">19–79</td><td class="num">70</td><td class="num">30</td></tr>
+<tr><th scope="row" class="equip-item-col">Gnome guard</th><td>Humanoids</td><td class="num">23</td><td class="num">69</td><td class="num">2</td></tr>
+<tr><th scope="row" class="equip-item-col">Snake</th><td>Beasts</td><td class="num">5–35</td><td class="num">67</td><td class="num">3</td></tr>
+<tr><th scope="row" class="equip-item-col">Black Knight</th><td>Humanoids</td><td class="num">32–33</td><td class="num">66</td><td class="num">4</td></tr>
+<tr><th scope="row" class="equip-item-col">Gnome woman</th><td>Humanoids</td><td class="num">1</td><td class="num">66</td><td class="num">2</td></tr>
+<tr><th scope="row" class="equip-item-col">Undead one</th><td>Undead</td><td class="num">61–73</td><td class="num">66</td><td class="num">10</td></tr>
+<tr><th scope="row" class="equip-item-col">Pirate</th><td>Humanoids</td><td class="num">23–57</td><td class="num">65</td><td class="num">26</td></tr>
+<tr><th scope="row" class="equip-item-col">Dwarf</th><td>Humanoids</td><td class="num">7–20</td><td class="num">64</td><td class="num">14</td></tr>
+<tr><th scope="row" class="equip-item-col">Moss giant</th><td>Giants</td><td class="num">42–84</td><td class="num">64</td><td class="num">7</td></tr>
 </tbody></table></div>
-<p class="table-note">Spawn points are counted from each dash-separated location segment in <code>loc_data</code> for every variant ID. Static spawn rows do not include scripted or instanced encounters.</p>
+<p class="table-note">Spawn points are counted from each dash-separated location segment in <code>loc_data</code> for every variant ID. Variants and combat level cover every fightable variant with that name in the server cache; categories follow the Bestiary browse groups. Static spawn rows do not include scripted or instanced encounters. Generated from <code>npc_spawns.json</code> and the server cache NPC definitions on 18 December 2026.</p>
+<!-- END GENERATED spawn-top -->
 </section>
 
 <section class="article-section" id="respawn-delay" aria-labelledby="respawn-delay-heading">
@@ -468,7 +338,8 @@
   <p>Respawn time is configured per NPC definition by the <code>respawn_delay</code> field in <code>npc_configs.json</code>, measured in game ticks. Of the 2,666 fightable variants, 1,574 set a value and 1,092 omit the field. When the field is missing, <code>NPC.java</code> uses the fallback value of 17 ticks. That fallback is applied when the respawn tick is scheduled at the end of <code>finalizeDeath</code>.</p>
   <p>The most common configured value is 60 ticks: 962 variants set 60, covering 371 different monster names. Other frequent values include 25 ticks (99 variants), 50 ticks (83), 30 ticks (83), 0 ticks (59) and 20 ticks (54). A value of 0 appears mostly on summoning familiar definitions, because the table covers every fightable definition in the cache and configs, not only ordinary overworld monsters. The longest configured value is 300 ticks on the Ogre chieftain (NPC ID 852); several bosses and minigame NPCs use 150 ticks, including General Graardor, Commander Zilyana, K'ril Tsutsaroth and Kree'arra.</p>
   <p>The generated table shows the ten shortest and ten longest configured delays among fightable variants. Definitions without <code>respawn_delay</code> are not listed there, because they all use the 17-tick fallback.</p>
-  <div class="equip-table-tools" data-equipment-tools="respawn-extremes">
+  <!-- BEGIN GENERATED spawn-respawn -->
+<div class="equip-table-tools" data-equipment-tools="respawn-extremes">
   <label for="bestiary-filter-respawn-extremes">Filter respawn delays</label>
   <input type="search" id="bestiary-filter-respawn-extremes" data-equipment-filter="respawn-extremes" placeholder="Search by monster or delay" autocomplete="off">
   <span class="equip-table-count" data-equipment-count="respawn-extremes" aria-live="polite">Showing all 20 definitions.</span>
@@ -483,148 +354,29 @@
 <th scope="col" class="num">Level</th>
 <th scope="col" class="num">Respawn delay (ticks)</th>
 </tr></thead><tbody>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Abyssal lurker</td>
-<td class="num">6821</td>
-<td class="num">93</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Abyssal parasite</td>
-<td class="num">6819</td>
-<td class="num">86</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Abyssal titan</td>
-<td class="num">7350</td>
-<td class="num">215</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Adamant minotaur</td>
-<td class="num">6862</td>
-<td class="num">133</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Arctic bear</td>
-<td class="num">6840</td>
-<td class="num">122</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Barker toad</td>
-<td class="num">6890</td>
-<td class="num">112</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Bloated leech</td>
-<td class="num">6844</td>
-<td class="num">76</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Bronze minotaur</td>
-<td class="num">6854</td>
-<td class="num">50</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Bull ant</td>
-<td class="num">6868</td>
-<td class="num">58</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Shortest</th>
-<td class="equip-item-col">Bunyip</td>
-<td class="num">6814</td>
-<td class="num">70</td>
-<td class="num">0</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Ogre chieftain</td>
-<td class="num">852</td>
-<td class="num">81</td>
-<td class="num">300</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Battle mage</td>
-<td class="num">912</td>
-<td class="num">54</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Battle mage</td>
-<td class="num">913</td>
-<td class="num">54</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Battle mage</td>
-<td class="num">914</td>
-<td class="num">54</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Chaos dwarf</td>
-<td class="num">119</td>
-<td class="num">48</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Commander Zilyana</td>
-<td class="num">6247</td>
-<td class="num">596</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">General Graardor</td>
-<td class="num">6260</td>
-<td class="num">624</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">K'ril Tsutsaroth</td>
-<td class="num">6203</td>
-<td class="num">650</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Kree'arra</td>
-<td class="num">6222</td>
-<td class="num">580</td>
-<td class="num">150</td>
-</tr>
-<tr>
-<th scope="row" class="equip-item-col">Longest</th>
-<td class="equip-item-col">Shifter</td>
-<td class="num">3732</td>
-<td class="num">38</td>
-<td class="num">127</td>
-</tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Abyssal lurker</td><td class="num">6821</td><td class="num">93</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Abyssal parasite</td><td class="num">6819</td><td class="num">86</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Abyssal titan</td><td class="num">7350</td><td class="num">215</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Adamant minotaur</td><td class="num">6862</td><td class="num">133</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Arctic bear</td><td class="num">6840</td><td class="num">122</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Barker toad</td><td class="num">6890</td><td class="num">112</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Bloated leech</td><td class="num">6844</td><td class="num">76</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Bronze minotaur</td><td class="num">6854</td><td class="num">50</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Bull ant</td><td class="num">6868</td><td class="num">58</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Shortest</th><td class="equip-item-col">Bunyip</td><td class="num">6814</td><td class="num">70</td><td class="num">0</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Ogre chieftain</td><td class="num">852</td><td class="num">81</td><td class="num">300</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Battle mage</td><td class="num">912</td><td class="num">54</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Battle mage</td><td class="num">913</td><td class="num">54</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Battle mage</td><td class="num">914</td><td class="num">54</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Chaos dwarf</td><td class="num">119</td><td class="num">48</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Commander Zilyana</td><td class="num">6247</td><td class="num">596</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">General Graardor</td><td class="num">6260</td><td class="num">624</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">K'ril Tsutsaroth</td><td class="num">6203</td><td class="num">650</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Kree'arra</td><td class="num">6222</td><td class="num">580</td><td class="num">150</td></tr>
+<tr><th scope="row" class="equip-item-col">Longest</th><td class="equip-item-col">Shifter</td><td class="num">3732</td><td class="num">38</td><td class="num">127</td></tr>
 </tbody></table></div>
-<p class="table-note">A definition without <code>respawn_delay</code> uses 17 ticks from <code>NPC.java</code>. The table only shows definitions that configure a value.</p>
+<p class="table-note">A definition without <code>respawn_delay</code> uses 17 ticks from <code>NPC.java</code>. The table only shows definitions that configure a value. Generated from <code>npc_configs.json</code> and the server cache NPC definitions on 18 December 2026.</p>
+<!-- END GENERATED spawn-respawn -->
 </section>
 
 <section class="article-section" id="respawn-tick" aria-labelledby="respawn-tick-heading">
@@ -682,7 +434,7 @@
 </nav>
         </article>
         <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-16T12:00:00">16 December 2026, at 12:00</time>.</p>
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -746,9 +498,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/articles.js?v=20261216d"></script>
-  <script src="assets/search-index.js?v=20261216d"></script>
-  <script src="assets/page-meta.js?v=20261216d"></script>
-  <script src="script.js?v=20261216d"></script>
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

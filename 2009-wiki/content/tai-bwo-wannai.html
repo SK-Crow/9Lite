@@ -1,0 +1,127 @@
+<!--meta
+title: Tai Bwo Wannai - 9Lite Wiki
+description: Tai Bwo Wannai in 2009Scape: the Karamja village, Trufitus Shakaya, Gabooty's trading-stick shops, Jiminua's Jungle Store, Tiadeche's Karambwan Stall, the calquat patch, Jungle Potion and the routes there, from the server source.
+category: Location
+tab:
+modified: 2026-12-18
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Tai Bwo Wannai</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Tai Bwo Wannai</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Tai Bwo Wannai quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Karamja</dd></div>
+        <div><dt>Reference tile</dt><dd>2794, 3064 (Gabooty in the village centre)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/karamja/taibwo</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>4 placed shops: Jiminua&rsquo;s Jungle Store, Tiadeche&rsquo;s Karambwan Stall and Gabooty&rsquo;s Cooperative and Drinky Store</dd></div>
+        <div><dt>Quests that start here</dt><dd>1: Jungle Potion (Trufitus Shakaya)</dd></div>
+        <div><dt>Nearby</dt><dd>Brimhaven to the north, Shilo Village to the south, karambwanji fishing spots and a calquat patch</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#karamja">Karamja</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Tai Bwo Wannai is the tribal village in the middle of Karamja, south of Brimhaven and north of Shilo Village. Trufitus Shakaya lives in the main hut and starts Jungle Potion. Gabooty runs two shops that use trading sticks, Jiminua runs a general store, Tiadeche sells karambwan, and Imiago looks after a calquat patch.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/karamja/taibwo/</code>, the Karamja quest, fishing, farming, prayer and clue files they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from <code>npc_spawns.json</code> and the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests that start here</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Tai Bwo Wannai sits in the <code>karamja/taibwo</code> folder of the 2009Scape server source. That folder holds dialogue files for Gabooty and Jiminua and the <code>GabootyTrade.java</code> shop handler. Other village services, including the quest, fishing spots, farming patch and prayer check, use shared handlers in other folders and the config data.</p>
+    <p>The village lies between Brimhaven to the north and Shilo Village to the south. <code>JunglePotion.kt</code> lists the varbits from 892 to 902 that control the village wrapper NPCs: Sharimika, Mamma Bufetta, Layleen, Karaday, Safta Doc, Gabooty, Fanellaman, Jagbakoba, Murcaily and Rionasta. The code comment says these villagers appear after Jungle Potion is completed.</p>
+    <p>The village has a chief, Trufitus Shakaya&rsquo;s hut, a calquat farming patch, teak and mahogany trees, and a karambwanji fishing area to the south. The source does not contain a full &ldquo;Tai Bwo Wannai Cleanup&rdquo; activity script; Gabooty&rsquo;s dialogue mentions odd jobs around the village, and a Karamja diary comment marks Tai Bwo Wannai Cleanup as a TODO.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Trufitus Shakaya:</strong> Trufitus (NPC 740) stands at 2808, 3086 in the main hut. His examine text is &ldquo;A wise old witch doctor.&rdquo; He starts <a href="jungle-potion.html">Jungle Potion</a>. <code>TrufitusHandler.kt</code> handles his talk-to option and the Jungle Potion herb hand-ins; its comments mention Shilo Village and Tai Bwo Wannai Trio, but the active dialogue path is the Jungle Potion one.</li>
+      <li><strong>Chief Timfraku:</strong> Timfraku (NPC 1162) stands at 2781, 3088 on the upper floor. His examine text is &ldquo;The imposing Chief of Tai Bwo Wannai.&rdquo; Trufitus&rsquo;s Jungle Potion dialogue file tells the player to deliver the good news to the chief after the herbs are handed in.</li>
+      <li><strong>Gabooty:</strong> Gabooty (NPC 2519) stands at 2794, 3064. He explains that trading sticks (item 6306) are the local currency. His dialogue says the villagers like gnome cocktails and that odd jobs around the village can earn trading sticks. He runs the Cooperative and Drinks Stores (see <a href="#shops">Shops</a>).</li>
+      <li><strong>Jiminua&rsquo;s Jungle Store:</strong> Jiminua (NPC 560) stands at 2767, 3122. She runs the general store (shop 37). Her dialogue can un-note noted pure essence (item 7937) into pure essence (item 7936) for 2 coins each, up to the number of free inventory slots and the coins the player has. She refuses if the player has no noted essence, no free space or fewer than 2 coins.</li>
+      <li><strong>Tiadeche&rsquo;s Karambwan Stall:</strong> Tiadeche (NPC 1164) stands at 2780, 3058. He sells raw karambwan and karambwan vessels (shop 240). The shop&rsquo;s NPC list in <code>shops.json</code> contains NPC IDs 1163 and 1164; <code>npc_spawns.json</code> has a spawn point for 1164 at 2780, 3058.</li>
+      <li><strong>Imiago and the calquat patch:</strong> Imiago (NPC 8041) stands at 2794, 3100. <code>Farmers.kt</code> maps him to the calquat patch. Calquat trees need Farming 72 in <code>Plantable.kt</code>, and <code>FarmerPayOptionDialogue.kt</code> refuses to protect the patch while Jungle Potion is not complete. A Tool leprechaun (NPC 3021) stands at 2796, 3104. See <a href="farming.html">Farming</a>.</li>
+      <li><strong>Karambwanji fishing spots:</strong> fishing spots with NPC ID 1174 spawn at 2792, 3015, 2792, 3019 and 2801, 3010. <code>FishingSpot.kt</code> assigns them the <code>SPOT_KBWANJI</code> group and <code>FishingOption.KBWANJI_NET</code>: use a small fishing net at Fishing level 5 to catch raw karambwanji. See <a href="fishing.html">Fishing</a>.</li>
+      <li><strong>Teak and mahogany trees:</strong> the Karamja achievement diary woodcutting area in <code>KaramjaAchievementDiary.kt</code> is the box from 2817, 3076 to 2829, 3090. Teak trees need Woodcutting 35 and mahogany trees need Woodcutting 50. See <a href="woodcutting.html">Woodcutting</a>.</li>
+      <li><strong>Medium clue scroll:</strong> the Tai Bwo Wannai emote clue (clue scroll item 2678, medium) asks the player to beckon in Tai Bwo Wannai and clap before talking to the clue. It needs green d&rsquo;hide chaps, a ring of dueling and a mithril medium helmet equipped, and the clue zone is 2771, 3053 to 2814, 3074. See <a href="treasure-trails.html">Treasure Trails</a>.</li>
+      <li><strong>Tribal statue prayer check:</strong> <code>PrayerAltarListener.kt</code> lists the tribal statue (scenery 3863) and checks Tai Bwo Wannai Trio before it lets a player pray there. Tai Bwo Wannai Trio has no active quest class in the 2009Scape server source, so the check cannot pass through normal quest play. See <a href="prayer.html">Prayer</a> and <a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a>.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops tied to Tai Bwo Wannai NPCs in <code>shops.json</code>, with base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Jiminua&rsquo;s Jungle Store (shop 37)</td><td>Jiminua (NPC 560); general store</td><td><img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">Tinderbox (1), <img class="item-icon" src="assets/item-icons/36.png" alt="" width="38" height="34" loading="lazy">Candle (24), <img class="item-icon" src="assets/item-icons/596.png" alt="" width="38" height="34" loading="lazy">Unlit torch (1), <img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/954.png" alt="" width="38" height="34" loading="lazy">Rope (18), <img class="item-icon" src="assets/item-icons/1129.png" alt="" width="38" height="34" loading="lazy">Leather body (20), <img class="item-icon" src="assets/item-icons/1059.png" alt="" width="38" height="34" loading="lazy">Leather gloves (6), <img class="item-icon" src="assets/item-icons/1061.png" alt="" width="38" height="34" loading="lazy">Leather boots (6), <img class="item-icon" src="assets/item-icons/2142.png" alt="" width="38" height="34" loading="lazy">Cooked meat (5), <img class="item-icon" src="assets/item-icons/2309.png" alt="" width="38" height="34" loading="lazy">Bread (24), <img class="item-icon" src="assets/item-icons/227.png" alt="" width="38" height="34" loading="lazy">Vial of water (10), <img class="item-icon" src="assets/item-icons/233.png" alt="" width="38" height="34" loading="lazy">Pestle and mortar (4), <img class="item-icon" src="assets/item-icons/175.png" alt="" width="38" height="34" loading="lazy">Antipoison(3) (375), <img class="item-icon" src="assets/item-icons/970.png" alt="" width="38" height="34" loading="lazy">Papyrus (15), <img class="item-icon" src="assets/item-icons/973.png" alt="" width="38" height="34" loading="lazy">Charcoal (45), <img class="item-icon" src="assets/item-icons/946.png" alt="" width="38" height="34" loading="lazy">Knife (25), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">Hammer (13), <img class="item-icon" src="assets/item-icons/975.png" alt="" width="38" height="34" loading="lazy">Machete (52), Chisel (14), <img class="item-icon" src="assets/item-icons/952.png" alt="" width="38" height="34" loading="lazy">Spade (5), <img class="item-icon" src="assets/item-icons/1351.png" alt="" width="38" height="34" loading="lazy">Bronze axe (20), <img class="item-icon" src="assets/item-icons/1265.png" alt="" width="38" height="34" loading="lazy">Bronze pickaxe (1), <img class="item-icon" src="assets/item-icons/1349.png" alt="" width="38" height="34" loading="lazy">Iron axe (56), <img class="item-icon" src="assets/item-icons/229.png" alt="" width="38" height="34" loading="lazy">Vial (5)</td></tr>
+          <tr><td>Tiadeche&rsquo;s Karambwan Stall (shop 240)</td><td>Tiadeche (NPC 1164); the shop list also has NPC 1163</td><td><img class="item-icon" src="assets/item-icons/3142.png" alt="" width="38" height="34" loading="lazy">Raw karambwan (440), <img class="item-icon" src="assets/item-icons/3157.png" alt="" width="38" height="34" loading="lazy">Karambwan vessel (5)</td></tr>
+          <tr><td>Gabooty&rsquo;s Tai Bwo Wannai Cooperative (shop 226)</td><td>Gabooty (NPC 2519); the shop has no NPC list, and <code>GabootyTrade.java</code> opens it with the <code>trade-co-op</code> option</td><td>Four colour sets of villager clothes, 10 of each piece in stock: <img class="item-icon" src="assets/item-icons/6341.png" alt="" width="38" height="34" loading="lazy">Tribal top (300), <img class="item-icon" src="assets/item-icons/6343.png" alt="" width="38" height="34" loading="lazy">Villager robe (250), <img class="item-icon" src="assets/item-icons/6345.png" alt="" width="38" height="34" loading="lazy">Villager hat (200), <img class="item-icon" src="assets/item-icons/6347.png" alt="" width="38" height="34" loading="lazy">Villager armband (150), <img class="item-icon" src="assets/item-icons/6349.png" alt="" width="38" height="34" loading="lazy">Villager sandals (100); sets 6351&ndash;6359, 6361&ndash;6369 and 6371&ndash;6379 have the same prices. Machetes, 10 each: <img class="item-icon" src="assets/item-icons/6313.png" alt="" width="38" height="34" loading="lazy">Opal machete (500), <img class="item-icon" src="assets/item-icons/6315.png" alt="" width="38" height="34" loading="lazy">Jade machete (1000), <img class="item-icon" src="assets/item-icons/6317.png" alt="" width="38" height="34" loading="lazy">Red topaz machete (2000)</td></tr>
+          <tr><td>Gabooty&rsquo;s Tai Bwo Wannai Drinky Store (shop 254)</td><td>Gabooty (NPC 2519); the shop has no NPC list and starts with zero stock of every drink</td><td><img class="item-icon" src="assets/item-icons/2084.png" alt="" width="38" height="34" loading="lazy">Fruit blast (28), <img class="item-icon" src="assets/item-icons/2092.png" alt="" width="38" height="34" loading="lazy">Drunk dragon (28), <img class="item-icon" src="assets/item-icons/2048.png" alt="" width="38" height="34" loading="lazy">Pineapple punch (28), <img class="item-icon" src="assets/item-icons/2054.png" alt="" width="38" height="34" loading="lazy">Wizard blizzard (28), <img class="item-icon" src="assets/item-icons/2064.png" alt="" width="38" height="34" loading="lazy">Blurberry special (30), <img class="item-icon" src="assets/item-icons/2074.png" alt="" width="38" height="34" loading="lazy">Choc saturday (28)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jiminua&rsquo;s Jungle Store and Tiadeche&rsquo;s Karambwan Stall use coins (item 995). Gabooty&rsquo;s two shops use trading sticks (item 6306, examine &ldquo;Karamja currency&rdquo;) as their currency. Prices above are the base <code>shop_price</code> values in <code>item_configs.json</code>. Jiminua&rsquo;s store is a general store, so it buys most items.</p>
+    <p>The Cooperative also lists uncut opal (1625), uncut jade (1627), uncut red topaz (1629), opal (1609, 100 sticks), jade (1611, 150 sticks), red topaz (1613, 200 sticks) and gout tuber (6311) with zero starting stock. <code>item_configs.json</code> has no <code>shop_price</code> for the uncut gems or the gout tuber. The Drinky Store lists Fruit blast, Drunk dragon, Pineapple punch, Wizard blizzard, Blurberry special and Choc saturday, all with zero starting stock; its dialogue branch &ldquo;The Drinks Store&rdquo; in <code>GabootyDialogue.kt</code> calls shop 227, which <code>shops.json</code> lists as Agmundi Quality Clothes. The right-click <code>trade-drinks</code> option in <code>GabootyTrade.java</code> opens shop 254.</p>
+    <p><code>shops.json</code> also has shop 5, Ifaba&rsquo;s General Store, tied to NPC 1436 (Ifaba). Its stock is the same 11 general-store items as the standard general stores, but the Tai Bwo Wannai folder has no dialogue for Ifaba and <code>npc_spawns.json</code> has no spawn point for NPC 1436, so the source does not place that shop in the village. See <a href="shops.html">Shops</a> for the full shop system.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests that start here</h2>
+    <ul>
+      <li><a href="jungle-potion.html">Jungle Potion</a>: talk to Trufitus Shakaya in the main hut at 2808, 3086. He asks for five cleaned jungle herbs: snake weed, ardrigal, sito foil, volencia moss and rogue&rsquo;s purse. The quest is implemented in <code>JunglePotion.kt</code>.</li>
+    </ul>
+    <p><a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a> is listed in <code>Quests.kt</code> and has requirements in <code>Requirement.kt</code> (Agility 15, Cooking 30, Fishing 65 and Jungle Potion), but no quest class exists in the 2009Scape server source. It is not built yet and has no start point. The full quest list is on <a href="quests.html">Quests</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Fairy ring:</strong> the code CKR teleports to 2801, 3003, labelled &ldquo;Karamja: South of Tai Bwo Wannai Village&rdquo;. See <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>On foot:</strong> Tai Bwo Wannai lies on the island of Karamja, south of Brimhaven and north of Shilo Village.</li>
+    </ul>
+    <p>For other routes around Karamja, see <a href="transportation.html">Transportation</a>. For the farming patch and calquat tree, see <a href="farming.html">Farming</a>; for the karambwanji spots, see <a href="fishing.html">Fishing</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/taibwo/dialogue/GabootyDialogue.kt</code> and <code>JiminuaDialogue.java</code>: Gabooty&rsquo;s trading-stick dialogue and shop branches, Jiminua&rsquo;s shop and pure essence un-noting.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/taibwo/handlers/GabootyTrade.java</code>: <code>trade-co-op</code> opens shop 226 and <code>trade-drinks</code> opens shop 254.</li>
+      <li><code>2009scape-master/Server/src/main/content/region/karamja/quest/junglepotion/JunglePotion.kt</code>, <code>JunglePotionListeners.kt</code> and <code>TrufitusJPDialogue.kt</code>, plus <code>content/region/karamja/handlers/TrufitusHandler.kt</code>: Jungle Potion start, herb stages, varbits for the villagers and the Trufitus talk handler.</li>
+      <li><code>2009scape-master/Server/src/main/content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: Tai Bwo Wannai Trio enum and requirements; no quest class exists in the source.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/fishing/FishingSpot.kt</code>, <code>FishingOption.kt</code> and <code>Fish.kt</code>, and <code>region/karamja/brimhaven/handlers/BrimhavenListeners.kt</code>: karambwanji spots and the karambwan spot comment.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/skill/farming/Farmers.kt</code>, <code>Plantable.kt</code> and <code>FarmerPayOptionDialogue.kt</code>: Imiago, the calquat patch and its Jungle Potion protection check.</li>
+      <li><code>2009scape-master/Server/src/main/content/global/handlers/iface/FairyRingInterface.kt</code>: fairy ring CKR at 2801, 3003. <code>content/global/skill/prayer/PrayerAltarListener.kt</code>: tribal statue scenery 3863 check. <code>content/global/activity/ttrail/EmoteCluePlugin.kt</code>: Tai Bwo Wannai emote clue. <code>content/region/karamja/diary/KaramjaAchievementDiary.kt</code>: Tai Bwo Wannai woodcutting box.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock, base prices, NPC names, examines and tiles.</li>
+    </ul>
+  </section>
+</article>

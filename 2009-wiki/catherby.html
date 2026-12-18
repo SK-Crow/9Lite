@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catherby - 9Lite Wiki</title>
+  <meta name="description" content="Catherby in 2009Scape: the bank, the dock and charter ships, the shops, the fishing spots, the farming patches, the quests linked to the town and the routes there, from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-18">
+  <meta name="wiki-verified" content="2026-12-18">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/catherby.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="edgeville.html"><span class="recent-title">Edgeville</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="locations.html"><span class="recent-title">Locations</span><span class="recent-meta">18 December 2026 &bull; Browse</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Catherby</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Catherby</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Catherby quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Kandarin</dd></div>
+        <div><dt>Reference tile</dt><dd>2807, 3443 (bankers in the bank)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/kandarin/catherby</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>5: Arhein&rsquo;s Store, Hickton&rsquo;s Archery Emporium, Harry&rsquo;s Fishing Shop, Vanessa&rsquo;s Farming Shop and the Candle Shop</dd></div>
+        <div><dt>Quests that start nearby</dt><dd>3: Merlin&rsquo;s Crystal, Scorpion Catcher and Fishing Contest</dd></div>
+        <div><dt>Nearby</dt><dd>Camelot Castle, White Wolf Mountain, Seers&rsquo; Village, the Sorcerer&rsquo;s Tower</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#kandarin">Kandarin</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Catherby is a coastal village in Kandarin, at the foot of White Wolf Mountain and south-east of Camelot Castle. It has a bank, a dock with charter ships, a beach with fishing spots, a farming area and five shops. Arhein, Harry, Hickton and Vanessa have their own dialogue files in the Catherby folder.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/kandarin/catherby/</code>, the fishing, farming, shop, transport and quest files they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests linked to Catherby</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Catherby sits in the <code>kandarin/catherby</code> folder of the server source. That folder holds four dialogue files: Arhein on the dock, Harry at the fishing shop, Hickton at the archery shop and Vanessa at the farming shop. The bank, the Candle Shop, the charter dock, the fishing spots and the farming patches use shared handlers in other folders and the config data.</p>
+    <p>The village is on the coast of Kandarin. The fishing spots lie along the beach from 2836, 3431 to 2860, 3426. White Wolf Mountain lies to the north and Camelot Castle is north-west of Catherby. A signpost in the area reads, &ldquo;East to Camelot Castle and Catherby.&rdquo;</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Catherby bank:</strong> four Banker spawns stand at 2807, 3443 (NPC 494), 2810, 3443 (NPC 494), 2809, 3443 (NPC 495) and 2811, 3443 (NPC 495). A medium clue scroll emote clue uses the bank zone from 2806, 3438 to 2812, 3442.</li>
+      <li><strong>Catherby dock and charter ship:</strong> Arhein stands at 2803, 3430 with his ship. He refuses to take you as a passenger; he says he is waiting for a large delivery of candles. Two Trader Crewmembers stand at 2794, 3414 (NPC 4653) and 2795, 3414 (NPC 4656). They charter ships and open Trader Stan&rsquo;s Trading Post when asked about themselves.</li>
+      <li><strong>Catherby beach fishing spots:</strong> the server has a Catherby fishing area with spots along the shore from 2836, 3431 to 2860, 3426. The spawned spots are NPC 326 at 2840, 3431 and 2855, 3423 (net or bait); NPC 312 at 2860, 3426 and NPC 333 at 2845, 3429 (lobster cage or harpoon); and NPC 313 at 2853, 3423 (big net or shark harpoon). The small net needs Fishing 1, rod and bait needs Fishing 5, the lobster pot needs Fishing 40, the harpoon needs Fishing 35, the big net needs Fishing 16 and the shark harpoon needs Fishing 76. A medium clue scroll emote clue uses the beach zones from 2849, 3423 to 2857, 3430 and from 2845, 3428 to 2852, 3430.</li>
+      <li><strong>Catherby farming area:</strong> the farming enums list two allotment patches, a flower patch, a herb patch, a fruit tree patch and a compost bin at Catherby. Dantaera stands at 2807, 3464 and looks after the two allotment patches. Ellena stands at 2860, 3430 and looks after the fruit tree patch. A Tool leprechaun stands at 2856, 3435 and another at 2815, 3466.</li>
+      <li><strong>Shops and residents:</strong> the shops sit around the bank and the beach. Arhein is at 2803, 3430, the Candle-maker at 2799, 3438, Hickton at 2821, 3442, Harry at 2836, 3447 and Vanessa at 2821, 3463. Caleb, the chef for Family Crest, stands at 2819, 3451. A medium clue scroll emote clue uses the archery shop zone from 2821, 3441 to 2825, 3445.</li>
+      <li><strong>Catherby grapple shortcut:</strong> a one-way grapple shortcut starts at 2866, 3429 and ends at 2869, 3430 at the rocks (object 17042). It needs Agility 32, Strength 35 and Ranged 35.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops tied to Catherby NPCs in <code>shops.json</code>, with base prices from <code>item_configs.json</code>.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Main stock and base price</th></tr></thead>
+        <tbody>
+          <tr><td>Arhein&rsquo;s Store</td><td>Arhein (NPC 563), general store</td><td><img class="item-icon" src="assets/item-icons/1931.png" alt="" width="38" height="34" loading="lazy">Empty pot (1), <img class="item-icon" src="assets/item-icons/1935.png" alt="" width="38" height="34" loading="lazy">jug (1), <img class="item-icon" src="assets/item-icons/1735.png" alt="" width="38" height="34" loading="lazy">shears (1), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">bucket (2), <img class="item-icon" src="assets/item-icons/1923.png" alt="" width="38" height="34" loading="lazy">bowl (4), <img class="item-icon" src="assets/item-icons/1887.png" alt="" width="38" height="34" loading="lazy">cake tin (10), <img class="item-icon" src="assets/item-icons/590.png" alt="" width="38" height="34" loading="lazy">tinderbox (1), chisel (14), <img class="item-icon" src="assets/item-icons/2347.png" alt="" width="38" height="34" loading="lazy">hammer (13), <img class="item-icon" src="assets/item-icons/550.png" alt="" width="38" height="34" loading="lazy">newcomer map (1), <img class="item-icon" src="assets/item-icons/9003.png" alt="" width="38" height="34" loading="lazy">security book (2)</td></tr>
+          <tr><td>Hickton&rsquo;s Archery Emporium</td><td>Hickton (NPC 575)</td><td><img class="item-icon" src="assets/item-icons/877.png" alt="" width="38" height="34" loading="lazy">Bronze bolts (3), <img class="item-icon" src="assets/item-icons/882.png" alt="" width="38" height="34" loading="lazy">bronze arrows (7), <img class="item-icon" src="assets/item-icons/884.png" alt="" width="38" height="34" loading="lazy">iron arrows (20), <img class="item-icon" src="assets/item-icons/841.png" alt="" width="38" height="34" loading="lazy">shortbow (50), <img class="item-icon" src="assets/item-icons/837.png" alt="" width="38" height="34" loading="lazy">crossbow (70), <img class="item-icon" src="assets/item-icons/843.png" alt="" width="38" height="34" loading="lazy">oak shortbow (164), <img class="item-icon" src="assets/item-icons/4827.png" alt="" width="38" height="34" loading="lazy">composite ogre bow (180), <img class="item-icon" src="assets/item-icons/1133.png" alt="" width="38" height="34" loading="lazy">studded body (850), <img class="item-icon" src="assets/item-icons/1097.png" alt="" width="38" height="34" loading="lazy">studded chaps (750)</td></tr>
+          <tr><td>Harry&rsquo;s Fishing Shop</td><td>Harry (NPC 576)</td><td><img class="item-icon" src="assets/item-icons/303.png" alt="" width="38" height="34" loading="lazy">Small fishing net (40), <img class="item-icon" src="assets/item-icons/307.png" alt="" width="38" height="34" loading="lazy">fishing rod (5), <img class="item-icon" src="assets/item-icons/311.png" alt="" width="38" height="34" loading="lazy">harpoon (45), <img class="item-icon" src="assets/item-icons/301.png" alt="" width="38" height="34" loading="lazy">lobster pot (20), <img class="item-icon" src="assets/item-icons/313.png" alt="" width="38" height="34" loading="lazy">fishing bait (3), <img class="item-icon" src="assets/item-icons/305.png" alt="" width="38" height="34" loading="lazy">big fishing net (20), <img class="item-icon" src="assets/item-icons/7810.png" alt="" width="38" height="34" loading="lazy">jug of vinegar (1)</td></tr>
+          <tr><td>Vanessa&rsquo;s Farming Shop</td><td>Vanessa (NPC 2305)</td><td><img class="item-icon" src="assets/item-icons/5376.png" alt="" width="38" height="34" loading="lazy">Basket (1), <img class="item-icon" src="assets/item-icons/6032.png" alt="" width="38" height="34" loading="lazy">compost (20), <img class="item-icon" src="assets/item-icons/5418.png" alt="" width="38" height="34" loading="lazy">empty sack (1), <img class="item-icon" src="assets/item-icons/6036.png" alt="" width="38" height="34" loading="lazy">plant cure (25), <img class="item-icon" src="assets/item-icons/5350.png" alt="" width="38" height="34" loading="lazy">plant pot (1), <img class="item-icon" src="assets/item-icons/5341.png" alt="" width="38" height="34" loading="lazy">rake (6), <img class="item-icon" src="assets/item-icons/5329.png" alt="" width="38" height="34" loading="lazy">secateurs (5), <img class="item-icon" src="assets/item-icons/5343.png" alt="" width="38" height="34" loading="lazy">seed dibber (6), <img class="item-icon" src="assets/item-icons/952.png" alt="" width="38" height="34" loading="lazy">spade (5), <img class="item-icon" src="assets/item-icons/5325.png" alt="" width="38" height="34" loading="lazy">gardening trowel (12), <img class="item-icon" src="assets/item-icons/1925.png" alt="" width="38" height="34" loading="lazy">bucket (2), <img class="item-icon" src="assets/item-icons/5331.png" alt="" width="38" height="34" loading="lazy">watering can (8), <img class="item-icon" src="assets/item-icons/12622.png" alt="" width="38" height="34" loading="lazy">amulet of farming(8) (200)</td></tr>
+          <tr><td>Candle Shop</td><td>Candle-maker (NPC 562)</td><td><img class="item-icon" src="assets/item-icons/36.png" alt="" width="38" height="34" loading="lazy">Candle (24), <img class="item-icon" src="assets/item-icons/38.png" alt="" width="38" height="34" loading="lazy">black candle (3, only after Merlin&rsquo;s Crystal passes stage 60)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Arhein also sells pineapples and seaweed directly through his dialogue for 2 coins each. He has a daily limit of 40 pineapples and 80 seaweed. His store is a general store in the shop data, so it buys most items.</p>
+    <p>Hickton&rsquo;s shop lists steel, mithril, adamant and rune arrows at 46, 76, 172 and 510 coins, and several brutal arrows, with no starting stock. He sells a Skillcape of Fletching for 99,000 gp when you have Fletching 99. Harry&rsquo;s shop also lists raw fish from raw shrimps to raw shark with no starting stock, and Harry sells a tiny net for 10 gp when you bring him a fishbowl with seaweed in it. Vanessa&rsquo;s shop has no starting stock of produce or hops, only buy-back slots. The Candle Maker opens shop 56, which includes black candles, only when the Merlin&rsquo;s Crystal stage is above 60; before that, he opens his normal shop with candles.</p>
+    <p>The Trader Crewmembers at the dock open Trader Stan&rsquo;s Trading Post (shop 41), the shared charter shop. Its starting stock includes rope (18), knife (25), banana (2), glassblowing pipe (5), swamp paste (38), Tyras helm (1,265), raw rabbit (67) and eyepatch (2), plus a bucket of sand, soda ash, pineapple, orange and seaweed with no starting stock.</p>
+    <p>For the full shop system, see <a href="shops.html">Shops</a>.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Catherby</h2>
+    <ul>
+      <li><a href="merlins-crystal.html">Merlin&rsquo;s Crystal</a>: starts with King Arthur in Camelot Castle, north-west of Catherby. In Catherby, ask Arhein about his ship and the fort down the coast, hide in the empty crate, collect a bucket of wax from the beehives near Catherby and trade the wax to the Candle Maker for a black candle.</li>
+      <li><a href="family-crest.html">Family Crest</a>: starts with Dimintheis in east Varrock. His son Caleb is in Catherby at 2819, 3451. Caleb hands over his crest piece after you bring him cooked swordfish, bass, tuna, salmon and shrimps.</li>
+      <li><a href="garden-of-tranquility.html">Garden of Tranquillity</a>: starts with Queen Ellamaria in Varrock Palace. Dantaera near Catherby (2807, 3464) gives the White Tree step when you wear the Ring of Charos and have secateurs.</li>
+      <li><a href="scorpion-catcher.html">Scorpion Catcher</a>: starts with Thormac on the top floor of the Sorcerer&rsquo;s Tower, south-west of Catherby. Thormac asks you to catch his three pet Kharid scorpions.</li>
+      <li><a href="fishing-contest.html">Fishing Contest</a>: starts at the tunnel entrance on White Wolf Mountain (the guide starts at 2875, 3482), north of Catherby. Grandpa Jack recommends net fishing in Catherby.</li>
+    </ul>
+    <p>The quest list on <a href="quests.html">Quests</a> shows every quest.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Catherby Teleport:</strong> the Lunar spellbook has Catherby Teleport at Magic 87. It needs 3 astral, 3 law and 10 water runes and lands at 2804, 3433. Catherby Group Teleport is at Magic 88 and needs 3 astral, 3 law and 15 water runes. See <a href="magic.html">Magic</a>.</li>
+      <li><strong>On foot:</strong> Camelot Castle is north-west of Catherby and White Wolf Mountain lies to the north. The road signpost reads, &ldquo;East to Camelot Castle and Catherby.&rdquo; The Sorcerer&rsquo;s Tower is south-west of the village.</li>
+      <li><strong>Catherby grapple shortcut:</strong> at the rocks (object 17042), grapple from 2866, 3429 to 2869, 3430. It needs Agility 32, Strength 35 and Ranged 35, plus a crossbow and mithril grapple. See <a href="agility-shortcuts.html">Agility shortcuts</a> and <a href="ranged.html">Ranged</a>.</li>
+      <li><strong>Charter ship:</strong> the Trader Crewmembers at the dock sell charter trips. From Catherby the fares in <code>ShipCharter.java</code> are: Brimhaven 480, Karamja 480, Mos Le&rsquo;Harmless 1,250, Port Khazard 1,600, Port Phasmatys 3,250, Port Sarim 1,000, Shipyard 1,600, Port Tyras 3,200 and Oo&rsquo;glog 3,400 coins. See <a href="transportation.html">Transportation</a>.</li>
+    </ul>
+    <p>Fishing spots and fishing gear are covered on <a href="fishing.html">Fishing</a>. The Catherby patches and tools are covered on <a href="farming.html">Farming</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/kandarin/catherby/dialogue/</code>: <code>ArheinDialogue.kt</code> (ship dialogue, pineapples and seaweed), <code>HarryDialogue.java</code> (fishing shop, tiny net), <code>HicktonDialogue.java</code> (archery shop, Fletching cape) and <code>VanessaDialogue.java</code> (farming shop).</li>
+      <li><code>region/kandarin/seers/quest/merlinsquest/CandleMakerDialogue.java</code>: Candle Maker positions and shop 56 after Merlin&rsquo;s Crystal stage 60.</li>
+      <li><code>region/misthalin/varrock/quest/familycrest/CalebDialogue.kt</code> and <code>FamilyCrest.kt</code>: Caleb in Catherby and his fish salad. <code>region/misthalin/varrock/quest/gardenoftranquility/DantaeraDialogue.kt</code> and <code>GardenOfTranquility.kt</code>: Dantaera near Catherby.</li>
+      <li><code>content/global/skill/fishing/FishSpots.kt</code>, <code>FishingSpot.kt</code>, <code>FishingOption.kt</code> and <code>Fish.kt</code>: Catherby fishing areas, spot IDs, option levels and fish.</li>
+      <li><code>content/global/skill/farming/Farmers.kt</code>, <code>FarmingPatch.kt</code> and <code>CompostBins.kt</code>: Catherby patches, Dantaera, Ellena and the compost bin.</li>
+      <li><code>content/global/skill/magic/lunar/LunarListeners.kt</code>: Catherby Teleport and Group Teleport levels, runes and landing tile. <code>content/global/skill/agility/shortcuts/grapple/CatherbyGrappleShortcut.kt</code>: grapple tiles and requirements.</li>
+      <li><code>content/global/travel/ship/ShipCharter.java</code> and <code>TraderCrewmemberDialogue.java</code>: Catherby charter dock, destinations and fares, Trader Stan&rsquo;s Trading Post shop opening.</li>
+      <li><code>content/global/activity/ttrail/EmoteCluePlugin.kt</code> and <code>content/global/handlers/scenery/SignpostListener.kt</code>: the three Catherby clue zones and the road signpost text.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock and IDs, base prices, NPC names, coordinates and shop definitions.</li>
+    </ul>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
+</body>
+</html>
