@@ -9,6 +9,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.rt4.Rt4MenuEntry;
+import rt4.BankOrganizer;
 import rt4.BankPlaceholders;
 import rt4.MiniMenu;
 
@@ -119,7 +120,7 @@ public final class BankPlaceholdersPlugin extends Plugin {
 		if (index < 0 || index >= MiniMenu.size) {
 			return;
 		}
-		final int serverSlot = BankPlaceholders.serverSlotForVisual(visualSlot);
+		final int serverSlot = BankOrganizer.serverSlotForVisual(visualSlot);
 		if (serverSlot < 0) {
 			// An empty placeholder has no server item: a withdraw or examine row
 			// does nothing instead of taking a different real slot.

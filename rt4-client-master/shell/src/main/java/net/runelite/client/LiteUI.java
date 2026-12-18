@@ -63,6 +63,14 @@ public final class LiteUI {
 			doorKickerTest();
 			return;
 		}
+		if (hasArg(args, "--fight-caves-test")) {
+			fightCavesTest();
+			return;
+		}
+		if (hasArg(args, "--god-wars-test")) {
+			godWarsTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -3111,9 +3119,36 @@ public final class LiteUI {
 	 * checks that a missing resource falls back instead of failing.
 	 */
 	private static void iconsTest() {
-		String[] plugins = {"camera", "graphics", "grounditems", "tileindicators", "keyremapping", "xptracker"};
-		for (String plugin : plugins) {
-			printIcon("plugin " + plugin, net.runelite.client.ui.LiteIcons.forPlugin(plugin, ""));
+		String[][] plugins = {
+			{"camera", ""}, {"graphics", ""}, {"grounditems", ""},
+			{"tileindicators", ""}, {"playerindicators", ""}, {"keyremapping", ""},
+			{"fishing", ""}, {"woodcutting", ""}, {"mining", ""},
+			{"interacthighlight", ""}, {"groundmarkers", ""}, {"xpdrop", ""},
+			{"questlist", ""}, {"drops", ""}, {"shop", ""}, {"screenshot", ""},
+			{"commands", ""}, {"slayer", ""}, {"barrows", ""},
+			{"fightcaves", ""}, {"godwars", ""}, {"hunter", ""},
+			{"bigbeefdick", ""},
+			{"loottracker", "/net/runelite/client/plugins/loottracker/panel_icon.png"},
+			{"notes", "/net/runelite/client/plugins/notes/notes_icon.png"},
+			{"farming", "/net/runelite/client/plugins/farming/watch.png"},
+			{"xptracker", "/skill_icons/overall.png"},
+		};
+		java.util.Set<Integer> seen = new java.util.HashSet<>();
+		for (String[] plugin : plugins) {
+			java.awt.image.BufferedImage image = net.runelite.client.ui.LiteIcons.forPlugin(plugin[0], plugin[1]);
+			if (image == net.runelite.client.ui.LiteIcons.PLUGIN) {
+				throw new IllegalStateException("icons-test: " + plugin[0] + " uses the default plug icon");
+			}
+			int hash = 1;
+			for (int y = 0; y < image.getHeight(); y++) {
+				for (int x = 0; x < image.getWidth(); x++) {
+					hash = 31 * hash + image.getRGB(x, y);
+				}
+			}
+			if (!seen.add(hash)) {
+				throw new IllegalStateException("icons-test: " + plugin[0] + " shares its icon with another plugin");
+			}
+			printIcon("plugin " + plugin[0], image);
 		}
 		printIcon("configuration", net.runelite.client.ui.LiteIcons.CONFIG);
 		printIcon("xptracker (vendor PNG)",
@@ -3825,6 +3860,49 @@ public final class LiteUI {
 		}
 	}
 
+	private static void fightCavesTest() {
+		final String out = net.runelite.client.plugins.fightcaves.FightCavesPlugin.fightCavesTestSummary();
+		System.out.println("fight-caves-test " + out);
+		expect(out.contains("started=true") && out.contains("total=63")
+			&& out.contains("wave1=1 Tz-Kih") && out.contains("wave62=2 Ket-Zek")
+			&& out.contains("wave4=4 [1 Tz-Kek, 1 Tz-Kih]")
+			&& out.contains("next=1 Tz-Kek, 2 Tz-Kih")
+			&& out.contains("wave63=63 [1 TzTok-Jad]")
+			&& out.contains("wave34=true") && out.contains("jad=true")
+			&& out.contains("finished=true") && out.contains("active=false"),
+			"the Fight Caves wave follow or wave rotation is wrong");
+	}
+
+	private static void godWarsTest() {
+		final String out = net.runelite.client.plugins.godwars.GodWarsPlugin.godWarsTestSummary();
+		System.out.println("god-wars-test " + out);
+		expect(out.contains("factions=4")
+			&& out.contains("bosses=6222:Kree'arra,6260:General Graardor,6247:Commander Zilyana,6203:K'ril Tsutsaroth")
+			&& out.contains("lookup=true") && out.contains("childBase=true") && out.contains("time=true")
+			&& out.contains("wait=Waiting")
+			&& out.contains("max=Armadyl Max, Bandos 0, Saradomin 1, Zamorak 2")
+			&& out.contains("region=true") && out.contains("chambers=true")
+			&& out.contains("parse=0,40,4000,12,-1,-1")
+			&& out.contains("overlay=[40, 0, 4000, 7]")
+			&& out.contains("badOverlay=true")
+			&& out.contains("counts=1,2,1,1")
+			&& out.contains("summary=Armadyl 1, Bandos 2, Saradomin 1, Zamorak 1")
+			&& out.contains("none=None")
+			&& out.contains("altar=true:10:00,0:01,Ready:false:9:59:true:On cooldown:true:9:59")
+			&& out.contains("loaded=true:40:true:1")
+			&& out.contains("reset=false:-1:false:0:9:59"),
+			"the God Wars data, parsing, protection or altar state is wrong");
+		final java.io.File file = new java.io.File("9lite-god-wars-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.godwars.GodWarsConfig config =
+			configManager.getConfig(net.runelite.client.plugins.godwars.GodWarsConfig.class);
+		expect(config.showOverlay() && config.showProtection() && config.showAltar(),
+			"the God Wars settings are not on by default");
+		file.delete();
+	}
+
 	private static void bossTimerTest() {
 		java.util.List<net.runelite.client.plugins.bosstimer.BossData.Boss> bosses =
 			net.runelite.client.plugins.bosstimer.BossData.all();
@@ -4289,12 +4367,14 @@ public final class LiteUI {
 		eventBus.post(new StatChanged(untrained, 300, 1, 1));
 		System.out.println("xp-tracker-test from-zero=" + plugin.getGained(untrained));
 
-		// Combat: one action is a kill, and the figure follows the last kill's
-		// experience rather than an average of hits.
+		// Combat: one action is a kill, averaged over recent kills. Two quick
+		// kills that share one experience bank must average to one kill's worth.
 		final String kills = net.runelite.client.plugins.xptracker.XpTrackerPlugin.killTestSummary();
 		System.out.println("xp-tracker-test kills " + kills);
-		expect(kills.contains("first=19") && kills.contains("second=37") && kills.contains("done=2"),
-			"the kills-to-level figure is not the experience left divided by the last kill");
+		expect(kills.contains("first=19") && kills.contains("second=25") && kills.contains("done=2")
+			&& kills.contains("rapidBefore=9") && kills.contains("rapidAfter=18")
+			&& kills.contains("rapidDone=2") && kills.contains("split=18"),
+			"the kills-to-level figure is not the average recent kill's experience");
 
 		file.delete();
 	}

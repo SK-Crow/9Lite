@@ -19,6 +19,13 @@ public final class TakenPile {
 
 	/** How long a take is watched. The bag update follows within a tick or two. */
 	private static final long WINDOW_MS = 4000L;
+	/**
+	 * How long to wait after the bag changes for the server's own removal. The
+	 * server sends it in the same tick as the bag update when it sends one at
+	 * all; clearing locally before it arrives would remove a second item from a
+	 * tile that holds two separate piles of the same item.
+	 */
+	private static final long SERVER_DEL_GRACE_MS = 1200L;
 
 	private static int objId = -1;
 	private static int tileX = -1;
@@ -32,6 +39,9 @@ public final class TakenPile {
 	 */
 	private static int amountBefore = -1;
 	private static long deadline = 0L;
+	/** Whether the bag has shown the item, and when it first did. */
+	private static boolean bagChanged = false;
+	private static long bagChangedAt = 0L;
 
 	private TakenPile() {
 	}
@@ -48,6 +58,8 @@ public final class TakenPile {
 		bagBefore = bagCount(id);
 		amountBefore = amountOnTile(id, x, y);
 		deadline = MonotonicClock.currentTimeMillis() + WINDOW_MS;
+		bagChanged = false;
+		bagChangedAt = 0L;
 		if (Boolean.getBoolean("9lite.debugObj")) {
 			System.out.println("Take pile: watching " + id + " at " + x + "," + y + " plane " + plane
 				+ ", bag has " + bagBefore);
@@ -62,19 +74,44 @@ public final class TakenPile {
 		final int now = bagCount(objId);
 		// A take can never put more in the bag than the pile held, so a bigger jump is
 		// the bag being filled from elsewhere (a login sync) and clears nothing.
-		if (now > bagBefore && bagBefore >= 0 && amountBefore > 0 && now - bagBefore <= amountBefore) {
+		if (!bagChanged && now > bagBefore && bagBefore >= 0 && amountBefore > 0 && now - bagBefore <= amountBefore) {
+			bagChanged = true;
+			bagChangedAt = MonotonicClock.currentTimeMillis();
 			if (Boolean.getBoolean("9lite.debugObj")) {
 				System.out.println("Take pile: bag has " + now + " of " + objId + " (was " + bagBefore
-					+ "), clearing tile " + tileX + "," + tileY);
+					+ "), waiting for server removal at " + tileX + "," + tileY);
 			}
-			clearOne();
-			forget();
+		}
+		if (bagChanged) {
+			if (MonotonicClock.currentTimeMillis() - bagChangedAt >= SERVER_DEL_GRACE_MS) {
+				if (Boolean.getBoolean("9lite.debugObj")) {
+					System.out.println("Take pile: no server removal for " + objId + " at " + tileX + "," + tileY
+						+ ", clearing one");
+				}
+				clearOne();
+				forget();
+			}
 			return;
 		}
 		if (MonotonicClock.currentTimeMillis() >= deadline) {
 			if (Boolean.getBoolean("9lite.debugObj")) {
 				System.out.println("Take pile: " + objId + " at " + tileX + "," + tileY
 					+ " left, bag still has " + now);
+			}
+			forget();
+		}
+	}
+
+	/**
+	 * The server sent its own removal for a tile. If it matches the take being
+	 * watched, that removal is the take: stop watching so the fallback does not
+	 * remove a second pile of the same item from the tile.
+	 */
+	public static void serverRemoved(int id, int x, int y) {
+		if (objId == id && tileX == x && tileY == y && plane == Player.plane) {
+			if (Boolean.getBoolean("9lite.debugObj")) {
+				System.out.println("Take pile: server removed " + id + " at " + x + "," + y
+					+ ", stopping watch");
 			}
 			forget();
 		}
@@ -152,5 +189,7 @@ public final class TakenPile {
 		tileY = -1;
 		bagBefore = -1;
 		amountBefore = -1;
+		bagChanged = false;
+		bagChangedAt = 0L;
 	}
 }

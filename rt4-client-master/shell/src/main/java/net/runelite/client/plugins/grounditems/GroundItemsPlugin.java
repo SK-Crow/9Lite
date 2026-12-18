@@ -992,7 +992,7 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		}
 	}
 
-	/** Moves the entries the plugin marked to the end of the menu, keeping order. */
+	/** Moves the entries the plugin marked to the bottom of the menu, keeping order. */
 	private void deprioritize()
 	{
 		final int size = MiniMenu.size;
@@ -1000,20 +1000,20 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		int tail = 0;
 		for (int i = 0; i < size; i++)
 		{
-			if (!deprioritizedMenus.contains(i))
-			{
-				order[tail++] = i;
-			}
-		}
-		final int keep = tail;
-		for (int i = 0; i < size; i++)
-		{
 			if (deprioritizedMenus.contains(i))
 			{
 				order[tail++] = i;
 			}
 		}
-		if (keep == 0 || keep == size)
+		final int deprioritized = tail;
+		for (int i = 0; i < size; i++)
+		{
+			if (!deprioritizedMenus.contains(i))
+			{
+				order[tail++] = i;
+			}
+		}
+		if (deprioritized == 0 || deprioritized == size)
 		{
 			return;
 		}

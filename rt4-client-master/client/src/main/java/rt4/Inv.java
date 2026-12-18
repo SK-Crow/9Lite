@@ -73,8 +73,8 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!wj", name = "a", descriptor = "(BII)I")
 	public static int getSlotTotal(@OriginalArg(1) int invId, @OriginalArg(2) int objId) {
-		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
-			return BankPlaceholders.virtualSlotTotal(objId);
+		if (invId == BankPlaceholders.BANK_CONTAINER && (BankPlaceholders.isEnabled() || BankOrganizer.isActive())) {
+			return BankOrganizer.virtualSlotTotal(objId);
 		}
 		@Pc(8) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {
@@ -94,8 +94,8 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!bm", name = "a", descriptor = "(III)I")
 	public static int getItemCount(@OriginalArg(1) int invId, @OriginalArg(2) int slot) {
-		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
-			return BankPlaceholders.virtualItemCount(slot);
+		if (invId == BankPlaceholders.BANK_CONTAINER && (BankPlaceholders.isEnabled() || BankOrganizer.isActive())) {
+			return BankOrganizer.virtualItemCount(slot);
 		}
 		@Pc(10) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {
@@ -109,8 +109,8 @@ public final class Inv extends Node {
 
 	@OriginalMember(owner = "client!be", name = "a", descriptor = "(III)I")
 	public static int getItemType(@OriginalArg(0) int invId, @OriginalArg(2) int slot) {
-		if (invId == BankPlaceholders.BANK_CONTAINER && BankPlaceholders.isEnabled()) {
-			return BankPlaceholders.virtualItemType(slot);
+		if (invId == BankPlaceholders.BANK_CONTAINER && (BankPlaceholders.isEnabled() || BankOrganizer.isActive())) {
+			return BankOrganizer.virtualItemType(slot);
 		}
 		@Pc(10) Inv inv = (Inv) objectContainerCache.get(invId);
 		if (inv == null) {

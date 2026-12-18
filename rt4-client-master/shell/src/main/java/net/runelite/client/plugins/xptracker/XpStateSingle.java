@@ -46,6 +46,8 @@ class XpStateSingle
 	private boolean actionsHistoryInitialized = false;
 	private final int[] actionExps = new int[10];
 	private int actionExpIndex = 0;
+	/** How many entries of actionExps hold a sample; zero until the first kill. */
+	private int actionSamples = 0;
 
 	private final long startXp;
 
@@ -104,9 +106,12 @@ class XpStateSingle
 
 	private int getActionsRemaining()
 	{
-		if (actionsHistoryInitialized)
+		if (actionsHistoryInitialized && actionSamples > 0)
 		{
-			long xpRemaining = getXpRemaining() * actionExps.length;
+			// Use the average of the recorded samples, not their fixed array
+			// length: the first kill has one sample, and a quick second kill
+			// can add a zero sample that splits the shared experience.
+			long xpRemaining = getXpRemaining() * actionSamples;
 			long totalActionXp = 0;
 
 			for (int actionXp : actionExps)
@@ -262,6 +267,7 @@ class XpStateSingle
 			// so the average value of our action history starts out as this first value we see
 			Arrays.fill(actionExps, actionExp);
 			actionsHistoryInitialized = true;
+			actionSamples = actionExps.length;
 		}
 
 		actionExpIndex = (actionExpIndex + 1) % actionExps.length;
@@ -270,21 +276,31 @@ class XpStateSingle
 	}
 
 	/**
-	 * Counts one kill. The whole action history becomes this kill's experience,
-	 * so the panel's "Actions" figure is the experience left divided by the last
-	 * kill's experience: the number of kills to the next level.
+	 * Adds one kill's experience to the rolling history. The panel's "Actions"
+	 * figure is the experience left divided by the average recent kill. A zero
+	 * sample is allowed: two kills close together can share one experience
+	 * bank, so the second kill adds zero and the two are averaged correctly.
 	 */
 	void recordKill(int actionExp)
 	{
-		if (actionExp <= 0)
-		{
-			return;
-		}
-		Arrays.fill(actionExps, actionExp);
+		actionExps[actionExpIndex] = Math.max(0, actionExp);
+		actionExpIndex = (actionExpIndex + 1) % actionExps.length;
 		actionsHistoryInitialized = true;
-		actionExpIndex = 0;
+		if (actionSamples < actionExps.length)
+		{
+			actionSamples++;
+		}
 		actions++;
 		actionsSinceReset++;
+	}
+
+	/** Starts a fresh kill average, for example after a different NPC is killed. */
+	void resetKillHistory()
+	{
+		Arrays.fill(actionExps, 0);
+		actionExpIndex = 0;
+		actionSamples = 0;
+		actionsHistoryInitialized = false;
 	}
 
 	/**

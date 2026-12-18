@@ -42,6 +42,9 @@ public class VarpDomain {
 		if (id > varp.length) return;
 
 		varp[id] = value;
+		if (BankPlaceholders.isTabCountVarp(id)) {
+			BankPlaceholders.markDirty();
+		}
 		@Pc(20) LongNode node = (LongNode) pendingVarpTimers.get(id);
 		if (node == null) {
 			node = new LongNode(4611686018427387905L);
@@ -66,6 +69,9 @@ public class VarpDomain {
 	@OriginalMember(owner = "client!li", name = "a", descriptor = "(III)V")
 	public static void setVarp(@OriginalArg(0) int id, @OriginalArg(2) int value) {
 		activeVarps[id] = value;
+		if (BankPlaceholders.isTabCountVarp(id)) {
+			BankPlaceholders.markDirty();
+		}
 		@Pc(21) LongNode node = (LongNode) pendingVarpTimers.get(id);
 		if (node == null) {
 			node = new LongNode(MonotonicClock.currentTimeMillis() + 500L);
@@ -77,7 +83,7 @@ public class VarpDomain {
 
 	@OriginalMember(owner = "client!me", name = "a", descriptor = "(II)I")
 	public static int getVarbit(@OriginalArg(1) int id) {
-		return BankPlaceholders.adjustVarbit(id, getVarbitRaw(id));
+		return BankOrganizer.adjustVarbit(id, getVarbitRaw(id));
 	}
 
 	/** 9Lite: the varbit value before the bank placeholder tab-count adjustment. */
@@ -120,6 +126,9 @@ public class VarpDomain {
 
 	@OriginalMember(owner = "client!gl", name = "a", descriptor = "(II)V")
 	public static void refreshMagicVarp(@OriginalArg(1) int id) {
+		if (BankPlaceholders.isTabCountVarp(id)) {
+			BankPlaceholders.markDirty();
+		}
 		InterfaceList.redrawActiveInterfaces();
 		AreaSoundManager.updateMulti();
 		@Pc(17) int clientCode = VarpTypeList.get(id).clientCode;

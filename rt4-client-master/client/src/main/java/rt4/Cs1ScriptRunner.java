@@ -807,7 +807,7 @@ public class Cs1ScriptRunner {
 									} else if (component.type == 5) {
 										@Pc(2094) Sprite sprite = null;
 										if (component.if3) {
-											final boolean placeholder = BankPlaceholders.isBankPlaceholderComponent(component);
+											final boolean placeholder = BankOrganizer.isBankPlaceholderComponent(component);
 											if (placeholder) {
 												alpha = 128;
 											}
@@ -1464,9 +1464,9 @@ public class Cs1ScriptRunner {
 						final int bankTabIndex = bankSource
 							? BankPlaceholders.bankTabIndexForComponent(InterfaceList.dragTargetComponent.id) : -1;
 						if (bankSource) {
-							final int mappedDragged = BankPlaceholders.serverSlotForVisual(draggedSlot);
+							final int mappedDragged = BankOrganizer.serverSlotForVisual(draggedSlot);
 							if (bankDrag) {
-								final int mappedTarget = BankPlaceholders.serverSlotForVisual(targetSlot);
+								final int mappedTarget = BankOrganizer.serverSlotForVisual(targetSlot);
 								if (mappedDragged < 0 || mappedTarget < 0) {
 									// An empty placeholder has no server slot: swap it on the
 									// client only so it still moves like a real bank item.
@@ -1478,8 +1478,8 @@ public class Cs1ScriptRunner {
 										final int realVisual = mappedDragged >= 0 ? draggedSlot : targetSlot;
 										final int placeholderVisual = mappedDragged >= 0 ? targetSlot : draggedSlot;
 										final int realServerSlot = mappedDragged >= 0 ? mappedDragged : mappedTarget;
-										final int realTab = BankPlaceholders.tabForVisual(realVisual);
-										final int placeholderTab = BankPlaceholders.tabForVisual(placeholderVisual);
+										final int realTab = BankOrganizer.tabForVisual(realVisual);
+										final int placeholderTab = BankOrganizer.tabForVisual(placeholderVisual);
 										if (realTab >= 0 && placeholderTab >= 0 && realTab != placeholderTab) {
 											Protocol.outboundBuffer.p1isaac(79);
 											Protocol.outboundBuffer.mp4(draggedComponent.id);
@@ -1509,9 +1509,9 @@ public class Cs1ScriptRunner {
 							Protocol.outboundBuffer.ip2(draggedSlot);
 						}
 						if (bankDrag) {
-							BankPlaceholders.onVisualSwap(draggedComponent.createdComponentId, InterfaceList.dragTargetComponent.createdComponentId);
+							BankOrganizer.onVisualSwap(draggedComponent.createdComponentId, InterfaceList.dragTargetComponent.createdComponentId);
 						} else if (bankTabIndex >= 0) {
-							BankPlaceholders.onVisualTabMove(draggedComponent.createdComponentId, bankTabIndex);
+							BankOrganizer.onVisualTabMove(draggedComponent.createdComponentId, bankTabIndex);
 						}
 					}
 				} else if (MiniMenu.size > 2 && MiniMenu.leftClickOpensMenu()) {

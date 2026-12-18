@@ -539,7 +539,6 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		final List<MenuEntry> entries = readMenu();
 		final String signature = menuSignature(entries);
 		if (!signature.equals(lastMenuSignature)) {
-			lastMenuSignature = signature;
 			if (Boolean.getBoolean("9lite.debugMenu")) {
 				// What the game view offers under the pointer, printed when it
 				// changes: a headless run can find an object to click by hovering a
@@ -558,6 +557,10 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		// The client sorts before this hook and draws after it, so this is where a
 		// plugin can still reorder or collapse what it has been given.
 		eventBus.post(new net.runelite.api.events.PostMenuSort());
+		// Remember the menu the plugins leave behind: the client rebuilds its own
+		// menu every cycle, so a plugin edit has to be reported and applied again
+		// while the player still hovers the same spot.
+		lastMenuSignature = menuSignature(readMenu());
 		// RT4 opens the menu a cycle before its options are appended, so wait for
 		// the first frame that has real entries instead of reporting "Cancel" alone.
 		if (open && !menuOpen && entries.size() > 1) {

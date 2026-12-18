@@ -128,6 +128,10 @@ public final class OverlayLayer {
 		mouseConsumers.add(consumer);
 	}
 
+	public void removeMouseConsumer(MouseConsumer consumer) {
+		mouseConsumers.remove(consumer);
+	}
+
 	/** Offers a left press to the consumers; true when one of them claimed it. */
 	public boolean mousePressed(int x, int y, int button) {
 		for (MouseConsumer consumer : mouseConsumers) {

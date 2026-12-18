@@ -41626,3 +41626,667 @@ clearing the client's saved username. No client code changed.
 * Tagged client and server (`step771n`, `step771srv`) were stopped by exact
   PID; `/tmp/step771` and `s771barrws.json` were removed;
   `tools/killtest --list` reported no test process running.
+## Step 772 - Refilling a bank placeholder keeps its tab and slot (2026-12-18)
+
+The owner reported that taking all of an item out kept its placeholder in
+place, but adding the item again moved it to the main tab as the last item.
+No other code changed.
+
+### Cause
+
+When the raw stack returned, `transformForRawChange` took the mark's target
+tab from the new raw slot. The server puts a re-deposited stack in the main
+tab, so the mark was dropped from its old tab and appended to the main tab.
+`normalizeMarkTabs` also reset the mark's tab to the raw slot, and the tab
+count adjustment did not account for a stocked mark shown in another tab.
+
+### What changed
+
+* `client/src/main/java/rt4/BankPlaceholders.java`:
+  * `transformForRawChange` detects a marked item that was an empty
+    placeholder in the previous raw snapshot and keeps its old tab (or moves
+    it to the main tab only if that tab collapsed).
+  * Placement of a refilled mark with no old real-item neighbours keeps the
+    start of its old tab instead of the raw stack's slot key.
+  * `normalizeMarkTabs` keeps a valid stored tab for stocked marks instead of
+    overwriting it with the raw tab.
+  * `computeAdjustedCountsFromMarkTabs` adjusts the tab counts when a stocked
+    marked item is shown in a different tab from its raw slot.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD_STATUS=0`.
+* Temporary Java harness (`/tmp/BankRefillCheck.java`, removed after the run)
+  passed: a marked item `200:1:1` in numbered tab 1 stayed at visual slot 1
+  when withdrawn, stayed there and in tab 1 when re-deposited at raw slot 3
+  in the main tab (tab 1 count stayed 3 and visual slot 1 mapped to raw slot
+  3), kept its saved `200:1:1` mark, and stayed after a second withdrawal.
+* The same harness passed the main-tab case: a marked item withdrawn and
+  appended at the main raw end returned to its old visual slot.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`) and headless SD client on Xvfb with
+  throwaway save `s771bank`: bank slot 0 Bronze bar (3) and slot 1 Coins (100)
+  in numbered tab 2, main items Air rune (50) and Lobster (5), and config
+  `bankplaceholders.placeholders = "995:1:1"`.
+* `::bank` opened the bank. Right-clicking Coins at `327,320` showed
+  **Withdraw-All Coins** and **Remove placeholder**. Withdraw-All moved 100
+  Coins to the inventory and left the faded Coins placeholder at tab 2 slot 1.
+* Right-clicking the inventory Coins and choosing **Deposit-All** put all 100
+  Coins back at tab 2 slot 1 after Bronze bar, while the main group still
+  showed only Air rune and Lobster. Config stayed `995:1:1`. Closing and
+  reopening the bank with `::bank` showed the same layout.
+
+### Second live check: several tab items and a drag-moved marked item
+
+* Reset the throwaway bank to four numbered-tab 2 items (Bronze bar 3,
+  Lobster 5, Coins 100, Air rune 50) and two main items (Fire rune 25,
+  Bronze sword 1), with `placeholders = "995:2:1"`. The test client hid boost
+  infoboxes and moved the InfoBoxOverlay corner to BOTTOM_RIGHT so an infobox
+  drag did not take the bank drag.
+* Withdraw-All Coins left the faded placeholder at tab 2 slot 2. Deposit-All
+  put 100 Coins back at tab 2 slot 2, and the saved raw bank later showed the
+  Coins stack at the main raw end while the visual slot stayed in tab 2.
+* Dragged Coins from tab 2 slot 2 to slot 1 (swapping with Lobster). Config
+  changed to `placeholders = "995:1:1"`; the tab showed Air rune, Coins,
+  Lobster, Bronze bar. Withdraw-All left the faded Coins placeholder at slot 1;
+  Deposit-All put 100 Coins back at tab 2 slot 1 and config stayed
+  `995:1:1`, with the main group unchanged.
+
+### Not tested live
+
+* Drag moves across tabs and very full bank tabs were not tested.
+
+### Cleanup
+
+* `/tmp/BankRefillCheck.java` and `/tmp/BankRefillCheck.class` were removed.
+
+## Step 773 - XP tracker kill countdown averages recent kills (2026-12-18)
+
+The owner reported that the XP tracker kill countdown jumped up and down at
+random, and said it seemed linked to killing two things quickly in a row.
+
+### Cause
+
+Combat experience is awarded on each damage hit, but the tracker only
+banked it into one kill when the NPC despawned. The server keeps a dying NPC
+for its death animation (about six ticks), so hits on the next monster before
+the first despawn were counted in the first kill's experience, and two kills
+before the first despawn were both counted as one kill. The next despawn then
+had no bank and was ignored. `recordKill` also replaced the whole action
+history with that one lump, so `Kills` jumped between about twice and one
+times the real value.
+
+### What changed
+
+* `XpStateSingle.recordKill(int)` now adds each kill's experience to a rolling
+  history (up to ten samples, including zero) instead of filling the history
+  with the last sample. `getActionsRemaining` uses the average of the
+  recorded samples.
+* `XpStateSingle.resetKillHistory()` starts a new average when the killed NPC
+  type changes.
+* `XpTrackerPlugin.onNpcDespawned` keeps the skills from the last kill. If a
+  second accepted despawn follows within ten ticks with no new experience
+  bank, it records a zero sample for those skills, so a shared experience
+  drop is split between the two kills. This also counts the second kill in
+  `Kills Done`.
+* `XpTrackerPlugin.killTestSummary()` and the `--xp-tracker-test` assertion
+  cover the rolling average, a rapid pair sharing one bank, and a pair split
+  across two despawns.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* Headless `--xp-tracker-test` with a temporary data directory:
+  `xp-tracker-test kills first=19 second=25 done=2 xpLeft=3647 rapidBefore=9 rapidAfter=18 rapidDone=2 split=18`.
+  The rapid pair starts halved (`9`) while the first lump is the only sample,
+  then returns to `18` once the second despawn adds its zero sample; the split
+  pair also reads `18`.
+
+### Not verified live
+
+* No live kills were run this step; the fix is checked by the synthetic
+  `--xp-tracker-test` / `killTestSummary()` cases only.
+
+### Cleanup
+
+* Temporary `/tmp/xptest` was removed; `tools/killtest --list` reported no test
+  process running.
+
+## Step 774 - Fight Caves plugin follows the current wave rotation (2026-12-18)
+
+The owner asked for a Fight Caves plugin that follows the current rotation
+automatically.
+
+### What changed
+
+* New `shell/src/main/java/net/runelite/client/plugins/fightcaves/` package:
+  * `FightCavesData` replays 2009scape's `TzhaarFightCavesPlugin.spawnWave`
+    formula into the 63 waves and names the Fight Caves NPCs from
+    `npc_configs.json` (Tz-Kih, Tz-Kek, Tok-Xil, Yt-MejKot, Ket-Zek, TzTok-Jad,
+    Yt-HurKot).
+  * `FightCavesPlugin` follows `Current wave: N.` chat messages, the cave
+    start dialogue and `Look out, here comes TzTok-Jad!`; leaving, victory,
+    failure, logout, hopping and connection loss reset it. It counts the wave
+    NPCs in `NpcList` each tick for a live remaining summary.
+  * `FightCavesPanel` shows the rotation (wave number / 63), current wave
+    monsters, remaining monsters and next wave. The overlay draws the same
+    current and next wave lines in the top-left panel stack.
+  * `FightCavesConfig` (`fightcaves` group) has **Show wave overlay** (on) and
+    **Show next wave** (on).
+* `LitePluginManager` registers the plugin and its panel; `LiteUI` gains the
+  `--fight-caves-test` hook and `tools/selfcheck.sh` includes it.
+* `tools/gen_settings.py` updated `docs/SETTINGS.md` (334 settings in 49 groups).
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* Headless `--fight-caves-test` with a temporary data directory:
+  `fight-caves-test started=true total=63 wave1=1 Tz-Kih wave62=2 Ket-Zek wave4=4 [1 Tz-Kek, 1 Tz-Kih] next=1 Tz-Kek, 2 Tz-Kih wave63=63 [1 TzTok-Jad] wave34=true jad=true finished=true active=false`.
+* `--plugin-toggle-test` reported `plugins=53 started=53 stopped=53 failures=0
+  defaults=on:39 off:14` (the harness process stayed alive until its timeout
+after printing the result). `--config-items-test` passed.
+
+### Not verified live
+
+* A live Fight Caves run (entering the cave and receiving the real
+  `Current wave` messages and ticking NPCs) was not run. Headless test above
+  is synthetic; the panel/overlay were not photographed in-game.
+* 2009scape's spawn tiles are random, so the plugin follows the wave rotation
+  and live NPCs, not fixed OSRS spawn rotations.
+
+### Cleanup
+
+* Temporary `/tmp/fctest` was removed; `tools/killtest --list` reported no test
+  process running.
+
+## Step 775 - God Wars plugin and high-end gear plugin todo (2026-12-18)
+
+The owner asked for the other high-end gear plugin ideas to be added to the todo
+list, all new plugins on by default, strenuous testing, and the first one
+started.
+
+### What changed
+
+* Added `docs/PLUGIN_TODO.md` with the ordered list: God Wars, Corporeal Beast,
+  Tormented Demons, Dagannoth Kings, Kalphite Queen, Pest Control, Mage Training
+  Arena, Warriors' Guild, and optional King Black Dragon / Mithril dragons. It
+  records that every plugin is on by default and lists the required testing
+  checks.
+* New `shell/src/main/java/net/runelite/client/plugins/godwars/` package:
+  * `GodWarsData` holds the four factions, boss ids, chamber bounds, GWD region
+    bounds, the server's protection item lists, overlay child bases and the
+    kill-count parser (`Max` = 4000).
+  * `GodWarsPlugin` reads the four faction kill counts from 2009scape's own
+    overlay interfaces 597/601/598/599, counts worn protection items, tracks
+    the 10-minute altar recharge from the server's messages, and scans the scene
+    for bosses and other players in each boss chamber. Boss respawn countdowns
+    stay in Boss Timers.
+  * `GodWarsPanel` shows kill counts, boss and room status, protection and the
+    altar cooldown. The overlay shows kill counts, protection and altar status.
+  * `GodWarsConfig` (`godwars` group) has **Show overlay**, **Show protection**
+    and **Show altar timer**, all on by default. The plugin descriptor also sets
+    `enabledByDefault = true`.
+* `LitePluginManager` registers the plugin and its panel; `LiteUI` gains the
+  `--god-wars-test` hook and `tools/selfcheck.sh` includes it.
+* `tools/gen_settings.py` updated `docs/SETTINGS.md` (337 settings in 50 groups).
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* Headless `--god-wars-test` with a temporary data directory:
+  `god-wars-test factions=4 bosses=6222:Kree'arra,6260:General Graardor,6247:Commander Zilyana,6203:K'ril Tsutsaroth lookup=true childBase=true time=true wait=Waiting max=Armadyl Max, Bandos 0, Saradomin 1, Zamorak 2 region=true chambers=true parse=0,40,4000,12,-1,-1 overlay=[40, 0, 4000, 7] badOverlay=true counts=1,2,1,1 summary=Armadyl 1, Bandos 2, Saradomin 1, Zamorak 1 none=None altar=true:10:00,0:01,Ready:false:9:59:true:On cooldown:true:9:59 loaded=true:40:true:1 reset=false:-1:false:0:9:59`.
+  The test also checks the three config defaults are on.
+* `--plugin-toggle-test` reported `plugins=54 started=54 stopped=54 failures=0
+  defaults=on:40 off:14` (the harness process stayed alive until its timeout
+  after printing the result).
+* `python3 tools/gen_settings.py --check` reported `docs/SETTINGS.md is current`.
+
+### Not verified live
+
+* No live God Wars run was done in step 775. The real overlay interface text,
+  altar messages, boss presence and chamber player counts were not observed on
+  the local server; the synthetic test covers the data, parsers, protection
+  counts, altar state, reset path and config defaults only.
+* The panel and overlay were not photographed in-game.
+
+### Cleanup
+
+* Temporary `/tmp/gwdtest` was removed. Existing tagged processes from earlier
+  work (`wshotsrv`, `wshots2`) were left running and were not touched.
+
+
+## Step 776 - God Wars live check (2026-12-18)
+
+The owner asked to live-check the God Wars plugin on the local server: enter the
+dungeon, confirm kill counts, protection, altar cooldown, boss presence and room
+status, and fix anything that does not match.
+
+### What was checked
+
+* Started a tagged local 2009scape server with `tools/testworld.conf` and two
+  tagged SD clients on the Xvfb `:99` display: `gwdtest1` and `gwdtest2`. The
+  throwaway saves were `gwdtest1.json` and `gwdtest2.json`; both were removed
+  after the check. The client data directory needed `xteas.json` (copied from
+  `client/xteas.json`) or the GWD regions outside the Saradomin wing had missing
+  map keys and rendered black.
+* **Kill counts.** Entering the dungeon opened the server overlay and the plugin
+  read it through interfaces 597/601/598/599. The player was an admin on the
+  test server, so the server gave 40 to all four factions. The plugin overlay
+  read `KC: Armadyl 40, Bandos 40, Saradomin 40, Zamorak 40` and matched the
+  server's own `NPC Killcount` overlay. The same values were read in the
+  Zamorak fortress through overlay 599. Leaving to Lumbridge hid the overlay and
+  reset the dungeon state; re-entering gave 40 each again (the server clears KC
+  on leave and adds the admin 40 on enter).
+* **Protection.** With an Armadyl helmet, Armadyl pendant, Armadyl godsword,
+  Bandos chestplate, Bandos tassets, Bandos boots, Saradomin cape and Zamorak
+  bracers the overlay read `Protection: Armadyl 3, Bandos 3, Saradomin 1,
+  Zamorak 1`. The Armadyl godsword is two-handed, so the server removed the
+  Zamorak kiteshield from the equipment slot at login; the count matched the
+  real worn items and did not need a fix.
+* **Altar cooldown.** Praying at the Bandos altar (scenery 26289 at 2869,5370,
+  plane 2) sent `You recharge your Prayer points.`; the overlay showed
+  `Altar: 9:59` in red and counted down (9:36, 9:18 later). A second `Pray-at`
+  while the timer was running sent `The gods blessed you recently - this time
+  they ignore your prayers.`; the timer kept the original countdown instead of
+  resetting. Leaving the dungeon and returning kept the countdown (7:21 -> 6:58
+  -> 6:27). A full relog during a cooldown is not restored as a countdown: the
+  server sends no remaining time, so the plugin shows Ready until the next
+  `Pray-at` gets the blessed message and it shows On cooldown.
+* **Boss presence.** At the Bandos chamber the plugin saw `bosses=[false, true,
+  false, false]` while General Graardor was loaded; when he was gone it reported
+  false for Bandos and Boss Timers showed his death timer. At the Zamorak
+  chamber it saw K'ril Tsutsaroth (`[false, false, false, true]`). This matches
+  the client's loaded-scene scan; the panel was not photographed separately.
+* **Room status.** With only the test player in the chamber the plugin saw
+  `rooms=[0, 0, 0, 0]` (Free). With `gwdtest2` in the Bandos chamber both
+  clients reported `rooms=[0, 1, 0, 0]`, so each client showed one other player
+  in that room. With `gwdtest1` at the altar outside the chamber, `gwdtest2`
+  reported no other player in the chamber.
+
+### What changed
+
+* No behaviour mismatch needed a fix. Added `-D9lite.debugGodWars` state and
+  altar-message logging to `GodWarsPlugin` so future live runs can check the
+  same values from the log; it is off unless the property is set.
+* The live test used two throwaway saves and temporary data under
+  `/tmp/gwdlive`; all of it was removed, and the tagged test server and clients
+  were stopped.
+
+### Tested after the change
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* Headless `--god-wars-test` passed with the same summary as step 775
+  (`factions=4 ... loaded=true:40:true:1 reset=false:-1:false:0:9:59`).
+
+### Not verified live
+
+* The God Wars panel was not opened and photographed in-game; its values come
+  from the same plugin state printed by `-D9lite.debugGodWars`, and the panel
+  refresh path is covered by `--god-wars-test`.
+* A relog while the altar cooldown is active was not run live; the code shows
+  Ready after login until the server refuses the next use.
+
+
+## Step 777 - Distinct sidebar icons for every panel plugin (2026-12-18)
+
+The owner asked for the sidebar plugins to show their correct plugin icons
+instead of the default plug icon.
+
+* Six default-on panel plugins had no icon in `LiteIcons.drawn`: Slayer,
+  Barrows, Fight Caves, God Wars, Hunter and BigBeefDick. Each fell back to the
+  red plug placeholder. They now have their own 16x16 drawn icons in
+  `LiteIcons`: a skull, a purple-lit tombstone, a lava cave, a four-colour God
+  Wars shield, a paw print and a robot head. No new RuneLite or Jagex assets
+  were copied.
+* Extended `--icons-test` to check every sidebar panel plugin icon. It now fails
+  if any listed icon uses the default plug or shares a pixel-identical image
+  with another listed plugin. The resource-based Notes, Farming and Loot Tracker
+  icons and the XP Tracker chart are included; Screenshot uses its drawn copy
+  in this test.
+* Built `:shell:jar :client:jar` (`BUILD SUCCESSFUL`) and ran headless
+  `--icons-test`: all 27 sidebar icons passed, and the six new icons rendered as
+  distinct 16x16 images on a checked contact sheet.
+* The sidebar inside the running game window was not photographed; the icon
+  images come from the same `LiteIcons.forPlugin` path the sidebar uses.
+
+
+## Step 778 - XP tracker kill samples (2026-12-18)
+
+The owner reported wrong kill counts: one cow shows N/A, after the kill shows
+39, then 36, then 37. The cause was the single shared `xpSinceKill` bank. A cow
+stays in the scene for its death animation, so hits on the next cow during that
+animation were added to the dying cow's bank. A kill could also be missed when
+the player faced the next cow before the old cow despawned: the old `isKill`
+checks then saw the new facing and no valid hitsplat.
+
+### What changed
+
+* `XpTrackerPlugin` now banks combat XP per target NPC index in
+  `Map<Integer, Map<Skill, Integer>> xpSinceKill`, using
+  `PlayerList.self.faceEntity` (`< 32768`, valid live NPC), with fallback to
+  `lastTargetIndex` and a separate `NO_TARGET`. Player targets (`| 0x8000`) are
+  ignored. Each bank records `lastCombatGainTick`.
+* On `NpcDespawned`, the NPC's own bank is removed and accepted as a kill when
+  `isKill` is true or when its bank is non-empty and was touched within
+  `KILL_XP_TICKS` (35 ticks), also requiring range and a combat NPC. The bank
+  is then recorded as one kill per skill; an empty bank still uses the existing
+  `NO_TARGET` / rapid-zero paths.
+* `reset()` and `beginSession()` clear the per-target maps and ticks.
+* `-D9lite.debugXp=true` now includes tick and face index in the stat log, and
+  logs the killed NPC index, bank and tick.
+
+### Tested
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`:
+  `BUILD SUCCESSFUL`.
+* Headless `--xp-tracker-test` passed: `kills first=19 second=25 done=2
+  xpLeft=3647 rapidBefore=9 rapidAfter=18 rapidDone=2 split=18` (test exit 0).
+* Live on tagged `step778srv` / `step778client` (throwaway `xpstep778.json`):
+  - Spaced kills on fresh spawned cows: each kill logged `ATTACK=32` and panel
+    `XP Gained`/`Kills` matched 32 XP per cow.
+  - Adjacent spawned cows, attack cow A until lethal, click cow B 104 ms after
+    the lethal Attack stat, before cow A's despawn: both distinct indices
+    (`13885`, `13886`) logged kills with `ATTACK=32` each (HP banks 11 and 10).
+    Cow A's despawn arrived at tick 134 with `face=13886`, so the new recent-bank
+    acceptance counted it. Panel showed `XP Gained: 64`, `XP Left: 926`,
+    `Kills: 29`, matching 926/32 rounded up.
+  - In the same run, cow A's kill line was `xp={ATTACK=32, HITPOINTS=11}` and
+    cow B's was `xp={ATTACK=32, HITPOINTS=10}`; no XP was split 36/28.
+* After adding the final range/combat check on the recent-bank fallback, the
+  build and headless test were run again and passed. That last guard was not
+  re-run in a live teleport-unload case.
+
+### Not verified live
+
+* The final distance/combat guard on the recent-bank fallback was not exercised
+  live (for example, hit a cow then teleport away to force an unload); it is
+  covered by the build and review only.
+* The owner AppImage was not rebuilt; the updated jars are
+  `client/build/libs/client-1.0.0.jar` and `shell/build/libs/shell.jar`.
+
+### Cleanup
+
+* Stopped only the tagged `step778srv` and `step778client` processes, removed
+  `2009scape-master/Server/data/players/xpstep778.json` and `/tmp/xpstep778`.
+  The owner's AppImage (PID 3852010) was not touched.
+
+
+## Step 779 - Taking one of two ground piles of the same item (2026-12-18)
+
+The owner saw two cowhides, two raw beef and two bones when two cows died on one
+tile. Taking one cowhide made the other cowhide (and the pile) disappear; the
+label showed `Cowhide (2)` and did not become `Cowhide`.
+
+### Cause
+
+2009scape creates a separate private `GroundItem` for each cow drop, so two
+cows on one tile send two `OBJ_REVEAL` packets for the same item id. The client
+stores two `ObjStack` nodes, and `GroundItems` sums them as `Cowhide (2)`. When
+the player takes one, the server sends `OBJ_DEL` for one item and removes one
+node. `TakenPile` (step 645) also saw the bag count rise and called `clearOne`,
+which unlinked another node of the same type. Two removals for one take made
+both piles disappear. Reproduced live on a tagged client: two `ObjReveal 1739`
+for tile 70,70, then taking one logged `ObjDel ... cleared true` and then
+`Take pile: bag has 1 ... clearing tile`, and the `Cowhide (2)` label vanished.
+
+### What changed
+
+* `rt4/TakenPile.java`: after the bag shows the taken item, the fallback now
+  waits `SERVER_DEL_GRACE_MS` (1200 ms) for the server's own removal instead of
+  clearing immediately. If the server sends `OBJ_DEL` for the same item/tile,
+  `serverRemoved(id, x, y)` cancels the watch. If no removal arrives, the
+  fallback still calls `clearOne()` as before.
+* `rt4/Protocol.java`: the `OBJ_DEL` branch now calls
+  `TakenPile.serverRemoved(objId & 0x7FFF, tileX, tileY)` after applying the
+  server's removal.
+* Debug output with `-D9lite.debugObj=true` now says whether the take is waiting
+  and whether the server removal stopped the watch.
+
+### Tested live
+
+* Tagged `step779srv` / `step779client` with a throwaway save `xpstep779.json`
+  (copy of `testertest12.json`, removed after the run).
+* Reproduced before the fix: two cowhides dropped on one tile showed
+  `Cowhide (2)`; taking one logged `ObjDel ... cleared true` followed by
+  `Take pile: bag has 1 ... clearing tile`, and the whole pile disappeared.
+* After the fix, two cowhides dropped on one tile again showed `Cowhide (2)`.
+  Taking one logged `Take pile: watching ...`, then `Take pile: server removed
+  1739 at 70,70, stopping watch`, then `ObjDel ... cleared true`; the ground
+  label became `Cowhide (1)` and the bag gained one hide.
+* Taking the remaining cowhide logged the same server-removal stop, cleared the
+  pile, and the bag had three hides total (one already held, two taken).
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar`.
+* Headless `--ground-items-test` run after the change.
+
+### Not verified live
+
+* The delayed local fallback path (no server `OBJ_DEL` at all, where 1200 ms
+  later `clearOne()` still removes one node) was not reproduced live in this
+  step; the server-removal path above was the one the double-removal bug used.
+* The owner AppImage was not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged `step779srv` and `step779client` processes, removed
+  `2009scape-master/Server/data/players/xpstep779.json` and `/tmp/step779`.
+  The owner's AppImage (PID 3852010) was not touched.
+
+
+## Step 780 - Ground Items deprioritize hidden menu items (2026-12-18)
+
+The owner hid `Raw beef`, turned on **Deprioritize menu hidden items**, and a
+left click on a pile with bones, cowhide and raw beef still picked up the raw
+beef first.
+
+### Cause
+
+Two faults in the path from `MenuEntryAdded` to the client's menu arrays:
+
+* `GroundItemsPlugin.deprioritize()` moved the marked hidden rows to the **end**
+  of `MiniMenu`'s arrays. RT4's top row (the left-click row) is the last index,
+  so the hidden `Take Raw beef` row was placed on top instead of below the
+  other options.
+* `Rt4EventBridge.menuChanged()` posted `MenuEntryAdded` only when the game's
+  own menu signature changed. The client rebuilds its hover menu every frame;
+  on the next frame the rebuilt menu had the old signature, so the plugin's
+  deprioritized indices were never marked again and `PostMenuSort` left the
+  rebuilt menu unchanged.
+
+### What changed
+
+* `GroundItemsPlugin.java`: `deprioritize()` now copies the marked rows into the
+  low indices first and the other rows after them, so hidden rows sit at the
+  bottom of the menu (and below `Cancel`), keeping their relative order.
+* `Rt4EventBridge.java`: after `PostMenuSort`, the bridge records the signature
+  of the menu the plugins left behind. If a plugin changed the menu, the next
+  frame's rebuilt menu differs from that signature, so `MenuEntryAdded` is
+  posted again and the edit is applied while the pointer stays on the tile.
+
+### Tested live
+
+* Tagged `step780srv` / `step780client` with a throwaway save
+  `step780abcde.json` (copy of `testertest12.json`, removed after the run), and
+  `grounditems.hiddenItems=Raw beef`, `deprioritizeHiddenItems=true`.
+* Dropped raw beef, bones and cowhide on tile 70,70. Hovering the tile showed
+  the tooltip `Take Bones / 6 more options`; the right-click menu listed
+  `Take Bones`, `Take Cowhide`, `Walk here`, `Examine Raw beef`, `Examine Bones`,
+  `Examine Cowhide`, `Cancel`, with `Take Raw beef` at the bottom.
+* A left click on the tile logged `Click: action 18 id 0 key 526 ...` and
+  `Take: id 526` / `ObjDel: id 526 ... cleared true` (bones taken, not the
+  hidden raw beef).
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar
+  :shell:jar`.
+* Headless `--ground-items-test` passed all 11 checks after the change.
+
+### Not verified live
+
+* The pre-fix failure on a three-item pile was found from the code and the
+  owner report, then the fixed build was tested live; the old build was not
+  replayed with all three items still in the pile.
+* The owner AppImage was not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged `step780srv` and `step780client` processes, removed
+  `2009scape-master/Server/data/players/step780abcde.json` and `/tmp/step780`.
+  The owner's AppImage (PID 3852010) and the `wikihd2` processes were not touched.
+
+
+## Step 781 - First bank drag to another tab (2026-12-18)
+
+The owner reported that dragging an item from the main bank tab to another tab
+first placed it at the first slot in the main tab; a second drag was needed to
+move it to the other tab.
+
+### Cause
+
+A cross-tab bank drag sends the server a tab-move packet. The server changes
+the bank tab boundaries and sends the tab-count varbits (4885-4892), but it does
+not send a container 95 update because the raw bank contents did not change.
+`BankPlaceholders` only marked its view dirty on container 95 updates, so the
+client kept the old tab layout and showed the item still in the main tab. The
+second drag made the server send a container update, which rebuilt the view and
+finally showed the item in the target tab.
+
+### What changed
+
+* `client/src/main/java/rt4/BankPlaceholders.java`: added
+  `isTabCountVarp(int)` to recognise the varps that carry the bank tab-count
+  varbits.
+* `client/src/main/java/rt4/VarpDomain.java`: `set`, `setVarp` and
+  `refreshMagicVarp` now call `BankPlaceholders.markDirty()` when a bank
+  tab-count varp changes, so the placeholder view rebuilds from the new tab
+  boundaries on the next read.
+
+### Tested live
+
+* Tagged `step781srv` / `step781client` with a throwaway save
+  `step781abcde.json` (copy of `testertest12.json`, removed after the run).
+* Before the fix: deposited Vial and Attack potion, dragged Vial to the plus
+  tab icon to create the first numbered tab, then dragged Attack potion from
+  the main tab to that numbered tab. The first drag left Attack potion in the
+  main tab; a second drag moved it into the numbered tab.
+* After the fix: the same first drag moved Attack potion into the numbered tab
+  immediately, next to Vial. Dragging Attack potion back to the main tab icon
+  moved it back to the main tab immediately.
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar
+  :shell:jar`.
+
+### Not verified live
+
+* Drags with several numbered tabs, very full banks, or empty placeholders
+  were not tested in this step.
+* The owner AppImage was not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged `step781srv` and `step781client` processes, removed
+  `2009scape-master/Server/data/players/step781abcde.json` and `/tmp/step781`.
+  The owner's AppImage (PID 3852010) and the `wikihd2` processes were not touched.
+
+
+## Step 782 - README refresh without BigBeefDick (2026-12-18)
+
+Updated `docs/README_9LITE.md` to the current desktop plugin set and checks.
+
+* Top status and plugin section now say 53 plugins; the plugin list names all 53
+  desktop plugins and excludes BigBeefDick. The BigBeefDick known-issues bullet
+  was removed, so the README has no BigBeefDick mentions.
+* Added a short recent-plugin note for Slayer, Barrows, Hunter, God Wars, Fight
+  Caves, Bank Placeholders (refill keeps tab/slot, first cross-tab drag updates),
+  Ground Items (hidden items at the bottom, duplicate ground piles), XP Tracker
+  kill samples and distinct sidebar icons.
+* Offline-checks table now includes the missing shell checks (input cancel, bank
+  value, boss timer, Fight Caves, God Wars, quest arrow, press text, tab reply).
+  `--plugin-toggle-test` no longer states an old plugin count. Selfcheck text now
+  says six documentation checks, notes the five bot-specific shell checks are not
+  listed, and does not claim old full-run totals for a stale AppImage.
+* Verified: README lists 53 of 53 non-bot plugin descriptors; no BigBeefDick
+  string; documentation checks all pass (`gen_settings.py --check`,
+  `check_plugins.py`, `check_screenshots.py`, `check_guide_lines.py`,
+  `gen_screenshot_index.py --check`, `tools/killtest --list`).
+
+## Step 783 - Bank Organizer plugin (2026-12-18)
+
+Added the **Bank Organizer** plugin (enabled by default) with **Sort** and
+**Unsort** buttons drawn inside the bank window, bottom right beside the bank
+toolbar buttons.
+
+### What changed
+
+* `client/src/main/java/rt4/BankOrganizer.java`: new client-side organizer view
+  over `BankPlaceholders`. A saved layout maps each item id to a visual slot and
+  tab (1-8, or 0 for the main tab); the view rebuilds from the base placeholder
+  view by item id, adjusts varbits 4885-4892 to the organized counts, notifies
+  container 95 on layout changes, maps visual slots to server slots for
+  withdrawals/menus and handles visual swaps/tab moves in the organized view.
+* `client/src/main/java/rt4/{BankPlaceholders,Inv,VarpDomain,Cs1ScriptRunner}.java`:
+  route bank item reads, varbit counts, drag swaps and placeholder rendering
+  through `BankOrganizer`, and mark the organizer dirty when the placeholder
+  view changes or the session clears.
+* `shell/src/main/java/net/runelite/client/plugins/bankorganizer/BankOrganizerPlugin.java`:
+  new plugin, registered in `LitePluginManager` and given a drawn bank-chest icon
+  in `LiteIcons`. It paints the Sort and Unsort buttons with
+  `OverlayLayer.paintTop`, claims clicks with its mouse consumer, persists the
+  layout in the `bankorganizer` config group (`layout`), and sorts items into
+  eight numbered tabs:
+  1. Combat - melee, ranged then magic weapons and armour by slot, then value
+  2. Potions, Food & Supplies
+  3. Runes & Ammo
+  4. Mining & Smithing
+  5. Woodcutting, Firemaking & Fletching
+  6. Fishing & Cooking
+  7. Farming & Herblore
+  8. Crafting & Hunter
+  Anything unrecognised (coins, bones, quest items, etc.) stays in the main
+  infinite tab. Within each tab items sort from lower to higher quality, using
+  `ItemPrices.value` with the item's shop cost as fallback; combat also groups
+  melee, ranged and magic gear and sorts equipment slots in order.
+* `shell/src/main/java/net/runelite/client/plugins/bankplaceholders/BankPlaceholdersPlugin.java`:
+  bank menu clicks map through `BankOrganizer.serverSlotForVisual` so typed/
+  withdraw actions on a sorted view target the real bank slot.
+* `shell/src/main/java/net/runelite/client/plugins/overlay/OverlayLayer.java`:
+  added `removeMouseConsumer` for plugin shutdown.
+
+### Tested live
+
+* Tagged `step783srv` / `step783client` with a throwaway save
+  `step783abcde.json` (copy of `testertest12.json` with 75 bank items across all
+  categories, removed after the run), SD only via `tools/vx`.
+* The bank opened with Sort/Unsort visible inside the bank window bottom right.
+  Clicking Sort produced 8 numbered tabs with counts `11 6 8 7 9 11 10 10` and
+  3 items left in the main tab (Bones, Bucket, Coins); each tab's debug log
+  showed its items ordered low to high value, with combat split melee then magic
+  and weapons before armour. Rune scimitar, Rune platebody and Rune platelegs
+  are in Combat; Cowhide and Green dragonhide are in Crafting & Hunter; Potato
+  seed is in Farming & Herblore; Small fishing net is in Fishing & Cooking.
+* Selecting a numbered tab worked and clicking slot 0 in the Combat tab
+  withdrew Bronze dagger (item 1205 appeared in the player inventory), then the
+  organized view refreshed with the remaining items.
+* Clicking Unsort reported 74 items and tab counts `0 0 0 0 0 0 0 0`; the bank
+  returned to the All tab plus the create-tab icon with all items in the main
+  tab. The layout persisted in `9lite-config.json` under `bankorganizer.layout`,
+  and a restart restored the saved layout (`BankOrganizer: started layout=...`).
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar
+  :shell:jar`.
+
+### Not verified live
+
+* Dragging items between or inside sorted tabs, placeholder markers with the
+  organizer active, and a full 500+ item bank were not exercised in this step.
+* HD was not tested; only the headless SD path was run. The owner AppImage was
+  not rebuilt.
+
+### Cleanup
+
+* Stopped only the tagged `step783srv` and `step783client` processes with
+  `tools/killtest`, removed
+  `2009scape-master/Server/data/players/step783abcde.json` and `/tmp/step783`
+  (plus its logs). The owner's AppImage (PID 3852010) was not touched.

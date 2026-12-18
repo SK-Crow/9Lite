@@ -11,6 +11,7 @@ package net.runelite.client.plugins.xptracker;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +52,12 @@ public final class XpTrackerPlugin extends Plugin {
 	private static final int TARGET_TICKS = 6;
 	/** How far from the player a dead NPC can be and still count as this kill. */
 	private static final int KILL_RANGE_TILES = 15;
+	/** How soon after a kill a second empty-XP despawn can split the same bank. */
+	private static final int RAPID_KILL_TICKS = 10;
+	/** Bank key for combat gains with no NPC the player is facing. */
+	private static final int NO_TARGET = -1;
+	/** How long after a combat gain its target can despawn and still count as killed. */
+	private static final int KILL_XP_TICKS = 35;
 
 	private final XpSource xpSource;
 	private final ConfigManager configManager;
@@ -70,12 +77,26 @@ public final class XpTrackerPlugin extends Plugin {
 	/** The account the session belongs to; 0 until the client knows it. */
 	private long sessionAccount;
 
-	/** Experience each combat skill has gained since the last kill. */
-	private final Map<Skill, Integer> xpSinceKill = new EnumMap<>(Skill.class);
+	/**
+	 * Experience each combat skill has gained since the last kill, per NPC index
+	 * the player was facing. A dying NPC stays in the scene for its death
+	 * animation, so hits on the next target arrive before the old one despawns;
+	 * keeping a bank per target stops those hits from being counted in the
+	 * previous kill.
+	 */
+	private final Map<Integer, Map<Skill, Integer>> xpSinceKill = new HashMap<>();
+	/** Tick of the last combat gain banked for each targeted NPC index. */
+	private final Map<Integer, Long> lastCombatGainTick = new HashMap<>();
 	/** The NPC the player last faced, and the tick, for telling a kill from an unload. */
 	private int lastTargetIndex = -1;
 	private long lastTargetTick;
 	private long tick;
+	/** Skills that got experience from the last kill. */
+	private final Set<Skill> lastKillSkills = EnumSet.noneOf(Skill.class);
+	/** The last NPC type killed, so a new type starts a new kill average. */
+	private int lastKilledNpcId = -1;
+	/** Tick of the last counted kill, for spotting a quick second kill. */
+	private long lastKillTick = -1L;
 
 	public XpTrackerPlugin(XpSource xpSource, ConfigManager configManager) {
 		this.xpSource = xpSource;
@@ -114,7 +135,11 @@ public final class XpTrackerPlugin extends Plugin {
 		sessionStarted = false;
 		sessionAccount = 0L;
 		xpSinceKill.clear();
+		lastCombatGainTick.clear();
 		lastTargetIndex = -1;
+		lastKillSkills.clear();
+		lastKilledNpcId = -1;
+		lastKillTick = -1L;
 		if (xpSource.loggedIn()) {
 			// Started (or reset) in the middle of a session: the current
 			// experience is the baseline, so the first gain is the next one.
@@ -136,7 +161,11 @@ public final class XpTrackerPlugin extends Plugin {
 		sessionStarted = true;
 		sessionAccount = account;
 		xpSinceKill.clear();
+		lastCombatGainTick.clear();
 		lastTargetIndex = -1;
+		lastKillSkills.clear();
+		lastKilledNpcId = -1;
+		lastKillTick = -1L;
 		baselineSkills();
 	}
 
@@ -177,7 +206,8 @@ public final class XpTrackerPlugin extends Plugin {
 			System.out.println("xp-debug stat " + event.getSkill() + "=" + event.getXp()
 				+ " loggedIn=" + loggedIn + " session=" + sessionStarted
 				+ " state=" + (states.get(event.getSkill()) == null ? "none"
-				: states.get(event.getSkill()).getCurrentXp()));
+				: states.get(event.getSkill()).getCurrentXp())
+				+ " tick=" + tick + " face=" + (PlayerList.self == null ? -1 : PlayerList.self.faceEntity));
 		}
 		if (!loggedIn) {
 			return;
@@ -220,7 +250,10 @@ public final class XpTrackerPlugin extends Plugin {
 			// banked here and becomes one kill when the NPC dies.
 			final int gained = xp - (int) state.getCurrentXp();
 			if (gained > 0) {
-				xpSinceKill.merge(skill, gained, Integer::sum);
+				final int target = killTargetIndex();
+				xpSinceKill.computeIfAbsent(target, key -> new EnumMap<>(Skill.class))
+					.merge(skill, gained, Integer::sum);
+				lastCombatGainTick.put(target, tick);
 			}
 		}
 		if (!state.update(xp, !killSkill)) {
@@ -265,9 +298,30 @@ public final class XpTrackerPlugin extends Plugin {
 	}
 
 	/**
+	 * The NPC index a combat gain belongs to: the NPC the player is facing, or
+	 * the last NPC faced if the facing update has not arrived.
+	 */
+	private int killTargetIndex() {
+		if (PlayerList.self == null) {
+			return NO_TARGET;
+		}
+		final int facing = PlayerList.self.faceEntity;
+		if (facing >= 0 && facing < NpcList.npcs.length && facing < 32768) {
+			final rt4.Npc npc = NpcList.npcs[facing];
+			if (npc != null && npc.type != null) {
+				return facing;
+			}
+		}
+		if (lastTargetIndex >= 0 && tick - lastTargetTick <= TARGET_TICKS) {
+			return lastTargetIndex;
+		}
+		return NO_TARGET;
+	}
+
+	/**
 	 * An NPC left the scene. When it was this player's kill, the experience banked
-	 * since the last kill becomes one action per combat skill it went to, so the
-	 * panel's "Actions" figure is the number of kills to the next level.
+	 * for that NPC becomes one action per combat skill it went to, so the panel's
+	 * "Actions" figure is the number of kills to the next level.
 	 */
 	@Subscribe
 	private void onNpcDespawned(NpcDespawned event) {
@@ -279,20 +333,72 @@ public final class XpTrackerPlugin extends Plugin {
 			return;
 		}
 		final rt4.Npc npc = NpcList.npcs[index];
-		if (npc == null || npc.type == null || !isKill(index, npc)) {
+		if (npc == null || npc.type == null) {
 			return;
 		}
+		// Remove this NPC's bank either way, so an unloaded target leaves no
+		// experience behind for a later NPC that reuses its index.
+		Map<Skill, Integer> bank = xpSinceKill.remove(index);
+		final Long lastGain = lastCombatGainTick.remove(index);
+		// If the player already faced the next cow before this one's death
+		// animation ended, its facing and hitsplat can be gone by the despawn.
+		// Recent combat experience banked on this NPC still shows it was killed.
+		final int distance = Math.max(Math.abs(npc.xFine - PlayerList.self.xFine),
+			Math.abs(npc.yFine - PlayerList.self.yFine)) / 128;
+		final boolean killed = isKill(index, npc)
+			|| (distance <= KILL_RANGE_TILES && npc.type.combatLevel > 0
+				&& bank != null && !bank.isEmpty() && lastGain != null
+				&& tick - lastGain <= KILL_XP_TICKS);
+		if (!killed) {
+			return;
+		}
+		if (bank == null || bank.isEmpty()) {
+			bank = xpSinceKill.remove(NO_TARGET);
+			lastCombatGainTick.remove(NO_TARGET);
+		}
 		if (DEBUG) {
-			System.out.println("xp-debug kill " + index + " " + npc.type.name + " xp=" + xpSinceKill);
+			System.out.println("xp-debug kill " + index + " " + npc.type.name + " xp=" + bank
+				+ " tick=" + tick);
 		}
-		for (Map.Entry<Skill, Integer> entry : xpSinceKill.entrySet()) {
-			final XpStateSingle state = states.get(entry.getKey());
-			if (state != null) {
-				state.recordKill(entry.getValue());
+		if (bank != null && !bank.isEmpty()) {
+			final int npcId = npc.type.id;
+			if (npcId != lastKilledNpcId) {
+				// A different monster killed later: start its own kill average.
+				for (Skill skill : Skill.values()) {
+					final XpStateSingle state = states.get(skill);
+					if (state != null && XpInfoBox.isKillSkill(skill)) {
+						state.resetKillHistory();
+					}
+				}
+				lastKillSkills.clear();
 			}
+			for (Map.Entry<Skill, Integer> entry : bank.entrySet()) {
+				final XpStateSingle state = states.get(entry.getKey());
+				if (state != null) {
+					state.recordKill(entry.getValue());
+				}
+			}
+			lastKillSkills.clear();
+			lastKillSkills.addAll(bank.keySet());
+			lastKilledNpcId = npcId;
+			lastKillTick = tick;
+			panel.refresh();
+		} else if (lastKillTick >= 0L && tick - lastKillTick <= RAPID_KILL_TICKS && !lastKillSkills.isEmpty()) {
+			// A second death soon after the first can share its experience
+			// bank. Add a zero sample so the average counts both kills.
+			if (DEBUG) {
+				System.out.println("xp-debug rapid kill " + index + " tick=" + tick
+					+ " after=" + lastKillTick + " skills=" + lastKillSkills);
+			}
+			for (Skill skill : lastKillSkills) {
+				final XpStateSingle state = states.get(skill);
+				if (state != null) {
+					state.recordKill(0);
+				}
+			}
+			lastKillTick = tick;
+			panel.refresh();
 		}
-		xpSinceKill.clear();
-		panel.refresh();
 	}
 
 	/**
@@ -524,22 +630,46 @@ public final class XpTrackerPlugin extends Plugin {
 	 */
 	public static String killTestSummary() {
 		final int startXp = Experience.getXpForLevel(40);
+		final int nextLevelXp = Experience.getXpForLevel(41);
 		final XpStateSingle state = new XpStateSingle(startXp);
-		state.updateGoals(startXp, startXp, Experience.getXpForLevel(41));
+		state.updateGoals(startXp, startXp, nextLevelXp);
 		// Two hits of a fight (120 then 80) end in one kill worth 200.
 		state.update(startXp + 120, false);
 		state.update(startXp + 200, false);
 		state.recordKill(200);
 		final XpSnapshotSingle first = state.snapshot();
-		// A second kill worth 100 replaces the whole history: the figure follows
-		// the last kill rather than an average of the earlier ones.
+		// A second kill worth 100 joins the rolling average (150 per kill).
 		state.update(startXp + 300, false);
 		state.recordKill(100);
 		final XpSnapshotSingle second = state.snapshot();
+
+		// Two kills (200 each) in quick succession: all 400 experience arrives
+		// before the first despawn, then the second despawn has no new bank.
+		final XpStateSingle rapid = new XpStateSingle(startXp);
+		rapid.updateGoals(startXp, startXp, nextLevelXp);
+		rapid.update(startXp + 400, false);
+		rapid.recordKill(400);
+		final int rapidBefore = rapid.snapshot().getActionsRemainingToGoal();
+		rapid.recordKill(0);
+		final XpSnapshotSingle rapidAfter = rapid.snapshot();
+
+		// The same pair with the bank split across the two despawns (300 + 100).
+		final XpStateSingle split = new XpStateSingle(startXp);
+		split.updateGoals(startXp, startXp, nextLevelXp);
+		split.update(startXp + 300, false);
+		split.recordKill(300);
+		split.update(startXp + 400, false);
+		split.recordKill(100);
+		final XpSnapshotSingle splitAfter = split.snapshot();
+
 		return "first=" + first.getActionsRemainingToGoal()
 			+ " second=" + second.getActionsRemainingToGoal()
 			+ " done=" + second.getActionsInSession()
-			+ " xpLeft=" + second.getXpRemainingToGoal();
+			+ " xpLeft=" + second.getXpRemainingToGoal()
+			+ " rapidBefore=" + rapidBefore
+			+ " rapidAfter=" + rapidAfter.getActionsRemainingToGoal()
+			+ " rapidDone=" + rapidAfter.getActionsInSession()
+			+ " split=" + splitAfter.getActionsRemainingToGoal();
 	}
 
 	public XpTrackerConfig getConfig() {

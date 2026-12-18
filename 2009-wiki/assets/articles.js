@@ -14,7 +14,7 @@ window.WIKI_ARTICLES = {
     href: 'barrows.html',
     category: 'Featured article',
     image: 'assets/screenshots/barrows.png',
-    alt: 'A Barrows burial mound in Morytania at night',
+    alt: 'Dharok the Wretched awake beside his sarcophagus in the Barrows crypt',
     summary: "Barrows is a high-risk combat minigame in southern Morytania. Adventurers dig into six burial mounds, defeat the brothers, and loot the chest for runes, coins and the iconic Barrows armour sets. Each set carries a unique effect that changes how you fight.",
     keywords: 'morytania brothers dharok verac guthan karil torag ahrim crypt armour'
   },
@@ -23,7 +23,7 @@ window.WIKI_ARTICLES = {
     href: 'legends-quest.html',
     category: 'Featured article',
     image: 'assets/screenshots/legends-quest.png',
-    alt: "The path to the Legends' Guild in Kandarin with statues and the guild entrance",
+    alt: "The gated path to the Legends' Guild in Kandarin with armoured guards and the guild entrance",
     summary: "Legends' Quest is one of the toughest quests of the 2009 era. It sends you across Gielinor for rare artifacts and ends with a fight against the demon Nezikchened. High requirements and a long journey make it a milestone for any quest cape seeker.",
     keywords: 'nezikchened quest guide jungle temple champions guild'
   },
@@ -32,7 +32,7 @@ window.WIKI_ARTICLES = {
     href: 'equipment.html',
     category: 'Browse',
     image: 'assets/screenshots/equipment.png',
-    alt: 'The worn equipment interface in 9Lite, with the player standing in Lumbridge',
+    alt: 'The worn equipment panel in 9Lite showing rune armour, an amulet of glory, a fire cape and an abyssal whip',
     summary: 'Browse every worn slot, combat style, set effect and special attack in 2009Scape. Equipment pages include generated item tables with attack, defence, strength, prayer, magic and ranged stats from the server item config.',
     keywords: 'armour armor weapons gear dragon rune shield sword helmet slot bonuses special attacks sets repair'
   },
@@ -41,7 +41,7 @@ window.WIKI_ARTICLES = {
     href: 'skills.html',
     category: 'Skills guide',
     image: 'assets/screenshots/skills.png',
-    alt: 'The Skills tab in 9Lite showing the 24 skills and total level',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
     summary: 'Explore all 24 skills in 2009Scape: how experience and levels work, combat level, XP rates, and source-based training notes for every skill from Attack to Summoning.',
     keywords: 'skill training levels xp experience attack defence strength hitpoints prayer magic ranged slayer hunter construction summoning runecraft'
   },
@@ -77,7 +77,7 @@ window.WIKI_ARTICLES = {
     href: 'minigames.html',
     category: 'Browse',
     image: 'assets/screenshots/minigames.png',
-    alt: 'The Castle Wars lobby in 9Lite with team banners and portals',
+    alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Jump into Castle Wars, Pest Control, Fishing Trawler, Fist of Guthix, Barrows and more. Learn the rules, rewards and best strategies for each activity.',
     keywords: 'activities castle wars pest control fishing trawler fist of guthix barrows trouble brewing'
   },
@@ -86,7 +86,7 @@ window.WIKI_ARTICLES = {
     href: 'summoning.html',
     category: 'Popular page',
     image: 'assets/screenshots/skills.png',
-    alt: 'The Skills tab in 9Lite showing the 24 skills and total level',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
     summary: 'Summoning is the 24th skill and the newest in the 2009 world. Bind familiars with pouches and spirit shards, then use them for combat, skilling and travel. Start with the Wolf Whistle quest to unlock the skill.',
     keywords: 'summoning familiar pouch spirit shards wolf whistle pet'
   },
@@ -104,7 +104,7 @@ window.WIKI_ARTICLES = {
     href: 'castle-wars.html',
     category: 'Popular page',
     image: 'assets/screenshots/minigames.png',
-    alt: 'The Castle Wars lobby in 9Lite with team banners and portals',
+    alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Castle Wars is a team-based minigame where two sides try to capture the enemy flag and return it to their own castle. It has been a community favourite since 2004. Pick a team, grab your gear and defend the flag.',
     keywords: 'castle wars minigame flag team pvp kandarin'
   },
@@ -120,7 +120,7 @@ window.WIKI_ARTICLES = {
     href: 'fist-of-guthix.html',
     category: 'Popular page',
     image: 'assets/screenshots/minigames.png',
-    alt: 'The Castle Wars lobby in 9Lite with team banners and portals',
+    alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Fist of Guthix is a tactical minigame in the Wilderness where one player carries a stone while the other hunts them. Earn Fist of Guthix tokens for rewards. Stealth, stamina and map knowledge decide the winner.',
     keywords: 'fist of guthix fog minigame tokens wilderness hunter stone'
   },
@@ -129,7 +129,7 @@ window.WIKI_ARTICLES = {
     href: 'pest-control.html',
     category: 'Popular page',
     image: 'assets/screenshots/minigames.png',
-    alt: 'The Castle Wars lobby in 9Lite with team banners and portals',
+    alt: 'The Castle Wars castle gate and battlements with a Saradomin flag in 9Lite',
     summary: 'Pest Control is a co-op combat minigame at the Void Knight Outpost. Defend the Void Knight from monsters and spend commendations on Void equipment. It is a fast way to train combat with a group.',
     keywords: 'pest control void knight outpost minigame commendations combat'
   },
@@ -138,7 +138,7 @@ window.WIKI_ARTICLES = {
     href: 'skill-training.html',
     category: 'Guide',
     image: 'assets/screenshots/skills.png',
-    alt: 'The Skills tab in 9Lite showing the 24 skills and total level',
+    alt: 'The Skills panel in 9Lite showing level 99 skills and total level 2,376',
     summary: 'New to Gielinor or starting a new account? These guides cover efficient training routes for every skill, from low-level starter spots to high-level methods.',
     keywords: 'skill training guide efficient routes starter methods xp'
   },

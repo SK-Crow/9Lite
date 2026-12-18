@@ -511,7 +511,7 @@ window.WIKI_PAGE_META = {
   "title": "Al Kharid",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 26688,
+  "size": 30626,
   "description": "Al Kharid in 2009Scape: the palace, the bazaar shops, the Shantay Pass and the 10 coin toll gate, Prince Ali Rescue and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -674,7 +674,7 @@ window.WIKI_PAGE_META = {
   "title": "Ardougne",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 29303,
+  "size": 32928,
   "description": "Ardougne in 2009Scape: East and West Ardougne, the zoo and market, the lever to the Wilderness, shops, quests and travel from the server source.",
   "linksOut": [
    "biohazard.html",
@@ -868,7 +868,7 @@ window.WIKI_PAGE_META = {
   "title": "Bestiary",
   "category": "Browse",
   "modified": "2026-12-16",
-  "size": 222447,
+  "size": 222448,
   "description": "Browse 870 fightable monster names in 2009Scape, with combat levels, lifepoints, variants, Slayer tasks, static spawns and bosses.",
   "linksOut": [
    "monster-variants.html",
@@ -1104,7 +1104,7 @@ window.WIKI_PAGE_META = {
   "title": "Bosses",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 41419,
+  "size": 41420,
   "description": "Notable 2009Scape bosses with combat levels, lifepoints, variants, static spawns and links to detailed boss pages.",
   "linksOut": [
    "drops.html",
@@ -1231,7 +1231,7 @@ window.WIKI_PAGE_META = {
   "title": "Cape slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 192861,
+  "size": 193164,
   "description": "All cape-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -1573,7 +1573,7 @@ window.WIKI_PAGE_META = {
   "title": "Cooking",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 79886,
+  "size": 80592,
   "description": "9Lite Wiki guide to Cooking in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -2161,7 +2161,7 @@ window.WIKI_PAGE_META = {
   "title": "Draynor Village",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 24043,
+  "size": 24952,
   "description": "Draynor Village and Draynor Manor in 2009Scape: the market, the shops, the bank, the manor zones, the three quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -2793,7 +2793,7 @@ window.WIKI_PAGE_META = {
   "title": "Equipment",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 32410,
+  "size": 32456,
   "description": "Browse equipment in 2009Scape: 11 worn slots, bonuses, requirements, repair, combat styles, equipment sets and special attacks.",
   "linksOut": [
    "equipment-stats.html",
@@ -2929,7 +2929,7 @@ window.WIKI_PAGE_META = {
   "title": "Falador",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 26419,
+  "size": 28944,
   "description": "Falador in 2009Scape: the White Knights Castle, the park and party room, the Mining Guild, the shops, the four quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -2982,7 +2982,7 @@ window.WIKI_PAGE_META = {
   "title": "Farming",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 81139,
+  "size": 82754,
   "description": "9Lite Wiki guide to Farming in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -3196,7 +3196,7 @@ window.WIKI_PAGE_META = {
   "title": "Fishing",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 75866,
+  "size": 79780,
   "description": "9Lite Wiki guide to Fishing in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -3472,7 +3472,7 @@ window.WIKI_PAGE_META = {
   "title": "God Wars bosses",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 81431,
+  "size": 81432,
   "description": "General Graardor, K'ril Tsutsaroth, Kree'arra and Commander Zilyana in 2009Scape, with stats, minions and drop table chances.",
   "linksOut": [
    "bosses.html",
@@ -3552,7 +3552,7 @@ window.WIKI_PAGE_META = {
   "title": "The Great Orb Project",
   "category": "Minigame",
   "modified": "2026-12-16",
-  "size": 39527,
+  "size": 39935,
   "description": "The Great Orb Project guide for 2009Scape: Runecrafting Guild teams, the eight altars, orbs, barriers, round scoring, tokens and rewards from the server source.",
   "linksOut": [
    "runecraft.html",
@@ -3861,7 +3861,7 @@ window.WIKI_PAGE_META = {
   "title": "Hitpoints",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 45642,
+  "size": 45743,
   "description": "9Lite Wiki guide to Hitpoints in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -3942,7 +3942,7 @@ window.WIKI_PAGE_META = {
   "title": "Hunter",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 73974,
+  "size": 74382,
   "description": "9Lite Wiki guide to Hunter in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -4097,7 +4097,7 @@ window.WIKI_PAGE_META = {
   "title": "Welcome to the 9Lite Wiki!",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 31344,
+  "size": 31442,
   "description": "The community encyclopaedia for 2009Scape: skills, quests, equipment, monsters, minigames and guides from the 2009 era of Gielinor.",
   "linksOut": [
    "about.html",
@@ -4254,7 +4254,7 @@ window.WIKI_PAGE_META = {
   "title": "Karamja",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 34089,
+  "size": 38417,
   "description": "Karamja in 2009Scape: Brimhaven, Tai Bwo Wannai, Shilo Village, Musa Point and the TzHaar city, with shops, quests, travel and the Agility Arena from the server source.",
   "linksOut": [
    "fishing.html",
@@ -4285,7 +4285,7 @@ window.WIKI_PAGE_META = {
   "title": "Keldagrim",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 31121,
+  "size": 36868,
   "description": "Keldagrim in 2009Scape: the dwarven city, mine carts and boat travel, the Blast Furnace, Consortium, shops and what the source implements, from the server source.",
   "linksOut": [
    "the-giant-dwarf.html",
@@ -4802,7 +4802,7 @@ window.WIKI_PAGE_META = {
   "title": "Magic",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 123302,
+  "size": 129486,
   "description": "9Lite Wiki guide to Magic in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -4975,7 +4975,7 @@ window.WIKI_PAGE_META = {
   "title": "Melee (Attack, Strength and Defence)",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 50651,
+  "size": 60075,
   "description": "9Lite Wiki guide to Melee (Attack, Strength and Defence) in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -5132,7 +5132,7 @@ window.WIKI_PAGE_META = {
   "title": "Mining",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 71272,
+  "size": 71474,
   "description": "9Lite Wiki guide to Mining in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -5803,7 +5803,7 @@ window.WIKI_PAGE_META = {
   "title": "Prayer",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 69491,
+  "size": 71213,
   "description": "9Lite Wiki guide to Prayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -6476,7 +6476,7 @@ window.WIKI_PAGE_META = {
   "title": "Ranged",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 49955,
+  "size": 58120,
   "description": "9Lite Wiki guide to Ranged in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -6829,7 +6829,7 @@ window.WIKI_PAGE_META = {
   "title": "Rellekka",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 26215,
+  "size": 29234,
   "description": "Rellekka in 2009Scape: the Fremennik village, the longhall, shops, ferries to Jatizso and Neitiznot, rock crabs and The Fremennik Trials from the server source.",
   "linksOut": [
    "the-fremennik-trials.html",
@@ -7058,7 +7058,7 @@ window.WIKI_PAGE_META = {
   "title": "Runecraft",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 66359,
+  "size": 67274,
   "description": "9Lite Wiki guide to Runecraft in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -7458,7 +7458,7 @@ window.WIKI_PAGE_META = {
   "title": "Skills",
   "category": "Browse",
   "modified": "2026-12-15",
-  "size": 65406,
+  "size": 65417,
   "description": "The 9Lite Wiki guide to all 24 skills in 2009Scape: experience, levels, combat level, XP rates and training notes based on the server and client source.",
   "linksOut": [
    "melee.html",
@@ -7581,7 +7581,7 @@ window.WIKI_PAGE_META = {
   "title": "Slayer tasks and masters",
   "category": "Monster",
   "modified": "2026-12-16",
-  "size": 58473,
+  "size": 58779,
   "description": "All six Slayer masters, 93 Slayer tasks, level requirements, task amounts, Slayer XP rules and reward shop costs in 2009Scape.",
   "linksOut": [
    "slayer-monsters.html",
@@ -7631,7 +7631,7 @@ window.WIKI_PAGE_META = {
   "title": "Slayer",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 75056,
+  "size": 75361,
   "description": "9Lite Wiki guide to Slayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -7670,7 +7670,7 @@ window.WIKI_PAGE_META = {
   "title": "Smithing",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 97287,
+  "size": 97894,
   "description": "9Lite Wiki guide to Smithing in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -8233,7 +8233,7 @@ window.WIKI_PAGE_META = {
   "title": "Summoning",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 99988,
+  "size": 103827,
   "description": "9Lite Wiki guide to Summoning in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -8882,7 +8882,7 @@ window.WIKI_PAGE_META = {
   "title": "Thieving",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 67882,
+  "size": 68186,
   "description": "9Lite Wiki guide to Thieving in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -9342,7 +9342,7 @@ window.WIKI_PAGE_META = {
   "title": "Varrock",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 27499,
+  "size": 32530,
   "description": "Varrock in 2009Scape: the palace, Varrock Square, the museum, the Champions Guild, the shops, the nine quests that start there and the transport links from the server source.",
   "linksOut": [
    "locations.html",
@@ -9468,7 +9468,7 @@ window.WIKI_PAGE_META = {
   "title": "Weapon slot",
   "category": "Equipment",
   "modified": "2026-12-15",
-  "size": 773384,
+  "size": 779964,
   "description": "All weapon-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -9663,7 +9663,7 @@ window.WIKI_PAGE_META = {
   "title": "Woodcutting",
   "category": "Skill",
   "modified": "2026-12-15",
-  "size": 66585,
+  "size": 66789,
   "description": "9Lite Wiki guide to Woodcutting in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -9703,7 +9703,7 @@ window.WIKI_PAGE_META = {
   "title": "Yanille",
   "category": "Location",
   "modified": "2026-12-16",
-  "size": 26382,
+  "size": 29920,
   "description": "Yanille in 2009Scape: the walled town, Magic Guild, Hunter Emporium, bank, shops, the Yanille Agility Dungeon and The Hand in the Sand from the server source.",
   "linksOut": [
    "the-hand-in-the-sand.html",

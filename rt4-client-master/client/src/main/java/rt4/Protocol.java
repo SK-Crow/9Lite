@@ -437,6 +437,10 @@ public class Protocol {
 					spawnGroundObject(tileY, tileX);
 				}
 			}
+			// 9Lite: the server's removal is the take TakenPile is watching for, so
+			// stop the local fallback before it can remove a second pile of the same
+			// item from the tile.
+			TakenPile.serverRemoved(objId & 0x7FFF, tileX, tileY);
 			if (Boolean.getBoolean("9lite.debugObj")) {
 				// Step 645: "cleared false" means the client had no such item on that tile, so
 				// its own copy was already gone or was never there.

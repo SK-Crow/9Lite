@@ -152,6 +152,13 @@ defaults printed here.
 | Show weedy patches | `showWeedyPatches` | false |
 | Only show clicked patches | `onlyShowAttuned` | false |
 
+## Fightcaves (`fightcaves`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show wave overlay | `showOverlay` | true |
+| Show next wave | `showNextWave` | true |
+
 ## Fishing (`fishing`)
 
 | Setting | Key | Default |
@@ -163,6 +170,14 @@ defaults printed here.
 | Only show current spot | `onlyCurrentSpot` | false |
 | Reset stats | `statTimeout` | 5 |
 | Show fishing session stats | `showFishingStats` | true |
+
+## Godwars (`godwars`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show protection | `showProtection` | true |
+| Show altar timer | `showAltar` | true |
 
 ## Graphics (`graphics`)
 
@@ -595,7 +610,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_332 settings in 48 groups._
+_337 settings in 50 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

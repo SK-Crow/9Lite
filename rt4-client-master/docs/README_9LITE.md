@@ -5,7 +5,7 @@ sidebar, config system and plugin base, rebranded **9Lite**. Camera and
 graphics quality are exposed as RuneLite-style plugin settings.
 
 Status: playable. SD and HD render, login and logout work, the camera works
-inside the shell, and the GPU options are wired through to RT4's renderer. 46
+inside the shell, and the GPU options are wired through to RT4's renderer. 54
 plugins are in, with their panels, settings and overlays; `docs/PLUGINS.md` has
 each one's state and `docs/SETTINGS.md` every option. Known gaps are listed at the
 end, and unanswered questions in `docs/QUESTIONS.md`.
@@ -158,8 +158,7 @@ tools/vx-gpu shot /tmp/hd.png  # whole X screen, already rotated upright
 ```
 
 The shell also runs offline checks with no window, which print what they measure
-and exit 0 when they pass. All thirty checks were run against the release AppImage and
-passed:
+and exit 0 when they pass:
 
 | flag | what it asserts |
 |---|---|
@@ -167,6 +166,7 @@ passed:
 | `--keyremap-test` | chat lock, WASD remap, Enter and backspace |
 | `--progress-bar-test` | the XP bar's font metrics and bounds, writes a PNG of the bar |
 | `--camera-test` | middle-drag yaw/pitch, speed and invert scaling, off-viewport no-op, right-click cases |
+| `--input-cancel-test` | Escape cancels an open chatbox input box and ignores a hidden one |
 | `--config-panel-test` | the config file is written and read back |
 | `--config-self-test` | the shell's own settings round-trip (`lockWindowSize`, `uiWindowOpacity`, `rememberScreenBounds`) |
 | `--config-items-test` | how many of the Configuration tab's options this build reads: prints `total`, `shown` and `hidden` with both lists (19 shown, 15 hidden since step 291) |
@@ -178,10 +178,14 @@ passed:
 | `--icons-test` | each plugin's sidebar icon and its pixel size and colour count |
 | `--tile-test` | the tile indicators' resolved settings, and that a fight drops the destination flag |
 | `--ground-items-test` | the ground item amounts the shell is told: two chickens on one tile, one taken, an amount rewritten in place, a second item type, an emptied tile, a region shift and a new session (step 410) |
+| `--bank-value-test` | the Bank Value totals, formatting and title settings |
 | `--shiftdrop-test` | the row a shift click runs is the menu's own Drop (food lists Eat, Use, Drop), the tooltip and cursor follow it, and a menu with no Drop keeps the old second row |
 | `--itemstats-test` | where the item tooltip goes: beside the pointer both ways, flipped and clamped at the canvas edges |
 | `--plugin-test` | plugin defaults, config-to-`GlobalConfig` propagation, disable/enable persistence |
-| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (46 plugins, 35 on and 11 off by default, 0 failures) |
+| `--plugin-toggle-test` | every registered plugin starts and stops without throwing (0 failures) |
+| `--boss-timer-test` | the 13-boss timer table, shared boss ids, respawn ticks and icons |
+| `--fight-caves-test` | the Fight Caves wave table, next-wave text and finished transitions |
+| `--god-wars-test` | God Wars factions, boss ids, overlay counts, protection, altar timer and chambers |
 | `--fullscreen-test` | F11 fullscreen fills the screen and restores the window bounds |
 | `--doorkicker-test` | the door kicker's held state after a kick |
 | `--swapper-test` | the menu entry swapper's chosen left-click row |
@@ -192,20 +196,26 @@ passed:
 | `--quest-sort-test` | the quest list's sort orders |
 | `--quest-mark-test` | the quest helper's marked steps |
 | `--quest-helper-test` | the quest helper's guides, steps and auto-steps |
+| `--quest-arrow-test` | the quest helper arrow's screen angles and edge placement |
+| `--press-text-test` | word splitting and folding for dialog and interface labels |
 | `--search-escape-test` | Escape closes the search panels |
+| `--tab-reply-test` | Tab opens a private reply to the last private sender |
 | `--wheel-zoom-test` | the wheel zoom's notches and the camera target they move |
 
-`tools/selfcheck.sh` runs all thirty in one command, plus the four documentation
-checks, and exits non-zero if any fails. Those four are
+`tools/selfcheck.sh` runs the shell checks in one command, plus the six documentation
+checks, and exits non-zero if any fails. Those six are
 gen_settings.py --check (`SETTINGS.md` is generated), check_plugins.py (every registered plugin
 appears in `PLUGINS.md`), check_screenshots.py (every `screenshots/*.png` the docs name is on
-disk - one historical reference is allowed for, see step 298) and gen_screenshot_index.py
---check (keeps `docs/SCREENSHOT_INDEX.md` in step order). **Pass the AppImage** - `tools/selfcheck.sh
-../9Lite-1.0.0-x86_64.AppImage` - or the thirty shell checks are skipped with
+disk - one historical reference is allowed for, see step 298), check_guide_lines.py (every guide
+phrase is in the server's text), gen_screenshot_index.py --check (keeps
+`docs/SCREENSHOT_INDEX.md` in step order) and `tools/killtest --list`. The script also runs five
+bot-specific shell checks that are not listed here. **Pass the AppImage** - `tools/selfcheck.sh
+../9Lite-1.0.0-x86_64.AppImage` - or the shell checks are skipped with
 `shell checks skipped: no AppImage given and none at the repo root`, because the
 script looks at its own repo root and the release AppImage sits one level above
-it. The last full run was thirty for thirty against that artifact
-(`docs/PROGRESS.md` step 410). Write it that way: run the script from the repo root
+it. The last recorded full run against that artifact was in
+`docs/PROGRESS.md` step 410; rebuild the AppImage and rerun the script after later
+changes. Write it that way: run the script from the repo root
 and *do not* wrap it in `tools/vx` - it wraps each check itself, and a nested
 `tools/vx` makes every one of them fail. They assert plumbing, not rendering: a
 passing check says a setting reaches the client or that a rectangle was computed,
@@ -297,16 +307,28 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-48 plugins are registered by `LitePluginManager` (counted by
-`--plugin-toggle-test`) and listed with their
-panels, settings and status in `docs/PLUGINS.md`: the camera and graphics options,
-Ground Items, Tile Indicators, Interact Highlight, Status Bars, XP Tracker, XP Drops, Item
-Charges, Boosts, Timers, Boss Timers, Agility, Clue Scrolls, Entity Hider, Anti Drag,
-Regeneration Meter, Custom Cursor, Minimap zoom, Combat Level, NPC and Player
-Indicators, Chat Filter, Chat Notifications, Loot Tracker, Mining, Fishing,
-Woodcutting, Farming, Quest List with its Quest Helper guide, XP Drops, Drops, Shop
-Stock, Commands, Notes, Screenshot, Idle Notifier, Logout Timer, Key Remapping, Menu
-Entry Swapper, WASD movement, Ground Markers and the Metronome.
+The plugin set has 54 plugins, listed with their panels, settings and status in
+`docs/PLUGINS.md`: Account, Agility, Anti Drag, Bank Organizer, Bank Placeholders,
+Bank Value,
+Barrows, Boosts Information, Boss Timers, Camera, Chat Filter, Chat Notifications,
+Clue Scroll, Combat Level, Commands, Custom Cursor, Door Kicker, Drops, Entity
+Hider, Farming, Fight Caves, Fishing, God Wars, GPU, Ground Items, Ground Markers,
+Hunter, Idle Notifier, Interact Highlight, Inventory Tags, Item Charges, Item
+Stats, Key Remapping, Logout Timer, Loot Tracker, Menu Entry Swapper, Metronome,
+Minimap, Mining, Movement, Notes, NPC Indicators, Player Indicators, Quest Helper,
+Regeneration Meter, Screenshot, Shop Stock, Slayer, Status Bars, Tile Indicators,
+Timers, Woodcutting, XP Drops and XP Tracker.
+
+Recent plugin work: Bank Organizer adds **Sort** and **Unsort** buttons to the bank;
+Sort fills all eight numbered tabs by category and low-to-high value and Unsort
+returns every item to the main tab. Slayer, Barrows, Hunter, God Wars and Fight
+Caves have panels
+and overlays (see `docs/PLUGINS.md` for live-check status). Bank Placeholders
+keeps a refilled item in its tab and visual slot, and a cross-tab drag updates on
+the first drag. Ground Items puts hidden items at the bottom of the menu, and
+taking one of two ground piles of the same item leaves the other pile. XP Tracker
+keeps kill XP samples per target NPC, and every panel plugin has its own sidebar
+icon.
 
 The **Commands** panel sends the server's own `::` commands from the sidebar. It
 matters because the chat line is not always there: the tutorial and dialogs
@@ -467,43 +489,6 @@ display:
 
 ## Known issues
 
-* **BigBeefDick handles the kidnap and puzzle random events, with limits.** Step 717 added a handler
-  for the simple talk events (Genie, Drunken Dwarf, Rick Turpentine), Sandwich Lady, Certer, the hostile
-  event monsters, Strange Plant and Swarm (it runs away, because Swarm has no Attack option). Step 719
-  handles the Mime event: it reads the mime's animation and presses the matching emote button three
-  times. Step 720 handles the Freaky Forester event: it reads the requested pheasant from the
-  dialogue, kills that pheasant, takes the raw pheasant to the forester and enters the exit portal. Step
-  721 handles the Pillory event: it clicks Unlock on cage wall 6836, reads the lock and key model IDs
-  on interface 189 and presses the matching key button three times until it escapes. Step 722 handles
-  the Surprise Exam: it talks to Mr. Mordaut across the desk, reads the pattern and answer item IDs on
-  interface 103, presses the missing-item button until three answers are correct, reads the door hint
-  and opens the matching exit door (2188, 2189, 2192 or 2193). Step 723 handles the Quiz Master:
-  it answers the odd-model questions on interface 191 from the server's model sets and takes the
-  1000 Coins prize. Step 724 handles the Drill Demon: it reads Sergeant Damien's ordered exercise,
-  uses the mat whose sign varbit matches that exercise, and repeats until four exercises are
-  correct. Step 725 handles Candlelight: it walks to each candle stand, moves the interface 178
-  camera to each unlit tall candle and lights it, closes the interface, then talks to Pious Pete
-  for the reward. Step 726 handles Evil Bob: it reads the servant's fishing-spot cutscene, fishes
-  at that side, uncooks the fish at the pot, gives it to Evil Bob and enters the exit portal. Step
-  727 handles the Maze: it walks the loaded scene with its own BFS, opens the closed autowalk doors
-  on the way, reroutes around a door that refuses from the current side, and touches the center
-  shrine once inside the chamber. Maze chests are not opened. A reconnect is resumed from the
-  event area or scene: the Pillory cage tiles, the Maze area, the Candlelight chapel and Evil Bob's
-  island; the Surprise Exam, Drill Demon, Quiz Master and Freaky Forester from their event NPCs.
-  A reconnect during an opening cutscene or dialogue was not tested (step 752); live
-  reconnects in Candlelight and Evil Bob (step 753) and in Pillory, Maze, Surprise Exam,
-  Drill Demon, Quiz Master, Freaky Forester and Mime (step 754) resumed and completed
-  each event. Simple talk events (Genie, Drunken Dwarf, Rick Turpentine, Certer, Sandwich
-  Lady) end server-side when the event NPC despawns on logout. Hostile event monsters eat food below 60% hitpoints and run away below 35% with no
-  food (Step 718). Step 728 fixes gear swaps: gear already worn at login is not worn back after a
-  better weapon goes on, and a live Evil Chicken kill with an Abyssal whip dropped and picked up 83
-  Feathers. With the Bronze longsword the bot damaged the chicken but did not kill it before the
-  180 s event timeout. Step 729 makes BotGear choose the best item in the bag by its equipment stats
-  instead of the first equippable item: it scores weapons by melee attack and strength, armour by
-  defence, strength and prayer, and arrows by ranged attack, compares against what is worn, and never
-  equips a downgrade; a two-handed weapon is scored with the shield it keeps or replaces. Measured
-  live: with the Bronze longsword worn and the Rune scimitar before the Abyssal whip in the bag, the
-  bot wielded the whip and kept it (`PROGRESS.md` Step 729).
 * **The Loot Tracker guesses the source of a drop.** The server never says which NPC dropped what, so a
   kill is inferred from the NPC list and a record takes that NPC's name only when the loot is picked up
   within about fifteen seconds of the kill (step 390, measured end to end in step 391: one `Man` kill, its

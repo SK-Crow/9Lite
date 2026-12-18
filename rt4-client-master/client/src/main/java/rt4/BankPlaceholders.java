@@ -285,12 +285,25 @@ public final class BankPlaceholders {
 	/** Called when container 95 is updated or cleared. */
 	public static void markDirty() {
 		dirty = true;
+		BankOrganizer.markDirty();
+	}
+
+	/** Whether a varp carries one of the bank tab count varbits (4885-4892). */
+	public static boolean isTabCountVarp(int varpId) {
+		for (int t = 1; t <= TAB_COUNT; t++) {
+			final VarbitType type = VarbitTypeList.get(TAB_VARBIT_FIRST - 1 + t);
+			if (type != null && type.baseVar == varpId) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** A logout or reset drops the raw snapshot, but keeps the saved slots. */
 	public static void onSessionClear() {
 		resetSnapshot();
 		dirty = true;
+		BankOrganizer.markDirty();
 	}
 
 	/**
@@ -442,6 +455,7 @@ public final class BankPlaceholders {
 	 */
 	private static void notifyViewChanged() {
 		dirty = true;
+		BankOrganizer.markDirty();
 		Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = BANK_CONTAINER;
 	}
 
@@ -546,6 +560,12 @@ public final class BankPlaceholders {
 		}
 		final Entry entry = view.get(slot);
 		return entry.placeholder && entry.itemId == component.objId;
+	}
+
+	/** The number of visual slots in the base bank view (step 783). */
+	public static int viewSize() {
+		ensureView();
+		return view.size();
 	}
 
 	public static int virtualItemType(int slot) {

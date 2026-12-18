@@ -127,6 +127,20 @@ public final class LiteIcons {
 				return screenshot();
 			case "commands":
 				return commands();
+			case "slayer":
+				return slayer();
+			case "barrows":
+				return barrows();
+			case "fightcaves":
+				return fightCaves();
+			case "godwars":
+				return godWars();
+			case "hunter":
+				return hunter();
+			case "bigbeefdick":
+				return botPanel();
+			case "bankorganizer":
+				return bankOrganizer();
 			default:
 				return PLUGIN;
 		}
@@ -497,6 +511,22 @@ public final class LiteIcons {
 		return image;
 	}
 
+	/** A bank chest with three sorted rows: the bank organizer. */
+	private static BufferedImage bankOrganizer() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(92, 68, 42));
+		graphics.fillRoundRect(1, 3, 14, 11, 3, 3);
+		graphics.setColor(new Color(190, 150, 70));
+		graphics.drawRoundRect(1, 3, 13, 10, 3, 3);
+		graphics.setColor(new Color(230, 200, 120));
+		for (int row = 0; row < 3; row++) {
+			graphics.fillRect(4 + row, 5 + row * 3, 9 - row, 2);
+		}
+		graphics.dispose();
+		return image;
+	}
+
 	/** A dark terminal with a green prompt: the commands panel. */
 	private static BufferedImage commands() {
 		BufferedImage image = blank();
@@ -586,6 +616,167 @@ public final class LiteIcons {
 		graphics.drawOval(2, 3, 7, 7);
 		graphics.drawLine(8, 9, 14, 15);
 		graphics.drawLine(12, 13, 14, 11);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A pale bone skull: the Slayer task panel. */
+	private static BufferedImage slayer() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(232, 226, 208));
+		graphics.fillOval(3, 1, 10, 10);
+		graphics.fillRoundRect(5, 9, 6, 5, 2, 2);
+		graphics.setColor(new Color(110, 104, 92));
+		graphics.setStroke(new BasicStroke(0.8f));
+		graphics.drawOval(3, 1, 10, 10);
+		// The eye sockets, nose and teeth.
+		graphics.setColor(new Color(36, 32, 30));
+		graphics.fillOval(5, 5, 3, 3);
+		graphics.fillOval(9, 5, 3, 3);
+		Path2D nose = new Path2D.Float();
+		nose.moveTo(8, 8);
+		nose.lineTo(7, 10);
+		nose.lineTo(9, 10);
+		nose.closePath();
+		graphics.fill(nose);
+		graphics.drawLine(6, 12, 6, 14);
+		graphics.drawLine(8, 12, 8, 14);
+		graphics.drawLine(10, 12, 10, 14);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A purple-lit tombstone: the Barrows tracker. */
+	private static BufferedImage barrows() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The mound under the stone.
+		graphics.setColor(new Color(40, 60, 46));
+		graphics.fillOval(1, 12, 14, 4);
+		// The tombstone.
+		graphics.setColor(new Color(108, 108, 132));
+		graphics.fillRoundRect(3, 1, 10, 13, 8, 8);
+		graphics.setColor(new Color(46, 44, 62));
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.drawRoundRect(3, 1, 10, 13, 8, 8);
+		// Its glowing purple rune.
+		Path2D rune = new Path2D.Float();
+		rune.moveTo(8, 4);
+		rune.lineTo(11, 8);
+		rune.lineTo(8, 11);
+		rune.lineTo(5, 8);
+		rune.closePath();
+		graphics.setColor(new Color(165, 85, 220));
+		graphics.fill(rune);
+		graphics.setColor(new Color(230, 180, 255));
+		graphics.fillOval(7, 7, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A lava cave with a flame: the Fight Caves wave tracker. */
+	private static BufferedImage fightCaves() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(64, 34, 26));
+		graphics.fillRoundRect(1, 2, 14, 13, 6, 6);
+		graphics.setColor(new Color(118, 58, 36));
+		graphics.fillRoundRect(2, 3, 12, 11, 5, 5);
+		graphics.setColor(new Color(226, 72, 24));
+		graphics.fillOval(4, 5, 8, 10);
+		// The flame in the mouth of the cave.
+		Path2D flame = new Path2D.Float();
+		flame.moveTo(8, 13);
+		flame.quadTo(4, 10, 7, 6);
+		flame.quadTo(8, 8, 9, 5);
+		flame.quadTo(12, 9, 8, 13);
+		flame.closePath();
+		graphics.setColor(new Color(255, 196, 52));
+		graphics.fill(flame);
+		graphics.setColor(new Color(255, 246, 180));
+		graphics.fillOval(7, 9, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A four-colour heraldic shield: the God Wars tracker. */
+	private static BufferedImage godWars() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Path2D shield = new Path2D.Float();
+		shield.moveTo(2, 2);
+		shield.lineTo(14, 2);
+		shield.lineTo(14, 8);
+		shield.lineTo(8, 15);
+		shield.lineTo(2, 8);
+		shield.closePath();
+		graphics.setClip(shield);
+		// Saradomin, Zamorak, Bandos and Armadyl.
+		graphics.setColor(new Color(50, 185, 220));
+		graphics.fillRect(2, 2, 6, 6);
+		graphics.setColor(new Color(210, 60, 64));
+		graphics.fillRect(8, 2, 6, 6);
+		graphics.setColor(new Color(96, 165, 64));
+		graphics.fillRect(2, 8, 6, 7);
+		graphics.setColor(new Color(74, 124, 214));
+		graphics.fillRect(8, 8, 6, 7);
+		graphics.setClip(null);
+		graphics.setColor(new Color(32, 32, 36));
+		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.draw(shield);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A tan paw print: the Hunter trap timers. */
+	private static BufferedImage hunter() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		Color shade = new Color(112, 76, 40);
+		Color fur = new Color(224, 188, 132);
+		graphics.setColor(shade);
+		graphics.fillOval(3, 7, 10, 7);
+		graphics.fillOval(2, 3, 4, 5);
+		graphics.fillOval(5, 1, 4, 5);
+		graphics.fillOval(9, 1, 4, 5);
+		graphics.fillOval(11, 4, 4, 5);
+		graphics.setColor(fur);
+		graphics.fillOval(4, 8, 8, 5);
+		graphics.fillOval(3, 4, 2, 3);
+		graphics.fillOval(6, 2, 2, 3);
+		graphics.fillOval(10, 2, 2, 3);
+		graphics.fillOval(12, 5, 2, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A robot head with green eyes: the bot's own panel. */
+	private static BufferedImage botPanel() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The antenna and its red tip.
+		graphics.setColor(new Color(190, 196, 204));
+		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(8, 3, 8, 1);
+		graphics.setColor(new Color(230, 80, 70));
+		graphics.fillOval(7, 0, 2, 2);
+		// The head and its dark face plate.
+		graphics.setColor(new Color(128, 138, 150));
+		graphics.fillRoundRect(2, 3, 12, 9, 4, 4);
+		graphics.setColor(new Color(54, 60, 68));
+		graphics.drawRoundRect(2, 3, 12, 9, 4, 4);
+		graphics.setColor(new Color(32, 36, 42));
+		graphics.fillRoundRect(4, 5, 8, 5, 2, 2);
+		// The eyes.
+		graphics.setColor(new Color(110, 235, 130));
+		graphics.fillRect(5, 6, 2, 2);
+		graphics.fillRect(9, 6, 2, 2);
+		// The shoulders and a status light.
+		graphics.setColor(new Color(96, 106, 118));
+		graphics.fillRoundRect(4, 12, 8, 4, 2, 2);
+		graphics.setColor(new Color(110, 235, 130));
+		graphics.fillRect(7, 13, 2, 1);
 		graphics.dispose();
 		return image;
 	}

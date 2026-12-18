@@ -436,7 +436,7 @@ a real kill (step 413), the Loot Tracker's kill detection needs one, and so does
 any check of combat XP drops.
 
 Not fixed, not measured beyond the above. The arithmetic of the kill count is
-covered by `--xp-tracker-test` (`xp-tracker-test kills first=19 second=37 done=2`).
+covered by `--xp-tracker-test` (`xp-tracker-test kills first=19 second=25 done=2 xpLeft=3647 rapidBefore=9 rapidAfter=18 rapidDone=2 split=18`).
 
 ## Mini-menu rows cannot be clicked where they are drawn
 

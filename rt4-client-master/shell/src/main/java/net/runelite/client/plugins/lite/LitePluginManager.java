@@ -127,6 +127,13 @@ import net.runelite.client.ui.PluginPanel;
 		add(bankPlaceholdersPlugin, bankPlaceholdersPlugin::startUp, bankPlaceholdersPlugin::shutDown,
 			null, null);
 
+		// The bank organizer lays a sorted virtual view and its Sort/Unsort
+		// buttons over the bank; it is off until the player presses Sort.
+		net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin bankOrganizerPlugin =
+			new net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin(configManager, overlayLayer);
+		add(bankOrganizerPlugin, bankOrganizerPlugin::startUp, bankOrganizerPlugin::shutDown,
+			null, null);
+
 		// The bank title carries the bank's total value; the plugin reads the real
 		// bank container and leaves empty placeholders out of the sum.
 		net.runelite.client.plugins.bankvalue.BankValuePlugin bankValuePlugin =
@@ -261,6 +268,18 @@ import net.runelite.client.ui.PluginPanel;
 		add(barrowsPlugin, barrowsPlugin::startUp, barrowsPlugin::shutDown,
 			barrowsPlugin.getPanel()::refresh, net.runelite.client.plugins.barrows.BarrowsConfig.class,
 			barrowsPlugin.getPanel());
+
+		net.runelite.client.plugins.fightcaves.FightCavesPlugin fightCavesPlugin =
+			new net.runelite.client.plugins.fightcaves.FightCavesPlugin(configManager, overlayLayer);
+		add(fightCavesPlugin, fightCavesPlugin::startUp, fightCavesPlugin::shutDown,
+			fightCavesPlugin.getPanel()::refresh, net.runelite.client.plugins.fightcaves.FightCavesConfig.class,
+			fightCavesPlugin.getPanel());
+
+		net.runelite.client.plugins.godwars.GodWarsPlugin godWarsPlugin =
+			new net.runelite.client.plugins.godwars.GodWarsPlugin(configManager, overlayLayer);
+		add(godWarsPlugin, godWarsPlugin::startUp, godWarsPlugin::shutDown,
+			godWarsPlugin.getPanel()::refresh, net.runelite.client.plugins.godwars.GodWarsConfig.class,
+			godWarsPlugin.getPanel());
 
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
