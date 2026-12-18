@@ -42535,3 +42535,84 @@ while the organizer was active. No code changed.
 * Stopped only the tagged processes with `tools/killtest`, removed
   `2009scape-master/Server/data/players/step788abcde.json` and `/tmp/step788`.
   The owner's AppImage process was not touched.
+
+## Step 789 - Sort every item and clean the main tab (2026-12-18)
+
+### What changed
+
+* Ran the Bank Organizer classifier over every name in the cache item list: 12
+  live batches of 496 items (the server bank container cap), sorting each bank
+  with a real Sort click. The first run put 2104 of 5894 seen items in the main
+  tab; the full main list was reviewed against 2009scape item data and the
+  unclear or skill-fitting items were fixed in `BankOrganizerPlugin.java`.
+* Supplies (tab 2): ales, beers, stouts, ciders, meads, wines, spirits and
+  gnome cocktails (including mature `(m)` kegs and premade/mixed drinks),
+  baguettes, rolls, sandwiches, crackers, prepared gnome foods, battas,
+  crunchies, tofu, roast/skewered foods, fried foods and king worm; hangover cure
+  and herbal tincture as potions; bonemeal, bucket of slime, Iban's ashes and
+  the five Shades remains as prayer items.
+* Fishing & Cooking (tab 6): whitefish, loach, leaping sturgeon, karambwanji,
+  giant carp, oyster, worm/worms bait, frog spawn, caviar, roe, coconut and the
+  fruit/vegetable/spice/herb cooking ingredients, cooked and burnt food,
+  plus cooking vessels and tools (batta tin, crunchy tray, cocktail shaker,
+  spice shaker, skewer stick, cooking pot, kettle/full kettle, teapot, tea flask,
+  calquat keg).
+* Farming & Herblore (tab 7): acorn, tree roots, supercompost, goutweed, hardy
+  gout tubers, marigolds, nasturtiums, rosemary, plant cure, scarecrow,
+  fungicide, pestle and mortar, and herblore secondaries/mixtures (star flower,
+  fever grass, gorak claw powder, nail beast nails, blue dragon scale, desert
+  goat horn, grenwall spikes, cave nightshade, mort myre fungus/pear/stem,
+  redberries/dwellberries/jangerberries/cadava berries, swamp tar, blamish
+  snail slime/oil, ground herbs/powders, ardrigal and snakeweed mixtures,
+  primweed, lavender, tansymum, stinkbloom).
+* Runes & Ammo (tab 3): rune shards, astral rune shards, grapples and magic
+  tablets/spells (teleports, enchant spells, Telekinetic grab, Bones to
+  bananas/peaches, Tele-orb).
+* Combat (tab 1): godsword hilts and Draconic visage. Onyx jewellery, Davy
+  kebbit hat and Kebbit claws stay Combat.
+* Mining & Smithing (tab 4): limestone/limestone brick, sandstone and granite
+  blocks, marble block, spadeful of coke and rubium.
+* Woodcutting, Firemaking & Fletching (tab 5): firelighters, torches, candles
+  and lanterns, kindling/soaked kindling, charcoal, sawdust and sinew.
+* Crafting, Hunter & Summoning (tab 8): furs, snakeskin, onyx/uncut onyx, kebbit
+  pieces, chinchompas, butterfly species, shears, steel studs, bronze wire, jute
+  fibre, clockwork, silk and strip of cloth.
+* Kept out of the main tab without changing existing tabs: Beer glass stays
+  Crafting, and burnt bones and burnt jogre bones stay in Supplies prayer.
+
+### Tested live
+
+* Tagged `step789srv` / `step789c01`..`step789c12` with throwaway saves
+  `itemtest01.json`..`itemtest12.json`, SD only through `tools/vx`. Each batch
+  opened the bank with `::bank`, clicked Sort, and logged every item's assigned
+  tab. 5894 of 5895 item names were seen in total; the only one missing is item
+  5614 (Magic carpet), which the server's bank save parser rejects by design.
+* Final live run assigned 5894 items: main 1694, Combat 1946, Supplies 670,
+  Runes & Ammo 306, Mining & Smithing 88, Woodcutting/Firemaking/Fletching 151,
+  Fishing & Cooking 423, Farming & Herblore 282, Crafting/Hunter/Summoning 334.
+* Main fell from 2104 to 1694 items: 410 items moved out of main and 0 items
+  moved from a skill tab into main. The second pass also fixed 22 items that the
+  first pass had moved incorrectly (Onyx jewellery, Davy kebbit hat and Kebbit
+  claws back to Combat; Beer glass back to Crafting; Burnt bones/Burnt jogre
+  bones back to Supplies).
+* Tab counts logged for tabs 1 to 8 in each batch (the main count is the item
+  total minus their sum): 496-item batches logged
+  `55 72 60 21 25 57 48 9`, `254 12 51 8 22 6 14 49`, `118 160 12 13 4 78 18 10`,
+  `189 46 4 7 10 25 8 6`, `183 15 8 5 15 60 107 11`, `145 127 55 3 6 31 33 9`,
+  `167 79 3 10 8 78 8 9`, `19 6 13 3 0 20 3 9`, `194 21 77 12 33 6 13 5`,
+  `210 42 2 2 19 23 11 45`, `196 78 14 1 3 23 8 83`, `216 12 7 3 6 16 11 89`.
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`.
+
+### Not verified live
+
+* HD and the owner AppImage rebuild were not tested.
+* The 12 sorted-bank screenshots were captured by the harness but not reviewed
+  by eye; verification used the client's own tab assignment log lines.
+* Item 5614 (Magic carpet) cannot be placed in a live bank save, so its tab is
+  not verified by this test.
+
+### Cleanup
+
+* Stopped the tagged test processes with `tools/killtest`, removed
+  `2009scape-master/Server/data/players/itemtest01.json`..`itemtest12.json` and
+  `/tmp/step789`. The owner's AppImage process was not touched.

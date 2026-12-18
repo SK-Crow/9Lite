@@ -329,7 +329,9 @@ plateskirt, gloves, boots) then material tier. Every other tab groups by skill i
 kind, puts the skill's tools first and orders each group by level to obtain, for
 example pickaxes then ores then bars in Mining & Smithing. Summoning items are
 grouped in tab 8 (charms, pouches, scrolls, spirit shards, potions) by Summoning
-level. Unsort returns every item to the main tab. Slayer, Barrows, Hunter, God Wars and Fight
+level. A live sort of the full cache item list (step 789) moved 410 more skill,
+food, herblore and gear items out of the main tab, leaving 1694 misc, quest,
+POH and random-event items there. Unsort returns every item to the main tab. Slayer, Barrows, Hunter, God Wars and Fight
 Caves have panels
 and overlays (see `docs/PLUGINS.md` for live-check status). Bank Placeholders
 keeps a refilled item in its tab and visual slot, and a cross-tab drag updates on

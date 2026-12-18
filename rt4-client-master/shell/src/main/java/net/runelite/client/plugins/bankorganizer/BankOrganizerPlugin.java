@@ -497,8 +497,9 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		return n.contains("dagger") || n.contains("longsword") || hasWord(n, "sword")
 			|| n.contains("godsword") || n.contains("scimitar") || hasWord(n, "mace")
 			|| n.contains("battleaxe") || hasWord(n, "axe") || n.contains("warhammer")
-			|| hasWord(n, "claws") || n.contains("halberd")
+			|| hasWord(n, "claws") 			|| n.contains("halberd")
 			|| hasWord(n, "spear") || hasWord(n, "hasta") || hasWord(n, "whip")
+			|| hasWord(n, "hilt")
 			|| n.contains("crossbow") || n.contains("bow") || n.contains("staff")
 			|| hasWord(n, "wand") || hasWord(n, "2h") || n.contains("two-handed")
 			|| n.contains("two handed");
@@ -513,7 +514,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "coif") || hasWord(n, "hat") || hasWord(n, "mask")
 			|| hasWord(n, "hood") || hasWord(n, "defender") || hasWord(n, "robe")
 			|| hasWord(n, "robes") || hasWord(n, "body") || hasWord(n, "chaps")
-			|| hasWord(n, "legs") || hasWord(n, "skirt");
+			|| hasWord(n, "legs") || hasWord(n, "skirt") || hasWord(n, "visage");
 	}
 
 	private static int gearKind(String n, EquipmentStats.Stats stats) {
@@ -550,6 +551,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (n.contains("scimitar")) return 40;
 		if (hasWord(n, "mace")) return 50;
 		if (n.contains("godsword")) return 25;
+		if (hasWord(n, "hilt")) return 24;
 		if (n.contains("battleaxe")) return 60;
 		if (hasWord(n, "axe")) return 60;
 		if (n.contains("warhammer")) return 70;
@@ -588,7 +590,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (n.contains("plateskirt")) return 60;
 		if (hasWord(n, "gloves") || hasWord(n, "gauntlets") || hasWord(n, "vambraces")) return 70;
 		if (hasWord(n, "boots")) return 80;
-		if (n.contains("shield") || hasWord(n, "defender")) return 90;
+		if (n.contains("shield") || hasWord(n, "defender") || hasWord(n, "visage")) return 90;
 		if (hasWord(n, "cape") || hasWord(n, "cloak")) return 100;
 		if (hasWord(n, "amulet") || hasWord(n, "necklace")) return 110;
 		if (hasWord(n, "ring")) return 120;
@@ -614,7 +616,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	private static long materialTier(String n) {
 		if ((hasWord(n, "third") || hasWord(n, "3rd")) && hasWord(n, "age")) return 110;
 		if (barrowsName(n)) return 92;
-		if (hasWord(n, "dragon")) return 80;
+		if (hasWord(n, "dragon") || hasWord(n, "draconic")) return 80;
 		if (hasWord(n, "crystal")) return 75;
 		if (hasWord(n, "rune")) return 70;
 		if (hasWord(n, "saradomin") || hasWord(n, "zamorak") || hasWord(n, "guthix")
@@ -653,7 +655,14 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "ore") || hasWord(n, "bar")
 			|| hasWord(n, "bars") || hasWord(n, "coal") || hasWord(n, "clay")
 			|| hasWord(n, "essence") || hasWord(n, "anvil") || hasWord(n, "hammer")
-			|| hasWord(n, "furnace");
+			|| hasWord(n, "furnace") || isMiningStone(n);
+	}
+
+	private static boolean isMiningStone(String n) {
+		return n.equals("limestone") || n.equals("limestone brick")
+			|| n.startsWith("sandstone (") || n.startsWith("granite (")
+			|| n.equals("marble block") || n.equals("spadeful of coke")
+			|| n.equals("rubium");
 	}
 
 	private static boolean isWoodName(String n) {
@@ -665,7 +674,29 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "limbs") || hasWord(n, "stock") || n.contains("(u)")
 			|| hasWord(n, "plank") || hasWord(n, "planks") || hasWord(n, "saw")
 			|| (hasWord(n, "nails") && !n.startsWith("nail beast"))
-			|| n.equals("magic string");
+			|| n.equals("magic string") || n.equals("sawdust") || n.equals("charcoal")
+			|| hasWord(n, "kindling") || hasWord(n, "firelighter") || n.equals("sinew")
+			|| isLightSourceName(n);
+	}
+
+	private static boolean isLightSourceName(String n) {
+		switch (n) {
+			case "torch":
+			case "unlit torch":
+			case "lit torch":
+			case "candle":
+			case "lit candle":
+			case "black candle":
+			case "lit black candle":
+			case "candle lantern":
+			case "bullseye lantern":
+			case "oil lamp":
+			case "oil lantern":
+			case "oil lantern frame":
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private static boolean isFarmName(String n) {
@@ -675,7 +706,17 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "vial") || hasWord(n, "dibber") || hasWord(n, "rake")
 			|| hasWord(n, "spade") || hasWord(n, "watering") || hasWord(n, "secateurs")
 			|| hasWord(n, "trowel") || hasWord(n, "weed") || hasWord(n, "weeds")
-			|| hasWord(n, "leaf") || hasWord(n, "tuber");
+			|| hasWord(n, "leaf") || hasWord(n, "tuber") || hasWord(n, "tubers")
+			|| n.equals("acorn") || hasWord(n, "roots") || n.contains("supercompost")
+			|| hasWord(n, "goutweed") || n.equals("marigolds") || n.equals("nasturtiums")
+			|| n.equals("rosemary") || isFarmToolName(n);
+	}
+
+	private static boolean isFarmToolName(String n) {
+		return hasWord(n, "rake") || hasWord(n, "spade") || hasWord(n, "dibber")
+			|| hasWord(n, "watering") || hasWord(n, "secateurs")
+			|| hasWord(n, "trowel") || n.equals("plant cure") || n.equals("scarecrow")
+			|| n.equals("fungicide") || n.equals("pestle and mortar");
 	}
 
 	private static boolean isFishName(String n) {
@@ -692,19 +733,75 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "turtle") || hasWord(n, "crayfish") || hasWord(n, "pike")
 			|| hasWord(n, "bass") || hasWord(n, "mackerel") || hasWord(n, "cod")
 			|| hasWord(n, "eel") || hasWord(n, "seaweed") || n.contains("fishing")
-			|| isCookingIngredientName(n);
+			|| hasWord(n, "carp") || hasWord(n, "sturgeon") || hasWord(n, "whitefish")
+			|| hasWord(n, "loach") || isRawFishName(n) || isCookingTool(n)
+			|| isCookingIngredientName(n)
+			|| (n.startsWith("burnt ") && !n.equals("burnt diary") && !hasWord(n, "bones"))
+			|| n.equals("ruined chompy")
+			|| n.startsWith("half baked ") || n.startsWith("half made ");
+	}
+
+	private static boolean isRawFishName(String n) {
+		return n.equals("oyster") || n.equals("whitefish") || n.equals("loach")
+			|| n.equals("leaping sturgeon") || n.equals("karambwanji")
+			|| n.equals("worm") || n.equals("worms");
+	}
+
+	private static boolean isCookingTool(String n) {
+		switch (n) {
+			case "batta tin":
+			case "crunchy tray":
+			case "cocktail shaker":
+			case "empty spice shaker":
+			case "skewer stick":
+			case "cooking pot":
+			case "kettle":
+			case "full kettle":
+			case "hot kettle":
+			case "teapot":
+			case "teapot with leaves":
+			case "tea flask":
+			case "calquat keg":
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private static boolean isRuneAmmoName(String n) {
 		return n.endsWith(" rune") || n.endsWith(" runes") || n.equals("rune")
+			|| n.equals("astral rune shards") || n.equals("rune shards")
 			|| hasWord(n, "talisman") || hasWord(n, "arrow") || hasWord(n, "arrows")
 			|| hasWord(n, "arrowtip") || hasWord(n, "arrowtips")
 			|| hasWord(n, "bolt") || hasWord(n, "bolts") || hasWord(n, "bolttips")
 			|| hasWord(n, "dart") || hasWord(n, "darts") || hasWord(n, "javelin")
 			|| hasWord(n, "javelins") || hasWord(n, "cannonball")
 			|| hasPhrase(n, "cannon ball") || hasWord(n, "arrowhead")
-			|| hasWord(n, "arrowheads")
-			|| hasWord(n, "throwing") || n.contains(" knife") || n.contains("thrownaxe");
+			|| hasWord(n, "arrowheads") || hasWord(n, "grapple")
+			|| hasWord(n, "throwing") || n.contains(" knife") || n.contains("thrownaxe")
+			|| isMagicTabletName(n);
+	}
+
+	private static boolean isMagicTabletName(String n) {
+		switch (n) {
+			case "ardougne teleport":
+			case "camelot teleport":
+			case "falador teleport":
+			case "lumbridge teleport":
+			case "varrock teleport":
+			case "watchtower t'port":
+			case "watchtower teleport":
+			case "teleport to house":
+			case "telekinetic grab":
+			case "bones to bananas":
+			case "bones to peaches":
+			case "enchant dragonstn.":
+			case "enchant onyx":
+			case "tele-orb":
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private static boolean isSummoningName(String n) {
@@ -732,24 +829,36 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| n.equals("unfired plant pot") || n.equals("unfired pot lid")
 			|| n.equals("plant pot") || n.equals("pot lid") || n.equals("pot")
 			|| n.equals("empty pot") || n.equals("lantern lens") || n.equals("light orb")
-			|| n.equals("empty light orb") || n.contains("glassblowing pipe");
+			|| n.equals("empty light orb") || n.contains("glassblowing pipe")
+			|| n.equals("shears") || n.equals("steel studs") || n.equals("bronze wire")
+			|| n.equals("jute fibre") || n.equals("clockwork") || n.equals("silk")
+			|| n.equals("strip of cloth") || n.equals("snakeskin")
+			|| hasWord(n, "fur");
 	}
 
 	private static boolean isCraftName(String n) {
 		return n.endsWith("hide") || hasWord(n, "leather") || hasWord(n, "gem")
 			|| hasWord(n, "sapphire") || hasWord(n, "emerald") || hasWord(n, "ruby")
 			|| hasWord(n, "diamond") || hasWord(n, "dragonstone") || hasWord(n, "opal")
-			|| hasWord(n, "jade") || hasWord(n, "topaz") || hasWord(n, "chisel")
+			|| hasWord(n, "jade") || hasWord(n, "topaz") || n.equals("onyx") || n.equals("uncut onyx")
+			|| hasWord(n, "chisel")
 			|| hasWord(n, "needle") || hasWord(n, "thread") || hasWord(n, "wool")
 			|| hasWord(n, "trap") || hasWord(n, "snare") || hasWord(n, "impling")
 			|| hasWord(n, "butterfly") || hasWord(n, "jar") || hasWord(n, "hunter")
-			|| hasWord(n, "mould") || hasWord(n, "noose") || hasWord(n, "teasing");
+			|| hasWord(n, "mould") || hasWord(n, "noose") || hasWord(n, "teasing")
+			|| hasWord(n, "fur") || n.equals("snakeskin") || n.equals("shears")
+			|| n.equals("steel studs") || n.equals("bronze wire") || n.equals("jute fibre")
+			|| n.equals("clockwork") || n.equals("silk") || n.equals("strip of cloth");
 	}
 
 	private static int groupRank(int tab, String n) {
 		switch (tab) {
 			case TAB_MINING:
 				if (hasWord(n, "pickaxe") || (hasWord(n, "pick") && hasWord(n, "head"))) return 0;
+				if (isMiningStone(n)) {
+					if (n.equals("limestone brick") || n.equals("spadeful of coke")) return 3;
+					return 1;
+				}
 				if (hasWord(n, "ore") || hasWord(n, "coal") || hasWord(n, "clay")
 					|| hasWord(n, "essence")) return 1;
 				if (hasWord(n, "bar") || hasWord(n, "bars")) return 2;
@@ -757,35 +866,36 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			case TAB_WOOD:
 				if (hasWord(n, "axe") || hasWord(n, "hatchet")) return 0;
 				if (hasWord(n, "logs") || hasWord(n, "log")) return 1;
-				if (hasWord(n, "tinderbox")) return 2;
-				if (hasWord(n, "plank") || hasWord(n, "planks") || hasWord(n, "saw")
-					|| hasWord(n, "nails")) return 5;
+				if (hasWord(n, "tinderbox") || isLightSourceName(n)
+					|| hasWord(n, "firelighter") || hasWord(n, "kindling")) return 2;
+				if (n.equals("sawdust") || hasWord(n, "plank") || hasWord(n, "planks")
+					|| hasWord(n, "saw") || hasWord(n, "nails")) return 5;
 				if (hasWord(n, "unstrung") || n.contains("(u)")) return 4;
 				return 3;
 			case TAB_FARM:
-				if (hasWord(n, "rake") || hasWord(n, "spade") || hasWord(n, "dibber")
-					|| hasWord(n, "watering") || hasWord(n, "secateurs")
-					|| hasWord(n, "trowel")) return 0;
+				if (isFarmToolName(n)) return 0;
 				if (hasWord(n, "seed") || hasWord(n, "seeds") || hasWord(n, "sapling")
-					|| hasWord(n, "seedling") || hasWord(n, "spore") || hasWord(n, "tuber")) return 1;
+					|| hasWord(n, "seedling") || hasWord(n, "spore") || hasWord(n, "tuber")
+					|| hasWord(n, "tubers") || n.equals("acorn") || n.equals("marigolds")
+					|| n.equals("nasturtiums") || n.equals("rosemary")) return 1;
 				if (isHerbName(n)) return 2;
-				if (hasWord(n, "compost") || hasWord(n, "weed") || hasWord(n, "weeds")
-					|| hasWord(n, "leaf")) return 3;
+				if (hasWord(n, "compost") || n.contains("supercompost") || hasWord(n, "weed")
+					|| hasWord(n, "weeds") || hasWord(n, "leaf") || hasWord(n, "roots")) return 3;
 				if (hasWord(n, "vial") || isHerbloreIngredient(n)) return 4;
 				return 5;
 			case TAB_FISH:
 				if (isFishingTool(n)) return 0;
-				if (hasWord(n, "raw")) return 1;
+				if (hasWord(n, "raw") || isRawFishName(n)) return 1;
 				if (isCookedFish(n)) return 2;
 				return 3;
 			case TAB_RUNES:
-				if (isRuneName(n)) return 0;
+				if (isRuneName(n) || n.equals("astral rune shards") || n.equals("rune shards")) return 0;
 				if (hasWord(n, "talisman")) return 1;
 				if (hasWord(n, "arrow") || hasWord(n, "arrows")
 					|| hasWord(n, "arrowtip") || hasWord(n, "arrowtips")
 					|| hasWord(n, "arrowhead") || hasWord(n, "arrowheads")) return 2;
 				if (hasWord(n, "bolt") || hasWord(n, "bolts")
-					|| hasWord(n, "bolttips")) return 3;
+					|| hasWord(n, "bolttips") || hasWord(n, "grapple")) return 3;
 				if (hasWord(n, "dart") || hasWord(n, "darts")) return 4;
 				if (hasWord(n, "javelin") || hasWord(n, "javelins")) return 5;
 				if (hasWord(n, "cannonball") || hasPhrase(n, "cannon ball")) return 7;
@@ -793,9 +903,13 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 				return 8;
 			case TAB_CRAFT:
 				if (hasWord(n, "chisel") || hasWord(n, "needle") || hasWord(n, "thread")
-					|| hasWord(n, "wool") || hasWord(n, "mould")) return 0;
+					|| hasWord(n, "wool") || hasWord(n, "mould") || n.equals("shears")
+					|| n.equals("steel studs") || n.equals("bronze wire")
+					|| n.equals("jute fibre") || n.equals("clockwork") || n.equals("silk")
+					|| n.equals("strip of cloth")) return 0;
 				if (isGemName(n)) return 1;
-				if (n.endsWith("hide") || hasWord(n, "leather")) return 2;
+				if (n.endsWith("hide") || hasWord(n, "leather") || hasWord(n, "fur")
+					|| n.equals("snakeskin")) return 2;
 				if (isHunterName(n)) return 3;
 				if (isSummoningName(n)) return summoningGroup(n);
 				return 9;
@@ -872,7 +986,10 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	}
 
 	private static boolean isPrayerName(String n) {
-		return n.equals("bones") || n.endsWith(" bones") || n.equals("ashes");
+		return n.equals("bones") || n.endsWith(" bones") || n.equals("ashes")
+			|| n.endsWith(" ashes") || n.equals("asyn remains") || n.equals("fiyr remains")
+			|| n.equals("loar remains") || n.equals("phrin remains") || n.equals("riyl remains")
+			|| n.equals("bonemeal") || n.equals("bucket of slime");
 	}
 
 	private static boolean isHerbloreIngredient(String n) {
@@ -898,6 +1015,37 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			case "vampire dust":
 			case "cactus spine":
 			case "bird's nest":
+			case "arcenia root":
+			case "ground guam":
+			case "ground charcoal":
+			case "ground thistle":
+			case "dried thistle":
+			case "ground tooth":
+			case "gorak claw powder":
+			case "nail beast nails":
+			case "blue dragon scale":
+			case "desert goat horn":
+			case "star flower":
+			case "fever grass":
+			case "primweed":
+			case "lavender":
+			case "tansymum":
+			case "stinkbloom":
+			case "kebbit teeth dust":
+			case "grenwall spikes":
+			case "cave nightshade":
+			case "mort myre fungus":
+			case "mort myre pear":
+			case "mort myre stem":
+			case "redberries":
+			case "dwellberries":
+			case "jangerberries":
+			case "cadava berries":
+			case "swamp tar":
+			case "blamish snail slime":
+			case "blamish oil":
+			case "ardrigal mixture":
+			case "snakeweed mixture":
 				return true;
 			default:
 				return false;
@@ -907,26 +1055,44 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	private static int herbloreIngredientLevel(String n) {
 		switch (n) {
 			case "eye of newt": return 3;
+			case "ground guam": return 3;
 			case "unicorn horn":
 			case "unicorn horn dust": return 5;
 			case "limpwurt root":
 			case "red spiders' eggs": return 12;
 			case "ground ashes": return 15;
+			case "redberries": return 10;
+			case "swamp tar": return 19;
+			case "blamish snail slime":
+			case "blamish oil": return 25;
 			case "chocolate dust": return 26;
 			case "white berries": return 30;
 			case "toad's legs":
 			case "swamp toad": return 34;
+			case "desert goat horn":
 			case "goat horn dust": return 36;
+			case "dwellberries": return 36;
+			case "cadava berries": return 22;
 			case "snape grass": return 38;
+			case "mort myre fungus": return 52;
+			case "kebbit teeth dust": return 53;
+			case "star flower":
+			case "gorak claw powder":
 			case "cactus spine":
 			case "silver dust":
 			case "rune dust": return 57;
 			case "vampire dust": return 60;
+			case "fever grass":
+			case "nail beast nails": return 65;
+			case "blue dragon scale":
 			case "dragon scale dust": return 69;
 			case "wine of zamorak": return 72;
 			case "potato cactus": return 76;
+			case "jangerberries": return 78;
 			case "crushed nest":
 			case "bird's nest": return 81;
+			case "cave nightshade": return 82;
+			case "grenwall spikes": return 92;
 			default: return 1;
 		}
 	}
@@ -949,11 +1115,28 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| base.equals("milk") || base.equals("egg") || base.equals("cheese")
 			|| base.equals("flour") || base.equals("dough") || base.equals("tomato")
 			|| base.equals("potato") || base.equals("onion") || base.equals("cabbage")
-			|| base.equals("banana");
+			|| base.equals("banana") || base.equals("grain") || base.equals("pot of vinegar")
+			|| base.equals("jug of vinegar") || base.equals("nettles") || base.equals("nettle-water")
+			|| base.equals("red hot sauce") || base.equals("spicy sauce") || base.equals("caviar")
+			|| base.equals("roe") || base.equals("frog spawn") || base.equals("anchovy oil")
+			|| base.equals("anchovy paste") || base.equals("equa leaves") || base.equals("cinnamon")
+			|| base.equals("vanilla pod") || base.equals("ground kelp") || base.equals("kelp")
+			|| base.equals("lemon") || base.equals("lime") || base.equals("orange chunks")
+			|| base.equals("orange slices") || base.equals("lemon chunks") || base.equals("lemon slices")
+			|| base.equals("lime chunks") || base.equals("lime slices") || base.equals("pineapple chunks")
+			|| base.equals("peach") || base.equals("papaya fruit") || base.equals("calquat fruit")
+			|| base.equals("coconut") || base.equals("coconut shell") || base.equals("mushroom")
+			|| base.equals("mushrooms") || base.equals("sliced mushrooms") || base.equals("chopped garlic")
+			|| base.equals("chopped ugthanki") || base.equals("garlic") || base.equals("garlic powder")
+			|| base.equals("doogle leaves") || base.equals("tea leaves") || base.equals("cup of water")
+			|| base.equals("cup of hot water") || base.equals("jug of water")
+			|| base.equals("karambwanji paste") || base.equals("breadcrumbs")
+			|| base.equals("fat snail") || base.equals("lean snail") || base.equals("thin snail")
+			|| base.equals("dyed orange") || base.equals("apple mush");
 	}
 
 	private static boolean isHerbName(String n) {
-		return hasWord(n, "grimy") || hasWord(n, "clean")
+		return hasWord(n, "grimy") || hasWord(n, "clean") || hasWord(n, "goutweed")
 			|| containsAny(n, "guam", "marrentill", "tarromin", "harralander", "ranarr",
 				"toadflax", "irit", "avantoe", "kwuarm", "snapdragon", "cadantine",
 				"lantadyme", "dwarf weed", "torstol", "spirit weed", "snake weed",
@@ -962,26 +1145,57 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 
 	private static boolean isGemName(String n) {
 		return hasWord(n, "gem") || containsAny(n, "sapphire", "emerald", "ruby", "diamond",
-			"dragonstone", "opal", "jade", "topaz");
+			"dragonstone", "opal", "jade", "topaz", "onyx");
 	}
 
 	private static boolean isHunterName(String n) {
 		return hasWord(n, "trap") || hasWord(n, "snare") || hasWord(n, "impling")
 			|| hasWord(n, "butterfly") || hasWord(n, "jar") || hasWord(n, "hunter")
-			|| hasWord(n, "noose") || hasWord(n, "teasing");
+			|| hasWord(n, "noose") || hasWord(n, "teasing")
+			|| isKebbitHunterName(n) || hasWord(n, "chinchompa") || isButterflyName(n);
+	}
+
+	private static boolean isKebbitHunterName(String n) {
+		switch (n) {
+			case "kebbit":
+			case "kebbit spike":
+			case "long kebbit spike":
+			case "kebbit teeth":
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private static boolean isButterflyName(String n) {
+		switch (n) {
+			case "black warlock":
+			case "snowy knight":
+			case "cerulean twitch":
+			case "crimson swift":
+			case "golden warbler":
+			case "copper longtail":
+			case "tropical wagtail":
+			case "ruby harvest":
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private static boolean isPotionName(String n) {
 		return hasWord(n, "potion") || hasWord(n, "brew") || hasWord(n, "restore")
 			|| hasWord(n, "antidote") || hasWord(n, "antipoison") || hasWord(n, "sanfew")
 			|| hasWord(n, "serum") || hasWord(n, "mix") || hasWord(n, "poison")
+			|| n.equals("hangover cure") || n.equals("herbal tincture")
 			|| n.contains("(unf)") || n.matches(".*\\([1-4]\\).*");
 	}
 
 	private static boolean isFishingTool(String n) {
 		return hasWord(n, "rod") || hasWord(n, "net") || hasWord(n, "harpoon")
 			|| hasWord(n, "bait") || hasWord(n, "vessel") || n.contains("lobster pot")
-			|| n.contains("fishing");
+			|| n.contains("fishing") || isCookingTool(n)
+			|| n.equals("worm") || n.equals("worms");
 	}
 
 	private static boolean isCookedFish(String n) {
@@ -995,7 +1209,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "seaweed") || hasWord(n, "meat") || hasWord(n, "chicken")
 			|| hasWord(n, "bread") || hasWord(n, "cake") || hasWord(n, "pie")
 			|| hasWord(n, "pizza") || hasWord(n, "stew") || hasWord(n, "curry")
-			|| hasWord(n, "kebab");
+			|| hasWord(n, "kebab") || hasWord(n, "carp");
 	}
 
 	private static int levelToObtain(int tab, String n) {
@@ -1104,12 +1318,17 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	}
 
 	private static int farmLevel(String n) {
-		if (hasWord(n, "rake") || hasWord(n, "spade") || hasWord(n, "dibber")
-			|| hasWord(n, "watering") || hasWord(n, "secateurs")
-			|| hasWord(n, "trowel")) return 1;
+		if (isFarmToolName(n)) return 1;
+		if (n.equals("acorn")) return 15;
+		if (n.equals("marigolds")) return 2;
+		if (n.equals("rosemary")) return 11;
+		if (n.equals("nasturtiums")) return 24;
+		if (hasWord(n, "goutweed")) return 29;
+		if (hasWord(n, "roots")) return 1;
 		if (hasWord(n, "vial")) return 1;
 		if (hasWord(n, "seed") || hasWord(n, "seeds") || hasWord(n, "sapling")
-			|| hasWord(n, "seedling") || hasWord(n, "spore") || hasWord(n, "tuber")) {
+			|| hasWord(n, "seedling") || hasWord(n, "spore") || hasWord(n, "tuber")
+			|| hasWord(n, "tubers")) {
 			return seedLevel(n);
 		}
 		if (isHerbName(n)) return herbLevel(n);
@@ -1199,6 +1418,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (n.contains("lantadyme")) return 67;
 		if (n.contains("dwarf weed")) return 70;
 		if (n.contains("torstol")) return 75;
+		if (n.contains("goutweed")) return 29;
 		return 3;
 	}
 
@@ -1237,6 +1457,11 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			if (n.contains("manta")) return 81;
 			return 999;
 		}
+		if (isRawFishName(n)) {
+			if (n.equals("oyster")) return 16;
+			if (n.equals("karambwanji")) return 5;
+			return 1;
+		}
 		if (isCookedFish(n)) return cookedFishLevel(n);
 		return 1;
 	}
@@ -1258,7 +1483,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (n.contains("turtle")) return 82;
 		if (n.contains("manta")) return 91;
 		if (n.contains("bread") || n.contains("meat") || n.contains("chicken")
-			|| n.contains("kebab")) return 1;
+			|| n.contains("kebab") || hasWord(n, "carp")) return 1;
 		if (n.contains("pie")) return 10;
 		if (n.contains("stew")) return 25;
 		if (n.contains("pizza")) return 35;
@@ -1268,6 +1493,10 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	}
 
 	private static int runeAmmoLevel(String n) {
+		if (n.equals("astral rune shards")) return 82;
+		if (n.equals("rune shards")) return 1;
+		if (hasWord(n, "grapple")) return n.contains("mith") ? 59 : 1;
+		if (isMagicTabletName(n)) return magicTabletLevel(n);
 		if (isRuneName(n) || hasWord(n, "talisman")) {
 			if (n.contains("air")) return 1;
 			if (n.contains("mind")) return 2;
@@ -1311,6 +1540,25 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		return 999;
 	}
 
+	private static int magicTabletLevel(String n) {
+		switch (n) {
+			case "varrock teleport": return 25;
+			case "lumbridge teleport":
+			case "telekinetic grab": return 31;
+			case "falador teleport": return 37;
+			case "teleport to house": return 40;
+			case "camelot teleport": return 45;
+			case "ardougne teleport": return 51;
+			case "watchtower t'port":
+			case "watchtower teleport": return 58;
+			case "bones to bananas": return 15;
+			case "bones to peaches": return 60;
+			case "enchant dragonstn.": return 68;
+			case "enchant onyx": return 87;
+			default: return 1;
+		}
+	}
+
 	private static int ammoTierLevel(String n, int bronze, int iron, int steel, int mithril,
 		int adamant, int rune, int dragon) {
 		if (n.contains("dragon")) return dragon;
@@ -1346,9 +1594,11 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			if (n.contains("ruby")) return 34;
 			if (n.contains("diamond")) return 43;
 			if (n.contains("dragonstone")) return 55;
+			if (n.contains("onyx")) return 67;
 			return 999;
 		}
-		if (n.endsWith("hide") || hasWord(n, "leather")) {
+		if (n.endsWith("hide") || hasWord(n, "leather") || n.equals("snakeskin")
+			|| hasWord(n, "fur")) {
 			if (n.contains("black")) return 79;
 			if (n.contains("red")) return 73;
 			if (n.contains("blue")) return 66;
@@ -1358,6 +1608,8 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			return 1;
 		}
 		if (isHunterName(n)) {
+			if (n.equals("red chinchompa")) return 63;
+			if (n.equals("chinchompa")) return 53;
 			if (n.contains("dragon") && n.contains("impling")) return 83;
 			if (n.contains("ninja")) return 74;
 			if (n.contains("magpie")) return 65;
@@ -1461,6 +1713,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (n.contains("pizza")) return 35;
 		if (n.contains("cake")) return 40;
 		if (n.contains("curry")) return 60;
+		if (isDrinkName(n) || isPreparedFoodName(n)) return 1;
 		return 999;
 	}
 
@@ -1477,6 +1730,9 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (isPotionName(n)) {
 			return true;
 		}
+		if (isDrinkName(n) || isPreparedFoodName(n)) {
+			return true;
+		}
 		return hasWord(n, "cake") || hasWord(n, "bread") || hasWord(n, "pie")
 			|| hasWord(n, "pizza") || hasWord(n, "stew") || hasWord(n, "curry")
 			|| hasWord(n, "kebab") || hasWord(n, "cooked") || hasWord(n, "lobster")
@@ -1484,7 +1740,81 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "salmon") || hasWord(n, "tuna") || hasWord(n, "herring")
 			|| hasWord(n, "sardine") || hasWord(n, "anchovies") || hasWord(n, "shrimps")
 			|| hasWord(n, "monkfish") || hasWord(n, "anglerfish") || hasWord(n, "karambwan")
-			|| hasWord(n, "meat") || hasWord(n, "chicken") || hasWord(n, "chocolate");
+			|| hasWord(n, "meat") || hasWord(n, "chicken") || hasWord(n, "chocolate")
+			|| hasWord(n, "crackers") || hasWord(n, "bandages");
+	}
+
+	private static boolean isDrinkName(String n) {
+		if (n.equals("empty wine bottle") || n.equals("keg of beer")
+			|| n.equals("beer-soaked hand") || n.endsWith(" barrel") || n.endsWith(" glass")) {
+			return false;
+		}
+		if (hasWord(n, "ale") || hasWord(n, "beer") || hasWord(n, "stout")
+			|| hasWord(n, "cider") || hasWord(n, "mead") || hasWord(n, "wine")
+			|| hasWord(n, "rum") || hasWord(n, "vodka") || hasWord(n, "whisky")
+			|| hasWord(n, "gin") || hasWord(n, "brandy") || hasWord(n, "grog")
+			|| hasWord(n, "bitter") || hasWord(n, "punch") || hasWord(n, "blast")) {
+			return true;
+		}
+		return n.contains("chef's delight") || n.contains("axeman's folly")
+			|| n.contains("slayer's respite") || n.contains("slayer respite")
+			|| n.contains("blurberry special") || n.equals("short green guy")
+			|| n.equals("drunk dragon") || n.equals("choc saturday")
+			|| n.contains("wizard blizzard") || n.contains("mind bomb")
+			|| n.equals("mature wmb") || n.startsWith("mixed ")
+			|| n.startsWith("premade ") || n.contains("nettle tea")
+			|| n.equals("cup of tea") || n.equals("tenti pineapple")
+			|| n.equals("alco-chunks");
+	}
+
+	private static boolean isPreparedFoodName(String n) {
+		switch (n) {
+			case "baguette":
+			case "roll":
+			case "triangle sandwich":
+			case "square sandwich":
+			case "crackers":
+			case "chilli con carne":
+			case "choc-ice":
+			case "brulee":
+			case "brulee supreme":
+			case "field ration":
+			case "bandages":
+			case "tofu":
+			case "poisoned tofu":
+			case "wrapped oomlie":
+			case "seasoned chompy":
+			case "skewered beast":
+			case "skewered chompy":
+			case "skewered rabbit":
+			case "roast frog":
+			case "roast rabbit":
+			case "frogburger":
+			case "frogspawn gumbo":
+			case "green gloop soup":
+			case "bat shish":
+			case "grubs ? la mode":
+			case "stuffed snake":
+			case "odd stuffed snake":
+			case "spider on stick":
+			case "spinach roll":
+			case "tenti pineapple":
+			case "alco-chunks":
+			case "monkey nuts":
+			case "tchiki monkey nuts":
+			case "tchiki nut paste":
+			case "fried mushrooms":
+			case "fried onions":
+			case "veg ball":
+			case "worm hole":
+			case "spicy maggots":
+			case "spicy worm":
+			case "fillets":
+			case "king worm":
+				return true;
+			default:
+				return hasWord(n, "batta") || hasWord(n, "crunchies") || n.startsWith("grubs ");
+		}
 	}
 
 	private static int combatStyle(EquipmentStats.Stats stats) {
