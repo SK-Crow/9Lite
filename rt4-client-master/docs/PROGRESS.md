@@ -42888,11 +42888,36 @@ Nothing queued for this report.
   `python3 tools/check_screenshots.py` and
   `python3 tools/gen_screenshot_index.py --check` passed.
 
-### Not verified live
+### Tested live
 
-* A live bank window was not opened for this change. The headless swapper test
-  covers the plugin's click row, tooltip and cursor, and the production listener
-  is wired through `Rt4EventBridge`.
+* Local server (`tools/testworld.conf`) and the AppImage, headless SD on Xvfb
+  (`tools/vx`), with fresh client defaults (Menu Entry Swapper on, **Withdraw
+  All** on) and throwaway save `step795test.json` at Draynor bank
+  (`3092,3245,0`). Bank slot 0 held 100 Coins and slot 1 held 5 Bronze bars;
+  the inventory was empty.
+* Opened the bank with `::bank`. Hovering Coins logged the menu with both
+  `Withdraw-All Coins` and `Withdraw-1 Coins` rows.
+* **Plain left click on Coins:** clicked at screen `291,257` without Shift.
+  `-D9lite.debugClick=true` logged `Click: left menu row=3 size=10` (the
+  Withdraw-All row) and `Button: 762/73 child 0 op 6 opBase Coins`.
+  `-D9lite.debugInv=true` logged inventory container 93 slot 0 id 995 count
+  100. The screenshot showed 100 Coins in the inventory and the Coins stack
+  gone from the bank.
+* **Shift+left click on the Bronze bar stack of 5:** held Shift, clicked at
+  `291,257`, then released Shift. `debugClick` logged `Click: left menu row=9
+  size=10` (the Withdraw-1 row) and `Button: 762/73 child 0 op 1 opBase Bronze
+  bar`. `debugInv` logged bank container 95 slot 0 id 2349 count 4 and
+  inventory container 93 slot 1 id 2349 count 1. The screenshot showed 4
+  Bronze bars in the bank and 1 Bronze bar beside the 100 Coins in the
+  inventory.
+* Only the SD path was tested live; the change is in the shared click path.
+
+### Cleanup
+
+* Stopped only the tagged `step795srv` and `step795client` processes with
+  `tools/killtest`; removed `step795test.json` and `/tmp/step795`.
+  `tools/killtest --list` reports no test process. The owner's game was not
+  touched.
 
 ### Next
 
