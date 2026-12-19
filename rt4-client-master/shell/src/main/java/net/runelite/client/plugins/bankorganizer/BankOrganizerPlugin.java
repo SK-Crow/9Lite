@@ -855,14 +855,15 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		switch (tab) {
 			case TAB_MINING:
 				if (hasWord(n, "pickaxe") || (hasWord(n, "pick") && hasWord(n, "head"))) return 0;
+				if (n.equals("rune essence") || n.equals("pure essence")) return 1;
 				if (isMiningStone(n)) {
-					if (n.equals("limestone brick") || n.equals("spadeful of coke")) return 3;
-					return 1;
+					if (n.equals("limestone brick") || n.equals("spadeful of coke")) return 4;
+					return 2;
 				}
 				if (hasWord(n, "ore") || hasWord(n, "coal") || hasWord(n, "clay")
-					|| hasWord(n, "essence")) return 1;
-				if (hasWord(n, "bar") || hasWord(n, "bars")) return 2;
-				return 3;
+					|| hasWord(n, "essence")) return 2;
+				if (hasWord(n, "bar") || hasWord(n, "bars")) return 3;
+				return 4;
 			case TAB_WOOD:
 				if (hasWord(n, "axe") || hasWord(n, "hatchet")) return 0;
 				if (hasWord(n, "logs") || hasWord(n, "log")) return 1;

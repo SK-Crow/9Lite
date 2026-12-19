@@ -42777,3 +42777,30 @@ while the organizer was active. No code changed.
 * Stopped the test client, stopped the tagged test server with `tools/killtest`,
   removed `corpcheck.json` and `/tmp/step792`. `tools/killtest --list` reports no
   test process. The owner's AppImage process was not touched.
+
+## Step 793 - Bank Organizer essence order (2026-12-19)
+
+### What changed
+
+* `BankOrganizerPlugin.groupRank` in the Mining & Smithing tab now puts
+  `rune essence` and `pure essence` in their own group before all ores and
+  mining stone. Pickaxes stay first; ores and mining stone come after the two
+  essences, then bars, then the other tools. Within the essence group the
+  existing level order gives rune essence (level 1) before pure essence
+  (level 30).
+* `docs/PLUGINS.md` and `docs/README_9LITE.md`: updated the Mining & Smithing
+  order text.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+
+### Not verified live
+
+* The new Mining tab order was not viewed in a running client. The sort keys
+  are fixed in the code: essence group 1, level 1 for rune essence and 30 for
+  pure essence, while ores are group 2.

@@ -328,7 +328,8 @@ tickets/tokens). Weapons come before armour, weapons order by type then material
 tier, and armour by piece (full helm, med helm, platebody, chainbody, platelegs,
 plateskirt, gloves, boots) then material tier. Every other tab groups by skill item
 kind, puts the skill's tools first and orders each group by level to obtain, for
-example pickaxes then ores then bars in Mining & Smithing. Summoning items are
+example pickaxes, rune essence, pure essence, ores, then bars in Mining &
+Smithing. Summoning items are
 grouped in tab 8 (charms, pouches, scrolls, spirit shards, potions) by Summoning
 level. A live sort of the full cache item list (step 789) moved 410 more skill,
 food, herblore and gear items out of the main tab, leaving 1694 misc, quest,
