@@ -42804,3 +42804,56 @@ while the organizer was active. No code changed.
 * The new Mining tab order was not viewed in a running client. The sort keys
   are fixed in the code: essence group 1, level 1 for rune essence and 30 for
   pure essence, while ores are group 2.
+
+## Step 794 - Draynor bank north-west: the texture cache was too small (2026-12-19)
+
+### What caused it
+
+The owner reported hard lag in HD at Draynor bank when facing north-west.
+
+The HD texture cache in `DisplayMode` was set to 200 entries. In that view more than 200
+textures are in use at once, so the LRU evicted textures every frame. The next frame
+loaded them back as new `GlTexture` objects, and each one ran `generateRgbaBytes` and
+`glTexStorage2D` / `glTexSubImage2D` / `glGenerateMipmap` again.
+
+Measured at Draynor bank inside (`3092,3245,0`), HD, fixed 773x506 canvas, yaw 249-256,
+with temporary render instrumentation (since removed):
+
+* 4,281 texture binds a frame, 63 cache misses and 50 texture uploads a frame
+  (`texmiss=571 texup=454` over 9 frames).
+* Frame time alternated between about 17 ms and 113-130 ms (7-9 fps). Texture binds
+  and the synchronous uploads were in the slow part of the frame.
+* A host CUDA process (`krig-miner`) also held the GPU at 100% and about 448 W during
+  these runs; it was not touched. With the uploads gone the client no longer slipped
+  into the long stalls during the same runs.
+
+### The change
+
+* `client/src/main/java/rt4/DisplayMode.java`: the HD texture cache capacity is 1024
+  instead of 200. The SD path is unchanged and still sets 20.
+
+### Checked
+
+* Rebuilt the AppImage (`:shell:jar` and `./tools/build-appimage.sh`).
+* Same instrumented run after the change: `texmiss=0 texup=0`, no uploads, 51-55 fps
+  and 18-19 ms a frame at the same spot (the instrumentation itself adds work).
+* Final AppImage, no instrumentation, `-D9lite.debugFps=true -DclientFps=-1`, at
+  Draynor bank (`3092,3245,0`): facing north-west, 60-62 fps, mean 16.1-16.5 ms,
+  p50 15.9-16.5 ms; facing north, 68-70 fps, mean 14.1-14.6 ms. No 100 ms frames.
+* Switched to resizable HD with `::wm2` and resized to 1209x770 on the virtual
+  display: north-west 55-60 fps, mean 16.3-17.5 ms; north 70-75 fps, mean
+  13.2-14.2 ms. No long stalls.
+
+### Not verified
+
+* The owner's own window (1920x1080 or 2560x1440) was not reproduced here; the virtual
+  display caps the window at roughly 1209x770.
+* SD was not re-run; only the HD branch's cache size changed and the SD capacity stays
+  20.
+* The other CUDA process on the host still keeps the GPU busy; the client no longer
+  stalls on texture uploads, but the owner should still check normal performance on
+  their desktop.
+
+### Next
+
+Nothing queued for this report.

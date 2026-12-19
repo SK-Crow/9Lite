@@ -357,7 +357,11 @@ public final class DisplayMode {
 			GameShell.thread.setPriority(5);
 			SoftwareRaster.frameBuffer = null;
 			SoftwareModel.enableDepthSortMode();
-			((Js5GlTextureProvider) Rasteriser.textureProvider).setCapacity(200);
+			// 200 was too small for a view like Draynor bank facing north-west: more than 200
+			// textures were in use at once, so the LRU evicted textures every frame and the next
+			// frame regenerated and uploaded them again (about 50 texture uploads a frame). 1024
+			// holds every texture a scene can reach without letting the cache grow without bound.
+			((Js5GlTextureProvider) Rasteriser.textureProvider).setCapacity(1024);
 			if (Preferences.highDetailLighting) {
 				Rasteriser.setBrightness(0.7F);
 			}
