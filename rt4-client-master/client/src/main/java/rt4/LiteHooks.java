@@ -94,6 +94,16 @@ public final class LiteHooks {
 		}
 
 		/**
+		 * The menu row a left click should run while Shift is held, or -1 for the
+		 * normal shift-click rule (shift-drop). The menu swapper answers here for a
+		 * bank item whose left click was swapped to Withdraw-All: holding Shift runs
+		 * Withdraw-1 instead.
+		 */
+		default int shiftClickMenuEntry() {
+			return -1;
+		}
+
+		/**
 		 * Called before a chat message is added to the chat history. Returning
 		 * true drops the message.
 		 */
@@ -379,6 +389,11 @@ public final class LiteHooks {
 	public static int leftClickMenuEntry() {
 		Listener current = listener;
 		return current != null ? current.leftClickMenuEntry() : -1;
+	}
+
+	public static int shiftClickMenuEntry() {
+		Listener current = listener;
+		return current != null ? current.shiftClickMenuEntry() : -1;
 	}
 
 	public static boolean suppressChat(int type, String name, String message) {

@@ -42857,3 +42857,43 @@ with temporary render instrumentation (since removed):
 ### Next
 
 Nothing queued for this report.
+
+## Step 795 - Bank Withdraw-All: Shift left click withdraws one (2026-12-19)
+
+### What changed
+
+* `MenuEntrySwapperPlugin.shiftClickMenuEntry()` answers the client's click path
+  while Shift is held and the **Withdraw All** swap is on: when the bank item menu
+  has a clickable "Withdraw-All" row, it returns the menu's "Withdraw-1" row.
+  Menus without "Withdraw-All" return -1, so shift-drop on inventory items is
+  unchanged. `isWithdrawOne()` matches "Withdraw-1" and "Withdraw-1 <item>", but
+  not "Withdraw-10".
+* `LiteHooks` has a new `shiftClickMenuEntry()` listener method, wired in
+  `Rt4EventBridge` to the plugin.
+* `MiniMenu.leftClickIndex()`, `leftClickOpensMenu()` and `getTooltipText()`, and
+  `LoginManager.getActiveCursorId()` now prefer the Shift row before the normal
+  shift-drop rule, so the click, menu opening, tooltip and cursor all agree.
+* `--swapper-test` builds the bank menu with Shift held and checks the
+  Withdraw-1 row, tooltip and cursor. `shiftdrop-test` still passes for ordinary
+  inventory items and a bank menu without Withdraw-All.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--swapper-test` passed: `withdrawAllShift row=1 option=Withdraw-1 Coins
+  tooltip=Withdraw-1 Coins<col=ffffff> / 6 more options cursor=9`.
+* `--shiftdrop-test` passed; `withdrawAllOff row=-1` still passes.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+
+### Not verified live
+
+* A live bank window was not opened for this change. The headless swapper test
+  covers the plugin's click row, tooltip and cursor, and the production listener
+  is wired through `Rt4EventBridge`.
+
+### Next
+
+Nothing queued for this report.

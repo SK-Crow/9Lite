@@ -512,6 +512,11 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
 	}
 
+	@Override
+	public int shiftClickMenuEntry() {
+		return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.shiftClickMenuEntry();
+	}
+
 	/**
 	 * The account plugin keeps the name and password the login screen sent, and
 	 * hands them back while the login screen is up (see {@link rt4.AutoLogin}).

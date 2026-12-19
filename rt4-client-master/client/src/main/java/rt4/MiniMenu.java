@@ -1868,10 +1868,14 @@ public class MiniMenu {
 	@OriginalMember(owner = "client!bc", name = "f", descriptor = "(B)Lclient!na;")
 	public static JagString getTooltipText() {
 		@Pc(32) JagString tooltipText;
+		final int shiftEntry = Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2
+			? LiteHooks.shiftClickMenuEntry() : -1;
 		if (itemTargetMode == 1 && size < 2) {
 			tooltipText = JagString.concatenate(new JagString[]{LocalizedText.USE, LocalizedText.MINISEPARATOR, selectedObjText, ARROW_SUFFIX});
 		} else if (isTargeting && size < 2) {
 			tooltipText = JagString.concatenate(new JagString[]{targetVerb, LocalizedText.MINISEPARATOR, targetOpBase, ARROW_SUFFIX});
+		} else if (shiftEntry >= 0 && shiftEntry < size) {
+			tooltipText = getOp(shiftEntry);
 		} else if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
 			tooltipText = getOp(shiftClickIndex());
 		} else {
@@ -2298,6 +2302,12 @@ public class MiniMenu {
 	 * for the left click, falling back to the top row.
 	 */
 	public static int leftClickIndex() {
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
+			final int shifted = LiteHooks.shiftClickMenuEntry();
+			if (shifted >= 0 && shifted < size) {
+				return shifted;
+			}
+		}
 		if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
 			return shiftClickIndex();
 		}
@@ -2338,7 +2348,13 @@ public class MiniMenu {
 	 * own order, to the right click.
 	 */
 	public static boolean leftClickOpensMenu() {
-		final int swapped = LiteHooks.leftClickMenuEntry();
+		int swapped = LiteHooks.leftClickMenuEntry();
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
+			final int shifted = LiteHooks.shiftClickMenuEntry();
+			if (shifted >= 0 && shifted < size) {
+				swapped = shifted;
+			}
+		}
 		if (Boolean.getBoolean("9lite.debugClick")) {
 			// Why a left click opened the menu instead of running a row.
 			System.out.println("Click: left menu row=" + swapped + " size=" + size + " mouseButtons=" + VarpDomain.mouseButtons);

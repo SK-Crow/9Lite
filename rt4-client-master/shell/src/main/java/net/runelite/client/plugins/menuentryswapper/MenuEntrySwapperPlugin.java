@@ -226,6 +226,36 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	}
 
 	/**
+	 * The row a Shift left click should run, or -1 for the normal shift-click
+	 * rule. While the Withdraw All swap is on and Shift is held, a bank item's
+	 * menu runs "Withdraw-1" instead of "Withdraw-All". A menu without a
+	 * Withdraw-All row is left alone, so Shift-drop on inventory items still works.
+	 */
+	public static int shiftClickMenuEntry() {
+		if (!withdrawAllWanted || !rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT]) {
+			return -1;
+		}
+		boolean withdrawAll = false;
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (clickableRow(i) && MiniMenu.ops[i] != null
+				&& isWithdrawAll(normalise(plain(MiniMenu.ops[i])))) {
+				withdrawAll = true;
+				break;
+			}
+		}
+		if (!withdrawAll) {
+			return -1;
+		}
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (clickableRow(i) && MiniMenu.ops[i] != null
+				&& isWithdrawOne(normalise(plain(MiniMenu.ops[i])))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
 	 * Whether a row's click can be pointed at the wanted option.
 	 *
 	 * <p>Two kinds qualify. An interface option ({@link MiniMenu#isInterfaceOption}:
@@ -502,6 +532,15 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		}
 		return normalisedText.startsWith("withdraw all ")
 			&& !normalisedText.startsWith("withdraw all but");
+	}
+
+	/**
+	 * Whether an option is a bank item's "Withdraw-1" row. It is built as
+	 * "Withdraw-1 <item>", so the item name follows the quantity; "Withdraw-10"
+	 * and "Withdraw-1" with a longer number do not match.
+	 */
+	public static boolean isWithdrawOne(String normalisedText) {
+		return normalisedText.equals("withdraw 1") || normalisedText.startsWith("withdraw 1 ");
 	}
 
 	/**

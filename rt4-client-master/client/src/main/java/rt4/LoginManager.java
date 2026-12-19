@@ -1768,6 +1768,12 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!tb", name = "h", descriptor = "(I)I")
 	public static int getActiveCursorId() {
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && MiniMenu.size > 2) {
+			final int shifted = LiteHooks.shiftClickMenuEntry();
+			if (shifted >= 0 && shifted < MiniMenu.size) {
+				return MiniMenu.cursors[shifted];
+			}
+		}
 		return Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && MiniMenu.size > 2 ? MiniMenu.cursors[MiniMenu.shiftClickIndex()] : MiniMenu.cursors[MiniMenu.size - 1];
 	}
 

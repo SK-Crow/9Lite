@@ -839,6 +839,11 @@ public final class LiteUI {
 			public int leftClickMenuEntry() {
 				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
 			}
+
+			@Override
+			public int shiftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.shiftClickMenuEntry();
+			}
 		});
 		final int leftClickIndex = rt4.MiniMenu.leftClickIndex();
 		final boolean opensMenu = rt4.MiniMenu.leftClickOpensMenu();
@@ -990,6 +995,30 @@ public final class LiteUI {
 			throw new IllegalStateException("swapper-test: a bank click runs " + bankOption
 				+ " with " + bankTop + " on top");
 		}
+		// Holding Shift while Withdraw-All is swapped runs Withdraw-1 instead,
+		// and the tooltip and click path agree on that row.
+		final boolean shiftWasDown = rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT];
+		rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = true;
+		try {
+			rt4.MiniMenu.cursors[1] = 9;
+			swapperMenu(9, "Cancel", "Withdraw-1 Coins", "Withdraw-50 Coins", "Withdraw-10 Coins",
+				"Withdraw-5 Coins", "Withdraw-X Coins", "Withdraw-All Coins", "Withdraw-All but one Coins");
+			rt4.MiniMenu.cursors[1] = 9;
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			final int shiftRow = rt4.MiniMenu.leftClickIndex();
+			final String shiftOption = shiftRow < 0 ? "none" : rt4.MiniMenu.ops[shiftRow].toString();
+			final String shiftTip = rt4.MiniMenu.getTooltipText().toString();
+			final int shiftCursor = rt4.LoginManager.getActiveCursorId();
+			System.out.println("swapper-test withdrawAllShift row=" + shiftRow + " option=" + shiftOption
+				+ " tooltip=" + shiftTip + " cursor=" + shiftCursor);
+			if (shiftRow != 1 || !"Withdraw-1 Coins".equals(shiftOption)
+				|| !shiftTip.startsWith("Withdraw-1 Coins") || shiftCursor != 9) {
+				throw new IllegalStateException("swapper-test: a Shift bank click runs " + shiftOption
+					+ " with tooltip " + shiftTip + " and cursor " + shiftCursor);
+			}
+		} finally {
+			rt4.Keyboard.pressedKeys[rt4.Keyboard.KEY_SHIFT] = shiftWasDown;
+		}
 		configManager.setConfiguration("menuentryswapper", "withdrawAll", false);
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
 		final int bankOffRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
@@ -1018,6 +1047,11 @@ public final class LiteUI {
 			@Override
 			public int leftClickMenuEntry() {
 				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+			}
+
+			@Override
+			public int shiftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.shiftClickMenuEntry();
 			}
 		});
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
