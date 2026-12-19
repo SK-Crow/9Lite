@@ -125,6 +125,14 @@ defaults printed here.
 | Calculate next level | `showLevelsUntil` | true |
 | Show level range in wilderness | `wildernessAttackLevelRange` | true |
 
+## Corp (`corp`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show spirit shields | `showSpiritShields` | true |
+| Show respawn timer | `showRespawn` | true |
+
 ## Custom Cursor (`customcursor`)
 
 | Setting | Key | Default |
@@ -610,7 +618,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_337 settings in 50 groups._
+_340 settings in 51 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

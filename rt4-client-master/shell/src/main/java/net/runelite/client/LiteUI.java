@@ -71,6 +71,10 @@ public final class LiteUI {
 			godWarsTest();
 			return;
 		}
+		if (hasArg(args, "--corporeal-test")) {
+			corporealTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -3906,6 +3910,35 @@ public final class LiteUI {
 			configManager.getConfig(net.runelite.client.plugins.godwars.GodWarsConfig.class);
 		expect(config.showOverlay() && config.showProtection() && config.showAltar(),
 			"the God Wars settings are not on by default");
+		file.delete();
+	}
+
+	private static void corporealTest() {
+		final String out = net.runelite.client.plugins.corporeal.CorporealPlugin.corporealTestSummary();
+		System.out.println("corporeal-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("shields=4 Arcane:13746->13738,Divine:13748->13740,Elysian:13750->13742,Spectral:13752->13744")
+			&& out.contains("region=true") && out.contains("near=true")
+			&& out.contains("stomp=true") && out.contains("time=true") && out.contains("respawn=true")
+			&& out.contains("pieces=Arcane:3/3:Sigil, Elixir, Spirit shield:Ready to attach|Divine:3/3:Sigil, Elixir, Spirit shield:Ready to attach|Elysian:3/3:Elysian spirit shield:Complete|Spectral:2/3:Elixir, Spirit shield:Sigil")
+			&& out.contains("merge=true")
+			&& out.contains("alive=Alive") && out.contains("warn=true")
+			&& out.contains("stompTicks=true,true,false")
+			&& out.contains("blip=Alive")
+			&& out.contains("kill=Respawn 0:48,Respawn 0:06,Due")
+			&& out.contains("back=Alive")
+			&& out.contains("msg=true:Respawn 0:48:Respawn 0:48:Alive")
+			&& out.contains("other=true") && out.contains("away=Away")
+			&& out.contains("reset=Away:false:false:false"),
+			"the Corporeal Beast data, spirit shield pieces or state is wrong");
+		final java.io.File file = new java.io.File("9lite-corporeal-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.corporeal.CorporealConfig config =
+			configManager.getConfig(net.runelite.client.plugins.corporeal.CorporealConfig.class);
+		expect(config.showOverlay() && config.showSpiritShields() && config.showRespawn(),
+			"the Corporeal Beast settings are not on by default");
 		file.delete();
 	}
 

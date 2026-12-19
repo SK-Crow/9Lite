@@ -135,6 +135,8 @@ public final class LiteIcons {
 				return fightCaves();
 			case "godwars":
 				return godWars();
+			case "corp":
+				return corporeal();
 			case "hunter":
 				return hunter();
 			case "bigbeefdick":
@@ -725,6 +727,30 @@ public final class LiteIcons {
 		graphics.setColor(new Color(32, 32, 36));
 		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 		graphics.draw(shield);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A dark beast head with red eyes: the Corporeal Beast tracker. */
+	private static BufferedImage corporeal() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(78, 68, 96));
+		graphics.fillOval(1, 3, 14, 11);
+		graphics.setColor(new Color(40, 34, 52));
+		graphics.fillOval(3, 5, 10, 8);
+		// Horns.
+		graphics.setColor(new Color(150, 140, 170));
+		graphics.fillPolygon(new int[]{3, 5, 7}, new int[]{4, 0, 3}, 3);
+		graphics.fillPolygon(new int[]{13, 11, 9}, new int[]{4, 0, 3}, 3);
+		// Red eyes and teeth.
+		graphics.setColor(new Color(255, 50, 50));
+		graphics.fillOval(5, 7, 2, 2);
+		graphics.fillOval(9, 7, 2, 2);
+		graphics.setColor(new Color(230, 225, 210));
+		graphics.fillRect(6, 11, 1, 2);
+		graphics.fillRect(8, 11, 1, 2);
+		graphics.fillRect(10, 11, 1, 2);
 		graphics.dispose();
 		return image;
 	}

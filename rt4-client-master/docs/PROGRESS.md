@@ -42703,3 +42703,77 @@ while the organizer was active. No code changed.
   test server with `tools/killtest`, removed `step791app.json` and `/tmp/step791`.
   `tools/killtest --list` reports no test process. The owner's AppImage process
   was not touched.
+
+## Step 792 - Corporeal Beast plugin (2026-12-18)
+
+### What changed
+
+* Added `plugins/corporeal/CorporealData.java`, `CorporealConfig.java`,
+  `CorporealPanel.java` and `CorporealPlugin.java`, on by default (`corp`
+  config group; **Show overlay**, **Show spirit shields**, **Show respawn
+  timer**, all true). Registered after God Wars in `LitePluginManager`; added
+  the drawn dark beast icon in `LiteIcons` (`case "corp"`). The plugin list is
+  now 56 plugins.
+* Data from 2009scape: Corporeal Beast NPC 8133, dark energy core 8127, stomp
+  animation 10496 and graphic 1834 (`CorporealBeastNPC.java`), lair bounds
+  `2974,4369` to `3007,4400` (`CorpAreaController.kt`), spawn tile `2993,4380`
+  (`npc_spawns.json`), respawn delay 80 ticks = 0:48 (`npc_configs.json` and
+  Boss Timers), and spirit shield pieces from `SpiritShieldBlessListener.kt`:
+  sigils 13746/13748/13750/13752, holy elixir 13754, spirit shield 13734,
+  blessed spirit shield 13736 and finished shields 13738/13740/13742/13744.
+* State: the overlay and panel show Alive, `Respawn m:ss` or Due, a 3-tick
+  `Stomp! Move out!` warning when NPC 8133 plays animation 10496 or graphic 1834,
+  and `Dark core active` while NPC 8127 is loaded. The respawn timer starts from
+  the `Your Corporeal Beast killcount is now:` chat line or after two consecutive
+  missing ticks near the spawn tile; a one-tick scene reload is ignored. Leaving
+  the lair keeps the timer until it expires; logout, hop and connection loss
+  reset all state. Spirit shield pieces are counted from the backpack (93),
+  bank (95) and equipment component `387:28`.
+* Added `--corporeal-test` in `LiteUI` and `tools/selfcheck.sh` and regenerated
+  `docs/SETTINGS.md`.
+* Added screenshots `docs/screenshots/corporeal_alive_step792.png` and
+  `docs/screenshots/corporeal_respawn_step792.png`.
+
+### Tested live
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` passed and
+  `./tools/build-appimage.sh` rebuilt the AppImage (`77M`).
+* `--corporeal-test` on the AppImage passed: ids, 4 shield id pairs, region and
+  near-spawn bounds, stomp animation/graphic, timer formatting, piece lists
+  (Arcane 3/3, Divine 3/3, Elysian 3/3 finished, Spectral 2/3), container
+  merging, Alive/Stomp/Dark core state, two-tick absence, kill message,
+  `blip=Alive`, Due and Alive transitions, leave and reset, and the default
+  config values.
+* `--plugin-toggle-test`: `plugins=56 started=56 stopped=56 failures=0
+  defaults=on:42 off:14`.
+* `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all 45 shell checks passed
+  on the rebuilt AppImage (including `--corporeal-test`). The running docs check
+  saw the old screenshot index because these docs were edited during the run;
+  after `python3 tools/gen_screenshot_index.py`, all five docs checks passed
+  again (`gen_settings --check`, `check_plugins`, `check_screenshots`,
+  `gen_screenshot_index --check`).
+* Live SD through `tools/vx` with a throwaway `corpcheck.json` save and
+  `-D9lite.debugCorp=true`: `::tele 2993 4383 2` put the player in the lair on
+  level 2. The overlay showed `Status: Alive` and `Arcane: 3/3`, `Divine: 3/3`,
+  `Elysian: 3/3`, `Spectral: 2/3` from the seeded backpack and bank, while NPC
+  8133 was visible in the scene (`corporeal_alive_step792.png`). When the Beast
+  vanished, the log showed `Respawn 0:48` counting down to `Respawn 0:44`, and
+  after 48 s NPC 8133 returned and the status went back to `Alive`
+  (`corporeal_respawn_step792.png`).
+* The live check found one problem: a scene reload could make NPC 8133 absent for
+  one tick and start a false respawn timer. The plugin now needs two consecutive
+  missing ticks; `blip=Alive` in `--corporeal-test` covers it.
+
+### Not verified live
+
+* The stomp warning and dark core warning were not triggered in the short live
+  run (the Beast did not attack the test character); `--corporeal-test` covers
+  the animation/graphic values and the 3-tick warning state.
+* The panel was not opened in-game; the overlay and debug log were checked.
+* HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the test client, stopped the tagged test server with `tools/killtest`,
+  removed `corpcheck.json` and `/tmp/step792`. `tools/killtest --list` reports no
+  test process. The owner's AppImage process was not touched.

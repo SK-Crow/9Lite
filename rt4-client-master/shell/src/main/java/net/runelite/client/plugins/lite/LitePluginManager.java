@@ -281,6 +281,12 @@ import net.runelite.client.ui.PluginPanel;
 			godWarsPlugin.getPanel()::refresh, net.runelite.client.plugins.godwars.GodWarsConfig.class,
 			godWarsPlugin.getPanel());
 
+		net.runelite.client.plugins.corporeal.CorporealPlugin corporealPlugin =
+			new net.runelite.client.plugins.corporeal.CorporealPlugin(configManager, overlayLayer);
+		add(corporealPlugin, corporealPlugin::startUp, corporealPlugin::shutDown,
+			corporealPlugin.getPanel()::refresh, net.runelite.client.plugins.corporeal.CorporealConfig.class,
+			corporealPlugin.getPanel());
+
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
 		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,

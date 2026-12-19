@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 655 |
-| mentioned by a step | 373 |
+| screenshots on disk | 659 |
+| mentioned by a step | 377 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1058,6 +1058,16 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 716
 
 * `bank_value.png`
+
+## Screenshots for step 791
+
+* `appimage_bank_sorted_hd_step791.png`
+* `appimage_bank_sorted_sd_step791.png`
+
+## Screenshots for step 792
+
+* `corporeal_alive_step792.png`
+* `corporeal_respawn_step792.png`
 
 ## Referenced outside a numbered step
 
