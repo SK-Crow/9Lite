@@ -42653,3 +42653,53 @@ while the organizer was active. No code changed.
 
 * No test processes remain (`tools/killtest --list` reports none). Removed the
   temporary selfcheck logs. The owner's AppImage process was not touched.
+
+## Step 791 - Verify the rebuilt AppImage live in SD and HD (2026-12-18)
+
+### What changed
+
+* No client source change. Checked the rebuilt `../9Lite-1.0.0-x86_64.AppImage`
+  in a live bank sort in SD and in HD, using one throwaway save
+  `step791app.json` with 73 mixed items. The bank covered the step 789 changes
+  and the corrected items (Onyx jewellery, Davy kebbit hat, Kebbit claws, Beer
+  glass, Burnt bones, Burnt jogre bones, candles, ales, food, tools and
+  currencies).
+* Added the two screenshots taken during the check:
+  `docs/screenshots/appimage_bank_sorted_sd_step791.png` and
+  `docs/screenshots/appimage_bank_sorted_hd_step791.png`.
+
+### Tested live
+
+* **SD, `tools/vx`:** logged in with the saved account, opened the bank with
+  `::bank` and clicked Sort. The client logged `BankOrganizer: sorted 73 items`
+  and `tab counts 10 10 6 7 7 10 9 10`. The main tab held the 4 items Coins,
+  Bucket, Bucket of water and Rope. Combat held all 10 items including Onyx
+  ring, Onyx necklace, Onyx amulet, Davy kebbit hat, Kebbit claws and the three
+  godsword hilts plus Draconic visage. Supplies held both ales, both burnt bones
+  stacks and the other 6 items. Beer glass was in Crafting. The reviewed SD
+  screenshot shows the sorted bank with the main row and the labelled tabs.
+* **HD, `tools/vx-gpu` on the real GPU:** the AppImage started with
+  `Canvas: mode 0 -> 2, canvas 773x506` and `GPU: NVIDIA GeForce RTX
+  4090/PCIe/SSE2 ... GL 4.6.0`. Logged in, opened the bank, clicked Unsort then
+  Sort. Log: `BankOrganizer: unsorted 73 items, tab counts 0 0 0 0 0 0 0 0`, then
+  `BankOrganizer: sorted 73 items` and `tab counts 10 10 6 7 7 10 9 10`. The
+  reviewed HD screenshot shows the same sorted layout on the GPU renderer.
+* Setup notes: the first save attempt failed the server parser because bank
+  entries need `slot` and `charge`; the throwaway save was fixed and the test
+  reran. The SD AppImage process that was started with `--smoke-test` had to be
+  killed by its own PIDs because it was not tagged with `9lite.testRun`.
+
+### Not verified live
+
+* Item 5614 (Magic carpet) still cannot be placed in a live bank save.
+* The other 5821 item names were not sorted again in this check; the classifier
+  was unchanged since step 789.
+* HD rendering was checked on the headless GPU rig only, not on the owner's
+  desktop or monitor.
+
+### Cleanup
+
+* Stopped the HD test client inside the `9lite-hd` container, stopped the tagged
+  test server with `tools/killtest`, removed `step791app.json` and `/tmp/step791`.
+  `tools/killtest --list` reports no test process. The owner's AppImage process
+  was not touched.
