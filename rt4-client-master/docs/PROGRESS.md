@@ -42616,3 +42616,40 @@ while the organizer was active. No code changed.
 * Stopped the tagged test processes with `tools/killtest`, removed
   `2009scape-master/Server/data/players/itemtest01.json`..`itemtest12.json` and
   `/tmp/step789`. The owner's AppImage process was not touched.
+
+## Step 790 - Rebuild the AppImage and fix plugin test exit (2026-12-18)
+
+### What changed
+
+* Rebuilt `../9Lite-1.0.0-x86_64.AppImage` with `tools/build-appimage.sh` so the
+  AppImage includes the step 789 Bank Organizer item classification.
+* The first `tools/selfcheck.sh` run on the new AppImage failed `--plugin-test`
+  and `--plugin-toggle-test`: both printed their result and then waited until the
+  180 s timeout. A thread dump showed non-daemon `AWT-Shutdown` and
+  `AWT-EventQueue-0` threads. The new bot plugin creates its Swing panel on
+  startup, which starts AWT's event thread in these offline checks.
+* `LiteUI.java`: `pluginTest()` and `pluginToggleTest()` now call
+  `System.exit(0)` after deleting their temporary config file, the same way
+  `errorPopupTest()` already does. No client behaviour outside those two checks
+  changed.
+
+### Tested live
+
+* Rebuilt `:shell:jar` and the AppImage (`77M`).
+* Ran both flags against the rebuilt AppImage through `tools/vx` with temporary
+  HOME and data directories: `--plugin-test` exited 0 in 2 s and logged
+  `plugin-test persisted enabled=true`; `--plugin-toggle-test` exited 0 in 1 s
+  and logged `plugin-toggle-test plugins=55 started=55 stopped=55 failures=0
+  defaults=on:41 off:14`.
+* Ran the full `tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage`: all 49
+  checks passed, `selfcheck: all checks passed`.
+
+### Not verified live
+
+* HD and a visual in-game check of the rebuilt AppImage were not run; the
+  AppImage was tested through the headless selfchecks only.
+
+### Cleanup
+
+* No test processes remain (`tools/killtest --list` reports none). Removed the
+  temporary selfcheck logs. The owner's AppImage process was not touched.

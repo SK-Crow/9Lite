@@ -388,6 +388,9 @@ public final class LiteUI {
 			System.out.println("plugin-toggle-test " + failure);
 		}
 		file.delete();
+		// Starting the bot plugin creates its Swing panel, which starts AWT's
+		// non-daemon event thread; without this the check never exits.
+		System.exit(0);
 	}
 
 	private static void pluginTest() {
@@ -421,6 +424,9 @@ public final class LiteUI {
 		System.out.println("plugin-test re-enabled cameraSpeed=" + rt4.GlobalConfig.CAMERA_SPEED);
 		System.out.println("plugin-test persisted enabled=" + manager.isEnabled(camera));
 		file.delete();
+		// Starting the bot plugin creates its Swing panel, which starts AWT's
+		// non-daemon event thread; without this the check never exits.
+		System.exit(0);
 	}
 
 	/**
