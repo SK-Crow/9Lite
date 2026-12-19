@@ -287,6 +287,12 @@ import net.runelite.client.ui.PluginPanel;
 			corporealPlugin.getPanel()::refresh, net.runelite.client.plugins.corporeal.CorporealConfig.class,
 			corporealPlugin.getPanel());
 
+		net.runelite.client.plugins.torment.TormentedDemonsPlugin tormentedDemonsPlugin =
+			new net.runelite.client.plugins.torment.TormentedDemonsPlugin(configManager, overlayLayer);
+		add(tormentedDemonsPlugin, tormentedDemonsPlugin::startUp, tormentedDemonsPlugin::shutDown,
+			tormentedDemonsPlugin.getPanel()::refresh, net.runelite.client.plugins.torment.TormentedDemonsConfig.class,
+			tormentedDemonsPlugin.getPanel());
+
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
 		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,

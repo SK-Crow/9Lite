@@ -187,6 +187,7 @@ and exit 0 when they pass:
 | `--fight-caves-test` | the Fight Caves wave table, next-wave text and finished transitions |
 | `--god-wars-test` | God Wars factions, boss ids, overlay counts, protection, altar timer and chambers |
 | `--corporeal-test` | Corporeal Beast ids, lair bounds, stomp detection, 0:48 respawn timer, spirit shield pieces and state resets |
+| `--torment-test` | Tormented Demons ids, protection and attack styles, arena bounds, spawn tiles, shield and prayer state, dragon gear and resets |
 | `--fullscreen-test` | F11 fullscreen fills the screen and restores the window bounds |
 | `--doorkicker-test` | the door kicker's held state after a kick |
 | `--swapper-test` | the menu entry swapper's chosen left-click row |
@@ -308,7 +309,7 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-The plugin set has 56 plugins, listed with their panels, settings and status in
+The plugin set has 57 plugins, listed with their panels, settings and status in
 `docs/PLUGINS.md`: Account, Agility, Anti Drag, Bank Organizer, Bank Placeholders,
 Bank Value,
 Barrows, Boosts Information, Boss Timers, Camera, Chat Filter, Chat Notifications,
@@ -318,7 +319,7 @@ Hunter, Idle Notifier, Interact Highlight, Inventory Tags, Item Charges, Item
 Stats, Key Remapping, Logout Timer, Loot Tracker, Menu Entry Swapper, Metronome,
 Minimap, Mining, Movement, Notes, NPC Indicators, Player Indicators, Quest Helper,
 Regeneration Meter, Screenshot, Shop Stock, Slayer, Status Bars, Tile Indicators,
-Timers, Woodcutting, XP Drops and XP Tracker.
+Timers, Tormented Demons, Woodcutting, XP Drops and XP Tracker.
 
 Recent plugin work: Bank Organizer adds **Sort** and **Unsort** buttons to the bank;
 Sort puts every item into its category tab, keeping only misc, quest and random-event
@@ -333,7 +334,7 @@ Smithing. Summoning items are
 grouped in tab 8 (charms, pouches, scrolls, spirit shards, potions) by Summoning
 level. A live sort of the full cache item list (step 789) moved 410 more skill,
 food, herblore and gear items out of the main tab, leaving 1694 misc, quest,
-POH and random-event items there. Unsort returns every item to the main tab. Slayer, Barrows, Hunter, God Wars, Corporeal Beast and Fight
+POH and random-event items there. Unsort returns every item to the main tab. Slayer, Barrows, Hunter, God Wars, Corporeal Beast, Tormented Demons and Fight
 Caves have panels
 and overlays (see `docs/PLUGINS.md` for live-check status). Bank Placeholders
 keeps a refilled item in its tab and visual slot, and a cross-tab drag updates on

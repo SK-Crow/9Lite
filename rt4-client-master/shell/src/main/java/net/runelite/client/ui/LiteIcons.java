@@ -137,6 +137,8 @@ public final class LiteIcons {
 				return godWars();
 			case "corp":
 				return corporeal();
+			case "torment":
+				return tormentedDemons();
 			case "hunter":
 				return hunter();
 			case "bigbeefdick":
@@ -751,6 +753,33 @@ public final class LiteIcons {
 		graphics.fillRect(6, 11, 1, 2);
 		graphics.fillRect(8, 11, 1, 2);
 		graphics.fillRect(10, 11, 1, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A horned fiery demon with a small shield: the Tormented Demons tracker. */
+	private static BufferedImage tormentedDemons() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Horns and head.
+		graphics.setColor(new Color(90, 32, 24));
+		graphics.fillPolygon(new int[]{3, 5, 7}, new int[]{4, 0, 3}, 3);
+		graphics.fillPolygon(new int[]{13, 11, 9}, new int[]{4, 0, 3}, 3);
+		graphics.setColor(new Color(188, 72, 36));
+		graphics.fillOval(2, 3, 12, 10);
+		graphics.setColor(new Color(255, 160, 50));
+		graphics.fillOval(4, 5, 8, 6);
+		// Eyes and mouth.
+		graphics.setColor(new Color(255, 240, 150));
+		graphics.fillRect(5, 7, 2, 2);
+		graphics.fillRect(9, 7, 2, 2);
+		graphics.setColor(new Color(110, 24, 18));
+		graphics.fillRect(6, 10, 4, 1);
+		// Small blue-white shield in the lower corner.
+		graphics.setColor(new Color(160, 225, 255));
+		graphics.fillPolygon(new int[]{9, 15, 15, 12}, new int[]{10, 10, 13, 15}, 4);
+		graphics.setColor(new Color(40, 70, 100));
+		graphics.drawPolygon(new int[]{9, 15, 15, 12}, new int[]{10, 10, 13, 15}, 4);
 		graphics.dispose();
 		return image;
 	}

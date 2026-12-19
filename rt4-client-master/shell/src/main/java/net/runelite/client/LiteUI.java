@@ -75,6 +75,10 @@ public final class LiteUI {
 			corporealTest();
 			return;
 		}
+		if (hasArg(args, "--torment-test")) {
+			tormentTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -3973,6 +3977,41 @@ public final class LiteUI {
 			configManager.getConfig(net.runelite.client.plugins.corporeal.CorporealConfig.class);
 		expect(config.showOverlay() && config.showSpiritShields() && config.showRespawn(),
 			"the Corporeal Beast settings are not on by default");
+		file.delete();
+	}
+
+	private static void tormentTest() {
+		final String out = net.runelite.client.plugins.torment.TormentedDemonsPlugin.tormentTestSummary();
+		System.out.println("torment-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("styles=true")
+			&& out.contains("region=true")
+			&& out.contains("spawns=true")
+			&& out.contains("messages=true")
+			&& out.contains("constants=true")
+			&& out.contains("gear=true:2/3:Lump, Slice:Shard finished=3/3:Dragon platebody:Complete")
+			&& out.contains("merge=true")
+			&& out.contains("alive=true:Melee:Magic:Active:Prayer: 43/43")
+			&& out.contains("weaken=true:Down:false")
+			&& out.contains("regain=true:Active")
+			&& out.contains("flash=Active")
+			&& out.contains("switch=Magic:Magic")
+			&& out.contains("groupB=Melee:Melee")
+			&& out.contains("drain=true:Prayer draining: 40/43:false:Prayer: 40/43")
+			&& out.contains("low=true:Low prayer: 8/43")
+			&& out.contains("rise=Prayer: 20/43")
+			&& out.contains("other=true")
+			&& out.contains("away=false:0:-1:Unknown:Unknown:Unknown")
+			&& out.contains("reset=false:0:-1:Unknown:Unknown:Unknown"),
+			"the Tormented Demons data, gear or state is wrong");
+		final java.io.File file = new java.io.File("9lite-torment-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.torment.TormentedDemonsConfig config =
+			configManager.getConfig(net.runelite.client.plugins.torment.TormentedDemonsConfig.class);
+		expect(config.showOverlay() && config.showGear() && config.showShield()
+			&& config.showPrayer(), "the Tormented Demons settings are not on by default");
 		file.delete();
 	}
 

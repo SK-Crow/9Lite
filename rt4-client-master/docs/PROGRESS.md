@@ -42922,3 +42922,95 @@ Nothing queued for this report.
 ### Next
 
 Nothing queued for this report.
+
+## Step 796 - Tormented Demons plugin (2026-12-19)
+
+### What changed
+
+* Added `plugins/torment/TormentedDemonData.java`,
+  `TormentedDemonConfig.java`, `TormentedDemonsPanel.java` and
+  `TormentedDemonsPlugin.java`, on by default (`torment` config group; **Show
+  overlay**, **Show dragon gear**, **Show shield state**, **Show prayer
+  warning**, all true). Registered after Corporeal in `LitePluginManager`; added
+  the drawn fiery demon and shield icon in `LiteIcons` (`case "torment"`). The
+  plugin list is now 57 plugins.
+* Data from 2009scape: Tormented demon NPC ids 8349-8366
+  (`TormentedDemonNPC.getIds()`); protection styles from the `MELEE/MAGE/RANGE`
+  id tables (offset `% 3` gives Melee, Magic, Range) and attack styles from the
+  form's `combat_style` configs (offset `/ 3` gives Magic, Range, Melee). Arena
+  region 10329 bounds `2560,5696` to `2623,5759` (`TormentedDemonArea.kt`),
+  six spawn tiles from `npc_spawns.json` (2589/5713, 2589/5735, 2610/5709,
+  2613/5732, 2601/5710 and 2603/5737), respawn delay 100 ticks and lifepoints
+  326 (`npc_configs.json`).
+* State: the overlay and panel show the demon count in the arena and the
+  nearest demon's protection prayer, attack style and fire shield status
+  (`Active` or `Down`). The shield drops from the `The demon is temporarily
+  weakened by your weapon.` server message and returns from `The Tormented
+  demon regains its strength against your weapon.` or graphic 1885; Darklight
+  (6746) and holy water (732) weaken it for 60 seconds. Player prayer points
+  come from `PlayerSkillXpTable.boostedLevels[5]` and `baseLevels[5]`; a
+  warning shows `Low prayer` at 10 or less and `Prayer draining` for 3 seconds
+  after a drop. The server has no Tormented-Demon-specific prayer drain beyond
+  normal protection prayer drain, and the panel says so. Dragon gear counts
+  owned Dragon claws (14484) and platebody pieces lump (14472), slice (14474)
+  and shard (14476), or the finished platebody (14479), from the backpack (93),
+  bank (95) and equipment component `387:28`. Leaving the arena resets arena,
+  shield and prayer tracking; logout, hop, connection loss and shutdown reset
+  all state.
+* Added `--torment-test` in `LiteUI` and `tools/selfcheck.sh` and regenerated
+  `docs/SETTINGS.md`.
+* Added live screenshots `docs/screenshots/torment_overlay_step796.png` and
+  `docs/screenshots/torment_panel_step796.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--torment-test` passed: ids, all 18 protection/attack mappings, region bounds,
+  six spawn tiles, messages, constants, gear counts and merging, shield
+  weaken/regain/graphic transitions, style changes, prayer drain and low
+  warnings, leaving and reset, and all four settings defaulting on.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=57 started=57 stopped=57 failures=0 defaults=on:43 off:14`;
+  `--icons-test` passed.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  documentation and shell checks, including `--torment-test`,
+  `--plugin-test`, `--plugin-toggle-test` and `--icons-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step796srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step796client`), with a
+  throwaway save `step796testt.json` at `2589,5736,0`, prayer 8/99, Backpack
+  Dragon claws + lump + slice + 20 sharks, and Darklight in the weapon slot.
+* Login in the arena showed the overlay and panel: `Demons: 5`, `Protection:
+  Melee`, `Attack: Magic`, `Shield: Active`, `Low prayer: 8/99`, `Dragon
+  claws: Owned` and `Dragon platebody: 2/3` (`torment_overlay_step796.png`,
+  `torment_panel_step796.png`). `-D9lite.debugTorment=true` logged
+  `Torment: inside=true demons=5 focus=8349 protection=Melee attack=Magic
+  shield=Active prayer=Low prayer: 8/99 low=true draining=false`. The sidebar
+  icon opened the Tormented Demons panel, and the overlay also tracked nearest
+  demon changes (saw forms 8349, 8350, 8352, 8358, 8361 and 8364, including
+  `attack=Range`/`attack=Melee`). The live `::npc 8349` and `::npc 8350` checks
+  showed the spawned demons in the scene and in the panel count.
+* Live shield weaken/regain was attempted after `::allquest` let the character
+  wield Darklight: spawned a Magic-protecting demon (8350) and fought it, but
+  the character died before a positive Darklight hit produced the weaken
+  message. No live weaken/regain line was confirmed; `--torment-test` covers
+  the weaken, regain and graphic transitions.
+* HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step796testt.json`, `step796test.json`, `/tmp/step796`,
+  `/tmp/9lite-torment-check` and `/tmp/9lite-torment-home`. `tools/killtest
+  --list` reports no test process. The owner's AppImage process was not
+  touched.
+
+### Next
+
+Dagannoth Kings is next in `docs/PLUGIN_TODO.md`.

@@ -9,7 +9,7 @@ check, and a live check when a test server can reach the content.
 |---|---|---|---|---|
 | 1 | **God Wars** | Bandos, Armadyl, godswords | Read the four faction kill counts from 2009scape's own overlay (597/601/598/599), count worn god protection items, track the 10-minute altar recharge from server messages, and show boss presence plus whether another player is in each boss chamber. Boss respawn timers stay in Boss Timers. | **Done and live-checked, step 776** |
 | 2 | **Corporeal Beast** | Spirit shield sigils and holy elixir | Show the beast's special-attack or stomp warning, the shield pieces owned for each spirit shield, and the respawn timer. | **Done and live-checked, step 792** |
-| 3 | **Tormented Demons** | Dragon claws, dragon platebody pieces | Show the current protection prayer, shield state and prayer-drain warning. | Queued |
+| 3 | **Tormented Demons** | Dragon claws, dragon platebody pieces | Show the current protection prayer, shield state and prayer-drain warning. | **Done - live overlay and panel checked, step 796; shield messages covered by the synthetic test** |
 | 4 | **Dagannoth Kings** | Berzerker, Archer, Seer and Warrior rings, dragon axe | Show which kings are alive, their combat styles, room position and respawn timers. | Queued |
 | 5 | **Kalphite Queen** | Dragon chainbody | Show phase one or phase two and the respawn timer. | Queued |
 | 6 | **Pest Control** | Void Knight armour | Show portal health, which portals remain, spinner count and the win timer. | Queued |

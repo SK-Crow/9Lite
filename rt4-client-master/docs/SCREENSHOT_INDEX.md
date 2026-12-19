@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 659 |
-| mentioned by a step | 377 |
+| screenshots on disk | 661 |
+| mentioned by a step | 379 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1068,6 +1068,11 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `corporeal_alive_step792.png`
 * `corporeal_respawn_step792.png`
+
+## Screenshots for step 796
+
+* `torment_overlay_step796.png`
+* `torment_panel_step796.png`
 
 ## Referenced outside a numbered step
 

@@ -586,6 +586,15 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Antifire timer | `showAntiFire` | true |
 | Antipoison/venom timers | `showAntipoison` | true |
 
+## Torment (`torment`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show dragon gear | `showGear` | true |
+| Show shield state | `showShield` | true |
+| Show prayer warning | `showPrayer` | true |
+
 ## Woodcutting (`woodcutting`)
 
 | Setting | Key | Default |
@@ -618,7 +627,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_340 settings in 51 groups._
+_344 settings in 52 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 
