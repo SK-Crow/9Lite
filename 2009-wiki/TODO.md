@@ -150,9 +150,9 @@ source for this server, not from another wiki. Every page says where its facts c
         Version 3.201; PT Serif Version 1.000W OFL; both WOFF2 with OFL licence URLs).
       - [x] Recorded the exact source of all six font files: each matches a Fontsource
         5.x WOFF2 package file by SHA-256 (see `ASSETS.md`); no local conversion was done.
-      - [x] Replaced the 24 `skill-icons/*.png` game sprites with original SVG icons
-        (`assets/skill-icons/*.svg`), updated the 23 pages that show them and rebuilt.
-        Old PNGs were backed up to `/tmp/skill-icons-png-backup/`.
+      - [x] Restored the 24 `skill-icons/*.png` game sprites on 18 December 2026 and
+        removed the original SVG icons (`assets/skill-icons/*.svg`); updated the 23
+        content pages that show them and rebuilt.
       - [x] Code licence: MIT in `2009-wiki/LICENSE` for `script.js`, `styles.css` and
         `tools/*.py`; article text stays CC BY-SA 4.0. `policies.html` says so.
 - [x] Server facts resolved 17 December 2026 (evidence checked 16 December 2026):
@@ -180,7 +180,7 @@ test server.
 | Image / set | Where it was used | Decision | State |
 |---|---|---|---|
 | `assets/logo.svg`, `assets/favicon.svg`, `assets/bg.svg` | Site branding and page background | Keep SVG; not a screenshot | Kept |
-| `assets/skill-icons/*.svg` (24) | Skill pages, Skills hub, homepage Skill training | Use skill icons, not generated art | Kept; homepage Skill training now uses them (Melee uses `attack.svg`) |
+| `assets/skill-icons/*.png` (24) | Skill pages, Skills hub, homepage Skill training | Use skill icons, not generated art | Kept; restored game skill icons from the cache on 18 December 2026 (Melee uses `attack.png`) |
 | `assets/item-icons/*.png` (4,554) | 80 content pages and Calculators tile | Use item icons, not equipped screenshots; match OSRS Wiki inventory icons with a 1-pixel black outline | Added; 3,191 icons for slot-page rows plus 12 for the Calculators tile; 1-pixel black outline added 17 December 2026; table coverage expanded to 4,554 files on 18 December 2026 |
 | `assets/skills-tab.webp` | Skills page | Real screenshot | Retaken in HD mode 18 December 2026 from two scroll positions with the scrollbar removed; crop of the top view used for `assets/screenshots/skills.webp` |
 | `assets/updates/grand-exchange.svg` | Homepage featured card, preview dialog | Replace with in-game screenshot | `assets/screenshots/grand-exchange.png` |
