@@ -139,6 +139,15 @@ defaults printed here.
 |---|---|---|
 | Cursor | `cursorStyle` | None |
 
+## Dagannoth Kings (`dagannoth`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show respawn timers | `showRespawns` | true |
+| Show room positions | `showPositions` | true |
+| Show Dagannoth gear | `showGear` | true |
+
 ## Drops (`drops`)
 
 | Setting | Key | Default |
@@ -627,7 +636,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_344 settings in 52 groups._
+_348 settings in 53 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

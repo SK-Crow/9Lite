@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 661 |
-| mentioned by a step | 379 |
+| screenshots on disk | 663 |
+| mentioned by a step | 381 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1073,6 +1073,11 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `torment_overlay_step796.png`
 * `torment_panel_step796.png`
+
+## Screenshots for step 797
+
+* `dagannoth_overlay_step797.png`
+* `dagannoth_panel_step797.png`
 
 ## Referenced outside a numbered step
 

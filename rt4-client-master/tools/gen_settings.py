@@ -31,6 +31,7 @@ TITLES = {
     "cluescrolls": "Clue Scrolls",
     "combatlevel": "Combat Level",
     "customcursor": "Custom Cursor",
+    "dagannoth": "Dagannoth Kings",
     "entityhider": "Entity Hider",
     "groundMarker": "Ground Markers",
     "grounditems": "Ground Items",

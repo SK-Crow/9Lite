@@ -43014,3 +43014,90 @@ Nothing queued for this report.
 ### Next
 
 Dagannoth Kings is next in `docs/PLUGIN_TODO.md`.
+
+## Step 797 - Dagannoth Kings plugin (2026-12-19)
+
+### What changed
+
+* Added `plugins/dagannoth/DagannothKingsData.java`,
+  `DagannothKingsConfig.java`, `DagannothKingsPanel.java` and
+  `DagannothKingsPlugin.java`, on by default (`dagannoth` config group; **Show
+  overlay**, **Show respawn timers**, **Show room positions**, **Show
+  Dagannoth gear**, all true). Registered after Torment in `LitePluginManager`;
+  added the drawn three-crowns icon in `LiteIcons` (`case "dagannoth"`). The
+  plugin list is now 58 plugins.
+* Data from 2009scape: Dagannoth Supreme 2881 (Ranged, weak Melee, immune
+  Magic, hit cap 30, spawn `2907,4440`, West), Prime 2882 (Magic, weak Ranged,
+  immune Melee, hit cap 61, spawn `2910,4457`, North) and Rex 2883 (Melee, weak
+  Magic, immune Ranged, hit cap 28, spawn `2923,4443`, East)
+  (`DagannothKingNPC.java`, `npc_configs.json`, `npc_spawns.json`); lair region
+  11589 bounds `2880,4416` to `2943,4479` (`WaterBirthDungeonZone.java`);
+  respawn delay 60 ticks (36 s) and lifepoints 255; kill messages from
+  `BossKillCounter.kt` (`Your Dagannoth <king> killcount is now: N.`).
+* State: the overlay and panel show the alive count, each king's status
+  (`Alive`, `Respawn m:ss`, `Due`, `Away`), combat style, weakness, immunity,
+  room position (actual tile while alive, spawn tile when dead or away), and
+  ring and Dragon axe ownership. A kill message starts a 36 s countdown after a
+  1.5 s death-animation guard; two consecutive missing scene ticks after seeing
+  the king also start it, while a one-tick blip is ignored. Leaving the lair,
+  logout, hop, connection loss and shutdown reset all state and timers. The
+  panel always shows all data; config gates the overlay only. Debug property
+  `-D9lite.debugDagannoth=true` logs state changes. Gear counts owned Berserker
+  (6737/6738), Archers (6733/6734), Seers (6731/6732) and Warrior
+  (6735/6736) rings and Dragon axe (6739/6740) from backpack (93), bank (95)
+  and equipment (`387:28`).
+* Added `--dagannoth-test` in `LiteUI` and `tools/selfcheck.sh`, added the
+  group title in `tools/gen_settings.py`, and regenerated `docs/SETTINGS.md`.
+* Added live screenshots `docs/screenshots/dagannoth_overlay_step797.png` and
+  `docs/screenshots/dagannoth_panel_step797.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--dagannoth-test` passed: ids, styles, immunities, lair bounds, spawn tiles,
+  constants, kill-message parser, gear counts and merging, alive, movement,
+  kill timers, death-animation guard, return, one-tick blip, missing ticks,
+  other NPCs, leaving, reset and default settings.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=58 started=58 stopped=58 failures=0 defaults=on:44 off:14`;
+  `--icons-test` passed.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  documentation and shell checks, including `--dagannoth-test`,
+  `--plugin-test`, `--plugin-toggle-test` and `--icons-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step797srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step797client`), with a
+  throwaway save `step797test.json` at `2912,4450,0`, Berserker ring and
+  Dragon axe in the backpack, and Seers ring equipped.
+* Login in the lair showed the overlay and panel: `Kings: 3/3 alive`,
+  `Supreme: Alive (Ranged) - West`, `Prime: Alive (Magic) - North`,
+  `Rex: Alive (Melee) - East`, and the panel showed each king's style,
+  weakness, immunity, live tile, respawn delay and gear (`Berserker ring`,
+  `Seers ring` and `Dragon axe` Owned; `Archers ring` and `Warrior ring` None).
+  `-D9lite.debugDagannoth=true` logged `Dagannoth: inside=true alive=3
+  status=Alive:Alive:Alive` with moving live tiles. The sidebar crown icon
+  opened the panel. `::item 6733 1` updated the gear live to `Archers ring`
+  Owned and `Rings owned: Berserker, Archers, Seers. Missing: Warrior.`
+  (`docs/screenshots/dagannoth_overlay_step797.png`,
+  `docs/screenshots/dagannoth_panel_step797.png`).
+* The bank container 95 was not populated before a bank was opened, so the
+  seeded bank Archers ring did not show in the live run; bank counting is
+  covered by `--dagannoth-test`. Live kill messages and respawn countdowns were
+  not triggered in the short live run; `--dagannoth-test` covers them.
+* HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step797test.json` and `/tmp/step797`. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Next
+
+Kalphite Queen is next in `docs/PLUGIN_TODO.md`.
