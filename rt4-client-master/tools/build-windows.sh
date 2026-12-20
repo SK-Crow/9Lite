@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${NINE_LITE_VERSION:-1.0.0}"
+VERSION="${NINE_LITE_VERSION:-1.1.0}"
 OUT="${1:-$(dirname "$ROOT")/9Lite-${VERSION}-windows-x64.zip}"
 
 if [ -n "${NINE_LITE_JDK:-}" ]; then

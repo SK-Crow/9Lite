@@ -21,6 +21,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class SlayerPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -32,7 +33,7 @@ public final class SlayerPanel extends PluginPanel {
 
 	private final ConfigManager configManager;
 	private final SlayerPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 	private final JLabel empty = new JLabel("No Slayer task.");
 
 	public SlayerPanel(ConfigManager configManager, SlayerPlugin plugin) {
@@ -63,7 +64,7 @@ public final class SlayerPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		final int varp = SlayerData.activeVarp();
 		final int remaining = SlayerData.decodeRemaining(varp);
 		final SlayerData.Task task = remaining > 0
@@ -84,8 +85,7 @@ public final class SlayerPanel extends PluginPanel {
 				list.add(note("Completion chat lines fill in the counters."));
 			}
 		}
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class TormentedDemonsPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class TormentedDemonsPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final TormentedDemonsPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public TormentedDemonsPanel(TormentedDemonsPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class TormentedDemonsPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("Tormented Demons"));
 		final long now = System.currentTimeMillis();
 		if (plugin.isInside()) {
@@ -79,8 +80,7 @@ public final class TormentedDemonsPanel extends PluginPanel {
 			gear.platePieces() == 3 ? VALUE_COLOR : MUTED_COLOR));
 		list.add(note("Owned: " + gear.ownedText() + "<br>Missing: " + gear.missingText() + "."));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

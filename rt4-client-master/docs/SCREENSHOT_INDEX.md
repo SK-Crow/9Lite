@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 695 |
-| mentioned by a step | 413 |
+| screenshots on disk | 699 |
+| mentioned by a step | 417 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1173,6 +1173,16 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 819
 
 * `virtuallevels_step819.png`
+
+## Screenshots for step 821
+
+* `bossing_step821.png`
+* `minigames_step821.png`
+
+## Screenshots for step 822
+
+* `bossing_dropdown_step822.png`
+* `bossing_fightcaves_step822.png`
 
 ## Referenced outside a numbered step
 

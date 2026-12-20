@@ -10,6 +10,7 @@ package net.runelite.client.plugins.lite;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -270,82 +271,31 @@ import net.runelite.client.ui.PluginPanel;
 			farmingPlugin.getPanel()::refresh, net.runelite.client.plugins.farming.FarmingConfig.class,
 			farmingPlugin.getPanel());
 
-		// Slayer, Barrows and Hunter read their state from the server's own varps
-		// or trap scenery. Their panels rebuild on their own timers, so a settings
-		// change only redraws them.
+		// Slayer and Hunter read their state from the server's own varps or trap
+		// scenery. Their panels refresh on their own timers, so a settings change
+		// only redraws them.
 		net.runelite.client.plugins.slayer.SlayerPlugin slayerPlugin =
 			new net.runelite.client.plugins.slayer.SlayerPlugin(configManager, overlayLayer);
 		add(slayerPlugin, slayerPlugin::startUp, slayerPlugin::shutDown,
 			slayerPlugin.getPanel()::refresh, net.runelite.client.plugins.slayer.SlayerConfig.class,
 			slayerPlugin.getPanel());
 
-		net.runelite.client.plugins.barrows.BarrowsPlugin barrowsPlugin =
-			new net.runelite.client.plugins.barrows.BarrowsPlugin(configManager, overlayLayer);
-		add(barrowsPlugin, barrowsPlugin::startUp, barrowsPlugin::shutDown,
-			barrowsPlugin.getPanel()::refresh, net.runelite.client.plugins.barrows.BarrowsConfig.class,
-			barrowsPlugin.getPanel());
+		// Bossing and Minigames each own the old tracker plugins. The old tracker
+		// entries are no longer separate sidebar tabs; the dropdown chooses which
+		// panel is shown, while every bundled tracker still runs.
+		net.runelite.client.plugins.bossing.BossingPlugin bossingPlugin =
+			new net.runelite.client.plugins.bossing.BossingPlugin(configManager, overlayLayer, eventBus);
+		add(bossingPlugin, bossingPlugin::startUp, bossingPlugin::shutDown,
+			bossingPlugin::refreshPanel,
+			net.runelite.client.plugins.bossing.BossingPlugin.configClasses(),
+			bossingPlugin.getPanel());
 
-		net.runelite.client.plugins.fightcaves.FightCavesPlugin fightCavesPlugin =
-			new net.runelite.client.plugins.fightcaves.FightCavesPlugin(configManager, overlayLayer);
-		add(fightCavesPlugin, fightCavesPlugin::startUp, fightCavesPlugin::shutDown,
-			fightCavesPlugin.getPanel()::refresh, net.runelite.client.plugins.fightcaves.FightCavesConfig.class,
-			fightCavesPlugin.getPanel());
-
-		net.runelite.client.plugins.godwars.GodWarsPlugin godWarsPlugin =
-			new net.runelite.client.plugins.godwars.GodWarsPlugin(configManager, overlayLayer);
-		add(godWarsPlugin, godWarsPlugin::startUp, godWarsPlugin::shutDown,
-			godWarsPlugin.getPanel()::refresh, net.runelite.client.plugins.godwars.GodWarsConfig.class,
-			godWarsPlugin.getPanel());
-
-		net.runelite.client.plugins.corporeal.CorporealPlugin corporealPlugin =
-			new net.runelite.client.plugins.corporeal.CorporealPlugin(configManager, overlayLayer);
-		add(corporealPlugin, corporealPlugin::startUp, corporealPlugin::shutDown,
-			corporealPlugin.getPanel()::refresh, net.runelite.client.plugins.corporeal.CorporealConfig.class,
-			corporealPlugin.getPanel());
-
-		net.runelite.client.plugins.torment.TormentedDemonsPlugin tormentedDemonsPlugin =
-			new net.runelite.client.plugins.torment.TormentedDemonsPlugin(configManager, overlayLayer);
-		add(tormentedDemonsPlugin, tormentedDemonsPlugin::startUp, tormentedDemonsPlugin::shutDown,
-			tormentedDemonsPlugin.getPanel()::refresh, net.runelite.client.plugins.torment.TormentedDemonsConfig.class,
-			tormentedDemonsPlugin.getPanel());
-
-		net.runelite.client.plugins.dagannoth.DagannothKingsPlugin dagannothKingsPlugin =
-			new net.runelite.client.plugins.dagannoth.DagannothKingsPlugin(configManager, overlayLayer);
-		add(dagannothKingsPlugin, dagannothKingsPlugin::startUp, dagannothKingsPlugin::shutDown,
-			dagannothKingsPlugin.getPanel()::refresh, net.runelite.client.plugins.dagannoth.DagannothKingsConfig.class,
-			dagannothKingsPlugin.getPanel());
-
-		net.runelite.client.plugins.kalphitequeen.KalphiteQueenPlugin kalphiteQueenPlugin =
-			new net.runelite.client.plugins.kalphitequeen.KalphiteQueenPlugin(configManager, overlayLayer);
-		add(kalphiteQueenPlugin, kalphiteQueenPlugin::startUp, kalphiteQueenPlugin::shutDown,
-			kalphiteQueenPlugin.getPanel()::refresh, net.runelite.client.plugins.kalphitequeen.KalphiteQueenConfig.class,
-			kalphiteQueenPlugin.getPanel());
-
-		net.runelite.client.plugins.pestcontrol.PestControlPlugin pestControlPlugin =
-			new net.runelite.client.plugins.pestcontrol.PestControlPlugin(configManager, overlayLayer);
-		add(pestControlPlugin, pestControlPlugin::startUp, pestControlPlugin::shutDown,
-			pestControlPlugin.getPanel()::refresh, net.runelite.client.plugins.pestcontrol.PestControlConfig.class,
-			pestControlPlugin.getPanel());
-
-		net.runelite.client.plugins.magetraining.MageTrainingPlugin mageTrainingPlugin =
-			new net.runelite.client.plugins.magetraining.MageTrainingPlugin(configManager, overlayLayer);
-		add(mageTrainingPlugin, mageTrainingPlugin::startUp, mageTrainingPlugin::shutDown,
-			mageTrainingPlugin.getPanel()::refresh, net.runelite.client.plugins.magetraining.MageTrainingConfig.class,
-			mageTrainingPlugin.getPanel());
-
-		net.runelite.client.plugins.warriorsguild.WarriorsGuildPlugin warriorsGuildPlugin =
-			new net.runelite.client.plugins.warriorsguild.WarriorsGuildPlugin(configManager, overlayLayer);
-		add(warriorsGuildPlugin, warriorsGuildPlugin::startUp, warriorsGuildPlugin::shutDown,
-			warriorsGuildPlugin.getPanel()::refresh,
-			net.runelite.client.plugins.warriorsguild.WarriorsGuildConfig.class,
-			warriorsGuildPlugin.getPanel());
-
-		net.runelite.client.plugins.kbdmithril.KbdMithrilPlugin kbdMithrilPlugin =
-			new net.runelite.client.plugins.kbdmithril.KbdMithrilPlugin(configManager, overlayLayer);
-		add(kbdMithrilPlugin, kbdMithrilPlugin::startUp, kbdMithrilPlugin::shutDown,
-			kbdMithrilPlugin.getPanel()::refresh,
-			net.runelite.client.plugins.kbdmithril.KbdMithrilConfig.class,
-			kbdMithrilPlugin.getPanel());
+		net.runelite.client.plugins.minigames.MinigamesPlugin minigamesPlugin =
+			new net.runelite.client.plugins.minigames.MinigamesPlugin(configManager, overlayLayer, eventBus);
+		add(minigamesPlugin, minigamesPlugin::startUp, minigamesPlugin::shutDown,
+			minigamesPlugin::refreshPanel,
+			net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses(),
+			minigamesPlugin.getPanel());
 
 		net.runelite.client.plugins.attackstyles.AttackStylesPlugin attackStylesPlugin =
 			new net.runelite.client.plugins.attackstyles.AttackStylesPlugin(configManager, overlayLayer);
@@ -570,7 +520,8 @@ import net.runelite.client.ui.PluginPanel;
 
 	private void add(Plugin plugin, Runnable apply, Runnable stop,
 		Class<? extends Config> configClass, PluginPanel panel) {
-		entries.add(new PluginEntry(plugin, apply, stop, apply, configClass, panel));
+		entries.add(new PluginEntry(plugin, apply, stop, apply,
+			configClass == null ? Collections.emptyList() : Collections.singletonList(configClass), panel));
 	}
 
 	/**
@@ -580,7 +531,14 @@ import net.runelite.client.ui.PluginPanel;
 	 */
 	private void add(Plugin plugin, Runnable apply, Runnable stop, Runnable refresh,
 		Class<? extends Config> configClass, PluginPanel panel) {
-		entries.add(new PluginEntry(plugin, apply, stop, refresh, configClass, panel));
+		entries.add(new PluginEntry(plugin, apply, stop, refresh,
+			configClass == null ? Collections.emptyList() : Collections.singletonList(configClass), panel));
+	}
+
+	/** Adds a bundled plugin whose settings panel shows several config groups. */
+	private void add(Plugin plugin, Runnable apply, Runnable stop, Runnable refresh,
+		List<Class<? extends Config>> configClasses, PluginPanel panel) {
+		entries.add(new PluginEntry(plugin, apply, stop, refresh, configClasses, panel));
 	}
 
 	public void addEnableListener(EnableListener listener) {
@@ -667,7 +625,7 @@ import net.runelite.client.ui.PluginPanel;
 	@Subscribe
 	private void onConfigChanged(ConfigChanged event) {
 		for (PluginEntry entry : entries) {
-			if (groupOf(entry.configClass).equals(event.getGroup()) && isEnabled(entry)) {
+			if (isEnabled(entry) && entry.hasConfigGroup(event.getGroup())) {
 				entry.refresh.run();
 			}
 		}
@@ -689,7 +647,7 @@ import net.runelite.client.ui.PluginPanel;
 		private final Runnable stop;
 		/** Re-reads the settings of a plugin that must not be restarted. */
 		private final Runnable refresh;
-		private final Class<? extends Config> configClass;
+		private final List<Class<? extends Config>> configClasses;
 		private final PluginPanel panel;
 		private final String id;
 		private final String name;
@@ -701,12 +659,12 @@ import net.runelite.client.ui.PluginPanel;
 		private final String iconPath;
 
 		private PluginEntry(Plugin plugin, Runnable apply, Runnable stop, Runnable refresh,
-			Class<? extends Config> configClass, PluginPanel panel) {
+			List<Class<? extends Config>> configClasses, PluginPanel panel) {
 			this.plugin = plugin;
 			this.apply = apply;
 			this.stop = stop;
 			this.refresh = refresh;
-			this.configClass = configClass;
+			this.configClasses = new ArrayList<>(configClasses);
 			this.panel = panel;
 
 			PluginDescriptor descriptor = plugin.getClass().getAnnotation(PluginDescriptor.class);
@@ -730,8 +688,23 @@ import net.runelite.client.ui.PluginPanel;
 			return description;
 		}
 
+		/** The first config group, kept for callers that expect one settings class. */
 		public Class<? extends Config> getConfigClass() {
-			return configClass;
+			return configClasses.isEmpty() ? null : configClasses.get(0);
+		}
+
+		/** Every config group shown on this entry's settings page. */
+		public List<Class<? extends Config>> getConfigClasses() {
+			return Collections.unmodifiableList(configClasses);
+		}
+
+		private boolean hasConfigGroup(String group) {
+			for (Class<? extends Config> configClass : configClasses) {
+				if (groupOf(configClass).equals(group)) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		/** The descriptor's tags, which the plugin list's search box matches. */

@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class PestControlPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class PestControlPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final PestControlPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public PestControlPanel(PestControlPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class PestControlPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("Pest Control"));
 		list.add(box("Activity", plugin.getActivityStatus(),
 			plugin.isInside() ? VALUE_COLOR : MUTED_COLOR));
@@ -90,8 +91,7 @@ public final class PestControlPanel extends PluginPanel {
 		list.add(box("Mace", gear.mace ? "Owned" : "None", gear.mace ? VALUE_COLOR : MUTED_COLOR));
 		list.add(note("Counts backpack, bank and worn equipment.", 36));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

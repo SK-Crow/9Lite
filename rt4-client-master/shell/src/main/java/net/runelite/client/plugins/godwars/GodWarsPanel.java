@@ -15,6 +15,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class GodWarsPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class GodWarsPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final GodWarsPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public GodWarsPanel(GodWarsPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class GodWarsPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("God Wars Dungeon"));
 		if (!plugin.isInside()) {
 			list.add(note("Not in the God Wars Dungeon."));
@@ -82,8 +83,7 @@ public final class GodWarsPanel extends PluginPanel {
 			"Ready".equals(altar) ? VALUE_COLOR : WARN_COLOR));
 		list.add(note("The altar recharges once every 10 minutes."));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

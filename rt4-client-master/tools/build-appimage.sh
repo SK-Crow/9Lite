@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${NINE_LITE_VERSION:-1.0.0}"
+VERSION="${NINE_LITE_VERSION:-1.1.0}"
 OUT="${1:-$(dirname "$ROOT")/9Lite-${VERSION}-x86_64.AppImage}"
 # Prefer the project-local JDK 11: Gradle 7.4.2 and Kotlin 1.4.10 cannot run
 # on the system JDK 25 that may be in JAVA_HOME.

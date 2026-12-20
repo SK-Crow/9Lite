@@ -525,6 +525,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Space continues | `spaceContinues` | true |
 | Number keys choose options | `numberKeys` | true |
 | Space clicks menus | `spaceClicksMenus` | true |
+| Tan All | `tanAll` | true |
 
 ## Metronome (`metronome`)
 
@@ -828,7 +829,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_445 settings in 72 groups._
+_446 settings in 72 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

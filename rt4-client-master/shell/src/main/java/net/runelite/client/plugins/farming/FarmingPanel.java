@@ -46,6 +46,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 import rt4.Camera;
 import rt4.Player;
 import rt4.PlayerList;
@@ -67,7 +68,7 @@ public final class FarmingPanel extends PluginPanel {
 	private static final Color MUTED_COLOR = new Color(0xA0A0A0);
 
 	private final ConfigManager configManager;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 	private final JLabel empty = new JLabel("Nothing planted.");
 	private final JPanel tabBar = new JPanel(new GridLayout(0, 3, 4, 4));
 	private final List<TabButton> tabButtons = new ArrayList<>();
@@ -188,12 +189,11 @@ public final class FarmingPanel extends PluginPanel {
 				}
 			}
 		}
-		list.removeAll();
+		list.beginRefresh();
 		if (nearbyRows.isEmpty() && byRegion.isEmpty()) {
 			empty.setText(onlyAttuned ? "No patches clicked yet." : "Nothing planted.");
 			list.add(empty);
-			list.revalidate();
-			list.repaint();
+			list.endRefresh();
 			return;
 		}
 		if (!nearbyRows.isEmpty()) {
@@ -211,8 +211,7 @@ public final class FarmingPanel extends PluginPanel {
 				list.add(box(row));
 			}
 		}
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	/** What one patch's varbit says, or null when the patch should not be listed. */

@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class KalphiteQueenPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class KalphiteQueenPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final KalphiteQueenPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public KalphiteQueenPanel(KalphiteQueenPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class KalphiteQueenPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("Kalphite Queen"));
 		final long now = System.currentTimeMillis();
 		final String status = plugin.getQueenStatus(now);
@@ -75,8 +76,7 @@ public final class KalphiteQueenPanel extends PluginPanel {
 		list.add(box("Dragon chainbody", gear.statusText(), gear.chainbody ? VALUE_COLOR : MUTED_COLOR));
 		list.add(note("Counts backpack, bank and worn equipment.", 36));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

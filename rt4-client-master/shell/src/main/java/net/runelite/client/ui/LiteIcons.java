@@ -143,6 +143,10 @@ public final class LiteIcons {
 				return commands();
 			case "slayer":
 				return slayer();
+			case "bossing":
+				return bossing();
+			case "minigames":
+				return minigames();
 			case "barrows":
 				return barrows();
 			case "fightcaves":
@@ -1154,6 +1158,42 @@ public final class LiteIcons {
 		graphics.setColor(new Color(40, 24, 24));
 		graphics.fillRect(7, 10, 1, 1);
 		graphics.fillRect(9, 10, 1, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A red shield with a gold crown: the Bossing group. */
+	private static BufferedImage bossing() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(70, 20, 20));
+		graphics.fillPolygon(new int[]{8, 14, 13, 8, 3, 2}, new int[]{1, 3, 10, 15, 10, 3}, 6);
+		graphics.setColor(new Color(178, 42, 42));
+		graphics.fillPolygon(new int[]{8, 12, 11, 8, 5, 4}, new int[]{3, 5, 9, 13, 9, 5}, 6);
+		graphics.setColor(new Color(255, 200, 60));
+		graphics.fillPolygon(new int[]{5, 5, 7, 8, 9, 11, 11}, new int[]{10, 6, 8, 5, 8, 6, 10}, 7);
+		graphics.setColor(new Color(255, 235, 160));
+		graphics.fillRect(5, 10, 7, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A gold trophy on a blue tile: the Minigames group. */
+	private static BufferedImage minigames() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(24, 44, 86));
+		graphics.fillRoundRect(1, 1, 14, 14, 4, 4);
+		graphics.setColor(new Color(40, 76, 132));
+		graphics.fillRoundRect(2, 2, 12, 12, 3, 3);
+		graphics.setColor(new Color(210, 160, 50));
+		graphics.drawArc(1, 4, 5, 5, 90, 180);
+		graphics.drawArc(10, 4, 5, 5, -90, 180);
+		graphics.setColor(new Color(250, 210, 90));
+		graphics.fillPolygon(new int[]{5, 11, 10, 6}, new int[]{3, 3, 9, 9}, 4);
+		graphics.setColor(new Color(190, 132, 36));
+		graphics.fillRect(7, 9, 2, 3);
+		graphics.fillRect(5, 12, 6, 2);
 		graphics.dispose();
 		return image;
 	}

@@ -15,6 +15,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class FightCavesPanel extends PluginPanel {
 	private static final Color TEXT_COLOR = Color.WHITE;
@@ -23,7 +24,7 @@ public final class FightCavesPanel extends PluginPanel {
 	private static final Color VALUE_COLOR = new Color(170, 255, 170);
 
 	private final FightCavesPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 	private final JLabel empty = new JLabel("Not in the Fight Caves.");
 
 	public FightCavesPanel(FightCavesPlugin plugin) {
@@ -45,7 +46,7 @@ public final class FightCavesPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		if (!plugin.isActive()) {
 			list.add(empty);
 		} else {
@@ -59,8 +60,7 @@ public final class FightCavesPanel extends PluginPanel {
 				list.add(box("Next wave", plugin.getNextSummary(), MUTED_COLOR));
 			}
 		}
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

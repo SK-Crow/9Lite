@@ -3,9 +3,10 @@
  *
  * RuneLite keeps one boolean per swap ("Bank", "Trade", "Pickpocket" ...) plus a
  * free text list for custom swaps. 9Lite has the free text list for everything
- * else and a checkbox for the one swap that is on by default: **Deposit-All**,
- * the bank's deposit button. The text list is lowercase tags, one option per
- * comma, and is empty out of the box.
+ * else and checkboxes for the swaps that are on by default, including
+ * **Deposit-All**, **Make All**, **Withdraw All**, **Light logs** and
+ * **Tan All**. The text list is lowercase tags, one option per comma, and the
+ * everyday defaults are Bank, Trade with and Use-quickly.
  *
  * The defaults cover the three everyday swaps: the bank booth, the trade, the
  * shop's "Use-quickly", and Deposit-All. Option text comes from the cache, so it is matched as the
@@ -123,7 +124,21 @@ public interface MenuEntrySwapperConfig extends Config {
 		name = "Space clicks menus",
 		description = "Press Space in a make menu (cooking, fletching, smithing and any other interface option) to do what a left click on the thing under the pointer does."
 	)
-	default boolean spaceClicksMenus() {
+			default boolean spaceClicksMenus() {
+		return true;
+	}
+
+	// Tanning interface 324 offers Tan 1, Tan 5, Tan 10, Tan X and Tan All for
+	// each hide or leather. The top row is Tan 1, so a left click tans one item.
+	// This promotes Tan All, matching the option text with or without the item
+	// name after it.
+	@ConfigItem(
+		position = 8,
+		keyName = "tanAll",
+		name = "Tan All",
+		description = "Left-click a leather or hide in the tanning interface to tan all of it, instead of one."
+	)
+	default boolean tanAll() {
 		return true;
 	}
 }

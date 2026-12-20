@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class DagannothKingsPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class DagannothKingsPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final DagannothKingsPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public DagannothKingsPanel(DagannothKingsPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class DagannothKingsPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("Dagannoth Kings"));
 		final long now = System.currentTimeMillis();
 		if (plugin.isInside()) {
@@ -77,8 +78,7 @@ public final class DagannothKingsPanel extends PluginPanel {
 		list.add(note("Rings owned: " + gear.ownedRingsText() + ".<br>Missing: "
 			+ gear.missingRingsText() + ".", 42));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel gearBox(String title, boolean owned) {

@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class WarriorsGuildPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -25,7 +26,7 @@ public final class WarriorsGuildPanel extends PluginPanel {
 	private static final Color WARN_COLOR = new Color(255, 120, 120);
 
 	private final WarriorsGuildPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public WarriorsGuildPanel(WarriorsGuildPlugin plugin) {
 		this.plugin = plugin;
@@ -47,7 +48,7 @@ public final class WarriorsGuildPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("Warriors' Guild"));
 		list.add(box("Area", plugin.getAreaName(),
 			plugin.getArea() == WarriorsGuildData.Area.AWAY ? MUTED_COLOR : VALUE_COLOR));
@@ -99,8 +100,7 @@ public final class WarriorsGuildPanel extends PluginPanel {
 			+ "Drops use a carried defender in the backpack or shield hand, not the bank.", 48));
 		list.add(note("2009scape has Bronze to Rune defenders; it has no dragon defender item.", 36));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

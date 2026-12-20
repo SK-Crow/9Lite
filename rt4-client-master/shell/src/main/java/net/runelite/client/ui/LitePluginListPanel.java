@@ -200,7 +200,7 @@ public final class LitePluginListPanel extends PluginPanel {
 		JPanel buttons = new JPanel(new BorderLayout(4, 0));
 		buttons.setOpaque(false);
 
-		if (entry.getConfigClass() != null) {
+		if (!entry.getConfigClasses().isEmpty()) {
 			JLabel gear = new JLabel(new ImageIcon(LiteIcons.CONFIG));
 			gear.setToolTipText("Edit plugin configuration");
 			gear.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -278,7 +278,7 @@ public final class LitePluginListPanel extends PluginPanel {
 
 		// Not a wrapped panel: this card lives inside the list panel's own scroll
 		// pane, and a second scrollbar would clip the settings at 225 px.
-		LiteConfigPanel settings = new LiteConfigPanel(configManager, entry.getConfigClass(), entry.getName(), false);
+		LiteConfigPanel settings = new LiteConfigPanel(configManager, entry.getConfigClasses(), entry.getName(), false);
 		header.add(settings, BorderLayout.CENTER);
 		settingsHolder.add(header, BorderLayout.CENTER);
 		settingsHolder.revalidate();

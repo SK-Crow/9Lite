@@ -44763,3 +44763,167 @@ Continue with the next small RuneLite parity gap.
   `step819.json`, `/tmp/step819*`, temporary logs and screenshot copies.
   `tools/killtest --list` reported no test process. The owner's AppImage process
   was not touched.
+
+## Step 820 - Timer panels stop rebuilding every refresh (2026-12-20)
+
+The Corporeal Beast panel and other timer-driven panels called `removeAll()`
+and rebuilt every Swing row on each refresh, which caused a one-frame flicker.
+Barrows was already fixed this way in Step 785. A shared `StableListPanel` now
+keeps rows with the same shape and copies only label text and colours; a changed
+row count falls back to replacing the rows.
+
+### What changed
+
+* Added `shell/src/main/java/net/runelite/client/ui/StableListPanel.java`.
+* Switched 13 panels to `StableListPanel`: Corporeal Beast, Dagannoth Kings,
+  Farming, Fight Caves, God Wars, Hunter, Kalphite Queen, KBD / Mithril Dragons,
+  Mage Training Arena, Pest Control, Slayer, Tormented Demons and Warriors'
+  Guild.
+* Added `--panel-refresh-test` to `LiteUI` and `tools/selfcheck.sh`.
+
+### Tested
+
+* Build passed: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`.
+* `--panel-refresh-test` reported `reused=true replaced=true`.
+* `--corporeal-test` still passed.
+* Not verified live in a running client; the user should check the panels in
+  the live client and confirm the one-frame flicker is gone.
+
+## Step 821 - One Bossing tab and one Minigames tab with dropdowns (2026-12-20)
+
+All six boss trackers now sit under one **Bossing** sidebar tab and all five
+minigame trackers under one **Minigames** sidebar tab. Each tab has a dropdown
+that selects which tracker panel is shown. All bundled trackers still run, so
+their overlays, timers and state keep working whichever entry is selected.
+
+### What changed
+
+* Added `shell/src/main/java/net/runelite/client/ui/TrackerGroupPanel.java`:
+  a reusable sidebar panel with a dropdown, `CardLayout` cards and saved
+  selection through `ConfigManager`.
+* Added `plugins/bossing/BossingPlugin.java` for Corporeal Beast, Dagannoth
+  Kings, God Wars, Kalphite Queen, KBD / Mithril Dragons and Tormented Demons
+  (`bossing` group, `selectedBoss` key, default `corp`).
+* Added `plugins/minigames/MinigamesPlugin.java` for Barrows, Fight Caves,
+  Mage Training Arena, Pest Control and Warriors' Guild (`minigames` group,
+  `selectedMinigame` key, default `barrows`).
+* Both wrapper plugins own and start/stop the child trackers and register them
+  on the event bus. The old eleven manager entries became two entries.
+* `LitePluginManager.PluginEntry` now holds a list of config classes, and
+  `LiteConfigPanel` shows every bundled tracker's options under its own heading
+  on the wrapper's settings page. No new Config interfaces were added, so
+  `docs/SETTINGS.md` is unchanged.
+* Added `bossing` and `minigames` icons in `LiteIcons`, added
+  `--bossing-minigames-test` to `LiteUI` and `tools/selfcheck.sh` (and both
+  icons to `--icons-test`), and documented both tabs in `docs/PLUGINS.md` with
+  live screenshots `docs/screenshots/bossing_step821.png` and
+  `docs/screenshots/minigames_step821.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--bossing-minigames-test` passed
+  with `choices=true,true defaults=true,true saved=true,true restored=true
+  configs=true`.
+* `--plugin-toggle-test` reported 70 plugins: 70 started, 70 stopped,
+  failures=0, defaults on:47 off:23. `--icons-test` reported `bossing=16x16`
+  and `minigames=16x16` with unique icons. `gen_settings.py --check`,
+  `check_plugins.py`, `check_screenshots.py` and `gen_screenshot_index.py
+  --check` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step821.json`), temp data under `/tmp/step821`, and a temporary client home
+  copied from the warm cache. Clicked the red shield icon: the **Bossing** tab
+  opened with Corporeal Beast selected; the dropdown listed all six bosses;
+  choosing Kalphite Queen switched the panel and wrote
+  `bossing.selectedBoss=kalphitequeen` (`docs/screenshots/bossing_step821.png`).
+* Clicked the blue trophy icon: the **Minigames** tab opened with Barrows
+  selected; choosing Pest Control switched the panel and wrote
+  `minigames.selectedMinigame=pestcontrol`
+  (`docs/screenshots/minigames_step821.png`).
+* Not checked live: the combined settings page's visual layout, restoring the
+  dropdown choice after a full client restart, and switching the dropdown while
+  an overlay is showing. These are covered by the synthetic checks only; the
+  user should check the settings page and an overlay in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step821.json`, `/tmp/step821*`, temporary logs and temporary client home.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 822 - Move Fight Caves into Bossing and audit all tracker plugins (2026-12-20)
+
+Audited every plugin descriptor in `shell/.../plugins`. The sidebar tracker
+plugins are the six boss trackers, Fight Caves, and the four other minigame
+trackers. **Boss Timers** is an infobox-only plugin with no sidebar
+panel, so it stays a separate plugin. **Fight Caves** belongs in **Bossing**,
+not **Minigames**, so it moved.
+
+### What changed
+
+* `BossingPlugin` now owns seven children and lists Fight Caves in its dropdown
+  after Dagannoth Kings. Its settings page now shows seven bundled configs.
+* `MinigamesPlugin` now owns four children: Barrows, Mage Training Arena, Pest
+  Control and Warriors' Guild.
+* Updated `--bossing-minigames-test` to check the new choice order and counts
+  (Bossing 7 configs, Minigames 4 configs).
+* Updated `docs/PLUGINS.md` and added live screenshots
+  `docs/screenshots/bossing_dropdown_step822.png` and
+  `docs/screenshots/bossing_fightcaves_step822.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh`, `--bossing-minigames-test`,
+  `--plugin-toggle-test` (70 started, 70 stopped, failures 0) and
+  `--fight-caves-test` passed. `check_plugins.py`, `check_screenshots.py`,
+  `gen_settings.py --check` and `gen_screenshot_index.py --check` passed.
+* Full `./tools/selfcheck.sh ../9Lite-1.1.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step822.json`) and temp data/home under `/tmp/step822`. Opened **Bossing**
+  with the red shield icon. The dropdown showed Corporeal Beast, Dagannoth
+  Kings, Fight Caves, God Wars, Kalphite Queen, KBD / Mithril Dragons and
+  Tormented Demons (`bossing_dropdown_step822.png`). Choosing Fight Caves
+  switched to the Fight Caves panel (`Not in the Fight Caves.`) and wrote
+  `bossing.selectedBoss=fightcaves` (`bossing_fightcaves_step822.png`).
+* Not checked live in this step: the Minigames dropdown after removing Fight
+  Caves, the combined settings page layout, and dropdown restore after a full
+  client restart. The synthetic checks cover these.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step822.json`, `/tmp/step822*`, temporary logs and temporary client home.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 823 - Tan All is the default left click in the tanning interface (2026-12-20)
+
+The tanning interface (324) lists **Tan 1**, **Tan 5**, **Tan 10**, **Tan X** and
+**Tan All**. Its top row was **Tan 1**, so a left click tanned one hide. A new
+**Tan All** checkbox in **Menu Entry Swapper** is on by default and makes a left
+click run **Tan All** instead.
+
+### What changed
+
+* Added `tanAll` (name **Tan All**, default true) to `MenuEntrySwapperConfig`.
+* `MenuEntrySwapperPlugin` now treats a tanning row as wanted when the option is
+  **Tan All** (with or without the leather name after it), and the left-click
+  path returns that row. Turning the checkbox off leaves the menu alone.
+* Updated `--swapper-test` to check the default, the left-click row, the suffix
+  form and the off case. Updated `docs/PLUGINS.md` and regenerated
+  `docs/SETTINGS.md` (446 settings in 72 groups, 1 new option).
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--swapper-test` passed with
+  `tanAllDefault=true`, `tanAll row=4 option=Tan All` and `tanAllOff row=-1`.
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py` and
+  `gen_screenshot_index.py --check` passed. Full selfcheck passed.
+* Not tested live in the running client; the user should check a tanning menu
+  and confirm a left click on a hide tans all of it.

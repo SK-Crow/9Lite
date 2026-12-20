@@ -16,6 +16,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class KbdMithrilPanel extends PluginPanel {
 	private static final int REFRESH_MS = 1000;
@@ -24,7 +25,7 @@ public final class KbdMithrilPanel extends PluginPanel {
 	private static final Color VALUE_COLOR = new Color(170, 255, 170);
 
 	private final KbdMithrilPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 
 	public KbdMithrilPanel(KbdMithrilPlugin plugin) {
 		this.plugin = plugin;
@@ -46,7 +47,7 @@ public final class KbdMithrilPanel extends PluginPanel {
 			SwingUtilities.invokeLater(this::refresh);
 			return;
 		}
-		list.removeAll();
+		list.beginRefresh();
 		list.add(header("KBD / Mithril Dragons"));
 		list.add(box("Area", plugin.getAreaName(),
 			plugin.getArea() == KbdMithrilData.Area.AWAY ? MUTED_COLOR : VALUE_COLOR));
@@ -76,8 +77,7 @@ public final class KbdMithrilPanel extends PluginPanel {
 			plugin.getMithrilInView() > 0 ? VALUE_COLOR : MUTED_COLOR));
 		list.add(note("Boss respawn timers are in Boss Timers. Drops are in Loot Tracker.", 26));
 
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static JPanel header(String text) {

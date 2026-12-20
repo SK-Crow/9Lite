@@ -67,6 +67,7 @@ public final class LiteConfigPanel extends PluginPanel {
 
 	private final ConfigManager configManager;
 	private final Class<? extends Config> configClass;
+	private final List<Class<? extends Config>> configClasses;
 	private final String titleText;
 	/** Holds the rows, so the reset button can rebuild them in place. */
 	private final JPanel body = new JPanel(new BorderLayout());
@@ -85,11 +86,21 @@ public final class LiteConfigPanel extends PluginPanel {
 	 *             plugin list's settings card) passes false, so a single
 	 *             scrollbar covers the whole panel instead of nesting two.
 	 */
-	public LiteConfigPanel(ConfigManager configManager, Class<? extends Config> configClass, String titleText,
+		public LiteConfigPanel(ConfigManager configManager, Class<? extends Config> configClass, String titleText,
 		boolean wrap) {
+		this(configManager, java.util.Collections.singletonList(configClass), titleText, wrap);
+	}
+
+	/**
+	 * Shows several config groups in one settings page, with a heading above
+	 * each group. Used by bundled plugins such as Bossing and Minigames.
+	 */
+	public LiteConfigPanel(ConfigManager configManager, List<Class<? extends Config>> configClasses,
+		String titleText, boolean wrap) {
 		super(wrap);
 		this.configManager = configManager;
-		this.configClass = configClass;
+		this.configClasses = new ArrayList<>(configClasses);
+		this.configClass = this.configClasses.isEmpty() ? null : this.configClasses.get(0);
 		this.titleText = titleText;
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 		setLayout(new BorderLayout());
@@ -164,14 +175,33 @@ public final class LiteConfigPanel extends PluginPanel {
 		title.setForeground(Color.WHITE);
 		title.setFont(FontManager.getRunescapeBoldFont());
 		rows.add(title);
-		if (ResettableConfig.class.isAssignableFrom(configClass)) {
+		if (configClasses.size() <= 1) {
+			if (configClass != null) {
+				addConfigRows(rows, configClass, true);
+			}
+		} else {
+			for (Class<? extends Config> type : configClasses) {
+				JLabel heading = new JLabel(configTitle(type));
+				heading.setForeground(new Color(255, 187, 0));
+				heading.setFont(FontManager.getRunescapeBoldFont());
+				heading.setBorder(new EmptyBorder(8, 0, 2, 0));
+				rows.add(heading);
+				addConfigRows(rows, type, false);
+			}
+		}
+
+		return rows;
+	}
+
+	private void addConfigRows(JPanel rows, Class<? extends Config> type, boolean allowReset) {
+		if (allowReset && ResettableConfig.class.isAssignableFrom(type)) {
 			rows.add(resetRow());
 		}
 
-		Config config = configManager.getConfig(configClass);
-		String group = groupOf(configClass);
-		List<Method> items = sortedItems(configClass);
-		List<Section> sections = sections(configClass);
+		Config config = configManager.getConfig(type);
+		String group = groupOf(type);
+		List<Method> items = sortedItems(type);
+		List<Section> sections = sections(type);
 
 		// RuneLite puts sections and the items outside them in one list ordered
 		// by position, so a section at position 0 comes first. Appending every
@@ -215,8 +245,6 @@ public final class LiteConfigPanel extends PluginPanel {
 		for (Block block : blocks) {
 			rows.add(block.component);
 		}
-
-		return rows;
 	}
 
 	/** One row or section, ordered among the others the way RuneLite orders them. */
@@ -235,6 +263,47 @@ public final class LiteConfigPanel extends PluginPanel {
 	private static String groupOf(Class<? extends Config> configClass) {
 		ConfigGroup group = configClass.getAnnotation(ConfigGroup.class);
 		return group == null ? configClass.getSimpleName() : group.value();
+	}
+
+	private static String configTitle(Class<?> type) {
+		String name = type.getSimpleName();
+		if (name.endsWith("Config")) {
+			name = name.substring(0, name.length() - 6);
+		}
+		switch (name) {
+			case "Barrows":
+				return "Barrows";
+			case "Corporeal":
+				return "Corporeal Beast";
+			case "DagannothKings":
+				return "Dagannoth Kings";
+			case "FightCaves":
+				return "Fight Caves";
+			case "GodWars":
+				return "God Wars";
+			case "KalphiteQueen":
+				return "Kalphite Queen";
+			case "KbdMithril":
+				return "KBD / Mithril Dragons";
+			case "MageTraining":
+				return "Mage Training Arena";
+			case "PestControl":
+				return "Pest Control";
+			case "TormentedDemons":
+				return "Tormented Demons";
+			case "WarriorsGuild":
+				return "Warriors' Guild";
+			default:
+				final StringBuilder out = new StringBuilder(name.length() + 4);
+				for (int i = 0; i < name.length(); i++) {
+					final char c = name.charAt(i);
+					if (i > 0 && Character.isUpperCase(c)) {
+						out.append(' ');
+					}
+					out.append(c);
+				}
+				return out.toString();
+		}
 	}
 
 	private static List<Method> sortedItems(Class<? extends Config> configClass) {

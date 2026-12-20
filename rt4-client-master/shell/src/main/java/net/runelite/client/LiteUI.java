@@ -71,6 +71,14 @@ public final class LiteUI {
 			godWarsTest();
 			return;
 		}
+		if (hasArg(args, "--bossing-minigames-test")) {
+			bossingMinigamesTest();
+			return;
+		}
+		if (hasArg(args, "--panel-refresh-test")) {
+			panelRefreshTest();
+			return;
+		}
 		if (hasArg(args, "--corporeal-test")) {
 			corporealTest();
 			return;
@@ -890,12 +898,19 @@ public final class LiteUI {
 		final boolean makeAllDefault = configManager
 			.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
 			.makeAll();
-		System.out.println("swapper-test checkboxDefault=" + defaultOn + " makeAllDefault=" + makeAllDefault);
+		final boolean tanAllDefault = configManager
+			.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
+			.tanAll();
+		System.out.println("swapper-test checkboxDefault=" + defaultOn + " makeAllDefault=" + makeAllDefault
+			+ " tanAllDefault=" + tanAllDefault);
 		if (!defaultOn) {
 			throw new IllegalStateException("swapper-test: the Deposit-All checkbox is off by default");
 		}
 		if (!makeAllDefault) {
 			throw new IllegalStateException("swapper-test: the Make All checkbox is off by default");
+		}
+		if (!tanAllDefault) {
+			throw new IllegalStateException("swapper-test: the Tan All checkbox is off by default");
 		}
 		swapperMenu("Walk here", "Deposit-All", "Examine");
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
@@ -910,6 +925,29 @@ public final class LiteUI {
 		swapperMenu("Deposit-All", "Walk here", "Examine");
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
 		swapperCheck("fromBottom", "Deposit-All");
+
+		// Tanning interface 324: Tan 1 is the top row, so the default Tan All
+		// swap has to answer the click with Tan All. Turning the checkbox off
+		// leaves the menu alone.
+		swapperMenu(1003, "Cancel", "Tan 1", "Tan 5", "Tan 10", "Tan All", "Tan X");
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int tanRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		final String tanOption = tanRow < 0 ? "none" : rt4.MiniMenu.ops[tanRow].toString();
+		System.out.println("swapper-test tanAll row=" + tanRow + " option=" + tanOption);
+		if (!"Tan All".equals(tanOption)
+			|| !net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan all")
+			|| !net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan all soft leather")
+			|| net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan 1")) {
+			throw new IllegalStateException("swapper-test: a tanning click runs " + tanOption);
+		}
+		configManager.setConfiguration("menuentryswapper", "tanAll", false);
+		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+		final int tanOffRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+		System.out.println("swapper-test tanAllOff row=" + tanOffRow);
+		if (tanOffRow != -1) {
+			throw new IllegalStateException("swapper-test: Tan All was claimed with the checkbox off");
+		}
+		configManager.setConfiguration("menuentryswapper", "tanAll", true);
 
 		// A deposit box's menu: the wanted option is an item option inside the
 		// interface (action 9), which the client will not run on a left click by
@@ -3261,7 +3299,7 @@ public final class LiteUI {
 			{"fishing", ""}, {"woodcutting", ""}, {"mining", ""}, {"smelting", ""},
 			{"interacthighlight", ""}, {"groundmarkers", ""}, {"xpdrop", ""},
 			{"questlist", ""}, {"drops", ""}, {"shop", ""}, {"screenshot", ""},
-			{"commands", ""}, {"slayer", ""}, {"barrows", ""},
+			{"commands", ""}, {"slayer", ""}, {"bossing", ""}, {"minigames", ""}, {"barrows", ""},
 			{"fightcaves", ""}, {"godwars", ""}, {"hunter", ""},
 			{"bigbeefdick", ""}, {"kalphitequeen", ""}, {"pestcontrol", ""},
 			{"magetraining", ""}, {"warriorsguild", ""}, {"kbdmithril", ""},
@@ -4042,6 +4080,104 @@ public final class LiteUI {
 		expect(config.showOverlay() && config.showProtection() && config.showAltar(),
 			"the God Wars settings are not on by default");
 		file.delete();
+	}
+
+	private static void bossingMinigamesTest() {
+		final java.io.File file = new java.io.File("9lite-bossing-minigames-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.eventbus.EventBus eventBus =
+			new net.runelite.client.eventbus.EventBus();
+		configManager.setEventBus(eventBus);
+		final boolean[] result = new boolean[8];
+		try {
+			javax.swing.SwingUtilities.invokeAndWait(() -> {
+				final net.runelite.client.plugins.bossing.BossingPlugin bossing =
+					new net.runelite.client.plugins.bossing.BossingPlugin(configManager,
+						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
+				final net.runelite.client.ui.TrackerGroupPanel bossPanel = bossing.getPanel();
+				result[0] = bossPanel.getChoiceNames().equals(java.util.Arrays.asList(
+					"Corporeal Beast", "Dagannoth Kings", "Fight Caves", "God Wars", "Kalphite Queen",
+					"KBD / Mithril Dragons", "Tormented Demons"));
+				result[1] = "corp".equals(bossPanel.getSelectedId())
+					&& bossPanel.getSelectedPanel() != null;
+				bossPanel.select("kalphitequeen");
+				result[2] = "kalphitequeen".equals(bossPanel.getSelectedId())
+					&& "kalphitequeen".equals(configManager.getConfiguration("bossing", "selectedBoss"));
+
+				final net.runelite.client.plugins.bossing.BossingPlugin restored =
+					new net.runelite.client.plugins.bossing.BossingPlugin(configManager,
+						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
+				result[3] = "kalphitequeen".equals(restored.getPanel().getSelectedId());
+
+				final net.runelite.client.plugins.minigames.MinigamesPlugin minigames =
+					new net.runelite.client.plugins.minigames.MinigamesPlugin(configManager,
+						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
+				final net.runelite.client.ui.TrackerGroupPanel miniPanel = minigames.getPanel();
+				result[4] = miniPanel.getChoiceNames().equals(java.util.Arrays.asList(
+					"Barrows", "Mage Training Arena", "Pest Control", "Warriors' Guild"));
+				result[5] = "barrows".equals(miniPanel.getSelectedId());
+				miniPanel.select("pestcontrol");
+				result[6] = "pestcontrol".equals(miniPanel.getSelectedId())
+					&& "pestcontrol".equals(configManager.getConfiguration("minigames", "selectedMinigame"));
+
+				new net.runelite.client.ui.LiteConfigPanel(configManager,
+					net.runelite.client.plugins.bossing.BossingPlugin.configClasses(), "Bossing", false);
+				new net.runelite.client.ui.LiteConfigPanel(configManager,
+					net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses(), "Minigames", false);
+				result[7] = net.runelite.client.plugins.bossing.BossingPlugin.configClasses().size() == 7
+					&& net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses().size() == 4;
+			});
+			expect(result[0] && result[1] && result[2] && result[3]
+				&& result[4] && result[5] && result[6] && result[7],
+				"bossing-minigames-test: choices=" + result[0] + "," + result[4]
+					+ " defaults=" + result[1] + "," + result[5]
+					+ " saved=" + result[2] + "," + result[6]
+					+ " restored=" + result[3] + " configs=" + result[7]);
+			System.out.println("bossing-minigames-test choices=" + result[0] + "," + result[4]
+				+ " defaults=" + result[1] + "," + result[5]
+				+ " saved=" + result[2] + "," + result[6]
+				+ " restored=" + result[3] + " configs=" + result[7]);
+		} catch (Exception ex) {
+			throw new IllegalStateException("bossing-minigames-test: " + ex, ex);
+		} finally {
+			file.delete();
+		}
+		// The child panels start Swing timers, which keep AWT's non-daemon event
+		// thread alive after the check is done.
+		System.exit(0);
+	}
+
+	private static void panelRefreshTest() {
+		final net.runelite.client.ui.StableListPanel list = new net.runelite.client.ui.StableListPanel();
+		list.setLayout(new javax.swing.BoxLayout(list, javax.swing.BoxLayout.Y_AXIS));
+		list.beginRefresh();
+		final javax.swing.JPanel row = new javax.swing.JPanel();
+		final javax.swing.JLabel value = new javax.swing.JLabel("Alive");
+		row.add(value);
+		list.add(row);
+		list.endRefresh();
+		final java.awt.Component original = list.getComponent(0);
+
+		list.beginRefresh();
+		final javax.swing.JPanel nextRow = new javax.swing.JPanel();
+		nextRow.add(new javax.swing.JLabel("Respawn 0:48"));
+		list.add(nextRow);
+		list.endRefresh();
+		final java.awt.Component kept = list.getComponent(0);
+		final String updated = ((javax.swing.JLabel) ((javax.swing.JPanel) kept).getComponent(0)).getText();
+		final boolean reused = kept == original && "Respawn 0:48".equals(updated);
+
+		list.beginRefresh();
+		list.add(new javax.swing.JLabel("One"));
+		list.add(new javax.swing.JLabel("Two"));
+		list.endRefresh();
+		final boolean replaced = list.getComponentCount() == 2;
+
+		expect(reused && replaced,
+			"panel-refresh-test: reused=" + reused + " replaced=" + replaced);
+		System.out.println("panel-refresh-test reused=" + reused + " replaced=" + replaced);
 	}
 
 	private static void corporealTest() {

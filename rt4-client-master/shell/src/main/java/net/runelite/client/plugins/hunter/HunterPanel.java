@@ -19,6 +19,7 @@ import javax.swing.border.EmptyBorder;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
+import net.runelite.client.ui.StableListPanel;
 
 public final class HunterPanel extends PluginPanel {
 	private static final int REFRESH_MS = 500;
@@ -31,7 +32,7 @@ public final class HunterPanel extends PluginPanel {
 	private static final Color VALUE_COLOR = new Color(170, 255, 170);
 
 	private final HunterPlugin plugin;
-	private final JPanel list = new JPanel();
+	private final StableListPanel list = new StableListPanel();
 	private final JLabel empty = new JLabel("No traps nearby.");
 
 	public HunterPanel(HunterPlugin plugin) {
@@ -62,7 +63,7 @@ public final class HunterPanel extends PluginPanel {
 			return;
 		}
 		final List<HunterTraps.Snapshot> traps = plugin.snapshot();
-		list.removeAll();
+		list.beginRefresh();
 		if (traps.isEmpty()) {
 			list.add(empty);
 		} else {
@@ -72,8 +73,7 @@ public final class HunterPanel extends PluginPanel {
 				list.add(box(trap.name, trap.state.label + "  " + trap.time, color));
 			}
 		}
-		list.revalidate();
-		list.repaint();
+		list.endRefresh();
 	}
 
 	private static Color colorFor(HunterTraps.State state) {

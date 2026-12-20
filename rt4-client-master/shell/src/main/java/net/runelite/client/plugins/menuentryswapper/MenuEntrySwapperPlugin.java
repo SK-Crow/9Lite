@@ -92,6 +92,8 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		wantedOptions = java.util.Collections.emptyList();
 		makeAllWanted = false;
 		withdrawAllWanted = false;
+		lightLogsWanted = false;
+		tanAllWanted = false;
 		smeltAllPending = false;
 	}
 
@@ -176,6 +178,9 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	/** Whether a ground log's "Light" row is a wanted option. */
 	private static volatile boolean lightLogsWanted;
 
+	/** Whether a tanning row's "Tan All" option is a wanted option. */
+	private static volatile boolean tanAllWanted;
+
 	/** Smelting interface 311: its bar buttons use action 8 and have no All row. */
 	private static final int SMELTING_INTERFACE = 311;
 
@@ -214,7 +219,7 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 				}
 			}
 		}
-		if (wanted.isEmpty()) {
+		if (wanted.isEmpty() && !tanAllWanted) {
 			return -1;
 		}
 		for (int i = MiniMenu.size - 1; i >= 0; i--) {
@@ -293,8 +298,10 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		withdrawAllWanted = config.withdrawAll();
 		makeAllWanted = config.makeAll();
 		lightLogsWanted = config.lightLogs();
+		tanAllWanted = config.tanAll();
 		wantedOptions = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wanted));
-		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted) {
+		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted
+			&& !tanAllWanted) {
 			return;
 		}
 		if (makeAllWanted) {
@@ -382,6 +389,9 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 			return true;
 		}
 		if (withdrawAllWanted && isWithdrawAll(text)) {
+			return true;
+		}
+		if (tanAllWanted && isTanAll(text)) {
 			return true;
 		}
 		for (String want : wanted) {
@@ -519,6 +529,15 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		if (DEBUG) {
 			System.out.println("Swapper: smelt all entered " + SMELT_ALL_AMOUNT);
 		}
+	}
+
+	/**
+	 * Whether an option is a tanning interface's "Tan All" row. The option may
+	 * carry the leather or hide name after it ("Tan All Soft leather"), and
+	 * "Tan 1 / 5 / 10 / X" are different rows.
+	 */
+	public static boolean isTanAll(String normalisedText) {
+		return normalisedText.equals("tan all") || normalisedText.startsWith("tan all ");
 	}
 
 	/**
