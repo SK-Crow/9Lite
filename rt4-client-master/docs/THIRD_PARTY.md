@@ -480,8 +480,11 @@ These files occupy paths RuneLite also uses, but they are written for 9Lite:
   format. RuneLite's version also does profiles and HTTP sync.
 * `net/runelite/client/callback/ClientThread.java` is an interface placeholder
   that the RT4 adapter will implement.
-* `com/formdev/flatlaf/ui/FlatNativeWindowsLibrary.java` is a shim for a class
-  that only exists in RuneLite's FlatLaf fork; it reports itself unloaded.
+* `net/runelite/client/ui/ContainableFrame.java`: `updateContainsInScreen()` is
+  now empty. RuneLite calls `FlatNativeWindowsLibrary.setContainInScreen()` there,
+  a method that only exists in RuneLite's FlatLaf fork. Stock FlatLaf 3.4 ships
+  its own `FlatNativeWindowsLibrary` with no such method, so the call crashed on
+  Windows with `NoSuchMethodError`.
 
 ## Phase 3, step 3a additions
 

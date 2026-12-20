@@ -44927,3 +44927,148 @@ click run **Tan All** instead.
   `gen_screenshot_index.py --check` passed. Full selfcheck passed.
 * Not tested live in the running client; the user should check a tanning menu
   and confirm a left click on a hide tans all of it.
+
+## Step 824 - Live plugin audit and left-click hover text fix (2026-12-20)
+
+A broad live audit ran against the local test server with the throwaway account
+`Audit01`. It covered every sidebar panel, the grouped Bossing and Minigames
+trackers, the plugin list and search, Notes, Slayer, XP Tracker / XP Drops,
+Shop Stock search and Menu Entry Swapper dialogue keys. Full live verification of
+every option and event of all 70 plugins was not completed in this session.
+
+### What changed
+
+* `rt4.MiniMenu.getTooltipText()` now names the row that a plain left click runs
+  through `LiteHooks.leftClickMenuEntry()`, with the old top row as fallback.
+  Before this, a left click on Soft leather in tanning interface 324 tanned all
+  5 cowhides while the top-left hover text still said **Tan 1**.
+* `--swapper-test` now checks that the Tan All row and its tooltip agree.
+
+### Checked live
+
+* Tan All: hovering Soft leather now shows **Tan All Soft leather / 4 more
+  options**. A left click then produced `The tanner tans 5 cowhides for you.`
+  and spent 5 coins.
+* Bossing lists all 7 trackers (`Corporeal Beast`, `Dagannoth Kings`, `Fight
+  Caves`, `God Wars`, `Kalphite Queen`, `KBD / Mithril Dragons`, `Tormented
+  Demons`) and Minigames lists all 4 (`Barrows`, `Mage Training Arena`, `Pest
+  Control`, `Warriors' Guild`). Both settings pages show all their groups. After
+  a client restart the chosen Fight Caves and Mage Training Arena panels were
+  restored.
+* All sidebar panels opened: Configuration, Plugins, BigBeefDick, Bossing, Drops,
+  Farming, Hunter, Loot Tracker, Minigames, Notes, Quest Helper, Shop Stock,
+  Slayer and XP Tracker. The plugin list showed 70 registered plugins, filtered
+  by search and opened a plugin's settings page.
+* Notes saved `Audit note 01` to `notes.notesData` on focus loss and restored it
+  after restart. Slayer showed `Cows / Remaining: 5`, its infobox and red cow
+  highlights during the session. `::addxp attack 5000` updated XP Tracker / XP
+  Drops. Shop Stock search for `general` showed `24 shops match.` and a shop's
+  stock. Space continued a dialogue and `1` chose an option.
+* Not verified live in this audit: Tormented Demons weaken/regain messages,
+  Dagannoth Kings kill messages and respawn, Pest Control portal damage and
+  win/loss, KBD/Mithril Dragon kills and drops, Attack Styles logout/hop, God
+  Wars altar cooldown after relog, a full Fight Caves wave, and many plugin
+  toggles and overlay states.
+
+### Checks
+
+* `tools/selfcheck.sh ../9Lite-1.1.0-x86_64.AppImage` passed (all checks,
+  including the updated `--swapper-test` and the full 70-plugin checks).
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py` and
+  `gen_screenshot_index.py --check` passed.
+* The test client and server were stopped; `audit01.json`, `/tmp/audit01` and
+  temporary logs were removed. The owner's game process was not touched.
+
+## Step 825 - Bank Organizer Auto Sort (2026-12-20)
+
+Added an on-by-default **Auto Sort** setting to the Bank Organizer plugin. One
+Sort click turns Auto Sort on and saves `bankorganizer.sorted=true`. New bank
+items then go into their classified tab at the sorted position without another
+Sort click. Existing item order and manual moves are kept. Unsort turns Auto
+Sort off and removes `sorted`. Older layouts without the `sorted` key infer it
+from the saved tabbed layout.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/bankorganizer/BankOrganizerConfig.java`:
+  new `bankorganizer` config with `autoSort` (default true).
+* `BankOrganizerPlugin.java`: restores the saved Auto Sort state, merges new
+  bank item ids into the existing layout on each game tick while Auto Sort is
+  active and enabled, and saves the new layout. Sort arms Auto Sort; Unsort
+  clears it.
+* `client/src/main/java/rt4/BankOrganizer.java`: added `hasTabbedLayout()` and
+  `layoutEntries()`.
+* `LitePluginManager.java`: registered `BankOrganizerConfig.class` with a no-op
+  refresh so a settings change does not restart the plugin and clear the live
+  layout.
+* `LiteUI.java` and `tools/selfcheck.sh`: added `--bank-organizer-test`.
+* `docs/PLUGINS.md`, `docs/README_9LITE.md`, `docs/SETTINGS.md` and
+  `tools/gen_settings.py`: documented Auto Sort.
+
+### Checked
+
+* `--bank-organizer-test` passed: default true, off toggle, new item insertion
+  order and tabs, no-new-item returns null, saved layout.
+* Live against the local test server with throwaway account `bankauto`: opened
+  the bank, clicked Sort once (5 items into tabs, `bankorganizer.sorted=true`),
+  spawned an iron dagger and deposited it. The client log showed
+  `BankOrganizer: auto-sorted 6 items, layout=1205:1,1203:1,1333:1,556:3,2349:4,995:0`
+  with no second Sort click; the Combat tab showed bronze dagger, iron dagger,
+  rune scimitar. Unsort showed `unsorted 6 items` and removed `sorted`.
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py`,
+  `gen_screenshot_index.py --check` and full selfcheck passed after the change.
+* The test client and server were stopped; `bankauto.json` and `/tmp/bankautosort`
+  were removed. The owner's game process was not touched.
+
+## Step 826 - Mouse Tooltips vertical centering (2026-12-20)
+
+Centered the Mouse Tooltips text vertically in its box. `drawStringLeft` takes
+the bottom of the line box, and the small font's glyphs start one pixel into
+the line box while descenders reach two pixels below it. The text draw is now
+`y + PADDING + textHeight - 1`: the centred line box moved up one pixel so the
+visible gaps match.
+
+### What changed
+
+* `shell/src/main/java/net/runelite/client/plugins/mousehighlight/MouseHighlightPlugin.java`:
+  removed `TEXT_BASELINE_INSET` and changed the tooltip text y to
+  `y + PADDING + textHeight - 1`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--mouse-tooltips-test` passed.
+* Live headless SD on Xvfb with the rebuilt AppImage, local test server, throwaway
+  save `step827.json` (copied from `testertest12.json`) and temp data under
+  `/tmp/step827`. Hovering a cabbage showed the `Pick Cabbage` tooltip box at
+  `x 563-636, y 259-276` (74x18 px). Text ink rows were 263-273: 4 pixels of gap
+  above the caps and 3 below the descender, so the text is visually centred
+  (`docs/screenshots/mouse_tooltips_centered_step827.png`).
+* `gen_screenshot_index.py`, `check_screenshots.py` and
+  `gen_screenshot_index.py --check` passed.
+
+## Step 828 - Windows launch NoSuchMethodError fix (2026-12-20)
+
+A Windows user could not start 9Lite: `NoSuchMethodError: void
+com.formdev.flatlaf.ui.FlatNativeWindowsLibrary.setContainInScreen(Window,
+boolean)` from `ContainableFrame.updateContainsInScreen()`. Cause: stock FlatLaf
+3.4 already has a `FlatNativeWindowsLibrary` class (with `isLoaded()` and the
+DWM/native helpers, but no `setContainInScreen`), and the shell also shipped a
+shim with the same class name. The shim only existed for RuneLite's FlatLaf
+fork. On Linux `isLoaded()` is false either way, so the call was skipped; on
+Windows the FlatLaf jar's class wins (lib/flatlaf sorts before lib/shell), its
+`isLoaded()` is true, and the missing method throws.
+
+### What changed
+
+* Removed the duplicate shim
+  `shell/src/main/java/com/formdev/flatlaf/ui/FlatNativeWindowsLibrary.java`.
+* `shell/src/main/java/net/runelite/client/ui/ContainableFrame.java`:
+  `updateContainsInScreen()` is now empty (no native call).
+* `docs/THIRD_PARTY.md`: replaced the shim note with the `ContainableFrame` note.
+
+### Checked
+
+* `:shell:jar` rebuilt; `javap` on `shell/build/appimage/lib/shell.jar` shows
+  no `FlatNativeWindowsLibrary` class and no `setContainInScreen` reference.
+* Rebuilt `../9Lite-1.1.0-windows-x64.zip`; checked its `shell.jar` has no
+  duplicate class. Not run on Windows (only Linux here).

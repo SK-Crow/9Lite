@@ -132,8 +132,10 @@ import net.runelite.client.ui.PluginPanel;
 		// buttons over the bank; it is off until the player presses Sort.
 		net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin bankOrganizerPlugin =
 			new net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin(configManager, overlayLayer);
-		add(bankOrganizerPlugin, bankOrganizerPlugin::startUp, bankOrganizerPlugin::shutDown,
-			null, null);
+		// It reads Auto Sort as it runs and saves the layout itself, so a setting
+		// change must not restart it and clear the live layout.
+		add(bankOrganizerPlugin, bankOrganizerPlugin::startUp, bankOrganizerPlugin::shutDown, () -> {},
+			net.runelite.client.plugins.bankorganizer.BankOrganizerConfig.class, null);
 
 		// The bank title carries the bank's total value; the plugin reads the real
 		// bank container and leaves empty placeholders out of the sum.

@@ -1,4 +1,4 @@
-9Lite 1.1.0 - Windows x64
+9Lite 1.1.1 - Windows x64
 =========================
 
 Run 9Lite.bat. It uses the bundled Java 11 runtime; no system Java is needed.

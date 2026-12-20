@@ -78,6 +78,9 @@ public final class AttackStylesPlugin extends Plugin implements OverlayPainter {
 		style = null;
 		warnedSkillSelected = false;
 		styleChangedToWarned = false;
+		if (DEBUG) {
+			System.out.println("AttackStyles: session reset");
+		}
 	}
 
 	public AttackStylesData.Style getStyle() {

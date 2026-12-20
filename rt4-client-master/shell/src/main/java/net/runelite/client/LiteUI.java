@@ -307,6 +307,10 @@ public final class LiteUI {
 			bankValueTest();
 			return;
 		}
+		if (hasArg(args, "--bank-organizer-test")) {
+			bankOrganizerTest();
+			return;
+		}
 		if (hasArg(args, "--error-popup-test")) {
 			errorPopupTest();
 			return;
@@ -933,12 +937,27 @@ public final class LiteUI {
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
 		final int tanRow = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
 		final String tanOption = tanRow < 0 ? "none" : rt4.MiniMenu.ops[tanRow].toString();
-		System.out.println("swapper-test tanAll row=" + tanRow + " option=" + tanOption);
-		if (!"Tan All".equals(tanOption)
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public int leftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry();
+			}
+
+			@Override
+			public int shiftClickMenuEntry() {
+				return net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.shiftClickMenuEntry();
+			}
+		});
+		final String tanTip = rt4.MiniMenu.getTooltipText().toString();
+		rt4.LiteHooks.setListener(null);
+		System.out.println("swapper-test tanAll row=" + tanRow + " option=" + tanOption
+			+ " tooltip=" + tanTip);
+		if (!"Tan All".equals(tanOption) || !tanTip.startsWith("Tan All")
 			|| !net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan all")
 			|| !net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan all soft leather")
 			|| net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.isTanAll("tan 1")) {
-			throw new IllegalStateException("swapper-test: a tanning click runs " + tanOption);
+			throw new IllegalStateException("swapper-test: a tanning click runs " + tanOption
+				+ " with tooltip " + tanTip);
 		}
 		configManager.setConfiguration("menuentryswapper", "tanAll", false);
 		handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
@@ -3620,6 +3639,69 @@ public final class LiteUI {
 		rt4.ObjTypeList.types.remove(990315L);
 		System.out.println("bank-value-test ge=" + value.ge + " ha=" + value.ha
 			+ " title=\"" + fullTitle + "\" exact=\"" + exact + "\"");
+	}
+
+	/**
+	 * 9Lite: Bank Organizer Auto Sort is on by default, and a new bank item is
+	 * put into its sorted tab at the matching spot without pressing Sort again.
+	 */
+	private static void bankOrganizerTest() {
+		final long[] ids = {987001L, 987002L, 987003L, 987004L, 987005L, 987006L};
+		final String[] names = {"Bronze dagger", "Iron dagger", "Rune scimitar",
+			"Bronze bar", "Air rune", "Coins"};
+		final int[] costs = {100, 200, 50000, 5, 4, 1};
+		for (int i = 0; i < ids.length; i++) {
+			rt4.ObjType type = new rt4.ObjType();
+			type.cost = costs[i];
+			type.name = rt4.JagString.of(names[i]);
+			rt4.ObjTypeList.types.put(type, ids[i]);
+		}
+		final java.io.File file = new java.io.File("9lite-bank-organizer-test.json");
+		file.delete();
+		try {
+			net.runelite.client.config.ConfigManager configManager =
+				new net.runelite.client.config.ConfigManager(file);
+			final boolean autoDefault = configManager
+				.getConfig(net.runelite.client.plugins.bankorganizer.BankOrganizerConfig.class)
+				.autoSort();
+			expect(autoDefault, "Bank Organizer Auto Sort is off by default");
+			configManager.setConfiguration("bankorganizer", "autoSort", false);
+			expect(!configManager.getConfig(
+				net.runelite.client.plugins.bankorganizer.BankOrganizerConfig.class).autoSort(),
+				"Bank Organizer Auto Sort could not be turned off");
+
+			final java.util.List<int[]> layout = new java.util.ArrayList<>();
+			layout.add(new int[]{987001, 1});
+			layout.add(new int[]{987003, 1});
+			layout.add(new int[]{987004, 4});
+			layout.add(new int[]{987006, 0});
+			final int[][] merged = net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin
+				.autoSortLayout(layout, new int[]{987001, 987002, 987003, 987004, 987005, 987006});
+			expect(merged != null, "no new bank items were accepted");
+			final int[] expectedIds = {987001, 987002, 987003, 987005, 987004, 987006};
+			final int[] expectedTabs = {1, 1, 1, 3, 4, 0};
+			expect(java.util.Arrays.equals(merged[0], expectedIds),
+				"new items were not put into the sorted spots: " + java.util.Arrays.toString(merged[0]));
+			expect(java.util.Arrays.equals(merged[1], expectedTabs),
+				"new items got wrong tabs: " + java.util.Arrays.toString(merged[1]));
+			expect(net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin
+				.autoSortLayout(layout, new int[]{987001, 987003, 987004, 987006}) == null,
+				"existing items were treated as new");
+			rt4.BankOrganizer.organize(merged[0], merged[1]);
+			expect(rt4.BankOrganizer.hasTabbedLayout(), "the sorted layout has no numbered tab");
+			expect("987001:1,987002:1,987003:1,987005:3,987004:4,987006:0"
+				.equals(rt4.BankOrganizer.saveConfig()),
+				"saved layout: " + rt4.BankOrganizer.saveConfig());
+			rt4.BankOrganizer.clear();
+			System.out.println("bank-organizer-test autoSortDefault=" + autoDefault
+				+ " inserted=" + java.util.Arrays.toString(merged[0])
+				+ " tabs=" + java.util.Arrays.toString(merged[1]));
+		} finally {
+			file.delete();
+			for (long id : ids) {
+				rt4.ObjTypeList.types.remove(id);
+			}
+		}
 	}
 
 	private static void groundItemsTest() {

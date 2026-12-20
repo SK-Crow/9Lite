@@ -24,7 +24,6 @@
  */
 package net.runelite.client.ui;
 
-import com.formdev.flatlaf.ui.FlatNativeWindowsLibrary;
 import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.IllegalComponentStateException;
@@ -206,10 +205,10 @@ public class ContainableFrame extends JFrame
 
 	void updateContainsInScreen()
 	{
-		if (FlatNativeWindowsLibrary.isLoaded())
-		{
-			FlatNativeWindowsLibrary.setContainInScreen(this, containedInScreen == Mode.ALWAYS);
-		}
+		// RuneLite's FlatLaf fork has a native Windows call here to keep the window
+		// inside the screen. Stock FlatLaf 3.4 has no such method, and on Windows
+		// its own FlatNativeWindowsLibrary class would win over any shell copy and
+		// throw NoSuchMethodError. The pure-Java code in applyChange() handles this.
 	}
 
 	@Override

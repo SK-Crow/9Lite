@@ -104,7 +104,7 @@ desktop entry and AppStream metadata.
 
 ```bash
 cd rt4-client-master
-./tools/build-appimage.sh                       # ../9Lite-1.1.0-x86_64.AppImage
+./tools/build-appimage.sh                       # ../9Lite-1.1.1-x86_64.AppImage
 ./tools/build-appimage.sh /tmp/9Lite.AppImage   # or a chosen path
 ```
 
@@ -214,7 +214,7 @@ disk - one historical reference is allowed for, see step 298), check_guide_lines
 phrase is in the server's text), gen_screenshot_index.py --check (keeps
 `docs/SCREENSHOT_INDEX.md` in step order) and `tools/killtest --list`. The script also runs five
 bot-specific shell checks that are not listed here. **Pass the AppImage** - `tools/selfcheck.sh
-../9Lite-1.1.0-x86_64.AppImage` - or the shell checks are skipped with
+../9Lite-1.1.1-x86_64.AppImage` - or the shell checks are skipped with
 `shell checks skipped: no AppImage given and none at the repo root`, because the
 script looks at its own repo root and the release AppImage sits one level above
 it. The last recorded full run against that artifact was in
@@ -323,7 +323,7 @@ Minimap, Mining, Movement, Notes, NPC Indicators, Player Indicators, Quest Helpe
 Regeneration Meter, Screenshot, Shop Stock, Slayer, Status Bars, Tile Indicators,
 Timers, Tormented Demons, Woodcutting, XP Drops and XP Tracker.
 
-Recent plugin work: Bank Organizer adds **Sort** and **Unsort** buttons to the bank;
+Recent plugin work: Bank Organizer adds **Sort** and **Unsort** buttons to the bank and an on-by-default **Auto Sort** setting: after one Sort click, new bank items go to their sorted tab and position without clicking Sort again (step 825);
 Sort puts every item into its category tab, keeping only misc, quest and random-event
 items in the main tab (with currencies always first there, ordered by use: Coins,
 Tokkul, Castle wars ticket, Archery ticket, Agility arena ticket, then other

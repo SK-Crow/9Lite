@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 699 |
-| mentioned by a step | 417 |
+| screenshots on disk | 700 |
+| mentioned by a step | 418 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1183,6 +1183,10 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `bossing_dropdown_step822.png`
 * `bossing_fightcaves_step822.png`
+
+## Screenshots for step 826
+
+* `mouse_tooltips_centered_step827.png`
 
 ## Referenced outside a numbered step
 

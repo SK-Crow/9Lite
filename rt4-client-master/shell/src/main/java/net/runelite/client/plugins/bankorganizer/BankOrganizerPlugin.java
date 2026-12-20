@@ -10,9 +10,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -45,6 +48,7 @@ import rt4.VarpDomain;
 public final class BankOrganizerPlugin extends Plugin implements OverlayPainter, OverlayLayer.MouseConsumer {
 	private static final String GROUP = "bankorganizer";
 	private static final String KEY = "layout";
+	private static final String SORTED_KEY = "sorted";
 	private static final int BANK_INTERFACE = BankPlaceholders.BANK_INTERFACE;
 	private static final int TITLE_COMPONENT = (BANK_INTERFACE << 16) | 24;
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugBankOrganizer");
@@ -63,6 +67,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	private final OverlayLayer overlayLayer;
 	private String lastSaved = "";
 	private String lastApplied = "";
+	private boolean autoSortActive;
 	private boolean drawnLast;
 	private static boolean boundsLogged;
 
@@ -79,6 +84,9 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		}
 		BankOrganizer.restore(saved);
 		lastSaved = saved;
+		final String savedSorted = configManager.getConfiguration(GROUP, SORTED_KEY);
+		autoSortActive = savedSorted != null ? Boolean.parseBoolean(savedSorted)
+			: BankOrganizer.hasTabbedLayout();
 		overlayLayer.addPainter(this);
 		overlayLayer.addMouseConsumer(this);
 		if (DEBUG) {
@@ -98,7 +106,38 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	@Subscribe
 	public void onGameTick(GameTick event) {
 		BankOrganizer.update();
+		if (autoSortActive && BankOrganizer.hasLayout()
+			&& configManager.getConfig(BankOrganizerConfig.class).autoSort()) {
+			autoSortNewItems();
+		}
 		persist();
+	}
+
+	/** Inserts bank items that are not in the saved layout, without pressing Sort. */
+	private void autoSortNewItems() {
+		final int[] ids = bankItemIds();
+		if (ids.length == 0) {
+			return;
+		}
+		final int[][] merged = autoSortLayout(BankOrganizer.layoutEntries(), ids);
+		if (merged == null) {
+			return;
+		}
+		BankOrganizer.organize(merged[0], merged[1]);
+		lastApplied = BankOrganizer.saveConfig();
+		if (DEBUG) {
+			System.out.println("BankOrganizer: auto-sorted " + merged[0].length
+				+ " items, layout=" + lastApplied);
+		}
+	}
+
+	private void setAutoSortActive(boolean active) {
+		autoSortActive = active;
+		if (active) {
+			configManager.setConfiguration(GROUP, SORTED_KEY, true);
+		} else {
+			configManager.unsetConfiguration(GROUP, SORTED_KEY);
+		}
 	}
 
 	private void persist() {
@@ -270,6 +309,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			tabs[i] = item.tab;
 		}
 		BankOrganizer.organize(ordered, tabs);
+		setAutoSortActive(true);
 		lastApplied = BankOrganizer.saveConfig();
 		if (DEBUG) {
 			System.out.println("BankOrganizer: sorted " + ordered.length + " items, layout="
@@ -292,6 +332,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	private void unsortBank() {
 		final int[] itemIds = bankItemIds();
 		BankOrganizer.unsort(itemIds);
+		setAutoSortActive(false);
 		lastApplied = BankOrganizer.saveConfig();
 		if (DEBUG) {
 			final StringBuilder counts = new StringBuilder();
@@ -362,12 +403,107 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		}
 	}
 
+	private static PlanItem withTab(PlanItem item, int tab) {
+		if (item.tab == tab) {
+			return item;
+		}
+		return new PlanItem(item.itemId, item.name, tab, item.style, item.kind, item.rank,
+			item.tier, item.group, item.level, item.slot, item.quality);
+	}
+
+	/**
+	 * Merges new bank item ids into an existing saved layout. Existing items keep
+	 * their order; each new item goes into its sorted tab at the matching spot.
+	 * @return {ordered item ids, tabs}, or null when there is nothing new.
+	 */
+	public static int[][] autoSortLayout(List<int[]> layout, int[] bankIds) {
+		if (layout == null || bankIds == null) {
+			return null;
+		}
+		final Set<Integer> known = new HashSet<>();
+		final Map<Integer, List<PlanItem>> byTab = new LinkedHashMap<>();
+		for (int[] entry : layout) {
+			if (entry == null || entry.length < 2 || entry[0] < 0) {
+				continue;
+			}
+			final int itemId = entry[0];
+			if (!known.add(itemId)) {
+				continue;
+			}
+			final PlanItem placed = withTab(classify(itemId), entry[1]);
+			List<PlanItem> bucket = byTab.get(placed.tab);
+			if (bucket == null) {
+				bucket = new ArrayList<>();
+				byTab.put(placed.tab, bucket);
+			}
+			bucket.add(placed);
+		}
+		final List<PlanItem> fresh = new ArrayList<>();
+		for (int itemId : bankIds) {
+			if (itemId >= 0 && known.add(itemId)) {
+				fresh.add(classify(itemId));
+			}
+		}
+		if (fresh.isEmpty()) {
+			return null;
+		}
+		final Comparator<PlanItem> order = planOrderComparator();
+		for (PlanItem item : fresh) {
+			List<PlanItem> bucket = byTab.get(item.tab);
+			if (bucket == null) {
+				bucket = new ArrayList<>();
+				byTab.put(item.tab, bucket);
+			}
+			int at = bucket.size();
+			for (int i = 0; i < bucket.size(); i++) {
+				if (order.compare(item, bucket.get(i)) < 0) {
+					at = i;
+					break;
+				}
+			}
+			bucket.add(at, item);
+		}
+		final List<Integer> tabOrder = new ArrayList<>();
+		for (int t = TAB_COMBAT; t <= TAB_CRAFT; t++) {
+			if (byTab.containsKey(t)) {
+				tabOrder.add(t);
+			}
+		}
+		for (Integer t : byTab.keySet()) {
+			if (!tabOrder.contains(t)) {
+				tabOrder.add(t);
+			}
+		}
+		int total = 0;
+		for (Integer t : tabOrder) {
+			total += byTab.get(t).size();
+		}
+		final int[] ordered = new int[total];
+		final int[] tabs = new int[total];
+		int at = 0;
+		for (Integer t : tabOrder) {
+			for (PlanItem item : byTab.get(t)) {
+				ordered[at] = item.itemId;
+				tabs[at] = item.tab;
+				at++;
+			}
+		}
+		return new int[][]{ordered, tabs};
+	}
+
 	private static Comparator<PlanItem> planComparator() {
 		return (a, b) -> {
 			int byTab = Integer.compare(tabRank(a.tab), tabRank(b.tab));
 			if (byTab != 0) {
 				return byTab;
 			}
+			return planOrderComparator().compare(a, b);
+		};
+	}
+
+	/** Orders two items inside the same tab, ignoring the tab itself. */
+	private static Comparator<PlanItem> planOrderComparator() {
+		return (a, b) -> {
 			if (a.tab == TAB_COMBAT) {
 				int byStyle = Integer.compare(a.style, b.style);
 				if (byStyle != 0) {

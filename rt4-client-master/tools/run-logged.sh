@@ -26,5 +26,5 @@ echo "log: $LOG"
 "$ROOT/.tools/jdk-11/bin/java" \
 	-D9lite.debugClicks=true \
 	-D9lite.debugFollow=true \
-	-cp "$ROOT/shell/build/libs/shell.jar:$ROOT/client/build/libs/client-1.1.0.jar:$ROOT/shell/build/appimage/lib/*" \
+	-cp "$ROOT/shell/build/libs/shell.jar:$ROOT/client/build/libs/client-1.1.1.jar:$ROOT/shell/build/appimage/lib/*" \
 	net.runelite.client.LiteUI 2>&1 | tee "$LOG"

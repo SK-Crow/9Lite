@@ -1883,7 +1883,11 @@ public class MiniMenu {
 		} else if (Cheat.shiftClick && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && size > 2) {
 			tooltipText = getOp(shiftClickIndex());
 		} else {
-			tooltipText = getOp(size - 1);
+			// 9Lite: show the row a plain left click will run, so a swapped
+			// option such as Tan All or Withdraw-All is named in the top-left
+			// text rather than the game's original top row.
+			final int clickEntry = LiteHooks.leftClickMenuEntry();
+			tooltipText = getOp(clickEntry >= 0 && clickEntry < size ? clickEntry : size - 1);
 		}
 		if (size > 2) {
 			tooltipText = JagString.concatenate(new JagString[]{tooltipText, MORE_OPTIONS_PREFIX, JagString.parseInt(size - 2), LocalizedText.MOREOPTIONS});

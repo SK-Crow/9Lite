@@ -72,6 +72,27 @@ public final class BankOrganizer {
 		return !places.isEmpty();
 	}
 
+	/** Whether any saved item is in a numbered tab rather than the main tab. */
+	public static boolean hasTabbedLayout() {
+		for (Place place : places.values()) {
+			if (place.tab > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The saved layout as {itemId, tab} pairs in slot order. */
+	public static List<int[]> layoutEntries() {
+		final List<Map.Entry<Integer, Place>> ordered = new ArrayList<>(places.entrySet());
+		ordered.sort(Comparator.comparingInt(e -> e.getValue().slot));
+		final List<int[]> entries = new ArrayList<>(ordered.size());
+		for (Map.Entry<Integer, Place> entry : ordered) {
+			entries.add(new int[]{entry.getKey(), entry.getValue().tab});
+		}
+		return entries;
+	}
+
 	/** Called whenever the underlying placeholder view or bank container changes. */
 	public static void markDirty() {
 		dirty = true;

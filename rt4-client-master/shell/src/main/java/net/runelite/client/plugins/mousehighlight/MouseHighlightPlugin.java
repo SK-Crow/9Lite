@@ -65,8 +65,6 @@ public final class MouseHighlightPlugin extends Plugin implements OverlayPainter
 	private static final int UNDER_OFFSET = 24;
 	/** RuneLite TooltipComponent's padding on every side. */
 	private static final int PADDING = 4;
-	/** The game font's bottom offset used by 9Lite's other tooltips. */
-	private static final int TEXT_BASELINE_INSET = 3;
 
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugMouseTooltip");
 
@@ -291,8 +289,12 @@ public final class MouseHighlightPlugin extends Plugin implements OverlayPainter
 			background = new Color(70, 61, 50);
 		}
 		graphics.fillRect(x, y, width, height, background);
+		// drawStringLeft takes the bottom of the line box. The small font's
+		// glyphs start one pixel into the line box and descenders reach two
+		// pixels below it, so one pixel above the centred line box balances the
+		// visible gap above and below the text.
 		graphics.drawStringLeft(text, x + PADDING,
-			y + PADDING + textHeight - TEXT_BASELINE_INSET, Color.WHITE);
+			y + PADDING + textHeight - 1, Color.WHITE);
 	}
 
 	/** Synthetic check for --mouse-tooltips-test. */

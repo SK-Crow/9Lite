@@ -56,6 +56,12 @@ defaults printed here.
 | Show high alchemy price | `showHA` | false |
 | Show exact bank value | `showExact` | false |
 
+## Bank Organizer (`bankorganizer`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Auto Sort | `autoSort` | true |
+
 ## Barrows (`barrows`)
 
 | Setting | Key | Default |
@@ -829,7 +835,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_446 settings in 72 groups._
+_447 settings in 73 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

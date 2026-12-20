@@ -26,6 +26,7 @@ OUTPUT = os.path.join(ROOT, "docs", "SETTINGS.md")
 # Groups whose name in the panel is not simply the capitalised key.
 TITLES = {
     "antiDrag": "Anti Drag",
+    "bankorganizer": "Bank Organizer",
     "chatfilter": "Chat Filter",
     "chathistory": "Chat History",
     "chatnotifications": "Chat Notifications",
