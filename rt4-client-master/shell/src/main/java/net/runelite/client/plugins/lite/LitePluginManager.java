@@ -293,6 +293,12 @@ import net.runelite.client.ui.PluginPanel;
 			tormentedDemonsPlugin.getPanel()::refresh, net.runelite.client.plugins.torment.TormentedDemonsConfig.class,
 			tormentedDemonsPlugin.getPanel());
 
+		net.runelite.client.plugins.dagannoth.DagannothKingsPlugin dagannothKingsPlugin =
+			new net.runelite.client.plugins.dagannoth.DagannothKingsPlugin(configManager, overlayLayer);
+		add(dagannothKingsPlugin, dagannothKingsPlugin::startUp, dagannothKingsPlugin::shutDown,
+			dagannothKingsPlugin.getPanel()::refresh, net.runelite.client.plugins.dagannoth.DagannothKingsConfig.class,
+			dagannothKingsPlugin.getPanel());
+
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
 		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,

@@ -139,6 +139,8 @@ public final class LiteIcons {
 				return corporeal();
 			case "torment":
 				return tormentedDemons();
+			case "dagannoth":
+				return dagannothKings();
 			case "hunter":
 				return hunter();
 			case "bigbeefdick":
@@ -780,6 +782,34 @@ public final class LiteIcons {
 		graphics.fillPolygon(new int[]{9, 15, 15, 12}, new int[]{10, 10, 13, 15}, 4);
 		graphics.setColor(new Color(40, 70, 100));
 		graphics.drawPolygon(new int[]{9, 15, 15, 12}, new int[]{10, 10, 13, 15}, 4);
+		graphics.dispose();
+		return image;
+	}
+
+	/** Three coloured crowns: the Dagannoth Kings tracker. */
+	private static BufferedImage dagannothKings() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		int[][] crowns = {
+			{0, 13, 0, 6, 3, 9, 6, 6, 6, 13},
+			{5, 14, 5, 5, 8, 9, 11, 5, 11, 14},
+			{10, 13, 10, 6, 13, 9, 16, 6, 16, 13}
+		};
+		Color[] colors = {
+			new Color(222, 86, 64), new Color(76, 142, 216), new Color(232, 190, 70)
+		};
+		for (int i = 0; i < crowns.length; i++) {
+			final int[] p = crowns[i];
+			graphics.setColor(colors[i]);
+			graphics.fillPolygon(new int[]{p[0], p[2], p[4], p[6], p[8]},
+				new int[]{p[1], p[3], p[5], p[7], p[9]}, 5);
+			graphics.setColor(new Color(60, 40, 20));
+			graphics.drawPolygon(new int[]{p[0], p[2], p[4], p[6], p[8]},
+				new int[]{p[1], p[3], p[5], p[7], p[9]}, 5);
+			graphics.fillRect(p[0], p[1] - 2, p[8] - p[0], 2);
+		}
+		graphics.setColor(new Color(240, 215, 110));
+		graphics.fillRect(0, 12, 16, 1);
 		graphics.dispose();
 		return image;
 	}

@@ -79,6 +79,10 @@ public final class LiteUI {
 			tormentTest();
 			return;
 		}
+		if (hasArg(args, "--dagannoth-test")) {
+			dagannothTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -4012,6 +4016,41 @@ public final class LiteUI {
 			configManager.getConfig(net.runelite.client.plugins.torment.TormentedDemonsConfig.class);
 		expect(config.showOverlay() && config.showGear() && config.showShield()
 			&& config.showPrayer(), "the Tormented Demons settings are not on by default");
+		file.delete();
+	}
+
+	private static void dagannothTest() {
+		final String out = net.runelite.client.plugins.dagannoth.DagannothKingsPlugin.dagannothTestSummary();
+		System.out.println("dagannoth-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("styles=true")
+			&& out.contains("region=true")
+			&& out.contains("spawns=true")
+			&& out.contains("constants=true")
+			&& out.contains("time=true")
+			&& out.contains("messages=true:SUPREME:4,PRIME:0,REX:2147483647,REX:12")
+			&& out.contains("gear=true:2/4:Berserker, Seers:Archers, Warrior")
+			&& out.contains("merge=true")
+			&& out.contains("alive=true:3:Alive:Alive:Alive:West (2907, 4440):North (2910, 4457):East (2923, 4443)")
+			&& out.contains("moved=West (2900, 4450)")
+			&& out.contains("kill=true:2:Respawn 0:36:Alive:Alive")
+			&& out.contains("dying=Respawn 0:36:Alive:Alive:Respawn 0:35:Alive:Alive:Due")
+			&& out.contains("returned=3:Alive:Alive:Alive")
+			&& out.contains("blip=Alive:Alive:Alive")
+			&& out.contains("missing=Alive:Respawn 0:36:Alive")
+			&& out.contains("other=true")
+			&& out.contains("away=false:0:Away:Away:Away:West (2907, 4440):North (2910, 4457):East (2923, 4443)")
+			&& out.contains("reenter=Away:Away:Away")
+			&& out.contains("reset=false:0:Away:Away:Away"),
+			"the Dagannoth Kings data, parser, gear or state is wrong");
+		final java.io.File file = new java.io.File("9lite-dagannoth-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.dagannoth.DagannothKingsConfig config =
+			configManager.getConfig(net.runelite.client.plugins.dagannoth.DagannothKingsConfig.class);
+		expect(config.showOverlay() && config.showRespawns() && config.showPositions()
+			&& config.showGear(), "the Dagannoth Kings settings are not on by default");
 		file.delete();
 	}
 
