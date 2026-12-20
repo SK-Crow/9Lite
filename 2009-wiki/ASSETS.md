@@ -1,6 +1,6 @@
 # 9Lite Wiki asset notes
 
-Last checked: 18 December 2026.
+Last checked: 20 December 2026.
 
 This file records where each file in `2009-wiki/assets/` comes from and what
 licence applies. Check each row before you reuse an asset outside this wiki.
@@ -83,6 +83,10 @@ preview dialogs are now real in-game screenshots or item icons, listed below.
 | `assets/screenshots/quests.webp` (1200x900, 144 KB) | Composite made 18 December 2026: the full quest journal panel crop (400x542, 2x nearest-neighbour from the 200x271 HD panel, Combat Level overlay off) centered over a HUD-free 1200x900 Lumbridge courtyard screenshot from the 9Lite client on the local 2009Scape test server | Same as above. |
 | `assets/screenshots/bestiary.webp` (1200x900, 74 KB) | In-game screenshot of the King Black Dragon in its lair, 9Lite client in HD mode (resizable) on the local 2009Scape test server, 18 December 2026 | Same as above. |
 | `assets/screenshots/minigames.webp` (1200x900, 123 KB) | In-game screenshot of the Castle Wars castle gate and battlements with a Saradomin flag, 9Lite client in HD mode (resizable) on the local 2009Scape test server, 18 December 2026 | Same as above. |
+| `assets/screenshots/9lite-plugins.webp` (1280x800, 87 KB) | Screenshot of the 9Lite AppImage game window with the Plugins panel open, from a headless display with a fresh data folder, 19 December 2026 | Captured from the 9Lite client by the wiki authors. Contains the 9Lite window and RuneScape login artwork owned by Jagex Limited; used to document the client. |
+| `assets/screenshots/9lite-plugins-lower.webp` (1280x800, 90 KB) | Screenshot of the lower part of the 9Lite Plugins panel, from a headless display with a fresh data folder, 19 December 2026 | Same as above. |
+| `assets/screenshots/9lite-configuration.webp` (1280x800, 84 KB) | Screenshot of the 9Lite Configuration panel beside the login screen, from a headless display with a fresh data folder, 19 December 2026 | Same as above. |
+| `assets/screenshots/9lite-plugin-settings.webp` (1280x800, 67 KB) | Screenshot of the Fishing plugin settings page in 9Lite, from a headless display with a fresh data folder, 19 December 2026 | Same as above. |
 | `assets/screenshots/calculators.webp` (800x600, 9 KB) | Composite of 12 item icons (coins, logs, ores, fish, herbs, bow string, rune, bones) on a plain background, made for the Calculators tile | Uses the cache-rendered item icons below; same Jagex artwork note as the screenshots. |
 | `assets/item-icons/*.png` (4,554 files, 38x34) | Item inventory icons rendered from the local 2009Scape cache with the 9Lite client's own `Inv.renderSoftwareSprite` code, with a 1-pixel black outline and a 1-pixel transparent border (38x34) like the OSRS Wiki item images, 17 December 2026; table coverage expanded 18 December 2026 | Same as above. Used on 92 content pages (the 11 equipment slot pages, town pages, drop tables, shops, skilling, quest and minigame tables) and the Calculators tile. |
 | `assets/skills-tab.webp` (728x1208, 49 KB) | Composite screenshot of the in-game Skills tab from the 9Lite client in HD mode on a max-level test character, built from the top view and the bottom scroll view with the scrollbar removed, 18 December 2026 | Captured from the 9Lite client by the wiki authors. Contains RuneScape game interface artwork, which is owned by Jagex Limited. Used to document the game; confirm before redistributing outside the project. |
@@ -116,5 +120,5 @@ preview dialogs are now real in-game screenshots or item icons, listed below.
 - The font files are exact Fontsource 5.x WOFF2 builds, matched by SHA-256 on
   18 December 2026 (see the font section above). No local conversion was done;
   the font versions are also recorded from the files' own metadata.
-- On 18 December 2026 the nine screenshots and `skills-tab.webp` were converted from PNG to WebP with `cwebp -q 82 -m 6` and the old PNG files were removed. The ten WebP files total 1,039,842 bytes (about 1.0 MiB; largest 173 KB). Each is under 300 KB and the set is under the 3 MB budget.
+- On 18 December 2026 the nine screenshots and `skills-tab.webp` were converted from PNG to WebP with `cwebp -q 82 -m 6` and the old PNG files were removed. On 19 December 2026 four 9Lite client screenshots were added as WebP (`9lite-plugins`, `9lite-plugins-lower`, `9lite-configuration`, `9lite-plugin-settings`). The fourteen WebP files total 1,375,736 bytes (about 1.31 MiB; largest 173 KB). Each is under 300 KB and the set is under the 3 MB budget.
 - The wiki code is MIT licensed (`LICENSE`); the article text stays CC BY-SA 4.0.

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://sk-crow.github.io/9Lite/9lite-client.html</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/a-souls-bane.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
@@ -10,7 +14,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/about.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/activities.html</loc>
@@ -486,7 +490,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/ironman-mode.html</loc>

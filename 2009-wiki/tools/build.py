@@ -362,6 +362,7 @@ def render_sidebar(home: bool, page_exists, recent_items) -> str:
     guides_html = "\n".join(guide_items)
 
     about_link = article_link("about", "About the wiki", "side-link", page_exists)
+    client_link = article_link("9lite-client", "9Lite Game Client", "side-link", page_exists)
     policies_link = article_link("policies", "Policies", "side-link", page_exists)
 
     return f"""    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
@@ -378,6 +379,7 @@ def render_sidebar(home: bool, page_exists, recent_items) -> str:
         <h3 id="side-nav-heading">Navigation</h3>
         <ul>
           <li><a href="{home_href}">Main page</a></li>
+          <li>{client_link}</li>
           <li>{about_link}</li>
           <li><button type="button" class="side-link" data-random>Random page</button></li>
           <li><a href="{portal_href}">Community portal</a></li>

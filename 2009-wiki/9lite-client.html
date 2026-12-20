@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9Lite Game Client - 9Lite Wiki</title>
+  <meta name="description" content="The 9Lite game client for 2009Scape: screenshots, features, settings, how to run it, and all 59 built-in plugins with their default states.">
+  <meta name="wiki-category" content="Wiki page">
+  <meta name="wiki-modified" content="2026-12-20">
+  <meta name="wiki-verified" content="2026-12-20">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/9lite-client.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
+    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
+    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
+    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
+  </svg>
+
+  <header class="mobile-bar">
+    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
+        <img src="assets/logo.svg" alt="9Lite Wiki logo">
+      </a>
+
+      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+        Chat on Discord
+      </a>
+
+      <nav class="side-group" aria-labelledby="side-nav-heading">
+        <h3 id="side-nav-heading">Navigation</h3>
+        <ul>
+          <li><a href="index.html">Main page</a></li>
+          <li><a class="side-link" href="9lite-client.html">9Lite Game Client</a></li>
+          <li><a class="side-link" href="about.html">About the wiki</a></li>
+          <li><button type="button" class="side-link" data-random>Random page</button></li>
+          <li><a href="index.html#help-us-improve">Community portal</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
+        </ul>
+      </nav>
+
+      <section class="side-group recent-changes" aria-labelledby="recent-heading">
+        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
+        <ul class="recent-list">
+          <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
+          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
+        </ul>
+        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
+      </section>
+
+      <nav class="side-group" aria-labelledby="guides-heading">
+        <h3 id="guides-heading">Guides</h3>
+        <ul>
+          <li><a href="index.html#featured">Recent updates</a></li>
+          <li><a href="equipment.html">Equipment</a></li>
+          <li><a href="bestiary.html">Bestiary</a></li>
+          <li><a href="quests.html">List of quests</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
+          <li><a class="side-link" href="regions.html">Regions</a></li>
+          <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
+          <li><a class="side-link" href="minigames.html">Minigames</a></li>
+          <li><a class="side-link" href="money-making.html">Money making</a></li>
+          <li><a class="side-link" href="calculators.html">Calculators</a></li>
+          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="community-heading">
+        <h3 id="community-heading">Community</h3>
+        <ul>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
+          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
+          <li><a class="side-link" href="policies.html">Policies</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group" aria-labelledby="more-heading">
+        <h3 id="more-heading">More 2009Scape</h3>
+        <ul>
+          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
+          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
+        </ul>
+      </nav>
+
+      <nav class="side-group side-tools" aria-labelledby="tools-heading">
+        <h3 id="tools-heading">Tools</h3>
+        <ul>
+          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
+          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
+          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
+          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
+          <li><button type="button" class="side-link" data-print>Printable version</button></li>
+          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="wiki-column">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="tab-row" role="navigation" aria-label="Page tabs">
+            <a class="tab" href="index.html">Main Page</a>
+            <a class="tab" href="equipment.html">Equipment</a>
+            <a class="tab" href="skills.html">Skills</a>
+            <a class="tab" href="quests.html">Quests</a>
+            <a class="tab" href="bestiary.html">Bestiary</a>
+          </div>
+          <div class="tab-badges" aria-label="Related links">
+            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
+            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
+              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
+            </a>
+            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
+              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-row">
+              <span class="search-field">
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+                <kbd class="search-kbd" title="Press / to search">/</kbd>
+              </span>
+            <select class="search-category" id="search-category" aria-label="Filter search by category">
+              <option value="">All categories</option>
+              <option value="Quest">Quests</option>
+              <option value="Location">Locations</option>
+              <option value="Skill">Skills</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Monster">Bestiary</option>
+              <option value="Minigame">Minigames</option>
+              <option value="Guide">Guides</option>
+              <option value="Browse">Browse</option>
+              <option value="Wiki page">Wiki pages</option>
+            </select>
+            </div>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">9Lite Game Client</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki reference</p>
+    <h1>9Lite Game Client</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-20">20 December 2026</time> &bull; Based on the 9Lite client source and the 2009Scape server source</p>
+  </header>
+
+  <aside class="article-side" aria-label="9Lite Game Client quick facts">
+    <figure class="article-figure">
+      <img src="assets/screenshots/9lite-plugins.webp" alt="The 9Lite game window with the Plugins panel open, showing the upper part of the plugin list and its on and off switches" width="1280" height="800">
+      <figcaption>The 9Lite window with the Plugins panel open.</figcaption>
+    </figure>
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Name</dt><dd>9Lite</dd></div>
+        <div><dt>Type</dt><dd>Game client for 2009Scape</dd></div>
+        <div><dt>Base</dt><dd>2009scape RT4 client inside RuneLite's client shell</dd></div>
+        <div><dt>Package</dt><dd><code>9Lite-1.0.0-x86_64.AppImage</code></dd></div>
+        <div><dt>Plugins</dt><dd>59 built in</dd></div>
+        <div><dt>Plugin defaults</dt><dd>45 on, 14 off</dd></div>
+        <div><dt>Java runtime</dt><dd>Java 11</dd></div>
+        <div><dt>Settings file</dt><dd><code>9lite-config.json</code></dd></div>
+      </dl>
+      <p><a href="new-player-guide.html">New player guide</a> &bull; <a href="about.html">About the 9Lite Wiki</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">9Lite is a game client for 2009Scape. It hosts the 2009scape RT4 client inside RuneLite's client window, dark sidebar, configuration system and plugin framework. The name, logo and artwork are 9Lite's own. The client adds camera controls, graphics settings, overlays and 59 built-in plugins that draw inside its own window.</p>
+    <p class="article-note">This page comes from the 9Lite client source in <code>rt4-client-master/</code> and the 2009Scape server source in <code>2009scape-master/</code>. Screenshots were captured from the packaged AppImage with a fresh data folder, so they show the default plugin states of that build.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#screenshots">Screenshots</a></li>
+      <li><a href="#what-it-does">What the client does</a></li>
+      <li><a href="#settings">Settings and plugins</a></li>
+      <li><a href="#plugins">Plugin list</a></li>
+      <li><a href="#running">Running and building</a></li>
+      <li><a href="#limits">Known limits</a></li>
+      <li><a href="#credits">Credits and licence</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>9Lite is an independent client for the 2009Scape protocol. It does not replace the server. The 2009Scape server runs the game world, accounts, quests, shops and combat. The client connects to that server, draws the game, and adds its own interface and tools around the RT4 game canvas.</p>
+    <p>The shell comes from RuneLite's <code>ClientUI</code>: the window frame, dark sidebar with icon buttons, configuration panel, plugin list, toolbar and overlay layer. The RT4 client underneath still draws the game in standard detail (SD) and high detail (HD). 9Lite brings the camera and GPU options into RuneLite-style plugin settings and adds its own plugins in <code>rt4-client-master/shell/src/main/java/net/runelite/client/plugins/</code>.</p>
+    <p>The packaged file is a Linux x86-64 AppImage with a bundled Java 11 runtime. Source builds use JDK 11 and the Gradle wrapper. The bundled AppImage config points at the public 2009Scape world <code>play.2009scape.org</code> on world 1, with ports 43594 and 43595. To use a server on your own machine, set <code>ip_management</code> and <code>ip_address</code> to <code>127.0.0.1</code> in the data folder's <code>config.json</code>.</p>
+    <div class="info-callout"><strong>Third-party client warning.</strong> The 9Lite client notes say that 2009Scape does not approve third-party clients for its live worlds. Using 9Lite on a live world may get an account banned. Point 9Lite at a server you run yourself unless you accept that risk. See <code>rt4-client-master/docs/README_9LITE.md</code>.</div>
+  </section>
+
+  <section class="article-section" id="screenshots" aria-labelledby="screenshots-heading">
+    <h2 id="screenshots-heading">Screenshots</h2>
+    <p>These screenshots show the 9Lite window. They were taken on a headless display from <code>9Lite-1.0.0-x86_64.AppImage</code> with a new data folder. No account settings or personal data are shown. The packaged AppImage lists 57 plugins; the current source adds Dagannoth Kings and Kalphite Queen after that build, for 59 registered plugins.</p>
+
+    <figure class="article-figure">
+      <img src="assets/screenshots/9lite-plugins.webp" alt="The upper part of the 9Lite Plugins panel, listing plugins from Account to Inventory Tags with their settings buttons and on or off switches" width="1280" height="800" loading="lazy">
+      <figcaption><strong>Plugins panel, upper part.</strong> 9Lite lists each plugin with a wrench button for its settings and a switch for its on or off state. The search box filters the list as you type.</figcaption>
+    </figure>
+
+    <figure class="article-figure">
+      <img src="assets/screenshots/9lite-plugins-lower.webp" alt="The lower part of the 9Lite Plugins panel, listing plugins from Farming to XP Tracker with their settings buttons and switches" width="1280" height="800" loading="lazy">
+      <figcaption><strong>Plugins panel, lower part.</strong> The list shows the built-in plugins in the packaged AppImage. A green switch means the plugin is on; a grey switch means it is off. In a fresh profile, 43 of the 57 plugins in that build are on and 14 are off.</figcaption>
+    </figure>
+
+    <figure class="article-figure">
+      <img src="assets/screenshots/9lite-configuration.webp" alt="The 9Lite Configuration panel open beside the login screen, showing Window settings, Notification settings and Overlay settings" width="1280" height="800" loading="lazy">
+      <figcaption><strong>Configuration panel.</strong> The gear button opens the client settings: window size, sidebar and plugin panel keys, fullscreen key, notification options and overlay options. Changes are saved in <code>9lite-config.json</code>.</figcaption>
+    </figure>
+
+    <figure class="article-figure">
+      <img src="assets/screenshots/9lite-plugin-settings.webp" alt="The Fishing plugin settings page in 9Lite, with checkboxes for spot tiles, icons, names and a reset stats option" width="1280" height="800" loading="lazy">
+      <figcaption><strong>Plugin settings.</strong> Each plugin has its own settings page. The Fishing page shows options for spot tiles, spot icons, spot names, overlay colour, current-spot filtering and the session-stats option.</figcaption>
+    </figure>
+  </section>
+
+  <section class="article-section" id="what-it-does" aria-labelledby="what-it-does-heading">
+    <h2 id="what-it-does-heading">What the client does</h2>
+    <p>9Lite keeps the RT4 game drawing and adds a desktop shell around it. The main parts are:</p>
+    <ul>
+      <li><strong>Client window and sidebar:</strong> a RuneLite-style frame with a dark sidebar of icon buttons, a Configuration panel, a Plugins panel and one sidebar entry for each enabled plugin that has a panel.</li>
+      <li><strong>Camera:</strong> middle-mouse drag, mouse wheel zoom over the game view, configurable closest and furthest zoom (25% to 350% of the default distance), pitch limits, zoom smoothing, inverted axes, right-click camera options and a click on the compass that points the camera north.</li>
+      <li><strong>Graphics and GPU:</strong> anti-aliasing with MSAA (disabled, 2x, 4x, 8x or 16x), anisotropic filtering, draw distance, scene size in chunks, extended draw distance, remove fog, resizable SD, FPS limit, VSync and a GPU stats readout. The graphics driver clamps anti-aliasing and filtering to what it supports.</li>
+      <li><strong>Menus and input:</strong> Menu Entry Swapper with default left-click swaps for Bank, Trade with and shop Use-quickly, custom left-click options, and default-on options for Deposit-All, Make All in production menus, Withdraw All in the bank, Light logs, Space continues, Space clicks menus and number keys for dialogue choices. Key Remapping adds WASD camera movement, "Press Enter to Chat" and number keys remapped to F-keys. Movement adds WASD walking and ships off by default. Minimap zooms with the mouse wheel. Anti Drag and Custom Cursor are optional.</li>
+      <li><strong>Overlays:</strong> ground item highlights and labels, tile indicators, NPC and player indicators, ground markers, status bars, boosts and timers, boss respawn timers, item charges, regeneration meter, combat level, item stats, XP tracker, XP drops and loot tracker. These draw through the client's own overlay layer inside the game frame, clipped to the 3D view.</li>
+      <li><strong>Skilling and boss panels:</strong> Fishing, Woodcutting, Mining, Farming, Agility and Hunter panels; Slayer, Barrows, Fight Caves, God Wars, Corporeal Beast and Tormented Demons trackers; Boss Timers for boss respawn infoboxes.</li>
+      <li><strong>Tools:</strong> Notes, Quest Helper, Shop Stock, Drops, Clue Scroll, Screenshot, Chat Notifications, Chat Filter, Account, Bank Organizer, Bank Placeholders, Bank Value, Logout Timer, Idle Notifier, Commands, Entity Hider, Metronome and Door Kicker.</li>
+      <li><strong>Settings:</strong> the gear button opens the Configuration panel. Plugin settings open from the wrench on each plugin row. Settings persist in <code>9lite-config.json</code>. The default keys are Ctrl+F11 for the sidebar, Ctrl+F12 for the plugin panel and F11 for fullscreen. Escape closes an open window or cancels an active chatbox input when you are not typing.</li>
+      <li><strong>Privacy and connections:</strong> the client connects only to the configured server: the game port and the JS5/world-list port. The project's socket audit found no other outbound connections, no update check, no telemetry and no world-list fetch. The client also does not load plugin jars from disk: <code>LitePluginManager.java</code> is a fixed registry of the plugins shipped in this source tree.</li>
+    </ul>
+    <p>The Account plugin saves the login username and password and sends them on the login screen; it keeps the password as plain text in <code>9lite-config.json</code>. The Bank Placeholders plugin adds Placeholder and Remove placeholder to the bank item menu, so marked items stay as faded client-side placeholders in their slots across sessions. The Bank Organizer plugin adds Sort and Unsort buttons that move items into numbered category tabs and return them to the main tab. The Bank Value plugin adds the bank's total value to the bank title: Grand Exchange value is on by default, and high-alchemy and exact values are options.</p>
+  </section>
+
+  <section class="article-section" id="settings" aria-labelledby="settings-heading">
+    <h2 id="settings-heading">Settings and plugins</h2>
+    <p>Open the Plugins panel with the top-right sidebar icon next to the gear, or press Ctrl+F12. The panel has a search box at the top. The box filters by plugin name, description or tag as you type. Escape clears the search box.</p>
+    <p>Each plugin row has two controls. The wrench opens that plugin's settings page. The switch turns the plugin on or off. When you enable a plugin that has a panel, its icon appears in the sidebar. When you disable it, the icon goes away. Enabled plugins receive events from the client, including game ticks, stat changes, chat messages, menu events and NPC or item spawn changes.</p>
+    <p>Plugin settings live in the client configuration file. The file is <code>~/.9lite/9lite-config.json</code> for the AppImage and <code>client/9lite-config.json</code> for a Gradle run. Delete the file, or one group in it, to return those settings to their defaults. The full option list with config keys is in <code>rt4-client-master/docs/SETTINGS.md</code>.</p>
+    <p>Plugin on/off states are stored under the <code>liteplugins</code> config group. A fresh profile uses the <code>enabledByDefault</code> value on each plugin's <code>@PluginDescriptor</code>. The current source registers 59 plugins: 45 default on and 14 default off.</p>
+  </section>
+
+  <section class="article-section" id="plugins" aria-labelledby="plugins-heading">
+    <h2 id="plugins-heading">Plugin list</h2>
+    <p>These are the 59 plugins registered by <code>LitePluginManager.java</code> in the current 9Lite client source. The default column comes from each plugin's <code>@PluginDescriptor</code>. "On" means the plugin starts enabled in a fresh profile. "Off" means the player must switch it on.</p>
+
+    <h3 id="camera-graphics">Camera and graphics</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Camera and graphics plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GPU</strong></td><td>On</td><td>Graphics options for the RT4 renderer: MSAA, anisotropic filtering, draw distance, scene size, extended draw distance, remove fog, resizable SD, FPS limit, VSync and a GPU stats readout.</td></tr>
+          <tr><td><strong>Camera</strong></td><td>On</td><td>Mouse camera drag, wheel zoom from 25% to 350% of the default distance, pitch limits, zoom smoothing, invert options, right-click camera options and click-to-face-north on the compass.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="menus-input">Menus and input</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Menu, keyboard and mouse plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Menu Entry Swapper</strong></td><td>On</td><td>Changes left-click options. Default swaps include Bank, Trade with and shop Use-quickly, plus options for Deposit-All, Make All in production menus, Withdraw All in the bank, Light logs, Space continues, Space clicks menus and number keys for dialogue options.</td></tr>
+          <tr><td><strong>Key Remapping</strong></td><td>On</td><td>WASD camera movement with "Press Enter to Chat", and number keys remapped to F-keys.</td></tr>
+          <tr><td><strong>Movement</strong></td><td>Off</td><td>Walk with W, A, S and D in the direction each key points on screen.</td></tr>
+          <tr><td><strong>Minimap</strong></td><td>On</td><td>Zoom the minimap with the mouse wheel.</td></tr>
+          <tr><td><strong>Anti Drag</strong></td><td>Off</td><td>Blocks dragging an item in the inventory for a configured delay.</td></tr>
+          <tr><td><strong>Custom Cursor</strong></td><td>Off</td><td>Replaces the mouse cursor image with item icons.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="overlays-highlights">Overlays and highlights</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Overlay, highlight and timer plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ground Items</strong></td><td>On</td><td>Highlighted and hidden item lists with wildcards and tiers, lootbeam, ALT reveal, menu quantities and colours, tile highlight, and item labels with amounts, Grand Exchange prices and high-alchemy values. Includes despawn timer and ownership filter options.</td></tr>
+          <tr><td><strong>Tile Indicators</strong></td><td>On</td><td>Draws the destination tile, hovered tile and true tile with outlines and translucent fills; each has its own toggle, colours and border width. Hovered and true tile are off by default.</td></tr>
+          <tr><td><strong>NPC Indicators</strong></td><td>On</td><td>Highlights NPCs by name, with options for a tinted tile, a name above the head or on the minimap, a model hull and a respawn timer.</td></tr>
+          <tr><td><strong>Player Indicators</strong></td><td>On</td><td>Highlights players by name, with tile and name options and colourised player menu entries.</td></tr>
+          <tr><td><strong>Interact Highlight</strong></td><td>Off</td><td>Outlines what is under the cursor and what you last clicked, with per-kind and per-state options.</td></tr>
+          <tr><td><strong>Ground Markers</strong></td><td>On</td><td>Shift-click a tile to mark or unmark it. The mark draws on the ground, with an option to draw it on the minimap.</td></tr>
+          <tr><td><strong>Status Bars</strong></td><td>On</td><td>Shows hitpoints, prayer and run energy bars in the game view, coloured by how full each bar is.</td></tr>
+          <tr><td><strong>Boosts Information</strong></td><td>On</td><td>Shows boost decay and restore countdowns per skill, as infoboxes and as a panel.</td></tr>
+          <tr><td><strong>Timers</strong></td><td>On</td><td>Antifire and antipoison timers with a warning state before they expire.</td></tr>
+          <tr><td><strong>Boss Timers</strong></td><td>On</td><td>Shows a respawn countdown infobox when a tracked boss dies.</td></tr>
+          <tr><td><strong>Item Charges</strong></td><td>On</td><td>Shows the charges left in charged items you carry.</td></tr>
+          <tr><td><strong>Regeneration Meter</strong></td><td>On</td><td>Shows the hitpoints regeneration timer and a hitpoints notification.</td></tr>
+          <tr><td><strong>Combat Level</strong></td><td>On</td><td>Shows your combat level and the combat level of the NPC under the cursor.</td></tr>
+          <tr><td><strong>Item Stats</strong></td><td>On</td><td>Shows the hovered item's value, high-alchemy value and Grand Exchange price, how it compares with the item you wear, and what food or a potion gives at your level.</td></tr>
+          <tr><td><strong>Inventory Tags</strong></td><td>Off</td><td>Adds a coloured tag to items in the backpack as an outline, underline or fill.</td></tr>
+          <tr><td><strong>XP Tracker</strong></td><td>On</td><td>Session experience gains for every skill, with overall and per-skill gains per hour, progress bars, pause, reset and compact controls.</td></tr>
+          <tr><td><strong>XP Drops</strong></td><td>On</td><td>Each experience gain floats up the game view with the skill icon and the amount.</td></tr>
+          <tr><td><strong>Loot Tracker</strong></td><td>On</td><td>Records one entry per kill with the NPC, its level and the drops that land on the ground near it, with values. Drops count whether picked up or not; the panel groups repeated kills by NPC.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="combat-bosses">Combat, Slayer and bosses</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Combat, Slayer and boss tracking plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Slayer</strong></td><td>On</td><td>Shows the current Slayer task, the remaining count and highlights the assigned task NPCs. Points and streak come from the server's completion messages.</td></tr>
+          <tr><td><strong>Barrows</strong></td><td>On</td><td>Tracks the Barrows brothers, the chest, item chance and highlights the remaining brothers.</td></tr>
+          <tr><td><strong>Fight Caves</strong></td><td>On</td><td>Follows the Fight Caves wave rotation and shows the current wave, its remaining NPCs and the next wave.</td></tr>
+          <tr><td><strong>God Wars</strong></td><td>On</td><td>Tracks God Wars faction kill counts, worn god protection items, the ten-minute altar recharge, boss presence and whether another player is in a boss chamber.</td></tr>
+          <tr><td><strong>Corporeal Beast</strong></td><td>On</td><td>Tracks the Corporeal Beast respawn, stomp and dark core warnings, and which spirit shield pieces you own.</td></tr>
+          <tr><td><strong>Dagannoth Kings</strong></td><td>On</td><td>Tracks the three Dagannoth Kings: their combat styles, weaknesses, immunities, room positions, respawn timers, and owned rings and Dragon axe.</td></tr>
+          <tr><td><strong>Kalphite Queen</strong></td><td>On</td><td>Tracks the Kalphite Queen's two phases and their protection weaknesses, the 45-tick (27 s) respawn timer, and whether you own a Dragon chainbody. Shows a panel and an overlay.</td></tr>
+          <tr><td><strong>Tormented Demons</strong></td><td>On</td><td>Shows the current protection prayer, fire shield state, prayer warnings and dragon gear counts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="skilling">Skilling</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Skilling overlay and panel plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Fishing</strong></td><td>On</td><td>Highlights fishing spots with tiles, icons or names, shows a session panel, warns "NOT fishing" and can show only the current spot.</td></tr>
+          <tr><td><strong>Woodcutting</strong></td><td>Off</td><td>Shows logs and logs per hour, stump timers, a "NOT woodcutting" title and a bird-nest notice.</td></tr>
+          <tr><td><strong>Mining</strong></td><td>Off</td><td>Shows ore counts and ore per hour, rock timers and a "NOT mining" title.</td></tr>
+          <tr><td><strong>Farming</strong></td><td>On</td><td>Shows every farming patch's crop and growth countdown by region, with tabs, compost bins, weedy patches and an option to show only clicked patches.</td></tr>
+          <tr><td><strong>Agility</strong></td><td>On</td><td>Counts laps and shows lap time and laps per hour for the Gnome Stronghold agility course.</td></tr>
+          <tr><td><strong>Hunter</strong></td><td>On</td><td>Shows timers for nearby Hunter traps, including bird snares, box traps, rabbit snares, imp boxes, deadfall traps and net traps.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="tools-panels">Tools, panels and bank</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Tools, sidebar panels, chat and bank plugins.</caption>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Notes</strong></td><td>On</td><td>A free-form notes box in the sidebar that saves your text to the client config and keeps it across restarts.</td></tr>
+          <tr><td><strong>Quest Helper</strong></td><td>On</td><td>Shows the quests the 2009Scape server tracks with progress, search, sorting, guide steps and required items. It marks the step on the minimap and ground and moves on when the server sends the quest state.</td></tr>
+          <tr><td><strong>Shop Stock</strong></td><td>On</td><td>Search a shop to see what it stocks, with prices available behind a toggle.</td></tr>
+          <tr><td><strong>Drops</strong></td><td>On</td><td>Looks up an NPC's drop table and drop rates.</td></tr>
+          <tr><td><strong>Clue Scroll</strong></td><td>On</td><td>Shows the answer to the clue scroll you carry, including the text, emote items, dig tile and a hint arrow.</td></tr>
+          <tr><td><strong>Screenshot</strong></td><td>On</td><td>Takes screenshots on level up and on a hotkey. Adds a screenshot button to the toolbar: click takes a screenshot, right-click opens the screenshots folder.</td></tr>
+          <tr><td><strong>Logout Timer</strong></td><td>Off</td><td>Shows a countdown until the client logs out for being idle.</td></tr>
+          <tr><td><strong>Idle Notifier</strong></td><td>Off</td><td>Gives a notice after you have been idle for a configured delay.</td></tr>
+          <tr><td><strong>Chat Notifications</strong></td><td>On</td><td>Gives a notice on a private message and when someone says your name.</td></tr>
+          <tr><td><strong>Chat Filter</strong></td><td>Off</td><td>Hides chat lines that contain configured words. It filters player chat only unless game messages are included.</td></tr>
+          <tr><td><strong>Commands</strong></td><td>Off</td><td>Runs server commands and teleports from a panel without using the chatbox.</td></tr>
+          <tr><td><strong>Entity Hider</strong></td><td>Off</td><td>Hides other players, the local player and/or NPCs.</td></tr>
+          <tr><td><strong>Metronome</strong></td><td>Off</td><td>Plays a tick sound every game tick.</td></tr>
+          <tr><td><strong>Door Kicker</strong></td><td>Off</td><td>An Open click on a door or gate plays the unarmed kick and opens it halfway through the animation. It changes only what you see; the server opens it at once.</td></tr>
+          <tr><td><strong>Account</strong></td><td>On</td><td>Saves the login username and password and sends them on the login screen. The password is kept as plain text in <code>9lite-config.json</code>.</td></tr>
+          <tr><td><strong>Bank Placeholders</strong></td><td>On</td><td>Adds Placeholder and Remove placeholder to the bank item menu. Marked items stay as faded client-side placeholders in their bank slots across sessions.</td></tr>
+          <tr><td><strong>Bank Organizer</strong></td><td>On</td><td>Adds Sort and Unsort buttons to the bank. Sort moves items into numbered category tabs; Unsort returns them all to the main tab.</td></tr>
+          <tr><td><strong>Bank Value</strong></td><td>On</td><td>Shows the total value of your bank in the bank title. Grand Exchange value is on by default; high-alchemy and exact values are options.</td></tr>
+          <tr><td><strong>BigBeefDick</strong></td><td>On</td><td>Bot panel: shows the bot client's position, state and gear, with start, stop and stuck controls. In the owner's client it reads the bot's shared status file.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">The plugin names and default states match the registered plugins in <code>LitePluginManager.java</code> and their <code>@PluginDescriptor</code> declarations in the current source. Dagannoth Kings and Kalphite Queen are in that source list, but not in the earlier packaged AppImage shown in the screenshots.</p>
+  </section>
+
+  <section class="article-section" id="running" aria-labelledby="running-heading">
+    <h2 id="running-heading">Running and building</h2>
+    <p><strong>AppImage:</strong> run <code>9Lite-1.0.0-x86_64.AppImage</code> on Linux. It includes a Java 11 runtime. On first start it creates <code>~/.9lite</code>, copies the bundled <code>config.json</code> and <code>xteas.json</code> there, and keeps <code>9lite-config.json</code> and plugin data beside them. Set <code>NINE_LITE_DATA_DIR</code> to use a different data folder. On a system without FUSE, set <code>APPIMAGE_EXTRACT_AND_RUN=1</code>.</p>
+    <p><strong>From source:</strong> the repository expects JDK 11, normally at <code>rt4-client-master/.tools/jdk-11</code>. Start the shell with:</p>
+    <pre class="formula-box" aria-label="Run the shell from source"><code>cd rt4-client-master
+JAVA_HOME="$PWD/.tools/jdk-11" \
+  ./gradlew --no-daemon \
+  :shell:runShell</code></pre>
+    <p>For a local test world, start <code>2009scape-master/builddir/server.jar</code> with the project's JDK 11 and point <code>client/config.json</code> at <code>127.0.0.1</code>. The server's first cold start loads its cache and takes longer: the project notes record about 163 seconds for a cold start and about 6 seconds for a warm start.</p>
+    <p><strong>Requirements:</strong> Linux with X11, or Wayland with XWayland. On Windows, standard detail works; high detail needs Java 15 or lower. The server project is separate and uses Java 11.</p>
+    <p><strong>Config keys:</strong> the bundled <code>config.json</code> has <code>ip_management</code>, <code>ip_address</code>, <code>world</code>, <code>server_port</code>, <code>wl_port</code> and <code>js5_port</code>, plus camera and graphics fields. The shipped file points at <code>play.2009scape.org</code>. Change both host keys to <code>127.0.0.1</code> for a local 2009Scape server.</p>
+  </section>
+
+  <section class="article-section" id="limits" aria-labelledby="limits-heading">
+    <h2 id="limits-heading">Known limits</h2>
+    <ul>
+      <li><strong>Loot Tracker infers kills and drops.</strong> The 2009Scape server does not say which NPC died or which items it dropped. The client treats an NPC despawn as a kill when the NPC is facing the player, the player is facing the NPC, or the NPC still has a hitsplat, and the NPC is within 15 tiles. It credits ground stacks within 2 tiles of the corpse that appear within the next 8 game ticks, or up to 3 ticks before the death packet, as that kill's drops. A kill with none of these clues may be missed, and a nearby NPC can be credited by mistake. Drops count whether picked up or not; bank withdrawals, trades, shops and player drops are not recorded.</li>
+      <li><strong>Ground Items has limited ownership and timer data.</strong> Ground item labels show Grand Exchange prices from the bundled market price table, when the table has the item, and high-alchemy values from the cache. The 2009Scape protocol carries no per-item owner, so the client treats every item as the player's own; the ownership filter has no other owners to filter. Stacks already on the ground when a region loads have no known spawn time, so their despawn timer is not drawn; stacks seen spawning can show one. Amounts come from the client's own per-tile changes.</li>
+      <li><strong>No external plugin loading.</strong> 9Lite does not scan plugin folders or load plugin jars. The plugin set is fixed in <code>LitePluginManager.java</code>.</li>
+      <li><strong>Some options are hidden.</strong> The Configuration panel hides options that no client code reads, so they do not appear as switches that do nothing.</li>
+      <li><strong>Audio on machines without a sound device.</strong> Audio errors in headless or soundless environments are harmless.</li>
+      <li><strong>Third-party client status.</strong> 2009Scape does not approve third-party clients for its live worlds. Use a server you run yourself unless you accept the account risk.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="credits" aria-labelledby="credits-heading">
+    <h2 id="credits-heading">Credits and licence</h2>
+    <ul>
+      <li><strong>RuneLite</strong> (BSD 2-Clause): the client window, sidebar, toolbar, look-and-feel, configuration system, plugin framework, overlay layer and several plugin behaviours are RuneLite's code, copied into <code>rt4-client-master/shell/</code> with the original copyright headers.</li>
+      <li><strong>Door Kicker</strong> is Enriath's plugin-hub plugin under BSD 2-Clause, ported to 9Lite's hooks with its header kept.</li>
+      <li><strong>2009Scape</strong> supplies the server and the RT4 client that 9Lite is built on. <strong>RT4-Client</strong> (Pazaz) is the upstream client that the 2009scape client forks.</li>
+      <li><strong>9Lite</strong> owns its name, logo and artwork. The logo file is <code>9lite.png</code> in the repository root. 9Lite is not affiliated with Jagex, RuneLite or the 2009scape project. RuneLite's name and logo are not used in the product.</li>
+    </ul>
+    <p>The full list of copied RuneLite files and assets, with licences, is in <code>rt4-client-master/docs/THIRD_PARTY.md</code>. Wiki text is CC BY-SA 4.0; see <a href="policies.html">Policies and disclaimers</a>.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>rt4-client-master/shell/src/main/java/net/runelite/client/plugins/lite/LitePluginManager.java</code>: the 59-plugin registry, plugin construction order and enable-state storage.</li>
+      <li><code>rt4-client-master/shell/src/main/java/net/runelite/client/plugins/</code>: each plugin class and its <code>@PluginDescriptor</code> for names, descriptions and <code>enabledByDefault</code> values.</li>
+      <li><code>rt4-client-master/shell/src/main/java/net/runelite/client/plugins/lite/CameraConfig.java</code> and <code>GraphicsConfig.java</code>: camera and graphics options and defaults.</li>
+      <li><code>rt4-client-master/shell/src/main/java/net/runelite/client/ui/LiteNavigation.java</code>, <code>LitePluginListPanel.java</code> and <code>LiteConfigPanel.java</code>: sidebar entries, Plugins panel and Configuration panel.</li>
+      <li><code>rt4-client-master/docs/README_9LITE.md</code>, <code>docs/PLUGINS.md</code>, <code>docs/SETTINGS.md</code> and <code>README.md</code>: features, known limits, build commands, shortcuts, credits and third-party client warning.</li>
+      <li><code>rt4-client-master/client/config.json</code> and <code>tools/build-appimage.sh</code>: bundled server address, ports, data folder behaviour and AppImage packaging.</li>
+      <li>Screenshots: captured on 19 December 2026 from <code>9Lite-1.0.0-x86_64.AppImage</code> on a headless display with a fresh data folder and the local cache. The window was running at 1280x800.</li>
+    </ul>
+    <div class="info-callout"><strong>Help improve this page.</strong> Something out of date or unclear? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+  </section>
+</article>
+        <footer class="page-footer">
+          <p>This page was last modified on <time datetime="2026-12-20T12:00:00">20 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-20">20 December 2026</time>.</p>
+          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
+          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
+          <div class="footer-row">
+            <ul class="footer-links">
+              <li><a href="index.html">Main Page</a></li>
+              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
+              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
+              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
+              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
+              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
+            </ul>
+            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
+              <span class="cc-mark">CC</span>
+              <span class="cc-text">BY-SA 4.0<br>International</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="dialog-category">Article preview</span>
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-art" id="dialog-art">
+        <img id="dialog-image" src="" alt="">
+      </div>
+      <div class="dialog-copy">
+        <h2 id="dialog-title">Article title</h2>
+        <p id="dialog-summary"></p>
+        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
+    </div>
+  </dialog>
+
+  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
+    <div class="dialog-head">
+      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
+      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-copy">
+        <h2 id="tool-title">Wiki tool</h2>
+        <div id="tool-content"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-primary" id="tool-done">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/articles.js?v=20261218a"></script>
+  <script src="assets/search-index.js?v=20261218a"></script>
+  <script src="assets/page-meta.js?v=20261218a"></script>
+  <script src="script.js?v=20261218a"></script>
+</body>
+</html>
