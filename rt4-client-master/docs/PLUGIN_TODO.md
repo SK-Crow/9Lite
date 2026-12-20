@@ -12,10 +12,10 @@ check, and a live check when a test server can reach the content.
 | 3 | **Tormented Demons** | Dragon claws, dragon platebody pieces | Show the current protection prayer, shield state and prayer-drain warning. | **Done - live overlay and panel checked, step 796; shield messages covered by the synthetic test** |
 | 4 | **Dagannoth Kings** | Berzerker, Archer, Seer and Warrior rings, dragon axe | Show which kings are alive, their combat styles, room position and respawn timers. | **Done - live overlay and panel checked, step 797; kill messages and respawn timers covered by the synthetic test** |
 | 5 | **Kalphite Queen** | Dragon chainbody | Show phase one or phase two and the respawn timer. | **Done and live-checked, step 798** |
-| 6 | **Pest Control** | Void Knight armour | Show portal health, which portals remain, spinner count and the win timer. | Queued |
-| 7 | **Mage Training Arena** | Infinity robes, master wand, mage's book | Show points per room and progress toward the next reward. | Queued |
-| 8 | **Warriors' Guild** | Defenders up to dragon defender | Show token count and the next animated armour wave. | Queued |
-| 9 | **King Black Dragon / Mithril dragons** | Draconic visage, dragon full helm | Optional smaller tracker; Boss Timers and Loot Tracker already cover the basics. | Queued, lower priority |
+| 6 | **Pest Control** | Void Knight armour | Show portal health, which portals remain, spinner count and the win timer. | **Done, step 800** |
+| 7 | **Mage Training Arena** | Infinity robes, master wand, mage's book | Show points per room and progress toward the next reward. | **Done and live-checked, step 801** |
+| 8 | **Warriors' Guild** | Defenders up to dragon defender | Show token count and the next animated armour wave. | **Done - live tokens, current/next animated armour and defender panel checked, step 802; unclaimed dialogue and bank tokens covered by the synthetic test** |
+| 9 | **King Black Dragon / Mithril dragons** | Draconic visage, dragon full helm | Optional smaller tracker; Boss Timers and Loot Tracker already cover the basics. | **Done - live KBD lair and Ancient Cavern overlay and panel checked, step 803; KBD and Mithril in view, owned gear and odds verified live** |
 
 ## Testing required for each plugin
 

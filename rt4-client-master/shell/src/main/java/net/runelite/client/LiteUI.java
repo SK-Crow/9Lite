@@ -87,6 +87,86 @@ public final class LiteUI {
 			kalphiteQueenTest();
 			return;
 		}
+		if (hasArg(args, "--pest-control-test")) {
+			pestControlTest();
+			return;
+		}
+		if (hasArg(args, "--mage-training-test")) {
+			mageTrainingTest();
+			return;
+		}
+		if (hasArg(args, "--warriors-guild-test")) {
+			warriorsGuildTest();
+			return;
+		}
+		if (hasArg(args, "--kbd-mithril-test")) {
+			kbdMithrilTest();
+			return;
+		}
+		if (hasArg(args, "--attack-styles-test")) {
+			attackStylesTest();
+			return;
+		}
+		if (hasArg(args, "--fps-control-test")) {
+			fpsControlTest();
+			return;
+		}
+		if (hasArg(args, "--inventory-grid-test")) {
+			inventoryGridTest();
+			return;
+		}
+		if (hasArg(args, "--mouse-tooltips-test")) {
+			mouseTooltipsTest();
+			return;
+		}
+		if (hasArg(args, "--timestamp-test")) {
+			timestampTest();
+			return;
+		}
+		if (hasArg(args, "--examine-test")) {
+			examineTest();
+			return;
+		}
+		if (hasArg(args, "--inventory-viewer-test")) {
+			inventoryViewerTest();
+			return;
+		}
+		if (hasArg(args, "--chat-history-test")) {
+			chatHistoryTest();
+			return;
+		}
+		if (hasArg(args, "--smelting-test")) {
+			smeltingTest();
+			return;
+		}
+		if (hasArg(args, "--report-button-test")) {
+			reportButtonTest();
+			return;
+		}
+		if (hasArg(args, "--cooking-test")) {
+			cookingTest();
+			return;
+		}
+		if (hasArg(args, "--ammo-test")) {
+			ammoTest();
+			return;
+		}
+		if (hasArg(args, "--implings-test")) {
+			implingsTest();
+			return;
+		}
+		if (hasArg(args, "--random-events-test")) {
+			randomEventsTest();
+			return;
+		}
+		if (hasArg(args, "--item-prices-test")) {
+			itemPricesTest();
+			return;
+		}
+		if (hasArg(args, "--virtual-levels-test")) {
+			virtualLevelsTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -3178,12 +3258,17 @@ public final class LiteUI {
 		String[][] plugins = {
 			{"camera", ""}, {"graphics", ""}, {"grounditems", ""},
 			{"tileindicators", ""}, {"playerindicators", ""}, {"keyremapping", ""},
-			{"fishing", ""}, {"woodcutting", ""}, {"mining", ""},
+			{"fishing", ""}, {"woodcutting", ""}, {"mining", ""}, {"smelting", ""},
 			{"interacthighlight", ""}, {"groundmarkers", ""}, {"xpdrop", ""},
 			{"questlist", ""}, {"drops", ""}, {"shop", ""}, {"screenshot", ""},
 			{"commands", ""}, {"slayer", ""}, {"barrows", ""},
 			{"fightcaves", ""}, {"godwars", ""}, {"hunter", ""},
-			{"bigbeefdick", ""}, {"kalphitequeen", ""},
+			{"bigbeefdick", ""}, {"kalphitequeen", ""}, {"pestcontrol", ""},
+			{"magetraining", ""}, {"warriorsguild", ""}, {"kbdmithril", ""},
+			{"attackIndicator", ""}, {"fpscontrol", ""}, {"inventorygrid", ""},
+			{"mousehighlight", ""}, {"timestamp", ""}, {"examine", ""}, {"inventoryViewer", ""},
+			{"chathistory", ""}, {"reportButton", ""}, {"cooking", ""}, {"ammo", ""}, {"implings", ""},
+			{"randomevents", ""}, {"itemprices", ""}, {"virtuallevels", ""},
 			{"loottracker", "/net/runelite/client/plugins/loottracker/panel_icon.png"},
 			{"notes", "/net/runelite/client/plugins/notes/notes_icon.png"},
 			{"farming", "/net/runelite/client/plugins/farming/watch.png"},
@@ -4090,6 +4175,695 @@ public final class LiteUI {
 		expect(config.showOverlay() && config.showPhase() && config.showRespawn()
 			&& config.showGear(), "the Kalphite Queen settings are not on by default");
 		file.delete();
+	}
+
+	private static void pestControlTest() {
+		final String out = net.runelite.client.plugins.pestcontrol.PestControlPlugin.pestControlTestSummary();
+		System.out.println("pest-control-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("constants=true")
+			&& out.contains("messages=true:0,1,2,3")
+			&& out.contains("health=true:250,0,200")
+			&& out.contains("partialHealth=true")
+			&& out.contains("timer=true:20,1,0")
+			&& out.contains("mask=true")
+			&& out.contains("gear=true:4,2,0")
+			&& out.contains("merge=true")
+			&& out.contains("enter=true:4:5:20 min:200,200,200,200:up,up,up,up")
+			&& out.contains("shield=true:true:4:5:20 min:200,200,200,200:open,up,up,up")
+			&& out.contains("damage=true:3:2:19 min:120,0,200,200:open,up,up,up")
+			&& out.contains("allDead=true:0:0:1 min:0,0,0,0:open,up,up,up")
+			&& out.contains("partial=true:4:0:20 min:200,-1,-1,-1:up,up,up,up")
+			&& out.contains("stale=true:4:2:18 min:200,200,200,200:up,up,up,up")
+			&& out.contains("leave=false:0:0:-:-1,-1,-1,-1:up,up,up,up")
+			&& out.contains("reenter=true:4:4:20 min:250,250,250,250:up,up,up,up")
+			&& out.contains("resets=true")
+			&& out.contains("shutdown=true"),
+			"the Pest Control data, parser, gear or state is wrong");
+		final java.io.File file = new java.io.File("9lite-pest-control-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.pestcontrol.PestControlConfig config =
+			configManager.getConfig(net.runelite.client.plugins.pestcontrol.PestControlConfig.class);
+		expect(config.showOverlay() && config.showPortals() && config.showSpinners()
+			&& config.showTimer() && config.showGear(),
+			"the Pest Control settings are not on by default");
+		file.delete();
+	}
+
+	private static void mageTrainingTest() {
+		final String out = net.runelite.client.plugins.magetraining.MageTrainingPlugin.mageTrainingTestSummary();
+		System.out.println("mage-training-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("roomMap=true")
+			&& out.contains("rewards=true")
+			&& out.contains("points=true:0,250,1200,2147483647")
+			&& out.contains("hat=true:105,200,1200,50")
+			&& out.contains("gear=true:5,7,2,0")
+			&& out.contains("merge=true")
+			&& out.contains("next=true:Infinity boots:82:85:Infinity gloves:515")
+			&& out.contains("initial=true")
+			&& out.contains("states=room=2 points=-1,-1,1200,-1:room=1 points=-1,200,1200,-1:room=-1 points=105,200,1200,50:room=-1 points=130,200,1250,50:room=3 points=130,200,1250,75:room=-1 points=130,200,1250,75")
+			&& out.contains("hatState=room=-1 points=105,200,1200,50")
+			&& out.contains("tele=room=0 points=105,-1,-1,-1:room=-1 points=105,-1,-1,-1")
+			&& out.contains("resets=true")
+			&& out.contains("shutdown=true"),
+			"the Mage Training Arena data, parser, gear or state is wrong");
+		final java.io.File file = new java.io.File("9lite-mage-training-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.magetraining.MageTrainingConfig config =
+			configManager.getConfig(net.runelite.client.plugins.magetraining.MageTrainingConfig.class);
+		expect(config.showOverlay() && config.showPoints() && config.showRewards()
+			&& config.showGear(), "the Mage Training Arena settings are not on by default");
+		file.delete();
+	}
+
+	private static void warriorsGuildTest() {
+		final String out = net.runelite.client.plugins.warriorsguild.WarriorsGuildPlugin
+			.warriorsGuildTestSummary();
+		System.out.println("warriors-guild-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("areas=true")
+			&& out.contains("waves=true")
+			&& out.contains("defenders=true")
+			&& out.contains("setRules=true")
+			&& out.contains("defenderRules=true")
+			&& out.contains("claim=true:0,250,2147483647")
+			&& out.contains("claimTag=true:1250")
+			&& out.contains("containers=true")
+			&& out.contains("initial=true")
+			&& out.contains("states=area=ANIMATION_ROOM wave=6 next=6 tokens=120,50,-1 defs=0 nextDef=0 ready=64 pieces=0,0,0,0,0,0,3"
+				+ ":area=ANIMATION_ROOM wave=6 next=6 tokens=120,50,25 defs=0 nextDef=0 ready=64 pieces=0,0,0,0,0,0,3"
+				+ ":area=ANIMATION_ROOM wave=6 next=6 tokens=145,50,0 defs=0 nextDef=0 ready=64 pieces=0,0,0,0,0,0,3"
+				+ ":area=ANIMATION_ROOM wave=6 next=0 tokens=145,50,0 defs=65 nextDef=1 ready=65 pieces=3,0,0,0,0,0,3"
+				+ ":area=ANIMATION_ROOM wave=0 next=0 tokens=145,50,0 defs=65 nextDef=6 ready=65 pieces=3,0,0,0,0,0,3"
+				+ ":area=AWAY wave=-1 next=-1 tokens=145,50,0 defs=65 nextDef=6 ready=0 pieces=0,0,0,0,0,0,0")
+			&& out.contains("resets=true")
+			&& out.contains("shutdown=true"),
+			"the Warriors' Guild data, parser, defender or state is wrong");
+		final java.io.File file = new java.io.File("9lite-warriors-guild-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.warriorsguild.WarriorsGuildConfig config =
+			configManager.getConfig(net.runelite.client.plugins.warriorsguild.WarriorsGuildConfig.class);
+		expect(config.showOverlay() && config.showTokens() && config.showWave()
+			&& config.showDefenders(), "the Warriors' Guild settings are not on by default");
+		file.delete();
+	}
+
+	private static void kbdMithrilTest() {
+		final String out = net.runelite.client.plugins.kbdmithril.KbdMithrilPlugin
+			.kbdMithrilTestSummary();
+		System.out.println("kbd-mithril-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("areas=true")
+			&& out.contains("dragons=true")
+			&& out.contains("gear=true")
+			&& out.contains("chances=true:5000,10000,32000,1/5,000,1/32,000")
+			&& out.contains("containers=true")
+			&& out.contains("initial=true")
+			&& out.contains("states=area=KBD_LAIR kbd=true mithril=0 visage=1 helm=0"
+				+ ":area=KBD_LAIR kbd=true mithril=0 visage=1 helm=1"
+				+ ":area=ANCIENT_CAVERN kbd=false mithril=2 visage=1 helm=2"
+				+ ":area=AWAY kbd=false mithril=0 visage=1 helm=2")
+			&& out.contains("resets=true")
+			&& out.contains("shutdown=true"),
+			"the KBD / Mithril dragon data, odds or state is wrong");
+		final java.io.File file = new java.io.File("9lite-kbd-mithril-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.kbdmithril.KbdMithrilConfig config =
+			configManager.getConfig(net.runelite.client.plugins.kbdmithril.KbdMithrilConfig.class);
+		expect(config.showOverlay() && config.showItems() && config.showOdds()
+			&& config.showPresence(), "the KBD / Mithril dragon settings are not on by default");
+		file.delete();
+	}
+
+	private static void attackStylesTest() {
+		final String out = net.runelite.client.plugins.attackstyles.AttackStylesPlugin
+			.attackStylesTestSummary();
+		System.out.println("attack-styles-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("table=true:rows=788")
+			&& out.contains("parser=true:rows=2")
+			&& out.contains("styles=true")
+			&& out.contains("warnings=true")
+			&& out.contains("initial=true")
+			&& out.contains("states=style=CONTROLLED warned=false changedWarned=false"
+				+ ":style=DEFENSIVE warned=true changedWarned=true"
+				+ ":style=DEFENSIVE_CAST warned=true changedWarned=true"
+				+ ":style=LONG_RANGE warned=true changedWarned=true"
+				+ ":style=LONG_RANGE warned=false changedWarned=false"
+				+ ":style=RAPID warned=false changedWarned=false")
+			&& out.contains("resets=true")
+			&& out.contains("shutdown=true"),
+			"the Attack Styles weapon table, parser, rules or state is wrong");
+		final java.io.File file = new java.io.File("9lite-attack-styles-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.attackstyles.AttackStylesConfig config =
+			configManager.getConfig(net.runelite.client.plugins.attackstyles.AttackStylesConfig.class);
+		expect(config.alwaysShowStyle() && !config.warnForDefence()
+			&& !config.warnForAttack() && !config.warnForStrength()
+			&& !config.warnForRanged() && !config.warnForMagic()
+			&& config.showChatWarnings(),
+			"the Attack Styles settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void fpsControlTest() {
+		final String out = net.runelite.client.plugins.fpscontrol.FpsControlPlugin
+			.fpsControlTestSummary();
+		System.out.println("fps-control-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("labels=true")
+			&& out.contains("colors=true")
+			&& out.contains("initial=true")
+			&& out.contains("applied=true")
+			&& out.contains("clamped=true")
+			&& out.contains("restored=true"),
+			"the FPS Control bounds, colours, limits or restore state is wrong");
+		final java.io.File file = new java.io.File("9lite-fps-control-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.fpscontrol.FpsControlConfig config =
+			configManager.getConfig(net.runelite.client.plugins.fpscontrol.FpsControlConfig.class);
+		expect(!config.limitFps() && config.maxFps() == 50
+			&& !config.limitFpsUnfocused() && config.maxFpsUnfocused() == 50
+			&& config.drawFps(),
+			"the FPS Control settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void inventoryGridTest() {
+		final String out = net.runelite.client.plugins.inventorygrid.InventoryGridPlugin
+			.inventoryGridTestSummary();
+		System.out.println("inventory-grid-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("initial=true")
+			&& out.contains("gate=true")
+			&& out.contains("supported=true")
+			&& out.contains("colors=true")
+			&& out.contains("resets=true"),
+			"the Inventory Grid interfaces, drag state, colours or resets are wrong");
+		final java.io.File file = new java.io.File("9lite-inventory-grid-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.inventorygrid.InventoryGridConfig config =
+			configManager.getConfig(net.runelite.client.plugins.inventorygrid.InventoryGridConfig.class);
+		expect(config.showItem() && config.showGrid() && config.showHighlight()
+			&& new java.awt.Color(255, 255, 255, 45).equals(config.gridColor())
+			&& new java.awt.Color(0, 255, 0, 45).equals(config.highlightColor()),
+			"the Inventory Grid settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void mouseTooltipsTest() {
+		final String out = net.runelite.client.plugins.mousehighlight.MouseHighlightPlugin
+			.mouseTooltipsTestSummary();
+		System.out.println("mouse-tooltips-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("clean=true")
+			&& out.contains("trivial=true")
+			&& out.contains("menuGate=true")
+			&& out.contains("interfaceGate=true")
+			&& out.contains("nativeGate=true")
+			&& out.contains("sampleGate=true")
+			&& out.contains("resets=true"),
+			"the Mouse Tooltips menu rules, interface gates, cleaning or resets are wrong");
+		expect(net.runelite.client.plugins.mousehighlight.MouseHighlightPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Mouse Tooltips must be on by default, like RuneLite");
+		final java.io.File file = new java.io.File("9lite-mouse-tooltips-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.mousehighlight.MouseHighlightConfig config =
+			configManager.getConfig(net.runelite.client.plugins.mousehighlight.MouseHighlightConfig.class);
+		expect(config.uiTooltip() && config.chatboxTooltip()
+			&& !config.disableSpellbooktooltip(),
+			"the Mouse Tooltips settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void timestampTest() {
+		final String out = net.runelite.client.plugins.timestamp.TimestampPlugin
+			.timestampTestSummary();
+		System.out.println("timestamp-test " + out);
+		expect(out.contains("format=true")
+			&& out.contains("fallback=true")
+			&& out.contains("wrap=true")
+			&& out.contains("prefix=true")
+			&& out.contains("select=true")
+			&& out.contains("lifecycle=true")
+			&& out.contains("resets=true"),
+			"the Chat Timestamps format, fallback, colour or lifecycle rules are wrong");
+		expect(!net.runelite.client.plugins.timestamp.TimestampPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Chat Timestamps must be off by default, like RuneLite");
+
+		final java.io.File file = new java.io.File("9lite-timestamp-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.timestamp.TimestampConfig config =
+			configManager.getConfig(net.runelite.client.plugins.timestamp.TimestampConfig.class);
+		expect(config.opaqueTimestamp() == null && config.transparentTimestamp() == null
+				&& "[HH:mm]".equals(config.timestampFormat()),
+			"the Chat Timestamps settings do not match the RuneLite defaults");
+
+		configManager.setConfiguration("timestamp", "format", "[yyyy]");
+		final String year = new java.text.SimpleDateFormat("[yyyy]").format(new java.util.Date());
+		final long now = System.currentTimeMillis() / 1000L;
+		final net.runelite.client.plugins.timestamp.TimestampPlugin plugin =
+			new net.runelite.client.plugins.timestamp.TimestampPlugin(configManager);
+		plugin.startUp();
+		final String plainPrefix = net.runelite.client.plugins.lite.LiteChatTimestamps
+			.prefix(0, null, "hello", now);
+		expect((year + " ").equals(plainPrefix),
+			"the timestamp prefix does not use the configured format: " + plainPrefix);
+		configManager.setConfiguration("timestamp", "opaqueTimestamp", java.awt.Color.RED);
+		final String colourPrefix = net.runelite.client.plugins.lite.LiteChatTimestamps
+			.prefix(0, null, "hello", now);
+		expect(("<col=ff0000>" + year + "</col> ").equals(colourPrefix),
+			"the opaque timestamp colour tag is wrong: " + colourPrefix);
+
+		configManager.setConfiguration("timestamp", "format", "[yyyyq]");
+		plugin.shutDown();
+		plugin.startUp();
+		final String badFormat = net.runelite.client.plugins.lite.LiteChatTimestamps
+			.prefix(0, null, "hello", now);
+		expect(badFormat.matches("^<col=ff0000>\\[\\d{2}:\\d{2}\\]</col> $")
+				|| badFormat.matches("^\\[\\d{2}:\\d{2}\\] $"),
+			"an invalid timestamp format did not fall back to [HH:mm]: " + badFormat);
+
+		configManager.setConfiguration("timestamp", "format", "[yyyy]");
+		plugin.shutDown();
+		plugin.startUp();
+		for (int i = 0; i < 100; i++) {
+			rt4.Chat.messages[i] = null;
+			rt4.Chat.names[i] = null;
+			rt4.Chat.clans[i] = null;
+			rt4.Chat.times[i] = 0L;
+			rt4.Chat.types[i] = 0;
+		}
+		rt4.Chat.size = 0;
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public String chatTimestamp(int type, String name, String message, long epochSeconds) {
+				final String prefix = net.runelite.client.plugins.lite.LiteChatTimestamps
+					.prefix(type, name, message, epochSeconds);
+				return prefix == null || prefix.isEmpty() ? null : prefix;
+			}
+		});
+		rt4.Chat.add(rt4.JagString.of("Bob"), 1, rt4.JagString.of("hello"));
+		rt4.Chat.add(null, 0, rt4.JagString.of("You get some logs."));
+		final String prefix = "<col=ff0000>" + year + "</col> ";
+		expect(rt4.Chat.names[1] != null && "Bob".equals(rt4.Chat.names[1].toString())
+				&& "hello".equals(rt4.Chat.messages[1].toString())
+				&& rt4.Chat.times[1] > 0L && rt4.Chat.times[0] > 0L,
+			"Chat.add changed the stored chat line or its time");
+		expect(rt4.Chat.displayName(1) != null
+				&& (prefix + "Bob").equals(rt4.Chat.displayName(1).toString())
+				&& "hello".equals(rt4.Chat.displayMessage(1).toString())
+				&& rt4.Chat.displayName(0) == null
+				&& (prefix + "You get some logs.").equals(rt4.Chat.displayMessage(0).toString()),
+			"the chatbox timestamp was placed on the wrong part of the line");
+		plugin.shutDown();
+		expect(net.runelite.client.plugins.lite.LiteChatTimestamps.prefix(0, null, "hello", now) == null,
+			"stopping Chat Timestamps left its formatter registered");
+		expect("Bob".equals(rt4.Chat.displayName(1).toString())
+				&& "You get some logs.".equals(rt4.Chat.displayMessage(0).toString()),
+			"stopping Chat Timestamps did not remove timestamps from existing chat lines");
+		rt4.LiteHooks.setListener(null);
+		for (int i = 0; i < 100; i++) {
+			rt4.Chat.messages[i] = null;
+			rt4.Chat.names[i] = null;
+			rt4.Chat.clans[i] = null;
+			rt4.Chat.times[i] = 0L;
+			rt4.Chat.types[i] = 0;
+		}
+		rt4.Chat.size = 0;
+		file.delete();
+	}
+
+	private static void examineTest() {
+		final String out = net.runelite.client.plugins.examine.ExaminePlugin.examineTestSummary();
+		System.out.println("examine-test " + out);
+		expect(out.contains("single=true") && out.contains("stack=true") && out.contains("none=true")
+				&& out.contains("ge=true") && out.contains("alch=true") && out.contains("clamped=true")
+				&& out.contains("pending=true"),
+			"the Examine price line or menu classification is wrong: " + out);
+		expect(net.runelite.client.plugins.examine.ExaminePlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Examine must be on by default, like RuneLite");
+
+		for (int i = 0; i < 100; i++) {
+			rt4.Chat.messages[i] = null;
+			rt4.Chat.names[i] = null;
+			rt4.Chat.clans[i] = null;
+			rt4.Chat.times[i] = 0L;
+			rt4.Chat.types[i] = 0;
+		}
+		rt4.Chat.size = 0;
+		final rt4.ObjType bar = new rt4.ObjType();
+		bar.cost = 100;
+		bar.name = rt4.JagString.of("Bronze bar");
+		rt4.ObjTypeList.types.put(bar, 2349L);
+		final java.io.File file = new java.io.File("9lite-examine-test.json");
+		file.delete();
+		final net.runelite.client.plugins.examine.ExaminePlugin plugin =
+			new net.runelite.client.plugins.examine.ExaminePlugin();
+		rt4.LiteHooks.setListener(new rt4.LiteHooks.Listener() {
+			@Override
+			public void chatMessage(int type, String name, String message, String sender) {
+				plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+					net.runelite.api.ChatMessageType.of(type), name, message, sender, 0));
+			}
+		});
+		try {
+			plugin.startUp();
+			final net.runelite.client.rt4.Rt4MenuEntry groundEntry =
+				new net.runelite.client.rt4.Rt4MenuEntry("Examine", "Bronze bar", 2349,
+					net.runelite.api.MenuAction.EXAMINE_ITEM_GROUND, 0, 0);
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(groundEntry));
+			// A different chat type must not consume the pending examine.
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.PUBLICCHAT, "Bob", "hello", null, 0));
+			expect(rt4.Chat.size == 0, "Examine answered a different chat type");
+			// 2009scape sends the examine reply as a game message (type 0).
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.GAMEMESSAGE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 1 && rt4.Chat.types[0] == 0
+					&& rt4.Chat.messages[0] != null
+					&& rt4.Chat.messages[0].toString().contains("Price of ")
+					&& rt4.Chat.messages[0].toString().contains("Bronze bar")
+					&& rt4.Chat.messages[0].toString().contains("HA value")
+					&& rt4.Chat.messages[0].toString().contains("<col=0000ff>60</col>"),
+				"Examine did not add the price line as a game message: "
+					+ (rt4.Chat.size == 0 ? "<empty>" : rt4.Chat.messages[0]));
+			// A second response with nothing queued must not add another line.
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.ITEM_EXAMINE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 1, "Examine answered an examine with no pending click");
+
+			// Two clicks in a row: the plugin's own added line must not consume
+			// the second pending examine.
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(groundEntry));
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(groundEntry));
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.ITEM_EXAMINE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 2, "Examine lost the second queued examine: size=" + rt4.Chat.size);
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.ITEM_EXAMINE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 3, "Examine did not answer the second queued examine: size=" + rt4.Chat.size);
+
+			// Coins are skipped, like RuneLite.
+			final net.runelite.client.rt4.Rt4MenuEntry coinsEntry =
+				new net.runelite.client.rt4.Rt4MenuEntry("Examine", "Coins", 995,
+					net.runelite.api.MenuAction.EXAMINE_ITEM_GROUND, 0, 0);
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(coinsEntry));
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.GAMEMESSAGE, null, "They're coins.", null, 0));
+			expect(rt4.Chat.size == 3, "Examine added a price line for coins");
+
+			// A game state change clears a pending examine.
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(groundEntry));
+			final net.runelite.api.events.GameStateChanged state =
+				new net.runelite.api.events.GameStateChanged();
+			state.setGameState(net.runelite.api.GameState.LOGIN_SCREEN);
+			plugin.onGameStateChanged(state);
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.GAMEMESSAGE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 3, "a game state change did not clear the pending examine");
+
+			// Shutdown clears the pending examine too.
+			plugin.onMenuOptionClicked(new net.runelite.api.events.MenuOptionClicked(groundEntry));
+			plugin.shutDown();
+			plugin.onChatMessage(new net.runelite.api.events.ChatMessage(null,
+				net.runelite.api.ChatMessageType.GAMEMESSAGE, null, "It's a bronze bar.", null, 0));
+			expect(rt4.Chat.size == 3, "stopping Examine did not clear the pending examine");
+			plugin.startUp();
+			plugin.shutDown();
+		} finally {
+			rt4.LiteHooks.setListener(null);
+			rt4.ObjTypeList.types.remove(2349L);
+			file.delete();
+			for (int i = 0; i < 100; i++) {
+				rt4.Chat.messages[i] = null;
+				rt4.Chat.names[i] = null;
+				rt4.Chat.clans[i] = null;
+				rt4.Chat.times[i] = 0L;
+				rt4.Chat.types[i] = 0;
+			}
+			rt4.Chat.size = 0;
+		}
+		System.out.println("examine-test lines=ok");
+	}
+
+	private static void chatHistoryTest() {
+		final String out = net.runelite.client.plugins.chathistory.ChatHistoryPlugin
+			.chatHistoryTestSummary();
+		System.out.println("chat-history-test " + out);
+		expect(out.contains("types=true") && out.contains("welcome=true") && out.contains("cap=true")
+				&& out.contains("replay=true") && out.contains("queueClear=true")
+				&& out.contains("clear=true") && out.contains("labels=true")
+				&& out.contains("raw=true"),
+			"the Chat History retention, clear or menu rules are wrong: " + out);
+		expect(net.runelite.client.plugins.chathistory.ChatHistoryPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Chat History must be on by default, like RuneLite");
+
+		final java.io.File file = new java.io.File("9lite-chat-history-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.chathistory.ChatHistoryConfig config =
+			configManager.getConfig(net.runelite.client.plugins.chathistory.ChatHistoryConfig.class);
+		expect(config.retainChatHistory() && config.pmTargetCycling() && config.copyToClipboard()
+				&& config.clearHistory(),
+			"the Chat History settings do not match the RuneLite defaults");
+
+		final net.runelite.client.eventbus.EventBus eventBus =
+			new net.runelite.client.eventbus.EventBus();
+		configManager.setEventBus(eventBus);
+		final net.runelite.client.plugins.overlay.OverlayLayer overlayLayer =
+			new net.runelite.client.plugins.overlay.OverlayLayer();
+		final net.runelite.client.plugins.chathistory.ChatHistoryPlugin plugin =
+			new net.runelite.client.plugins.chathistory.ChatHistoryPlugin(configManager, overlayLayer);
+		net.runelite.client.plugins.chathistory.ChatHistoryPlugin.resetChatStateForTest();
+		plugin.startUp();
+		eventBus.register(plugin);
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.PUBLICCHAT, "Alice", "hello history", "", 1700000200));
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.PRIVATECHAT, "Bob", "private history", "", 1700000201));
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.GAMEMESSAGE, "", "not retained", "", 1700000202));
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.PRIVATECHATOUT, "Alice", "sent history", "", 1700000203));
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.GAMEMESSAGE, "", "Welcome to 2009scape.", "", 1700000204));
+		expect(rt4.Chat.size == 3 && rt4.Chat.types[0] == 6 && rt4.Chat.types[1] == 3
+				&& rt4.Chat.types[2] == 2
+				&& "sent history".equals(rt4.Chat.messages[0].toString())
+				&& "Alice".equals(rt4.Chat.names[0].toString())
+				&& "private history".equals(rt4.Chat.messages[1].toString())
+				&& rt4.Chat.times[2] == 1700000200L
+				&& "Bob".equals(rt4.Chat.lastPrivateSender),
+			"Chat History did not retain and replay the login chat in order");
+		eventBus.post(chatEvent(net.runelite.api.ChatMessageType.GAMEMESSAGE, "", "Welcome to 2009scape.", "", 1700000205));
+		expect(rt4.Chat.size == 6,
+			"a second welcome message did not replay the saved lines again, like RuneLite");
+		plugin.menuEntryClicked(net.runelite.client.plugins.chathistory.ChatHistoryPlugin
+			.clearMenuIndex(net.runelite.client.plugins.chathistory.ChatHistoryPlugin.ChatTab.PUBLIC));
+		expect(rt4.Chat.size == 4,
+			"the Clear history menu row did not remove the public lines");
+		plugin.menuEntryClicked(net.runelite.client.plugins.chathistory.ChatHistoryPlugin
+			.clearMenuIndex(net.runelite.client.plugins.chathistory.ChatHistoryPlugin.ChatTab.ALL));
+		expect(rt4.Chat.size == 0, "Clear history on the All tab did not empty the chat");
+		eventBus.unregister(plugin);
+		plugin.shutDown();
+		net.runelite.client.plugins.chathistory.ChatHistoryPlugin.resetChatStateForTest();
+		file.delete();
+	}
+
+	private static net.runelite.api.events.ChatMessage chatEvent(
+			net.runelite.api.ChatMessageType type, String name, String message, String sender, int timestamp) {
+		final net.runelite.client.rt4.Rt4MessageNode node =
+			new net.runelite.client.rt4.Rt4MessageNode(type, name, sender, message, timestamp);
+		return new net.runelite.api.events.ChatMessage(node, type, name, message, sender, timestamp);
+	}
+
+	private static void cookingTest() {
+		final String out = net.runelite.client.plugins.cooking.CookingPlugin
+			.cookingTestSummary();
+		System.out.println("cooking-test " + out);
+		expect(out.contains("messages=true") && out.contains("lines=true")
+				&& out.contains("title=true") && out.contains("animations=true")
+				&& out.contains("timeout=true") && out.contains("ferment=true")
+				&& out.contains("wine=true"),
+			"the Cooking message counts, panel lines, animation, timeout, ferment or wine timer are wrong: " + out);
+		expect(net.runelite.client.plugins.cooking.CookingPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Cooking must be on by default, like RuneLite");
+		final java.io.File file = new java.io.File("9lite-cooking-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.cooking.CookingConfig config =
+			configManager.getConfig(net.runelite.client.plugins.cooking.CookingConfig.class);
+		expect(config.statTimeout() == 5 && config.fermentTimer(),
+			"the Cooking settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void ammoTest() {
+		final String out = net.runelite.client.plugins.ammo.AmmoPlugin
+			.ammoTestSummary();
+		System.out.println("ammo-test " + out);
+		expect(out.contains("weapon=true") && out.contains("format=true")
+				&& out.contains("ammo=true") && out.contains("removed=true")
+				&& out.contains("shutdown=true") && out.contains("defaults=true"),
+			"the Ammo counter selection, formatting or shutdown is wrong: " + out);
+		expect(!net.runelite.client.plugins.ammo.AmmoPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Ammo must be off by default, like RuneLite");
+	}
+
+	private static void implingsTest() {
+		final String out = net.runelite.client.plugins.implings.ImplingsPlugin
+			.implingsTestSummary();
+		System.out.println("implings-test " + out);
+		expect(out.contains("ids=true") && out.contains("names=true")
+				&& out.contains("defaults=true") && out.contains("colors=true")
+				&& out.contains("modes=true") && out.contains("primed=true")
+				&& out.contains("notify=true") && out.contains("reset=true"),
+			"the Implings mapping, defaults, modes, priming or notification is wrong: " + out);
+		expect(net.runelite.client.plugins.implings.ImplingsPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Implings must be on by default, like RuneLite");
+	}
+
+	private static void randomEventsTest() {
+		final String out = net.runelite.client.plugins.randomevents.RandomEventPlugin
+			.randomEventsTestSummary();
+		System.out.println("random-events-test " + out);
+		expect(out.contains("ids=true") && out.contains("names=true")
+				&& out.contains("defaults=true") && out.contains("options=true")
+				&& out.contains("notifyAll=true") && out.contains("specific=true")
+				&& out.contains("interaction=true") && out.contains("menu=true")
+				&& out.contains("debounce=true") && out.contains("notify=true"),
+			"the Random Events mapping, defaults, selection, menu filter or notification is wrong: " + out);
+		expect(!net.runelite.client.plugins.randomevents.RandomEventPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Random Events must be off by default, like RuneLite");
+	}
+
+	private static void itemPricesTest() {
+		final String out = net.runelite.client.plugins.itemprices.ItemPricesPlugin
+			.itemPricesTestSummary();
+		System.out.println("item-prices-test " + out);
+		expect(out.contains("defaults=true") && out.contains("rows=true")
+				&& out.contains("noted=true") && out.contains("ea=true")
+				&& out.contains("haOnly=true") && out.contains("profit=true")
+				&& out.contains("zero=true") && out.contains("coins=true")
+				&& out.contains("inventory=true") && out.contains("placement=true"),
+			"the Item Prices options, rows, coins, visibility or placement is wrong: " + out);
+		expect(!net.runelite.client.plugins.itemprices.ItemPricesPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Item Prices must be off by default, like RuneLite");
+	}
+
+	private static void virtualLevelsTest() {
+		final String out = net.runelite.client.plugins.virtuallevels.VirtualLevelsPlugin
+			.virtualLevelsTestSummary();
+		System.out.println("virtual-levels-test " + out);
+		expect(out.contains("defaults=true") && out.contains("formula=true")
+				&& out.contains("off=true") && out.contains("enabled=true")
+				&& out.contains("level=true") && out.contains("total=true")
+				&& out.contains("totalOff=true") && out.contains("refresh=true")
+				&& out.contains("stopped=true") && out.contains("configApplied=true"),
+			"the Virtual Levels defaults, level formula, total option or refresh is wrong: " + out);
+		expect(!net.runelite.client.plugins.virtuallevels.VirtualLevelsPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Virtual Levels must be off by default, like RuneLite");
+	}
+
+	private static void reportButtonTest() {
+		final String out = net.runelite.client.plugins.reportbutton.ReportButtonPlugin
+			.reportButtonTestSummary();
+		System.out.println("report-button-test " + out);
+		expect(out.contains("labels=true") && out.contains("formats=true")
+				&& out.contains("date=true") && out.contains("login=true")
+				&& out.contains("idle=true") && out.contains("zones=true")
+				&& out.contains("component=true"),
+			"the Report Button time formats, labels or component text are wrong: " + out);
+		expect(net.runelite.client.plugins.reportbutton.ReportButtonPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Report Button must be on by default, like RuneLite");
+		final java.io.File file = new java.io.File("9lite-report-button-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.reportbutton.ReportButtonConfig config =
+			configManager.getConfig(net.runelite.client.plugins.reportbutton.ReportButtonConfig.class);
+		expect(config.time() == net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeStyle.LOGIN_TIME
+				&& config.switchTimeFormat() == net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeFormat.TIME_12H,
+			"the Report Button settings do not match the RuneLite defaults");
+		configManager.setConfiguration(net.runelite.client.plugins.reportbutton.ReportButtonConfig.GROUP,
+			"time", net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeStyle.UTC);
+		configManager.setConfiguration(net.runelite.client.plugins.reportbutton.ReportButtonConfig.GROUP,
+			"switchTimeFormat", net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeFormat.TIME_24H);
+		final net.runelite.client.plugins.reportbutton.ReportButtonConfig changed =
+			configManager.getConfig(net.runelite.client.plugins.reportbutton.ReportButtonConfig.class);
+		expect(changed.time() == net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeStyle.UTC
+				&& changed.switchTimeFormat() == net.runelite.client.plugins.reportbutton.ReportButtonConfig.TimeFormat.TIME_24H,
+			"the Report Button enum settings did not round-trip");
+		file.delete();
+	}
+
+	private static void smeltingTest() {
+		final String out = net.runelite.client.plugins.smelting.SmeltingPlugin
+			.smeltingTestSummary();
+		System.out.println("smelting-test " + out);
+		expect(out.contains("bars=true") && out.contains("cannonballs=true")
+				&& out.contains("lines=true") && out.contains("title=true")
+				&& out.contains("animations=true") && out.contains("timeout=true"),
+			"the Smelting message counts, panel lines, animation or timeout are wrong: " + out);
+		expect(net.runelite.client.plugins.smelting.SmeltingPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Smelting must be on by default, like RuneLite");
+		final java.io.File file = new java.io.File("9lite-smelting-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.smelting.SmeltingConfig config =
+			configManager.getConfig(net.runelite.client.plugins.smelting.SmeltingConfig.class);
+		expect(config.statTimeout() == 5,
+			"the Smelting settings do not match the RuneLite defaults");
+		file.delete();
+	}
+
+	private static void inventoryViewerTest() {
+		final String out = net.runelite.client.plugins.inventoryviewer.InventoryViewerPlugin
+			.inventoryViewerTestSummary();
+		System.out.println("inventory-viewer-test " + out);
+		expect(out.contains("layout=true") && out.contains("visibility=true")
+				&& out.contains("slots=true") && out.contains("defaults=true")
+				&& out.contains("settings=true") && out.contains("started=true")
+				&& out.contains("toggled=true") && out.contains("repeat=true")
+				&& out.contains("typed=true") && out.contains("wrong=true")
+				&& out.contains("second=true") && out.contains("focus=true")
+				&& out.contains("stopped=true") && out.contains("unregistered=true")
+				&& out.contains("restarted=true"),
+			"the Inventory Viewer layout, visibility, settings or hotkey are wrong: " + out);
+		expect(!net.runelite.client.plugins.inventoryviewer.InventoryViewerPlugin.class
+				.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).enabledByDefault(),
+			"Inventory Viewer must be off by default, like RuneLite");
 	}
 
 	private static void bossTimerTest() {

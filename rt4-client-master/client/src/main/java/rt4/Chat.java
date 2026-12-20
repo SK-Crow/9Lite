@@ -19,6 +19,8 @@ public class Chat {
 	public static final long[] recentMessages = new long[100];
 	@OriginalMember(owner = "client!dm", name = "u", descriptor = "I")
 	public static int transmitAt = 0;
+	/** 9Lite: epoch seconds of each chat line, for the Chat Timestamps plugin. */
+	public static final long[] times = new long[100];
 	@OriginalMember(owner = "client!f", name = "Z", descriptor = "I")
 	public static int size = 0;
 	@OriginalMember(owner = "client!gk", name = "i", descriptor = "I")
@@ -81,6 +83,7 @@ public class Chat {
 			messages[i] = messages[i - 1];
 			clans[i] = clans[i - 1];
 			phraseIds[i] = phraseIds[i - 1];
+			times[i] = times[i - 1];
 		}
 		size++;
 		types[0] = type;
@@ -89,12 +92,47 @@ public class Chat {
 		phraseIds[0] = phraseId;
 		messages[0] = message;
 		clans[0] = clan;
+		times[0] = System.currentTimeMillis() / 1000L;
 		// Step 623: types 3 and 7 are a private message from another player, so Tab can reply
 		// to the newest one. Type 6 is the player's own sent message and is not counted.
 		if ((type == 3 || type == 7) && name != null) {
 			lastPrivateSender = name.toString();
 		}
 		LiteHooks.chatMessage(type, name == null ? null : name.toString(), message == null ? "" : message.toString(), clan == null ? null : clan.toString());
+	}
+
+	/**
+	 * 9Lite: the message the chatbox draws, with the timestamp prefix on lines
+	 * that have no sender name (game messages). Stored text stays clean.
+	 */
+	public static JagString displayMessage(int index) {
+		if (index < 0 || index >= messages.length || messages[index] == null) {
+			return null;
+		}
+		final JagString message = messages[index];
+		if (names[index] != null && !names[index].toString().isEmpty()) {
+			return message;
+		}
+		final String prefix = LiteHooks.chatTimestamp(types[index], null,
+			message.toString(), times[index]);
+		return prefix == null || prefix.isEmpty() ? message : JagString.of(prefix + message.toString());
+	}
+
+	/**
+	 * 9Lite: the sender name the chatbox draws, with the timestamp prefix on
+	 * named lines so the timestamp sits before "Name: message".
+	 */
+	public static JagString displayName(int index) {
+		if (index < 0 || index >= names.length || names[index] == null) {
+			return null;
+		}
+		final JagString name = names[index];
+		if (name.toString().isEmpty()) {
+			return name;
+		}
+		final String message = messages[index] == null ? "" : messages[index].toString();
+		final String prefix = LiteHooks.chatTimestamp(types[index], name.toString(), message, times[index]);
+		return prefix == null || prefix.isEmpty() ? name : JagString.of(prefix + name.toString());
 	}
 
 	@OriginalMember(owner = "client!i", name = "a", descriptor = "(Lclient!na;ILclient!na;I)V")
@@ -105,5 +143,37 @@ public class Chat {
 	@OriginalMember(owner = "client!fm", name = "a", descriptor = "(ILclient!na;Lclient!na;Lclient!na;I)V")
 	public static void addClanChannelMessage(@OriginalArg(1) JagString message, @OriginalArg(2) JagString name, @OriginalArg(3) JagString clan) {
 		add(-1, 9, message, clan, name);
+	}
+
+	/**
+	 * 9Lite: puts a saved chat line back at the top of the chat history with its
+	 * original time, for the Chat History plugin. Unlike {@link #add} this does
+	 * not run the chat filters or post the {@code ChatMessage} event again, so a
+	 * replayed line is not captured a second time.
+	 */
+	public static void restore(String name, int type, String message, String clan, long epochSeconds) {
+		for (@Pc(14) int i = 99; i > 0; i--) {
+			types[i] = types[i - 1];
+			names[i] = names[i - 1];
+			messages[i] = messages[i - 1];
+			clans[i] = clans[i - 1];
+			phraseIds[i] = phraseIds[i - 1];
+			recentMessages[i] = recentMessages[i - 1];
+			times[i] = times[i - 1];
+		}
+		if (size < 100) {
+			size++;
+		}
+		types[0] = type;
+		names[0] = name == null || name.isEmpty() ? JagString.EMPTY : JagString.of(name);
+		messages[0] = message == null ? JagString.EMPTY : JagString.of(message);
+		clans[0] = clan == null || clan.isEmpty() ? null : JagString.of(clan);
+		phraseIds[0] = -1;
+		recentMessages[0] = 0L;
+		times[0] = epochSeconds;
+		transmitAt = InterfaceList.transmitTimer;
+		if ((type == 3 || type == 7) && name != null) {
+			lastPrivateSender = name;
+		}
 	}
 }

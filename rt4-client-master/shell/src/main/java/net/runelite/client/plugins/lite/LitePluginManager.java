@@ -146,6 +146,22 @@ import net.runelite.client.ui.PluginPanel;
 		add(itemStatsPlugin, itemStatsPlugin::startUp, itemStatsPlugin::shutDown,
 			net.runelite.client.plugins.itemstats.ItemStatsConfig.class, null);
 
+		// Item Prices shows the GE and high-alchemy value of a hovered bank or
+		// inventory stack; it reads its settings as it draws and is off by
+		// default, like RuneLite.
+		net.runelite.client.plugins.itemprices.ItemPricesPlugin itemPricesPlugin =
+			new net.runelite.client.plugins.itemprices.ItemPricesPlugin(configManager, overlayLayer);
+		add(itemPricesPlugin, itemPricesPlugin::startUp, itemPricesPlugin::shutDown, () -> {},
+			net.runelite.client.plugins.itemprices.ItemPricesConfig.class, null);
+
+		// Virtual Levels shows levels past 99 on the skills tab and can count them
+		// in the total; it is off by default, like RuneLite.
+		net.runelite.client.plugins.virtuallevels.VirtualLevelsPlugin virtualLevelsPlugin =
+			new net.runelite.client.plugins.virtuallevels.VirtualLevelsPlugin(configManager);
+		add(virtualLevelsPlugin, virtualLevelsPlugin::startUp, virtualLevelsPlugin::shutDown,
+			virtualLevelsPlugin::reloadSettings,
+			net.runelite.client.plugins.virtuallevels.VirtualLevelsConfig.class, null);
+
 		net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin npcIndicatorsPlugin =
 			new net.runelite.client.plugins.npchighlight.NpcIndicatorsPlugin(configManager, overlayLayer);
 		add(npcIndicatorsPlugin, npcIndicatorsPlugin::startUp, npcIndicatorsPlugin::shutDown,
@@ -305,6 +321,72 @@ import net.runelite.client.ui.PluginPanel;
 			kalphiteQueenPlugin.getPanel()::refresh, net.runelite.client.plugins.kalphitequeen.KalphiteQueenConfig.class,
 			kalphiteQueenPlugin.getPanel());
 
+		net.runelite.client.plugins.pestcontrol.PestControlPlugin pestControlPlugin =
+			new net.runelite.client.plugins.pestcontrol.PestControlPlugin(configManager, overlayLayer);
+		add(pestControlPlugin, pestControlPlugin::startUp, pestControlPlugin::shutDown,
+			pestControlPlugin.getPanel()::refresh, net.runelite.client.plugins.pestcontrol.PestControlConfig.class,
+			pestControlPlugin.getPanel());
+
+		net.runelite.client.plugins.magetraining.MageTrainingPlugin mageTrainingPlugin =
+			new net.runelite.client.plugins.magetraining.MageTrainingPlugin(configManager, overlayLayer);
+		add(mageTrainingPlugin, mageTrainingPlugin::startUp, mageTrainingPlugin::shutDown,
+			mageTrainingPlugin.getPanel()::refresh, net.runelite.client.plugins.magetraining.MageTrainingConfig.class,
+			mageTrainingPlugin.getPanel());
+
+		net.runelite.client.plugins.warriorsguild.WarriorsGuildPlugin warriorsGuildPlugin =
+			new net.runelite.client.plugins.warriorsguild.WarriorsGuildPlugin(configManager, overlayLayer);
+		add(warriorsGuildPlugin, warriorsGuildPlugin::startUp, warriorsGuildPlugin::shutDown,
+			warriorsGuildPlugin.getPanel()::refresh,
+			net.runelite.client.plugins.warriorsguild.WarriorsGuildConfig.class,
+			warriorsGuildPlugin.getPanel());
+
+		net.runelite.client.plugins.kbdmithril.KbdMithrilPlugin kbdMithrilPlugin =
+			new net.runelite.client.plugins.kbdmithril.KbdMithrilPlugin(configManager, overlayLayer);
+		add(kbdMithrilPlugin, kbdMithrilPlugin::startUp, kbdMithrilPlugin::shutDown,
+			kbdMithrilPlugin.getPanel()::refresh,
+			net.runelite.client.plugins.kbdmithril.KbdMithrilConfig.class,
+			kbdMithrilPlugin.getPanel());
+
+		net.runelite.client.plugins.attackstyles.AttackStylesPlugin attackStylesPlugin =
+			new net.runelite.client.plugins.attackstyles.AttackStylesPlugin(configManager, overlayLayer);
+		add(attackStylesPlugin, attackStylesPlugin::startUp, attackStylesPlugin::shutDown,
+			() -> {}, net.runelite.client.plugins.attackstyles.AttackStylesConfig.class, null);
+
+		net.runelite.client.plugins.fpscontrol.FpsControlPlugin fpsControlPlugin =
+			new net.runelite.client.plugins.fpscontrol.FpsControlPlugin(configManager, overlayLayer);
+		add(fpsControlPlugin, fpsControlPlugin::startUp, fpsControlPlugin::shutDown,
+			fpsControlPlugin::reloadConfig, net.runelite.client.plugins.fpscontrol.FpsControlConfig.class, null);
+
+		net.runelite.client.plugins.inventorygrid.InventoryGridPlugin inventoryGridPlugin =
+			new net.runelite.client.plugins.inventorygrid.InventoryGridPlugin(configManager, overlayLayer);
+		add(inventoryGridPlugin, inventoryGridPlugin::startUp, inventoryGridPlugin::shutDown,
+			() -> {}, net.runelite.client.plugins.inventorygrid.InventoryGridConfig.class, null);
+
+		net.runelite.client.plugins.inventoryviewer.InventoryViewerPlugin inventoryViewerPlugin =
+			new net.runelite.client.plugins.inventoryviewer.InventoryViewerPlugin(configManager, overlayLayer,
+				keyManager);
+		add(inventoryViewerPlugin, inventoryViewerPlugin::startUp, inventoryViewerPlugin::shutDown,
+			net.runelite.client.plugins.inventoryviewer.InventoryViewerConfig.class, null);
+
+		net.runelite.client.plugins.mousehighlight.MouseHighlightPlugin mouseHighlightPlugin =
+			new net.runelite.client.plugins.mousehighlight.MouseHighlightPlugin(configManager, overlayLayer);
+		add(mouseHighlightPlugin, mouseHighlightPlugin::startUp, mouseHighlightPlugin::shutDown,
+			net.runelite.client.plugins.mousehighlight.MouseHighlightConfig.class, null);
+
+		net.runelite.client.plugins.timestamp.TimestampPlugin timestampPlugin =
+			new net.runelite.client.plugins.timestamp.TimestampPlugin(configManager);
+		add(timestampPlugin, timestampPlugin::startUp, timestampPlugin::shutDown,
+			net.runelite.client.plugins.timestamp.TimestampConfig.class, null);
+
+		net.runelite.client.plugins.examine.ExaminePlugin examinePlugin =
+			new net.runelite.client.plugins.examine.ExaminePlugin();
+		add(examinePlugin, examinePlugin::startUp, examinePlugin::shutDown, null, null);
+
+		net.runelite.client.plugins.chathistory.ChatHistoryPlugin chatHistoryPlugin =
+			new net.runelite.client.plugins.chathistory.ChatHistoryPlugin(configManager, overlayLayer);
+		add(chatHistoryPlugin, chatHistoryPlugin::startUp, chatHistoryPlugin::shutDown,
+			net.runelite.client.plugins.chathistory.ChatHistoryConfig.class, null);
+
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
 		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,
@@ -360,6 +442,44 @@ import net.runelite.client.ui.PluginPanel;
 			new net.runelite.client.plugins.mining.MiningPlugin(configManager, overlayLayer);
 		add(miningPlugin, miningPlugin::startUp, miningPlugin::shutDown,
 			net.runelite.client.plugins.mining.MiningConfig.class, null);
+
+		net.runelite.client.plugins.smelting.SmeltingPlugin smeltingPlugin =
+			new net.runelite.client.plugins.smelting.SmeltingPlugin(configManager, overlayLayer);
+		add(smeltingPlugin, smeltingPlugin::startUp, smeltingPlugin::shutDown,
+			net.runelite.client.plugins.smelting.SmeltingConfig.class, null);
+
+		net.runelite.client.plugins.cooking.CookingPlugin cookingPlugin =
+			new net.runelite.client.plugins.cooking.CookingPlugin(configManager, overlayLayer, infoBoxManager);
+		add(cookingPlugin, cookingPlugin::startUp, cookingPlugin::shutDown,
+			net.runelite.client.plugins.cooking.CookingConfig.class, null);
+
+		// Ammo reads the worn equipment every tick and shows one infobox; it has
+		// no settings and is off by default, like RuneLite.
+		net.runelite.client.plugins.ammo.AmmoPlugin ammoPlugin =
+			new net.runelite.client.plugins.ammo.AmmoPlugin(infoBoxManager);
+		add(ammoPlugin, ammoPlugin::startUp, ammoPlugin::shutDown, null, null);
+
+		// Implings highlights NPCs from the NPC list every tick and notifies on
+		// a new or changed impling; it is on by default, like RuneLite.
+		net.runelite.client.plugins.implings.ImplingsPlugin implingsPlugin =
+			new net.runelite.client.plugins.implings.ImplingsPlugin(configManager, overlayLayer, eventBus);
+		add(implingsPlugin, implingsPlugin::startUp, implingsPlugin::shutDown,
+			net.runelite.client.plugins.implings.ImplingsConfig.class, null);
+
+		// Random Events watches the NPC list for a random-event NPC that faces
+		// the player, notifies when the chosen option is on, and strips
+		// Talk-to/Dismiss from other players' event NPCs; it is off by default,
+		// like RuneLite. A settings change needs no restart: the plugin reads
+		// them as it runs and keeps its current event and cooldown.
+		net.runelite.client.plugins.randomevents.RandomEventPlugin randomEventPlugin =
+			new net.runelite.client.plugins.randomevents.RandomEventPlugin(configManager, eventBus);
+		add(randomEventPlugin, randomEventPlugin::startUp, randomEventPlugin::shutDown, () -> {},
+			net.runelite.client.plugins.randomevents.RandomEventConfig.class, null);
+
+		net.runelite.client.plugins.reportbutton.ReportButtonPlugin reportButtonPlugin =
+			new net.runelite.client.plugins.reportbutton.ReportButtonPlugin(configManager);
+		add(reportButtonPlugin, reportButtonPlugin::startUp, reportButtonPlugin::shutDown,
+			net.runelite.client.plugins.reportbutton.ReportButtonConfig.class, null);
 
 		net.runelite.client.plugins.interacthighlight.InteractHighlightPlugin interactHighlightPlugin =
 			new net.runelite.client.plugins.interacthighlight.InteractHighlightPlugin(configManager, overlayLayer);

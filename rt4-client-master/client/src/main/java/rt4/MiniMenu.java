@@ -883,8 +883,12 @@ public class MiniMenu {
 				+ (fromMenu ? " menu" : " left"));
 		}
 		if (actionCode != WALK_HERE) {
-			// 9Lite: any other click gives up a far walk.
+			// 9Lite: any other click gives up a far walk and a pending auto-walk
+			// duplicate check. Mining a rock, for example, can auto-walk the player
+			// back to a tile they already stood on, and the next click on the same
+			// destination must not be mistaken for a repeated click.
 			FarWalk.cancel();
+			resetAutoWalk();
 		}
 		@Pc(31) long key = keys[actionIndex];
 		@Pc(36) int keyInt = (int) keys[actionIndex];
@@ -2075,6 +2079,34 @@ public class MiniMenu {
 	private static int autoWalkTileY = -1;
 	private static int autoWalkFromX = -1;
 	private static int autoWalkFromY = -1;
+
+	/**
+	 * 9Lite: forget the last auto-walk once the player has moved. Without this a
+	 * player who left the tile and came back by another route - clicking a rock
+	 * auto-walks them to it - would have the next click on the same destination
+	 * dropped as a duplicate, even though it is a new walk.
+	 */
+	public static void tickAutoWalk() {
+		if (autoWalkTileX == -1) {
+			return;
+		}
+		final Player self = PlayerList.self;
+		if (self == null) {
+			resetAutoWalk();
+			return;
+		}
+		if ((self.xFine >> 7) != autoWalkFromX || (self.yFine >> 7) != autoWalkFromY) {
+			resetAutoWalk();
+		}
+	}
+
+	/** Clears the duplicate-click record so the next walk is always sent. */
+	private static void resetAutoWalk() {
+		autoWalkTileX = -1;
+		autoWalkTileY = -1;
+		autoWalkFromX = -1;
+		autoWalkFromY = -1;
+	}
 
 	/** Scratch space for {@link SceneGraph#pickGroundTile}; one click at a time. */
 	private static final int[] pickedTile = new int[2];

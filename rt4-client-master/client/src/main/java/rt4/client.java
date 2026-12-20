@@ -713,6 +713,7 @@ public final class client extends GameShell {
 		Mouse.setIdleLoops(0);
 		for (i = 0; i < 100; i++) {
 			Chat.messages[i] = null;
+			Chat.times[i] = 0L;
 		}
 		MiniMenu.itemTargetMode = 0;
 		Camera.cameraOffsetX = (int) (Math.random() * 100.0D) - 50;
@@ -1262,6 +1263,7 @@ public final class client extends GameShell {
 
 	@OriginalMember(owner = "client!client", name = "d", descriptor = "(B)V")
 	private void mainUpdate() {
+		InterfaceList.refreshSkillTab();
 		InterfaceList.keyQueueSize = 0;
 		while (Keyboard.nextKey() && InterfaceList.keyQueueSize < 128) {
 			// 9Lite: Escape is taken here, before any interface sees it, when it closes a
@@ -1936,6 +1938,8 @@ public final class client extends GameShell {
 		if (gameState == 30 && loop % 30 == 1) {
 			// 9Lite: drives a far click's next leg before the plugins see the tick.
 			FarWalk.onTick();
+			// 9Lite: a duplicate-click record only lasts while the player has not moved.
+			MiniMenu.tickAutoWalk();
 			// 9Lite: -D9lite.debugWalk per-tick position trace (no-op otherwise).
 			WalkProbe.tick();
 			LiteHooks.gameTick();

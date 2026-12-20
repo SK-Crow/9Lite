@@ -78,6 +78,8 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	private int drawnY;
 	private int drawnWidth;
 	private int drawnHeight;
+	/** The panel box drawn in the last top pass, or null; Item Prices uses it to avoid overlap. */
+	private static java.awt.Rectangle lastDrawnPanel;
 
 	public ItemStatsPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
@@ -130,6 +132,7 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 			InterfaceList.redrawScreen(drawnX, drawnWidth, drawnY, drawnHeight);
 			drawnWidth = 0;
 		}
+		lastDrawnPanel = null;
 		final String skip = paintTooltip(graphics);
 		if (DEBUG_HOVER && !java.util.Objects.equals(skip, lastSkip)) {
 			System.out.println("Hover: item stats " + (skip == null ? "on" : "off (" + skip + ")")
@@ -236,7 +239,13 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 		drawnY = origin[1];
 		drawnWidth = boxWidth;
 		drawnHeight = boxHeight;
+		lastDrawnPanel = new java.awt.Rectangle(origin[0], origin[1], boxWidth, boxHeight);
 		return true;
+	}
+
+	/** The box this plugin drew in the last top pass, or null. */
+	public static java.awt.Rectangle lastDrawnPanel() {
+		return lastDrawnPanel == null ? null : new java.awt.Rectangle(lastDrawnPanel);
 	}
 
 	/**

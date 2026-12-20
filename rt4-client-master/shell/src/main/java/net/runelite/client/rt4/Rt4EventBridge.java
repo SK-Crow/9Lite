@@ -606,6 +606,16 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	}
 
 	@Override
+	public int skillTabLevel(int skill, int actualLevel, int xp) {
+		return net.runelite.client.plugins.lite.LiteVirtualLevels.skillTabLevel(skill, actualLevel, xp);
+	}
+
+	@Override
+	public int skillTabTotalLevel(int skill, int actualLevel, int xp) {
+		return net.runelite.client.plugins.lite.LiteVirtualLevels.skillTabTotalLevel(skill, actualLevel, xp);
+	}
+
+	@Override
 	public boolean zoomMinimap(int notches) {
 		return net.runelite.client.plugins.lite.LiteMinimapZoom.zoom(notches);
 	}
@@ -632,6 +642,13 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 		String previousName, String previousMessage) {
 		return net.runelite.client.plugins.lite.LiteChatFilters.collapse(previousType, type,
 			name, message == null ? "" : message, previousName, previousMessage == null ? "" : previousMessage);
+	}
+
+	@Override
+	public String chatTimestamp(int type, String name, String message, long epochSeconds) {
+		final String prefix = net.runelite.client.plugins.lite.LiteChatTimestamps.prefix(
+			type, name, message, epochSeconds);
+		return prefix == null || prefix.isEmpty() ? null : prefix;
 	}
 
 	@Override
@@ -959,6 +976,10 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 				return MenuAction.GROUND_ITEM_FIRST_OPTION;
 			case MiniMenu.OBJSTACK_ACTION_2:
 				return MenuAction.GROUND_ITEM_SECOND_OPTION;
+			case MiniMenu.OBJ_EXAMINE:
+				return MenuAction.EXAMINE_ITEM_GROUND;
+			case MiniMenu.OBJ_EXAMINE_IN_COMPONENT:
+				return MenuAction.CC_OP_LOW_PRIORITY;
 			case MiniMenu.OBJ_IN_COMPONENT_ACTION_1:
 				return MenuAction.ITEM_FIRST_OPTION;
 			case MiniMenu.OBJ_IN_COMPONENT_ACTION_4:

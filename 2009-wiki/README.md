@@ -1,8 +1,10 @@
 # 9Lite Wiki editor guide
 
 This folder is the static 9Lite Wiki. The source for each page is
-`content/<slug>.html`. `tools/build.py` wraps that fragment in the shared shell
-and writes the root `<slug>.html` page. Do not edit the generated root HTML.
+`content/<slug>.html`. `tools/build.py` wraps that fragment in the page head and
+writes the root `<slug>.html` page. The shared shell (sidebar, recent list, top
+bar, mobile bar, footer and dialogs) is built once into `assets/shell.js` and
+loaded by every page. Do not edit the generated root HTML or `assets/shell.js`.
 
 ## Commands
 
@@ -10,8 +12,10 @@ Run these from `2009-wiki/`:
 
 - `python3 tools/build.py all` builds every page, runs the index and runs the
   checker. Run it before you finish any change.
-- `python3 tools/build.py` builds the pages and writes `special-pages.html`,
-  `404.html`, `sitemap.xml` and `robots.txt`.
+- `python3 tools/build.py` builds the pages and writes `assets/shell.js`,
+  `special-pages.html`, `404.html`, `sitemap.xml` and `robots.txt`. The shell
+  covers the sidebar, recent list, top bar, mobile bar, footer and dialogs, so a
+  shell change touches one asset file and not every page.
 - `python3 tools/index.py` writes `assets/search-index.js` (manifest),
   `assets/search-*.js` (category shards) and `assets/page-meta.js`.
   `python3 tools/index.py --check` fails if these files are stale or missing.
@@ -54,7 +58,8 @@ verified: 2026-12-18
 
 Do not put a full `<html>`, sidebar, top bar or footer in a content file. Put one
 `<h1>` in the article header. Use unique `id` values on headings and sections.
-The build adds the SEO meta tags, canonical link, footer dates and pager.
+The build adds the SEO meta tags, canonical link and pager. The shared shell and
+footer dates are injected from `assets/shell.js` at page load.
 
 ## Sources and wording
 
@@ -112,7 +117,8 @@ If you change one of these, update all the linked places and run the checker:
 - Everything in the wiki root except tracked source files (`script.js`,
   `styles.css`, `index.html` is generated too).
 - `special-pages.html`, `404.html`, `sitemap.xml`, `robots.txt`.
-- `assets/search-index.js`, `assets/search-*.js`, `assets/page-meta.js`.
+- `assets/shell.js`, `assets/search-index.js`, `assets/search-*.js`,
+  `assets/page-meta.js`.
 - The generated blocks inside `content/shops.html`, `content/spawns.html` and
   `content/drop-tables.html`. Change `tools/gen_tables.py` or the server data
   files instead, then run `python3 tools/gen_tables.py`.

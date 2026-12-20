@@ -163,6 +163,11 @@ public final class OverlayLayer {
 		menuProviders.add(provider);
 	}
 
+	/** Removes a provider when its plugin stops, so a toggle leaves no stale rows. */
+	public void removeMenuProvider(MenuEntryProvider provider) {
+		menuProviders.remove(provider);
+	}
+
 	/**
 	 * Offers the pointer to the providers, which append their rows to the client's
 	 * menu. Called from {@code LiteHooks.menuChanged}, after the client has sorted

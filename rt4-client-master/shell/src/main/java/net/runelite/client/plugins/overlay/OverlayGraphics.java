@@ -346,6 +346,11 @@ public final class OverlayGraphics {
 		LiteOverlay.drawSprite(sprite, x, y);
 	}
 
+	/** Draws a cache sprite at {@code alpha} of 0-255, for translucent previews. */
+	public void drawSprite(rt4.Sprite sprite, int x, int y, int alpha) {
+		LiteOverlay.drawSprite(sprite, x, y, alpha);
+	}
+
 	/** The width of {@code text} in the game's small font, in canvas pixels. */
 	public int textWidth(String text) {
 		return LiteOverlay.textWidth(text);

@@ -152,6 +152,14 @@ public final class LiteHooks {
 			return false;
 		}
 
+		/**
+		 * The timestamp prefix the chatbox shows before a chat line, or null for
+		 * none. The line's name and message stay unchanged for filters and events.
+		 */
+		default String chatTimestamp(int type, String name, String message, long epochSeconds) {
+			return null;
+		}
+
 		/** Called when a chat message is added to the chat history. */
 		default void chatMessage(int type, String name, String message, String sender) {
 		}
@@ -252,6 +260,26 @@ public final class LiteHooks {
 		 */
 		default int dragDelay() {
 			return 0;
+		}
+
+		/**
+		 * The level the skills tab shows for one skill. The client asks for each
+		 * base-level text script (CS2 script 532) and receives the real level by
+		 * default; RuneLite's Virtual Levels answers with the level for the skill's
+		 * experience instead.
+		 */
+		default int skillTabLevel(int skill, int actualLevel, int xp) {
+			return actualLevel;
+		}
+
+		/**
+		 * The level the skills tab's total counts for one skill. The total text
+		 * script (544) sums this over every enabled skill; the default is the real
+		 * level, and Virtual Levels answers with the virtual level when its
+		 * virtual total option is on.
+		 */
+		default int skillTabTotalLevel(int skill, int actualLevel, int xp) {
+			return actualLevel;
 		}
 
 		/**
@@ -433,6 +461,11 @@ public final class LiteHooks {
 		return current != null && current.isFriendsChatMember(name);
 	}
 
+	public static String chatTimestamp(int type, String name, String message, long epochSeconds) {
+		Listener current = listener;
+		return current == null ? null : current.chatTimestamp(type, name, message, epochSeconds);
+	}
+
 	public static void chatMessage(int type, String name, String message, String sender) {
 		Listener current = listener;
 		if (current != null) {
@@ -528,6 +561,31 @@ public final class LiteHooks {
 	public static int dragDelay() {
 		Listener current = listener;
 		return current != null ? current.dragDelay() : 0;
+	}
+
+	/** The skills tab level hook; the default, and no listener, is the real level. */
+	public static int skillTabLevel(int skill, int actualLevel, int xp) {
+		Listener current = listener;
+		return current != null ? current.skillTabLevel(skill, actualLevel, xp) : actualLevel;
+	}
+
+	/** The skills tab total hook; the default, and no listener, is the real level. */
+	public static int skillTabTotalLevel(int skill, int actualLevel, int xp) {
+		Listener current = listener;
+		return current != null ? current.skillTabTotalLevel(skill, actualLevel, xp) : actualLevel;
+	}
+
+	private static final java.util.concurrent.atomic.AtomicInteger skillTabRevision =
+		new java.util.concurrent.atomic.AtomicInteger();
+
+	/** Called when a shell plugin changes what the skills tab should show. */
+	public static void skillTabChanged() {
+		skillTabRevision.incrementAndGet();
+	}
+
+	/** The latest skills tab change, polled by the client to re-run its stat scripts. */
+	public static int skillTabRevision() {
+		return skillTabRevision.get();
 	}
 
 	public static boolean zoomMinimap(int notches) {

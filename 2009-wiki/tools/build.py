@@ -21,6 +21,7 @@ Run from anywhere:
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -29,8 +30,9 @@ from xml.sax.saxutils import escape as xml_escape
 
 WIKI_ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = WIKI_ROOT / "content"
+ASSETS_DIR = WIKI_ROOT / "assets"
 TOOLS_DIR = Path(__file__).resolve().parent
-ASSET_VERSION = "20261218a"
+ASSET_VERSION = "20261220a"
 SITE_URL = "https://sk-crow.github.io/9Lite/"
 SPECIAL_SLUG = "special-pages"
 NOT_FOUND_SLUG = "404"
@@ -487,16 +489,31 @@ def render_topbar(active_tab: str, home: bool) -> str:
       </header>"""
 
 
-def render_footer(iso_date: str, page_exists, verified_date: str = "") -> str:
-    date_label = long_date(iso_date)
-    verified_date = verified_date or iso_date
-    verified_label = long_date(verified_date)
+def render_mobile_bar(home: bool) -> str:
+    home_href = "#top" if home else "index.html"
+    return f"""  <header class="mobile-bar">
+    <a class="mobile-brand" href="{home_href}" aria-label="9Lite Wiki home">
+      <img src="assets/logo.svg" alt="">
+      <span>9Lite Wiki</span>
+    </a>
+    <div class="mobile-actions">
+      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>"""
+
+
+def render_footer(page_exists) -> str:
     about_link = article_link(
         "about", "About the 9Lite Wiki", "link-btn", page_exists)
     policies_link = article_link(
         "policies", "Disclaimers", "link-btn", page_exists)
     return f"""        <footer class="page-footer">
-          <p>This page was last modified on <time datetime="{iso_date}T12:00:00">{date_label}, at 12:00</time>. Last verified on <time datetime="{verified_date}">{verified_label}</time>.</p>
+          <p>This page was last modified on <time data-footer-modified></time>. Last verified on <time data-footer-verified></time>.</p>
           <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
           <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
           <div class="footer-row">
@@ -589,15 +606,112 @@ def render_dialogs() -> str:
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>"""
 
-  <script src="assets/articles.js?v={ASSET_VERSION}"></script>
-  <script src="assets/search-index.js?v={ASSET_VERSION}"></script>
-  <script src="assets/page-meta.js?v={ASSET_VERSION}"></script>
-  <script src="script.js?v={ASSET_VERSION}"></script>
-</body>
-</html>
+
+def js_template(text: str) -> str:
+    """Return a JS template literal with the HTML text kept readable."""
+    escaped = text.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
+    return "`" + escaped + "`"
+
+
+SHELL_RUNTIME = """(function () {
+  'use strict';
+  var shell = window.WIKI_SHELL;
+  if (!shell) return;
+  var body = document.body;
+  var home = body.getAttribute('data-home') === 'true';
+  var tab = body.getAttribute('data-tab') || '';
+  var variant = home ? 'home' : 'page';
+  var MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  function formatDate(iso) {
+    var parts = String(iso || '').split('-');
+    if (parts.length !== 3) return iso || '';
+    var month = MONTHS[Number(parts[1]) - 1];
+    if (!month) return iso || '';
+    return Number(parts[2]) + ' ' + month + ' ' + parts[0];
+  }
+
+  function meta(name) {
+    var tag = document.querySelector('meta[name="' + name + '"]');
+    return tag ? tag.getAttribute('content') || '' : '';
+  }
+
+  function replaceMount(name, html) {
+    if (!html) return;
+    var nodes = document.querySelectorAll('[data-shell="' + name + '"]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      nodes[i].outerHTML = html;
+    }
+  }
+
+  replaceMount('sprite', shell.sprite);
+  replaceMount('mobile-bar', shell.mobileBar[variant]);
+  replaceMount('sidebar', shell.sidebar[variant]);
+  var topbar = shell.topbar[variant] || {};
+  replaceMount('topbar', topbar[tab] || topbar['']);
+  replaceMount('dialogs', shell.dialogs);
+
+  var footerMount = document.querySelector('[data-shell="footer"]');
+  if (footerMount && shell.footer) {
+    footerMount.outerHTML = shell.footer;
+    var modified = meta('wiki-modified');
+    var verified = meta('wiki-verified') || modified;
+    var modEl = document.querySelector('[data-footer-modified]');
+    var verEl = document.querySelector('[data-footer-verified]');
+    if (modEl && modified) {
+      modEl.setAttribute('datetime', modified + 'T12:00:00');
+      modEl.textContent = formatDate(modified) + ', at 12:00';
+    }
+    if (verEl && verified) {
+      verEl.setAttribute('datetime', verified);
+      verEl.textContent = formatDate(verified);
+    }
+  }
+})();
 """
+
+
+def build_shell_js(fragments, page_exists) -> str:
+    """Build the shared chrome asset (sidebar, recent list, bars, footer, dialogs)."""
+    recent_items = recent_changes(fragments)
+    sidebar = {
+        "page": render_sidebar(False, page_exists, recent_items),
+        "home": render_sidebar(True, page_exists, recent_items),
+    }
+    mobile = {
+        "page": render_mobile_bar(False),
+        "home": render_mobile_bar(True),
+    }
+    tab_keys = [""] + [href for href, _label in TABS]
+    topbar = {
+        variant: {tab: render_topbar(tab, variant == "home") for tab in tab_keys}
+        for variant in ("page", "home")
+    }
+
+    def variant_block(values: dict) -> str:
+        rows = [f"    {json.dumps(key)}: {js_template(value)}" for key, value in values.items()]
+        return "{\n" + ",\n".join(rows) + "\n  }"
+
+    top_rows = [
+        f"  topbar: {{\n    page: {variant_block(topbar['page'])},\n    home: {variant_block(topbar['home'])}\n  }},"
+    ]
+    return (
+        "/* Generated by tools/build.py. Do not edit by hand. */\n"
+        "window.WIKI_SHELL = {\n"
+        f"  sprite: {js_template(SPRITE)},\n"
+        f"  mobileBar: {variant_block(mobile)},\n"
+        f"  sidebar: {variant_block(sidebar)},\n"
+        + "\n".join(top_rows) + "\n"
+        f"  footer: {js_template(render_footer(page_exists))},\n"
+        f"  dialogs: {js_template(render_dialogs())}\n"
+        "};\n"
+        + SHELL_RUNTIME
+    )
 
 
 def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists) -> str:
@@ -610,15 +724,17 @@ def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists
     robots_meta = '  <meta name="robots" content="noindex">\n' if noindex else ""
     fragment = transform_fragment(body, page_exists)
     pager = "" if home or slug == SPECIAL_SLUG else render_pager(slug, meta, fragments, orders)
-    footer = render_footer(modified, page_exists, verified)
-    recent_items = recent_changes(fragments)
     main_class = "page-card" if home else "page-card article-page"
-    home_href = "#top" if home else "index.html"
+    body_attrs = ' data-home="true"' if home else ""
+    tab = meta.get("tab", "") or ""
+    if tab:
+        tab_attr = tab.replace('"', "&quot;")
+        body_attrs += f' data-tab="{tab_attr}"'
 
     main_html = f'      <main class="{main_class}" id="main-content">\n{fragment}'
     if pager:
         main_html += pager + "\n"
-    main_html += footer + "\n      </main>"
+    main_html += '        <div data-shell="footer"></div>\n      </main>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -634,39 +750,32 @@ def render_page(slug: str, meta: dict, body: str, fragments, orders, page_exists
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="styles.css?v={ASSET_VERSION}">
 </head>
-<body>
+<body{body_attrs}>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-{SPRITE}
-
-  <header class="mobile-bar">
-    <a class="mobile-brand" href="{home_href}" aria-label="9Lite Wiki home">
-      <img src="assets/logo.svg" alt="">
-      <span>9Lite Wiki</span>
-    </a>
-    <div class="mobile-actions">
-      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
-        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-      </button>
-      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
-        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-      </button>
-    </div>
-  </header>
-
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
   <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
 
   <div class="site-frame">
-{render_sidebar(home, page_exists, recent_items)}
-
+    <div data-shell="sidebar"></div>
     <div class="wiki-column">
-{render_topbar(meta.get("tab", ""), home)}
+      <div data-shell="topbar"></div>
 
 {main_html}
     </div>
   </div>
 
-{render_dialogs()}"""
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v={ASSET_VERSION}"></script>
+  <script src="assets/articles.js?v={ASSET_VERSION}"></script>
+  <script src="assets/search-index.js?v={ASSET_VERSION}"></script>
+  <script src="assets/page-meta.js?v={ASSET_VERSION}"></script>
+  <script src="script.js?v={ASSET_VERSION}"></script>
+</body>
+</html>
+"""
 
 
 # ---------------------------------------------------------------------------
@@ -928,6 +1037,9 @@ def build() -> int:
 
     def page_exists(pid: str) -> bool:
         return pid in all_pages
+
+    ASSETS_DIR.mkdir(exist_ok=True)
+    write(ASSETS_DIR / "shell.js", build_shell_js(fragments, page_exists))
 
     categories = {}
     for meta, _ in fragments.values():

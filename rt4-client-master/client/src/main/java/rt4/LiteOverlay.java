@@ -112,6 +112,13 @@ public final class LiteOverlay {
 		}
 	}
 
+	/** Draws a cache sprite at {@code alpha} of 0-255. */
+	public static void drawSprite(Sprite sprite, int x, int y, int alpha) {
+		if (sprite != null) {
+			sprite.renderAlpha(x, y, Math.max(0, Math.min(255, alpha)));
+		}
+	}
+
 	/** The width of {@code text} in the game's small font, in canvas pixels. */
 	public static int textWidth(String text) {
 		return Fonts.p11Full.getStringWidth(JagString.of(text));

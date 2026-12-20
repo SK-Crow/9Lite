@@ -29,7 +29,8 @@ ID_RE = re.compile(r'(?<![-\w])id\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', re.I)
 H1_RE = re.compile(r"<h1\b", re.I)
 TITLE_RE = re.compile(r"<title\b[^>]*>(.*?)</title>", re.DOTALL | re.I)
 SCRIPT_TAG_RE = re.compile(r"<script\b[^>]*>", re.I)
-SIDEBAR_RE = re.compile(r'\bid\s*=\s*["\']sidebar["\']', re.I)
+SHELL_SIDEBAR_RE = re.compile(r'\bdata-shell\s*=\s*["\']sidebar["\']', re.I)
+SHELL_FOOTER_RE = re.compile(r'\bdata-shell\s*=\s*["\']footer["\']', re.I)
 MAIN_RE = re.compile(r"<main\b", re.I)
 
 ANCHOR_SKIP = {"", "top", "main-content", "search-wrap"}
@@ -431,14 +432,44 @@ def check_dates_and_wording(names, docs):
                 "verified-before-modified",
                 "%s is verified %s before modified %s" % (name, verified, modified),
             )
-        foot_mod = re.search(r'last modified on <time datetime="([^"]+)"', document)
-        foot_ver = re.search(r'Last verified on <time datetime="([^"]+)"', document)
-        if not foot_mod or foot_mod.group(1) != modified + "T12:00:00":
-            error("footer-date", "%s footer modified date does not match meta" % name)
-        if not foot_ver or foot_ver.group(1) != verified:
-            error("footer-date", "%s footer verified date does not match meta" % name)
         if re.search(r"\bthis server\b", document, re.I):
             error("wording-this-server", name)
+
+
+def check_shell_asset(names):
+    """Check the shared shell asset and return its page targets."""
+    path = os.path.join(ROOT, "assets", "shell.js")
+    if not os.path.isfile(path):
+        error("missing-shell", "assets/shell.js")
+        return set(), set()
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        shell = handle.read()
+    if "window.WIKI_SHELL" not in shell:
+        error("shell-format", "assets/shell.js lacks window.WIKI_SHELL")
+    targets = set()
+    shell_ids = set(re.findall(r'\bid="([^"]+)"', shell))
+    for href in content_hrefs(shell):
+        value = href.strip()
+        if not value:
+            continue
+        low = value.lower()
+        if low.startswith(
+            ("http://", "https://", "//", "mailto:", "javascript:", "data:", "tel:", "#")
+        ):
+            continue
+        path_part = value.split("#", 1)[0].split("?", 1)[0].strip()
+        if not path_part:
+            continue
+        if path_part.lower().endswith(".html"):
+            if path_part not in names:
+                error("broken-shell-link", "assets/shell.js -> %s" % path_part)
+            else:
+                targets.add(path_part)
+        else:
+            full = os.path.normpath(os.path.join(ROOT, path_part.lstrip("/")))
+            if not os.path.isfile(full):
+                error("missing-shell-asset", "assets/shell.js -> %s" % path_part)
+    return targets, shell_ids
 
 
 def check_budgets(names):
@@ -541,8 +572,10 @@ def check_generated_tables():
 def check_structure(names, docs):
     for name in names:
         document = docs[name]
-        if not SIDEBAR_RE.search(document):
+        if not SHELL_SIDEBAR_RE.search(document):
             error("missing-sidebar", name)
+        if not SHELL_FOOTER_RE.search(document):
+            error("missing-footer", name)
         if not MAIN_RE.search(document):
             error("missing-main", name)
         h1_count = len(H1_RE.findall(document))
@@ -557,7 +590,7 @@ def check_structure(names, docs):
             wiki_index.attr_map(tag).get("src", "")
             for tag in SCRIPT_TAG_RE.findall(document)
         ]
-        for needed in ("assets/search-index.js", "assets/page-meta.js"):
+        for needed in ("assets/shell.js", "assets/search-index.js", "assets/page-meta.js"):
             if not any(src.split("?", 1)[0] == needed for src in script_srcs):
                 error("missing-script", "%s (needs %s)" % (name, needed))
         for img in IMG_RE.findall(document):
@@ -625,6 +658,13 @@ def main():
             target = wiki_index.local_html_target(href)
             if target and target in files and target != name:
                 inbound[target].add(name)
+
+    shell_targets, shell_ids = check_shell_asset(names)
+    for target in shell_targets:
+        if target in inbound:
+            inbound[target].add("(shared shell)")
+    for name in names:
+        ids_by_page[name].update(shell_ids)
 
     internal_count = check_links(names, docs, ids_by_page)
     check_duplicate_ids(docs)

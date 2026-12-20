@@ -43188,3 +43188,1578 @@ Kalphite Queen is next in `docs/PLUGIN_TODO.md`.
 ### Next
 
 Pest Control is next in `docs/PLUGIN_TODO.md`.
+
+## Step 799 - Dwarven Mines mining walk: auto-walk duplicate check (2026-12-20)
+
+**The report.** At the Dwarven Mines coal rock, standing at `3040,9760`
+(scene `48,48`) and facing east, mining the coal rock at `3041,9760`
+(scene `49,48`, object `31069`), then clicking `3038,9761` (scene `46,49`,
+two west and one north) sometimes did nothing. The first mine-and-walk worked.
+
+**Reproduced.** With a throwaway save (`step799test.json`, rune pickaxe,
+Mining 99), camera yaw about 1108, pitch 128, SD on Xvfb:
+
+1. First cycle: click the coal rock (`action 42`, object `31069` at
+   `49,48`), wait for `You manage to mine some coal.`, click the target
+   ground tile; the log showed `Walk: click 388,229 -> scene 46,49 from
+   48,48` and the player walked to `3038,9761`.
+2. From the target tile, click the same coal rock: its `Mine` option ran
+   `PathFinder.findPathToLoc`, which auto-walked the player back to
+   `3040,9760` and mined it, without changing the ground-walk duplicate
+   record.
+3. After mining finished, click `3038,9761` again. The click reached
+   `MiniMenu.setWalkAtScreenPoint`: the log showed `Click: action 60` and
+   `Walk: click 388,229 -> scene 46,49 from 48,48`, but there were no
+   `WalkTick` steps and the player stayed at `3040,9760`.
+
+**Cause.** `MiniMenu` keeps a duplicate-click record (`autoWalkTileX/Y`
+and `autoWalkFromX/Y`) so holding a walk key or clicking a blocked tile
+while standing still does not flood the server. It was only replaced by
+another ground/minimap walk, so the record from step 1 still said
+`destination 46,49, from 48,48`. Returning to `48,48` by the rock click
+made the step 3 click match it exactly, and `setWalkAtScreenPoint`
+returned early without calling `FarWalk.onWalkClick` or
+`PathFinder.findPath`.
+
+**Fix.** `MiniMenu` now clears that record when the player leaves the
+tile the record was issued from (`tickAutoWalk()`, called once per game
+tick from `client.java`), and when any non-walk menu action runs
+(`resetAutoWalk()` next to `FarWalk.cancel()` in `doAction`). Repeated
+clicks or a held key while still standing on the same tile stay
+deduped.
+
+**Verified live.** Rebuilt the AppImage and restarted the tagged server
+and client. After the coal rock respawned, clicked it from `3038,9761`
+(screen `385,170`): the player auto-walked to `3040,9760` and mined it.
+After mining, clicking `3038,9761` (screen `645,261`) logged `Walk: click
+403,240 -> scene 46,49 from 48,48 yaw 1132 ...` and the `WalkTick` lines
+showed `body 3038,9761 fine 5952,6336 queue 46,49 len 0`, i.e. the walk
+ran and the player arrived. Before the fix the same sequence produced the
+`Walk:` line with no movement.
+
+**Checks.** `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar`
+and `./tools/build-appimage.sh` passed. The test was SD only; HD was not
+run for this click fix.
+
+**Cleanup.** Stopped the tagged test server and client; removed
+`step799test.json` and `/tmp/step799`; `tools/killtest --list` reports no
+test process.
+
+## Step 800 - Pest Control plugin (2026-12-20)
+
+**What changed.** Added the Pest Control plugin in
+`shell/src/main/java/net/runelite/client/plugins/pestcontrol/`
+(`PestControlData`, `PestControlConfig`, `PestControlPanel` and
+`PestControlPlugin`). It reads the Pest Control overlay (interface 408)
+while a game is running: child 0 is the win timer (`20 min` to `1 min`),
+children 13-16 are the four portal healths in order Purple west, Blue
+east, Yellow south-east and Red south-west. Varp 719 is the
+destroyed-portal mask (`value << 28`); a positive live health string
+overrides a stale mask from an earlier game. It counts spinner NPCs
+3747-3751 in the loaded scene, follows the four server shield drop chat
+messages, and counts owned Void Knight armour (top 8839/10611, robe
+8840, gloves 8842, mace 8841, helms 11663/11664/11665 and
+11674/11675/11676) across backpack (93), bank (95) and equipment
+(`387:28`). New config group `pestcontrol`: **Show overlay**, **Show
+portals**, **Show spinners**, **Show win timer** and **Show Void Knight
+gear**, all on by default; the config gates the overlay only and the
+panel is always full. Leaving the activity, logout, hop, connection loss
+and shutdown reset all state. Added the silver-helm purple-visor icon in
+`LiteIcons`, registration in `LitePluginManager`, the
+`--pest-control-test` headless flag in `LiteUI` and `tools/selfcheck.sh`,
+the group title in `tools/gen_settings.py`, the regenerated
+`docs/SETTINGS.md` (357 settings in 55 groups), the `docs/PLUGINS.md`
+row, the completed `docs/PLUGIN_TODO.md` row and the live screenshot
+`docs/screenshots/pest_control_step800.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--pest-control-test` passed: NPC ids, portal offsets, constants,
+  messages, health and timer parsers, partial health rows, dead mask,
+  gear counts and merging, enter, shield drops, damage, all dead, stale
+  mask, leave, re-enter, reset and shutdown.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=60 started=60 stopped=60 failures=0 defaults=on:46 off:14`;
+  `--icons-test` passed with `pestcontrol=16x16 colours=29`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  documentation and shell checks, including `--pest-control-test`,
+  `--plugin-test`, `--plugin-toggle-test` and `--icons-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step800srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step800client`), with a
+  throwaway save `step800test.json` at the novice lander `2657,2642,0`.
+* Left-clicking the gangplank started the activity: chat showed
+  `You board the lander.`, the lander overlay showed 25 players ready and
+  30 seconds to departure, and the log showed
+  `PestControl: true:4:0:20 min:200,200,200,200:up,up,up,up` and then
+  `PestControl: true:4:0:19 min:200,200,200,200:open,up,up,open` after
+  the red and purple shield messages. All four server shield messages
+  arrived in chat and the log ended at
+  `PestControl: true:4:1:18 min:200,200,200,200:open,open,open,open`.
+* The overlay and panel showed `Time left: 20 min` down to `18 min`,
+  `Portals: 4/4 remain`, each portal at `200` health going from
+  `(shielded)` to `(open)`, and the panel showed Activity `In game`.
+  `::item 8839 1`, `::item 11664 1` and `::item 8841 1` changed the
+  overlay to `Void armour: 2/4` and `Void mace: Owned`, and the panel
+  showed Top, Helm and Mace Owned and Robe and Gloves None.
+  `::npc 3747` changed `Spinners: 0` to `Spinners: 1`, with the red
+  spinner visible in the game view and the panel showing Spinner count
+  `1`. `::tele` out of the activity reset the overlay and panel to Away
+  (`PestControl: false:0:0:-:-1,-1,-1,-1:up,up,up,up`).
+* Live portal damage, game win and game loss were not triggered in the
+  short live run; `--pest-control-test` covers those transitions.
+  HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step800test.json`, the old leftover `step799test.json` and
+  `/tmp/step800`. `tools/killtest --list` reports no test process. The
+  owner's AppImage process was not touched.
+
+### Next
+
+Row 7 in `docs/PLUGIN_TODO.md`.
+
+## Step 801 - Mage Training Arena plugin (2026-12-20)
+
+**What changed.** Added the Mage Training Arena plugin in
+`shell/src/main/java/net/runelite/client/plugins/magetraining/`
+(`MageTrainingData`, `MageTrainingConfig`, `MageTrainingPanel` and
+`MageTrainingPlugin`). It reads the four room point values from the room
+overlays: Telekinetic Theatre 198 child 4, Alchemists' Playground 194 child
+3, Enchantment Chamber 195 child 9 and Creature Graveyard 196 child 12. It
+reads all four values from the Rewards Guardian shop (197 children 8, 9,
+10 and 11 for Telekinetic, Enchantment, Alchemist and Graveyard) and parses
+the Progress Hat dialogue (interfaces 241-248, children 4-7) line `You
+have: N Telekinetic, N Alchemist, N Enchantment, and N Graveyard Pizazz
+Points.` Target rewards from `MTAShop` are Infinity hat 6918/6919, top
+6916/6917/10605, bottoms 6924/6925, gloves 6922/6923, boots 6920/6921,
+master wand 6914/6915 and Mage's book 6889/6890, with costs in Telekinetic,
+Alchemist, Enchantment and Graveyard order. The next reward is the unowned
+target with the fewest missing points (ties go to the lower total cost);
+progress is the average completion across the four currencies with the
+missing point total. Gear counts backpack (93), bank (95) and equipment
+(`387:28`). New config group `magetraining`: **Show overlay**, **Show
+Pizazz points**, **Show next reward** and **Show reward gear**, all on by
+default; config gates the overlay only and the panel is always full.
+Leaving a room clears the room status but keeps the last known points;
+logout, hop, connection loss and shutdown reset all state. Added the
+purple wizard hat icon in `LiteIcons`, registration in `LitePluginManager`,
+the `--mage-training-test` headless flag in `LiteUI` and
+`tools/selfcheck.sh`, the group title in `tools/gen_settings.py`, the
+regenerated `docs/SETTINGS.md` (361 settings in 56 groups), the
+`docs/PLUGINS.md` row, the completed `docs/PLUGIN_TODO.md` row and the live
+screenshots `docs/screenshots/mage_training_step801.png` and
+`docs/screenshots/mage_training_gear_step801.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--mage-training-test` passed: room/interface ids and bounds, reward ids
+  and costs, point parser, Progress Hat parser, gear counts and merging,
+  next-reward selection and progress numbers, state changes and resets.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=61 started=61 stopped=61 failures=0 defaults=on:47 off:14`;
+  `--icons-test` passed with `magetraining=16x16 colours=30`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  documentation and shell checks, including `--mage-training-test`,
+  `--plugin-test`, `--plugin-toggle-test` and `--icons-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step801srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step801client`), with a
+  throwaway save `step801test.json` copied from `step795test.json` at the
+  arena upstairs `3362,3321,1`, with `startedMta=true`, `pizazzPoints`
+  set to `105,200,1200,50` and a Progress Hat (6885) in the inventory.
+* `::tele 3363 9649 0` entered the Enchantment Chamber. The log showed
+  `MageTraining: room=2 points=-1,-1,1200,-1`; the overlay showed `Room:
+  Enchantment Chamber`, Telekinetic `-`, Alchemist `-`, Enchantment
+  `1,200`, Graveyard `-`, `Next reward: Infinity boots` and `Progress:
+  25% (1,560 points left)`. The game's own top-right display showed
+  `Enchantment Pizazz Points: 1200`.
+* Right-clicking the inventory Progress Hat and choosing Talk-to, then
+  clicking through the dialogue, loaded all four totals. The log showed
+  `MageTraining: room=2 points=105,200,1200,50` from the dialogue line
+  `You have: 105 Telekinetic, 200 Alchemist, 1200 Enchantment, and 50
+  Graveyard Pizazz Points.` The overlay changed to `Next reward: Infinity
+  boots` and `Progress: 82% (85 points left)`.
+* `::tele 3366 9623 2` entered the Alchemists' Playground: the game showed
+  `Alchemy Pizazz Points: 200` and the overlay showed `Room: Alchemists'
+  Playground`, `Alchemist: 200`. `::tele 3363 9639 1` entered the
+  Creature Graveyard: the game showed `Graveyard Pizazz Points: 50` and
+  the overlay showed `Room: Creature Graveyard`, `Graveyard: 50`. The log
+  recorded `room=1` and `room=3` with the known points intact.
+* `::item 6920 1`, `::item 6914 1` and `::item 6889 1` changed the
+  overlay and panel to `Infinity robes: 1/5`, `Master wand: Owned`,
+  `Mage's book: Owned`, `Next reward: Infinity gloves` and `Progress: 64%
+  (520 points left)`.
+* The purple wizard hat sidebar icon opened the panel, showing Activity
+  `In room`, Room `Enchantment Chamber`, all four points, the next reward
+  with per-room values (Telekinetic `105 / 175`, Alchemist `200 / 225`,
+  Enchantment `1,200 / 1,500`, Graveyard `50 / 175`) and the Reward gear
+  list with Boots, Master wand and Mage's book Owned. `::tele 3363 3316 0`
+  returned to the entrance: the log showed `room=-1
+  points=105,200,1200,50`, and the panel showed Activity `Away`, Room `Not
+  in a room` and the kept points.
+* Live Telekinetic Theatre points and the Rewards Guardian shop interface
+  (197) were not triggered; `--mage-training-test` covers those parsers.
+  HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step801test.json`, `/tmp/step801`, `/tmp/step801-server.log` and
+  `/tmp/step801-client.log`. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Next
+
+Row 8 in `docs/PLUGIN_TODO.md` (Warriors' Guild).
+
+## Step 802 - Warriors' Guild plugin (2026-12-20)
+
+**What changed.** Added the Warriors' Guild plugin in
+`shell/src/main/java/net/runelite/client/plugins/warriorsguild/`
+(`WarriorsGuildData`, `WarriorsGuildConfig`, `WarriorsGuildPanel` and
+`WarriorsGuildPlugin`). It counts Warrior Guild tokens (8851) in the
+backpack and bank and parses the staff claim dialogue (interfaces 241-248,
+children 4-7) for unclaimed tokens. It reads the seven `AnimationRoom`
+armour sets (NPCs 4278-4284, 5 to 40 tokens, 10 to 120 HP and their helm,
+platebody and platelegs ids), shows the nearest animated armour NPC as the
+current wave, and shows the next wave as the first complete armour set in
+the backpack in Bronze to Rune order (the server's animator checks the
+backpack only). The panel lists all seven sets and their token rewards.
+Areas follow the server zones: Animation room, Cyclopes room, Barrel room,
+Catapult room, the Warriors' Guild building and Away. Defenders are Bronze
+to Rune (8844-8850), counted across the backpack, bank and equipment
+(`387:28`). The next defender drop mirrors `CyclopesRoom.getDefenderIndex`:
+it uses the highest carried defender in the backpack or shield hand and
+ignores the bank; Rune stays Rune. 2009scape has no dragon defender item
+(12954 is a Red d'hide coif), so the plugin tracks Bronze to Rune and says
+so in the panel. New config group `warriorsguild`: **Show overlay**,
+**Show tokens**, **Show animated armour wave** and **Show defenders**, all
+on by default; config gates the overlay only and the panel is always full.
+The overlay hides outside the guild. Logout, hop, connection loss and
+shutdown reset all state. Added the blue shield icon in `LiteIcons`,
+registration in `LitePluginManager`, the `--warriors-guild-test` headless
+flag in `LiteUI` and `tools/selfcheck.sh`, the group title in
+`tools/gen_settings.py`, the regenerated `docs/SETTINGS.md` (365 settings
+in 57 groups), the `docs/PLUGINS.md` row, the updated
+`docs/PLUGIN_TODO.md` row and the live screenshots
+`docs/screenshots/warriors_guild_step802.png` and
+`docs/screenshots/warriors_guild_defenders_step802.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--warriors-guild-test` passed: area bounds, armour NPC and item ids,
+  token rewards and hitpoints, defender ids and drop rules, claim dialogue
+  parser (including colour tags, curly apostrophe, malformed text and the
+  integer limit), container merging, state changes and resets.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=62 started=62 stopped=62 failures=0 defaults=on:48 off:14`;
+  `--icons-test` passed.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--warriors-guild-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step802srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step802client`), with a
+  throwaway save `step802test.json` copied from `step795test.json` at the
+  Animation room `2855,3540,0` and 35 unclaimed tokens in the save.
+* On login the log showed `WarriorsGuild:
+  area=ANIMATION_ROOM wave=-1 next=-1 tokens=0,0,-1 defs=0 nextDef=0
+  ready=0 pieces=0,0,0,0,0,0,0`; the overlay showed `Area: Animation
+  room`, `Tokens: 0 carried`, `Current animated: None`, `Next wave: None
+  ready`, `Defenders: 0/7` and `Next defender: Bronze defender`.
+* `::item 8851 150`, `::item 1163 1`, `::item 1127 1`, `::item 1079 1`
+  and `::item 8844 1` showed tokens 150 carried, next wave Rune (40
+  tokens), Bronze wave 3 of 3 pieces (Rune wave Ready (40 tokens)),
+  Defenders 1/7 and next defender Iron defender. The debug log showed the
+  same state (`tokens=150,0,-1 defs=1 nextDef=1 ready=64
+  pieces=0,0,0,0,0,0,3`).
+* `::npc 4284` spawned Animated Rune Armour; the log changed to `wave=6`
+  and the overlay and panel showed `Current animated: Animated Rune Armour
+  (120 HP)` with `Next wave: Rune (40 tokens)`. The blue shield sidebar
+  icon opened the panel; the top showed Area Animation room, Carried 150,
+  Bank 0, Unclaimed Unknown, Total 150 (+ unclaimed), Cyclopes entry Ready
+  and the Animated armour section; scrolling down showed the Rune wave
+  Ready and the Defenders section with Bronze defender Owned and Iron
+  defender as the next drop.
+* `::tele 2851 3553 0` changed the area to Warriors' Guild and
+  `::tele 3200 3200 0` changed it to Away with `wave=-1`, while carried
+  tokens, the ready Rune set and defenders stayed in the panel.
+* Live claim dialogue, bank tokens, cyclopes token spending and defender
+  drops were not triggered; `--warriors-guild-test` covers those parsers
+  and rules. HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step802test.json`, `/tmp/step802`, `/tmp/step802-server.log` and
+  `/tmp/step802-client.log`. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Next
+
+Row 9 in `docs/PLUGIN_TODO.md` (King Black Dragon / Mithril dragons,
+optional smaller tracker).
+
+## Step 803 - KBD / Mithril Dragons plugin (2026-12-20)
+
+**What changed.** Added the smaller rare-drop tracker for the King Black
+Dragon and Mithril dragons in
+`shell/src/main/java/net/runelite/client/plugins/kbdmithril/`
+(`KbdMithrilData`, `KbdMithrilConfig`, `KbdMithrilPanel` and
+`KbdMithrilPlugin`). It counts owned Draconic visages (11286 and noted
+11287) and Dragon full helms (11335 and noted 11336) across the backpack
+(93), bank (95) and worn equipment (`387:28`). It shows the 2009scape main
+drop-table chances: King Black Dragon (NPC 50 and 2642) visage 1/5,000;
+Mithril dragon (NPC 5363) visage 1/10,000 and Dragon full helm 1/32,000.
+NPC 8424 has no drop table and is noted in the panel. Areas follow the
+server: King Black Dragon lair plane 0 `2256,4680` to `2287,4711`,
+Ancient Cavern plane 1 `1723,5278` to `1831,5394` and Away. "In view"
+counts the King Black Dragon and Mithril dragons in the loaded scene.
+Respawn timers stay in Boss Timers and drops stay in Loot Tracker. New
+config group `kbdmithril`: **Show overlay**, **Show rare gear**, **Show
+drop odds** and **Show dragons in view**, all on by default; config gates
+the overlay only and the panel is always full. The overlay hides outside
+both lairs. Logout, hop, connection loss and shutdown reset all state.
+Added the red dragon-head icon in `LiteIcons`, registration in
+`LitePluginManager`, the `--kbd-mithril-test` headless flag in `LiteUI`
+and `tools/selfcheck.sh`, the group title in `tools/gen_settings.py`, the
+regenerated `docs/SETTINGS.md` (369 settings in 58 groups), the
+`docs/PLUGINS.md` row, the updated `docs/PLUGIN_TODO.md` row and the live
+screenshots `docs/screenshots/kbd_mithril_step803.png` and
+`docs/screenshots/kbd_mithril_cavern_step803.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--kbd-mithril-test` passed: NPC and item ids, lair bounds and planes,
+  dragon id rules, gear merging and noted items, drop chance rounding and
+  format, state changes and resets.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=63 started=63 stopped=63 failures=0 defaults=on:49 off:14`;
+  `--icons-test` showed `icons-test plugin kbdmithril=16x16 colours=23`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--kbd-mithril-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step803srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step803client`), with a
+  throwaway save `step803test.json` copied from `step795test.json` at the
+  King Black Dragon lair `2273,4698,0`.
+* On login the log showed `KbdMithril: area=KBD_LAIR kbd=false mithril=0
+  visage=0 helm=0`; `::npc 50` spawn showed `kbd=true`, and
+  `::item 11286 1` with `::item 11335 1` showed `visage=1 helm=1`. The
+  overlay and the red dragon-head sidebar panel showed Area King Black
+  Dragon lair, Draconic visage Owned: 1, Dragon full helm Owned: 1, the
+  three odds, KBD Alive and Mithril dragons 0 in view.
+* `::tele 1781 5340 1` changed the log to `area=ANCIENT_CAVERN kbd=false
+  mithril=4 visage=1 helm=1`; the overlay and panel showed Area Ancient
+  Cavern, both items still owned, KBD Not in view and Mithril dragons 4
+  in view.
+* `::tele 3200 3200 0` changed the log to `area=AWAY kbd=false mithril=0
+  visage=1 helm=1`; the overlay hid, Area showed Away, both dragons
+  showed not in view and the owned gear stayed in the panel.
+* Live dragon kills and drops were not triggered; Boss Timers and Loot
+  Tracker already cover respawns and drops, and `--kbd-mithril-test`
+  covers the odds and state rules. HD was not run for this plugin; the
+  check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step803test.json`, `/tmp/step803`, `/tmp/step803-server.log` and
+  `/tmp/step803-client.log`. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Next
+
+All nine rows in `docs/PLUGIN_TODO.md` are done. Pick the next backlog item.
+
+## Step 804 - Attack Styles plugin (2026-12-20)
+
+**What changed.** Added a RuneLite parity plugin for Attack Styles in
+`shell/src/main/java/net/runelite/client/plugins/attackstyles/`
+(`AttackStylesData`, `WeaponInterface`, `AttackStylesConfig` and
+`AttackStylesPlugin`). It reads the worn weapon item id from equipment
+slot 3 (`(387<<16)|28`) and maps it to 2009scape's `WeaponInterface`
+ordinal with `weapon_interfaces.txt`, generated by
+`tools/gen_weapon_interfaces.py` from
+`Server/data/configs/item_configs.json` (788 rows; empty hand is UNARMED).
+The active style is server varp 43; the 24 style tables match 2009scape's
+`WeaponInterface.WeaponInterfaces` enum, including staff autocast values
+-1 for defensive casting and 3 for casting from the server's
+`checkStaffConfigs`. The `Attack style` panel shows the style name, in
+white normally and red when a selected warn skill is trained. A style
+change to a warned skill also prints `Your attack style has been changed
+to X` in chat. Config group `attackIndicator`, matching RuneLite's
+defaults: **Always show style** and **Show chat warnings** on by default;
+**Warn for Defence**, **Warn for Attack**, **Warn for Strength**,
+**Warn for Ranged** and **Warn for Magic** off by default. RuneLite's
+widget hiding options (`removeWarnedStyles`, `hideAutoRetaliate`) and
+desktop notification are not offered. The plugin is off by default, like
+RuneLite's Attack Styles. Logout, hop, connection loss and shutdown reset
+all state. Added the crossed sword icon in `LiteIcons`, registration in
+`LitePluginManager`, the `--attack-styles-test` headless flag in `LiteUI`
+and `tools/selfcheck.sh`, the group title in `tools/gen_settings.py`, the
+regenerated `docs/SETTINGS.md` (376 settings in 59 groups), the
+`docs/PLUGINS.md` row, and the live screenshots
+`docs/screenshots/attack_styles_step804.png` and
+`docs/screenshots/attack_styles_warn_step804.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--attack-styles-test` passed: 24 weapon interfaces, 788-row weapon
+  table and parser, staff autocast and weapon style rules, skill warning
+  bits, state transitions and resets.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=64 started=64 stopped=64 failures=0 defaults=on:49 off:15`;
+  `--icons-test` showed `icons-test plugin attackIndicator=16x16 colours=22`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--attack-styles-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step804srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step804client`), with a
+  throwaway save `step804test.json` copied from `step795test.json`. The
+  temp config set `liteplugins.attackIndicator=true` and
+  `attackIndicator.warnForDefence=true` because the plugin defaults off.
+* On login the log showed `AttackStyles: style=ACCURATE warned=false
+  changedWarned=false` and the overlay showed `Attack style` / `Accurate`
+  in white. `::setvarp 43 0 2` changed the log to `style=DEFENSIVE
+  warned=true changedWarned=true`, showed `Defensive` in red and added the
+  chat line `Your attack style has been changed to Defensive`.
+* `::item 4151 1` and a click on the Abyssal whip in the backpack equipped
+  it. `::setvarp 43 0 1` then showed `style=CONTROLLED warned=true
+  changedWarned=true`, red `Controlled` and the chat line `Your attack
+  style has been changed to Controlled` - a whip interface style, not the
+  unarmed Aggressive style, proving the weapon table lookup. `::setvarp 43
+  0 0` showed `ACCURATE warned=false` in white.
+* Live logout, hop and connection loss were not triggered; the synthetic
+  check covers those resets. HD was not run for this plugin; the check was
+  SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step804test.json`, `/tmp/step804`, `/tmp/step804-server.log` and
+  `/tmp/step804-client.log`. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 805 - FPS Control plugin (2026-12-20)
+
+**What changed.** Added a RuneLite parity plugin for FPS Control in
+`shell/src/main/java/net/runelite/client/plugins/fpscontrol/`
+(`FpsControlConfig` and `FpsControlPlugin`). It draws `N FPS` in the
+top-right corner of the game canvas in yellow, or red while a limit is
+enforced, from the client's measured `GameShell.framesPerSecond`. Config
+group `fpscontrol`, matching RuneLite's defaults: **Limit global FPS**
+off, **Global FPS target** 50, **Limit FPS unfocused** off, **Unfocused
+FPS target** 50, **Draw FPS indicator** on. While enabled the plugin owns
+the frame limits through `GlobalConfig.FPS_LIMIT` and the new
+`GlobalConfig.FPS_LIMIT_UNFOCUSED`, clamps targets to 1-360, applies them
+with `GameShell.applyFpsConfig()` and restores the previous values when
+disabled. The client's focus listeners now re-apply the frame target so
+the unfocused limit takes effect immediately. When both FPS limits are
+off, the previous Graphics FPS limit stays in place. The plugin is off by
+default, like RuneLite's FPS Control. Added the speedometer icon in
+`LiteIcons`, registration in `LitePluginManager`, the
+`--fps-control-test` headless flag in `LiteUI` and `tools/selfcheck.sh`,
+the group title in `tools/gen_settings.py`, the regenerated
+`docs/SETTINGS.md` (381 settings in 60 groups), the `docs/PLUGINS.md` row
+and the live screenshot `docs/screenshots/fps_control_step805.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--fps-control-test` passed: bounds clamping, label format, indicator
+  colour, config defaults, applying and clamping limits, and restoring
+  the previous limits on shutdown.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=65 started=65 stopped=65 failures=0 defaults=on:49 off:16`;
+  `--icons-test` showed `icons-test plugin fpscontrol=16x16 colours=25`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--fps-control-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step805srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step805client`), with a
+  throwaway save `step805test.json` copied from `step795test.json`. The
+  temp config set `liteplugins.fpscontrol=true`, `limitFps=true` and
+  `maxFps=20`.
+* On login the log showed `FpsControl: enforced=true fps=20 unfocused=-1`
+  and `FPS: 20 fps target, monitor 60 Hz (awt), vsync off`; the game ran
+  at 20 FPS and the canvas top-right showed red `20 FPS`.
+* In a second run (server tag `step805bsrv`, client tag `step805bclient`)
+  with `limitFps=false`, `limitFpsUnfocused=true` and
+  `maxFpsUnfocused=15`, startup logged `FPS: 60 fps target`. A small
+  Swing test window then took focus; the client logged `FPS: 15 fps
+  target` and showed red `15 FPS`. When that window closed, the client
+  logged `FPS: 60 fps target` again, proving both focus branches.
+* HD was not run for this plugin; the check was SD only. The focus switch
+  used a temporary Swing window without a window manager; real desktop
+  focus changes were not tested.
+
+### Cleanup
+
+* Stopped the tagged test client and servers. Removed `step805test.json`,
+  `/tmp/step805`, `/tmp/step805-server.log`, `/tmp/step805-client.log`,
+  `/tmp/step805b-server.log` and `/tmp/step805b-client.log`.
+  `tools/killtest --list` reports no test process. The owner's AppImage
+  process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 806 - Inventory Grid plugin (2026-12-20)
+
+**What changed.** Added a RuneLite parity plugin for Inventory Grid in
+`shell/src/main/java/net/runelite/client/plugins/inventorygrid/`
+(`InventoryGridConfig` and `InventoryGridPlugin`). While an inventory item
+is dragged, it draws a translucent grid over all 28 slots, highlights the
+hovered target slot and draws a 30% preview of the dragged item in the
+target slot and the target item back in the source slot. The plugin uses
+the client's own drag state: `InterfaceList.clickedInventoryComponent`,
+`InterfaceList.draggingClickedInventoryObject` and
+`InterfaceList.mouseOverInventoryObjectIndex` for the source slot, with
+`rt4.InventoryBounds` for the slot rectangles and target slot. The drag gate
+matches the client's own drag delay and 5 px movement. It supports the
+backpack (interface 149) and the bank side inventory (interface 763, from
+2009scape `Components.BANK_V2_SIDE_763`); other inventories are refused.
+Config group `inventorygrid`, matching RuneLite's defaults: **Highlight
+background** on, **Show grid** on, **Grid color** `255,255,255,45`,
+**Highlight color** `0,255,0,45`, **Show item** on. The plugin is off by
+default, like RuneLite's Inventory Grid. Added a 4x4 grid icon in
+`LiteIcons`, registration in `LitePluginManager`, the
+`--inventory-grid-test` headless flag in `LiteUI` and `tools/selfcheck.sh`,
+the group title in `tools/gen_settings.py`, the regenerated
+`docs/SETTINGS.md` (386 settings in 61 groups), the `docs/PLUGINS.md` row,
+the screenshot `docs/screenshots/inventory_grid_step806.png` and the new
+`LiteOverlay.drawSprite(Sprite, x, y, alpha)` / `OverlayGraphics.drawSprite`
+overload for the translucent item previews. `-D9lite.debugInventoryGrid=true`
+logs drag state changes.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--inventory-grid-test` passed: supported interfaces, drag gate, source
+  and target slots, item previews, fill rules, config defaults and resets.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=66 started=66 stopped=66 failures=0 defaults=on:49 off:17`;
+  `--icons-test` showed `icons-test plugin inventorygrid=16x16 colours=19`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--inventory-grid-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tags `step806srv2`) and the
+  rebuilt AppImage, headless SD on Xvfb (`tools/vx`, tags
+  `step806client2`), with a throwaway save `step806.json` copied from
+  `step795test.json`. The temp config set `liteplugins.inventorygrid=true`.
+  The first login attempt used a missing save and opened Tutorial Island;
+  that throwaway `step806.json` was replaced with the copied save and the
+  second login loaded the mainland character.
+* Dragging a bronze bar (2349) from slot 1 to empty slot 10 showed the full
+  grid of 28 translucent slots and a green highlight on the target slot,
+  with log `InventoryGrid: active=true source=1 target=10 item=2349
+  targetItem=-1` and `active=false` after release. Dragging coins (995)
+  onto a slot holding the bronze bar logged `active=true source=0 target=10
+  item=995 targetItem=2349` and showed the dragged item preview at the
+  target and the target item back at the source at 30% opacity. The final
+  screenshot is `docs/screenshots/inventory_grid_step806.png`; the log
+  confirmed the overlay cleared on mouse release.
+* HD was not run for this plugin; the check was SD only. The bank side
+  inventory (763) is covered by the synthetic check only; no live bank
+  drag was run. The user should check HD and the bank side inventory.
+
+### Cleanup
+
+* Stopped the tagged test client and server. Removed `step806.json`,
+  `/tmp/step806`, `/tmp/step806-server.log`, `/tmp/step806-client.log`,
+  `/tmp/step806-build.log` and `/tmp/step806-appimage.log`.
+  `tools/killtest --list` reports no test process. The owner's AppImage
+  process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 807 - Mouse Tooltips plugin (2026-12-20)
+
+**What changed.** Added a RuneLite parity plugin for Mouse Tooltips in
+`shell/src/main/java/net/runelite/client/plugins/mousehighlight/`
+(`MouseHighlightConfig.java`, `MouseHighlightPlugin.java`). RuneLite's
+`MouseHighlightPlugin` and `MouseHighlightOverlay` are the behavioural
+reference; the code is written from scratch. The plugin is on by default,
+like RuneLite's.
+
+* While the right-click menu is closed, the client's top `MiniMenu` entry is
+  drawn as a tooltip near the pointer in RuneLite's tooltip style: the
+  `runelite` **Overlay color**, white text, padding 4, 24 pixels under the
+  pointer or above it when Tooltip position is `ABOVE_CURSOR`, clamped to the
+  canvas. It is painted in `paintTop` at order 900, above the Item Stats
+  panel and other overlays.
+* Trivial options (`Walk here`, `Cancel`, `Continue`, `Set heading`, and
+  `Move` on a `Sliding piece`), 9Lite overlay menu rows (actions 1600-1603)
+  and the low-priority component action 1003 (`CC_OP_LOW_PRIORITY`) are
+  skipped. Interface actions use `rt4.InterfaceList.isInterfaceAction` and
+  the component id's high 16 bits for the interface group.
+* Config group `mousehighlight`, matching RuneLite: **Interface tooltips**
+  on, **Chatbox tooltips** on (interface 137), **Disable spellbook tooltips**
+  off (interfaces 192, 193 and 430 - 2009scape's standard, ancient and lunar
+  spellbooks).
+* Colour tags and punctuation markers are stripped from menu strings, so the
+  tooltip shows clean text such as `Use Coins`, `Use-quickly Bank booth` and
+  `Trade with Osrs Zezima1 (level: 14)`. While the native interface tooltip
+  component timer is pending, the plugin hides its own box like RuneLite's
+  varc check. Logout, hop, connection loss and shutdown reset the tooltip.
+  `-D9lite.debugMouseTooltip=true` logs tooltip changes.
+* Added a 16x16 tooltip icon in `LiteIcons`, registration in
+  `LitePluginManager`, the `--mouse-tooltips-test` flag in `LiteUI` and
+  `tools/selfcheck.sh`, and the config group title in
+  `tools/gen_settings.py`. Updated `docs/PLUGINS.md`,
+  `docs/PLUGIN_TODO.md`, regenerated `docs/SETTINGS.md` (389 settings in 62
+  groups) and `docs/SCREENSHOT_INDEX.md`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--mouse-tooltips-test` passed with
+  `ids=true clean=true trivial=true menuGate=true interfaceGate=true
+  nativeGate=true sampleGate=true resets=true`; the config defaults matched
+  RuneLite (`uiTooltip=true`, `chatboxTooltip=true`,
+  `disableSpellbooktooltip=false`).
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=67 started=67 stopped=67 failures=0 defaults=on:50 off:17`;
+  `--icons-test` showed `icons-test plugin mousehighlight=16x16 colours=20`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed; 398 screenshots
+  referenced.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--mouse-tooltips-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step807srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step807client`,
+  `-D9lite.forceSD=true -D9lite.debugMouseTooltip=true`), with a throwaway
+  save `step807.json` copied from `step795test.json`. The temp config had no
+  `liteplugins.mousehighlight` entry, so the live run showed the plugin is on
+  by default.
+* Hovering the coin item in the backpack showed the dark `Use Coins` tooltip
+  near the pointer with the clean item name and no colour tags
+  (`docs/screenshots/mouse_tooltips_step807.png`); the log printed
+  `Mouse Tooltips: Use Coins`.
+* Hovering the bank booth showed `Use-quickly Bank booth`
+  (`docs/screenshots/mouse_tooltips_object_step807.png`); the log printed
+  `Mouse Tooltips: Use-quickly Bank booth`. Hovering the players near the
+  bank printed `Mouse Tooltips: Trade with Osrs Zezima1 (level: 14)` and
+  `Mouse Tooltips: Trade with Potus Djt17 (level: 3)`, with the yellow level
+  text cleaned. Opening the right-click menu cleared the tooltip
+  (`Mouse Tooltips: none`).
+* HD was not run for this plugin; the check was SD only. The three config
+  toggles, chatbox/spellbook gating, native tooltip suppression and trivial
+  options were covered by the synthetic check only; no live config toggle
+  was run. The user should check HD and the config toggles.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest step807`.
+  Removed `step807.json`, `/tmp/step807`, `/tmp/step807-server.log`,
+  `/tmp/step807-client.log`, `/tmp/step807-build.log`,
+  `/tmp/step807-appimage.log`, `/tmp/step807-selfcheck.log` and the temporary
+  `step807-screen.png`. `tools/killtest --list` reports no test process. The
+  owner's AppImage process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 808 - Chat Timestamps plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/timestamp/TimestampConfig.java` and `TimestampPlugin.java`,
+  off by default like RuneLite. Config group `timestamp`: **Timestamps
+  (opaque)** (no colour), **Timestamps (transparent)** (no colour; kept for
+  config parity because 2009scape has no chatbox transparency switch, so the
+  opaque colour is used) and **Timestamp format** (`[HH:mm]`). An invalid
+  pattern falls back to `[HH:mm]`, and a set colour wraps the timestamp in
+  `<col=rrggbb>...</col>`.
+* Added `plugins/lite/LiteChatTimestamps.java`, a shell gate like Chat
+  Filter's. `LiteHooks` has a new `chatTimestamp(type, name, message,
+  epochSeconds)` hook, and `Rt4EventBridge` forwards it to the gate.
+* `rt4.Chat` stores each line's epoch time in a new `times[100]` array, shifted
+  with the other chat arrays and cleared on logout. `Chat.displayName` and
+  `Chat.displayMessage` ask the hook for a prefix, so the chatbox script draws
+  the timestamp before the sender on named lines and before the message on
+  game lines. Stored names and messages stay unchanged, so Chat Filter
+  matching and `ChatMessage` events see the original text. `ScriptRunner`
+  opcodes 5003 and 5010 read the display methods.
+* Added a 16x16 clock icon in `LiteIcons` (`case "timestamp"`), registration
+  in `LitePluginManager`, the `--timestamp-test` flag in `LiteUI` and
+  `tools/selfcheck.sh`, and the group title in `tools/gen_settings.py`.
+  `gen_settings.py` now prints an explicit `null` default as `none`.
+* Updated `docs/PLUGINS.md`, regenerated `docs/SETTINGS.md` (392 settings in
+  63 groups) and `docs/SCREENSHOT_INDEX.md`, and added
+  `docs/screenshots/chat_timestamps_step808.png` and
+  `docs/screenshots/chat_timestamps_custom_step808.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--timestamp-test` passed with
+  `format=true fallback=true wrap=true prefix=true select=true lifecycle=true
+  resets=true`; the config defaults matched RuneLite (`opaqueTimestamp=none`,
+  `transparentTimestamp=none`, `format="[HH:mm]"`).
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=68 started=68 stopped=68 failures=0 defaults=on:50 off:18`;
+  `--icons-test` showed `icons-test plugin timestamp=16x16 colours=27`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed (400 screenshots
+  referenced).
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--timestamp-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`) and the rebuilt AppImage, headless SD
+  on Xvfb (`tools/vx`, tagged test runs), with a throwaway save `step808.json`
+  copied from `step795test.json` and `loadPlugins=true` in the temp
+  `config.json`. The temp `9lite-config.json` enabled `liteplugins.timestamp`
+  because the plugin is off by default.
+* First run with the default format and no colour: server messages showed
+  `[03:10] News: ...`, `[03:10] A crop circle is active near Draynor.`,
+  `[03:10] Welcome to 2009scape.` and `[03:10] Your debug mode is toggled to
+  true.`; sending own public chat showed `[03:10] Testertest12: hello
+  timestamp` with the timestamp before the sender (`docs/screenshots/
+  chat_timestamps_step808.png`).
+* Second run with `format="[yyyy-MM-dd HH:mm]"` and `opaqueTimestamp` red
+  showed red `[2026-12-20 03:11]` prefixes before the server messages
+  (`docs/screenshots/chat_timestamps_custom_step808.png`), proving the custom
+  format and colour live.
+* HD was not run for this plugin; the check was SD only. Private and clan
+  display placement, the settings panel, and changing the format or colour
+  without a restart were covered by the synthetic check only. The user should
+  check HD, private/clan chat and the settings panel.
+
+### Cleanup
+
+* Stopped the tagged test client and servers with `tools/killtest`. Removed
+  `step808.json`, `/tmp/step808`, `/tmp/step808-server.log`,
+  `/tmp/step808-server2.log`, `/tmp/step808-client.log`,
+  `/tmp/step808-client2.log`, `/tmp/step808-appimage.log` and the temporary
+  screenshot copies. `tools/killtest --list` reports no test process. The
+  owner's AppImage process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 809 - Examine plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/examine/ExaminePlugin.java`, on by default like RuneLite and
+  with no settings (RuneLite's Examine has no config group either). A click on
+  an **Examine** row for a ground item (RT4 action 1002) or an item inside a
+  component (action 1006, backpack/bank) queues a pending examine with its
+  item id and stack count. The queue accepts an examine reply of type 27
+  (`ChatMessageType.ITEM_EXAMINE`, RuneLite) or type 0 (`GAMEMESSAGE`, which
+  2009scape sends), pops on the reply, skips coins (995) and items with neither
+  a GE nor an HA price, and adds one line formatted like RuneLite:
+  `Price of Attack potion(4): GE average 420 HA value 420`. Stacks of 2 or more
+  show the total followed by the per-item value in parentheses, with normal
+  text in black and highlights in blue (`<col=000000>` / `<col=0000ff>`).
+  Stacks of 100000 or more are not queued because RT4 answers those itself
+  without a server packet.
+* The price line is added as a game message (type 0), because a live check
+  showed this cache's chatbox script does not draw type 27 lines on 2009scape;
+  the reply side still accepts both types. A re-entrancy flag stops the
+  plugin's own added line from consuming the next queued examine. Pending
+  examines are cleared on `GameStateChanged` and on shutdown.
+* `Rt4EventBridge.menuAction` now maps RT4 action 1002
+  (`MiniMenu.OBJ_EXAMINE`) to `MenuAction.EXAMINE_ITEM_GROUND` and action 1006
+  (`MiniMenu.OBJ_EXAMINE_IN_COMPONENT`) to `MenuAction.CC_OP_LOW_PRIORITY`.
+  `-D9lite.debugExamine=true` logs queued examines, replies and price lines.
+* Added a 16x16 magnifier-and-coin icon in `LiteIcons` (`case "examine"`),
+  registration in `LitePluginManager`, the `--examine-test` flag in `LiteUI`
+  and `tools/selfcheck.sh` (including the icon in `--icons-test`). Updated
+  `docs/PLUGINS.md`, regenerated `docs/SCREENSHOT_INDEX.md`, and added
+  `docs/screenshots/examine_step809.png`. No config group was added, so
+  `docs/SETTINGS.md` is unchanged.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--examine-test` passed with
+  `single=true stack=true none=true ge=true alch=true clamped=true pending=true`
+  and `lines=ok`; the plugin descriptor is on by default like RuneLite.
+* `--plugin-test`, `--plugin-toggle-test` (expect 69 plugins, defaults
+  on:51 off:18), `--icons-test` (expect an `examine` icon) and the docs checks
+  passed after the change.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all checks,
+  including the new `--examine-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`) and the rebuilt AppImage, headless SD
+  on Xvfb (`tools/vx`, tagged test runs), with a throwaway save `step809.json`
+  copied from `step795test.json` and `loadPlugins=true` in the temp
+  `config.json`. Examine was enabled by default (no `liteplugins.examine`
+  entry in `9lite-config.json`).
+* Examining the Attack potion(4) in the backpack logged `Examine: queued item
+  2428 x1`, then the game-message reply `4 doses of Attack potion.`, then the
+  added line `Price of Attack potion(4): GE average 420 HA value 420`; the
+  screenshot shows the line in the chatbox with blue highlights
+  (`docs/screenshots/examine_step809.png`).
+* Examining the 100-coin stack logged `Examine: queued item 995 x100` and the
+  reply `Lovely money!` with no price line, proving the coins skip live.
+* Finding that 2009scape sends examine replies as chat type 0 (not 27) and
+  that the cache's chatbox does not draw type 27 lines came from these live
+  checks; the plugin accepts both reply types and adds its line as type 0.
+* Stacked (>1) price formatting, the GE-only/HA-only cases, the 100000-stack
+  skip, queue ordering and shutdown/state clearing were covered by the
+  synthetic `--examine-test` only. HD was not run; the check was SD only. The
+  user should check HD, stacked item examines and bank/widget examines in the
+  live client.
+
+### Cleanup
+
+* Stopped the tagged test client and servers with `tools/killtest`; removed
+  `step809.json`, `/tmp/step809`, `/tmp/step809-appimage.log` and the
+  temporary screenshot copies. `tools/killtest --list` reports no test
+  process. The owner's AppImage process was not touched.
+
+### Step 810: Inventory Viewer (RuneLite parity, off by default)
+
+#### What changed
+
+* Added `InventoryViewerPlugin` and `InventoryViewerConfig` (group
+  `inventoryViewer`) with RuneLite's config keys and names: **Toggle overlay**
+  (`toggleKeybind`, default Not Set), **Hidden by default** (`hiddenDefault`,
+  default off) and **Hidden on inventory tab** (`hideIfInventoryActive`,
+  default off). The plugin is off by default, like RuneLite's.
+* The overlay draws the 28 backpack slots in four columns and seven rows at the
+  bottom right of the game viewport, 5 px from its edges: 36x32 item icons with
+  gap 6x4, a 4 px border and a steady-state panel of 170x256. It reads container
+  93 and uses the backpack's own item sprites and stack amounts
+  (`Inv.getObjectSprite`), with a blank 36x32 placeholder for empty slots. The
+  background uses the configured overlay colour, else RuneLite's standard brown
+  panel colour.
+* The panel hides when hidden, when **Hidden on inventory tab** is on and the
+  backpack tab (interface 149) is active or the bank (interface 762) is open,
+  or when container 93 is absent. The optional hotkey toggles once per press,
+  ignores held repeats, consumes the key and typed event, and clears on focus
+  loss.
+* Added the `inventoryViewer` icon in `LiteIcons`, registered the plugin in
+  `LitePluginManager`, added `--inventory-viewer-test` to `LiteUI` and
+  `tools/selfcheck.sh`, and recorded the group title in `tools/gen_settings.py`.
+  `-D9lite.debugInventoryViewer=true` logs the keybind, visibility, occupied
+  slots, tab/bank state and panel size.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SETTINGS.md` (395 settings in
+  64 groups) and `docs/SCREENSHOT_INDEX.md`. Added the live screenshot
+  `docs/screenshots/inventory_viewer_step810.png`.
+
+#### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh`, `--inventory-viewer-test`,
+  `--plugin-test`, `--plugin-toggle-test` (70 plugins: 70 started, 70 stopped,
+  defaults on:51 off:19), `--icons-test` (`inventoryViewer=16x16 colours=13`),
+  `gen_settings.py --check`, `check_plugins.py`.
+* `--inventory-viewer-test` output:
+  `layout=true visibility=true slots=true defaults=true settings=true
+  started=true toggled=true repeat=true typed=true wrong=true second=true
+  focus=true stopped=true unregistered=true restarted=true`.
+
+#### Tested live
+
+* Ran the test server and the rebuilt AppImage in SD on local server with a
+  throwaway save (`step810.json`) and temp data under `/tmp/step810`. After
+  login the panel showed 10 occupied backpack slots with item icons and stack
+  amounts over the game viewport; log `InventoryViewer: visible=true
+  hidden=false items=10 tab=true bank=false`. Saved the screenshot as
+  `docs/screenshots/inventory_viewer_step810.png`.
+* With **Hidden on inventory tab** enabled, the panel was hidden on the open
+  backpack tab (`visible=false hidden=false items=10 tab=true bank=false`),
+  showed after clicking the Skills tab (`visible=true hidden=false items=10
+  tab=false bank=false`), and hid again after clicking the backpack tab. This
+  was confirmed in the log and screenshots.
+* With the hotkey set, pressing the bound key while the panel was visible
+  logged `key code=72 ext=72 mods=0 bind=H`, `hidden=true`, `visible=false
+  hidden=true ...`; pressing it again logged `hidden=false` and `visible=true`.
+  The live hotkey was bound to H because xdotool injects F-keys with an Alt
+  modifier under Xvfb; the synthetic check covers F9. Bank hiding and HD were
+  covered by the synthetic check only.
+
+#### Cleanup
+
+* Stopped the tagged test client and servers with `tools/killtest`; removed
+  `step810.json`, `/tmp/step810`, temporary logs and screenshot copies.
+  `tools/killtest --list` reports no test process. The owner's AppImage process
+  was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+### Step 811: Chat History (RuneLite parity, on by default)
+
+#### What changed
+
+* Added `ChatHistoryPlugin` and `ChatHistoryConfig` (group `chathistory`)
+  with RuneLite's config keys, names and defaults: **Retain chat history**
+  (`retainChatHistory`, on), **PM target cycling** (`pmTargetCycling`, on),
+  **Copy to clipboard** (`copyToClipboard`, on) and **Clear history option
+  for all tabs** (`clearHistory`, on). The plugin is on by default, like
+  RuneLite.
+* The plugin keeps the last 100 retained chat lines (private sent/received,
+  moderator and public chat, friends chat, clan variants and console; not game
+  messages) as immutable copies with their original timestamps. After the
+  login welcome line (`Welcome to 2009scape.` as game message type 0, or
+  `WELCOME`, matching RuneLite's starts-with rule) it replays them oldest to
+  newest with `rt4.Chat.restore`, which keeps the original time and
+  private-sender target, skips chat filters and does not post a second
+  `ChatMessage` event. Logout, login and world hops therefore keep history.
+* `OverlayLayer` gained `removeMenuProvider`. While a chatbox tab menu is
+  built, the plugin adds **Clear history** for All and **<Tab>: Clear history**
+  for each other tab through `MenuEntryProvider`; clicking it clears that tab's
+  chat lines and queued messages and refreshes the chatbox.
+* Added the `chathistory` icon in `LiteIcons`, registered the plugin in
+  `LitePluginManager`, added `--chat-history-test` to `LiteUI` and
+  `tools/selfcheck.sh`, and recorded the group title in `tools/gen_settings.py`.
+  `-D9lite.debugChatHistory=true` logs queued lines, replays and clears.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SETTINGS.md` and
+  `docs/SCREENSHOT_INDEX.md`. Added the live screenshots
+  `docs/screenshots/chat_history_step811.png` and
+  `docs/screenshots/chat_history_clear_step811.png`.
+
+#### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh`, `--chat-history-test` (`types=true
+  welcome=true cap=true replay=true queueClear=true clear=true labels=true
+  raw=true`), `--plugin-test`, `--plugin-toggle-test` (71 plugins: 71 started,
+  71 stopped, defaults on:52 off:19), `--icons-test`
+  (`chathistory=16x16 colours=43`), `gen_settings.py --check`,
+  `check_plugins.py`.
+
+#### Tested live
+
+* Ran the test server and the rebuilt AppImage in SD on local world with a
+  throwaway save (`step811.json`) and temp data under `/tmp/step811`. After
+  login, sent `Hello history step811` in public chat; the log showed
+  `ChatHistory: queued type=1 name=<img=1>Step811 msg=Hello history step811
+  queue=1`. Logged out with the real Log Out button (`548/69` at 998,10, then
+  **Click here to logout** at 883,373) and logged back in: the chatbox still
+  showed the line and the log showed `ChatHistory: replayed 1 message(s) after
+  welcome` (`docs/screenshots/chat_history_step811.png`).
+* Right-clicked the Public tab: the menu showed **Public: Clear history**
+  (`docs/screenshots/chat_history_clear_step811.png`). Clicking it removed the
+  public line and kept the game lines; the log showed `ChatHistory: cleared
+  PUBLIC lines=1 queue=0`.
+* `PM target cycling` and `Copy to clipboard` were not tested live: they are
+  not ported because 2009scape has no client PM-target cycling state (Tab uses
+  the server-driven `::reply` prompt) and RT4 chat lines have no per-message
+  Report menu row. HD was not checked.
+
+#### Cleanup
+
+* Stopped the tagged test client and servers with `tools/killtest`; removed
+  `step811.json`, `/tmp/step811`, temporary logs and screenshot copies. The
+  owner's AppImage process was not touched.
+
+### Next
+
+Continue with the next small RuneLite parity gap.
+
+## Step 812 - Smelting plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/smelting/SmeltingPlugin.java` and `SmeltingConfig.java`
+  (`smelting` group, **Reset stats** / `statTimeout`, default 5 minutes, with
+  RuneLite's config key and on-by-default descriptor).
+* Counts bars from 2009scape's own `You retrieve a bar of ...` game message and
+  from `The magic of the Varrock armour enables you to smelt 2 bars at the same
+  time.` (one bar, as RuneLite's Varrock line does). Cannonballs are counted from
+  2009scape's `The molten metal cools slowly to form 4 cannonballs.` line,
+  because this server has no `You remove the cannonballs from the mould` line.
+  The session resets on a game tick after **Reset stats** minutes.
+* Draws RuneLite's top-left panel: a green `Smelting` title with `Bars:` and
+  `Cannonballs:` rows, and `Actions/hr:` once more than two actions are in. The
+  title turns red `NOT smelting` when the player has no furnace animation and the
+  last smelt is more than 7 seconds old. `SkillingAnimations` gained the
+  smelting ids 3243 and 827 (server `SmeltingPulse.java` and
+  `AmmoMouldOnFurnace.kt`) plus RuneLite's 899.
+* Added the `smelting` furnace icon in `LiteIcons`, registered the plugin after
+  Mining in `LitePluginManager`, added `--smelting-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`), and recorded the group
+  title `Smelting` in `tools/gen_settings.py`. `-D9lite.debugSmelting=true` logs
+  accepted lines and session counts.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SETTINGS.md` (400 settings in
+  66 groups) and `docs/SCREENSHOT_INDEX.md`. Added the live screenshot
+  `docs/screenshots/smelting_step812.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--smelting-test` passed with
+  `bars=true cannonballs=true lines=true title=true animations=true timeout=true`.
+* `--plugin-test`, `--plugin-toggle-test` (72 plugins: 72 started, 72 stopped,
+  failures=0, defaults on:53 off:19), `--icons-test`
+  (`smelting=16x16 colours=22`), `gen_settings.py --check`,
+  `check_plugins.py` and the full `./tools/selfcheck.sh
+  ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step812.json`) and temp data under `/tmp/step812`. Teleported to the
+  Lumbridge furnace, chose **Smelt Furnace** then **Smelt 1 Bronze**; the log
+  showed `Smelting: bar matched "You retrieve a bar of bronze." bars=1` then
+  `bars=2` and `bars=3`, and the top-left panel showed green `Smelting`,
+  `Bars: 3` and `Actions/hr: 62` with three bronze bars in the backpack
+  (`docs/screenshots/smelting_step812.png`). After the furnace animation ended
+  the title showed red `NOT smelting`.
+* Cannonballs, the full-session timeout and the Varrock armour line were covered
+  by the synthetic check only; HD was not checked. The user should check HD and
+  a cannonball smelt in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step812.json`, `/tmp/step812`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 813 - Report Button plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/reportbutton/ReportButtonPlugin.java` and
+  `ReportButtonConfig.java` (`reportButton` group, **Display options** / `time`
+  and **Time format** / `switchTimeFormat`, with RuneLite's defaults: Login
+  Timer and 12-hour, and on by default like RuneLite).
+* Replaces the chatbox **Report Abuse** text component (interface 751 child 29)
+  with the selected clock: Login Timer, Date, UTC Time, Jagex HQ Time
+  (Europe/London), Local Time, Game Ticks or Idle Time. The right-click option
+  keeps the game's own "Report Abuse" label, and shutdown restores
+  "Report Abuse" only when the button still holds this plugin's text.
+* The text is refreshed on each game tick. Login time starts when the player
+  enters the world and resets on logout, hop or connection loss; loading a new
+  scene does not reset it. UTC and Jagex HQ time use RuneLite's 24-hour or
+  locale medium-time format, and Date uses RuneLite's `MMM. dd, yyyy`.
+* Idle Time uses RT4's `Mouse.getIdleLoops()` counter at 20 ms per loop. This
+  client has no keyboard idle counter, so that part of RuneLite's Idle Time is
+  absent. Login Timer wraps at 24 hours instead of throwing.
+* Added the `reportButton` icon in `LiteIcons`, registered the plugin after
+  Smelting in `LitePluginManager`, added `--report-button-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`), and recorded the group
+  title `Report Button` in `tools/gen_settings.py`.
+  `-D9lite.debugReportButton=true` logs each text change.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SETTINGS.md` (402 settings in
+  67 groups) and `docs/SCREENSHOT_INDEX.md`. Added the live screenshot
+  `docs/screenshots/report_button_step813.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--report-button-test` passed with
+  `labels=true formats=true date=true login=true idle=true zones=true
+  component=true`.
+* `--plugin-test`, `--plugin-toggle-test` (73 plugins: 73 started, 73 stopped,
+  failures=0, defaults on:54 off:19), `gen_settings.py --check`,
+  `check_plugins.py` (73 registered plugins, all documented),
+  `check_screenshots.py` and the full `./tools/selfcheck.sh
+  ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step813.json`) and temp data under `/tmp/step813`. After login the log
+  showed `ReportButton: time=Login Timer text="00:00:00"` through
+  `"00:00:09"` and the chatbox button showed the running timer
+  (`docs/screenshots/report_button_step813.png`).
+* The other time styles, Idle Time and the shutdown restore were covered by the
+  synthetic check only; HD was not checked. The user should check HD and the
+  other styles in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step813.json`, `/tmp/step813`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 814 - Cooking plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/cooking/CookingPlugin.java`, `CookingConfig.java`,
+  `FermentTimer.java` and `CookingIcons.java` (`cooking` group, on by default
+  like RuneLite). **Reset stats** is 5 minutes (0 disables the reset) and
+  **Show wine ferment timer** is on.
+* Counts cooked and burnt food from the game's cooking lines: 2009scape's
+  standard food, pie, pizza and sinew lines, plus RuneLite's other cooking
+  prefixes. It draws RuneLite's top-left panel with a green `Cooking` title,
+  red `NOT cooking` after three idle seconds, `Cooked: N (X/hr)` and
+  `Burnt: N (Y%)`. The red title also reads the range (883) and fire (897)
+  animations through `SkillingAnimations.isCooking`.
+* No `XpTrackerService` exists in this client, so the session counts each
+  cooked or burnt attempt itself for the per-hour rate. The timeouts reset the
+  session after **Reset stats** minutes.
+* RuneLite's wine ferment infobox shows a jug of wine icon with the seconds
+  left, red in the last three seconds, and hides when 13.8 seconds end.
+  2009scape sends no make-wine spot animation, so the timer starts or resets
+  when a new jug of unfermented wine appears in backpack container 93. It is
+  removed on shutdown.
+* Added the `cooking` icon in `LiteIcons`, registered the plugin after Smelting
+  in `LitePluginManager`, added `--cooking-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`), and recorded the group
+  title `Cooking` in `tools/gen_settings.py`. `-D9lite.debugCooking=true` logs
+  accepted lines, session counts and wine timer starts.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SETTINGS.md` (404 settings in
+  68 groups) and `docs/SCREENSHOT_INDEX.md`. Added the live screenshot
+  `docs/screenshots/cooking_step814.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--cooking-test` passed with
+  `messages=true lines=true title=true animations=true timeout=true
+  ferment=true wine=true`.
+* `--plugin-test`, `--plugin-toggle-test` (74 plugins: 74 started, 74 stopped,
+  failures=0, defaults on:55 off:19), `--icons-test`
+  (`cooking=16x16 colours=38`), `gen_settings.py --check`, `check_plugins.py`,
+  `check_screenshots.py` and the full `./tools/selfcheck.sh
+  ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step814.json`) and temp data under `/tmp/step814`. Teleported near the
+  Lumbridge farm and lit a fire with a tinderbox and logs. Used raw shrimps on
+  the fire, chose **Cook All**, and cooked four shrimps: the log showed
+  `Cooking: cooked matched "You manage to cook some shrimps."` with `cooked=1`
+  through `cooked=4` and `actions=4`, the chatbox showed four cooking messages,
+  and the top-left panel showed red `NOT cooking`, `Cooked: 4 (1076/hr)` and
+  `Burnt: 0 (0%)`. Adding a jug of unfermented wine logged
+  `Cooking: wine ferment timer started, count=1` and the infobox showed the jug
+  of wine icon with `12` seconds (`docs/screenshots/cooking_step814.png`).
+* The Lumbridge castle range (object 114) refused the throwaway save with
+  `You need to have completed the Cook's Assistant quest in order to use that
+  range.`, so the live cook ran on a fire. Range animation 883, burnt food,
+  pie/pizza/sinew lines, the session timeout, ferment timer expiry and HD were
+  covered by the synthetic checks only (HD not checked). The user should check
+  HD, a range cook and a burnt item in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step814.json`, `/tmp/step814`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 815 - Ammo plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/ammo/AmmoPlugin.java`, `AmmoCounter.java` and
+  `AmmoIcons.java`. The plugin has no config group and is off by default like
+  RuneLite's `ammo` plugin.
+* Every game tick it reads the equipment container (interface 387, child 28).
+  A stackable item in the weapon slot (3) takes priority over a stackable item
+  in the ammo slot (13), matching RuneLite. It shows one infobox with the
+  item's own inventory sprite, the stack size short-formatted with
+  `QuantityFormatter.quantityToRSDecimalStack` (`12.3K`, `1.5M`) and the item
+  name as its tooltip. The box updates when the count changes and is removed
+  when the slot is empty or holds a non-stackable item or when the plugin
+  shuts down.
+* Added the `ammo` icon in `LiteIcons`, registered the plugin after Cooking
+  in `LitePluginManager`, added `--ammo-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`).
+  `-D9lite.debugAmmo=true` logs the shown item and box removals.
+* Updated `docs/PLUGINS.md` and regenerated `docs/SCREENSHOT_INDEX.md`. Added
+  the live screenshot `docs/screenshots/ammo_step815.png`. There is no config
+  group, so `docs/SETTINGS.md` stays at 404 settings in 68 groups.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--ammo-test` passed with
+  `weapon=true format=true ammo=true removed=true shutdown=true defaults=true`.
+* `--icons-test` reported `ammo=16x16 colours=29`; `--plugin-toggle-test`
+  reported 75 plugins: 75 started, 75 stopped, failures=0, defaults on:55
+  off:20. `gen_settings.py --check`, `check_plugins.py`,
+  `check_screenshots.py` and the full `./tools/selfcheck.sh
+  ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step815.json`) and temp data under `/tmp/step815`. Enabled the Ammo plugin
+  through `liteplugins.ammo=true`. Gave 100 rune darts (item 811) and wielded
+  them: the log showed `Ammo: showing Rune dart (811) x100 = 100`, and the
+  infobox showed the dart sprite with `100`.
+* Gave a shortbow (item 841) and 12,345 bronze arrows (item 882). Wielding the
+  shortbow removed the dart box (`Ammo: removed box for item 811`); wielding
+  the arrows showed `Ammo: showing Bronze arrow (882) x12345 = 12.3K` with the
+  arrow sprite and `12.3K` in the infobox
+  (`docs/screenshots/ammo_step815.png`).
+* Firing a shot to watch a count fall, HD and the equipment container before
+  login were covered by the synthetic checks only (HD not checked). The user
+  should check HD and a live shot count change.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step815.json`, `/tmp/step815`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 816 - Implings plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/implings/ImplingsPlugin.java`, `ImplingsConfig.java` and
+  `Impling.java`. The plugin is on by default like RuneLite's `implings`
+  plugin. It maps the wild and Puro-Puro NPC ids of the ten impling types in
+  2009scape: Baby 1028/6055, Young 1029/6056, Gourmet 1030/6057, Earth
+  1031/6058, Essence 1032/6059, Eclectic 1033/6060, Nature 1034/6061, Magpie
+  1035/6062, Ninja 6053/6063 and Dragon 6054/6064.
+* The config uses RuneLite's `implings` group, keys, labels and defaults for
+  the ten types and their colors, plus `showname` (default false). Dragon is
+  `HIGHLIGHT` by default and every other type is `NONE`. Lucky and crystal
+  implings, and the spawn options, are left out: 2009scape has no lucky or
+  crystal implings and no static Puro spawn map.
+* Every game tick the plugin reads `NpcList.npcs` and keeps the last impling
+  id at each NPC index. It highlights a `HIGHLIGHT` or `NOTIFY` impling with
+  its tile outline (2 px border, light fill) and its name above it, both in
+  the type color, with no model hull, matching RuneLite's `Implings`. A
+  `NOTIFY` type also posts `<Type> impling is in the area` on the notification
+  channel. The first tick after startup primes the seen map, so implings
+  already in the scene do not notify; a new or changed impling at an index
+  notifies once, and a non-impling clears the index. The map clears on login,
+  hop, loading and connection loss. **Show name on minimap** also draws the
+  name at the minimap dot when on.
+* Added the `implings` icon in `LiteIcons`, registered the plugin after Ammo
+  in `LitePluginManager`, added `--implings-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`), and added the
+  **Implings** title to `tools/gen_settings.py`.
+  `-D9lite.debugImplings=true` logs seen implings and notifications.
+* Updated `docs/PLUGINS.md`, regenerated `docs/SETTINGS.md` (425 settings in
+  69 groups, 21 new options) and `docs/SCREENSHOT_INDEX.md`, and added the
+  live screenshot `docs/screenshots/implings_step816.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--implings-test` passed with
+  `ids=true names=true defaults=true colors=true modes=true primed=true
+  notify=true reset=true`.
+* `--icons-test` reported `implings=16x16 colours=37`;
+  `--plugin-toggle-test` reported 76 plugins: 76 started, 76 stopped,
+  failures=0, defaults on:56 off:20. `gen_settings.py --check`,
+  `check_plugins.py`, `check_screenshots.py` and the full
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step816.json`) and temp data under `/tmp/step816`. Set
+  `implings.showdragon=NOTIFY` for the live check. Teleported to the grass by
+  Lumbridge and ran `::npc 6054`. The log showed
+  `Implings: Dragon impling (6054) at index 13946` and
+  `Implings: notify Dragon impling is in the area`; the game view showed the
+  red Dragon impling with its red tile outline and red name, and the
+  notification `Dragon impling is in the area`
+  (`docs/screenshots/implings_step816.png`).
+* `HIGHLIGHT` without a notification, minimap names, the Puro-Puro ids and HD
+  were covered by the synthetic checks only (HD not checked). The user should
+  check HD, the default Dragon highlight, **Show name on minimap** and a Puro
+  impling in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step816.json`, `/tmp/step816*`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 817 - Random Events plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/randomevents/RandomEventPlugin.java`,
+  `RandomEventConfig.java` and `RandomEvent.java`. The plugin is off by
+  default like RuneLite's `randomevents` plugin.
+* `RandomEvent` maps 41 2009scape random-event NPC ids to 20 events, from
+  `RandomEvents.kt` and the event NPC classes: Sandwich lady 3117, Genie 409,
+  Priest (Candlelight) 3206, Giles 2538, Mysterious Old Man 410 (shared by
+  Maze, Mime and Surprise Exam), Sergeant Damien 2790, Evil Chicken
+  2463-2468, Strange Plant 407/408, Swarm 411, Evil Bob 2478, Drunken Dwarf
+  956, Rick Turpentine 2476, Freaky Forester 2458, Pillory Guard 2791, Tree
+  spirit 438-443, Quiz Master 2477, River troll 391, Rock Golem 413, Shade
+  425-430 and Zombie 419-424.
+* The config uses RuneLite's `randomevents` group, keys, labels, section and
+  defaults for the events 2009scape has, reduced to 13 switches: the
+  **Notification settings** section, **Remove others' menu options**
+  (`removeMenuOptions`, default true), **Notify for all events** (`notifyAll`,
+  default false), and 11 per-event switches (default false) for Evil Bob,
+  certers, Drill Demon, Drunken Dwarf, Freaky Forester, Genie, Mysterious Old
+  Man, pillory, Quiz Master, Sandwich Lady and Rick Turpentine. RuneLite's
+  Notification objects are switches here because 9Lite has one on-screen
+  notice channel. RuneLite options for events 2009scape lacks are left out;
+  2009scape's extra events (Evil Chicken, Strange Plant, Swarm, Tree spirit,
+  River troll, Rock Golem, Shade, Zombie and Candlelight's Priest) notify
+  through **Notify for all events** only. The shared Mysterious Old Man NPC
+  410 uses the Mysterious Old Man option for all three of its events.
+* Every game tick the plugin scans `NpcList.npcs` for a random-event NPC whose
+  `faceEntity` is `32768 + PlayerList.selfId` and whose index is not the one
+  the player is facing, mirroring RuneLite's interaction check. It keeps the
+  current event index until its NPC despawns, changes to a non-event NPC, or
+  the client reaches the login screen, hops or loses the connection (loading
+  only clears the current index). A `NpcDespawned` event for the current index
+  also clears it. The first event after a 150-tick cooldown (RuneLite's
+  `RANDOM_EVENT_TIMEOUT`) notifies `Random event spawned: <NPC name>` on the
+  `NotificationFired` channel (`Notification.ON`, `INFO`) when the chosen
+  option is on; `Notify on ...` wins over **Notify for all events**, which is
+  the fallback when the event has no option or its option is off. The cooldown
+  tick is consumed even when the chosen option is off, as in RuneLite.
+* `PostMenuSort` filters the client's menu rows when **Remove others' menu
+  options** is on: NPC option rows (`NPC_ACTION_1` to `NPC_ACTION_5`, with the
+  +2000 priority attack offset normalised) whose option is `Talk-to` or
+  `Dismiss` and whose NPC is a random-event NPC other than the current event
+  are removed by compacting the `MiniMenu` arrays, like Ground Items' menu
+  collapse. The current event's own rows are kept. A settings change does not
+  restart the plugin, so changing a switch keeps the current event and cooldown.
+* Added the `randomevents` die icon in `LiteIcons`, registered the plugin after
+  Implings in `LitePluginManager` with a no-op config refresh, added
+  `--random-events-test` to `LiteUI` and `tools/selfcheck.sh` (and the icon to
+  `--icons-test`), and added the **Random Events** title to
+  `tools/gen_settings.py`. `-D9lite.debugRandomEvents=true` logs notices,
+  cooldown blocks and removed menu rows.
+* Updated `docs/PLUGINS.md`, regenerated `docs/SETTINGS.md` (438 settings in
+  70 groups, 13 new options) and `docs/SCREENSHOT_INDEX.md`, and added the
+  live screenshots `docs/screenshots/randomevents_step817.png` and
+  `docs/screenshots/randomevents_menu_step817.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--random-events-test` passed
+  with `ids=true names=true defaults=true options=true notifyAll=true
+  specific=true interaction=true menu=true debounce=true notify=true`.
+* `--icons-test` reported `randomevents=16x16 colours=14`;
+  `--plugin-toggle-test` reported 77 plugins: 77 started, 77 stopped,
+  failures=0, defaults on:56 off:21. `gen_settings.py --check`,
+  `check_plugins.py`, `check_screenshots.py`, `gen_screenshot_index.py --check`
+  and the full `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step817.json`) and temp data under `/tmp/step817`. Enabled the plugin and
+  `randomevents.notifyDwarf=true`. Teleported to Lumbridge and ran
+  `::revent step817 -e DRUNKEN_DWARF`: the log showed
+  `RandomEvents: notify Random event spawned: Drunken Dwarf (956) at index
+  13954`, and the game view showed the notice `Random event spawned: Drunken
+  Dwarf` in the top right (`docs/screenshots/randomevents_step817.png`).
+* Spawned two ordinary Drunken Dwarf NPCs with `::npc 956` near the player.
+  Hovering them logged
+  `RandomEvents: removed Talk-to for Drunken Dwarf (956) at index 13955` and
+  `... at index 13956`; right-click showed `Walk here` and two `Examine
+  Drunken Dwarf` rows with no `Talk-to` or `Dismiss`
+  (`docs/screenshots/randomevents_menu_step817.png`).
+* The other event ids, the `Dismiss` option, the current event's own menu
+  keeping `Talk-to`, `Notify for all events`, `removeMenuOptions=false` and HD
+  were covered by the synthetic checks only (HD not checked). The user should
+  check HD, a per-event option, **Notify for all events**, the current event's
+  own menu and another player's random event in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step817.json`, `/tmp/step817*`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 818 - Item Prices plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/itemprices/ItemPricesPlugin.java` and `ItemPricesConfig.java`.
+  The plugin is off by default like RuneLite's `itemprices` plugin. It shows a
+  panel for the hovered bank or inventory stack with the Grand Exchange total
+  and high-alchemy total, each with `(N ea)` when **Show price each on stacks**
+  is on and the stack has more than one item. Coins show `N gp` only; zero GE
+  and HA values are skipped; **Show high alchemy profit** adds the RuneLite
+  `HA - GE - nature rune` line in green for profit or red for loss.
+* The config uses RuneLite's `itemprices` group, keys, labels and defaults:
+  `showGEPrice` (true), `showHAValue` (true), `showEA` (true), `hideInventory`
+  (true), `showAlchProfit` (false) and `showWhileAlching` (true). Inventory
+  items are hidden by default, and shown while alching if
+  `showWhileAlching` is on; High Level Alchemy is detected from the current
+  menu rows.
+* Bank items come from `MiniMenu.lastBankItem`/`lastBankSlot` when the current
+  menu still holds that bank slot; the stack size comes from
+  `BankPlaceholders.virtualItemCount` (a placeholder shows 1, a real stack
+  shows its count), with the raw bank container as a fallback. Inventory items
+  use the `InventoryBounds` hit-test record, with a `typeTwoUnder` fallback
+  when the record is stale (for example a bank-side inventory).
+* The panel is drawn in the top pass at order 101, after Item Stats, and is
+  placed clear of Item Stats's last box (new `ItemStatsPlugin.lastDrawnPanel()`).
+  Inventory panels use Item Stats's placement; bank panels sit above the
+  pointer so the bank's own hover label below the pointer stays readable.
+* Added the `itemprices` gold-coin-and-tag icon in `LiteIcons`, registered the
+  plugin after Item Stats in `LitePluginManager` with a no-op config refresh,
+  added `--item-prices-test` to `LiteUI` and `tools/selfcheck.sh` (and the icon
+  to `--icons-test`), and added the **Item Prices** title to
+  `tools/gen_settings.py`. `-D9lite.debugItemPrices=true` logs transitions.
+* Updated `docs/PLUGINS.md`, regenerated `docs/SETTINGS.md` (444 settings in
+  71 groups, 6 new options) and `docs/SCREENSHOT_INDEX.md`, and added the live
+  screenshots `docs/screenshots/itemprices_bank_step818.png` and
+  `docs/screenshots/itemprices_inventory_step818.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--item-prices-test` passed with
+  `defaults=true rows=true noted=true ea=true haOnly=true profit=true zero=true
+  coins=true inventory=true placement=true`.
+* `--icons-test` reported `itemprices=16x16 colours=47`;
+  `--plugin-toggle-test` reported 78 plugins: 78 started, 78 stopped, failures=0,
+  defaults on:56 off:22. `gen_settings.py --check`, `check_plugins.py`,
+  `check_screenshots.py`, `gen_screenshot_index.py --check` and the full
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step818.json`) and temp data under `/tmp/step818`. Enabled the plugin and
+  set `itemprices.hideInventory=false` and `itemprices.showAlchProfit=true`.
+  Hovering the bank's bronze bar stack (item 2349, 4 bars) logged
+  `Prices: item prices on (bank item=2349 qty=4 rows=3)` and the panel showed
+  `GE: 20 gp (5 ea)`, `HA: 20 gp (5 ea)` and red `HA Profit: -892 gp
+  (-223 ea)` above the pointer, clear of the bank's own hover label
+  (`docs/screenshots/itemprices_bank_step818.png`).
+* Spawned 100 nature runes (item 561) and hovered them in the bank-side
+  inventory: the log showed `Prices: item prices on (inventory item=561
+  qty=100 rows=3)` and the panel showed `GE: 22.3K gp (223 ea)`, `HA: 22.3K gp
+  (223 ea)` and red `HA Profit: -23,000 gp (-230 ea)`, beside Item Stats's box
+  (`docs/screenshots/itemprices_inventory_step818.png`). Coins (10,100) also
+  logged `on (inventory item=995 qty=10100 rows=1)`.
+* The default `hideInventory=true` hiding, **Show prices while alching**,
+  placeholders, other items and HD were covered by the synthetic checks only
+  (HD not checked). The user should check HD, default inventory hiding, the
+  alching state and placeholders in the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step818.json`, `/tmp/step818*`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.
+
+## Step 819 - Virtual Levels plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/virtuallevels/VirtualLevelsPlugin.java` and
+  `VirtualLevelsConfig.java`. The plugin is off by default like RuneLite's
+  `virtuallevels` plugin. It shows virtual levels above 99 on the skills tab.
+* The config uses RuneLite's `virtuallevels` group, key, label and default:
+  **Virtual total level** (`virtualTotalLevel`, on by default).
+* Added `LiteVirtualLevels` and hooks in `LiteHooks` for the skills tab
+  (`skillTabLevel`, `skillTabTotalLevel`, `skillTabChanged`,
+  `skillTabRevision`). `ScriptRunner` opcode 3306 (`getSkillActualLvl`) calls
+  the hooks for interface 320 scripts 532 (each skill base level) and 544
+  (total level). `InterfaceList.refreshSkillTab()` re-queues the interface 320
+  components with `onStatTransmit` from `client.mainUpdate()` when the gate
+  revision changes, so toggling the plugin or option updates the tab at once.
+  Tooltips (script 547) stay at real levels.
+* Added the `virtuallevels` rising-bars icon in `LiteIcons`, registered the
+  plugin after Item Prices in `LitePluginManager` with a `reloadSettings`
+  refresh callback, added `--virtual-levels-test` to `LiteUI` and
+  `tools/selfcheck.sh` (and the icon to `--icons-test`), and added the
+  **Virtual Levels** title to `tools/gen_settings.py`.
+* Updated `docs/PLUGINS.md`, regenerated `docs/SETTINGS.md` (445 settings in
+  72 groups, 1 new option) and `docs/SCREENSHOT_INDEX.md`, and added the live
+  screenshot `docs/screenshots/virtuallevels_step819.png`.
+
+### Checked
+
+* `:shell:jar`, `tools/build-appimage.sh` and `--virtual-levels-test` passed with
+  `defaults=true formula=true off=true enabled=true level=true total=true
+  totalOff=true refresh=true stopped=true configApplied=true`.
+* `--icons-test` reported `virtuallevels=16x16 colours=15`;
+  `--plugin-toggle-test`
+  reported 79 plugins: 79 started, 79 stopped, failures=0, defaults on:56
+  off:23. `gen_settings.py --check`, `check_plugins.py`,
+  `check_screenshots.py`, `gen_screenshot_index.py --check` and the full
+  `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed.
+
+### Tested live
+
+* Ran the test server and rebuilt AppImage in SD on Xvfb with a throwaway save
+  (`step819.json`) and temp data under `/tmp/step819`. Enabled the plugin and
+  set `virtuallevels.virtualTotalLevel=true`. The save had Attack xp
+  200,000,000 and Defence xp 15,000,000. The skills tab showed Attack `126`,
+  Defence `100` and `Total level: 2404` (real total 2376), and the log showed
+  `LiveInterface: 320/78 ... text "126"` and `LiveInterface: 320/4 ... text
+  "Total level: 2404"` (`docs/screenshots/virtuallevels_step819.png`).
+* The default off state, `virtualTotalLevel=false`, tooltips, other skills and
+  HD were covered by the synthetic checks only (HD not checked). The user
+  should check the plugin toggle, the **Virtual total level** option and HD in
+  the live client.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `step819.json`, `/tmp/step819*`, temporary logs and screenshot copies.
+  `tools/killtest --list` reported no test process. The owner's AppImage process
+  was not touched.

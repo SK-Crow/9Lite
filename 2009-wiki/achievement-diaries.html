@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Achievement Diaries - 9Lite Wiki</title>
+  <meta name="description" content="All six 2009Scape Achievement Diaries with task lists, requirements, rewards and starting NPCs from the server diary source.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-20">
+  <meta name="wiki-verified" content="2026-12-20">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/achievement-diaries.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Achievement Diaries</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Achievement Diaries</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-20">20 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Achievement Diaries quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Diaries</dt><dd>6</dd></div>
+      <div><dt>Tasks</dt><dd>246</dd></div>
+      <div><dt>Tiers per diary</dt><dd>3 (Lumbridge uses Beginner, Easy and Medium)</dd></div>
+      <div><dt>Reward items</dt><dd>Karamja gloves, Varrock armour, Explorer&rsquo;s ring, Falador shield, Fremennik sea boots and Seer&rsquo;s headband</dd></div>
+      <div><dt>XP lamps</dt><dd>18 antique lamps, one per tier</dd></div>
+      <div><dt>Starting NPC entries</dt><dd>18, three per diary</dd></div>
+      <div><dt>Diary source</dt><dd><code>core/game/node/entity/player/link/diary/DiaryType.java</code></dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Achievement Diaries are six regional task lists in 2009Scape: Karamja, Varrock, Lumbridge, Falador, Fremennik and Seers&rsquo; Village. Each diary has three tiers. Complete the tasks in a tier and speak to that tier&rsquo;s NPC to claim a reward item and an antique lamp. This page lists all 246 tasks, the NPCs named in the diary source, the requirements the source checks, and the rewards that work in the source.</p>
+  <p class="article-note">Every task, reward item ID, lamp value and starting NPC on this page comes from the local 2009Scape server source and data: <code>DiaryType.java</code>, <code>AchievementDiary.java</code>, <code>AchievementDiaryManager.java</code>, <code>Lamps.java</code>, the region diary classes, the claim dialogues, <code>item_configs.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code>. The page notes where the source itself has TODO comments or missing handlers.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#how-diaries-work">How diaries work</a></li>
+    <li><a href="#summary">Diary summary</a></li>
+    <li><a href="#requirements">Requirements and claim rules</a></li>
+    <li><a href="#lamps">Antique lamps</a></li>
+    <li><a href="#karamja-diary">Karamja diary</a></li>
+    <li><a href="#varrock-diary">Varrock diary</a></li>
+    <li><a href="#lumbridge-diary">Lumbridge diary</a></li>
+    <li><a href="#falador-diary">Falador diary</a></li>
+    <li><a href="#fremennik-diary">Fremennik diary</a></li>
+    <li><a href="#seers-village-diary">Seers&rsquo; Village diary</a></li>
+    <li><a href="#source-status">Source status and TODO notes</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="how-diaries-work" aria-labelledby="how-diaries-work-heading">
+  <h2 id="how-diaries-work-heading">How diaries work</h2>
+  <p>Six diaries are defined in <code>DiaryType.java</code>: <code>KARAMJA</code>, <code>VARROCK</code>, <code>LUMBRIDGE</code>, <code>FALADOR</code>, <code>FREMENNIK</code> and <code>SEERS_VILLAGE</code>. Each diary has three tiers and its own task array. Karamja, Varrock, Falador, Fremennik and Seers&rsquo; Village use Easy, Medium and Hard. Lumbridge uses Beginner, Easy and Medium.</p>
+  <p>You open the diary from the Quest Journal: the source opens diary component 275 from the green star button on the Quest tab (<code>QuestTabInterface.kt</code> or the diary tab handler). The journal shows each tier in red before any task in it is recorded, yellow while tasks are open and green when all tasks in the tier are done (<code>AchievementDiary.drawStatus</code>).</p>
+  <p>The 2009Scape server checks tasks as you play. The region diary classes extend <code>DiaryEventHookBase</code> and listen for events such as collecting a resource, killing an NPC, lighting a fire, opening a dialogue, using an item, casting a spell, picking up an item, opening an interface or entering an area. When an event matches a task, <code>AchievementDiary.finishTask</code> marks the task complete and sends the message that the Achievement Diary has been updated. The diary info text tells players to speak to starting NPCs; in the code, <code>AchievementDiary.updateTask</code> marks a tier as started when its first task is recorded. The <code>setStarted</code> method on the manager has no callers in this source.</p>
+  <p>When every task in a tier is complete, the game tells you which NPC in <code>DiaryType.getNpc(level)</code> gives that tier&rsquo;s reward. The same NPC can give a replacement reward item if you lose it.</p>
+</section>
+
+<section class="article-section" id="summary" aria-labelledby="summary-heading">
+  <h2 id="summary-heading">Diary summary</h2>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Diary</th><th scope="col">Tasks by tier</th><th scope="col">Reward item</th><th scope="col">Tier NPCs (tier 1 / tier 2 / tier 3)</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#karamja-diary">Karamja</a></td><td>39 (Easy 10, Medium 19, Hard 10)</td><td>Karamja gloves 1, 2 and 3</td><td>Pirate Jackie the Fruit / Kaleb Paramaya / Jungle forester</td></tr>
+        <tr><td><a href="#varrock-diary">Varrock</a></td><td>53 (Easy 19, Medium 21, Hard 13)</td><td>Varrock armour 1, 2 and 3</td><td>Rat Burgiss / Reldo / Vannaka</td></tr>
+        <tr><td><a href="#lumbridge-diary">Lumbridge</a></td><td>52 (Beginner 21, Easy 19, Medium 12)</td><td>Explorer&rsquo;s ring 1, 2 and 3</td><td>Explorer Jack / Bob / Ned</td></tr>
+        <tr><td><a href="#falador-diary">Falador</a></td><td>37 (Easy 15, Medium 12, Hard 10)</td><td>Falador shield 1, 2 and 3</td><td>Redbeard Frank / Chemist / Squire</td></tr>
+        <tr><td><a href="#fremennik-diary">Fremennik</a></td><td>30 (Easy 10, Medium 11, Hard 9)</td><td>Fremennik sea boots 1, 2 and 3</td><td>Council workman / Yrsa / Advisor Ghrim</td></tr>
+        <tr><td><a href="#seers-village-diary">Seers&rsquo; Village</a></td><td>35 (Easy 12, Medium 12, Hard 11)</td><td>Seer&rsquo;s headband</td><td>Seer / Stankers / Sir Kay</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each diary total counts every entry in the <code>new String[][]</code> task arrays in <code>DiaryType.java</code>. The total is 246 tasks. Each tier also gives an antique lamp with fixed XP; see <a href="#lamps">Antique lamps</a>.</p>
+</section>
+
+<section class="article-section" id="requirements" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">Requirements and claim rules</h2>
+  <p><code>DiaryType.java</code> gives no level or quest requirement to open or start a diary. The region diary classes check the action for each task, so a task normally needs the same skill level, quest progress, item or location as the matching activity in 2009Scape. The diary-specific sections below list the checks that the diary code makes and the quest or content notes that the diary source marks.</p>
+  <ul>
+    <li><strong>Claiming a tier:</strong> complete every task in the tier. For the second and third tiers, the server also requires every earlier tier to be complete: <code>AchievementDiary.hasCompletedLevel</code> calls <code>isComplete(level, true)</code>, which checks each lower tier in turn.</li>
+    <li><strong>Reward inventory space:</strong> <code>AchievementDiary.addRewardsFor</code> gives both items at once (the reward item and the antique lamp) and needs 2 free inventory slots. If there is not enough space, no reward is given and the dialogue tells you to make room.</li>
+    <li><strong>Upgrading a reward:</strong> <code>AchievementDiary.flagRewarded</code> removes the previous tier&rsquo;s reward item from your inventory, bank or equipment before it adds the new tier&rsquo;s reward item and lamp. Lamps from earlier tiers stay.</li>
+    <li><strong>Replacement rewards:</strong> if you lose the reward item, the same NPC can give one replacement if you claimed that tier and have not claimed the next tier (<code>AchievementDiary.canReplaceReward</code>, <code>grantReplacement</code>). Lamps are never replaced.</li>
+    <li><strong>Starting NPCs:</strong> the names in each diary&rsquo;s info text match the NPC ID array <code>DiaryType.getNpcs()</code>. In the code, those NPCs give the tier rewards and replacements. A tier starts when its first task is recorded, not when you first talk to the NPC.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="lamps" aria-labelledby="lamps-heading">
+  <h2 id="lamps-heading">Antique lamps</h2>
+  <p>Every tier reward includes an antique lamp. All diary lamps use the same lamp handler in <code>LampPlugin.java</code> and the values in <code>Lamps.java</code>. Rub the lamp to open the skill picker and choose any skill whose static level is at least the lamp&rsquo;s minimum level. The lamp then gives its fixed XP in that skill and is used up. The XP is not multiplied by the skill level; the level is only a minimum to use that lamp on that skill.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Diary</th><th scope="col">Tier</th><th scope="col">Lamp item ID</th><th scope="col">XP</th><th scope="col">Minimum skill level</th></tr></thead>
+      <tbody>
+        <tr><td>Karamja</td><td>Easy</td><td class="num">11137</td><td class="num">1,000</td><td class="num">30</td></tr>
+        <tr><td>Karamja</td><td>Medium</td><td class="num">11139</td><td class="num">5,000</td><td class="num">40</td></tr>
+        <tr><td>Karamja</td><td>Hard</td><td class="num">11141</td><td class="num">10,000</td><td class="num">50</td></tr>
+        <tr><td>Varrock</td><td>Easy</td><td class="num">11753</td><td class="num">1,000</td><td class="num">30</td></tr>
+        <tr><td>Varrock</td><td>Medium</td><td class="num">11754</td><td class="num">5,000</td><td class="num">40</td></tr>
+        <tr><td>Varrock</td><td>Hard</td><td class="num">11755</td><td class="num">10,000</td><td class="num">50</td></tr>
+        <tr><td>Lumbridge</td><td>Beginner</td><td class="num">11185</td><td class="num">500</td><td class="num">1</td></tr>
+        <tr><td>Lumbridge</td><td>Easy</td><td class="num">11186</td><td class="num">1,000</td><td class="num">30</td></tr>
+        <tr><td>Lumbridge</td><td>Medium</td><td class="num">11187</td><td class="num">1,500</td><td class="num">35</td></tr>
+        <tr><td>Falador</td><td>Easy</td><td class="num">14580</td><td class="num">1,000</td><td class="num">30</td></tr>
+        <tr><td>Falador</td><td>Medium</td><td class="num">14581</td><td class="num">5,000</td><td class="num">40</td></tr>
+        <tr><td>Falador</td><td>Hard</td><td class="num">14582</td><td class="num">10,000</td><td class="num">50</td></tr>
+        <tr><td>Fremennik</td><td>Easy</td><td class="num">14574</td><td class="num">5,000</td><td class="num">30</td></tr>
+        <tr><td>Fremennik</td><td>Medium</td><td class="num">14575</td><td class="num">10,000</td><td class="num">40</td></tr>
+        <tr><td>Fremennik</td><td>Hard</td><td class="num">14576</td><td class="num">15,000</td><td class="num">50</td></tr>
+        <tr><td>Seers&amp;rsquo; Village</td><td>Easy</td><td class="num">14633</td><td class="num">1,000</td><td class="num">30</td></tr>
+        <tr><td>Seers&amp;rsquo; Village</td><td>Medium</td><td class="num">14634</td><td class="num">5,000</td><td class="num">40</td></tr>
+        <tr><td>Seers&amp;rsquo; Village</td><td>Hard</td><td class="num">14635</td><td class="num">10,000</td><td class="num">50</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The lamp items all have the name &ldquo;Antique lamp&rdquo;. The lamp must be rubbed to gain the XP. You do not need to carry the lamp to use it on a skill; you need the required level in the chosen skill. For a full list of skills, see <a href="skills.html">Skills</a>.</p>
+</section>
+
+<section class="article-section" id="karamja-diary" aria-labelledby="karamja-diary-heading">
+  <h2 id="karamja-diary-heading">Karamja diary</h2>
+  <p>The Karamja diary has 39 tasks across Easy, Medium and Hard. It is the only diary whose reward is a pair of gloves. The task list covers Brimhaven, Musa Point, Cairn Isle, Shilo Village, Tai Bwo Wannai, the TzHaar city and the Kharazi Jungle.</p>
+  <p>The diary info text in <code>DiaryType.java</code> tells players to speak to Pirate Jackie the Fruit in Brimhaven, Kaleb Paramaya in Shilo Village, or one of the Jungle Foresters north of the Kharazi Jungle. The source spells the second name &ldquo;Kaleb Paramay&rdquo;; <code>npc_configs.json</code> names NPC 512 &ldquo;Kaleb Paramaya&rdquo;.</p>
+  <h3 id="karamja-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td><strong>Pirate Jackie the Fruit</strong></td><td class="num">1055</td><td>Brimhaven, next to the Agility Arena</td><td>2811, 3191, plane 0</td><td>Claim dialogue for the easy tier: <code>PirateJackieDialogue.kt</code></td></tr>
+        <tr><td>Medium</td><td><strong>Kaleb Paramaya</strong></td><td class="num">512</td><td>Shilo Village, first floor</td><td>2862, 2995, plane 1</td><td>Claim dialogue for the medium tier: <code>KalebParamaya.java</code></td></tr>
+        <tr><td>Hard</td><td><strong>Jungle forester</strong></td><td class="num">401</td><td>North of the Kharazi Jungle</td><td>2823, 2941 / 2861, 2941 / 2800, 2943 / 2762, 2944, plane 0</td><td>Claim dialogue for the hard tier: <code>JungleForesterDialogue.java</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="karamja-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>Karamja gloves 1 (11136)</td><td>1,000 XP (skill level 30+)</td><td>After the easy tier, the Port Sarim&ndash;Karamja fare from Captain Tobias, Seaman Lorris and Seaman Thresnor is 15 coins instead of 30 (<code>SeamanDialogue.kt</code>). Karamja gloves also set some charter ship fares to 15 coins (<code>ShipCharter.java</code>).</td></tr>
+        <tr><td>Medium</td><td>Karamja gloves 2 (11138)</td><td>5,000 XP (skill level 40+)</td><td>Karamja gloves 2 or 3 give 10% more Agility XP when you exchange Agility Arena tickets (<code>AgilityTicketInterface.java</code>).</td></tr>
+        <tr><td>Hard</td><td>Karamja gloves 3 (11140)</td><td>10,000 XP (skill level 50+)</td><td>Karamja gloves 3 give 10% more Agility XP on the Brimhaven Agility Arena course (<code>BrimhavenCourse.java</code>). With the whole Karamja diary complete, Saniboch lets you enter Brimhaven Dungeon without paying 875 coins (<code>BrimhavenDungeonListeners.kt</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><code>DiaryType.java</code> comments also list a gem mine ladder and a teleport to the underground gem mine as hard-tier perks, each marked TODO. This source has no handler that grants them.</p>
+  <h3 id="karamja-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li><code>DiaryType.java</code> marks six tasks as TODO or waiting on other content: Tai Bwo Wannai Cleanup (100% favour and spider on stick), Tai Bwo Wannai Trio (catch and cook karambwan), the machete exchange, and Legends&rsquo; Quest (deathwing). See the task notes below.</li>
+    <li>Skills and activities in the task list: Agility, Cooking, Farming, Fishing, Hunter, Mining, Runecraft, Slayer, Woodcutting and combat (Fight Pits, Fight Caves, Jogre, Ket-Zek and metal dragons). Normal action requirements apply, such as a crossbow and mithril grapple for the crossbow shortcut, and the requirements of the Tai Bwo Wannai and Legends&rsquo; Quest content.</li>
+    <li>The medium reward contact, Kaleb Paramaya, stands inside Shilo Village. The hard contact is one of several Jungle foresters north of the Kharazi Jungle; any of those NPCs has the hard claim dialogue.</li>
+  </ul>
+    <h3 id="karamja-easy">Easy tasks (10)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Pick 5 bananas from the plantation located east of the volcano</td></tr>
+          <tr><td class="num">2</td><td>Use the rope swing to travel to the small island north-west of Karamja, where the moss giants are</td></tr>
+          <tr><td class="num">3</td><td>Mine some gold from the rocks on the north-west peninsula of Karamja</td></tr>
+          <tr><td class="num">4</td><td>Travel to Port Sarim via the dock, east of Musa Point</td></tr>
+          <tr><td class="num">5</td><td>Travel to Ardougne via the port near Brimhaven</td></tr>
+          <tr><td class="num">6</td><td>Explore Cairn Island to the west of Karamja</td></tr>
+          <tr><td class="num">7</td><td>Use the Fishing spots north of the banana plantation</td></tr>
+          <tr><td class="num">8</td><td>Collect 5 seaweed from anywhere on Karamja</td></tr>
+          <tr><td class="num">9</td><td>Attempt the TzHaar Fight Pits or Fight Cave</td></tr>
+          <tr><td class="num">10</td><td>Kill a Jogre in the Pothole dungeon</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="karamja-medium">Medium tasks (19)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Claim a ticket from the Agility arena in Brimhaven</td></tr>
+          <tr><td class="num">2</td><td>Discover hidden wall in the dungeon below the volcano</td></tr>
+          <tr><td class="num">3</td><td>Visit the Isle of Crandor via the dungeon below the volcano</td></tr>
+          <tr><td class="num">4</td><td>Use Vigroy and Hajedy's cart service</td></tr>
+          <tr><td class="num">5</td><td>Earn 100% favour in the village of Tai Bwo Wannai Cleanup<br><small><strong>Source note:</strong> TODO in source: waiting on Tai Bwo Wannai Cleanup</small></td></tr>
+          <tr><td class="num">6</td><td>Cook a spider on stick<br><small><strong>Source note:</strong> TODO in source: waiting on Tai Bwo Wannai Cleanup</small></td></tr>
+          <tr><td class="num">7</td><td>Charter the Lady of the Waves from Cairn Isle to Port Khazard</td></tr>
+          <tr><td class="num">8</td><td>Cut a log from a teak tree</td></tr>
+          <tr><td class="num">9</td><td>Cut a log from a mahogany tree</td></tr>
+          <tr><td class="num">10</td><td>Catch a karambwan<br><small><strong>Source note:</strong> TODO in source: waiting on Tai Bwo Wannai Trio</small></td></tr>
+          <tr><td class="num">11</td><td>Exchange gems, a gout tuber, trading sticks for a machete<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">12</td><td>Use the gnome glider to travel to Karamja</td></tr>
+          <tr><td class="num">13</td><td>Grow a healthy fruit tree in the patch near Brimhaven</td></tr>
+          <tr><td class="num">14</td><td>Trap a Horned Graahk</td></tr>
+          <tr><td class="num">15</td><td>Chop the vines to gain deeper access to Brimhaven Dungeon</td></tr>
+          <tr><td class="num">16</td><td>Cross the lava using the stepping stones within Brimhaven Dungeon</td></tr>
+          <tr><td class="num">17</td><td>Climb the stairs within Brimhaven Dungeon</td></tr>
+          <tr><td class="num">18</td><td>Charter a ship from the shipyard in the far east of Karamja</td></tr>
+          <tr><td class="num">19</td><td>Mine a red topaz from a gem rock</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="karamja-hard">Hard tasks (10)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Become the Champion of the Fight Pits</td></tr>
+          <tr><td class="num">2</td><td>Successfully kill a Ket-Zek in the Fight Caves</td></tr>
+          <tr><td class="num">3</td><td>Eat an oomlie wrap</td></tr>
+          <tr><td class="num">4</td><td>Craft some nature runes</td></tr>
+          <tr><td class="num">5</td><td>Cook a karambwan thoroughly<br><small><strong>Source note:</strong> TODO in source: waiting on Tai Bwo Wannai Trio</small></td></tr>
+          <tr><td class="num">6</td><td>Kill a deathwing in the dungeon under the Kharazi Jungle<br><small><strong>Source note:</strong> TODO in source: waiting on Legends' Quest</small></td></tr>
+          <tr><td class="num">7</td><td>Use the crossbow shortcut south of the volcano</td></tr>
+          <tr><td class="num">8</td><td>Collect five palm leaves</td></tr>
+          <tr><td class="num">9</td><td>Be assigned a Slayer task by Duradel or Lapalok in Shilo Village.</td></tr>
+          <tr><td class="num">10</td><td>Kill a metal dragon in Brimhaven Dungeon.</td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="varrock-diary" aria-labelledby="varrock-diary-heading">
+  <h2 id="varrock-diary-heading">Varrock diary</h2>
+  <p>The Varrock diary has 53 tasks across Easy, Medium and Hard. It is the longest diary task list. It covers Varrock city, the palace, the sewers, Edgeville, Barbarian Village, the Grand Exchange, the Digsite, the Lumber Yard, the Champions&rsquo; Guild and Paterdomus.</p>
+  <p>The diary info text in <code>DiaryType.java</code> tells players to speak to Rat Burgiss south of the city, Reldo in the palace library, or Vannaka in the sewers.</p>
+  <h3 id="varrock-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td><strong>Rat Burgiss</strong></td><td class="num">5833</td><td>South of Varrock</td><td>3267, 3334, plane 0</td><td>Easy claim and replacement dialogue, plus the Varrock Teleport toggle: <code>RatBurgissDiaryDialogue.kt</code>.</td></tr>
+        <tr><td>Medium</td><td><strong>Reldo</strong></td><td class="num">2660</td><td>Varrock Palace library</td><td>3208, 3496, plane 0</td><td>Medium claim dialogue: <code>ReldoDialogue.java</code>.</td></tr>
+        <tr><td>Hard</td><td><strong>Vannaka</strong></td><td class="num">1597</td><td>Varrock Sewers</td><td>3147, 9914, plane 0</td><td>Hard claim dialogue: <code>SlayerMasterDialogue.java</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="varrock-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>Varrock armour 1 (11756)</td><td>1,000 XP (skill level 30+)</td><td>Wearing Varrock armour gives a chance to smelt 2 bars at once at the Edgeville furnace, using a second set of ores and one free inventory slot. Armour 1 works up to steel (<code>SmeltingPulse.java</code>, <code>AchievementDiaryManager.checkSmithReward</code>). After the easy tier, Rat Burgiss can switch Varrock Teleport between the Grand Exchange at 3165, 3472 and the city square at 3213, 3424 (<code>RatBurgissDiaryDialogue.kt</code>, <code>ModernListeners.kt</code>). Zaff&rsquo;s daily battlestaff stock rises from 8 to 16 (<code>ZaffPlugin.kt</code>).</td></tr>
+        <tr><td>Medium</td><td>Varrock armour 2 (11757)</td><td>5,000 XP (skill level 40+)</td><td>The smelting bonus extends to mithril bars with Varrock armour 2 (same files). Zaff&rsquo;s daily battlestaff stock rises to 32.</td></tr>
+        <tr><td>Hard</td><td>Varrock armour 3 (11758)</td><td>10,000 XP (skill level 50+)</td><td>The smelting bonus extends to adamantite bars with Varrock armour 3 (same files). With Cooking 32 or higher, wearing Varrock armour 3 lets you enter the Cooks&rsquo; Guild without a chef&rsquo;s hat or Cooking cape (<code>ChefGuildDoorPlugin.java</code>). Zaff&rsquo;s daily battlestaff stock rises to 64.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><code>DiaryType.java</code> comments also list a chance of extra ores while mining, better shop prices and faster smithing. The manager has <code>checkMiningReward</code>, but no handler calls it in this source; the better-price and faster-smithing comments have no handlers either. The Varrock Teleport reward is handled by Rat Burgiss after the easy tier, not by Reldo or Vannaka.</p>
+  <h3 id="varrock-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li>The Varrock diary handler checks these tasks directly: Agility 21 for the under-wall shortcut north-west of the Grand Exchange, Agility 51 for the pipe shortcut near the moss giants in Varrock Sewers, Thieving 40 for pickpocketing a palace guard, and Dragon Slayer complete for trading with Oziach to count the shop task (<code>VarrockAchivementDiary.kt</code>).</li>
+    <li><code>DiaryType.java</code> notes: the Haig Halen task uses 50 quest points until kudos exists; the rat pole and Gertrude tasks wait on Ratcatchers and cats; the hot air balloon waits on Enlightened Journey; and the Orlando Smith task waits on kudos. See the task notes below.</li>
+    <li>Skills and content in the task list: Agility, Construction, Cooking, Crafting, Farming, Fishing, Magic, Mining, Runecraft, Slayer, Smithing, Thieving, Woodcutting and combat. Quest content named by tasks includes Dragon Slayer, A Soul&rsquo;s Bane and Family Crest. Normal action requirements apply.</li>
+  </ul>
+    <h3 id="varrock-easy">Easy tasks (19)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Have Thessalia show you what outfits you can wear</td></tr>
+          <tr><td class="num">2</td><td>Have Aubury teleport you to the essence mine</td></tr>
+          <tr><td class="num">3</td><td>Mine some Iron in the south east mining patch near Varrock</td></tr>
+          <tr><td class="num">4</td><td>Make a plank at the sawmill</td></tr>
+          <tr><td class="num">5</td><td>Enter the second level of the Stronghold of Security</td></tr>
+          <tr><td class="num">6</td><td>Jump over the fence south of Varrock</td></tr>
+          <tr><td class="num">7</td><td>Chop down a dying tree in the Lumber Yard</td></tr>
+          <tr><td class="num">8</td><td>Buy a copy of the Varrock Herald</td></tr>
+          <tr><td class="num">9</td><td>Give a stray dog a bone</td></tr>
+          <tr><td class="num">10</td><td>Spin a bowl on the pottery wheel and fire it in the oven in Barbarian Village</td></tr>
+          <tr><td class="num">11</td><td>Enter Edgeville Dungeon using the entrance to the south of Edgeville</td></tr>
+          <tr><td class="num">12</td><td>Move your player-owned house portal to a different location using the Varrock estate agent</td></tr>
+          <tr><td class="num">13</td><td>Speak to Haig Halen after obtaining at least 50 quest points<br><small><strong>Source note:</strong> TODO in source: uses 50 quest points until kudos exists</small></td></tr>
+          <tr><td class="num">14</td><td>Enter the Earth Altar using an earth tiara or talisman</td></tr>
+          <tr><td class="num">15</td><td>Have Elsie tell you a story</td></tr>
+          <tr><td class="num">16</td><td>Mine some limestone near Paterdomus, the temple to the east of Varrock</td></tr>
+          <tr><td class="num">17</td><td>Catch a trout in the river to the east of Barbarian Village.</td></tr>
+          <tr><td class="num">18</td><td>Venture through the cobwebbed corridor in Varrock Sewers</td></tr>
+          <tr><td class="num">19</td><td>Find the highest point in Varrock</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="varrock-medium">Medium tasks (21)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Have the Apothecary in Varrock make you a strength potion.</td></tr>
+          <tr><td class="num">2</td><td>Enter the Champions Guild.</td></tr>
+          <tr><td class="num">3</td><td>Take the Dagon'Hai shortcut to the chaos portal</td></tr>
+          <tr><td class="num">4</td><td>Get a full complement of rats on your rat pole<br><small><strong>Source note:</strong> TODO in source: waiting on Ratcatchers</small></td></tr>
+          <tr><td class="num">5</td><td>Escape from the spider lair in Varrock Sewers with some red spiders eggs</td></tr>
+          <tr><td class="num">6</td><td>Use the spirit tree north of Varrock</td></tr>
+          <tr><td class="num">7</td><td>Perform the 4 emotes from the Stronghold of Security.</td></tr>
+          <tr><td class="num">8</td><td>Select a colour for a new kitten</td></tr>
+          <tr><td class="num">9</td><td>Use the shortcut under the wall, north-west of the Grand Exchange</td></tr>
+          <tr><td class="num">10</td><td>Enter the A Soul's Bane rift</td></tr>
+          <tr><td class="num">11</td><td>Teleport to the Digsite using a Digsite pendant</td></tr>
+          <tr><td class="num">12</td><td>Craft an earth tiara on the Earth Altar</td></tr>
+          <tr><td class="num">13</td><td>Pickpocket a guard in the Varrock Palace courtyard</td></tr>
+          <tr><td class="num">14</td><td>Use the teleport to Varrock spell</td></tr>
+          <tr><td class="num">15</td><td>Get a Slayer task from Vannaka</td></tr>
+          <tr><td class="num">16</td><td>Buy twenty mahogany planks from the Sawmill Operator in one transaction</td></tr>
+          <tr><td class="num">17</td><td>Pick a fruit from the White Tree</td></tr>
+          <tr><td class="num">18</td><td>Use the hot air balloon to travel from Varrock to somewhere else<br><small><strong>Source note:</strong> TODO in source: waiting on Enlightened Journey</small></td></tr>
+          <tr><td class="num">19</td><td>Get a cat training medal from Gertrude<br><small><strong>Source note:</strong> TODO in source: waiting on Ratcatchers and cats</small></td></tr>
+          <tr><td class="num">20</td><td>Dial to the fairy ring west of Varrock</td></tr>
+          <tr><td class="num">21</td><td>Browse through Oziach's Armour Shop</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="varrock-hard">Hard tasks (13)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Pick poison ivy from your bush Farming patch in Varrock (west of Champions' Guild)</td></tr>
+          <tr><td class="num">2</td><td>Use the pipe shortcut in Varrock Sewers, near the moss giants</td></tr>
+          <tr><td class="num">3</td><td>Trade furs with the Fancy Dress Seller for a spottier cape</td></tr>
+          <tr><td class="num">4</td><td>Smith an adamantite medium helm on the south-east anvil in Varrock, next to Aubury's Rune Shop</td></tr>
+          <tr><td class="num">5</td><td>Speak to Orlando Smith when you have achieved 153 kudos<br><small><strong>Source note:</strong> TODO in source: kudos does not exist yet</small></td></tr>
+          <tr><td class="num">6</td><td>Talk to Romily Weaklax and give him a wild pie</td></tr>
+          <tr><td class="num">7</td><td>Craft an air battlestaff</td></tr>
+          <tr><td class="num">8</td><td>Give your player-owned house a tropical wood or fancy stone finish at the Varrock estate agent's</td></tr>
+          <tr><td class="num">9</td><td>Make a Varrock teleport tablet on a mahogany lectern</td></tr>
+          <tr><td class="num">10</td><td>Obtain a new set of Family Crest gauntlets from Dimintheis</td></tr>
+          <tr><td class="num">11</td><td>Make a Waka Canoe near Edgeville</td></tr>
+          <tr><td class="num">12</td><td>Use the Home Teleport spell in the Ancient Magicks spellbook to teleport to Edgeville</td></tr>
+          <tr><td class="num">13</td><td>Use the skull sceptre to teleport to Barbarian Village</td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="lumbridge-diary" aria-labelledby="lumbridge-diary-heading">
+  <h2 id="lumbridge-diary-heading">Lumbridge diary</h2>
+  <p>The Lumbridge diary has 52 tasks in three tiers named Beginner, Easy and Medium. It is the only diary without a Hard tier. It covers Lumbridge, Lumbridge Swamp, Draynor Village and Manor, the Wizards&rsquo; Tower, Al Kharid, Barbarian Village, the Champions&rsquo; Guild and the windmill north of Lumbridge.</p>
+  <p>The diary info text in <code>DiaryType.java</code> tells players to speak to Explorer Jack near the Lumbridge General Store, Bob in his axe store, or Ned in his house in Draynor Village.</p>
+  <h3 id="lumbridge-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Beginner</td><td><strong>Explorer Jack</strong></td><td class="num">7969</td><td>Near the Lumbridge General Store</td><td>3205, 3240, plane 0</td><td>Beginner claim dialogue: <code>ExplorerJackDialogue.java</code>.</td></tr>
+        <tr><td>Easy</td><td><strong>Bob</strong></td><td class="num">519</td><td>Bob&rsquo;s Axes, Lumbridge</td><td>3228, 3203, plane 0</td><td>Easy claim dialogue: <code>BobDialogue.kt</code>.</td></tr>
+        <tr><td>Medium</td><td><strong>Ned</strong></td><td class="num">743</td><td>His house in Draynor Village</td><td>3098, 3257, plane 0</td><td>Medium claim dialogue: <code>NedDiaryDialogue.kt</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="lumbridge-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Beginner</td><td>Explorer&rsquo;s ring 1 (13560)</td><td>500 XP (any skill level 1+)</td><td>The ring can use <code>run-replenish</code> once per day to restore 50% run energy (<code>ExplorersRingPlugin.kt</code>). All three rings have the <code>low-alchemy</code> option, which gives 30 free Low Alchemy casts per day and needs Magic 21 (same file).</td></tr>
+        <tr><td>Easy</td><td>Explorer&rsquo;s ring 2 (13561)</td><td>1,000 XP (skill level 30+)</td><td>Two 50% run-energy charges per day, plus the same 30 Low Alchemy casts per day (same file).</td></tr>
+        <tr><td>Medium</td><td>Explorer&rsquo;s ring 3 (13562)</td><td>1,500 XP (skill level 35+)</td><td>Three 50% run-energy charges per day, plus the same 30 Low Alchemy casts per day. Ring 3 can teleport to the cabbage patch at 3051, 3291 with <code>cabbage-port</code>, <code>operate</code> or <code>rub</code> (same file).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><code>DiaryType.java</code> comments also list an explore emote and a 10% chance of an extra elemental rune (air, earth, fire or water) per essence for the easy and medium rings. This source has no handler tied to the ring items for those two perks.</p>
+  <h3 id="lumbridge-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li>The Lumbridge diary handler records the anti-dragonbreath shield task from the Duke Horacio Dragon Slayer dialogue; one branch checks Dragon Slayer stage 100 (<code>LumbridgeAchivementDiary.kt</code>). The ghostspeak amulet task records from Father Urhney&rsquo;s replacement-amulet dialogue (<code>FatherUhrneyDialogue.java</code>).</li>
+    <li><code>DiaryType.java</code> has no TODO comments on the Lumbridge tasks. Normal action requirements and quest progress still apply; tasks refer to The Restless Ghost and Dragon Slayer content.</li>
+    <li>Skills and content in the task list: Cooking, Crafting, Firemaking, Fishing, Magic, Mining, Runecraft, Smithing, Woodcutting and combat (cows, giant rat and zombie). There are several simple travel, talk and browse tasks with no skill requirement.</li>
+  </ul>
+    <h3 id="lumbridge-beginner">Beginner tasks (21)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Climb to the highest point in Lumbridge</td></tr>
+          <tr><td class="num">2</td><td>Raise the flag on the roof of the Lumbridge Bank</td></tr>
+          <tr><td class="num">3</td><td>Speak to the Duke of Lumbridge</td></tr>
+          <tr><td class="num">4</td><td>Speak with the Doomsayer about the Warning System</td></tr>
+          <tr><td class="num">5</td><td>Pass through the Al Kharid gate</td></tr>
+          <tr><td class="num">6</td><td>Mine some clay in the Mining patch north of the Champions' Guild</td></tr>
+          <tr><td class="num">7</td><td>Make some soft clay in the Barbarian Village</td></tr>
+          <tr><td class="num">8</td><td>Fire a pot in the kiln in the Barbarian Village potter's house</td></tr>
+          <tr><td class="num">9</td><td>Enter the courtyard of the spooky mansion in Draynor Village</td></tr>
+          <tr><td class="num">10</td><td>Visit the Draynor Village market</td></tr>
+          <tr><td class="num">11</td><td>Find out about the Rules of Conduct from the Draynor Town Crier</td></tr>
+          <tr><td class="num">12</td><td>Climb to the top of the Wizards' Tower</td></tr>
+          <tr><td class="num">13</td><td>Mine some copper in the Mining spot to the south-east of Lumbridge Swamp</td></tr>
+          <tr><td class="num">14</td><td>Catch some shrimp in the Fishing spot to the east of Lumbridge Swamp</td></tr>
+          <tr><td class="num">15</td><td>Have the Fishing Tutor send you on an errand</td></tr>
+          <tr><td class="num">16</td><td>Look through Father Aereck's selection of gravestones</td></tr>
+          <tr><td class="num">17</td><td>Play the organ in the Lumbridge Church</td></tr>
+          <tr><td class="num">18</td><td>Find out about the Stronghold of Security from the Lumbridge Guide</td></tr>
+          <tr><td class="num">19</td><td>Browse the Lumbridge General Store</td></tr>
+          <tr><td class="num">20</td><td>Visit Fred the Farmer's chicken and sheep farm</td></tr>
+          <tr><td class="num">21</td><td>Grind some flour in the windmill north of Lumbridge</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="lumbridge-easy">Easy tasks (19)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Mine some iron ore from the Al Kharid Mining spot</td></tr>
+          <tr><td class="num">2</td><td>Obtain a cow-hide from a cow in the field north-east of Lumbridge</td></tr>
+          <tr><td class="num">3</td><td>Have Ellis tan your cow-hide to make soft leather at his shop in Al Kharid</td></tr>
+          <tr><td class="num">4</td><td>Craft a pair of soft leather gloves</td></tr>
+          <tr><td class="num">5</td><td>Catch a pike in the river to the east of Lumbridge Castle</td></tr>
+          <tr><td class="num">6</td><td>Smelt a steel bar in the Lumbridge furnace</td></tr>
+          <tr><td class="num">7</td><td>Search the shed in Lumbridge Swamp</td></tr>
+          <tr><td class="num">8</td><td>Kill a giant rat in Lumbridge Swamp</td></tr>
+          <tr><td class="num">9</td><td>Cut down a dead tree in Lumbridge Swamp</td></tr>
+          <tr><td class="num">10</td><td>Light a campfire from normal logs in Lumbridge Swamp</td></tr>
+          <tr><td class="num">11</td><td>Cook some rat meat on a campfire in Lumbridge Swamp</td></tr>
+          <tr><td class="num">12</td><td>Craft a water rune at the Water Altar</td></tr>
+          <tr><td class="num">13</td><td>Get a replacement Ghostspeak Amulet from Father Urhney</td></tr>
+          <tr><td class="num">14</td><td>Taunt the demon at the top of the Wizard's Tower</td></tr>
+          <tr><td class="num">15</td><td>Have Sedridor teleport you to the Essence Mine</td></tr>
+          <tr><td class="num">16</td><td>Access the bank in Draynor Village</td></tr>
+          <tr><td class="num">17</td><td>Have the Wise Old man check your bank for unnecessary quest-related items</td></tr>
+          <tr><td class="num">18</td><td>Discover what the Wise Old man is watching through his telescope</td></tr>
+          <tr><td class="num">19</td><td>Defeat a zombie in the sewers under the jail</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="lumbridge-medium">Medium tasks (12)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Smith a steel longsword on the anvil in the jailhouse sewers</td></tr>
+          <tr><td class="num">2</td><td>Take a ride on Gnomecopter</td></tr>
+          <tr><td class="num">3</td><td>Use the teleport Lumbridge spell</td></tr>
+          <tr><td class="num">4</td><td>Light a willow log fire in Lumbridge Castle courtyard</td></tr>
+          <tr><td class="num">5</td><td>Cook a lobster on the range in Lumbridge Castle kitchen</td></tr>
+          <tr><td class="num">6</td><td>Obtain an Anti-dragonbreath shield from Duke Horacio</td></tr>
+          <tr><td class="num">7</td><td>Cut a willow tree, east of Lumbridge Castle</td></tr>
+          <tr><td class="num">8</td><td>Smelt a silver bar in the Lumbridge furnace</td></tr>
+          <tr><td class="num">9</td><td>Craft a holy symbol in the Lumbridge furnace</td></tr>
+          <tr><td class="num">10</td><td>Catch a salmon in the river to the east of Lumbridge Castle</td></tr>
+          <tr><td class="num">11</td><td>Mine some silver from the mining spot north of Al Kharid</td></tr>
+          <tr><td class="num">12</td><td>Mine some coal in the Mining spot south-west of Lumbridge Swamp</td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="falador-diary" aria-labelledby="falador-diary-heading">
+  <h2 id="falador-diary-heading">Falador diary</h2>
+  <p>The Falador diary has 37 tasks across Easy, Medium and Hard. It covers Falador, Port Sarim, Rimmington, the farm north of Port Sarim, the Asgarnian Ice Dungeon, Mudskipper Point, Entrana and the Dark Wizards&rsquo; Tower.</p>
+  <p>The diary info text in <code>DiaryType.java</code> tells players to speak to Redbeard Frank outside the bar in Port Sarim, The Chemist west of Rimmington, or Sir Vyvin&rsquo;s Squire in the Falador Castle courtyard.</p>
+  <h3 id="falador-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td><strong>Redbeard Frank</strong></td><td class="num">375</td><td>Outside the bar in Port Sarim</td><td>3053, 3249, plane 0</td><td>Easy claim dialogue: <code>RedbeardFrankDialogue.java</code>.</td></tr>
+        <tr><td>Medium</td><td><strong>Chemist</strong></td><td class="num">367</td><td>West of Rimmington</td><td>2935, 3210, plane 0</td><td>Medium claim dialogue: <code>ChemistDialogue.java</code>.</td></tr>
+        <tr><td>Hard</td><td><strong>Squire</strong></td><td class="num">606</td><td>Falador Castle courtyard</td><td>2974, 3343, plane 0</td><td>Hard claim dialogue: <code>FaladorSquireDialogue.java</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="falador-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>Falador shield 1 (14577)</td><td>1,000 XP (skill level 30+)</td><td>The <code>prayer-restore</code> option restores 25% of your Prayer points once per day; the <code>operate</code> option plays the shield emote (<code>FaladorShieldPlugin.java</code>).</td></tr>
+        <tr><td>Medium</td><td>Falador shield 2 (14578)</td><td>5,000 XP (skill level 40+)</td><td><code>prayer-restore</code> restores 50% of your Prayer points once per day; <code>operate</code> plays the shield emote (same file).</td></tr>
+        <tr><td>Hard</td><td>Falador shield 3 (14579)</td><td>10,000 XP (skill level 50+)</td><td><code>prayer-restore</code> restores 100% of your Prayer points once per day; <code>operate</code> plays the shield emote (same file).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note"><code>DiaryType.java</code> comments also list Prayer bonuses (+3, +5 and +7), 10% extra Farming XP north of Port Sarim, and trading mole skins to Wyson for white lily seeds and bird nests. The shield plugin covers the daily Prayer restore and emote; no separate handler for the Farming or mole-skin perks is in this source.</p>
+  <h3 id="falador-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li>The Falador diary handler checks Thieving 40 for pickpocketing a Falador guard (<code>FaladorAchievementDiary.kt</code>). Normal action requirements apply to the other tasks, such as entering the Mining Guild, grappling the north wall and running the Sinclair Mansion farming tasks.</li>
+    <li><code>DiaryType.java</code> marks the free Port Sarim to Musa Point trip with the ring of charos as TODO because it needs Creature of Fenkenstrain to obtain the ring. Task text also refers to Initiate armour (Recruitment Drive) and blurite (The Knight&rsquo;s Sword).</li>
+    <li>Skills and activities in the task list: Agility, Crafting, Farming, Magic, Mining, Prayer, Runecraft, Smithing, Summoning, Thieving, Woodcutting and combat.</li>
+  </ul>
+    <h3 id="falador-easy">Easy tasks (15)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Buy a Farming amulet from Sarah on the farm north of Port Sarim</td></tr>
+          <tr><td class="num">2</td><td>Buy a stat-boosting beer from a waitress in the Rising Sun Tavern</td></tr>
+          <tr><td class="num">3</td><td>Buy a black chainbody from Wayne's Chains, and try it on in the shop</td></tr>
+          <tr><td class="num">4</td><td>Climb to the top of the White Knights' Castle</td></tr>
+          <tr><td class="num">5</td><td>Discover your family crest from Sir Renitee</td></tr>
+          <tr><td class="num">6</td><td>Enter the mole's lair under Falador Park</td></tr>
+          <tr><td class="num">7</td><td>Feed Ridgeley, the hairdresser's pet</td></tr>
+          <tr><td class="num">8</td><td>Fill a bucket from the pump north of the west Falador bank</td></tr>
+          <tr><td class="num">9</td><td>Heal an elemental wizard by casting an appropriate elemental spell on him (Air, Water, Earth, Fire)</td></tr>
+          <tr><td class="num">10</td><td>Kill a duck in Falador Park</td></tr>
+          <tr><td class="num">11</td><td>Kill a highwayman on the road south of Falador</td></tr>
+          <tr><td class="num">12</td><td>Make an air tiara</td></tr>
+          <tr><td class="num">13</td><td>Pop a party balloon</td></tr>
+          <tr><td class="num">14</td><td>Recharge your Prayer points at the altar south-west of Port Sarim</td></tr>
+          <tr><td class="num">15</td><td>Take the boat to Entrana</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="falador-medium">Medium tasks (12)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Craft a Fruit basket using the loom at the farm north of Port Sarim</td></tr>
+          <tr><td class="num">2</td><td>Crawl under Falador's south wall</td></tr>
+          <tr><td class="num">3</td><td>Grapple up, and then jump off the north Falador wall</td></tr>
+          <tr><td class="num">4</td><td>Increase your reputation with the White Knights by killing a black knight</td></tr>
+          <tr><td class="num">5</td><td>Kill an ice giant in the Asgarnian Ice Dungeon</td></tr>
+          <tr><td class="num">6</td><td>Light a bullseye lantern in the chemist's</td></tr>
+          <tr><td class="num">7</td><td>Pickpocket a Falador guard</td></tr>
+          <tr><td class="num">8</td><td>Place a scarecrow to protect your sweetcorn as it grows in the patch north of Port Sarim</td></tr>
+          <tr><td class="num">9</td><td>Salute Sir Tiffy Cashien while wearing full initiate armour</td></tr>
+          <tr><td class="num">10</td><td>Smith blurite crossbow limbs on Thurgo's anvil</td></tr>
+          <tr><td class="num">11</td><td>Travel from Port Sarim to Musa Point for free (with a little help from Charos)<br><small><strong>Source note:</strong> TODO in source: waiting on Creature of Fenkenstrain</small></td></tr>
+          <tr><td class="num">12</td><td>Visit the Port Sarim rat pits</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="falador-hard">Hard tasks (10)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Ascend the Dark Wizards' Tower while wearing full proselyte armour</td></tr>
+          <tr><td class="num">2</td><td>Change your family crest to the Saradomin symbol</td></tr>
+          <tr><td class="num">3</td><td>Craft 196 or more air runes simultaneously</td></tr>
+          <tr><td class="num">4</td><td>Cut down a Yew tree or Magic tree that you grew in Falador Park</td></tr>
+          <tr><td class="num">5</td><td>Dial to the fairy ring on Mudskipper Point</td></tr>
+          <tr><td class="num">6</td><td>Dye a cape pink with Pink dye from Betty in Port Sarim</td></tr>
+          <tr><td class="num">7</td><td>Enter the Mining Guild</td></tr>
+          <tr><td class="num">8</td><td>Kill a mogre at Mudskipper Point</td></tr>
+          <tr><td class="num">9</td><td>Kill a skeletal wyvern in the Asgarnian Ice Dungeon</td></tr>
+          <tr><td class="num">10</td><td>Summon an Ibis in the Port Sarim fish store</td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="fremennik-diary" aria-labelledby="fremennik-diary-heading">
+  <h2 id="fremennik-diary-heading">Fremennik diary</h2>
+  <p>The Fremennik diary has 30 tasks across Easy, Medium and Hard. It covers Rellekka, the Fremennik Slayer Dungeon, Waterbirth Island, Lunar Isle, Barbarian Outpost, the Fremennik Isles, Miscellania and the northern ice plains.</p>
+  <p>The <code>DiaryType.java</code> info string is empty for this diary. A source comment names the three NPCs: Council workman, Yrsa and Advisor Ghrim. The NPC ID array is <code>{1287, 1301, 1375}</code>.</p>
+  <h3 id="fremennik-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td><strong>Council workman</strong></td><td class="num">1287</td><td>On the bridge south of Rellekka</td><td>2652, 3588, plane 0</td><td>Easy claim and replacement dialogue exists: <code>CouncilWorkerDiaryDialogue.kt</code>.</td></tr>
+        <tr><td>Medium</td><td><strong>Yrsa</strong></td><td class="num">1301</td><td>Yrsa&rsquo;s Accoutrements, Rellekka</td><td>2623, 3675, plane 0</td><td>No diary reward dialogue is connected in this source.</td></tr>
+        <tr><td>Hard</td><td><strong>Advisor Ghrim</strong></td><td class="num">1375</td><td>Miscellania, first floor</td><td>2501, 3858, plane 1</td><td>No diary reward dialogue is connected in this source.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="fremennik-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>Fremennik sea boots 1 (14571)</td><td>5,000 XP (skill level 30+)</td><td>Wearing any Fremennik sea boots unlocks the <code>deposit</code> option on Peer the Seer, which opens a deposit box (<code>NPCDepositListener.kt</code>). Sea boots also raise the enchanted lyre reward from Fossegrimen by one tier (<code>TFTInteractionListeners.kt</code>).</td></tr>
+        <tr><td>Medium</td><td>Fremennik sea boots 2 (14572)</td><td>10,000 XP (skill level 40+)</td><td>Same Peer the Seer deposit access and the same lyre upgrade as sea boots 1. This source has no separate tier-2 effect.</td></tr>
+        <tr><td>Hard</td><td>Fremennik sea boots 3 (14573)</td><td>15,000 XP (skill level 50+)</td><td>Same Peer the Seer deposit access and the same lyre upgrade as sea boots 1. This source has no separate tier-3 effect.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The top comment in <code>DiaryType.java</code> says secondary rewards for Karamja and Fremennik are still to be decided. No tier-specific sea-boots effect beyond the shared deposit option and lyre upgrade is wired in this source.</p>
+  <h3 id="fremennik-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li>The Fremennik diary handler checks The Fremennik Trials complete for the Yrsa boot-colour task and Crafting 33 for the vial task (<code>FremennikAchievementDiary.kt</code>). Normal action requirements apply to the other tasks.</li>
+    <li><code>DiaryType.java</code> marks 19 of the 30 Fremennik tasks with TODO comments, including the Barbarian Assault tutorial task, the Hunting Expert dialogue, the Rellekka pier fishing check, and most medium and hard tasks. The task tables below show each comment.</li>
+    <li>Skills and activities in the task list: Agility, Cooking, Crafting, Firemaking (barbarian pyre ship), Fishing, Hunter, Magic, Mining, Slayer, Summoning, Thieving, Woodcutting and combat.</li>
+    <li>Reward access: <code>DiaryType.java</code> says <code>// TODO dialogues for all these</code> above the NPC list. Only the easy tier has a claim dialogue in this source (Council workman). Yrsa and Advisor Ghrim are listed as the medium and hard contacts, but no dialogue opens their claim or replacement code in this source.</li>
+  </ul>
+    <h3 id="fremennik-easy">Easy tasks (10)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Kill a cave crawler in the Fremennik Slayer Dungeon</td></tr>
+          <tr><td class="num">2</td><td>Kill five rock crabs on the shore near Rellekka or on Waterbirth Island</td></tr>
+          <tr><td class="num">3</td><td>Find the highest tree on the Fremennik mainland</td></tr>
+          <tr><td class="num">4</td><td>View the rewards in the Barbarian Assault tutorial<br><small><strong>Source note:</strong> TODO in source: waiting on Barbarian Assault</small></td></tr>
+          <tr><td class="num">5</td><td>Speak to Otto Godblessed about barbarian training</td></tr>
+          <tr><td class="num">6</td><td>Collect three seaweed from the shore north-east of Rellekka</td></tr>
+          <tr><td class="num">7</td><td>Find the Hunting Expert on the northern ice plains<br><small><strong>Source note:</strong> TODO in source: mock dialogue stands in for the Hunting Expert</small></td></tr>
+          <tr><td class="num">8</td><td>Catch a fish off one of Rellekka's piers<br><small><strong>Source note:</strong> TODO in source: checks only the north-east Cage/Harpoon spot</small></td></tr>
+          <tr><td class="num">9</td><td>Recharge your Summoning points near Rellekka's gate</td></tr>
+          <tr><td class="num">10</td><td>Kill an adult black unicorn</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="fremennik-medium">Medium tasks (11)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Learn of the history of the Fremennik and the Outerlanders from Chieftain Brundt<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">2</td><td>Watch a shouting match between Fremennik Isles tower guards (the guards can be found between Jatizso and Neitiznot in one of the towers)<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">3</td><td>Interact with a Pet rock<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">4</td><td>Make three vials in the furnace building at Rellekka<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">5</td><td>Charm the Fossegrimen into accepting a raw bass<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">6</td><td>Wear yak-hide armour and kill an ice troll<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">7</td><td>Make cheese in the dairy churn in Rellekka<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">8</td><td>Use a fairy ring to appear on a mountaintop, near the windswept tree<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">9</td><td>Look at Yrsa's options for recolouring your boots in her clothes shop in Rellekka<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">10</td><td>Successfully hunt a sabre-toothed kyatt<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">11</td><td>Steal a fish from the fishing stall in the Rellekka marketplace<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="fremennik-hard">Hard tasks (9)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Kill three dagannoths in the first layer of the Waterbirth Island Dungeon</td></tr>
+          <tr><td class="num">2</td><td>Wear rockshell, spined or skeletal armour and have the locals use an honorific with your Fremennik name<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">3</td><td>Complete the Barbarian Outpost Agility Course<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">4</td><td>Mine pure essence on Lunar Isle<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">5</td><td>Make a barbarian pyre ship from arctic pine</td></tr>
+          <tr><td class="num">6</td><td>Catch a tuna without a harpoon</td></tr>
+          <tr><td class="num">7</td><td>Bake a pie using Magic<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+          <tr><td class="num">8</td><td>Kill a Mithril dragon</td></tr>
+          <tr><td class="num">9</td><td>Get mahogany from your Etceterian subjects<br><small><strong>Source note:</strong> TODO in source</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="seers-village-diary" aria-labelledby="seers-village-diary-heading">
+  <h2 id="seers-village-diary-heading">Seers&rsquo; Village diary</h2>
+  <p>The Seers&rsquo; Village diary has 35 tasks across Easy, Medium and Hard. It covers Seers&rsquo; Village, Camelot, Catherby, the Sinclair Mansion, the coal trucks, the Ranging Guild, McGrubor&rsquo;s Wood, Hemenster and the Elemental Workshop.</p>
+  <p>The diary info text in <code>DiaryType.java</code> tells players to speak to any seer in Seers&rsquo; Village, Stankers by the coal trucks, or Sir Kay in Camelot.</p>
+  <h3 id="seers-village-npcs">Starting NPCs and reward contacts</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">NPC</th><th scope="col">ID</th><th scope="col">Location</th><th scope="col">Spawn tile (plane)</th><th scope="col">Source note</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td><strong>Seer</strong></td><td class="num">388</td><td>Seers&rsquo; Village</td><td>2709, 3485 / 2716, 3475 / 2697, 3472 / 2702, 3469, plane 0</td><td>Easy claim and replacement dialogue: <code>SeerDiaryDialogue.kt</code>.</td></tr>
+        <tr><td>Medium</td><td><strong>Stankers</strong></td><td class="num">383</td><td>Coal trucks west of Seers&rsquo; Village</td><td>2582, 3485, plane 0</td><td>Medium claim dialogue: <code>StankersDialogue.java</code>.</td></tr>
+        <tr><td>Hard</td><td><strong>Sir Kay</strong></td><td class="num">241</td><td>Camelot</td><td>2762, 3498, plane 0</td><td>Hard claim dialogue: <code>SirKayDialogue.java</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="seers-village-rewards">Rewards</h3>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead><tr><th scope="col">Tier</th><th scope="col">Reward item</th><th scope="col">Antique lamp</th><th scope="col">Effects in the source</th></tr></thead>
+      <tbody>
+        <tr><td>Easy</td><td>Seer&rsquo;s headband (14631)</td><td>1,000 XP (skill level 30+)</td><td>After you claim the easy tier, Geoffrey gives 30 flax once per day (<code>GeoffreyDialogue.kt</code>).</td></tr>
+        <tr><td>Medium</td><td>Seer&rsquo;s headband (14631)</td><td>5,000 XP (skill level 40+)</td><td>Geoffrey gives 60 flax once per day. After the medium tier is complete, cutting a normal tree in Seers&rsquo; Village region 10806 gives an extra normal log (<code>WoodcuttingListener.kt</code>). Wearing the headband with the medium tier complete gives 10% extra Woodcutting XP from maple logs (<code>WoodcuttingSkillPulse.kt</code>).</td></tr>
+        <tr><td>Hard</td><td>Seer&rsquo;s headband (14631)</td><td>10,000 XP (skill level 50+)</td><td>Geoffrey gives 120 flax once per day. With the hard tier complete and the headband worn, the Seers&rsquo; Village spinning wheel works twice as fast (<code>SpinningPulse.java</code>), and Camelot Teleport lands at 2725, 3485 instead of 2758, 3478 (<code>ModernListeners.kt</code>). Wearing the headband and wielding Excalibur lets the Lady of the Lake turn it into Enhanced excalibur (14632) (<code>TheLadyOfTheLake.kt</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">All three tiers give the same item ID for Seer&rsquo;s headband (14631). The tier effects depend on diary completion, worn headband, claimed rewards or a lower-tier check as stated in the effects column.</p>
+  <h3 id="seers-village-requirements">Requirements</h3>
+  <ul>
+    <li>No level requirement is in the diary source to open or start this diary. To claim a tier, complete every task in that tier and in the earlier tiers (<code>AchievementDiary.hasCompletedLevel</code> uses a cumulative check).</li>
+    <li>The Camelot Teleport medium task is recorded in <code>ModernListeners.kt</code>, where the spell requires Magic 45, 5 air runes and 1 law rune. Other tasks use their normal action checks: for example High Alchemy needs the spell, Piety needs Prayer, the Ranging Guild task needs a longbow, and water orb charging needs the Charge Water Orb spell.</li>
+    <li><code>DiaryType.java</code> has no TODO comments on the Seers&rsquo; Village tasks. Normal skill, quest and item requirements apply to each action.</li>
+    <li>Skills and activities in the task list: Agility, Cooking, Crafting, Farming, Firemaking, Fletching, Fishing, Magic, Mining, Prayer, Ranged, Summoning, Woodcutting and combat. Quest content named by tasks includes Merlin&rsquo;s Crystal for the Lady of the Lake perk.</li>
+  </ul>
+    <h3 id="seers-village-easy">Easy tasks (12)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Pick five flax from the flax field</td></tr>
+          <tr><td class="num">2</td><td>Walk clockwise around the big mysterious statue</td></tr>
+          <tr><td class="num">3</td><td>Have Sir Galahad make you a cup of tea</td></tr>
+          <tr><td class="num">4</td><td>Take the poison chalice to King Arthur</td></tr>
+          <tr><td class="num">5</td><td>Spin five bow strings</td></tr>
+          <tr><td class="num">6</td><td>Fill five pots with flour from the Sinclair Mansion</td></tr>
+          <tr><td class="num">7</td><td>Give five locals a glass of cider in the Forester's Arms</td></tr>
+          <tr><td class="num">8</td><td>Plant some jute</td></tr>
+          <tr><td class="num">9</td><td>Use the churn in the Sinclair Mansion garden</td></tr>
+          <tr><td class="num">10</td><td>Buy a candle from the candle-maker</td></tr>
+          <tr><td class="num">11</td><td>Pray at the Seers' Village altar</td></tr>
+          <tr><td class="num">12</td><td>Catch a mackerel</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="seers-village-medium">Medium tasks (12)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Use the Sinclair Mansion to Fremennik agility shortcut</td></tr>
+          <tr><td class="num">2</td><td>Talk to Thormac the Sorcerer about making mystic staves</td></tr>
+          <tr><td class="num">3</td><td>Transport a full load of coal to Seers' Village</td></tr>
+          <tr><td class="num">4</td><td>Find the highest point in Seers' Village</td></tr>
+          <tr><td class="num">5</td><td>Defeat each type of elemental in the Elemental Workshop</td></tr>
+          <tr><td class="num">6</td><td>Teleport to Camelot</td></tr>
+          <tr><td class="num">7</td><td>Kill one guard on each tower of the Ranging Guild using a longbow</td></tr>
+          <tr><td class="num">8</td><td>Have the Ranging Guild competition judge congratulate you for acquiring over 1,000 Archery tickets</td></tr>
+          <tr><td class="num">9</td><td>Buy something from the ticket exchange in the Ranging Guild</td></tr>
+          <tr><td class="num">10</td><td>Use a familiar to make a fire from maple logs within Seers' Village</td></tr>
+          <tr><td class="num">11</td><td>Get a pet fish from Harry</td></tr>
+          <tr><td class="num">12</td><td>Catch and cook a bass in Catherby</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="seers-village-hard">Hard tasks (11)</h3>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Task from <code>DiaryType.java</code></th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Teleport to the Ranging Guild</td></tr>
+          <tr><td class="num">2</td><td>Cut five sets of yew logs</td></tr>
+          <tr><td class="num">3</td><td>Fletch a magic shortbow in the Seers' Village Bank</td></tr>
+          <tr><td class="num">4</td><td>Enter the Seers' Village courthouse with your Piety prayer turned on</td></tr>
+          <tr><td class="num">5</td><td>Use the fairy ring in McGrubor's Wood</td></tr>
+          <tr><td class="num">6</td><td>Burn a magic log in Seers' Village</td></tr>
+          <tr><td class="num">7</td><td>High Alch a magic shortbow in the Seers' Village bank</td></tr>
+          <tr><td class="num">8</td><td>Catch five sharks in Catherby</td></tr>
+          <tr><td class="num">9</td><td>Cook 5 sharks in Catherby using the Cooking gauntlets</td></tr>
+          <tr><td class="num">10</td><td>Charge five water orbs in one go</td></tr>
+          <tr><td class="num">11</td><td>Use the grapple shortcut to get from the water obelisk island to Catherby shore</td></tr>
+        </tbody>
+      </table>
+    </div>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">Source status and TODO notes</h2>
+  <p>The 2009Scape diary source defines all six diaries and all 246 task strings. Several task handlers and reward perks are still tied to TODO comments or missing dialogues. Check these points before you rely on a task or reward:</p>
+  <ul>
+    <li><strong>Karamja:</strong> <code>DiaryType.java</code> marks 6 tasks as TODO: 100% favour and spider on stick (Tai Bwo Wannai Cleanup), catch and cook karambwan (Tai Bwo Wannai Trio), the machete exchange, and deathwing (Legends&rsquo; Quest). The same file marks the gem mine ladder and gem mine teleport as TODO. The task rows above show these notes.</li>
+    <li><strong>Varrock:</strong> <code>DiaryType.java</code> marks 5 tasks as TODO. The Haig Halen task uses 50 quest points in this source until kudos exists; the rat pole, Gertrude medal and Orlando Smith tasks wait on Ratcatchers, cats or kudos; the hot air balloon task waits on Enlightened Journey. <code>AchievementDiaryManager.checkMiningReward</code> exists, but no handler calls it, so the double-ore comment is not wired in this source.</li>
+    <li><strong>Lumbridge:</strong> <code>DiaryType.java</code> has no TODO comments on the tasks. The comments list an explore emote and a 10% extra elemental rune chance; the exploratory ring plugin implements daily run-energy charges, daily Low Alchemy casts and the ring 3 cabbage-patch teleport.</li>
+    <li><strong>Falador:</strong> <code>DiaryType.java</code> marks the ring of charos boat trip as TODO because Creature of Fenkenstrain does not give the ring in this source. The comments list shield Prayer bonuses, extra Farming XP north of Port Sarim and mole-skin trades; the shield plugin implements the daily Prayer restore and the emote.</li>
+    <li><strong>Fremennik:</strong> the info string is empty in <code>DiaryType.java</code>; a nearby comment names Council workman, Yrsa and Advisor Ghrim. The file marks 19 tasks with TODO comments. Only the easy reward claim dialogue exists in the source (Council workman); Yrsa and Advisor Ghrim have no diary claim dialogue in this source. The top of <code>DiaryType.java</code> says secondary rewards for Karamja and Fremennik are still to be decided.</li>
+    <li><strong>Seers&rsquo; Village:</strong> <code>DiaryType.java</code> has no TODO comments on the tasks. The reward is item 14631 (Seer&rsquo;s headband) at every tier, and the tier effects depend on the diary state and worn headband as described in the rewards table.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/diary/DiaryType.java</code> &mdash; diary names, tier names, task text, item reward IDs, info text and NPC IDs. All 246 task rows and all 6 reward item sets come from this file.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/diary/AchievementDiary.java</code> and <code>AchievementDiaryManager.java</code> &mdash; task state, cumulative tier check, reward claim, previous-reward removal, replacement rules, Karamja and Varrock reward helpers.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/diary/AreaDiaryTask.kt</code>, <code>DiaryEventHookBase.kt</code> and <code>DiaryLevel.kt</code> &mdash; diary event hooks and area task framework.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/diary/KaramjaAchievementDiary.kt</code>, <code>region/misthalin/varrock/diary/VarrockAchivementDiary.kt</code>, <code>region/misthalin/lumbridge/diary/LumbridgeAchivementDiary.kt</code>, <code>region/asgarnia/falador/diary/FaladorAchievementDiary.kt</code>, <code>region/fremennik/diary/FremennikAchievementDiary.kt</code> and <code>region/kandarin/seers/diary/SeersVillageAchievementDiary.kt</code> &mdash; task handlers and the checks described in each Requirements section.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/Lamps.java</code> and <code>content/global/handlers/item/LampPlugin.java</code> &mdash; antique lamp XP values and level requirements.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/ExplorersRingPlugin.kt</code>, <code>FaladorShieldPlugin.java</code>, <code>content/global/handlers/npc/NPCDepositListener.kt</code>, <code>content/region/fremennik/rellekka/quest/thefremenniktrials/TFTInteractionListeners.kt</code>, <code>content/global/skill/crafting/spinning/SpinningPulse.java</code>, <code>content/global/skill/gather/woodcutting/WoodcuttingListener.kt</code>, <code>WoodcuttingSkillPulse.java</code>, <code>content/global/skill/magic/modern/ModernListeners.kt</code>, <code>content/region/kandarin/seers/quest/merlinsquest/TheLadyOfTheLake.kt</code> and <code>content/region/kandarin/seers/dialogue/GeoffreyDialogue.kt</code> &mdash; implemented reward effects.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/travel/ship/SeamanDialogue.kt</code>, <code>ShipCharter.java</code>, <code>content/global/handlers/iface/AgilityTicketInterface.java</code>, <code>content/global/skill/agility/brimhaven/BrimhavenCourse.java</code>, <code>content/region/karamja/brimhaven/handlers/BrimhavenDungeonListeners.kt</code>, <code>content/global/skill/smithing/smelting/SmeltingPulse.java</code>, <code>content/region/misthalin/varrock/handlers/ZaffPlugin.kt</code>, <code>ChefGuildDoorPlugin.java</code> and <code>content/region/misthalin/varrock/diary/RatBurgissDiaryDialogue.kt</code> &mdash; other implemented reward effects.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/brimhaven/dialogue/PirateJackieDialogue.kt</code>, <code>region/karamja/shilo/dialogue/KalebParamaya.java</code>, <code>region/karamja/dialogue/JungleForesterDialogue.java</code>, <code>region/misthalin/varrock/quest/shieldofarrav/ReldoDialogue.java</code>, <code>region/misthalin/varrock/diary/RatBurgissDiaryDialogue.kt</code>, <code>content/global/skill/slayer/SlayerMasterDialogue.java</code>, <code>region/misthalin/lumbridge/dialogue/ExplorerJackDialogue.java</code>, <code>BobDialogue.kt</code>, <code>NedDiaryDialogue.kt</code>, <code>region/asgarnia/portsarim/dialogue/RedbeardFrankDialogue.java</code>, <code>region/asgarnia/falador/dialogue/ChemistDialogue.java</code>, <code>FaladorSquireDialogue.java</code>, <code>region/fremennik/rellekka/dialogue/CouncilWorkerDiaryDialogue.kt</code>, <code>region/kandarin/seers/diary/SeerDiaryDialogue.kt</code>, <code>region/kandarin/dialogue/StankersDialogue.java</code> and <code>region/kandarin/seers/quest/merlinsquest/SirKayDialogue.java</code> &mdash; tier claim and replacement dialogues. The Fremennik medium and hard dialogues are absent in this source.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>npc_configs.json</code> and <code>npc_spawns.json</code> &mdash; item names and IDs, NPC names and NPC spawn tiles. <code>DiaryType.java</code> spells NPC 512 &ldquo;Kaleb Paramay&rdquo;; <code>npc_configs.json</code> uses &ldquo;Kaleb Paramaya&rdquo;.</li>
+  </ul>
+  <div class="info-callout"><strong>Help improve this page.</strong> Found a diary task, reward or NPC detail that differs from the source? Tell us on the <a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">9Lite Community Discord</a>.</div>
+</section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

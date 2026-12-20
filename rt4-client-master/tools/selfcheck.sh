@@ -67,7 +67,7 @@ else
 	# HOME must be overridden *inside* the container, not out here: tools/vx runs
 	# through distrobox, and a rootless podman store lives under the caller's HOME,
 	# so exporting a temporary HOME first makes the container look missing.
-	for flag in --xp-tracker-test --keyremap-test --input-cancel-test --progress-bar-test --camera-test --fight-caves-test --god-wars-test --corporeal-test --torment-test --dagannoth-test --kalphite-queen-test \
+	for flag in --xp-tracker-test --keyremap-test --input-cancel-test --progress-bar-test --camera-test --fight-caves-test --god-wars-test --corporeal-test --torment-test --dagannoth-test --kalphite-queen-test --pest-control-test --mage-training-test --warriors-guild-test --kbd-mithril-test --attack-styles-test --fps-control-test --inventory-grid-test --mouse-tooltips-test --timestamp-test --examine-test --inventory-viewer-test --chat-history-test --smelting-test --report-button-test --cooking-test --ammo-test --implings-test --random-events-test --item-prices-test --virtual-levels-test \
 		--config-panel-test --config-self-test --config-items-test --infobox-test --overlay-mouse-test --infobox-click-test --icons-test \
 		--tile-test --ground-items-test --bank-value-test --error-popup-test --fullscreen-test --plugin-test --plugin-toggle-test --boss-timer-test --doorkicker-test \
 		--swapper-test --shiftdrop-test --itemstats-test --server-debug-chat-test --quest-sheet-test --quest-place-test --quest-filter-test --quest-sort-test --quest-mark-test --search-escape-test --quest-helper-test --quest-arrow-test --press-text-test --wheel-zoom-test --tab-reply-test --bot-guard-test --bot-reach-test --bot-chat-test --bot-random-event-test --bot-gear-test; do

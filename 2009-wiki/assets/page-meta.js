@@ -5,6 +5,7 @@ window.WIKI_PAGE_LIST = [
  "a-souls-bane.html",
  "a-tail-of-two-cats.html",
  "about.html",
+ "achievement-diaries.html",
  "activities.html",
  "agility-shortcuts.html",
  "agility.html",
@@ -290,7 +291,7 @@ window.WIKI_PAGE_META = {
   "category": "Tool",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 18193,
+  "size": 3041,
   "description": "The page you asked for does not exist on the 9Lite Wiki.",
   "linksOut": [
    "index.html",
@@ -308,7 +309,7 @@ window.WIKI_PAGE_META = {
   "category": "Wiki page",
   "modified": "2026-12-20",
   "verified": "2026-12-20",
-  "size": 51160,
+  "size": 36008,
   "description": "The 9Lite game client for 2009Scape: screenshots, features, settings, how to run it, and all 59 built-in plugins with their default states.",
   "linksOut": [
    "new-player-guide.html",
@@ -326,7 +327,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24612,
+  "size": 9456,
   "description": "A Soul's Bane quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "a-tail-of-two-cats.html"
@@ -343,7 +344,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21876,
+  "size": 6720,
   "description": "A Tail of Two Cats quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "icthlarins-little-helper.html",
@@ -364,7 +365,7 @@ window.WIKI_PAGE_META = {
   "category": "Wiki page",
   "modified": "2026-12-20",
   "verified": "2026-12-20",
-  "size": 29080,
+  "size": 13928,
   "description": "What the 9Lite Wiki covers for 2009Scape and the 9Lite client, how its pages are built from source-checked content files, and how to reuse its text.",
   "linksOut": [
    "special-pages.html",
@@ -394,15 +395,54 @@ window.WIKI_PAGE_META = {
    "special-pages.html"
   ]
  },
+ "achievement-diaries.html": {
+  "title": "Achievement Diaries",
+  "category": "Guide",
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 81342,
+  "description": "All six 2009Scape Achievement Diaries with task lists, requirements, rewards and starting NPCs from the server diary source.",
+  "linksOut": [
+   "skills.html"
+  ],
+  "linksIn": [
+   "activities.html",
+   "agility.html",
+   "barbarian-assault.html",
+   "brimhaven.html",
+   "construction.html",
+   "cooking.html",
+   "crafting.html",
+   "farming.html",
+   "firemaking.html",
+   "fishing.html",
+   "fletching.html",
+   "hunter.html",
+   "magic.html",
+   "melee.html",
+   "mining.html",
+   "prayer.html",
+   "ranged.html",
+   "runecraft.html",
+   "slayer.html",
+   "smithing.html",
+   "special-pages.html",
+   "summoning.html",
+   "thieving.html",
+   "tzhaar.html",
+   "woodcutting.html"
+  ]
+ },
  "activities.html": {
   "title": "Activities",
   "category": "Browse",
-  "modified": "2026-12-16",
-  "verified": "2026-12-16",
-  "size": 35728,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 20948,
   "description": "All 21 activities in 2009Scape: the server minigame folders with short descriptions, rewards and links to related skill, quest and region pages.",
   "linksOut": [
    "minigames.html",
+   "achievement-diaries.html",
    "barbarian-assault.html",
    "melee.html",
    "skills.html",
@@ -483,7 +523,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 30278,
+  "size": 15126,
   "description": "How Agility shortcuts work in 2009Scape: levels, XP, objects, failing, the grapple shortcuts and examples from the server source code.",
   "linksOut": [
    "agility.html",
@@ -507,12 +547,13 @@ window.WIKI_PAGE_META = {
  "agility.html": {
   "title": "Agility",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 77371,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 62362,
   "description": "9Lite Wiki guide to Agility in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "herblore.html",
    "thieving.html"
   ],
@@ -574,7 +615,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31712,
+  "size": 16560,
   "description": "Al Kharid in 2009Scape: the palace, the bazaar shops, the Shantay Pass and the 10 coin toll gate, Prince Ali Rescue and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -597,7 +638,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28706,
+  "size": 13550,
   "description": "Complete 2009Scape guide to All Fired Up: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "firemaking.html",
@@ -624,7 +665,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 160322,
+  "size": 145169,
   "description": "All ammo-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "ranged-equipment.html",
@@ -678,7 +719,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 35400,
+  "size": 20244,
   "description": "Complete 2009Scape guide to Animal Magnetism: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "the-restless-ghost.html",
@@ -714,7 +755,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22314,
+  "size": 7158,
   "description": "Another Slice of H.A.M quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -745,7 +786,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 34013,
+  "size": 18861,
   "description": "Ardougne in 2009Scape: East and West Ardougne, the zoo and market, the lever to the Wilderness, shops, quests and travel from the server source.",
   "linksOut": [
    "biohazard.html",
@@ -778,7 +819,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21510,
+  "size": 6354,
   "description": "As a First Resort... quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -798,7 +839,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21471,
+  "size": 6315,
   "description": "Back to my Roots quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -818,7 +859,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 28552,
+  "size": 13400,
   "description": "How banks work in 2009Scape: bank booths, bankers, chests, deposit boxes, tabs, note mode, search, bank PIN and ironman rules from the server source.",
   "linksOut": [
    "trading.html",
@@ -842,13 +883,14 @@ window.WIKI_PAGE_META = {
  "barbarian-assault.html": {
   "title": "Barbarian Assault",
   "category": "Minigame",
-  "modified": "2026-12-16",
-  "verified": "2026-12-16",
-  "size": 25391,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 10522,
   "description": "Barbarian Assault in 2009Scape: what the server source has (the area and Captain Cain's Fighter torso shop) and what is missing from the 2009Scape server.",
   "linksOut": [
    "minigames.html",
    "activities.html",
+   "achievement-diaries.html",
    "shops.html",
    "money-making.html",
    "equipment.html",
@@ -867,7 +909,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 30354,
+  "size": 15202,
   "description": "Barbarian Village in 2009Scape: Peksa's Helmet Shop, the Stronghold of Security, the Stronghold of Player Safety, the pottery house, the canoe station, fishing spots, Scorpion Catcher and the routes there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -895,7 +937,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 48743,
+  "size": 33589,
   "description": "The six Barrows brothers in 2009Scape: stats, combat levels, tunnel mechanics and reward chest facts.",
   "linksOut": [
    "bosses.html",
@@ -952,7 +994,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 30096,
+  "size": 14944,
   "description": "Play the Barrows minigame in 2009Scape: dig into the six crypts, beat the brothers, solve the catacomb puzzles and loot the reward chest.",
   "linksOut": [
    "barrows-brothers.html",
@@ -977,7 +1019,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 223534,
+  "size": 208380,
   "description": "Browse 870 fightable monster names in 2009Scape, with combat levels, lifepoints, variants, Slayer tasks, static spawns and bosses.",
   "linksOut": [
    "monster-variants.html",
@@ -1037,7 +1079,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22216,
+  "size": 7060,
   "description": "Between a Rock... quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -1064,7 +1106,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30324,
+  "size": 15168,
   "description": "Complete 2009Scape guide to Big Chompy Bird Hunting: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "fletching.html",
@@ -1093,7 +1135,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21764,
+  "size": 6608,
   "description": "Biohazard quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "plague-city.html",
@@ -1117,7 +1159,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 26257,
+  "size": 11101,
   "description": "Complete 2009Scape guide to Black Knights' Fortress: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "kings-ransom.html",
@@ -1142,7 +1184,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 37535,
+  "size": 22383,
   "description": "Blast Furnace guide for 2009Scape: Keldagrim entrance and fee, the ore, coal, coke and bar limits, pumper, pedaler, stove and repairs from the server source.",
   "linksOut": [
    "smithing.html",
@@ -1163,7 +1205,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 344959,
+  "size": 329806,
   "description": "All body-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -1221,7 +1263,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 42513,
+  "size": 27359,
   "description": "Notable 2009Scape bosses with combat levels, lifepoints, variants, static spawns and links to detailed boss pages.",
   "linksOut": [
    "drops.html",
@@ -1276,7 +1318,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 32830,
+  "size": 17678,
   "description": "Bounty Hunter in 2009Scape: the low, mid and high level craters, targets, skulls, penalties, the Bounty Locate spell and ratings from the server source.",
   "linksOut": [
    "minigames.html",
@@ -1294,9 +1336,9 @@ window.WIKI_PAGE_META = {
  "brimhaven.html": {
   "title": "Brimhaven",
   "category": "Location",
-  "modified": "2026-12-18",
-  "verified": "2026-12-18",
-  "size": 35805,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 20706,
   "description": "Brimhaven in 2009Scape: the docks and charter ship, the Agility Arena, Brimhaven Dungeon, Davon's amulet shop, the Shrimp and Parrot, the bartender, the quests that use the town and how to get there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -1307,6 +1349,7 @@ window.WIKI_PAGE_META = {
    "transportation.html",
    "shops.html",
    "heroes-quest.html",
+   "achievement-diaries.html",
    "quests.html",
    "pirates-treasure.html",
    "jungle-potion.html",
@@ -1324,7 +1367,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 37195,
+  "size": 22043,
   "description": "Burthorpe in 2009Scape: the Imperial Guard camp, Burthorpe Castle, the Toad and Chicken inn, the Warriors' Guild, the Heroes' Guild, the shops, the quests that start there and how to get there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -1353,7 +1396,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22274,
+  "size": 7118,
   "description": "Cabin Fever quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "ranged.html",
@@ -1383,7 +1426,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 36811,
+  "size": 21659,
   "description": "Static 2009Scape planning tables: the full experience table from level 1 to 99, the combat level formula, XP rate multipliers and worked examples from the server source.",
   "linksOut": [
    "skills.html",
@@ -1410,7 +1453,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 37017,
+  "size": 21865,
   "description": "Canifis in 2009Scape: the werewolf town in Morytania, its shops, the tavern and bank, Mazchna, the quest that starts there and how to get there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -1439,7 +1482,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 194250,
+  "size": 179097,
   "description": "All cape-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -1492,7 +1535,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 34151,
+  "size": 18999,
   "description": "Castle Wars in 2009Scape: how to join, the arena rules, team items, the game timer, Lanthus' ticket shop and what the server source does and does not implement.",
   "linksOut": [],
   "linksIn": [
@@ -1512,7 +1555,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21497,
+  "size": 6341,
   "description": "Catapult Construction quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -1532,7 +1575,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 35395,
+  "size": 20243,
   "description": "Catherby in 2009Scape: the bank, the dock and charter ships, the shops, the fishing spots, the farming patches, the quests linked to the town and the routes there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -1563,7 +1606,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 30223,
+  "size": 15071,
   "description": "Champions' Challenge in 2009Scape: champion scroll drops, Larxus, the ten champions and their fight rules, arena entry, and Hitpoints and Slayer XP rewards from the server source.",
   "linksOut": [
    "quests.html",
@@ -1581,7 +1624,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 28846,
+  "size": 13694,
   "description": "Clan Wars in 2009Scape: how clan leaders challenge another clan, the Challenge Hall portal, the battlefield, the two-minute start and the win rules from the server source.",
   "linksOut": [
    "minigames.html",
@@ -1600,7 +1643,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25861,
+  "size": 10705,
   "description": "Complete 2009Scape guide to Clock Tower: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "catapult-construction.html",
@@ -1622,7 +1665,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22082,
+  "size": 6926,
   "description": "Cold War quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -1649,7 +1692,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 55183,
+  "size": 40029,
   "description": "Attack speed, aggression, poison, poison immunity, protection style and combat style flags for 2009Scape monsters.",
   "linksOut": [
    "monster-variants.html",
@@ -1708,7 +1751,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 45698,
+  "size": 30544,
   "description": "How 2009Scape stores NPC combat levels and combat stats, which fields come from npc_configs.json and how NPC.initConfig fills missing values.",
   "linksOut": [
    "monster-variants.html",
@@ -1757,12 +1800,13 @@ window.WIKI_PAGE_META = {
  "construction.html": {
   "title": "Construction",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 193848,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 178857,
   "description": "9Lite Wiki guide to Construction in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "woodcutting.html",
    "crafting.html",
    "mining.html",
@@ -1801,7 +1845,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21897,
+  "size": 6741,
   "description": "Contact! quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "icthlarins-little-helper.html",
@@ -1822,13 +1866,14 @@ window.WIKI_PAGE_META = {
  "cooking.html": {
   "title": "Cooking",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 81694,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 66683,
   "description": "9Lite Wiki guide to Cooking in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
    "hitpoints.html",
+   "achievement-diaries.html",
    "firemaking.html",
    "fishing.html",
    "magic.html",
@@ -1869,7 +1914,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 26324,
+  "size": 11168,
   "description": "Complete 2009Scape guide to Cook's Assistant: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "recipe-for-disaster.html",
@@ -1893,12 +1938,13 @@ window.WIKI_PAGE_META = {
  "crafting.html": {
   "title": "Crafting",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 99833,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 84823,
   "description": "9Lite Wiki guide to Crafting in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "mining.html",
    "smithing.html",
    "fletching.html",
@@ -1968,7 +2014,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30405,
+  "size": 15249,
   "description": "Complete 2009Scape guide to Creature of Fenkenstrain: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -2000,7 +2046,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 68072,
+  "size": 52918,
   "description": "Dagannoth Supreme, Dagannoth Prime and Dagannoth Rex in 2009Scape, with stats, combat mechanics and drop table chances.",
   "linksOut": [
    "bosses.html",
@@ -2052,7 +2098,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22589,
+  "size": 7433,
   "description": "Darkness of Hallowvale quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -2082,7 +2128,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21523,
+  "size": 6367,
   "description": "Dealing with Scabaras quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -2102,7 +2148,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31308,
+  "size": 16152,
   "description": "Complete 2009Scape guide to Death Plateau: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "quests.html",
@@ -2130,7 +2176,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22077,
+  "size": 6921,
   "description": "Death to the Dorgeshuun quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "agility.html",
@@ -2155,7 +2201,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22947,
+  "size": 7791,
   "description": "Defender of Varrock quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "smithing.html",
@@ -2192,7 +2238,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28864,
+  "size": 13708,
   "description": "Complete 2009Scape guide to Demon Slayer: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "shadow-of-the-storm.html",
@@ -2215,7 +2261,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 46395,
+  "size": 31241,
   "description": "Demon monsters in 2009Scape, including Abyssal demons, Black demons, Greater demons, Tormented demons and revenant demons.",
   "linksOut": [
    "god-wars-bosses.html",
@@ -2267,7 +2313,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 35294,
+  "size": 20138,
   "description": "Complete 2009Scape guide to Desert Treasure: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "slayer.html",
@@ -2311,7 +2357,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22286,
+  "size": 7130,
   "description": "Devious Minds quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "fletching.html",
@@ -2337,7 +2383,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25198,
+  "size": 10042,
   "description": "Complete 2009Scape guide to Doric's Quest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "mining.html",
@@ -2359,7 +2405,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30098,
+  "size": 14942,
   "description": "Complete 2009Scape guide to Dragon Slayer: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "heroes-quest.html",
@@ -2387,7 +2433,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 48121,
+  "size": 32967,
   "description": "Dragon monsters in 2009Scape, including chromatic dragons, metallic dragons, brutal green dragon, Revenant dragon and King Black Dragon.",
   "linksOut": [
    "monster-variants.html",
@@ -2438,7 +2484,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 26036,
+  "size": 10884,
   "description": "Draynor Village and Draynor Manor in 2009Scape: the market, the shops, the bank, the manor zones, the three quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -2464,7 +2510,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21891,
+  "size": 6735,
   "description": "Dream Mentor quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "eadgars-ruse.html",
@@ -2487,7 +2533,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 2442630,
+  "size": 2427476,
   "description": "Search every drop table entry in 2009Scape by monster or item, with computed drop chances and guaranteed drops.",
   "linksOut": [
    "drops.html",
@@ -2541,7 +2587,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 46444,
+  "size": 31290,
   "description": "How 2009Scape drop tables work: guaranteed drops, weighted main rolls, charm and tertiary tables, clue scroll slots and shared drop tables.",
   "linksOut": [
    "drop-tables.html",
@@ -2595,7 +2641,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 26258,
+  "size": 11102,
   "description": "Complete 2009Scape guide to Druidic Ritual: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "herblore.html",
@@ -2623,7 +2669,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 36048,
+  "size": 20896,
   "description": "Duel Arena guide for 2009Scape: friendly and staked duels, all duel rules, stakes, the six arenas, forfeiting and victory from the server source.",
   "linksOut": [
    "minigames.html",
@@ -2646,7 +2692,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28400,
+  "size": 13244,
   "description": "Complete 2009Scape guide to Dwarf Cannon: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -2668,7 +2714,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22027,
+  "size": 6871,
   "description": "Eadgar's Ruse quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "herblore.html",
@@ -2695,7 +2741,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21791,
+  "size": 6635,
   "description": "Eagles' Peak quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "hunter.html",
@@ -2716,7 +2762,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 31999,
+  "size": 16847,
   "description": "Edgeville in 2009Scape: the bank, general store, furnace, Edgeville Monastery, Edgeville Dungeon, Oziach, the quests linked to the town and the routes there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -2751,7 +2797,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28612,
+  "size": 13456,
   "description": "Complete 2009Scape guide to Elemental Workshop I: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "mining.html",
@@ -2777,7 +2823,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31163,
+  "size": 16007,
   "description": "Complete 2009Scape guide to Elemental Workshop II: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "magic.html",
@@ -2800,7 +2846,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22125,
+  "size": 6969,
   "description": "Enakhra's Lament quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "prayer.html",
@@ -2824,7 +2870,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22063,
+  "size": 6907,
   "description": "Enlightened Journey quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "firemaking.html",
@@ -2847,7 +2893,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 26368,
+  "size": 11216,
   "description": "Entrana in 2009Scape: the holy island, the monks' boat from Port Sarim, the weapon and armour ban, the church, shops, the Dramen tree cave and quests from the server source.",
   "linksOut": [
    "lost-city.html",
@@ -2873,7 +2919,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 56092,
+  "size": 40939,
   "description": "Equipment degradation, charges and repair in 2009Scape: Barrows, crystal, PvP, Fist of Guthix gloves and other charged gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -2926,7 +2972,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 40418,
+  "size": 25265,
   "description": "Equipment skill and quest requirements, two-handed rules, slot conflicts, equipment locks and other restrictions in 2009Scape.",
   "linksOut": [
    "equipment-stats.html",
@@ -3022,7 +3068,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 47261,
+  "size": 32108,
   "description": "Equipment set effects in 2009Scape: Barrows sets, Void Knight sets, the Berserker necklace and other verified sets.",
   "linksOut": [
    "equipment-stats.html",
@@ -3077,7 +3123,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 43693,
+  "size": 28540,
   "description": "The 15 equipment bonus fields in 2009Scape, the stats panel, combat bonuses, weight and attack speed.",
   "linksOut": [
    "body-slot.html",
@@ -3128,7 +3174,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 33638,
+  "size": 18485,
   "description": "Browse equipment in 2009Scape: 11 worn slots, bonuses, requirements, repair, combat styles, equipment sets and special attacks.",
   "linksOut": [
    "equipment-stats.html",
@@ -3195,7 +3241,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29234,
+  "size": 14078,
   "description": "Complete 2009Scape guide to Ernest the Chicken: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "slayer.html",
@@ -3220,7 +3266,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22037,
+  "size": 6881,
   "description": "Fairytale I - Growing Pains quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "lost-city.html",
@@ -3245,7 +3291,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22267,
+  "size": 7111,
   "description": "Fairytale II - Cure a Queen quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "herblore.html",
@@ -3269,7 +3315,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 30028,
+  "size": 14876,
   "description": "Falador in 2009Scape: the White Knights Castle, the park and party room, the Mining Guild, the shops, the four quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -3295,7 +3341,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30222,
+  "size": 15066,
   "description": "Complete 2009Scape guide to Family Crest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -3325,15 +3371,16 @@ window.WIKI_PAGE_META = {
  "farming.html": {
   "title": "Farming",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 83856,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 68865,
   "description": "9Lite Wiki guide to Farming in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
    "herblore.html",
    "cooking.html",
    "summoning.html",
+   "achievement-diaries.html",
    "construction.html",
    "slayer.html",
    "runecraft.html"
@@ -3378,7 +3425,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 113194,
+  "size": 98041,
   "description": "All feet-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -3434,7 +3481,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28358,
+  "size": 13202,
   "description": "Complete 2009Scape guide to Fight Arena: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "melee.html",
@@ -3455,12 +3502,13 @@ window.WIKI_PAGE_META = {
  "firemaking.html": {
   "title": "Firemaking",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 70289,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 55304,
   "description": "9Lite Wiki guide to Firemaking in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "woodcutting.html",
    "cooking.html",
    "prayer.html",
@@ -3508,7 +3556,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27858,
+  "size": 12702,
   "description": "Complete 2009Scape guide to Fishing Contest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "fishing.html",
@@ -3536,7 +3584,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 36033,
+  "size": 20881,
   "description": "Fishing Trawler guide for 2009Scape: Port Khazard boarding, the 10-minute trip, leaks, bailing, net repairs, sinking, loot rolls and Fishing XP from the server source.",
   "linksOut": [
    "fishing.html",
@@ -3551,14 +3599,15 @@ window.WIKI_PAGE_META = {
  "fishing.html": {
   "title": "Fishing",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 80882,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 65872,
   "description": "9Lite Wiki guide to Fishing in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
    "cooking.html",
    "hunter.html",
+   "achievement-diaries.html",
    "fletching.html",
    "firemaking.html"
   ],
@@ -3601,7 +3650,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 35446,
+  "size": 20294,
   "description": "Fist of Guthix in 2009Scape: the lobby and waiting room, Reggie's token shop, every reward and the Fist of Guthix glove effects from the server source.",
   "linksOut": [
    "minigames.html",
@@ -3621,13 +3670,14 @@ window.WIKI_PAGE_META = {
  "fletching.html": {
   "title": "Fletching",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 86602,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 71600,
   "description": "9Lite Wiki guide to Fletching in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
    "ranged.html",
+   "achievement-diaries.html",
    "woodcutting.html",
    "crafting.html",
    "hunter.html",
@@ -3662,7 +3712,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22154,
+  "size": 6998,
   "description": "Forgettable Tale... quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "cooking.html",
@@ -3685,7 +3735,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32782,
+  "size": 17626,
   "description": "Complete 2009Scape guide to Garden of Tranquility: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "farming.html",
@@ -3716,7 +3766,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27465,
+  "size": 12309,
   "description": "Complete 2009Scape guide to Gertrude's Cat: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "cooking.html",
@@ -3742,7 +3792,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22082,
+  "size": 6926,
   "description": "Ghosts Ahoy quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "cooking.html",
@@ -3768,7 +3818,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 46262,
+  "size": 31108,
   "description": "Giant-named monsters in 2009Scape, from hill and moss giants to fire giants, ice giants, giant spiders and the Giant Mole.",
   "linksOut": [
    "monster-variants.html",
@@ -3819,7 +3869,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25761,
+  "size": 10605,
   "description": "Complete 2009Scape guide to Goblin Diplomacy: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -3844,7 +3894,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 82525,
+  "size": 67371,
   "description": "General Graardor, K'ril Tsutsaroth, Kree'arra and Commander Zilyana in 2009Scape, with stats, minions and drop table chances.",
   "linksOut": [
    "bosses.html",
@@ -3896,7 +3946,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31191,
+  "size": 16039,
   "description": "How the Grand Exchange works in 2009Scape: offer slots, matching, price index, item sets, collection box and the rules from the server source.",
   "linksOut": [
    "money-making.html",
@@ -3927,7 +3977,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 41029,
+  "size": 25877,
   "description": "The Great Orb Project guide for 2009Scape: Runecrafting Guild teams, the eight altars, orbs, barriers, round scoring, tokens and rewards from the server source.",
   "linksOut": [
    "runecraft.html",
@@ -3944,7 +3994,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22239,
+  "size": 7083,
   "description": "Grim Tales quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "woodcutting.html",
@@ -3971,7 +4021,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 182839,
+  "size": 167686,
   "description": "All hands-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -4041,7 +4091,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29046,
+  "size": 13890,
   "description": "Complete 2009Scape guide to Haunted Mine: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -4067,7 +4117,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29702,
+  "size": 14546,
   "description": "Complete 2009Scape guide to Hazeel Cult: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "thieving.html",
@@ -4089,7 +4139,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 543470,
+  "size": 528317,
   "description": "All head-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -4150,7 +4200,7 @@ window.WIKI_PAGE_META = {
   "category": "Skill",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 110582,
+  "size": 95426,
   "description": "9Lite Wiki guide to Herblore in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -4196,7 +4246,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31687,
+  "size": 16531,
   "description": "Complete 2009Scape guide to Heroes' Quest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "shield-of-arrav.html",
@@ -4247,7 +4297,7 @@ window.WIKI_PAGE_META = {
   "category": "Skill",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 46838,
+  "size": 31682,
   "description": "9Lite Wiki guide to Hitpoints in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
@@ -4277,7 +4327,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21862,
+  "size": 6706,
   "description": "Holy Grail quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -4301,7 +4351,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32086,
+  "size": 16930,
   "description": "Complete 2009Scape guide to Horror from the Deep: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -4329,12 +4379,13 @@ window.WIKI_PAGE_META = {
  "hunter.html": {
   "title": "Hunter",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 75474,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 60475,
   "description": "9Lite Wiki guide to Hunter in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "runecraft.html",
    "construction.html"
   ],
@@ -4373,7 +4424,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21947,
+  "size": 6791,
   "description": "Icthlarin's Little Helper quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "gertrudes-cat.html",
@@ -4400,7 +4451,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24388,
+  "size": 9232,
   "description": "Complete 2009Scape guide to Imp Catcher: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "icthlarins-little-helper.html",
@@ -4420,7 +4471,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22249,
+  "size": 7093,
   "description": "In Aid of the Myreque quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -4447,7 +4498,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21453,
+  "size": 6297,
   "description": "In Pyre Need quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -4468,7 +4519,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21973,
+  "size": 6817,
   "description": "In Search of the Myreque quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "agility.html",
@@ -4493,7 +4544,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-19",
   "verified": "2026-12-19",
-  "size": 32798,
+  "size": 17702,
   "description": "The community encyclopaedia for 2009Scape: skills, quests, equipment, monsters, minigames and guides from the 2009 era of Gielinor.",
   "linksOut": [
    "about.html",
@@ -4554,7 +4605,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 32058,
+  "size": 16906,
   "description": "Ironman mode in 2009Scape: the modes in the server source, how to choose a mode on Tutorial Island, Standard, Ultimate and Hardcore rules and what the source does and does not enforce.",
   "linksOut": [
    "new-player-guide.html",
@@ -4573,7 +4624,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27734,
+  "size": 12578,
   "description": "Complete 2009Scape guide to Jungle Potion: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "herblore.html",
@@ -4608,7 +4659,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 62122,
+  "size": 46968,
   "description": "Kalphite worker, soldier, guardian, spirit kalphite and the Kalphite Queen in 2009Scape.",
   "linksOut": [
    "bestiary.html",
@@ -4659,7 +4710,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 39501,
+  "size": 24349,
   "description": "Karamja in 2009Scape: Brimhaven, Tai Bwo Wannai, Shilo Village, Musa Point and the TzHaar city, with shops, quests, travel and the Agility Arena from the server source.",
   "linksOut": [
    "fishing.html",
@@ -4694,7 +4745,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 37954,
+  "size": 22802,
   "description": "Keldagrim in 2009Scape: the dwarven city, mine carts and boat travel, the Blast Furnace, Consortium, shops and what the source implements, from the server source.",
   "linksOut": [
    "the-giant-dwarf.html",
@@ -4717,7 +4768,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21955,
+  "size": 6799,
   "description": "Kennith's Concerns quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "mining.html",
@@ -4739,7 +4790,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 48174,
+  "size": 33020,
   "description": "King Black Dragon in 2009Scape: stats, combat level, mechanics, static spawn and full drop table chances.",
   "linksOut": [
    "dragons.html",
@@ -4792,7 +4843,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22473,
+  "size": 7317,
   "description": "King's Ransom quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -4823,7 +4874,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22377,
+  "size": 7221,
   "description": "Land of the Goblins quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "fishing.html",
@@ -4850,7 +4901,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22541,
+  "size": 7385,
   "description": "Legacy of Seergaze quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -4879,7 +4930,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 23245,
+  "size": 8089,
   "description": "Legend's Quest quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -4927,7 +4978,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 289878,
+  "size": 274725,
   "description": "All legs-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -4986,7 +5037,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 33106,
+  "size": 17954,
   "description": "Town and city pages of Gielinor in 2009Scape, grouped by server region, with links to shops, transport and the quests that start in each town.",
   "linksOut": [
    "regions.html",
@@ -5063,7 +5114,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28721,
+  "size": 13565,
   "description": "Complete 2009Scape guide to Lost City: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -5095,7 +5146,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 27749,
+  "size": 12597,
   "description": "Lumbridge in 2009Scape: the castle, the church, the swamp and caves, the shops, the quests that start there and the canoe route, from the server source.",
   "linksOut": [
    "locations.html",
@@ -5122,7 +5173,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22795,
+  "size": 7639,
   "description": "Lunar Diplomacy quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -5158,7 +5209,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 38485,
+  "size": 23333,
   "description": "Mage Arena guide for 2009Scape: Kolodion's five forms, the god capes and staves, the arena battle mages, god spell rules and the Chamber Guardian shop from the server source.",
   "linksOut": [
    "magic.html",
@@ -5178,7 +5229,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 36003,
+  "size": 20851,
   "description": "Mage Training Arena in 2009Scape: the four training rooms, entry levels, Pizazz points, the rewards shop prices and what the server source implements.",
   "linksOut": [
    "minigames.html",
@@ -5196,7 +5247,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 69020,
+  "size": 53867,
   "description": "Magic equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.",
   "linksOut": [
    "magic.html",
@@ -5251,12 +5302,13 @@ window.WIKI_PAGE_META = {
  "magic.html": {
   "title": "Magic",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 130577,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 115579,
   "description": "9Lite Wiki guide to Magic in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "melee.html",
    "ranged.html",
    "prayer.html",
@@ -5324,7 +5376,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21929,
+  "size": 6773,
   "description": "Making History quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "priest-in-peril.html",
@@ -5348,7 +5400,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21452,
+  "size": 6296,
   "description": "Meeting History quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -5368,7 +5420,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 65772,
+  "size": 50619,
   "description": "Melee equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.",
   "linksOut": [
    "melee.html",
@@ -5432,12 +5484,13 @@ window.WIKI_PAGE_META = {
  "melee.html": {
   "title": "Melee (Attack, Strength and Defence)",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 61166,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 46199,
   "description": "9Lite Wiki guide to Melee (Attack, Strength and Defence) in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "hitpoints.html",
    "ranged.html",
    "magic.html",
@@ -5493,7 +5546,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31107,
+  "size": 15951,
   "description": "Complete 2009Scape guide to Merlin's Crystal: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "heroes-quest.html",
@@ -5519,7 +5572,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31426,
+  "size": 16274,
   "description": "Minigames and activities in 2009Scape: Barrows, Castle Wars, Pest Control, Fist of Guthix, Fishing Trawler, skilling activities and PvP, with links to full guides.",
   "linksOut": [
    "activities.html",
@@ -5594,12 +5647,13 @@ window.WIKI_PAGE_META = {
  "mining.html": {
   "title": "Mining",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 72566,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 57558,
   "description": "9Lite Wiki guide to Mining in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "runecraft.html",
    "smithing.html",
    "herblore.html"
@@ -5652,7 +5706,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31165,
+  "size": 16013,
   "description": "Ways to earn coins in 2009Scape: shop and Grand Exchange prices, alchemy, the Agility Pyramid, Shooting Stars, skilling, monster drops and the Wilderness.",
   "linksOut": [
    "grand-exchange.html",
@@ -5701,7 +5755,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21924,
+  "size": 6768,
   "description": "Monkey Madness quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "the-grand-tree.html",
@@ -5731,7 +5785,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25779,
+  "size": 10623,
   "description": "Complete 2009Scape guide to Monk's Friend: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "merlins-crystal.html",
@@ -5752,7 +5806,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 989149,
+  "size": 973995,
   "description": "Every fightable NPC definition in the 2009Scape server cache: IDs, combat levels, lifepoints, stats, attack speed, aggression, poison, spawns and Slayer tasks.",
   "linksOut": [
    "bestiary.html",
@@ -5804,7 +5858,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21817,
+  "size": 6661,
   "description": "Mountain Daughter quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "agility.html",
@@ -5827,7 +5881,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22351,
+  "size": 7195,
   "description": "Mourning's End Part I quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "ranged.html",
@@ -5856,7 +5910,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21957,
+  "size": 6801,
   "description": "Mourning's End Part II quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "mournings-end-part-i.html",
@@ -5878,7 +5932,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29648,
+  "size": 14492,
   "description": "Complete 2009Scape guide to Murder Mystery: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -5903,7 +5957,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22327,
+  "size": 7171,
   "description": "My Arm's Big Adventure quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "woodcutting.html",
@@ -5929,7 +5983,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21557,
+  "size": 6401,
   "description": "Myths of the White Lands quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -5949,7 +6003,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 31488,
+  "size": 16336,
   "description": "Nardah in 2009Scape: the Kharidian Desert town, its bank, general store, Hunter shop, Seddu's Adventurers Store, Rok's Choc Box, Ali the Carter, Zahur, the carpet routes, the fairy ring and the quest linked to the town, from the server source.",
   "linksOut": [
    "locations.html",
@@ -5973,7 +6027,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31608,
+  "size": 16452,
   "description": "Complete 2009Scape guide to Nature Spirit: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "the-restless-ghost.html",
@@ -6008,7 +6062,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 147558,
+  "size": 132405,
   "description": "All neck-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -6063,7 +6117,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 37775,
+  "size": 22623,
   "description": "Start playing 2009Scape with this guide to Tutorial Island, the controls, the starter pack, Lumbridge, first skills and first quests, based on the server and client source.",
   "linksOut": [
    "skill-training.html",
@@ -6104,7 +6158,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32066,
+  "size": 16910,
   "description": "Complete 2009Scape guide to Observatory Quest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -6128,7 +6182,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22049,
+  "size": 6893,
   "description": "Olaf's Quest quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "woodcutting.html",
@@ -6154,7 +6208,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22317,
+  "size": 7161,
   "description": "One Small Favour quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -6184,7 +6238,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 26564,
+  "size": 11412,
   "description": "Penguin Hide and Seek in 2009Scape: how the weekly penguins spawn, spying for points, Larry's hints, spy notebook, coin and XP rewards, and what the server source implements.",
   "linksOut": [
    "activities.html",
@@ -6203,7 +6257,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21528,
+  "size": 6372,
   "description": "Perils of Ice Mountain quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -6223,7 +6277,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 35738,
+  "size": 20586,
   "description": "Pest Control guide for 2009Scape: Void Knight Outpost landers, combat level requirements, portals, pests, zeal, commendation points and rewards from the server source.",
   "linksOut": [
    "minigames.html",
@@ -6248,7 +6302,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29770,
+  "size": 14614,
   "description": "Complete 2009Scape guide to Pirate's Treasure: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "cabin-fever.html",
@@ -6272,7 +6326,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32796,
+  "size": 17640,
   "description": "Complete 2009Scape guide to Plague City: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "cooking.html",
@@ -6300,7 +6354,7 @@ window.WIKI_PAGE_META = {
   "category": "Wiki page",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 28142,
+  "size": 12990,
   "description": "The 9Lite Wiki content rules, CC BY-SA 4.0 licence, accuracy and correction policy, privacy note and Jagex disclaimer for readers and editors.",
   "linksOut": [
    "about.html",
@@ -6320,7 +6374,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 39425,
+  "size": 24273,
   "description": "Port Sarim in 2009Scape: the docks, the six shops, the ships to Entrana, Karamja, Crandor and the charter ports, the jail, the pub and Pirate's Treasure, from the server source.",
   "linksOut": [
    "locations.html",
@@ -6350,12 +6404,13 @@ window.WIKI_PAGE_META = {
  "prayer.html": {
   "title": "Prayer",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 72305,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 57319,
   "description": "9Lite Wiki guide to Prayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "melee.html",
    "ranged.html",
    "magic.html",
@@ -6398,7 +6453,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29874,
+  "size": 14718,
   "description": "Complete 2009Scape guide to Priest in Peril: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "prayer.html",
@@ -6445,7 +6500,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29305,
+  "size": 14149,
   "description": "Complete 2009Scape guide to Prince Ali Rescue: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "contact.html",
@@ -6468,7 +6523,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31060,
+  "size": 15908,
   "description": "Puro Puro in 2009Scape: crop circle locations, entering the wheat maze, imp defenders, Elnock Inquisitor exchanges and the jar generator from the server source.",
   "linksOut": [
    "minigames.html",
@@ -6487,7 +6542,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 32460,
+  "size": 17308,
   "description": "Pyramid Plunder in 2009Scape: entering the pyramid near Sophanem, the eight treasure rooms, urns, sarcophagi, golden chests, XP tables and the Pharaoh's sceptre from the server source.",
   "linksOut": [
    "minigames.html",
@@ -6504,7 +6559,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 40058,
+  "size": 24906,
   "description": "Experience rewards from every playable 2009Scape quest in one table, with quest points and the quests that give no XP, based on the server source and quest pages.",
   "linksOut": [
    "quests.html",
@@ -6677,7 +6732,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 122508,
+  "size": 107352,
   "description": "Browse all 149 quests in 2009Scape, with quest points, requirements, start points and checkbox walkthroughs for every playable quest in the server.",
   "linksOut": [
    "animal-magnetism.html",
@@ -6973,7 +7028,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29029,
+  "size": 13873,
   "description": "Complete 2009Scape guide to Rag and Bone Man: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "prince-ali-rescue.html",
@@ -6996,7 +7051,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 74774,
+  "size": 59621,
   "description": "Ranged equipment guide for 2009Scape, with source-backed weapon, armour and bonus tables from the server item config.",
   "linksOut": [
    "ranged.html",
@@ -7048,12 +7103,13 @@ window.WIKI_PAGE_META = {
  "ranged.html": {
   "title": "Ranged",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 59221,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 44226,
   "description": "9Lite Wiki guide to Ranged in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "fletching.html",
    "hunter.html",
    "agility.html",
@@ -7106,7 +7162,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21945,
+  "size": 6789,
   "description": "Ratcatchers quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "icthlarins-little-helper.html",
@@ -7128,7 +7184,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24599,
+  "size": 9443,
   "description": "Recipe for Disaster quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "ranged.html",
@@ -7190,7 +7246,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 34604,
+  "size": 19448,
   "description": "Complete 2009Scape guide to Recruitment Drive: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "druidic-ritual.html",
@@ -7225,7 +7281,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21927,
+  "size": 6771,
   "description": "Regicide quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -7256,7 +7312,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 44736,
+  "size": 29584,
   "description": "The nine named regions of Gielinor in 2009Scape: server region folders, main areas, quests and related pages for each region of the world.",
   "linksOut": [
    "activities.html",
@@ -7437,7 +7493,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 30319,
+  "size": 15167,
   "description": "Rellekka in 2009Scape: the Fremennik village, the longhall, shops, ferries to Jatizso and Neitiznot, rock crabs and The Fremennik Trials from the server source.",
   "linksOut": [
    "the-fremennik-trials.html",
@@ -7468,7 +7524,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 31450,
+  "size": 16298,
   "description": "Rimmington in 2009Scape: the village west of Port Sarim, its general store, crafting and archery shops, Hetty's Witch's Potion quest, the bush patch and the routes there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -7497,7 +7553,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 90988,
+  "size": 75835,
   "description": "All ring-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment.html",
@@ -7549,7 +7605,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21399,
+  "size": 6243,
   "description": "Rocking Out quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -7569,7 +7625,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25365,
+  "size": 10209,
   "description": "Complete 2009Scape guide to Romeo & Juliet: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "rocking-out.html",
@@ -7589,7 +7645,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27146,
+  "size": 11990,
   "description": "Complete 2009Scape guide to Roving Elves: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -7618,7 +7674,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21973,
+  "size": 6817,
   "description": "Royal Trouble quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "agility.html",
@@ -7641,7 +7697,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22319,
+  "size": 7163,
   "description": "Rum Deal quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "prayer.html",
@@ -7671,7 +7727,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27229,
+  "size": 12073,
   "description": "Complete 2009Scape guide to Rune Mysteries: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "runecraft.html",
@@ -7701,12 +7757,13 @@ window.WIKI_PAGE_META = {
  "runecraft.html": {
   "title": "Runecraft",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 68369,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 53372,
   "description": "9Lite Wiki guide to Runecraft in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "farming.html",
    "hunter.html"
   ],
@@ -7739,7 +7796,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27530,
+  "size": 12374,
   "description": "Complete 2009Scape guide to Scorpion Catcher: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "prayer.html",
@@ -7763,7 +7820,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29181,
+  "size": 14025,
   "description": "Complete 2009Scape guide to Sea Slug: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "firemaking.html",
@@ -7785,7 +7842,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 32524,
+  "size": 17372,
   "description": "Seers' Village in 2009Scape: the bank, the pub, the Seers, the flax field, the Elemental Workshop, the courthouse, the achievements diary and Camelot Castle nearby, from the server source.",
   "linksOut": [
    "locations.html",
@@ -7813,7 +7870,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 35675,
+  "size": 20523,
   "description": "Shades of Mort'ton minigame in 2009Scape: pyre logs, funeral pyres, shade remains rewards, the shade catacombs, chest keys and chest loot tables from the server source.",
   "linksOut": [
    "minigames.html",
@@ -7832,7 +7889,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 22122,
+  "size": 6970,
   "description": "Shades of Mort'ton quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "firemaking.html",
@@ -7860,7 +7917,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22031,
+  "size": 6875,
   "description": "Shadow of the Storm quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -7890,7 +7947,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 26841,
+  "size": 11685,
   "description": "Complete 2009Scape guide to Sheep Herder: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "mournings-end-part-i.html",
@@ -7912,7 +7969,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24270,
+  "size": 9114,
   "description": "Complete 2009Scape guide to Sheep Shearer: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -7934,7 +7991,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30489,
+  "size": 15333,
   "description": "Complete 2009Scape guide to Shield of Arrav: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "heroes-quest.html",
@@ -7958,7 +8015,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 251887,
+  "size": 236734,
   "description": "All shield-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -8015,7 +8072,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21965,
+  "size": 6809,
   "description": "Shilo Village quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -8045,7 +8102,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 37414,
+  "size": 22262,
   "description": "Shilo Village in 2009Scape: the bank, Obli's General Store, Fernahei's Fishing Hut, Duradel and the Slayer Equipment shop, Seravel and the Lady of the Waves, Kaleb Paramaya, the cart and the Shilo Village quest entry, from the server source.",
   "linksOut": [
    "locations.html",
@@ -8080,7 +8137,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 33207,
+  "size": 18055,
   "description": "Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.",
   "linksOut": [
    "mining.html",
@@ -8101,7 +8158,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 203709,
+  "size": 188557,
   "description": "How NPC shops work in 2009Scape: stock, restock, buy and sell prices, player stock, currencies, ironman rules and shop examples from the server source.",
   "linksOut": [
    "money-making.html",
@@ -8150,7 +8207,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31092,
+  "size": 15940,
   "description": "Training hub for all 24 skills in 2009Scape: what each skill trains, how to start it and links to the full skill guides, calculators and money making methods.",
   "linksOut": [
    "skills.html",
@@ -8199,7 +8256,7 @@ window.WIKI_PAGE_META = {
   "category": "Browse",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 66501,
+  "size": 51345,
   "description": "The 9Lite Wiki guide to all 24 skills in 2009Scape: experience, levels, combat level, XP rates and training notes based on the server and client source.",
   "linksOut": [
    "melee.html",
@@ -8228,6 +8285,7 @@ window.WIKI_PAGE_META = {
   "linksIn": [
    "404.html",
    "about.html",
+   "achievement-diaries.html",
    "activities.html",
    "agility-shortcuts.html",
    "agility.html",
@@ -8274,7 +8332,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 58102,
+  "size": 42948,
   "description": "Slayer-only creatures and monsters with special Slayer mechanics in 2009Scape, with task requirements and combat stats.",
   "linksOut": [
    "undead.html",
@@ -8325,7 +8383,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 59868,
+  "size": 44714,
   "description": "All six Slayer masters, 93 Slayer tasks, level requirements, task amounts, Slayer XP rules and reward shop costs in 2009Scape.",
   "linksOut": [
    "slayer-monsters.html",
@@ -8376,12 +8434,13 @@ window.WIKI_PAGE_META = {
  "slayer.html": {
   "title": "Slayer",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 76453,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 61448,
   "description": "9Lite Wiki guide to Slayer in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "thieving.html",
    "farming.html"
   ],
@@ -8420,12 +8479,13 @@ window.WIKI_PAGE_META = {
  "smithing.html": {
   "title": "Smithing",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 99024,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 84029,
   "description": "9Lite Wiki guide to Smithing in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "mining.html",
    "melee.html",
    "ranged.html",
@@ -8474,7 +8534,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22149,
+  "size": 6993,
   "description": "Smoking Kills quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -8502,7 +8562,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 28725,
+  "size": 13573,
   "description": "Sorceress's Garden in 2009Scape: getting in through the apprentice, the four season gardens, gate Thieving levels, sq'irk fruit and juice XP, elementals and herbs from the server source.",
   "linksOut": [
    "minigames.html",
@@ -8521,7 +8581,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 45998,
+  "size": 30844,
   "description": "Static monster spawn points, default respawn delay and the most common spawns in 2009Scape npc_spawns.json.",
   "linksOut": [
    "monster-variants.html",
@@ -8572,7 +8632,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 61363,
+  "size": 46210,
   "description": "Weapon special attacks in 2009Scape: special energy, handler mechanics and special attack weapons.",
   "linksOut": [
    "equipment.html",
@@ -8630,7 +8690,7 @@ window.WIKI_PAGE_META = {
   "category": "Tool",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 43157,
+  "size": 28046,
   "description": "All pages, categories and recent changes on the 9Lite Wiki.",
   "linksOut": [
    "activities.html",
@@ -8896,6 +8956,7 @@ window.WIKI_PAGE_META = {
    "the-wilderness.html",
    "varrock.html",
    "yanille.html",
+   "achievement-diaries.html",
    "agility-shortcuts.html",
    "banks.html",
    "calculators.html",
@@ -8927,7 +8988,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22227,
+  "size": 7071,
   "description": "Spirit of Summer quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "prayer.html",
@@ -8954,7 +9015,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22087,
+  "size": 6931,
   "description": "Spirits of the Elid quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "ranged.html",
@@ -8979,7 +9040,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22387,
+  "size": 7231,
   "description": "Summer's End quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "prayer.html",
@@ -9008,12 +9069,13 @@ window.WIKI_PAGE_META = {
  "summoning.html": {
   "title": "Summoning",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 104922,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 89934,
   "description": "9Lite Wiki guide to Summoning in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "construction.html"
   ],
   "linksIn": [
@@ -9039,7 +9101,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22477,
+  "size": 7321,
   "description": "Swan Song quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -9069,7 +9131,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21399,
+  "size": 6243,
   "description": "Swept Away quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -9089,7 +9151,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22107,
+  "size": 6951,
   "description": "Tai Bwo Wannai Trio quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "cooking.html",
@@ -9118,7 +9180,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 36285,
+  "size": 21133,
   "description": "Tai Bwo Wannai in 2009Scape: the Karamja village, Trufitus Shakaya, Gabooty's trading-stick shops, Jiminua's Jungle Store, Tiadeche's Karambwan Stall, the calquat patch, Jungle Potion and the routes there, from the server source.",
   "linksOut": [
    "locations.html",
@@ -9145,7 +9207,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 26604,
+  "size": 11452,
   "description": "Taverley in 2009Scape: the Druids Circle, the summoning and herblore shops, Taverley Dungeon, the crystal chest, the three quests that start there and the travel links from the server source.",
   "linksOut": [
    "locations.html",
@@ -9169,7 +9231,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27566,
+  "size": 12410,
   "description": "Complete 2009Scape guide to Tears of Guthix: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "firemaking.html",
@@ -9196,7 +9258,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29848,
+  "size": 14692,
   "description": "Complete 2009Scape guide to Temple of Ikov: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "thieving.html",
@@ -9226,7 +9288,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32903,
+  "size": 17747,
   "description": "Complete 2009Scape guide to The Dig Site: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -9253,7 +9315,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22039,
+  "size": 6883,
   "description": "The Eyes of Glouphrie quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -9278,7 +9340,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21737,
+  "size": 6581,
   "description": "The Feud quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "thieving.html",
@@ -9300,7 +9362,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21977,
+  "size": 6821,
   "description": "The Fremennik Isles quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "construction.html",
@@ -9326,7 +9388,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 39506,
+  "size": 24350,
   "description": "Complete 2009Scape guide to The Fremennik Trials: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "woodcutting.html",
@@ -9366,7 +9428,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22069,
+  "size": 6913,
   "description": "The Giant Dwarf quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -9396,7 +9458,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30894,
+  "size": 15738,
   "description": "Complete 2009Scape guide to The Golem: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "crafting.html",
@@ -9420,7 +9482,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32628,
+  "size": 17472,
   "description": "Complete 2009Scape guide to The Grand Tree: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -9449,7 +9511,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22465,
+  "size": 7309,
   "description": "The Great Brain Robbery quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "prayer.html",
@@ -9476,7 +9538,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32825,
+  "size": 17669,
   "description": "Complete 2009Scape guide to The Hand in the Sand: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "thieving.html",
@@ -9502,7 +9564,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28981,
+  "size": 13825,
   "description": "Complete 2009Scape guide to The Knight's Sword: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "mining.html",
@@ -9528,7 +9590,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 32582,
+  "size": 17426,
   "description": "Complete 2009Scape guide to The Lost Tribe: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "agility.html",
@@ -9560,7 +9622,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22599,
+  "size": 7443,
   "description": "The Path of Glouphrie quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -9591,7 +9653,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 26956,
+  "size": 11800,
   "description": "Complete 2009Scape guide to The Restless Ghost: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "prayer.html",
@@ -9628,7 +9690,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22253,
+  "size": 7097,
   "description": "The Slug Menace quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "crafting.html",
@@ -9661,7 +9723,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31356,
+  "size": 16200,
   "description": "Complete 2009Scape guide to The Tourist Trap: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "fletching.html",
@@ -9685,7 +9747,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 34234,
+  "size": 19082,
   "description": "The Wilderness in 2009Scape: its borders and levels, PvP rules, revenants, bosses, exclusive loot, the agility course and the chaos tunnels from the server source.",
   "linksOut": [
    "minigames.html",
@@ -9714,12 +9776,13 @@ window.WIKI_PAGE_META = {
  "thieving.html": {
   "title": "Thieving",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 69280,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 54281,
   "description": "9Lite Wiki guide to Thieving in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "hunter.html",
    "agility.html",
    "magic.html",
@@ -9776,7 +9839,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22007,
+  "size": 6851,
   "description": "Throne of Miscellania quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "heroes-quest.html",
@@ -9802,7 +9865,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21451,
+  "size": 6295,
   "description": "TokTz-Ket-Dill quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "quests.html",
@@ -9824,7 +9887,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21787,
+  "size": 6631,
   "description": "Tower of Life quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "construction.html",
@@ -9845,7 +9908,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 26095,
+  "size": 10943,
   "description": "Player-to-player trading in 2009Scape: trade requests, the two trade screens, item rules, ironman limits, declining and what the server source does.",
   "linksOut": [
    "grand-exchange.html",
@@ -9868,7 +9931,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31378,
+  "size": 16226,
   "description": "Ways to travel in 2009Scape: canoes on the River Lum, gnome gliders, ships and ferries, spirit trees and the rune essence teleport, from the server source.",
   "linksOut": [
    "regions.html",
@@ -9917,7 +9980,7 @@ window.WIKI_PAGE_META = {
   "category": "Guide",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 34248,
+  "size": 19096,
   "description": "Treasure Trails (clue scrolls) in 2009Scape: easy, medium and hard clue types, map, coordinate and emote clues, Uri and wizards, casket steps and reward tables from the server source.",
   "linksOut": [
    "activities.html",
@@ -9936,7 +9999,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28415,
+  "size": 13259,
   "description": "Complete 2009Scape guide to Tree Gnome Village: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "melee.html",
@@ -9962,7 +10025,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27004,
+  "size": 11848,
   "description": "Complete 2009Scape guide to Tribal Totem: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "thieving.html",
@@ -9984,7 +10047,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21881,
+  "size": 6725,
   "description": "Troll Romance quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "agility.html",
@@ -10005,7 +10068,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 27151,
+  "size": 11995,
   "description": "Complete 2009Scape guide to Troll Stronghold: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "death-plateau.html",
@@ -10036,7 +10099,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 23856,
+  "size": 8704,
   "description": "Trouble Brewing in 2009Scape: what the server source has (the area zone and the rum teleport effect) and what it does not have (the playable minigame, rewards and shops).",
   "linksOut": [
    "minigames.html",
@@ -10051,9 +10114,9 @@ window.WIKI_PAGE_META = {
  "tzhaar.html": {
   "title": "TzHaar and Fight Caves",
   "category": "Monster",
-  "modified": "2026-12-16",
-  "verified": "2026-12-16",
-  "size": 53029,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 38103,
   "description": "TzHaar city monsters, TzHaar-Ket, TzHaar-Xil, Tz-Kih, Tok-Xil, Ket-Zek, Yt-MejKot and TzTok-Jad in 2009Scape.",
   "linksOut": [
    "combat-stats.html",
@@ -10063,6 +10126,7 @@ window.WIKI_PAGE_META = {
    "monster-variants.html",
    "bosses.html",
    "slayer-tasks.html",
+   "achievement-diaries.html",
    "drop-tables.html",
    "equipment.html",
    "bestiary.html",
@@ -10107,7 +10171,7 @@ window.WIKI_PAGE_META = {
   "category": "Monster",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 54996,
+  "size": 39842,
   "description": "Undead monsters in 2009Scape, including skeletons, zombies, ghosts, shades, mummies, ankou, revenants, banshees and spectres.",
   "linksOut": [
    "monster-variants.html",
@@ -10158,7 +10222,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21985,
+  "size": 6829,
   "description": "Underground Pass quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "ranged.html",
@@ -10185,7 +10249,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 25708,
+  "size": 10552,
   "description": "Complete 2009Scape guide to Vampire Slayer: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "melee.html",
@@ -10207,7 +10271,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 33614,
+  "size": 18462,
   "description": "Varrock in 2009Scape: the palace, Varrock Square, the museum, the Champions Guild, the shops, the nine quests that start there and the transport links from the server source.",
   "linksOut": [
    "locations.html",
@@ -10239,7 +10303,7 @@ window.WIKI_PAGE_META = {
   "category": "Minigame",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 33790,
+  "size": 18638,
   "description": "Vinesweeper in 2009Scape: Winkin's Farm, digging and flagging holes, points, farmers, rabbits, the reward shop and trading points for Farming XP from the server source.",
   "linksOut": [
    "minigames.html",
@@ -10257,7 +10321,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 21982,
+  "size": 6826,
   "description": "Wanted! quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "priest-in-peril.html",
@@ -10285,7 +10349,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 22080,
+  "size": 6924,
   "description": "Watchtower quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "magic.html",
@@ -10310,7 +10374,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 29525,
+  "size": 14369,
   "description": "Complete 2009Scape guide to Waterfall Quest: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "melee.html",
@@ -10340,7 +10404,7 @@ window.WIKI_PAGE_META = {
   "category": "Equipment",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 781052,
+  "size": 765899,
   "description": "All weapon-slot items in 2009Scape, with attack, defence and other bonuses, requirements, weights, speeds and notable gear.",
   "linksOut": [
    "equipment-stats.html",
@@ -10402,7 +10466,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 30913,
+  "size": 15757,
   "description": "Complete 2009Scape guide to What Lies Below: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "runecraft.html",
@@ -10429,7 +10493,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24225,
+  "size": 9069,
   "description": "While Guthix Sleeps quest status, requirements and source notes for 2009Scape. This quest is not complete in the 2009Scape server source.",
   "linksOut": [
    "melee.html",
@@ -10471,7 +10535,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28262,
+  "size": 13106,
   "description": "Complete 2009Scape guide to Witch's House: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "hitpoints.html",
@@ -10496,7 +10560,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 24580,
+  "size": 9424,
   "description": "Complete 2009Scape guide to Witch's Potion: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "magic.html",
@@ -10518,7 +10582,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 28776,
+  "size": 13620,
   "description": "Complete 2009Scape guide to Wolf Whistle: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "summoning.html",
@@ -10540,12 +10604,13 @@ window.WIKI_PAGE_META = {
  "woodcutting.html": {
   "title": "Woodcutting",
   "category": "Skill",
-  "modified": "2026-12-15",
-  "verified": "2026-12-15",
-  "size": 67886,
+  "modified": "2026-12-20",
+  "verified": "2026-12-20",
+  "size": 52886,
   "description": "9Lite Wiki guide to Woodcutting in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
+   "achievement-diaries.html",
    "firemaking.html",
    "fletching.html",
    "construction.html",
@@ -10586,7 +10651,7 @@ window.WIKI_PAGE_META = {
   "category": "Location",
   "modified": "2026-12-16",
   "verified": "2026-12-16",
-  "size": 31004,
+  "size": 15852,
   "description": "Yanille in 2009Scape: the walled town, Magic Guild, Hunter Emporium, bank, shops, the Yanille Agility Dungeon and The Hand in the Sand from the server source.",
   "linksOut": [
    "the-hand-in-the-sand.html",
@@ -10612,7 +10677,7 @@ window.WIKI_PAGE_META = {
   "category": "Quest",
   "modified": "2026-12-15",
   "verified": "2026-12-15",
-  "size": 31132,
+  "size": 15976,
   "description": "Complete 2009Scape guide to Zogre Flesh Eaters: start point, requirements, items, checkbox walkthrough, rewards and source notes.",
   "linksOut": [
    "ranged.html",

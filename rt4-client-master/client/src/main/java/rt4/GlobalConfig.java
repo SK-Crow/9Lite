@@ -340,6 +340,9 @@ public class GlobalConfig {
 	// Render rate: 0 = follow the monitor refresh rate, -1 = uncapped,
 	// any other value = that many frames per second.
 	public static int FPS_LIMIT = 0;
+	// 9Lite: render rate while the window is unfocused, -1 when off.
+	// Used by the FPS Control plugin through GameShell.applyFpsConfig().
+	public static int FPS_LIMIT_UNFOCUSED = -1;
 	// Swap interval 1 (vsync) instead of 0. Only affects HD; SD has no swap.
 	public static boolean VSYNC = false;
 	//endregion

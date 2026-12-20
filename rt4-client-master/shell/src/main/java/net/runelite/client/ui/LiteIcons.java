@@ -108,6 +108,20 @@ public final class LiteIcons {
 				return woodcutting();
 			case "mining":
 				return mining();
+			case "smelting":
+				return smelting();
+			case "cooking":
+				return cooking();
+			case "ammo":
+				return ammo();
+			case "implings":
+				return implings();
+			case "randomevents":
+				return randomEvents();
+			case "itemprices":
+				return itemPrices();
+			case "virtuallevels":
+				return virtualLevels();
 			case "interacthighlight":
 				return interactHighlight();
 			case "groundmarkers":
@@ -143,6 +157,32 @@ public final class LiteIcons {
 				return dagannothKings();
 			case "kalphitequeen":
 				return kalphiteQueen();
+			case "pestcontrol":
+				return pestControl();
+			case "magetraining":
+				return mageTraining();
+			case "warriorsguild":
+				return warriorsGuild();
+			case "kbdmithril":
+				return kbdMithril();
+			case "attackIndicator":
+				return attackStyles();
+			case "fpscontrol":
+				return fpsControl();
+			case "inventorygrid":
+				return inventoryGrid();
+			case "mousehighlight":
+				return mouseTooltips();
+			case "timestamp":
+				return chatTimestamps();
+			case "examine":
+				return examine();
+			case "chathistory":
+				return chatHistory();
+			case "reportButton":
+				return reportButton();
+			case "inventoryViewer":
+				return inventoryViewer();
 			case "hunter":
 				return hunter();
 			case "bigbeefdick":
@@ -462,6 +502,183 @@ public final class LiteIcons {
 		// The eye.
 		graphics.setColor(new Color(230, 250, 255));
 		graphics.fillOval(3, 6, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A furnace with a glowing mouth: the smelting plugin. */
+	private static BufferedImage smelting() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The chimney.
+		graphics.setColor(new Color(90, 96, 104));
+		graphics.fillRect(6, 1, 4, 5);
+		graphics.setColor(new Color(55, 60, 66));
+		graphics.drawRect(6, 1, 4, 5);
+		// The furnace body.
+		graphics.setColor(new Color(70, 74, 80));
+		graphics.fillRoundRect(2, 6, 12, 9, 2, 2);
+		graphics.setColor(new Color(35, 38, 42));
+		graphics.drawRoundRect(2, 6, 12, 9, 2, 2);
+		// The mouth and the fire inside it.
+		graphics.setColor(new Color(40, 16, 8));
+		graphics.fillRoundRect(5, 9, 6, 5, 2, 2);
+		graphics.setColor(new Color(230, 110, 20));
+		graphics.fillOval(6, 10, 4, 3);
+		graphics.setColor(new Color(255, 220, 80));
+		graphics.fillOval(7, 11, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A frying pan with an egg: the Cooking plugin. */
+	private static BufferedImage cooking() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The pan and its handle.
+		graphics.setColor(new Color(60, 62, 68));
+		graphics.fillRoundRect(1, 5, 10, 9, 4, 4);
+		graphics.setColor(new Color(125, 130, 138));
+		graphics.drawRoundRect(1, 5, 10, 9, 4, 4);
+		graphics.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.setColor(new Color(95, 70, 42));
+		graphics.drawLine(10, 10, 15, 6);
+		// The egg in the pan.
+		graphics.setColor(new Color(245, 242, 230));
+		graphics.fillOval(3, 7, 6, 5);
+		graphics.setColor(new Color(250, 195, 45));
+		graphics.fillOval(5, 8, 3, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** An arrow with red fletching: the Ammo plugin. */
+	private static BufferedImage ammo() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The wooden shaft, bottom left to top right.
+		graphics.setColor(new Color(150, 110, 62));
+		graphics.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(4, 12, 12, 4);
+		// The steel head.
+		graphics.setColor(new Color(205, 215, 228));
+		graphics.fillPolygon(new int[]{14, 8, 14}, new int[]{2, 8, 2}, 3);
+		graphics.setColor(new Color(110, 120, 132));
+		graphics.drawPolygon(new int[]{14, 8, 14}, new int[]{2, 8, 2}, 3);
+		// The red fletching at the tail.
+		graphics.setColor(new Color(205, 58, 52));
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(2, 10, 5, 13);
+		graphics.drawLine(4, 14, 7, 11);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A purple winged imp: the Implings plugin. */
+	private static BufferedImage implings() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The pale wings, one on each side.
+		graphics.setColor(new Color(196, 178, 214));
+		graphics.fillOval(0, 4, 6, 6);
+		graphics.fillOval(10, 4, 6, 6);
+		graphics.setColor(new Color(140, 112, 168));
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.drawOval(0, 4, 6, 6);
+		graphics.drawOval(10, 4, 6, 6);
+		// The purple body and its darker outline.
+		graphics.setColor(new Color(128, 74, 148));
+		graphics.fillOval(4, 3, 8, 10);
+		graphics.setColor(new Color(70, 36, 84));
+		graphics.drawOval(4, 3, 8, 10);
+		// The bright eyes and the little feet.
+		graphics.setColor(new Color(250, 220, 80));
+		graphics.fillOval(5, 7, 2, 2);
+		graphics.fillOval(9, 7, 2, 2);
+		graphics.setColor(new Color(70, 36, 84));
+		graphics.fillRect(5, 13, 2, 2);
+		graphics.fillRect(9, 13, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A pale die with red and dark pips: the Random Events plugin. */
+	private static BufferedImage randomEvents() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(90, 96, 104));
+		graphics.fillRoundRect(1, 1, 14, 14, 4, 4);
+		graphics.setColor(new Color(238, 236, 222));
+		graphics.fillRoundRect(2, 2, 12, 12, 3, 3);
+		graphics.setColor(new Color(196, 48, 48));
+		graphics.fillOval(4, 4, 3, 3);
+		graphics.fillOval(9, 9, 3, 3);
+		graphics.setColor(new Color(42, 42, 46));
+		graphics.fillOval(9, 4, 2, 2);
+		graphics.fillOval(4, 9, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A gold coin with a green price tag: the Item Prices plugin. */
+	private static BufferedImage itemPrices() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// The coin.
+		graphics.setColor(new Color(205, 160, 40));
+		graphics.fillOval(1, 2, 11, 11);
+		graphics.setColor(new Color(248, 218, 110));
+		graphics.fillOval(3, 4, 7, 7);
+		graphics.setColor(new Color(120, 88, 20));
+		graphics.drawLine(6, 5, 6, 10);
+		graphics.drawLine(5, 6, 7, 6);
+		graphics.drawLine(5, 9, 7, 9);
+		// The green tag at the top right.
+		graphics.setColor(new Color(52, 150, 76));
+		graphics.fillPolygon(new int[]{8, 14, 14}, new int[]{1, 1, 8}, 3);
+		graphics.setColor(new Color(22, 88, 42));
+		graphics.drawPolygon(new int[]{8, 14, 14}, new int[]{1, 1, 8}, 3);
+		graphics.setColor(new Color(235, 245, 232));
+		graphics.fillOval(11, 4, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** Three rising bars and a sparkle: the Virtual Levels plugin. */
+	private static BufferedImage virtualLevels() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(38, 46, 66));
+		graphics.fillRoundRect(1, 1, 14, 14, 3, 3);
+		graphics.setColor(new Color(196, 154, 58));
+		graphics.fillRect(3, 9, 2, 4);
+		graphics.setColor(new Color(236, 194, 76));
+		graphics.fillRect(6, 6, 2, 7);
+		graphics.setColor(new Color(255, 232, 130));
+		graphics.fillRect(9, 3, 2, 10);
+		graphics.setColor(new Color(120, 214, 255));
+		graphics.fillOval(10, 1, 4, 4);
+		graphics.setColor(new Color(234, 249, 255));
+		graphics.fillOval(11, 2, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A red button with a clock face: the Report Button plugin. */
+	private static BufferedImage reportButton() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(140, 30, 30));
+		graphics.fillRoundRect(1, 3, 14, 10, 3, 3);
+		graphics.setColor(new Color(235, 80, 70));
+		graphics.drawRoundRect(1, 3, 14, 10, 3, 3);
+		// The clock face on the button.
+		graphics.setColor(new Color(245, 235, 220));
+		graphics.fillOval(5, 4, 7, 7);
+		graphics.setColor(new Color(50, 40, 40));
+		graphics.drawOval(5, 4, 7, 7);
+		graphics.drawLine(8, 7, 8, 5);
+		graphics.drawLine(8, 7, 10, 8);
 		graphics.dispose();
 		return image;
 	}
@@ -845,6 +1062,102 @@ public final class LiteIcons {
 		return image;
 	}
 
+	/** A silver helm with a purple visor: the Pest Control tracker. */
+	private static BufferedImage pestControl() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Shoulder plates.
+		graphics.setColor(new Color(78, 86, 98));
+		graphics.fillRoundRect(2, 11, 12, 4, 3, 3);
+		// Silver helmet dome.
+		graphics.setColor(new Color(196, 202, 210));
+		graphics.fillOval(4, 2, 8, 10);
+		graphics.setColor(new Color(70, 78, 90));
+		graphics.drawOval(4, 2, 8, 10);
+		// Purple visor and highlight.
+		graphics.setColor(new Color(104, 44, 148));
+		graphics.fillRect(5, 6, 6, 2);
+		graphics.setColor(new Color(190, 130, 240));
+		graphics.fillRect(6, 6, 4, 1);
+		// Gold crest.
+		graphics.setColor(new Color(255, 187, 0));
+		graphics.fillRect(7, 1, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A purple wizard hat with a gold band and star: the Mage Training Arena tracker. */
+	private static BufferedImage mageTraining() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Dark purple hat brim.
+		graphics.setColor(new Color(54, 30, 92));
+		graphics.fillRoundRect(2, 11, 12, 3, 3, 3);
+		// Hat cone and lighter left fold.
+		graphics.setColor(new Color(88, 48, 146));
+		graphics.fillPolygon(new int[]{8, 3, 13}, new int[]{1, 12, 12}, 3);
+		graphics.setColor(new Color(130, 84, 198));
+		graphics.fillPolygon(new int[]{8, 5, 9}, new int[]{3, 12, 12}, 3);
+		// Gold band and star.
+		graphics.setColor(new Color(255, 187, 0));
+		graphics.fillRect(4, 10, 8, 2);
+		graphics.fillRect(7, 5, 2, 3);
+		graphics.fillRect(6, 6, 4, 1);
+		// Pale magic glint at the tip.
+		graphics.setColor(new Color(190, 240, 255));
+		graphics.fillRect(8, 1, 1, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A blue-steel shield with a gold boss: the Warriors' Guild tracker. */
+	private static BufferedImage warriorsGuild() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Dark steel shield rim.
+		graphics.setColor(new Color(52, 62, 80));
+		graphics.fillPolygon(new int[]{8, 14, 14, 8, 2, 2}, new int[]{1, 4, 10, 15, 10, 4}, 6);
+		// Silver-blue face.
+		graphics.setColor(new Color(132, 164, 204));
+		graphics.fillPolygon(new int[]{8, 12, 12, 8, 4, 4}, new int[]{3, 5, 9, 12, 9, 5}, 6);
+		// Paler left half.
+		graphics.setColor(new Color(180, 206, 232));
+		graphics.fillPolygon(new int[]{8, 4, 4, 8}, new int[]{3, 5, 9, 12}, 4);
+		// Gold boss and bronze trim.
+		graphics.setColor(new Color(255, 187, 0));
+		graphics.fillRect(7, 6, 2, 2);
+		graphics.setColor(new Color(190, 122, 54));
+		graphics.fillRect(7, 3, 2, 2);
+		graphics.fillRect(7, 10, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A dark red dragon head with a gold eye: the KBD / Mithril rare tracker. */
+	private static BufferedImage kbdMithril() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Horns and head.
+		graphics.setColor(new Color(90, 86, 80));
+		graphics.fillPolygon(new int[]{4, 6, 8, 4}, new int[]{1, 3, 4, 5}, 4);
+		graphics.fillPolygon(new int[]{12, 10, 8, 12}, new int[]{1, 3, 4, 5}, 4);
+		graphics.setColor(new Color(150, 38, 38));
+		graphics.fillPolygon(new int[]{8, 13, 14, 12, 8, 4, 2, 3}, new int[]{4, 6, 10, 14, 15, 14, 10, 6}, 8);
+		// Snout and pale jaw.
+		graphics.setColor(new Color(184, 58, 48));
+		graphics.fillRect(6, 9, 4, 4);
+		graphics.setColor(new Color(224, 170, 112));
+		graphics.fillRect(6, 13, 4, 2);
+		// Gold eye and nostril.
+		graphics.setColor(new Color(255, 200, 60));
+		graphics.fillRect(10, 7, 2, 2);
+		graphics.setColor(new Color(40, 24, 24));
+		graphics.fillRect(7, 10, 1, 1);
+		graphics.fillRect(9, 10, 1, 1);
+		graphics.dispose();
+		return image;
+	}
+
 	/** A tan paw print: the Hunter trap timers. */
 	private static BufferedImage hunter() {
 		BufferedImage image = blank();
@@ -893,6 +1206,178 @@ public final class LiteIcons {
 		graphics.fillRoundRect(4, 12, 8, 4, 2, 2);
 		graphics.setColor(new Color(110, 235, 130));
 		graphics.fillRect(7, 13, 2, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A speedometer dial with a red needle: FPS Control. */
+	private static BufferedImage fpsControl() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(90, 110, 130));
+		graphics.fillOval(2, 3, 12, 12);
+		graphics.setColor(new Color(220, 230, 240));
+		graphics.fillOval(3, 4, 10, 10);
+		graphics.setColor(new Color(60, 70, 85));
+		for (int i = 0; i < 5; i++) {
+			int angle = (int) Math.round((150 + i * 60) * Math.PI / 180.0);
+			int x1 = 8 + (int) Math.round(Math.cos(angle) * 4);
+			int y1 = 9 + (int) Math.round(Math.sin(angle) * 4);
+			int x2 = 8 + (int) Math.round(Math.cos(angle) * 5);
+			int y2 = 9 + (int) Math.round(Math.sin(angle) * 5);
+			graphics.fillRect(x1, y1, 1, 1);
+			graphics.fillRect(x2, y2, 1, 1);
+		}
+		graphics.setColor(new Color(230, 50, 50));
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(8, 10, 12, 6);
+		graphics.fillOval(7, 9, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A dark tooltip box with two text lines and a tail: Mouse Tooltips. */
+	private static BufferedImage mouseTooltips() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(45, 46, 55));
+		graphics.fillRoundRect(1, 1, 14, 9, 3, 3);
+		graphics.setColor(new Color(160, 180, 210));
+		graphics.drawRoundRect(1, 1, 14, 9, 3, 3);
+		graphics.setColor(new Color(235, 238, 245));
+		graphics.fillRect(4, 4, 8, 1);
+		graphics.fillRect(4, 7, 5, 1);
+		graphics.setColor(new Color(255, 190, 50));
+		graphics.fillPolygon(new int[]{4, 8, 5}, new int[]{10, 10, 14}, 3);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A magnifier over a gold coin: Examine. */
+	private static BufferedImage examine() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(90, 70, 20));
+		graphics.fillOval(1, 7, 8, 8);
+		graphics.setColor(new Color(255, 200, 60));
+		graphics.fillOval(2, 8, 6, 6);
+		graphics.setColor(new Color(120, 90, 20));
+		graphics.drawOval(2, 8, 6, 6);
+		graphics.setColor(new Color(200, 220, 240));
+		graphics.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawOval(4, 1, 8, 8);
+		graphics.drawLine(11, 8, 14, 12);
+		graphics.setColor(new Color(120, 150, 190));
+		graphics.fillOval(7, 4, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A speech bubble with a small clock: Chat History. */
+	private static BufferedImage chatHistory() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(55, 105, 165));
+		graphics.fillRoundRect(1, 2, 14, 10, 4, 4);
+		graphics.fillPolygon(new int[]{4, 7, 4}, new int[]{11, 11, 15}, 3);
+		graphics.setColor(new Color(155, 205, 250));
+		graphics.drawRoundRect(1, 2, 14, 10, 4, 4);
+		graphics.setColor(new Color(235, 240, 250));
+		graphics.fillRect(4, 5, 8, 1);
+		graphics.fillRect(4, 8, 5, 1);
+		graphics.setColor(new Color(40, 46, 58));
+		graphics.fillOval(10, 9, 6, 6);
+		graphics.setColor(new Color(255, 205, 65));
+		graphics.drawOval(10, 9, 6, 6);
+		graphics.drawLine(13, 12, 13, 10);
+		graphics.drawLine(13, 12, 15, 12);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A small brown panel of four-by-three item slots: Inventory Viewer. */
+	private static BufferedImage inventoryViewer() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(70, 61, 50));
+		graphics.fillRoundRect(1, 1, 14, 14, 3, 3);
+		graphics.setColor(new Color(170, 150, 110));
+		graphics.drawRoundRect(1, 1, 14, 14, 3, 3);
+		for (int row = 0; row < 3; row++) {
+			for (int col = 0; col < 4; col++) {
+				if (row == 0 && col == 1) {
+					graphics.setColor(new Color(90, 220, 110));
+				} else if (row == 1 && col == 2) {
+					graphics.setColor(new Color(255, 190, 50));
+				} else if (row == 2 && col == 3) {
+					graphics.setColor(new Color(90, 160, 230));
+				} else {
+					graphics.setColor(new Color(120, 105, 85));
+				}
+				graphics.fillRect(2 + col * 3, 2 + row * 4, 2, 2);
+			}
+		}
+		graphics.dispose();
+		return image;
+	}
+
+	/** A clock face with two hands: Chat Timestamps. */
+	private static BufferedImage chatTimestamps() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(45, 46, 55));
+		graphics.fillOval(2, 2, 11, 11);
+		graphics.setColor(new Color(200, 210, 225));
+		graphics.drawOval(2, 2, 11, 11);
+		graphics.setColor(new Color(235, 238, 245));
+		graphics.drawLine(8, 8, 8, 4);
+		graphics.drawLine(8, 8, 11, 9);
+		graphics.setColor(new Color(255, 190, 50));
+		graphics.fillRect(7, 7, 2, 2);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A four by four slot grid with one highlighted slot: Inventory Grid. */
+	private static BufferedImage inventoryGrid() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		for (int row = 0; row < 4; row++) {
+			for (int col = 0; col < 4; col++) {
+				int x = 1 + col * 4;
+				int y = 1 + row * 4;
+				if (row == 1 && col == 2) {
+					graphics.setColor(new Color(90, 220, 110));
+					graphics.fillRect(x, y, 3, 3);
+				} else {
+					graphics.setColor(new Color(90, 100, 115));
+					graphics.fillRect(x, y, 3, 3);
+				}
+			}
+		}
+		graphics.setColor(new Color(220, 230, 240));
+		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(5, 13, 11, 4);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A crossed sword and red warning mark: Attack Styles. */
+	private static BufferedImage attackStyles() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		graphics.setColor(new Color(200, 210, 225));
+		graphics.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(2, 13, 12, 3);
+		graphics.setColor(new Color(140, 150, 170));
+		graphics.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(3, 9, 7, 13);
+		graphics.setColor(new Color(255, 190, 50));
+		graphics.fillRect(2, 13, 2, 2);
+		graphics.setColor(new Color(230, 60, 60));
+		graphics.fillOval(10, 9, 5, 5);
+		graphics.setColor(Color.WHITE);
+		graphics.fillRect(12, 10, 1, 3);
 		graphics.dispose();
 		return image;
 	}

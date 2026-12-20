@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 666 |
-| mentioned by a step | 384 |
+| screenshots on disk | 695 |
+| mentioned by a step | 413 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1084,6 +1084,95 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 * `kalphite_queen_panel_step798.png`
 * `kalphite_queen_phase1_step798.png`
 * `kalphite_queen_phase2_step798.png`
+
+## Screenshots for step 800
+
+* `pest_control_step800.png`
+
+## Screenshots for step 801
+
+* `mage_training_gear_step801.png`
+* `mage_training_step801.png`
+
+## Screenshots for step 802
+
+* `warriors_guild_defenders_step802.png`
+* `warriors_guild_step802.png`
+
+## Screenshots for step 803
+
+* `kbd_mithril_cavern_step803.png`
+* `kbd_mithril_step803.png`
+
+## Screenshots for step 804
+
+* `attack_styles_step804.png`
+* `attack_styles_warn_step804.png`
+
+## Screenshots for step 805
+
+* `fps_control_step805.png`
+
+## Screenshots for step 806
+
+* `inventory_grid_step806.png`
+
+## Screenshots for step 807
+
+* `mouse_tooltips_object_step807.png`
+* `mouse_tooltips_step807.png`
+
+## Screenshots for step 808
+
+* `chat_timestamps_custom_step808.png`
+* `chat_timestamps_step808.png`
+
+## Screenshots for step 809
+
+* `examine_step809.png`
+
+## Screenshots for step 810
+
+* `inventory_viewer_step810.png`
+
+## Screenshots for step 811
+
+* `chat_history_clear_step811.png`
+* `chat_history_step811.png`
+
+## Screenshots for step 812
+
+* `smelting_step812.png`
+
+## Screenshots for step 813
+
+* `report_button_step813.png`
+
+## Screenshots for step 814
+
+* `cooking_step814.png`
+
+## Screenshots for step 815
+
+* `ammo_step815.png`
+
+## Screenshots for step 816
+
+* `implings_step816.png`
+
+## Screenshots for step 817
+
+* `randomevents_menu_step817.png`
+* `randomevents_step817.png`
+
+## Screenshots for step 818
+
+* `itemprices_bank_step818.png`
+* `itemprices_inventory_step818.png`
+
+## Screenshots for step 819
+
+* `virtuallevels_step819.png`
 
 ## Referenced outside a numbered step
 

@@ -27,15 +27,18 @@ OUTPUT = os.path.join(ROOT, "docs", "SETTINGS.md")
 TITLES = {
     "antiDrag": "Anti Drag",
     "chatfilter": "Chat Filter",
+    "chathistory": "Chat History",
     "chatnotifications": "Chat Notifications",
     "cluescrolls": "Clue Scrolls",
     "combatlevel": "Combat Level",
+    "cooking": "Cooking",
     "customcursor": "Custom Cursor",
     "dagannoth": "Dagannoth Kings",
     "entityhider": "Entity Hider",
     "groundMarker": "Ground Markers",
     "grounditems": "Ground Items",
     "idlenotifier": "Idle Notifier",
+    "implings": "Implings",
     "interacthighlight": "Interact Highlight",
     "itemcharges": "Item Charges",
     "kalphitequeen": "Kalphite Queen",
@@ -44,10 +47,25 @@ TITLES = {
     "loottracker": "Loot Tracker",
     "menuentryswapper": "Menu Entry Swapper",
     "npcindicators": "NPC Indicators",
+    "pestcontrol": "Pest Control",
+    "magetraining": "Mage Training Arena",
+    "warriorsguild": "Warriors' Guild",
+    "kbdmithril": "KBD / Mithril Dragons",
+    "attackIndicator": "Attack Styles",
+    "fpscontrol": "FPS Control",
+    "inventorygrid": "Inventory Grid",
+    "inventoryViewer": "Inventory Viewer",
+    "mousehighlight": "Mouse Tooltips",
     "playerindicators": "Player Indicators",
     "questlist": "Quest List",
+    "randomevents": "Random Events",
+    "itemprices": "Item Prices",
+    "virtuallevels": "Virtual Levels",
     "regenmeter": "Regeneration Meter",
+    "reportButton": "Report Button",
+    "smelting": "Smelting",
     "statusbars": "Status Bars",
+    "timestamp": "Chat Timestamps",
     "tileindicators": "Tile Indicators",
     "xptracker": "XP Tracker",
 }
@@ -171,6 +189,8 @@ def default_text(expression):
                    "ExpandResizeType.", "ContainableFrame.Mode."):
         if text.startswith(prefix):
             return text[len(prefix):].replace("_", " ").title()
+    if text == "null":
+        return "none"
     if text in ("true", "false"):
         return text
     return text.rstrip("dDlLfF") if re.match(r"^-?[\d.]+[dDlLfF]$", text) else text

@@ -1107,6 +1107,34 @@ public class InterfaceList {
 		}
 	}
 
+	/** Latest skills tab change seen by the client, so a plugin toggle re-runs the scripts once. */
+	private static int seenSkillTabRevision;
+
+	/**
+	 * 9Lite: re-run the skills tab's stat hooks after Virtual Levels starts, stops
+	 * or changes an option while the tab is already open. The client's own stat
+	 * packet only fires on a stat change, so a toggle would otherwise keep the
+	 * old text until the next level-up.
+	 */
+	public static void refreshSkillTab() {
+		final int revision = LiteHooks.skillTabRevision();
+		if (revision == seenSkillTabRevision) {
+			return;
+		}
+		seenSkillTabRevision = revision;
+		if (components == null || components.length <= 320 || components[320] == null) {
+			return;
+		}
+		for (Component child : components[320]) {
+			if (child != null && child.onStatTransmit != null) {
+				HookRequest request = new HookRequest();
+				request.source = child;
+				request.arguments = child.onStatTransmit;
+				lowPriorityRequests.addTail(request);
+			}
+		}
+	}
+
 	/**
 	 * 9Lite: step 656. The on-load components whose script appends extra children to
 	 * themselves with getExtraChildGap and does not clear them first. Script 1087 -> 1088

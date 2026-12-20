@@ -3226,7 +3226,18 @@ public final class ScriptRunner {
 									if (opcode == Cs2Opcodes.getSkillActualLvl) {
 										isp--;
 										int1 = intStack[isp];
-										intStack[isp++] = PlayerSkillXpTable.baseLevels[int1];
+										int actualLevel = PlayerSkillXpTable.baseLevels[int1];
+										// 9Lite: the skills tab's base-level script (532) and total-level
+										// script (544) ask here. Virtual Levels may answer with the
+										// level for the skill's experience instead.
+										if (request.source != null && (request.source.id >>> 16) == 320) {
+											if (script.key == 532L) {
+												actualLevel = LiteHooks.skillTabLevel(int1, actualLevel, PlayerSkillXpTable.experience[int1]);
+											} else if (script.key == 544L) {
+												actualLevel = LiteHooks.skillTabTotalLevel(int1, actualLevel, PlayerSkillXpTable.experience[int1]);
+											}
+										}
+										intStack[isp++] = actualLevel;
 										continue;
 									}
 									if (opcode == Cs2Opcodes.getSkillXp) {
@@ -4066,7 +4077,7 @@ public final class ScriptRunner {
 													isp--;
 													int1 = intStack[isp];
 													if (int1 < 100) {
-														str1 = Chat.messages[int1];
+														str1 = Chat.displayMessage(int1);
 													}
 													if (str1 == null) {
 														str1 = EMPTY_STRING;
@@ -4238,7 +4249,7 @@ public final class ScriptRunner {
 													int1 = intStack[isp];
 													str1 = null;
 													if (int1 < 100) {
-														str1 = Chat.names[int1];
+														str1 = Chat.displayName(int1);
 													}
 													if (str1 == null) {
 														str1 = EMPTY_STRING;

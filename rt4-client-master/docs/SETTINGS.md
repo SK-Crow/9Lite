@@ -36,6 +36,18 @@ defaults printed here.
 | On shift only | `onShiftOnly` | true |
 | Disable on control pressed | `disableOnCtrl` | false |
 
+## Attack Styles (`attackIndicator`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Always show style | `alwaysShowStyle` | true |
+| Warn for Defence | `warnForDefence` | false |
+| Warn for Attack | `warnForAttack` | false |
+| Warn for Strength | `warnForStrength` | false |
+| Warn for Ranged | `warnForRanged` | false |
+| Warn for Magic | `warnForMagic` | false |
+| Show chat warnings | `showChatWarnings` | true |
+
 ## Bank (`bank`)
 
 | Setting | Key | Default |
@@ -102,6 +114,15 @@ defaults printed here.
 | Collapse game chat | `collapseGameChat` | false |
 | Collapse player chat | `collapsePlayerChat` | false |
 
+## Chat History (`chathistory`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Retain chat history | `retainChatHistory` | true |
+| PM target cycling | `pmTargetCycling` | true |
+| Copy to clipboard | `copyToClipboard` | true |
+| Clear history option for all tabs | `clearHistory` | true |
+
 ## Chat Notifications (`chatnotifications`)
 
 | Setting | Key | Default |
@@ -124,6 +145,13 @@ defaults printed here.
 | Show precise combat level | `showPreciseCombatLevel` | false |
 | Calculate next level | `showLevelsUntil` | true |
 | Show level range in wilderness | `wildernessAttackLevelRange` | true |
+
+## Cooking (`cooking`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Reset stats | `statTimeout` | 5 |
+| Show wine ferment timer | `fermentTimer` | true |
 
 ## Corp (`corp`)
 
@@ -187,6 +215,16 @@ defaults printed here.
 | Only show current spot | `onlyCurrentSpot` | false |
 | Reset stats | `statTimeout` | 5 |
 | Show fishing session stats | `showFishingStats` | true |
+
+## FPS Control (`fpscontrol`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Limit global FPS | `limitFps` | false |
+| Global FPS target | `maxFps` | 50 |
+| Limit FPS unfocused | `limitFpsUnfocused` | false |
+| Unfocused FPS target | `maxFpsUnfocused` | 50 |
+| Draw FPS indicator | `drawFps` | true |
 
 ## Godwars (`godwars`)
 
@@ -291,6 +329,32 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | High energy notification | `highEnergyNotification` | false |
 | High energy threshold | `highEnergy` | 100 |
 
+## Implings (`implings`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Baby implings | `showbaby` | ImplingMode.NONE |
+| Baby impling color | `babyColor` | rgba(177, 143, 179 |
+| Young implings | `showyoung` | ImplingMode.NONE |
+| Young impling color | `youngColor` | rgba(175, 164, 136 |
+| Gourmet implings | `showgourmet` | ImplingMode.NONE |
+| Gourmet impling color | `gourmetColor` | rgba(169, 131, 98 |
+| Earth implings | `showearth` | ImplingMode.NONE |
+| Earth impling color | `earthColor` | rgba(62, 86, 64 |
+| Essence implings | `showessence` | ImplingMode.NONE |
+| Essence impling color | `essenceColor` | rgba(32, 89, 90 |
+| Eclectic implings | `showeclectic` | ImplingMode.NONE |
+| Eclectic impling color | `eclecticColor` | rgba(145, 155, 69 |
+| Nature implings | `shownature` | ImplingMode.NONE |
+| Nature impling color | `natureColor` | rgba(92, 138, 95 |
+| Magpie implings | `showmagpie` | ImplingMode.NONE |
+| Magpie impling color | `magpieColor` | rgba(142, 142, 19 |
+| Ninja implings | `showninja` | ImplingMode.NONE |
+| Ninja impling color | `ninjaColor` | rgba(71, 70, 75 |
+| Dragon implings | `showdragon` | ImplingMode.HIGHLIGHT |
+| Dragon impling color | `dragonColor` | rgba(210, 85, 75 |
+| Show name on minimap | `showname` | false |
+
 ## Interact Highlight (`interacthighlight`)
 
 | Setting | Key | Default |
@@ -315,6 +379,24 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Player interact | `playerInteractHighlightColor` | rgba(0x90FF0000, true |
 | Border width | `borderWidth` | 2 |
 
+## Inventory Viewer (`inventoryViewer`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Toggle overlay | `toggleKeybind` | Not Set |
+| Hidden by default | `hiddenDefault` | false |
+| Hidden on inventory tab | `hideIfInventoryActive` | false |
+
+## Inventory Grid (`inventorygrid`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Highlight background | `showHighlight` | true |
+| Show grid | `showGrid` | true |
+| Grid color | `gridColor` | rgba(255, 255, 255, 45 |
+| Highlight color | `highlightColor` | rgba(0, 255, 0, 45 |
+| Show item | `showItem` | true |
+
 ## Inventorytags (`inventorytags`)
 
 | Setting | Key | Default |
@@ -334,6 +416,17 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Low warning | `lowWarningColor` | yellow |
 | Very low warning | `veryLowWarning` | 1 |
 | Low warning | `lowWarning` | 2 |
+
+## Item Prices (`itemprices`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show Grand Exchange prices | `showGEPrice` | true |
+| Show high alchemy values | `showHAValue` | true |
+| Show price each on stacks | `showEA` | true |
+| Hide tooltips on inventory items | `hideInventory` | true |
+| Show high alchemy profit | `showAlchProfit` | false |
+| Show prices while alching | `showWhileAlching` | true |
 
 ## Itemstats (`itemstats`)
 
@@ -356,6 +449,15 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show phase | `showPhase` | true |
 | Show respawn timer | `showRespawn` | true |
 | Show dragon gear | `showGear` | true |
+
+## KBD / Mithril Dragons (`kbdmithril`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show rare gear | `showItems` | true |
+| Show drop odds | `showOdds` | true |
+| Show dragons in view | `showPresence` | true |
 
 ## Key Remapping (`keyremapping`)
 
@@ -402,6 +504,15 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Remember loot | `syncPanel` | true |
 | Show chat message for NPC kills | `npcKillChatMessage` | false |
 
+## Mage Training Arena (`magetraining`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show Pizazz points | `showPoints` | true |
+| Show next reward | `showRewards` | true |
+| Show reward gear | `showGear` | true |
+
 ## Menu Entry Swapper (`menuentryswapper`)
 
 | Setting | Key | Default |
@@ -437,6 +548,14 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Reset stats | `statTimeout` | 5 |
 | Show session stats | `showMiningStats` | true |
 
+## Mouse Tooltips (`mousehighlight`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Interface tooltips | `uiTooltip` | true |
+| Chatbox tooltips | `chatboxTooltip` | true |
+| Disable spellbook tooltips | `disableSpellbooktooltip` | false |
+
 ## Movement (`movement`)
 
 | Setting | Key | Default |
@@ -467,6 +586,16 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Highlight menu style | `highlightMenuStyle` | None |
 | Show respawn timer | `showRespawnTimer` | false |
 
+## Pest Control (`pestcontrol`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show portals | `showPortals` | true |
+| Show spinners | `showSpinners` | true |
+| Show win timer | `showTimer` | true |
+| Show Void Knight gear | `showGear` | true |
+
 ## Player Indicators (`playerindicators`)
 
 | Setting | Key | Default |
@@ -495,6 +624,24 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show the world arrow | `worldArrow` | true |
 | Draw the world line | `worldLine` | true |
 
+## Random Events (`randomevents`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Remove others' menu options | `removeMenuOptions` | true |
+| Notify for all events | `notifyAll` | false |
+| Notify on Evil Bob | `notifyBob` | false |
+| Notify on certers | `notifyCerters` | false |
+| Notify on Drill Demon | `notifyDemon` | false |
+| Notify on Drunken Dwarf | `notifyDwarf` | false |
+| Notify on Freaky Forester | `notifyForester` | false |
+| Notify on Genie | `notifyGenie` | false |
+| Notify on Mysterious Old Man | `notifyMoM` | false |
+| Notify on pillory | `notifyPillory` | false |
+| Notify on Quiz Master | `notifyQuiz` | false |
+| Notify on Sandwich Lady | `notifySandwich` | false |
+| Notify on Rick Turpentine | `notifyTurpentine` | false |
+
 ## Regeneration Meter (`regenmeter`)
 
 | Setting | Key | Default |
@@ -502,6 +649,13 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show hitpoints regen | `showHitpoints` | true |
 | Show at full hitpoints | `showWhenNoChange` | false |
 | Hitpoint notification | `notifyBeforeHpRegenDuration` | 0 |
+
+## Report Button (`reportButton`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Display options | `time` | TimeStyle.LOGIN_TIME |
+| Time format | `switchTimeFormat` | TimeFormat.TIME_12H |
 
 ## Configuration (`runelite`)
 
@@ -572,6 +726,12 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Highlight task NPCs | `highlightTaskNpcs` | true |
 | Highlight color | `highlightColor` | rgba(255, 64, 64 |
 
+## Smelting (`smelting`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Reset stats | `statTimeout` | 5 |
+
 ## Status Bars (`statusbars`)
 
 | Setting | Key | Default |
@@ -604,6 +764,14 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Antifire timer | `showAntiFire` | true |
 | Antipoison/venom timers | `showAntipoison` | true |
 
+## Chat Timestamps (`timestamp`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Timestamps (opaque) | `opaqueTimestamp` | none |
+| Timestamps (transparent) | `transparentTimestamp` | none |
+| Timestamp format | `format` | "[HH:mm]" |
+
 ## Torment (`torment`)
 
 | Setting | Key | Default |
@@ -612,6 +780,21 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Show dragon gear | `showGear` | true |
 | Show shield state | `showShield` | true |
 | Show prayer warning | `showPrayer` | true |
+
+## Virtual Levels (`virtuallevels`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Virtual total level | `virtualTotalLevel` | true |
+
+## Warriors' Guild (`warriorsguild`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show tokens | `showTokens` | true |
+| Show animated armour wave | `showWave` | true |
+| Show defenders | `showDefenders` | true |
 
 ## Woodcutting (`woodcutting`)
 
@@ -645,7 +828,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_352 settings in 54 groups._
+_445 settings in 72 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

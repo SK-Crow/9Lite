@@ -6,189 +6,24 @@
   <title>Brimhaven - 9Lite Wiki</title>
   <meta name="description" content="Brimhaven in 2009Scape: the docks and charter ship, the Agility Arena, Brimhaven Dungeon, Davon's amulet shop, the Shrimp and Parrot, the bartender, the quests that use the town and how to get there, from the server source.">
   <meta name="wiki-category" content="Location">
-  <meta name="wiki-modified" content="2026-12-18">
-  <meta name="wiki-verified" content="2026-12-18">
+  <meta name="wiki-modified" content="2026-12-20">
+  <meta name="wiki-verified" content="2026-12-20">
   <link rel="canonical" href="https://sk-crow.github.io/9Lite/brimhaven.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261218a">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
-    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
-    <symbol id="i-discord" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L13 14h-2l-1 .6A4 4 0 0 1 3 12v-2a4 4 0 0 1 4-4Z"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11v1a4 4 0 0 1-4 4H6"/></symbol>
-    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14 4h6v6L10 20H4v-6L14 4Z"/><path d="m7.5 13.5 3 3M5 19l-2 2"/></symbol>
-    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M4 18c3-5 6-9 8-14 2 5 5 9 8 14H4Z"/><path d="M2 18h20M12 8.5l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3.8-1.7Z"/></symbol>
-    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 4c8 3 8 13 0 16"/><path d="M6 4l4 8-4 8"/><path d="M4 12h16M16 8l4 4-4 4"/></symbol>
-    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M4 12c4-6 10-6 14 0-4 6-10 6-14 0Z"/><path d="M18 12l4-4v8l-4-4Z"/><circle cx="8" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M5 9h14l-2 11H7L5 9Z"/><path d="M8 9c0-4 8-4 8 0M4 13h3M17 13h3M10 20v-4M14 20v-4"/></symbol>
-    <symbol id="i-pickaxe" viewBox="0 0 24 24"><path d="M5 21 15 9"/><path d="M7 8c4-5 10-5 14-1-3 0-5 1-6 3M7 8c0 3 1 5 3 6"/></symbol>
-    <symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h15l3-2v4l-4 3h-4v4h4v3H7v-3h4v-4H6L3 8Z"/></symbol>
-    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M8 12C4 10 5 5 9 5c1-3 6-3 7 0 4 0 5 5 1 7 0 3-4 4-5 2-3 2-4 0-4-2Z"/></symbol>
-    <symbol id="i-pouch" viewBox="0 0 24 24"><path d="M6 9h12l1 12H5L6 9Z"/><path d="M9 9c0-4 6-4 6 0"/><circle cx="12" cy="15" r="2.2"/></symbol>
-    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M8 4v8l-4 5c-1 2 1 3 3 3h9c2 0 3-2 2-4l-5-4V4H8Z"/><path d="M8 12h5"/></symbol>
-    <symbol id="i-fletch" viewBox="0 0 24 24"><path d="M5 19 19 5M13 5h6v6"/><path d="m5 19 1-5 4 4-5 1Z" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C8 12 5 9 5 5c4 0 7 3 7 7ZM12 14c4 0 7-3 7-7-4 0-7 3-7 7ZM7 21h10"/></symbol>
-  </svg>
-
-  <header class="mobile-bar">
-    <a class="mobile-brand" href="index.html" aria-label="9Lite Wiki home">
-      <img src="assets/logo.svg" alt="">
-      <span>9Lite Wiki</span>
-    </a>
-    <div class="mobile-actions">
-      <button type="button" class="mobile-search-btn" id="mobile-search-btn" aria-label="Search the wiki">
-        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-      </button>
-      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open wiki navigation" aria-controls="sidebar" aria-expanded="false">
-        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-      </button>
-    </div>
-  </header>
-
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
   <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
 
   <div class="site-frame">
-    <aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
-      <a class="logo" href="index.html" aria-label="9Lite Wiki home">
-        <img src="assets/logo.svg" alt="9Lite Wiki logo">
-      </a>
-
-      <a class="discord-button" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">
-        <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
-        Chat on Discord
-      </a>
-
-      <nav class="side-group" aria-labelledby="side-nav-heading">
-        <h3 id="side-nav-heading">Navigation</h3>
-        <ul>
-          <li><a href="index.html">Main page</a></li>
-          <li><a class="side-link" href="9lite-client.html">9Lite Game Client</a></li>
-          <li><a class="side-link" href="about.html">About the wiki</a></li>
-          <li><button type="button" class="side-link" data-random>Random page</button></li>
-          <li><a href="index.html#help-us-improve">Community portal</a></li>
-          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact us</a></li>
-        </ul>
-      </nav>
-
-      <section class="side-group recent-changes" aria-labelledby="recent-heading">
-        <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
-        <ul class="recent-list">
-          <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="barbarian-village.html"><span class="recent-title">Barbarian Village</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
-          <li><a class="recent-link" href="burthorpe.html"><span class="recent-title">Burthorpe</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="canifis.html"><span class="recent-title">Canifis</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="catherby.html"><span class="recent-title">Catherby</span><span class="recent-meta">18 December 2026 &bull; Location</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="drop-tables.html"><span class="recent-title">Drop table lookup</span><span class="recent-meta">18 December 2026 &bull; Monster</span></a></li>
-        </ul>
-        <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
-      </section>
-
-      <nav class="side-group" aria-labelledby="guides-heading">
-        <h3 id="guides-heading">Guides</h3>
-        <ul>
-          <li><a href="index.html#featured">Recent updates</a></li>
-          <li><a href="equipment.html">Equipment</a></li>
-          <li><a href="bestiary.html">Bestiary</a></li>
-          <li><a href="quests.html">List of quests</a></li>
-          <li><a href="skills.html">Skills</a></li>
-          <li><a class="side-link" href="skill-training.html">Skill training</a></li>
-          <li><a class="side-link" href="regions.html">Regions</a></li>
-          <li><a class="side-link" href="activities.html">Activities</a></li>
-          <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
-          <li><a class="side-link" href="minigames.html">Minigames</a></li>
-          <li><a class="side-link" href="money-making.html">Money making</a></li>
-          <li><a class="side-link" href="calculators.html">Calculators</a></li>
-          <li><a class="side-link" href="new-player-guide.html">New player guide</a></li>
-        </ul>
-      </nav>
-
-      <nav class="side-group" aria-labelledby="community-heading">
-        <h3 id="community-heading">Community</h3>
-        <ul>
-          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">User help</a></li>
-          <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Active discussions</a></li>
-          <li><a class="side-link" href="policies.html">Policies</a></li>
-        </ul>
-      </nav>
-
-      <nav class="side-group" aria-labelledby="more-heading">
-        <h3 id="more-heading">More 2009Scape</h3>
-        <ul>
-          <li><a href="https://2009scape.org/" target="_blank" rel="noopener">Play 2009Scape</a></li>
-          <li><a href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener">Source code</a></li>
-          <li><a href="https://github.com/SK-Crow/9Lite/issues" target="_blank" rel="noopener">Report a bug</a></li>
-        </ul>
-      </nav>
-
-      <nav class="side-group side-tools" aria-labelledby="tools-heading">
-        <h3 id="tools-heading">Tools</h3>
-        <ul>
-          <li><button type="button" class="side-link" data-tool="links-here">What links here</button></li>
-          <li><button type="button" class="side-link" data-tool="related-changes">Related changes</button></li>
-          <li><button type="button" class="side-link" data-tool="page-info">Page information</button></li>
-          <li><a class="side-link" href="special-pages.html">Special pages</a></li>
-          <li><button type="button" class="side-link" data-print>Printable version</button></li>
-          <li><button type="button" class="side-link" data-permalink>Permanent link</button></li>
-        </ul>
-      </nav>
-    </aside>
-
+    <div data-shell="sidebar"></div>
     <div class="wiki-column">
-      <header class="top-bar">
-        <div class="top-left">
-          <div class="tab-row" role="navigation" aria-label="Page tabs">
-            <a class="tab" href="index.html">Main Page</a>
-            <a class="tab" href="equipment.html">Equipment</a>
-            <a class="tab" href="skills.html">Skills</a>
-            <a class="tab" href="quests.html">Quests</a>
-            <a class="tab" href="bestiary.html">Bestiary</a>
-          </div>
-          <div class="tab-badges" aria-label="Related links">
-            <a class="badge badge-9lite" href="index.html" title="9Lite Wiki" aria-label="9Lite Wiki home">9L</a>
-            <a class="badge badge-git" href="https://github.com/SK-Crow/9Lite" target="_blank" rel="noopener" title="9Lite on GitHub" aria-label="9Lite source code on GitHub">
-              <svg class="icon" aria-hidden="true"><use href="#i-git"/></svg>
-            </a>
-            <a class="badge badge-discord" href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener" title="9Lite Community Discord" aria-label="9Lite Community Discord">
-              <svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg>
-            </a>
-          </div>
-        </div>
-        <div class="top-actions">
-          <div class="search-wrap" id="search-wrap">
-            <div class="search-row">
-              <span class="search-field">
-                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
-                <input class="search-input" id="wiki-search" type="search" placeholder="Search the 9Lite Wiki" aria-label="Search the 9Lite Wiki" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
-                <kbd class="search-kbd" title="Press / to search">/</kbd>
-              </span>
-            <select class="search-category" id="search-category" aria-label="Filter search by category">
-              <option value="">All categories</option>
-              <option value="Quest">Quests</option>
-              <option value="Location">Locations</option>
-              <option value="Skill">Skills</option>
-              <option value="Equipment">Equipment</option>
-              <option value="Monster">Bestiary</option>
-              <option value="Minigame">Minigames</option>
-              <option value="Guide">Guides</option>
-              <option value="Browse">Browse</option>
-              <option value="Wiki page">Wiki pages</option>
-            </select>
-            </div>
-            <div class="search-results" id="search-results" role="listbox" aria-label="Search results" hidden></div>
-          </div>
-        </div>
-      </header>
+      <div data-shell="topbar"></div>
 
       <main class="page-card article-page" id="main-content">
 <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -203,7 +38,7 @@
   <header class="article-header">
     <p class="article-kicker">9Lite Wiki location guide</p>
     <h1>Brimhaven</h1>
-    <p class="article-meta">Last modified <time datetime="2026-12-18">18 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+    <p class="article-meta">Last modified <time datetime="2026-12-20">20 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
   </header>
 
   <aside class="article-side" aria-label="Brimhaven quick facts">
@@ -282,7 +117,7 @@
     <ul>
       <li><a href="heroes-quest.html">Heroes&rsquo; Quest</a> starts at the Heroes&rsquo; Guild in Burthorpe. Its Brimhaven section uses The Shrimp and Parrot and its staff: Alfonse the waiter (NPC 793), Charlie the cook (NPC 794), Garv (NPC 788), Grip (NPC 792) and Grubor (NPC 789). Source files for those dialogues sit under <code>region/asgarnia/burthorpe/quest/heroesquest/</code>.</li>
       <li><a href="tai-bwo-wannai-trio.html">Tai Bwo Wannai Trio</a> is tied to Lubufu (NPC 1171) and his karambwan fishing spot (NPC 1178), per the comment in <code>BrimhavenListeners.kt</code>. The quest starts at Tai Bwo Wannai.</li>
-      <li>The Karamja Achievement Diary has tasks for the Brimhaven mine, the charter ship to Ardougne, an Agility Arena ticket, the cart, growing a healthy fruit tree and the Brimhaven Dungeon vines, stepping stones, stairs and metal dragons. The <a href="quests.html">Quests</a> page lists every quest.</li>
+      <li>The <a href="achievement-diaries.html#karamja-diary">Karamja Achievement Diary</a> has tasks for the Brimhaven mine, the charter ship to Ardougne, an Agility Arena ticket, the cart, growing a healthy fruit tree and the Brimhaven Dungeon vines, stepping stones, stairs and metal dragons. The <a href="quests.html">Quests</a> page lists every quest.</li>
     </ul>
   </section>
 
@@ -309,74 +144,17 @@
     </ul>
   </section>
 </article>
-        <footer class="page-footer">
-          <p>This page was last modified on <time datetime="2026-12-18T12:00:00">18 December 2026, at 12:00</time>. Last verified on <time datetime="2026-12-18">18 December 2026</time>.</p>
-          <p>Text on this wiki is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. Illustrations are original artwork made for the 9Lite Wiki. In-game screenshots are captured from the 9Lite client.</p>
-          <p class="disclaimer">2009Scape is an open-source project. RuneScape is a trademark of Jagex Limited. This community wiki is not affiliated with or endorsed by Jagex.</p>
-          <div class="footer-row">
-            <ul class="footer-links">
-              <li><a href="index.html">Main Page</a></li>
-              <li><a class="link-btn" href="about.html">About the 9Lite Wiki</a></li>
-              <li><a class="link-btn" href="policies.html">Disclaimers</a></li>
-              <li><a href="https://discord.gg/8MVGYHxPkK" target="_blank" rel="noopener">Contact</a></li>
-              <li><button type="button" class="link-btn" data-print>Printable version</button></li>
-              <li><button type="button" class="link-btn" data-permalink>Permanent link</button></li>
-            </ul>
-            <div class="license-badge" aria-label="Creative Commons Attribution-ShareAlike 4.0">
-              <span class="cc-mark">CC</span>
-              <span class="cc-text">BY-SA 4.0<br>International</span>
-            </div>
-          </div>
-        </footer>
+        <div data-shell="footer"></div>
       </main>
     </div>
   </div>
 
-  <dialog class="article-dialog" id="article-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-head">
-      <span class="dialog-kicker" id="dialog-category">Article preview</span>
-      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close article preview">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-    </div>
-    <div class="dialog-body">
-      <div class="dialog-art" id="dialog-art">
-        <img id="dialog-image" src="" alt="">
-      </div>
-      <div class="dialog-copy">
-        <h2 id="dialog-title">Article title</h2>
-        <p id="dialog-summary"></p>
-        <div class="dialog-notice">Main page preview &mdash; this is a short introduction. The full article is part of the 9Lite Wiki's planned coverage.</div>
-      </div>
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-primary" id="dialog-done">Back to the main page</button>
-    </div>
-  </dialog>
+  <div data-shell="dialogs"></div>
 
-  <dialog class="article-dialog" id="tool-dialog" aria-labelledby="tool-title">
-    <div class="dialog-head">
-      <span class="dialog-kicker" id="tool-kicker">Wiki tool</span>
-      <button type="button" class="dialog-close" id="tool-close" aria-label="Close tool">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-    </div>
-    <div class="dialog-body">
-      <div class="dialog-copy">
-        <h2 id="tool-title">Wiki tool</h2>
-        <div id="tool-content"></div>
-      </div>
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-primary" id="tool-done">Close</button>
-    </div>
-  </dialog>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="assets/articles.js?v=20261218a"></script>
-  <script src="assets/search-index.js?v=20261218a"></script>
-  <script src="assets/page-meta.js?v=20261218a"></script>
-  <script src="script.js?v=20261218a"></script>
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
 </body>
 </html>

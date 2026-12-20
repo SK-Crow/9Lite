@@ -234,7 +234,10 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			target = Integer.parseInt(clientFps);
 		}
 		if (target == 0) {
-			target = GlobalConfig.FPS_LIMIT;
+			// 9Lite: the FPS Control plugin sets FPS_LIMIT_UNFOCUSED when
+			// the window loses focus; the focused limit stays in FPS_LIMIT.
+			target = !focusIn && GlobalConfig.FPS_LIMIT_UNFOCUSED > 0
+				? GlobalConfig.FPS_LIMIT_UNFOCUSED : GlobalConfig.FPS_LIMIT;
 		}
 		if (target == 0) {
 			target = monitor;
@@ -370,6 +373,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	@Override
 	public final void focusLost(@OriginalArg(0) FocusEvent event) {
 		focusIn = false;
+		if (canvas != null) {
+			applyFpsConfig();
+		}
 	}
 
 	@OriginalMember(owner = "client!rc", name = "a", descriptor = "(B)V")
@@ -406,6 +412,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	public final void focusGained(@OriginalArg(0) FocusEvent event) {
 		focusIn = true;
 		fullRedraw = true;
+		if (canvas != null) {
+			applyFpsConfig();
+		}
 	}
 
 	@OriginalMember(owner = "client!rc", name = "windowClosed", descriptor = "(Ljava/awt/event/WindowEvent;)V")
