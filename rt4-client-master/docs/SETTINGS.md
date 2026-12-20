@@ -348,6 +348,15 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Show weight | `showWeight` | true |
 | Show food and potion effects | `showConsumableEffects` | true |
 
+## Kalphite Queen (`kalphitequeen`)
+
+| Setting | Key | Default |
+|---|---|---|
+| Show overlay | `showOverlay` | true |
+| Show phase | `showPhase` | true |
+| Show respawn timer | `showRespawn` | true |
+| Show dragon gear | `showGear` | true |
+
 ## Key Remapping (`keyremapping`)
 
 | Setting | Key | Default |
@@ -636,7 +645,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_348 settings in 53 groups._
+_352 settings in 54 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

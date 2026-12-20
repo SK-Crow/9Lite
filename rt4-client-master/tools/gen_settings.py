@@ -38,6 +38,7 @@ TITLES = {
     "idlenotifier": "Idle Notifier",
     "interacthighlight": "Interact Highlight",
     "itemcharges": "Item Charges",
+    "kalphitequeen": "Kalphite Queen",
     "keyremapping": "Key Remapping",
     "logouttimer": "Logout Timer",
     "loottracker": "Loot Tracker",

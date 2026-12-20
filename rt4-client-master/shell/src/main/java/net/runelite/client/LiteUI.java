@@ -83,6 +83,10 @@ public final class LiteUI {
 			dagannothTest();
 			return;
 		}
+		if (hasArg(args, "--kalphite-queen-test")) {
+			kalphiteQueenTest();
+			return;
+		}
 		if (hasArg(args, "--swapper-test")) {
 			swapperTest();
 			return;
@@ -3179,7 +3183,7 @@ public final class LiteUI {
 			{"questlist", ""}, {"drops", ""}, {"shop", ""}, {"screenshot", ""},
 			{"commands", ""}, {"slayer", ""}, {"barrows", ""},
 			{"fightcaves", ""}, {"godwars", ""}, {"hunter", ""},
-			{"bigbeefdick", ""},
+			{"bigbeefdick", ""}, {"kalphitequeen", ""},
 			{"loottracker", "/net/runelite/client/plugins/loottracker/panel_icon.png"},
 			{"notes", "/net/runelite/client/plugins/notes/notes_icon.png"},
 			{"farming", "/net/runelite/client/plugins/farming/watch.png"},
@@ -4051,6 +4055,40 @@ public final class LiteUI {
 			configManager.getConfig(net.runelite.client.plugins.dagannoth.DagannothKingsConfig.class);
 		expect(config.showOverlay() && config.showRespawns() && config.showPositions()
 			&& config.showGear(), "the Dagannoth Kings settings are not on by default");
+		file.delete();
+	}
+
+	private static void kalphiteQueenTest() {
+		final String out = net.runelite.client.plugins.kalphitequeen.KalphiteQueenPlugin.kalphiteQueenTestSummary();
+		System.out.println("kalphite-queen-test " + out);
+		expect(out.contains("ids=true")
+			&& out.contains("protect=true")
+			&& out.contains("region=true")
+			&& out.contains("spawns=true")
+			&& out.contains("constants=true")
+			&& out.contains("time=true")
+			&& out.contains("messages=true:5,0,2147483647,12")
+			&& out.contains("gear=true")
+			&& out.contains("merge=true")
+			&& out.contains("phaseOne=Phase one:Alive")
+			&& out.contains("phaseTwo=Phase two:Alive")
+			&& out.contains("blip=Phase two:Alive")
+			&& out.contains("kill=Respawn 0:27:Away:Respawn 0:15:Due:Alive:Phase one")
+			&& out.contains("transform=Away:false:Phase two:Alive")
+			&& out.contains("msg=true:Respawn 0:27:Away:Respawn 0:27:Respawn 0:25:Due:Alive:Phase one")
+			&& out.contains("other=true")
+			&& out.contains("away=false:Respawn 0:26:true")
+			&& out.contains("reenter=Alive:Phase one:false")
+			&& out.contains("reset=false:Away:Away:false"),
+			"the Kalphite Queen data, parser, gear or state is wrong");
+		final java.io.File file = new java.io.File("9lite-kalphite-queen-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.kalphitequeen.KalphiteQueenConfig config =
+			configManager.getConfig(net.runelite.client.plugins.kalphitequeen.KalphiteQueenConfig.class);
+		expect(config.showOverlay() && config.showPhase() && config.showRespawn()
+			&& config.showGear(), "the Kalphite Queen settings are not on by default");
 		file.delete();
 	}
 

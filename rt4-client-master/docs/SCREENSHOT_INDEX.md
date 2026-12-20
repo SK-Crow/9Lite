@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 663 |
-| mentioned by a step | 381 |
+| screenshots on disk | 666 |
+| mentioned by a step | 384 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1078,6 +1078,12 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `dagannoth_overlay_step797.png`
 * `dagannoth_panel_step797.png`
+
+## Screenshots for step 798
+
+* `kalphite_queen_panel_step798.png`
+* `kalphite_queen_phase1_step798.png`
+* `kalphite_queen_phase2_step798.png`
 
 ## Referenced outside a numbered step
 

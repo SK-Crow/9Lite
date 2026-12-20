@@ -189,6 +189,7 @@ and exit 0 when they pass:
 | `--corporeal-test` | Corporeal Beast ids, lair bounds, stomp detection, 0:48 respawn timer, spirit shield pieces and state resets |
 | `--torment-test` | Tormented Demons ids, protection and attack styles, arena bounds, spawn tiles, shield and prayer state, dragon gear and resets |
 | `--dagannoth-test` | Dagannoth Kings ids, styles and immunities, lair bounds, spawn tiles, kill messages, timers, positions, gear and resets |
+| `--kalphite-queen-test` | Kalphite Queen ids, protection, lair bounds, spawn tile, kill message parser, gear counts, phase, timer and reset state |
 | `--fullscreen-test` | F11 fullscreen fills the screen and restores the window bounds |
 | `--doorkicker-test` | the door kicker's held state after a kick |
 | `--swapper-test` | the menu entry swapper's chosen left-click row |
@@ -310,14 +311,14 @@ checking the bridge against a real game: `game-tick`, `stat`, `game-state`,
 `item-spawn` and `item-despawn`. A logged-in minute prints about a hundred
 `game-tick` lines, so filter the output rather than reading it.
 
-The plugin set has 58 plugins, listed with their panels, settings and status in
+The plugin set has 59 plugins, listed with their panels, settings and status in
 `docs/PLUGINS.md`: Account, Agility, Anti Drag, Bank Organizer, Bank Placeholders,
 Bank Value,
 Barrows, Boosts Information, Boss Timers, Camera, Chat Filter, Chat Notifications,
 Clue Scroll, Combat Level, Commands, Corporeal Beast, Custom Cursor, Dagannoth Kings, Door Kicker, Drops, Entity
 Hider, Farming, Fight Caves, Fishing, God Wars, GPU, Ground Items, Ground Markers,
 Hunter, Idle Notifier, Interact Highlight, Inventory Tags, Item Charges, Item
-Stats, Key Remapping, Logout Timer, Loot Tracker, Menu Entry Swapper, Metronome,
+Stats, Kalphite Queen, Key Remapping, Logout Timer, Loot Tracker, Menu Entry Swapper, Metronome,
 Minimap, Mining, Movement, Notes, NPC Indicators, Player Indicators, Quest Helper,
 Regeneration Meter, Screenshot, Shop Stock, Slayer, Status Bars, Tile Indicators,
 Timers, Tormented Demons, Woodcutting, XP Drops and XP Tracker.

@@ -299,6 +299,12 @@ import net.runelite.client.ui.PluginPanel;
 			dagannothKingsPlugin.getPanel()::refresh, net.runelite.client.plugins.dagannoth.DagannothKingsConfig.class,
 			dagannothKingsPlugin.getPanel());
 
+		net.runelite.client.plugins.kalphitequeen.KalphiteQueenPlugin kalphiteQueenPlugin =
+			new net.runelite.client.plugins.kalphitequeen.KalphiteQueenPlugin(configManager, overlayLayer);
+		add(kalphiteQueenPlugin, kalphiteQueenPlugin::startUp, kalphiteQueenPlugin::shutDown,
+			kalphiteQueenPlugin.getPanel()::refresh, net.runelite.client.plugins.kalphitequeen.KalphiteQueenConfig.class,
+			kalphiteQueenPlugin.getPanel());
+
 		net.runelite.client.plugins.hunter.HunterPlugin hunterPlugin =
 			new net.runelite.client.plugins.hunter.HunterPlugin(configManager, overlayLayer);
 		add(hunterPlugin, hunterPlugin::startUp, hunterPlugin::shutDown,

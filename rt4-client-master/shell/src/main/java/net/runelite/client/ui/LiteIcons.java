@@ -141,6 +141,8 @@ public final class LiteIcons {
 				return tormentedDemons();
 			case "dagannoth":
 				return dagannothKings();
+			case "kalphitequeen":
+				return kalphiteQueen();
 			case "hunter":
 				return hunter();
 			case "bigbeefdick":
@@ -810,6 +812,35 @@ public final class LiteIcons {
 		}
 		graphics.setColor(new Color(240, 215, 110));
 		graphics.fillRect(0, 12, 16, 1);
+		graphics.dispose();
+		return image;
+	}
+
+	/** A gold-and-brown scarab with red eyes: the Kalphite Queen tracker. */
+	private static BufferedImage kalphiteQueen() {
+		BufferedImage image = blank();
+		Graphics2D graphics = begin(image);
+		// Legs behind the shell.
+		graphics.setColor(new Color(92, 58, 24));
+		graphics.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		graphics.drawLine(3, 5, 1, 3);
+		graphics.drawLine(3, 8, 0, 8);
+		graphics.drawLine(3, 11, 1, 13);
+		graphics.drawLine(13, 5, 15, 3);
+		graphics.drawLine(13, 8, 16, 8);
+		graphics.drawLine(13, 11, 15, 13);
+		// Shell and wing split.
+		graphics.setColor(new Color(214, 158, 52));
+		graphics.fillOval(3, 3, 10, 11);
+		graphics.setColor(new Color(128, 82, 24));
+		graphics.drawOval(3, 3, 10, 11);
+		graphics.drawLine(8, 4, 8, 13);
+		// Head and red eyes.
+		graphics.setColor(new Color(150, 100, 34));
+		graphics.fillOval(5, 1, 6, 4);
+		graphics.setColor(new Color(235, 50, 40));
+		graphics.fillRect(6, 2, 1, 1);
+		graphics.fillRect(9, 2, 1, 1);
 		graphics.dispose();
 		return image;
 	}

@@ -43101,3 +43101,90 @@ Dagannoth Kings is next in `docs/PLUGIN_TODO.md`.
 ### Next
 
 Kalphite Queen is next in `docs/PLUGIN_TODO.md`.
+
+## Step 798 - Kalphite Queen plugin (2026-12-20)
+
+### What changed
+
+* Added `plugins/kalphitequeen/KalphiteQueenData.java`,
+  `KalphiteQueenConfig.java`, `KalphiteQueenPanel.java` and
+  `KalphiteQueenPlugin.java`, on by default (`kalphitequeen` config group;
+  **Show overlay**, **Show phase**, **Show respawn timer**, **Show dragon
+  gear**, all true). Registered after Dagannoth in `LitePluginManager`; added
+  the gold scarab icon in `LiteIcons` (`case "kalphitequeen"`). The plugin
+  list is now 59 plugins.
+* Data from 2009scape: Kalphite Queen form one 1158 (protects from Magic and
+  Ranged, weak to Melee) and form two 1160 (protects from Melee, weak to
+  Magic or Ranged); transform animation 6270 and graphic 1055; lifepoints 255
+  (`KalphiteQueenNPC.java`, `npc_configs.json`); lair region 13972 bounds
+  `3456,9472` to `3519,9535` on plane 0 (`KalphiteQueenArea.kt`); spawn tile
+  `3484,9491` (`npc_spawns.json`); respawn delay 45 ticks (27 s); kill message
+  `Your Kalphite Queen killcount is now: N.` (`BossKillCounter.kt`). Dragon
+  chainbody item 3140 (noted 3141) from `item_configs.json` and
+  `drop_tables.json`.
+* State: the overlay and panel show the Queen's status, phase, protection
+  weakness and respawn countdown. The kill message starts the 27 s countdown
+  with a 1.5 s death-animation guard; two missing scene ticks of the second
+  form start it too, while a one-tick blip and the first-form transform gap
+  are ignored. Leaving the lair clears the tracked form but keeps a running
+  countdown; logout, hop, connection loss and shutdown reset all state and
+  timers. The panel always shows the data; config gates the overlay only.
+  Debug property `-D9lite.debugKalphite=true` logs state changes. Gear counts
+  owned Dragon chainbody (3140/3141) from backpack (93), bank (95) and
+  equipment (`387:28`).
+* Added `--kalphite-queen-test` in `LiteUI` and `tools/selfcheck.sh`, added the
+  group title in `tools/gen_settings.py`, and regenerated `docs/SETTINGS.md`.
+* Added live screenshots `docs/screenshots/kalphite_queen_phase1_step798.png`,
+  `docs/screenshots/kalphite_queen_phase2_step798.png` and
+  `docs/screenshots/kalphite_queen_panel_step798.png`.
+
+### Checked
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar` and
+  `./tools/build-appimage.sh` passed.
+* `--kalphite-queen-test` passed: ids, protection, lair bounds, spawn tile,
+  constants, kill-message parser, gear counts and merging, phase one and two,
+  transform gap, one-tick blip, missing-tick timer, death-animation guard,
+  return, other messages, leaving, re-entering, reset and default settings.
+* `--plugin-test` passed; `--plugin-toggle-test` passed with
+  `plugins=59 started=59 stopped=59 failures=0 defaults=on:45 off:14`;
+  `--icons-test` passed with `kalphitequeen=16x16 colours=45`.
+* `python3 tools/gen_settings.py --check`, `python3 tools/check_plugins.py`,
+  `python3 tools/check_screenshots.py` and
+  `python3 tools/gen_screenshot_index.py --check` passed.
+* `./tools/selfcheck.sh ../9Lite-1.0.0-x86_64.AppImage` passed all
+  documentation and shell checks, including `--kalphite-queen-test`,
+  `--plugin-test`, `--plugin-toggle-test` and `--icons-test`.
+
+### Tested live
+
+* Local server (`tools/testworld.conf`, tag `step798srv`) and the rebuilt
+  AppImage, headless SD on Xvfb (`tools/vx`, tag `step798client`), with a
+  throwaway save `step798test.json` at `3494,9493,0` and 10 sharks.
+* Login in the lair showed the overlay: `Status: Alive`, `Phase: Phase one`,
+  `Weak to: Melee`, `Dragon chainbody: None`; the log showed
+  `Kalphite: inside=true alive=true phase=Phase one status=Alive`.
+  `::item 3140 1` changed the overlay to `Dragon chainbody: Owned` live.
+  `::npc 1160` added the second form and changed the overlay to
+  `Phase: Phase two`, `Weak to: Magic or Ranged`; the log showed
+  `Kalphite: inside=true alive=true phase=Phase two status=Alive`. The gold
+  scarab sidebar icon opened the panel, showing Phase two, the protection
+  hint, Respawn delay 45 ticks (27 s) and Dragon chainbody Owned. Both forms
+  were visible in the game view.
+* A real kill with `::god` and `::1hit` sent `Your Kalphite Queen killcount is
+  now: 1.` in chat; the log showed `Kalphite: kill message -> Respawn 0:27`
+  and later the second-form timer state `Respawn 0:27`, then `Phase one Alive`
+  when a new Queen appeared. The countdown was confirmed in the client log
+  and by `--kalphite-queen-test`, not from a mid-countdown screenshot.
+* HD was not run for this plugin; the check was SD only.
+
+### Cleanup
+
+* Stopped the tagged test client and tagged test server; removed
+  `step798test.json`, `step797test.json` and `/tmp/step798`.
+  `tools/killtest --list` reports no test process. The owner's AppImage
+  process was not touched.
+
+### Next
+
+Pest Control is next in `docs/PLUGIN_TODO.md`.
