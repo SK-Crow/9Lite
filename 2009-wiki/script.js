@@ -609,6 +609,9 @@
 
     const articleTrigger = target.closest('[data-article]');
     if (articleTrigger) {
+      if (articleTrigger.tagName === 'A' && articleTrigger.getAttribute('href')) {
+        return;
+      }
       event.preventDefault();
       closeSearch();
       closeSidebar();

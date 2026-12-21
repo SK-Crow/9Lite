@@ -45366,3 +45366,79 @@ temp data under `/tmp/step832`:
   throwaway save `ditchtest1.json`; restored the pre-existing `/tmp/cache` test
   cache that was moved aside during testing. The owner's game process was not
   touched.
+
+## Step 833 - Respawn timers across a rebuild: ignore a full loc that comes back too early (2026-12-21)
+
+Owner report: "Respawn timers break after a new chunk loads. They all set back to
+0 upon a new area loading."
+
+### Found
+
+* Steps 830 and 831 already keep a running timer when a rebuild repeats the
+  empty spawn, and live runs with the local server kept the timer in every
+  rebuild case tried: a gold rock mined at `3292,3299`, then teleport trips
+  north and back (both rebuilds log `respawn: kept timer for 11552 at 3292,3299`,
+  the countdown stays on screen and ends only at the real respawn at ~64 s), a
+  far trip that unloads the rock and returns, and the earlier silver rock runs.
+* A rebuild flush can also announce a FULL resource on a depleted tile: the
+  map's own loc is put back, or a server resync sends it. `RespawnTimers`
+  treated every full-resource spawn as the real respawn. It removed the timer
+  and recorded the elapsed time, so the timer went away or restarted with a
+  false short cycle, which is what the report describes.
+* The server cannot put a resource back sooner than the table's minimum range
+  (`RespawnRates` reads the server's own `minimum` ticks). So a full resource
+  that appears on a depleted tile before that minimum is not a respawn.
+
+### Changed
+
+* `shell/.../overlay/RespawnRates.java`: new `minimumMillis(skill, fullId)`
+  returns the table's minimum in milliseconds, or -1 for an unknown id.
+* `shell/.../overlay/RespawnTimers.java`:
+  * `spawned(fullId)` on a tile with a running timer: if the elapsed time is
+    less than `minimumMillis - one tick`, the event is ignored. The timer keeps
+    counting, `tileResources` records the full id, and no duration is taught.
+    A full spawn at or after the minimum ends the timer as before and records
+    the cycle.
+  * `despawned(fullId)`: does not replace `tileResources` while a timer runs on
+    the tile, so the map loc id of a rebuild cannot replace the resource id a
+    later timer would use for its rate.
+  * Debug lines, gated by `9lite.debugEvents`: `respawn: timer ...`,
+    `respawn: kept timer for ...`, `respawn: ignored early full ... after ...
+    ms, minimum ...`, `respawn: cleared N timers`.
+
+### Checks
+
+* Java check on the built `shell.jar` (`/tmp/step833/RespawnCheck.java`):
+  13 checks passed. Mining starts a 60000 ms timer for gold `37310` at one
+  player; the repeated empty spawn keeps the same start; a full `37310` and a
+  static `2311` despawn before the minimum keep the timer, the start and the
+  resource id, and teach no duration; an empty spawn after that still keeps it;
+  a full spawn after 65000 ms ends the timer and teaches the cycle; the next
+  depletion starts a new timer; an id not in the table ends on its full spawn.
+* Live, local test server, rebuilt `shell.jar`, headless SD on Xvfb, throwaway
+  save `resptest2.json`: mined the silver rock `37304` at `3292,3299`
+  (`respawn: timer 11552 at 3292,3299 full 37304 duration 64800`), teleported
+  to `3296,3350` (rebuild `412,418`, `respawn: kept timer for 11552 at
+  3292,3299`) and back (rebuild `412,412`, `respawn: kept timer for 11552 at
+  3292,3299`). No false full spawn and no `cleared` line in this run.
+* An earlier instrumented run with the same flow showed the countdown on the
+  client log and screen at 48 s and 52 s across the rebuilds.
+
+### Limits
+
+* The reset was not reproduced live with the local server. The fix guards the
+  client against a rebuild's full-loc restore and against a false cycle, but
+  the owner's server at `192.168.0.16` was not tested. If the reset still
+  happens, run the AppImage with `-D9lite.debugEvents=true` and look for
+  `respawn: cleared` (a plugin restart) or `ignored early full` lines.
+
+### Rebuild and cleanup
+
+* Rebuilt `:client:jar :shell:jar` and `./tools/build-appimage.sh` so the
+  AppImage no longer holds the instrumented debug build from 22:09.
+* Ran `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py`,
+  `gen_screenshot_index.py --check`, `gen_resource_respawns.py --check` and
+  `./tools/selfcheck.sh ../9Lite-1.1.1-x86_64.AppImage`.
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `/tmp/step833*`, the screenshots, and the throwaway save `resptest2.json`.
+  The owner's game process was not touched.
