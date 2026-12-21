@@ -733,6 +733,20 @@ public final class XpTrackerPlugin extends Plugin {
 			+ " split=" + splitAfter.getActionsRemainingToGoal();
 	}
 
+	/**
+	 * The level dividers of a bar that runs from level 21 to a goal of level 25,
+	 * for the headless self-test: the bar must cross the boundaries of levels
+	 * 22, 23 and 24, so it has three dividers.
+	 */
+	public static String dividerTestSummary() {
+		final int xp = Experience.getXpForLevel(21);
+		final XpStateSingle state = new XpStateSingle(xp);
+		state.updateGoals(xp, Experience.getXpForLevel(21), Experience.getXpForLevel(25));
+		final XpSnapshotSingle snapshot = state.snapshot();
+		return "levels=" + snapshot.getStartLevel() + "->" + snapshot.getEndLevel()
+			+ " dividers=" + XpInfoBox.levelDividers(snapshot);
+	}
+
 	public XpTrackerConfig getConfig() {
 		return configManager.getConfig(XpTrackerConfig.class);
 	}

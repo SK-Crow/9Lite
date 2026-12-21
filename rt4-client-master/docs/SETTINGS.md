@@ -828,7 +828,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Setting | Key | Default |
 |---|---|---|
 | Level-up messages | `levelUpLog` | true |
-| Show intermediate level markers | `intermediateLevelMarkers` | false |
+| Show intermediate level markers | `intermediateLevelMarkers` | true |
 | Move recently trained skills to top | `prioritizeRecentXpSkills` | false |
 | Top-left XP info label | `xpPanelLabel1` | Xp Gained |
 | Top-right XP info label | `xpPanelLabel2` | Xp Left |
@@ -975,6 +975,7 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.forceSD` | (empty) | `DisplayMode.java` |
 | `-D9lite.handsBreak` | 0 | `BotHands.java` |
 | `-D9lite.hangWatch` | (empty) | `HangWatch.java` |
+| `-D9lite.home` | (empty) | `RegionKeys.java` |
 | `-D9lite.portraitPitch` | 200 | `BotPortrait.java` |
 | `-D9lite.portraitYaw` | 1792 | `BotPortrait.java` |
 | `-D9lite.portraitZoom` | 520 | `BotPortrait.java` |
@@ -984,5 +985,5 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
 | `-D9lite.useHD` | (empty) | `DisplayMode.java` |
 
-_60 switches._
+_61 switches._
 

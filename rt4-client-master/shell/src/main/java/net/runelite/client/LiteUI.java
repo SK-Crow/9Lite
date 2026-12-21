@@ -5307,6 +5307,39 @@ public final class LiteUI {
 			throw new IllegalStateException(ex);
 		}
 		System.out.println("progress-bar-test wrote " + out + " " + image.getWidth() + "x" + image.getHeight());
+
+		// Step 845: a level goal bar, level 21 to level 25, 30% done, with one
+		// divider at each level boundary (levels 22, 23 and 24).
+		bar.setPositions(java.util.Arrays.asList(21, 45, 71));
+		bar.setValue(30);
+		bar.setLeftLabel("Lvl. 21");
+		bar.setRightLabel("Lvl. 25");
+		bar.repaint();
+		bar.doLayout();
+		java.awt.image.BufferedImage goalImage = new java.awt.image.BufferedImage(
+			image.getWidth(), image.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+		graphics = goalImage.createGraphics();
+		graphics.setColor(net.runelite.client.ui.ColorScheme.DARKER_GRAY_COLOR);
+		graphics.fillRect(0, 0, goalImage.getWidth(), goalImage.getHeight());
+		wrapper.paint(graphics);
+		graphics.dispose();
+		java.io.File goalOut = new java.io.File(System.getProperty("java.io.tmpdir"), "xp-progress-bar-goal.png");
+		try {
+			javax.imageio.ImageIO.write(goalImage, "png", goalOut);
+		} catch (java.io.IOException ex) {
+			throw new IllegalStateException(ex);
+		}
+		// Row 2 is above the label text: a divider is a light column and two
+		// dark columns there, on the fill and on the empty part of the bar alike.
+		final int inset = 7;
+		for (int position : new int[]{21, 45, 71}) {
+			final int x = inset + bar.getWidth() * position / 100;
+			System.out.println("progress-bar-test divider pos=" + position + " x=" + x
+				+ " light=" + Integer.toHexString(goalImage.getRGB(x - 1, 2) & 0xFFFFFF)
+				+ " dark=" + Integer.toHexString(goalImage.getRGB(x, 2) & 0xFFFFFF)
+				+ Integer.toHexString(goalImage.getRGB(x + 1, 2) & 0xFFFFFF));
+		}
+		System.out.println("progress-bar-test goal wrote " + goalOut + " " + goalImage.getWidth() + "x" + goalImage.getHeight());
 	}
 
 	/**
@@ -5671,6 +5704,11 @@ public final class LiteUI {
 		expect("21->22".equals(goalBefore) && "21->22".equals(goalBelow) && "21->25".equals(goalSet)
 			&& Integer.valueOf(25).equals(goalSaved) && "21->22".equals(goalCleared) && "25->26".equals(goalReached),
 			"the level goal does not set the bar's end level");
+		final String dividers = net.runelite.client.plugins.xptracker.XpTrackerPlugin.dividerTestSummary();
+		System.out.println("xp-tracker-test dividers " + dividers);
+		expect(dividers.startsWith("levels=21->25 dividers=[") && dividers.endsWith("]")
+			&& dividers.split(",").length == 3,
+			"the level dividers do not mark every level the goal bar crosses");
 
 		file.delete();
 	}

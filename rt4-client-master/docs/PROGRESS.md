@@ -46349,3 +46349,127 @@ verification from Phase 2.
   to Nextcloud (identical). Other docs still use the 2009Lite project name where they describe
   the desktop product or the historical rule.
 * Not committed (per `AGENTS.md`).
+
+
+## Step 843 - Mining a far rock: one click now walks and starts mining (2026-12-21)
+
+Owner report: `When I stand south of the north western silver rock in the crafting
+guild, then select the north east (most northern) silver rock, my character
+doesn't start mining it, it only walks to it on an angle, and stands there. I
+have to click again to mine.`
+
+### Cause (server code, read only; `2009scape-master` was not changed)
+
+* A rock `11186` at `2942,3291` can be mined from four side tiles. On a far
+  click the client sent opcodes `77` (INTERACT_WALK) and `254` (LOC_ACTION_1)
+  together. The server ignores the path in `77`.
+* `ScriptProcessor.setInteractionScript` pathfinds once when the action arrives
+  with the smart A* (`SmartPathfinder.checkSingleTraversalAstar`, straight step
+  1, diagonal step 2, estimate = Chebyshev distance to the object; stops at the
+  first popped tile that passes `canInteract`) and stores that tile as
+  `targetDestination`.
+* The walk pulse (`MovementPulse.updatePath`) re-plans in the middle of the
+  walk when the queue has one step left, from the tile the player is on then,
+  and the A* can pick a different side tile. The player stops there; the
+  script's tile is no longer in reach (`inApproachDistance` needs it within the
+  script distance with line of sight), so the script never runs again and the
+  player stands still. The second click works because the player is next to the
+  rock and both A* runs start on the same tile.
+
+### Change (client, `rt4-client-master`)
+
+* `PathFinder`: `findPathToLoc` has an overload that takes the walk type, and
+  `findPath` / `ClientProt.sendMovePacket` record `lastPathSent` and
+  `lastPathEntries`.
+* `MiniMenu`: scenery options (`254`, `247`, `170`) go through `locAction`. For
+  an object out of reach the client sends a plain world walk (`MOVE_GAMECLICK`,
+  opcode `215`) instead of the action, and keeps the action pending.
+  `tickPendingLoc` (called once per game tick in `client.java`) sends the action
+  when the player stands on the walk's last tile for two ticks. A path longer
+  than 25 entries falls back to sending the action at once.
+* Temporary debug prints (`-D9lite.debugRocks`, `-D9lite.debugHover`, `Out: Move
+  type`, `Out: LOC_ACTION_1`) were reverted.
+
+### Tested (local server, HD bot client `silvtest`, xdotool clicks)
+
+| Click | Result |
+|---|---|
+| Stand `2939,3289`, rock `11186` at `2942,3291` ("Mine Rocks") | `Out: op 215`, then `Out: op 254` on arrival, "You swing your pickaxe at the rock." and "You manage to mine some silver." No second click |
+
+## Step 844 - Object-click destination and marker: the client uses the server's A* tile (2026-12-21)
+
+Owner chose option 1 of step 842: port the server's destination-tile rule for
+object clicks and use it for the map flag.
+
+### Change (client)
+
+* New `rt4/SmartDestination.java`: a copy of the server's A*
+  (`checkSingleTraversalAstar` of `SmartPathfinder`) on the client collision
+  map. The same neighbour order (S, W, N, E, SW, NW, SE, NE), the same step
+  costs, the same Chebyshev estimate, a copy of `java.util.PriorityQueue`'s heap
+  so equal keys pop in the same order, and the client's `isAtWall`,
+  `isAtWallDecor` and `isInsideOrOutsideRect`, which mirror the server's
+  `canDoorInteract`, `canDecorationInteract` and `canInteract`. The search runs
+  on the server's 104 x 104 grid (`SceneGraph.TILE_OFFSET` inset from the
+  client scene). `-D9lite.debugWalk` prints `LocDest: loc x,y from a,b -> c,d`.
+* `MiniMenu.locAction`: the tile from `SmartDestination` is the walk's end, so
+  the destination marker (`LoginManager.mapFlagX/Y`, set from the path end in
+  `sendMovePacket`) and the tile the server's script uses are the same. When
+  the player already stands on that tile the action goes out at once with no
+  walk packet. When the search finds no tile (or throws) the step 843 path is
+  the fallback.
+* The server's A* from the found tile starts on a tile that passes `canInteract`,
+  whose estimate is 1, so it pops that tile first: the tile the client walks to
+  is the tile the server stays on and mines from. This also fixes the tile
+  marker of step 842 for object clicks.
+
+### Tested (local server, HD bot client `silvtest`)
+
+| Click | Result |
+|---|---|
+| Stand `2939,3289`, rock `11186` at `2942,3291` | `LocDest` not printed in this run (older jar); `Out: op 215`, `Out: op 254` 3.2 s later, swing and "You manage to mine some silver."; player ends at `2942,3290` |
+| Stand `2939,3289`, rock `11186` at `2941,3288` | `LocDest: loc 53,48 from 51,49 -> 52,48`; `Out: op 215` to `2940,3288`, `Out: op 254` 1.7 s later, swing and "You manage to mine some silver."; player ends at `2940,3288` (the `LocDest` tile) |
+
+Not tested live: doors and other loc shapes with the new search, and a click
+whose client path is longer than 25 entries.
+
+## Step 845 - XP tracker level goals and level dividers (2026-12-21)
+
+Owner request: `add level goals to the XP tracker plugin, handled by the XP
+tracker, rather than in-game like OSRS would handle it. XP bar will need clear
+dividers for levels.`
+
+### Change (shell, `xptracker`)
+
+* `XpTrackerPlugin`: a target level per skill, stored in the config file under
+  group `xptracker`, key `levelGoal_<SKILL>` (`getGoalLevel`, `setGoal`,
+  `clearGoal`). `setGoals` uses the goal while it is above the current level:
+  the bar runs from the start of the current level to the goal's level, and
+  `XP Left`, time to goal and percentage are all measured to the goal. Without
+  a goal, when the goal is reached or when it is below the current level, the
+  bar is the next level as before (the 200M cap at 99). New public
+  `getBarStartLevel` and `getBarEndLevel` for the headless test.
+* `XpInfoBox`: the right-click menu has "Set level goal..." (a Swing spinner
+  dialog in the panel, level 1 to 99) and "Clear level goal (Lvl. N)" when a
+  goal is set; no in-game chatbox dialogue. `levelDividers(snapshot)` gives one
+  divider per level boundary the bar crosses.
+* `XpTrackerConfig`: "Show intermediate level markers" now defaults to `true`
+  and its text says it draws a divider at every level the bar crosses.
+  `docs/SETTINGS.md` regenerated.
+* `ProgressBar`: a divider is a light line (205,205,205) with a dark line
+  (20,20,20, 2 px) beside it over the full bar height, on the fill and on the
+  empty part alike; before it was a 1 px line in the fill colour, only ahead of
+  the fill.
+
+### Tested
+
+| Check | Result |
+|---|---|
+| `--xp-tracker-test` (fake source; skill at level 21) | `goals before=21->22 below=21->22 set=21->25 saved=25 cleared=21->22 reached=25->26`; goal 15 below the current level ignored; goal 25 saved to the config file; bar back to the next level after clear; at level 25 the bar is 25->26 |
+| `--xp-tracker-test` dividers | bar 21->25 has dividers at percent 21, 45 and 71 (levels 22, 23, 24) |
+| `--progress-bar-test` | 168 x 16 bar, 30% done, Lvl. 21 to Lvl. 25: at row 2 the divider columns read `cdcdcd 141414 141414` at all three positions; image `/tmp/xp-progress-bar-goal.png` |
+| `tools/selfcheck.sh` | all checks PASS (exit 0) |
+
+Not checked: the goal dialog and the dividers were not photographed in the
+running client; only the headless tests above and the rendered bar image were
+checked.

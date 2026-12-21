@@ -70,6 +70,8 @@ public class GlobalJsonConfig {
 	int anisotropicFiltering = GlobalConfig.ANISOTROPIC_FILTERING;
 	int fpsLimit = GlobalConfig.FPS_LIMIT;
 	boolean vsync = GlobalConfig.VSYNC;
+	/** Fill the window with the software renderer instead of the fixed 765x503 frame. */
+	boolean resizableSd = GlobalConfig.RESIZABLE_SD;
 	/**
 	 * Load the 2009scape plugin folder. Off by default: 9Lite ships its own
 	 * plugins and the stock set is what spammed the game view and fetched

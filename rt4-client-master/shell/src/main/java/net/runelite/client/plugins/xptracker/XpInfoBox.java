@@ -203,6 +203,24 @@ final class XpInfoBox extends JPanel {
 	}
 
 	/**
+	 * The percent positions of the level dividers on a bar: one at every level
+	 * boundary the bar crosses. A bar from the current level to the next level
+	 * has none; with a level goal it spans several levels and gets one divider
+	 * between each pair of them.
+	 */
+	static List<Integer> levelDividers(XpSnapshotSingle snapshot) {
+		final List<Integer> positions = new ArrayList<>();
+		final double span = snapshot.getEndGoalXp() - snapshot.getStartGoalXp();
+		if (span > 0) {
+			for (int level = snapshot.getStartLevel() + 1; level < snapshot.getEndLevel(); level++) {
+				final double relativeStartExperience = Experience.getXpForLevel(level) - snapshot.getStartGoalXp();
+				positions.add((int) (relativeStartExperience / span * 100));
+			}
+		}
+		return positions;
+	}
+
+	/**
 	 * Asks for a target level for this skill and gives it to the plugin, which
 	 * redraws the bar from the current level to the goal.
 	 */
@@ -253,21 +271,9 @@ final class XpInfoBox extends JPanel {
 			? "200M"
 			: "Lvl. " + snapshot.getEndLevel());
 
-		// One divider at every level boundary the bar crosses: with a level goal the
-		// bar spans several levels, and each boundary gets a clear divider.
-		if (config.showIntermediateLevels() && snapshot.getEndLevel() - snapshot.getStartLevel() > 1) {
-			final List<Integer> positions = new ArrayList<>();
-			final double span = snapshot.getEndGoalXp() - snapshot.getStartGoalXp();
-			if (span > 0) {
-				for (int level = snapshot.getStartLevel() + 1; level < snapshot.getEndLevel(); level++) {
-					double relativeStartExperience = Experience.getXpForLevel(level) - snapshot.getStartGoalXp();
-					positions.add((int) (relativeStartExperience / span * 100));
-				}
-			}
-			progressBar.setPositions(positions);
-		} else {
-			progressBar.setPositions(Collections.emptyList());
-		}
+		progressBar.setPositions(config.showIntermediateLevels()
+			? levelDividers(snapshot)
+			: Collections.emptyList());
 
 		XpProgressBarLabel tooltipLabel = config.progressBarTooltipLabel();
 		progressBar.setToolTipText(String.format(

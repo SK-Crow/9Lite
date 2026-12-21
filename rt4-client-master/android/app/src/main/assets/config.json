@@ -24,6 +24,7 @@
   "anisotropicFiltering": 0,
   "fpsLimit": 0,
   "vsync": false,
+  "resizableSd": false,
   "loadPlugins": false,
   "pluginsFolder": "plugins",
   "touchPinchZoom": true,

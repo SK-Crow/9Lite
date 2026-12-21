@@ -28,7 +28,6 @@ import java.io.InputStream;
 
 import rt4.GameShell;
 import rt4.Keyboard;
-import rt4.LiteHooks;
 import rt4.SignLink;
 
 /**
@@ -41,6 +40,7 @@ public final class MainActivity extends Activity {
 	private GameView gameView;
 	private KeyboardInput keyboardInput;
 	private MobileHud mobileHud;
+	private LiteSidebar sidebar;
 	private boolean serverPromptOpen;
 
 	@Override
@@ -79,6 +79,7 @@ public final class MainActivity extends Activity {
 		keyboardInput = new KeyboardInput(this, root);
 		gameView.setKeyboardInput(keyboardInput);
 		GameShell.attachHost(gameView, 1280, 720);
+		sidebar = new LiteSidebar(this, root, gameView, () -> !serverPromptOpen);
 		mobileHud = new MobileHud(this, root, new MobileHud.Host() {
 			@Override
 			public boolean canShowHud() {
@@ -86,14 +87,8 @@ public final class MainActivity extends Activity {
 			}
 
 			@Override
-			public void showKeyboard() {
-				keyboardInput.showSoftKeyboard();
-			}
-		});
-		LiteHooks.setListener(new LiteHooks.Listener() {
-			@Override
-			public void frame() {
-				mobileHud.drainGameQueue();
+			public void toggleSidebar() {
+				sidebar.toggle();
 			}
 		});
 		setContentView(root);

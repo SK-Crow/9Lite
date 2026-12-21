@@ -1087,6 +1087,7 @@ public final class client extends GameShell {
 			GlobalConfig.ANISOTROPIC_FILTERING = GlobalJsonConfig.instance.anisotropicFiltering;
 			GlobalConfig.FPS_LIMIT = GlobalJsonConfig.instance.fpsLimit;
 			GlobalConfig.VSYNC = GlobalJsonConfig.instance.vsync;
+			GlobalConfig.RESIZABLE_SD = GlobalJsonConfig.instance.resizableSd;
 			System.out.println("Config: MSAA samples = " + GlobalConfig.MSAA_SAMPLES + ", anisotropic filtering = " + GlobalConfig.ANISOTROPIC_FILTERING + "x");
 			GameShell.applyFpsConfig();
 		}
