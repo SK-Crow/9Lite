@@ -44,6 +44,13 @@ public final class Js5 {
 	/** 9Lite: group ids whose bytes were thrown away once to be fetched again. */
 	private final java.util.Set<Integer> retriedGroups = new java.util.HashSet<Integer>();
 
+	/**
+	 * 9Lite: group ids whose last unpack failed and gave back the one-byte
+	 * placeholder. A loc region with no locations unpacks to a single zero byte
+	 * too, so callers need this flag to tell a failed group from an empty one.
+	 */
+	private final java.util.Set<Integer> failedUnpacks = new java.util.HashSet<Integer>();
+
 	@OriginalMember(owner = "client!ve", name = "<init>", descriptor = "(Lclient!v;ZZ)V")
 	public Js5(@OriginalArg(0) Js5ResourceProvider provider, @OriginalArg(1) boolean discardPacked, @OriginalArg(2) boolean discardUnpacked) {
 		this.provider = provider;
@@ -238,6 +245,11 @@ public final class Js5 {
 		}
 	}
 
+	/** 9Lite: true when the last unpack of this group failed; see {@link #failedUnpacks}. */
+	public final boolean lastUnpackFailed(@OriginalArg(0) int group) {
+		return this.failedUnpacks.contains(group);
+	}
+
 	@OriginalMember(owner = "client!ve", name = "c", descriptor = "(II)V")
 	public final void discardUnpacked(@OriginalArg(1) int group) {
 		if (this.isGroupValid(group) && this.unpacked != null) {
@@ -315,6 +327,9 @@ public final class Js5 {
 				buffer.tinydec(key, buffer.data.length);
 			}
 			@Pc(140) byte[] uncompressed;
+			// 9Lite: a clean unpack clears the failure note before the catch can set it
+			// again, so the flag is true only while the placeholder file is in use.
+			this.failedUnpacks.remove(group);
 			try {
 				uncompressed = Js5Compression.uncompress(compressed);
 			} catch (@Pc(142) RuntimeException ex) {
@@ -355,6 +370,7 @@ public final class Js5 {
 				// *successful* read to them, so the scene report counts these by their
 				// one-byte length instead (LoginManager.rebuildMap).
 				uncompressed = new byte[]{0};
+				this.failedUnpacks.add(group);
 			}
 			if (this.discardPacked) {
 				this.packed[group] = null;

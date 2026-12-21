@@ -311,6 +311,10 @@ public final class LiteUI {
 			bankOrganizerTest();
 			return;
 		}
+		if (hasArg(args, "--agility-test")) {
+			agilityTest();
+			return;
+		}
 		if (hasArg(args, "--error-popup-test")) {
 			errorPopupTest();
 			return;
@@ -3693,12 +3697,46 @@ public final class LiteUI {
 				.equals(rt4.BankOrganizer.saveConfig()),
 				"saved layout: " + rt4.BankOrganizer.saveConfig());
 			rt4.BankOrganizer.clear();
+
+			// Unstrung jewellery belongs to Crafting (8); unstrung bows and
+			// ballistas stay in Woodcutting/Fletching (5).
+			// Stardust is a Mining item (tab 4).
+			final String[] unames = {"Gold amulet (u)", "Sapphire amulet (u)",
+				"Unstrung symbol", "Unstrung emblem", "Unstrung lyre", "Shortbow (u)",
+				"Unstrung light ballista", "Iban's staff (u)", "Stardust"};
+			for (int i = 0; i < unames.length; i++) {
+				rt4.ObjType type = new rt4.ObjType();
+				type.cost = 100;
+				type.name = rt4.JagString.of(unames[i]);
+				rt4.ObjTypeList.types.put(type, 987101L + i);
+			}
+			final int[] ubank = new int[unames.length];
+			for (int i = 0; i < ubank.length; i++) {
+				ubank[i] = (int) (987101L + i);
+			}
+			final int[][] umerged = net.runelite.client.plugins.bankorganizer.BankOrganizerPlugin
+				.autoSortLayout(new java.util.ArrayList<>(), ubank);
+			final int[] utabs = new int[unames.length];
+			for (int i = 0; i < umerged[0].length; i++) {
+				for (int j = 0; j < ubank.length; j++) {
+					if (umerged[0][i] == ubank[j]) {
+						utabs[j] = umerged[1][i];
+					}
+				}
+			}
+			final int[] expectTabs = {8, 8, 8, 8, 8, 5, 5, 1, 4};
+			expect(java.util.Arrays.equals(utabs, expectTabs),
+				"unstrung items or stardust got wrong tabs: " + java.util.Arrays.toString(utabs));
 			System.out.println("bank-organizer-test autoSortDefault=" + autoDefault
 				+ " inserted=" + java.util.Arrays.toString(merged[0])
-				+ " tabs=" + java.util.Arrays.toString(merged[1]));
+				+ " tabs=" + java.util.Arrays.toString(merged[1])
+				+ " unstrungTabs=" + java.util.Arrays.toString(utabs));
 		} finally {
 			file.delete();
 			for (long id : ids) {
+				rt4.ObjTypeList.types.remove(id);
+			}
+			for (long id = 987101L; id < 987110L; id++) {
 				rt4.ObjTypeList.types.remove(id);
 			}
 		}
@@ -4180,9 +4218,9 @@ public final class LiteUI {
 						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
 				final net.runelite.client.ui.TrackerGroupPanel bossPanel = bossing.getPanel();
 				result[0] = bossPanel.getChoiceNames().equals(java.util.Arrays.asList(
-					"Corporeal Beast", "Dagannoth Kings", "Fight Caves", "God Wars", "Kalphite Queen",
+					"Barrows", "Corporeal Beast", "Dagannoth Kings", "Fight Caves", "God Wars", "Kalphite Queen",
 					"KBD / Mithril Dragons", "Tormented Demons"));
-				result[1] = "corp".equals(bossPanel.getSelectedId())
+				result[1] = "barrows".equals(bossPanel.getSelectedId())
 					&& bossPanel.getSelectedPanel() != null;
 				bossPanel.select("kalphitequeen");
 				result[2] = "kalphitequeen".equals(bossPanel.getSelectedId())
@@ -4192,14 +4230,21 @@ public final class LiteUI {
 					new net.runelite.client.plugins.bossing.BossingPlugin(configManager,
 						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
 				result[3] = "kalphitequeen".equals(restored.getPanel().getSelectedId());
+				bossPanel.select("barrows");
+				result[3] &= "barrows".equals(bossPanel.getSelectedId())
+					&& "barrows".equals(configManager.getConfiguration("bossing", "selectedBoss"));
+
+				// A config saved before step 835 can still hold the old minigame choice
+				// "barrows"; the panel must fall back to its first option.
+				configManager.setConfiguration("minigames", "selectedMinigame", "barrows");
 
 				final net.runelite.client.plugins.minigames.MinigamesPlugin minigames =
 					new net.runelite.client.plugins.minigames.MinigamesPlugin(configManager,
 						new net.runelite.client.plugins.overlay.OverlayLayer(), eventBus);
 				final net.runelite.client.ui.TrackerGroupPanel miniPanel = minigames.getPanel();
 				result[4] = miniPanel.getChoiceNames().equals(java.util.Arrays.asList(
-					"Barrows", "Mage Training Arena", "Pest Control", "Warriors' Guild"));
-				result[5] = "barrows".equals(miniPanel.getSelectedId());
+					"Mage Training Arena", "Pest Control", "Warriors' Guild"));
+				result[5] = "magetraining".equals(miniPanel.getSelectedId());
 				miniPanel.select("pestcontrol");
 				result[6] = "pestcontrol".equals(miniPanel.getSelectedId())
 					&& "pestcontrol".equals(configManager.getConfiguration("minigames", "selectedMinigame"));
@@ -4208,8 +4253,8 @@ public final class LiteUI {
 					net.runelite.client.plugins.bossing.BossingPlugin.configClasses(), "Bossing", false);
 				new net.runelite.client.ui.LiteConfigPanel(configManager,
 					net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses(), "Minigames", false);
-				result[7] = net.runelite.client.plugins.bossing.BossingPlugin.configClasses().size() == 7
-					&& net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses().size() == 4;
+				result[7] = net.runelite.client.plugins.bossing.BossingPlugin.configClasses().size() == 8
+					&& net.runelite.client.plugins.minigames.MinigamesPlugin.configClasses().size() == 3;
 			});
 			expect(result[0] && result[1] && result[2] && result[3]
 				&& result[4] && result[5] && result[6] && result[7],
@@ -4921,6 +4966,7 @@ public final class LiteUI {
 			.cookingTestSummary();
 		System.out.println("cooking-test " + out);
 		expect(out.contains("messages=true") && out.contains("lines=true")
+				&& out.contains("rateCached=true")
 				&& out.contains("title=true") && out.contains("animations=true")
 				&& out.contains("timeout=true") && out.contains("ferment=true")
 				&& out.contains("wine=true"),
@@ -5049,7 +5095,7 @@ public final class LiteUI {
 			.smeltingTestSummary();
 		System.out.println("smelting-test " + out);
 		expect(out.contains("bars=true") && out.contains("cannonballs=true")
-				&& out.contains("lines=true") && out.contains("title=true")
+				&& out.contains("lines=true") && out.contains("rateCached=true") && out.contains("title=true")
 				&& out.contains("animations=true") && out.contains("timeout=true"),
 			"the Smelting message counts, panel lines, animation or timeout are wrong: " + out);
 		expect(net.runelite.client.plugins.smelting.SmeltingPlugin.class
@@ -5064,6 +5110,53 @@ public final class LiteUI {
 		expect(config.statTimeout() == 5,
 			"the Smelting settings do not match the RuneLite defaults");
 		file.delete();
+	}
+
+	private static void agilityTest() {
+		final net.runelite.client.plugins.agility.AgilityCourse gnome =
+			net.runelite.client.plugins.agility.AgilityCourse.forObstacle(2295);
+		final net.runelite.client.plugins.agility.AgilityCourse barbarian =
+			net.runelite.client.plugins.agility.AgilityCourse.forObstacle(2282);
+		final net.runelite.client.plugins.agility.AgilityCourse wilderness =
+			net.runelite.client.plugins.agility.AgilityCourse.forObstacle(2288);
+		expect(gnome == net.runelite.client.plugins.agility.AgilityCourse.GNOME_STRONGHOLD
+				&& barbarian == net.runelite.client.plugins.agility.AgilityCourse.BARBARIAN_OUTPOST
+				&& wilderness == net.runelite.client.plugins.agility.AgilityCourse.WILDERNESS,
+				"the three courses were not found by their obstacles");
+		expect(java.util.Arrays.equals(gnome.nextObstacleIds(2295), new int[]{2285})
+				&& java.util.Arrays.equals(gnome.nextObstacleIds(2312), new int[]{2314, 2315})
+				&& java.util.Arrays.equals(gnome.nextObstacleIds(2286), new int[]{4058, 154})
+				&& java.util.Arrays.equals(gnome.nextObstacleIds(4058), new int[]{2295})
+				&& java.util.Arrays.equals(gnome.nextObstacleIds(154), new int[]{2295})
+				&& gnome.isLastObstacle(4058) && gnome.isLastObstacle(154) && !gnome.isLastObstacle(2286),
+				"the Gnome Stronghold obstacle order is wrong");
+		expect(java.util.Arrays.equals(barbarian.nextObstacleIds(2302), new int[]{1948})
+				&& java.util.Arrays.equals(barbarian.nextObstacleIds(1948), new int[]{2282})
+				&& barbarian.isLastObstacle(1948) && !barbarian.isLastObstacle(2302),
+				"the Barbarian Outpost obstacle order is wrong");
+		expect(java.util.Arrays.equals(wilderness.nextObstacleIds(2288), new int[]{2283})
+				&& java.util.Arrays.equals(wilderness.nextObstacleIds(37704), new int[]{2297})
+				&& java.util.Arrays.equals(wilderness.nextObstacleIds(2328), new int[]{2288})
+				&& wilderness.isLastObstacle(2328) && !wilderness.isLastObstacle(2297),
+				"the Wilderness obstacle order is wrong");
+		// Shortcuts and the course doors are not course obstacles.
+		expect(net.runelite.client.plugins.agility.AgilityCourse.forObstacle(1276) == null
+				&& net.runelite.client.plugins.agility.AgilityCourse.forObstacle(2115) == null
+				&& net.runelite.client.plugins.agility.AgilityCourse.forObstacle(2307) == null,
+				"a non-course object was taken as a course obstacle");
+		final java.io.File file = new java.io.File("9lite-agility-test.json");
+		file.delete();
+		final net.runelite.client.config.ConfigManager configManager =
+			new net.runelite.client.config.ConfigManager(file);
+		final net.runelite.client.plugins.agility.AgilityConfig config =
+			configManager.getConfig(net.runelite.client.plugins.agility.AgilityConfig.class);
+		expect(config.highlightNextObstacle() && java.awt.Color.GREEN.equals(config.overlayColor())
+				&& config.showLapCount() && config.lapsPerHour() && config.lapTimeout() == 5,
+				"the Agility settings do not match the defaults");
+		file.delete();
+		System.out.println("agility-test gnome=" + gnome.getName() + " barbarian=" + barbarian.getName()
+			+ " wilderness=" + wilderness.getName() + " highlight=" + config.highlightNextObstacle()
+			+ " color=" + Integer.toHexString(config.overlayColor().getRGB()));
 	}
 
 	private static void inventoryViewerTest() {
@@ -5556,6 +5649,28 @@ public final class LiteUI {
 			&& kills.contains("rapidBefore=9") && kills.contains("rapidAfter=18")
 			&& kills.contains("rapidDone=2") && kills.contains("split=18"),
 			"the kills-to-level figure is not the average recent kill's experience");
+
+		// Level goals set in the panel (step 845): the bar runs from the current
+		// level to the goal, and falls back to the next level when the goal is
+		// cleared or reached.
+		final String goalBefore = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		plugin.setGoal(skill, 15);
+		final String goalBelow = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		plugin.setGoal(skill, 25);
+		final String goalSet = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		final Integer goalSaved = new ConfigManager(file).getConfiguration("xptracker", "levelGoal_WOODCUTTING", Integer.class);
+		plugin.clearGoal(skill);
+		final String goalCleared = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		plugin.setGoal(skill, 25);
+		final int goalXp = net.runelite.api.Experience.getXpForLevel(25);
+		source.xp[skill.ordinal()] = goalXp;
+		eventBus.post(new StatChanged(skill, goalXp, 25, 25));
+		final String goalReached = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		System.out.println("xp-tracker-test goals before=" + goalBefore + " below=" + goalBelow + " set=" + goalSet
+			+ " saved=" + goalSaved + " cleared=" + goalCleared + " reached=" + goalReached);
+		expect("21->22".equals(goalBefore) && "21->22".equals(goalBelow) && "21->25".equals(goalSet)
+			&& Integer.valueOf(25).equals(goalSaved) && "21->22".equals(goalCleared) && "25->26".equals(goalReached),
+			"the level goal does not set the bar's end level");
 
 		file.delete();
 	}

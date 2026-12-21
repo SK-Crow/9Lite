@@ -1,0 +1,20 @@
+// 2009Lite Android build (separate from the desktop Gradle 7.4.2 build).
+// Needs JDK 17 (project-local .tools/jdk-17) and AGP 8.x / Gradle 8.x.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = '2009lite-android'
+include ':app', ':core'

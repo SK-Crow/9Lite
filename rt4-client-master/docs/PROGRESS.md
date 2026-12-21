@@ -45442,3 +45442,910 @@ Owner report: "Respawn timers break after a new chunk loads. They all set back t
 * Stopped the tagged test client and server with `tools/killtest`; removed
   `/tmp/step833*`, the screenshots, and the throwaway save `resptest2.json`.
   The owner's game process was not touched.
+
+## Step 834 - Map areas live check: force-move offset at the Gnome Stronghold pipe, false "would not unpack" notes for empty loc regions (2026-12-21)
+
+Owner report: `RE the Js5 unpack bug, please check every map area live. It is
+broken in other areas, such as the agility courses "Obstacle pipe" in the
+gnome stronghold.`
+
+### Cause
+
+* **Force-move tiles read without the scene offset.** The server's ForceMove
+  player flag (`PlayerFlags530.ForceMove.writeToDynamic`) writes the start and
+  destination tiles as server 104-scene tiles. The client read the four
+  `forceMoveStartX/Y` and `forceMoveDestX/Y` fields raw while its own scene is
+  136 tiles with a 16-tile inset (`SceneGraph.TILE_OFFSET`,
+  `SceneGraph.CHUNK_OFFSET`). The squeeze through the Gnome Stronghold
+  Obstacle pipe (server script `GnomeStrongholdCourse.kt`, 2484,3430 to
+  2484,3437) moved the local player to scene 52,57 = world 2468,3417 and left
+  him there, 16 tiles west and 16 tiles south of the pipe.
+* **Empty loc regions looked like unpack failures.** A region with no
+  locations has its `l<rx>_<ry>` group stored as gzip of a single zero byte;
+  it unpacks to a one-byte file `{0}`, which the loc reader treats as "no
+  locs". `LoginManager.rebuildMap` has a keyless retry for regions that are
+  stored unencrypted although the key list has a key. It ran for every loc
+  file of length 1, so it also ran for every real empty region: it discarded
+  the file, fetched the group again with no key, and the XTEA-encrypted bytes
+  then failed in `Js5.unpackGroup`. That printed `Js5: archive 5 group N would
+  not unpack (null), using an empty file - the data matches the cache's
+  checksum, so the stored entry is not gzip` once per group and marked the
+  group failed. The region stayed empty, which is correct (it has no locs),
+  but the note reads like a cache fault and the retry did wasted work.
+* The cache holds 1229 regions with `l` and `m` groups. 937 `l` groups are
+  keyed and unpack to real locs, 178 are keyed and empty (the false notes),
+  59 have no key in `xteas.json` and are stored plain with real locs, 1 keyed
+  region (41,87) is stored plain and holds real locs (2970 bytes), 1 keyed
+  region (45,39, far south sea) has an empty-looking entry whose payload is
+  not gzip, and 53 regions have encrypted `l` groups but no key in
+  `xteas.json`. All 1229 `m` (terrain) groups unpack as plain gzip.
+* The 53 unkeyed regions and 45,39 are all at the world edge (sea or void
+  beside the keyed rectangle: rows 39-43, 57-58, 62-66, 77 and columns 32-33,
+  47, 53, 56-57). No key exists for them in the server's `xteas.json`, so the
+  server cannot read them either.
+
+### Changed
+
+* `client/src/main/java/rt4/Protocol.java`: the force-move start and
+  destination fields get `SceneGraph.TILE_OFFSET` added when read.
+* `client/src/main/java/rt4/Js5.java`: new `failedUnpacks` set and
+  `lastUnpackFailed(group)`. It is cleared at the start of every unpack, set
+  in the catch that builds the one-byte placeholder, and stays set while the
+  placeholder is in use. A caller can now tell a failed group from a real
+  empty loc file.
+* `client/src/main/java/rt4/LoginManager.java`: the keyless retry of
+  `rebuildMap` runs only when `lastUnpackFailed(group)` is true, not for every
+  one-byte loc file. Region 41,87 still gets its keyless retry and prints
+  `Scene: loc file for region 41,87 decoded without a key`.
+
+### Checks
+
+* Offline audit of archive 5 (`Server/data/cache`, all 1229 named `l`/`m`
+  groups, `xteas.json` keys, XTEA decrypt from offset 5, raw deflate for
+  type 2): counts above; every raw group CRC matches the archive index.
+* Live sweep, local test server and the jar before this fix: teleport to the
+  corner chunk of every one of the 1125 `xteas.json` regions, 1125 teleports,
+  logs per teleport. 0 out-of-memory errors and 0 map-region failures. 480
+  full 136-tile scenes matched the offline classification exactly (the
+  reported empty/missing region list equalled the predicted one, 0
+  differences); the clamped 104-tile scenes reported only predicted anomaly
+  regions (one reported 41,87 as missing before its keyless retry recovered
+  it and placed 3624 locs). 173 teleports printed the note, 230 groups in
+  total: 178 empty loc groups, 50 of the 53 no-key regions, 41,87 and 45,39.
+  The other 3 no-key regions (47,39; 53,64; 53,77) never fell inside a
+  fetched scene.
+* One unrelated exception in the sweep: `NullPointerException` in
+  `AudioThread` (`LinkedList.next`, `MixerPcmStream.nextSubStream`,
+  `AudioChannel.setInactive`) at the 52,58 teleport. The scene loaded (9/9
+  regions, 7483 locs). Not a map fault; not changed.
+* Live after the fix (rebuilt jars, headless SD on Xvfb, test server):
+  * 2433,3713 (corner of region 38,58): `Scene: 5 loc files read, 4 empty, 0
+    missing (regions 37,57; 37,58; 38,58; 38,59)`, no `Js5:` note (the old
+    jar printed 4), 9 of 9 map regions, 66 locs placed (same as the sweep).
+  * 2625,5569 (corner of region 41,87): `Scene: loc file for region 41,87
+    decoded without a key`, `Scene: 5 loc files read, 0 empty, 0 missing`,
+    2810 locs placed; the `Js5:` note for group 3686 prints once.
+  * 2484,3430 (Gnome Stronghold pipe): 9 loc files read, 0 empty, 10502 locs
+    placed. Right-click `Squeeze-through Obstacle pipe` at scene 68,75: the
+    player is at 2484,3432 after 4 s and at 2484,3437 after 10 s (the
+    server script's `afterpipe` tile).
+
+### Limits
+
+* The 53 regions without a key in `xteas.json` and region 45,39 stay empty
+  (no locs can be read). Their terrain still draws where the cache has an
+  `m` group.
+* The sweep used the local test server. The client reads the same
+  `xteas.json` and cache files and the protocol is unchanged, but the owner's
+  server at 192.168.0.16 was not tested.
+
+### Rebuild and cleanup
+
+* Rebuilt `:client:jar :shell:jar` and `./tools/build-appimage.sh`.
+* Ran `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py`,
+  `gen_screenshot_index.py --check`, `gen_resource_respawns.py --check` and
+  `./tools/selfcheck.sh ../9Lite-1.1.1-x86_64.AppImage`.
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `/tmp/step834*` and the throwaway save `maptest1.json`. The owner's game
+  process was not touched.
+
+## Step 835 - Move Barrows from Minigames to Bossing (2026-12-21)
+
+Owner report: `Bossing plugin doesn't include barrows? Why? You put it in
+minigames? Why do you think it's a minigame? It's literally a boss`.
+
+### Cause
+
+* Step 821 put Barrows in the Minigames tab. That was a wrong grouping: the
+  six Barrows brothers are bosses and the reward chest ends a boss run. Nothing
+  in the code required it; the split was only a label choice.
+
+### Changed
+
+* `shell/.../plugins/bossing/BossingPlugin.java`: Barrows is the eighth child
+  and the first dropdown choice (the list is in name order): `Barrows`,
+  `Corporeal Beast`, `Dagannoth Kings`, `Fight Caves`, `God Wars`,
+  `Kalphite Queen`, `KBD / Mithril Dragons`, `Tormented Demons`. The
+  `bossing` settings page includes `BarrowsConfig` and the tags include
+  `barrows`.
+* `shell/.../plugins/minigames/MinigamesPlugin.java`: Barrows removed. The
+  dropdown has three choices: `Mage Training Arena`, `Pest Control`,
+  `Warriors' Guild`. The `minigames` settings page has three trackers.
+* Default choice: `bossing.selectedBoss` is `barrows` when nothing is saved;
+  `minigames.selectedMinigame` is `magetraining`. A saved
+  `minigames.selectedMinigame=barrows` from before this step is not a known id,
+  so `TrackerGroupPanel` shows the first option and saves the new choice on the
+  next selection.
+* `shell/.../LiteUI.java` `--bossing-minigames-test`: expects the eight boss
+  choices with Barrows first, the Barrows default, selecting Barrows saved as
+  `bossing.selectedBoss=barrows` and restored, the three minigame choices, the
+  stale `barrows` minigame value falling back to `magetraining`, and settings
+  pages of 8 and 3 trackers.
+* `docs/PLUGINS.md`: Bossing and Minigames rows updated.
+
+### Checks
+
+* Rebuilt `:shell:jar` and `./tools/build-appimage.sh`.
+* `--bossing-minigames-test` on the new AppImage passed:
+  `bossing-minigames-test choices=true,true defaults=true,true saved=true,true
+  restored=true configs=true`.
+* `check_plugins.py` passed: every registered plugin is documented.
+* The Bossing dropdown was not viewed in a live game window in this step;
+  the Swing panel test above covers its choices, defaults, saving and restore.
+
+### Next
+
+* Live check of the Bossing dropdown with Barrows selected, if the owner wants
+  a screenshot.
+
+## Step 836 - Actions per hour: refresh once a second, not every frame (2026-12-21)
+
+Owner report: `The "Actions per hour" shouldn't be updating every frame in the
+smelting and similar plugins. Make it update every second instead of every
+frame.`
+
+### Cause
+
+* Smelting and Cooking worked out the per-hour rate inside `paint()` from the
+  current clock time on every frame. The action count stayed the same while the
+  elapsed time grew each frame, so the number on screen changed every frame.
+* Agility worked out its laps per hour the same way in `paint()`.
+* Mining, Woodcutting and Fishing already work their rate out only when an
+  action message arrives (in `onMined`, `onLog`, `onCatch`), not in `paint()`,
+  so they were left alone.
+
+### Changed
+
+* `shell/.../plugins/smelting/SmeltingPlugin.java`: `Session` keeps
+  `actionsPerHour` and `actionsPerHourAt`. `actionsPerHour()` works the rate out
+  again only when at least 1000 ms have passed since the last time.
+* `shell/.../plugins/cooking/CookingPlugin.java`: `Session` keeps the same two
+  fields; `actionsPerHour(now)` refreshes at most once a second.
+* `shell/.../plugins/agility/AgilityPlugin.java`: `rateText` and `rateAt` cache
+  the `/hr` text; `rate(now)` refreshes at most once a second. `reset()` and a
+  new course clear the cache.
+* `--smelting-test` and `--cooking-test` in `shell/.../LiteUI.java` now also
+  check the cache (`rateCached`): a value stored with a current timestamp is
+  shown as is, without a new calculation.
+
+### Checks
+
+* Rebuilt `:shell:jar` and `./tools/build-appimage.sh`.
+* `--smelting-test` on the new AppImage passed:
+  `smelting-test bars=true cannonballs=true lines=true rateCached=true
+  title=true animations=true timeout=true`.
+* `--cooking-test` on the new AppImage passed:
+  `cooking-test messages=true lines=true rateCached=true title=true
+  animations=true timeout=true ferment=true wine=true`.
+* The overlays were not viewed in a live game window in this step; the tests
+  cover the cached value, and the rate rule is the same code `paint()` reads.
+
+### Next
+
+* Optional: a live look at the Smelting overlay for a few seconds to confirm
+  the number steps once per second on screen.
+
+## Step 837 - Bank sorter: unstrung jewellery goes to Crafting, not Fletching (2026-12-21)
+
+Owner report: `Unstrung jewellery shouldn't be in the woodcutting/fletching/firemarking tab in the bank sorter.`
+
+### Cause
+
+* `isWoodName` in `BankOrganizerPlugin` matched every bank item name with the
+  word `unstrung` or the suffix `(u)`. That put unstrung amulets and other
+  stringed items in tab 5 (Woodcutting, Firemaking & Fletching).
+
+### Changed
+
+* `shell/.../plugins/bankorganizer/BankOrganizerPlugin.java`:
+  * New `isFletchingUnstrung`: an item with `unstrung` or `(u)` is Fletching
+    work only if the name has `bow` or `ballista`. `isWoodName` now uses it.
+  * New `isUnstrungJewellery`: an item with `unstrung` or `(u)` whose name has
+    amulet, necklace, bracelet, ring, symbol, emblem or lyre. `classify` sends
+    these items to tab 8 (Crafting, Hunter & Summoning).
+  * Tab 8 groups: unstrung jewellery is its own group after hides/leather, in
+    Crafting-level order from the 2009scape jewellery Crafting enum (gold 8,
+    symbol 16, sapphire 24, emerald 31, ruby 50, diamond 70, dragonstone 80,
+    onyx 90). Hunter and Summoning group numbers moved up by one to make room.
+* `--bank-organizer-test` in `shell/.../LiteUI.java` now also checks the tabs
+  of eight items: Gold amulet (u), Sapphire amulet (u), Unstrung symbol,
+  Unstrung emblem and Unstrung lyre go to tab 8; Shortbow (u) and Unstrung
+  light ballista stay in tab 5; Iban's staff (u) goes to tab 1 (Combat).
+* `docs/PLUGINS.md` Bank Organizer row updated.
+
+### Checks
+
+* Rebuilt `:shell:jar` and `./tools/build-appimage.sh`.
+* `--bank-organizer-test` on the new AppImage passed:
+  `bank-organizer-test autoSortDefault=true inserted=[987001, 987002, 987003,
+  987005, 987004, 987006] tabs=[1, 1, 1, 3, 4, 0]
+  unstrungTabs=[8, 8, 8, 8, 8, 5, 5, 1]`.
+* The bank window was not viewed in a live game in this step; the test covers
+  the tab choice for each item name.
+
+### Next
+
+* Optional: Sort the owner's bank in game and look at tab 8 for the unstrung
+  jewellery.
+
+## Step 838 - Agility: mark the next obstacle of each course (2026-12-21)
+
+Owner report: `Agility plugin should be highlighting the next obstacle in each course. Courses only.`
+
+### Changed
+
+* `shell/.../plugins/agility/AgilityCourse.java`: a course is now a list of
+  obstacles in order, each with its object ids. It has three courses, from the
+  server's own course handlers:
+  * Gnome Stronghold: 2295, 2285, 35970, 2312, 2314/2315, 2286, 4058/154.
+  * Barbarian Outpost: 2282, 2294, 20211, 2302, 1948 (new in this step).
+  * Wilderness: 2288, 2283, 37704, 2297, 2328 (new in this step).
+  * `nextObstacleIds(id)` gives the obstacle after the one used; after the last
+    obstacle it gives the first one of the next lap.
+  * Brimhaven and the Agility Pyramid are left out: Brimhaven gives a ticket
+    for any of twelve kinds of obstacle, and the Pyramid tracks a varbit per
+    level. Neither has an ordered next obstacle.
+* `shell/.../plugins/agility/AgilityPlugin.java`:
+  * Keeps the course obstacle locs in the scene from `GameObjectSpawned` and
+    `GameObjectDespawned`. Other locs are ignored, so shortcuts are never
+    marked.
+  * After a course obstacle is clicked, `paint()` marks the tile of every
+    scene object with the next obstacle's id, on the player's plane and within
+    32 tiles: green outline, 2 px, with a light fill. Entries that left the
+    loaded scene are dropped.
+  * The marker hides with the lap panel after the `lapTimeout` minutes, and
+    works even when **Show lap count** is off.
+* `shell/.../plugins/agility/AgilityConfig.java`: two new settings, **Highlight
+  next obstacle** (`highlightNextObstacle`, on) and **Overlay color**
+  (`overlayColor`, green, the same name, text and default as RuneLite).
+  `docs/SETTINGS.md` regenerated (449 settings).
+* `--agility-test` in `shell/.../LiteUI.java` (also in `tools/selfcheck.sh`):
+  checks course lookup, obstacle order and wrap for all three courses, that the
+  course doors and other scenery are not obstacles, and the setting defaults.
+
+### Checks
+
+* Rebuilt `:shell:jar` and `./tools/build-appimage.sh`.
+* `--agility-test` on the new AppImage passed: `agility-test gnome=Gnome
+  Stronghold barbarian=Barbarian Outpost wilderness=Wilderness highlight=true
+  color=ff00ff00`.
+* The marker was not viewed in a live game in this step. The tests cover the
+  course data and the settings; the drawing step uses the same `drawTile` call
+  as the tile indicators and respawn timers.
+
+### Next
+
+* Optional: a live look at the Gnome Stronghold course to check the marker
+  sits on the next obstacle and moves on after each obstacle.
+
+## Step 839 - Bank sorter: Stardust goes to the Mining tab (2026-12-21)
+
+Owner report: `Stardust should go in the mining banking tab`
+
+### Cause
+
+* `isMiningName` in `BankOrganizerPlugin` did not match the name `Stardust`, so
+  the item stayed in the main tab.
+
+### Changed
+
+* `shell/.../plugins/bankorganizer/BankOrganizerPlugin.java`: `isMiningName`
+  matches the word `stardust`, so Stardust goes to tab 4 (Mining & Smithing).
+  In that tab it sits in the ores group, ordered at Mining level 10, the lowest
+  shooting star tier (2009scape `ShootingStar.miningLevel` = (tier + 1) * 10).
+* `--bank-organizer-test` in `shell/.../LiteUI.java` now also checks that
+  `Stardust` goes to tab 4.
+* `docs/PLUGINS.md` Bank Organizer row updated.
+
+### Checks
+
+* Rebuilt `:shell:jar` and `./tools/build-appimage.sh`.
+* `--bank-organizer-test` on the new AppImage passed:
+  `bank-organizer-test autoSortDefault=true inserted=[987001, 987002, 987003,
+  987005, 987004, 987006] tabs=[1, 1, 1, 3, 4, 0]
+  unstrungTabs=[8, 8, 8, 8, 8, 5, 5, 1, 4]` (last entry is Stardust).
+* The bank window was not viewed in a live game in this step.
+
+### Next
+
+* Optional: Star fragment is also a shooting star Mining item; it was not asked
+  for and is not changed.
+
+## Step 840 - Rock respawn after leaving the area: not reproduced, code path checked (2026-12-21)
+
+Owner report: `Bug: When I mine a rock, go really far away, wait out the timer, then
+come back, the rock never respawns.`
+
+### What was checked
+
+* Server path (`2009scape-master`, read-only): `MiningListener` calls
+  `SceneryBuilder.replace(rock, empty, respawnDuration)`; `SceneryRestoreTimer`
+  runs `replace(empty, rock, -1)` after the timer, even when the region is
+  unloaded. `Region.unload` clears the chunks after 50 ticks with no viewer;
+  `Region.load` parses the landscape again and `RegionChunk.addStatDyn` stores
+  the parsed rock as `stat` and the restored rock as `dyn`; `appendUpdate` skips
+  the chunk update when both are equal. The local `SceneryRestoreTimer.kt` and
+  `SceneryBuilder.kt` are identical to upstream GitLab master.
+* Client path: every scene rebuild (`LoginManager.rebuildMap`) fetches the loc
+  files again from the cache and draws the full rock from the landscape. No
+  client state keeps a rock empty after a rebuild; `ChangeLocRequest` handles
+  `LOC_DEL` (195) and `LOC_ADD` (179) in packet order.
+* Live test on the local `2009scape-master` server (throwaway save, gold rock
+  37310 -> 11552 at 3297,3288, Mining 99, rune pickaxe):
+  * run 1-2: mine, logout, let the region stay loaded, restore, relogin:
+    rock full, no empty-rock event.
+  * run 3-4: mine, tele 3235,3225 (64 tiles, region still viewed), logout,
+    return: rock full.
+  * run 5-6: mine, tele 3094,3107 (region unloaded, restore at +60 s while
+    unloaded), logout, relogin, tele back with `--command`: rock full, no
+    `11552` event at the tile.
+  * run 7: logged in, mine, tele 3094,3107, return 75 s later: rebuild zone
+    412,411, no `11552`/`37310` event: rock full.
+* Test server log: no exceptions. `RespawnTimers` overlay was not active in
+  these runs (`loadPlugins` was false in the test `config.json`).
+
+### Result
+
+* No client-side cause found and no code changed in this step.
+* All test processes killed with `tools/killtest`, throwaway save and temp
+  dirs removed.
+
+### Owner's details (second report)
+
+* Server: his own LAN world at `192.168.0.16`, no bots, he is the only player.
+* He mined all the gold rocks in the Crafting Guild, banked, AFK 5 minutes,
+  walked back: the respawn timers started over, the rocks were still depleted,
+  the timers ended and the rocks stayed depleted.
+* "Timers started over" means the server sent the depleted rock again when he
+  came back (a scene rebuild repeats every rock whose state differs from the
+  map: Step 830). So on that server the rocks were still depleted after 5
+  minutes: its restore did not happen. The client draws the rock state the
+  server sends; it has no rock state of its own.
+
+### Local rerun with his settings (no bots, one player)
+
+* Started the local snapshot server with `enable_bots = false`,
+  `max_adv_bots = 0` (copy of `tools/testworld.conf` in a temp folder), one
+  throwaway save, Mining 99, rune pickaxe, gold rock `37310` at `3297,3288`.
+* Gold mined at `09:43:07` (`despawned 37310` / `spawned 11552` at 49,48),
+  teleported to `3094,3107` at `09:43:33` (region unloaded, restore due at
+  +60 s = 100 ticks for one player), teleported back at `09:49:33` (6 min):
+  no `11552` event at the tile, only the landscape rock: the rock came back.
+* The Crafting Guild gold rocks are `11183`, `11184`, `11185` (same `100|200`
+  tick range in `MiningNode` and `resource_respawns.txt`). The guild also has
+  silver `11186`-`11188` and clay `11189`-`11191`; the bot probes there mined
+  only those, not the gold.
+* No code changed for the report.
+
+### Next
+
+* The .16 server behaves differently from the `2009scape-master` snapshot in
+  this repo. Need from the owner: which server build/jar that machine runs,
+  its worldprops file, and whether leaving the area again or a relogin brings
+  the rocks back (that would show that a region reload resets scenery and the
+  restore timer was lost).
+
+## Step 841 - Blue sections on the Falador SW wall: not reproduced with the owner's cache and settings (2026-12-21)
+
+Owner report: `Still getting blue sections on the falador wall when I'm by the gate
+at the south west.` With a 1600x1007 screenshot (HD, resizable).
+
+### What was checked
+
+* Screenshot: flat blue patches, RGB about (7,7,145), about 12,000 pixels. They
+  are on the inner (city side) edge of the wall walkway and on the inner merlon
+  faces near the SW gate. The pond and the hut windows are not the cause.
+* Owner's live files (read from `/proc/3994001/fd`): cache
+  `~/.local/share/2009scape/cache/runescape` (88,475,608 byte `dat2`, written
+  10:02) and `~/.local/share/2009scape/jagex_runescape_preferences.dat`. The
+  `~/.runite_rs` cache (June 30) is old and not in use.
+* Owner's settings: `9lite-config.json` has only `graphics.showStats: true`, so
+  the GPU plugin defaults apply (scene 17 chunks / 136 tiles, draw 97, extended
+  scene, fog off, MSAA 4x, anisotropy 4x). Log line: `GPU: scene 17 chunks (136
+  tiles), draw distance 97 of 97, extended scene true, fog off, MSAA 4x,
+  anisotropy 4x, vsync off`.
+* Test runs in the `9lite-hd` container with `tools/vx-gpu`, local
+  `2009scape-master` server, throwaway bot `walltest`, resizable HD (mode 2,
+  773x506), GPU plugin on (temporary hook in `LitePluginManager` for bot runs,
+  reverted after the tests).
+  * Read-only copy of the owner's cache and his preferences (window mode 2).
+    Gate tile `2934,3317` (player at the gate bars, the owner's view) and
+    `2934,3314`, `2938,3316`. Camera yaw sweeps to both sides and pitch sweeps
+    from low to top-down.
+  * Old `~/.runite_rs` cache copy and the fresh container cache.
+  * Blue-dominant pixel count in the world view (x 241..800, y 162..440): 0 to
+    70 pixels in all shots, only distant blue hut windows. No blue strip on the
+    wall in any shot.
+* `Scene: keys for 9 regions - 4 from the server, 4 from xteas.json, 1 missing`
+  and then `9 of 9 map regions loaded`: the missing key did not stop the load.
+  The cache copy must be read-only: a writable copy was rewritten by the JS5
+  update from the local server at login (all 31 files, 11:21).
+
+### What differs from the owner's screenshot
+
+* Sun and shadow direction: in the owner's image the west face of the wall is
+  lit and the shadow falls east to the city. In the local runs the shadow falls
+  west (sun from the east). The light direction and light colour come from the
+  chunk environment record. `FogManager.setLightPosition(chunkX, chunkZ)` reads
+  `chunksAtmosphere[chunkZ][chunkX]` (axes swapped), while
+  `FogManager.updateAtmosphere` (clear colour) reads `chunksAtmosphere[chunkX][chunkZ]`.
+  So the light can come from a different chunk than the fog and sky colour.
+  No link to a blue face colour was seen in the local test.
+* The .16 server can send a different scene than the local snapshot. That was
+  not tested.
+
+### Result
+
+* No client cause found; no code changed. A temporary test hook was reverted;
+  `:shell:jar` and the AppImage were rebuilt clean (11:33).
+* Test server, container client, throwaway save and temp folders removed.
+
+### Next
+
+* Need from the owner: does the blue show in SD mode, and with scene size 13
+  (factory default) against 17; is it still there after a new login;
+  and does it show in the same spot on the .16 world only.
+
+## Step 842 - Tile marker on rocks and doors: reproduced, the client and the server pick different tiles (2026-12-21)
+
+Owner report: `when I'm mining several rocks (or interacting with doors and such)
+the ground tile that shows where my player is walking is in the wrong spot.
+Usually it's one tile horizontal & vertical out of the way.`
+
+### What was measured (local `2009scape-master` server, HD bot client, xdotool clicks)
+
+* Gate `1597` (shape 0, angle 3) at world `2933,3320`, player at `2934,3314`.
+  `Click: action 42 id 1597 ... arg1 69 arg2 64`, then `Move: type 2 len 2 flag
+  world 2933,3319`: the marker is the tile south of the gate. The server then
+  walked the player onto the opened gate tile and past it: the position log ends
+  at `2931,3320` (two tiles beyond the gate).
+* Rock `37304` (shape 10, angle 3) at world `3294,3301`, player at `3296,3290`.
+  `Move: type 2 len 3 flag world 3294,3300`: the marker is the tile south of the
+  rock. The server walked the player to `3295,3301`, the tile east of the rock:
+  the marker is one tile horizontal and one tile vertical from the real tile.
+
+### Cause
+
+* For a loc option the client calls `PathFinder.findPathToLoc`, which pathfinds
+  to the loc with `approx = true` and sets `LoginManager.mapFlagX/Y` (the tile
+  the destination marker and the minimap flag read) to the end of its own path.
+  That is a local prediction from the client's breadth-first search (a step costs
+  1 straight or diagonal; the approx scan prefers the tile nearest the loc box,
+  then the lowest step count). The walk packet it sends is opcode 77
+  (`INTERACT_WALK`), and the server ignores the path in it.
+* The server (`MovementPulse` with a `Loc` destination) pathfinds the interaction
+  itself with `SmartPathfinder`: A* where a straight step costs 1 and a diagonal
+  step costs 2, with its own clip-flag interaction tests, and it stops at the
+  first reachable interaction tile it pops. For a door it also opens the door and
+  re-paths each pulse tick, so the player walks through the doorway and past it.
+  The server never sends the client the tile it chose, so the marker tile and the
+  real stop tile disagree on almost every object click.
+
+### Result
+
+* No code changed: the fix (mirror the server's interaction-tile pathfinder in
+  the client, and handle the door walk-through) is not small and was not started.
+  Temporary `-D9lite.debugWalk` print in `ClientProt` and the bot plugin hook were
+  reverted; `:shell:jar` and the AppImage rebuilt clean; test server, client,
+  throwaway save and temp files removed.
+* Note: `tools/selfcheck.sh` in this run fails on `docs/SETTINGS.md current` only;
+  that file is out of date from other work in the same tree, not from this step.
+
+### Next
+
+* Port the server's destination-tile rule for object clicks (A*, straight 1 /
+  diagonal 2, the server's `canInteract` / `canDoorInteract` /
+  `canDecorationInteract` tests on the client collision map) and use it for the
+  map flag; or, as a smaller change, stop showing the destination marker for
+  object clicks. Needs the owner's choice.
+
+## Android plan (2026-12-21)
+
+Wrote `docs/ANDROID_PLAN.md`: a plan for the Android app build. No code changed.
+
+What the plan covers:
+
+* Current code facts measured from the source: client size and AWT/JOGL/sound usage, SD vs HD
+  renderer structure, shell and plugin counts (82 plugin folders, 70 registered, 23 Swing panels,
+  100 `java.awt.Color` imports in plugins), config and overlay layers, network and cache paths,
+  and the local Android SDK state (android-34/37 platforms, no emulator package, no device).
+* Target experience from the stock OSRS mobile wiki: side stones in two columns, five hotkeys,
+  popout panel, collapsible chat, tap/long-press/pinch gestures, tap-to-drop, single-tap mode,
+  display and controls settings, length-of-press and deadzone settings, suspend/resume.
+* Architecture: separate `android/` Gradle build (AGP 8, JDK 17) with a shared-source `core`
+  module; SD software rendering to a SurfaceView first; GLES 3 HD as a separate later phase;
+  touch controller feeding the existing `Mouse`/`Camera` state; native mobile UI; `ConfigManager`
+  and `@ConfigItem` reused for settings; cache from JS5, never bundled.
+* Plugin plan: 45+ plugins port directly, 13 port with a panel-model split (including the Bossing
+  and Minigames child trackers), core plugins become mobile settings, and desktop-only plugins
+  (Custom Cursor, Mouse Tooltips, Mouse Highlight, Anti Drag, Key Remapping, Movement,
+  BigBeefDick, legacy plugin-playground) are dropped.
+* Phases 0-7 with exit criteria, risks, open questions and a testing plan.
+
+Not done: no Android module, no code, no emulator or device run. Next step is Android Phase 0
+(build skeleton) once the user confirms the minimum Android version and phone/tablet scope.
+
+## Android Phase 0: build skeleton and toolchain (2026-12-21)
+
+### Done
+
+* New independent Gradle build in `android/` (Gradle 8.9 wrapper, AGP 8.7.3,
+  JDK 17). The desktop Gradle 7.4.2 build is untouched.
+  * `:app` - Android application (`com.lite2009.android`, minSdk 28, target/compile
+    SDK 34, build-tools 34.0.0), landscape, label "2009Lite". Phase 0
+    `MainActivity`: immersive full-screen placeholder text with device info and the
+    core probe.
+  * `:core` - compiles the shared desktop client tree directly
+    (`../../client/src/main/java`, `../../deob-annotations/src/main/java`) with a
+    Phase 0 whitelist: `rt4/GlobalConfig.java` plus `rt4/android/**`, excluding the
+    desktop `rt4/GlRenderer.java`. `AndroidBootstrap.probe()` reads
+    `GlobalConfig.TILE_DISTANCE` / `VIEW_DISTANCE`.
+  * `:core-platform` - Android replacements for excluded desktop files (Phase 0:
+    `rt4/GlRenderer` stub with `enabled = false`). `:core` depends on it with `api`.
+* Installed project-local Temurin JDK 17 (`rt4-client-master/.tools/jdk-17`,
+  gitignored like `.tools/jdk-11`).
+* Installed SDK packages `emulator` 37.3.10 and
+  `system-images;android-34;default;x86_64` into `$ANDROID_HOME` (no host packages
+  layered). Created AVD `lite_api34`, tuned to 1280x720 / 320 dpi / 2048 MB RAM /
+  4 cores / 4 GB data.
+* Wrote build and headless-emulator steps in `docs/RUNNING.md`.
+* `docs/ANDROID_PLAN.md` status and module list updated to match what was built.
+
+### Tested and how
+
+| Check | Result |
+|---|---|
+| `JAVA_HOME=.../.tools/jdk-17 ./gradlew --no-daemon clean assembleDebug` | BUILD SUCCESSFUL, 38 tasks; APK `android/app/build/outputs/apk/debug/app-debug.apk` (11 KB) |
+| APK dex classes (`dexdump`, all `classes*.dex`) | `rt4/android/AndroidBootstrap`, `rt4/GlobalConfig`, `rt4/GlRenderer` present next to `MainActivity` and `R` |
+| Emulator boot | `emulator -avd lite_api34 -no-window -no-audio -no-boot-anim -gpu guest -feature -Vulkan -no-snapshot -no-metrics`, KVM usable, `sys.boot_completed=1`, advertised 1280x720 |
+| Install + launch | `adb install -r` Success; `am start -W` Status ok, `topResumedActivity` = `com.lite2009.android/.MainActivity` |
+| Logcat `2009Lite:I` | `MainActivity started on unknown Android SDK built for x86_64`; `Shared client core: GlobalConfig.TILE_DISTANCE = 56, VIEW_DISTANCE = 7168`; `rt4.client.main is not started yet (Phase 1)` |
+| Screenshot | `docs/screenshots/android_phase0.png`: 1280x720 landscape dark screen, "2009Lite Android - Phase 0", device/Android 14 (API 34)/ABI, and the shared core line with 56 / 7168 |
+| Emulator stopped | `adb emu kill`; `adb devices` empty, no qemu process left |
+
+### Problems found and fixed
+
+* Gradle `srcDirs` with `../` resolved from `android/core/` gave `android/client/...`;
+  fixed to `../../client/...`.
+* `exclude 'rt4/GlRenderer.java'` on one source set also removed the Android
+  replacement. Source-set include/exclude patterns cannot be scoped per source
+  directory, so the replacements now live in their own `:core-platform` module.
+* AGP packaged only the main source set of a multi-source-set `:core` (dex had
+  `AndroidBootstrap` but not `GlobalConfig`; the app crashed with
+  `ClassNotFoundException: rt4.GlobalConfig`). A single source set in `:core` plus a
+  separate `:core-platform` module fixed it; the dex check above confirms all three
+  classes are present.
+* Emulator with `-gpu swiftshader_indirect` (the old default path) crashed with
+  signal 11 after startup (crash db `/tmp/android-nicholas/emu-crash-37.3.10.db`).
+  `-gpu guest -feature -Vulkan` boots and runs. Recorded in `docs/RUNNING.md`.
+
+### Not done / unverified
+
+* No RT4 client code runs on Android yet. There is no game view, input, network,
+  cache or audio: `rt4.client.main` is not called (Android Phase 1).
+* Only the x86_64 API 34 emulator with guest software rendering was tested. No real
+  phone or arm64 device.
+* The desktop build was not re-run in this phase (no desktop file changed; only a
+  new `android/` directory was added).
+* Nothing committed (per `AGENTS.md`).
+
+### Next
+
+Android Phase 1 (go/no-go spike): replace the AWT/JOGL/sound files with Android
+versions in `:core-platform`, stub the GL classes further, rework `SignLink`, add
+the `BitmapFrameBuffer` + `SurfaceView`, boot the RT4 client in SD on the emulator
+and log in to a local 2009scape server (`10.0.2.2:43594/43595`).
+
+## Android Phase 1: SD client in a SurfaceView (2026-12-21) — verified on emulator
+
+### Done
+
+* Shared/desktop source split: AWT/applet/ImageIO/GL calls moved behind `rt4.Platform` and
+  `GameShell` hooks (`client/src/main/java/rt4/Platform.java` added; `client`, `GameShell`,
+  `Fonts`, `InterfaceList`, `JagString`, `BrowserControl`, `MonitorRate`, `RegionKeys`,
+  `LoadingBarAwt`, `ScriptRunner`, `WorldList`, `TracingException` edited). The desktop build
+  still compiles.
+* Android `:core` compiles the shared client tree in one module: a Gradle `Sync` task copies
+  `client/src/main/java/rt4/**` into `build/generated/shared-client` minus the desktop-only files;
+  Android replacements live in `android/core/src/platform/java` (same package and class names).
+  The separate `:core-platform` module from Phase 0 was removed because Gradle excludes apply to
+  every source dir of a source set and `:core-platform` could not see the shared `rt4` types.
+* Android replacements: `Platform` (screenshot via Bitmap PNG, no-op crash/URL hooks),
+  `SignLink` (worker-thread request queue, cache in `filesDir/cache/runescape`),
+  `GameShell` (20 ms update, 60 fps render, 765x503 SD framebuffer recreated after `mainInit`),
+  `FrameBuffer`/`FrameHost`, `DisplayMode` (fixed SD; Resizable SD code present but untested;
+  HD requests forced to SD), `Mouse`/`Keyboard`/`MouseWheel` queues, muted `AudioChannel` stub,
+  `LoadingBarAwt` (software raster), `WorldMapFont` (Android Canvas glyph atlas),
+  `ClientCursor`, `BrowserControl`, `InventoryBounds`, `GlRenderer` HD stub (`enabled=false`),
+  `plugin.PluginRepository` no-op stub, `plugin.api.API`/`FontColor`/`RoofVisibilityHandler`
+  copies, plus copied AWT-free `FileOnDisk`, `PrivilegedRequest`, `MonotonicClock`, `FontType`,
+  `TextModifier`, `MiniMenu*`, `Privileges`, `WindowMode`.
+* App: `MainActivity` sets `9lite.home` and `SignLink` home to `filesDir`, copies the bundled
+  `config.json` (host `10.0.2.2` for the emulator) and `xteas.json` assets, starts
+  `rt4.client.main(new String[]{"--config", path})`, and feeds key events to `rt4.Keyboard`.
+  `GameView` is a `SurfaceView` implementing `FrameHost`: copies ARGB pixels with alpha OR'd to
+  `0xFF000000`, scales/letterboxes the framebuffer to fit, maps taps to a left click and drags
+  to `Camera.addMouseDrag`.
+* `assembleDebug` copies the APK to `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk`
+  (versionName 1.2.0, versionCode 120) next to the desktop zip/AppImage. Root `.gitignore` adds
+  `9Lite-*-android.apk`.
+* Docs: Android section of `docs/RUNNING.md`, plan status/architecture, screenshots
+  `docs/screenshots/android_phase1_login.png`, `android_phase1_creation.png`,
+  `android_phase1_tutorial.png`.
+
+### Tested and how
+
+| Check | Result |
+|---|---|
+| Desktop compile (`JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon :client:compileJava :shell:compileJava`) | `BUILD SUCCESSFUL` after the shared edits |
+| Android build (`JAVA_HOME=.tools/jdk-17 ./gradlew --no-daemon assembleDebug`) | `BUILD SUCCESSFUL`; APK copied to `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk` (3.8 MB) |
+| Emulator boot | `lite_api34`, `-no-window -no-audio -no-boot-anim -gpu guest -feature -Vulkan -no-snapshot -no-metrics`; `sys.boot_completed=1` |
+| Client boot log | `Loading config path .../files/config.json`; `Canvas: host 1280x720, canvas 765x503, mode 0, raster 765x503, SD`; `openSocket(10.0.2.2:43595)`; JS5 cache downloaded from the local world 1 server (no server files changed) |
+| Login screen | Rendered complete SD login screen, scaled and letterboxed (`android_phase1_login.png`); no crash |
+| Tap input | `adb shell input tap 639 260` opened the Log In form; taps selected tutorial buttons, character creation options, `Next`, `Yes` |
+| Keyboard input | `adb shell input tap` username field + `adb shell input text mobiletest` / `pass1234` filled both fields; login succeeded as `mobiletest` (server log: `[Player] Mobiletest initialising...`) |
+| Character creation | Head and Body previews rendered in software; accepted settings, entered tutorial |
+| Walk | Tutorial 1-button mode: tap opens menu, second tap on `Walk here` moved the character across the room (`android_phase1_tutorial.png`) |
+| Camera drag | `adb shell input swipe 700 300 800 300 400` changed the camera angle (before/after screenshots) |
+| FPS | `dumpsys SurfaceFlinger --latency` on the BLAST SurfaceView layer, 127 frames: mean 16.66 ms = **60.0 fps** (min 13.59 ms, max 19.66 ms) |
+| Crash check | Logcat after login/tutorial: no `FATAL EXCEPTION`, `AndroidRuntime` crash or `NoClassDefFoundError`; process alive |
+
+### Problems found and fixed
+
+* Initial framebuffer was created 1024x768 and SD `updateCanvasSize` did not recreate it, so the
+  login screen drew into a 1024x768 raster with a black edge. Android `updateCanvasSize` now
+  recreates the framebuffer whenever the raster size differs from the canvas (765x503); the
+  `GameView` scales/letterboxes it and `leftMargin`/`topMargin` stay 0.
+* Desktop `LoadingBarAwt` called `JagString.stringWidth(FontMetrics)`, which was removed when
+  `JagString` was made AWT-free. Added desktop-only `Platform.drawString`/`Platform.stringWidth`
+  helpers and routed `LoadingBarAwt` through them.
+* Gradle 8 validation rejected a `Copy` task writing into the repo root; the copy task now does
+  the file copy in `doLast`.
+
+### Not done / unverified
+
+* Emulator only (API 34 x86_64, guest CPU rendering): no real phone/arm64 device tested.
+* No soft keyboard/IME yet and no gesture state machine (Phase 2). Typed input was verified with
+  `adb shell input text`; hardware key events arrive through `Activity.dispatchKeyEvent`.
+* Audio is muted (stub); the plugin host and plugin API are inert stubs; HD is unavailable and
+  HD requests fall back to SD; Resizable SD and landscape/inset handling are not tested.
+* `GlRenderer.gl` still has the compile-only JOGL type `com.jogamp.opengl.GL2`; the class is not
+  on the device and was never accessed on the SD path. It loaded on API 34, but other ART
+  devices may verify it differently; Phase 6 replaces the HD stub.
+* Nothing committed (per `AGENTS.md`).
+
+### Next
+
+Android Phase 2: full touch gesture state machine (long press with slide-to-select, pinch zoom,
+single-tap mode, tap-to-drop, hotkeys), soft keyboard for login/chat/numbers, and mobile control
+settings.
+
+## Android Phase 2: touch gestures, soft keyboard, tap-to-drop (2026-12-21) — partial, emulator verified
+
+### Done
+
+* Shared touch config in `GlobalConfig` and `GlobalJsonConfig` (copied from `config.json` in
+  `client.mainLoad`): `TOUCH_PINCH_ZOOM` (true), `TOUCH_CAMERA_DRAG` (true), `TOUCH_LONG_PRESS_MS`
+  (400, clamped 150..1500), `TOUCH_TAP_TO_DROP` (false). Same fields added to
+  `android/app/src/main/assets/config.json` (`touchPinchZoom`, `touchCameraDrag`,
+  `touchLongPressMs`, `touchTapToDrop`).
+* `Camera.addPinchZoom(double factor)` (shared) scales the existing camera zoom distance by
+  `previousDistance / currentDistance`, clamped by the Phase 1 zoom limits.
+* `TouchController` (new, `android/app`): single-finger state machine with touch slop. Tap (short,
+  no movement) = left click at release; long press = right click at finger (opens the client's
+  `MiniMenu`) plus haptic; sliding while held updates `Mouse.touchMove` so the menu highlight
+  follows the finger; lifting on the menu sends the left click that selects the row; lifting off
+  the menu closes it and cancels without clicking. A drag that starts over the 3D view rotates the
+  camera via `Camera.addMouseDrag` and never clicks; a drag starting over an interface panel is
+  ignored (camera does not rotate, no click). Two fingers switch to a pinch state: pinch zoom and
+  midpoint camera drag over the 3D view, no click on release. Black letterbox bars are ignored.
+* `Mouse.touchDown` maps button 1 to left click and other buttons to the client's right click
+  (`clickButton` 2, hook 3).
+* `KeyboardInput` (new): hidden 1x1 `EditText` owns the IME; its `TextWatcher` diffs edits into
+  `Keyboard.androidKeyTyped`, backspace and enter queues, so input reaches the same scripts as a
+  hardware keyboard. Suggestions, autocorrect, fullscreen extract and personalised learning are
+  off. IME action Done/Send/Go/Next sends Enter and clears the buffer. The soft keyboard is
+  requested on a tap in the login username/password boxes (login form shown), in the in-game
+  chatbox line when `ChatInput.isFocused()`, or while an input dialog's abort hook is active.
+* `MainActivity`: FrameLayout root + `GameView` + hidden `EditText`; back key hides the soft
+  keyboard first; `OnApplyWindowInsetsListener` pads the root by the IME bottom inset, so the
+  fullscreen SurfaceView shrinks above the keyboard and the whole game canvas stays visible
+  (letterboxed). Manifest uses `stateAlwaysHidden|adjustResize`.
+* `TapToDrop` (new, off by default): for a tap in the inventory side panel, after 120 ms it looks
+  for a `Drop` verb in `MiniMenu.ops` and calls `MiniMenu.doAction(row, false)`; otherwise it
+  falls back to the normal left click. No red inventory highlight yet.
+* `GameView` rewritten to delegate touch events to `TouchController`, host tap-to-drop and
+  keyboard show checks, and send haptic feedback on long press.
+
+### Tested and how
+
+Emulator `lite_api34` (API 34 x86_64, `-no-window -no-audio -no-boot-anim -gpu guest -feature
+-Vulkan -no-snapshot -no-metrics`), local world 1 server on `10.0.2.2:43595`; throwaway account
+`min` / `pass`. Touch input via `adb shell input motionevent DOWN/MOVE/UP` to control press
+length; screenshots with `adb exec-out screencap -p`.
+
+| Check | Result |
+|---|---|
+| Android build (`assembleDebug`) | `BUILD SUCCESSFUL`; APK copied to repo root and to `/home/nicholas/Nextcloud/9Lite-1.2.0-android.apk` |
+| Desktop compile (`:client:compileJava :shell:compileJava`, JDK 11) | `BUILD SUCCESSFUL` after the shared `GlobalConfig`/`GlobalJsonConfig`/`Camera` edits |
+| Login soft keyboard | Tap username box opened the IME (`mInputShown=true`); on-screen keys typed into the username field; `adb shell input text` filled the password; keyboard hides on Back. Root IME inset shrinks the game view above the keyboard so the whole login form is visible (`android_phase2_login_keyboard.png`) |
+| No stray keyboard on Log In | After the fix, tapping the Log In button with the form open leaves the keyboard hidden (`mInputShown=false`) and logs in |
+| Chat soft keyboard | After skipping the tutorial to Lumbridge, tapping the chatbox opens the IME; on-screen keys typed text and the IME Done key sent it; the message appeared in chat; Back hides the keyboard and the game returns to full screen (`android_phase2_chat_keyboard.png`) |
+| Tap-walk | Single tap on the ground sent a left click and the player walked; no menu opened (2-button tutorial selection) |
+| Long-press menu | Holding on an NPC for ~0.8 s opened the right-click menu (`Talk-To Skippy`, `Examine`, `Walk here`, `Cancel`) with haptic feedback |
+| Slide-select | Moving the held finger down the menu moved the row highlight; lifting on `Talk-To Skippy` ran it and opened the NPC dialogue (`android_phase2_longpress_menu.png`) |
+| Release outside menu | Long press on the ground, slide far off the menu, lift: menu closed, no action ran, player did not walk |
+| Camera drag | `input swipe 500 300 700 340 600` rotated the view and did not click or walk; the dialogue stayed open |
+| Drag over side panel | `input swipe 1000 450 1120 520 400` left the camera unchanged |
+| Tap-to-drop (enabled by editing app `files/config.json` with `run-as`) | Single tap on the tinderbox in the inventory dropped it with no menu and no leftover click; the slot emptied and the tinderbox appeared on the ground (`android_phase2_tap_to_drop_before/after.png`). First test failed because `TapToDrop` compared `getOp()` (verb + item name) with `Drop`; fixed to compare `MiniMenu.ops[i]` and wait 120 ms |
+| Crash check | Logcat after all tests: no `FATAL EXCEPTION`/`AndroidRuntime` crash; process alive |
+
+Screenshots added: `docs/screenshots/android_phase2_login_keyboard.png`,
+`android_phase2_chat_keyboard.png`, `android_phase2_longpress_menu.png`,
+`android_phase2_tap_to_drop_before.png`, `android_phase2_tap_to_drop_after.png`.
+
+### Problems found and fixed
+
+* The soft keyboard initially overlayed the game instead of resizing it (`adjustResize` does not
+  shrink the SurfaceView under the fullscreen/immersive window), hiding the login buttons. Fixed
+  with an IME bottom-inset padding on the root FrameLayout.
+* The keyboard opened on the Log In button and on title-screen taps because the login key-field
+  hit test matched other key-listening components. Removed the generic key-component hit test on
+  the login screen; the username/password rectangle alone shows the keyboard.
+* Tap-to-drop opened the right-click menu instead of dropping: `findDropRow` compared
+  `MiniMenu.getOp(i)` (e.g. `Drop Tinderbox`) against `Drop`. Now compares `MiniMenu.ops[i]`
+  (the verb) and waits 120 ms for the client to build the hover menu.
+
+### Not done / unverified
+
+* **Pinch zoom is not verified at runtime.** The code path is in `TouchController` and
+  `Camera.addPinchZoom`, but `adb shell input` cannot inject two fingers. Two-finger injection
+  needs a calibrated `sendevent` script on the emulator touchscreen or a real phone test.
+* **Two-finger midpoint drag** and **two-finger tap for the world map** are not verified; the
+  latter is not implemented yet.
+* **Single-tap mode / hotkeys / red inventory highlight / long-press delay UI setting / JVM unit
+  tests** from the Phase 2 plan are not done yet. The tutorial's 1-button vs 2-button mouse
+  selection works through the server, but the mobile single-tap toggle and `Hotkey` slots are
+  still to build.
+* Soft keyboard for "Enter the amount" / name / notes dialogs uses the generic
+  `activeDialogAbort()` trigger; only login and chat were exercised. On-screen IME text entry
+  was tested with the AOSP keyboard; third-party keyboards, autocorrect behaviour and gesture
+  typing on a real phone were not checked.
+* Emulator only (API 34 x86_64, guest CPU rendering): drag/pinch/long-press feel, touch-slop
+  values and keyboard resizing on a real phone still need a user check.
+* The APK's default `touchTapToDrop` is `false`; the tap-to-drop test temporarily set it `true`
+  in the emulator's app data and restored `false` afterwards.
+* Nothing committed (per `AGENTS.md`).
+
+### Next
+
+Finish the rest of Phase 2 (hotkeys, red drop highlight, mobile single-tap toggle, pinch
+verification, JVM gesture/hotkey tests), then Phase 3 mobile shell.
+
+## Android: first-launch server address form (2026-12-21) — emulator verified
+
+* `MainActivity` now shows a server address form before the client starts when the
+  app preference `serverConfigured` is not set (fresh install or cleared app data).
+  The form has a host field and a port field, prefilled from `files/config.json`
+  (default `10.0.2.2`, `43594`), and a **Save and start** button. It sits in the
+  activity root, which already pads by the IME inset, so the button stays visible
+  while the soft keyboard is open.
+* On save, `ip_management` and `ip_address` are set to the typed host;
+  `server_port` is the typed port; `wl_port` and `js5_port` are port + 1. The
+  preference `serverConfigured=true` is stored in `shared_prefs/9lite.xml`, and
+  the client thread starts.
+* Key events go to the form fields while the form is open; the in-game key
+  handler ignores them until then. Invalid host or port shows a Toast and the
+  form stays open.
+* Emulator (API 34) checks: fresh install shows the form
+  (`android_first_launch_server.png`); tapping the host field shows the keyboard
+  and the Save button stays visible (`android_first_launch_server_keyboard.png`);
+  typing `192.168.1.50` and tapping Save wrote `ip_management=192.168.1.50`,
+  `ip_address=192.168.1.50` to `files/config.json` and set the preference; the
+  client started. A force-stop and restart skipped the form and went straight
+  to loading.
+* Not checked: changing the address later without clearing app data, and use on
+  a real phone.
+* Nothing committed (per `AGENTS.md`).
+
+## Android Phase 2b: hotkeys, red drop highlight, single-tap mode, mobile settings (2026-12-21) — emulator verified
+
+### Done
+
+* **Shared config and hooks.** `GlobalConfig` gains `TOUCH_SINGLE_TAP` and
+  `TOUCH_HOTKEY_1..5` (action names). `GlobalJsonConfig` reads `touchSingleTap` and
+  `touchHotkey1..5`, copied in `client.mainLoad`. `LiteHooks.Listener` gains `frame()`
+  (called once per rendered frame on the game thread); the Android `GameShell.mainInputLoop`
+  calls it so UI actions run safely on the game thread. Desktop compile is unaffected.
+* **Hotkeys HUD** (`MobileHud.java`): five buttons on the left edge plus a gear, shown only
+  while `client.gameState == 30` and not while the first-launch form is open. Actions:
+  open a side tab (through `InterfaceList.tabButton` + `InterfaceList.selectTab`), toggle
+  tap-to-drop, toggle single-tap mode, camera north (`Camera.yawTarget = 0`), show the
+  soft keyboard, or none. Actions are set in `config.json` (`touchHotkey1..5`, default
+  inventory/prayer/magic/stats/combat). Toggles write `config.json` through `AppConfig`.
+* **Red drop highlight** (`InventoryHighlight.java`): with tap-to-drop on, backpack item
+  slots are tinted 20% red on the per-frame ARGB copy (`argbFrame`), never on the client's
+  own frame buffer, so the tint does not build up across frames and the item icon stays
+  visible. Slot geometry comes from `Component` `liteDrawX/Y`, `invMarginX/Y`,
+  `invOffsetX/Y` and `objTypes`.
+* **Single-tap mode** (`GameView.handleSingleTap`): with `touchSingleTap` on, a tap over the
+  3D view opens the right-click menu; the next tap runs the row it lands on, or closes the
+  menu when it lands outside. Taps on interfaces stay normal left clicks.
+* **Mobile settings panel** (`MobileSettings.java`, opened by the gear): switches for
+  tap-to-drop, single-tap mode, pinch zoom, drag to turn camera, invert yaw and invert pitch;
+  sliders for long tap delay (150-1500 ms, step 50) and camera sensitivity (0.25-3.00, step
+  0.05). Each change sets the `GlobalConfig` field at once and writes the matching
+  `config.json` key (`touchTapToDrop`, `touchSingleTap`, `touchPinchZoom`, `touchCameraDrag`,
+  `touchLongPressMs`, `cameraSpeed`, `invertYaw`, `invertPitch`).
+* **AppConfig.java**: small `org.json` helper that patches `files/config.json` from Android UI
+  code without rewriting other keys.
+* `android/app/src/main/assets/config.json` gains the six new touch keys.
+
+### Tested and how (API 34 x86_64 emulator, local world 1 server on 10.0.2.2, SD, headless)
+
+| Check | Result |
+|---|---|
+| `assembleDebug` and desktop `:client:compileJava :shell:compileJava` | both BUILD SUCCESSFUL |
+| HUD visibility | hidden on the login screen, appears after entering the world with labels Inv/Pray/Spell/Stats/Combat and the gear |
+| Tab hotkeys | tapping Pray, Spell, Stats, Combat, Inv opened Prayer List, spellbook, Skills, Combat Styles and the backpack |
+| Toggle hotkey action | with `touchHotkey1=tapToDrop`, tapping Drop showed the toast `Tap to drop: on/off` and wrote `touchTapToDrop` to `config.json`; with `touchHotkey2=singleTap` the same for `touchSingleTap` |
+| Red drop highlight | on: backpack items tinted red with icons still visible (`android_phase2_drop_highlight.png`); off: normal colours (`android_phase2_hud_hotkeys.png`). First version tinted the shared frame buffer every frame and went pure red; fixed by tinting the per-frame copy |
+| Single-tap mode | tap on a tree opened `Choose Option / Chop down Tree / Walk here / Examine Tree / Cancel` (`android_phase2_single_tap_menu.png`); tapping outside closed it; mode switched off again |
+| Camera north hotkey | after a drag rotated the view, tapping North returned the compass needle and view to north |
+| Keyboard hotkey | tapping Keys opened the soft keyboard with the view above it; Back hid it |
+| Inventory hotkey | after opening Prayer List by touch, tapping Inv showed the backpack again |
+| Settings panel | opened from the gear (`android_phase2_mobile_settings.png`), scrolled to Close, closed |
+| Settings changes | tap-to-drop and single-tap switches wrote `true` then `false`; long tap delay slider wrote `touchLongPressMs: 600` then `500`; camera sensitivity slider wrote `cameraSpeed: 0.55` then back to `1`; invert yaw wrote `invertYaw: true` then `false` |
+| Crash check | no `AndroidRuntime` fatal lines; app stayed up through all steps |
+
+### Not done / unverified
+
+* **Pinch zoom and two-finger drag** remain unverified at runtime: `adb shell input` has no
+  two-finger injection.
+* **JVM unit tests** for the gesture state machine and hotkey map are not written; the new
+  Android classes need Android framework classes (`Handler`, `MotionEvent`, `View`), so a
+  plain JVM test needs extracted pure helpers first.
+* **Hotkey assignment UI** is not built: actions are edited in `config.json`.
+* **Settings persistence across a restart** is verified by reading `config.json` and by the
+  client loading `touchHotkey1..5` on a restart, not by reopening the settings panel after a
+  restart.
+* Single-tap mode applies only over the 3D view, not to interface taps (documented choice).
+* HUD button sizes and placement, keyboard showing the view above it with the HUD column
+  partly clipped, and real-phone touch feel need a user check.
+* Nothing committed (per `AGENTS.md`).
+
+### Next
+
+Android Phase 3 shell: side stones (the game's own tab strip is still used from the 2009scape
+frame), popout panel for plugin pages, chat toggle/keyboard bar, minimap and status icons,
+branding/launcher icon, plugin list and settings generator. Keep preparing JVM tests and pinch
+verification from Phase 2.
+
+## Android: launcher name is 9Lite (2026-12-21)
+
+* Per the user's request, the Android launcher name (`app_name` in
+  `android/app/src/main/res/values/strings.xml`) is now **9Lite**, not 2009Lite. `assembleDebug`
+  passed; `aapt dump badging` shows `application-label:'9Lite'`. APK copied to the repo root and
+  to Nextcloud (identical). Other docs still use the 2009Lite project name where they describe
+  the desktop product or the historical rule.
+* Not committed (per `AGENTS.md`).

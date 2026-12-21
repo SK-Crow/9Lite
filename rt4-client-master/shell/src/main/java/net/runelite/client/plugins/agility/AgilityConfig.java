@@ -9,6 +9,7 @@
  */
 package net.runelite.client.plugins.agility;
 
+import java.awt.Color;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
@@ -49,5 +50,27 @@ public interface AgilityConfig extends Config
 	default int lapTimeout()
 	{
 		return 5;
+	}
+
+	@ConfigItem(
+		position = 4,
+		keyName = "highlightNextObstacle",
+		name = "Highlight next obstacle",
+		description = "Draw a marker on the next obstacle in the course you are on."
+	)
+	default boolean highlightNextObstacle()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 5,
+		keyName = "overlayColor",
+		name = "Overlay color",
+		description = "Color of agility overlay."
+	)
+	default Color overlayColor()
+	{
+		return Color.GREEN;
 	}
 }

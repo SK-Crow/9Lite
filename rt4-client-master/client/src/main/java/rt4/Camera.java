@@ -254,6 +254,27 @@ public class Camera {
 		}
 	}
 
+	/**
+	 * Applies a two-finger pinch step. {@code factor} is previous distance /
+	 * current distance, so spreading the fingers (factor &lt; 1) moves the camera
+	 * closer and pinching them together (factor &gt; 1) moves it away, matching
+	 * the wheel zoom's distance multiplier and clamps. Used by the Android touch
+	 * controller; {@link GlobalConfig#TOUCH_PINCH_ZOOM} can switch it off.
+	 */
+	public static synchronized void addPinchZoom(double factor) {
+		if (!GlobalConfig.TOUCH_PINCH_ZOOM || !(factor > 0.0d) || Double.isNaN(factor) || Double.isInfinite(factor)) {
+			return;
+		}
+		double target = zoomTarget * factor;
+		if (target < GlobalConfig.CAMERA_ZOOM_MIN) {
+			target = GlobalConfig.CAMERA_ZOOM_MIN;
+		}
+		if (target > GlobalConfig.CAMERA_ZOOM_MAX) {
+			target = GlobalConfig.CAMERA_ZOOM_MAX;
+		}
+		zoomTarget = target;
+	}
+
 	public static void updateZoom() {
 		if (zoom == zoomTarget) {
 			return;

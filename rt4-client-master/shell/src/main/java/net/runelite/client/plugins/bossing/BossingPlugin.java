@@ -2,7 +2,7 @@
  * 9Lite Bossing plugin (not RuneLite code).
  *
  * One sidebar tab for the boss trackers. The dropdown selects which tracker
- * panel is shown, and all seven trackers stay active so their overlays, respawn
+ * panel is shown, and all eight trackers stay active so their overlays, respawn
  * timers and state still work while another boss is selected.
  */
 package net.runelite.client.plugins.bossing;
@@ -15,6 +15,8 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.barrows.BarrowsConfig;
+import net.runelite.client.plugins.barrows.BarrowsPlugin;
 import net.runelite.client.plugins.corporeal.CorporealConfig;
 import net.runelite.client.plugins.corporeal.CorporealPlugin;
 import net.runelite.client.plugins.dagannoth.DagannothKingsConfig;
@@ -35,7 +37,7 @@ import net.runelite.client.ui.TrackerGroupPanel;
 @PluginDescriptor(
 	name = "Bossing",
 	description = "Track bosses from one sidebar tab with a dropdown selector",
-	tags = {"boss", "bossing", "corporeal", "dagannoth", "fight", "caves", "godwars", "kalphite", "kbd", "tormented", "tracker"},
+	tags = {"boss", "bossing", "barrows", "corporeal", "dagannoth", "fight", "caves", "godwars", "kalphite", "kbd", "tormented", "tracker"},
 	configName = "bossing",
 	enabledByDefault = true
 )
@@ -47,6 +49,8 @@ public final class BossingPlugin extends Plugin {
 	public BossingPlugin(ConfigManager configManager, OverlayLayer overlayLayer, EventBus eventBus) {
 		this.eventBus = eventBus;
 
+		final BarrowsPlugin barrows = new BarrowsPlugin(configManager, overlayLayer);
+		addChild(barrows, barrows::startUp, barrows::shutDown, barrows.getPanel()::refresh);
 		final CorporealPlugin corporeal = new CorporealPlugin(configManager, overlayLayer);
 		addChild(corporeal, corporeal::startUp, corporeal::shutDown, corporeal.getPanel()::refresh);
 		final DagannothKingsPlugin dagannoth = new DagannothKingsPlugin(configManager, overlayLayer);
@@ -65,6 +69,7 @@ public final class BossingPlugin extends Plugin {
 			tormentedDemons.getPanel()::refresh);
 
 		final List<TrackerGroupPanel.Option> options = Arrays.asList(
+			new TrackerGroupPanel.Option("barrows", "Barrows", barrows.getPanel()),
 			new TrackerGroupPanel.Option("corp", "Corporeal Beast", corporeal.getPanel()),
 			new TrackerGroupPanel.Option("dagannoth", "Dagannoth Kings", dagannoth.getPanel()),
 			new TrackerGroupPanel.Option("fightcaves", "Fight Caves", fightCaves.getPanel()),
@@ -82,6 +87,7 @@ public final class BossingPlugin extends Plugin {
 	/** The settings panels shown for Bossing, one per bundled tracker. */
 	public static List<Class<? extends Config>> configClasses() {
 		return Arrays.asList(
+			BarrowsConfig.class,
 			CorporealConfig.class,
 			DagannothKingsConfig.class,
 			FightCavesConfig.class,

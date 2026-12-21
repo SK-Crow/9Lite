@@ -573,6 +573,8 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			tab = TAB_MINING;
 		} else if (isWoodName(n)) {
 			tab = TAB_WOOD;
+		} else if (isUnstrungJewellery(n)) {
+			tab = TAB_CRAFT;
 		} else if (isFarmName(n)) {
 			tab = TAB_FARM;
 		} else if (isHerbloreIngredient(n)) {
@@ -791,7 +793,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			|| hasWord(n, "ore") || hasWord(n, "bar")
 			|| hasWord(n, "bars") || hasWord(n, "coal") || hasWord(n, "clay")
 			|| hasWord(n, "essence") || hasWord(n, "anvil") || hasWord(n, "hammer")
-			|| hasWord(n, "furnace") || isMiningStone(n);
+			|| hasWord(n, "stardust") || hasWord(n, "furnace") || isMiningStone(n);
 	}
 
 	private static boolean isMiningStone(String n) {
@@ -805,14 +807,33 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		return ((hasWord(n, "axe") || hasWord(n, "hatchet")) && !n.contains("dharok"))
 			|| hasWord(n, "tinderbox") || hasWord(n, "logs") || hasWord(n, "log")
 			|| hasWord(n, "bowstring") || hasPhrase(n, "bow string")
-			|| hasPhrase(n, "crossbow string") || hasWord(n, "shaft") || hasWord(n, "unstrung")
+			|| hasPhrase(n, "crossbow string") || hasWord(n, "shaft") || isFletchingUnstrung(n)
 			|| hasWord(n, "feather") || n.equals("knife") || hasWord(n, "flax")
-			|| hasWord(n, "limbs") || hasWord(n, "stock") || n.contains("(u)")
+			|| hasWord(n, "limbs") || hasWord(n, "stock")
 			|| hasWord(n, "plank") || hasWord(n, "planks") || hasWord(n, "saw")
 			|| (hasWord(n, "nails") && !n.startsWith("nail beast"))
 			|| n.equals("magic string") || n.equals("sawdust") || n.equals("charcoal")
 			|| hasWord(n, "kindling") || hasWord(n, "firelighter") || n.equals("sinew")
 			|| isLightSourceName(n);
+	}
+
+	/** An unstrung bow, crossbow or ballista is Fletching work. Unstrung jewellery is not. */
+	private static boolean isFletchingUnstrung(String n) {
+		return (hasWord(n, "unstrung") || n.contains("(u)"))
+			&& (n.contains("bow") || n.contains("ballista"));
+	}
+
+	/**
+	 * Unstrung jewellery (amulets, necklaces, bracelets, rings) and the other
+	 * stringed Crafting items. They are Crafting work, not Fletching work.
+	 */
+	private static boolean isUnstrungJewellery(String n) {
+		if (!hasWord(n, "unstrung") && !n.contains("(u)")) {
+			return false;
+		}
+		return hasWord(n, "amulet") || hasWord(n, "necklace") || hasWord(n, "bracelet")
+			|| hasWord(n, "ring") || hasWord(n, "symbol") || hasWord(n, "emblem")
+			|| hasWord(n, "lyre");
 	}
 
 	private static boolean isLightSourceName(String n) {
@@ -997,7 +1018,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 					return 2;
 				}
 				if (hasWord(n, "ore") || hasWord(n, "coal") || hasWord(n, "clay")
-					|| hasWord(n, "essence")) return 2;
+					|| hasWord(n, "essence") || hasWord(n, "stardust")) return 2;
 				if (hasWord(n, "bar") || hasWord(n, "bars")) return 3;
 				return 4;
 			case TAB_WOOD:
@@ -1044,12 +1065,13 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 					|| n.equals("steel studs") || n.equals("bronze wire")
 					|| n.equals("jute fibre") || n.equals("clockwork") || n.equals("silk")
 					|| n.equals("strip of cloth")) return 0;
+				if (isUnstrungJewellery(n)) return 3;
 				if (isGemName(n)) return 1;
 				if (n.endsWith("hide") || hasWord(n, "leather") || hasWord(n, "fur")
 					|| n.equals("snakeskin")) return 2;
-				if (isHunterName(n)) return 3;
+				if (isHunterName(n)) return 4;
 				if (isSummoningName(n)) return summoningGroup(n);
-				return 9;
+				return 10;
 			case TAB_SUPPLIES:
 				if (isPotionName(n)) return 0;
 				if (isPrayerName(n)) return 2;
@@ -1091,12 +1113,12 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 	}
 
 	private static int summoningGroup(String n) {
-		if (isSummoningCharm(n)) return 4;
-		if (n.startsWith("summoning potion")) return 8;
-		if (n.equals("pouch") || n.endsWith(" pouch")) return 5;
-		if (scrollLevel(n) > 0) return 6;
-		if (n.equals("spirit shards") || n.equals("spirit shard")) return 7;
-		return 9;
+		if (isSummoningCharm(n)) return 5;
+		if (n.startsWith("summoning potion")) return 9;
+		if (n.equals("pouch") || n.endsWith(" pouch")) return 6;
+		if (scrollLevel(n) > 0) return 7;
+		if (n.equals("spirit shards") || n.equals("spirit shard")) return 8;
+		return 10;
 	}
 
 	private static int summoningLevel(String n) {
@@ -1383,6 +1405,7 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 			if (n.contains("rune") || n.contains("runite")) return 85;
 			return 999;
 		}
+		if (hasWord(n, "stardust")) return 10;
 		if (hasWord(n, "ore") || hasWord(n, "coal") || hasWord(n, "clay")
 			|| hasWord(n, "essence")) {
 			if (hasWord(n, "clay")) return 1;
@@ -1722,6 +1745,18 @@ public final class BankOrganizerPlugin extends Plugin implements OverlayPainter,
 		if (isSummoningName(n)) return summoningLevel(n);
 		if (hasWord(n, "chisel") || hasWord(n, "needle") || hasWord(n, "thread")
 			|| hasWord(n, "wool") || hasWord(n, "mould")) return 1;
+		if (isUnstrungJewellery(n)) {
+			// Crafting levels from the 2009scape jewellery Crafting enum.
+			if (n.contains("gold")) return 8;
+			if (n.contains("sapphire")) return 24;
+			if (n.contains("emerald")) return 31;
+			if (n.contains("ruby")) return 50;
+			if (n.contains("diamond")) return 70;
+			if (n.contains("dragonstone")) return 80;
+			if (n.contains("onyx")) return 90;
+			if (n.contains("symbol")) return 16;
+			return 1;
+		}
 		if (isGemName(n)) {
 			if (n.contains("opal")) return 1;
 			if (n.contains("jade")) return 13;

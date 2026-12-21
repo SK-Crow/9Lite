@@ -4,7 +4,6 @@ import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-import java.awt.*;
 
 public class InterfaceList {
 	/** Last component printed by the hover half of -D9lite.debugClick, so it logs once per component. */
@@ -2276,12 +2275,12 @@ public class InterfaceList {
 			if (sprite == null) {
 				cursorId = -1;
 			} else {
-				GameShell.signLink.setCursor(sprite.toFullImage(), sprite.innerWidth, GameShell.canvas, new Point(cursorType.hotSpotX, cursorType.hotSpotY), sprite.innerHeight);
+				GameShell.setCursor(sprite, cursorType.hotSpotX, cursorType.hotSpotY);
 				currentCursorId = cursorId;
 			}
 		}
 		if (cursorId == -1 && currentCursorId != -1) {
-			GameShell.signLink.setCursor(null, -1, GameShell.canvas, new Point(), -1);
+			GameShell.setCursor(null, 0, 0);
 			currentCursorId = -1;
 		}
 	}

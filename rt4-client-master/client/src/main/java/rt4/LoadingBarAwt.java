@@ -45,7 +45,7 @@ public class LoadingBarAwt {
 				loadingBarGraphics.fillRect(progress * 3 + 2, 2, 300 - progress * 3, 30);
 				loadingBarGraphics.setFont(font);
 				loadingBarGraphics.setColor(Color.white);
-				text.drawString(22, (304 - text.stringWidth(fontMetrics)) / 2, loadingBarGraphics);
+				Platform.drawString(loadingBarGraphics, text.toString(), (304 - Platform.stringWidth(fontMetrics, text.toString())) / 2, 22);
 				g.drawImage(loadingBar, GameShell.canvasWidth / 2 - 152, GameShell.canvasHeight / 2 + -18, null);
 			} catch (@Pc(134) Exception ignored) {
 				@Pc(140) int x = GameShell.canvasWidth / 2 - 152;
@@ -58,12 +58,12 @@ public class LoadingBarAwt {
 				g.fillRect(progress * 3 + x + 2, y + 2, 300 - progress * 3, 30);
 				g.setFont(font);
 				g.setColor(Color.white);
-				text.drawString(y + 22, x + (-text.stringWidth(fontMetrics) + 304) / 2, g);
+				Platform.drawString(g, text.toString(), x + (-Platform.stringWidth(fontMetrics, text.toString()) + 304) / 2, y + 22);
 			}
 			if (client.mainLoadPrimaryText != null) {
 				g.setFont(font);
 				g.setColor(Color.white);
-				client.mainLoadPrimaryText.drawString(GameShell.canvasHeight / 2 - 26, GameShell.canvasWidth / 2 - client.mainLoadPrimaryText.stringWidth(fontMetrics) / 2, g);
+				Platform.drawString(g, client.mainLoadPrimaryText.toString(), GameShell.canvasWidth / 2 - Platform.stringWidth(fontMetrics, client.mainLoadPrimaryText.toString()) / 2, GameShell.canvasHeight / 2 - 26);
 			}
 		} catch (@Pc(252) Exception ignored) {
 			GameShell.canvas.repaint();

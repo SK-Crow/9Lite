@@ -387,6 +387,25 @@ public class GlobalConfig {
 	public static double CAMERA_ZOOM_SMOOTHING = 0.35;
 	//endregion
 
+	//region Android touch (Phase 2)
+	// Two-finger pinch zooms through Camera.addPinchZoom; one- and two-finger
+	// drags over the 3D view rotate through Camera.addMouseDrag.
+	public static boolean TOUCH_PINCH_ZOOM = true;
+	public static boolean TOUCH_CAMERA_DRAG = true;
+	// Hold time before a long press opens the right-click menu (stock mobile 400 ms).
+	public static int TOUCH_LONG_PRESS_MS = 400;
+	// Tap an inventory item to drop it directly (Android setting, off by default).
+	public static boolean TOUCH_TAP_TO_DROP = false;
+	// Single-tap mode: a tap over the 3D view opens the right-click menu (off by default).
+	public static boolean TOUCH_SINGLE_TAP = false;
+	// Five hotkey actions shown on the left edge, by name ("inventory", "tapToDrop", ...).
+	public static String TOUCH_HOTKEY_1 = "inventory";
+	public static String TOUCH_HOTKEY_2 = "prayer";
+	public static String TOUCH_HOTKEY_3 = "magic";
+	public static String TOUCH_HOTKEY_4 = "stats";
+	public static String TOUCH_HOTKEY_5 = "combat";
+	//endregion
+
 	public static int JS5_RESPONSE_TIMEOUT = 5000;
 
         public static int AUDIO_SAMPLE_RATE = 22050; //default is 22050, buff is 44100

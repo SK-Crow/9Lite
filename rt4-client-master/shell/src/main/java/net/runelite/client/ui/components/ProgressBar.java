@@ -45,6 +45,9 @@ import net.runelite.client.ui.components.shadowlabel.JShadowedLabel;
  */
 public class ProgressBar extends DimmableJPanel
 {
+	private static final Color DIVIDER_LIGHT_COLOR = new Color(205, 205, 205);
+	private static final Color DIVIDER_DARK_COLOR = new Color(20, 20, 20);
+
 	private int maximumValue;
 	private int value;
 	private List<Integer> positions = Collections.emptyList();
@@ -118,9 +121,16 @@ public class ProgressBar extends DimmableJPanel
 		for (final Integer position : positions)
 		{
 			final int xCord = getSize().width * position / maximumValue;
-			if (xCord > topWidth)
+			if (xCord > 0 && xCord < getSize().width)
 			{
-				g.fillRect(xCord, 0, 1, getHeight());
+				// 9Lite (step 845): a divider has to read on the fill and on the
+				// empty part of the bar, so it is a light line with a dark one
+				// beside it, over the whole height.
+				g.setColor(DIVIDER_LIGHT_COLOR);
+				g.fillRect(xCord - 1, 0, 1, getHeight());
+				g.setColor(DIVIDER_DARK_COLOR);
+				g.fillRect(xCord, 0, 2, getHeight());
+				g.setColor(getForeground());
 			}
 		}
 

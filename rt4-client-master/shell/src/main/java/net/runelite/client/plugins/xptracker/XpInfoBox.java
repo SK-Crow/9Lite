@@ -19,8 +19,11 @@ import java.util.Collections;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.PopupMenuEvent;
@@ -76,6 +79,8 @@ final class XpInfoBox extends JPanel {
 	private final JLabel bottomRightStat = new JLabel();
 
 	private final JMenuItem pauseSkill = new JMenuItem("Pause");
+	private final JMenuItem setGoal = new JMenuItem("Set level goal...");
+	private final JMenuItem clearGoal = new JMenuItem("Clear level goal");
 	private boolean paused;
 
 	XpInfoBox(XpTrackerPlugin plugin, XpTrackerConfig config, Skill skill) {
@@ -101,8 +106,16 @@ final class XpInfoBox extends JPanel {
 
 		pauseSkill.addActionListener(e -> plugin.pauseSkill(skill, !paused));
 
+		// 9Lite (step 845): level goals are set here, in the XP tracker panel, not
+		// in a game chatbox dialogue as RuneLite does it.
+		setGoal.addActionListener(e -> promptGoal());
+		clearGoal.addActionListener(e -> plugin.clearGoal(skill));
+
 		final JPopupMenu popupMenu = new JPopupMenu();
 		popupMenu.setBorder(new EmptyBorder(5, 5, 5, 5));
+		popupMenu.add(setGoal);
+		popupMenu.add(clearGoal);
+		popupMenu.addSeparator();
 		popupMenu.add(reset);
 		popupMenu.add(resetOthers);
 		popupMenu.add(resetPerHour);
@@ -111,6 +124,9 @@ final class XpInfoBox extends JPanel {
 			@Override
 			public void popupMenuWillBecomeVisible(PopupMenuEvent popupMenuEvent) {
 				pauseSkill.setText(paused ? "Unpause" : "Pause");
+				final int goal = plugin.getGoalLevel(skill);
+				clearGoal.setVisible(goal > 0);
+				clearGoal.setText(goal > 0 ? "Clear level goal (Lvl. " + goal + ")" : "Clear level goal");
 			}
 
 			@Override
@@ -186,6 +202,24 @@ final class XpInfoBox extends JPanel {
 		add(container, BorderLayout.NORTH);
 	}
 
+	/**
+	 * Asks for a target level for this skill and gives it to the plugin, which
+	 * redraws the bar from the current level to the goal.
+	 */
+	private void promptGoal() {
+		final int current = plugin.getBaseLevel(skill);
+		final int existing = plugin.getGoalLevel(skill);
+		final int start = existing > 0 ? existing
+			: Math.max(1, Math.min(Experience.MAX_REAL_LEVEL, current + 1));
+		final JSpinner spinner = new JSpinner(new SpinnerNumberModel(start, 1, Experience.MAX_REAL_LEVEL, 1));
+		final int result = JOptionPane.showConfirmDialog(this,
+			new Object[]{"Goal level for " + skill.getName() + ":", spinner},
+			"XP Tracker goal", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+		if (result == JOptionPane.OK_OPTION) {
+			plugin.setGoal(skill, (Integer) spinner.getValue());
+		}
+	}
+
 	private boolean toggleCompactView() {
 		final boolean isCompact = !headerPanel.isVisible();
 		setCompactView(!isCompact);
@@ -219,12 +253,16 @@ final class XpInfoBox extends JPanel {
 			? "200M"
 			: "Lvl. " + snapshot.getEndLevel());
 
+		// One divider at every level boundary the bar crosses: with a level goal the
+		// bar spans several levels, and each boundary gets a clear divider.
 		if (config.showIntermediateLevels() && snapshot.getEndLevel() - snapshot.getStartLevel() > 1) {
 			final List<Integer> positions = new ArrayList<>();
-			for (int level = snapshot.getStartLevel() + 1; level <= snapshot.getEndLevel(); level++) {
-				double relativeStartExperience = Experience.getXpForLevel(level) - snapshot.getStartGoalXp();
-				double relativeEndExperience = snapshot.getEndGoalXp() - snapshot.getStartGoalXp();
-				positions.add((int) (relativeStartExperience / relativeEndExperience * 100));
+			final double span = snapshot.getEndGoalXp() - snapshot.getStartGoalXp();
+			if (span > 0) {
+				for (int level = snapshot.getStartLevel() + 1; level < snapshot.getEndLevel(); level++) {
+					double relativeStartExperience = Experience.getXpForLevel(level) - snapshot.getStartGoalXp();
+					positions.add((int) (relativeStartExperience / span * 100));
+				}
 			}
 			progressBar.setPositions(positions);
 		} else {

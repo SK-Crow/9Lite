@@ -872,3 +872,146 @@ becomes a pipe.
 The tool matches a part by its text or first option. On the title screen it pressed `744/254`, a label with
 no option, so nothing happened; a part that really does something has an option and is pressed as a click.
 `-D9lite.debugPress=true` prints what was looked at and what was pressed.
+
+## Android build (separate from the desktop build)
+
+The Android app is its own Gradle build in `android/`. It does not touch the desktop
+Gradle 7.4.2 build. It needs **JDK 17** (project-local `.tools/jdk-17`; the desktop
+build stays on `.tools/jdk-11`) and the Android SDK in `ANDROID_HOME` or
+`android/local.properties` (`sdk.dir=...`, gitignored).
+
+Installed once for Phase 0:
+
+```
+# JDK 17 (Temurin 17.0.21.1) unpacked into rt4-client-master/.tools/jdk-17 (gitignored)
+# SDK packages into $ANDROID_HOME:
+sdkmanager --install "emulator" "system-images;android-34;default;x86_64"
+avdmanager create avd -n lite_api34 -k "system-images;android-34;default;x86_64" --force
+# then config.ini of ~/.android/avd/lite_api34.avd was set to:
+#   hw.lcd.width = 1280, hw.lcd.height = 720, hw.lcd.density = 320
+#   hw.ramSize = 2048M, hw.cpu.ncore = 4, hw.keyboard = yes
+#   disk.dataPartition.size = 4G
+```
+
+Build:
+
+```
+cd rt4-client-master/android
+JAVA_HOME=/var/home/nicholas/Documents/GitHub/9Lite/rt4-client-master/.tools/jdk-17 ./gradlew --no-daemon assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+# also copied to ../9Lite-1.2.0-android.apk (repo root, next to the zip and AppImage)
+```
+
+`assembleDebug` ends with the `:app:copyDebugApk` task, which writes
+`/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk` (name from the app
+`versionName`). The APK is a debug build: it is sideloadable but signed with the
+debug key.
+
+What is in the Android core (`android/core`):
+
+* `build.gradle` copies `client/src/main/java/rt4/**` into
+  `build/generated/shared-client` minus the desktop-only files and compiles that
+  together with `src/platform/java` (the Android replacements: `GameShell`,
+  `FrameBuffer`, `FrameHost`, `DisplayMode`, `Mouse`, `Keyboard`, `MouseWheel`,
+  `SignLink`, `Platform`, `LoadingBarAwt`, `WorldMapFont`, `AudioChannel`,
+  `GlRenderer` SD/HD stub and the `plugin.*` stubs).
+* `app/assets/config.json` and `app/assets/xteas.json` are copied into the app's
+  private files directory on first launch. The default `config.json` points at
+  `10.0.2.2` (the host loopback as seen from the Android emulator). On the first
+  app start a form asks for the server address and port (prefilled from
+  `config.json`). It writes `ip_management`, `ip_address`, `server_port`,
+  `wl_port` (port + 1) and `js5_port` (port + 1) into the app's `config.json`
+  before the client starts, and remembers in app preferences that the form was
+  saved. To show it again, clear the app data (or reinstall).
+* The app uses `filesDir/cache/runescape/main_file_cache.*` for the cache; JS5
+  downloads it from the server on first run.
+* SD only for now: the client renders 765x503 and `GameView` scales/letterboxes it
+  to the screen. HD requests fall back to SD. Audio is muted and plugins are
+  stubs (Android Phase 1).
+
+Emulator, headless (no window, no audio):
+
+```
+$ANDROID_HOME/emulator/emulator -avd lite_api34 -no-window -no-audio -no-boot-anim \
+    -gpu guest -feature -Vulkan -no-snapshot -no-metrics > /tmp/9lite-emu.log 2>&1 &
+adb wait-for-device
+adb shell getprop sys.boot_completed      # wait for 1 (about 17 s on this machine)
+adb install -r ../9Lite-1.2.0-android.apk   # from rt4-client-master/android
+adb logcat -c; adb shell am start -W -n com.lite2009.android/.MainActivity
+adb logcat -d -v time | grep -E 'System.out|2009Lite|AndroidRuntime'   # boot/log lines
+adb exec-out screencap -p > /tmp/9lite.png
+```
+
+Local server for the emulator (server source is not modified): start world 1
+from `2009scape-master/Server` with `testworld.conf` (or the normal local test
+config) so game and JS5 are on port 43595, no auth (`use_auth=false`, any
+username works), then launch the app. The client connects to `10.0.2.2:43595`
+and downloads the cache over JS5.
+
+Input in Android Phase 2 (emulator):
+
+```
+adb shell input tap 639 260             # left click at screen pixel
+adb shell input swipe 700 300 800 300 400   # drag over 3D view = rotate camera
+adb shell input text mobiletest         # typed keys reach the client
+
+# Controlled tap/long-press (use motionevent when input tap is too slow on the emulator):
+adb shell 'input motionevent DOWN 640 393; sleep 0.12; input motionevent UP 640 393'
+# Long press with slide-to-select on the right-click menu:
+adb shell 'input motionevent DOWN 523 185; sleep 0.8; input motionevent MOVE 523 215; sleep 0.3; input motionevent UP 523 215'
+```
+
+On-screen touches: tap = left click; long press (400 ms default, `touchLongPressMs`) opens the
+right-click menu under the finger with a short haptic; slide to move the menu highlight and lift
+on a row to run it; lift outside the menu to cancel. Drag starting over the 3D view rotates the
+camera; drag starting over the side panel is ignored; a drag never clicks. The soft keyboard
+opens on a tap in the login username/password boxes, the in-game chatbox line, or a text input
+dialog; Back hides it first. The root view pads by the IME inset so the canvas stays visible
+above the keyboard. Tap-to-drop (`touchTapToDrop`, default `false`) runs the inventory `Drop` row
+on a single tap when enabled; edit `files/config.json` in the app's data directory (e.g. with
+`run-as` in a debug build) and restart the app.
+
+Phase 1 checklist that passed: login screen, Log In form, character creation, login to the local
+server, tutorial world, tap-to-walk, drag camera and ~60 fps. Phase 2 checks that passed:
+software keyboard for login and chat (login form and full canvas visible above the keyboard),
+long-press menu with slide-select and release-outside cancel, camera drag, interface drag
+ignored, opt-in tap-to-drop.
+
+Screenshots: `android_phase1_login.png`, `android_phase1_creation.png`,
+`android_phase1_tutorial.png`, `android_phase2_login_keyboard.png`,
+`android_phase2_chat_keyboard.png`, `android_phase2_longpress_menu.png`,
+`android_phase2_tap_to_drop_before.png`, `android_phase2_tap_to_drop_after.png`,
+`android_first_launch_server.png`, `android_first_launch_server_keyboard.png`,
+`android_phase2_hud_hotkeys.png`, `android_phase2_mobile_settings.png`,
+`android_phase2_drop_highlight.png`, `android_phase2_single_tap_menu.png`.
+
+Mobile HUD and settings (Android Phase 2b): while logged in, five hotkey buttons and a
+gear button sit on the left edge. The gear opens the Mobile settings panel (tap-to-drop,
+single-tap mode, pinch zoom, drag to turn camera, long tap delay, camera sensitivity,
+invert yaw/pitch). Changes apply at once and are saved to `files/config.json`. Hotkey
+actions come from `touchHotkey1..5` in `config.json` (names listed in
+`docs/ANDROID_PLAN.md`, Phase 2). With tap-to-drop on, backpack item slots have a red
+tint. With single-tap mode on, a tap over the 3D view opens the right-click menu and the
+next tap chooses a row or closes it; interface taps stay normal.
+
+First-launch server address form: start the app with no saved address (fresh
+install or `adb shell pm clear com.lite2009.android`). Type the host and port and
+tap **Save and start**. The app writes the values to `files/config.json` and
+starts the client. Start the app again and the form does not show.
+
+Known limits: pinch zoom, hotkeys, red drop highlight and mobile single-tap mode are not done
+or not verified yet; audio is muted, plugins are inert, HD is disabled. Stop the emulator when
+done: `adb emu kill`; there may be no boot window with `-no-window`, so poll
+`getprop sys.boot_completed` instead.
+
+Emulator notes (measured 2026-12-21):
+
+* `-gpu swiftshader_indirect` (the old default here) **crashes** with a signal 11
+  right after "Emulator is performing a full startup" (crash db under
+  `/tmp/android-nicholas/emu-crash-37.3.10.db`). `-gpu guest -feature -Vulkan`
+  boots in about 17 seconds with KVM (`emulator -accel-check` reports KVM usable).
+* The first AVD creation gave a 320x640, 96 MB RAM profile that cannot boot API 34.
+  The settings above fix that.
+* Start the emulator detached (`setsid nohup ... &`) when another command must poll
+  `adb` in the meantime. Stop it with `adb emu kill`, not `pkill -f` patterns that
+  can match the shell running the command.

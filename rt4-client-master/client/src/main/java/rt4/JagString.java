@@ -5,8 +5,6 @@ import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-import java.applet.Applet;
-import java.awt.*;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -397,12 +395,6 @@ public final class JagString implements StringInterface {
 		}
 	}
 
-	@OriginalMember(owner = "client!na", name = "a", descriptor = "(IILjava/awt/Graphics;B)V")
-	public final void drawString(@OriginalArg(0) int y, @OriginalArg(1) int x, @OriginalArg(2) Graphics g) {
-		@Pc(17) String str = new String(this.chars, 0, this.length, StandardCharsets.ISO_8859_1);
-		g.drawString(str, x, y);
-	}
-
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(Lclient!na;Z)Lclient!na;")
 	public final JagString appendString(@OriginalArg(0) JagString other) {
 		if (!this.mutable) {
@@ -671,7 +663,7 @@ public final class JagString implements StringInterface {
 	}
 
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(ZLjava/applet/Applet;)V")
-	public final void evalInBrowser(@OriginalArg(1) Applet applet) throws Throwable {
+	public final void evalInBrowser(@OriginalArg(1) Object applet) throws Throwable {
 		@Pc(16) String str = new String(this.chars, 0, this.length);
 		BrowserControl.eval(applet, str);
 	}
@@ -1009,9 +1001,9 @@ public final class JagString implements StringInterface {
 	}
 
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(BLjava/applet/Applet;)Lclient!na;")
-	public final JagString fromParameters(@OriginalArg(1) Applet applet) {
+	public final JagString fromParameters(@OriginalArg(1) Object applet) {
 		@Pc(19) String key = new String(this.chars, 0, this.length);
-		@Pc(23) String value = applet.getParameter(key);
+		@Pc(23) String value = BrowserControl.getParameter(applet, key);
 		return value == null ? null : of(value);
 	}
 
@@ -1022,12 +1014,6 @@ public final class JagString implements StringInterface {
 			hash = (this.chars[c] & 0xFF) + (hash << 5) - hash;
 		}
 		return hash;
-	}
-
-	@OriginalMember(owner = "client!na", name = "a", descriptor = "(ILjava/awt/FontMetrics;)I")
-	public final int stringWidth(@OriginalArg(1) FontMetrics metrics) {
-		@Pc(14) String str = new String(this.chars, 0, this.length, StandardCharsets.ISO_8859_1);
-		return metrics.stringWidth(str);
 	}
 
 	@OriginalMember(owner = "client!na", name = "d", descriptor = "(B)Lclient!na;")
@@ -1044,7 +1030,7 @@ public final class JagString implements StringInterface {
 	}
 
 	@OriginalMember(owner = "client!na", name = "a", descriptor = "(ILjava/applet/Applet;)Ljava/lang/Object;")
-	public final Object browserControlCall(@OriginalArg(1) Applet applet) throws Throwable {
+	public final Object browserControlCall(@OriginalArg(1) Object applet) throws Throwable {
 		@Pc(12) String str = new String(this.chars, 0, this.length);
 		@Pc(17) Object result = BrowserControl.call(str, applet);
 		if (result instanceof String) {

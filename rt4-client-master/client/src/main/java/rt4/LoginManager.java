@@ -1070,14 +1070,17 @@ public class LoginManager {
 				} catch (RuntimeException ex) {
 					locationMapFilesBuffer[id] = null;
 				}
-				if (locationMapFilesBuffer[id] != null && locationMapFilesBuffer[id].length <= 1) {
+				if (locationMapFilesBuffer[id] != null && locationMapFilesBuffer[id].length <= 1
+						&& client.js5Archive5.lastUnpackFailed(locationsMapFileIds[id])) {
 					// 9Lite: the group came back as the one-byte "could not decode" file
 					// even though the region does have a key entry. Some regions of this
 					// cache store their landscape unencrypted while the key list still
 					// lists a key for them, and XORing plain bytes with a key makes
 					// garbage. Retry the same group with no key before giving up on it;
 					// the unpacked copy has to be dropped first or the empty file is
-					// served from the cache.
+					// served from the cache. A region with no locations unpacks to a
+					// single zero byte as well; that is the real file, and retrying it
+					// without its key only logged a false "would not unpack" note.
 					client.js5Archive5.discardUnpacked(locationsMapFileIds[id]);
 					byte[] plain = client.js5Archive5.fetchFile(locationsMapFileIds[id], 0);
 					if (plain != null && plain.length > 1) {

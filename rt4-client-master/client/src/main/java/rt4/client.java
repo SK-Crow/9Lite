@@ -1,16 +1,11 @@
 package rt4;
 
-import com.jogamp.opengl.GL2;
-import com.jogamp.opengl.util.GLReadBufferUtil;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 import plugin.PluginRepository;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.Socket;
@@ -317,11 +312,7 @@ public final class client extends GameShell {
 			// as soon as the canvas exists (Rt4ClientAdapter.mountGameCanvas), so by the
 			// time these lines run the frame can already be gone - it was a race, and
 			// the run that lost it reported a NullPointerException from startup.
-			@Pc(1) java.awt.Frame frame = GameShell.frame;
-			if (frame != null) {
-				frame.setLocationRelativeTo(null);
-				frame.setSize(1024, 768); // set a reasonable size by default
-			}
+			GameShell.centerInitialWindow(1024, 768);
 			if (GameShell.BOT_HEADLESS) {
 				// 9Lite: the game thread is a daemon (SignLink.startThread), and a
 				// headless client has no AWT window whose event thread would keep the
@@ -577,70 +568,7 @@ public final class client extends GameShell {
 	}
 	
 	public File saveScreenshot(String filename, String... subfolders) {
-		String homeDirOverride = System.getProperty("clientHomeOverride");
-		String homeDir = null;
-		String osNameRaw = "";
-		String osName = "";
-		try {
-			osNameRaw = System.getProperty("os.name");
-		} catch (Exception ignored) {
-			osNameRaw = "Unknown";
-		}
-		osName = osNameRaw.toLowerCase();
-		if (homeDirOverride != null) {
-			homeDir = homeDirOverride;
-		} else {
-			try {
-				if (homeDir == null)
-					homeDir = System.getProperty("user.home") + File.separatorChar;
-
-				if (osName.startsWith("linux")) {
-					String xdgHome = System.getenv("XDG_DATA_HOME");
-
-					if (xdgHome != null) {
-						homeDir = xdgHome + "/2009scape/";
-					} else {
-						homeDir += ".local/share/2009scape/";
-					}
-				} else if (osName.startsWith("mac")) {
-					homeDir += "Library/Application Support/2009scape/";
-				} else if (osName.startsWith("windows")) {
-					homeDir += "2009scape\\";
-				}
-			} catch (Exception ex) {
-			}
-		}
-		
-		String subfolderPath = String.join(File.separator, subfolders);
-		if (!subfolderPath.isEmpty()) {
-			subfolderPath += File.separator;
-		}
-		
-		File outputFolder = new File(homeDir + File.separatorChar + "screenshots" + File.separatorChar + subfolderPath);
-		if (!outputFolder.exists()){
-			outputFolder.mkdirs();
-		}
-		
-		try {
-			Window window = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow();
-			if (window == null) {
-				return null;
-			}
-			Point point = window.getLocationOnScreen();
-			int x = (int) point.getX();
-			int y = (int) point.getY();
-			int w = window.getWidth();
-			int h = window.getHeight();
-			Robot robot = new Robot(window.getGraphicsConfiguration().getDevice());
-			Rectangle captureSize = new Rectangle(x, y, w, h);
-			BufferedImage image = robot.createScreenCapture(captureSize);
-			File outputFile = new File(outputFolder, filename);
-			ImageIO.write(image, "png", outputFile);
-			return outputFile;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+		return Platform.captureScreen(filename, subfolders);
 	}
 
 	@OriginalMember(owner = "client!lb", name = "a", descriptor = "(Z)V")
@@ -888,29 +816,8 @@ public final class client extends GameShell {
 		}
 		@Pc(80) int w;
 		@Pc(84) int h;
-		// 9Lite: a headless client has no container to measure - its size is fixed
-		// by GameShell.updateCanvasSize (docs/PROGRESS.md step 421).
-		if (GameShell.fullScreenFrame == null && !GameShell.BOT_HEADLESS) {
-			@Pc(65) Container container;
-			if (GameShell.fullScreenFrame != null) {
-				container = GameShell.fullScreenFrame;
-			} else if (GameShell.frame == null) {
-				container = GameShell.signLink.applet;
-			} else {
-				container = GameShell.frame;
-			}
-			w = container.getSize().width;
-			h = container.getSize().height;
-			if (container == GameShell.frame) {
-				@Pc(90) Insets insets = GameShell.frame.getInsets();
-				w -= insets.right + insets.left;
-				h -= insets.top + insets.bottom;
-			}
-			if (w != GameShell.frameWidth || h != GameShell.frameHeight) {
-				GameShell.updateCanvasSize();
-				DisplayMode.canvasReplaceTime = MonotonicClock.currentTimeMillis() + 500L;
-			}
-		}
+		// 9Lite: the platform shell measures its host and resizes the canvas.
+		GameShell.pollHostSize();
 		/**
 		 *  If the game is running in fullscreen mode and focus is lost, by alt tab or ctrl alt tab, the client exits
 		 *  fullscreen mode and enters window mode.
@@ -976,30 +883,7 @@ public final class client extends GameShell {
 				InterfaceList.rectangleRedraw[w] = false;
 			}
 		} else {
-			@Pc(388) Graphics graphics;
-			if ((gameState == 30 || gameState == 10) && Cheat.rectDebug == 0 && !fullRedraw) {
-				try {
-					graphics = GameShell.canvas.getGraphics();
-					for (h = 0; h < InterfaceList.rectangles; h++) {
-						if (InterfaceList.rectangleRedraw[h]) {
-							SoftwareRaster.frameBuffer.drawAt(InterfaceList.rectangleWidth[h], InterfaceList.rectangleX[h], InterfaceList.rectangleHeight[h], graphics, InterfaceList.rectangleY[h]);
-							InterfaceList.rectangleRedraw[h] = false;
-						}
-					}
-				} catch (@Pc(423) Exception ignored) {
-					GameShell.canvas.repaint();
-				}
-			} else if (gameState != 0) {
-				try {
-					graphics = GameShell.canvas.getGraphics();
-					SoftwareRaster.frameBuffer.draw(graphics);
-					for (h = 0; h < InterfaceList.rectangles; h++) {
-						InterfaceList.rectangleRedraw[h] = false;
-					}
-				} catch (@Pc(453) Exception ignored) {
-					GameShell.canvas.repaint();
-				}
-			}
+			GameShell.drawSoftwareFrameBuffer(fullRedraw);
 		}
 		if (clean) {
 			clean();
@@ -1176,6 +1060,26 @@ public final class client extends GameShell {
 			GlobalConfig.CAMERA_ZOOM_MAX = GlobalJsonConfig.instance.cameraZoomMax;
 			GlobalConfig.CAMERA_ZOOM_STEP = GlobalJsonConfig.instance.cameraZoomStep;
 			GlobalConfig.CAMERA_ZOOM_SMOOTHING = GlobalJsonConfig.instance.cameraZoomSmoothing;
+			GlobalConfig.TOUCH_PINCH_ZOOM = GlobalJsonConfig.instance.touchPinchZoom;
+			GlobalConfig.TOUCH_CAMERA_DRAG = GlobalJsonConfig.instance.touchCameraDrag;
+			GlobalConfig.TOUCH_LONG_PRESS_MS = GlobalJsonConfig.instance.touchLongPressMs;
+			GlobalConfig.TOUCH_TAP_TO_DROP = GlobalJsonConfig.instance.touchTapToDrop;
+			GlobalConfig.TOUCH_SINGLE_TAP = GlobalJsonConfig.instance.touchSingleTap;
+			if (GlobalJsonConfig.instance.touchHotkey1 != null) {
+				GlobalConfig.TOUCH_HOTKEY_1 = GlobalJsonConfig.instance.touchHotkey1;
+			}
+			if (GlobalJsonConfig.instance.touchHotkey2 != null) {
+				GlobalConfig.TOUCH_HOTKEY_2 = GlobalJsonConfig.instance.touchHotkey2;
+			}
+			if (GlobalJsonConfig.instance.touchHotkey3 != null) {
+				GlobalConfig.TOUCH_HOTKEY_3 = GlobalJsonConfig.instance.touchHotkey3;
+			}
+			if (GlobalJsonConfig.instance.touchHotkey4 != null) {
+				GlobalConfig.TOUCH_HOTKEY_4 = GlobalJsonConfig.instance.touchHotkey4;
+			}
+			if (GlobalJsonConfig.instance.touchHotkey5 != null) {
+				GlobalConfig.TOUCH_HOTKEY_5 = GlobalJsonConfig.instance.touchHotkey5;
+			}
 			GlobalConfig.MSAA_SAMPLES = GlobalJsonConfig.instance.msaaSamples;
 			// The preferences file has no AA byte, so seed the in-game display
 			// option from the config: 8x/16x show as the highest (4x) button.
@@ -1940,6 +1844,8 @@ public final class client extends GameShell {
 			FarWalk.onTick();
 			// 9Lite: a duplicate-click record only lasts while the player has not moved.
 			MiniMenu.tickAutoWalk();
+			// 9Lite: sends a loc action that waited for the player to walk up to the object.
+			MiniMenu.tickPendingLoc();
 			// 9Lite: -D9lite.debugWalk per-tick position trace (no-op otherwise).
 			WalkProbe.tick();
 			LiteHooks.gameTick();

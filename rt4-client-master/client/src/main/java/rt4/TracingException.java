@@ -35,31 +35,7 @@ public final class TracingException extends RuntimeException {
 			errorStr = replaceAll("@", "%40", errorStr);
 			errorStr = replaceAll("&", "%26", errorStr);
 			errorStr = replaceAll("#", "%23", errorStr);
-			// 9Lite: the shell hosts the game in a plain Applet that has no AppletStub, so
-			// getCodeBase() throws rather than returning null. Resolve the code base up front and
-			// stop when there is none: without it there is nowhere to report to, and the crash
-			// report must never be the thing that opens a connection.
-			if (GameShell.signLink2 == null || GameShell.signLink2.applet == null) {
-				return;
-			}
-			URL codeBase;
-			try {
-				codeBase = GameShell.signLink2.applet.getCodeBase();
-			} catch (RuntimeException ex) {
-				codeBase = null;
-			}
-			if (codeBase == null) {
-				return;
-			}
-			@Pc(109) PrivilegedRequest request = GameShell.signLink2.openUrlStream(new URL(codeBase, "clienterror.ws?c=" + GameShell.clientBuild + "&u=" + Player.name37 + "&v1=" + SignLink.javaVendor + "&v2=" + SignLink.javaVersion + "&e=" + errorStr));
-			while (request.status == 0) {
-				ThreadUtils.sleep(1L);
-			}
-			if (request.status == 1) {
-				@Pc(128) DataInputStream stream = (DataInputStream) request.result;
-				stream.read();
-				stream.close();
-			}
+			Platform.reportCrash(errorStr);
 		} catch (@Pc(135) Exception ex) {
 		}
 	}

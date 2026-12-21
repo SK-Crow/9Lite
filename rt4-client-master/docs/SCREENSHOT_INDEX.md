@@ -9,9 +9,9 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 705 |
-| mentioned by a step | 423 |
-| not mentioned anywhere | 282 |
+| screenshots on disk | 720 |
+| mentioned by a step | 426 |
+| not mentioned anywhere | 294 |
 
 ## Screenshots for step 11
 
@@ -1202,6 +1202,12 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 * `respawn_timer_walk_rebuild_step831.png`
 
+## Screenshots for step 842
+
+* `android_phase0.png`
+* `android_phase1_login.png`
+* `android_phase2_login_keyboard.png`
+
 ## Referenced outside a numbered step
 
 * `phase3_shell_rt4.png`
@@ -1219,6 +1225,18 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Not mentioned by any doc
 
 * `2009lite-titlebar.png`
+* `android_first_launch_server.png`
+* `android_first_launch_server_keyboard.png`
+* `android_phase1_creation.png`
+* `android_phase1_tutorial.png`
+* `android_phase2_chat_keyboard.png`
+* `android_phase2_drop_highlight.png`
+* `android_phase2_hud_hotkeys.png`
+* `android_phase2_longpress_menu.png`
+* `android_phase2_mobile_settings.png`
+* `android_phase2_single_tap_menu.png`
+* `android_phase2_tap_to_drop_after.png`
+* `android_phase2_tap_to_drop_before.png`
 * `antidrag_after_sd.png`
 * `antidrag_hold_sd.png`
 * `antidrag_quick_sd.png`

@@ -890,6 +890,8 @@ public class MiniMenu {
 			FarWalk.cancel();
 			resetAutoWalk();
 		}
+		// 9Lite: a new click gives up a loc action that was waiting for a walk.
+		clearPendingLoc();
 		@Pc(31) long key = keys[actionIndex];
 		@Pc(36) int keyInt = (int) keys[actionIndex];
 		@Pc(43) Player player;
@@ -906,11 +908,7 @@ public class MiniMenu {
 			}
 		}
 		if (actionCode == LOC_ACTION_4) {
-			PathFinder.findPathToLoc(key, menuArg2, menuArg1);
-			Protocol.outboundBuffer.p1isaac(247);
-			Protocol.outboundBuffer.ip2(Camera.originY + menuArg2);
-			Protocol.outboundBuffer.ip2add(menuArg1 + Camera.originX);
-			Protocol.outboundBuffer.p2(Integer.MAX_VALUE & (int) (key >>> 32));
+			locAction(247, key, menuArg1, menuArg2);
 		}
 		if (actionCode == OBJ_OBJ_ACTION) {
 			Protocol.outboundBuffer.p1isaac(27);
@@ -971,11 +969,7 @@ public class MiniMenu {
 			pressedSlotIndex = menuArg1;
 		}
 		if (actionCode == LOC_ACTION_1) {
-			PathFinder.findPathToLoc(key, menuArg2, menuArg1);
-			Protocol.outboundBuffer.p1isaac(254);
-			Protocol.outboundBuffer.ip2(menuArg1 + Camera.originX);
-			Protocol.outboundBuffer.p2add((int) (key >>> 32) & Integer.MAX_VALUE);
-			Protocol.outboundBuffer.p2(menuArg2 + Camera.originY);
+			locAction(254, key, menuArg1, menuArg2);
 		}
 		if (actionCode == COMPONENT_ACTION_CLOSE) {
 			ClientProt.closeWidget();
@@ -1021,11 +1015,7 @@ public class MiniMenu {
 			TakenPile.requested(keyInt, menuArg1, menuArg2);
 		}
 		if (actionCode == LOC_ACTION_5) {
-			PathFinder.findPathToLoc(key, menuArg2, menuArg1);
-			Protocol.outboundBuffer.p1isaac(170);
-			Protocol.outboundBuffer.ip2add(Integer.MAX_VALUE & (int) (key >>> 32));
-			Protocol.outboundBuffer.ip2add(menuArg1 + Camera.originX);
-			Protocol.outboundBuffer.ip2add(menuArg2 + Camera.originY);
+			locAction(170, key, menuArg1, menuArg2);
 		}
 		if (actionCode == OBJ_EXAMINE) {
 			Cross.type = 2;
@@ -2110,6 +2100,150 @@ public class MiniMenu {
 		autoWalkTileY = -1;
 		autoWalkFromX = -1;
 		autoWalkFromY = -1;
+	}
+
+	/**
+	 * 9Lite: a loc action that waits for the player to walk up to the object
+	 * (step 843). The server starts a scenery interaction script with the tile it
+	 * pathfinds when the action arrives, and its walk pulse can finish on a
+	 * different tile; a click on a rock far away then walked the player beside the
+	 * rock and never started the script. So an out-of-reach object is walked to
+	 * with a plain world walk first, and the action goes out when the player
+	 * stands on the tile in front of it.
+	 */
+	private static int pendingLocOpcode = 0;
+	private static long pendingLocKey = 0L;
+	private static int pendingLocArgX = 0;
+	private static int pendingLocArgY = 0;
+	private static int pendingLocTileX = -1;
+	private static int pendingLocTileY = -1;
+	private static int pendingLocTicks = 0;
+	private static int pendingLocAtTile = 0;
+	/** Ticks before a pending loc action is dropped (a walk that never arrives). */
+	private static final int PENDING_LOC_TIMEOUT = 40;
+
+	/**
+	 * Sends a scenery action, or walks to the object first when it is out of reach.
+	 * The walk is MOVE_GAMECLICK (moveType 0) to the tile the server's interaction
+	 * A* picks for the object ({@link SmartDestination}), which is also the tile
+	 * the destination marker shows (step 844).
+	 */
+	private static void locAction(int opcode, long key, int argX, int argY) {
+		final Player self = PlayerList.self;
+		boolean smart = false;
+		if (self != null) {
+			try {
+				smart = SmartDestination.find(key, argX, argY);
+			} catch (RuntimeException ex) {
+				smart = false;
+			}
+			if (Boolean.getBoolean("9lite.debugWalk")) {
+				System.out.println("LocDest: loc " + argX + "," + argY + " from " + self.movementQueueX[0] + "," + self.movementQueueY[0]
+					+ " -> " + (smart ? SmartDestination.tileX + "," + SmartDestination.tileY : "none"));
+			}
+		}
+		if (smart) {
+			final int tileX = SmartDestination.tileX;
+			final int tileY = SmartDestination.tileY;
+			Cross.x = Mouse.clickX;
+			Cross.y = Mouse.clickY;
+			Cross.milliseconds = 0;
+			Cross.type = 2;
+			if (tileX == (self.xFine >> 7) && tileY == (self.yFine >> 7)) {
+				// The player already stands on the tile in reach: no walk needed.
+				writeLocAction(opcode, key, argX, argY);
+				return;
+			}
+			PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, tileX, 0, 0, 0, tileY, self.movementQueueX[0]);
+			if (PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
+				pendingLocOpcode = opcode;
+				pendingLocKey = key;
+				pendingLocArgX = argX;
+				pendingLocArgY = argY;
+				pendingLocTileX = tileX;
+				pendingLocTileY = tileY;
+				pendingLocTicks = 0;
+				pendingLocAtTile = 0;
+				return;
+			}
+			// No walk went out (the tile is out of the client's reach): let the
+			// server walk, as it did before.
+			writeLocAction(opcode, key, argX, argY);
+			return;
+		}
+		// Fallback when the server rule finds no tile: walk to the end of the old
+		// path to the object (step 843).
+		PathFinder.findPathToLoc(key, argY, argX, 0);
+		final int destX = PathFinder.queueX[0];
+		final int destY = PathFinder.queueY[0];
+		// The path end is the player's own tile when the object is already in reach.
+		final boolean atDest = self != null && destX == (self.xFine >> 7) && destY == (self.yFine >> 7);
+		if (!atDest && PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
+			pendingLocOpcode = opcode;
+			pendingLocKey = key;
+			pendingLocArgX = argX;
+			pendingLocArgY = argY;
+			pendingLocTileX = destX;
+			pendingLocTileY = destY;
+			pendingLocTicks = 0;
+			pendingLocAtTile = 0;
+			return;
+		}
+		writeLocAction(opcode, key, argX, argY);
+	}
+
+	/** Puts a scenery action on the wire, with the same fields the click uses. */
+	private static void writeLocAction(int opcode, long key, int argX, int argY) {
+		int id = Integer.MAX_VALUE & (int) (key >>> 32);
+		if (opcode == 254) {
+			Protocol.outboundBuffer.p1isaac(254);
+			Protocol.outboundBuffer.ip2(argX + Camera.originX);
+			Protocol.outboundBuffer.p2add(id);
+			Protocol.outboundBuffer.p2(argY + Camera.originY);
+		} else if (opcode == 247) {
+			Protocol.outboundBuffer.p1isaac(247);
+			Protocol.outboundBuffer.ip2(Camera.originY + argY);
+			Protocol.outboundBuffer.ip2add(argX + Camera.originX);
+			Protocol.outboundBuffer.p2(id);
+		} else if (opcode == 170) {
+			Protocol.outboundBuffer.p1isaac(170);
+			Protocol.outboundBuffer.ip2add(id);
+			Protocol.outboundBuffer.ip2add(argX + Camera.originX);
+			Protocol.outboundBuffer.ip2add(argY + Camera.originY);
+		}
+	}
+
+	/** Forgets a pending loc action. */
+	private static void clearPendingLoc() {
+		pendingLocOpcode = 0;
+		pendingLocTileX = -1;
+		pendingLocTileY = -1;
+		pendingLocTicks = 0;
+		pendingLocAtTile = 0;
+	}
+
+	/** Called once per game tick from the client loop, in game only. */
+	public static void tickPendingLoc() {
+		if (pendingLocOpcode == 0) {
+			return;
+		}
+		final Player self = PlayerList.self;
+		if (self == null || client.gameState != 30) {
+			clearPendingLoc();
+			return;
+		}
+		if (++pendingLocTicks > PENDING_LOC_TIMEOUT) {
+			clearPendingLoc();
+			return;
+		}
+		if ((self.xFine >> 7) == pendingLocTileX && (self.yFine >> 7) == pendingLocTileY
+				&& self.movementQueueX[0] == pendingLocTileX && self.movementQueueY[0] == pendingLocTileY) {
+			// One tick for the server to finish the walk, then the action.
+			if (++pendingLocAtTile >= 2) {
+				writeLocAction(pendingLocOpcode, pendingLocKey, pendingLocArgX, pendingLocArgY);
+				clearPendingLoc();
+			}
+		}
 	}
 
 	/** Scratch space for {@link SceneGraph#pickGroundTile}; one click at a time. */

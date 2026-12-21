@@ -34,6 +34,10 @@ public class PathFinder {
 	 * walk can go in one message is in the packet, not in this search.
 	 */
 	public static boolean planning = false;
+	/** 9Lite: true when the last findPath call put a walk packet on the wire. */
+	public static boolean lastPathSent = false;
+	/** 9Lite: how many path entries the last findPath call found. */
+	public static int lastPathEntries = 0;
 	/** The route of the last {@link #planPath}, destination first (as the queue). */
 	public static final int[] plannedX = new int[32768];
 	public static final int[] plannedY = new int[32768];
@@ -57,6 +61,8 @@ public class PathFinder {
 
 	@OriginalMember(owner = "client!hn", name = "a", descriptor = "(IIIZIIIIIIII)Z")
 	public static boolean findPath(@OriginalArg(0) int srcY, @OriginalArg(1) int locAngle, @OriginalArg(2) int locSizeY, @OriginalArg(3) boolean approx, @OriginalArg(4) int blockAccessFlags, @OriginalArg(6) int destX, @OriginalArg(7) int locSizeX, @OriginalArg(8) int locShape, @OriginalArg(9) int moveType, @OriginalArg(10) int destY, @OriginalArg(11) int srcX) {
+		lastPathSent = false;
+		lastPathEntries = 0;
 		boolean found;
 		if (PlayerList.self.getSize() == 2) {
 			found = findPath2(locSizeX, locShape, blockAccessFlags, srcY, destY, approx, locSizeY, locAngle, destX, moveType, srcX);
@@ -253,6 +259,7 @@ public class PathFinder {
 			cost = parents[x][y];
 		}
 		if (queueReaderIndex > 0) {
+			lastPathEntries = queueReaderIndex;
 			ClientProt.sendMovePacket(queueReaderIndex, moveType);
 			return true;
 		} else return moveType != 1;
@@ -425,6 +432,7 @@ public class PathFinder {
 			cost = parents[x][y];
 		}
 		if (queueReaderIndex > 0) {
+			lastPathEntries = queueReaderIndex;
 			ClientProt.sendMovePacket(queueReaderIndex, moveType);
 			return true;
 		} else return moveType != 1;
@@ -673,6 +681,7 @@ public class PathFinder {
 			cost = parents[x][y];
 		}
 		if (queueReaderIndex > 0) {
+			lastPathEntries = queueReaderIndex;
 			ClientProt.sendMovePacket(queueReaderIndex, moveType);
 			return true;
 		} else return moveType != 1;
@@ -680,6 +689,16 @@ public class PathFinder {
 
 	@OriginalMember(owner = "client!t", name = "a", descriptor = "(BJII)Z")
 	public static boolean findPathToLoc(@OriginalArg(1) long key, @OriginalArg(2) int destY, @OriginalArg(3) int destX) {
+		return findPathToLoc(key, destY, destX, 2);
+	}
+
+	/**
+	 * 9Lite: {@code locMoveType} is the walk sent with the path. 2 is INTERACT_WALK,
+	 * which the click handler used. 0 is a plain world walk (MOVE_GAMECLICK): the
+	 * server walks the player to the tile in front of the object, and the action
+	 * goes out when the player is there (step 843).
+	 */
+	public static boolean findPathToLoc(long key, int destY, int destX, int locMoveType) {
 		@Pc(12) int shape = (int) key >> 14 & 0x1F;
 		@Pc(24) int angle = (int) key >> 20 & 0x3;
 		@Pc(31) int id = (int) (key >>> 32) & Integer.MAX_VALUE;
@@ -698,9 +717,9 @@ public class PathFinder {
 			if (angle != 0) {
 				blockFlags = (blockFlags << angle & 0xF) + (blockFlags >> 4 - angle);
 			}
-			findPath(PlayerList.self.movementQueueY[0], 0, sizeY, true, blockFlags, destX, sizeX, 0, 2, destY, PlayerList.self.movementQueueX[0]);
+			findPath(PlayerList.self.movementQueueY[0], 0, sizeY, true, blockFlags, destX, sizeX, 0, locMoveType, destY, PlayerList.self.movementQueueX[0]);
 		} else {
-			findPath(PlayerList.self.movementQueueY[0], angle, 0, true, 0, destX, 0, shape + 1, 2, destY, PlayerList.self.movementQueueX[0]);
+			findPath(PlayerList.self.movementQueueY[0], angle, 0, true, 0, destX, 0, shape + 1, locMoveType, destY, PlayerList.self.movementQueueX[0]);
 		}
 		Cross.y = Mouse.clickY;
 		Cross.milliseconds = 0;

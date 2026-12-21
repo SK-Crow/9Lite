@@ -14,6 +14,10 @@ public final class LiteHooks {
 		default void gameTick() {
 		}
 
+		/** Called on the game thread once per rendered frame, before input is applied. */
+		default void frame() {
+		}
+
 		/** Called whenever the client changes state, with the new raw state id. */
 		default void gameStateChanged(int state) {
 		}
@@ -362,6 +366,13 @@ public final class LiteHooks {
 		Listener current = listener;
 		if (current != null) {
 			current.gameTick();
+		}
+	}
+
+	public static void frame() {
+		Listener current = listener;
+		if (current != null) {
+			current.frame();
 		}
 	}
 

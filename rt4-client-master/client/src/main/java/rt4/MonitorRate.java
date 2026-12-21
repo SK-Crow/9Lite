@@ -41,7 +41,7 @@ public final class MonitorRate {
 			return cachedRate;
 		}
 		if (!isWayland() && awtRate > 0) {
-			if (awtRate != java.awt.DisplayMode.REFRESH_RATE_UNKNOWN) {
+			if (awtRate != -1) {
 				source = "awt";
 				return awtRate;
 			}
@@ -53,7 +53,7 @@ public final class MonitorRate {
 			return xrandr;
 		}
 		source = "awt";
-		return awtRate > 0 && awtRate != java.awt.DisplayMode.REFRESH_RATE_UNKNOWN ? awtRate : -1;
+		return awtRate > 0 && awtRate != -1 ? awtRate : -1;
 	}
 
 	/** "awt", "xrandr" or "assumed" - for the FPS log line only. */

@@ -317,6 +317,8 @@ public final class CookingPlugin extends Plugin implements OverlayPainter {
 		int cookAmount;
 		int burnAmount;
 		int actions;
+		int actionsPerHour;
+		long actionsPerHourAt;
 
 		Session(long now) {
 			start = now;
@@ -340,12 +342,18 @@ public final class CookingPlugin extends Plugin implements OverlayPainter {
 			return total == 0 ? 0.0 : ((double) burnAmount / total) * 100.0;
 		}
 
+		/**
+		 * The rate is worked out again at most once a second. The overlay paint runs
+		 * every frame, and the value only needs to change on the clock.
+		 */
 		int actionsPerHour(long now) {
-			final long elapsed = now - start;
-			if (actions <= 0 || elapsed <= 0) {
-				return 0;
+			if (now - actionsPerHourAt >= 1000L) {
+				actionsPerHourAt = now;
+				final long elapsed = now - start;
+				actionsPerHour = (actions <= 0 || elapsed <= 0) ? 0
+					: (int) ((double) actions * 3_600_000.0 / elapsed);
 			}
-			return (int) ((double) actions * 3_600_000.0 / elapsed);
+			return actionsPerHour;
 		}
 	}
 
@@ -376,6 +384,10 @@ public final class CookingPlugin extends Plugin implements OverlayPainter {
 			&& "4 (16/hr)".equals(rows.get(0)[1])
 			&& "Burnt:".equals(rows.get(1)[0])
 			&& "4 (50%)".equals(rows.get(1)[1]);
+		// The rate is cached for one second: paint runs every frame.
+		plugin.session.actionsPerHourAt = now;
+		plugin.session.actionsPerHour = 777;
+		final boolean rateCached = "4 (777/hr)".equals(plugin.lines(now).get(0)[1]);
 
 		final boolean title = "Cooking".equals(titleFor(true))
 			&& "NOT cooking".equals(titleFor(false));
@@ -437,7 +449,7 @@ public final class CookingPlugin extends Plugin implements OverlayPainter {
 		}
 
 		return "messages=" + (ignoredBefore && cooked && burnt)
-			+ " lines=" + lines + " title=" + title + " animations=" + animations
+			+ " lines=" + lines + " rateCached=" + rateCached + " title=" + title + " animations=" + animations
 			+ " timeout=" + (timeout && timeoutOff) + " ferment=" + fermentOk
 			+ " wine=" + wineTrigger;
 	}

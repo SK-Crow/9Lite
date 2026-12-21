@@ -127,6 +127,7 @@ public class ClientProt {
 			PathFinder.plannedLength = copy;
 			return;
 		}
+		PathFinder.lastPathSent = true;
 		@Pc(13) int clampedLength = pathLength;
 		if (pathLength > 25) {
 			clampedLength = 25;

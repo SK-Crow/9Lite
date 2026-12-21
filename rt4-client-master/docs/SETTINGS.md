@@ -27,6 +27,8 @@ defaults printed here.
 | Show lap count | `showLapCount` | true |
 | Show laps per hour | `lapsPerHour` | true |
 | Hide lap count | `lapTimeout` | 5 |
+| Highlight next obstacle | `highlightNextObstacle` | true |
+| Overlay color | `overlayColor` | green |
 
 ## Anti Drag (`antiDrag`)
 
@@ -835,7 +837,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_447 settings in 73 groups._
+_449 settings in 73 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

@@ -737,10 +737,16 @@ public class Protocol {
 			}
 		}
 		if ((flags & 0x400) != 0) {
-			player.forceMoveStartX = inboundBuffer.g1neg();
-			player.forceMoveStartY = inboundBuffer.g1();
-			player.forceMoveDestX = inboundBuffer.g1add();
-			player.forceMoveDestY = inboundBuffer.g1();
+			// 9Lite: the force-move start and end are scene tiles of the server's
+			// 13 x 13 chunk area, which is inset from the origin of the extended
+			// scene by TILE_OFFSET. Without the shift the client lerps a player
+			// through a pipe or over a ditch to a tile 16 west and south of the
+			// real one, and keeps them there after the move ends. The local
+			// player teleport above already shifts the same way.
+			player.forceMoveStartX = inboundBuffer.g1neg() + SceneGraph.TILE_OFFSET;
+			player.forceMoveStartY = inboundBuffer.g1() + SceneGraph.TILE_OFFSET;
+			player.forceMoveDestX = inboundBuffer.g1add() + SceneGraph.TILE_OFFSET;
+			player.forceMoveDestY = inboundBuffer.g1() + SceneGraph.TILE_OFFSET;
 			player.forceMoveCyclesToStart = inboundBuffer.ig2() + client.loop;
 			player.forceMoveCyclesToDest = inboundBuffer.ig2() + client.loop;
 			player.forceMoveDirection = inboundBuffer.g1neg();

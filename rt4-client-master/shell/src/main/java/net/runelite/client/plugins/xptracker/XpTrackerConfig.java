@@ -19,9 +19,9 @@ public interface XpTrackerConfig extends Config {
 	}
 
 	@ConfigItem(keyName = "intermediateLevelMarkers", name = "Show intermediate level markers",
-		description = "Marks intermediate levels on the progress bar.", position = 1)
+		description = "Draws a divider on the progress bar at every level it crosses.", position = 1)
 	default boolean showIntermediateLevels() {
-		return false;
+		return true;
 	}
 
 	@ConfigItem(keyName = "prioritizeRecentXpSkills", name = "Move recently trained skills to top",

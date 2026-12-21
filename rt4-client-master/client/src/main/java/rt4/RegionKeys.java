@@ -75,7 +75,10 @@ public final class RegionKeys {
 	 * {@code client/} or from the repository root finds one too.
 	 */
 	private static File resolve() {
-		String home = System.getenv("NINE_LITE_HOME");
+		String home = System.getProperty("9lite.home");
+		if (home == null || home.isEmpty()) {
+			home = System.getenv("NINE_LITE_HOME");
+		}
 		String[] candidates = home == null || home.isEmpty()
 			? new String[]{FILE, "client/" + FILE, "../client/" + FILE}
 			: new String[]{FILE, home + "/" + FILE, "client/" + FILE, "../client/" + FILE};

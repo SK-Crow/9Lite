@@ -55,6 +55,17 @@ public class GlobalJsonConfig {
 	double cameraZoomMax = GlobalConfig.CAMERA_ZOOM_MAX;
 	double cameraZoomStep = GlobalConfig.CAMERA_ZOOM_STEP;
 	double cameraZoomSmoothing = GlobalConfig.CAMERA_ZOOM_SMOOTHING;
+	// Android touch settings, see GlobalConfig.
+	boolean touchPinchZoom = GlobalConfig.TOUCH_PINCH_ZOOM;
+	boolean touchCameraDrag = GlobalConfig.TOUCH_CAMERA_DRAG;
+	int touchLongPressMs = GlobalConfig.TOUCH_LONG_PRESS_MS;
+	boolean touchTapToDrop = GlobalConfig.TOUCH_TAP_TO_DROP;
+	boolean touchSingleTap = GlobalConfig.TOUCH_SINGLE_TAP;
+	String touchHotkey1 = GlobalConfig.TOUCH_HOTKEY_1;
+	String touchHotkey2 = GlobalConfig.TOUCH_HOTKEY_2;
+	String touchHotkey3 = GlobalConfig.TOUCH_HOTKEY_3;
+	String touchHotkey4 = GlobalConfig.TOUCH_HOTKEY_4;
+	String touchHotkey5 = GlobalConfig.TOUCH_HOTKEY_5;
 	int msaaSamples = GlobalConfig.MSAA_SAMPLES;
 	int anisotropicFiltering = GlobalConfig.ANISOTROPIC_FILTERING;
 	int fpsLimit = GlobalConfig.FPS_LIMIT;

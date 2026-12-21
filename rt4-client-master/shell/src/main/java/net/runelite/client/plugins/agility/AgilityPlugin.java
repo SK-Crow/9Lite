@@ -14,6 +14,13 @@
  * six were used. Switching course starts a new session, an obstacle use refreshes
  * the panel, and it disappears after the configured idle minutes.
  *
+ * The next obstacle highlight: after a course obstacle is clicked, every object
+ * in the scene with the id of the next obstacle in that course's order gets a
+ * tile marker. After the last obstacle the first one of the next lap is marked.
+ * Only course obstacles are marked - shortcuts and the odd obstacles that are
+ * not part of a course are never in AgilityCourse. The scene objects are kept
+ * from the client's own GameObjectSpawned and GameObjectDespawned events.
+ *
  * Not ported: RuneLite's session timer and its "laps until level" line (needs the
  * agility level and XP table maths it does not do here), the clickboxes and the
  * marks of grace.
@@ -21,9 +28,19 @@
 package net.runelite.client.plugins.agility;
 
 import java.awt.Color;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import net.runelite.api.GameObject;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
+import net.runelite.api.Tile;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.GameObjectDespawned;
+import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -35,10 +52,13 @@ import net.runelite.client.plugins.overlay.OverlayPainter;
 import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
+import rt4.Player;
+import rt4.PlayerList;
+import rt4.SceneGraph;
 
 @PluginDescriptor(
 	name = "Agility",
-	description = "Show the lap count for the agility course",
+	description = "Show the lap count and the next obstacle of the agility course",
 	tags = {"skilling", "overlay", "laps"},
 	configName = AgilityConfig.GROUP
 )
@@ -52,9 +72,18 @@ public final class AgilityPlugin extends Plugin implements OverlayPainter
 
 	private static final int PANEL_MARGIN = 8;
 	private static final int PANEL_PADDING = 5;
+	/** Tiles from the player within which the next obstacle is marked. */
+	private static final int HIGHLIGHT_RANGE = 32;
+	/** Alpha of the tile marker fill under the next obstacle. */
+	private static final int FILL_ALPHA = 50;
 
 	private final ConfigManager configManager;
 	private final OverlayLayer overlayLayer;
+
+	/** Course obstacles that are in the scene now, by world tile. */
+	private final Map<Long, Set<Integer>> obstacles = new HashMap<>();
+	/** The object ids of the next obstacle to mark; empty when none. */
+	private int[] nextObstacle = new int[0];
 
 	private AgilityCourse course;
 	private int laps;
@@ -62,6 +91,8 @@ public final class AgilityPlugin extends Plugin implements OverlayPainter
 	private long lastLapStart;
 	private long lastObstacle;
 	private long lastLapMillis = -1L;
+	private String rateText = "";
+	private long rateAt;
 
 	public AgilityPlugin(ConfigManager configManager, OverlayLayer overlayLayer)
 	{
@@ -106,8 +137,11 @@ public final class AgilityPlugin extends Plugin implements OverlayPainter
 			lastLapMillis = -1L;
 			sessionStart = now;
 			lastLapStart = now;
+			rateAt = 0L;
+			rateText = "";
 		}
 		lastObstacle = now;
+		nextObstacle = clicked.nextObstacleIds(objectId);
 		if (clicked.isLastObstacle(objectId))
 		{
 			laps++;
@@ -118,21 +152,68 @@ public final class AgilityPlugin extends Plugin implements OverlayPainter
 		}
 	}
 
+	/**
+	 * Remembers every course obstacle loc the client reports, so the next
+	 * obstacle can be marked where it is in the scene. Other locs (shortcuts,
+	 * scenery that is not part of a course) are ignored.
+	 */
+	@Subscribe
+	public void onGameObjectSpawned(GameObjectSpawned event)
+	{
+		final GameObject object = event.getGameObject();
+		final Tile tile = event.getTile();
+		if (object == null || tile == null || AgilityCourse.forObstacle(object.getId()) == null)
+		{
+			return;
+		}
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null)
+		{
+			return;
+		}
+		obstacles.computeIfAbsent(tileKey(world.getPlane(), world.getX(), world.getY()),
+			k -> new HashSet<>()).add(object.getId());
+	}
+
+	@Subscribe
+	public void onGameObjectDespawned(GameObjectDespawned event)
+	{
+		final GameObject object = event.getGameObject();
+		final Tile tile = event.getTile();
+		if (object == null || tile == null)
+		{
+			return;
+		}
+		final WorldPoint world = tile.getWorldLocation();
+		if (world == null)
+		{
+			return;
+		}
+		final long key = tileKey(world.getPlane(), world.getX(), world.getY());
+		final Set<Integer> ids = obstacles.get(key);
+		if (ids != null)
+		{
+			ids.remove(object.getId());
+			if (ids.isEmpty())
+			{
+				obstacles.remove(key);
+			}
+		}
+	}
+
 	@Override
 	public void paint(OverlayGraphics graphics)
 	{
-		if (course == null)
-		{
-			return;
-		}
 		final AgilityConfig config = configManager.getConfig(AgilityConfig.class);
-		if (!config.showLapCount())
-		{
-			return;
-		}
 		final long now = System.currentTimeMillis();
 		final int timeoutMinutes = config.lapTimeout();
-		if (timeoutMinutes > 0 && now - lastObstacle > timeoutMinutes * 60_000L)
+		final boolean active = course != null
+			&& (timeoutMinutes <= 0 || now - lastObstacle <= timeoutMinutes * 60_000L);
+		if (active && config.highlightNextObstacle())
+		{
+			paintNextObstacle(graphics, config.overlayColor());
+		}
+		if (!active || !config.showLapCount())
 		{
 			return;
 		}
@@ -171,25 +252,96 @@ public final class AgilityPlugin extends Plugin implements OverlayPainter
 		}
 	}
 
-	/** Laps an hour at the rate since the session started; empty under a minute. */
+	/**
+	 * Marks the tile of every scene object whose id is the next obstacle's, on
+	 * the player's plane and near the player. Entries that left the loaded scene
+	 * are dropped: the client announces a loc again when the player comes back.
+	 */
+	private void paintNextObstacle(OverlayGraphics graphics, Color color)
+	{
+		if (PlayerList.self == null || nextObstacle.length == 0)
+		{
+			return;
+		}
+		final Set<Integer> wanted = new HashSet<>();
+		for (int id : nextObstacle)
+		{
+			wanted.add(id);
+		}
+		final Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), FILL_ALPHA);
+		final int plane = Player.plane;
+		final int playerX = PlayerList.self.xFine >> 7;
+		final int playerY = PlayerList.self.yFine >> 7;
+		for (Iterator<Map.Entry<Long, Set<Integer>>> it = obstacles.entrySet().iterator(); it.hasNext(); )
+		{
+			final Map.Entry<Long, Set<Integer>> entry = it.next();
+			final long key = entry.getKey();
+			final int sceneX = (int) (key >> 20 & 0xFFFFF) - Camera.originX;
+			final int sceneY = (int) (key & 0xFFFFF) - Camera.originY;
+			if (sceneX < 0 || sceneY < 0 || sceneX >= SceneGraph.SIZE || sceneY >= SceneGraph.SIZE)
+			{
+				it.remove();
+				continue;
+			}
+			if ((int) (key >>> 40) != plane
+				|| Math.abs(sceneX - playerX) > HIGHLIGHT_RANGE
+				|| Math.abs(sceneY - playerY) > HIGHLIGHT_RANGE)
+			{
+				continue;
+			}
+			if (!disjoint(entry.getValue(), wanted))
+			{
+				graphics.drawTile(sceneX, sceneY, color, 2, fill);
+			}
+		}
+	}
+
+	private static boolean disjoint(Set<Integer> tileIds, Set<Integer> wanted)
+	{
+		for (int id : tileIds)
+		{
+			if (wanted.contains(id))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Key of a world tile (plane, x, y) for the obstacle map. */
+	private static long tileKey(int plane, int x, int y)
+	{
+		return (long) plane << 40 | (long) x << 20 | y;
+	}
+
+	/**
+	 * Laps an hour at the rate since the session started; empty under a minute.
+	 * Worked out again at most once a second: the overlay paint runs every frame.
+	 */
 	private String rate(long now)
 	{
-		final long elapsed = now - sessionStart;
-		if (laps == 0 || elapsed < 60_000L)
+		if (now - rateAt >= 1000L)
 		{
-			return "";
+			rateAt = now;
+			final long elapsed = now - sessionStart;
+			rateText = (laps == 0 || elapsed < 60_000L) ? ""
+				: Math.round(laps * 3_600_000d / elapsed) + "/hr";
 		}
-		return Math.round(laps * 3_600_000d / elapsed) + "/hr";
+		return rateText;
 	}
 
 	private void reset()
 	{
+		obstacles.clear();
+		nextObstacle = new int[0];
 		course = null;
 		laps = 0;
 		lastLapMillis = -1L;
 		sessionStart = 0L;
 		lastLapStart = 0L;
 		lastObstacle = 0L;
+		rateText = "";
+		rateAt = 0L;
 	}
 
 	/** The five scenery options; anything else (NPCs, items, widgets) is not an obstacle. */

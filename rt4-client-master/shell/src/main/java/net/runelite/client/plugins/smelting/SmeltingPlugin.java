@@ -289,6 +289,10 @@ public final class SmeltingPlugin extends Plugin implements OverlayPainter
 			&& "Cannonballs:".equals(plugin.lines().get(1)[0])
 			&& "4".equals(plugin.lines().get(1)[1])
 			&& "Actions/hr:".equals(plugin.lines().get(2)[0]);
+		// The rate is cached for one second: paint runs every frame.
+		plugin.session.actionsPerHourAt = System.currentTimeMillis();
+		plugin.session.actionsPerHour = 12345;
+		final boolean rateCached = "12345".equals(plugin.lines().get(2)[1]);
 
 		final boolean title = "Smelting".equals(titleFor(true))
 			&& "NOT smelting".equals(titleFor(false));
@@ -312,8 +316,8 @@ public final class SmeltingPlugin extends Plugin implements OverlayPainter
 		file.delete();
 
 		return "bars=" + (ignoredBefore && bars) + " cannonballs=" + cannonballs
-			+ " lines=" + lines + " title=" + title + " animations=" + animations
-			+ " timeout=" + timeout;
+			+ " lines=" + lines + " rateCached=" + rateCached + " title=" + title
+			+ " animations=" + animations + " timeout=" + timeout;
 	}
 
 	/** RuneLite's SmeltingSession: counts, actions and the last smelt's time. */
@@ -324,6 +328,8 @@ public final class SmeltingPlugin extends Plugin implements OverlayPainter
 		private int barsSmelted;
 		private int cannonBallsSmelted;
 		private int actions;
+		private int actionsPerHour;
+		private long actionsPerHourAt;
 
 		private void onBar()
 		{
@@ -345,14 +351,20 @@ public final class SmeltingPlugin extends Plugin implements OverlayPainter
 			lastItemSmelted = System.currentTimeMillis();
 		}
 
+		/**
+		 * The rate is worked out again at most once a second. The overlay paint runs
+		 * every frame, and the value only needs to change on the clock.
+		 */
 		private int actionsPerHour()
 		{
-			final long elapsed = System.currentTimeMillis() - start;
-			if (elapsed <= 0)
+			final long now = System.currentTimeMillis();
+			if (now - actionsPerHourAt >= 1000L)
 			{
-				return 0;
+				actionsPerHourAt = now;
+				final long elapsed = now - start;
+				actionsPerHour = elapsed <= 0 ? 0 : (int) (actions * 3_600_000L / elapsed);
 			}
-			return (int) (actions * 3_600_000L / elapsed);
+			return actionsPerHour;
 		}
 	}
 }

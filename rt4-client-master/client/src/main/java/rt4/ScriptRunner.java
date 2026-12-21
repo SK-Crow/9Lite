@@ -1269,24 +1269,7 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!nf", name = "a", descriptor = "(Lclient!na;BZ)V")
 	public static void openUrl(@OriginalArg(0) JagString targetUrl, @OriginalArg(2) boolean newWindow) {
-		if (!newWindow) {
-			try {
-				GameShell.instance.getAppletContext().showDocument(targetUrl.toRelativeUrl(GameShell.instance.getCodeBase()), "_top");
-			} catch (@Pc(22) Exception ex) {
-			}
-			return;
-		}
-		if (GlRenderer.enabled && GameShell.openWindowJavaScript) {
-			try {
-				BrowserControl.call(GameShell.signLink.applet, "openjs", new Object[]{targetUrl.toRelativeUrl(GameShell.instance.getCodeBase()).toString()});
-				return;
-			} catch (@Pc(48) Throwable ex) {
-			}
-		}
-		try {
-			GameShell.instance.getAppletContext().showDocument(targetUrl.toRelativeUrl(GameShell.instance.getCodeBase()), "_blank");
-		} catch (@Pc(59) Exception ex) {
-		}
+		Platform.openUrl(targetUrl, newWindow);
 	}
 
 	@OriginalMember(owner = "client!og", name = "a", descriptor = "(BIILclient!fe;III)V")

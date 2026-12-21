@@ -4,8 +4,6 @@ import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
-import java.awt.*;
-
 public class Fonts {
 	@OriginalMember(owner = "client!j", name = "x", descriptor = "Lclient!rk;")
 	public static Font p11Full;
@@ -75,12 +73,7 @@ public class Fonts {
 		} else if (GlRenderer.enabled) {
 			GlRenderer.swapBuffers();
 		} else {
-			try {
-				@Pc(159) Graphics graphics = GameShell.canvas.getGraphics();
-				SoftwareRaster.frameBuffer.draw(graphics);
-			} catch (@Pc(167) Exception ex) {
-				GameShell.canvas.repaint();
-			}
+			GameShell.presentSoftwareFrameBuffer();
 		}
 	}
 }

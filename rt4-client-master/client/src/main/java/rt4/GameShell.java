@@ -1067,4 +1067,90 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			this.error("crash");
 		}
 	}
+
+	/** 9Lite: sets the initial desktop window size and centres it. */
+	public static void centerInitialWindow(@OriginalArg(0) int width, @OriginalArg(1) int height) {
+		if (frame != null) {
+			frame.setLocationRelativeTo(null);
+			frame.setSize(width, height);
+		}
+	}
+
+	/** 9Lite: measures the host container and resizes the canvas when it changed. */
+	public static void pollHostSize() {
+		if (fullScreenFrame != null || BOT_HEADLESS) {
+			return;
+		}
+		@Pc(1) Container container;
+		if (frame == null) {
+			container = signLink == null ? null : signLink.applet;
+		} else {
+			container = frame;
+		}
+		if (container == null) {
+			return;
+		}
+		int w = container.getSize().width;
+		int h = container.getSize().height;
+		if (container == frame) {
+			@Pc(2) Insets insets = frame.getInsets();
+			w -= insets.right + insets.left;
+			h -= insets.top + insets.bottom;
+		}
+		if (w != frameWidth || h != frameHeight) {
+			updateCanvasSize();
+			DisplayMode.canvasReplaceTime = MonotonicClock.currentTimeMillis() + 500L;
+		}
+	}
+
+	/** 9Lite: draws the software frame buffer to the desktop canvas. */
+	public static void drawSoftwareFrameBuffer(@OriginalArg(0) boolean fullRedraw) {
+		if ((client.gameState == 30 || client.gameState == 10) && Cheat.rectDebug == 0 && !fullRedraw) {
+			try {
+				@Pc(1) Graphics graphics = canvas.getGraphics();
+				for (int h = 0; h < InterfaceList.rectangles; h++) {
+					if (InterfaceList.rectangleRedraw[h]) {
+						SoftwareRaster.frameBuffer.drawAt(InterfaceList.rectangleWidth[h], InterfaceList.rectangleX[h], InterfaceList.rectangleHeight[h], graphics, InterfaceList.rectangleY[h]);
+						InterfaceList.rectangleRedraw[h] = false;
+					}
+				}
+			} catch (@Pc(2) Exception ignored) {
+				canvas.repaint();
+			}
+		} else if (client.gameState != 0) {
+			try {
+				@Pc(3) Graphics graphics = canvas.getGraphics();
+				SoftwareRaster.frameBuffer.draw(graphics);
+				for (int h = 0; h < InterfaceList.rectangles; h++) {
+					InterfaceList.rectangleRedraw[h] = false;
+				}
+			} catch (@Pc(4) Exception ignored) {
+				canvas.repaint();
+			}
+		}
+	}
+
+	/** 9Lite: draws the whole software frame buffer immediately. */
+	public static void presentSoftwareFrameBuffer() {
+		if (canvas == null || SoftwareRaster.frameBuffer == null) {
+			return;
+		}
+		try {
+			@Pc(1) Graphics graphics = canvas.getGraphics();
+			if (graphics != null) {
+				SoftwareRaster.frameBuffer.draw(graphics);
+			}
+		} catch (@Pc(2) Exception ex) {
+			canvas.repaint();
+		}
+	}
+
+	/** 9Lite: installs the cache cursor on the desktop canvas. */
+	public static void setCursor(@OriginalArg(0) SoftwareSprite sprite, @OriginalArg(1) int hotX, @OriginalArg(2) int hotY) {
+		if (sprite == null) {
+			signLink.setCursor(null, -1, canvas, new Point(), -1);
+		} else {
+			signLink.setCursor(sprite.toFullImage(), sprite.innerWidth, canvas, new Point(hotX, hotY), sprite.innerHeight);
+		}
+	}
 }

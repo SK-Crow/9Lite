@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lite2009.android'
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'com.lite2009.android'
+        minSdk 28
+        targetSdk 34
+        versionCode 120
+        versionName '1.2.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation project(':core')
+}
+
+// Copy the built debug APK next to the desktop release artifacts (the repo
+// root) with the same 9Lite-<version>-<platform> naming.
+def repoRoot = rootProject.projectDir.parentFile.parentFile
+def apkOutName = '9Lite-1.2.0-android.apk'
+
+tasks.register('copyDebugApk') {
+    doLast {
+        def source = layout.buildDirectory.file('outputs/apk/debug/app-debug.apk').get().asFile
+        def target = new File(repoRoot, apkOutName)
+        target.bytes = source.bytes
+        println "Copied ${source} to ${target}"
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'assembleDebug') {
+        task.finalizedBy('copyDebugApk')
+    }
+}

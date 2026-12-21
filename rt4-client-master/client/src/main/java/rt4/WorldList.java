@@ -396,8 +396,7 @@ public class WorldList {
 			}
 			@Pc(182) JagString url = JagString.concatenate(new JagString[]{HTTP_PROTOCOL, world.hostname, portStr, URL_PARAM_LANGUAGE, JagString.parseInt(client.language), URL_PARAM_AFFILIATE, JagString.parseInt(client.affiliate), settingsStr, URL_PARAM_JAVA_FLAG, client.objectTag ? TRUE_STRING : FALSE_STRING, URL_PARAM_JAVASCRIPT, client.javaScript ? TRUE_STRING : FALSE_STRING, URL_PARAM_ADVERT, client.advertSuppressed ? TRUE_STRING : FALSE_STRING});
 			try {
-				client.instance.getAppletContext().showDocument(url.toUrl(), "_self");
-				return true;
+				return Platform.showDocument(url);
 			} catch (@Pc(191) Exception ex) {
 				return false;
 			}

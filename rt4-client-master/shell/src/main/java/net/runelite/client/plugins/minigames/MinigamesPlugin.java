@@ -2,7 +2,7 @@
  * 9Lite Minigames plugin (not RuneLite code).
  *
  * One sidebar tab for the minigame trackers. The dropdown selects which tracker
- * panel is shown, and all four trackers stay active so their overlays and state
+ * panel is shown, and all three trackers stay active so their overlays and state
  * still follow the game while another minigame is selected.
  */
 package net.runelite.client.plugins.minigames;
@@ -15,8 +15,6 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.barrows.BarrowsConfig;
-import net.runelite.client.plugins.barrows.BarrowsPlugin;
 import net.runelite.client.plugins.magetraining.MageTrainingConfig;
 import net.runelite.client.plugins.magetraining.MageTrainingPlugin;
 import net.runelite.client.plugins.overlay.OverlayLayer;
@@ -29,7 +27,7 @@ import net.runelite.client.ui.TrackerGroupPanel;
 @PluginDescriptor(
 	name = "Minigames",
 	description = "Track minigames from one sidebar tab with a dropdown selector",
-	tags = {"minigame", "minigames", "barrows", "pest", "control", "mage", "training", "warriors", "guild"},
+	tags = {"minigame", "minigames", "pest", "control", "mage", "training", "warriors", "guild"},
 	configName = "minigames",
 	enabledByDefault = true
 )
@@ -41,8 +39,6 @@ public final class MinigamesPlugin extends Plugin {
 	public MinigamesPlugin(ConfigManager configManager, OverlayLayer overlayLayer, EventBus eventBus) {
 		this.eventBus = eventBus;
 
-		final BarrowsPlugin barrows = new BarrowsPlugin(configManager, overlayLayer);
-		addChild(barrows, barrows::startUp, barrows::shutDown, barrows.getPanel()::refresh);
 		final MageTrainingPlugin mageTraining = new MageTrainingPlugin(configManager, overlayLayer);
 		addChild(mageTraining, mageTraining::startUp, mageTraining::shutDown,
 			mageTraining.getPanel()::refresh);
@@ -53,7 +49,6 @@ public final class MinigamesPlugin extends Plugin {
 			warriorsGuild.getPanel()::refresh);
 
 		final List<TrackerGroupPanel.Option> options = Arrays.asList(
-			new TrackerGroupPanel.Option("barrows", "Barrows", barrows.getPanel()),
 			new TrackerGroupPanel.Option("magetraining", "Mage Training Arena", mageTraining.getPanel()),
 			new TrackerGroupPanel.Option("pestcontrol", "Pest Control", pestControl.getPanel()),
 			new TrackerGroupPanel.Option("warriorsguild", "Warriors' Guild", warriorsGuild.getPanel()));
@@ -67,7 +62,6 @@ public final class MinigamesPlugin extends Plugin {
 	/** The settings panels shown for Minigames, one per bundled tracker. */
 	public static List<Class<? extends Config>> configClasses() {
 		return Arrays.asList(
-			BarrowsConfig.class,
 			MageTrainingConfig.class,
 			PestControlConfig.class,
 			WarriorsGuildConfig.class);
