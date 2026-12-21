@@ -5647,15 +5647,16 @@ window.WIKI_PAGE_META = {
  "mining.html": {
   "title": "Mining",
   "category": "Skill",
-  "modified": "2026-12-20",
-  "verified": "2026-12-20",
-  "size": 57558,
+  "modified": "2026-12-21",
+  "verified": "2026-12-21",
+  "size": 57700,
   "description": "9Lite Wiki guide to Mining in 2009Scape: unlocks, training methods and locations, NPCs, quests and source notes.",
   "linksOut": [
    "skills.html",
    "achievement-diaries.html",
    "runecraft.html",
    "smithing.html",
+   "shooting-stars.html",
    "herblore.html"
   ],
   "linksIn": [
@@ -5745,6 +5746,7 @@ window.WIKI_PAGE_META = {
    "minigames.html",
    "new-player-guide.html",
    "pyramid-plunder.html",
+   "shooting-stars.html",
    "shops.html",
    "skill-training.html",
    "special-pages.html"
@@ -8135,19 +8137,21 @@ window.WIKI_PAGE_META = {
  "shooting-stars.html": {
   "title": "Shooting Stars",
   "category": "Guide",
-  "modified": "2026-12-16",
-  "verified": "2026-12-16",
-  "size": 18055,
-  "description": "Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.",
+  "modified": "2026-12-21",
+  "verified": "2026-12-21",
+  "size": 27682,
+  "description": "Shooting Stars in 2009Scape: star levels, all 42 crash sites, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.",
   "linksOut": [
    "mining.html",
-   "activities.html"
+   "activities.html",
+   "money-making.html"
   ],
   "linksIn": [
    "activities.html",
    "canifis.html",
    "index.html",
    "minigames.html",
+   "mining.html",
    "nardah.html",
    "rimmington.html",
    "special-pages.html"
@@ -8690,7 +8694,7 @@ window.WIKI_PAGE_META = {
   "category": "Tool",
   "modified": "2026-12-18",
   "verified": "2026-12-18",
-  "size": 28046,
+  "size": 28062,
   "description": "All pages, categories and recent changes on the 9Lite Wiki.",
   "linksOut": [
    "activities.html",

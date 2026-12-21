@@ -513,6 +513,16 @@ public class Protocol {
 			@Pc(438) int serverMinX = (var4 - 6) / 8;
 			@Pc(439) int serverMinY = (var5 - 6) / 8;
 			@Pc(440) int serverSpanY = (var5 + 6) / 8 - serverMinY + 1;
+			// 9Lite: the server's key list (UpdateSceneGraph) covers only the regions of
+			// its own 13 x 13 chunk box, regionX outer then regionY. The index formula
+			// below can land inside the list for a region outside that box - a region
+			// south of the box borrows the next column's key - so the box has to be
+			// checked by coordinate, not only by index. With the wrong key the loc group
+			// decrypted to garbage: regions (48,53) and (49,53) lost their scenery and
+			// collision, and at the Edgeville ditch one rebuild read the garbage length
+			// in Js5Compression.uncompress and died with OutOfMemoryError.
+			@Pc(443) int serverMaxX = (var4 + 6) / 8;
+			@Pc(444) int serverMaxY = (var5 + 6) / 8;
 			LoginManager.regionsXteaKeys = new int[regionCount][4];
 			LoginManager.regionBitPacked = new int[regionCount];
 			LoginManager.mapFilesBuffer = new byte[regionCount][];
@@ -534,7 +544,8 @@ public class Protocol {
 				for (var8 = minRegionY; var8 <= maxRegionY; var8++) {
 					var9 = (var7 << 8) + var8;
 					@Pc(441) int keyIndex = (var7 - serverMinX) * serverSpanY + (var8 - serverMinY);
-					if (keyIndex >= 0 && keyIndex < serverKeyCount) {
+					if (var7 >= serverMinX && var7 <= serverMaxX && var8 >= serverMinY
+							&& var8 <= serverMaxY && keyIndex >= 0 && keyIndex < serverKeyCount) {
 						LoginManager.regionsXteaKeys[var2] = serverKeys[keyIndex];
 						keysFromServer++;
 					} else {

@@ -21,6 +21,17 @@
  * If an id is missing from the table (or the resource has not been generated),
  * the timer falls back to the last full cycle seen on that same tile, and
  * counts up until the first cycle has been measured.
+ *
+ * The server rebuilds the client's scene when the player logs in, teleports,
+ * or walks four chunks (32 tiles) away from the last scene centre, and then
+ * re-sends every object whose state differs from the map. That repeats the
+ * empty spawn for rocks and stumps that are still depleted, so a timer that
+ * already runs on that tile keeps its countdown instead of starting again.
+ * A rebuild also restores the map's own loc on those tiles: a full resource
+ * that appears before the server's shortest respawn time (the table's
+ * minimum) cannot be the server putting it back, so it is ignored and no
+ * cycle is measured from it. The world-list player count is refreshed in the
+ * background so the formula uses the current number of online players.
  */
 package net.runelite.client.plugins.overlay;
 
@@ -35,12 +46,17 @@ import rt4.WorldList;
 
 /** Respawn timers for resources the server replaces with an empty loc. */
 public final class RespawnTimers {
+	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugEvents");
 	/** RuneLite draws within its scene; this stops at 32 tiles. */
 	private static final int RANGE = 32;
 	/** A resource that never came back would otherwise stay drawn for ever. */
 	private static final long FORGET = 300_000L;
 	/** A known timer may show 0 for at most this long before it is dropped. */
 	private static final long ZERO_GRACE = 1_000L;
+	/** How often the world's online player count is refreshed while timers run. */
+	private static final long PLAYER_REFRESH_MILLIS = 30_000L;
+	/** Guards the one background thread that refreshes the player count. */
+	private static boolean playerRefreshStarted;
 
 	private final IntPredicate depletedId;
 	private final IntPredicate resourceId;
@@ -63,6 +79,15 @@ public final class RespawnTimers {
 	public void spawned(int plane, int x, int y, int id) {
 		final long key = key(plane, x, y);
 		if (depletedId.test(id)) {
+			// A scene rebuild repeats the empty spawn of a resource that is
+			// still depleted. Keep the countdown that already runs on this
+			// tile so the timer stays on the server's respawn time.
+			if (active.containsKey(key)) {
+				if (DEBUG) {
+					System.out.println("respawn: kept timer for " + id + " at " + x + "," + y);
+				}
+				return;
+			}
 			// The resource that was just taken: calculate its own duration from
 			// the server's respawn rate for its full object id, with this tile's
 			// last cycle as a fallback when the table does not know the id.
@@ -71,20 +96,49 @@ public final class RespawnTimers {
 				: RespawnRates.durationMillis(skillName, fullId, onlinePlayers());
 			final Long measured = durations.get(key);
 			final long known = calculated > 0 ? calculated : (measured == null ? 0L : measured);
-			active.put(key, new Entry(x, y, System.currentTimeMillis(), known));
-		} else if (resourceId.test(id)) {
-			tileResources.put(key, id);
-			final Entry gone = active.remove(key);
-			if (gone != null) {
-				durations.put(key, System.currentTimeMillis() - gone.start);
+			if (DEBUG) {
+				System.out.println("respawn: timer " + id + " at " + x + "," + y + " full " + fullId
+					+ " duration " + known);
 			}
+			active.put(key, new Entry(x, y, System.currentTimeMillis(), known));
+			startPlayerRefresh();
+		} else if (resourceId.test(id)) {
+			final long now = System.currentTimeMillis();
+			final Entry gone = active.get(key);
+			if (gone != null) {
+				final long elapsed = now - gone.start;
+				final long minimum = RespawnRates.minimumMillis(skillName, id);
+				if (minimum > 0 && elapsed < minimum - RespawnRates.TICK_MILLIS) {
+					// The server cannot have put this resource back yet: its
+					// shortest time is the table's minimum. A full resource
+					// that appears on a depleted tile this early is the scene
+					// restoring the map's own loc during a rebuild, so keep
+					// counting and do not teach a false cycle.
+					tileResources.put(key, id);
+					if (DEBUG) {
+						System.out.println("respawn: ignored early full " + id + " at " + x + "," + y
+							+ " after " + elapsed + " ms, minimum " + minimum);
+					}
+					return;
+				}
+				active.remove(key);
+				durations.put(key, elapsed);
+			}
+			tileResources.put(key, id);
 		}
 	}
 
 	/** Called for every loc that leaves the scene; x and y are world tiles. */
 	public void despawned(int plane, int x, int y, int id) {
-		if (resourceId.test(id)) {
-			tileResources.put(key(plane, x, y), id);
+		if (!resourceId.test(id)) {
+			return;
+		}
+		final long key = key(plane, x, y);
+		// A rebuild repeats the map's own full loc on a tile that still has a
+		// running timer. Keep the id that was taken so a later timer on this
+		// tile uses the resource's own rate, not the map loc's.
+		if (!active.containsKey(key)) {
+			tileResources.put(key, id);
 		}
 	}
 
@@ -138,6 +192,9 @@ public final class RespawnTimers {
 	}
 
 	public void clear() {
+		if (DEBUG && !active.isEmpty()) {
+			System.out.println("respawn: cleared " + active.size() + " timers");
+		}
 		active.clear();
 		durations.clear();
 		tileResources.clear();
@@ -145,9 +202,10 @@ public final class RespawnTimers {
 
 	/**
 	 * The online player count the server uses in its respawn formula. The
-	 * client reads the current world's count from the world list when it is
-	 * loaded; that list was fetched before this login, so add one for the local
-	 * player. Without a world list, assume one player.
+	 * world list the client reads at start was fetched before this login, so
+	 * add one for the local player; a count refreshed in the background was
+	 * read while the player was in the game and already includes them. Without
+	 * a world list, assume one player.
 	 */
 	private static int onlinePlayers() {
 		try {
@@ -156,13 +214,33 @@ public final class RespawnTimers {
 				&& rt4.client.worldListId <= WorldList.maxId) {
 				final World world = WorldList.worlds[rt4.client.worldListId - WorldList.minId];
 				if (world != null && world.players >= 0) {
-					return world.players + 1;
+					return world.players + (WorldList.playersWhileLoggedIn ? 0 : 1);
 				}
 			}
 		} catch (RuntimeException ex) {
 			// Fall through to the single-player estimate.
 		}
 		return 1;
+	}
+
+	/** Starts the single background thread that keeps the player count fresh. */
+	private static synchronized void startPlayerRefresh() {
+		if (playerRefreshStarted) {
+			return;
+		}
+		playerRefreshStarted = true;
+		final Thread thread = new Thread(() -> {
+			while (true) {
+				try {
+					Thread.sleep(PLAYER_REFRESH_MILLIS);
+				} catch (InterruptedException ex) {
+					return;
+				}
+				WorldList.refreshPlayers();
+			}
+		}, "9lite-respawn-players");
+		thread.setDaemon(true);
+		thread.start();
 	}
 
 	private static long key(int plane, int x, int y) {

@@ -46,6 +46,18 @@ final class RespawnRates {
 		return durationTicks(range[0], range[1], players) * TICK_MILLIS;
 	}
 
+	/**
+	 * The shortest time in milliseconds a resource can stay empty: its minimum
+	 * range, which the server's formula only adds to with more players. A full
+	 * resource that appears on a depleted tile before this is a scene restore,
+	 * not the server putting it back. Returns -1 for an id not in the table.
+	 */
+	static long minimumMillis(String skill, int fullId) {
+		load();
+		final int[] range = rates.get(skill + "|" + fullId);
+		return range == null ? -1L : range[0] * TICK_MILLIS;
+	}
+
 	/** The server's own integer formula, clamped to at least one player. */
 	static int durationTicks(int minimum, int maximum, int players) {
 		final int online = Math.max(1, players);

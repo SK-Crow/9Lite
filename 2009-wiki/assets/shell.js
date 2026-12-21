@@ -78,14 +78,14 @@ window.WIKI_SHELL = {
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
+          <li><a class="recent-link" href="mining.html"><span class="recent-title">Mining</span><span class="recent-meta">21 December 2026 &bull; Skill</span></a></li>
+          <li><a class="recent-link" href="shooting-stars.html"><span class="recent-title">Shooting Stars</span><span class="recent-meta">21 December 2026 &bull; Guide</span></a></li>
           <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
           <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
           <li><a class="recent-link" href="achievement-diaries.html"><span class="recent-title">Achievement Diaries</span><span class="recent-meta">20 December 2026 &bull; Guide</span></a></li>
-          <li><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
-          <li><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
           <li class="recent-extra" hidden><a class="recent-link" href="barbarian-assault.html"><span class="recent-title">Barbarian Assault</span><span class="recent-meta">20 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">20 December 2026 &bull; Location</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="construction.html"><span class="recent-title">Construction</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -101,6 +101,7 @@ window.WIKI_SHELL = {
           <li><a class="side-link" href="skill-training.html">Skill training</a></li>
           <li><a class="side-link" href="regions.html">Regions</a></li>
           <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="shooting-stars.html">Shooting Stars</a></li>
           <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
           <li><a class="side-link" href="minigames.html">Minigames</a></li>
           <li><a class="side-link" href="money-making.html">Money making</a></li>
@@ -164,14 +165,14 @@ window.WIKI_SHELL = {
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
+          <li><a class="recent-link" href="mining.html"><span class="recent-title">Mining</span><span class="recent-meta">21 December 2026 &bull; Skill</span></a></li>
+          <li><a class="recent-link" href="shooting-stars.html"><span class="recent-title">Shooting Stars</span><span class="recent-meta">21 December 2026 &bull; Guide</span></a></li>
           <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
           <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
           <li><a class="recent-link" href="achievement-diaries.html"><span class="recent-title">Achievement Diaries</span><span class="recent-meta">20 December 2026 &bull; Guide</span></a></li>
-          <li><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
-          <li><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
           <li class="recent-extra" hidden><a class="recent-link" href="barbarian-assault.html"><span class="recent-title">Barbarian Assault</span><span class="recent-meta">20 December 2026 &bull; Minigame</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="brimhaven.html"><span class="recent-title">Brimhaven</span><span class="recent-meta">20 December 2026 &bull; Location</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="construction.html"><span class="recent-title">Construction</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -187,6 +188,7 @@ window.WIKI_SHELL = {
           <li><a class="side-link" href="skill-training.html">Skill training</a></li>
           <li><a class="side-link" href="regions.html">Regions</a></li>
           <li><a class="side-link" href="activities.html">Activities</a></li>
+          <li><a class="side-link" href="shooting-stars.html">Shooting Stars</a></li>
           <li><a class="side-link" href="quest-rewards.html">Quest experience rewards</a></li>
           <li><a class="side-link" href="minigames.html">Minigames</a></li>
           <li><a class="side-link" href="money-making.html">Money making</a></li>

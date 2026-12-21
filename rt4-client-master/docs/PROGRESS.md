@@ -45072,3 +45072,297 @@ Windows the FlatLaf jar's class wins (lib/flatlaf sorts before lib/shell), its
   no `FlatNativeWindowsLibrary` class and no `setContainInScreen` reference.
 * Rebuilt `../9Lite-1.1.0-windows-x64.zip`; checked its `shell.jar` has no
   duplicate class. Not run on Windows (only Linux here).
+
+## Step 829 - Attack Styles and God Wars live relog checks (2026-12-20)
+
+Finished two checks left open by Step 824: Attack Styles reset on logout and
+connection loss, and the God Wars altar cooldown across a full relog.
+
+### What changed
+
+* `AttackStylesPlugin.resetSession()` prints `AttackStyles: session reset` when
+  `-D9lite.debugAttackStyles` is set, so a live reset is visible in the log. No
+  behaviour change.
+
+### Tested live
+
+* Local test server (`tools/testworld.conf`) and the built AppImage, headless SD
+  on Xvfb (`tools/vx`), throwaway saves `attstyle.json` and `gwdrelog.json`
+  copied from `step804test.json`, temp data under `/tmp/step828` and
+  `/tmp/step828g` with `xteas.json` in the GWD data directory.
+* **Attack Styles logout and relog.** The temp config enabled
+  `liteplugins.attackIndicator` and `attackIndicator.warnForDefence`. First
+  login logged `AttackStyles: style=ACCURATE warned=false changedWarned=false`.
+  `::setvarp 43 0 2` logged `style=DEFENSIVE warned=true changedWarned=true`,
+  showed `Defensive` in red and the chat line `Your attack style has been
+  changed to Defensive`. The real Log Out cross (`548/69`, 998,167) and
+  `Click here to logout` (883,532) logged `AttackStyles: session reset`. Logging
+  back in logged the fresh `style=ACCURATE warned=false changedWarned=false`
+  with no chat warning, and the overlay showed white `Accurate`
+  (`docs/screenshots/attack_styles_relogin_step829.png`).
+* **Attack Styles connection loss.** Stopping the tagged test server while
+  logged in took the client to the connection-lost screen and logged
+  `AttackStyles: session reset` twice (state 40, then state 10).
+* **Hop.** This client has no separate hop state: RT4 only sends states 5, 10,
+  25, 28, 30, 40 and 1000, and a world hop goes through the login screen
+  (state 10), which the logout check covers. The synthetic `--attack-styles-test`
+  still covers `HOPPING` too.
+* **God Wars altar cooldown across a full relog.** Teleported to the Bandos
+  altar tile (`::tele 2869 5371 2`), turned on Thick Skin until Prayer was
+  97/99, right-clicked the altar and chose `Pray-at Bandos altar`. The log
+  showed `GodWars: altar="You recharge your Prayer points." state=10:00` and the
+  overlay showed `Altar: 9:59` in red
+  (`docs/screenshots/godwars_altar_step829.png`). Logged out, stopped the client
+  and started a fresh client with the same save and data (the 1.1.1 AppImage
+  built from this tree). After login the log showed `GodWars: inside=true ...
+  altar=Ready` and the overlay showed `Altar: Ready` in white, because the
+  server sends no remaining time. A second `Pray-at Bandos altar` gave the chat
+  line `The gods blessed you recently - this time they ignore your prayers.`,
+  the log showed `GodWars: altar="..." state=On cooldown` and the overlay showed
+  `Altar: On cooldown` in red
+  (`docs/screenshots/godwars_altar_relog_step829.png`).
+* The first `Pray-at` from 3 tiles south of the altar gave `I can't reach that!`;
+  the working spot is the tile next to the altar (`2869,5371`).
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  and `./tools/build-appimage.sh` passed after the debug line was added.
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py` and
+  `gen_screenshot_index.py --check` passed after the docs edits.
+* `--attack-styles-test` and `--god-wars-test` passed.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`;
+  `tools/killtest --list` reported none. Removed `attstyle.json`,
+  `gwdrelog.json`, `/tmp/step828*` and `/tmp/step828g*`. The owner's game process
+  was not touched.
+
+## Step 830 - Respawn timer resets on scene rebuild fixed (2026-12-20)
+
+The owner mined all the gold and silver rocks at the Al Kharid mine and saw
+respawn timers that did not make sense while looping between the gold rocks
+and the top of the silver rocks, suspecting the ore types or the distance.
+
+### Cause
+
+* **Scene rebuild repeats every depleted rock.** The server rebuilds the
+  client's scene when the player gets 4 chunks (32 tiles: `Location.regionX`
+  is the 8-tile chunk index) from the last scene center
+  (`WalkingQueue.updateRegion` -> `Player.updateSceneGraph`), and
+  `MapChunkRenderer.render` then calls `RegionChunk.synchronize` for every
+  chunk in the new 13 x 13 view. `synchronize` sends `ClearScenery` plus
+  `ConstructScenery` for every object whose dynamic state differs from the
+  map, so every rock that is still depleted is announced again as despawned
+  (full) and spawned (empty). `RespawnTimers.spawned` started a new countdown
+  for that tile, so the timer jumped back to the full time even when the rock
+  had been down for many seconds already.
+* The two gold rocks are at world `3296,3287` and `3297,3288` (chunks 410 and
+  411 in y); the top silver rocks are at `3303,3312` and `3303,3313`
+  (chunk 414). The 25-tile walk between them is inside the 32-tile draw range
+  and crosses the 4-chunk boundary when the anchor is at either end (for
+  example when the anchor is at the silver end and the player stands in chunk
+  410 at the gold), so the first lap and later laps can each rebuild the
+  scene and restart the timers. Gold and silver both use the server range
+  `100|200` ticks, so the ore type is not a factor.
+* **Stale player count.** The timer formula uses the online player count, and
+  the client read the world list only once at client start. The live world
+  list reported 201 players when checked.
+* Measured before the fix (old 1.1.1 AppImage, local test server, bot world):
+  gold `37310` at world `3297,3288` depleted at `1797808632.837`; a teleport
+  rebuilt the scene at `1797808636.59` and the server repeated `despawned
+  37310 at 65,8` and `spawned 11552 at 65,8`, 3.8 s after the mining.
+
+### Changed
+
+* `shell/src/main/java/net/runelite/client/plugins/overlay/RespawnTimers.java`:
+  a depleted spawn for a tile that already has a running timer keeps that
+  timer (a scene rebuild repeat no longer restarts the countdown). The class
+  starts one daemon thread that calls `WorldList.refreshPlayers()` every 30 s
+  while timers run, and the `+1` for the local player now applies only to the
+  list read before login.
+* `client/src/main/java/rt4/WorldList.java`: new `refreshPlayers()` reads the
+  world-list player counts over its own socket (not the client's fetch), and
+  `playersWhileLoggedIn` records that a refreshed count already includes the
+  local player. `-D9lite.debugEvents=true` logs
+  `world list: players refreshed for <n> worlds`. `docs/SETTINGS.md` was
+  regenerated: the switch list now names `WorldList.java` for that flag.
+
+### Seen live
+
+Local test server (`tools/testworld.conf`) and the rebuilt AppImage, headless
+SD on Xvfb (`tools/vx`), throwaway save `step830.json`, temp data under
+`/tmp/step830`:
+
+| Check | Result |
+|---|---|
+| Gold and silver rates | `resource_respawns.txt` gives all Al Kharid gold/silver ids (`37310`, `37312`, `37304`, `37306`, `37305`) the server range `100\|200` ticks |
+| Server respawn before the fix | Gold at `3297,3288`: despawn `1797808108.379` to spawn `1797808172.577` = 64.198 s = 107 ticks at 600 ms |
+| Fix: timer starts | Mined gold `37310` at `1797809354.75`; timer showed `65` (161 players: 108 ticks = 64.8 s) |
+| Fix: scene rebuild repeat | Teleport to `3296,3345` rebuilt at `1797809358.32` (origin `3232,3224` -> `3232,3280`) and the server repeated `despawned 37310 at 65,8` / `spawned 11552 at 65,8` at `1797809358.62`; back at `3296,3289` rebuilt at `1797809364.33` and repeated `despawned 37310 at 65,64` / `spawned 11552 at 65,64` at `1797809364.57` |
+| Fix: timer keeps counting | About 12.2 s after mining, after both repeats, the timer showed `53` with the pie about a fifth full (`docs/screenshots/respawn_timer_rebuild_step830.png`, left `65` right after mining, right `53` after the rebuilds) |
+| Fix: respawn on time | Rock respawned at `1797809419.52` (`spawned 37310 at 65,64`), 64.77 s = 108 ticks after mining, exactly when the timer reached 0; timer was gone after it |
+| Player count refresh | `world list: players refreshed for 1 worlds` in the log at `1797809384.75` and `1797809414.75`, 30 s apart |
+
+### Limits
+
+* A rock or tree that is already depleted when the client first sees it
+  during a login or scene rebuild (depleted earlier by another player) still
+  starts a full countdown, because the server sends no start time for it.
+* The bridge `locs` key (`Rt4EventBridge.locChanged`) still packs scene x and
+  y into 7 bits each; scenes larger than 17 chunks put server scene tiles past
+  127. This was not touched here.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  and `./tools/build-appimage.sh` passed.
+* `gen_resource_respawns.py --check`, `gen_settings.py --check`,
+  `check_plugins.py`, `check_screenshots.py`, `gen_screenshot_index.py --check`
+  and `./tools/selfcheck.sh ../9Lite-1.1.1-x86_64.AppImage` passed after the
+  docs edits.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`;
+  `tools/killtest --list` reported none. Removed `/tmp/step830*`, the
+  throwaway save and the scratch map dump. The owner's game process was not
+  touched.
+
+## Step 831 - Respawn timer kept through a walking scene rebuild verified (2026-12-21)
+
+Follow-up to Step 830. The live proof there used teleports to force a scene
+rebuild. This step mines a gold rock at the Al Kharid mine and then walks so
+that the rebuild fires from walking, with the rock still on screen.
+
+### Changed
+
+* No code change. The Step 830 fix was used as built.
+
+### Seen live
+
+Local test server (`tools/testworld.conf`) and the rebuilt AppImage, headless
+SD on Xvfb (`tools/vx`), throwaway save `walktest1.json` (copy of the Step
+830 save, bronze pickaxe given in game), temp data under `/tmp/step831`:
+
+| Check | Result |
+|---|---|
+| Setup | Player at world `3297,3289` (chunk 411), scene anchor zone `412,411` (origin `3240,3248`) |
+| Timer starts | Mined gold `37310` at world `3297,3288` at `1797816318.78`: `despawned 37310 at 57,40` / `spawned 11552 at 57,40`, timer showed `64` |
+| Walking rebuild | Minimap walk to `3301,3282` crossed into chunk 410: `Rebuild: zone 412,410 origin 3232,3216 delta -8,-32` at `1797816322.23`; the server repeated `despawned 37310 at 65,72` / `spawned 11552 at 65,72` (new origin + `65,72` = world `3297,3288`) |
+| Timer kept | At `1797816323.48` (1.24 s after the rebuild, 4.70 s after mining) the timer still showed `60` on the rock; a timer restarted at the rebuild would show about `64` (`docs/screenshots/respawn_timer_walk_rebuild_step831.png`: left `64` right after mining, right `60` after the walk rebuild) |
+| Respawn on time | `spawned 37310 at 65,72` came after the second 30 s `world list: players refreshed` line, so about 64.8 s after mining; the timer was gone after it |
+| Earlier walk run | A walk from `3298,3288` north to `3304,3314` rebuilt at zone `413,414` (origin `3240,3248`, delta `8,32`) and repeated the same gold rock as `despawned 37310 at 57,40` / `spawned 11552 at 57,40`, world `3297,3288` |
+
+### Limits
+
+* Same as Step 830: a rock that another player already depleted when the
+  client first sees it during a login or a scene rebuild still starts a full
+  countdown, because the server sends no start time. Not changed here.
+* Same as Step 830: the bridge `locs` key still packs scene x and y into 7
+  bits each. Not touched here.
+
+### Checks
+
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py`,
+  `gen_screenshot_index.py --check` and
+  `./tools/selfcheck.sh ../9Lite-1.1.1-x86_64.AppImage` were run after this
+  edit.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`; removed
+  `/tmp/step831*` and the throwaway save `walktest1.json`. The owner's game
+  process was not touched.
+
+## Step 832 - Wilderness ditch crash: wrong XTEA keys for regions outside the server's box (2026-12-21)
+
+Owner report: crossing the wilderness ditch near the Monastery froze the client and
+left the old position on screen until a re-login; the log ended with
+`java.lang.OutOfMemoryError: Java heap space` in
+`rt4.Js5Compression.uncompress(Js5Compression.java:31)`, called from
+`rt4.Js5.unpackGroup(Js5.java:319)` and
+`rt4.LoginManager.rebuildMap(LoginManager.java:1082)`.
+
+### Cause
+
+* **Wrong XTEA key for regions outside the server's key box.** The server
+  (`UpdateSceneGraph.java`) sends keys only for the regions of its own 13 x 13
+  chunk box: regionX `(zoneX - 6) / 8` to `(zoneX + 6) / 8`, regionY
+  `(zoneY - 6) / 8` to `(zoneY + 6) / 8`. `Protocol.readRebuildPacket` computed
+  the index `(regionX - serverMinX) * serverSpanY + (regionY - serverMinY)` and
+  took a server key whenever that index was between 0 and the key count. A
+  region south of the box (regionY below `serverMinY`) borrows the next
+  column's key and still lands inside the list. The wrong key decrypts a loc
+  group to garbage.
+* At zone `380,438` (world ~`3047,3511`, where the owner crossed the ditch) the
+  server box is regionX 46..48, regionY 54..55 (6 keys) and the 17-chunk scene
+  needs regions 46..48 x 53..55. The old rule gave key `(46,55)` to `(47,53)`
+  and key `(47,55)` to `(48,53)`: `keys for 9 regions - 8 from the server, 1
+  from xteas.json`, exactly the owner's log line. At zone `384,438` the same
+  bug gave the wrong keys to `(48,53)` and `(49,53)`.
+* **Garbage length reached `new byte[]`.** `Js5Compression.uncompress` read
+  `uncompressedLen` from the garbage group and allocated `new byte[uncompressedLen]`.
+  That throws `OutOfMemoryError`, which is an `Error`, so it passed the
+  `catch (RuntimeException)` in `Js5.unpackGroup` (which would have logged
+  "would not unpack" and used an empty file). The Error killed Thread-1 inside
+  `rebuildMap`, so the last frame stayed on screen with the old position while
+  the server had already moved the player; re-login rebuilt the scene with the
+  real position.
+
+### Changed
+
+* `client/src/main/java/rt4/Protocol.java`: `readRebuildPacket` computes
+  `serverMaxX = (var4 + 6) / 8` and `serverMaxY = (var5 + 6) / 8` and takes a
+  server key only when the region is inside that box; all other regions use
+  `RegionKeys.get(xteas.json)`.
+* `client/src/main/java/rt4/Js5Compression.java`: `uncompress` checks the
+  container before allocating: type must be 0..2, `len` 0..64 MiB and at most
+  the input length, `uncompressedLen` 0..64 MiB, and a gzip stream must start
+  with `1f 8b` (the two bytes `GzipDecompressor` checks itself). Bad headers
+  throw `RuntimeException`, which `Js5.unpackGroup` already handles as
+  "would not unpack" and turns into an empty file. bzip2 gets no magic check:
+  the cache stores archive indexes as bzip2 streams without the `BZh` header,
+  so a `BZh` check rejected every bzip2 index and caused an
+  `error_game_js5crc` retry loop on the first try of this fix (removed again).
+
+### Seen live
+
+Local test server (`tools/testworld.conf`), rebuilt AppImage, headless SD on
+Xvfb (`tools/vx`), throwaway save `ditchtest1.json` (copy of `step806.json`),
+temp data under `/tmp/step832`:
+
+| Check | Result |
+|---|---|
+| Old build, zone `380,438` (teleport to `3040,3510`) | `keys for 9 regions - 8 from the server, 1 from xteas.json, 0 missing`; `Scene: 7 loc files read, 0 empty, 2 missing (regions 47,53; 48,53)`; `Js5: archive 5 group 111` and `group 623` "would not unpack (null)"; 9665 locs placed |
+| Fixed build, zone `380,438` (login at `3040,3510`) | `keys for 9 regions - 6 from the server, 3 from xteas.json, 0 missing`; `Scene: 9 loc files read, 0 empty, 0 missing`; 11065 locs placed; no errors |
+| Fixed build, zone `384,438` (teleport to `3072,3504`) | `keys for 9 regions - 4 from the server, 5 from xteas.json, 0 missing`; `Scene: 9 loc files read, 0 empty, 0 missing`; 12312 locs placed (old build at this zone in the owner's log: 7 loc files read, 2 missing, 11390 locs) |
+| Fixed build, walking rebuild | Minimap walk west from `3072,3504` to `3053,3483` rebuilt at `Rebuild: zone 381,434 origin 2984,3408 delta -24,-32`; `keys for 9 regions - 9 from the server`; `Scene: 9 loc files read, 0 empty, 0 missing`; 13621 locs placed; no exception, player kept walking (log ended at `Pos: player world 3053,3483`) |
+| Key rule sweep | Python check over all 64 x 64 chunk alignments of a 17-chunk scene: old rule picked a wrong server key in 3584 region cases and treated 7680 out-of-box regions as in-box; new rule 0 and 0 |
+| Uncompress guard | Small Java test on the built `client-1.1.1.jar`: garbage container with `uncompressedLen` `0x7fffffff`, huge raw `len`, and a bad gzip header all threw `RuntimeException`, not `OutOfMemoryError` |
+
+### Limits
+
+* The owner's JVM heap size was not measured. The crash stack is the garbage
+  length allocation, and a real heap shortage would also report
+  `OutOfMemoryError: Java heap space` at a different allocation; that case is
+  not covered here.
+* The 17-chunk scene at `136 x 136` is still built on every rebuild; only the
+  wrong-key and garbage-length paths were changed.
+
+### Checks
+
+* `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar`
+  and `./tools/build-appimage.sh` passed.
+* `gen_settings.py --check`, `check_plugins.py`, `check_screenshots.py`,
+  `gen_screenshot_index.py --check` and
+  `./tools/selfcheck.sh ../9Lite-1.1.1-x86_64.AppImage` were run after this edit.
+
+### Cleanup
+
+* Stopped the tagged test client and server with `tools/killtest`;
+  `tools/killtest --list` reported none. Removed `/tmp/step832*` and the
+  throwaway save `ditchtest1.json`; restored the pre-existing `/tmp/cache` test
+  cache that was moved aside during testing. The owner's game process was not
+  touched.

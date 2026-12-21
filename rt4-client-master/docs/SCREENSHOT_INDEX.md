@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 700 |
-| mentioned by a step | 418 |
+| screenshots on disk | 705 |
+| mentioned by a step | 423 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1187,6 +1187,20 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 826
 
 * `mouse_tooltips_centered_step827.png`
+
+## Screenshots for step 829
+
+* `attack_styles_relogin_step829.png`
+* `godwars_altar_relog_step829.png`
+* `godwars_altar_step829.png`
+
+## Screenshots for step 830
+
+* `respawn_timer_rebuild_step830.png`
+
+## Screenshots for step 831
+
+* `respawn_timer_walk_rebuild_step831.png`
 
 ## Referenced outside a numbered step
 

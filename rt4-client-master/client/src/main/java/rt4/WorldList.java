@@ -4,7 +4,10 @@ import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
 
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 
 public class WorldList {
@@ -64,6 +67,11 @@ public class WorldList {
 	public static int errors = 0;
 	@OriginalMember(owner = "client!ea", name = "w", descriptor = "I")
 	public static int worldPos = 1;
+	/**
+	 * 9Lite: true when the stored player counts were read while the local
+	 * player was in the game, so a count already includes them.
+	 */
+	public static volatile boolean playersWhileLoggedIn = false;
 
 	@OriginalMember(owner = "client!ql", name = "b", descriptor = "(I)I")
 	public static int fetch() {
@@ -234,6 +242,7 @@ public class WorldList {
 
 	@OriginalMember(owner = "client!fh", name = "a", descriptor = "(Lclient!wa;I)V")
 	public static void decodePlayers(@OriginalArg(0) Buffer buf) {
+		playersWhileLoggedIn = false;
 		for (@Pc(7) int i = 0; i < size; i++) {
 			@Pc(18) int index = buf.gsmarts();
 			@Pc(22) int players = buf.g2();
@@ -243,6 +252,82 @@ public class WorldList {
 			if (worlds[index] != null) {
 				worlds[index].players = players;
 			}
+		}
+	}
+
+	/**
+	 * 9Lite: reads fresh player counts from the world list without using the
+	 * client's own world-list fetch, so the respawn timers get the current
+	 * online count. This blocks, so call it from a background thread. A failed
+	 * request keeps the counts from the last good read.
+	 */
+	public static void refreshPlayers() {
+		final String host = client.worldListHostname;
+		final int port = client.worldListPort;
+		if (!loaded || host == null || port <= 0) {
+			return;
+		}
+		try (Socket socket = new Socket()) {
+			socket.connect(new InetSocketAddress(host, port), 3000);
+			socket.setSoTimeout(5000);
+			final OutputStream out = socket.getOutputStream();
+			out.write(new byte[]{(byte) 255, 0, 0, 0, 0});
+			out.flush();
+			final DataInputStream in = new DataInputStream(socket.getInputStream());
+			if (in.read() != 0) {
+				return;
+			}
+			final int length = in.readUnsignedByte() << 8 | in.readUnsignedByte();
+			final byte[] data = new byte[length];
+			in.readFully(data);
+			updatePlayers(data);
+		} catch (IOException ex) {
+			// Keep the counts from the last good read.
+		}
+	}
+
+	/** 9Lite: copies the player counts from a world-list payload into the loaded worlds. */
+	private static void updatePlayers(byte[] data) {
+		try {
+			final Buffer buf = new Buffer(data);
+			if (buf.g1() != 1) {
+				return;
+			}
+			if (buf.g1() == 1) {
+				final int countryCount = buf.gsmarts();
+				for (int i = 0; i < countryCount; i++) {
+					buf.gsmarts();
+					buf.gjstr2();
+				}
+				buf.gsmarts(); // minId
+				buf.gsmarts(); // maxId
+				final int worldCount = buf.gsmarts();
+				for (int i = 0; i < worldCount; i++) {
+					buf.gsmarts(); // offset
+					buf.g1(); // country
+					buf.g4(); // flags
+					buf.gjstr2(); // activity
+					buf.gjstr2(); // hostname
+				}
+				buf.g4(); // checksum
+			}
+			final World[] list = worlds;
+			if (list == null) {
+				return;
+			}
+			for (int i = 0; i < size; i++) {
+				final int index = buf.gsmarts();
+				final int players = buf.g2();
+				if (index >= 0 && index < list.length && list[index] != null) {
+					list[index].players = players == 65535 ? -1 : players;
+				}
+			}
+			playersWhileLoggedIn = client.gameState == 30;
+			if (Boolean.getBoolean("9lite.debugEvents")) {
+				System.out.println("world list: players refreshed for " + size + " worlds");
+			}
+		} catch (RuntimeException ex) {
+			// A short or malformed payload keeps the old counts.
 		}
 	}
 

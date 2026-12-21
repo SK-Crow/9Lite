@@ -932,6 +932,7 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.debugDesign` | (empty) | `BotDesign.java` |
 | `-D9lite.debugDialogue` | (empty) | `DialogueKeys.java` |
 | `-D9lite.debugEscape` | (empty) | `EscapeClose.java` |
+| `-D9lite.debugEvents` | (empty) | `WorldList.java` |
 | `-D9lite.debugFollow` | (empty) | `BotFollow.java` |
 | `-D9lite.debugFps` | (empty) | `GameShell.java` |
 | `-D9lite.debugFrame` | (empty) | `InterfaceList.java` |
@@ -981,5 +982,5 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
 | `-D9lite.useHD` | (empty) | `DisplayMode.java` |
 
-_59 switches._
+_60 switches._
 

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shooting Stars - 9Lite Wiki</title>
-  <meta name="description" content="Shooting Stars in 2009Scape: star levels and locations, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.">
+  <meta name="description" content="Shooting Stars in 2009Scape: star levels, all 42 crash sites, mining requirements, stardust, the Star Sprite turn-in, mining bonus, Ancient Blueprints and Ring of the Star Sprite from the server source.">
   <meta name="wiki-category" content="Guide">
-  <meta name="wiki-modified" content="2026-12-16">
-  <meta name="wiki-verified" content="2026-12-16">
+  <meta name="wiki-modified" content="2026-12-21">
+  <meta name="wiki-verified" content="2026-12-21">
   <link rel="canonical" href="https://sk-crow.github.io/9Lite/shooting-stars.html">
   <meta name="theme-color" content="#c0a886">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -35,7 +35,7 @@
 <header class="article-header">
   <p class="article-kicker">9Lite Wiki guide</p>
   <h1>Shooting Stars</h1>
-  <p class="article-meta">Last modified <time datetime="2026-12-16">16 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  <p class="article-meta">Last modified <time datetime="2026-12-21">21 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
 </header>
 
 <aside class="article-side" aria-label="Shooting Stars quick facts">
@@ -46,9 +46,10 @@
       <div><dt>Star levels</dt><dd>1 to 9</dd></div>
       <div><dt>Mining level</dt><dd>10 per star level, up to 90</dd></div>
       <div><dt>New star</dt><dd>Every 25,000 game ticks (200 in dev mode)</dd></div>
-      <div><dt>Crash locations</dt><dd>43</dd></div>
+      <div><dt>Crash sites</dt><dd>42 active sites (one more is commented out in the source)</dd></div>
       <div><dt>Reward item</dt><dd>Stardust (item 13727)</dd></div>
-      <div><dt>Star sprite</dt><dd>NPC 8091</dd></div>
+      <div><dt>Star Sprite</dt><dd>NPC 8091</dd></div>
+      <div><dt>Ring</dt><dd>Ring of the Star Sprite (item 14652)</dd></div>
       <div><dt>Server folder</dt><dd><code>content/global/activity/shootingstar/</code></dd></div>
     </dl>
     <p><a href="mining.html">Mining guide</a> &bull; <a href="activities.html">All activities</a></p>
@@ -56,8 +57,8 @@
 </aside>
 
 <div class="article-intro">
-  <p class="article-lead">A shooting star crashes at one of 43 locations in the world. Players with a pickaxe mine it for Mining XP and stardust. When the star is fully mined, it breaks down into smaller stars, and at the end a Star Sprite appears. Give the sprite up to 200 stardust once a day for runes, gold ore, coins and a 15-minute Mining bonus.</p>
-  <p class="article-note">Every number and rule on this page comes from the 2009Scape server source in <code>content/global/activity/shootingstar/</code> and <code>Server/worldprops/default.conf</code>. The page also says what the source does not implement.</p>
+  <p class="article-lead">A shooting star crashes at one of 42 active sites in the world. Players with a pickaxe mine it for Mining XP and stardust. When the star is fully mined, it breaks down into smaller stars, and at the end a Star Sprite appears. Give the sprite up to 200 stardust once a day for runes, gold ore, coins and a 15-minute Mining bonus.</p>
+  <p class="article-note">Every number, message and rule on this page comes from the 2009Scape server source in <code>2009scape-master/Server/src/main/content/global/activity/shootingstar/</code> and <code>Server/worldprops/default.conf</code>. The page also says what the source does not build yet.</p>
 </div>
 
 <nav class="toc" aria-labelledby="toc-heading">
@@ -65,20 +66,23 @@
   <ul>
     <li><a href="#overview">Overview</a></li>
     <li><a href="#star-levels">Star levels</a></li>
+    <li><a href="#crash-sites">Crash sites</a></li>
     <li><a href="#finding-star">Finding a star</a></li>
     <li><a href="#mining">Mining a star</a></li>
     <li><a href="#star-sprite">The Star Sprite</a></li>
     <li><a href="#mining-bonus">Mining bonus</a></li>
     <li><a href="#blueprint-ring">Ancient Blueprints and the ring</a></li>
-    <li><a href="#source-status">What the source implements</a></li>
+    <li><a href="#source-status">What the source builds</a></li>
     <li><a href="#source-notes">Source notes</a></li>
   </ul>
 </nav>
 
 <section class="article-section" id="overview" aria-labelledby="overview-heading">
   <h2 id="overview-heading">Overview</h2>
-  <p>The shooting star is a single world object tracked by the server. A new star fires every 25,000 game ticks in normal mode, or every 200 ticks when the server is in dev mode. Its level is picked at random from 1 to 9 and its location at random from 43 crash sites. The server announces "A shooting star level N just crashed near &lt;location&gt;!" to the world news, and players who log in while a star is active see a news message with the level and location.</p>
-  <p>The activity state is saved in the server store file <code>shooting-star.json</code> (level, location, discovered flag, dust left, ticks and sprite flag), so a restart keeps the current star.</p>
+  <p>The shooting star is a single world object tracked by the server. A new star fires every 25,000 game ticks (about 4 hours 10 minutes) in normal mode, or every 200 ticks when the server is in dev mode. Its level is picked at random from 1 to 9 and its location at random from the 42 active crash sites. The server announces &ldquo;A shooting star level N just crashed near &lt;location&gt;!&rdquo; to the world news. Players who log in while a star is active see a news message with the level and location.</p>
+  <p>If the old star or its Star Sprite is still there when the timer ends, the server removes the old star when it fires the new one. If the Star Sprite is still in the world at tick 25,000, the server waits: the sprite is removed at tick 33,333, and the next tick fires a new star. In dev mode the same timers are 200 and 266 ticks.</p>
+  <p>The activity state is saved in the server store archive <code>shooting-star</code> (level, location, discovered flag, dust left, ticks and sprite flag), so a server restart keeps the current star. The daily turn-in flags are in <code>daily-shooting-star</code> and the ring cooldown flags are in <code>daily-star-ring</code>.</p>
+  <p>The activity also has three admin commands in <code>ShootingStarPlugin.defineCommands</code>: <code>::tostar</code> teleports you next to the active star, <code>::submit [location ordinal] [level]</code> fires a new star (with an optional site index and level), and <code>::resetsprite</code> clears your Star Sprite turn-in cooldown.</p>
 </section>
 
 <section class="article-section" id="star-levels" aria-labelledby="star-levels-heading">
@@ -89,7 +93,7 @@
       <caption>Star levels from <code>ShootingStar.kt</code> (<code>ShootingStarType</code>).</caption>
       <thead><tr><th scope="col" class="num">Level</th><th scope="col" class="num">Object ID</th><th scope="col" class="num">Mining level</th><th scope="col" class="num">XP per dust</th><th scope="col" class="num">Stardust in layer</th><th scope="col" class="num">Rate</th></tr></thead>
       <tbody>
-        <tr><td class="num">1</td><td class="num">38668</td><td class="num">10</td><td class="num">14</td><td class="num">1200</td><td class="num">0.05</td></tr>
+        <tr><td class="num">1</td><td class="num">38668</td><td class="num">10</td><td class="num">14</td><td class="num">1,200</td><td class="num">0.05</td></tr>
         <tr><td class="num">2</td><td class="num">38667</td><td class="num">20</td><td class="num">25</td><td class="num">700</td><td class="num">0.10</td></tr>
         <tr><td class="num">3</td><td class="num">38666</td><td class="num">30</td><td class="num">29</td><td class="num">439</td><td class="num">0.30</td></tr>
         <tr><td class="num">4</td><td class="num">38665</td><td class="num">40</td><td class="num">32</td><td class="num">250</td><td class="num">0.40</td></tr>
@@ -104,23 +108,85 @@
   <p>The Mining level needed for a layer is the star level times 10. The rate value is used in the success roll for each mining attempt.</p>
 </section>
 
+<section class="article-section" id="crash-sites" aria-labelledby="crash-sites-heading">
+  <h2 id="crash-sites-heading">Crash sites</h2>
+  <p>The 42 active sites are in <code>crash_locations</code> in <code>ShootingStar.kt</code>. The table lists them in source order with the coordinates and the access checks that the Ring of the Star Sprite teleport makes for that site. Physical access to an area can also depend on its normal quest or level gates.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Site</th><th scope="col">Coordinates (x, y, plane)</th><th scope="col">Notes and ring teleport check</th></tr></thead>
+      <tbody>
+        <tr><td>East of Dark Wizards' Tower</td><td class="num">2925, 3339, 0</td><td>Surface site. No ring check.</td></tr>
+        <tr><td>Crafting Guild</td><td class="num">2940, 3280, 0</td><td>Crafting Guild mine. Ring checks Crafting 40.</td></tr>
+        <tr><td>Falador East Bank</td><td class="num">3030, 3349, 0</td><td>Bank landmark.</td></tr>
+        <tr><td>Rimmington mining site</td><td class="num">2974, 3240, 0</td><td>Rimmington Mine.</td></tr>
+        <tr><td>Karamja northwestern mining site</td><td class="num">2737, 3223, 0</td><td>Source comment: Brimhaven gold rocks.</td></tr>
+        <tr><td>Brimhaven mining site</td><td class="num">2743, 3143, 0</td><td>Brimhaven mining site.</td></tr>
+        <tr><td>South Crandor mining site</td><td class="num">2822, 3239, 0</td><td>Ring checks Dragon Slayer.</td></tr>
+        <tr><td>Karamja mining site</td><td class="num">2854, 3032, 0</td><td>Karamja mining site.</td></tr>
+        <tr><td>Shilo Village mining site</td><td class="num">2826, 2997, 0</td><td>Source comment: gem rocks. Ring checks Shilo Village.</td></tr>
+        <tr><td>Relleka mining site</td><td class="num">2682, 3700, 0</td><td>Rellekka mining site. The source spells the key &ldquo;Relleka&rdquo;.</td></tr>
+        <tr><td>Jatizso mine</td><td class="num">2393, 3815, 0</td><td>Ring checks The Fremennik Isles.</td></tr>
+        <tr><td>Lunar Isle mine</td><td class="num">2140, 3939, 0</td><td>Ring checks Lunar Diplomacy.</td></tr>
+        <tr><td>Miscellania coal mine</td><td class="num">2529, 3887, 0</td><td>Coal mine. Ring checks The Fremennik Trials.</td></tr>
+        <tr><td>Ardougne mining site</td><td class="num">2600, 3232, 0</td><td>Source comment: Monastery mining site.</td></tr>
+        <tr><td>Ardougne eastern mine</td><td class="num">2706, 3334, 0</td><td>Source comment: Legends' Guild mining site.</td></tr>
+        <tr><td>Kandarin Coal trucks</td><td class="num">2589, 3485, 0</td><td>Coal trucks.</td></tr>
+        <tr><td>Yanille Bank</td><td class="num">2603, 3087, 0</td><td>Wizards' Guild landmark.</td></tr>
+        <tr><td>Port Khazard mine</td><td class="num">2626, 3140, 0</td><td>Source comment: mining spot north-east of Yanille.</td></tr>
+        <tr><td>Al Kharid bank</td><td class="num">3276, 3176, 0</td><td>Bank landmark.</td></tr>
+        <tr><td>Al Kharid mining site</td><td class="num">3296, 3297, 0</td><td>Source comment: Al Kharid mine (Scorpion mine).</td></tr>
+        <tr><td>Duel Arena bank chest</td><td class="num">3342, 3267, 0</td><td>Bank chest landmark.</td></tr>
+        <tr><td>Kharidian Desert clay mine</td><td class="num">3426, 3159, 0</td><td>Source comment: desert clay mine / Ruins of Uzer mine.</td></tr>
+        <tr><td>Nardah mining site</td><td class="num">3320, 2872, 0</td><td>Source comment: Kharidian Desert gold mine / Vulture mine.</td></tr>
+        <tr><td>Nardah bank</td><td class="num">3434, 2888, 0</td><td>Bank landmark.</td></tr>
+        <tr><td>Granite and sandstone quarry</td><td class="num">3170, 2913, 0</td><td>Source comment: quarry on the map.</td></tr>
+        <tr><td>South-east Varrock mine</td><td class="num">3292, 3353, 0</td><td>South-east Varrock mining patch.</td></tr>
+        <tr><td>South-west Varrock mine</td><td class="num">3176, 3362, 0</td><td>Source comment: Champion's Guild mine.</td></tr>
+        <tr><td>Varrock east bank</td><td class="num">3259, 3407, 0</td><td>Bank and rune shop, where Aubury stands.</td></tr>
+        <tr><td>Lumbridge Swamp south-east mine</td><td class="num">3227, 3150, 0</td><td>Lumbridge Swamp south-east mining site.</td></tr>
+        <tr><td>Burgh de Rott bank</td><td class="num">3500, 3219, 0</td><td>Ring checks In Aid of the Myreque.</td></tr>
+        <tr><td>Canifis Bank</td><td class="num">3504, 3487, 0</td><td>Ring checks Priest in Peril.</td></tr>
+        <tr><td>Mos Le'Harmless bank</td><td class="num">3687, 2969, 0</td><td>Ring checks Cabin Fever. Source comment says the area is currently accessible for Slayer.</td></tr>
+        <tr><td>Gnome stronghold Bank</td><td class="num">2460, 3432, 0</td><td>Bank landmark.</td></tr>
+        <tr><td>Lletya bank</td><td class="num">2329, 3163, 0</td><td>Ring checks Mourning's End Part I.</td></tr>
+        <tr><td>Piscatoris mining site</td><td class="num">2336, 3636, 0</td><td>Piscatoris mining site.</td></tr>
+        <tr><td>North Edgeville mining site</td><td class="num">3101, 3569, 0</td><td>Source comment: Wilderness Steel mine / Zamorak mage mine. Wilderness ring warning.</td></tr>
+        <tr><td>Southern wilderness mine</td><td class="num">3025, 3591, 0</td><td>Source comment: Wilderness skeleton mine. Wilderness ring warning.</td></tr>
+        <tr><td>Wilderness Volcano bank</td><td class="num">3188, 3695, 0</td><td>Bank landmark in the Wilderness. No ring warning in the source.</td></tr>
+        <tr><td>Wilderness hobgoblin mine</td><td class="num">3020, 3809, 0</td><td>Wilderness ring warning.</td></tr>
+        <tr><td>Pirates' Hideout mine</td><td class="num">3059, 3940, 0</td><td>Wilderness ring warning.</td></tr>
+        <tr><td>Lava Maze mining site</td><td class="num">3062, 3885, 0</td><td>Source comment: Wilderness rune mine. Wilderness ring warning.</td></tr>
+        <tr><td>Mage Arena bank</td><td class="num">3093, 3962, 0</td><td>Bank landmark. Wilderness ring warning.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The source also has a commented-out &ldquo;Neitiznot runite mine&rdquo; entry at 2376, 3835 because the bridge does not work. It is not in the active table, so a star never lands there and the ring never teleports there.</p>
+</section>
+
 <section class="article-section" id="finding-star" aria-labelledby="finding-star-heading">
   <h2 id="finding-star-heading">Finding a star</h2>
-  <p>The 43 crash sites are in <code>crash_locations</code> in <code>ShootingStar.kt</code>. They include banks and mining sites in many regions, for example Canifis Bank, Falador East Bank, Varrock east bank, Al Kharid bank, Yanille Bank, Lletya bank, the Crafting Guild, the Rimmington mining site, the Karamja mining site, Relleka mining site, Jatizso mine, Lunar Isle mine, Miscellania coal mine, Nardah mining site and several Wilderness sites (North Edgeville mining site, Southern wilderness mine, Wilderness hobgoblin mine, Pirates' Hideout mine, Lava Maze mining site, Mage Arena bank).</p>
-  <p>Use <strong>Prospect</strong> on the star to hear its size, the Mining level needed for the current layer and the stardust left in that layer.</p>
-  <p>The Shooting Star noticeboard (object 38669) opens a scoreboard of the last five players who found a star. It shows the player name and an "N minutes ago" value. A player who finds a star that is not yet discovered gets a discovery bonus of 75 times their Mining level in Mining XP. The server also announces that player as the discoverer.</p>
+  <p>Use <strong>Prospect</strong> on the star to hear its size, the Mining level needed for the current layer and the stardust left in that layer. The message is: &ldquo;This is a size N star. A Mining level of at least X is required to mine this layer. There is D stardust remaining until the next layer.&rdquo;</p>
+  <p>The Shooting Star noticeboard (object 38669) opens interface 787. Use <strong>Read</strong> on it to see a scoreboard of the last five players who found a star. It shows the player name and an &ldquo;N minutes ago&rdquo; value. The list is kept in server memory for the running server session; it is not part of the saved shooting-star data.</p>
+  <p>A player who starts mining a star that is not yet discovered gets a discovery bonus of 75 times their static Mining level in Mining XP. The server also announces that player as the discoverer in the world news and adds them to the noticeboard. The bonus is paid before the Mining level check, so a player below the layer's level still gets it. Server bots do not count as discoverers.</p>
 </section>
 
 <section class="article-section" id="mining" aria-labelledby="mining-heading">
   <h2 id="mining-heading">Mining a star</h2>
-  <p>Use a pickaxe on the star and choose <strong>Mine</strong>. You need the Mining level for the current layer. If your level is too low, the star says "You need a Mining level of at least N in order to mine this layer.". If your inventory is full and you hold no stardust, it says "Your inventory is too full to hold any more stardust.".</p>
-  <p>The mining pulse checks for a reward every 4 ticks. The roll uses the star's rate and the gap between your Mining level (plus any familiar boost and 1) and the layer's required level, plus the pickaxe ratio. On success you get the star level's Mining XP and, if you hold fewer than 200 stardust in total (inventory and bank), one stardust item. Each success also lowers the stardust left in that layer by one.</p>
-  <p>At levels 6 to 9 the server adds three bot miners to the star. When fewer than three real players are mining, the code puts a bot to sleep, and wakes a resting bot when a player stops mining.</p>
+  <p>Use a pickaxe on the star and choose <strong>Mine</strong>. You need the Mining level for the current layer. If your level is too low, the star says &ldquo;You need a Mining level of at least N in order to mine this layer.&rdquo; If you have no pickaxe, it says &ldquo;You do not have a pickaxe to use.&rdquo; If your inventory is full and you hold no stardust, it says &ldquo;Your inventory is too full to hold any more stardust.&rdquo;</p>
+  <p>The mining pulse checks for a reward every 4 game ticks (about 2.4 seconds). It prints &ldquo;You swing your pickaxe at the rock.&rdquo; and uses the same roll as other rocks:</p>
+  <div class="formula-box" aria-label="Shooting star mining success formula">level       = 1 + current Mining level + familiar boost
+hostRatio   = random x (100 x star rate)
+clientRatio = random x ((level - required Mining level) x (1 + pickaxe ratio))
+
+success when hostRatio &lt; clientRatio</div>
+  <p>On success you get the star level's Mining XP and, if you hold fewer than 200 stardust in total (inventory and bank), one stardust item. Each success also lowers the stardust left in that layer by one. When the layer reaches zero, the star degrades to the next smaller size. In dev mode, each success also sets the dust left in the layer to 1 so the star degrades quickly.</p>
+  <p>At levels 6 to 9 the server adds three bot miners when the star fires. They spawn at 2230, 3339 and teleport to the crash site. When fewer than three real players are mining, the code puts a mining bot to sleep, and wakes a resting bot when a player stops mining.</p>
+  <p class="table-note">Source TODO: <code>ShootingStarMiningPulse.kt</code> has a comment that shooting stars should roll for bonus gems while mining. That roll is not built yet.</p>
 </section>
 
 <section class="article-section" id="star-sprite" aria-labelledby="star-sprite-heading">
   <h2 id="star-sprite-heading">The Star Sprite</h2>
-  <p>When the final layer is mined out, the star is replaced by the Star Sprite (NPC 8091). Talk to it with stardust in your inventory. Once per day per player, the sprite takes up to 200 stardust from your inventory and gives you:</p>
+  <p>When the final layer is mined out, the star is replaced by the Star Sprite (NPC 8091) at the same location. Talk to it with stardust in your inventory. Once per day per player, the sprite takes up to 200 stardust from your inventory and gives you:</p>
   <div class="table-scroll">
     <table class="wiki-table compact-table">
       <caption>Star Sprite rewards for a turn-in of D stardust, from <code>StarSpriteDialogue.kt</code>. Amounts round up.</caption>
@@ -128,37 +194,39 @@
       <tbody>
         <tr><td><img class="item-icon" src="assets/item-icons/564.png" alt="" width="38" height="34" loading="lazy">Cosmic runes</td><td>564</td><td>0.76 &times; D</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/9075.png" alt="" width="38" height="34" loading="lazy">Astral runes</td><td>9075</td><td>0.26 &times; D</td></tr>
-        <tr><td><img class="item-icon" src="assets/item-icons/444.png" alt="" width="38" height="34" loading="lazy">Gold ore</td><td>445</td><td>0.10 &times; D</td></tr>
+        <tr><td>Gold ore</td><td>445</td><td>0.10 &times; D</td></tr>
         <tr><td><img class="item-icon" src="assets/item-icons/995.png" alt="" width="38" height="34" loading="lazy">Coins</td><td>995</td><td>250 &times; D</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The turn-in also gives a 15-minute Mining bonus (see below). If you do not carry the blueprint, and you have already turned in stardust that day or hold no stardust, the sprite says "Hello, strange creature.".</p>
-  <p>There is a 1 in 500 chance that the sprite also drops Ancient Blueprints if you do not already have the item in your inventory or bank. The sprite stays for up to 25,000 + 25,000/3 ticks from the start of the star event; the server removes it after that time.</p>
+  <p>Only stardust in your inventory is taken, up to 200. The turn-in also gives a 15-minute Mining bonus (see below). If you do not carry the blueprint, and you have already turned in stardust that day or hold no stardust, the sprite says &ldquo;Hello, strange creature.&rdquo; Otherwise it starts with &ldquo;Thank you for helping me out of here.&rdquo;</p>
+  <p>There is a 1 in 500 chance that the turn-in dialogue also drops Ancient Blueprints (item 14651) if you do not already have the item in your inventory or bank. The sprite stays until the server removes it at tick 33,333 from the star's spawn (266 ticks in dev mode).</p>
 </section>
 
 <section class="article-section" id="mining-bonus" aria-labelledby="mining-bonus-heading">
   <h2 id="mining-bonus-heading">Mining bonus</h2>
-  <p>The Star Sprite's bonus is a timer of 1500 game ticks (15 minutes). When the timer reaches 500 ticks left, you see "You have 5 minutes of your mining bonus left.". When it runs out, you see "Your mining bonus has run out!".</p>
-  <p>While the bonus is active, the Mining listener calls <code>RandomFunction.getRandom(5)</code>, which returns 0 to 5, and checks for 3: a 1 in 6 chance. On a hit you get a second ore and the message "...you manage to mine a second ore thanks to the Star Sprite.".</p>
+  <p>The Star Sprite's bonus is a timer of 1,500 game ticks (15 minutes). When the timer reaches 500 ticks left, you see &ldquo;You have 5 minutes of your mining bonus left.&rdquo; When it runs out, you see &ldquo;Your mining bonus has run out!&rdquo;</p>
+  <p>While the bonus is active, <code>MiningListener</code> calls <code>RandomFunction.getRandom(5)</code>. That function returns 0 to 5, and the code checks for 3, so the chance is 1 in 6. On a hit you get a second ore and the message &ldquo;...you manage to mine a second ore thanks to the Star Sprite.&rdquo;</p>
 </section>
 
 <section class="article-section" id="blueprint-ring" aria-labelledby="blueprint-ring-heading">
   <h2 id="blueprint-ring-heading">Ancient Blueprints and the ring</h2>
-  <p>The Ancient Blueprints item (14651) and the Ring of the Star Sprite (14652) are optional extras. The world setting <code>shooting_star_ring</code> (line 133 of <code>Server/worldprops/default.conf</code>) is <code>false</code> by default. This setting controls only the blueprint drop while mining a star. The Star Sprite's 1 in 500 blueprint drop, the ring crafting dialogue and the ring's rub and operate options are not gated by the setting.</p>
+  <p>The Ancient Blueprints (item 14651) and the Ring of the Star Sprite (item 14652) are optional extras. The world setting <code>shooting_star_ring</code> (line 133 of <code>Server/worldprops/default.conf</code>) is <code>false</code> by default. This setting controls only the blueprint drop while mining a star. The Star Sprite's 1 in 500 blueprint drop, the ring crafting dialogue and the ring's rub and operate options are not gated by the setting.</p>
   <ul>
-    <li><strong>Blueprint drop while mining (needs <code>shooting_star_ring = true</code>):</strong> mining a star can drop Ancient Blueprints (item 14651) if you do not already have the item. The chance depends on the star level: 1 in 10,000 at level 1, 1 in 5000 at level 2, 1 in 4000 at level 3, 1 in 3000 at level 4, 1 in 2000 at level 5, 1 in 1000 at level 6, 1 in 750 at level 7, 1 in 500 at level 8 and 1 in 250 at level 9. The server sends a news message.</li>
+    <li><strong>Blueprint drop while mining (needs <code>shooting_star_ring = true</code>):</strong> mining a star can drop Ancient Blueprints if you do not already have the item in a container. The chance depends on the star level: 1 in 10,000 at level 1, 1 in 5000 at level 2, 1 in 4000 at level 3, 1 in 3000 at level 4, 1 in 2000 at level 5, 1 in 1000 at level 6, 1 in 750 at level 7, 1 in 500 at level 8 and 1 in 250 at level 9. The server sends a news message.</li>
     <li><strong>Crafting the ring:</strong> talk to the Star Sprite with the blueprint in your inventory to show it. Then talk to it again with the blueprint, a ring mould (1592), a dragonstone (1615), a silver bar (2355) and 200 stardust. The sprite gives you the Ring of the Star Sprite (item 14652). The code removes the dragonstone, silver bar and 200 stardust; it does not remove the ring mould or the blueprint.</li>
-    <li><strong>Teleport:</strong> rub or operate the ring to travel next to the active star. The first line is "The star sprite is still trapped." if the sprite is still trapped, or "The star sprite has already been freed." if the sprite is free. For Wilderness locations, the ring next shows "WARNING: The star is located in the wilderness." After that it asks "Teleport to the star?" with Yes and No options. Some locations have requirements: Canifis Bank needs Priest in Peril, Burgh de Rott bank needs In Aid of the Myreque, the Crafting Guild needs Crafting 40, Lletya bank needs Mourning's End Part I, Jatizso mine needs The Fremennik Isles, South Crandor mining site needs Dragon Slayer, Shilo Village mining site needs Shilo Village, Mos Le'Harmless bank needs Cabin Fever, Lunar Isle mine needs Lunar Diplomacy and Miscellania coal mine needs The Fremennik Trials. If you do not meet the requirement, the message is "Magical forces prevent your teleportation.". The ring works once per day per player; after that it says "The ring is still recharging.".</li>
-    <li><strong>Turn-in bonus:</strong> if you wear the ring when you give stardust to the sprite, the code checks in order: a 1 in 3 roll adds 500 ticks to your Mining bonus timer; if that roll fails, a 1 in 5 roll gives an extra copy of one of the four reward items; if that also fails, a 1 in 25 roll clears the daily turn-in flag.</li>
+    <li><strong>Teleport:</strong> rub or operate the ring to travel one tile south of the active crash site. The first line is &ldquo;The star sprite is still trapped.&rdquo; if the sprite is still trapped, or &ldquo;The star sprite has already been freed.&rdquo; if the sprite is free. For the six Wilderness sites (North Edgeville mining site, Southern wilderness mine, Wilderness hobgoblin mine, Pirates' Hideout mine, Lava Maze mining site and Mage Arena bank), the ring next shows &ldquo;WARNING: The star is located in the wilderness.&rdquo; The Wilderness Volcano bank site has no warning in the code. After that it asks &ldquo;Teleport to the star?&rdquo; with Yes and No options.</li>
+    <li><strong>Ring teleport checks:</strong> Canifis Bank needs Priest in Peril, Burgh de Rott bank needs In Aid of the Myreque, the Crafting Guild needs Crafting 40, Lletya bank needs Mourning's End Part I, Jatizso mine needs The Fremennik Isles, South Crandor mining site needs Dragon Slayer, Shilo Village mining site needs Shilo Village, Mos Le'Harmless bank needs Cabin Fever, Lunar Isle mine needs Lunar Diplomacy and Miscellania coal mine needs The Fremennik Trials. If you do not meet the check, the message is &ldquo;Magical forces prevent your teleportation.&rdquo; A successful teleport also marks the ring as used for that day. The ring works once per day per player; after that it says &ldquo;The ring is still recharging.&rdquo;</li>
+    <li><strong>Turn-in bonus:</strong> if you wear the ring when you give stardust to the sprite, the code checks in order: a 1 in 3 roll adds 500 ticks to your Mining bonus timer; if that roll fails, a 1 in 5 roll gives an extra copy of one of the four reward items; if that also fails, a 1 in 25 roll clears the daily turn-in flag so you can turn in again. Each result has its own ring message.</li>
+    <li><strong>Bonus gem roll:</strong> while worn, the ring also counts like a ring of wealth for the bonus gem roll on normal rocks in <code>MiningListener.kt</code>, changing the chance from 1 in 282 to 1 in 188.</li>
   </ul>
 </section>
 
 <section class="article-section" id="source-status" aria-labelledby="source-status-heading">
-  <h2 id="source-status-heading">What the source implements</h2>
+  <h2 id="source-status-heading">What the source builds</h2>
   <ul>
-    <li><strong>In the source:</strong> one world star with 9 levels and 43 crash sites, news and login messages, prospect and mine options, discoverer bonus and noticeboard, dust and XP rewards, process of degrading to the Star Sprite, daily stardust turn-in with runes, gold ore, coins and Mining bonus, extra-ore bonus in the Mining listener, the Star Sprite's 1 in 500 blueprint drop, ring crafting and ring use, and the blueprint drop while mining that is gated by <code>shooting_star_ring</code>.</li>
-    <li><strong>Not implemented:</strong> the star chart scenery objects (25578 to 25583) open interface 104 with no content code, so they show an empty interface; the code has a TODO for bonus gems from mining a star; the three bot miners at levels 6 to 9 are server bots, not players.</li>
+    <li><strong>In the source:</strong> one world star with 9 levels and 42 active crash sites, the 25,000-tick timer (200 ticks in dev mode), news and login messages, prospect and mine options, discoverer bonus and noticeboard, dust and XP rewards, degrading to the Star Sprite, daily stardust turn-in with runes, gold ore, coins and Mining bonus, the 1 in 6 extra-ore bonus in the Mining listener, the Star Sprite's 1 in 500 blueprint drop, ring crafting and ring use, and the blueprint drop while mining that is gated by <code>shooting_star_ring</code>.</li>
+    <li><strong>Not built yet:</strong> the star chart scenery objects (25578 to 25583) open interface 104, but <code>StarChartPlugin</code> has no content for that interface, so it shows an empty interface; the bonus gem roll while mining a star is a TODO in <code>ShootingStarMiningPulse.kt</code>. The three bot miners at levels 6 to 9 are server bots, not players.</li>
     <li><strong>Off by default:</strong> <code>shooting_star_ring = false</code> in <code>Server/worldprops/default.conf</code>. With the default value, mining a star never drops the blueprint, but the sprite's 1 in 500 blueprint drop, ring crafting and ring use still work.</li>
   </ul>
 </section>
@@ -166,14 +234,16 @@
 <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
   <h2 id="source-notes-heading">Source notes</h2>
   <ul>
-    <li><code>2009scape-master/Server/src/main/content/global/activity/shootingstar/ShootingStar.kt</code>: star levels, object IDs, XP, dust totals, rates, crash sites, degrade and sprite spawn logic.</li>
-    <li><code>ShootingStarPlugin.kt</code>: tick timing, login message, noticeboard, ring dialogue and teleports, admin commands, daily store files.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/shootingstar/ShootingStar.kt</code>: star levels, object IDs, XP, dust totals, rates, the 42 active crash sites, the commented-out Neitiznot entry, degrade and sprite spawn logic.</li>
+    <li><code>ShootingStarPlugin.kt</code>: tick timing, login message, noticeboard, ring dialogue and teleports, admin commands, daily store archives.</li>
     <li><code>ShootingStarMiningPulse.kt</code>: mining requirements, discoverer bonus, reward roll, stardust cap and blueprint chance.</li>
     <li><code>StarSpriteDialogue.kt</code> and <code>StarBonus.kt</code>: stardust turn-in, reward amounts, blueprints, ring crafting and bonus timer.</li>
-    <li><code>MiningListener.kt</code>: the extra-ore roll while the Star Bonus timer is active.</li>
-    <li><code>StarChartPlugin.java</code>: star chart scenery handler (opens interface 104, no content).</li>
-    <li><code>Server/data/configs/item_configs.json</code>: Stardust 13727, Ancient Blueprints 14651, Ring of the Star Sprite 14652.</li>
-    <li><code>Server/worldprops/default.conf</code> line 133: <code>shooting_star_ring = false</code>.</li>
+    <li><code>MiningListener.kt</code>: the extra-ore roll while the Star Bonus timer is active and the ring's bonus gem chance.</li>
+    <li><code>StarChartPlugin.java</code>: star chart scenery handler (opens interface 104 with no content).</li>
+    <li><code>content/global/bots/ShootingStarBot.kt</code>: the three bot miners at levels 6 to 9.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code>: Stardust 13727, Ancient Blueprints 14651, Ring of the Star Sprite 14652, ring mould 1592, dragonstone 1615, silver bar 2355.</li>
+    <li><code>2009scape-master/Server/worldprops/default.conf</code> line 133: <code>shooting_star_ring = false</code>.</li>
+    <li>See <a href="mining.html#shooting-stars">Mining</a> for the star table in the Mining guide, and <a href="money-making.html#stars">Money making</a> for the coin value of a turn-in.</li>
   </ul>
 </section>
 </article>

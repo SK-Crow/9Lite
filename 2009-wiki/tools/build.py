@@ -103,6 +103,7 @@ GUIDES = [
     ("skill-training", "Skill training", True),
     ("regions", "Regions", True),
     ("activities", "Activities", True),
+    ("shooting-stars", "Shooting Stars", True),
     ("quest-rewards", "Quest experience rewards", True),
     ("minigames", "Minigames", True),
     ("money-making", "Money making", True),
