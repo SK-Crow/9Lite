@@ -2884,11 +2884,13 @@ public final class GlModel extends Model {
 			model.triangleColors = ArrayUtils.copyOfNullable(this.triangleColors);
 		}
 		model.triangleAlpha = this.triangleAlpha;
-		if (shareColors && shareAlpha && (shareColorBuffer && shareNormals || Preferences.highDetailLighting)) {
-			model.colorBuffer = this.colorBuffer;
-		} else {
-			model.colorBuffer = new GlBuffer();
-		}
+		// 9Lite: never share the colour buffer object between copies. Each copy has its own
+		// vertex/normal buffers and packs them on its own, and a shared colour buffer lets
+		// one copy overwrite the buffer, stride and pointer that the other copies still
+		// read their colours from. The colours then come from the wrong bytes of the vertex
+		// data (blue faces on the Falador walls, step 847). The colour arrays are still
+		// shared when shareColors is true, so this costs only one colour pack per copy.
+		model.colorBuffer = new GlBuffer();
 		if (shareNormals) {
 			model.normalX = this.normalX;
 			model.normalY = this.normalY;

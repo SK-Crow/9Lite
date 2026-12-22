@@ -75,6 +75,9 @@ public class LightingManager {
 
 	@OriginalMember(owner = "client!jf", name = "a", descriptor = "(Lclient!gi;)V")
 	public static void addLight(@OriginalArg(0) Light light) {
+		if (lights == null) {
+			lights = new Light[255];
+		}
 		if (lightCount >= 255) {
 			System.out.println("Number of lights added exceeds maximum!");
 		} else {

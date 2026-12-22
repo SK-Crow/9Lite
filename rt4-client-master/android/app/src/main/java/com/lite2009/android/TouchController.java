@@ -41,6 +41,12 @@ final class TouchController {
 		/** A tap at canvas coordinates. The host sends the left click or handles tap-to-drop. */
 		void onTap(int canvasX, int canvasY);
 
+		/**
+		 * A long press that a host picker takes instead of the right-click menu (a chat
+		 * filter button). Returns true when taken, so no menu opens at the finger.
+		 */
+		boolean onLongPressPick(int canvasX, int canvasY);
+
 		/** Long-press feedback (haptic). */
 		void onLongPress();
 	}
@@ -56,6 +62,7 @@ final class TouchController {
 
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final int touchSlop;
+	private final float density;
 	private final Mapper mapper;
 	private final Host host;
 	private final int[] point = new int[2];
@@ -83,6 +90,12 @@ final class TouchController {
 			if (state != State.PENDING || activePointerId == -1) {
 				return;
 			}
+			if (host.onLongPressPick(lastX, lastY)) {
+				state = State.IGNORE;
+				Mouse.cancelPress();
+				host.onLongPress();
+				return;
+			}
 			state = State.MENU;
 			Mouse.touchMove(lastX, lastY);
 			// Queue a right click at the finger: the client lays out its menu there.
@@ -92,8 +105,9 @@ final class TouchController {
 		}
 	};
 
-	TouchController(int touchSlop, Mapper mapper, Host host) {
+	TouchController(int touchSlop, float density, Mapper mapper, Host host) {
 		this.touchSlop = touchSlop;
+		this.density = density;
 		this.mapper = mapper;
 		this.host = host;
 	}
@@ -236,7 +250,8 @@ final class TouchController {
 		float dx = viewX - downViewX;
 		float dy = viewY - downViewY;
 		if (state == State.PENDING) {
-			if ((float) Math.hypot(dx, dy) > touchSlop) {
+			float deadzone = (float) touchSlop + Math.max(0, GlobalConfig.TOUCH_DRAG_DEADZONE_DP) * density;
+			if ((float) Math.hypot(dx, dy) > deadzone) {
 				cancelLongPress();
 				if (GlobalConfig.TOUCH_CAMERA_DRAG && Camera.isOverGameView(downX, downY)) {
 					state = State.CAMERA_DRAG;

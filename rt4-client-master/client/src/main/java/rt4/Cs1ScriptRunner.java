@@ -557,14 +557,14 @@ public class Cs1ScriptRunner {
 							}
 						}
 						if (!isMenuOpen) {
-							if (component.type == 0 && component.noClickThrough && ScriptRunner.interfaceMouseX >= drawLeft && ScriptRunner.interfaceMouseY >= drawTop && ScriptRunner.interfaceMouseX < drawRight && drawBottom > ScriptRunner.interfaceMouseY && !Cheat.qaOpTest) {
+							if (component.type == 0 && component.noClickThrough && ScriptRunner.interfaceMouseX >= drawLeft && ScriptRunner.interfaceMouseY >= drawTop && ScriptRunner.interfaceMouseX < drawRight && drawBottom > ScriptRunner.interfaceMouseY && !Cheat.qaOpTest && !InterfaceList.isTapThroughChat(component)) {
 								MiniMenu.size = 1;
 								MiniMenu.cursors[0] = MiniMenu.defaultCursorId;
 								MiniMenu.ops[0] = LocalizedText.CANCEL;
 								MiniMenu.opBases[0] = JagString.EMPTY;
 								MiniMenu.actions[0] = 1005;
 							}
-							if (drawLeft <= ScriptRunner.interfaceMouseX && drawTop <= ScriptRunner.interfaceMouseY && drawRight > ScriptRunner.interfaceMouseX && drawBottom > ScriptRunner.interfaceMouseY) {
+							if (drawLeft <= ScriptRunner.interfaceMouseX && drawTop <= ScriptRunner.interfaceMouseY && drawRight > ScriptRunner.interfaceMouseX && drawBottom > ScriptRunner.interfaceMouseY && !InterfaceList.isTapThroughChat(component)) {
 								if (component.type == 2) {
 									// 9Lite: the absolute origin the slot hit-test subtracts out, so an
 									// overlay can put things over a specific slot. See MiniMenu.
@@ -592,7 +592,7 @@ public class Cs1ScriptRunner {
 							}
 							@Pc(1186) ComponentPointer openInterface = (ComponentPointer) InterfaceList.openInterfaces.get(component.id);
 							if (openInterface != null) {
-								if (openInterface.type == 0 && !isMenuOpen && ScriptRunner.interfaceMouseX >= drawLeft && drawTop <= ScriptRunner.interfaceMouseY && drawRight > ScriptRunner.interfaceMouseX && ScriptRunner.interfaceMouseY < drawBottom && !Cheat.qaOpTest) {
+								if (openInterface.type == 0 && !isMenuOpen && ScriptRunner.interfaceMouseX >= drawLeft && drawTop <= ScriptRunner.interfaceMouseY && drawRight > ScriptRunner.interfaceMouseX && ScriptRunner.interfaceMouseY < drawBottom && !Cheat.qaOpTest && !InterfaceList.isTapThroughChat(component)) {
 									MiniMenu.ops[0] = LocalizedText.CANCEL;
 									MiniMenu.size = 1;
 									MiniMenu.cursors[0] = MiniMenu.defaultCursorId;

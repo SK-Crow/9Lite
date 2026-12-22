@@ -644,25 +644,27 @@ public final class client extends GameShell {
 			Chat.times[i] = 0L;
 		}
 		MiniMenu.itemTargetMode = 0;
-		Camera.cameraOffsetX = (int) (Math.random() * 100.0D) - 50;
+		// 9Lite: no random camera tilt, drift or minimap jitter at login (the old
+		// anti-autoclicker measure; see Protocol).
+		Camera.cameraOffsetX = 0;
 		LoginManager.mapFlagY = 0;
-		Camera.yawTarget = (int) (Math.random() * 20.0D) - 10 & 0x7FF;
+		Camera.yawTarget = 0;
 		LightingManager.minimapRenderedPlane = -1;
 		PlayerList.size = 0;
 		MiniMap.state = 0;
-		Camera.cameraOffsetY = (int) (Math.random() * 110.0D) - 55;
+		Camera.cameraOffsetY = 0;
 		MiniMenu.isTargeting = false;
-		MiniMap.zoomOffset = (int) (Math.random() * 30.0D) - 20;
+		MiniMap.zoomOffset = 0;
 		SoundPlayer.size = 0;
 		LoginManager.mapFlagX = 0;
 		WalkFlag.reset();
-		MiniMap.compassAngleOffset = (int) (Math.random() * 120.0D) - 60;
+		MiniMap.compassAngleOffset = 0;
 		Chat.size = 0;
 		// 9Lite: a new session offers no reply to a name from the last one.
 		Chat.clearPrivateSender();
 		// 9Lite: a new session starts with no server debug dump half-dropped.
 		ServerDebugChat.reset();
-		Camera.yawDrift = (int) (Math.random() * 80.0D) - 40;
+		Camera.yawDrift = 0;
 		NpcList.size = 0;
 		for (i = 0; i < 2048; i++) {
 			PlayerList.players[i] = null;
@@ -1060,11 +1062,16 @@ public final class client extends GameShell {
 			GlobalConfig.CAMERA_ZOOM_MAX = GlobalJsonConfig.instance.cameraZoomMax;
 			GlobalConfig.CAMERA_ZOOM_STEP = GlobalJsonConfig.instance.cameraZoomStep;
 			GlobalConfig.CAMERA_ZOOM_SMOOTHING = GlobalJsonConfig.instance.cameraZoomSmoothing;
+			GlobalConfig.CAMERA_ZOOM = GlobalJsonConfig.instance.cameraZoom;
+			Camera.applyStartZoom(GlobalConfig.CAMERA_ZOOM);
 			GlobalConfig.TOUCH_PINCH_ZOOM = GlobalJsonConfig.instance.touchPinchZoom;
 			GlobalConfig.TOUCH_CAMERA_DRAG = GlobalJsonConfig.instance.touchCameraDrag;
 			GlobalConfig.TOUCH_LONG_PRESS_MS = GlobalJsonConfig.instance.touchLongPressMs;
+			GlobalConfig.TOUCH_DRAG_DEADZONE_DP = Math.max(0, Math.min(80, GlobalJsonConfig.instance.touchDragDeadzone));
 			GlobalConfig.TOUCH_TAP_TO_DROP = GlobalJsonConfig.instance.touchTapToDrop;
 			GlobalConfig.TOUCH_SINGLE_TAP = GlobalJsonConfig.instance.touchSingleTap;
+			GlobalConfig.TOUCH_MINIMAP_MAP = GlobalJsonConfig.instance.touchMinimapMap;
+			GlobalConfig.TOUCH_CHAT_THROUGH = GlobalJsonConfig.instance.touchChatThrough;
 			if (GlobalJsonConfig.instance.touchHotkey1 != null) {
 				GlobalConfig.TOUCH_HOTKEY_1 = GlobalJsonConfig.instance.touchHotkey1;
 			}
@@ -1080,6 +1087,21 @@ public final class client extends GameShell {
 			if (GlobalJsonConfig.instance.touchHotkey5 != null) {
 				GlobalConfig.TOUCH_HOTKEY_5 = GlobalJsonConfig.instance.touchHotkey5;
 			}
+			if (GlobalJsonConfig.instance.touchHotkeyLong1 != null) {
+				GlobalConfig.TOUCH_HOTKEY_LONG_1 = GlobalJsonConfig.instance.touchHotkeyLong1;
+			}
+			if (GlobalJsonConfig.instance.touchHotkeyLong2 != null) {
+				GlobalConfig.TOUCH_HOTKEY_LONG_2 = GlobalJsonConfig.instance.touchHotkeyLong2;
+			}
+			if (GlobalJsonConfig.instance.touchHotkeyLong3 != null) {
+				GlobalConfig.TOUCH_HOTKEY_LONG_3 = GlobalJsonConfig.instance.touchHotkeyLong3;
+			}
+			if (GlobalJsonConfig.instance.touchHotkeyLong4 != null) {
+				GlobalConfig.TOUCH_HOTKEY_LONG_4 = GlobalJsonConfig.instance.touchHotkeyLong4;
+			}
+			if (GlobalJsonConfig.instance.touchHotkeyLong5 != null) {
+				GlobalConfig.TOUCH_HOTKEY_LONG_5 = GlobalJsonConfig.instance.touchHotkeyLong5;
+			}
 			GlobalConfig.MSAA_SAMPLES = GlobalJsonConfig.instance.msaaSamples;
 			// The preferences file has no AA byte, so seed the in-game display
 			// option from the config: 8x/16x show as the highest (4x) button.
@@ -1088,6 +1110,8 @@ public final class client extends GameShell {
 			GlobalConfig.FPS_LIMIT = GlobalJsonConfig.instance.fpsLimit;
 			GlobalConfig.VSYNC = GlobalJsonConfig.instance.vsync;
 			GlobalConfig.RESIZABLE_SD = GlobalJsonConfig.instance.resizableSd;
+			int scale = GlobalJsonConfig.instance.renderScale;
+			GlobalConfig.RENDER_SCALE = scale >= 50 && scale <= 100 ? scale : 100;
 			System.out.println("Config: MSAA samples = " + GlobalConfig.MSAA_SAMPLES + ", anisotropic filtering = " + GlobalConfig.ANISOTROPIC_FILTERING + "x");
 			GameShell.applyFpsConfig();
 		}
@@ -1168,7 +1192,6 @@ public final class client extends GameShell {
 
 	@OriginalMember(owner = "client!client", name = "d", descriptor = "(B)V")
 	private void mainUpdate() {
-		InterfaceList.refreshSkillTab();
 		InterfaceList.keyQueueSize = 0;
 		while (Keyboard.nextKey() && InterfaceList.keyQueueSize < 128) {
 			// 9Lite: Escape is taken here, before any interface sees it, when it closes a
@@ -1830,6 +1853,9 @@ public final class client extends GameShell {
 				}
 			}
 		}
+		// 9Lite: re-runs the skills tab stat hooks after a toggle in game as well as on
+		// the login screen, since mainUpdate() only runs on that screen.
+		InterfaceList.refreshSkillTab();
 		// 9Lite: paints the chatbox input line every cycle, on the login screen and
 		// in game. RuneLite's setChatboxInput callback runs from the chatbox script
 		// each time it redraws the line, which this mirrors: mainUpdate() above only

@@ -18,19 +18,22 @@ public final class DisplayMode {
 
 	public static boolean resizableSD = false;
 	private static boolean resizableSdApplied = false;
+	private static int renderScaleApplied = 100;
 
 	private DisplayMode() {
 	}
 
 	public static void applyResizableSd() {
 		boolean want = GlobalConfig.RESIZABLE_SD;
-		if (want == resizableSdApplied) {
+		int scale = GlobalConfig.RENDER_SCALE;
+		if (want == resizableSdApplied && scale == renderScaleApplied) {
 			return;
 		}
 		if (GameShell.canvas == null || client.gameState != 30 || InterfaceList.gameViewportComponent == null) {
 			return;
 		}
 		resizableSdApplied = want;
+		renderScaleApplied = scale;
 		resizableSD = want;
 		setWindowMode(true, 0, false, 0, 0, 0);
 	}

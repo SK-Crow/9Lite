@@ -149,6 +149,13 @@ public final class Js5GlTextureProvider implements TextureProvider {
 		return texture == null ? null : texture.getPixels(this.lowDetail || this.forceLowDetail[textureId], this, this.sprites);
 	}
 
+	/** 9Lite: RGBA texture bytes that keep the cache alpha channel. */
+	@Override
+	public final byte[] getRgbaBytes(@OriginalArg(1) int textureId) {
+		GlTexture texture = this.getOrLoadGlTexture(textureId);
+		return texture == null ? null : texture.getRgbaBytes(this.lowDetail || this.forceLowDetail[textureId], this, this.sprites);
+	}
+
 	@OriginalMember(owner = "client!nk", name = "a", descriptor = "(IZ)V")
 	@Override
 	public final void bindTexture(@OriginalArg(0) int textureId) {

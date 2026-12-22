@@ -14,4 +14,9 @@ public interface FrameHost {
 	void onCanvasResized(int width, int height);
 
 	void presentFrame(int[] pixels, int width, int height);
+
+	/** True while the app is backgrounded: skip software render frames, keep game logic. */
+	default boolean isRenderPaused() {
+		return false;
+	}
 }

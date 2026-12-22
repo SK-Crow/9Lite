@@ -44,6 +44,21 @@ public class Chat {
 		lastPrivateSender = "";
 	}
 
+	/** 9Lite: empties the chatbox history and redraws the lines. */
+	public static void clear() {
+		for (int i = 0; i < 100; i++) {
+			types[i] = 0;
+			clans[i] = null;
+			messages[i] = null;
+			phraseIds[i] = 0;
+			names[i] = null;
+			recentMessages[i] = 0L;
+			times[i] = 0L;
+		}
+		size = 0;
+		transmitAt = InterfaceList.transmitTimer;
+	}
+
 	@OriginalMember(owner = "client!md", name = "a", descriptor = "(IILclient!na;Lclient!na;BLclient!na;)V")
 	public static void add(@OriginalArg(0) int phraseId, @OriginalArg(1) int type, @OriginalArg(2) JagString message, @OriginalArg(3) JagString clan, @OriginalArg(5) JagString name) {
 		// 9Lite: the server answers an account with the debug attribute with its

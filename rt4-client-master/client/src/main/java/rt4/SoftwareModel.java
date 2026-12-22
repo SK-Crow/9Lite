@@ -638,6 +638,59 @@ public final class SoftwareModel extends Model {
 		this.boundsValid = false;
 	}
 
+	// 9Lite Android GLES mesh probe: read-only access to the software mesh arrays.
+	public int getTriangleCount() {
+		return this.triangleCount;
+	}
+
+	public int[] getTriangleVertexA() {
+		return this.triangleVertexA;
+	}
+
+	public int[] getTriangleVertexB() {
+		return this.triangleVertexB;
+	}
+
+	public int[] getTriangleVertexC() {
+		return this.triangleVertexC;
+	}
+
+	public int[] getFaceColorA() {
+		return this.faceColorA;
+	}
+
+	public int[] getFaceColorB() {
+		return this.faceColorB;
+	}
+
+	public int[] getTriangleInfo() {
+		return this.triangleInfo;
+	}
+
+	public byte[] getTriangleAlpha() {
+		return this.triangleAlpha;
+	}
+
+	public short[] getTriangleTextures() {
+		return this.triangleTextures;
+	}
+
+	public byte[] getTriangleTextureIndex() {
+		return this.triangleTextureIndex;
+	}
+
+	public int[] getTextureFacesP() {
+		return this.textureFacesP;
+	}
+
+	public int[] getTextureFacesM() {
+		return this.textureFacesM;
+	}
+
+	public int[] getTextureFacesN() {
+		return this.textureFacesN;
+	}
+
 	@OriginalMember(owner = "client!w", name = "n", descriptor = "()V")
 	private void recalculateTriangleColors() {
 		for (@Pc(1) int i = 0; i < this.triangleCount; i++) {

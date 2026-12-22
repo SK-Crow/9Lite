@@ -802,6 +802,34 @@ public class MiniMenu {
 		return found >= 0;
 	}
 
+	/**
+	 * 9Lite Android: runs a component's own option row (the row its menu would show)
+	 * through the same dispatcher a player's click uses. Used by the chat toggle's
+	 * long-press Report Abuse action. Returns true when such a row was found and run.
+	 */
+	public static boolean clickComponentFirstOption(Component component) {
+		if (component == null || Cs1ScriptRunner.isMenuOpen || size >= 400) {
+			return false;
+		}
+		final int start = size;
+		addComponentEntries(0, 0, component);
+		int found = -1;
+		for (int i = size - 1; i >= start; i--) {
+			int action = actions[i] >= 2000 ? actions[i] - 2000 : actions[i];
+			if (intArgs2[i] == component.id && (action == 9 || action == 1003 || action == 41)) {
+				found = i;
+				break;
+			}
+		}
+		if (found >= 0) {
+			doAction(found, true);
+		}
+		while (size > start) {
+			remove(size - 1);
+		}
+		return found >= 0;
+	}
+
 	/** 9Lite: throws away a row {@link #addBotRow} made. */
 	public static void removeBotRow(int index) {
 		if (index >= 0 && index < size) {

@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -26,8 +27,13 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
+import rt4.Cs1ScriptRunner;
+import rt4.EscapeClose;
 import rt4.GameShell;
+import rt4.InterfaceList;
 import rt4.Keyboard;
+import rt4.Mouse;
+import rt4.SceneGraph;
 import rt4.SignLink;
 
 /**
@@ -36,16 +42,26 @@ import rt4.SignLink;
  */
 public final class MainActivity extends Activity {
 	private static final String TAG = "2009Lite";
+	private static volatile boolean foreground = true;
 
 	private GameView gameView;
 	private KeyboardInput keyboardInput;
-	private MobileHud mobileHud;
 	private LiteSidebar sidebar;
+	private StatusHud statusHud;
+	private ChatKeyButton chatKeyButton;
+	private ChatToggleButton chatToggleButton;
+	private SideStones sideStones;
+	private PopoutPanel popoutPanel;
+	private MinimapOrbs minimapOrbs;
 	private boolean serverPromptOpen;
+	private boolean exitDialogOpen;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		// Keep the HD ground layer arrays for the GLES terrain probe (about 170 KB).
+		SceneGraph.retainGroundLayers = true;
+		SceneGraph.retainLights = true;
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 		hideSystemBars();
 
@@ -56,6 +72,44 @@ public final class MainActivity extends Activity {
 		copyAssetIfMissing("config.json", configFile);
 		copyAssetIfMissing("xteas.json", new File(filesDir, "xteas.json"));
 		AppConfig.init(configFile);
+		setKeepScreenOn(AppConfig.getBoolean("keepScreenOn", true));
+		InterfaceList.setPreferredTab(AppConfig.getInt("lastTab", -1));
+		GameActions.setActiveTab(AppConfig.getInt("lastTab", -1));
+		GameActions.setChatTimestamps(AppConfig.getBoolean("chatTimestamps", false));
+		GameActions.setVirtualLevels(AppConfig.getBoolean("virtualLevels", false));
+		GameActions.setVirtualTotalLevel(AppConfig.getBoolean("virtualTotalLevel", true));
+		GameActions.setMinimapZoom(AppConfig.getInt("minimapZoom", 0));
+		GameActions.setCollapseGameChat(AppConfig.getBoolean("collapseGameChat", false));
+		GameActions.setCollapsePlayerChat(AppConfig.getBoolean("collapsePlayerChat", false));
+		Account.setRemember(AppConfig.getBoolean("rememberAccount", true));
+		StatusHud.showFps = AppConfig.getBoolean("showFps", false);
+		Boosts.setRelative(AppConfig.getBoolean("boostRelative", false));
+		Boosts.setThreshold(AppConfig.getInt("boostThreshold", 30));
+		Boosts.setEnabled(AppConfig.getBoolean("showBoosts", true));
+		Ammo.setEnabled(AppConfig.getBoolean("showAmmo", false));
+		ChatAlerts.init(getApplicationContext());
+		ChatAlerts.enabled = AppConfig.getBoolean("chatAlerts", true);
+		IdleAlerts.init(getApplicationContext());
+		IdleAlerts.setDelaySeconds(AppConfig.getInt("idleAlertSeconds", 5));
+		IdleAlerts.setMovementEnabled(AppConfig.getBoolean("idleAlertMovement", false));
+		IdleAlerts.setHitpointsEnabled(AppConfig.getBoolean("idleAlertHitpoints", false));
+		IdleAlerts.setHitpointsThreshold(AppConfig.getInt("idleAlertHitpointsThreshold", 1));
+		IdleAlerts.setPrayerEnabled(AppConfig.getBoolean("idleAlertPrayer", false));
+		IdleAlerts.setPrayerThreshold(AppConfig.getInt("idleAlertPrayerThreshold", 1));
+		IdleAlerts.setLowEnergyEnabled(AppConfig.getBoolean("idleAlertLowEnergy", false));
+		IdleAlerts.setLowEnergyThreshold(AppConfig.getInt("idleAlertLowEnergyThreshold", 0));
+		IdleAlerts.setHighEnergyEnabled(AppConfig.getBoolean("idleAlertHighEnergy", false));
+		IdleAlerts.setHighEnergyThreshold(AppConfig.getInt("idleAlertHighEnergyThreshold", 100));
+		IdleAlerts.setEnabled(AppConfig.getBoolean("idleAlert", false));
+		ChatHistory.init(getApplicationContext());
+		ChatHistory.setEnabled(AppConfig.getBoolean("retainChatHistory", true));
+		Metronome.setTickCount(AppConfig.getInt("metronomeTickCount", 1));
+		Metronome.setEnabled(AppConfig.getBoolean("metronome", false));
+		LogoutTimer.setTimeoutMinutes(AppConfig.getInt("logoutTimerMinutes", 5));
+		LogoutTimer.setAlwaysShow(AppConfig.getBoolean("logoutTimerAlwaysShow", false));
+		LogoutTimer.setEnabled(AppConfig.getBoolean("logoutTimer", false));
+		GameActions.install();
+		rt4.AudioChannel.setMuted(AppConfig.getBoolean("audioMuted", false));
 
 		FrameLayout root = new FrameLayout(this);
 		// The game window is fullscreen/immersive, so adjustResize alone does not
@@ -68,6 +122,9 @@ public final class MainActivity extends Activity {
 			} else {
 				bottom = insets.getSystemWindowInsetBottom();
 			}
+			if (keyboardInput != null) {
+				keyboardInput.setImeBottom(bottom);
+			}
 			if (view.getPaddingBottom() != bottom) {
 				view.setPadding(0, 0, 0, bottom);
 			}
@@ -79,18 +136,15 @@ public final class MainActivity extends Activity {
 		keyboardInput = new KeyboardInput(this, root);
 		gameView.setKeyboardInput(keyboardInput);
 		GameShell.attachHost(gameView, 1280, 720);
-		sidebar = new LiteSidebar(this, root, gameView, () -> !serverPromptOpen);
-		mobileHud = new MobileHud(this, root, new MobileHud.Host() {
-			@Override
-			public boolean canShowHud() {
-				return !serverPromptOpen;
-			}
-
-			@Override
-			public void toggleSidebar() {
-				sidebar.toggle();
-			}
-		});
+		sidebar = new LiteSidebar(this, root, gameView, keyboardInput, () -> !serverPromptOpen);
+		statusHud = new StatusHud(this, root, () -> !serverPromptOpen);
+		chatKeyButton = new ChatKeyButton(this, root, keyboardInput, () -> !serverPromptOpen);
+		chatToggleButton = new ChatToggleButton(this, root, () -> !serverPromptOpen);
+		sideStones = new SideStones(this, root, sidebar, () -> !serverPromptOpen && !welcomeScreenOpen());
+		popoutPanel = new PopoutPanel(this, root, () -> !serverPromptOpen && !welcomeScreenOpen());
+		minimapOrbs = new MinimapOrbs(this, root, gameView, () -> !serverPromptOpen && !welcomeScreenOpen());
+		Hotkeys.setPopout(popoutPanel);
+		Hotkeys.setSidebar(sidebar);
 		setContentView(root);
 
 		SharedPreferences prefs = getSharedPreferences("9lite", MODE_PRIVATE);
@@ -101,7 +155,24 @@ public final class MainActivity extends Activity {
 		}
 	}
 
+	/** Touch is the Android mouse: any touch restarts the Logout timer idle clock. */
+	@Override
+	public boolean dispatchTouchEvent(MotionEvent event) {
+		int action = event.getActionMasked();
+		if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+			LogoutTimer.noteActivity();
+		}
+		return super.dispatchTouchEvent(event);
+	}
+
+	/** The 2009scape welcome screen (549) covers the game until its play button is pressed. */
+	private static boolean welcomeScreenOpen() {
+		return rt4.client.gameState == 30 && InterfaceList.topLevelInterface == 549;
+	}
+
 	private void startClient(File configFile) {
+		requestNotificationPermission();
+		startLiteService();
 		keyboardInput.focus();
 		Log.i(TAG, "Starting 2009Lite client on " + Build.MANUFACTURER + " " + Build.MODEL + " (API " + Build.VERSION.SDK_INT + ")");
 		final String configPath = configFile.getAbsolutePath();
@@ -277,9 +348,71 @@ public final class MainActivity extends Activity {
 	}
 
 	@Override
+	protected void onDestroy() {
+		if (chatKeyButton != null) {
+			chatKeyButton.stop();
+			chatToggleButton.stop();
+			sideStones.stop();
+			popoutPanel.stop();
+			minimapOrbs.stop();
+			Hotkeys.setPopout(null);
+			Hotkeys.setSidebar(null);
+		}
+		super.onDestroy();
+	}
+
+	/** True while the activity is in front; chat alerts only post while it is not. */
+	static boolean isForeground() {
+		return foreground;
+	}
+
+	@Override
+	protected void onPause() {
+		foreground = false;
+		super.onPause();
+		if (gameView != null) {
+			gameView.setPresentationPaused(true);
+		}
+		rt4.AudioChannel.setPaused(true);
+	}
+
+	/** Keeps the display awake while the app is open, or lets it time out when off. */
+	void setKeepScreenOn(boolean on) {
+		if (on) {
+			getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+		} else {
+			getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+		}
+	}
+
+	@Override
+	protected void onResume() {
+		foreground = true;
+		ChatAlerts.clear();
+		super.onResume();
+		if (gameView != null) {
+			gameView.setPresentationPaused(false);
+		}
+		rt4.AudioChannel.setPaused(false);
+	}
+
+	@Override
 	public boolean dispatchKeyEvent(KeyEvent event) {
+		if (event.getAction() == KeyEvent.ACTION_DOWN) {
+			// Any hardware key down restarts the Logout timer idle clock.
+			LogoutTimer.noteActivity();
+		}
 		if (serverPromptOpen) {
 			// The server address form owns the keyboard: let its EditTexts get keys.
+			return super.dispatchKeyEvent(event);
+		}
+		if (popoutPanel != null && popoutPanel.isTextInputFocused()) {
+			// A popout text field (Notes or Cmd) owns the keyboard: let it get keys
+			// (hardware keyboard and IME), and Back only hides the keyboard.
+			if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+				popoutPanel.hideTextKeyboard();
+				return true;
+			}
 			return super.dispatchKeyEvent(event);
 		}
 		if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -289,7 +422,11 @@ public final class MainActivity extends Activity {
 					keyboardInput.hideSoftKeyboard();
 					return true;
 				}
-				return super.dispatchKeyEvent(event);
+				if (handleBackInGame()) {
+					return true;
+				}
+				showExitDialog();
+				return true;
 			}
 			if (keyCode == KeyEvent.KEYCODE_DEL) {
 				Keyboard.androidKeyDown(Keyboard.KEY_BACK_SPACE);
@@ -318,6 +455,141 @@ public final class MainActivity extends Activity {
 		super.onWindowFocusChanged(hasFocus);
 		if (hasFocus) {
 			hideSystemBars();
+		}
+	}
+
+	/** Android 13+ needs POST_NOTIFICATIONS before the service notification is shown. */
+	private void requestNotificationPermission() {
+		if (Build.VERSION.SDK_INT >= 33
+				&& checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+			requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1001);
+		}
+	}
+
+	private void startLiteService() {
+		try {
+			android.content.Intent intent = new android.content.Intent(this, LiteService.class);
+			if (Build.VERSION.SDK_INT >= 26) {
+				startForegroundService(intent);
+			} else {
+				startService(intent);
+			}
+		} catch (Exception ex) {
+			Log.w(TAG, "Could not start LiteService", ex);
+		}
+	}
+
+	private void stopLiteService() {
+		try {
+			stopService(new android.content.Intent(this, LiteService.class));
+		} catch (Exception ex) {
+			Log.w(TAG, "Could not stop LiteService", ex);
+		}
+	}
+
+	/**
+	 * Android Back follows the desktop Escape key while logged in: it closes the
+	 * right-click menu, an input box, a modal interface or another side tab
+	 * before it asks to exit. Returns false when not in game (login screen), so
+	 * the caller shows the exit dialog at once.
+	 */
+	private boolean handleBackInGame() {
+		if (rt4.client.gameState != 30) {
+			return false;
+		}
+		GameActions.post(() -> {
+			if (closeOpenMenu()) {
+				return;
+			}
+			if (!EscapeClose.handleBack()) {
+				GameActions.postToMain(this::showExitDialog);
+			}
+		});
+		return true;
+	}
+
+	/** Closes an open right-click menu the way a tap outside it does. */
+	private static boolean closeOpenMenu() {
+		if (!Cs1ScriptRunner.isMenuOpen) {
+			return false;
+		}
+		int menuX = InterfaceList.menuX;
+		int menuY = InterfaceList.menuY;
+		int menuWidth = InterfaceList.menuWidth;
+		int menuHeight = InterfaceList.menuHeight;
+		Cs1ScriptRunner.isMenuOpen = false;
+		if (menuWidth > 0 && menuHeight > 0) {
+			InterfaceList.redrawScreen(menuX, menuWidth, menuY, menuHeight);
+		}
+		Mouse.cancelPress();
+		return true;
+	}
+
+	/** Back asks before closing so a stray press does not disconnect the game. */
+	private void showExitDialog() {
+		if (exitDialogOpen || isFinishing()) {
+			return;
+		}
+		exitDialogOpen = true;
+		int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+		LinearLayout layout = new LinearLayout(this);
+		layout.setOrientation(LinearLayout.VERTICAL);
+		layout.setPadding(pad, pad, pad, pad);
+		layout.setBackgroundColor(0xFF1E1E1E);
+
+		TextView title = new TextView(this);
+		title.setText("Exit 9Lite?");
+		title.setTextColor(0xFFDC8A00);
+		title.setTextSize(20);
+		title.setTypeface(null, android.graphics.Typeface.BOLD);
+		layout.addView(title);
+
+		TextView message = new TextView(this);
+		message.setText("Do you want to close the game?");
+		message.setTextColor(0xFFC6C6C6);
+		message.setTextSize(15);
+		message.setPadding(0, Math.round(10 * getResources().getDisplayMetrics().density), 0,
+				Math.round(16 * getResources().getDisplayMetrics().density));
+		layout.addView(message);
+
+		LinearLayout row = new LinearLayout(this);
+		row.setOrientation(LinearLayout.HORIZONTAL);
+		row.setGravity(android.view.Gravity.END);
+		Button cancel = new Button(this);
+		cancel.setText("Cancel");
+		cancel.setAllCaps(false);
+		cancel.setTextColor(0xFFC6C6C6);
+		cancel.setBackgroundColor(0xFF4D4D4D);
+		row.addView(cancel, new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+		Button exit = new Button(this);
+		exit.setText("Exit");
+		exit.setAllCaps(false);
+		exit.setTextColor(0xFF1E1E1E);
+		exit.setBackgroundColor(0xFFDC8A00);
+		LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		exitLp.leftMargin = Math.round(8 * getResources().getDisplayMetrics().density);
+		row.addView(exit, exitLp);
+		layout.addView(row);
+
+		final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+				.setView(layout)
+				.create();
+		dialog.setOnCancelListener(d -> exitDialogOpen = false);
+		cancel.setOnClickListener(v -> {
+			exitDialogOpen = false;
+			dialog.dismiss();
+		});
+		exit.setOnClickListener(v -> {
+			exitDialogOpen = false;
+			dialog.dismiss();
+			stopLiteService();
+			finish();
+		});
+		dialog.show();
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF1E1E1E));
 		}
 	}
 

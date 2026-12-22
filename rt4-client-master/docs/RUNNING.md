@@ -983,16 +983,37 @@ Screenshots: `android_phase1_login.png`, `android_phase1_creation.png`,
 `android_phase2_tap_to_drop_before.png`, `android_phase2_tap_to_drop_after.png`,
 `android_first_launch_server.png`, `android_first_launch_server_keyboard.png`,
 `android_phase2_hud_hotkeys.png`, `android_phase2_mobile_settings.png`,
-`android_phase2_drop_highlight.png`, `android_phase2_single_tap_menu.png`.
+`android_phase2_drop_highlight.png`, `android_phase2_single_tap_menu.png`,
+`android_lite_sidebar.png`, `android_lite_sidebar_minimized.png`,
+`android_resizable_sd_full.png`. Phase 3 first slice: `android_launcher_icon.png`,
+`android_phase3_status_icons.png`, `android_battery_toast.png`. GLES 3 spike (debug only, not
+the game): `adb shell am start -n com.lite2009.android/.GlesProbeActivity` draws a lit textured
+cube and logs `GlesProbe` lines to logcat (`android_gles_spike.png`). GLES mesh spike (debug
+only, log in first): `adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity`
+draws one real texture-preferring scenery mesh from the loaded scene with the game's own
+cache texture and logs `GlesMeshProbe` lines (`android_gles_mesh_spike.png`,
+`android_gles_textured_spike.png`).
 
-Mobile HUD and settings (Android Phase 2b): while logged in, five hotkey buttons and a
-gear button sit on the left edge. The gear opens the Mobile settings panel (tap-to-drop,
-single-tap mode, pinch zoom, drag to turn camera, long tap delay, camera sensitivity,
-invert yaw/pitch). Changes apply at once and are saved to `files/config.json`. Hotkey
-actions come from `touchHotkey1..5` in `config.json` (names listed in
-`docs/ANDROID_PLAN.md`, Phase 2). With tap-to-drop on, backpack item slots have a red
-tint. With single-tap mode on, a tap over the 3D view opens the right-click menu and the
-next tap chooses a row or closes it; interface taps stay normal.
+9Lite sidebar (Android Phase 2b): there is no left-side HUD button. While in game, a
+desktop-style dark sidebar is docked on the right edge, open by default, with a narrow
+rail and a gear icon. Tap the rail gear (or the `›` chevron in the panel header) to
+minimize the panel; tap the gear again to reopen it. The game view shrinks to sit beside
+the dock. DISPLAY has Resizable SD and FPS limit (Monitor/30/60/Uncapped); CAMERA has
+camera sensitivity, invert yaw/pitch, pinch to zoom and drag to turn camera; MOBILE
+CONTROLS has tap to drop, single-tap mode and long tap delay. Changes apply at once and
+are saved to `files/config.json`. Resizable SD is on by default (`resizableSd: true` in
+the bundled `config.json`): after login the software renderer fills the game area at
+device resolution. A small status pill in the top-left of the game view shows the time,
+network type (Wi-Fi/Mobile/Ethernet/Offline) and battery percent; tap the battery for the
+exact percent in a Toast.
+
+Branding (Android Phase 3): the launcher icon is an original 9Lite icon (orange `9` on
+dark gray), the splash window background is dark with the same icon, and the app name is
+`9Lite`. The APK requests the normal `ACCESS_NETWORK_STATE` permission for the status pill.
+HD/GPU is not available on Android (SD only); see `docs/ANDROID_HD_PLAN.md`. With
+tap-to-drop on, backpack item slots have a red tint. With single-tap mode on, a tap over
+the 3D view opens the right-click menu and the next tap chooses a row or closes it;
+interface taps stay normal.
 
 First-launch server address form: start the app with no saved address (fresh
 install or `adb shell pm clear com.lite2009.android`). Type the host and port and
@@ -1015,3 +1036,20 @@ Emulator notes (measured 2026-12-21):
 * Start the emulator detached (`setsid nohup ... &`) when another command must poll
   `adb` in the meantime. Stop it with `adb emu kill`, not `pkill -f` patterns that
   can match the shell running the command.
+
+HD spike probes (debug activities, no launcher icon; they need a logged-in live scene):
+launch `adb shell am start -n com.lite2009.android/.GlesProbeActivity` for the GLES cube,
+`adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity` for the terrain patch
+(add `--ez model true` for the scenery-model probe). The probe copies the loaded scene
+into its own GLES surface; the game itself still runs SD and HD stays off. Details and
+limits are in `docs/PROGRESS.md` and `docs/ANDROID_HD_PLAN.md`.
+
+The terrain probe (`GlesMeshProbeActivity`, default mode) now draws the HD ground
+layers: underlay colour/texture, flat path overlays and a translucent scrolling water
+layer. It needs the HD ground arrays kept after the scene build; the Android
+`MainActivity` sets `SceneGraph.retainGroundLayers = true` for this (about 170 KB, off by
+default on desktop). `--ez model true` switches back to the single scenery-model probe,
+`--ez underlayOnly true` draws only the underlay layer and `--ez modelsOnly true` draws
+only the live scenery/walls/ground-decor models (debug). By default the probe now also
+draws the live models over the layered terrain with cutout textures, texture scroll and
+distance fog.

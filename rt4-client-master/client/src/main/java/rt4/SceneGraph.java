@@ -94,6 +94,23 @@ public class SceneGraph {
 	public static byte[][][] tileAngles;
 	@OriginalMember(owner = "client!ui", name = "eb", descriptor = "[[[B")
 	public static byte[][][] tileUnderlays;
+	/**
+	 * 9Lite Android: keep the HD ground layer arrays (underlays, overlays,
+	 * shapes, angles) after SceneGraph.unload() so the GLES terrain probe can
+	 * read them. Off by default; SD rendering does not need them after buildScene.
+	 */
+	public static boolean retainGroundLayers = false;
+	/**
+	 * 9Lite Android: read map environment and dynamic lights into
+	 * LightingManager even when GlRenderer is off, so the GLES probe can draw
+	 * HD dynamic lights. Off by default; SD rendering does not use the lights.
+	 */
+	public static boolean retainLights = false;
+	/**
+	 * 9Lite Android: per-level terrain light map kept by buildScene when
+	 * retainGroundLayers is true (one copied int[SIZE][SIZE] per built level).
+	 */
+	public static int[][][] retainedTileLightness;
 	@OriginalMember(owner = "client!em", name = "t", descriptor = "[[[I")
 	public static int[][][] occludeFlags;
 	@OriginalMember(owner = "client!ka", name = "r", descriptor = "[I")
@@ -394,6 +411,7 @@ public class SceneGraph {
 		rowLightness = new int[SIZE];
 		tileAngles = new byte[plane][SIZE][SIZE];
 		tileUnderlays = new byte[plane][SIZE][SIZE];
+		retainedTileLightness = retainGroundLayers ? new int[plane][][] : null;
 	}
 
 	@OriginalMember(owner = "client!ib", name = "b", descriptor = "(I)V")
@@ -401,11 +419,14 @@ public class SceneGraph {
 		rowChroma = null;
 		occludeFlags = null;
 		rowCount = null;
-		tileShapes = null;
-		tileAngles = null;
+		if (!retainGroundLayers) {
+			tileShapes = null;
+			tileAngles = null;
+			tileOverlays = null;
+			tileUnderlays = null;
+			retainedTileLightness = null;
+		}
 		shadowmap = null;
-		tileOverlays = null;
-		tileUnderlays = null;
 		rowSaturation = null;
 		rowWeightedHue = null;
 		rowLightness = null;
@@ -1027,6 +1048,13 @@ public class SceneGraph {
 					}
 				}
 			}
+			if (retainGroundLayers && retainedTileLightness != null && currentLevel < retainedTileLightness.length) {
+				int[][] lightCopy = new int[SIZE][];
+				for (int row = 0; row < SIZE; row++) {
+					lightCopy[row] = tileLightness[row].clone();
+				}
+				retainedTileLightness[currentLevel] = lightCopy;
+			}
 			levelMark = buildSceneMark("lighting level " + currentLevel, levelMark);
 			for (i = 0; i < SIZE; i++) {
 				rowWeightedHue[i] = 0;
@@ -1265,10 +1293,12 @@ public class SceneGraph {
 				}
 			}
 			levelMark = buildSceneMark("tiles level " + currentLevel, levelMark);
-			tileUnderlays[currentLevel] = null;
-			tileOverlays[currentLevel] = null;
-			tileShapes[currentLevel] = null;
-			tileAngles[currentLevel] = null;
+			if (!retainGroundLayers) {
+				tileUnderlays[currentLevel] = null;
+				tileOverlays[currentLevel] = null;
+				tileShapes[currentLevel] = null;
+				tileAngles[currentLevel] = null;
+			}
 			shadowmap[currentLevel] = null;
 		}
 		mergeSceneNormals();
@@ -5748,7 +5778,7 @@ public class SceneGraph {
 			hasOcclusion = true;
 		}
 		@Pc(515) int count;
-		if (GlRenderer.enabled && !underwater) {
+		if ((GlRenderer.enabled || retainLights) && !underwater) {
 			@Pc(490) Environment environment = null;
 			parseEnvironment:
 			while (true) {
@@ -5921,7 +5951,7 @@ public class SceneGraph {
 			}
 		}
 		@Pc(497) int lightCount;
-		if (GlRenderer.enabled && !underwater) {
+		if ((GlRenderer.enabled || retainLights) && !underwater) {
 			@Pc(472) Environment environment = null;
 			parseEnvironment:
 			while (true) {

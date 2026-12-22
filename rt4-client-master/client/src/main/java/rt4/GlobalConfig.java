@@ -351,6 +351,10 @@ public class GlobalConfig {
 	// When true, SD mode uses a window-filling canvas instead of the classic
 	// fixed 765x503 frame. DisplayMode applies it from the client thread.
 	public static volatile boolean RESIZABLE_SD = false;
+	// 9Lite Android: canvas size in percent of the host view while resizable SD
+	// is on (50, 75 or 100). The view scales the frame up to fill the screen, so
+	// a lower value renders fewer pixels for better performance on a phone.
+	public static volatile int RENDER_SCALE = 100;
 	//endregion
 
 	//region Anisotropic filtering (Phase 2)
@@ -385,6 +389,8 @@ public class GlobalConfig {
 	public static double CAMERA_ZOOM_MAX = 1.75;
 	public static double CAMERA_ZOOM_STEP = 1.15;
 	public static double CAMERA_ZOOM_SMOOTHING = 0.35;
+	// Saved camera distance multiplier (Android sidebar Camera zoom slider; 1.0 = default).
+	public static double CAMERA_ZOOM = 1.0d;
 	//endregion
 
 	//region Android touch (Phase 2)
@@ -394,16 +400,28 @@ public class GlobalConfig {
 	public static boolean TOUCH_CAMERA_DRAG = true;
 	// Hold time before a long press opens the right-click menu (stock mobile 400 ms).
 	public static int TOUCH_LONG_PRESS_MS = 400;
+	// Extra distance in dp a finger must move before a press becomes a drag (0 = system touch slop only).
+	public static int TOUCH_DRAG_DEADZONE_DP = 0;
 	// Tap an inventory item to drop it directly (Android setting, off by default).
 	public static boolean TOUCH_TAP_TO_DROP = false;
 	// Single-tap mode: a tap over the 3D view opens the right-click menu (off by default).
 	public static boolean TOUCH_SINGLE_TAP = false;
+	// A tap on the minimap opens the world map (stock mobile; on by default).
+	public static boolean TOUCH_MINIMAP_MAP = true;
+	// Taps on the chatbox background and chat text go through to the world behind it (off by default).
+	public static boolean TOUCH_CHAT_THROUGH = false;
 	// Five hotkey actions shown on the left edge, by name ("inventory", "tapToDrop", ...).
 	public static String TOUCH_HOTKEY_1 = "inventory";
 	public static String TOUCH_HOTKEY_2 = "prayer";
 	public static String TOUCH_HOTKEY_3 = "magic";
 	public static String TOUCH_HOTKEY_4 = "stats";
 	public static String TOUCH_HOTKEY_5 = "combat";
+	// Long-press action for each of the five hotkeys, by name ("none" does nothing).
+	public static String TOUCH_HOTKEY_LONG_1 = "none";
+	public static String TOUCH_HOTKEY_LONG_2 = "none";
+	public static String TOUCH_HOTKEY_LONG_3 = "none";
+	public static String TOUCH_HOTKEY_LONG_4 = "none";
+	public static String TOUCH_HOTKEY_LONG_5 = "none";
 	//endregion
 
 	public static int JS5_RESPONSE_TIMEOUT = 5000;

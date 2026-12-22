@@ -275,6 +275,33 @@ public class Camera {
 		zoomTarget = target;
 	}
 
+	/** Clamps a camera distance multiplier to the configured zoom range. */
+	public static double clampZoom(double value) {
+		if (Double.isNaN(value) || Double.isInfinite(value)) {
+			return 1.0d;
+		}
+		if (value < GlobalConfig.CAMERA_ZOOM_MIN) {
+			return GlobalConfig.CAMERA_ZOOM_MIN;
+		}
+		if (value > GlobalConfig.CAMERA_ZOOM_MAX) {
+			return GlobalConfig.CAMERA_ZOOM_MAX;
+		}
+		return value;
+	}
+
+	/**
+	 * Sets the zoom target from the Android camera zoom slider, clamped like the wheel and
+	 * pinch zoom. The view eases to it through {@link #updateZoom()}.
+	 */
+	public static synchronized void setZoomDistance(double value) {
+		zoomTarget = clampZoom(value);
+	}
+
+	/** Applies the saved startup zoom distance (config.json cameraZoom) to the current zoom. */
+	public static synchronized void applyStartZoom(double value) {
+		zoom = zoomTarget = clampZoom(value);
+	}
+
 	public static void updateZoom() {
 		if (zoom == zoomTarget) {
 			return;

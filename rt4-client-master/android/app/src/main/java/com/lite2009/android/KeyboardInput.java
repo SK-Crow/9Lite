@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 
 import rt4.ChatInput;
 import rt4.Component;
+import rt4.GlobalConfig;
 import rt4.InterfaceList;
 import rt4.Keyboard;
 import rt4.LoginManager;
@@ -154,8 +155,15 @@ final class KeyboardInput {
 		}
 	}
 
+	private volatile int imeBottom;
+
+	/** IME inset height from the root window insets (0 when the keyboard is hidden). */
+	void setImeBottom(int bottom) {
+		this.imeBottom = bottom;
+	}
+
 	boolean isSoftKeyboardVisible() {
-		return imm != null && imm.isAcceptingText();
+		return imeBottom > 0;
 	}
 
 	/**
@@ -176,7 +184,11 @@ final class KeyboardInput {
 			if (ChatInput.activeDialogAbort() != null) {
 				return true;
 			}
-			return ChatInput.isFocused() && x >= 0 && x <= 520 && y >= 330 && y <= 478;
+			// The frame's own chatbox rectangle: the fixed-SD constants (0..520, 330..478)
+			// are wrong in resizable SD, where the chatbox sits at the bottom of the canvas.
+			// With tap-through chat on, a chatbox tap goes to the world instead (the
+			// keyboard button still opens the soft keyboard).
+			return ChatInput.isFocused() && InterfaceList.isOverChatBox(x, y) && !GlobalConfig.TOUCH_CHAT_THROUGH;
 		}
 		return false;
 	}

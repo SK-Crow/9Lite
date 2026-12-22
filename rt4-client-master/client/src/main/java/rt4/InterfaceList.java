@@ -520,6 +520,308 @@ public class InterfaceList {
 		return true;
 	}
 
+	/** 9Lite Android: the chatbox toggle state, set by the HUD chat button. */
+	private static boolean chatBoxCollapsed;
+	/** The chat container's and filter buttons' hidden flags from before the collapse. */
+	private static boolean chatBoxSavedChatHidden;
+	private static boolean chatBoxSavedFilterHidden;
+	private static int chatBoxSavedOwner = -1;
+
+	/** 9Lite: whether the Android HUD chat button has collapsed the chatbox. */
+	public static boolean isChatBoxCollapsed() {
+		return chatBoxCollapsed;
+	}
+
+	/** The frame that is on screen, or -1 when it is not a chat frame. */
+	private static int chatFrameOwner() {
+		if (components == null || client.gameState != 30) {
+			return -1;
+		}
+		final int owner = topLevelInterface;
+		return owner != 746 && owner != 548 || components[owner] == null ? -1 : owner;
+	}
+
+	/** The frame child that holds CHATTOP_752: 746/70 resizable, 548/75 fixed. */
+	private static int chatContainerSlot(@OriginalArg(0) int owner) {
+		return owner == 746 ? 70 : 75;
+	}
+
+	/** The frame child that holds FILTERBUTTONS_751: 746/23 resizable, 548/14 fixed. */
+	private static int chatFilterSlot(@OriginalArg(0) int owner) {
+		return owner == 746 ? 23 : 14;
+	}
+
+	/** Hides or shows the chat frame children. Returns true when a flag changed. */
+	private static boolean applyChatBoxHidden(@OriginalArg(0) boolean hide) {
+		final int owner = chatFrameOwner();
+		if (owner < 0) {
+			return false;
+		}
+		final Component[] frame = components[owner];
+		final int chatSlot = chatContainerSlot(owner);
+		final int filterSlot = chatFilterSlot(owner);
+		boolean changed = false;
+		if (chatSlot < frame.length && frame[chatSlot] != null && frame[chatSlot].hidden != hide) {
+			frame[chatSlot].hidden = hide;
+			changed = true;
+		}
+		if (filterSlot < frame.length && frame[filterSlot] != null && frame[filterSlot].hidden != hide) {
+			frame[filterSlot].hidden = hide;
+			changed = true;
+		}
+		if (changed) {
+			ScriptRunner.forceRedrawAllRectangles();
+		}
+		return changed;
+	}
+
+	/**
+	 * 9Lite Android: collapses or restores the chatbox, the frame's 752 container and the
+	 * 751 filter buttons. The client's own hidden flag is used, so picking skips the chat
+	 * too and the world behind it takes taps. Returns the collapsed state after the call.
+	 */
+	public static boolean toggleChatBox() {
+		final int owner = chatFrameOwner();
+		if (owner < 0) {
+			return chatBoxCollapsed;
+		}
+		final Component[] frame = components[owner];
+		final int chatSlot = chatContainerSlot(owner);
+		final int filterSlot = chatFilterSlot(owner);
+		if (!chatBoxCollapsed) {
+			// No chatbox opened in that slot (login screen, no chat): nothing to collapse.
+			if (chatSlot >= frame.length || frame[chatSlot] == null || openInterfaces.get(frame[chatSlot].id) == null) {
+				return chatBoxCollapsed;
+			}
+			chatBoxSavedOwner = owner;
+			chatBoxSavedChatHidden = frame[chatSlot].hidden;
+			chatBoxSavedFilterHidden = filterSlot < frame.length && frame[filterSlot] != null && frame[filterSlot].hidden;
+			chatBoxCollapsed = true;
+			applyChatBoxHidden(true);
+		} else {
+			final boolean sameFrame = chatBoxSavedOwner == owner;
+			if (chatSlot < frame.length && frame[chatSlot] != null) {
+				frame[chatSlot].hidden = sameFrame && chatBoxSavedChatHidden;
+			}
+			if (filterSlot < frame.length && frame[filterSlot] != null) {
+				frame[filterSlot].hidden = sameFrame && chatBoxSavedFilterHidden;
+			}
+			chatBoxCollapsed = false;
+			ScriptRunner.forceRedrawAllRectangles();
+		}
+		return chatBoxCollapsed;
+	}
+
+	/**
+	 * 9Lite: whether a canvas point is over the chatbox container (the frame child that
+	 * holds CHATTOP_752). The rectangle comes from the frame's own layout, so it is right in
+	 * both fixed and resizable SD. False when the chatbox is hidden.
+	 */
+	public static boolean isOverChatBox(@OriginalArg(0) int x, @OriginalArg(1) int y) {
+		final int owner = chatFrameOwner();
+		if (owner < 0) {
+			return false;
+		}
+		final Component[] frame = components[owner];
+		final int chatSlot = chatContainerSlot(owner);
+		if (chatSlot >= frame.length || frame[chatSlot] == null) {
+			return false;
+		}
+		final Component chat = frame[chatSlot];
+		if (chat.hidden || chat.width <= 0 || chat.height <= 0) {
+			return false;
+		}
+		return x >= chat.x && y >= chat.y && x < chat.x + chat.width && y < chat.y + chat.height;
+	}
+
+	/**
+	 * 9Lite Android: whether a tap on this component should pass through the chatbox to the
+	 * world behind it (the Android "Tap through chat" setting). True for the chatbox
+	 * background and chat text (752, 137), including the quick-chat click layer 137/52, so
+	 * they add no menu rows and take no clicks. Clickable chatbox parts stay usable: text
+	 * fields, buttons, and components with options (NPC dialogue choices). False when the
+	 * setting is off or the chatbox is hidden.
+	 */
+	public static boolean isTapThroughChat(@OriginalArg(0) Component component) {
+		if (!GlobalConfig.TOUCH_CHAT_THROUGH || component == null) {
+			return false;
+		}
+		final int owner = component.id >> 16;
+		if (owner != 752 && owner != 137) {
+			return false;
+		}
+		final int frame = chatFrameOwner();
+		if (frame < 0) {
+			return false;
+		}
+		final Component[] children = components[frame];
+		final int slot = chatContainerSlot(frame);
+		if (slot >= children.length || children[slot] == null || children[slot].hidden) {
+			return false;
+		}
+		if (component.id == ChatInput.QUICK_CHAT_COMPONENT) {
+			return true;
+		}
+		if (component.type == 16 || component.buttonType != 0 || component.hasEventHandlers) {
+			return false;
+		}
+		if (!component.if3) {
+			return true;
+		}
+		if (getServerActiveProperties(component).events != 0) {
+			return false;
+		}
+		for (int row = 0; row < 10; row++) {
+			if (getOp(component, row) != null) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** 9Lite Android: chat filter click layers (751) and their boxes, in tab order. */
+	private static final int[] CHAT_FILTER_LAYERS = {2, 5, 8, 12, 16, 20, 24};
+	private static final int[] CHAT_FILTER_BOXES = {1, 4, 7, 11, 15, 19, 23};
+
+	/**
+	 * 9Lite Android: which chat filter button (0 All, 1 Game, 2 Public, 3 Private, 4 Clan,
+	 * 5 Trade, 6 Assist) is at canvas point x,y, or -1. Reads the same 751 children the
+	 * game lays out in the frame's filter child, so it follows both SD and resizable SD.
+	 */
+	public static int chatFilterAt(@OriginalArg(0) int x, @OriginalArg(1) int y) {
+		final int owner = chatFrameOwner();
+		if (owner < 0 || components[751] == null) {
+			return -1;
+		}
+		final Component[] frame = components[owner];
+		final int slot = chatFilterSlot(owner);
+		if (slot >= frame.length || frame[slot] == null || frame[slot].hidden) {
+			return -1;
+		}
+		final Component filter = frame[slot];
+		final Component[] buttons = components[751];
+		for (int i = 0; i < CHAT_FILTER_BOXES.length; i++) {
+			final int boxId = CHAT_FILTER_BOXES[i];
+			final int layerId = CHAT_FILTER_LAYERS[i];
+			if (boxId >= buttons.length || layerId >= buttons.length || buttons[boxId] == null || buttons[layerId] == null) {
+				continue;
+			}
+			final Component box = buttons[boxId];
+			final int left = filter.x + box.x;
+			final int top = filter.y + box.y;
+			if (x >= left && y >= top && x < left + box.width && y < top + box.height) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** 9Lite Android: runs chat filter index through its own click layer's option row. */
+	public static boolean applyChatFilter(@OriginalArg(0) int index) {
+		if (index < 0 || index >= CHAT_FILTER_LAYERS.length) {
+			return false;
+		}
+		final Component layer = getComponent(751 << 16 | CHAT_FILTER_LAYERS[index]);
+		return layer != null && MiniMenu.clickComponentFirstOption(layer);
+	}
+
+	/**
+	 * 9Lite Android: the cache side-stone icon for a tab index as ARGB pixels packed
+	 * as {width, height, pixels...}, or null. Uses the resizable SD frame's icon
+	 * children (746/56..746/69, the cache's side_icons sprites) and returns null for
+	 * other frames so the caller can fall back to text.
+	 */
+	public static int[] tabIconPixels(@OriginalArg(0) int index) {
+		if (index < 0 || index >= TAB_PANES.length || components == null || components[746] == null) {
+			return null;
+		}
+		final Component icon = getComponent(746 << 16 | (56 + index));
+		if (icon == null) {
+			return null;
+		}
+		final Sprite sprite = icon.getSprite(false);
+		if (!(sprite instanceof SoftwareSprite)) {
+			return null;
+		}
+		final SoftwareSprite sw = (SoftwareSprite) sprite;
+		final int w = sw.width;
+		final int h = sw.height;
+		if (w <= 0 || h <= 0 || sw.pixels == null || sw.pixels.length < w * h) {
+			return null;
+		}
+		final int[] out = new int[2 + w * h];
+		out[0] = w;
+		out[1] = h;
+		for (int i = 0; i < w * h; i++) {
+			final int pixel = sw.pixels[i];
+			out[2 + i] = pixel == 0 ? 0 : (pixel & 0xFF000000) != 0 ? pixel : 0xFF000000 | pixel;
+		}
+		return out;
+	}
+
+	/**
+	 * 9Lite Android: the minimap world map globe (746/110 in resizable SD, 548/66 in
+	 * SD), or null when it is not on screen.
+	 */
+	public static Component worldMapGlobe() {
+		final Component[] candidates = {getComponent(746 << 16 | 110), getComponent(548 << 16 | 66)};
+		for (int i = 0; i < candidates.length; i++) {
+			final Component globe = candidates[i];
+			if (globe != null && globe.width > 0 && globe.height > 0 && ChatInput.isVisible(globe)) {
+				return globe;
+			}
+		}
+		return null;
+	}
+
+	/** 9Lite Android: runs the world map globe's own World Map option (same as clicking it). */
+	public static boolean openWorldMap() {
+		final Component globe = worldMapGlobe();
+		return globe != null && MiniMenu.clickComponentFirstOption(globe);
+	}
+
+	/**
+	 * 9Lite Android: the game's own Report Abuse chat filter button (the 751/27 click
+	 * layer, whose option is "Report Abuse"), the long-press action of the chat toggle.
+	 * Returns null when the chatbox or the button is not on screen.
+	 */
+	public static Component chatReportButton() {
+		final Component report = getComponent(751 << 16 | 27);
+		if (report == null || report.width <= 0 || report.height <= 0 || !ChatInput.isVisible(report)) {
+			return null;
+		}
+		final int owner = chatFrameOwner();
+		if (owner < 0) {
+			return null;
+		}
+		final Component[] frame = components[owner];
+		final int slot = chatFilterSlot(owner);
+		if (slot >= frame.length || frame[slot] == null || frame[slot].hidden) {
+			return null;
+		}
+		return report;
+	}
+
+	/**
+	 * 9Lite Android: called each frame while collapsed, so a chatbox reopened by the server
+	 * (window mode change, relog) stays hidden until the player presses the chat button.
+	 */
+	public static void keepChatBoxCollapsed() {
+		if (!chatBoxCollapsed) {
+			return;
+		}
+		final int owner = chatFrameOwner();
+		if (owner < 0) {
+			return;
+		}
+		final Component[] frame = components[owner];
+		final int chatSlot = chatContainerSlot(owner);
+		if (chatSlot >= frame.length || frame[chatSlot] == null || openInterfaces.get(frame[chatSlot].id) == null) {
+			return;
+		}
+		applyChatBoxHidden(true);
+	}
+
 	/**
 	 * 9Lite: which frame has its tab strip on screen, or -1. The inventory tab is what
 	 * says so: 2009scape opens every tab at login, and the login screen's 548 has none.
@@ -1552,6 +1854,11 @@ public class InterfaceList {
 						isHovered = Mouse.lastMouseX >= left && Mouse.lastMouseY >= top && Mouse.lastMouseX < right && Mouse.lastMouseY < bottom;
 						@Pc(212) boolean isPressed = Mouse.pressedButton == 1 && isHovered;
 						@Pc(221) boolean isClicked = Mouse.clickButton == 1 && Mouse.clickX >= left && Mouse.clickY >= top && Mouse.clickX < right && Mouse.clickY < bottom;
+						if (isTapThroughChat(component)) {
+							isHovered = false;
+							isPressed = false;
+							isClicked = false;
+						}
 						@Pc(243) int j;
 						@Pc(322) int k;
 						if (component.keyCodes != null) {

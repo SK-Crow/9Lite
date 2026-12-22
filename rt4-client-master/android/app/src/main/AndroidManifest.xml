@@ -2,12 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.NineLite">
 
         <activity
             android:name=".MainActivity"
@@ -20,5 +26,33 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- HD spike: a GLES 3 probe that draws one lit textured cube. Not part of the
+             game; launch with adb shell am start -n com.lite2009.android/.GlesProbeActivity -->
+        <!-- LiteService keeps the game process alive in the background (Phase 5). -->
+        <service
+            android:name=".LiteService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="online game session" />
+        </service>
+
+        <activity
+            android:name=".GlesProbeActivity"
+            android:exported="true"
+            android:label="9Lite GLES probe"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" />
+
+        <!-- HD spike step 2: draws one real SoftwareModel from the live scene with GLES 3.
+             Log in first, then: adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity -->
+        <activity
+            android:name=".GlesMeshProbeActivity"
+            android:exported="true"
+            android:label="9Lite GLES mesh probe"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" />
     </application>
 </manifest>

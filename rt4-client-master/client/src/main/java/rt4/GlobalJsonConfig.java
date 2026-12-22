@@ -55,23 +55,35 @@ public class GlobalJsonConfig {
 	double cameraZoomMax = GlobalConfig.CAMERA_ZOOM_MAX;
 	double cameraZoomStep = GlobalConfig.CAMERA_ZOOM_STEP;
 	double cameraZoomSmoothing = GlobalConfig.CAMERA_ZOOM_SMOOTHING;
+	/** Saved camera distance multiplier (Android zoom slider; 1.0 = default). */
+	double cameraZoom = GlobalConfig.CAMERA_ZOOM;
 	// Android touch settings, see GlobalConfig.
 	boolean touchPinchZoom = GlobalConfig.TOUCH_PINCH_ZOOM;
 	boolean touchCameraDrag = GlobalConfig.TOUCH_CAMERA_DRAG;
 	int touchLongPressMs = GlobalConfig.TOUCH_LONG_PRESS_MS;
+	int touchDragDeadzone = GlobalConfig.TOUCH_DRAG_DEADZONE_DP;
 	boolean touchTapToDrop = GlobalConfig.TOUCH_TAP_TO_DROP;
 	boolean touchSingleTap = GlobalConfig.TOUCH_SINGLE_TAP;
+	boolean touchMinimapMap = GlobalConfig.TOUCH_MINIMAP_MAP;
+	boolean touchChatThrough = GlobalConfig.TOUCH_CHAT_THROUGH;
 	String touchHotkey1 = GlobalConfig.TOUCH_HOTKEY_1;
 	String touchHotkey2 = GlobalConfig.TOUCH_HOTKEY_2;
 	String touchHotkey3 = GlobalConfig.TOUCH_HOTKEY_3;
 	String touchHotkey4 = GlobalConfig.TOUCH_HOTKEY_4;
 	String touchHotkey5 = GlobalConfig.TOUCH_HOTKEY_5;
+	String touchHotkeyLong1 = GlobalConfig.TOUCH_HOTKEY_LONG_1;
+	String touchHotkeyLong2 = GlobalConfig.TOUCH_HOTKEY_LONG_2;
+	String touchHotkeyLong3 = GlobalConfig.TOUCH_HOTKEY_LONG_3;
+	String touchHotkeyLong4 = GlobalConfig.TOUCH_HOTKEY_LONG_4;
+	String touchHotkeyLong5 = GlobalConfig.TOUCH_HOTKEY_LONG_5;
 	int msaaSamples = GlobalConfig.MSAA_SAMPLES;
 	int anisotropicFiltering = GlobalConfig.ANISOTROPIC_FILTERING;
 	int fpsLimit = GlobalConfig.FPS_LIMIT;
 	boolean vsync = GlobalConfig.VSYNC;
 	/** Fill the window with the software renderer instead of the fixed 765x503 frame. */
 	boolean resizableSd = GlobalConfig.RESIZABLE_SD;
+	/** Android canvas size in percent of the view while resizable SD is on (50, 75 or 100). */
+	int renderScale = GlobalConfig.RENDER_SCALE;
 	/**
 	 * Load the 2009scape plugin folder. Off by default: 9Lite ships its own
 	 * plugins and the stock set is what spammed the game view and fetched

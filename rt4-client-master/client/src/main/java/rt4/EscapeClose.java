@@ -59,6 +59,23 @@ public final class EscapeClose {
 		return closeTab();
 	}
 
+	/**
+	 * 9Lite Android: the Back button's close path. It is {@link #handleKey}
+	 * without the chat-line typing check: on Android the chat line is never
+	 * locked, and Back hides the soft keyboard before this runs, so the line
+	 * being on screen must not stop Back from closing an input box, a modal or
+	 * another side tab.
+	 */
+	public static boolean handleBack() {
+		if (cancelInput()) {
+			return true;
+		}
+		if (closeModal()) {
+			return true;
+		}
+		return closeTab();
+	}
+
 	/** Runs the open input box's own abort hook and clears a count reply. */
 	private static boolean cancelInput() {
 		final Component input = ChatInput.activeDialogAbort();
@@ -87,6 +104,21 @@ public final class EscapeClose {
 
 	/** Closes the top-level window the same way its X does. */
 	private static boolean closeModal() {
+		// 9Lite: the world map is a top-level interface (755), not a modal pointer, so the
+		// loop below cannot see it. Its own X button sends the close-widget packet; do the
+		// same, which lets the server put the game frame back.
+		// 9Lite: the world map is a top-level interface (755), not a modal pointer, so the
+		// loop below cannot see it. Run its own X button (755/3, option "Close") through
+		// the menu dispatcher, the same click a tap on that button makes.
+		if (InterfaceList.topLevelInterface == 755) {
+			final Component close = InterfaceList.getComponent(755 << 16 | 3);
+			if (close != null && MiniMenu.clickComponentFirstOption(close)) {
+				if (Boolean.getBoolean("9lite.debugEscape")) {
+					System.out.println("Escape: closed world map");
+				}
+				return true;
+			}
+		}
 		final HashTableIterator iterator = new HashTableIterator(InterfaceList.openInterfaces);
 		for (Node node = iterator.first(); node != null; node = iterator.next()) {
 			if (((ComponentPointer) node).type == 0) {
@@ -112,6 +144,11 @@ public final class EscapeClose {
 		if (Boolean.getBoolean("9lite.debugEscape")) {
 			System.out.println("Escape: tab " + InterfaceList.selectedTabSlot + " -> inventory " + slot);
 		}
-		return InterfaceList.showInventoryTab();
+		final boolean closed = InterfaceList.showInventoryTab();
+		if (closed) {
+			// The shell saves the tab and the Android side stones highlight it.
+			LiteHooks.tabSelected(InterfaceList.DEFAULT_TAB);
+		}
+		return closed;
 	}
 }

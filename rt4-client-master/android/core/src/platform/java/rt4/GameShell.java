@@ -155,8 +155,12 @@ public abstract class GameShell implements Runnable {
 		leftMargin = 0;
 		topMargin = 0;
 		if (DisplayMode.getWindowMode() >= 2) {
-			canvasWidth = frameWidth;
-			canvasHeight = frameHeight;
+			int scale = GlobalConfig.RENDER_SCALE;
+			if (scale < 50 || scale > 100) {
+				scale = 100;
+			}
+			canvasWidth = Math.max(1, frameWidth * scale / 100);
+			canvasHeight = Math.max(1, frameHeight * scale / 100);
 		} else {
 			canvasHeight = 503;
 			canvasWidth = 765;
@@ -173,7 +177,8 @@ public abstract class GameShell implements Runnable {
 		}
 		System.out.println("Canvas: host " + frameWidth + "x" + frameHeight + ", canvas "
 				+ canvasWidth + "x" + canvasHeight + ", mode " + DisplayMode.getWindowMode() + ", raster "
-				+ SoftwareRaster.width + "x" + SoftwareRaster.height + ", SD");
+				+ SoftwareRaster.width + "x" + SoftwareRaster.height + ", SD, renderScale "
+				+ GlobalConfig.RENDER_SCALE + "%");
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.layoutTopLevel(true);
 		}
@@ -373,7 +378,10 @@ public abstract class GameShell implements Runnable {
 				}
 				if (renderDelta >= VARIABLE_RENDER_RATE_NS) {
 					this.mainInputLoop();
-					this.mainRedrawWrapper();
+					FrameHost currentHost = host;
+					if (currentHost == null || !currentHost.isRenderPaused()) {
+						this.mainRedrawWrapper();
+					}
 					lastDrawTime = currentTime;
 					Thread.yield();
 				}

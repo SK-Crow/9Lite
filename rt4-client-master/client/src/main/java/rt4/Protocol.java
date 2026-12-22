@@ -3101,61 +3101,10 @@ public class Protocol {
 												newTab = false;
 											}
 											ticksSinceWrite++;
-											MiniMap.jitterTimer++;
-											cameraJitterTimer++;
-											if (cameraJitterTimer > 500) {
-												cameraJitterTimer = 0;
-												modelId = (int) (Math.random() * 8.0D);
-												if ((modelId & 0x4) == 4) {
-													Camera.yawDrift += yawDriftDelta;
-												}
-												if ((modelId & 0x2) == 2) {
-													Camera.cameraOffsetY += cameraYOffsetDelta;
-												}
-												if ((modelId & 0x1) == 1) {
-													Camera.cameraOffsetX += Camera.offsetXDelta;
-												}
-											}
-											if (MiniMap.jitterTimer > 500) {
-												MiniMap.jitterTimer = 0;
-												modelId = (int) (Math.random() * 8.0D);
-												if ((modelId & 0x1) == 1) {
-													MiniMap.compassAngleOffset += MiniMap.angleJitterStep;
-												}
-												if ((modelId & 0x2) == 2) {
-													MiniMap.zoomOffset += MiniMap.zoomJitterStep;
-												}
-											}
-											if (Camera.cameraOffsetX < -50) {
-												Camera.offsetXDelta = 2;
-											}
-											if (MiniMap.compassAngleOffset < -60) {
-												MiniMap.angleJitterStep = 2;
-											}
-											if (MiniMap.zoomOffset < -20) {
-												MiniMap.zoomJitterStep = 1;
-											}
-											if (Camera.cameraOffsetY < -55) {
-												cameraYOffsetDelta = 2;
-											}
-											if (Camera.cameraOffsetY > 55) {
-												cameraYOffsetDelta = -2;
-											}
-											if (Camera.yawDrift < -40) {
-												yawDriftDelta = 1;
-											}
-											if (Camera.cameraOffsetX > 50) {
-												Camera.offsetXDelta = -2;
-											}
-											if (Camera.yawDrift > 40) {
-												yawDriftDelta = -1;
-											}
-											if (MiniMap.zoomOffset > 10) {
-												MiniMap.zoomJitterStep = -1;
-											}
-											if (MiniMap.compassAngleOffset > 60) {
-												MiniMap.angleJitterStep = -2;
-											}
+											// 9Lite: the idle camera sway (the old anti-autoclicker measure)
+											// is off. Every 500 cycles the client nudged Camera.yawDrift (view
+											// yaw), Camera.cameraOffsetX/Y and the minimap compass and zoom
+											// offsets; all of them stay at 0 now.
 											if (ticksSinceWrite > 50) {
 												outboundBuffer.p1isaac(93);
 											}

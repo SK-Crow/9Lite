@@ -54,6 +54,11 @@ final class AppConfig {
 		}
 	}
 
+	static boolean getBoolean(String key, boolean fallback) {
+		JSONObject json = load();
+		return json.optBoolean(key, fallback);
+	}
+
 	static void putBoolean(String key, boolean value) {
 		JSONObject json = load();
 		try {
@@ -63,6 +68,11 @@ final class AppConfig {
 			return;
 		}
 		save(json);
+	}
+
+	static int getInt(String key, int fallback) {
+		JSONObject json = load();
+		return json.optInt(key, fallback);
 	}
 
 	static void putInt(String key, int value) {
@@ -96,6 +106,11 @@ final class AppConfig {
 			return;
 		}
 		save(json);
+	}
+
+	static String getString(String key, String fallback) {
+		JSONObject json = load();
+		return json.optString(key, fallback);
 	}
 
 	static String readText(File f) throws Exception {

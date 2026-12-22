@@ -19,6 +19,7 @@ import rt4.FrameHost;
 import rt4.GameShell;
 import rt4.GlobalConfig;
 import rt4.InterfaceList;
+import rt4.MiniMap;
 import rt4.Mouse;
 import rt4.client;
 
@@ -40,6 +41,7 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 	private final TouchController touchController;
 	private final TapToDrop tapToDrop = new TapToDrop();
 	private KeyboardInput keyboardInput;
+	private volatile boolean presentationPaused;
 
 	public GameView(Context context) {
 		super(context);
@@ -48,7 +50,8 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 		setFocusable(false);
 		setFocusableInTouchMode(false);
 		int touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-		touchController = new TouchController(touchSlop, this, this);
+		float density = context.getResources().getDisplayMetrics().density;
+		touchController = new TouchController(touchSlop, density, this, this);
 		paint.setFilterBitmap(true);
 	}
 
@@ -87,8 +90,29 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 	public void onCanvasResized(int width, int height) {
 	}
 
+	/** A copy of the latest game frame (the software pixel buffer), or null before the first frame. */
+	synchronized Bitmap snapshot() {
+		if (bitmap == null) {
+			return null;
+		}
+		return bitmap.copy(Bitmap.Config.ARGB_8888, false);
+	}
+
+	/** During onPause the game loop keeps the session alive, but no frames are rendered. */
+	void setPresentationPaused(boolean paused) {
+		this.presentationPaused = paused;
+	}
+
+	@Override
+	public boolean isRenderPaused() {
+		return presentationPaused;
+	}
+
 	@Override
 	public void presentFrame(int[] pixels, int width, int height) {
+		if (presentationPaused) {
+			return;
+		}
 		Surface surface = holder.getSurface();
 		if (surface == null || !surface.isValid()) {
 			return;
@@ -197,6 +221,17 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 		if (tapToDrop.onTap(x, y, () -> click(x, y))) {
 			return;
 		}
+		// Compass tap points the camera north (the game's own compass click); it
+		// must not be taken for the minimap world map tap below.
+		if (client.gameState == 30 && MiniMap.isOverCompass(x, y)) {
+			click(x, y);
+			return;
+		}
+		if (GlobalConfig.TOUCH_MINIMAP_MAP && client.gameState == 30 && !Cs1ScriptRunner.isMenuOpen
+				&& isMinimapTap(x, y)) {
+			openWorldMap();
+			return;
+		}
 		if (handleSingleTap(x, y)) {
 			return;
 		}
@@ -239,9 +274,54 @@ public final class GameView extends SurfaceView implements SurfaceHolder.Callbac
 		return true;
 	}
 
+	/**
+	 * Stock mobile: a tap on the minimap circle opens the world map. The circle
+	 * sits at the top-right of the game canvas (first checked at 729x720, where
+	 * it is centred at (canvasWidth - 109, 72) with radius about 70).
+	 */
+	private static boolean isMinimapTap(int x, int y) {
+		int canvasWidth = GameShell.canvasWidth;
+		if (canvasWidth <= 0) {
+			return false;
+		}
+		int dx = x - (canvasWidth - 109);
+		int dy = y - 72;
+		return dx * dx + dy * dy <= 70 * 70;
+	}
+
+	/**
+	 * Runs the game's own world map globe icon (746/110 or 548/66) through its
+	 * World Map option, so a single tap opens the map directly instead of the
+	 * globe's Choose Option menu. Falls back to the globe's canvas point.
+	 */
+	private static void openWorldMap() {
+		if (InterfaceList.openWorldMap()) {
+			return;
+		}
+		click(GameShell.canvasWidth - 22, 155);
+	}
+
 	private static void click(int x, int y) {
 		Mouse.touchDown(x, y, 1);
 		Mouse.touchUp(x, y);
+	}
+
+	@Override
+	public boolean onLongPressPick(int x, int y) {
+		final int filter = InterfaceList.chatFilterAt(x, y);
+		if (filter < 0) {
+			return false;
+		}
+		final String[] labels = {"All", "Game", "Public", "Private", "Clan", "Trade", "Assist"};
+		new android.app.AlertDialog.Builder(getContext())
+				.setTitle("Chat filter")
+				.setSingleChoiceItems(labels, filter, (dialog, which) -> {
+					dialog.dismiss();
+					GameActions.applyChatFilter(which);
+				})
+				.setNegativeButton("Cancel", null)
+				.show();
+		return true;
 	}
 
 	@Override

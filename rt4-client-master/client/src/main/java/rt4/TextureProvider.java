@@ -37,6 +37,9 @@ public interface TextureProvider {
 	@OriginalMember(owner = "client!m", name = "e", descriptor = "(II)[I")
 	int[] getPixels(@OriginalArg(1) int textureId);
 
+	/** 9Lite: RGBA bytes for a texture, keeping the texture's real alpha channel. */
+	byte[] getRgbaBytes(@OriginalArg(1) int textureId);
+
 	@OriginalMember(owner = "client!m", name = "f", descriptor = "(II)Z")
 	boolean isTextureRepeating(@OriginalArg(0) int textureId);
 

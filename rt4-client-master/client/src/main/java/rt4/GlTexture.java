@@ -272,6 +272,15 @@ public final class GlTexture extends SecondaryNode {
 		return true;
 	}
 
+	/** 9Lite: RGBA bytes (row-major, 4 bytes per pixel) including the texture alpha. */
+	public final byte[] getRgbaBytes(@OriginalArg(1) boolean lowDetail, @OriginalArg(2) TextureProvider provider, @OriginalArg(3) Js5 archive) {
+		if (!this.texture.isReady(provider, archive)) {
+			return null;
+		}
+		int size = lowDetail ? 64 : 128;
+		return this.texture.generateRgbaBytes(size, size, false, provider, 1.0D, archive);
+	}
+
 	@OriginalMember(owner = "client!uh", name = "a", descriptor = "(ZZLclient!m;Lclient!ve;)[I")
 	public final int[] getPixels(@OriginalArg(1) boolean lowDetail, @OriginalArg(2) TextureProvider provider, @OriginalArg(3) Js5 archive) {
 		if (this.texture.isReady(provider, archive)) {
