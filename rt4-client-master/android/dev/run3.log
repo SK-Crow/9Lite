@@ -1,0 +1,69 @@
+Loading config path config.json
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+Canvas: container Frame 1026x793, frame 1024x768, canvas 765x503, mode 0, raster 1024x768, SD
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+Config: MSAA samples = 4, anisotropic filtering = 0x
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+Skipping plugin initialization - loadPlugins is false in config.json.
+Bot: follower build 5 loaded
+Canvas: container Applet 765x503, frame 765x503, canvas 765x503, mode 0, raster 1024x768, SD
+openSocket(play.2009scape.org:43595)
+GPU: scene 17 chunks (136 tiles), draw distance 97 of 97, extended scene true, fog off, MSAA 4x, anisotropy 4x, vsync off, fps 0
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+Boosts: 23 infoboxes registered
+Bot: personality from the plugin (2761 characters)
+Bot: this client shows the bot panel of the other client (/var/home/nicholas/Documents/GitHub/9Lite/rt4-client-master/android/dev/home/.9lite)
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+[AWT-EventQueue-0] INFO net.runelite.client.ui.ClientUI - Reset client position. Client bounds: 2802x483x796x503
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+FPS: 60 fps target, monitor 60 Hz (awt), vsync off
+java.lang.IllegalArgumentException: No line matching interface SourceDataLine supporting format PCM_SIGNED 22050.0 Hz, 16 bit, stereo, 4 bytes/frame, little-endian, and buffers of 65536 to 65536 bytes is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:425)
+	at rt4.JavaAudioChannel.open(JavaAudioChannel.java:79)
+	at rt4.AudioChannel.create(AudioChannel.java:91)
+	at rt4.client.mainLoad(client.java:1534)
+	at rt4.client.mainLoop(client.java:1831)
+	at rt4.GameShell.mainLoopWrapper(GameShell.java:600)
+	at rt4.GameShell.run(GameShell.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+java.lang.NullPointerException: Cannot invoke "rt4.AudioSource.init(int, java.awt.Component, boolean)" because "rt4.SignLinkAudioChannel.audioSource" is null
+	at rt4.SignLinkAudioChannel.init(SignLinkAudioChannel.java:39)
+	at rt4.AudioChannel.create(AudioChannel.java:110)
+	at rt4.client.mainLoad(client.java:1534)
+	at rt4.client.mainLoop(client.java:1831)
+	at rt4.GameShell.mainLoopWrapper(GameShell.java:600)
+	at rt4.GameShell.run(GameShell.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+java.lang.IllegalArgumentException: No line matching interface SourceDataLine supporting format PCM_SIGNED 22050.0 Hz, 16 bit, stereo, 4 bytes/frame, little-endian, and buffers of 12288 to 12288 bytes is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:425)
+	at rt4.JavaAudioChannel.open(JavaAudioChannel.java:79)
+	at rt4.AudioChannel.create(AudioChannel.java:91)
+	at rt4.client.mainLoad(client.java:1537)
+	at rt4.client.mainLoop(client.java:1831)
+	at rt4.GameShell.mainLoopWrapper(GameShell.java:600)
+	at rt4.GameShell.run(GameShell.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+java.lang.NullPointerException: Cannot invoke "rt4.AudioSource.init(int, java.awt.Component, boolean)" because "rt4.SignLinkAudioChannel.audioSource" is null
+	at rt4.SignLinkAudioChannel.init(SignLinkAudioChannel.java:39)
+	at rt4.AudioChannel.create(AudioChannel.java:110)
+	at rt4.client.mainLoad(client.java:1537)
+	at rt4.client.mainLoop(client.java:1831)
+	at rt4.GameShell.mainLoopWrapper(GameShell.java:600)
+	at rt4.GameShell.run(GameShell.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+openSocket(play.2009scape.org:43595)
+Canvas: mode 0 -> 0, canvas 765x503, raster 1024x768, SD
+Skipping plugin initialization - loadPlugins is false in config.json.
+PROBE frame title='Jagex' showing=false valid=false bounds=java.awt.Rectangle[x=127,y=0,width=1024,height=768]
+PROBE java.awt.Frame bounds=java.awt.Rectangle[x=127,y=0,width=1024,height=768]
+PROBE frame title='9Lite' showing=true valid=false bounds=java.awt.Rectangle[x=241,y=96,width=806,height=536]
+PROBE net.runelite.client.ui.ContainableFrame bounds=java.awt.Rectangle[x=241,y=96,width=806,height=536]
+PROBE   javax.swing.JRootPane bounds=java.awt.Rectangle[x=1,y=24,width=804,height=511]
+PROBE     javax.swing.JPanel bounds=java.awt.Rectangle[x=0,y=0,width=804,height=511]
+PROBE     javax.swing.JLayeredPane bounds=java.awt.Rectangle[x=0,y=0,width=804,height=511]
+PROBE       javax.swing.JPanel bounds=java.awt.Rectangle[x=0,y=0,width=804,height=511]
+PROBE captured /var/home/nicholas/Documents/GitHub/9Lite/rt4-client-master/android/dev/shot3.png 1280x720 nonBlack=432016

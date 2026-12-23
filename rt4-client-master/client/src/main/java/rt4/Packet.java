@@ -58,6 +58,15 @@ public final class Packet extends Buffer {
 		this.isaac = new IsaacRandom(key);
 	}
 
+	/**
+	 * 9Lite: true when the ISAAC key is set, so this buffer can carry a game
+	 * packet. The outbound buffer has no key until the login handshake sets one
+	 * (LoginManager step 3), and p1isaac throws without it (step 860).
+	 */
+	public final boolean hasKey() {
+		return this.isaac != null;
+	}
+
 	@OriginalMember(owner = "client!i", name = "q", descriptor = "(II)I")
 	public final int availableBits(@OriginalArg(0) int byteLength) {
 		return byteLength * 8 - this.bitOffset;

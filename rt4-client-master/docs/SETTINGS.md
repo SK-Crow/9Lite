@@ -985,7 +985,11 @@ turns on a print or a test hook in the class named on the right.
 | `-D9lite.pressText` | (empty) | `PressText.java` |
 | `-D9lite.reachDump` | (empty) | `BotReach.java` |
 | `-D9lite.serverDebugChat` | (empty) | `ServerDebugChat.java` |
+| `-D9lite.simulateGlOom` | 0 | `LoginManager.java` |
+| `-D9lite.simulateGlOomDraw` | 0 | `GameShell.java` |
+| `-D9lite.simulateGlOomSmall` | (empty) | `LoginManager.java` |
+| `-D9lite.switchSdOnLobby` | (empty) | `GameShell.java` |
 | `-D9lite.useHD` | (empty) | `DisplayMode.java` |
 
-_61 switches._
+_65 switches._
 

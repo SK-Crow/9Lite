@@ -1,8 +1,9 @@
 # Running the real 9Lite client on Android - plan
 
-Date: 2026-12-23. Status: new plan, not started. The previous native Android app
-(`android/`), its APK, docs, screenshots and progress entries were removed on 2026-12-23
-(see `docs/PROGRESS.md`). No Android code exists in the tree now.
+Date: 2026-12-23. Status: Phase 0 spike done (2026-12-23) - the real desktop 9Lite
+shell renders and accepts touch and keyboard input in the Android emulator (x86_64,
+SD); Phase 1 not started. The previous native Android app was removed on 2026-12-23
+(see `docs/PROGRESS.md`); the new app is in `android/`.
 
 ## 1. Short answer
 

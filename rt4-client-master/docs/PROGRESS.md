@@ -46951,6 +46951,275 @@ code changed.
   openbox and the rig's weston/Xwayland stopped in `9lite-hd`, ports 43594 and 43595
   free; the owner's own client was left running. Nothing committed.
 
+## Step 859 - Display mode switch on the welcome screen keeps the welcome screen (2026-12-23)
+
+Closed the open point from Step 857's first run: an HD -> SD switch while the 2009Scape
+lobby screen (`Click Here To Play`, interface 378 and the message model inside pane 549)
+was open replaced the welcome screen with the empty game frame 548 (Hitpoints 0/0, Run
+energy 0%, no player model, empty inventory).
+
+**Cause.** At the end of `DisplayMode.setWindowMode` the client sent
+`ClientProt.sendWindowDetails()` (WINDOW_STATUS 243). The server's
+`InterfaceManager.switchWindowMode` answers any changed window mode with
+`openWindowsPane(548 or 746)`, the default tabs and the info bars. On the lobby that
+replaced pane 549 before the play button was pressed; `configureGameWorld` (the game
+setup: skills, run energy, inventory, appearance) only runs from the welcome screen's
+play button (378/140, `LoginInterface.kt`), so it never ran. The scene rebuild from
+`reloadResourcesOnDisplayModeChange` itself was not the fault.
+
+* `ClientProt.sendWindowDetailsOrDefer()`: while the socket is open and
+  `InterfaceList.topLevelInterface == 549`, the packet is held (`windowDetailsPending`)
+  instead of sent; otherwise it is sent at once. `DisplayMode.setWindowMode` now calls it.
+* `ClientProt.sendButtonClick` sends a held packet just before the welcome screen's play
+  click goes out, so the server knows the new window mode when it handles that click (it
+  switches the pane and tabs, then the play click's `configureGameWorld` opens the frame
+  and sets the game up for the new mode). `sendWindowDetails()` clears the held flag; the
+  direct calls at login (`resetGameSessionState`) and reconnect are unchanged.
+* Test hook: `-D9lite.switchSdOnLobby=true` in `GameShell.mainRedrawWrapper()` switches HD
+  to SD once, on the first frame the lobby pane 549 is drawn, with the same call the GPU
+  fallback uses. Does nothing without the flag.
+* Checked on the GPU rig (`tools/vx-gpu`, display `:98`, one client at a time; free VRAM
+  about 4.7 GB of 24 GB, GPU 100% busy with mining; throwaway data folder, home and client
+  home in `/tmp/step859`, saved account `step859` copied from `hdtab1.json` and deleted
+  afterwards; `sceneChunks` 17): `-D9lite.useHD=true -D9lite.switchSdOnLobby=true`.
+  Title `Log In`, AutoLogin, lobby: `Test: switching HD -> SD on the lobby screen 549`,
+  `Canvas: mode 1 -> 0, canvas 765x503, raster 512x512, SD`, SD rebuild `Scene: 136 x 136
+  tiles (17 chunks) ... culling radius 25`. Ten seconds later the screenshot still showed
+  the welcome screen (three cards, `CLICK HERE TO PLAY`, Message of the Week); no game
+  frame, tabs or empty stats appeared before the click. Click on `Click Here To Play`
+  (629,505): the server logged `[LoginConfiguration] configuring player Step859` and
+  `finished configuring player Step859`; the screenshot showed the SD world working:
+  `SD (software raster)`, `Scene 136 (17 chunks) draw 56 of 97`, `GPU mem -  (SD)`,
+  Hitpoints 31/31, Prayer 5/19, Run energy 100%, the player model, inventory items, chat
+  lines (`Welcome to 2009Scape.`). Saved preferences had `windowMode` 0 (byte 14). No
+  `error_game_crash`.
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  exit 0 (also compiles `:client`); jars in `shell/build/appimage/lib` refreshed.
+* Not checked: a switch across the resizable boundary (fixed HD 1 -> resizable SD 2, or
+  resizable HD 2 -> fixed SD 0) - only the fixed 765x503 SD fallback was run; a real
+  GPU out-of-memory as the trigger (the lobby switch hook was used); the Windows build.
+* Cleaned: `tools/killtest`, the throwaway `step859.json` and `/tmp/step859` removed,
+  openbox and the rig's weston/Xwayland stopped in `9lite-hd`, ports 43594 and 43595
+  free; the owner's own client was left running. Nothing committed.
+
+## Step 860 - A button press with no game connection no longer crashes the client (2026-12-23)
+
+Closed the open point from Step 858's first try: `-D9lite.pressId=548/69` pressed the
+in-game Log Out cross while the title screen was up and ended the client with
+`error_game_crash` in `Packet.p1isaac`.
+
+**Cause.** `InterfaceList.getComponent` loads an interface on demand, so at the title
+screen the tool found 548/69 while the game socket was closed. `ClientProt.sendButtonClick`
+wrote `p1isaac(155)` into the outbound buffer, which has no ISAAC key until the login
+handshake sets one (`LoginManager` step 3), and `isaac.getNextKey()` threw
+`NullPointerException`.
+
+* `Packet.hasKey()`: true when the buffer's ISAAC key is set.
+* `ClientProt.gameConnectionOpen()`: true only when `Protocol.socket != null`, the outbound
+  buffer has its key, and `client.gameState` is 25, 28 or 30. The socket alone is not
+  enough: the world list fetch and the login handshake share `Protocol.socket`, and the key
+  stays set after a logout.
+* `ClientProt.sendButtonClick` returns before writing any packet when no game connection
+  is open (client-side script actions above it still run). The held window-details packet
+  and the welcome-screen deferral are unchanged.
+* `PressText.loop` waits for `gameConnectionOpen()` before pressing, so a part found on the
+  title screen stays ready for a press in the world instead of being spent on a no-op.
+* Checked headless in SD (`tools/vx`, display :99, local server with `tools/testworld.conf`,
+  throwaway `/tmp/step860` data/home/account home and saved account `step860` copied from
+  `hdtab1.json`, deleted afterwards):
+  * Before the fix (staged jars from Step 859), title screen with `-D9lite.pressId=548/69
+    -D9lite.debugPress=true`: `Press: id 548/69 op Log Out`, `Error: rt4.Packet.p1isaac:74
+    rt4.ClientProt.sendButtonClick:71 rt4.PressText.loop:150 ... NullPointerException`,
+    `error_game_crash`, `9Lite: The client stopped with error_game_crash`.
+  * After the fix, same flags: no crash; the title screen stayed up for 60 s and the tool
+    pressed nothing (`Press: looked at 0 parts`).
+  * After the fix, `-D9lite.pressId=378/140|548/69 -D9lite.debugClick=true` with a click on
+    `Log In` (635,343): `AutoLogin: sending the saved account step860`, lobby
+    `Press: id 378/140 op Play RuneScape` / `Button: 378/140 child -1 op 1 opBase Play
+    RuneScape`, server `[LoginConfiguration] configuring player Step860` and `finished
+    configuring player Step860`, scene `Scene: 136 x 136 tiles (17 chunks) ... culling radius
+    25`, then `Press: id 548/69 op Log Out` / `Button: 548/69 child -1 op 1 opBase Log Out`
+    and server `[DisconnectionQueue] Queueing step860 for disconnection`. No `error_game`,
+    `Exception` or `NullPointerException` in the log.
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  exit 0; jars in `shell/build/appimage/lib` refreshed.
+* Not checked: HD (the guard does not touch rendering); Windows build; a real mouse click on
+  a stale in-game part (mouse input only visits shown interfaces, so the crash path was the
+  tool and on-demand `getComponent` loading).
+* Cleaned: `tools/killtest` stopped the tagged server, `/tmp/step860` and the throwaway
+  `step860.json` save removed, ports 43594 and 43595 free, the owner's client untouched.
+  Nothing committed.
+
+## Step 861 - Display mode switch on the welcome screen across the resizable boundary (2026-12-23)
+
+Closed the point Step 859 left unchecked: a display-mode switch from resizable HD
+(mode 2) to fixed SD (mode 0) while the lobby pane 549 is open. No source change;
+GPU-rig check.
+
+* Reached resizable HD at the lobby by seeding the throwaway preferences file
+  `jagex_runescape_preferences.dat` (version 11, byte 14 `windowMode` 2, byte 29
+  `safeMode` 0), so startup kept the mode and `client.mainLoad` called
+  `DisplayMode.setWindowMode(false, 2, -1, -1)`. Log at boot: `Canvas: mode 0 -> 2,
+  canvas 765x503, raster 1024x768, SD`, then `Canvas: container Applet 773x506, frame
+  773x506, canvas 773x506, mode 2, raster 765x503, HD`; the title screenshot showed the
+  HD button highlighted in the resizable `9Lite` window.
+* Run on the GPU rig (`tools/vx-gpu`, display `:98`, one client at a time; free VRAM
+  about 5.1 GB of 24 GB, GPU 100% busy with mining; throwaway `/tmp/step861` data, home
+  and client home, saved account `step861` copied from `hdtab1.json` and deleted
+  afterwards; `sceneChunks` 17): `-D9lite.useHD=true -D9lite.switchSdOnLobby=true
+  -D9lite.debugLogin=true -D9lite.debugRebuild=true -D9lite.debugGraphics=true
+  -D9lite.mute=true --smoke-test 180000`.
+* Click on title `Log In` (635,344): `AutoLogin: sending the saved account step861`;
+  server `step861 -(WLD)> 1` and `Step861 initialising...`; scene `136 x 136 tiles
+  (17 chunks)` in HD.
+* On the lobby: `Test: switching HD -> SD on the lobby screen 549`, `Canvas: mode 2 ->
+  0, canvas 765x503, raster 512x512, SD`, SD rebuild `Scene: 136 x 136 tiles (17
+  chunks) ... culling radius 25`. The `java.lang.Exception: HD revert` trace in the log
+  is printed by `DisplayMode.setWindowMode` for `-D9lite.debugGraphics` (mode 0 while the
+  renderer is live), not a crash. Screenshot ten seconds later: the welcome screen was
+  still up (three cards, `CLICK HERE TO PLAY`, Message of the Week, window `9Lite -
+  Step861`), with no frame 548, tabs or empty stats before the click; the server log in
+  that time had only the pre-existing `Skipping packet 93` lines and no `configuring
+  player`.
+* Click on `Click Here To Play` (627,505): server `[LoginConfiguration] configuring
+  player Step861` and `finished configuring player Step861`; screenshot: SD world in the
+  fixed 765x503 frame (548), `SD (software raster)`, `Scene 136 (17 chunks) draw 56 of
+  97`, `GPU mem -  (SD)`, Hitpoints 31/31, Prayer 5/19, Run energy 100%, player model,
+  inventory items, chat lines (`Welcome to 2009Scape.`). Saved preferences byte 14 = 0
+  (fixed SD). No `error_game_crash`; the only Exception line was the `HD revert` debug
+  trace.
+* The other direction, fixed HD (1) -> resizable SD (2), was not tested here (that run
+  had `resizableSd` off). The guess written here first, that the viewport component
+  belongs only to frame 548/746 and not the lobby pane 549, was wrong: Step 862
+  measured `applyResizableSd` running on the lobby once the renderer is off, because
+  the welcome screen sets `InterfaceList.gameViewportComponent` (a clientCode 1337
+  viewport) while `client.gameState == 30`.
+* Build not changed (no source change in this step; jars from Step 860's build).
+* Not checked: resizable SD turning on in the world after an SD fallback
+  (`applyResizableSd` path); Windows build.
+* Cleaned: `tools/killtest` stopped the tagged server and client, `/tmp/step861` and the
+  throwaway `step861.json` save removed, openbox/weston/Xwayland stopped in `9lite-hd`,
+  ports 43594 and 43595 free, the owner's client (pid 60943) untouched. Nothing
+  committed.
+
+## Step 862 - Resizable SD turns on after an HD -> SD fallback at the lobby (2026-12-23)
+
+Closed the point Step 861 left unchecked: `resizableSd: true` with a start in fixed HD (1)
+that falls back to SD on the lobby. No source change; GPU-rig check.
+
+* Setup: throwaway `/tmp/step862` data, home and client home; `9lite-config.json` with
+  `resizableSd: true`, `sceneChunks` 17, draw distance 56, anisotropic filtering off, HUD
+  stats on; no seeded preferences (defaults, startup HD via `-D9lite.useHD=true`); saved
+  account `step862` copied from `hdtab1.json` and deleted afterwards; local server on
+  127.0.0.1. Rig: RTX 4090, free VRAM about 5 GB of 24 GB, GPU 100% busy with mining;
+  openbox on `:98` (1280x800).
+* First run with `-D9lite.pressId="378/140" -D9lite.debugPress=true -D9lite.debugClick=true`:
+  `PressText` pressed the play button as soon as the game connection was open (during the
+  login rebuild, gameState 25/28, before the welcome screen was drawn): `Press: id 378/140
+  op Play RuneScape`, `Button: 378/140 child -1 op 1 opBase Play RuneScape`. The server
+  accepted it (`configuring player Step862`), the lobby still drew and the hook ran:
+  `Test: switching HD -> SD on the lobby screen 549`, `Canvas: mode 1 -> 0, canvas
+  765x503, raster 512x512, SD`; then `Canvas: mode 0 -> 0 (resizable SD), canvas 773x506,
+  raster 773x506, SD`, 42 interfaces opened into frame 746 and the screenshot showed the
+  SD world filling the 773x506 canvas with `SD (software raster)`, Hitpoints 31, Prayer 5,
+  Run energy 100% and inventory items. No `error_game_crash`. That run proves the path
+  but not the welcome-screen click; the second run below used mouse clicks only.
+* Second run, mouse clicks only (no `pressId`, `debugPress`, `debugClick`): boot `Canvas:
+  mode 0 -> 1, canvas 765x503, raster 1024x768, SD` then `Canvas: mode 1 -> 1, canvas
+  765x503, raster 765x503, HD`; the fixed HD title screen showed the HD button lit. Click
+  on `Log In` (635,343): `AutoLogin: sending the saved account step862`. Lobby in HD, then
+  `Test: switching HD -> SD on the lobby screen 549`, `Canvas: mode 1 -> 0, canvas
+  765x503, raster 512x512, SD`, SD rebuild `Scene: 136 x 136 tiles (17 chunks) ...
+  culling radius 25`. Then `Canvas: mode 0 -> 0 (resizable SD), canvas 773x506, raster
+  773x506, SD` while the welcome screen was still up: the screenshot showed `WELCOME TO
+  2009SCAPE`, the three cards and `CLICK HERE TO PLAY` in the 773x506 canvas, with no
+  world frame, tabs or stats before the click.
+* Click on `Click Here To Play` (627,505): server `[LoginConfiguration] configuring player
+  Step862` and `finished configuring player Step862`; frame 548 was never opened (`Open:
+  interface ... into 548/` 0 times); 65 interfaces opened into 746, the first `Open:
+  interface 89 into 746/93`. Screenshot: SD world filling the 773x506 canvas in the
+  resizable 746 layout - world view about 554x342 on the left, chat box under it, minimap
+  top-right (614,5 152x152), Hitpoints 31, Prayer 5, Run energy 100%, player model,
+  inventory items, chat lines, `SD (software raster)`, `Scene 136 (17 chunks) draw 56 of
+  97`, `GPU mem - (SD)`, `FPS 60`, 16.7 ms. The top-left `Walk here` and the clipped
+  `walk fishing net (GE: 3 gp) (HA: 3 gp)` label at the left edge match the existing
+  resizable SD screenshots (hover menu at the top-left, labels clamped at the edge). No
+  `error_game_crash`; the only Exception line was the `java.lang.Exception: HD revert`
+  trace printed by `DisplayMode.setWindowMode` for `-D9lite.debugGraphics`. Saved
+  preferences byte 14 = 0 (fixed SD; resizable SD is the separate config flag).
+* `PressText` note: `-D9lite.pressId` presses a part as soon as it is loaded and the game
+  connection is open, so in a login run `378/140` goes out before the welcome screen is
+  drawn. To press the welcome screen itself, use a mouse click on it.
+* Build not changed (no source change in this step; jars from Step 860's build).
+* Not checked: a real GPU out-of-memory as the trigger (the lobby switch hook was used); a
+  display-mode switch after the world is loaded; Windows build.
+* Cleaned: `tools/killtest` stopped the tagged server and the client exited with the smoke
+  test's timer; `/tmp/step862` and the throwaway `step862.json` save removed; openbox,
+  Xwayland and weston stopped in `9lite-hd`; ports 43594 and 43595 free; the owner's
+  client (pid 60943) untouched. Nothing committed.
+
+## Step 863 - Resizable SD turns on in the world after an HD -> SD fallback (2026-12-23)
+
+Closed the point Step 861 left unchecked (Step 862 proved it only at the lobby):
+`resizableSd: true`, a start in fixed HD (1) that enters the world, and then the HD -> SD
+fallback while the world is loaded. No source change; GPU-rig check.
+
+* Setup: throwaway `/tmp/step863` data, home and client home; `9lite-config.json` with
+  `resizableSd: true`, `sceneChunks` 17, draw distance 56, anisotropic filtering off, HUD
+  stats on, saved account `step863` (copied from `hdtab1.json` and deleted afterwards);
+  no seeded preferences. The client config pointed at 127.0.0.1 world 2 with `wl_port`
+  and `js5_port` 43596 (port 43594/43595 was held by an untagged server, pid 207931, not
+  mine and left alone), and the local server ran from `Server/` with a world-2 copy of
+  `tools/testworld.conf` (`world_id = "2"`); server on 43596. Rig: RTX 4090, free VRAM
+  about 3.7 GB of 24 GB, GPU 100% busy with mining; openbox on `:98` (1280x800).
+* Staged runtime refreshed before the run: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew
+  --offline :shell:stageAppImageRuntime` exit 0 (`shell/build/appimage/lib/client-1.2.0.jar`
+  17:18), because `DisplayMode.java` had an uncommitted change after the Step 860 staging
+  (the concurrent Android session's `replaceCanvas = false` in `applyResizableSd`, left in
+  place).
+* Flags: `-D9lite.useHD=true` (start fixed HD), `-D9lite.simulateGlOomDraw=1` (the Step
+  857 test hook: fails the first HD frame drawn in the world), `-D9lite.debugGraphics`,
+  `-D9lite.debugRebuild`, `-D9lite.debugLogin`, `-D9lite.mute=true`, `--smoke-test 240000`.
+* Boot: `Canvas: mode 0 -> 1, canvas 765x503, raster 1024x768, SD`; title screen in fixed
+  HD (HD button lit, `World 2 (PvP)`). Click on `Log In` (615,336): `AutoLogin: sending
+  the saved account step863`, server `[Player] Step863 initialising...`, lobby (pane 549,
+  interfaces 378 and 800 opened). Click on `Click Here To Play` (627,505): server
+  `[LoginConfiguration] configuring player Step863` and `finished configuring player
+  Step863`; fixed HD world in frame 548 (`GPU: scene 17 chunks (136 tiles), draw distance
+  56 of 97 ... MSAA 4x`).
+* Draw-time OOM hook on the first HD world frame: `GPU: out of GPU memory drawing a frame
+  in the 17-chunk scene (GL-Error 0x505 while uploading texture 12 of size 65536);
+  switching to SD for the rest of this session ...`, `Canvas: HD revert to SD requested`,
+  `java.lang.Exception: HD revert` at `DisplayMode.setWindowMode(DisplayMode.java:147)` /
+  `LoginManager.recoverFromRenderGlOutOfMemory(LoginManager.java:1122)` /
+  `GameShell.mainRedrawWrapper(GameShell.java:747)`, `Canvas: mode 1 -> 0, canvas 765x503,
+  raster 512x512, SD`; SD rebuild `Scene: 136 x 136 tiles (17 chunks), server area inset
+  by 16 tiles, culling radius 25`, `Scene: 9574 locs placed in a 136 x 136 scene`, 9 of 9
+  map regions loaded.
+* Then `applyResizableSd` ran in the world (gameState 30, renderer off, viewport component
+  present): `Canvas: mode 0 -> 0 (resizable SD), canvas 773x506, raster 773x506, SD`, once.
+  The server re-sent frame 548 once (`Open: interface 89 into 548/83`, `320 into 548/84`)
+  and then switched to the resizable 746 layout for the mode-2 window details: the 746
+  frame and its panes/tabs opened (42 interfaces into 746, the first `Open: interface 89
+  into 746/93`, `320 into 746/94`), `GPU: stats box at 300,8 in 773x506 of viewport 0,0
+  773x506 ... (left of the minimap at 614,5 152x152)`.
+* Screenshots 6 s apart, same layout: SD world filling the 773x506 canvas in the resizable
+  746 layout - world view on the left, chat box under it, minimap top-right, side tab
+  column on the right with the inventory pane (raw fish), HUD stats box top-left (`SD
+  (software-raster)`, `Scene 136 (17 chunks) draw 56 of 97`, `GPU mem -- (SD)`, `Fog off
+  vsync off cap monitor`, `FPS 60 16.7 ms`), Hitpoints 31/31, Prayer 5/19, Run energy
+  100%, player model, chat lines (`Welcome to 2009Scape.`), `Step863`. The top-left `Walk
+  here` and the clipped `wall fishing net (GE: 3 gp) (HA: 3 gp)` label at the left edge
+  match the Step 862 screenshot. No `error_game_crash`; the only Exception line was the
+  `HD revert` trace; the client was still running 6 s later.
+* Not checked: a real GPU out-of-memory as the trigger (the `simulateGlOomDraw` hook was
+  used); a display-mode switch from the graphics options in a loaded world with the
+  Step 859 deferral (the fallback path was used here); Windows build.
+* Cleaned: `tools/killtest` stopped the tagged server (`step863srv`) and client;
+  `/tmp/step863` and the throwaway `step863.json` save removed; openbox, Xwayland and
+  weston stopped in `9lite-hd`; port 43595 left to the untagged server; the owner's client
+  (pid 60943) untouched. Nothing committed.
+
 ## Android reset for a fresh start (2026-12-23) - docs only
 
 * Removed the old native Android app (`rt4-client-master/android/`), the Android APK
@@ -46973,3 +47242,268 @@ code changed.
   the 2009Scape-mobile LWJGL/GL4ES rewrite or a JOGL/EGL + MobileGlues bridge.
 * No Android code, Android build or Android tests exist now; docs only. The desktop build
   and tests are unchanged. Nothing committed.
+
+## Android Phase 0 spike: real 9Lite client on the emulator (2026-12-23) - verified
+
+### Done
+
+* New Android app in `android/` (Gradle 8.9, AGP 8.7.3, x86_64 only, minSdk 28,
+  targetSdk 34, `net.ninelite.android`). It carries a bionic OpenJDK 17 JRE
+  (`assets/jvm/jre.tar.xz`, unpacked on first launch), the real desktop 9Lite runtime jars
+  from `build/appimage/9Lite.AppDir/usr/lib/9lite/lib`, Caciocavallo17 and a 9Lite Android
+  shim jar.
+* Native `libninelaunch.so` preloads the JRE libraries from `filesDir` (Android's linker
+  namespaces hide them from `System.loadLibrary`) and calls `libjli.so`'s `JLI_Launch` on
+  its own thread. The first `LD_LIBRARY_PATH` entry is `jre/lib/server` so libjli does not
+  re-exec `bin/java`.
+* `android/shim/`: `CacioAgent` premain (installs CTCToolkit, CTCGraphicsEnvironment and the
+  stock CTCSurfaceManagerFactory with Unsafe), `AndroidLite` (runs `LiteUI.main`),
+  `FrameServer` (copies CTCScreen into a double-buffered mmap file), `InputServer`
+  (loopback TCP to Cacio's `CTCAndroidInput.receiveData`), `CacioFix` (33 ms repaint pump,
+  sidebar refresh, focus, main-frame fit), `PaintRedirect`, `LockingRepaintManager`,
+  `WindowFitter`, `InputFocus`.
+* `android/shim/src-jdkpatch/`: replacement `sun.awt.PlatformGraphicsInfo` applied with
+  `--patch-module=java.desktop=9lite-jdk-patch.jar`, returning Cacio's toolkit/graphics
+  environment (the stock Linux class hardcodes X11).
+* `android/tools/`: `build-shim.sh`, `stage-runtime.sh` (JRE + fake `libawt_xawt.so` +
+  config), `fake-xawt/xawt_fake.c` (bionic stub `libawt_xawt.so`), and
+  `android/dev/run-shim-desktop.sh` + `input.py` + `FrameClient.java` for the desktop dry
+  run through `tools/vx`.
+* `android/app/`: asset unpacker (XZ + ustar), frame view (scaled, letterboxed),
+  touch input (tap/drag, long press = right click), hardware keys and a bottom-left `KB`
+  button that opens the soft keyboard (hidden `EditText`).
+* Verified first on the desktop dry run under `tools/vx` (1067x600 virtual screen): title
+  screen, login form, Plugins and Configuration sidebar panels, typing `abcd` into the
+  username field.
+* Verified on the x86_64 API 34 emulator `lite_api34` (`-gpu guest -feature -Vulkan`,
+  1280x720): real title screen rendered, sidebar with 14 plugin tabs, tapping `Log In`
+  opened the login form, `adb shell input text abcd` typed into Username, tapping the
+  Configuration tab showed the real Configuration panel (`Window settings`, `Notification
+  settings`, `Overlay settings`), tapping Plugins showed the real plugin list with
+  switches, and the `KB` button opened the soft keyboard and sent `xy` as key events.
+
+### Tested and how
+
+| Check | Result | Evidence |
+|---|---|---|
+| APK build | `GRADLE_EXIT=0`, `app-debug.apk` about 57 MB | `/tmp/gradle-build.log` |
+| Emulator start | `sys.boot_completed=1`, boot log `Boot completed in 13370 ms` | `/tmp/emulator.log` |
+| Real UI render | title screen with sidebar and KB button | emulator screenshot at 15:16 |
+| Canvas tap | tap (621,228) -> input `1003 518 190` / `1006 1024 1/0` -> `MOUSE_PRESSED src=rt4.GameCanvas x=383 y=190`; login form opened | emulator screenshot at 15:17 |
+| Text input | tap Username (639,324), `adb shell input text abcd` -> `1000 97..100`; `abcd` shown in Username | emulator screenshot 15:17 |
+| Configuration tab | tap (1262,16) -> `MOUSE_PRESSED src=javax.swing.JTabbedPane x=16 y=13`; sidebar 794..1067, `selected=0/14`; real Configuration panel | emulator screenshot 15:18 |
+| Plugins tab | tap (1262,47) -> `selected=1/14`; real Plugins list | emulator screenshot 15:18 |
+| Soft keyboard | tap bottom-left `KB` -> `mInputShown=true`; `adb shell input text xy` -> `1000 120`, `1000 121` | emulator screenshot 15:19 |
+| Final build recheck | install, start, tap Log In and Configuration tab; PID alive, frame 1, both `MOUSE_PRESSED` lines | 15:20 |
+
+### Broken / unverified
+
+* Not tested on the emulator: logging in to a server, walking/gameplay, plugin setting
+  changes, Notes/XP Tracker panels, list scrolling, long-press right-click, drag, audio,
+  performance, background/resume, arm64-v8a, a real phone, release build.
+* HD is not attempted: JOGL has no Caciocavallo drawable (as planned). SD only.
+* `jsound` is missing from the JRE and JavaSound reports no `SourceDataLine`; the same
+  harmless audio errors appear as in the desktop dry run.
+* The emulator needs `-gpu guest -feature -Vulkan`; `-gpu swiftshader_indirect` segfaults
+  in this environment.
+* The desktop dry run (`android/dev/run-shim-desktop.sh`) was not re-run after adding
+  `--patch-module=java.desktop=9lite-jdk-patch.jar`; the emulator run is the proof for the
+  patched `PlatformGraphicsInfo` path.
+
+### Next step
+
+Phase 1 on this base: launcher/settings screen, touch UX polish (right-click, scroll,
+keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridge.
+
+## Android APK fixes: arm64-v8a, icon, fast first-launch unpack (2026-12-23) - partially verified
+
+### Done
+
+* The APK now ships both `arm64-v8a` and `x86_64` `libninelaunch.so` plus two JRE
+  archives, `assets/jvm/jre-arm64-v8a.zip` and `assets/jvm/jre-x86_64.zip`.
+  `AssetInstaller` picks the archive that matches `Build.SUPPORTED_ABIS[0]`. This fixes
+  "App not installed" on a Pixel 9 (the old APK had x86_64 code only).
+* `android:icon` and `android:roundIcon` now use `9lite.png`
+  (`android/app/src/main/res/mipmap/ic_launcher.png`, 128x128).
+* The JRE archive changed from `tar.xz` (slow pure-Java XZ decoder) to a plain ZIP
+  (stored uncompressed in the APK via `androidResources.noCompress`, unpacked with
+  `ZipInputStream` and Android's native inflate). `org.tukaani:xz` dependency removed.
+* `android/tools/stage-runtime.sh` now takes `all` (default), `x86_64` or `arm64-v8a`.
+* Rebuilt `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (about 115 MB,
+  versionCode 3, versionName 1.2.0).
+
+### Tested and how
+
+| Check | Result | Evidence |
+|---|---|---|
+| Gradle `:app:assembleDebug` | passes; both ABIs and both JRE zips in APK | `unzip -v` |
+| `aapt dump badging` | versionCode 3, native-code `arm64-v8a` `x86_64`, icon `res/mipmap/ic_launcher.png` | `aapt` |
+| Fresh install + first launch (x86_64 emulator) | uninstall, install, start: first frame in 3.2 s (includes 122 MB unpack) | `lite_api34`, 16:04 |
+| Warm launch (same install) | 0.2 s to first frame | `lite_api34`, 16:04 |
+
+### Broken / unverified
+
+* Not tested on a real arm64 phone (no device attached). The arm64 JRE archive and
+  arm64 `libninelaunch.so` are present and the fake `libawt_xawt.so` in it is aarch64,
+  but no arm64 run happened.
+* The JRE `.so` files are 4 KB page aligned. Pixel 9 uses 4 KB pages by default; the
+  Android 16 "16KB page size" developer option is not supported.
+* The old `tar.xz` helper methods in `AssetInstaller` are still present but unused.
+
+## Android keyboard: automatic soft keyboard for text fields (2026-12-23) - partially verified
+
+### Done
+
+* New shim class `KeyboardBridge` writes the wanted keyboard state to
+  `files/9lite/keyboard.txt` (`1 <n>` show, `0 <n>` hide; the counter changes on every
+  publish so a tap on the already focused field reopens the keyboard).
+  - A Swing/AWT text field focus owner (`JTextComponent`/`TextComponent`) publishes show;
+    focus moving elsewhere publishes hide.
+  - The login screen is drawn inside the game canvas, not Swing widgets, so a tap on the
+    canvas while `rt4.client.gameState != 30` (not in game) publishes show; a tap on the
+    canvas in game publishes hide. `poll()` closes the login keyboard once in game.
+* `MainActivity` polls `keyboard.txt` every 100 ms and opens/closes the soft keyboard.
+  The `KB` button now toggles the keyboard (and the hidden `EditText` uses alpha 0.01
+  instead of 0, with a posted `showSoftInput`). Back hides the keyboard first; Back with
+  the keyboard closed still sends the app to the background.
+* While the keyboard is open, `MainActivity` reads the IME height from the window metrics
+  (100 ms poll, legacy visible-frame fallback below API 30) and shrinks the game area
+  above the keyboard. The game view scales to fit and the KB button stays visible. The
+  manifest stays on `adjustNothing` because the fullscreen window does not resize itself.
+* Rebuilt `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (115 MB, clean build).
+
+### Tested and how (x86_64 API 34 emulator, 16:15-16:24)
+
+| Check | Result |
+|---|---|
+| No keyboard at startup | title screen, `mInputShown=false` |
+| Tap `Log In` on the title screen | `MOUSE_PRESSED src=rt4.GameCanvas x=383 y=190`, `keyboard show`, `mInputShown=true`; login form visible above the keyboard |
+| Type username | `adb shell input text abc` -> input `1000 97/98/99` -> `abc` shown in the Username field |
+| Back hides keyboard | `mInputShown=false`, full-size view returns |
+| Swing text field in Configuration (`Game size`) | `MOUSE_PRESSED src=javax.swing.JTextField`, `keyboard show`, `mInputShown=true`; Back hides it |
+
+### Broken / unverified
+
+* Not tested on the real phone. The old KB button was verified on the emulator: it toggles
+  the keyboard. Not re-tested after the latest build on a phone.
+* Chat box in game and other canvas text inputs (not the login screen) do not open the
+  keyboard by themselves; use the KB button there.
+* Keyboard height is read by polling window metrics, not the insets animation, so the
+  resize can lag about 100 ms behind the IME.
+
+## Android: HD selection no longer hangs; keyboard only on the login form (2026-12-23)
+
+### Done
+
+* `MainActivity` now passes `-D9lite.forceSD=true` to the embedded JVM. HD needs JOGL
+  OpenGL, which has no drawable under Caciocavallo, so the client used to hang at
+  "Loading - please wait" after choosing HD. With the flag the display mode switch stays
+  SD; the client shows its own "RuneScape was unable to enter the chosen display mode"
+  dialog and `Continue` returns to the title screen.
+* `KeyboardBridge` now opens the keyboard on the game canvas only when the "Please Log
+  In" form is showing (visible `Log In` and `Username:` labels in interface 744, the same
+  test `rt4.AutoLogin` uses). Title-screen taps (HD, SD, Quit) no longer open it. Tapping
+  `Log In` on the title screen opens the keyboard once the form appears (100 ms timer).
+* Rebuilt `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (115 MB, clean build).
+
+### Tested and how (x86_64 API 34 emulator, 16:31)
+
+| Check | Result |
+|---|---|
+| Tap HD on the title screen | no keyboard; dialog "RuneScape was unable to enter the chosen display mode" with Continue; log `Canvas: mode 0 -> 0 ... SD`, no hang |
+| Tap Continue | returns to the title screen, still SD |
+| Tap Log In | login form opens, `keyboard show`, keyboard opens and the form is visible above it |
+
+### Broken / unverified
+
+* HD still cannot run on Android (no OpenGL drawable); only the failure dialog is shown.
+* Not tested on the real Pixel 9.
+
+## Android: removed the KB button (2026-12-23)
+
+* Removed the bottom-left `KB` button from `MainActivity` (it was a manual toggle for the
+  Android soft keyboard). The keyboard now only opens by itself on the login form and
+  Swing text fields. Rebuilt `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`
+  (115 MB).
+* Emulator check (16:34): the KB button is gone from the screen; tapping Log In still
+  opens the login form and the keyboard (`mInputShown=true`).
+* In-game chat and other canvas text (not the login form) can no longer open the
+  keyboard, because the manual button is gone.
+
+## Android: login deadlock fix and touch gameplay verified (2026-12-23)
+
+### Done
+
+* `DisplayMode.applyResizableSd` now resizes the existing canvas in place
+  (`setWindowMode(false, 0, false, 0, ...)`) instead of swapping the canvas. Swapping it
+  disposed the old Cacio peer with `EventQueue.invokeAndWait` while the EDT was dispatching
+  a focus event that needed the AWT tree lock held by the game thread, which deadlocked the
+  client on Android as soon as the world became playable.
+* `FrameView` touch handling reworked:
+  * a tap sends the left press and release on `ACTION_UP` (at the down point), so the client
+    gets a clean click with no premature press;
+  * a one-finger drag over 12 px becomes a middle-button camera drag (works on both fixed
+    and resizable SD; a left-button drag does not rotate the camera in the client);
+  * a 500 ms hold without movement still sends a right-button click and opens the context
+    menu; movement past the slop cancels the hold and starts the camera drag.
+* Removed the temporary `-D9lite.hangWatch`, `debugWalk`, `debugClick` and `debugMouse` JVM
+  flags from `MainActivity` and the temporary `MenuBuild` / `MenuReset` debug prints from
+  `ScriptRunner` and `Cs1ScriptRunner`.
+
+### Tested and how (x86_64 API 34 emulator, local 2009Scape server, 17:20-17:45)
+
+| Check | Result |
+|---|---|
+| Login from title screen to tutorial room (fixed and resizable SD) | world renders, HP 10/10, run energy, chatbox, minimap, tabs |
+| Character design interface 771 in fixed SD (`litetest01`) | visible; clicked 1 Button, Next through Mouse/Gender/Head/Body pages, Confirm, Yes; world playable, tutorial stage 1 |
+| Character design interface 771 in resizable SD (`litetest02`, tutorial:stage 0) | visible and centred over the world; clicked 1 Button, Next through all pages, Yes; world playable, tutorial stage 1 |
+| Tap-to-walk (fixed SD, `litetest01`) | tap on rug moved player 3094,3107 -> 3094,3104; tap while rotated moved 3094,3104 -> 3094,3102 |
+| Tap-to-walk (resizable SD, `litetest02`) | tap walked player 3094,3107 -> 3091,3107 |
+| Drag camera (fixed SD) | swipe 400,200 -> 600,200 changed yaw 0 -> 1713, no walk |
+| Drag camera (resizable SD) | swipe 620,300 -> 760,300 changed yaw 0 -> 1813, no walk |
+| Long press right-click (fixed SD) | opened Choose Option / Walk here / Cancel |
+| Long press right-click (resizable SD) | opened Choose Option / Walk here / Examine Painting / Cancel |
+
+### Notes / broken
+
+* Scroll wheel zoom is still not implemented in `FrameView` (`sink.scroll` is never called).
+* In one-button mouse mode (`singleMouse` varp 170 = 1) a left tap with more than two menu
+  options opens the context menu instead of running the default action; this is the client's
+  normal one-button behaviour, not an Android bug.
+* A tap sends move + press + release in one batch, so the first click processing can see the
+  menu built for the previous pointer position; the client's `clickProcessingState` retry
+  then processes the correct menu entry on the next frame. UI buttons (Next, Yes, tabs)
+  worked in both SD modes.
+
+### Tap press delay (2026-12-23 17:50)
+
+* On a touch tap `FrameView` now sends only the pointer move on `ACTION_DOWN` and
+  schedules the left press/release 80 ms after `ACTION_UP`. Without the delay the press
+  arrived in the same batch as the move, so the first click tick still saw the mini menu
+  built for the previous pointer position. In one-button mouse mode, if that stale row was
+  a component option, a tap on open floor opened the context menu instead of walking.
+* Rebuilt `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (114 MB, clean build)
+  and verified on the emulator in resizable SD (`litetest01`, one-button mode):
+  * tap on the rug walked the player 3094,3104 -> 3093,3106; next tap moved to 3097,3108;
+  * long press at 430,320 opened Choose Option / Search Bookcase / Walk here /
+    Examine Painting / Examine Bookcase / Cancel;
+  * swipe 620,300 -> 760,300 changed yaw 0 -> 1813 with no walk.
+
+## Android: first-launch server address dialog (2026-12-23)
+
+* `MainActivity` asks for the game server address on the first launch (host name or IP,
+  default `play.2009scape.org`) before the embedded JVM starts. The address is saved in
+  SharedPreferences (`9lite` / `serverAddress`) and written to `ip_management` and
+  `ip_address` in `run/config.json` after `AssetInstaller.ensureInstalled`, so a later
+  asset refresh does not lose it. Scheme prefixes and trailing slashes are stripped.
+* Standard ports 43594 and 43595 are used. To change the server later, clear the app data
+  (or the stored preference) and enter the new address on the next launch.
+* Tested on the x86_64 API 34 emulator (local server at 127.0.0.1):
+  * clean install showed the dialog with `play.2009scape.org` pre-filled; typing
+    `127.0.0.1` replaced the selection and `Connect` saved
+    `shared_prefs/9lite.xml` (`serverAddress=127.0.0.1`);
+  * after unpack, `run/config.json` had `ip_management` and `ip_address` set to
+    `127.0.0.1`;
+  * login with `litetest01` reached the tutorial world (`Pos: player world 3097,3108`);
+  * force-stop and relaunch went straight to the title screen with no dialog, and the
+    address stayed `127.0.0.1`.

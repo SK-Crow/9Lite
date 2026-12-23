@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+app/build/
+app/src/main/assets/jvm/
+dev/classes/
+dev/shimrun/
+dev/home/
+dev/tmp/
+shim/build/

@@ -62,6 +62,19 @@ public class ClientProt {
 		if (!sendToServer || !InterfaceList.getServerActiveProperties(component).isButtonEnabled(op - 1)) {
 			return;
 		}
+		// 9Lite: with no game connection there is nobody to send the click to.
+		// PressText (or getComponent, which loads an interface on demand) can find
+		// an in-game part while the title screen is up; the outbound buffer has no
+		// ISAAC key yet, and writing the packet threw in Packet.p1isaac and ended
+		// the client with error_game_crash (step 860).
+		if (!gameConnectionOpen()) {
+			return;
+		}
+		// 9Lite: a display-mode change held back on the lobby screen goes out just
+		// before the play click that starts the game (see sendWindowDetailsOrDefer).
+		if (windowDetailsPending && componentId == WELCOME_PLAY_BUTTON) {
+			sendWindowDetails();
+		}
 		if (op == 1) {
 			Protocol.outboundBuffer.p1isaac(155);
 			Protocol.outboundBuffer.p4(componentId);
@@ -236,8 +249,47 @@ public class ClientProt {
 		}
 	}
 
+	/** 2009Scape's lobby pane, with the welcome screen (interface 378) inside it. */
+	private static final int LOBBY_PANE = 549;
+	/** 378/140, the welcome screen's "Click here to play" button (LoginInterface.kt). */
+	private static final int WELCOME_PLAY_BUTTON = (378 << 16) | 140;
+	/** A display-mode change to tell the server about once the lobby screen closes. */
+	private static boolean windowDetailsPending;
+
+	/**
+	 * 9Lite: true when a game packet can be sent - the game socket is open, the
+	 * outbound buffer has its ISAAC key (the login handshake is done), and the
+	 * client is in a game state (loading 25, HD login load 28, or in the world 30),
+	 * not on the title or login screen. The socket alone is not enough: the world
+	 * list fetch and the login handshake share {@code Protocol.socket}, and the key
+	 * stays set after a logout.
+	 */
+	public static boolean gameConnectionOpen() {
+		return Protocol.socket != null && Protocol.outboundBuffer.hasKey()
+			&& (client.gameState == 25 || client.gameState == 28 || client.gameState == 30);
+	}
+
+	/**
+	 * 9Lite: a window-mode change while the 2009Scape lobby screen is open is held
+	 * back instead of being sent at once. The server answers a changed window mode
+	 * with the game frame (548 or 746), the default tabs and the info bars, which
+	 * replaces the welcome pane 549 without the player ever pressing "Click Here To
+	 * Play", and the game is never set up (Hitpoints 0/0, Run energy 0%, no player
+	 * model, empty inventory). The held packet goes out with the play click, before
+	 * the click itself, so the server knows the new mode when it handles that click
+	 * and builds the game frame for it. Nothing is held when the lobby is not open.
+	 */
+	public static void sendWindowDetailsOrDefer() {
+		if (Protocol.socket != null && InterfaceList.topLevelInterface == LOBBY_PANE) {
+			windowDetailsPending = true;
+			return;
+		}
+		sendWindowDetails();
+	}
+
 	@OriginalMember(owner = "client!ej", name = "i", descriptor = "(I)V")
 	public static void sendWindowDetails() {
+		windowDetailsPending = false;
 		Protocol.outboundBuffer.p1isaac(ClientProt.WINDOW_STATUS);
 		Protocol.outboundBuffer.p1(DisplayMode.getWindowMode());
 		Protocol.outboundBuffer.p2(GameShell.canvasWidth);

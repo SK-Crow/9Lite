@@ -681,6 +681,14 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	 */
 	private static int simulatedGlOomDrawLeft = Integer.getInteger("9lite.simulateGlOomDraw", 0);
 
+	/**
+	 * 9Lite: test hook for the display-mode switch on the 2009Scape lobby screen
+	 * (docs/PROGRESS.md step 859). -D9lite.switchSdOnLobby=true switches HD to SD
+	 * once, on the first frame the lobby pane 549 is drawn, with the same call the
+	 * GPU fallback and the graphics options use. Does nothing without the flag.
+	 */
+	private static boolean simulatedSdSwitchOnLobby = Boolean.getBoolean("9lite.switchSdOnLobby");
+
 	@OriginalMember(owner = "client!rc", name = "e", descriptor = "(I)V")
 	private void mainRedrawWrapper() {
 		long now = System.currentTimeMillis();
@@ -719,6 +727,12 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			} else {
 				canvas.setLocation(leftMargin, topMargin);
 			}
+		}
+		if (simulatedSdSwitchOnLobby && GlRenderer.enabled && client.gameState == 30
+				&& InterfaceList.topLevelInterface == 549) {
+			simulatedSdSwitchOnLobby = false;
+			System.out.println("Test: switching HD -> SD on the lobby screen " + InterfaceList.topLevelInterface);
+			DisplayMode.setWindowMode(false, 0, true, DisplayMode.getWindowMode(), -1, -1);
 		}
 		try {
 			if (GlRenderer.enabled && simulatedGlOomDrawLeft > 0 && client.gameState == 30

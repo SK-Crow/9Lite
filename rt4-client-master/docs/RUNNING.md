@@ -668,6 +668,15 @@ Some parts cannot be pressed at all from outside: the title screen's `Log In` en
 the packet goes out and nothing happens (measured, PROGRESS step 601). `BotLogin` gets past it with
 `InterfaceList.resetToLoginScreen(true)`, which is only safe once the load has finished.
 
+`PressText` only presses while the game connection is open (socket open, ISAAC key set, in a
+game state). On the title screen it waits; parts it finds there are kept for a later tick.
+Before this guard, a part found on the title screen (interfaces load on demand) sent a packet
+with no ISAAC key and crashed the client with `error_game_crash` (PROGRESS step 860).
+`-D9lite.pressId` presses a part as soon as it is loaded and the game connection is open,
+so in a login run `378/140` (the welcome screen's play button) goes out during the login
+rebuild, before the welcome screen is drawn (step 862). To press the welcome screen itself,
+use a mouse click on `Click Here To Play`.
+
 ## Capturing the mouse pointer headless
 
 `import`/`xwd` capture window pixels, and the X server draws the pointer on top of

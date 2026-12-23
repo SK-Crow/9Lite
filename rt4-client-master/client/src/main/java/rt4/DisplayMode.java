@@ -69,7 +69,11 @@ public final class DisplayMode {
 		// created a GL context for a plain SD resize - the JOGL crash under Xvfb, and
 		// pointless work on a real GPU too. The current mode is passed as 0 so the
 		// GL-context branch below is skipped as well.
-		setWindowMode(true, 0, false, 0, GameShell.frameWidth, GameShell.frameHeight);
+		// Resize the existing canvas in place: swapping it disposes the old Cacio peer
+		// with EventQueue.invokeAndWait while the EDT is dispatching a focus event
+		// that needs the AWT tree lock this thread holds, which deadlocks the client
+		// on Android the moment the world becomes playable (gameState 30).
+		setWindowMode(false, 0, false, 0, GameShell.frameWidth, GameShell.frameHeight);
 	}
 
 	@OriginalMember(owner = "client!c", name = "a", descriptor = "(Ljava/awt/Frame;ZLsignlink!ll;)V")
@@ -405,7 +409,8 @@ public final class DisplayMode {
 			InterfaceList.layoutTopLevel(true);
 		}
 		if (Protocol.socket != null && (client.gameState == 30 || client.gameState == 25)) {
-			ClientProt.sendWindowDetails();
+			// 9Lite: held while the 2009Scape lobby screen is open (see sendWindowDetailsOrDefer).
+			ClientProt.sendWindowDetailsOrDefer();
 		}
 		for (@Pc(466) int i = 0; i < 100; i++) {
 			InterfaceList.rectangleDirty[i] = true;

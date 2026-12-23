@@ -404,6 +404,7 @@ public class Cs1ScriptRunner {
 								// (a shop, the options tab, a dialogue) hides the markers instead
 								// of them punching through it.
 								LiteHooks.drawOverlays();
+								MobileTouchFeedback.draw();
 								if (GlRenderer.enabled) {
 									GlRaster.setClip(clipLeft, clipTop, clipRight, clipBottom);
 								} else {

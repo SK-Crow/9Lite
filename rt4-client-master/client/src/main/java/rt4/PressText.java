@@ -133,6 +133,14 @@ public final class PressText {
 		if (now < nextPress) {
 			return;
 		}
+		// 9Lite: a press is a game packet, so wait for the game connection.
+		// getComponent loads an interface on demand, so at the title screen the
+		// in-game parts can be found before the outbound buffer has its ISAAC key;
+		// pressing one there crashed the client with error_game_crash (step 860).
+		// Waiting instead of pressing keeps the part for the press in the world.
+		if (!ClientProt.gameConnectionOpen()) {
+			return;
+		}
 		for (int index = 0; index < IDS.length; index++) {
 			if (ID_DONE[index]) {
 				continue;

@@ -872,3 +872,36 @@ Neither is part of the client code: the client only talks to `llama-server` on
 `127.0.0.1:8099`. `rt4.BotBrain` starts it, and nothing is sent off the machine.
 The personality text (`personality.txt`) was written by the project owner and is
 not from either project.
+
+## Android client (2026-12-23)
+
+The `android/` app runs the real desktop 9Lite client in an embedded bionic OpenJDK 17
+JVM with Caciocavallo. Each reused component keeps its own license:
+
+- **OpenJDK 17 bionic Android runtime** (PojavLauncher/Amethyst mobile build; the staged
+  JRE archives `jre17-android-*.tar.xz` are not committed, only used to build the app
+  assets). GPLv2 with Classpath Exception; Copyright Oracle and contributors, Android
+  port by the PojavLauncher/Boardwalk and Amethyst projects. Source:
+  `https://github.com/PojavLauncherTeam/mobile` and
+  `https://github.com/AngelAuraMC/Amethyst-Android` / `angelauramc-openjdk-build`.
+- **Caciocavallo / Caciocavallo17** (`android/cacio/cacio-tta-9lite.jar`,
+  `cacio-shared-SNAPSHOT.jar`, built by `android/cacio/build-cacio-jar.sh` from the patched
+  jars of `CodyEdwin/runelite-mobile` and the stock `cacio-tta-1.18.jar`). Caciocavallo is
+  GPLv2 with Classpath Exception; Copyright the Caciocavallo project
+  (`https://github.com/caciocavallosilano/cacio`). The patched CTCScreen, CTCAndroidInput,
+  CTCDesktopPeer and CTCGraphicsEnvironment classes and the `runelite-mobile` patches come
+  from `CodyEdwin/runelite-mobile` (LGPL-3.0).
+- **Android shim** (`android/shim/`, `android/app/`, `android/app/src/main/jni/`): written
+  for 9Lite. Its design follows lessons from `CodyEdwin/runelite-mobile` (LGPL-3.0) and
+  `audaro/RuneMobile` (BSD-2-Clause); no source file was copied from either, except the
+  stub design noted next.
+- **Fake `libawt_xawt.so`** (`android/tools/fake-xawt/xawt_fake.c`): no-op native stubs
+  for the AWTs headful X11 symbols the bionic JRE does not ship. Adapted from RuneMobile's
+  `xawt_fake.c` (BSD-2-Clause) and `runelite-mobile`'s stub, rewritten for Java 17 and the
+  9Lite needed symbols.
+- **Desktop jars** packaged into the APK (`shell.jar`, `client-1.2.0.jar` and the runtime
+  dependencies from `build/appimage/9Lite.AppDir/usr/lib/9lite/lib`) are the same 9Lite
+  build described above; see the other entries in this file.
+
+The patched `sun.awt.PlatformGraphicsInfo` in `android/shim/src-jdkpatch/` is original
+code written for 9Lite (replaces the stock Linux class to point at Cacio).

@@ -962,14 +962,34 @@ context is destroyed, alpha sprites register their texture ids, sprite uploads u
 0, and `GlRenderer.setTextureId` always binds. Measured on the GPU rig: the border is present
 after HD -> SD -> HD and matches a fresh HD start. The owner's own client was not run.
 
-## Display mode switch on the welcome screen leaves the player in the world without stats - OPEN (step 857 first run)
+## Display mode switch on the welcome screen leaves the player in the world without stats - ANSWERED, step 859
 
-When an HD -> SD switch happens while the 2009Scape welcome screen (`Click Here To Play`,
-interface 623 over 549) is open, `reloadResourcesOnDisplayModeChange` rebuilds the scene
-and the game frame 548 opens without the `Click Here To Play` click ever being sent: the
-world shows with Hitpoints 0/0, Run energy 0%, no player model and an empty inventory.
-Seen in the first step 857 run (the out-of-memory test hook fired on the welcome frame);
-a relog fixes it. Not fixed: the display switch did this before the GPU fallback, and
-the fallback's hook now waits for frame 548/746. Cheapest fix direction: do not tear
-down and re-enter the scene from `reloadResourcesOnDisplayModeChange` while the welcome
-screen is open (or reopen it after the rebuild).
+Resolved. When a display-mode switch happened while the 2009Scape lobby screen (`Click
+Here To Play`, interface 378/message model inside pane 549) was open, the client sent
+`ClientProt.sendWindowDetails()` at the end of `DisplayMode.setWindowMode`. The server's
+`InterfaceManager.switchWindowMode` answers a changed window mode with `openWindowsPane`
+(548 or 746), the default tabs and the info bars. On the lobby that replaced pane 549
+before the play button was pressed; the game setup (`LoginConfiguration.configureGameWorld`:
+Hitpoints, Run energy, inventory, player model) only runs after the welcome screen's play
+click (378/140), so the world showed with Hitpoints 0/0, Run energy 0%, no player model
+and an empty inventory.
+
+Fix (client only): `ClientProt.sendWindowDetailsOrDefer()` holds the window-details packet
+while `InterfaceList.topLevelInterface == 549` (`windowDetailsPending`), and
+`sendButtonClick` sends it just before the welcome screen's play click, so the server knows
+the new mode when it handles that click; `configureGameWorld` then opens the frame for it.
+The scene rebuild from `reloadResourcesOnDisplayModeChange` is unchanged.
+
+Measured on the GPU rig (`-D9lite.useHD=true -D9lite.switchSdOnLobby=true`): after the
+switch to SD the welcome screen stayed up (`CLICK HERE TO PLAY`), and pressing it entered
+the world with Hitpoints 31/31, Prayer 5/19, Run energy 100%, player model and inventory
+(`docs/PROGRESS.md` step 859). Also measured across the resizable boundary (resizable HD
+2 -> fixed SD 0 at the lobby): the welcome screen stayed up and the play click entered the
+SD world in the fixed 765x503 frame with the same full stats and inventory (step 861).
+With `resizableSd: true` (fixed HD 1, SD fallback at the lobby): resizable SD turned on
+while the welcome screen was still up (canvas 773x506, welcome screen intact), and the
+play click entered the world in the resizable 746 layout with the same full stats and
+inventory (step 862). With `resizableSd: true` and the HD -> SD fallback in a loaded
+world (`-D9lite.simulateGlOomDraw=1`, frame 548 in fixed HD): resizable SD turned on in
+the world (`Canvas: mode 0 -> 0 (resizable SD), canvas 773x506, raster 773x506`), the
+server opened the 746 layout, and the world, stats and inventory stayed intact (step 863).
