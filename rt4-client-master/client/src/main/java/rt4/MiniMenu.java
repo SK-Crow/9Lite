@@ -1084,6 +1084,9 @@ public class MiniMenu {
 				} else if (FarWalk.onWalkClick(menuArg1, menuArg2)) {
 					// 9Lite: past the server's one-hop range, and FarWalk is walking
 					// there a leg at a time. It has already sent the first leg.
+				} else if (startLegWalk(menuArg1, menuArg2)) {
+					// 9Lite (step 850): the minimap's "Walk here" row is walked in legs
+					// too; the first leg is already on the wire.
 				} else if (PathFinder.findPath(PlayerList.self.movementQueueY[0], 0, 0, true, 0, menuArg1, 0, 0, 1, menuArg2, PlayerList.self.movementQueueX[0])) {
 					if (API.IsRoofVisibilityActive()) {
 						API.SetDestinationRoofTarget(menuArg1, menuArg2);
@@ -2141,14 +2144,34 @@ public class MiniMenu {
 	 */
 	private static int pendingLocOpcode = 0;
 	private static long pendingLocKey = 0L;
+	/** Step 851: the object tile, in world coordinates (the scene recentres). */
 	private static int pendingLocArgX = 0;
 	private static int pendingLocArgY = 0;
+	/** Step 851: every pending-walk tile below is a world tile, not a scene one. */
 	private static int pendingLocTileX = -1;
 	private static int pendingLocTileY = -1;
 	private static int pendingLocTicks = 0;
 	private static int pendingLocAtTile = 0;
+	/** Step 849: tile of the walk leg in progress (step 851: world coords). */
+	private static int pendingLegX = -1;
+	private static int pendingLegY = -1;
+	/** Step 850: tile the current leg was sent from (step 851: world coords). */
+	private static int pendingLegFromX = -1;
+	private static int pendingLegFromY = -1;
+	/** Step 851: the tile the server last stopped short on, and how often. */
+	private static int pendingStopX = -1;
+	private static int pendingStopY = -1;
+	private static int pendingStops = 0;
 	/** Ticks before a pending loc action is dropped (a walk that never arrives). */
 	private static final int PENDING_LOC_TIMEOUT = 40;
+	/** Scratch for {@link #planLeg}: the tile of the next walk leg (scene coords). */
+	private static final int[] legTile = new int[2];
+	/** Step 850: true while a ground click is being walked in legs. */
+	private static boolean pendingGround = false;
+	/** Scratch for {@link #planLeg}: route tiles up to one leg, and the lengths the server walks as planned. */
+	private static final int[] legRouteX = new int[25];
+	private static final int[] legRouteY = new int[25];
+	private static final boolean[] legOk = new boolean[25];
 
 	/**
 	 * Sends a scenery action, or walks to the object first when it is out of reach.
@@ -2177,21 +2200,47 @@ public class MiniMenu {
 			Cross.y = Mouse.clickY;
 			Cross.milliseconds = 0;
 			Cross.type = 2;
+			final int fromX = self.movementQueueX[0];
+			final int fromY = self.movementQueueY[0];
 			if (tileX == (self.xFine >> 7) && tileY == (self.yFine >> 7)) {
 				// The player already stands on the tile in reach: no walk needed.
 				writeLocAction(opcode, key, argX, argY);
 				return;
 			}
-			PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, tileX, 0, 0, 0, tileY, self.movementQueueX[0]);
+			// Step 849/850: walk in legs (see planLeg). Step 851: plan a leg at every
+			// distance; a click more than a server hop (24 tiles) away used to be
+			// sent as one walk, which the server clamped, so the player stopped
+			// short of the object and the action never went out.
+			int legX = tileX;
+			int legY = tileY;
+			if (planLeg(fromX, fromY, tileX, tileY)) {
+				legX = legTile[0];
+				legY = legTile[1];
+			}
+			if (Boolean.getBoolean("9lite.debugWalk")) {
+				System.out.println("LocLeg: start " + (Camera.originX + fromX) + "," + (Camera.originY + fromY)
+					+ " -> leg " + (Camera.originX + legX) + "," + (Camera.originY + legY)
+					+ " dest " + (Camera.originX + tileX) + "," + (Camera.originY + tileY));
+			}
+			PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, legX, 0, 0, 0, legY, fromX);
 			if (PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
 				pendingLocOpcode = opcode;
+				pendingGround = false;
 				pendingLocKey = key;
-				pendingLocArgX = argX;
-				pendingLocArgY = argY;
-				pendingLocTileX = tileX;
-				pendingLocTileY = tileY;
+				pendingLocArgX = Camera.originX + argX;
+				pendingLocArgY = Camera.originY + argY;
+				pendingLocTileX = Camera.originX + tileX;
+				pendingLocTileY = Camera.originY + tileY;
+				pendingLegX = Camera.originX + legX;
+				pendingLegY = Camera.originY + legY;
+				pendingLegFromX = Camera.originX + fromX;
+				pendingLegFromY = Camera.originY + fromY;
+				pendingStopX = -1;
+				pendingStopY = -1;
+				pendingStops = 0;
 				pendingLocTicks = 0;
 				pendingLocAtTile = 0;
+				pinPendingLocFlag();
 				return;
 			}
 			// No walk went out (the tile is out of the client's reach): let the
@@ -2208,11 +2257,19 @@ public class MiniMenu {
 		final boolean atDest = self != null && destX == (self.xFine >> 7) && destY == (self.yFine >> 7);
 		if (!atDest && PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
 			pendingLocOpcode = opcode;
+			pendingGround = false;
 			pendingLocKey = key;
-			pendingLocArgX = argX;
-			pendingLocArgY = argY;
-			pendingLocTileX = destX;
-			pendingLocTileY = destY;
+			pendingLocArgX = Camera.originX + argX;
+			pendingLocArgY = Camera.originY + argY;
+			pendingLocTileX = Camera.originX + destX;
+			pendingLocTileY = Camera.originY + destY;
+			pendingLegX = pendingLocTileX;
+			pendingLegY = pendingLocTileY;
+			pendingLegFromX = Camera.originX + (self == null ? 0 : self.movementQueueX[0]);
+			pendingLegFromY = Camera.originY + (self == null ? 0 : self.movementQueueY[0]);
+			pendingStopX = -1;
+			pendingStopY = -1;
+			pendingStops = 0;
 			pendingLocTicks = 0;
 			pendingLocAtTile = 0;
 			return;
@@ -2241,18 +2298,223 @@ public class MiniMenu {
 		}
 	}
 
-	/** Forgets a pending loc action. */
-	private static void clearPendingLoc() {
+	/** Forgets a pending loc action or ground leg walk. */
+	public static void clearPendingLoc() {
 		pendingLocOpcode = 0;
+		pendingGround = false;
 		pendingLocTileX = -1;
 		pendingLocTileY = -1;
+		pendingLegX = -1;
+		pendingLegY = -1;
+		pendingLegFromX = -1;
+		pendingLegFromY = -1;
+		pendingStopX = -1;
+		pendingStopY = -1;
+		pendingStops = 0;
 		pendingLocTicks = 0;
 		pendingLocAtTile = 0;
 	}
 
+	/** Keeps the destination marker on the interaction tile while its walk runs. */
+	public static void pinPendingLocFlag() {
+		if (!pendingWalkActive() || pendingLocTileX < 0) {
+			return;
+		}
+		// Step 851: the pending tile is a world tile; the flag is a scene tile.
+		final int sceneX = pendingLocTileX - Camera.originX;
+		final int sceneY = pendingLocTileY - Camera.originY;
+		if (sceneX < 0 || sceneY < 0 || sceneX >= SceneGraph.SIZE || sceneY >= SceneGraph.SIZE) {
+			return;
+		}
+		LoginManager.mapFlagX = sceneX;
+		LoginManager.mapFlagY = sceneY;
+	}
+
+	/**
+	 * Step 849: picks the tile of the next walk leg on the way to (toX,toY) and
+	 * leaves it in {@link #legTile}. Returns false at the target tile.
+	 *
+	 * The server's SmartPathfinder A* estimates the distance to
+	 * end.sceneX/end.sceneY - the destination relative to the destination's own
+	 * 8-tile chunk - while the tiles it searches are relative to the player's
+	 * chunk. The estimate is off by 8 tiles for each chunk between the player and
+	 * the destination, and because a tile is only relaxed once, the first route
+	 * found keeps the bend: a walk from (3297,3312) to the tile in front of the
+	 * rock at (3303,3310) starts with a step north. The client cannot change the
+	 * server's search, but it can walk in legs: a leg that ends inside the
+	 * player's own chunk has an exact estimate, and one step over a chunk edge is
+	 * a single adjacent move whatever the estimate says. The next leg is the last
+	 * route tile in the player's chunk, or the first tile past the edge when the
+	 * edge is one step away.
+	 */
+	/** True while an object click or a ground click is being walked to. */
+	private static boolean pendingWalkActive() {
+		return pendingLocOpcode != 0 || pendingGround;
+	}
+
+	/**
+	 * Step 850: picks the tile of the next walk leg on the way to (toX,toY) and
+	 * leaves it in {@link #legTile}. Returns false at the target tile.
+	 *
+	 * The server's walk A* estimates the distance to the destination relative to
+	 * the destination's own chunk while it searches the player's chunk (step 849;
+	 * {@link ServerWalk} runs the same search on the client). So a leg the server
+	 * walks along the client's route without extra steps can cross a chunk edge;
+	 * the leg is the longest one (up to 24 tiles) whose server route costs no more
+	 * than the client route to the same tile. When even the first tile's route
+	 * differs (different collision flags), the chunk rule from step 849 is kept.
+	 * With run on the server moves two tiles a tick, so an intermediate leg of odd
+	 * length is cut one tile shorter to end on an even, full-speed step.
+	 *
+	 * Step 851: a leg also stays inside the server's 25-tile reach measured the
+	 * way the server measures it - straight-line distance, so a diagonal leg
+	 * cannot be longer than 24 in a straight line - or the server would clamp the
+	 * destination and stop short of the leg tile.
+	 */
+	private static boolean planLeg(int fromX, int fromY, int toX, int toY) {
+		legTile[0] = toX;
+		legTile[1] = toY;
+		if (fromX == toX && fromY == toY) {
+			return false;
+		}
+		if (!PathFinder.planPath(fromX, fromY, toX, toY) || PathFinder.plannedLength <= 0) {
+			return true;
+		}
+		final int corners = PathFinder.plannedLength;
+		if (PathFinder.plannedX[0] != toX || PathFinder.plannedY[0] != toY) {
+			return true;
+		}
+		// plannedX/Y hold the corners, destination first and the corner next to the
+		// player last: step each straight part one tile at a time, up to 24 tiles.
+		int count = 0;
+		int cx = fromX;
+		int cy = fromY;
+		for (int i = corners - 1; i >= 0 && count < 24; i--) {
+			final int tx = PathFinder.plannedX[i];
+			final int ty = PathFinder.plannedY[i];
+			while ((cx != tx || cy != ty) && count < 24) {
+				cx += Integer.compare(tx, cx);
+				cy += Integer.compare(ty, cy);
+				count++;
+				legRouteX[count] = cx;
+				legRouteY[count] = cy;
+			}
+		}
+		final boolean arrived = cx == toX && cy == toY;
+		final int maxSteps = count;
+		int px = fromX;
+		int py = fromY;
+		int cost = 0;
+		int leg = 0;
+		for (int d = 1; d <= maxSteps; d++) {
+			final int tx = legRouteX[d];
+			final int ty = legRouteY[d];
+			cost += tx != px && ty != py ? 2 : 1;
+			px = tx;
+			py = ty;
+			final int serverCost = ServerWalk.routeCost(fromX, fromY, tx, ty);
+			final int ddx = tx - fromX;
+			final int ddy = ty - fromY;
+			legOk[d] = serverCost >= 0 && serverCost <= cost && ddx * ddx + ddy * ddy <= 25 * 25;
+			if (legOk[d]) {
+				leg = d;
+			}
+		}
+		if (leg == 0) {
+			// No length matched (the server's collision flags disagree with the
+			// client's): keep the chunk rule, a leg ending inside the player's chunk
+			// or one step over its edge.
+			final int chunkX = fromX >> 3;
+			final int chunkY = fromY >> 3;
+			int cross = 0;
+			for (int d = 1; d <= maxSteps; d++) {
+				if ((legRouteX[d] >> 3) != chunkX || (legRouteY[d] >> 3) != chunkY) {
+					cross = d;
+					break;
+				}
+			}
+			leg = cross > 1 ? cross - 1 : (cross == 1 ? 1 : maxSteps);
+		} else if (leg < maxSteps || !arrived) {
+			// An intermediate leg of odd length would end on a one-tile run step.
+			if ((leg & 1) == 1 && leg > 1 && legOk[leg - 1]) {
+				leg--;
+			}
+		}
+		legTile[0] = legRouteX[leg];
+		legTile[1] = legRouteY[leg];
+		return true;
+	}
+
+	/**
+	 * Step 850: walks a ground click in legs when the route crosses a chunk edge
+	 * further than one tile, so the server's chunk-biased walk estimate cannot
+	 * bend it (the same reason {@link #locAction} walks an object click in legs,
+	 * step 849). The legs follow the client's own planned route; a leg that the
+	 * server's route matches is allowed to cross chunk edges, so a walk over open
+	 * ground is one message. Returns true when the click was taken over and the
+	 * first leg is on the wire; false lets the caller send its usual single walk.
+	 */
+	public static boolean startLegWalk(int tileX, int tileY) {
+		final Player self = PlayerList.self;
+		if (self == null || client.gameState != 30) {
+			return false;
+		}
+		final int fromX = self.movementQueueX[0];
+		final int fromY = self.movementQueueY[0];
+		final int distance = Math.max(Math.abs(tileX - fromX), Math.abs(tileY - fromY));
+		if (distance <= 1 || distance > 24) {
+			return false;
+		}
+		if ((fromX >> 3) == (tileX >> 3) && (fromY >> 3) == (tileY >> 3)) {
+			return false;
+		}
+		if (!PathFinder.planPath(fromX, fromY, tileX, tileY)) {
+			return false;
+		}
+		final int destX = PathFinder.plannedX[0];
+		final int destY = PathFinder.plannedY[0];
+		if (destX == fromX && destY == fromY) {
+			return false;
+		}
+		if (!planLeg(fromX, fromY, destX, destY)) {
+			return false;
+		}
+		final int legX = legTile[0];
+		final int legY = legTile[1];
+		if (legX == destX && legY == destY) {
+			// The server walks the whole route as planned: one ordinary message.
+			return false;
+		}
+		PathFinder.findPath(self.movementQueueY[0], 0, 0, true, 0, legX, 0, 0, 0, legY, self.movementQueueX[0]);
+		if (!PathFinder.lastPathSent || PathFinder.lastPathEntries <= 0 || PathFinder.lastPathEntries > 25) {
+			return false;
+		}
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println("GroundLeg: start " + fromX + "," + fromY + " -> leg " + legX + "," + legY + " dest " + destX + "," + destY);
+		}
+		pendingLocOpcode = 0;
+		pendingLocKey = 0L;
+		pendingLocArgX = 0;
+		pendingLocArgY = 0;
+		pendingGround = true;
+		pendingLocTileX = Camera.originX + destX;
+		pendingLocTileY = Camera.originY + destY;
+		pendingLegX = Camera.originX + legX;
+		pendingLegY = Camera.originY + legY;
+		pendingLegFromX = Camera.originX + fromX;
+		pendingLegFromY = Camera.originY + fromY;
+		pendingStopX = -1;
+		pendingStopY = -1;
+		pendingStops = 0;
+		pendingLocTicks = 0;
+		pendingLocAtTile = 0;
+		pinPendingLocFlag();
+		return true;
+	}
+
 	/** Called once per game tick from the client loop, in game only. */
 	public static void tickPendingLoc() {
-		if (pendingLocOpcode == 0) {
+		if (!pendingWalkActive()) {
 			return;
 		}
 		final Player self = PlayerList.self;
@@ -2264,14 +2526,127 @@ public class MiniMenu {
 			clearPendingLoc();
 			return;
 		}
-		if ((self.xFine >> 7) == pendingLocTileX && (self.yFine >> 7) == pendingLocTileY
-				&& self.movementQueueX[0] == pendingLocTileX && self.movementQueueY[0] == pendingLocTileY) {
-			// One tick for the server to finish the walk, then the action.
-			if (++pendingLocAtTile >= 2) {
-				writeLocAction(pendingLocOpcode, pendingLocKey, pendingLocArgX, pendingLocArgY);
+		final int serverX = self.movementQueueX[0];
+		final int serverY = self.movementQueueY[0];
+		// Step 851: the pending tiles are world tiles. The scene recentres by four
+		// chunks (32 tiles) as the player walks, so a stored scene tile pointed 32
+		// tiles further north after a rebuild and the walk kept going that way.
+		final int serverWX = Camera.originX + serverX;
+		final int serverWY = Camera.originY + serverY;
+		if (pendingLegX == pendingLocTileX && pendingLegY == pendingLocTileY) {
+			// On the last tile: a ground walk has arrived; an object action waits one
+			// tick for the server to finish the walk and then goes out.
+			if (serverWX == pendingLocTileX && serverWY == pendingLocTileY) {
+				if (pendingGround) {
+					clearPendingLoc();
+					return;
+				}
+				if (++pendingLocAtTile >= 2) {
+					writeLocAction(pendingLocOpcode, pendingLocKey,
+						pendingLocArgX - Camera.originX, pendingLocArgY - Camera.originY);
+					clearPendingLoc();
+				}
+				return;
+			}
+			pendingLocAtTile = 0;
+		} else if (serverWX == pendingLegX && serverWY == pendingLegY) {
+			// tickPendingLeg usually starts the next leg per frame; this is the fallback.
+			sendNextLeg(self, serverX, serverY);
+			return;
+		}
+		pendingLocAtTile = 0;
+		// The server stopped on a tile other than the leg tile (its own route ended
+		// short of it): plan again from where the player really is. A click that
+		// has just gone out must not be dropped before the server's first move
+		// arrives: until then the player stands on the tile the leg was sent from
+		// and movementQueueSize is 0, so the check waits two ticks and skips a
+		// player still on that tile until eight ticks have passed (step 850: that
+		// race cancelled nearly every out-of-reach click after the walk started).
+		final boolean awayFromLegStart = serverWX != pendingLegFromX || serverWY != pendingLegFromY;
+		if (pendingLocTicks >= 2 && (awayFromLegStart || pendingLocTicks >= 8)
+				&& self.movementQueueSize == 0 && serverX == (self.xFine >> 7) && serverY == (self.yFine >> 7)) {
+			planLeg(serverX, serverY, pendingLocTileX - Camera.originX, pendingLocTileY - Camera.originY);
+			final int legWX = Camera.originX + legTile[0];
+			final int legWY = Camera.originY + legTile[1];
+			if (legWX == serverWX && legWY == serverWY) {
+				// Already on the destination tile: let the arrival branch finish.
+				pendingLegX = pendingLocTileX;
+				pendingLegY = pendingLocTileY;
+				return;
+			}
+			// Step 851: the next leg is still the tile the server stopped short of,
+			// so send it again from where the server is. (Step 850 cleared the whole
+			// click here when the planned tile matched the pending leg, which is
+			// exactly the case of a server that stopped one packet short: the
+			// player just stopped and an object was never used.) Only a server that
+			// stops on the same tile three times in a row ends the click.
+			if (legWX == pendingLegX && legWY == pendingLegY && serverWX == pendingStopX && serverWY == pendingStopY) {
+				if (++pendingStops >= 3) {
+					clearPendingLoc();
+					return;
+				}
+			} else {
+				pendingStopX = serverWX;
+				pendingStopY = serverWY;
+				pendingStops = 1;
+			}
+			sendNextLeg(self, serverX, serverY);
+		}
+	}
+
+	/**
+	 * Step 849: walks the next leg the moment the server has moved the player onto
+	 * the leg tile. Called every frame from the client loop. The server's tile is
+	 * the head of the client's movement queue, so this goes out a whole tick
+	 * earlier than a per-tick check would, and the next leg's walk replaces the
+	 * finished one without the player standing between the legs.
+	 */
+	public static void tickPendingLeg() {
+		if (!pendingWalkActive()) {
+			return;
+		}
+		final Player self = PlayerList.self;
+		if (self == null || client.gameState != 30) {
+			return;
+		}
+		if (pendingLegX == pendingLocTileX && pendingLegY == pendingLocTileY) {
+			return;
+		}
+		if (Camera.originX + self.movementQueueX[0] == pendingLegX
+				&& Camera.originY + self.movementQueueY[0] == pendingLegY) {
+			sendNextLeg(self, self.movementQueueX[0], self.movementQueueY[0]);
+		}
+	}
+
+	/** Plans and sends the next walk leg from the player's current tile. */
+	private static void sendNextLeg(Player self, int fromX, int fromY) {
+		final int destSceneX = pendingLocTileX - Camera.originX;
+		final int destSceneY = pendingLocTileY - Camera.originY;
+		planLeg(fromX, fromY, destSceneX, destSceneY);
+		final int legSceneX = legTile[0];
+		final int legSceneY = legTile[1];
+		pendingLegX = Camera.originX + legSceneX;
+		pendingLegY = Camera.originY + legSceneY;
+		pendingLegFromX = Camera.originX + fromX;
+		pendingLegFromY = Camera.originY + fromY;
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println((pendingGround ? "GroundLeg: from " : "LocLeg: from ") + pendingLegFromX + "," + pendingLegFromY
+				+ " -> leg " + pendingLegX + "," + pendingLegY + " dest " + pendingLocTileX + "," + pendingLocTileY);
+		}
+		PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, legSceneX, 0, 0, 0, legSceneY, fromX);
+		if (!PathFinder.lastPathSent || PathFinder.lastPathEntries <= 0 || PathFinder.lastPathEntries > 25) {
+			// That leg did not go out: try the rest of the walk in one go.
+			pendingLegX = pendingLocTileX;
+			pendingLegY = pendingLocTileY;
+			PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, destSceneX, 0, 0, 0, destSceneY, fromX);
+			if (!PathFinder.lastPathSent || PathFinder.lastPathEntries <= 0 || PathFinder.lastPathEntries > 25) {
 				clearPendingLoc();
+				return;
 			}
 		}
+		pendingLocTicks = 0;
+		pendingLocAtTile = 0;
+		pinPendingLocFlag();
 	}
 
 	/** Scratch space for {@link SceneGraph#pickGroundTile}; one click at a time. */
@@ -2333,7 +2708,8 @@ public class MiniMenu {
 		Cross.type = 1;
 		Cross.x = Mouse.clickX;
 		Cross.y = Mouse.clickY;
-		if (!FarWalk.onWalkClick(tileX, tileY)) {
+		clearPendingLoc();
+		if (!FarWalk.onWalkClick(tileX, tileY) && !startLegWalk(tileX, tileY)) {
 			PathFinder.findPath(selfY, 0, 0, true, 0, tileX, 0, 0, 0, tileY, selfX);
 		}
 	}
@@ -2385,7 +2761,8 @@ public class MiniMenu {
 		autoWalkTileY = tileY;
 		autoWalkFromX = selfX;
 		autoWalkFromY = selfY;
-		if (!FarWalk.onWalkClick(tileX, tileY)) {
+		clearPendingLoc();
+		if (!FarWalk.onWalkClick(tileX, tileY) && !startLegWalk(tileX, tileY)) {
 			PathFinder.findPath(selfY, 0, 0, true, 0, tileX, 0, 0, 0, tileY, selfX);
 		}
 	}

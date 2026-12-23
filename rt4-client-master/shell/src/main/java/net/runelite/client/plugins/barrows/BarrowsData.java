@@ -16,6 +16,11 @@ public final class BarrowsData {
 	public static final int VARP = 453;
 	public static final String[] BROTHER_NAMES = {"Ahrim", "Dharok", "Guthan", "Karil", "Torag", "Verac"};
 	public static final int[] BROTHER_NPCS = {2025, 2026, 2027, 2028, 2029, 2030};
+	/** Surface mound tiles, from 2009scape's BarrowsCrypt exit locations. */
+	public static final int[] MOUND_X = {3565, 3575, 3577, 3565, 3553, 3557};
+	public static final int[] MOUND_Y = {3289, 3298, 3283, 3276, 3283, 3298};
+	/** The protection prayer against each brother: Ahrim Magic, Karil Ranged, the rest Melee. */
+	public static final String[] PROTECTION_PRAYERS = {"Magic", "Melee", "Melee", "Ranged", "Melee", "Melee"};
 	public static final int CHEST_BIT = 16;
 	public static final int KILLS_SHIFT = 17;
 
@@ -51,6 +56,14 @@ public final class BarrowsData {
 			}
 		}
 		return -1;
+	}
+
+	/** The protection prayer for a brother, or an empty string for an unknown index. */
+	public static String protectionPrayer(int index) {
+		if (index < 0 || index >= PROTECTION_PRAYERS.length) {
+			return "";
+		}
+		return "Protect from " + PROTECTION_PRAYERS[index];
 	}
 
 	/** The chance of at least one Barrows item from the server's chest formula. */

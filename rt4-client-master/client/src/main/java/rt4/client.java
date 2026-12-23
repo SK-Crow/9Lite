@@ -1865,6 +1865,10 @@ public final class client extends GameShell {
 		// 9Lite: keeps a far walk's destination marker on the clicked tile every
 		// frame, after anything that clears or shifts the map flag.
 		FarWalk.pinFlag();
+		// 9Lite: keeps a pending object walk's marker on the interaction tile.
+		MiniMenu.pinPendingLocFlag();
+		// 9Lite: starts the next walk leg the moment the player is on the leg tile.
+		MiniMenu.tickPendingLeg();
 		// 9Lite: one game tick is 30 client cycles of 20ms, and only runs in game.
 		if (gameState == 30 && loop % 30 == 1) {
 			// 9Lite: drives a far click's next leg before the plugins see the tick.

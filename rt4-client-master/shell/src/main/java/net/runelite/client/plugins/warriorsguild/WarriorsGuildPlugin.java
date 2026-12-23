@@ -397,7 +397,7 @@ public final class WarriorsGuildPlugin extends Plugin implements OverlayPainter 
 
 	private static Map<Integer, Integer> readEquipment() {
 		final Map<Integer, Integer> counts = new LinkedHashMap<>();
-		final Component equipment = InterfaceList.components == null
+		final Component equipment = PlayerList.self == null || InterfaceList.components == null
 			? null : InterfaceList.getComponent(WarriorsGuildData.EQUIPMENT_COMPONENT);
 		if (equipment != null && equipment.objTypes != null) {
 			WarriorsGuildData.addEquipment(counts, equipment.objTypes);

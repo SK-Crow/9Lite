@@ -216,19 +216,28 @@ public class InterfaceList {
 			if (components[interfaceId] == null) {
 				components[interfaceId] = new Component[fileCount];
 			}
+			boolean complete = true;
 			for (@Pc(46) int i = 0; i < fileCount; i++) {
 				if (components[interfaceId][i] == null) {
 					@Pc(62) byte[] data = interfaceProvider.fetchFile(interfaceId, i);
-					if (data != null) {
-						@Pc(74) Component component = components[interfaceId][i] = new Component();
-						component.id = i + (interfaceId << 16);
-						if (data[0] == -1) {
-							component.decodeIf3(new Buffer(data));
-						} else {
-							component.decodeIf1(new Buffer(data));
-						}
+					if (data == null || data.length == 0) {
+						// 9Lite: the cache can say a group is ready before its files have
+						// data. Do not read data[0] on an empty array, and do not mark the
+						// interface loaded until every file has data.
+						complete = false;
+						continue;
+					}
+					@Pc(74) Component component = components[interfaceId][i] = new Component();
+					component.id = i + (interfaceId << 16);
+					if (data[0] == -1) {
+						component.decodeIf3(new Buffer(data));
+					} else {
+						component.decodeIf1(new Buffer(data));
 					}
 				}
+			}
+			if (!complete) {
+				return false;
 			}
 			@Pc(-1) String debugInterface = System.getProperty("9lite.debugInterface");
 			if (debugInterface != null && (debugInterface.equals("all") || debugInterface.equals(Integer.toString(interfaceId)))) {
@@ -1258,16 +1267,17 @@ public class InterfaceList {
 		try {
 			@Pc(7) int parent = id >> 16;
 			@Pc(18) int child = id & 0xFFFF;
-			if (components.length <= parent || parent < 0) {
+			if (components == null || parent < 0 || components.length <= parent) {
 				return null;
 			}
-			if (components[parent] == null || components[parent].length <= child || components[parent][child] == null) {
+			if (components[parent] == null || components[parent].length == 0
+				|| components[parent].length <= child || components[parent][child] == null) {
 				@Pc(33) boolean success = load(parent);
 				if (!success) {
 					return null;
 				}
 			}
-			if (components[parent].length <= child) {
+			if (components[parent] == null || components[parent].length == 0 || components[parent].length <= child) {
 				return null;
 			}
 			return components[parent][child];

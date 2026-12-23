@@ -45959,454 +45959,6 @@ Usually it's one tile horizontal & vertical out of the way.`
   map flag; or, as a smaller change, stop showing the destination marker for
   object clicks. Needs the owner's choice.
 
-## Android plan (2026-12-21)
-
-Wrote `docs/ANDROID_PLAN.md`: a plan for the Android app build. No code changed.
-
-What the plan covers:
-
-* Current code facts measured from the source: client size and AWT/JOGL/sound usage, SD vs HD
-  renderer structure, shell and plugin counts (82 plugin folders, 70 registered, 23 Swing panels,
-  100 `java.awt.Color` imports in plugins), config and overlay layers, network and cache paths,
-  and the local Android SDK state (android-34/37 platforms, no emulator package, no device).
-* Target experience from the stock OSRS mobile wiki: side stones in two columns, five hotkeys,
-  popout panel, collapsible chat, tap/long-press/pinch gestures, tap-to-drop, single-tap mode,
-  display and controls settings, length-of-press and deadzone settings, suspend/resume.
-* Architecture: separate `android/` Gradle build (AGP 8, JDK 17) with a shared-source `core`
-  module; SD software rendering to a SurfaceView first; GLES 3 HD as a separate later phase;
-  touch controller feeding the existing `Mouse`/`Camera` state; native mobile UI; `ConfigManager`
-  and `@ConfigItem` reused for settings; cache from JS5, never bundled.
-* Plugin plan: 45+ plugins port directly, 13 port with a panel-model split (including the Bossing
-  and Minigames child trackers), core plugins become mobile settings, and desktop-only plugins
-  (Custom Cursor, Mouse Tooltips, Mouse Highlight, Anti Drag, Key Remapping, Movement,
-  BigBeefDick, legacy plugin-playground) are dropped.
-* Phases 0-7 with exit criteria, risks, open questions and a testing plan.
-
-Not done: no Android module, no code, no emulator or device run. Next step is Android Phase 0
-(build skeleton) once the user confirms the minimum Android version and phone/tablet scope.
-
-## Android Phase 0: build skeleton and toolchain (2026-12-21)
-
-### Done
-
-* New independent Gradle build in `android/` (Gradle 8.9 wrapper, AGP 8.7.3,
-  JDK 17). The desktop Gradle 7.4.2 build is untouched.
-  * `:app` - Android application (`com.lite2009.android`, minSdk 28, target/compile
-    SDK 34, build-tools 34.0.0), landscape, label "2009Lite". Phase 0
-    `MainActivity`: immersive full-screen placeholder text with device info and the
-    core probe.
-  * `:core` - compiles the shared desktop client tree directly
-    (`../../client/src/main/java`, `../../deob-annotations/src/main/java`) with a
-    Phase 0 whitelist: `rt4/GlobalConfig.java` plus `rt4/android/**`, excluding the
-    desktop `rt4/GlRenderer.java`. `AndroidBootstrap.probe()` reads
-    `GlobalConfig.TILE_DISTANCE` / `VIEW_DISTANCE`.
-  * `:core-platform` - Android replacements for excluded desktop files (Phase 0:
-    `rt4/GlRenderer` stub with `enabled = false`). `:core` depends on it with `api`.
-* Installed project-local Temurin JDK 17 (`rt4-client-master/.tools/jdk-17`,
-  gitignored like `.tools/jdk-11`).
-* Installed SDK packages `emulator` 37.3.10 and
-  `system-images;android-34;default;x86_64` into `$ANDROID_HOME` (no host packages
-  layered). Created AVD `lite_api34`, tuned to 1280x720 / 320 dpi / 2048 MB RAM /
-  4 cores / 4 GB data.
-* Wrote build and headless-emulator steps in `docs/RUNNING.md`.
-* `docs/ANDROID_PLAN.md` status and module list updated to match what was built.
-
-### Tested and how
-
-| Check | Result |
-|---|---|
-| `JAVA_HOME=.../.tools/jdk-17 ./gradlew --no-daemon clean assembleDebug` | BUILD SUCCESSFUL, 38 tasks; APK `android/app/build/outputs/apk/debug/app-debug.apk` (11 KB) |
-| APK dex classes (`dexdump`, all `classes*.dex`) | `rt4/android/AndroidBootstrap`, `rt4/GlobalConfig`, `rt4/GlRenderer` present next to `MainActivity` and `R` |
-| Emulator boot | `emulator -avd lite_api34 -no-window -no-audio -no-boot-anim -gpu guest -feature -Vulkan -no-snapshot -no-metrics`, KVM usable, `sys.boot_completed=1`, advertised 1280x720 |
-| Install + launch | `adb install -r` Success; `am start -W` Status ok, `topResumedActivity` = `com.lite2009.android/.MainActivity` |
-| Logcat `2009Lite:I` | `MainActivity started on unknown Android SDK built for x86_64`; `Shared client core: GlobalConfig.TILE_DISTANCE = 56, VIEW_DISTANCE = 7168`; `rt4.client.main is not started yet (Phase 1)` |
-| Screenshot | `docs/screenshots/android_phase0.png`: 1280x720 landscape dark screen, "2009Lite Android - Phase 0", device/Android 14 (API 34)/ABI, and the shared core line with 56 / 7168 |
-| Emulator stopped | `adb emu kill`; `adb devices` empty, no qemu process left |
-
-### Problems found and fixed
-
-* Gradle `srcDirs` with `../` resolved from `android/core/` gave `android/client/...`;
-  fixed to `../../client/...`.
-* `exclude 'rt4/GlRenderer.java'` on one source set also removed the Android
-  replacement. Source-set include/exclude patterns cannot be scoped per source
-  directory, so the replacements now live in their own `:core-platform` module.
-* AGP packaged only the main source set of a multi-source-set `:core` (dex had
-  `AndroidBootstrap` but not `GlobalConfig`; the app crashed with
-  `ClassNotFoundException: rt4.GlobalConfig`). A single source set in `:core` plus a
-  separate `:core-platform` module fixed it; the dex check above confirms all three
-  classes are present.
-* Emulator with `-gpu swiftshader_indirect` (the old default path) crashed with
-  signal 11 after startup (crash db `/tmp/android-nicholas/emu-crash-37.3.10.db`).
-  `-gpu guest -feature -Vulkan` boots and runs. Recorded in `docs/RUNNING.md`.
-
-### Not done / unverified
-
-* No RT4 client code runs on Android yet. There is no game view, input, network,
-  cache or audio: `rt4.client.main` is not called (Android Phase 1).
-* Only the x86_64 API 34 emulator with guest software rendering was tested. No real
-  phone or arm64 device.
-* The desktop build was not re-run in this phase (no desktop file changed; only a
-  new `android/` directory was added).
-* Nothing committed (per `AGENTS.md`).
-
-### Next
-
-Android Phase 1 (go/no-go spike): replace the AWT/JOGL/sound files with Android
-versions in `:core-platform`, stub the GL classes further, rework `SignLink`, add
-the `BitmapFrameBuffer` + `SurfaceView`, boot the RT4 client in SD on the emulator
-and log in to a local 2009scape server (`10.0.2.2:43594/43595`).
-
-## Android Phase 1: SD client in a SurfaceView (2026-12-21) — verified on emulator
-
-### Done
-
-* Shared/desktop source split: AWT/applet/ImageIO/GL calls moved behind `rt4.Platform` and
-  `GameShell` hooks (`client/src/main/java/rt4/Platform.java` added; `client`, `GameShell`,
-  `Fonts`, `InterfaceList`, `JagString`, `BrowserControl`, `MonitorRate`, `RegionKeys`,
-  `LoadingBarAwt`, `ScriptRunner`, `WorldList`, `TracingException` edited). The desktop build
-  still compiles.
-* Android `:core` compiles the shared client tree in one module: a Gradle `Sync` task copies
-  `client/src/main/java/rt4/**` into `build/generated/shared-client` minus the desktop-only files;
-  Android replacements live in `android/core/src/platform/java` (same package and class names).
-  The separate `:core-platform` module from Phase 0 was removed because Gradle excludes apply to
-  every source dir of a source set and `:core-platform` could not see the shared `rt4` types.
-* Android replacements: `Platform` (screenshot via Bitmap PNG, no-op crash/URL hooks),
-  `SignLink` (worker-thread request queue, cache in `filesDir/cache/runescape`),
-  `GameShell` (20 ms update, 60 fps render, 765x503 SD framebuffer recreated after `mainInit`),
-  `FrameBuffer`/`FrameHost`, `DisplayMode` (fixed SD; Resizable SD code present but untested;
-  HD requests forced to SD), `Mouse`/`Keyboard`/`MouseWheel` queues, muted `AudioChannel` stub,
-  `LoadingBarAwt` (software raster), `WorldMapFont` (Android Canvas glyph atlas),
-  `ClientCursor`, `BrowserControl`, `InventoryBounds`, `GlRenderer` HD stub (`enabled=false`),
-  `plugin.PluginRepository` no-op stub, `plugin.api.API`/`FontColor`/`RoofVisibilityHandler`
-  copies, plus copied AWT-free `FileOnDisk`, `PrivilegedRequest`, `MonotonicClock`, `FontType`,
-  `TextModifier`, `MiniMenu*`, `Privileges`, `WindowMode`.
-* App: `MainActivity` sets `9lite.home` and `SignLink` home to `filesDir`, copies the bundled
-  `config.json` (host `10.0.2.2` for the emulator) and `xteas.json` assets, starts
-  `rt4.client.main(new String[]{"--config", path})`, and feeds key events to `rt4.Keyboard`.
-  `GameView` is a `SurfaceView` implementing `FrameHost`: copies ARGB pixels with alpha OR'd to
-  `0xFF000000`, scales/letterboxes the framebuffer to fit, maps taps to a left click and drags
-  to `Camera.addMouseDrag`.
-* `assembleDebug` copies the APK to `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk`
-  (versionName 1.2.0, versionCode 120) next to the desktop zip/AppImage. Root `.gitignore` adds
-  `9Lite-*-android.apk`.
-* Docs: Android section of `docs/RUNNING.md`, plan status/architecture, screenshots
-  `docs/screenshots/android_phase1_login.png`, `android_phase1_creation.png`,
-  `android_phase1_tutorial.png`.
-
-### Tested and how
-
-| Check | Result |
-|---|---|
-| Desktop compile (`JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon :client:compileJava :shell:compileJava`) | `BUILD SUCCESSFUL` after the shared edits |
-| Android build (`JAVA_HOME=.tools/jdk-17 ./gradlew --no-daemon assembleDebug`) | `BUILD SUCCESSFUL`; APK copied to `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk` (3.8 MB) |
-| Emulator boot | `lite_api34`, `-no-window -no-audio -no-boot-anim -gpu guest -feature -Vulkan -no-snapshot -no-metrics`; `sys.boot_completed=1` |
-| Client boot log | `Loading config path .../files/config.json`; `Canvas: host 1280x720, canvas 765x503, mode 0, raster 765x503, SD`; `openSocket(10.0.2.2:43595)`; JS5 cache downloaded from the local world 1 server (no server files changed) |
-| Login screen | Rendered complete SD login screen, scaled and letterboxed (`android_phase1_login.png`); no crash |
-| Tap input | `adb shell input tap 639 260` opened the Log In form; taps selected tutorial buttons, character creation options, `Next`, `Yes` |
-| Keyboard input | `adb shell input tap` username field + `adb shell input text mobiletest` / `pass1234` filled both fields; login succeeded as `mobiletest` (server log: `[Player] Mobiletest initialising...`) |
-| Character creation | Head and Body previews rendered in software; accepted settings, entered tutorial |
-| Walk | Tutorial 1-button mode: tap opens menu, second tap on `Walk here` moved the character across the room (`android_phase1_tutorial.png`) |
-| Camera drag | `adb shell input swipe 700 300 800 300 400` changed the camera angle (before/after screenshots) |
-| FPS | `dumpsys SurfaceFlinger --latency` on the BLAST SurfaceView layer, 127 frames: mean 16.66 ms = **60.0 fps** (min 13.59 ms, max 19.66 ms) |
-| Crash check | Logcat after login/tutorial: no `FATAL EXCEPTION`, `AndroidRuntime` crash or `NoClassDefFoundError`; process alive |
-
-### Problems found and fixed
-
-* Initial framebuffer was created 1024x768 and SD `updateCanvasSize` did not recreate it, so the
-  login screen drew into a 1024x768 raster with a black edge. Android `updateCanvasSize` now
-  recreates the framebuffer whenever the raster size differs from the canvas (765x503); the
-  `GameView` scales/letterboxes it and `leftMargin`/`topMargin` stay 0.
-* Desktop `LoadingBarAwt` called `JagString.stringWidth(FontMetrics)`, which was removed when
-  `JagString` was made AWT-free. Added desktop-only `Platform.drawString`/`Platform.stringWidth`
-  helpers and routed `LoadingBarAwt` through them.
-* Gradle 8 validation rejected a `Copy` task writing into the repo root; the copy task now does
-  the file copy in `doLast`.
-
-### Not done / unverified
-
-* Emulator only (API 34 x86_64, guest CPU rendering): no real phone/arm64 device tested.
-* No soft keyboard/IME yet and no gesture state machine (Phase 2). Typed input was verified with
-  `adb shell input text`; hardware key events arrive through `Activity.dispatchKeyEvent`.
-* Audio is muted (stub); the plugin host and plugin API are inert stubs; HD is unavailable and
-  HD requests fall back to SD; Resizable SD and landscape/inset handling are not tested.
-* `GlRenderer.gl` still has the compile-only JOGL type `com.jogamp.opengl.GL2`; the class is not
-  on the device and was never accessed on the SD path. It loaded on API 34, but other ART
-  devices may verify it differently; Phase 6 replaces the HD stub.
-* Nothing committed (per `AGENTS.md`).
-
-### Next
-
-Android Phase 2: full touch gesture state machine (long press with slide-to-select, pinch zoom,
-single-tap mode, tap-to-drop, hotkeys), soft keyboard for login/chat/numbers, and mobile control
-settings.
-
-## Android Phase 2: touch gestures, soft keyboard, tap-to-drop (2026-12-21) — partial, emulator verified
-
-### Done
-
-* Shared touch config in `GlobalConfig` and `GlobalJsonConfig` (copied from `config.json` in
-  `client.mainLoad`): `TOUCH_PINCH_ZOOM` (true), `TOUCH_CAMERA_DRAG` (true), `TOUCH_LONG_PRESS_MS`
-  (400, clamped 150..1500), `TOUCH_TAP_TO_DROP` (false). Same fields added to
-  `android/app/src/main/assets/config.json` (`touchPinchZoom`, `touchCameraDrag`,
-  `touchLongPressMs`, `touchTapToDrop`).
-* `Camera.addPinchZoom(double factor)` (shared) scales the existing camera zoom distance by
-  `previousDistance / currentDistance`, clamped by the Phase 1 zoom limits.
-* `TouchController` (new, `android/app`): single-finger state machine with touch slop. Tap (short,
-  no movement) = left click at release; long press = right click at finger (opens the client's
-  `MiniMenu`) plus haptic; sliding while held updates `Mouse.touchMove` so the menu highlight
-  follows the finger; lifting on the menu sends the left click that selects the row; lifting off
-  the menu closes it and cancels without clicking. A drag that starts over the 3D view rotates the
-  camera via `Camera.addMouseDrag` and never clicks; a drag starting over an interface panel is
-  ignored (camera does not rotate, no click). Two fingers switch to a pinch state: pinch zoom and
-  midpoint camera drag over the 3D view, no click on release. Black letterbox bars are ignored.
-* `Mouse.touchDown` maps button 1 to left click and other buttons to the client's right click
-  (`clickButton` 2, hook 3).
-* `KeyboardInput` (new): hidden 1x1 `EditText` owns the IME; its `TextWatcher` diffs edits into
-  `Keyboard.androidKeyTyped`, backspace and enter queues, so input reaches the same scripts as a
-  hardware keyboard. Suggestions, autocorrect, fullscreen extract and personalised learning are
-  off. IME action Done/Send/Go/Next sends Enter and clears the buffer. The soft keyboard is
-  requested on a tap in the login username/password boxes (login form shown), in the in-game
-  chatbox line when `ChatInput.isFocused()`, or while an input dialog's abort hook is active.
-* `MainActivity`: FrameLayout root + `GameView` + hidden `EditText`; back key hides the soft
-  keyboard first; `OnApplyWindowInsetsListener` pads the root by the IME bottom inset, so the
-  fullscreen SurfaceView shrinks above the keyboard and the whole game canvas stays visible
-  (letterboxed). Manifest uses `stateAlwaysHidden|adjustResize`.
-* `TapToDrop` (new, off by default): for a tap in the inventory side panel, after 120 ms it looks
-  for a `Drop` verb in `MiniMenu.ops` and calls `MiniMenu.doAction(row, false)`; otherwise it
-  falls back to the normal left click. No red inventory highlight yet.
-* `GameView` rewritten to delegate touch events to `TouchController`, host tap-to-drop and
-  keyboard show checks, and send haptic feedback on long press.
-
-### Tested and how
-
-Emulator `lite_api34` (API 34 x86_64, `-no-window -no-audio -no-boot-anim -gpu guest -feature
--Vulkan -no-snapshot -no-metrics`), local world 1 server on `10.0.2.2:43595`; throwaway account
-`min` / `pass`. Touch input via `adb shell input motionevent DOWN/MOVE/UP` to control press
-length; screenshots with `adb exec-out screencap -p`.
-
-| Check | Result |
-|---|---|
-| Android build (`assembleDebug`) | `BUILD SUCCESSFUL`; APK copied to repo root and to `/home/nicholas/Nextcloud/9Lite-1.2.0-android.apk` |
-| Desktop compile (`:client:compileJava :shell:compileJava`, JDK 11) | `BUILD SUCCESSFUL` after the shared `GlobalConfig`/`GlobalJsonConfig`/`Camera` edits |
-| Login soft keyboard | Tap username box opened the IME (`mInputShown=true`); on-screen keys typed into the username field; `adb shell input text` filled the password; keyboard hides on Back. Root IME inset shrinks the game view above the keyboard so the whole login form is visible (`android_phase2_login_keyboard.png`) |
-| No stray keyboard on Log In | After the fix, tapping the Log In button with the form open leaves the keyboard hidden (`mInputShown=false`) and logs in |
-| Chat soft keyboard | After skipping the tutorial to Lumbridge, tapping the chatbox opens the IME; on-screen keys typed text and the IME Done key sent it; the message appeared in chat; Back hides the keyboard and the game returns to full screen (`android_phase2_chat_keyboard.png`) |
-| Tap-walk | Single tap on the ground sent a left click and the player walked; no menu opened (2-button tutorial selection) |
-| Long-press menu | Holding on an NPC for ~0.8 s opened the right-click menu (`Talk-To Skippy`, `Examine`, `Walk here`, `Cancel`) with haptic feedback |
-| Slide-select | Moving the held finger down the menu moved the row highlight; lifting on `Talk-To Skippy` ran it and opened the NPC dialogue (`android_phase2_longpress_menu.png`) |
-| Release outside menu | Long press on the ground, slide far off the menu, lift: menu closed, no action ran, player did not walk |
-| Camera drag | `input swipe 500 300 700 340 600` rotated the view and did not click or walk; the dialogue stayed open |
-| Drag over side panel | `input swipe 1000 450 1120 520 400` left the camera unchanged |
-| Tap-to-drop (enabled by editing app `files/config.json` with `run-as`) | Single tap on the tinderbox in the inventory dropped it with no menu and no leftover click; the slot emptied and the tinderbox appeared on the ground (`android_phase2_tap_to_drop_before/after.png`). First test failed because `TapToDrop` compared `getOp()` (verb + item name) with `Drop`; fixed to compare `MiniMenu.ops[i]` and wait 120 ms |
-| Crash check | Logcat after all tests: no `FATAL EXCEPTION`/`AndroidRuntime` crash; process alive |
-
-Screenshots added: `docs/screenshots/android_phase2_login_keyboard.png`,
-`android_phase2_chat_keyboard.png`, `android_phase2_longpress_menu.png`,
-`android_phase2_tap_to_drop_before.png`, `android_phase2_tap_to_drop_after.png`.
-
-### Problems found and fixed
-
-* The soft keyboard initially overlayed the game instead of resizing it (`adjustResize` does not
-  shrink the SurfaceView under the fullscreen/immersive window), hiding the login buttons. Fixed
-  with an IME bottom-inset padding on the root FrameLayout.
-* The keyboard opened on the Log In button and on title-screen taps because the login key-field
-  hit test matched other key-listening components. Removed the generic key-component hit test on
-  the login screen; the username/password rectangle alone shows the keyboard.
-* Tap-to-drop opened the right-click menu instead of dropping: `findDropRow` compared
-  `MiniMenu.getOp(i)` (e.g. `Drop Tinderbox`) against `Drop`. Now compares `MiniMenu.ops[i]`
-  (the verb) and waits 120 ms for the client to build the hover menu.
-
-### Not done / unverified
-
-* **Pinch zoom is not verified at runtime.** The code path is in `TouchController` and
-  `Camera.addPinchZoom`, but `adb shell input` cannot inject two fingers. Two-finger injection
-  needs a calibrated `sendevent` script on the emulator touchscreen or a real phone test.
-* **Two-finger midpoint drag** and **two-finger tap for the world map** are not verified; the
-  latter is not implemented yet.
-* **Single-tap mode / hotkeys / red inventory highlight / long-press delay UI setting / JVM unit
-  tests** from the Phase 2 plan are not done yet. The tutorial's 1-button vs 2-button mouse
-  selection works through the server, but the mobile single-tap toggle and `Hotkey` slots are
-  still to build.
-* Soft keyboard for "Enter the amount" / name / notes dialogs uses the generic
-  `activeDialogAbort()` trigger; only login and chat were exercised. On-screen IME text entry
-  was tested with the AOSP keyboard; third-party keyboards, autocorrect behaviour and gesture
-  typing on a real phone were not checked.
-* Emulator only (API 34 x86_64, guest CPU rendering): drag/pinch/long-press feel, touch-slop
-  values and keyboard resizing on a real phone still need a user check.
-* The APK's default `touchTapToDrop` is `false`; the tap-to-drop test temporarily set it `true`
-  in the emulator's app data and restored `false` afterwards.
-* Nothing committed (per `AGENTS.md`).
-
-### Next
-
-Finish the rest of Phase 2 (hotkeys, red drop highlight, mobile single-tap toggle, pinch
-verification, JVM gesture/hotkey tests), then Phase 3 mobile shell.
-
-## Android: first-launch server address form (2026-12-21) — emulator verified
-
-* `MainActivity` now shows a server address form before the client starts when the
-  app preference `serverConfigured` is not set (fresh install or cleared app data).
-  The form has a host field and a port field, prefilled from `files/config.json`
-  (default `10.0.2.2`, `43594`), and a **Save and start** button. It sits in the
-  activity root, which already pads by the IME inset, so the button stays visible
-  while the soft keyboard is open.
-* On save, `ip_management` and `ip_address` are set to the typed host;
-  `server_port` is the typed port; `wl_port` and `js5_port` are port + 1. The
-  preference `serverConfigured=true` is stored in `shared_prefs/9lite.xml`, and
-  the client thread starts.
-* Key events go to the form fields while the form is open; the in-game key
-  handler ignores them until then. Invalid host or port shows a Toast and the
-  form stays open.
-* Emulator (API 34) checks: fresh install shows the form
-  (`android_first_launch_server.png`); tapping the host field shows the keyboard
-  and the Save button stays visible (`android_first_launch_server_keyboard.png`);
-  typing `192.168.1.50` and tapping Save wrote `ip_management=192.168.1.50`,
-  `ip_address=192.168.1.50` to `files/config.json` and set the preference; the
-  client started. A force-stop and restart skipped the form and went straight
-  to loading.
-* Not checked: changing the address later without clearing app data, and use on
-  a real phone.
-* Nothing committed (per `AGENTS.md`).
-
-## Android Phase 2b: hotkeys, red drop highlight, single-tap mode, mobile settings (2026-12-21) — emulator verified
-
-### Done
-
-* **Shared config and hooks.** `GlobalConfig` gains `TOUCH_SINGLE_TAP` and
-  `TOUCH_HOTKEY_1..5` (action names). `GlobalJsonConfig` reads `touchSingleTap` and
-  `touchHotkey1..5`, copied in `client.mainLoad`. `LiteHooks.Listener` gains `frame()`
-  (called once per rendered frame on the game thread); the Android `GameShell.mainInputLoop`
-  calls it so UI actions run safely on the game thread. Desktop compile is unaffected.
-* **Hotkeys HUD** (`MobileHud.java`): five buttons on the left edge plus a gear, shown only
-  while `client.gameState == 30` and not while the first-launch form is open. Actions:
-  open a side tab (through `InterfaceList.tabButton` + `InterfaceList.selectTab`), toggle
-  tap-to-drop, toggle single-tap mode, camera north (`Camera.yawTarget = 0`), show the
-  soft keyboard, or none. Actions are set in `config.json` (`touchHotkey1..5`, default
-  inventory/prayer/magic/stats/combat). Toggles write `config.json` through `AppConfig`.
-* **Red drop highlight** (`InventoryHighlight.java`): with tap-to-drop on, backpack item
-  slots are tinted 20% red on the per-frame ARGB copy (`argbFrame`), never on the client's
-  own frame buffer, so the tint does not build up across frames and the item icon stays
-  visible. Slot geometry comes from `Component` `liteDrawX/Y`, `invMarginX/Y`,
-  `invOffsetX/Y` and `objTypes`.
-* **Single-tap mode** (`GameView.handleSingleTap`): with `touchSingleTap` on, a tap over the
-  3D view opens the right-click menu; the next tap runs the row it lands on, or closes the
-  menu when it lands outside. Taps on interfaces stay normal left clicks.
-* **Mobile settings panel** (`MobileSettings.java`, opened by the gear): switches for
-  tap-to-drop, single-tap mode, pinch zoom, drag to turn camera, invert yaw and invert pitch;
-  sliders for long tap delay (150-1500 ms, step 50) and camera sensitivity (0.25-3.00, step
-  0.05). Each change sets the `GlobalConfig` field at once and writes the matching
-  `config.json` key (`touchTapToDrop`, `touchSingleTap`, `touchPinchZoom`, `touchCameraDrag`,
-  `touchLongPressMs`, `cameraSpeed`, `invertYaw`, `invertPitch`).
-* **AppConfig.java**: small `org.json` helper that patches `files/config.json` from Android UI
-  code without rewriting other keys.
-* `android/app/src/main/assets/config.json` gains the six new touch keys.
-
-### Tested and how (API 34 x86_64 emulator, local world 1 server on 10.0.2.2, SD, headless)
-
-| Check | Result |
-|---|---|
-| `assembleDebug` and desktop `:client:compileJava :shell:compileJava` | both BUILD SUCCESSFUL |
-| HUD visibility | hidden on the login screen, appears after entering the world with labels Inv/Pray/Spell/Stats/Combat and the gear |
-| Tab hotkeys | tapping Pray, Spell, Stats, Combat, Inv opened Prayer List, spellbook, Skills, Combat Styles and the backpack |
-| Toggle hotkey action | with `touchHotkey1=tapToDrop`, tapping Drop showed the toast `Tap to drop: on/off` and wrote `touchTapToDrop` to `config.json`; with `touchHotkey2=singleTap` the same for `touchSingleTap` |
-| Red drop highlight | on: backpack items tinted red with icons still visible (`android_phase2_drop_highlight.png`); off: normal colours (`android_phase2_hud_hotkeys.png`). First version tinted the shared frame buffer every frame and went pure red; fixed by tinting the per-frame copy |
-| Single-tap mode | tap on a tree opened `Choose Option / Chop down Tree / Walk here / Examine Tree / Cancel` (`android_phase2_single_tap_menu.png`); tapping outside closed it; mode switched off again |
-| Camera north hotkey | after a drag rotated the view, tapping North returned the compass needle and view to north |
-| Keyboard hotkey | tapping Keys opened the soft keyboard with the view above it; Back hid it |
-| Inventory hotkey | after opening Prayer List by touch, tapping Inv showed the backpack again |
-| Settings panel | opened from the gear (`android_phase2_mobile_settings.png`), scrolled to Close, closed |
-| Settings changes | tap-to-drop and single-tap switches wrote `true` then `false`; long tap delay slider wrote `touchLongPressMs: 600` then `500`; camera sensitivity slider wrote `cameraSpeed: 0.55` then back to `1`; invert yaw wrote `invertYaw: true` then `false` |
-| Crash check | no `AndroidRuntime` fatal lines; app stayed up through all steps |
-
-### Not done / unverified
-
-* **Pinch zoom and two-finger drag** remain unverified at runtime: `adb shell input` has no
-  two-finger injection.
-* **JVM unit tests** for the gesture state machine and hotkey map are not written; the new
-  Android classes need Android framework classes (`Handler`, `MotionEvent`, `View`), so a
-  plain JVM test needs extracted pure helpers first.
-* **Hotkey assignment UI** is not built: actions are edited in `config.json`.
-* **Settings persistence across a restart** is verified by reading `config.json` and by the
-  client loading `touchHotkey1..5` on a restart, not by reopening the settings panel after a
-  restart.
-* Single-tap mode applies only over the 3D view, not to interface taps (documented choice).
-* HUD button sizes and placement, keyboard showing the view above it with the HUD column
-  partly clipped, and real-phone touch feel need a user check.
-* Nothing committed (per `AGENTS.md`).
-
-### Next
-
-Android Phase 3 shell: side stones (the game's own tab strip is still used from the 2009scape
-frame), popout panel for plugin pages, chat toggle/keyboard bar, minimap and status icons,
-branding/launcher icon, plugin list and settings generator. Keep preparing JVM tests and pinch
-verification from Phase 2.
-
-## Android: left settings gear, right 9Lite sidebar, resizable SD default; HD feasibility note (2026-12-21) — emulator verified (SD only)
-
-### Done
-
-* **Left HUD reduced to the settings gear.** `MobileHud` now shows only one gear button
-  on the left edge while logged in; the five hotkey buttons and `MobileSettings` overlay
-  were removed. The shared `touchHotkey1..5` fields are still read but have no on-screen UI.
-* **9Lite sidebar on the right** (`LiteSidebar.java`, desktop-style, not RuneLite code):
-  the gear opens/closes it. It docks on the right and the game view shrinks (right margin)
-  so the whole canvas stays visible beside it. Dark panel (`#1E1E1E`), orange `9Lite`
-  title (`#DC8A00`), close chevron, scrollable sections with orange switches/sliders:
-  DISPLAY (Resizable SD, FPS limit Monitor/30/60/Uncapped),
-  CAMERA (camera sensitivity, invert yaw, invert pitch, pinch to zoom, drag to turn
-  camera), MOBILE CONTROLS (tap to drop, single-tap mode, long tap delay). Each change
-  sets the `GlobalConfig` field and writes `config.json` through `AppConfig`; FPS limit
-  also calls `GameShell.applyFpsConfig()`.
-* **Resizable SD wiring and default.** `GlobalJsonConfig`/`client.mainLoad` now read
-  `resizableSd` into `GlobalConfig.RESIZABLE_SD`; the Android asset `config.json` sets
-  `resizableSd: true`, so a fresh install fills the screen at device resolution with the
-  resizable game frame after login. Still SD software rendering, not GPU/HD.
-* **HD feasibility note** `docs/ANDROID_HD_PLAN.md`: Android has only the software
-  renderer; `GlRenderer` is a stub and `DisplayMode` forces SD. The desktop HD path is 26
-  shared files (~10,200 lines) making 98 distinct JOGL `GL2` calls (fixed-function
-  matrices, lights, fog, tex-env, tex-gen, immediate mode, display lists, client arrays,
-  VBOs, 1D/3D textures, ARB assembly programs, draw/copy/read pixels). GLES 3 has no
-  fixed-function pipeline, so HD needs a GLES shader port (estimate 4,000-6,000 lines) or
-  a GL2 shim. No renderer code was written.
-
-### Tested and how (API 34 x86_64 emulator, local world 1 server on 10.0.2.2, headless)
-
-| Check | Result |
-|---|---|
-| `assembleDebug` and desktop `:client:compileJava :shell:compileJava` | both BUILD SUCCESSFUL |
-| Left HUD | only the gear button is shown in game; hidden on the login screen (`android_resizable_sd_full.png`) |
-| Sidebar open | gear opens the right panel; game view shrinks from 1280x720 to 896x720; panel shows 9Lite header, DISPLAY, CAMERA, MOBILE CONTROLS (`android_lite_sidebar.png`) |
-| Sidebar scroll | swipe scrolls to MOBILE CONTROLS (tap to drop, single-tap mode, long tap delay) |
-| Resizable SD switch | off: log `Canvas: host 896x720, canvas 765x503, mode 0, SD`; on: `canvas 896x720, mode 2`; config written (`resizableSd` true/false) |
-| FPS limit button | cycles Monitor (0) -> 30 -> 60 -> Uncapped -> Monitor; `fpsLimit` written to config and `GameShell.applyFpsConfig()` ran |
-| Tap to drop switch in sidebar | wrote `touchTapToDrop`: true then false |
-| Close sidebar | chevron closes it; game view returns to 1280x720; with resizable SD on the canvas becomes `1280x720, mode 2` (`android_resizable_sd_full.png`) |
-| Crash check | no AndroidRuntime fatal lines |
-
-### Not done / unverified
-
-* **HD / GPU is not implemented.** The login screen still shows the client's SD/HD buttons,
-  but `DisplayMode` turns HD back to SD. Enabling GPU/HD by default is not possible until
-  the GLES renderer exists (Android Phase 6, `docs/ANDROID_HD_PLAN.md`).
-* The resizable-SD default (`resizableSd: true`) was exercised on the emulator's existing
-  app data; a fresh install from the new asset default was not re-tested end to end.
-* The sidebar has no plugin list pages yet (Android Phase 4); it shows the mobile
-  configuration only.
-* Real-phone layout of the sidebar (panel width is 30% of screen width, clamped to
-  150-230 dp) and resizable frame were not checked.
-* Nothing committed (per `AGENTS.md`). APK only at the repo root (Nextcloud copy stopped
-  on the user's request).
-
-## Android: launcher name is 9Lite (2026-12-21)
-
-* Per the user's request, the Android launcher name (`app_name` in
-  `android/app/src/main/res/values/strings.xml`) is now **9Lite**, not 2009Lite. `assembleDebug`
-  passed; `aapt dump badging` shows `application-label:'9Lite'`. APK copied to the repo root and
-  to Nextcloud (identical). Other docs still use the 2009Lite project name where they describe
-  the desktop product or the historical rule.
-* Not committed (per `AGENTS.md`).
-
-
 ## Step 843 - Mining a far rock: one click now walks and starts mining (2026-12-21)
 
 Owner report: `When I stand south of the north western silver rock in the crafting
@@ -46530,194 +46082,6 @@ Not checked: the goal dialog and the dividers were not photographed in the
 running client; only the headless tests above and the rendered bar image were
 checked.
 
-## Android: permanent 9Lite right sidebar with minimize rail (2026-12-21) — emulator verified (SD only)
-
-Owner request: always show the 9Lite sidebar instead of the left settings button;
-it stays on, and the same icon minimizes or reopens it like the desktop window.
-
-### Done
-
-* **Left settings button removed.** `MobileHud.java` deleted; `MainActivity` no longer
-  creates it. The left edge of the game has no overlay button.
-* **Docked right sidebar** (`LiteSidebar.java`): a horizontal dock at the right edge
-  holds the panel and a narrow rail (44 dp, dark `#171717`) with one gear icon. The
-  panel is open by default. The gear icon is orange and highlighted while the panel
-  is open, light gray when minimized. Tapping it minimizes or reopens the panel.
-  The header chevron (`›`) also minimizes; the rail stays visible.
-* **Game view margin:** open dock = rail + panel (474 px on the 1280x720 emulator,
-  game canvas 808x720 resizable); minimized = rail only (canvas 1192x720). The dock
-  is hidden on the login screen (`client.gameState != 30`) or while the server
-  prompt is open, and the game view gets full width then.
-* **Controls sync after config load:** the sidebar is built before the client thread
-  reads `config.json`, so switches and sliders could show defaults (for example
-  Resizable SD looked off while `resizableSd` was true). `refreshFromConfig()` now
-  updates every control when the dock first shows (`resizableSd` shows on, FPS text
-  and sliders match the loaded config).
-
-### Tested (API 34 emulator, local world 1 server, headless)
-
-| Check | Result |
-|---|---|
-| Build | `assembleDebug` BUILD SUCCESSFUL; APK copied to repo root |
-| Login screen | dock hidden, no left button |
-| In game | dock open by default: panel 9Lite + rail gear orange; Resizable SD switch shows on (config `resizableSd: true`); log `Canvas: host 808x720, canvas 808x720, mode 2, SD` (`android_lite_sidebar.png`) |
-| Rail gear tap (open) | panel minimizes, rail gear turns gray, game view widens: `Canvas: host 1192x720, canvas 1192x720, mode 2` (`android_lite_sidebar_minimized.png`) |
-| Rail gear tap (minimized) | panel reopens: `Canvas: host 808x720, canvas 808x720, mode 2` |
-| Header chevron `›` | minimizes (`host 1192x720`); rail gear then reopens (`host 808x720`) |
-| Crash check | no AndroidRuntime fatal lines |
-
-### Not done / unverified
-
-* HD/GPU is still not implemented (SD only; `docs/ANDROID_HD_PLAN.md`).
-* Panel width is fixed by screen width (30%, clamped 150-230 dp); not checked on a phone.
-* The rail has only the one gear icon; desktop toolbar icons and plugin pages wait for
-  Android Phase 4.
-* Nothing committed (per `AGENTS.md`).
-
-## Android Phase 3, first slice: 9Lite branding, status icons, FPS limits (2026-12-21) — emulator verified (SD only)
-
-First slice of Android Phase 3 (stock OSRS-mobile-style shell). The shell items
-(side stones, popout panel, chat bar, settings generator, plugin list) are not done.
-
-### Done
-
-* **9Lite launcher icon** (original artwork, no Jagex/RuneLite art): adaptive icon
-  `res/mipmap-anydpi-v26/ic_launcher.xml` with `#1E1E1E` background and a vector
-  foreground `res/drawable/ic_launcher_foreground.xml` (orange `9` loop and tail,
-  light dot); monochrome layer uses the same vector. Manifest now sets
-  `android:icon` and `android:roundIcon`.
-* **Splash / theme:** `Theme.NineLite` (`res/values/styles.xml`, dark `#1E1E1E`
-  background, black system bars) with `res/drawable/splash_background.xml` (dark
-  layer with the 9Lite icon in the centre) as `windowBackground`.
-* **Stock-style status icons** (`StatusHud.java`): small dark pill in the top-left
-  of the game view with the time, network type (Wi-Fi / Mobile / Ethernet / Online
-  / Offline) and battery percent (with charge bolt). Tapping the battery shows a
-  Toast with the exact percentage and charging state. Visible only while logged
-  in (`client.gameState == 30`) and not on the server prompt. Uses
-  `ConnectivityManager.registerDefaultNetworkCallback` and the sticky
-  `ACTION_BATTERY_CHANGED` intent; adds the normal `ACCESS_NETWORK_STATE`
-  permission.
-* **FPS limit values:** the sidebar button now cycles Monitor / 15 / 20 / 30 / 60 /
-  Uncapped (was Monitor / 30 / 60 / Uncapped), matching the stock mobile
-  "Limit framerate" values. Still saved as `fpsLimit` and applied through
-  `GameShell.applyFpsConfig()`.
-
-### Tested (API 34 emulator, local world 1 server, headless)
-
-| Check | Result |
-|---|---|
-| Build | `assembleDebug` BUILD SUCCESSFUL; `aapt dump badging` shows `application: label='9Lite' icon='res/mipmap-anydpi-v26/ic_launcher.xml'` |
-| Launcher | app drawer shows the 9Lite icon (dark rounded square, orange 9, gray dot) and label `9Lite` (`android_launcher_icon.png`) |
-| Status pill in game | shows `15:29 Wi-Fi ⚡ 100%` top-left of the game view; hidden on the login screen (`android_phase3_status_icons.png`) |
-| Battery tap | Toast `Battery: 100% (charging)` with the 9Lite icon (`android_battery_toast.png`) |
-| FPS button | taps wrote `fpsLimit` 15, 20, 30, then back to 0 (Monitor) after six taps total |
-| Crash check | no AndroidRuntime fatal lines |
-
-### Not done / unverified
-
-* Splash background was not caught in a screenshot (the SurfaceView draws the
-  loading screen within 2 s); the theme and drawable compile and the app starts.
-* Network icon was only seen as `Wi-Fi`; Mobile / Offline labels were not exercised.
-* Status pill sits over the top-left corner of the 3D view; layout on a real phone
-  (notch, small screens) is not checked.
-* Remaining Phase 3 items: side stones, hotkeys, popout panel, chat toggle and
-  keyboard bar, minimap controls, settings generator, plugin list page.
-* HD/GPU is still not implemented (SD only; `docs/ANDROID_HD_PLAN.md`).
-* Nothing committed (per `AGENTS.md`).
-
-## Android Phase 6 spike: GLES 3 context and lit textured draw (2026-12-21) — GO on emulator (software GL)
-
-First step of `docs/ANDROID_HD_PLAN.md`: prove that OpenGL ES 3 works on
-Android before any renderer port. SD code was not touched.
-
-### Done
-
-* New debug activity `GlesProbeActivity` (`android/app/src/main/java/com/lite2009/android/`),
-  exported with no launcher icon, launched with
-  `adb shell am start -n com.lite2009.android/.GlesProbeActivity`.
-* `GLSurfaceView` requests an ES 3 context (`setEGLContextClientVersion(3)`),
-  RGBA8888 + depth 16. The renderer logs GL strings, max texture size, max samples and
-  the anisotropy extension, compiles GLSL ES 3.00 vertex and fragment shaders (per-vertex
-  matrix/fog + per-pixel directional light, texture sampler), creates a generated 64x64
-  brick texture with mipmaps, uploads an interleaved VBO and an index buffer, and draws
-  a rotating textured cube with depth test and distance fog.
-* It does not load the game cache, does not use `GlRenderer` and does not enable HD in
-  the game. SD stays the only game renderer.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Log line | Value |
-|---|---|
-| `GL_VERSION` | `OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 ...))` |
-| `GL_RENDERER` | `Android Emulator OpenGL ES Translator (ANGLE (... SwiftShader ...))` |
-| `GLSL_VERSION` | `OpenGL ES GLSL ES 3.10` |
-| `MAX_TEXTURE_SIZE`, `MAX_SAMPLES` | `8192`, `4` |
-| anisotropy | `ANISOTROPY_EXT=false` on SwiftShader (expected; real GPUs normally have it) |
-| shaders | vertex compile=1, fragment compile=1, link=1, all 4 uniforms found |
-| draw | texture=1, `GLES_ERROR_AFTER_SETUP=0`, `FIRST_FRAME_GL_ERROR=0` |
-| screenshot | `android_gles_spike.png`: rotating brick cube, lit faces, dark blue fogged background |
-
-**Verdict: GO for the next HD step.** A GLES 3 context, GLSL ES shaders, VBO/EBO,
-mipmapped 2D textures, depth and uniforms all work on the emulator's software GL.
-
-### Limits / not proven
-
-* Emulator software GL (ANGLE + SwiftShader), not a real phone GPU. MSAA config selection
-  was not requested (only `MAX_SAMPLES=4` read); anisotropic filtering could not be tested
-  (`ANISOTROPY_EXT=false`); no EXT_disjoint_timer_query / FPS numbers.
-* The cube is not `GlModel`/`GlTile`/`SceneGraph` geometry and there is no login
-  background or terrain chunk yet, no shadow/underwater FBO pass, no liquid shader.
-* The renderer port (option A in `docs/ANDROID_HD_PLAN.md`, 4,000-6,000 lines estimate)
-  is still ahead; HD/GPU remain off in the game and SD remains the default.
-* Nothing committed (per `AGENTS.md`).
-
-## Android Phase 6 spike step 2: real game mesh drawn with GLES 3 (2026-12-21) — GO on emulator (software GL)
-
-Second HD spike step: pull one real mesh out of the loaded SD game scene and draw it
-with GLSL ES 3 shaders. SD rendering was not changed.
-
-### Done
-
-* `client/src/main/java/rt4/SoftwareModel.java`: added read-only getters for the software
-  mesh arrays (`getTriangleCount`, `getTriangleVertexA/B/C`, `getFaceColorA/B`,
-  `getTriangleInfo`, `getTriangleAlpha`, `getTriangleTextures`). Existing fields, names and
-  annotations untouched.
-* `client/src/main/java/rt4/ModelMeshExport.java` (new, shared, no GL/AWT): copies opaque,
-  non-degenerate triangles of a `SoftwareModel` into flat arrays (3 positions, face normal
-  and palette colour per corner) plus bounds. Compiled by desktop `:client` and Android core.
-* `android/app/src/main/java/com/lite2009/android/GlesMeshProbeActivity.java` (new, debug
-  activity, no launcher icon): walks `SceneGraph.tiles` while the game is running and picks
-  the biggest `SoftwareModel` under 3000 triangles from scenery, ground decor or wall decor;
-  uploads a single interleaved VBO (position, normal, colour) and draws it with a GLSL ES
-  3.00 lit/fogged shader. Launch: log in first, then
-  `adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| mesh source | `scenery level=2 tile=75,30` (candidates 7930 in the live scene) |
-| mesh size | 1707 source triangles, 1707 drawn, 5121 corners; textured=0 (palette colours only) |
-| bounds | -129,-295,-175 .. 128,9,192 raw model units |
-| GL | `OpenGL ES 3.1 (ANGLE/SwiftShader)`, shaders compile=1, link=1 |
-| draw | uploaded 5121 corners (184,356 bytes), `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_mesh_spike.png`: a game scenery model (a wooden cart) rendered lit on the dark blue background |
-
-**Verdict: GO.** A real `SoftwareModel` from the live scene can be extracted and drawn
-with GLES 3 shaders without errors.
-
-### Limits / not proven
-
-* This reads the SD `SoftwareModel`, not the HD `GlModel`/`GlTile` path and not a terrain
-  chunk; `SceneGraph` itself was not fed through GLES.
-* The chosen model is untextured (`textured=0`): palette colours, no texture atlas,
-  multi-texture or material renderers (water, specular, underwater, waterfall) tested.
-* No animation, alpha blending, lighting managers, shadows, fog managers, MSAA configs or
-  real-GPU checks. Emulator software GL only.
-* The renderer port is still ahead (HD/GPU off in the game; SD remains the renderer).
-* Nothing committed (per `AGENTS.md`).
-
 ## Step 846 - Blue on Falador's southern wall: not reproduced in the local test rig (2026-12-21)
 
 The owner's screenshot shows a royal-blue band on the far (outer) merlon row of a white
@@ -46743,1131 +46107,6 @@ stone wall. The blue pixels measure about (7, 7, 145).
   scene, so that cache is not the one used for the local test and was not tested further.
 * Open: which build and server the owner sees the blue on; whether the old window was still
   running; whether SD shows it too. No code change.
-
-## Android Phase 6 spike step 3: textured real game mesh on GLES 3 (2026-12-21) — GO on emulator (software GL)
-
-Third HD spike step: a real scene mesh with the game's own cache texture, drawn with
-GLSL ES 3 shaders. SD rendering was not changed.
-
-### Done
-
-* `client/src/main/java/rt4/ModelMeshExport.java`: each kept triangle now carries its
-  texture id (`textureIds[]`, -1 when untextured) in addition to positions, normals and
-  palette colours.
-* `android/app/src/main/java/com/lite2009/android/GlesMeshProbeActivity.java`: the probe
-  now prefers the largest `SoftwareModel` under 3000 triangles that has textured faces
-  (falls back to any model). It groups triangles by texture id, loads each real texture
-  through `Rasteriser.textureProvider.getPixels(textureId)` (64 or 128 px ARGB,
-  uploaded as RGBA with mipmaps), uses a white 1x1 texture plus vertex colours for the
-  untextured batch, and draws all batches with a GLSL ES 3.00 shader. UVs are eye-space
-  planar projection (as the SD rasteriser does): `uv = 0.5 + viewXY * 1.5 / depth`.
-  Launch (after login): `adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| mesh source | `scenery level=0 tile=16,50` (candidates 7930 in the live scene) |
-| mesh size | 396 triangles, 1188 corners, textured=126 |
-| textures | 1 real cache texture (`textureId=8`, size 128, 16384 pixels) via `Rasteriser.textureProvider`; 2 batches (untextured 810 corners, textured 378 corners) |
-| GL | `OpenGL ES 3.1 (ANGLE/SwiftShader)`, shaders compile=1, link=1, `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_textured_spike.png`: a game tree/bush — green textured leaves from cache texture 8 and brown untextured trunk, lit on the dark blue background |
-
-**Verdict: GO.** Real game meshes and real cache textures can be loaded and drawn
-together on GLES 3 with no errors.
-
-### Limits / not proven
-
-* Tested with one texture and one model; no texture atlas, multi-texture/material
-  combine, transparency, animation or scrolling textures.
-* UVs are eye-space planar projection, not per-vertex UVs stored in the model; the true
-  `GlModel` / `GlRenderer` texture matrix path is not ported.
-* Still no terrain (`PlainTile`/`ShapedTile`) chunk, login background, water/liquid
-  shader, specular/underwater/waterfall materials, shadows, lighting/fog managers, MSAA
-  configs or real-GPU runs. Emulator software GL only.
-* HD/GPU remain off in the game; SD is still the renderer. The renderer port is next.
-* Note for testing: the probe needs a logged-in scene. A stale local server held port
-  43595 during the first try and the login dropped back to the login screen; restarting
-  the server fixed it.
-* Nothing committed (per `AGENTS.md`).
-
-## Android HD spike 4: terrain tiles (PlainTile/ShapedTile) in GLES (2026-12-21)
-
-* `client/src/main/java/rt4/TerrainMeshExport.java` (new, shared, no GL/AWT types):
-  copies a square window of the loaded level-0 ground from `SceneGraph.tiles` and
-  `SceneGraph.tileHeights`. Plain tiles use the four height corners and colour corners
-  (two triangles, same diagonal as `SceneGraph.drawPlainTile`); shaped tiles use their
-  `vertexX`/`vertexY` (height)/`vertexZ` and `triangleVertexA/B/C`, `triangleColorA/B/C`,
-  `triangleTextureId`. Output: positions, face normals, vertex colours (RGB 0..1), world
-  UVs (`x/128`, `z/128`) and one texture id per triangle (-1 untextured). Sentinel colour
-  `12345678` triangles and degenerate triangles are skipped; arrays grow as needed.
-* `android/app/src/main/java/com/lite2009/android/GlesMeshProbeActivity.java`: now draws
-  terrain by default. It finds a tile that uses a repeating ground texture nearest the
-  scene centre and exports a 29x29 tile window around it; `--ez model true` keeps the old
-  scenery-model mode. Vertex format is pos3 + normal3 + colour3 + uv2 (11 floats);
-  textured terrain uses the per-corner world UVs, models keep eye-space planar UVs.
-  Batches are grouped by texture id; each real texture is loaded through
-  `Rasteriser.textureProvider.getPixels` (RGBA + mipmaps, REPEAT).
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| window | level 0, centre tile 70,55, half 14 (29x29 tiles); 742 plainTile tiles, 99 shapedTile tiles in the plane's textured search |
-| mesh | 1799 triangles, 5397 corners, textured=311, bounds height range 312 (normal ground slope) |
-| textures | 1 texture id in the window (`textureId=669`, 128 px, 16384 pixels) via `Rasteriser.textureProvider`; 2 batches (untextured + textured) |
-| GL | `OpenGL ES 3.1 (ANGLE/SwiftShader)`, compile/link=1, `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_terrain_spike.png`: rotating terrain patch with green/blue ground, dark water texture band and grey path |
-
-**Verdict: GO.** `PlainTile`/`ShapedTile` ground exports and draws on GLES 3 with real
-cache ground textures and no GL errors.
-
-### Limits / not proven
-
-* First try crashed with `ArrayIndexOutOfBoundsException`: shaped tiles have more than
-  2 triangles per tile, so the fixed buffer was too small; arrays now grow.
-* First shaped-tile export used `vertexZ` as height; `ShapedTile` stores `vertexY` as
-  height and `vertexZ` as scene Z. Fixed before the passing run.
-* The tested window had only one textured id (water) plus untextured tiles; a window
-  with several ground texture ids was not seen, so multi-texture batching is proven with
-  2 batches but not with 3+ distinct ground textures.
-* SD uses a single ground layer per tile (underlay colour or overlay colour/texture);
-  GLES underlay+overlay blending as in the HD `GlRenderer` path is not ported.
-* No liquid/water shader, lighting normals from the shared light map, fog, shadows,
-  transparency or material combine yet. Emulator software GL only.
-* HD/GPU remain off in the game; SD is still the renderer. Nothing committed.
-
-## Android HD spike 5: layered terrain (underlay/overlay/water) in GLES (2026-12-21)
-
-* `client/src/main/java/rt4/TerrainLayersExport.java` (new, shared, no GL/AWT types):
-  reads the HD scene arrays (`tileUnderlays`, `tileOverlays`, `tileShapes`,
-  `tileHeights`, plus `FluTypeList`, `FloTypeList`, `Rasteriser.palette`, texture
-  provider) for a square tile window and builds draw batches by
-  (kind, texture id, texture scale, alpha):
-  - underlay: FluType colour via `ColorUtils.packHsl` + palette lookup, or a repeating
-    FluType underlay texture, with world UVs (`x/scale`, `z/scale`);
-  - overlay: flat overlays only (shape 0); FloType colour (base/secondary HSL + palette)
-    or repeating texture; shaped overlays are counted and skipped;
-  - water: FloType overlays whose texture material is `MaterialManager.WATER`, with
-    `waterColor` as tint and `waterOpacity / 64` (clamped 0.25..0.85) as alpha.
-* `SceneGraph`: new `retainGroundLayers` flag (default **false**). `buildScene` and
-  `unload()` free the per-level underlay/overlay/shape/angle rows for SD, so the Android
-  `MainActivity` sets the flag **true** only on Android to keep those arrays (about
-  170 KB) for the probe. SD rendering is unchanged.
-* `GlesMeshProbeActivity`: draws the layered terrain by default. The shader adds
-  `uWaterMode` (two scrolling UV samples, texture mixed 45% with the water tint),
-  `uAlpha` and `uTime`; batches are sorted underlay -> overlay -> water, overlay uses
-  polygon offset -1, water uses alpha blending, depth write off and offset -2. Vertex
-  layout is pos3 + normal3 + colour3 + uv2 (11 floats). `--ez model true` keeps the
-  scenery-model mode; `--ez underlayOnly true` draws only the underlay layer (debug).
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| window | level 0, centre tile 70,55, half 14 (29x29 tiles) |
-| tiles | underlayTiles=840, overlayTiles=159 (flat), waterTiles=171, shapedOverlaySkipped=67 |
-| batches | 6 batches (3 underlay colour/scale groups, 2 overlay, 1 water), 7020 corners |
-| textures | 1 cache texture in the window (`textureId=669`, 128 px, 16384 pixels, scale 256) via `Rasteriser.textureProvider`; water batch alpha 0.25, tint `122b3d` |
-| GL | `OpenGL ES 3.1 (ANGLE/SwiftShader)`, compile/link=1, `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_terrain_layers_spike.png`: start of the 29x29 patch underlay (green grass, brown riverbed), grey/brown flat path overlays, and a translucent water band over the riverbed |
-
-**Verdict: GO.** Underlay, overlay and water ground layers export from the live HD
-scene arrays and draw on GLES 3 with blending, no GL errors.
-
-### Bugs found and fixed during testing
-
-* `buildScene` nulls the per-level rows of the ground layer arrays as well as
-  `unload()`; the `retainGroundLayers` guard had to cover both places.
-* `TerrainLayersExport` first reserved 2 corners for a 2-triangle quad and wrote vertex
-  data at `corners * 9` instead of `corners * 3`; fixed buffer growth and strides.
-* Underlay colour used the packed HSL value as RGB; fixed with the palette lookup
-  (`multiplyLightnessGrayscale(hsl, 96)`).
-* The water pass disabled depth writes and did not restore them, so later frames cleared
-  no depth and most fragments failed the depth test. Depth mask/blend/polygon offset are
-  now restored at the end of each frame.
-
-### Limits / not proven
-
-* 67 shaped overlays (shape != 0) are skipped in the window; HD shaped overlay geometry is
-  not exported yet.
-* Underlay colour is one colour per tile (no 11x11 FluType HSL smoothing) and does not
-  include the SD/HD `tileLightness` map; overlays do not apply the level/lightness
-  offsets.
-* Water is a simple two-sample scrolling texture blend with a tint; the HD
-  `WaterMaterialRenderer`/`LiquidMaterialRenderer` ARB programs (reflections, specular,
-  underwater fog, depth refraction) are not ported.
-* No model batches from the live scene in the layered view, no fog, light map, shadows,
-  texture animation tables or alpha-tested textures yet. Emulator software GL only.
-* HD/GPU remain off in the game; SD is still the renderer. Nothing committed.
-
-## Android HD spike 6: live scenery/walls/models with alpha test, texture scroll and fog (2026-12-21)
-
-* `client/src/main/java/rt4/SceneModelsExport.java` (new, shared, no GL/AWT types):
-  exports the `SoftwareModel` scenery, ground decor, walls (primary/secondary) and wall
-  decor (primary) of the level-0 tile window in world coordinates:
-  - scenery: `(xFine, yFine, zFine)` with yaw `orientation & 0x7FF`, rotation
-    `x' = x*cos + z*sin, z' = z*cos - x*sin` (same as `SoftwareModel.render`);
-  - ground decor and walls: yaw 0 at their stored `(xFine, yFine, zFine)`;
-  - wall decor primary: at `(xFine + xOffset, yFine + yOffset, orientation)` (height =
-    `orientation`, as in SD);
-  - model Y is negated (`wy = zFine - vy`) because the cache model Y axis points down
-    (negative = up) while terrain Y is up; normals negate Y as well;
-  - batches keyed by `(textureId, alphaTest)`; textured batches for non-opaque textures
-    use alpha test. Exposes models, triangles, textured triangles, bounds and skipped
-    count. Budget 100000 triangles.
-* `GlesMeshProbeActivity`: default mode now draws terrain non-water (underlay, overlay) ->
-  live models -> water, with planar UVs for model batches, `uAlphaTest` (cutout on
-  non-opaque textures, where the cache pixel copy has no alpha and black pixels become
-  alpha 0), `uScroll` (texture animation from `getAnimationType`/`getTextureSpeed`; no
-  non-water animated texture exists in the current window) and distance fog
-  `clamp((length(vView) - 2.8) / 3.5, 0, 1) * 0.40` mixed toward `uFogColor`
-  (0.10, 0.16, 0.26). Logs model bounds and per-batch alphaTest/scroll. `--ez modelsOnly
-  true` draws only the live models (debug); `--ez model true` and `--ez underlayOnly true`
-  keep the older single-model and underlay modes.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| window | level 0, centre tile 70,55, half 14 (29x29 tiles) |
-| models | models=537, modelTriangles=56882, modelsSkipped=95, modelBatches=3 (texture -1 untextured 169158 corners; texture 8 cutout 858 corners; texture 30 cutout 630 corners), modelAlphaTest=2 |
-| bounds | terrain 7168,-312,5248..10880,0,8960; models 7168,-398,5116..10880,334,9143 |
-| batches | 6 terrain batches + 3 model batches = 9, 177666 corners |
-| GL | `OpenGL ES 3.1 (ANGLE/SwiftShader)`, compile/link=1, `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_models_spike.png`: start of the 29x29 patch underlay/overlay/water with stone walls and rooms, a house with textured walls, doors, ladders and floor, upright trees with cutout leaf textures, fences and small ground decor |
-
-**Verdict: GO.** Live scenery, walls and ground decor export from the loaded scene and
-draw aligned to the layered terrain with cutout textures, texture scroll and fog, no GL
-errors.
-
-### Bugs found and fixed during testing
-
-* Model Y was added directly (`wy = zFine + vy`), which put trees/houses upside down and
-  almost completely below the terrain (only roof/trunk tips poked out). The cache model
-  Y axis points down, so the export now negates Y and the Y normal. Model bounds moved
-  from -734..0 to -398..334 and the models now sit upright on the terrain.
-* `modelsOnly` debug mode uploaded the model batches three times (once per pass); now it
-  uploads them once in pass 1.
-
-### Limits / not proven
-
-* Model textures use planar world-space UVs (position projected per pixel), not the
-  cache's per-face texture coordinates; textured model faces can look stretched or
-  misoriented.
-* Alpha cutout approximates transparency from black pixels because the cache pixel copy
-  has no alpha channel; dark opaque pixels in non-opaque textures become holes.
-* Wall decor secondary and wall draw/directional flags are skipped; only primary wall
-  decor is exported; models on upper levels are not exported (level 0 only).
-* Texture scrolling exists but no non-water animated texture is in the current window;
-  non-water scroll was not visually confirmed. Fog settings are fixed constants, not the
-  HD `FogManager` values.
-* No lighting/light map, shadows, HD material renderers, shaped overlays or live renderer
-  switch yet; emulator software GL only. HD/GPU remain off in the game; SD is still the
-  renderer. Nothing committed.
-
-## Android HD spike 7: real cache texture alpha for model cutouts (2026-12-21)
-
-* `TextureProvider` new method `getRgbaBytes(int textureId)` (9Lite addition): returns
-  row-major RGBA bytes for a cache texture, keeping the texture's real alpha channel.
-  `GlTexture.getRgbaBytes` calls `Texture.generateRgbaBytes` (128 px, or 64 low detail)
-  and `Js5GlTextureProvider` implements the new method through its loaded `GlTexture`.
-  Existing `getPixels` is unchanged.
-* `GlesMeshProbeActivity.createGameTexture`: uploads the RGBA bytes directly when
-  available; the black-pixel cutout guess stays only as a fallback. The texture log now
-  reports `realAlpha` and `transparentPixels`.
-* Docs: `docs/ANDROID_HD_PLAN.md` limit note updated; screenshot
-  `android_gles_models_alpha_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| textures | id 8: `realAlpha=true transparentPixels=3696/16384`; id 30: `realAlpha=true transparentPixels=3640/16384`; id 669 (water): `realAlpha=true transparentPixels=0/16384` |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0`, 9 batches, 177666 corners |
-| screenshot | `android_gles_models_alpha_spike.png`: same start window as spike 6; tree canopies show the cache alpha cutout |
-
-**Verdict: GO.** Cutout textures now use the cache alpha channel instead of the black-pixel
-approximation.
-
-### Limits / not proven
-
-* Not a visual pixel comparison against SD; the change is verified by the log values and
-  one screenshot on software GL.
-* Planar model UVs are still used, so texture mapping on model faces is not the SD
-  per-face projection. Wall decor secondary, wall draw flags, light map, shadows and
-  shaped overlays remain undone. HD/GPU stay off in the game; SD is still the renderer.
-  Nothing committed.
-
-## Android HD spike 8: shaped terrain overlays in GLES (2026-12-21)
-
-* `client/src/main/java/rt4/TerrainLayersExport.java`:
-  - `Batch.addTri` now takes one colour per corner (`rgbA/rgbB/rgbC`) and reserves space
-    itself; `addQuad` passes its single colour three times.
-  - Shaped overlays (overlay shape != 0) are no longer skipped: when `SceneGraph.tiles`
-    has a `ShapedTile` for the tile, its overlay triangles are exported from the SD
-    geometry (`ShapedTile.TRIANGLE_INDICES` marks underlay vs overlay triangles, so the
-    underlay part is not drawn twice; the full underlay quad still covers the tile).
-    Per-triangle texture id comes from `ShapedTile.triangleTextureId` (repeating textures
-    only), colours from the shaped tile's per-vertex colours via `Rasteriser.palette`;
-    otherwise per-triangle colours are used. HD shape 1 (diagonal half-tile) has no
-    `ShapedTile` in SD, so it exports the single NE triangle from the HD vertex table.
-  - `overlayTiles` now counts shaped overlay tiles too; `shapedOverlaySkipped` stays 0
-    unless a shaped tile has no usable geometry.
-* Docs: `docs/ANDROID_HD_PLAN.md` limit note updated; screenshot
-  `android_gles_shaped_overlays_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| terrain | underlayTiles=840, overlayTiles=226 (was 159: 67 shaped tiles now exported), waterTiles=171, shapedOverlaySkipped=0 |
-| geometry | terrain corners 7380 (was 7020, +360 corners = 120 shaped overlay triangles); total 178026 corners, 9 batches |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_shaped_overlays_spike.png`: start window with the grey path now following diagonal shaped edges instead of blocky tile quads |
-
-**Verdict: GO.** Shaped overlay tiles export their overlay triangles and draw on the
-layered terrain with no GL errors.
-
-### Bugs found and fixed during testing
-
-* The first run crashed with `ArrayIndexOutOfBoundsException` in
-  `TerrainLayersExport$Batch.addTri`: single shaped triangles wrote past the batch buffer
-  because only `addQuad` reserved space. `addTri` now calls `ensure(3)`.
-
-### Limits / not proven
-
-* Only overlay triangles are taken from `ShapedTile`; the SD underlay part of a shaped
-  tile is covered by the full GLES underlay quad, so the underlay colour under a shaped
-  overlay edge can differ from SD.
-* Textured shaped overlays use world planar UVs, not the SD per-face texture projection
-  (`fillTexturedTriangle`). No textured shaped overlay or HD diagonal (shape 1) tile is in
-  the current window, so those two branches are only compile-checked.
-* Per-tile light map, blending edges and HD water-shaped overlays are not exported. HD/GPU
-  stay off in the game; SD is still the renderer. Nothing committed.
-
-## Android HD spike 9: terrain light map in GLES (2026-12-21)
-
-* `SceneGraph`: when `retainGroundLayers` is true (Android only), `buildScene` copies the
-  per-level `tileLightness` map (SD slope + shadowmap lighting: base 74, shadow offsets)
-  into the new `retainedTileLightness[level]` array (one `int[SIZE][SIZE]` clone per
-  built level). It is cleared in `unload()` with the other ground arrays. Desktop/SD
-  default is unchanged (`retainGroundLayers=false`).
-* `TerrainLayersExport`:
-  - `Batch.addQuad` now takes one colour per corner (SW/SE/NE/NW) and forwards them to
-    the two triangles; the single-colour overload still exists for water.
-  - Reads `retainedTileLightness[level]` and applies the corner light values to underlay
-    and flat overlay colours: `Rasteriser.palette[multiplyLightnessGrayscale(hsl, light)]`
-    instead of the fixed lightness 96. Textured underlay/flat overlay batches get a grey
-    corner tint `light * 255 / 96` so the shader's texture x colour multiply darkens
-    them the same way. Shaped overlays already carry the SD light values in their
-    per-vertex colours, so they are unchanged. If no light map is present the old fixed
-    lightness 96 is used.
-* Docs: `docs/ANDROID_HD_PLAN.md` limit note updated; screenshot
-  `android_gles_terrain_light_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| terrain | underlayTiles=840, overlayTiles=226, waterTiles=171, shapedOverlaySkipped=0; terrain corners 7380; total 178026 corners, 9 batches |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0` |
-| screenshot | `android_gles_terrain_light_spike.png`: the same start window; the hill slope and hollows now show per-corner light/shadow shading, path and grass keep their colours |
-
-**Verdict: GO.** The SD terrain light map is retained, exported and applied to underlay and
-flat overlay corners in GLES, with no GL errors.
-
-### Limits / not proven
-
-* Only the SD (`!GlRenderer.enabled`) slope + shadowmap light map is retained. The HD
-  `Preferences.highDetailLighting` and `FogManager.light0Position` variants are not used
-  because the probe runs with the SD renderer.
-* Underlay colour still does not include the HD 11x11 FluType HSL smoothing; shaped
-  overlay underlay parts and water tiles do not use the light map yet. No visual
-  comparison against SD was made; the change is verified by one software-GL screenshot.
-* HD/GPU stay off in the game; SD is still the renderer. Nothing committed.
-
-## Android HD spike 10: model light shading from the terrain light map (2026-12-21)
-
-* `SceneModelsExport` reads `SceneGraph.retainedTileLightness[level]` (spike 9) and shades
-  every model vertex colour by the light value of the level-0 tile under its world x/z,
-  relative to the neutral value 74 (`light / 74`, clamped 0.45..1.25). Untextured model
-  colours are darkened in slopes and shadows and left neutral on flat lit ground; textured
-  model faces inherit the same factor through `vColor`, which the shader already multiplies
-  into the texel. Missing light map falls back to 1.0. New `lightMapApplied` flag is logged
-  by the probe as `modelLight=`.
-* Docs: `docs/ANDROID_HD_PLAN.md` limit note updated; screenshot
-  `android_gles_model_light_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| models | models=537, modelTriangles=56882, modelBatches=3, modelAlphaTest=2, modelsSkipped=95, modelLight=true |
-| terrain | underlayTiles=840, overlayTiles=226, waterTiles=171, shapedOverlaySkipped=0, 7380 corners |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0`, 9 batches, 178026 corners |
-| screenshot | `android_gles_model_light_spike.png`: same start window, models and terrain render together; model shading is slightly darker in the hill hollows |
-
-**Verdict: GO.** Models take per-tile light from the retained terrain light map, with no GL
-errors.
-
-### Limits / not proven
-
-* Model lighting is a per-vertex lookup of the terrain light value at the vertex's tile
-  (not smooth interpolation across the tile, and not the HD `LightingManager` point lights,
-  torches or dynamic light animations). It is relative to 74, while terrain uses the raw
-  SD light value with a 96 baseline, so model and terrain brightness are not identical to
-  SD. No visual comparison against SD was made.
-* The shader still adds its synthetic directional term `0.72 + 0.28 * diffuse` to models.
-  HD/GPU stay off in the game; SD is still the renderer. Nothing committed.
-
-## Android HD spike 11: scene fog colour and range from the real client atmosphere (2026-12-21)
-
-* `TerrainLayersExport` now reads the centre chunk's `Environment` from
-  `FogManager.chunksAtmosphere` (colour and `fogDepth`, same source as
-  `FogManager.updateAtmosphere`) and derives `fogStart`/`fogEnd` from
-  `GlobalConfig.VIEW_DISTANCE`/`VIEW_FADE_DISTANCE` the same way as
-  `FogManager.setFogParams`. Export fields: `fogColorRgb`, `fogDepth`, `fogStart`,
-  `fogEnd` (world units). Missing environment falls back to
-  `FogManager.defaulFogColorRgb` and depth 0.
-* `GlesMeshProbeActivity` shader gets `uFogColor`, `uFogStart`, `uFogEnd` and
-  `uWorldScale`; fog is linear in world units (`length(vView)/scale`) with the real
-  range and full strength, instead of the fixed near/far constants and 0.40 cap.
-  The clear colour is the fog colour, like desktop HD
-  (`GlRenderer.clearColorAndDepthBuffers(currentFogColor)`).
-* Docs: `docs/ANDROID_HD_PLAN.md` step 7 updated; screenshot
-  `android_gles_scene_fog_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| fog log | `fogColor=c8c0a8 fogDepth=0 fogStart=8119 fogEnd=8796` (world units) |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0`, 10 batches, 178746 corners |
-| screenshot | `android_gles_scene_fog_spike.png`: start window on the beige fog colour (c8c0a8) as sky; no fog in the 29-tile window because real fog starts at 8119 world units |
-
-**Verdict: GO.** The probe takes fog colour, depth offset and range from the real
-client scene values; the fixed fog constants and dark blue clear colour are gone.
-
-### Limits / not proven
-
-* The 29-tile probe window is inside the fog start distance (8119 world units), so
-  the visible scene shows no distance fog; fog blending at the far edge is still
-  unverified on a live camera view. Water fog (`WaterMaterialRenderer.getWaterFogColor`)
-  and fog fade when crossing map chunks are not in the probe. HD/GPU stay off in the
-  game; nothing committed.
-
-## Android Phase 5 (partial): Back-button exit confirmation (2026-12-21) — emulator verified
-
-* `MainActivity` now intercepts Back in the game and opens a dark 9Lite-themed
-  confirmation dialog ("Exit 9Lite?" / "Do you want to close the game?" with
-  Cancel and orange Exit). Cancel or Back dismisses it and keeps the game open;
-  Exit finishes the activity. A second Back cannot open two dialogs.
-* `KeyboardInput.isSoftKeyboardVisible()` now returns true only when the root
-  window reports a non-zero IME inset (`setImeBottom` from the existing inset
-  listener). Before, `imm.isAcceptingText()` stayed true because the hidden
-  1x1 EditText always keeps focus, so Back would never reach the dialog.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5 item updated; screenshot
-  `android_exit_confirm.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | Android `assembleDebug` BUILD SUCCESSFUL |
-| dialog | Back opens "Exit 9Lite?" with both buttons visible on the dark panel (`android_exit_confirm.png`) |
-| Cancel | dialog closes, `MainActivity` stays resumed |
-| Back on dialog | dialog dismisses, app stays open |
-| Exit | top activity returns to `com.android.launcher3/.uioverrides.QuickstepLauncher` |
-
-### Limits / not proven
-
-* The soft-keyboard-visible branch (Back hides the keyboard and does not open the
-  dialog) was not reproduced on the emulator: `adb shell input text` types into
-  the hidden field and `mInputShown` stayed false. Needs a check on a phone.
-* No foreground service or suspend/resume yet; finishing the activity still ends
-  the game session. Nothing committed.
-
-## Android HD spike 12: HD water colour and depth blend in the GLES probe (2026-12-21)
-
-* `TerrainLayersExport` adds `waterColorRgb`, `waterNear`, `waterFar`. The colour
-  repeats `WaterMaterialRenderer.getWaterFogColor` with the centre chunk's
-  `Environment` light values (`lightModelAmbient + light0Diffuse` and
-  `screenColorRgb`) and the `WaterMaterialRenderer.waterColor` constant; the range
-  is the same eye-linear depth blend as `WaterMaterialRenderer.bind`
-  (`near = 2662.4`, `far = VIEW_DISTANCE - VIEW_FADE_DISTANCE`).
-* `GlesMeshProbeActivity` water branch now blends the two scrolling water texture
-  samples toward `uWaterColor` by world distance between `uWaterNear` and
-  `uWaterFar`, instead of mixing with the tile colour. `uWaterColor`, `uWaterNear`
-  and `uWaterFar` are logged with the other fog values.
-* Docs: `docs/ANDROID_HD_PLAN.md` step 8 updated; screenshot
-  `android_gles_water_material_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| water log | `waterColor=142f43 waterNear=2662.4001 waterFar=8795.429` |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0`, 9 batches, 178026 corners |
-| screenshot | `android_gles_water_material_spike.png`: pond left of the house is dark teal from the HD water colour blend; no GL error |
-
-**Verdict: GO.** The water pass takes the HD water colour and depth blend from the
-real material constants and scene light values.
-
-### Limits / not proven
-
-* Approximate port: the HD water material also multiplies the tile texture by an
-  animated noise texture (3D or 2D noise frames) at 2x scale and adds a specular
-  contribution; the probe still samples the water texture twice and has no noise
-  texture or specular term. Camera pitch is fixed at 128 for `waterNear`, while HD
-  adds `(cameraPitch - 128) * 0.5`. No comparison with HD desktop water was made.
-  HD/GPU stay off in the game; nothing committed.
-
-## Android HD spike 13: HD-style per-triangle model UVs from the texture anchor triangle (2026-12-21)
-
-* `SoftwareModel` adds read-only getters for `triangleTextureIndex`, `textureFacesP`,
-  `textureFacesM`, `textureFacesN` (the fields SD already keeps for type-0 model
-  textures).
-* `ModelMeshExport` computes per-corner UVs with the same type-0 math as
-  `GlModel`: project the triangle corner onto the texture anchor triangle plane
-  (P, M, N) and store the coordinates along P->M (u) and P->N (v); anchors fall
-  back to the triangle's own vertices when there is no texture index.
-* `SceneModelsExport` carries the UVs per corner; `GlesMeshProbeActivity` uploads
-  them for model batches and uses `vUv` (world UV mode) for model textures instead
-  of the screen-space planar projection.
-* Docs: `docs/ANDROID_HD_PLAN.md` step 9 updated; screenshot
-  `android_gles_model_uv_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` both BUILD SUCCESSFUL |
-| scene | models=537, modelTriangles=56882, modelBatches=3, modelAlphaTest=2, modelsSkipped=95, modelLight=true |
-| GL | `GLES_ERROR=0`, `FIRST_FRAME_ERROR=0`, 9 batches, 178026 corners |
-| screenshot | `android_gles_model_uv_spike.png`: start window with real anchor-triangle UVs on tree, fence and wall textures; no GL error |
-
-**Verdict: GO.** Model textures now use the texture anchor triangle (same math as
-the desktop HD `GlModel` type-0 path) instead of camera-space planar UVs.
-
-### Limits / not proven
-
-* `SoftwareModel` drops non-type-0 model textures (SD behaviour), so cylindrical,
-  spherical and planar-mapped model textures are not in the probe. Per-triangle
-  wrapping flags (`wrapB`/`wrapC` in `GlModel`) are not applied because the probe
-  samples with GL repeat. UVs are not scaled or rotated by any texture matrix.
-  No pixel comparison with SD or desktop HD was made. HD/GPU stay off in the game;
-  nothing committed.
-
-## Android Phase 5 (partial): foreground service keeps the game session alive (2026-12-21) — emulator verified
-
-* New `LiteService` (foreground service, type `specialUse`, ongoing low-importance
-  notification "9Lite / The game is running" that reopens `MainActivity`).
-  `MainActivity.startClient` starts it with `startForegroundService` on API 26+;
-  the exit dialog's Exit button stops it before finishing. Manifest adds
-  `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SPECIAL_USE` permissions.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5 updated; screenshot
-  `android_foreground_service.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-| Value | Result |
-|---|---|
-| build | Android `assembleDebug` BUILD SUCCESSFUL |
-| service | `ServiceRecord com.lite2009.android/.LiteService`, `isForeground=true foregroundId=1 types=40000000 foregroundNoti=Notification(channel=9lite_game ...)` before and after Home |
-| background/resume | pressed Home, waited 15 s, reopened the task: same game session still shown with chat log and position (`android_foreground_service.png`), no FATAL or service error in logcat |
-| Exit | Exit confirmation stops the service (no `ServiceRecord`) and returns to the launcher |
-
-### Limits / not proven
-
-* Only the keep-alive service is done. There is no explicit render suspend on
-  pause/resume; the software render loop keeps running while backgrounded.
-* The notification was not shown in the shade: `POST_NOTIFICATIONS` is not
-  declared or requested, so on Android 13+ the notification is suppressed while
-  the foreground service still runs. Adding the runtime permission prompt is left
-  for the notification/suspend step.
-* Only a 15 s background wait on the emulator was tested, not long battery or
-  process-death recovery on a real phone. Nothing committed.
-
-## Android Phase 5 (partial): notification permission and visible service notification (2026-12-21) — emulator verified
-
-* Manifest adds `POST_NOTIFICATIONS`. `MainActivity.startClient` asks for it on API
-  33+ when it is not granted (`requestNotificationPermission`), before the
-  foreground service starts. The request is non-blocking: the game starts even
-  if the prompt is still open or denied.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5 updated; screenshots
-  `android_notification_prompt.png`, `android_notification_shade.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless)
-
-| Value | Result |
-|---|---|
-| build | Android `assembleDebug` BUILD SUCCESSFUL |
-| prompt | first start with permission revoked shows the system dialog "Allow 9Lite to send you notifications?" (`android_notification_prompt.png`) |
-| grant | after Allow, `dumpsys package` shows `POST_NOTIFICATIONS: granted=true`; service stays `isForeground=true foregroundId=1` |
-| notification | `NotificationRecord pkg=com.lite2009.android id=1 channel=9lite_game`, `android.title=9Lite`, `android.text=The game is running`; visible under Silent in the shade (`android_notification_shade.png`) |
-
-### Limits / not proven
-
-* The notification small icon is the launcher PNG, so the status bar shows a white
-  square instead of a proper monochrome glyph. A dedicated notification icon is
-  still to do.
-* Denying the prompt was not run through to completion; the code does not block
-  the game on it. No explicit render suspend on pause yet; nothing committed.
-
-## Android Phase 5 (partial): notification icon and pause presentation (2026-12-21) — emulator verified
-
-* New `drawable/ic_notification.xml`: original white "9" glyph vector used as the
-  foreground-service small icon, so the status bar and shade show a real icon
-  instead of the launcher bitmap square.
-* `GameView.setPresentationPaused(boolean)` + `MainActivity.onPause/onResume`: while
-  the activity is paused, `presentFrame` returns before copying pixels or locking
-  the canvas. The game logic thread keeps running so the network session stays
-  alive; on resume frames present again.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5 updated; screenshot
-  `android_notification_icon.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-| Value | Result |
-|---|---|
-| build | Android `assembleDebug` BUILD SUCCESSFUL |
-| icon | shade entry "9Lite" under Silent now shows the white "9" glyph in a tinted circle (`android_notification_icon.png`) |
-| pause/resume | Home for 12 s then reopen task: `LiteService` still `isForeground=true`, game resumes rendering in the same session with no FATAL log errors |
-
-### Limits / not proven
-
-* Only frame presentation is paused; the software render and game logic loops
-  still run in the background (needed for the live socket). CPU/battery saving in
-  background is not measured.
-* Nothing committed.
-
-## Android Phase 5 (partial): full frame render suspend in background (2026-12-21) — emulator verified
-
-* `FrameHost.isRenderPaused()` (default false) + `GameView.isRenderPaused()` returns
-  the pause flag set by `onPause`/`onResume`. `GameShell.run()` now skips
-  `mainRedrawWrapper()` (software frame render) while the host asks for it; the
-  logic loop and network socket keep running.
-* `GameView.presentFrame` still exits early if a frame arrives while paused.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5 updated; screenshot
-  `android_render_pause_resume.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-`adb shell top -b -n 2 -d 2` for `com.lite2009.android` in one session (in-game, SD):
-
-| State | CPU |
-|---|---|
-| foreground | 96.0 % |
-| Home (background, service alive) | 7.5 % |
-| resumed | 94.5 % |
-
-After Home for 13 s and reopening the task, `LiteService` stayed foreground, the
-game rendered normally in the same session, and logcat had no app FATAL/exception
-lines (`android_render_pause_resume.png`).
-
-### Limits / not proven
-
-* Single emulator sample on `-gpu guest`; not measured on a physical device.
-* Nothing committed.
-
-## Android Phase 5: network proof (2026-12-21) — emulator verified
-
-With the app in the world against a local 2009scape server, the app's TCP and UDP
-sockets were read on the rooted emulator (`adb root`; `/proc/net/tcp`, `/proc/net/tcp6`,
-`/proc/net/udp`, `/proc/net/udp6`, filtered by app UID 10142) and compared with host
-sockets (`ss -tnp`).
-
-Commands (while in game):
-
-```
-uid=$(adb shell dumpsys package com.lite2009.android | grep -o 'appId=[0-9]*' | head -1 | cut -d= -f2)
-adb shell cat /proc/net/tcp /proc/net/tcp6 | awk -v u=10142 '$8==u'
-adb shell cat /proc/net/udp /proc/net/udp6 | awk -v u=10142 '$8==u'
-ss -tnp | grep -E "43594|43595"
-```
-
-### Result
-
-| Check | Result |
-|---|---|
-| app UID | 10142 (`appId=10142`) |
-| app TCP sockets in game | exactly one: local `10.0.2.15:36082` -> remote `10.0.2.2:43595` (`rem_address ...0202000A:AA4B`, state 01 ESTABLISHED) |
-| app UDP sockets in game | none |
-| host side | `127.0.0.1:57136 -> 127.0.0.1:43595` between emulator `netsimd` and the local server (`java`, pid 567277); no connection to port 43594 and no other remote host |
-
-So the only network destination of the app in game was the configured game server
-(`10.0.2.2:43595`, the single port the local test server listens on for JS5 and
-game traffic). No HTTP/HTTPS, analytics or other sockets were open from the app.
-Screenshot at capture time: `android_network_proof.png`.
-
-### Limits / not proven
-
-* Short in-game sample on the local server only; not a long packet capture and not
-  against the public test world. The desktop shell's phone-home checks are separate.
-* Nothing committed.
-
-## Android Phase 5: `docs/README_ANDROID.md` written (2026-12-21)
-
-* New `docs/README_ANDROID.md`: install (package, version, min/target API, debug
-  APK sideload), first-launch Server address form and saved ports, touch controls,
-  Back/exit dialog, right sidebar settings with defaults (verified against
-  `LiteSidebar.java`: Resizable SD on, FPS Monitor/15/20/30/60/Uncapped, camera
-  sensitivity 1.00, invert yaw/pitch off, pinch zoom on, drag to turn on, tap to
-  drop off, single-tap mode off, long tap delay 400 ms), foreground service and
-  notification behaviour, background frame pause with the 96% -> 7.5% emulator
-  sample, build/emulator commands, known issues, settings file keys, reading list.
-* Corrected `docs/ANDROID_PLAN.md` audio line: Android audio is still a stub
-  (`AudioChannel` in `android/core/src/platform/java/rt4/AudioChannel.java`), not
-  an `AudioTrack` backend. The README lists "no sound yet" as a known issue.
-* Marked the Phase 5 exit doc item as written.
-
-### Limits / not proven
-
-* Documentation change only; no build or runtime test was needed. All behaviour
-  described comes from earlier emulator runs and from reading the Android source.
-* Real-phone check (touch feel, pinch zoom, notches, performance/battery, actual
-  audio once added) is still open. Nothing committed.
-
-## Android Phase 5: `AudioTrack` backend (2026-12-21) — emulator verified as far as `-no-audio` allows
-
-* Replaced the muted stub `android/core/src/platform/java/rt4/AudioChannel.java`
-  with a real backend: the desktop AudioChannel mixing logic, writing 16-bit
-  PCM through `android.media.AudioTrack` (usage `USAGE_GAME`, content type
-  MUSIC, 22050 Hz, stereo/mono from `Preferences.stereo`). Queue fill is read
-  from `getPlaybackHeadPosition()` vs frames written; on any AudioTrack failure
-  the channel stays silent and the game continues.
-* Added `android/core/src/platform/java/rt4/AudioThread.java` (the desktop
-  mixer thread, excluded from the shared copy) so both channels (music 0,
-  sound 1) are driven from SignLink.
-* `MainActivity.onPause/onResume` call `AudioChannel.setPaused(true/false)`:
-  backgrounding releases the track (no sound behind other apps); on resume the
-  stream catches up via the existing skip logic.
-* One-time diagnostic log when a channel first writes non-zero PCM.
-
-### Result (API 34 x86_64 emulator, `-no-audio -gpu guest`, headless, local server)
-
-| Value | Result |
-|---|---|
-| builds | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` BUILD SUCCESSFUL |
-| tracks | `dumpsys audio`: `AudioPlaybackConfiguration ... type=android.media.AudioTrack u/pid:10142 state:started attr:... usage=USAGE_GAME content=CONTENT_TYPE_MUSIC ... channelMask=0x3, sampleRate=22050`, `mutedState:none` |
-| PCM | logcat `System.out: Audio: PCM flowing, first non-zero sample at 450 (22050 Hz, stereo)` after login/loading; no `Audio:` error lines, no FATAL |
-| in game | screenshot `android_audio_game.png`; gameplay unaffected |
-
-### Limits / not proven
-
-* The headless emulator runs with `-no-audio`: no sound was heard, so audible
-  output, volume and sound effects need a check on a real phone.
-* Because the emulator's dummy audio sink does not advance the playback head,
-  the channel reopens its AudioTrack about every 4 s there (tracks 103-113 in
-  logcat). On a real device the head advances and `consumedSamples` is non-zero;
-  not yet confirmed on hardware.
-* No Android mute switch on screen yet; the in-game Music/Sound volume settings
-  control the stream. Nothing committed.
-
-## Android Phase 5: sidebar AUDIO section, "Mute sound" switch (2026-12-21) — emulator verified
-
-* `LiteSidebar`: new AUDIO section with a "Mute sound" switch (after MOBILE
-  CONTROLS), bound to `AudioChannel.isMuted` / `setMuted` and saved as
-  `audioMuted` in `files/config.json` (`AppConfig.getBoolean` added; default
-  `false` also added to the bundled `config.json`).
-* `MainActivity.onCreate` applies `audioMuted` before the client thread starts.
-* `AudioChannel.setMuted`: while muted `write()` fills the output block with
-  zeros but still queues the same number of bytes, so the device stays open,
-  the consumption check stays normal and unmuting applies at once.
-
-### Result (API 34 x86_64 emulator, `-no-audio -gpu guest`, headless, local server)
-
-| Value | Result |
-|---|---|
-| build | Android `assembleDebug` BUILD SUCCESSFUL |
-| UI | scrolled sidebar shows AUDIO / "Mute sound"; tap switches it on and `run-as cat files/config.json` shows `"audioMuted": true` (`android_audio_mute.png`) |
-| persistence | force-stop and relaunch, log in again: `uiautomator dump` shows "Mute sound" `checked=true`; tapping it again writes `"audioMuted": false` |
-| errors | no app FATAL/exception lines in logcat |
-
-### Limits / not proven
-
-* Muted silence was not heard (emulator `-no-audio`); the check is the saved
-  setting and the code path that zeroes the output block.
-* Nothing committed.
-
-## Android Phase 6 (HD on GLES): spike 14, HD dynamic point lights (2026-12-21) — emulator verified
-
-* New shared `client/src/main/java/rt4/LightsExport.java`: reads the lights the
-  client loaded into `LightingManager.lights` (map loc data). `SceneGraph` stores
-  `light.y = tileHeight[level][tx][row] - oldRowFixed`, so the export recovers the
-  world row from `SceneGraph.tileHeights` and sets world position to
-  `(light.x, tileHeight + light.z, worldRowFixed)`. Lights on the requested level
-  within the window (+3 tiles) are sorted by distance to the window centre; up to
-  4 are returned (the HD light slot count).
-* `SceneGraph.retainLights` (default false; `MainActivity` sets it true on Android,
-  next to `retainGroundLayers`): `readTerrain` and `readDynamicTerrain` now read the
-  map environment and lights when `GlRenderer.enabled || retainLights`, so they exist
-  on Android even though SD does not enable GlRenderer. `LightingManager.addLight`
-  allocates `lights` if it is still null. SD rendering does not use the lights.
-* `GlesMeshProbeActivity`: fragment shader uniforms `uLightCount`, `uLPos[4]`
-  (view-space position, w = quadratic attenuation) and `uLCol[4]` (diffuse rgb);
-  the shader adds `uLCol[i] * max(dot(n, L), 0) * clamp(1/(1 + q*d^2), 0, 1) * 0.9`
-  before fog. Light positions go through the same centre-and-scale transform and
-  `modelViewMatrix` as the terrain, so they turn with the probe scene.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-| Value | Result |
-|---|---|
-| builds | desktop `:client:compileJava :shell:compileJava` and Android `assembleDebug` BUILD SUCCESSFUL |
-| lights loaded | `lightsLoaded=71 lightsNear=12 lightsChosen=4`; e.g. tile (62,49) pos (7970, -28, 6306), rawY=-6546, rawZ=212, groundY=-240, rgb=0.33,0.29,0.10, q=2.7126736E-5, r=1 |
-| shader / GL | vertex compile=1, fragment compile=1, link=1, `FIRST_FRAME_ERROR=0`, drawnCorners=178026, 9 batches |
-| visual | warm yellow light pools on the terrain around the chosen lights (`android_gles_dynamic_lights_spike.png`) |
-| SD regression | SD game view still draws normally in the same session (`SD` screenshot taken before the probe; no FATAL/exception lines in logcat) |
-
-### Limits / not proven
-
-* Attenuation is a 1/(1 + q*d^2) approximation, not the desktop fixed-function
-  formula; additive scale 0.9 is arbitrary.
-* No light meshes/sprites, shadows or occlusion; only the 4 nearest lights to the
-  window centre, one level; the probe camera still rotates around the scene.
-* No live in-game HD renderer switch yet; probe only. Nothing committed.
-
-## Android Phase 6 (HD on GLES): spike 15, real fog range on the probe view (2026-12-21) — emulator verified
-
-* `GlesMeshProbeActivity` new intent extra `--ez fogView true`: camera at view
-  (0, 2.4, 4.6) looking at (0, -0.15, 0), fixed view (no rotation), perspective
-  field of view 20 instead of 40. The default probe view is unchanged.
-* With `worldScale=5.9267244E-4` the terrain window is about 5900 to 9600 world
-  units from the camera, so the scene fog range from `TerrainLayersExport`
-  (`fogStart=8119`, `fogEnd=8796`, fog colour `c8c0a8`) is crossed in view: near
-  ground is clear, far terrain fades to the fog colour. The clear colour is the
-  fog colour.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-`adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity --ez fogView true`
-
-| Value | Result |
-|---|---|
-| log | `MESH fogView=true fogStart=8119 fogEnd=8796`; `FIRST_FRAME_ERROR=0`, drawnCorners=178026, 9 batches, fogView=true |
-| visual | near half of the terrain is clear; far edge (trees, wall and ground) fades completely into the beige fog colour (`android_gles_scene_fog_view_spike.png`); warm dynamic light pools still show near the house and the dead trees |
-| lights | `lightsLoaded=71 lightsNear=12 lightsChosen=4` as in spike 14 |
-
-### Limits / not proven
-
-* Still a fixed probe camera over the 29x29 tile window, not the live player
-  camera; fog is linear world-distance fog like the probe shader, not yet the
-  desktop GlRenderer fog state; the water pass shares the same formula.
-* No live in-game HD renderer switch; SD remains the game renderer. Nothing committed.
-
-## Android Phase 6 (HD on GLES): spike 16, probe follows the live player camera (2026-12-21) — emulator verified
-
-* `GlesMeshProbeActivity` new intent extra `--ez liveCamera true`:
-  * the window is centred on the real camera look-at tile (`Camera.cameraX >> 7`,
-    `Camera.cameraY >> 7`, clamped to the scene) and level `Player.plane`;
-    terrain, models and lights are exported at that level instead of level 0;
-  * the view matrix uses the game's camera eye `(Camera.renderX, Camera.renderZ,
-    Camera.renderY)` and look-at point `(Camera.cameraX, tileHeight + 64,
-    Camera.cameraY)` mapped into probe space (centred and scaled); FOV 50; the
-    probe scene does not rotate in this mode;
-  * camera up is `(0, -1, 0)` because scene heights are negative upward
-    (`SceneGraph.tileHeights`). Without this the view was upside down (first try,
-    not kept).
-* Docs: `docs/ANDROID_HD_PLAN.md` step 12, `docs/ANDROID_PLAN.md` Phase 6;
-  screenshot `android_gles_live_camera_spike.png`.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-`adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity --ez liveCamera true`
-
-| Value | Result |
-|---|---|
-| log | `source=terrain level=0 center=49,54 half=14 liveCamera cam=6416,6042,-708 target=6310,6944 pitch=128 yaw=38 ... models=638 modelTriangles=99987 batches=5 corners=7560`; `liveCamera eye=0.0474,-0.2560,-0.5536 look=-0.0154,0.0284,-0.0190 worldScale=5.9267244E-4`; `FIRST_FRAME_ERROR=0 drawnCorners=307521 batches=7` |
-| shaders | vertex compile=1, fragment compile=1, link=1 |
-| visual | right-side-up forward view over the terrain around the player's tile, fog colour at the horizon (`android_gles_live_camera_spike.png`) |
-
-### Limits / not proven
-
-* One-time camera snapshot: the probe activity does not update as the player moves;
-  the SD game keeps running underneath.
-* The probe exports all level-0 models, including roofs that SD removes around the
-  player, so the live view can show large roof/wall surfaces close to the camera
-  (seen in the screenshot).
-* No player, NPC or other entity models, no animations, no shadows; still a probe,
-  not the live in-game renderer. Nothing committed.
-
-## Android Phase 6 (HD on GLES): spike 17, live camera probe updates every frame (2026-12-21) — emulator verified
-
-* `GlesMeshProbeActivity` `MeshRenderer`: moved the live camera view calculation into
-  `updateLiveCameraView()`. `onSurfaceChanged` calls it once with a log, and
-  `onDrawFrame` calls it again before every `multiplyMM` when `liveCamera` is on.
-  It logs again only when `Camera.renderX/renderY/renderZ/cameraYaw/cameraPitch`
-  change, and logs `liveCamera followFrames=60` once after 60 rendered frames.
-* Docs: `docs/ANDROID_HD_PLAN.md` step 13, `docs/ANDROID_PLAN.md` Phase 6.
-
-### Result (API 34 x86_64 emulator, `-gpu guest`, headless, local server)
-
-`adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity --ez liveCamera true`
-
-| Value | Result |
-|---|---|
-| log | `source=terrain level=0 center=49,54 half=14 liveCamera cam=6230,6095,-708 target=6313,7000 pitch=128 yaw=2018`; `liveCamera eye=-0.0628,-0.2560,-0.5221 look=-0.0136,0.0326,0.0142`; `FIRST_FRAME_ERROR=0 drawnCorners=307509 batches=8`; `liveCamera followFrames=60 cam=6230,6095,-708 target=6313,7000 pitch=128 yaw=2018` |
-| crash | none (`FATAL EXCEPTION` empty) |
-| visual | right-side-up forward terrain view with fog at the horizon (same style as spike 16) |
-
-### Limits / not proven
-
-* The exported window is still a fixed snapshot at activity start; it is not re-exported
-  when the player moves or changes plane.
-* The probe activity covers the game during the test, so the camera could not be moved
-  while it ran. The per-frame update call ran (`followFrames=60`), but a change in view
-  after camera movement was not observed.
-* Roofs, entity models, shadows and light meshes are still missing; still a probe, not
-  the live in-game renderer. Nothing committed.
-
-## Android Phase 5: cache check/download progress UI (2026-12-21) — emulator verified
-
-* `android/core/src/platform/java/rt4/LoadingBarAwt.java` (Android only): the
-  gameState 0 loading screen now draws the progress percentage (`0`-`100` plus `%`)
-  in small white 5x7 bitmap digits above the red progress bar. A bitmap alphabet
-  is used because the game fonts are not loaded yet during the cache check and
-  download on the first run. The bar is clamped to 0..100%.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5; screenshot `android_cache_progress.png`.
-
-### Result (API 34 x86_64 emulator, local server off then on)
-
-| Check | Result |
-|---|---|
-| first-run loading screen | black screen, red bar at 12%, white `12%` above the bar (`android_cache_progress.png`); `openSocket(10.0.2.2:43595)` retries logged, no crash |
-| normal load after server start | title loading screen reached (`RuneScape is loading - please wait...`, `Loading interfaces - 80%`), no `FATAL EXCEPTION` |
-| build | Android `assembleDebug` green |
-
-### Limits / not proven
-
-* Only the percentage is shown on the black gameState 0 screen; the status
-  sentence from the desktop (`mainLoadSecondaryText`) is still not drawn there.
-* The local server is fast, so this state is normally on screen for only a moment;
-  it stayed visible for the screenshot because the server was stopped. A slow real
-  device/network showing intermediate percentages (20%, 50%, 100%) was not seen.
-* Nothing committed.
-
-## Android Phase 5: loading status sentence on the first-run screen (2026-12-21) — emulator verified
-
-* `android/core/src/platform/java/rt4/LoadingBarAwt.java` (Android only): added a 5x7
-  bitmap alphabet (A-Z, 0-9, `% - . : , / ? !`), so the status sentence
-  (`mainLoadSecondaryText`) is now drawn above the percentage and the bar. `JagString`
-  formatting codes (`)x`, `(x`) are stripped, and the text is drawn in upper case.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5; screenshot `android_cache_progress.png`
-  updated to show `CANNOT REACH SERVER. RETRYING...` and `12%`.
-
-### Result (API 34 x86_64 emulator)
-
-| Check | Result |
-|---|---|
-| server off, fresh data | black screen, `CANNOT REACH SERVER. RETRYING...`, `12%` and the red bar; `openSocket(10.0.2.2:43595)` retries, no crash |
-| server on | force stop and start reaches the title loading screen (`RuneScape is loading - please wait...`); no `FATAL EXCEPTION` |
-| build | Android `assembleDebug` green |
-
-### Limits / not proven
-
-* The sentence is drawn in upper case with the built-in bitmap font; only the
-  characters listed above exist (others show as spaces).
-* The status did not recover by itself in the 12 seconds after the server came back
-  in this run; a fresh launch logged in to the title screen normally. Retry timing
-  was not studied.
-* Nothing committed.
-
-## Android Phase 7: licence and credits screen (2026-12-21) — emulator verified
-
-* `LiteSidebar` (`android/app/src/main/java/com/lite2009/android/LiteSidebar.java`):
-  new `ABOUT` section at the end of the sidebar. It shows `9Lite <versionName>
-  (Android)` (read from the package manager, `1.2.0` on this build) and a
-  `Licences and credits` button. The button opens an `About 9Lite` dialog with a
-  scrollable body: AGPL v3 source licence note, no game cache or Jagex artwork
-  shipped, Jagex trademark note, and a pointer to `docs/THIRD_PARTY.md` for the
-  RuneLite BSD 2-Clause notices. The first version used `setMessage`, which cut the
-  last paragraph off; it was changed to a `ScrollView` with a `TextView`.
-* Docs: `docs/ANDROID_PLAN.md` Phase 7, `docs/README_ANDROID.md`; screenshots
-  `android_about_sidebar.png`, `android_about_dialog.png`.
-
-### Result (API 34 x86_64 emulator, local server, logged in)
-
-| Check | Result |
-|---|---|
-| sidebar | scrolled to the bottom shows `ABOUT`, `9Lite 1.2.0 (Android)` and the `Licences and credits` button (`android_about_sidebar.png`) |
-| dialog | `About 9Lite` opens; body scrolls to the full third paragraph (`android_about_dialog.png`); `CLOSE` dismisses it back to the game |
-| crash | none (`FATAL EXCEPTION` empty) |
-| build | Android `assembleDebug` green |
-
-### Limits / not proven
-
-* The dialog shows a summary and points to `docs/THIRD_PARTY.md`; the full licence
-  texts are not bundled inside the APK.
-* Nothing committed.
-
-
-## Android Phase 5: render scale (performance) (2026-12-21) — emulator verified
-
-* New `GlobalConfig.RENDER_SCALE` (50..100, default 100) and `renderScale` in
-  `config.json` / `GlobalJsonConfig`, read in `client.java` (out of range -> 100).
-* `GameShell.updateCanvasSize()` (Android): while Resizable SD is on (mode 2), the
-  canvas size is `frameWidth * RENDER_SCALE / 100` by `frameHeight * RENDER_SCALE / 100`.
-  `GameView` already scales the frame to the view and maps touches through
-  `GameShell.canvasWidth/Height`, so no game logic changes.
-* `DisplayMode.applyResizableSd()` also reapplies when `RENDER_SCALE` changes.
-* `LiteSidebar` DISPLAY: new `Render scale` row cycling 100% / 75% / 50%, saved as
-  `renderScale`.
-* Docs: `docs/README_ANDROID.md`, `docs/ANDROID_PLAN.md` Phase 5; screenshots
-  `android_render_scale_75.png`, `android_render_scale_50.png`.
-
-### Result (API 34 x86_64 emulator, local server, logged in)
-
-| Step | Log / result |
-|---|---|
-| start, 100% | `Canvas: host 808x720, canvas 808x720, mode 2, raster 808x720, SD, renderScale 100%` |
-| tap Render scale -> 75% | `Canvas: host 808x720, canvas 606x540, mode 2, raster 606x540, SD, renderScale 75%`; view fills the game area, UI and game sharper than 50% |
-| tap again -> 50% | `Canvas: host 808x720, canvas 404x360, mode 2, raster 404x360, SD, renderScale 50%`; view fills the game area, UI large and blocky; `config.json` has `"renderScale": 50` |
-| restart app | `renderScale 50%` loaded from config (`Canvas: host 1280x720, canvas 765x503, mode 0 ... renderScale 50%` on the login screen) |
-| crash | none (`FATAL EXCEPTION` empty) |
-| builds | Android `assembleDebug` and desktop `:client:compileJava :shell:compileJava` green |
-
-### Limits / not proven
-
-* Touch mapping at 75%/50% was not exercised in game (same code path, uses
-  `GameShell.canvasWidth/Height`).
-* Render scale only applies in Resizable SD mode; the fixed 765x503 SD mode ignores it.
-* No FPS/CPU measurement on real hardware; the performance gain is expected, not measured.
-* Nothing committed.
-
-## Android Phase 7: release APK build (2026-12-21) — emulator verified
-
-* `android/app/build.gradle`:
-  * optional release signing from `android/keystore.properties` (`storeFile`,
-    `storePassword`, `keyAlias`, `keyPassword`);
-  * when that file is absent, the release build is signed with the debug key
-    (local sideload/testing only);
-  * new `copyReleaseApk` task (runs after `assembleRelease`) copies
-    `app-release.apk` to `9Lite-1.2.0-android-release.apk` in `9Lite/`
-    (same 1.2.0 version as the desktop build);
-  * no ABI split: the app has no native `.so` libraries, so one universal APK
-    covers arm64-v8a and x86_64.
-* Docs: `docs/README_ANDROID.md` install section, `docs/ANDROID_PLAN.md`
-  Phase 7; screenshot `android_release_apk_title.png`.
-
-### Result (API 34 x86_64 emulator, local server)
-
-| Check | Result |
-|---|---|
-| `./gradlew assembleRelease` | BUILD SUCCESSFUL; `9Lite-1.2.0-android-release.apk` copied (1,873,107 bytes) |
-| `apksigner verify --print-certs` | verifies; signer `CN=Android Debug` (no keystore.properties present) |
-| install and launch | installs over the debug build (same key); `pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]` (not debuggable); `versionName=1.2.0`; title screen shown (`android_release_apk_title.png`), no `FATAL EXCEPTION` |
-| desktop build | `:client:compileJava :shell:compileJava` green |
-
-### Limits / not proven
-
-* Not signed with a private release key: a real `android/keystore.properties`
-  was not present or tested. Replace the debug key before sharing widely.
-* Tall-screen layout check (2400x1080, density 420): the title menu was seen
-  letterboxed at the fixed 765x503 canvas; login/game layout and touches could
-  not be driven on the override size (emulator input coordinates did not reach
-  the game), so that item is still open and unverified.
-* Real-device install and update from an older install are not tested.
-* Nothing committed.
-
-## Android Phase 5: tall phone layout check (2340x1080, density 420) (2026-12-21) — emulator verified
-
-* Emulator started with `-skin 2340x1080` (physical size 2340x1080) and density set to
-  420 (`wm density 420`), giving a 20:9 phone-like screen. No code change was needed.
-* The earlier try with a runtime `wm size 2400x1080` override did not accept touches on
-  the title screen; the `-skin` boot has normal touch input.
-* Docs: `docs/ANDROID_PLAN.md` Phase 5; screenshots `android_tall_phone_sidebar.png`,
-  `android_tall_phone_render_scale_75.png`, `android_tall_phone_sidebar_minimized.png`.
-
-### Result (API 34 x86_64 emulator, local server)
-
-| Check | Result |
-|---|---|
-| login screen | fixed 765x503 canvas letterboxed at the left/right; login taps at the mapped positions work (log shows host 2340x1080, canvas 765x503) |
-| in game, sidebar open | host 1620x1080, canvas 1620x1080, mode 2; sidebar dark panel full height, sections and rows readable, HUD, minimap, chat and inventory all on screen (`android_tall_phone_sidebar.png`) |
-| Render scale by touch | 100% -> 75% (canvas 1215x810, view fills area, `android_tall_phone_render_scale_75.png`) -> 50% (canvas 810x540) -> 100% (canvas 1620x1080); log confirms each |
-| rail gear tap | minimizes sidebar: host 2224x1080, canvas 2224x1080, gear gray on the right rail (`android_tall_phone_sidebar_minimized.png`) |
-| crash | none (`FATAL EXCEPTION` empty) |
-
-### Limits / not proven
-
-* The emulator has no display cutout/notch, so cutout inset handling still needs a real
-  phone check. 6-7" tablets and phones at other aspect ratios were not checked.
-* The fixed 765x503 title/login canvas stays letterboxed on a 20:9 screen (existing
-  stock behaviour; resizable SD applies only after login).
-* Nothing committed.
-
-## Android Phase 2: pinch zoom and two-finger drag verified (2026-12-21) — emulator verified
-
-* Method: `adb root`, then `sendevent /dev/input/event2` with the type-B multi-touch
-  protocol (ABS_MT_SLOT, ABS_MT_TRACKING_ID, ABS_MT_POSITION_X/Y scaled to the
-  device's 0..32767 range, ABS_MT_TOUCH_MAJOR, ABS_MT_PRESSURE, SYN_REPORT).
-  No code change was needed.
-* Pinch: two fingers down at x=285 and x=485 (y=300, inside the game view next to
-  the open sidebar), spread to x=185 and x=585 in four 25 px steps, then lift.
-  The camera moved clearly closer (player, tree and inventory-slot area bigger);
-  screenshots `android_pinch_zoom_before.png` and `android_pinch_zoom_after.png`.
-* Two-finger drag: fingers at x=300 and x=500 (same 200 px distance), both moved
-  right 30 px four times, then lift. The camera turned (view now faces a wall/roof)
-  and the closer zoom stayed (`android_two_finger_drag.png`).
-* Log: no `FATAL EXCEPTION`.
-* Docs: `docs/ANDROID_PLAN.md` Phase 2.
-
-### Limits / not proven
-
-* Only one pinch direction (spread = zoom in) and a horizontal midpoint drag were
-  sent; pinch-in, vertical drag and the 0.5/1.75 zoom limits were not exercised.
-* Real-phone pinch feel and pinch on the interface (should be ignored by the camera)
-  are still unverified; JVM unit tests for the gesture state machine are not written.
-* In the 1280x720 density-320 emulator window with the sidebar open, some sidebar
-  labels wrap onto several lines (`Resizable SD (full screen)`, `Render scale`);
-  the 2340x1080 density-420 run did not wrap like that.
-* Nothing committed.
-
-
-## Android Phase 3: narrow sidebar label fix (2026-12-21) — emulator verified
-
-* At 1280x720 density 320 the sidebar was 30% of the screen wide (384 px); the
-  `Render scale` label split mid-word (`Ren` / `der`) and `Resizable SD (full
-  screen)` took three lines. `LiteSidebar`: panel width is now 34% of the screen
-  width (capped at 230dp; 435 px at 1280), and the FPS / Render scale value
-  buttons use 12sp text, 6dp side padding and a 64dp minimum width.
-* Result on the emulator (local server, logged in): game area host 729x720,
-  canvas 729x720 mode 2; `Resizable SD (full screen)` wraps cleanly onto two
-  lines, `Render scale` wraps between the two words (no mid-word split), the
-  value buttons show `Monitor` and `100%` without clipping
-  (`android_sidebar_narrow.png`); tap targets unchanged; no crash.
-* Docs: `docs/SCREENSHOT_INDEX.md` only (this entry).
-
-### Limits / not proven
-
-* At this narrow size `Camera sensitivity: 1.00` still wraps onto two lines; it is
-  readable. The 2340x1080 density-420 layout was not re-checked after the width
-  change (panel width is capped at 230dp, so it is unchanged there).
-* Nothing committed.
-
-## Android Phase 3: sidebar label sizes, follow-up (2026-12-21) — emulator verified
-
-* Follow-up to the narrow sidebar fix: sidebar row labels are now 13sp (switches,
-  FPS limit, Render scale, slider headings) so they fit on one line at 1280x720
-  density 320. `LiteSidebar` only.
-* Result on the emulator (local server, logged in): `Render scale` and
-  `Camera sensitivity: 1.00` each fit on one line; `Resizable SD (full screen)`
-  wraps cleanly onto two lines; buttons `Monitor` and `100%` unchanged; game area
-  729x720, canvas 729x720; no crash (`android_sidebar_narrow.png` updated).
-* Limits: the 2340x1080 density-420 layout was not re-checked after the text-size
-  change (labels are slightly smaller there too). Nothing committed.
 
 ## Step 847 - Blue on Falador's southern wall: shared colour buffer in HD (2026-12-22)
 
@@ -47984,1770 +46223,753 @@ This is the old anti-autoclicker measure of the 2009 client, asked to be stopped
   `yawTarget` (it used to be off by up to 60 units, about 10 degrees). This matches the
   compass click ("look north") result.
 
-## Android Phase 3: HUD keyboard button (2026-12-21) — emulator verified
+## Step 849 - Clicking the iron rock from (3297,3312) steps north first: server A* heuristic off by chunk (2026-12-22)
 
-* New `ChatKeyButton` (40dp icon at the top-left of the game view, under the
-  status pill; original `res/drawable/ic_keyboard.xml` vector; dark rounded
-  background like the status pill). Shown only while logged in
-  (`client.gameState == 30`) and the server prompt is closed. Tapping it calls
-  `KeyboardInput.showSoftKeyboard()`; no change to the game or the touch code.
-* `MainActivity` creates it next to `StatusHud` and stops its poll in `onDestroy`.
-* Result on the emulator (1280x720, density 320, local server, logged in, sidebar
-  open): icon visible under the status pill (`android_phase3_keyboard_button.png`);
-  tap at (56,130) opened the IME (`mInputShown=true`, root padded, canvas
-  729x386; the icon stays visible above the game while the keyboard is up,
-  `android_phase3_keyboard_open.png`); typed `hello`, pressed the IME Done key;
-  chat showed `Min: hello` and the player said `hello` in the world
-  (`android_phase3_keyboard_chat.png`); the keyboard closed and canvas returned
-  to 729x720. No crash.
-* Docs: `docs/ANDROID_PLAN.md` Phase 3.
+Standing at (3297,3312) and clicking the iron rock at (3303,3310) walked the
+player (3297,3312) -> (3298,3313) -> (3299,3313) -> (3300,3312) -> (3301,3311)
+-> (3302,3310): one step north-east first, cost 9, where the straight route is
+(3298,3312) (3299,3312) (3300,3312) (3301,3311) (3302,3310), cost 7.
 
-### Limits / not proven
+### Cause
 
-* Not checked: the 2340x1080 layout, sidebar minimized, the button on the login
-  screen (it should be hidden there), and a real phone.
-* The chat toggle and a keyboard bar (extra keys) are not done.
-* Nothing committed.
+* The route comes from the server: the client's `MOVE_GAMECLICK` only names the
+  destination tile (3302,3310, the tile `SmartDestination` picks for the rock),
+  and 2009scape's `PacketProcessor.processWalkPacket` -> `MovementPulse` ->
+  `SmartPathfinder` A* plans the steps; the client follows the server's walk
+  updates.
+* In `SmartPathfinder.checkSingleTraversalAstar` the heap comparator
+  (`UIntAsPointComparator`) estimates the Chebyshev distance to `end.sceneX` /
+  `end.sceneY`: the destination relative to the destination's own 8-tile chunk
+  (`x - ((x >> 3) - 6 << 3)` = 48 + `x & 7`). The A* grid itself is relative to
+  the player's chunk (`dstX = end.getSceneX(start)`). The two targets differ by
+  8 tiles for each 8-tile chunk between the player and the destination: here
+  (3297,3312) is chunk row 414 and (3302,3310) is chunk row 413, so the search
+  pulls toward (3302,3318) instead of (3302,3310).
+* A tile is only relaxed once (`via[newSceneX][newSceneY] == 0` before the
+  neighbour check), so the first route found keeps the bend. The heap tie also
+  pops (3298,3313) before (3298,3312) (same estimate 7), which is why the
+  (3298,3312) -> east row is discovered too late to be used: the (3298,3313)
+  chain sets the parents of (3299,3312)/(3299,3313).
+* Reproduced on the server's own `SmartPathfinder` class (from
+  `2009scape-master/builddir/server.jar`) with the client's collision flags
+  read from the scene: all flags free gives cost 7; the real flags give exactly
+  the observed cost-9 route. The server's own clipping flags at the tiles along
+  the way read 0 with `::loc`, so the server and client collision maps agree.
+  `2009scape-master` is read-only, so the server search is left as it is.
 
-## Android Phase 3: tap minimap opens world map (2026-12-21) — emulator verified
+### Change (client only)
 
-* Stock mobile behaviour: a single tap on the minimap circle opens the world map.
-  `GameView.onTap` now checks `client.gameState == 30`, no open menu, and a point
-  inside the minimap circle (canvas centre `(canvasWidth - 109, 72)`, radius 70,
-  measured at 729x720). It then clicks the game's own world map globe icon at
-  `(canvasWidth - 22, 155)` instead of walking to that point. The globe icon
-  itself already opened the map before this change (checked: tap at (707,150)).
-* New option `GlobalConfig.TOUCH_MINIMAP_MAP` (default true), JSON key
-  `touchMinimapMap`, sidebar MOBILE CONTROLS switch `Tap minimap opens map`
-  (`AppConfig.putBoolean("touchMinimapMap", ...)`). `GlobalConfig`,
-  `GlobalJsonConfig`, `client.java`, `config.json`, `LiteSidebar`, `GameView`.
-* Result on the emulator (1280x720, density 320, local server, logged in, sidebar
-  open, canvas 729x720): tap at (620,72) opened the world map with the player
-  marker at Lumbridge (`android_phase3_minimap_before.png`,
-  `android_phase3_minimap_map_open.png`); tapping the map's X button closed the
-  map back to the game (canvas size file 299101 bytes, map gone); no crash.
-* First try clicked interface 746/110 by its component bounds, but those bounds
-  (181,134 34x34) are not the globe, so it clicked the wrong place; changed to
-  the globe icon position.
-* Docs: `docs/ANDROID_PLAN.md` Phase 3.
+* `client/src/main/java/rt4/MiniMenu.java`: `locAction` no longer walks to the
+  interaction tile in one message when the tile is in another 8-tile chunk than
+  the player. New `planLeg` takes the client's own planned route (`PathFinder.planPath`)
+  and returns the last route tile in the player's chunk (or the first tile past
+  the edge when the edge is one step away); a leg that ends inside the player's
+  chunk has an exact server estimate, and one step over a chunk edge is a single
+  adjacent move whatever the estimate says. `tickPendingLoc` walks the legs in
+  order and sends the object action on the interaction tile as before (same
+  two-tick wait). Same-chunk clicks and clicks whose route does not cross a
+  chunk edge send exactly one walk as before. If a leg's walk does not go out,
+  the rest of the walk is tried in one message, then the click is dropped.
+* The next leg starts as soon as the server moves the player onto the leg tile,
+  not at the next game tick: new `MiniMenu.tickPendingLeg` runs every frame from
+  `client.java` and compares the head of the client's movement queue (the tile
+  the server last put the player on) with the leg tile. A per-tick-only check
+  left the player standing at every chunk edge (first version, measured), and
+  one that waited for the drawn position could send the next leg while the
+  server was still a tile behind. If the server's own route stops short of the
+  leg tile, the tick check plans again from where the player really is, and
+  drops the click when that leg cannot be walked; the 40-tick timeout restarts
+  at each leg.
+* `MiniMenu.pinPendingLocFlag` (called every frame from `client.java`, next to
+  `FarWalk.pinFlag`) keeps the destination marker on the interaction tile while
+  the legs run, so the server clearing the flag at the end of leg 1 does not
+  move or blink it.
+* `LocLeg:` lines under `-D9lite.debugWalk` print the legs and the start of each
+  one (next to the existing `LocDest:` line).
+* No change to `SmartDestination`, to the final interaction tile (3302,3310), or
+  to any other walk (ground clicks and minimap walks still use the server's
+  route as before).
 
-### Limits / not proven
+### Checked
 
-* Not checked: the switch turned off, long-press or drag starting on the
-  minimap, the 2340x1080 layout (the circle offset is a fixed pixel offset from
-  the canvas right edge, so it may be wrong on other canvas sizes), fixed SD
-  mode (`resizableSd` off), and a real phone.
-* Nothing committed.
-
-## Android Phase 3: sidebar hotkeys (2026-12-21) — emulator verified
-
-* The five hotkey actions in `touchHotkey1..5` (already read into
-  `GlobalConfig.TOUCH_HOTKEY_1..5`) now have a HOTKEYS section in the right
-  9Lite sidebar: one row `Hotkey 1`..`Hotkey 5` each, with a button that shows
-  the action label and runs it. This keeps the earlier sidebar-only UI choice
-  (no left-edge button row).
-* New `Hotkeys.java`: action names and labels; tab actions go through
-  `InterfaceList.tabButton` + `InterfaceList.selectTab` (the same call a tab
-  button click makes). Actions: inventory, prayer, magic, stats (skills),
-  combat, worn (equipment), quests, friends, ignore, clan, settings (options),
-  emotes, music, follower (summoning), tapToDrop, singleTap, north (camera
-  north, `Camera.yawTarget = 0`), keyboard (soft keyboard), none.
-* New `GameActions.java`: installs a `LiteHooks.Listener` in
-  `MainActivity.onCreate` whose `frame()` drains a queue on the game thread
-  (`GameShell.mainInputLoop` calls `LiteHooks.frame()`), so sidebar taps run
-  client calls safely. `LiteSidebar` takes `KeyboardInput` and gains
-  `refresh()` so toggles update the switches at once.
-* Emulator check (1280x720, density 320, local test server, logged in):
-  default labels Inventory / Prayer / Magic / Stats / Combat
-  (`android_phase3_hotkeys_sidebar.png`); Hotkey 2 Prayer opened the Prayer
-  List (`android_phase3_hotkeys_prayer.png`); Hotkey 3 Magic opened the
-  spellbook (`android_phase3_hotkeys_magic.png`); after changing the app's
-  `files/config.json` to `touchHotkey3=keyboard`, `touchHotkey4=north`,
-  `touchHotkey5=tapToDrop` and restarting, the labels read Keyboard / Camera
-  north / Tap to drop (`android_phase3_hotkeys_keyboard_label.png`); Hotkey 5
-  showed the Toast `Tap to drop: on`, tinted the inventory red and wrote
-  `touchTapToDrop: true` (`android_phase3_hotkeys_tap_to_drop.png`) with the
-  sidebar switch now on (`android_phase3_hotkeys_tap_to_drop_switch.png`);
-  Hotkey 3 opened the soft keyboard (`android_phase3_hotkeys_keyboard.png`);
-  after a camera drag (`android_phase3_hotkeys_camera_before.png`) Hotkey 4
-  returned the view and compass north (`android_phase3_hotkeys_camera_north.png`).
-  No crash or fatal log line.
-* Docs: `docs/ANDROID_PLAN.md` Phase 3, `docs/README_ANDROID.md` sidebar
-  section.
-
-### Limits / not proven
-
-* Not checked: the 2340x1080 layout, fixed SD mode, and a real phone.
-* Hotkeys are tap-only: config has one action per slot, no long-press action
-  and no on-screen picker (edit `touchHotkey1..5` in `config.json`).
-* Action labels refresh when the sidebar opens or after a toggle; an edit to
-  `config.json` while the app runs needs a restart.
-* Nothing committed.
-
-## Android Phase 3: compass tap points north (2026-12-21) — emulator verified
-
-* A single tap on the minimap compass now points the camera north (stock
-  behaviour). `GameView.onTap` catches a tap inside the compass rectangle
-  (`MiniMap.isOverCompass`, recorded by `Cs1ScriptRunner.renderCompass`) and
-  sends it through the normal click path before the minimap world-map check,
-  so the compass is not taken for a minimap tap.
-* `GameActions` now answers `LiteHooks.Listener.compassClicked()` by posting
-  `Camera.yawTarget = 0` on the game thread and returning true. The Android
-  `Mouse.touchDown` compass hook then consumes the press, the same path the
-  desktop compass click uses (Phase 1 desktop step 339).
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open, canvas 729x720): after a drag turned the camera
-  (`android_phase3_compass_before.png`), a tap on the compass at (589,20)
-  returned the view and compass needle north and did not open the world map
-  (`android_phase3_compass_north.png`). A tap inside the minimap circle away
-  from the compass and globe at (640,90) still opened the world map
-  (`android_phase3_compass_map_still_opens.png`); the map's X at the top right
-  (713,17) closed it (`android_phase3_compass_map_closed.png`). A tap at
-  (690,100) was outside the circle (radius 70 around `(canvasWidth - 109, 72)`)
-  and walked instead, as before. No crash or fatal log line.
-* Docs: `docs/ANDROID_PLAN.md` Phase 3, `docs/README_ANDROID.md` controls table.
+* Headless SD client against the local world-2 test server, throwaway player at
+  (3297,3312), temp test hook clicking the rock's `Mine` option (hook removed):
+  route before the change (3297,3312) -> (3298,3313) -> (3299,3313) ->
+  (3300,3312) -> (3301,3311) -> (3302,3310); after the change (3297,3312) ->
+  (3298,3312) -> (3299,3312) -> (3300,3312) -> (3301,3311) -> (3302,3310), no
+  north step. Legs (49,48)/(52,48), then (53,47), then (54,46); after arrival
+  the chat got the server's mining reply `You need a mining level of 15 to
+  mine this rock.` (test account has Mining 1), so the pending object action
+  still goes out on the interaction tile.
+* Second check with the server's `SmartPathfinder.class` from `server.jar` and
+  the scene's collision flags: legs (3297,3312)->(3300,3312) cost 3,
+  (3300,3312)->(3301,3311) cost 2, (3301,3311)->(3302,3310) cost 2, all direct.
+* 14/15-tile door clicks at Lumbridge from (3222,3218) with run on, temp hook
+  clicking the door's `Open` option (hook removed), same world-2 server:
+  - First version (legs started on the game tick, arrived only when the drawn
+    position was on the leg tile): door at (3213,3221), legs 48,50 -> 47,50 ->
+    47,48 -> 47,47 -> 41,43, the player stopped and stood at every leg tile and
+    the crossing steps were walked one tile; door at (3208,3211): 48,50 ->
+    47,50 -> 47,48 -> 47,47 -> 41,43 with the same stops. That is the
+    stop-start walk reported after Step 849.
+  - After the per-frame next leg: door at (3207,3217) (interaction tile 39,49),
+    legs 48,50 -> 47,50 -> 47,48 -> 47,47 -> 40,44 -> 39,45 -> 39,47 -> 39,48 ->
+    39,49. Every game tick moves (no standing tick between legs); the run steps
+    move two tiles a tick (animation 824) and only the one-tile chunk crossings
+    (47,50; 47,47; 39,45; 39,48) and the leg ends are single walk steps. The
+    door action still goes out on 39,49. No `WalkServer:` correction line.
+* `JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar :shell:stageAppImageRuntime`
+  passes; AppImage rebuilt (`9Lite-1.2.0-x86_64.AppImage`).
 
 ### Limits / not proven
 
-* Not checked: fixed SD mode, the 2340x1080 layout, single-tap mode on (the
-  compass tap returns before the single-tap handling; it should still point
-  north), the minimap option off, and a real phone.
-* Nothing committed.
-
-## Android Phase 3: chatbox toggle button (2026-12-22) — emulator verified
-
-* A speech bubble button next to the keyboard button (`ChatToggleButton`, new
-  original `ic_chat_toggle` vector drawable, 40dp at left 56dp / top 44dp)
-  collapses or restores the chatbox while logged in. The icon turns orange while
-  chat is hidden.
-* The toggle uses the client's own visibility flag: `InterfaceList` gains
-  `toggleChatBox()`, `isChatBoxCollapsed()` and `keepChatBoxCollapsed()`. It sets
-  `hidden` on the frame children that hold the chatbox and filter buttons
-  (resizable frame 746/70 = `CHATTOP_752` and 746/23 = `FILTERBUTTONS_751`; fixed
-  frame 548/75 and 548/14) and force-redraws all rectangles. Because picking
-  skips hidden `if3` children, the hidden chat is not clickable and the 3D view
-  behind takes taps. The pre-collapse hidden flags are saved and restored on
-  expand. `GameActions` calls `keepChatBoxCollapsed()` from its `frame()` hook so
-  a chatbox the server reopens stays hidden while the toggle is collapsed.
-  `MainActivity` creates the button with a `!serverPromptOpen` host check and
-  stops its tick in `onDestroy`.
-* Chat starts expanded (stock layout); no config key and no change to desktop
-  behaviour.
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open): keyboard and chat buttons visible top-left
-  (`android_phase3_chat_before.png`); first tap on the chat button (196,165)
-  hid the chatbox and the All/Game/Public filter tabs and showed the 3D world
-  behind, with the button tinted orange (`android_phase3_chat_collapsed.png`);
-  second tap restored the chatbox and filter tabs (`android_phase3_chat_restored.png`).
-  No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, server-driven
-  dialogues or a window mode change while collapsed, tapping the world in the
-  hidden chat area, and split private chat (`PMCHAT_754`) is not hidden by the
-  toggle.
-* Nothing committed.
-
-## Android Phase 3: camera zoom slider (2026-12-22) — emulator verified
-
-* The sidebar CAMERA section has a new `Camera zoom` slider (from
-  `GlobalConfig.CAMERA_ZOOM_MIN` to `CAMERA_ZOOM_MAX`, 5% steps, shown as a
-  multiplier `0.50` to `1.75` like Camera sensitivity). It is the mobile
-  display setting's camera zoom distance.
-* `Camera` gains `clampZoom(double)`, `setZoomDistance(double)` (sets
-  `zoomTarget`, the view eases to it through `updateZoom()`, the same path
-  pinch and wheel zoom use) and `applyStartZoom(double)` (sets `zoom` and
-  `zoomTarget`). New tunable `GlobalConfig.CAMERA_ZOOM = 1.0d`, read from
-  `cameraZoom` in `config.json` (`GlobalJsonConfig`), applied in `client` at
-  start; `android/app/src/main/assets/config.json` and `client/config.json`
-  list `cameraZoom: 1.0`.
-* `LiteSidebar` writes `cameraZoom` to `files/config.json` on change. Pinch
-  and wheel zoom are unchanged and can still change the zoom afterwards (the
-  saved value is the starting zoom, not a lock).
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open): after scrolling the sidebar, the slider read `Camera zoom: 1.00`
-  (`android_phase3_camera_zoom_slider.png`); a drag to the right end read
-  `1.70`, zoomed the view out (`android_phase3_camera_zoomed_out.png`) and wrote
-  `cameraZoom: 1.7`; a drag to the left end read `0.50`, zoomed in
-  (`android_phase3_camera_zoomed_in.png`) and wrote `cameraZoom: 0.5`. After a
-  force-stop and relogin, the view started zoomed in at `0.50` and the slider
-  read `Camera zoom: 0.50` (`android_phase3_camera_zoom_restart.png`). No crash
-  or fatal log line. The emulator config was set back to `cameraZoom: 1.0`
-  afterwards.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, pinch after a
-  saved non-default zoom, and zoom limits changed in `config.json` (the slider
-  uses the configured min/max at sidebar build time).
-* Nothing committed.
-
-## Android Phase 3: hotkey action picker (2026-12-22) — emulator verified
-
-* The sidebar HOTKEYS rows no longer need a `config.json` edit: tap the
-  `Hotkey N` label (or long-press the action button) to open an `AlertDialog`
-  single-choice list of the hotkey actions.
-* `Hotkeys` gains `ACTIONS` (the 19 canonical action names), `indexOf(action)`
-  (resolves the old aliases `skills`, `equipment`, `options`, `summoning`) and
-  `setAction(slot, action)`, which writes the `GlobalConfig.TOUCH_HOTKEY_N`
-  field and `touchHotkeyN` in `files/config.json` (`AppConfig.putString`).
-  `LiteSidebar.addHotkeyRow` adds the label click and button long-click and
-  `showHotkeyPicker` builds the dialog from `Hotkeys.label`; the row text
-  updates at once and tapping the button still runs the action.
-* Emulator check (1280x720, density 320, local test server, logged in): a tap
-  on the Hotkey 5 label opened `Hotkey 5 action` with `Combat` checked
-  (`android_phase3_hotkey_picker.png`); scrolled the list and picked
-  `Keyboard`; the row read `Keyboard` and `files/config.json` had
-  `touchHotkey5: keyboard` (`android_phase3_hotkey_picked.png`); a tap on the
-  Hotkey 5 button opened the soft keyboard
-  (`android_phase3_hotkey_picked_keyboard.png`); after a force-stop and
-  relogin the row still read `Keyboard`
-  (`android_phase3_hotkey_picker_restart.png`); a long-press on the Hotkey 5
-  button opened the picker with `Keyboard` checked
-  (`android_phase3_hotkey_picker_longpress.png`). No crash or fatal log line.
-  The emulator config was set back to the default hotkeys afterwards.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, picking
-  every one of the 19 actions from the dialog, and Cancel (closes the dialog
-  with no change; not clicked in this run).
-* Nothing committed.
-
-## Android Phase 3: optional FPS readout in the status pill (2026-12-22) — emulator verified
-
-* The sidebar DISPLAY section has a new `Show FPS` switch (off by default). When
-  on, the top-left status pill adds a fourth item, `N FPS`, from
-  `GameShell.framesPerSecond`, refreshed once a second with the rest of the
-  pill.
-* `StatusHud` gains a static volatile `showFps` flag and an `fpsView` text;
-  `MainActivity` sets `showFps` from `AppConfig.getBoolean("showFps", false)` at
-  start; `LiteSidebar` toggles it and saves `showFps` in `files/config.json`.
-  `android/app/src/main/assets/config.json` lists `showFps: false`; no client
-  `GlobalConfig` change and no desktop change.
-* Emulator check (1280x720, density 320, local test server, logged in): switch
-  off and pill `23:50 Wi-Fi 100%` (`android_phase3_fps_off.png`); switch on and
-  pill `23:50 Wi-Fi 100% 60 FPS` (`android_phase3_fps_on.png`), config
-  `showFps: true`; FPS limit set to 15 and after a few seconds the pill read
-  `15 FPS` (`android_phase3_fps_limit_15.png`); after a force-stop and relogin
-  the pill still read `15 FPS` with the switch on
-  (`android_phase3_fps_restart.png`); switch off removed the FPS text from the
-  pill (`android_phase3_fps_hidden.png`) and the FPS limit was set back to
-  Monitor (`fpsLimit: 0`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, and the FPS
-  number under uncapped or 60+ fps targets (the emulator renders around 60).
-* Nothing committed.
-
-## Android Phase 3: Back button closes open menus, tabs and dialogs (2026-12-22) — emulator verified
-
-* While logged in, Android Back now follows the desktop Escape close path before
-  it opens the exit dialog. `MainActivity.dispatchKeyEvent` still hides the
-  soft keyboard first; then `handleBackInGame()` posts a game-thread action
-  through `GameActions`. It closes an open right-click menu (`closeOpenMenu`,
-  the same steps as a tap outside the menu) or calls the new
-  `EscapeClose.handleBack()`.
-* `EscapeClose.handleBack()` is `handleKey` without the chat-line typing check:
-  it cancels a chatbox input box, closes a modal interface, or shows the
-  inventory tab again when another side tab is showing. The typing check is
-  skipped because on Android `ChatInput.isFocused()` is true whenever the
-  chatbox is on screen and `isLocked()` is false (the Key Remapping plugin is
-  not enabled), and Back already hides the soft keyboard before this runs.
-  Only when nothing was closed does the action post `showExitDialog` back to
-  the UI thread. Desktop Escape handling (`handleKey`) is unchanged.
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open): Hotkey 5 opened the Combat tab (`android_phase3_back_tab_before.png`)
-  and Back returned to the inventory tab with no exit dialog
-  (`android_phase3_back_tab_inventory.png`); Back with the inventory tab open
-  opened the **Exit 9Lite?** dialog (`android_phase3_back_exit_dialog.png`); a
-  held press (`input motionevent DOWN 360 400`) opened the `Choose Option`
-  menu (`android_phase3_back_menu_open.png`) and Back closed it with no exit
-  dialog (`android_phase3_back_menu_closed.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, an input box
-  (amount/name prompt) closed by Back, a modal interface closed by Back, and
-  the world map closed by Back.
-* Nothing committed.
-
-## Android Phase 3: drag deadzone setting (2026-12-22) — emulator verified
-
-* The sidebar MOBILE CONTROLS section has a new `Drag deadzone` slider (0 to
-  60 dp, step 2, default 0), the mobile controls deadzone adjuster: extra finger
-  travel in dp added to the system touch slop before a press becomes a camera
-  drag. Below it the press stays pending and its release is a tap.
-* New `GlobalConfig.TOUCH_DRAG_DEADZONE_DP = 0`, read from `touchDragDeadzone`
-  in `config.json` (`GlobalJsonConfig`, clamped 0..80 in `client`);
-  `android/app/src/main/assets/config.json` and `client/config.json` list
-  `touchDragDeadzone: 0`. `TouchController` takes the screen density from
-  `GameView` and compares the finger travel with system touch slop + deadzone;
-  `LiteSidebar` saves it with `AppConfig.putInt`. `addSlider` now takes a label
-  format constant (`FORMAT_DECIMAL`, `FORMAT_MS`, `FORMAT_DP`) instead of the
-  hundredths boolean.
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open): at deadzone 0 a 50 px horizontal drag over the world turned the camera
-  (`android_phase3_deadzone_before.png`, `android_phase3_deadzone_drag_default.png`);
-  after scrolling to MOBILE CONTROLS the slider read `Drag deadzone: 0 dp`
-  (`android_phase3_deadzone_slider_zero.png`) and was dragged to the right end,
-  reading `56 dp` (`android_phase3_deadzone_slider_56.png`) with
-  `touchDragDeadzone: 56` in `files/config.json`; at 56 dp (112 px plus system
-  slop) a 50 px drag at y=200 left the camera unchanged
-  (`android_phase3_deadzone_small_drag.png`) while a 300 px drag turned it
-  (`android_phase3_deadzone_large_drag.png`); after a force-stop and relogin
-  the slider still read `Drag deadzone: 56 dp`
-  (`android_phase3_deadzone_restart.png`). No crash or fatal log line. The
-  emulator config was set back to `touchDragDeadzone: 0` afterwards.
-* Bug found during the test, not fixed here: `KeyboardInput.shouldShowForTap`
-  uses the fixed-SD chatbox rectangle (`x 0..520, y 330..478`) in resizable SD
-  too, so the tap that ended the short drag at (350,400) opened the soft
-  keyboard. Next fix: take the chatbox rectangle from the frame's chat child.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, the deadzone
-  with pinch zoom, and the exact system touch slop value.
-* Nothing committed.
-
-## Android Phase 3: chatbox keyboard rectangle fix (2026-12-22) — emulator verified
-
-* Fixed the bug found in the drag deadzone run: `KeyboardInput.shouldShowForTap`
-  used the fixed-SD chatbox rectangle (`x 0..520, y 330..478`) in resizable SD
-  too, so taps in the lower-left world opened the soft keyboard.
-* New `InterfaceList.isOverChatBox(x, y)` uses the current frame's own layout:
-  the bounds (`x`, `y`, `width`, `height`) of the frame child that holds
-  `CHATTOP_752` (`746/70` resizable, `548/75` fixed). It returns false when the
-  frame is not a chat frame, when the child is hidden (chat toggle collapsed)
-  or when the child is empty. `KeyboardInput.shouldShowForTap` now asks
-  `ChatInput.isFocused() && InterfaceList.isOverChatBox(x, y)` for in-game taps.
-* Emulator check (1280x720, density 320, local test server, logged in, sidebar
-  open, resizable SD): a tap on the world at (350,400) walked there and opened no
-  soft keyboard (`android_phase3_chattap_world.png`); a tap on the chatbox at
-  (200,640) opened the soft keyboard
-  (`android_phase3_chattap_chatbox_keyboard.png`); after hiding the keyboard and
-  collapsing chat with the chat toggle (orange bubble), a tap at (200,640)
-  walked there with no keyboard (`android_phase3_chattap_collapsed.png`) and the
-  chatbox was restored afterwards. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode (the chat child `548/75` bounds are expected to
-  match the old constants but were not checked), the 2340x1080 layout, a real
-  phone, and taps on the separate filter-buttons row (`746/23`, `548/14`), which
-  no longer open the keyboard by itself.
-* Nothing committed.
-
-
-## Android Phase 3: last tab memory (2026-12-22) - emulator verified
-
-* The app remembers the side tab last opened and opens it again at the next
-  login, like the desktop shell. `GameActions` overrides
-  `LiteHooks.Listener.tabSelected(int)` and saves the index as `lastTab` in
-  `files/config.json` through new `AppConfig.getInt/putInt`; `MainActivity`
-  calls `InterfaceList.setPreferredTab(AppConfig.getInt("lastTab", -1))`
-  before the client starts. `android/app/src/main/assets/config.json` lists
-  `lastTab: -1`, so the inventory tab is the default.
-* Emulator check (1280x720, density 320, local test server, logged in): first
-  launch with no `lastTab` opened the inventory tab
-  (`android_phase3_lasttab_before.png`); tapping sidebar Hotkey 5 opened the
-  Combat tab (`android_phase3_lasttab_combat.png`) and `files/config.json` then
-  held `lastTab: 0`; after a force-stop and relogin the Combat tab was already
-  open (`android_phase3_lasttab_reopen.png`). No crash or fatal log line. The
-  emulator config was set back to `lastTab: -1` afterwards.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, a tab
-  switched by clicking the game's own tab button (only the sidebar hotkey path
-  was tested), and server-driven tab switches.
-* Nothing committed.
-
-
-## Android Phase 3: tap through chatbox setting (2026-12-22) - emulator verified
-
-* Sidebar MOBILE CONTROLS has a new `Tap through chat` switch (off by default,
-  saved as `touchChatThrough` in `files/config.json`). New
-  `GlobalConfig.TOUCH_CHAT_THROUGH` (`GlobalJsonConfig`, `client` copy,
-  `assets/config.json`, `client/config.json`).
-* New `InterfaceList.isTapThroughChat(component)` marks chatbox background and
-  chat text (interface owners 752 and 137, including the quick-chat layer
-  `137/52`) when the setting is on and the chatbox is visible.
-  `Cs1ScriptRunner.renderComponent` skips their menu rows and the `Cancel`
-  menu override; `InterfaceList.processComponents` forces their hover, press
-  and click state false. Text fields (type 16), buttons, components with event
-  handlers or server-active events, and components with options (dialogue
-  choices) are left clickable. `KeyboardInput.shouldShowForTap` returns false
-  for a chatbox tap when the setting is on, so the HUD keyboard button is the
-  way to type.
-* Emulator check (1280x720, density 320, local test server, logged in,
-  resizable SD): with the setting off, a tap at (200,640) on the chatbox opened
-  the soft keyboard (`android_phase3_chatthrough_off_keyboard.png`); the
-  `Tap through chat` switch was off (`android_phase3_chatthrough_switch_off.png`)
-  and tapped on, writing `touchChatThrough: true`
-  (`android_phase3_chatthrough_switch_on.png`); with it on, hovering the
-  chatbox showed `Walk here` and a tap at (200,640) walked (the player moved
-  left) with no keyboard and the chatbox still shown
-  (`android_phase3_chatthrough_tap_walk.png`); the keyboard button still opened
-  the soft keyboard (`android_phase3_chatthrough_keyboard_button.png`); the
-  switch was set back off (`touchChatThrough: false`). No crash or fatal log
-  line.
-
-### Limits / not proven
-
-* Not checked: dialogue choices, buttons and text fields inside the chatbox
-  (the code keeps them clickable, but no dialogue was on screen), the
-  right-click menu over the chatbox, fixed SD mode, the 2340x1080 layout and a
-  real phone.
-* Nothing committed.
-
-
-## Android Phase 3: sidebar minimized state memory (2026-12-22) - emulator verified
-
-* The app remembers whether the right sidebar was minimized. `LiteSidebar`
-  reads `sidebarMinimized` from `files/config.json` at construction
-  (`open = !AppConfig.getBoolean("sidebarMinimized", false)`) and applies the
-  panel visibility before the dock is shown; changing it with the gear or the
-  header chevron saves `!open` through `AppConfig.putBoolean`.
-  `android/app/src/main/assets/config.json` lists `sidebarMinimized: false`.
-* Emulator check (1280x720, density 320, local test server, logged in): first
-  launch with no key opened the sidebar (`android_phase3_sidebar_open.png`); a
-  tap on the gear at (1224,60) minimized it to the rail
-  (`android_phase3_sidebar_minimized.png`) and wrote `sidebarMinimized: true`;
-  after a force-stop and relogin the game started with the sidebar minimized
-  and the gear gray (`android_phase3_sidebar_restart_minimized.png`); a tap on
-  the gear reopened the panel (`android_phase3_sidebar_reopened.png`) and wrote
-  `sidebarMinimized: false`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: closing the panel with the header chevron (same code path as
-  the gear), fixed SD mode, the 2340x1080 layout and a real phone.
-* Nothing committed.
-
-
-## Android Phase 3: chat toggle long-press opens Report Abuse (2026-12-22) - emulator verified
-
-* Long-pressing the HUD speech bubble button now opens the game's own Report
-  Abuse form (stock mobile behaviour). `ChatToggleButton` adds a long-click
-  listener (haptic feedback plus `GameActions.reportAbuse()`).
-  `InterfaceList.chatReportButton()` returns the visible `751/27` click layer
-  (option `Report Abuse`; `751/29` is only its text label; the row is hidden
-  when the chatbox is collapsed). New `MiniMenu.clickComponentFirstOption`
-  builds the component's own menu row with `addComponentEntries`, runs it
-  through `doAction`, and removes the row again, so the server gets the same
-  `sendButtonClick` packet as a menu row.
-* Emulator check (1280x720, density 320, local test server, logged in,
-  resizable SD): a long press at the speech bubble centre (199,168, 900 ms)
-  opened the **Report abuse** form (`android_phase3_chat_report_before.png`,
-  `android_phase3_chat_report_open.png`); Back closed it
-  (`android_phase3_chat_report_closed.png`); a short tap on the bubble still
-  collapsed the chatbox with the orange icon
-  (`android_phase3_chat_report_toggle_still_works.png`). No crash or fatal log
-  line. Found while testing: an injected left click at the button centre opened
-  the game's Choose Option menu instead of the form, which is why the action
-  runs the component option row directly.
-
-### Limits / not proven
-
-* Not checked: long-press with the chatbox collapsed (the helper returns null
-  and does nothing), fixed SD mode, the 2340x1080 layout, a real phone, and
-  the steps inside the report form.
-* Nothing committed.
-
-
-## Android Phase 3: chat filter picker on long-press (2026-12-22) - emulator verified
-
-* A long press on a chat filter button now opens an Android picker list (All,
-  Game, Public, Private, Clan, Trade, Assist) in place of the game's Choose
-  Option menu (plan item 4). New `InterfaceList.chatFilterAt(x, y)` uses the
-  `751` boxes and click layers inside the frame's filter child to map the point
-  to a filter index (0..6); `InterfaceList.applyChatFilter(index)` runs the
-  filter's click layer through `MiniMenu.clickComponentFirstOption`.
-  `TouchController.Host` gains `onLongPressPick(x, y)`: when the host takes the
-  gesture the state becomes `IGNORE`, the press is cancelled and no menu opens.
-  `GameView.onLongPressPick` shows the `AlertDialog` single-choice list, and
-  `GameActions.applyChatFilter` runs the chosen filter on the game thread.
-  The dialog checks the pressed tab, not the current active filter.
-* Emulator check (1280x720, density 320, local test server, logged in,
-  resizable SD): long press on the Public tab at (147,709) opened the `Chat
-  filter` dialog with Public checked (`android_phase3_chatfilter_before.png`,
-  `android_phase3_chatfilter_dialog.png`); picking Clan closed the dialog and
-  hid the game messages (`android_phase3_chatfilter_clan_picked.png`); long
-  press on the Game tab and picking All brought the game messages back
-  (`android_phase3_chatfilter_all_picked.png`); a long press on the world at
-  (350,400) still opened the game's `Choose Option` menu
-  (`android_phase3_chatfilter_world_menu.png`). No app crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the on/off filters' toggle option (for example Public chat
-  on/off), the Report button long-press (still the game menu), the active
-  filter being pre-checked in the list, fixed SD mode, the 2340x1080 layout and
-  a real phone.
-* Nothing committed.
-
-## Android Phase 3: Back closes the world map; minimap tap runs the globe option (2026-12-22) - emulator verified
-
-* With the world map open, Android Back showed the **Exit 9Lite?** dialog instead
-  of closing the map. Logged state: the map is the top-level interface `755`
-  (`InterfaceList.topLevelInterface == 755`, `WorldMap.component` is `755/4`)
-  and `openInterfaces` only holds type 1 pointers, so `EscapeClose.closeModal()`
-  loop over type 0 pointers could not see it. Calling `ClientProt.closeWidget()`
-  there sent `CLOSE_MODAL` but did not close the map.
-* `EscapeClose.closeModal()` now checks `InterfaceList.topLevelInterface == 755`
-  and runs the map's own X button (`755/3`, 16x16 at 704,10, option `Close`)
-  through `MiniMenu.clickComponentFirstOption`. This is the same click a tap on X
-  sends.
-* New `InterfaceList.worldMapGlobe()` returns the minimap globe component
-  (`746/110` in resizable SD, `548/66` in SD) when visible;
-  `InterfaceList.openWorldMap()` runs its own `World Map` option.
-  `GameView.openWorldMap()` calls this first and keeps the raw canvas click as
-  a fallback. Found while testing: a raw left click at the globe point opened the
-  globe's `Choose Option: World Map / Cancel` menu instead of the map.
-* Emulator check (1280x720, density 320, local test server, logged in,
-  resizable SD): one tap on the minimap at (600,100) opened the world map
-  directly (`android_phase3_worldmap_open.png`); Back closed the map and
-  returned to the game with no exit dialog
-  (`android_phase3_worldmap_back_closed.png`); the next Back moved from the
-  Combat tab to the inventory tab as before. No app crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, Back inside
-  other top-level interfaces, tapping the minimap in fixed SD, and the minimap
-  tap with the option turned off.
-* Nothing committed.
-
-## Android Phase 3: hotkey long-press actions (2026-12-22) - emulator verified
-
-* Each sidebar hotkey now has a second action for long press. New
-  `GlobalConfig.TOUCH_HOTKEY_LONG_1..5` (`none` by default), copied from
-  `touchHotkeyLong1..5` in `GlobalJsonConfig` and `client.mainLoad`, with the
-  same keys in `assets/config.json`. `Hotkeys.setLongAction(slot, action)` saves
-  the choice to `files/config.json`, and `Hotkeys.longAction(slot)` reads it.
-* `LiteSidebar.addHotkeyRow`: a long-press on the action button vibrates and
-  runs the long-press action (it no longer opens the picker). Tapping the
-  `Hotkey N` label opens the `Hotkey N actions` dialog with `Tap action: X` and
-  `Long-press action: Y`; each opens the single-choice action list and saves the
-  pick.
-* Emulator check (1280x720, density 320, local test server, logged in,
-  resizable SD): tapping the Hotkey 1 label opened the actions dialog
-  (`android_phase3_hotkey_long_dialog.png`); picking Long-press > Camera north
-  wrote `"touchHotkeyLong1": "north"` to `files/config.json`; after a camera
-  drag turned the view (`android_phase3_hotkey_long_before.png`), long-pressing
-  the Hotkey 1 button returned the view north and kept the inventory tab
-  (`android_phase3_hotkey_long_north.png`); tapping Hotkey 5 still opened the
-  Combat tab (`android_phase3_hotkey_long_tap_combat.png`); long-pressing
-  Hotkey 2 (long action `none`) did nothing. No app crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode, the 2340x1080 layout, a real phone, the
-  long-press action after a restart (only the saved key was read back), and
-  long-press vibration on a real device.
-* Nothing committed.
-
-## Android Phase 3: side stones (2026-12-22) - emulator verified
-
-* New `SideStones.java`: two columns of the cache's own tab icons on the right
-  side of the 3D view, left of the game's own side panel and right of the dock.
-  Inner column: Inventory, Worn, Prayer, Magic, Combat, Quests, Follower
-  (`3,4,5,6,0,2,7`); outer column: Stats, Emotes, Music, Friends, Ignore, Clan,
-  Settings (`1,12,13,8,9,10,11`), the `TAB_PANES` indices. Each stone runs
-  `InterfaceList.tabButton(tab)` + `InterfaceList.selectTab(button)` through
-  `GameActions.post`, the same path a game tab click and the hotkeys use. The
-  small handle above the columns collapses them to one button; the state is
-  saved as `sideStonesHidden` in `files/config.json` (default `false` in
-  `assets/config.json`).
-* New `InterfaceList.tabIconPixels(index)` returns the cache `side_icons`
-  sprite for a tab as `{width, height, ARGB pixels...}` from resizable SD frame
-  children `746/56..746/69` (`SoftwareSprite.width`/`height` is the visible
-  pixel size; `pixels` holds `width * height` entries). The stones read the
-  icons on the game thread until all 14 load, then make `Bitmap`s on the UI
-  thread. New `LiteSidebar.gameRightMargin()` lets the stones follow the dock
-  when the sidebar minimizes. Shown only while logged in in resizable SD.
-* Emulator check (1280x720, density override 420, local test server, logged in,
-  resizable SD): two columns of cache icons sat beside the inventory panel
-  (`android_phase3_sidestones_open.png`); tapping Stats opened the skills panel
-  (`android_phase3_sidestones_stats.png`); tapping Prayer opened the prayer
-  panel (`android_phase3_sidestones_prayer.png`); the handle collapsed the
-  columns to the `‹` button and wrote `"sideStonesHidden": true`
-  (`android_phase3_sidestones_collapsed.png`); after a force-stop and relogin
-  only the handle showed (`android_phase3_sidestones_restart_collapsed.png`);
-  tapping the handle expanded the columns again and wrote `false`; with the
-  sidebar minimized the stones moved right with the game view edge
-  (`android_phase3_sidestones_rail.png`). No app crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD mode (the stones are hidden there), the 2340x1080
-  layout, a real phone, and how closely the stone size and placement match
-  stock mobile (needs user check).
-* Found while testing: the stones first overlapped the game's own side panel
-  at the canvas right edge, so they are now placed `PANEL_INSET_PX` (196 px)
-  left of the dock, in the strip of 3D view beside the panel.
-* Nothing committed.
-
-## Android Phase 3: screenshot hotkey action (2026-12-22) - emulator verified
-
-* New hotkey action `screenshot` (`Screenshot`) in `Hotkeys.ACTIONS`,
-  `Hotkeys.label` and `Hotkeys.run`. `Hotkeys.run` now takes the `GameView`, so
-  the sidebar passes it to the new `Screenshots.capture(activity, gameView)`.
-* New `Screenshots.java`: copies the latest game frame through new
-  `GameView.snapshot()` (`bitmap.copy`), draws it into a window-size bitmap with
-  the same scale and centring as `presentFrame`, then draws every HUD child of
-  the root view on top (skipping `GameView` and non-visible children) and saves
-  a PNG through MediaStore to `Pictures/9Lite/9Lite_<date>_<time>.png`
-  (`IS_PENDING` flow) with a `Screenshot saved` Toast. On Android 9 the file
-  goes to the app's external Pictures folder. The Save uses a `Bitmap` and
-  recycles it after writing.
-* Testing found two blank-image causes and fixed both: a window PixelCopy left
-  the SurfaceView white, and drawing `android.R.id.content` redrew the root
-  including `GameView` (SurfaceView) white again. The final code copies the
-  game frame and draws only the root's other children.
-* Emulator check (1280x720, density override 420, local test server, logged in,
-  resizable SD): set Hotkey 1 tap action to `Screenshot`
-  (`android_phase3_screenshot_picker.png`, `touchHotkey1: screenshot`); tapping
-  Hotkey 1 showed the `Screenshot saved` Toast
-  (`android_phase3_screenshot_toast.png`); `/sdcard/Pictures/9Lite/` held
-  `9Lite_20261222_020501.png`, 1280x720, with the game view, side stones, chat,
-  status pill and sidebar (`android_phase3_screenshot_saved.png`). No app crash
-  or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the Android 9 fallback folder, screenshots taken while a game
-  menu or dialog is open, fixed SD, the 2340x1080 layout and a real phone.
-* Nothing committed.
-
-## Android Phase 3: popout panel, first slice (Status page) (2026-12-22) - emulator verified
-
-* New `PopoutPanel.java`: bottom-left `≡` button above the chatbox with three
-  modes like stock mobile: hidden (small button only), compact and expanded.
-  A tap cycles the modes, writes `popoutMode` (0/1/2) to `files/config.json`
-  (`assets/config.json` lists `0`), shows a short `Panel: <mode>` Toast and
-  updates the button's content description and orange highlight.
-* The first page is a live **Status** card, refreshed every 500 ms while shown:
-  Name (`PlayerList.self.username`), Combat (`combatLevel`), Hitpoints and
-  Prayer (`PlayerSkillXpTable.boostedLevels` / `baseLevels` indexes 3 and 5),
-  Run (`Player.runEnergy`); expanded mode also shows Position
-  (`Camera.originX/Y` plus `xFine/yFine >> 7` and `Player.plane`) and Total XP
-  (sum of `experience[0..23]`). Shown only while logged in; `MainActivity`
-  stops the panel's handler in `onDestroy`.
-* Testing fix: the first layout used 12sp text and eight rows and reached the
-  status pill and keyboard/chat buttons; smaller 10sp text without font padding,
-  7 rows (FPS dropped; the sidebar Show FPS switch still covers it) and a
-  40dp bottom margin keep the expanded card below the top buttons.
-* Emulator check (1280x720, density override 420, local test server, logged in,
-  resizable SD): after force-stop and relogin the panel opened expanded as saved
-  (`popoutMode: 2`, `android_phase3_popout_expanded.png`; `Status` card top at
-  y 241, rows `Min`, `3`, `10 / 10`, `1 / 1`, `100%`, `3235, 3235  plane 0`,
-  `1,154`); a tap went hidden and wrote `0`
-  (`android_phase3_popout_hidden.png`); the next tap showed the compact card
-  without Position and Total XP and wrote `1`
-  (`android_phase3_popout_compact.png`). No app crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: plugin panel pages (XP Tracker and others need the Phase 4 panel
-  models), fixed SD, the 2340x1080 layout and a real phone.
-* Nothing committed.
-
-## Android Phase 3: popout panel Notes page (2026-12-22) - emulator verified
-
-* The popout card header now has two page tabs, `Status` and `Notes` (selected tab
-  orange, the other gray, content descriptions `Panel page: ...`). The selected
-  page is saved as `popoutPage` (0 Status, 1 Notes) in `files/config.json`, and
-  `assets/config.json` lists `popoutPage: 0` and `popoutNotes: ""`.
-* `Notes` is a multi-line `EditText` with no suggestions and no full-screen
-  extract view, 135dp wide (ends at x 391, left of the side-stone column at
-  x 412), 48dp tall in compact and 80dp tall in expanded. Every change is saved
-  to `popoutNotes` through the new `AppConfig.getString` / existing `putString`.
-  Switching to Status or hiding the panel clears focus and hides the keyboard.
-* `MainActivity.dispatchKeyEvent` now gives keys to the Notes field while it has
-  focus and makes Back only hide the keyboard. The first build sent typed keys
-  to the game chat because the game key path ran first.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD, mode expanded): tapped `Notes`, empty editor shown
-  (`android_phase3_popout_notes.png` is the saved state); tapped the box
-  (`mInputShown=true`), typed `buy runes`; the text appeared in Notes, not in
-  the game chat, and the config held `popoutNotes: "buy runes"`
-  (`android_phase3_popout_notes_keyboard.png`; the window pans up while the
-  keyboard is open). Back hid the keyboard (`mInputShown=false`), the card
-  returned to `[37,278][391,488]` (`android_phase3_popout_notes.png`).
-  Switching Status -> Notes kept the text. After force-stop and relogin the
-  panel reopened expanded on Notes with `buy runes` and `popoutPage: 1`
-  (`android_phase3_popout_notes_restart.png`). Cycling to compact (2 -> 0 -> 1)
-  showed the shorter field `[37,362][391,488]` and wrote `popoutMode: 1`
-  (`android_phase3_popout_notes_compact.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: tapping on-screen keyboard keys (text was entered with `adb input
-  text`, which uses the hardware-key path; a real IME commit path was not
-  tested), very long notes and scrolling, fixed SD, 2340x1080, a real phone.
-* Nothing committed.
-
-## Android Phase 3: hotkey actions Popout panel and Notes (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `panel` (`Popout panel`, alias `popout`) and `notes`
-  (`Notes`, alias `notepad`). `MainActivity` calls `Hotkeys.setPopout(popoutPanel)`
-  after creating the panel and clears it in `onDestroy`.
-* `PopoutPanel.cycleModeFromHotkey` runs the same cycle and Toast as a tap on
-  the panel button. `PopoutPanel.openNotesFromHotkey` picks the Notes page,
-  sets expanded mode, saves `popoutPage` / `popoutMode` and shows `Panel: Notes`.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): Hotkey 3 picker list showed `Popout panel` and `Notes`
-  (`android_phase3_hotkey_picker_panel.png`); picking `Popout panel` wrote
-  `touchHotkey3: "panel"`; from compact (1) one tap of Hotkey 3 opened expanded
-  and wrote `popoutMode: 2`, the next tap hid the panel and wrote `popoutMode: 0`
-  (`android_phase3_hotkey_panel_hidden.png`); picking `Notes` for Hotkey 4 wrote
-  `touchHotkey4: "notes"`; from hidden, one tap of Hotkey 4 opened the panel
-  expanded on Notes with the saved text `buy runes` (editor `[37,278][391,488]`,
-  `Panel: Notes` Toast, `android_phase3_hotkey_notes.png`) and wrote
-  `popoutMode: 2`, `popoutPage: 1`; sidebar buttons showed `Popout panel` and
-  `Notes`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: assigning these actions to long-press slots, fixed SD, 2340x1080,
-  a real phone. Nothing committed.
-
-## Android Phase 3: popout panel Session page (2026-12-22) - emulator verified
-
-* Third popout page tab `Session` (`popoutPage` 2; tab content description
-  `Panel page: Session`). Rows: `Time`, `XP gained`, `XP / hour`, plus `Top 1`,
-  `Top 2`, `Top 3` shown only in expanded mode. Built from
-  `PlayerSkillXpTable.experience` and `SystemClock.elapsedRealtime`; skill
-  names follow the cache order in `SKILL_NAMES` (24 skills); the top three are
-  found with three running indexes, no sorting. `XP / hour` shows `-` until 5 s
-  have passed and XP was gained. `AppConfig` / `assets/config.json` unchanged
-  (the `popoutPage` key already existed).
-* Session baseline is taken and reset at each login when `client.gameState ==
-  30`, `PlayerList.self != null` and `PlayerSkillXpTable.experience[3] > 0`.
-  The first build started the session on the first logged-in tick, before XP
-  arrived, and showed `XP gained 1,154` and `Top 1 Hitpoints +1,154` at login;
-  fixed with the ready check.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD, mode expanded, page Session): at login `Time 00:15`, `XP gained
-  0`, `XP / hour -`, `Top 1..3 -` (`android_phase3_popout_session.png`); after
-  `::addxp woodcutting 100` typed through the keyboard button into game chat,
-  `Time 02:53`, `XP gained 100`, `XP / hour 2,071`, `Top 1 Woodcutting +100`,
-  top 2/3 `-` (`android_phase3_popout_session_xp.png`; a Woodcutting level-up
-  dialog showed in the chatbox); compact mode showed only Time, XP gained and
-  XP / hour (`android_phase3_popout_session_compact.png`, `popoutMode: 1`);
-  after force-stop and relogin the panel reopened expanded on Session with
-  `Time 00:15`, `XP gained 0` and top rows `-` (`android_phase3_popout_session_restart.png`,
-  `popoutPage: 2`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: top 2 / top 3 ordering with several skills, XP per hour after an
-  hour, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: popout panel Commands page (2026-12-22) - emulator verified
-
-* Fourth popout page tab `Cmd` (`popoutPage` 3; content description
-  `Panel page: Commands`). It has a single-line command field (`Command, e.g.
-  to lumbridge`), a `Send` button and a status line (`Same as typing :: in
-  chat`). Send strips leading `::`, posts the command on the game thread and
-  calls `Cheat.execute(JagString.parse("::" + command))`, the same path as the
-  chat line and the desktop `CommandPlugin`; it sets `Queued ::<command>`,
-  keeps the field text and hides the keyboard; errors log `Command failed`.
-  Nothing is saved except the page number.
-* Tab labels now use 11sp and 6dp right padding so four tabs fit; the tab row
-  ends at x 396, left of the side stones. `MainActivity.dispatchKeyEvent` now
-  checks `PopoutPanel.isTextInputFocused()` (Notes or Cmd) and calls
-  `hideTextKeyboard()` on Back.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD, mode expanded, page `Cmd`): page showed the field hint, `Send`
-  and the status line; tapping the field opened the keyboard; typing
-  `addxp mining 250` put the text in the field; tapping `Send` showed `Queued
-  ::addxp mining 250`, hid the keyboard (`mInputShown=false`) and wrote
-  `popoutPage: 3`; the game showed the Mining level 8 advance dialog and the
-  Session page showed `XP gained 250`, `XP / hour 15,224`, `Top 1 Mining +250`
-  (`android_phase3_popout_commands.png`, `..._commands_sent.png`,
-  `..._commands_result.png`). No crash, fatal log line or `Command failed`.
-* Note: this run the welcome screen was still open when the panel appeared and
-  the expanded card covered the left part of the `CLICK HERE TO PLAY` button;
-  hiding the panel let the button be tapped. Nothing changed in code for this.
-
-### Limits / not proven
-
-* Not checked: IME Send/Enter action on the command field (the `Send` button
-  was tapped), server error replies, teleport shortcut buttons, page 3 across a
-  restart, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: popout panel teleport buttons (2026-12-22) - emulator verified
-
-* `android/app/src/main/assets/teleports.txt` is a copy of the desktop
-  `shell/src/main/resources/net/runelite/client/plugins/commands/teleports.txt`,
-  generated by `tools/gen_teleports.py` from the 2009scape server's `::to` list
-  (59 destinations; original 9Lite data, not RuneLite code).
-* The `Cmd` page adds a horizontal `HorizontalScrollView` row of small buttons
-  (133dp wide, 22dp tall, 9sp labels, content description `Teleport <label>`)
-  loaded by `PopoutPanel.loadTeleports` from that asset. Tapping a button calls
-  the new shared `runCommand("to " + name)`, the same path as Send: posts
-  `Cheat.execute(JagString.parse("::" + command))`, sets `Queued ::<command>`
-  and hides the keyboard. The command field text is not changed. If the asset
-  is missing, the row is empty and a `Could not read teleports.txt` warning is
-  logged.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD, mode expanded, page `Cmd`): row showed `Corp`, `Pc`, `Al
-  Kharid`, `Lumbridge`; tapping `Lumbridge` showed `Queued ::to lumbridge` and
-  the game teleported to Lumbridge; the Status page showed `Position 3222, 3217
-  plane 0`; swiping the row left showed `Lumbridge`, `Wizard Tower`, `Draynor`,
-  `Port Sarim`. No crash, fatal log line, `Command failed` or `Could not read
-  teleports.txt` log. Screenshots: `android_phase3_popout_teleports.png`,
-  `..._teleports_sent.png`, `..._teleports_result.png`,
-  `..._teleports_scrolled.png`.
-* Note: as in the previous turn, the welcome screen was open at login and the
-  expanded popout card plus the side stones covered the `CLICK HERE TO PLAY`
-  button; hiding the panel let it be tapped. The card top on the Cmd page is
-  y 299, below the top-left buttons (y <= 221).
-
-### Limits / not proven
-
-* Not checked: the other 55 teleport buttons, teleport row position after a
-  restart (row always starts at the first destination), fixed SD, 2340x1080, a
-  real phone. Nothing committed.
-
-## Android Phase 3: hide side stones and popout panel on the welcome screen (2026-12-22) - emulator verified
-
-* Bug from the last two test runs: the expanded popout card and the side stones
-  covered the welcome screen's `CLICK HERE TO PLAY` button, so the button could
-  not be tapped until the panel was hidden. The previous log notes were right
-  about the cause; this fixes it.
-* `MainActivity.welcomeScreenOpen()` is true when `client.gameState == 30` and
-  `InterfaceList.topLevelInterface == 549` (the welcome screen container, from
-  `BotLogin`). The host checks for `SideStones` and `PopoutPanel` now include
-  `!welcomeScreenOpen()`; other HUD items (status pill, keyboard and chat
-  buttons, sidebar) are unchanged.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD, panel saved expanded on Commands): the welcome screen showed
-  with no popout button/card and no side stones
-  (`android_phase3_welcome_overlays_hidden.png`; 0 `9Lite panel` nodes in the
-  view dump); tapping `CLICK HERE TO PLAY` at `(408, 463)` entered the world;
-  the expanded panel came back on the saved `Cmd` page (`9Lite panel
-  (expanded) [21,510][126,615]`, tabs at y 299, `Commands (selected)`) and the
-  side stones returned (`android_phase3_welcome_overlays_back.png`). No crash
-  or fatal log line.
-
-### Limits / not proven
-
-* Not checked: other modal interfaces (dialogs, tutorial), fixed SD, 2340x1080,
-  a real phone. Nothing committed.
-
-## Android Phase 3: hotkey action Run/walk (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `run` (`Run/walk`, aliases `runwalk` and `togglerun`).
-  On the game thread `toggleRun` clicks the run orb component `750/1` (the
-  `TOPSTAT_RUN` interface from 2009scape's `MainGameInterface`, which the server
-  handles by calling `player.settings.toggleRun()`), via
-  `ClientProt.sendButtonClick(JagString.EMPTY, -1, 1, (750 << 16) | 1)`, and
-  falls back to the Options tab Run button `261/3` when the orb component is
-  missing. The server writes varp 173 (`Settings.setRunToggled`); after 450 ms
-  the action shows a Toast `Run: on` or `Run: off` from `VarpDomain.varp[173]`.
-  Click failures log `Hotkey: could not click <iface>/<child>`.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): the Hotkey 3 action list showed `Run/walk`
-  (`android_phase3_hotkey_run_picker.png`); picking it wrote `touchHotkey3:
-  "run"` and the button showed `Run/walk`; the first tap showed `Run: off`
-  (`android_phase3_hotkey_run_off.png`; the test character was running at
-  login) and the second tap showed `Run: on` (`android_phase3_hotkey_run_on.png`),
-  so the state changed both times. No crash, fatal log line or `Hotkey: could
-  not click` warning.
-
-### Limits / not proven
-
-* Not checked: which component path answered (`750/1` or the `261/3` fallback;
-  nothing logs the choice), long-press slots with this action, a movement test
-  that the character actually runs and walks, fixed SD, 2340x1080, a real
-  phone. Nothing committed.
-
-## Android Phase 3: hotkey action World map (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `map` (`World map`, alias `worldmap`). On the game
-  thread it calls `InterfaceList.openWorldMap()` (the globe click used by the
-  minimap tap) and logs `Hotkey: world map globe is not open` when that
-  returns false.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): Hotkey 5's tap action list showed `World map` below `Run/walk`
-  (`android_phase3_hotkey_map_picker.png`); picking it wrote `touchHotkey5:
-  "map"` and the sidebar button showed `World map`; tapping the button opened
-  the world map over the game view and panel
-  (`android_phase3_hotkey_map_open.png`); pressing Back closed the map
-  (`android_phase3_hotkey_map_closed.png`). No crash, fatal log line or
-  `Hotkey: world map globe is not open` warning.
-
-### Limits / not proven
-
-* Not checked: long-press slots, hotkey `map` while the world map is already
-  open, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: popout Session Reset button (2026-12-22) - emulator verified
-
-* The popout Session page gets a `Reset` button (133x20 dp, content description
-  `Reset session`) below the rows. Tapping it runs `startSession()` and
-  `updateSession()` on the UI thread, so the timer restarts and the baseline
-  copies the current XP table.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): after `::addxp woodcutting 100` the Session page showed
-  `Time 00:23`, `XP gained 100`, `XP / hour 15,643`, `Top 1 Woodcutting +100`
-  (`android_phase3_popout_session_reset_before.png`); tapping Reset showed
-  `Time 00:01`, `XP gained 0`, `XP / hour -` and top rows `-`
-  (`android_phase3_popout_session_reset_after.png`); sending `addxp mining 50`
-  from the Cmd page after the reset showed `Time 02:16`, `XP gained 50`,
-  `XP / hour 1,319`, `Top 1 Mining +50`
-  (`android_phase3_popout_session_reset_gain.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: Reset before any XP has arrived at login, Reset in compact mode,
-  fixed SD, 2340x1080, a real phone. My test had the level-up chatbox dialog
-  open, so `::addxp` through the keyboard button did not run the second command;
-  sending it from the Cmd page did. That dialog/chat-input overlap was not
-  changed. Nothing committed.
-
-## Android Phase 3: run energy orb (2026-12-22) - emulator verified
-
-* New `RunOrb` adds a 36 dp round view just left of the minimap. It shows
-  `Player.runEnergy` and `RUN` or `WALK` from `VarpDomain.varp[173]`, with an
-  orange or gray ring, and a content description like `Run energy 100%, run
-  off`. Position comes from `MiniMap.liteX/liteY` through the same canvas scale
-  and centring as touch input; the orb hides when the minimap bounds are stale
-  (world map open), the welcome screen is up or the server prompt is open. Taps
-  call `Hotkeys.toggleRun` (changed from private to package-visible), so the
-  orb and the Run/walk hotkey share one path and the `Run: on/off` Toast.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): at login the orb sat just left of the minimap and showed
-  `100 WALK` with a gray ring (`android_phase3_run_orb.png`); tapping it showed
-  the `Run: on` Toast plus `RUN` and an orange ring
-  (`android_phase3_run_orb_run_on.png`); tapping again showed the `Run: off`
-  Toast and `100 WALK` (`android_phase3_run_orb_run_off.png`); opening the world
-  map from the minimap hid the orb (`android_phase3_run_orb_world_map.png`) and
-  Back brought the game view and orb back (`android_phase3_run_orb_back.png`).
-  No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the orb showing a run energy below 100 (the test character
-  stayed at 100 after a short walk), fixed SD (orb left of minimap in the fixed
-  frame), 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: minimap orbs HP, Prayer and Run energy (2026-12-22) - emulator verified
-
-* `RunOrb` was replaced by `MinimapOrbs` (same file removed and rewritten): three
-  36 dp round orbs in a row just left of the minimap, anchored to
-  `MiniMap.liteX/liteY` with the same canvas-to-view scale as touch input. Orb 0
-  shows `PlayerSkillXpTable.boostedLevels[3]` (`HP`, red ring) and opens the
-  Stats tab; orb 1 shows `boostedLevels[5]` (`PRAY`, blue ring) and opens the
-  Prayer tab (new `Hotkeys.openTab(action)`); orb 2 is the Run energy orb
-  (`RUN` orange / `WALK` gray), tapping `Hotkeys.toggleRun`. The row hides while
-  the minimap is stale (world map open), the welcome screen is up or the server
-  prompt is open.
-* First build crashed: `String.contentEquals(null)` in `setOrb` when the view's
-  content description was still null. Fixed with a null check; rebuilt and
-  re-tested.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): the orbs showed `10 HP`, `1 PRAY`, `100 WALK`
-  (`android_phase3_minimap_orbs.png`); tapping HP opened the Stats tab, which
-  showed Hitpoints 10/10 and Prayer 1/1 (`android_phase3_minimap_orbs_stats.png`);
-  tapping Prayer opened the Prayer tab (`android_phase3_minimap_orbs_prayer.png`);
-  tapping Run showed the `Run: on` Toast and `RUN`
-  (`android_phase3_minimap_orbs_run_on.png`). No crash, fatal log line or
-  `Tab ... is not open` warning after the fix.
-
-### Limits / not proven
-
-* Not checked: the HP and Prayer numbers changing after damage or prayer use,
-  fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: chatbox hidden state saved (2026-12-22) - emulator verified
-
-* `ChatToggleButton` now calls `GameActions.toggleChatBox()`, which saves
-  `chatHidden` only when the collapsed state changed. `GameActions.frame()` calls
-  a new `restoreChatHidden()` once per process: on the first frame at
-  `gameState == 30` with `chatHidden: true`, it calls
-  `InterfaceList.toggleChatBox()` when the login chat is open (retrying each
-  frame until the chat slot exists); `keepChatBoxCollapsed()` then holds it.
-  `chatHidden: false` is added to the bundled `config.json`.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): chat visible at login (`android_phase3_chat_hidden_before.png`);
-  one tap hid chat and filter tabs, orange button, `chatHidden: true`
-  (`android_phase3_chat_hidden.png`); after force-stop and relogin chat started
-  hidden and the button orange (`android_phase3_chat_hidden_restart.png`); tap to
-  show chat wrote `chatHidden: false` (`android_phase3_chat_shown.png`); after a
-  second force-stop and relogin chat was expanded
-  (`android_phase3_chat_shown_restart.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: logout and relogin in the same process, server-driven dialogs
-  while collapsed, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: hotkey action Toggle chat (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `chat` (`Toggle chat`, alias `togglechat`). It calls
-  `GameActions.toggleChatBox()`, the same path as the speech bubble button, so
-  it also saves `chatHidden`.
-* Emulator check (1280x720, density override 420, local server, logged in,
-  resizable SD): Hotkey 5's tap action list showed `Toggle chat` between `World
-  map` and `None` (`android_phase3_hotkey_chat_picker.png`); picking it wrote
-  `touchHotkey5: "chat"` and the sidebar button showed `Toggle chat`; the first
-  button tap hid chat and wrote `chatHidden: true`
-  (`android_phase3_hotkey_chat_hidden.png`); the second tap restored chat and
-  wrote `chatHidden: false` (`android_phase3_hotkey_chat_shown.png`). No crash
-  or fatal log line.
-
-### Limits / not proven
-
-* Not checked: long-press slots, fixed SD, 2340x1080, a real phone. Nothing
-  committed.
-
-## Android Phase 3: background chat alerts (2026-12-22) - emulator verified
-
-* New `ChatAlerts` posts a silent system notification while the app is in the
-  background: channel `9lite_alerts` (high importance, no sound, no vibration),
-  small icon `ic_notification`, tap opens `MainActivity`. `MainActivity` tracks
-  `foreground` in `onResume`/`onPause`; `GameActions` forwards
-  `LiteHooks.chatMessage` to `ChatAlerts.onChatMessage`. Private messages from
-  another player (types 3 and 7) use notification id 3 and title `Private
-  message from <name>`; public, moderator and friends chat (types 1, 2, 9) use
-  id 2 and `Mention from <name>` when the player's name is a whole word in the
-  message (case-insensitive, own lines ignored). Name markup such as `<img=1>`
-  is stripped from the sender. Sidebar MOBILE CONTROLS gains a `Chat alerts`
-  switch saved as `chatAlerts` (default true); the notification is skipped
-  without POST_NOTIFICATIONS.
-* Emulator check (1280x720, density override 420, local server): the Android
-  app logged in as `min` and was sent to the launcher; a headless desktop bot
-  `AlertBot` (`-D9lite.botSay="hey min"`, `-D9lite.botTell="min|hello from
-  bot"`) was run on the virtual display. Chat lines in the app showed
-  `Alertbot: Hey min` and `From Alertbot: Hello from bot`
-  (`android_phase3_chat_alerts_chat_lines.png`); the sidebar MOBILE CONTROLS
-  switch `Chat alerts` was on (`android_phase3_chat_alerts_switch.png`); the
-  notification shade showed `9Lite` with count 3
-  (`android_phase3_chat_alerts_shade.png`; the emulator shade drew the expanded
-  rows blank), and `dumpsys notification --noredact` listed id 2 `Mention from
-  Alertbot` / `Hey min` and id 3 `Private message from Alertbot` / `Hello from
-  bot`. The first bot launch crashed in JOGL under Xvfb (known issue); a retry
-  worked. No Android crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: no alert while the app is in the foreground, switch off, tapping
-  the notification to open the app, fixed SD, 2340x1080, a real phone. Nothing
-  committed.
-
-## Android Phase 4: Notes share button (2026-12-22) - emulator verified
-
-* The popout Notes page gains a `Share` button under the notes box. It calls
-  `Intent.ACTION_SEND` (`text/plain`, extra text = the notes, chooser title
-  `Share notes`) after hiding the soft keyboard; empty or blank notes show the
-  toast `Notes are empty` and open nothing.
-* Emulator check (1280x720, density override 420, local server): Notes page
-  showed `Share` (`android_phase4_notes_share_page.png`); tapping it opened
-  `com.android.intentresolver/.ChooserActivity` with `Sharing text` and note
-  preview `buy runes` (`android_phase4_notes_share_sheet.png`; UI dump:
-  `text="buy runes"`, `content-desc="Copy"`, `text="Sharing text"`); clearing
-  the note and tapping `Share` showed the toast `Notes are empty` and opened no
-  chooser (`android_phase4_notes_share_empty.png`), with `popoutNotes` `""`. No
-  crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: sending notes to a real target app, fixed SD, 2340x1080, a real
-  phone. Nothing committed.
-
-## Android Phase 4: screenshot share notification (2026-12-22) - emulator verified
-
-* After `Screenshots` saves a PNG to MediaStore (Android 10+), it posts a silent
-  notification on channel `9lite_screenshots` (importance default, no sound or
-  vibration, icon `ic_notification`, id 4): title `Screenshot saved`, text `Tap
-  to share <file>`, 256 px preview as large icon, and a `Share` action. Both the
-  tap and the action use one `PendingIntent` that opens `Intent.createChooser`
-  for `ACTION_SEND` `image/png` with the MediaStore URI, `ClipData` and
-  `FLAG_GRANT_READ_URI_PERMISSION`; auto-cancel is on. Android 9 and lower keep
-  the Toast only. The notification is skipped without POST_NOTIFICATIONS.
-* Emulator check (1280x720, density override 420, local server): Hotkey 5 read
-  `Screenshot` (`android_phase4_screenshot_notification_action.png`); tapping it
-  saved `/sdcard/Pictures/9Lite/9Lite_20261222_041047.png` (pulled PNG
-  1280x720, 401,978 bytes) and showed the `Screenshot saved` toast
-  (`android_phase4_screenshot_notification_hotkey.png`); `dumpsys notification
-  --noredact` showed id 4 on channel `9lite_screenshots`, importance 3, title
-  `Screenshot saved`, text `Tap to share 9Lite_20261222_041047.png`, `actions=1`.
-  The emulator shade drew the 9Lite group rows blank again
-  (`android_phase4_screenshot_notification_shade.png`), and tapping the blank row
-  did not open the chooser, so the notification tap/Share opening the chooser is
-  not checked. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: share sheet from the notification, sending to a real target app,
-  Android 9 and lower, permission off, fixed SD, 2340x1080, a real phone. Nothing
-  committed.
-
-## Android Phase 4: Notes Copy button (2026-12-22) - emulator verified
-
-* The Notes page action row now has `Copy` and `Share` side by side. `Copy` puts the
-  notes text on the Android clipboard (`ClipboardManager.setPrimaryClip`,
-  `ClipData.newPlainText("9Lite notes", text)`) and shows `Notes copied`; empty or
-  blank notes show `Notes are empty` and leave the clipboard alone; a missing
-  clipboard service shows `Clipboard not available`.
-* Emulator check (1280x720, density override 420, local server): Notes page showed
-  `Copy` and `Share` (`android_phase4_notes_copy_buttons.png`); with `buy runes`
-  in the notes, tapping `Copy` showed the Android 13 clipboard preview with `buy
-  runes` and the toast `Notes copied` (`android_phase4_notes_copy_toast.png`);
-  clearing the note and tapping `Copy` showed `Notes are empty` and left
-  `popoutNotes` `""` (`android_phase4_notes_copy_empty.png`); tapping the empty
-  field and sending KEYCODE_PASTE restored `popoutNotes` to `buy runes`, which
-  shows the clipboard held the copied text. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: pasting in another app, fixed SD, 2340x1080, a real phone. Nothing
-  committed.
-
-## Android Phase 3: Chat alerts lifecycle and switch off (2026-12-22) - emulator verified
-
-* `ChatAlerts.clear()` cancels notification ids 2 and 3. `MainActivity.onResume`
-  calls it, so alerts leave when the app returns to the game, and the sidebar
-  `Chat alerts` switch calls it when turned off.
-* Emulator check (1280x720, density override 420, local server, headless
-  `AlertBot`): with the app on the launcher, `-D9lite.botSay="hey min"` and
-  `-D9lite.botTell="min|hello from bot"` posted id 2 `Mention from Alertbot` /
-  `Hey min` and id 3 `Private message from Alertbot` / `Hello from bot`;
-  bringing the app forward with `am start` removed ids 2 and 3 (only ongoing id
-  1 remained). With the app in the foreground, a second bot run (`hey min` and
-  `min|foreground hello`) showed the chat lines in the game
-  (`android_phase3_chat_alerts_foreground.png`) and posted no alert. Turning the
-  sidebar `Chat alerts` switch off saved `chatAlerts: false`
-  (`android_phase3_chat_alerts_switch_off.png`); a third background bot run that
-  sent `hey min` posted no alert. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: tapping a notification to open the app (the emulator shade draws
-  the 9Lite group rows blank), fixed SD, 2340x1080, a real phone. Nothing
-  committed.
-
-## Android Phase 3: Hotkey action Sidebar (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `sidebar` (`Sidebar`, aliases `togglesidebar` and
-  `minimizesidebar`). `MainActivity` gives the sidebar to `Hotkeys.setSidebar`;
-  the action calls `LiteSidebar.toggle()` on the UI thread, the same call as the
-  gear and close buttons, so it checks the dock state and game state, saves
-  `sidebarMinimized` and moves the game view edge.
-* Emulator check (1280x720, density override 420, local server): with
-  `touchHotkey5` set to `sidebar`, the HOTKEYS row showed `Hotkey 5` = `Sidebar`
-  (`android_phase3_hotkey_sidebar_button.png`); tapping it hid the sidebar and
-  wrote `sidebarMinimized: true`, with the gear left at the top right
-  (`android_phase3_hotkey_sidebar_minimized.png`); tapping the gear reopened the
-  sidebar and wrote `sidebarMinimized: false`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: picking the new action from the picker list, fixed SD, 2340x1080,
-  a real phone. Nothing committed.
-
-## Android Phase 3: Side stone active tab highlight (2026-12-22) - emulator verified
-
-* The open tab's side stone has an orange tint (`0x66FFA000`) and a 1 dp orange
-  border (`0xFFFFA000`). `GameActions` keeps a volatile `activeTab` (default
-  inventory, 3), updated by `tabSelected` and seeded from `lastTab` in
-  `MainActivity`; `SideStones.tick` re-tints when it changes. `EscapeClose.closeTab`
-  now calls `LiteHooks.tabSelected(InterfaceList.DEFAULT_TAB)` when Back returns
-  to the inventory, so the highlight and saved `lastTab` agree. Desktop
-  `:client:compileJava :shell:compileJava` passed after the shared change.
-* Emulator check (1280x720, density override 420, local server): with `lastTab` 3
-  the Inventory stone was highlighted
-  (`android_phase3_side_stones_active_inventory.png`); tapping the Prayer stone
-  wrote `lastTab: 5` and highlighted Prayer
-  (`android_phase3_side_stones_active_prayer.png`); Back returned to the inventory,
-  wrote `lastTab: 3` and highlighted Inventory
-  (`android_phase3_side_stones_active_back.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: clicking the game's own tab buttons, restart with the highlight,
-  fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: Keep screen on switch (2026-12-22) - emulator verified
-
-* The sidebar DISPLAY section has a `Keep screen on` switch (`keepScreenOn`, default
-  on). `MainActivity.setKeepScreenOn` adds or clears `FLAG_KEEP_SCREEN_ON`; the
-  switch saves the key and calls it, and the start path reads the key after
-  `AppConfig.init`. Desktop code was not touched.
-* Emulator check (1280x720, density override 420): the switch was on
-  (`android_phase3_keep_screen_on.png`) and `dumpsys window` showed `fl=KEEP_SCREEN_ON
-  ...`; tapping it saved `keepScreenOn: false`, cleared the flag
-  (`android_phase3_keep_screen_off.png`), and after a force-stop and start the flag
-  stayed cleared. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the screen timing out with the switch off, fixed SD, 2340x1080, a
-  real phone. Nothing committed.
-
-## Android Phase 3: Chat timestamps switch (2026-12-22) - emulator verified
-
-* The sidebar MOBILE CONTROLS section has a `Chat timestamps` switch (`chatTimestamps`,
-  default off). `GameActions` implements `LiteHooks.Listener.chatTimestamp` with
-  `SimpleDateFormat("[HH:mm] ", Locale.US)` on the stored line epoch time when on
-  (null otherwise), so stored chat text stays clean. `setChatTimestamps` sets
-  `Chat.transmitAt = InterfaceList.transmitTimer` on the game thread so the chatbox
-  redraws at once when toggled; `MainActivity` reads the key at start.
-* Emulator check (1280x720, density override 420, local server): toggling on saved
-  `chatTimestamps: true` and chat lines showed `[04:40]` to `[04:42]` prefixes,
-  including a new line `[04:42] min: hello`; after a relaunch the lines showed
-  `[04:43]` prefixes with no new chat (`android_phase3_chat_timestamps_on.png`);
-  toggling off saved `chatTimestamps: false` and removed all prefixes at once
-  (`android_phase3_chat_timestamps_off.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: desktop format/colour options, a custom format, fixed SD, 2340x1080,
-  a real phone. Nothing committed.
-
-## Android Phase 3: Chat unread dot (2026-12-22) - emulator verified
-
-* While the chatbox is collapsed, a new player or private chat line (types 1, 2,
-  3, 7, 9) sets a static unread flag from `ChatToggleButton.onChatMessage` (called
-  by the `GameActions` chat listener). The speech bubble wraps with a small orange
-  dot (`0xFFFFA000`, 11 dp) at its top-right when collapsed and unread; showing
-  the chat clears the flag and dot, and the content description reads `Show chat
-  (new message)` while shown.
-* Emulator check (1280x720, density override 420, local server, headless
-  `AlertBot`): with the chat hidden, `-D9lite.botTell="min|unread test"` showed
-  the orange dot on the speech bubble (`android_phase3_chat_unread_badge.png`);
-  tapping the bubble set `chatHidden: false`, showed `From Alertbot: unread test`,
-  and removed the dot (`android_phase3_chat_unread_cleared.png`). No crash or fatal
-  log line.
-
-### Limits / not proven
-
-* Not checked: game messages and other chat types, long-press Report Abuse while
-  unread, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: Hotkey action Copy chat (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `copyChat` (`Copy chat`, aliases `copychat`, `copylastchat`,
-  `copylast`). On the game thread it reads `Chat.messages[0]` and `Chat.names[0]`,
-  strips markup tags, joins `name: message` (or the message alone), and on the UI
-  thread copies it with `ClipData.newPlainText("9Lite chat", text)`, showing `Chat
-  line copied`; empty shows `No chat line to copy`; a missing clipboard service shows
-  `Clipboard not available`.
-* Emulator check (1280x720, density override 420, local server): with `touchHotkey5`
-  set to `copyChat`, the HOTKEYS row showed `Hotkey 5` = `Copy chat`
-  (`android_phase3_hotkey_copychat_button.png`); after sending `hello` in chat,
-  tapping it showed the Android 13 clipboard preview `Min: Hello` and the toast `Chat
-  line copied` (`android_phase3_hotkey_copychat_copied.png`). No crash or fatal log
-  line.
-
-### Limits / not proven
-
-* Not checked: the empty chat toast, picking the action from the picker list, pasting
-  into another app, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 4: Virtual levels and Virtual total level (2026-12-22) - emulator verified
-
-* The sidebar has a new STATS section with `Virtual levels` (`virtualLevels`, default
-  off) and `Virtual total level` (`virtualTotalLevel`, default on). `GameActions`
-  implements the `LiteHooks` skill-tab listener methods with RuneLite's XP-to-level
-  formula (1 to 126) for enabled skills, and calls `LiteHooks.skillTabChanged()` on
-  each toggle; `MainActivity` loads both keys at start.
-* Shared client fix: `InterfaceList.refreshSkillTab()` was called only from
-  `mainUpdate()`, which runs on the login screen, so an in-game toggle never redrew
-  the open Stats tab. The call now runs in the main client loop. The desktop
-  `:client:compileJava :shell:compileJava` build passes.
-* Emulator check (1280x720, density override 420, local server): after
-  `::addxp attack 16000000` the base Attack was 99 and base total 136. Both switches
-  on showed Attack 99/101 and Total level 138
-  (`android_phase4_virtual_levels_on.png`); Virtual levels off at once showed Attack
-  99 and Total 136 (`android_phase4_virtual_levels_off.png`); Virtual levels on with
-  Virtual total level off showed Attack 99/101 and Total 136
-  (`android_phase4_virtual_total_off.png`). Config saved `virtualLevels: true`,
-  `virtualTotalLevel: false`, and a fresh launch read those values and showed Attack
-  99/101 with Total 136. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the desktop UI toggle at runtime (only desktop compile), fixed SD,
-  2340x1080, a real phone, the 0 XP and 200M XP boundaries. Nothing committed.
-
-## Android Phase 3: Hotkey action Clear chat (2026-12-22) - emulator verified
-
-* `Hotkeys.ACTIONS` gains `clearChat` (`Clear chat`, aliases `clearchat`,
-  `clearchatlog`). It calls the new shared `Chat.clear()`, which empties the
-  100-line history arrays, sets `Chat.size` to 0 and sets `Chat.transmitAt` to
-  the current transmit timer so the chatbox redraws, and shows the toast
-  `Chat cleared`. The desktop `:client:compileJava :shell:compileJava` build
-  passes.
-* Emulator check (1280x720, density override 420, local server): with
-  `touchHotkey5` set to `clearChat` and a chat line `Min: hello` visible, the
-  HOTKEYS row showed `Hotkey 5` = `Clear chat`
-  (`android_phase3_hotkey_clearchat_button.png`); tapping it removed all chat
-  history lines at once and showed the `Chat cleared` toast
-  (`android_phase3_hotkey_clearchat_cleared.png`), while the input line stayed
-  `Min:`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the chat filter tabs, picking the action from the picker list,
-  fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: Chat alerts for game/news mentions (2026-12-22) - emulator verified
-
-* `ChatAlerts` now accepts type 0 game messages (including `News:` lines) when they
-  mention the player's name as a whole word, and strips markup tags from the alert
-  body as well as the sender name, so icon and colour tags do not show in the
-  notification.
-* Emulator check (1280x720, density override 420, local server with a temporary
-  copy of `tools/testworld.conf` with `enable_global_chat = true`; the repository's
-  testworld config and server code were not changed): `::announce hey min` showed
-  `News: hey min` in chat; with the app in the background, `::announce ping min`
-  posted notification id 2 on channel `9lite_alerts` with title `Name mention` and
-  text `News: ping min`; returning to the game cleared the notification;
-  `::announce hello world` while in the background posted no alert. Screenshot after
-  returning (`android_phase3_chat_alert_news.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: public chat mentions again (covered by the earlier slice), trade/duel
-  request lines, fixed SD, 2340x1080, a real phone. Nothing committed.
-
-## Android Phase 3: Collapse duplicate chat switches (2026-12-22) - emulator verified
-
-* The sidebar MOBILE CONTROLS section has `Collapse game chat` (`collapseGameChat`,
-  default off) and `Collapse player chat` (`collapsePlayerChat`, default off).
-  `GameActions` implements the shared `LiteHooks` collapse hook with the same rules
-  as RuneLite's Chat Filter: equal message types, same sender for player chat, and
-  the game types 0, 4, 27, 28, 29, 105 and 116; the older line becomes `text (2)`,
-  `text (3)` and so on. `MainActivity` loads both keys at start.
-* Emulator check (1280x720, density override 420, local server with a temporary
-  copy of `tools/testworld.conf` with `enable_global_chat = true`; repository test
-  config and server code unchanged): with both switches off, two `::announce dup`
-  commands showed two `News: dup` lines (`android_phase3_collapse_chat_off.png`);
-  with Collapse game chat on, two more commands collapsed the top line to
-  `News: dup (3)` with the older line below and the switch shown on
-  (`android_phase3_collapse_chat_game.png`); with Collapse player chat on, two
-  sequential headless `AlertBot` sessions saying `same` collapsed the line to
-  `Alertbot: Same (2)` with both switches shown on
-  (`android_phase3_collapse_chat_player.png`), and the config saved
-  `collapseGameChat: true`, `collapsePlayerChat: true`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD, 2340x1080, a real phone, other collapsible game types, and
-  messages with brackets or counts in their own text. Nothing committed.
-
-## Android Phase 3: Hidden-chat unread dot for game/news mentions (2026-12-22) - emulator verified
-
-* `ChatToggleButton.onChatMessage` now receives the message text as well as the
-  type, and `ChatAlerts.mentionsSelf` (which strips markup tags and checks
-  whole-word, any-case name matches) marks the orange dot for type 0 game/news
-  lines that mention the player, as it already did for player and private chat
-  types.
-* Emulator check (1280x720, density override 420, local server with a temporary
-  copy of `tools/testworld.conf` with `enable_global_chat = true`; repository
-  test config and server code unchanged) and the chat hidden: sending `announce
-  hello world` through the popout Cmd page queued the command but showed no dot
-  (`android_phase3_unread_news_no_mention.png`); sending `announce ping min`
-  showed the orange dot on the speech bubble
-  (`android_phase3_unread_news_mention.png`); tapping the bubble showed the
-  chatbox with both `News: ping min` and `News: hello world` lines, saved
-  `chatHidden: false` and cleared the dot
-  (`android_phase3_unread_news_shown.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: fixed SD, 2340x1080, a real phone, and game lines from other types.
-  Nothing committed.
-
-## Android Phase 4: Plugin coverage doc (2026-12-22) - source-checked
-
-* Added `docs/ANDROID_PLUGINS.md`, which lists all 70 plugins registered in
-  `LitePluginManager` plus the 11 child trackers bundled inside Bossing and
-  Minigames, each with one status: Ported, Adapted, Not ported yet or Dropped
-  (per plan section 5.4).
-* The list was checked against the plugin instantiations in
-  `LitePluginManager.java` and their `@PluginDescriptor` names. Counts: 1
-  ported, 14 adapted, 49 not ported yet, 6 dropped (total 70). The 11 boss and
-  minigame child trackers are all not ported yet.
-* `docs/README_ANDROID.md` now links the doc and replaces the old "plugins are
-  stubs" note; the settings-file paragraph now points to the coverage doc for
-  which plugin keys have an effect.
-
-### Limits / not proven
-
-* Documentation only; no code changed and no emulator run was needed. Real-phone
-  use is still not proven. Nothing committed.
-
-## Android Phase 4: Idle Notifier partial port (2026-12-22) - emulator verified
-
-* New `android/app/src/main/java/com/lite2009/android/IdleAlerts.java`: while
-  logged in it checks the local player's animation id, fine position and total
-  XP on the game thread. After no activity for the delay it shows the Toast
-  `You are now idle!`; the next activity re-arms it. No low hitpoints, prayer,
-  run energy, movement-idle, logout or background-notification branches yet.
-* Sidebar MOBILE CONTROLS: new `Idle alert` switch (`idleAlert`, default off like
-  desktop) and `Idle alert delay` slider 5 to 60 seconds in steps of 5
-  (`idleAlertSeconds`, default 5). `MainActivity` loads both keys;
-  `GameActions.frame()` calls `IdleAlerts.onFrame()`; the bundled
-  `assets/config.json` has the two defaults.
-* Emulator check (1280x720, density override 420, local server): with
-  `idleAlert: true`, `idleAlertSeconds: 5` the first alert fired while standing
-  still; after walking via the `Walk here` menu row it fired again about 5
-  seconds after the player stopped (`android_phase4_idle_alert_toast.png`); the
-  sidebar showed `Idle alert` on and `Idle alert delay: 5 s`
-  (`android_phase4_idle_alert_sidebar.png`); tapping the switch saved
-  `idleAlert: false` then `true`; dragging the slider to 25 saved
-  `idleAlertSeconds: 25` (`android_phase4_idle_alert_slider.png`), then back to
-  5. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: low hitpoints/prayer/run energy alerts, movement-idle branch,
-  XP-gain re-arm, desktop notice panel, background notifications, fixed SD,
-  2340x1080 and a real phone. `docs/ANDROID_PLUGINS.md` now lists Idle Notifier
-  as Adapted (1 ported, 15 adapted, 48 not ported yet, 6 dropped). Nothing
-  committed.
-
-## Android Phase 4: Chat History partial port (2026-12-22) - emulator verified
-
-* New `android/app/src/main/java/com/lite2009/android/ChatHistory.java`: saves
-  the last 100 player chat lines (public, private, clan, trade and assist; not
-  game or news lines) in `files/chat_history.tsv` as Base64 fields, and after
-  the login welcome line calls `Chat.restore` oldest to newest so they return
-  with their original times. The file also survives an app restart. Turning the
-  sidebar switch off or using the Clear chat hotkey deletes the saved history.
-* Sidebar MOBILE CONTROLS: new `Retain chat history` switch
-  (`retainChatHistory`, default on like desktop). `MainActivity` initializes
-  `ChatHistory` and loads the key; `GameActions.chatMessage` calls
-  `ChatHistory.onChatMessage`; `GameActions.clearChat` also clears the file;
-  bundled `assets/config.json` has the default.
-* Emulator check (1280x720, density override 420, local server): sent `hello`
-  through the chat keyboard button and saw `Min: Hello`
-  (`android_phase4_chat_history_sent.png`); the saved file held one encoded
-  line; after force-stop and a new login the log said
-  `ChatHistory: replayed 1 line(s)` and the chatbox showed `Min: Hello` again
-  above the login lines (`android_phase4_chat_history_replayed.png`); the
-  sidebar showed `Retain chat history` on
-  (`android_phase4_chat_history_sidebar.png`); tapping it off saved
-  `retainChatHistory: false` and deleted the file, and tapping it on saved
-  `true`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the Clear chat hotkey with a saved file, private/clan/trade
-  lines, 100-line overflow, lines with tabs or newlines, fixed SD, 2340x1080 and
-  a real phone. `docs/ANDROID_PLUGINS.md` now lists Chat History as Adapted
-  (1 ported, 16 adapted, 47 not ported yet, 6 dropped). Nothing committed.
-
-## Android Phase 4: Metronome partial port (2026-12-22) - emulator verified (audio not heard)
-
-* New `android/app/src/main/java/com/lite2009/android/Metronome.java`: counts
-  game ticks from `LiteHooks.Listener.gameTick()` and plays a generated 40 ms
-  tick sound (16-bit mono PCM, 22.05 kHz, 1 kHz sine) every
-  `metronomeTickCount` ticks through Android `AudioTrack`, at the desktop
-  default tick volume (medium high); the tock is muted.
-* Sidebar AUDIO: new `Metronome` switch (`metronome`, default off) and
-  `Metronome tick count` slider 1 to 10 (default 1, `metronomeTickCount`).
-  `MainActivity` loads both keys; `GameActions.gameTick()` calls
-  `Metronome.onGameTick()`; bundled `assets/config.json` has the defaults.
-* Emulator check (1280x720, density override 420, local server): with
-  `metronome: true`, tick count 1, the log said
-  `Metronome: tick sound played, every 1 tick(s)` after login and
-  `dumpsys media.audio_flinger` showed the app's AudioTrack active at 22.05 kHz;
-  the sidebar showed the switch on and `Metronome tick count: 1 tick`
-  (`android_phase4_metronome_sidebar.png`); tapping the switch off saved
-  `metronome: false` and no tick log followed for 2 s; tapping it on saved `true`
-  and logged a tick within 1.5 s; dragging the slider to 6 saved
-  `metronomeTickCount: 6` and logged `every 6 tick(s)` about 3.6 s later
-  (`android_phase4_metronome_slider.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* The emulator ran with `-no-audio`, so the tick sound was not heard. Audible
-  output and real-phone audio need a phone check. Not checked: tock volume,
-  `Mute sound` interaction, tick count 10, fixed SD, 2340x1080.
-  `docs/ANDROID_PLUGINS.md` now lists Metronome as Adapted (1 ported, 17
-  adapted, 46 not ported yet, 6 dropped). Nothing committed.
-
-## Android Phase 4: Minimap zoom partial port (2026-12-22) - emulator verified
-
-* Sidebar DISPLAY: new `Minimap zoom` slider from -20 to +10 in steps of 2
-  (`minimapZoom`, default 0; shown as `default`, `in N` or `out N`). It changes
-  the game's own `MiniMap.zoomOffset`, the same value the desktop Minimap plugin
-  changes and the server understands for minimap clicks.
-* `GameActions.setMinimapZoom` clamps and applies the offset on the game
-  thread; `GameActions.frame()` puts it back when the client resets
-  `MiniMap.zoomOffset` at login. `MainActivity` loads the key; bundled
-  `assets/config.json` has the default.
-* Emulator check (1280x720, density override 420, local server): default
-  minimap (`android_phase4_minimap_zoom_default.png`); dragging the slider to
-  `-20` showed `Minimap zoom: in 20`, saved `minimapZoom: -20` and visibly
-  zoomed the minimap in (`android_phase4_minimap_zoom_in.png`); after a
-  force-stop and a new login the sidebar still showed `Minimap zoom: in 20` and
-  the minimap stayed zoomed (`android_phase4_minimap_zoom_persisted.png`); a tap
-  on the zoomed minimap still opened the world map
-  (`android_phase4_minimap_zoom_map_still_opens.png`). No crash or fatal log
-  line.
-
-### Limits / not proven
-
-* Not checked: the `+10` zoom-out end, exact tap-to-walk accuracy at each zoom
-  level, the other RuneLite minimap options, fixed SD, 2340x1080 and a real
-  phone. `docs/ANDROID_PLUGINS.md` now lists Minimap as Adapted (1 ported, 18
-  adapted, 45 not ported yet, 6 dropped). Nothing committed.
-
-## Android Phase 4: Logout Timer partial port (2026-12-22) - emulator verified
-
-* New `android/app/src/main/java/com/lite2009/android/LogoutTimer.java`: tracks
-  the app's idle touch/key time against the configured timeout (1 to 30 minutes,
-  default 5) and returns the seconds left when the countdown should show.
-  `MainActivity.dispatchTouchEvent` (down and move) and
-  `MainActivity.dispatchKeyEvent` (key down) restart the clock; touch takes the
-  place of the desktop mouse.
-* Sidebar MOBILE CONTROLS: new `Logout timer` switch (`logoutTimer`, default
-  off like desktop), `Idle timeout` slider 1 to 30 minutes
-  (`logoutTimerMinutes`, default 5) and `Always show logout timer` switch
-  (`logoutTimerAlwaysShow`, default off). `MainActivity` loads all three keys;
-  bundled `assets/config.json` has the defaults.
-* `StatusHud` now has a vertical status pill: the time, network, battery and FPS
-  row on top and the Logout timer countdown (`Logout in m:ss`) on its own line
-  below it. The countdown shows for the last minute of the idle time, or all the
-  time with always-show on, turns red in the last 15 seconds and hides at zero,
-  as the desktop Logout Timer plugin does.
-* Emulator check (1280x720, density override 420, local server): with
-  `logoutTimer: true`, `logoutTimerMinutes: 5`, `logoutTimerAlwaysShow: false`
-  the pill showed no countdown at login (`android_phase4_logout_timer_sidebar.png`);
-  turning `Always show logout timer` on saved `logoutTimerAlwaysShow: true` and
-  showed `Logout in 4:56` (`android_phase4_logout_timer_always_show.png`); a tap
-  after 6 s idle restarted the countdown to `Logout in 5:00`
-  (`android_phase4_logout_timer_touch_reset.png`); turning always-show off and
-  dragging `Idle timeout` to `1 min` saved `logoutTimerMinutes: 1` and showed
-  `Logout in 0:59` (`android_phase4_logout_timer_last_minute.png`); the log said
-  `Logout timer: warning colour, 15s left`
-  (`android_phase4_logout_timer_warning.png`, red `Logout in 0:08`) and
-  `Logout timer: hidden` at zero (`android_phase4_logout_timer_expired.png`);
-  after a force-stop and a new login the countdown came back as
-  `Logout in 0:56` with idle timeout 60s
-  (`android_phase4_logout_timer_persisted.png`); tapping the switch off saved
-  `logoutTimer: false` and removed the countdown line
-  (`android_phase4_logout_timer_off.png`); tapping it on saved `true` and logged
-  `Logout timer: showing "Logout in 1:00"`. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the client's own idle logout actually firing, keyboard-only
-  reset, the 30 minute end, long idle runs, fixed SD, 2340x1080 and a real
-  phone. The clock is the app's own idle-time count; the client's idle logout is
-  not changed. `docs/ANDROID_PLUGINS.md` now lists Logout Timer as Adapted
-  (1 ported, 19 adapted, 44 not ported yet, 6 dropped). Nothing committed.
-
-## Android Phase 4: Idle Notifier movement-idle branch (2026-12-22) - emulator verified
-
-* `IdleAlerts.java` now also follows the desktop Idle Notifier movement-idle
-  rule: it tracks the local player's tile (`xFine >> 7`, `yFine >> 7`) and the
-  time of the last tile change, seeded at login. When the tile stays the same
-  for the `Idle alert delay` and the player is not animating (`seqId == -1`),
-  it shows the Toast `You have stopped moving!`, once per stop. Tile tracking
-  always runs, so switching the alert on mid-stop works.
-* Sidebar MOBILE CONTROLS: new `Idle movement alert` switch
-  (`idleAlertMovement`, default off like desktop). `MainActivity` loads the
-  key; bundled `assets/config.json` has the default.
-* Emulator check (1280x720, density override 420, local server): with
-  `idleAlert: true`, `idleAlertSeconds: 5`, `idleAlertMovement: true`, after a
-  `Walk here` menu click the log showed `Idle movement alert shown: You have
-  stopped moving!` about 5 s after the last tile change and the Toast showed
-  `You have stopped moving!` (`android_phase4_idle_movement_toast.png`); the
-  sidebar showed `Idle movement alert` on
-  (`android_phase4_idle_movement_sidebar.png`); tapping it off saved
-  `idleAlertMovement: false` and a second walk (9 s wait) logged only
-  `Idle alert shown: You are now idle!`; tapping it on saved `true`. No crash
-  or fatal log line.
-
-### Limits / not proven
-
-* Not checked: low hitpoints/prayer/run energy branches, the desktop notice
-  panel, background notifications, fixed SD, 2340x1080 and a real phone. The
-  alert is per stop and only on tile changes, as on desktop; the idle toast and
-  movement toast can appear together about 5 s after a stop.
-  `docs/ANDROID_PLUGINS.md` Idle Notifier row is updated (counts unchanged:
-  1 ported, 19 adapted, 44 not ported yet, 6 dropped). Nothing committed.
-
-## Android Phase 4: Idle Notifier threshold branches (2026-12-22) - emulator verified
-
-* `IdleAlerts.java` now also follows the desktop Idle Notifier threshold
-  branches: low hitpoints, low prayer, low run energy and high run energy. It
-  reads `PlayerSkillXpTable.baseLevels`/`boostedLevels` for Hitpoints (3) and
-  Prayer (5) and `Player.runEnergy` for run energy, with the desktop messages
-  (`You have low hitpoints!`, `You have low prayer!`, `You have low run
-  energy!`, `You have restored run energy!`) and one-shot hysteresis. The
-  energy flags wait for the first server energy value so the client default 0
-  does not fire the high energy alert at login.
-* Sidebar MOBILE CONTROLS: new `Low hitpoints alert` switch
-  (`idleAlertHitpoints`) and `Hitpoints threshold` slider 1 to 99
-  (`idleAlertHitpointsThreshold`, default 1); `Low prayer alert` switch
-  (`idleAlertPrayer`) and `Prayer threshold` slider 1 to 99
-  (`idleAlertPrayerThreshold`, default 1); `Low energy alert` switch
-  (`idleAlertLowEnergy`) and `Low energy threshold` slider 0 to 99%
-  (`idleAlertLowEnergyThreshold`, default 0); `High energy alert` switch
-  (`idleAlertHighEnergy`) and `High energy threshold` slider 1 to 100%
-  (`idleAlertHighEnergyThreshold`, default 100). All four switches start off
-  like desktop and need `Idle alert` on. `LiteSidebar` has new `: N` and
-  `: N%` slider label formats. `MainActivity` loads all eight keys; bundled
-  `assets/config.json` has the defaults.
-* Emulator check (1280x720, density override 420, local server): the sidebar
-  showed the new rows (`android_phase4_idle_thresholds_sidebar.png`); with the
-  test values, running dropped energy to 99 and logged `Idle low energy alert
-  shown: You have low run energy!`, then regen to 100 logged `Idle high energy
-  alert shown: You have restored run energy!` with the Toast
-  (`android_phase4_idle_energy_toast.png`); drinking a Zamorak brew dropped
-  Hitpoints from 11 to 8 with threshold 9 and showed the Toast `You have low
-  hitpoints!` (`android_phase4_idle_hitpoints_toast.png`); with base Prayer 70
-  and threshold 67, Protect from Magic drain from 68 to 67 showed the Toast
-  `You have low prayer!` (`android_phase4_idle_prayer_toast.png`). After
-  removing the temporary debug log and rebuilding, the new APK was reinstalled:
-  no high energy alert at login, and the low and high energy alerts fired
-  again. No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the logout and interaction-idle branches, the desktop notice
-  panel, background notifications, fixed SD, 2340x1080 and a real phone.
-  Threshold alerts only show when `Idle alert` is on, and hitpoints/prayer
-  follow desktop hysteresis (no alert until the level rises above the
-  threshold and drops again). The temporary debug log was removed before the
-  final build. `docs/ANDROID_PLUGINS.md` Idle Notifier row is updated (counts
-  unchanged: 1 ported, 19 adapted, 44 not ported yet, 6 dropped). Nothing
-  committed.
-
-## Android Phase 4: Account plugin (remember login) (2026-12-22) - emulator verified
-
-* New `android/app/src/main/java/com/lite2009/android/Account.java` ports the
-  desktop Account plugin: `rememberAccount` gate (`rememberAccount`, default on
-  like desktop), saved `accountUsername` and `accountPassword` in
-  `files/config.json` (plain text in the app's private folder), `save`,
-  `forget`, `loginAttempted` and `rememberedAccount`. `GameActions` now answers
-  `LiteHooks.Listener.loginAttempted` (called by `LoginManager.startLogin`
-  through `LiteHooks.loginAttempted`) and
-  `LiteHooks.Listener.rememberedAccount` (polled by the shared `rt4.AutoLogin`
-  each frame on the `Please Log In` screen through
-  `LiteHooks.rememberedAccount`). `AutoLogin` and the login hooks were already
-  in the shared client tree and in the Android `:core` build; Android had no
-  listener overrides, so nothing was saved or sent before. With the switch on,
-  the saved pair is sent as soon as the login screen shows, one attempt per
-  visit and not retried until the world is entered and left. With the switch
-  off nothing is saved and no saved login is sent. `MainActivity` loads
-  `rememberAccount` at start; `assets/config.json` has the defaults.
-* Sidebar `ACCOUNT` section (before `STATS`): `Remember account` switch and a
-  `Saved account` row showing the saved name or `None`. The row opens a
-  **Saved account** `AlertDialog` with `Username` and `Password` boxes (the
-  desktop plugin's editable Username/Password settings), a short plain-text
-  hint, and `Save` / `Forget` / `Cancel` buttons. The dialog's first build
-  squashed the password box inside the AlertDialog (19 px high, then 64 px);
-  fixed field heights (40 dp), 15 sp text and a shorter hint were added and the
-  dialog was rechecked with both fields visible.
-* Emulator check (1280x720, density override 420, local server testworld,
-  fresh app install): first login as `min` / `pass` wrote
-  `accountUsername: min` and `accountPassword: pass` to `files/config.json`;
-  after a force-stop and relaunch one tap on the title **Log In** went to the
-  welcome screen with no typing (`android_phase4_account_auto_login.png`); the
-  sidebar showed `Remember account` on and `Saved account: min`
-  (`android_phase4_account_sidebar.png`); the dialog showed the hint, `min` and
-  four password dots (`android_phase4_account_dialog.png`); `Forget` cleared
-  both keys and the row read `None` (`android_phase4_account_forgot.png`).
-  With the switch off (saved `rememberAccount: false`) and the keys empty, a
-  relaunch stayed on the login form with blank fields; typing `min` / `pass`
-  logged in and the keys stayed empty. Turning the switch on and saving
-  `min` / `pass` in the dialog wrote the keys again, and after a force-stop and
-  relaunch the title **Log In** tap auto-logged in to the welcome screen; the
-  final in-game check showed no crash, fatal log line or process death.
-
-### Limits / not proven
-
-* Not checked: a wrong saved password and the server's reply, `Save` with an
-  empty name or password, fixed SD, 2340x1080 and a real phone. The saved
-  password is plain text in the app's private `files/config.json` (no Android
-  keystore encryption), as on desktop; the dialog says so.
-  `docs/ANDROID_PLUGINS.md` Account row is updated (counts unchanged: 1 ported,
-  19 adapted, 44 not ported yet, 6 dropped). No shared client code changed.
-  Nothing committed.
-
-## Android Phase 5: Task switcher swipe closes the app (2026-12-22) - emulator verified
-
-* `LiteService.onTaskRemoved` now closes the app when the task is removed from
-  the Android task switcher: it removes the foreground notification
-  (`stopForeground(STOP_FOREGROUND_REMOVE)`), stops the service and ends the
-  app process (`android.os.Process.killProcess`). `onStartCommand` now returns
-  `START_NOT_STICKY`, so the system does not start the service again without
-  the game activity. Before this change the service kept the process and the
-  game session alive after a task-switcher swipe, so users had to use force
-  stop in system settings to end it.
-* Emulator check (1280x720, density override 420, local server testworld, saved
-  account `min` / `pass`): on the login/title screen the task-switcher
-  **Clear all** button removed the task, stopped the service, removed the
-  notification and ended the process (`pidof` empty, `dumpsys activity
-  services` had no `LiteService`, notification count 0, logcat `Process
-  com.lite2009.android (pid 2046) has died: fg SVC`). A drag up on the task
-  card in the task switcher dismissed the task the same way (pid 2270 gone, no
-  task, service or notification left). In game as `min`, a drag up on the task
-  card ended the process (pid 2518 gone, no task, service or notification);
-  the server log then showed `Queueing min for disconnection.` and `Player
-  cleared. Removed min.`. No `FATAL EXCEPTION` log line in any run. The
-  emulator's fast `input swipe` gesture did not move the task card; the slow
-  `input motionevent` drag did.
-
-### Limits / not proven
-
-* Not checked: a real phone's task switcher (the emulator has no OEM task
-  manager), a swipe that Android reports differently, fixed SD, 2340x1080.
-  `docs/README_ANDROID.md` section 5 and `docs/ANDROID_PLAN.md` Phase 5 are
-  updated. No shared client code changed. Nothing committed.
-
-## Android Phase 4: Boosts Information plugin (2026-12-22) - emulator verified
-
-* New `android/app/src/main/java/com/lite2009/android/Boosts.java` ports the
-  desktop Boosts Information plugin for the 21 boostable skills (RuneLite's
-  combat and non-combat list, using the same skill indices as 2009scape).
-  `GameActions` now overrides `LiteHooks.Listener.gameStateChanged` (seeds the
-  levels from `PlayerSkillXpTable` at game state 30 and clears them when the
-  world is left) and `LiteHooks.Listener.statChanged` (tracks every stat
-  update). The top-left status pill (`StatusHud`) shows one line per boosted or
-  drained skill: green for a boost above the threshold, yellow at or below it,
-  red for a drain (desktop colours), with `boosted/base` or the desktop
-  "Show relative boosts" `+16` / `-9` text.
-* Sidebar `STATS` section: `Show boosts` switch (`showBoosts`, default on like
-  the desktop plugin), `Show relative boosts` switch (`boostRelative`, default
-  off like desktop) and `Boost threshold` slider 0 to 99 (`boostThreshold`,
-  default 30 like desktop). `MainActivity` loads all three keys at start;
-  `assets/config.json` has the defaults. The desktop infoboxes, compact panel,
-  countdown lines and boost threshold notification are not ported.
-* Emulator check (1280x720, density override 420, local server testworld, saved
-  account `min` / `pass`): in game, `::item 6685` and drinking the Saradomin
-  brew showed `Attack 93/99` in red and `Defence 2/1` in yellow under the status
-  pill (`android_phase4_boosts_lines.png`); Show relative boosts on showed
-  `-6` and `+1` and saved `boostRelative: true`
-  (`android_phase4_boosts_relative.png`); Boost threshold at 0 saved
-  `boostThreshold: 0`, and another brew dose showed a green `Defence +2` with
-  the red drained Attack (`android_phase4_boosts_threshold.png`); Show boosts
-  off saved `showBoosts: false` and hid the lines
-  (`android_phase4_boosts_off.png`). After a force-stop and relaunch, the pill
-  showed the relative `Attack -9` (red) and `Defence +1` (green), so the saved
-  relative mode and threshold 0 were loaded at start
-  (`android_phase4_boosts_restart.png`). No crash or fatal log line.
-
-### Limits / not proven
-
-* Not checked: the desktop infoboxes, compact panel, boost/restore countdown
-  lines and boost threshold notification; a boost above 30 (green with the
-  default threshold was only seen with the threshold slid to 0); fixed SD,
-  2340x1080 and a real phone. `docs/ANDROID_PLUGINS.md` Boosts Information row
-  is updated (counts: 1 ported, 20 adapted, 43 not ported yet, 6 dropped).
-  `docs/README_ANDROID.md` and `docs/ANDROID_PLAN.md` are updated. No shared
-  client code changed. Nothing committed.
+* Not checked in the real AppImage/HD view or in a full play session; only the
+  headless SD client and the server class probe above.
+* Each chunk edge on the route is a one-tile walk step (the server's A* is only
+  exact to a tile that lies in the same chunk, or one step over the edge), so a
+  route that crosses two edges takes about one extra tick. A leg from an odd
+  route length can also end with a single walk step. The walk itself no longer
+  stops at the edges.
+* Plain ground clicks that cross a chunk edge are not changed and can still get
+  the server's bent route; only the object walk (`locAction`) uses legs.
+* The server's own step through an opened door is a single walk step and is not
+  changed.
+
+## Step 850 - Clicking a rock 4 tiles away walks up but does not mine until a second click (2026-12-22)
+
+Clicking the iron rock at (3303,3310) from 4 tiles away (player at (3299,3310))
+walked the player to the tile in reach (3302,3310) and then did nothing; a
+second click mined (or gave the level message). The same happened for object
+clicks from other distances across chunk edges.
+
+### Cause
+
+* A Step 849 regression: after a loc walk was sent, `MiniMenu.tickPendingLoc`
+  ran its "server stopped but the player is not on the leg tile" fallback while
+  the player still stood on the tile the walk was sent from (the server's first
+  move packet had not arrived yet): `movementQueueSize == 0` and
+  `serverX == xFine >> 7` were true, so the pending loc action was dropped
+  almost at once.
+* Ground clicks over more than one chunk still went out as one
+  `MOVE_GAMECLICK`, so the server's chunk-biased A* (Step 849) could bend the
+  route.
+
+### Change
+
+* `MiniMenu.java`: `pendingLegFromX/Y` records the tile the current leg was sent
+  from. The standing fallback waits at least 2 ticks, and while the player is
+  still on the leg-start tile it waits 8 ticks before it may drop or replan the
+  click.
+* `ServerWalk.java` (new): runs the server's SmartPathfinder A* (same heuristic
+  and masks) on the client collision map and returns the route cost.
+* `MiniMenu.planLeg`: picks the longest leg (up to 24 tiles) along the client's
+  planned route whose server route costs no more than the client route to that
+  tile; an intermediate leg of odd length is cut one tile shorter for run.
+* `MiniMenu.startLegWalk`, `MiniMenu.tickPendingLoc`: ground clicks across a
+  chunk edge walk in legs too (`setWalkAtScreenPoint`, `setWalkDestination`,
+  WALK_HERE and the `clickTile` branch of `Protocol`).
+
+### Check
+
+* Headless local rig (test account, Mining 1), SD client, one scripted click per
+  run. Rock click from (3299,3310) (4 tiles), from (3297,3312) and from
+  (3295,3312) (across chunks): the player walked to the tile in reach without
+  the north step and the chat showed "You need a mining level of 15 to mine
+  this rock." after the one click.
+* Ground click across chunks walked in the planned legs and followed the route
+  (the mining site fence made the route long; the player kept to the legs).
+* Not checked: the interactive client, other objects and NPCs, and the HD look.
+
+## Step 851 - Far object clicks stop short, and the Falador crumbling wall walk keeps going north (2026-12-23)
+
+Clicking an object more than one server hop away (a fence, a gate) could make the
+player run part of the way and stop without using the object. In Falador, walking
+north through the south-west gate and clicking Climb-over on the Crumbling wall at
+(2935,3355) from outside the west wall made the player run north along the wall
+and keep going north past the shortcut (to about (2934,3359)) instead of turning
+to the wall.
+
+### Cause
+
+* A Step 849/850 bug: `MiniMenu.locAction` only called `planLeg` when the object's
+  interaction tile was 24 tiles away or less (`Math.max(...) <= 24`). A farther
+  object click was sent as one walk to the far tile; the server clamps a walk to
+  24 tiles (`MAX_PATHFIND_DISTANCE`), and the client sends at most 25 path
+  entries, so the player stopped ~24 tiles short. `tickPendingLoc` then replanned
+  from the stopped tile, saw the next leg tile was still the pending leg tile,
+  and cleared the pending loc action - so the player just stopped and the object
+  was never used.
+* A Step 849/850 bug: the pending walk tiles in `MiniMenu` (`pendingLocTileX/Y`,
+  `pendingLegX/Y`, `pendingLegFromX/Y`, `pendingLocArgX/Y`, and the ground-leg
+  copies in `startLegWalk`) were client scene tiles. The scene recentres by four
+  chunks (32 tiles) when the player's chunk gets four chunks from the last scene
+  centre; after that the stored destination was read as 32 tiles further along
+  the walk. The Falador walk crossed the rebuild line at y=3344, so the next leg
+  aimed at (2934,3387) instead of (2934,3355) and the player ran on north.
+* `planLeg` picked legs by tile count only; a leg with many diagonal steps can
+  be 24 tiles in tile count but more than the server's 25-tile straight-line
+  reach (`Vector.magnitude`), and the server would clamp it and stop short.
+
+### Change
+
+* `MiniMenu.java`: all pending-walk tiles are stored as world tiles and converted
+  to scene tiles with the current `Camera.originX/Y` when a leg is planned, sent,
+  compared or the map flag is pinned (`pinPendingLocFlag` also refuses a tile
+  outside the scene). `writeLocAction` still takes scene tiles, so the waiting
+  object action is sent with `pendingLocArgX/Y - Camera.origin` and stays on the
+  right tile after a rebuild.
+* `MiniMenu.locAction`: `planLeg` is called at every distance (no 24-tile guard),
+  so a far object click walks in legs until the interaction tile is reached.
+* `MiniMenu.tickPendingLoc`: when the server stops short of the leg tile and the
+  next planned leg is still that leg tile, the leg is sent again from where the
+  server is instead of clearing the click; only a server that stops on the same
+  tile three times in a row ends the click.
+* `MiniMenu.planLeg`: a leg must also be inside the server's 25-tile straight-line
+  reach (`dx*dx + dy*dy <= 25*25`), which applies to the Step 850 leg selection.
+* Temporary `TestClick` hook removed from `client.java` and the tree.
+
+### Check
+
+* Headless local rig (test account, world 2, SD client, run on, one scripted
+  click per run; temporary TestClick hook since removed):
+  * Falador: opened the gate at (2934,3320) from the south (2934,3317), walked
+    north through it to (2933,3326), clicked Climb-over on the Crumbling wall
+    at (2935,3355). The client chose (2934,3355); the walk went in two legs
+    (first (2930,3350), the scene rebuilt at y=3344 and the flag stayed on
+    (2934,3355)), arrived at (2934,3355), sent the action and climbed over to
+    (2936,3355). Chat: "Received interaction request Climb-over".
+  * Gate 1596 at (2934,3320) clicked from (2934,3294) (25 tiles): two legs, the
+    gate opened ("[SCENERY INTERACT] ID: 1596, Option: Open") and the player
+    stepped onto (2934,3320).
+  * Fence gate 1551 at (2924,3292) clicked from (2938,3316) (27 tiles, diagonal):
+    two legs, the gate opened ("Received interaction request Open") and the
+    player stepped onto (2924,3292).
+  * Gate 1596 clicked from (2934,3304) (15 tiles, odd length): one leg, opened.
+  * Gate from (2934,3317) (4 tiles): opened.
+* Not checked: the interactive client, run toggled off, objects other than gates
+  and the crumbling wall, HD, and Windows. A long ground click still uses
+  FarWalk; the ground-leg world conversion was not exercised across a scene
+  rebuild (the loc legs above were).
+
+## Step 852 - House scene zone packets, login-screen drawing guards and Barrows mounds (2026-12-23)
+
+Implemented the three submitted change specs.
+
+### House portal and scene changes
+
+* `Protocol.java`: zone packets that arrive after a new map region is announced,
+  while `SceneGraph.arraysAreStale()` is true, are now queued with their opcode,
+  chunk coords and remaining bytes instead of being dropped. The embedded
+  `UPDATE_ZONE_PARTIAL_ENCLOSED` loop stops cleanly by consuming the packet end.
+  `Protocol.replayQueuedZonePackets()` replays them in order (including the
+  remaining embedded packets) when the scene is ready; the queue is cleared at
+  the start of `readRebuildPacket` and on logout. `UPDATE_ZONE_FULL_FOLLOWS` now
+  skips its ground clearing while the arrays are stale.
+* `LoginManager.java`: `houseLog` appends house scene lines to `9lite-house.log`
+  in the working directory (loadRegion, rebuild start, arrays allocated, scene
+  ready). `rebuildMap` calls `Protocol.replayQueuedZonePackets()` before the
+  scene is shown.
+* Main menu Quit: `LiteHooks.Listener.exitRequested()` and
+  `LiteHooks.exitRequested()` were added; `ScriptRunner` opcode 5411 calls the
+  hook. `ClientUI.requestShutdown()` runs `shutdownClient()` on the EDT, the same
+  path as the window close button, and `Rt4EventBridge.exitRequested` calls it.
+
+### Login screen errors and drawing
+
+* `InterfaceList.load` checks `data.length == 0` before reading `data[0]` and does
+  not mark the interface loaded until every file has data; `getComponent` checks
+  for a null table and empty group.
+* The 8 boss tracker plugins (Corporeal, Dagannoth Kings, Kalphite Queen, KBD /
+  Mithril, Warriors' Guild, Pest Control, Tormented Demons, Mage Training) no
+  longer read the equipment component while `PlayerList.self == null`.
+* `OverlayLayer.paint`, `paintTop`, `paintMinimap` and `addSceneObjects` return
+  early unless `rt4.client.gameState == 30`.
+* `StatusBarsPlugin`: removed the `PlayerList.self == null` check, because the
+  client creates `self` before login; the overlay layer guard now handles it.
+
+### Barrows mounds and protection prayers
+
+* `BarrowsData`: added the six surface mound tiles from 2009scape
+  `BarrowsCrypt` exit locations (Ahrim 3565,3289; Dharok 3575,3298; Guthan
+  3577,3283; Karil 3565,3276; Torag 3553,3283; Verac 3557,3298) and the
+  protection prayers (Ahrim Magic, Karil Ranged, the other four Melee).
+* `BarrowsConfig`: added **Show mounds** (`showMounds`) and **Show protection
+  prayers** (`showProtectionPrayers`), default on.
+* `BarrowsPlugin`: draws a coloured tile on each mound in the loaded scene
+  (Magic blue, Ranged green, Melee red) and a centred label with the brother and
+  prayer when each checkbox is on.
+* `BarrowsPanel`: each brother row shows its mound coordinates and protection
+  prayer.
+* `tools/gen_settings.py`: `bot_switches()` skips a missing bot source folder;
+  `docs/SETTINGS.md` regenerated (451 settings in 73 groups, with the two new
+  Barrows keys). `docs/PLUGINS.md` Barrows row updated.
+
+### Checks
+
+* `JAVA_HOME=.tools/jdk-11 ./gradlew --no-daemon :client:jar :shell:jar` passed
+  and `:shell:stageAppImageRuntime` staged the new jars.
+* `python3 tools/gen_settings.py --check` passes after regeneration.
+* Headless run (`tools/vx-gpu`, tagged `verify852`, `--smoke-test 10000`,
+  `-D9lite.mute=true`, local test server on `tools/testworld.conf`): the client
+  logged in, rebuilt a 104 x 104 scene (3756 locs) and exited 0 with no
+  exception or "stopped drawing" line.
+* Title screen (owner client, `tools/vx-gpu`, local test server): the main menu
+  showed no hitpoints, prayer, run energy or status bar over it, so the overlay
+  guard works on a screen that stays at the title menu. In game the status bars
+  showed (`Hitpoints 10/10`, `Prayer 1/1`, `Run energy 100%`).
+* Barrows mound drawing (throwaway account, logged in at 3570,3290, extended
+  136 x 136 scene, camera zoomed out with 14 wheel-down notches, pitched down
+  and yawed right): all six mound tiles and all six full labels were on screen
+  at once: `Ahrim - Protect from Magic` (blue), `Dharok - Protect from Melee`,
+  `Guthan - Protect from Melee`, `Torag - Protect from Melee` and `Verac -
+  Protect from Melee` (red), and `Karil - Protect from Ranged` (green). The
+  save first needed `PRIEST_IN_PERIL` at quest id 99 (`Quests.PRIEST_IN_PERIL`
+  is index 99 in the save, not the enum ordinal 85); after that fix the login
+  logged `npc none` and Abidor Crank did not appear (screenshot
+  `step852boss_all.png`).
+* Barrows config toggles off (same position and camera): with `showMounds`
+  false and `showProtectionPrayers` true the six tiles disappeared and all six
+  labels stayed. With `showMounds` true and `showProtectionPrayers` false the
+  six coloured tiles stayed and no label was drawn. With both false neither
+  tiles nor labels were drawn. The rest of the scene and the status bars did
+  not change.
+* Bossing tab (owner client, `tools/vx-gpu`, local test server): a click on the
+  gold trophy icon at (1024,245) opened the `Bossing` panel with the boss
+  dropdown set to `Barrows`: the six brother rows (Ahrim 3565,3289 Alive -
+  Protect from Magic; Dharok 3575,3298 Alive - Protect from Melee; Guthan
+  3577,3283 Alive - Protect from Melee; Karil 3565,3276 Alive - Protect from
+  Ranged; Torag 3553,3283 Alive - Protect from Melee; Verac 3557,3298 Alive -
+  Protect from Melee), `Chest Closed`, `Kill count 0` and the `Reward chance`
+  header.
+* Main menu Quit (owner client, `tools/vx-gpu`, no server): a mouse click on
+  `Quit` at the title screen closed the window; the process exited with code 0
+  in under 10 s and the log had no exception other than the muted-audio lines.
+* Real player-owned house (throwaway save with `houseData` location 1
+  (Rimmington), style 0, one GARDEN room at x 4 y 3 with the portal decoration
+  at hotspot 0, construction 99; logged in at the Rimmington portal 2953,3224):
+  using a Teleport to house tab (8013) entered the house. The client log
+  `9lite-house.log` showed `loadRegion: house region plane=0 zone=20,3 scene=104
+  fromLogin=false`, `Protocol: queued zone packet 195 chunk 48,48 bytes 46,
+  (1 queued)`, `rebuildMap: house rebuild start`, `house arrays allocated,
+  scene 104 x 104`, `Protocol: replayed 1 queued zone packets` and `house scene
+  ready, locs placed 4111`; the player moved to `world 163,29` (origin
+  112,-24) and the chat showed `You have unlocked a new music track Home Sweet
+  Home.` (from the server's post-enter step). The in-house exit portal offered
+  `Enter Portal`, `Lock Portal` and `Remove Portal` (object 13405); choosing
+  `Enter Portal` returned the player to 2953,3224 and the rebuild split into
+  `Protocol: queued zone packet 33 chunk 64,40 bytes 17` plus four more (5
+  queued), then `Protocol: replayed 5 queued zone packets`. A second tab entry
+  repeated the queued 195 and `replayed 1 queued zone packets` path and the
+  4111-loc house scene. No client or server exception was logged. The save
+  needed the `tutorial:complete` attribute stored as JSON `true` (a string
+  value failed the server's save parser).
+* House building mode (same save, inside the house): the Options tab -> House
+  Options (interface 398) showed `Building Mode` `On` (grey) / `Off` (red,
+  selected), `Expel Guests`, `Leave House` and `Number Of Rooms: 1`. Clicking
+  `On` logged `Building mode is now on.` in chat, re-entered the house on a new
+  dynamic region (`loadRegion: house region plane=0 zone=36,3 scene=104
+  fromLogin=false`, rebuild start, arrays allocated, scene ready, locs placed
+  4111; no zone packets were queued in that rebuild) and drew the unfinished
+  building-mode garden (fences, dead tree, windows). Clicking `Off` logged
+  `Building mode is now off.`, rebuilt again (zone 52,3, locs placed 4111) and
+  returned the normal garden. `Leave House` rebuilt the normal region, queued
+  and replayed 4 zone packets (`Protocol: queued zone packet 33 chunk 64,40
+  bytes 17` plus three more, `replayed 4 queued zone packets`), and put the
+  player back at 2953,3224. No client or server exception was logged.
+* House dungeon (same make-up save, three rooms: a portal GARDEN at x 5 y 3,
+  a FORMAL_GARDEN at x 4 y 3 with the dungeon entrance at centrepiece
+  decoration 2, and a DUNGEON_STAIRS room at plane 3 under it, hotspot 0
+  decoration 0): entering the house queued two zone packets (`195 chunk 40,48
+  bytes 184` and `195 chunk 48,48 bytes 46`), replayed both, and built a
+  4108-loc scene. Walking west into the formal garden and choosing `Enter
+  Dungeon entrance` built the dungeon region (`loadRegion: house region
+  plane=0 zone=36,3 scene=104 fromLogin=false`, rebuild start, arrays
+  allocated, scene ready, locs placed 4105) and the screen showed the stone
+  dungeon room with the wooden staircase. Choosing `Climb-up Staircase` built
+  the house region again (`zone=20,3`, rebuild start, arrays allocated, scene
+  ready, locs placed 4108) and put the player back in the formal garden. No
+  client or server exception was logged. Server quirk found: a plain GARDEN
+  uses CENTREPIECE_1, where the dungeon entrance is decoration index 5, but
+  2009scape's `Room.getStairs` only accepts index 4 for CENTREPIECE_1, so
+  climbing back up from that garden answered `This doesn't seem to lead
+  anywhere.`; with a FORMAL_GARDEN (`CENTREPIECE_2`, decoration index 2) the
+  descent and the climb up both work. A garden with the dungeon entrance as
+  its centrepiece also has no portal, so `getEnterLocation()` returns null and
+  the house teleport tab/NPEs on the server; a second garden with the portal
+  is needed for entry.
+* Friend's house and another player inside (two headless clients on the same
+  display): `verify852h` entered its own Rimmington house (one portal GARDEN,
+  `zone=20,3`, 4111 locs) and its window was moved off screen; `verify852g`
+  stood at the Rimmington portal, right-clicked the portal, chose `Enter
+  Portal` from the menu, then `Go to a friend's house` in the option dialogue,
+  and typed `verify852h` into the `Enter friend's name:` input box. The guest
+  house log showed `loadRegion: house region plane=0 zone=20,3 scene=104
+  fromLogin=false`, `Protocol: queued zone packet 195 chunk 48,48 bytes 46 (1
+  queued)`, `rebuildMap: house rebuild start`, `house arrays allocated, scene
+  104 x 104`, `replayed 1 queued zone packets`, `house scene ready, locs placed
+  4111`, and its position became 163,29 scene 51,53 origin 112,-24, the same
+  as the owner's. The guest screen showed the owner's garden with the purple
+  portal and the chat line `You have unlocked a new music track: Home Sweet
+  Home`. The owner's house log did not change (the house was already built).
+  No server or client exception was logged (only the known start-up audio
+  line errors).
+* Guest leaving the owner's house (same two-client run, after the guest was
+  inside): the guest right-clicked the purple portal in the garden; the menu
+  showed `Enter Portal`, `Lock Portal`, `Walk here`, `Examine Portal`, `Remove
+  Portal`, `Cancel`. Choosing `Enter Portal` sent the guest back to Rimmington:
+  the guest house log showed `Protocol: queued zone packet 33 chunk 64,40 bytes
+  17 (1 queued)`, `Protocol: queued zone packet 33 chunk 72,56 bytes 5 (2
+  queued)`, `Protocol: replayed 2 queued zone packets`, and its position became
+  2953,3224 scene 65,64 origin 2888,3160; the screen showed the Rimmington
+  portal again. The owner stayed in the house at 163,29 and its house log did
+  not change. No server exception was logged. All Step 852 checks are now done.
+* Cleanup: `tools/killtest` stopped the tagged server and client; the throwaway
+  save `verify852c.json`, `/tmp/step852*` files and `9lite-house.log` removed;
+  ports 43594 and 43595 are free.
+
+## Step 853 - First-run server address dialog (2026-12-23)
+
+Answered option (c) of `docs/QUESTIONS.md` #12: a fresh install from a launcher
+asks which server to use before the game starts.
+
+* New `shell/src/main/java/net/runelite/client/ui/LiteHostDialog.java`: a modal
+  `9Lite - Server address` dialog (634x197, not resizable) titled `Which server
+  do you want to play on?` with a host field filled from `ip_management` and
+  `Skip` / `Save` buttons. `Save` validates the host (letters, digits, dot,
+  hyphen, underscore; at most 253 characters), writes `ip_management` and
+  `ip_address` into `config.json` with Gson and keeps every other key; a
+  missing `config.json` is created with `world` 1, `server_port` 43594,
+  `wl_port` and `js5_port` 43595. `Skip` keeps the current config. Both remove
+  the flag. A blank or invalid host shows a red hint and leaves the file and
+  flag alone.
+* `LiteUI.main`: `--host-dialog-test` runs the offline check; otherwise
+  `LiteHostDialog.promptIfFirstRun(new File("."))` runs before the game starts
+  and blocks until Save or Skip when the `9lite-first-run` flag exists in the
+  working directory (the data directory).
+* Launchers: `tools/appimage/9lite` and `tools/windows/9Lite.bat` create the
+  empty `9lite-first-run` flag only when they copy the bundled `config.json`
+  into a fresh data folder. Existing data folders and every headless test rig
+  (which writes its own `config.json`) have no flag, so they see no dialog.
+* `tools/selfcheck.sh` runs `--host-dialog-test` with the other checks.
+* Offline check (`--host-dialog-test`, exit 0): the dialog built as
+  `title=9Lite - Server address width=634 height=197 modal=APPLICATION_MODAL
+  resizable=false`; field prefilled `play.2009scape.org`; Save with `  ` and
+  `bad host!` kept the file and flag; Save with `127.0.0.1` wrote both address
+  keys and kept `world` 1, `server_port` 43594, `wl_port` 43595 and
+  `msaaSamples` 4, and removed the flag; Skip left the saved host and removed
+  the flag; a missing file was created with `localhost` and the default ports;
+  `http://x`, `bad host` and an empty host were refused.
+* Live check through the launcher script from an empty data folder (fake
+  AppDir with the bundled `client/config.json` and the staged jars, Xvfb
+  display, `--smoke-test`): the launcher created `config.json` and
+  `9lite-first-run`; the log printed `9Lite: first run, asking for the server
+  address (current play.2009scape.org)`; the window `9Lite - Server address`
+  (634x197 at 323,302) showed the field filled with `play.2009scape.org`.
+  Typed `127.0.0.1`, clicked Save: the log printed `9Lite: server address set to
+  127.0.0.1 in ./config.json`, `config.json` had `ip_management` and
+  `ip_address` `127.0.0.1` with `world` 1, `server_port` 43594 and
+  `msaaSamples` 4 kept, the flag was gone, and the client started with
+  `Loading config path config.json`, `openSocket(127.0.0.1:43595)` and
+  `9Lite: Cannot reach the update server at 127.0.0.1 - is it running?` (no
+  local server was running). Second start on the same folder with no flag: no
+  `first run` line, no dialog window, title stayed `9Lite`, and the client
+  connected to `127.0.0.1` (`openSocket(127.0.0.1:43595)`).
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon :shell:jar
+  :shell:stageAppImageRuntime` BUILD SUCCESSFUL; `sh -n` on `tools/appimage/9lite`
+  and `tools/selfcheck.sh` passed.
+* AppImage rebuild: `./tools/build-appimage.sh /tmp/step854/9Lite-1.2.0-x86_64.AppImage`
+  built the 80,894,456-byte image from this tree; the same file was moved over the
+  release `../9Lite-1.2.0-x86_64.AppImage` (git-ignored build output).
+* `tools/selfcheck.sh` on the rebuilt AppImage: 78 PASS, 0 FAIL, exit 0
+  (`selfcheck: all checks passed`), including `--host-dialog-test`
+  (`host-dialog-test OK (Save, Skip, invalid host, missing file, flag)`) and
+  `--quest-helper-test` (`guides=65 tracked=65 steps=437 marked=223 staged=64
+  lined=64 auto=varp907`). An earlier run of the same image gave 77 PASS and 1
+  FAIL (`--quest-helper-test` stopped after `hold done=3/3 sheet=4 back=3/3`);
+  that flag then passed alone (exit 0), after `--search-escape-test` on the same
+  data folder (exit 0), and in the full rerun above. So the earlier failure is
+  recorded as a one-off flake, cause not found.
+* First-run dialog on the real AppImage (headless GPU display, fresh
+  `NINE_LITE_DATA_DIR` and `HOME`, `APPIMAGE_EXTRACT_AND_RUN=1`, `--smoke-test
+  30000`): the launcher created `config.json`, `xteas.json` and
+  `9lite-first-run`; the log printed `9Lite: first run, asking for the server
+  address (current play.2009scape.org)`; the window `9Lite - Server address`
+  (634x197 at 323,302) showed the field filled with `play.2009scape.org` in a
+  screenshot. Clicked the field, typed `127.0.0.1`, clicked Save: the log printed
+  `9Lite: server address set to 127.0.0.1 in ./config.json`, the flag was gone,
+  `config.json` had `ip_management` and `ip_address` `127.0.0.1` with every
+  other key kept, the client started (`openSocket(127.0.0.1:43595)`, `9Lite:
+  Cannot reach the update server at 127.0.0.1 - is it running?`), and the smoke
+  test exited 0. A second start on that data folder printed no `first run` line,
+  created no flag, kept the host, and exited 0.
+* Not checked: the Windows `.bat` change (no Windows host). The temporary fake
+  AppDir, data folder, logs and screenshots were removed; no test process is
+  running. Nothing committed.
+
+## Step 854 - Walking across a scene rebuild: FarWalk and the ground-leg world tiles (2026-12-23)
+
+Closed the open walking item from Step 851: a walk that crosses a scene rebuild.
+No source change; this is a headless check with the local server and a throwaway
+`walkfar` save at `3300,3150,0`.
+
+* FarWalk on (`-D9lite.botWalk="3300 3195"`, 45 tiles, log `clientA3`):
+  `Bot: walk to 52,99 path=true`, `FarWalk: target 3300,3195 (45 tiles)`, then the
+  `Rebuild: zone 413,397 origin 3256,3128 delta 8,32 scene 104 inset 0 player 50,49`
+  line mid-route, `FarWalk: pin flag 0,67 -> 44,67`, legs of 10 and 5 tiles, and
+  `FarWalk: arrived at 3300,3195`; `Pos: player world 3300,3195 scene 44,67
+  origin 3256,3128` followed. The target stayed a world tile across the rebuild.
+* FarWalk off (`-D9lite.botWalk="3300 3170"`, 20 tiles, log `clientB2`):
+  `GroundLeg: start 52,54 -> leg 58,77 dest 52,74`, then the rebuild line
+  `Rebuild: zone 413,397 origin 3256,3128 delta 8,32 scene 104 inset 0 player 50,49`,
+  then the world-tile legs `GroundLeg: from 3306,3177 -> leg 3295,3174 dest 3300,3170`
+  and `GroundLeg: from 3295,3174 -> leg 3300,3170 dest 3300,3170`, and
+  `Pos: player world 3300,3170 scene 44,42 origin 3256,3128`. The pending ground
+  destination was converted to the new scene origin correctly.
+* Not checked: a long click straight from the viewport that is refused when it
+  would be >24 tiles with FarWalk off; the leg route logs (`GroundLeg: from
+  ... -> leg ...`) show a short leg length relative to the distance (the
+  `PathFinder` planned-leg length semantics were not investigated). The `walkfar`
+  save, the `/tmp/step854c` rig and logs were removed; no test process is running;
+  ports 43594/43595 are free. Nothing committed.
+
+## Step 855 - A viewport ground click more than 24 tiles away with FarWalk off (2026-12-23)
+
+Closed the check left open by Step 854. No source change; this is a headless HD
+check on the GPU rig (`tools/vx-gpu`, display `:98`) with the local server and
+the throwaway `walkfargo` save at `3301,3225,0`.
+
+* The bot-flagged client (`-D9lite.botUser`) starts no lite plugin, so its
+  `9lite-config.json` `graphics.walkToFarTiles` was not applied and FarWalk
+  stayed on (the click logged `FarWalk: target ... (30 tiles)`). The run was an
+  owner-mode client (`-D9lite.useHD=true`) logged in through the title screen
+  and the account plugin's saved account; its graphics plugin ran (`GPU: scene
+  13 chunks (104 tiles), draw distance 56 of 74, extended scene false, fog off,
+  MSAA 4x, anisotropy 0x`), so `WALK_TO_FAR_TILES` was false.
+* Two HD starts crashed at the first scene build (`GL-Error 0x505 while
+  creating mutable storage ... GlTile.uploadVertexData`), once with the
+  17-chunk scene and once with the 13-chunk scene. 0x505 is GL_OUT_OF_MEMORY,
+  and the GPU rig reported only 331 MB of 24 GB VRAM free at the start of this
+  work, so the crashes were most likely VRAM exhaustion, not a setting. The
+  next start worked after the crashed client processes were killed and the
+  rig reported 16.7 GB free; that start also had `anisotropicFiltering` set to
+  `DISABLED`, so the setting change and the VRAM freeing coincided and the
+  cause was not separated. The test config then used 13 chunks, 56 tiles,
+  MSAA 4x, anisotropy off, `walkToFarTiles` false.
+* The owner reported strong desktop lag during this work while CPU and RAM
+  were low. The load was on the GPU: the HD client on the GPU rig, the rig's
+  headless weston compositor (renderer=gl, idle-time=0), repeated launches and
+  scene rebuilds, and two crashed HD clients kept alive with error dialogs
+  (killed by hand). GPU use while it ran was not measured.
+* Camera wheel zoom out 4 notches (1.75), pitch 128, viewport 512x334 HD. A
+  left click on the far dune at viewport (165,20):
+  `Walk: click 165,20 -> scene 43,91 from 53,49 yaw 0 pitch 128 view 512x334 hd proj 163,22`
+  - scene 43,91 is world 3291,3267, 10 west and 42 north of the player
+  (`3301,3225`), 43 tiles in a straight line.
+* With FarWalk off there is no `FarWalk:` line and no `GroundLeg:` line. The
+  ordinary single walk went out; the player walked to `3295,3248`
+  (`Pos: player world 3295,3248 scene 47,72 origin 3248,3176`) and stopped:
+  delta -6,+23, about 24 tiles from the start, not at the clicked tile. The
+  server clamped the destination to 24 tiles toward the player, as read in
+  Step 854 (`PacketProcessor.processWalkPacket`). Nothing retried the click.
+  This is the expected behaviour; no fix is needed.
+* Cleaned: test processes killed, `/tmp/step855` and the `walkfargo` save
+  removed, `walkgate.json` unchanged at `2937,3348,0`, ports 43594/43595 free.
+  Side effect: the first SD launches did not pass `-DclientHomeOverride`, and
+  Java ignored `HOME`, so they rewrote
+  `~/.local/share/2009scape/jagex_runescape_preferences.dat` (34 bytes, default
+  SD prefs). Later launches passed
+  `-DclientHomeOverride=/tmp/step855/home/clienthome`. Nothing committed.
+
+## Step 856 - HD scene build out of GPU memory: shrink the scene, then switch to SD (2026-12-23)
+
+Closed the crash found in Step 855: an HD scene build that asks for more GPU memory
+than the driver has free (`GL-Error 0x505`, `GL_OUT_OF_MEMORY`) used to leave
+`rebuildMap`, reach `GameShell`'s crash handler and end the client with
+`error_game_crash`.
+
+* `LoginManager.rebuildMap()` now wraps the scene build (the old body is
+  `rebuildMapScene()`); a `com.jogamp.opengl.GLException` whose message, or a
+  cause's, carries `0x505` / `GL_OUT_OF_MEMORY` / "out of memory" while HD is running
+  is handled and the method returns, so the client loop calls `rebuildMap()` again on
+  the next tick:
+  * Scene larger than 13 chunks: logs `GPU: out of GPU memory building the <n>-chunk
+    scene (...); freed old buffers and retrying with 13 chunks`, runs `System.gc()`
+    and `GlCleaner.process()` so the failed build's buffers and textures go back to
+    the driver, and cuts the scene to 13 chunks with the new
+    `GlobalConfig.forceSceneChunks(13)`. The retry builds the vanilla 104 x 104 scene.
+    The size that was in force is remembered and comes back at the next login
+    (`releaseSceneChunks`); the player's setting is not changed.
+  * Scene already 13 chunks (or an instanced house scene): logs `... switching to SD
+    for the rest of this session - the saved display mode is now SD, turn HD back on
+    in the graphics options when the GPU has memory free` and switches with
+    `DisplayMode.setWindowMode(false, 0, true, getWindowMode(), -1, -1)`, the same
+    call the display options use (GL context quits, resources reload,
+    `Preferences.windowMode` saved as 0). The retry then builds the scene in SD.
+  * Any other GL exception, or a GL failure while already in SD, is rethrown
+    unchanged.
+* The log line names the scene that was actually built (`SceneGraph.CHUNKS`), because
+  the cache can clamp it below the configured size (the login backdrop is 13 chunks
+  while 17 were configured).
+* `GraphicsPlugin`: "Show GPU stats" gained a `GPU mem <n> MB geometry, <n> MB
+  textures` line from `GlCleaner.onCardGeometry` and `onCard2d` + `onCardTexture` (the
+  client's own on-card accounting), and `GPU mem -  (SD)` in SD.
+* Test hooks, in the `-D9lite.*` style of the tree: `-D9lite.simulateGlOom=<n>` fails the
+  next n HD scene builds larger than 13 chunks and every HD build after the first
+  failure, so n=1 checks the shrink retry and n=2 checks the shrink then the SD
+  switch; `-D9lite.simulateGlOomSmall=true` also fails the 13-chunk login backdrop.
+  The injected exception carries the same text as Step 855's crash. They do nothing
+  without the flag.
+* Check on the GPU rig (`tools/vx-gpu`, display `:98`, one client at a time, throwaway
+  data folder, home and client home, saved account `step856` copied from `hdtab1.json`
+  and deleted afterwards; `nvidia-smi` before the runs: 4.8-5.2 GB of 24 GB VRAM free,
+  GPU 100% busy with mining):
+  * `-D9lite.simulateGlOom=1` with `sceneChunks` 17: the title/login scene (clamped to
+    13 chunks by the cache) built in HD (`Canvas: mode 0 -> 1`, `MSAA: requested 4x,
+    using 4x`); the in-game 17-chunk build logged `GPU: out of GPU memory building the
+    17-chunk scene ... freed old buffers and retrying with 13 chunks` and `GPU: scene
+    17 -> 13 chunks now (GPU memory fallback)`, then built `Scene: 104 x 104 tiles (13
+    chunks) ... culling radius 56` and `3843 locs placed`, stayed in HD (no
+    `mode 1 -> 0`), and entered the world (`Pos: player world 3232,3144 ... size 104`,
+    HP 61/61, chat lines). No `error_game_crash`. The screenshot showed the stats box
+    `Scene 104 (13 chunks) draw 56 of 74` and `GPU mem 5 MB geometry, 25 MB textures`.
+  * `-D9lite.simulateGlOom=2`: the same 17-chunk failure and shrink, then the 13-chunk
+    retry logged `GPU: out of GPU memory building the 13-chunk scene ...; switching to
+    SD for the rest of this session ...` and `Canvas: mode 1 -> 0, canvas 765x503,
+    raster 765x503, SD`; the next rebuild built the scene in SD (`Scene: 104 x 104 ...
+    culling radius 25`), the saved prefs file had `windowMode` 0, and the client stayed
+    up in SD with the stats box `SD (software raster) ... GPU mem -  (SD)`. No
+    `error_game_crash`.
+  * First run, before the hook was limited to builds larger than 13 chunks: a simulated
+    failure on the 13-chunk login backdrop switched to SD before login, the SD rebuild
+    built the title scene, and the account plugin's AutoLogin logged the account in
+    with the 17-chunk SD scene (`Pos: player world 3248,3160 ... size 136`).
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  (compiles `:client` too) exit 0; the jars in `shell/build/appimage/lib` are refreshed.
+* Not checked: a real GL_OUT_OF_MEMORY from VRAM exhaustion (only the simulated
+  exception; VRAM was not filled on purpose); the configured 17 chunks coming back at
+  the next login after a shrink (no logout and second login in the same process); GL
+  out-of-memory outside `rebuildMap` (a texture or model upload while drawing still
+  reaches `error_game_crash`); the Windows build.
+* Cleaned: `tools/killtest` (no tagged test process running), the throwaway
+  `step856.json` and `/tmp/step856` removed, the openbox and the rig's weston/Xwayland
+  inside `9lite-hd` stopped, ports 43594 and 43595 free; the owner's own client (pid
+  11045) was left running. Nothing committed.
+
+## Step 857 - HD out of GPU memory while drawing: switch to SD instead of crashing (2026-12-23)
+
+Follow-up to Step 856, which only covered a GL out-of-memory inside the scene build.
+A `GL_OUT_OF_MEMORY` (0x505) raised while drawing a frame - a texture or model
+upload, any GL call in the render or update tick - still reached `GameShell`'s crash
+handler and ended the client with `error_game_crash`.
+
+* `LoginManager.recoverFromRenderGlOutOfMemory(GLException)`: when HD is running and
+  the exception (or a cause) carries `0x505` / `GL_OUT_OF_MEMORY` / "out of memory"
+  (the same check as Step 856), it runs the same `System.gc()` + `GlCleaner.process()
+  (releaseGlMemory)` and switches to SD with
+  `DisplayMode.setWindowMode(false, 0, true, getWindowMode(), -1, -1)`; the log line is
+  `GPU: out of GPU memory drawing a frame in the <n>-chunk scene (...); switching to SD
+  for the rest of this session - the saved display mode is now SD, turn HD back on in
+  the graphics options when the GPU has memory free`. The SD switch's
+  `reloadResourcesOnDisplayModeChange` clears the HD scene and asks for a rebuild in
+  SD (`gameState = 25`), so the next tick builds the scene as software. Returns false
+  when the error is not a GL out-of-memory or HD is already off, and the caller
+  rethrows (unchanged crash behaviour).
+* `GameShell.mainRedrawWrapper()` wraps `mainRedraw()` in a `GLException` catch that
+  calls it; on recovery the failed frame is skipped and the next frame draws in SD.
+  `mainLoopWrapper()` has the same catch for GL work in the update tick (for example
+  the loading-screen draw in `client.setGameState`).
+* Unlike a failed scene build, a draw-time out-of-memory does not retry at 13 chunks:
+  it goes straight to SD, because a texture or model upload can fail at any scene
+  size and the scene rebuild would itself draw in the same broken state.
+* Test hook: `-D9lite.simulateGlOomDraw=<n>` fails the next n HD frames drawn in the
+  world (`gameState == 30` with the normal game frame `InterfaceList.topLevelInterface`
+  548 or 746 open, not the welcome screen) with the same 0x505 text. Does nothing
+  without the flag.
+* Checked on the GPU rig (`tools/vx-gpu`, display `:98`, one client at a time; free VRAM
+  about 4.8 GB of 24 GB, GPU 100% busy with mining; throwaway data folder, home and
+  client home in `/tmp/step857`, saved account `step857` copied from `hdtab1.json` and
+  deleted afterwards): `-D9lite.useHD=true -D9lite.simulateGlOomDraw=1` with `sceneChunks`
+  17. Title screen `Log In`, AutoLogin, welcome screen, `Click Here To Play`: the world
+  built in HD (`Scene: 136 x 136 tiles (17 chunks) ... culling radius 69`, `10394 locs`),
+  then the first drawn world frame failed: the log showed
+  `GPU: out of GPU memory drawing a frame in the 17-chunk scene (GL-Error 0x505 while
+  uploading texture 12 of size 65536); switching to SD for the rest of this session ...`
+  and `Canvas: mode 1 -> 0, canvas 765x503, raster 512x512, SD`; the next rebuild logged
+  `Scene: 136 x 136 tiles (17 chunks) ... culling radius 25` and the client stayed in SD.
+  The screenshot showed the world working: `SD (software raster)`, `Scene 136 (17 chunks)
+  draw 56 of 97`, `GPU mem -  (SD)`, Hitpoints 31/31, Prayer 5/19, Run energy 100%,
+  the player and a pet, inventory items, the minimap and chat lines (`Welcome to
+  2009Scape`). The saved preferences had `windowMode` 0 (byte 14). No `error_game_crash`;
+  the client ran until it was stopped.
+* First run, before the hook was limited to the game frame: it fired on the welcome
+  screen (interface 623 over 549), the SD switch and rebuild worked but the welcome's
+  `Click Here To Play` step was skipped, and the player entered the world with Hitpoints
+  0/0 and an empty inventory. That is the display-mode switch's own behaviour on the
+  welcome interface (it clears and rebuilds), not the recovery; the hook now waits for
+  frame 548/746.
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  exit 0 (also compiles `:client`); jars in `shell/build/appimage/lib` refreshed.
+* Not checked: a real GL_OUT_OF_MEMORY on the draw path (simulated exception only); the
+  `mainLoopWrapper` catch (no hook for the update tick); fullscreen; a plain SD control
+  run of the same save (the control client hit its smoke-test timeout on the welcome
+  screen before `Click Here To Play`); the Windows build.
+* Cleaned: `tools/killtest`, the throwaway `step857.json` and `/tmp/step857` removed,
+  openbox and the rig's weston/Xwayland stopped in `9lite-hd`, ports 43594 and 43595
+  free; the owner's own client (pid 11045) was left running. Nothing committed.
+
+## Step 858 - HD GPU-memory shrink: the configured 17 chunks come back at the next login (verified) (2026-12-23)
+
+Checked the open point from Step 856: after the GPU out-of-memory fallback cut the
+scene from 17 to 13 chunks, the next login builds the configured size again. No
+code changed.
+
+* Run on the GPU rig (`tools/vx-gpu`, display `:98`, one client at a time; free VRAM
+  about 4.8 GB of 24 GB, GPU 100% busy with mining; throwaway data folder, home and
+  client home in `/tmp/step858`, account `step858` copied from `hdtab1.json` and
+  deleted afterwards; `sceneChunks` 17): `-D9lite.useHD=true -D9lite.simulateGlOom=1`.
+  Title `Log In`, AutoLogin, welcome `Click Here To Play`: the 17-chunk build failed
+  once (simulated 0x505), log `GPU: out of GPU memory building the 17-chunk scene ...
+  retrying with 13 chunks` and `GPU: scene 17 -> 13 chunks now (GPU memory fallback)`,
+  rebuilt `Scene: 104 x 104 tiles (13 chunks) ... culling radius 56`, stayed in HD;
+  the screenshot showed `HD MSAA 4x of 4x aniso 0x of 16x`, `Scene 104 (13 chunks)
+  draw 56 of 74`, `GPU mem 4 MB geometry, 22 MB textures`; HP 31/31, `Pos ... size 104`.
+* Logged out with the game's own controls (the X above the minimap at screen 993,164
+  opened the logout pane, `Click here to logout` at 880,532): back to the title screen.
+  `Log In` → `AutoLogin: sending the saved account step858`; the rebuild logged
+  `Scene: 136 x 136 tiles (17 chunks), server area inset by 16 tiles, culling radius
+  69` in HD (no `Canvas: mode` switch, no out-of-memory line). `Click Here To Play`
+  entered the world in HD at 17 chunks: screenshot `HD MSAA 4x of 4x aniso 0x of 16x`,
+  `Scene 136 (17 chunks) draw 56 of 97`, `GPU mem 3 MB geometry, 23 MB textures`, HP
+  31/31. No `error_game_crash`.
+* A first try with `-D9lite.pressId=548/69|182/6` ended in `error_game_crash`:
+  `PressText.loop` found component 548/69 while the title screen was up, before the
+  game socket was open, and `ClientProt.sendButtonClick` threw in `Packet.p1isaac`.
+  Not part of the fallback; the check was repeated with mouse clicks only.
+* Not checked: a real GPU out-of-memory at login (simulated exception only); the same
+  restore in SD; the Windows build.
+* Cleaned: `tools/killtest`, the throwaway `step858.json` and `/tmp/step858` removed,
+  openbox and the rig's weston/Xwayland stopped in `9lite-hd`, ports 43594 and 43595
+  free; the owner's own client was left running. Nothing committed.
+
+## Android reset for a fresh start (2026-12-23) - docs only
+
+* Removed the old native Android app (`rt4-client-master/android/`), the Android APK
+  (`9Lite-1.2.0-android.apk`), the old Android docs (`docs/README_ANDROID.md`,
+  `docs/ANDROID_PLUGINS.md`, `docs/ANDROID_HD_PLAN.md`), the Android screenshots and the
+  Android-only progress entries and third-party icon notes.
+* Kept all desktop client and shell changes untouched; only Android files and Android
+  documentation were removed or updated.
+* The new Android direction is `docs/ANDROID_PLAN.md`: run the real desktop 9Lite client
+  (real Swing shell, RT4 client, all plugins) on Android with an embedded bionic OpenJDK
+  JVM and Caciocavallo off-screen AWT. References: `CodyEdwin/runelite-mobile` (real desktop
+  RuneLite Swing UI on Java 17 with Caciocavallo and an Android shim, LGPL-3.0),
+  `audaro/RuneMobile` (bionic OpenJDK 21 + Caciocavallo headless real RuneLite with a native
+  UI, BSD-2 own code) and `2009scape/2009Scape-mobile` (RT4 client + plugins on Android,
+  JOGL-to-LWJGL/GL4ES HD rewrite, GPL-3.0).
+* Recommendation: start the new Android track on the embedded-JVM route using
+  `runelite-mobile` or Amethyst/PojavLauncher as the base, run the unmodified 31 MB desktop
+  9Lite jar set on Java 17/21 with Caciocavallo, start with SD, and run a Phase 0 spike
+  before more work. SD avoids the unsolved JOGL-on-Caciocavallo HD problem; HD can later use
+  the 2009Scape-mobile LWJGL/GL4ES rewrite or a JOGL/EGL + MobileGlues bridge.
+* No Android code, Android build or Android tests exist now; docs only. The desktop build
+  and tests are unchanged. Nothing committed.

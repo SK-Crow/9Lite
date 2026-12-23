@@ -1,5 +1,6 @@
 package rt4;
 
+import com.jogamp.opengl.GLException;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalClass;
 import org.openrs2.deob.annotation.OriginalMember;
@@ -597,7 +598,15 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			focus = focusIn;
 		}
                 setWindowTitle();
-		this.mainLoop();
+		try {
+			this.mainLoop();
+		} catch (GLException ex) {
+			// 9Lite: an HD out-of-memory outside a scene build switches to SD
+			// instead of ending the client (docs/PROGRESS.md step 857).
+			if (!LoginManager.recoverFromRenderGlOutOfMemory(ex)) {
+				throw ex;
+			}
+		}
 	}
 
 	public static GraphicsDevice getCurrentDevice() {
@@ -663,6 +672,15 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			mean > 0.0d ? 1000.0d / mean : 0.0d, frames.length, mean, p50, p99, frames[frames.length - 1]));
 	}
 
+	/**
+	 * 9Lite: test hook for the render-time fallback of step 857, so it can be
+	 * checked on a GPU that has memory to spare. -D9lite.simulateGlOomDraw=&lt;n&gt;
+	 * fails the next n HD frames drawn in the world (gameState 30 with the normal
+	 * game frame 548 or 746 open, not the welcome screen) with the same exception
+	 * text a GL_OUT_OF_MEMORY carries. Does nothing without the flag.
+	 */
+	private static int simulatedGlOomDrawLeft = Integer.getInteger("9lite.simulateGlOomDraw", 0);
+
 	@OriginalMember(owner = "client!rc", name = "e", descriptor = "(I)V")
 	private void mainRedrawWrapper() {
 		long now = System.currentTimeMillis();
@@ -702,7 +720,20 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 				canvas.setLocation(leftMargin, topMargin);
 			}
 		}
-		this.mainRedraw();
+		try {
+			if (GlRenderer.enabled && simulatedGlOomDrawLeft > 0 && client.gameState == 30
+					&& (InterfaceList.topLevelInterface == 548 || InterfaceList.topLevelInterface == 746)) {
+				simulatedGlOomDrawLeft--;
+				throw new GLException("GL-Error 0x505 while uploading texture 12 of size 65536");
+			}
+			this.mainRedraw();
+		} catch (GLException ex) {
+			// 9Lite: an HD out-of-memory while drawing a frame switches to SD
+			// instead of ending the client (docs/PROGRESS.md step 857).
+			if (!LoginManager.recoverFromRenderGlOutOfMemory(ex)) {
+				throw ex;
+			}
+		}
 		saveBotShot();
 	}
 

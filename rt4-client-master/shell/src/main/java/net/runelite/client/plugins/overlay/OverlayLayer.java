@@ -230,6 +230,10 @@ public final class OverlayLayer {
 	 * game-view clip is put back afterwards, where the client leaves it.
 	 */
 	public void paintMinimap() {
+		// 9Lite: nothing draws on the login screen; every overlay belongs to a logged-in scene.
+		if (rt4.client.gameState != 30) {
+			return;
+		}
 		if (minimapPainters.isEmpty()) {
 			return;
 		}
@@ -254,6 +258,10 @@ public final class OverlayLayer {
 	 * as in the scene pass, so a plugin that draws in both keeps its place.
 	 */
 	public void paintTop() {
+		// 9Lite: nothing draws on the login screen; every overlay belongs to a logged-in scene.
+		if (rt4.client.gameState != 30) {
+			return;
+		}
 		if (painters.isEmpty()) {
 			return;
 		}
@@ -283,6 +291,10 @@ public final class OverlayLayer {
 	 * so one broken plugin cannot stop the frame.
 	 */
 	public void addSceneObjects() {
+		// 9Lite: nothing draws on the login screen; every overlay belongs to a logged-in scene.
+		if (rt4.client.gameState != 30) {
+			return;
+		}
 		if (painters.isEmpty()) {
 			return;
 		}
@@ -306,6 +318,10 @@ public final class OverlayLayer {
 	 * that throws is dropped, so one broken plugin cannot stop the frame.
 	 */
 	public void paint() {
+		// 9Lite: nothing draws on the login screen; every overlay belongs to a logged-in scene.
+		if (rt4.client.gameState != 30) {
+			return;
+		}
 		// The inventory grid probe rides on the overlay layer rather than the
 		// plugin list, so it can be switched on for one run with -D9lite.debugInvGrid.
 		if (!debugGridAdded && System.getProperty("9lite.debugInvGrid") != null) {

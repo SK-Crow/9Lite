@@ -13,6 +13,9 @@ DATA_DIR="${NINE_LITE_DATA_DIR:-$HOME/.9lite}"
 mkdir -p "$DATA_DIR"
 if [ ! -f "$DATA_DIR/config.json" ]; then
 	cp "$APPDIR/usr/share/9lite/config.json" "$DATA_DIR/config.json"
+	# A fresh data folder: the shell asks which server to use on the next start
+	# and writes the answer into config.json (LiteHostDialog).
+	: > "$DATA_DIR/9lite-first-run"
 fi
 # The XTEA keys for the map regions outside the server's own area. Without them
 # the cache cannot read a far region's location file, so the extended scene draws

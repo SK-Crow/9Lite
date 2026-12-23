@@ -24,6 +24,7 @@ import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.NpcList;
 import rt4.PlayerList;
+import rt4.SceneGraph;
 
 @PluginDescriptor(
 	name = "Barrows",
@@ -38,6 +39,9 @@ public final class BarrowsPlugin extends Plugin implements OverlayPainter {
 	private static final Color TEXT_COLOR = Color.WHITE;
 	private static final Color VALUE_COLOR = new Color(170, 255, 170);
 	private static final Color DONE_COLOR = new Color(0x00C000);
+	private static final Color MAGIC_COLOR = new Color(0, 128, 255);
+	private static final Color RANGED_COLOR = new Color(0, 200, 0);
+	private static final Color MELEE_COLOR = new Color(255, 64, 64);
 	private static final int PANEL_MARGIN = 8;
 	private static final int PANEL_PADDING = 5;
 
@@ -88,6 +92,27 @@ public final class BarrowsPlugin extends Plugin implements OverlayPainter {
 		}
 		final int varp = BarrowsData.activeVarp();
 		final BarrowsConfig config = configManager.getConfig(BarrowsConfig.class);
+		if (config.showMounds() || config.showProtectionPrayers()) {
+			for (int i = 0; i < BarrowsData.BROTHER_NAMES.length; i++) {
+				final int sceneX = BarrowsData.MOUND_X[i] - Camera.originX;
+				final int sceneY = BarrowsData.MOUND_Y[i] - Camera.originY;
+				if (sceneX < 0 || sceneY < 0 || sceneX >= SceneGraph.SIZE || sceneY >= SceneGraph.SIZE) {
+					continue;
+				}
+				final Color color = moundColor(i);
+				if (config.showMounds()) {
+					final Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), 40);
+					graphics.drawTile(sceneX, sceneY, color, 2, fill);
+				}
+				if (config.showProtectionPrayers()) {
+					final int[] point = graphics.projectTile(sceneX, sceneY, 0);
+					if (point != null) {
+						final String label = BarrowsData.BROTHER_NAMES[i] + " - " + BarrowsData.protectionPrayer(i);
+						graphics.drawStringCentred(label, point[0], point[1] - 12, color, true);
+					}
+				}
+			}
+		}
 		if (config.highlightBrothers()) {
 			final Color color = config.highlightColor();
 			final Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), 40);
@@ -127,5 +152,17 @@ public final class BarrowsPlugin extends Plugin implements OverlayPainter {
 		graphics.drawStringLeft(chest, x + PANEL_PADDING, lineY, TEXT_COLOR);
 		lineY += lineHeight;
 		graphics.drawStringLeft(chanceLine, x + PANEL_PADDING, lineY, VALUE_COLOR);
+	}
+
+	/** Ahrim is Magic (blue), Karil is Ranged (green) and the rest are Melee (red). */
+	private static Color moundColor(int index) {
+		switch (BarrowsData.PROTECTION_PRAYERS[index]) {
+			case "Magic":
+				return MAGIC_COLOR;
+			case "Ranged":
+				return RANGED_COLOR;
+			default:
+				return MELEE_COLOR;
+		}
 	}
 }

@@ -319,6 +319,10 @@ public final class LiteUI {
 			errorPopupTest();
 			return;
 		}
+		if (hasArg(args, "--host-dialog-test")) {
+			hostDialogTest();
+			return;
+		}
 
 		// --command "to lumbridge": run one :: command once the player is in the
 		// world, without going through the chatbox. The tutorial's script dialogue
@@ -328,6 +332,10 @@ public final class LiteUI {
 		if (startupCommand != null) {
 			Rt4EventBridge.requestCommand(startupCommand);
 		}
+
+		// First start from a launcher (fresh data folder with the 9lite-first-run
+		// flag): ask which server to use before the game reads config.json.
+		net.runelite.client.ui.LiteHostDialog.promptIfFirstRun(new java.io.File("."));
 
 		long smokeTestMillis = smokeTestMillis(args);
 
@@ -3475,6 +3483,130 @@ public final class LiteUI {
 		// Building the dialog starts the AWT event thread, which is not a daemon:
 		// without this the check prints its result and then never exits.
 		System.exit(0);
+	}
+
+	/**
+	 * Offline check of the first-run server dialog (docs/QUESTIONS.md #12):
+	 * the dialog builds and packs, Save refuses a bad host, a good host is
+	 * written to ip_management and ip_address with the other keys kept, the
+	 * 9lite-first-run flag is removed on Save and on Skip, and a missing
+	 * config.json gets the address plus the default ports.
+	 */
+	private static void hostDialogTest() {
+		try {
+			final java.io.File dir = java.nio.file.Files.createTempDirectory("9lite-host-test").toFile();
+			final java.io.File config = new java.io.File(dir, "config.json");
+			try (java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(config),
+				java.nio.charset.StandardCharsets.UTF_8)) {
+				w.write("{\"ip_management\":\"play.2009scape.org\",\"ip_address\":\"play.2009scape.org\","
+					+ "\"world\":1,\"server_port\":43594,\"wl_port\":43595,\"js5_port\":43595,\"msaaSamples\":4}");
+			}
+			final java.io.File flag = new java.io.File(dir, net.runelite.client.ui.LiteHostDialog.FLAG_FILE);
+			expect(flag.createNewFile(), "could not make the first-run flag");
+			expect(net.runelite.client.ui.LiteHostDialog.promptPending(dir), "flag present but promptPending is false");
+			expect("play.2009scape.org".equals(net.runelite.client.ui.LiteHostDialog.readHost(config)),
+				"readHost did not read ip_management");
+
+			final javax.swing.JDialog dialog = net.runelite.client.ui.LiteHostDialog.create(null, dir, config);
+			System.out.println("host-dialog-test title=" + dialog.getTitle() + " width=" + dialog.getWidth()
+				+ " height=" + dialog.getHeight() + " modal=" + dialog.getModalityType()
+				+ " resizable=" + dialog.isResizable());
+			expect(dialog.getWidth() > 300 && dialog.getHeight() > 120, "the dialog packed to an unusable size");
+			expect(!dialog.isResizable(), "the dialog is resizable");
+			final javax.swing.JTextField field = findPart(dialog, javax.swing.JTextField.class);
+			expect(field != null, "no host field in the dialog");
+			expect("play.2009scape.org".equals(field.getText()), "the field is not prefilled with the current host");
+			final javax.swing.JButton save = findButton(dialog, "Save");
+			final javax.swing.JButton skip = findButton(dialog, "Skip");
+			expect(save != null && skip != null, "Save or Skip button is missing");
+
+			field.setText("  ");
+			save.doClick();
+			expect("play.2009scape.org".equals(net.runelite.client.ui.LiteHostDialog.readHost(config)),
+				"a blank host changed config.json");
+			expect(flag.isFile(), "a refused Save removed the first-run flag");
+			field.setText("bad host!");
+			save.doClick();
+			expect("play.2009scape.org".equals(net.runelite.client.ui.LiteHostDialog.readHost(config)),
+				"an invalid host changed config.json");
+
+			field.setText("127.0.0.1");
+			save.doClick();
+			expect(config.isFile(), "config.json is missing after Save");
+			final com.google.gson.JsonObject saved = new com.google.gson.JsonParser()
+				.parse(new java.io.FileReader(config)).getAsJsonObject();
+			expect("127.0.0.1".equals(saved.get("ip_management").getAsString())
+					&& "127.0.0.1".equals(saved.get("ip_address").getAsString()),
+				"Save did not write ip_management and ip_address");
+			expect(saved.get("world").getAsInt() == 1 && saved.get("server_port").getAsInt() == 43594
+					&& saved.get("wl_port").getAsInt() == 43595 && saved.get("msaaSamples").getAsInt() == 4,
+				"Save changed another key");
+			expect(!flag.isFile(), "Save did not remove the first-run flag");
+			expect(!net.runelite.client.ui.LiteHostDialog.promptPending(dir), "promptPending is still true after Save");
+			expect(!dialog.isDisplayable(), "the dialog is still open after Save");
+			System.out.println("host-dialog-test saved host=" + saved.get("ip_management").getAsString()
+				+ " world=" + saved.get("world").getAsInt() + " port=" + saved.get("server_port").getAsInt());
+
+			expect(flag.createNewFile(), "could not make the first-run flag again");
+			final javax.swing.JDialog second = net.runelite.client.ui.LiteHostDialog.create(null, dir, config);
+			final javax.swing.JTextField secondField = findPart(second, javax.swing.JTextField.class);
+			expect(secondField != null && "127.0.0.1".equals(secondField.getText()),
+				"the field is not prefilled with the saved host");
+			findButton(second, "Skip").doClick();
+			expect("127.0.0.1".equals(net.runelite.client.ui.LiteHostDialog.readHost(config)),
+				"Skip changed config.json");
+			expect(!flag.isFile(), "Skip did not remove the first-run flag");
+			expect(!second.isDisplayable(), "the dialog is still open after Skip");
+			second.dispose();
+			dialog.dispose();
+
+			final java.io.File fresh = new java.io.File(dir, "new.json");
+			expect(net.runelite.client.ui.LiteHostDialog.saveHost(fresh, "localhost"), "saveHost refused localhost");
+			final com.google.gson.JsonObject made = new com.google.gson.JsonParser()
+				.parse(new java.io.FileReader(fresh)).getAsJsonObject();
+			expect("localhost".equals(made.get("ip_management").getAsString())
+					&& "localhost".equals(made.get("ip_address").getAsString())
+					&& made.get("server_port").getAsInt() == 43594 && made.get("js5_port").getAsInt() == 43595,
+				"a missing config.json was not created with the defaults");
+			expect(!net.runelite.client.ui.LiteHostDialog.saveHost(fresh, "http://x"), "saveHost took a URL");
+			expect(!net.runelite.client.ui.LiteHostDialog.saveHost(fresh, "bad host"), "saveHost took a space");
+			expect(!net.runelite.client.ui.LiteHostDialog.saveHost(fresh, ""), "saveHost took an empty host");
+			System.out.println("host-dialog-test OK (Save, Skip, invalid host, missing file, flag)");
+		} catch (Exception ex) {
+			throw new RuntimeException(ex);
+		}
+		// Building the dialog starts the AWT event thread, which is not a daemon.
+		System.exit(0);
+	}
+
+	private static <T extends java.awt.Component> T findPart(java.awt.Container root, Class<T> type) {
+		for (java.awt.Component part : root.getComponents()) {
+			if (type.isInstance(part)) {
+				return type.cast(part);
+			}
+			if (part instanceof java.awt.Container) {
+				final T found = findPart((java.awt.Container) part, type);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static javax.swing.JButton findButton(java.awt.Container root, String text) {
+		for (java.awt.Component part : root.getComponents()) {
+			if (part instanceof javax.swing.JButton && text.equals(((javax.swing.JButton) part).getText())) {
+				return (javax.swing.JButton) part;
+			}
+			if (part instanceof java.awt.Container) {
+				final javax.swing.JButton found = findButton((java.awt.Container) part, text);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
 	}
 
 	private static void tileConfigTest() {

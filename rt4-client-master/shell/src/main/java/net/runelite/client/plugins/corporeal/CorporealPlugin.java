@@ -308,7 +308,7 @@ public final class CorporealPlugin extends Plugin implements OverlayPainter {
 		if (bank != null) {
 			CorporealData.addContainer(counts, bank.objectIds, bank.objectStackSizes);
 		}
-		final Component equipment = InterfaceList.components == null
+		final Component equipment = PlayerList.self == null || InterfaceList.components == null
 			? null : InterfaceList.getComponent(EQUIPMENT_COMPONENT);
 		if (equipment != null && equipment.objTypes != null) {
 			for (int raw : equipment.objTypes) {

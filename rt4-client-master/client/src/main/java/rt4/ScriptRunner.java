@@ -4816,10 +4816,14 @@ public final class ScriptRunner {
 														if (GameShell.fullScreenFrame != null) {
 															DisplayMode.setWindowMode(false, Preferences.windowMode, -1, -1);
 														}
-														if (GameShell.frame == null) {
-															openUrl(buildSettingsUrl(), false);
-														} else {
-															System.exit(0);
+														// 9Lite: the main menu Quit button asks the shell to close the
+														// client through the same path as the window close button.
+														if (!LiteHooks.exitRequested()) {
+															if (GameShell.frame == null) {
+																openUrl(buildSettingsUrl(), false);
+															} else {
+																System.exit(0);
+															}
 														}
 														continue;
 													}

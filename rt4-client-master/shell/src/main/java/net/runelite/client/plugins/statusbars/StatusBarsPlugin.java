@@ -24,7 +24,6 @@ import net.runelite.client.plugins.overlay.PanelLayout;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.Player;
-import rt4.PlayerList;
 import rt4.PlayerSkillXpTable;
 
 @PluginDescriptor(
@@ -69,9 +68,6 @@ public final class StatusBarsPlugin extends Plugin implements OverlayPainter {
 
 	@Override
 	public void paint(OverlayGraphics graphics) {
-		if (PlayerList.self == null) {
-			return;
-		}
 		final StatusBarsConfig config = configManager.getConfig(StatusBarsConfig.class);
 		final String[] labels = new String[3];
 		final String[] values = new String[3];

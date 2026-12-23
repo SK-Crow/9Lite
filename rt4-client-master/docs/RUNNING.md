@@ -498,6 +498,15 @@ On first start it copies the bundled `client/config.json` to
 and the AppImage mount stays read-only. `NINE_LITE_DATA_DIR` overrides the
 directory. `APPIMAGE_EXTRACT_AND_RUN=1` runs the AppImage without FUSE.
 
+When it copies `config.json` the launcher also creates an empty
+`9lite-first-run` file in the data directory. On the next start the shell shows
+a dialog, `Which server do you want to play on?`, with the current host filled
+in: type `play.2009scape.org` for the live server or `127.0.0.1` for a local one
+and press `Save` (or `Skip` to keep the bundled address). Save writes
+`ip_management` and `ip_address` into `config.json` and leaves every other key
+alone; either button removes the flag, so the dialog shows once. To see it again,
+create an empty `9lite-first-run` file in the data directory (step 853).
+
 **The image's own config points at the public test world.** The bundled
 `client/config.json` has `ip_address` and `ip_management` set to
 `play.2009scape.org`, and the first start copies it into the data directory. A
@@ -873,183 +882,9 @@ The tool matches a part by its text or first option. On the title screen it pres
 no option, so nothing happened; a part that really does something has an option and is pressed as a click.
 `-D9lite.debugPress=true` prints what was looked at and what was pressed.
 
-## Android build (separate from the desktop build)
+## Android
 
-The Android app is its own Gradle build in `android/`. It does not touch the desktop
-Gradle 7.4.2 build. It needs **JDK 17** (project-local `.tools/jdk-17`; the desktop
-build stays on `.tools/jdk-11`) and the Android SDK in `ANDROID_HOME` or
-`android/local.properties` (`sdk.dir=...`, gitignored).
-
-Installed once for Phase 0:
-
-```
-# JDK 17 (Temurin 17.0.21.1) unpacked into rt4-client-master/.tools/jdk-17 (gitignored)
-# SDK packages into $ANDROID_HOME:
-sdkmanager --install "emulator" "system-images;android-34;default;x86_64"
-avdmanager create avd -n lite_api34 -k "system-images;android-34;default;x86_64" --force
-# then config.ini of ~/.android/avd/lite_api34.avd was set to:
-#   hw.lcd.width = 1280, hw.lcd.height = 720, hw.lcd.density = 320
-#   hw.ramSize = 2048M, hw.cpu.ncore = 4, hw.keyboard = yes
-#   disk.dataPartition.size = 4G
-```
-
-Build:
-
-```
-cd rt4-client-master/android
-JAVA_HOME=/var/home/nicholas/Documents/GitHub/9Lite/rt4-client-master/.tools/jdk-17 ./gradlew --no-daemon assembleDebug
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
-# also copied to ../9Lite-1.2.0-android.apk (repo root, next to the zip and AppImage)
-```
-
-`assembleDebug` ends with the `:app:copyDebugApk` task, which writes
-`/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-android.apk` (name from the app
-`versionName`). The APK is a debug build: it is sideloadable but signed with the
-debug key.
-
-What is in the Android core (`android/core`):
-
-* `build.gradle` copies `client/src/main/java/rt4/**` into
-  `build/generated/shared-client` minus the desktop-only files and compiles that
-  together with `src/platform/java` (the Android replacements: `GameShell`,
-  `FrameBuffer`, `FrameHost`, `DisplayMode`, `Mouse`, `Keyboard`, `MouseWheel`,
-  `SignLink`, `Platform`, `LoadingBarAwt`, `WorldMapFont`, `AudioChannel`,
-  `GlRenderer` SD/HD stub and the `plugin.*` stubs).
-* `app/assets/config.json` and `app/assets/xteas.json` are copied into the app's
-  private files directory on first launch. The default `config.json` points at
-  `10.0.2.2` (the host loopback as seen from the Android emulator). On the first
-  app start a form asks for the server address and port (prefilled from
-  `config.json`). It writes `ip_management`, `ip_address`, `server_port`,
-  `wl_port` (port + 1) and `js5_port` (port + 1) into the app's `config.json`
-  before the client starts, and remembers in app preferences that the form was
-  saved. To show it again, clear the app data (or reinstall).
-* The app uses `filesDir/cache/runescape/main_file_cache.*` for the cache; JS5
-  downloads it from the server on first run.
-* SD only for now: the client renders 765x503 and `GameView` scales/letterboxes it
-  to the screen. HD requests fall back to SD. Audio is muted and plugins are
-  stubs (Android Phase 1).
-
-Emulator, headless (no window, no audio):
-
-```
-$ANDROID_HOME/emulator/emulator -avd lite_api34 -no-window -no-audio -no-boot-anim \
-    -gpu guest -feature -Vulkan -no-snapshot -no-metrics > /tmp/9lite-emu.log 2>&1 &
-adb wait-for-device
-adb shell getprop sys.boot_completed      # wait for 1 (about 17 s on this machine)
-adb install -r ../9Lite-1.2.0-android.apk   # from rt4-client-master/android
-adb logcat -c; adb shell am start -W -n com.lite2009.android/.MainActivity
-adb logcat -d -v time | grep -E 'System.out|2009Lite|AndroidRuntime'   # boot/log lines
-adb exec-out screencap -p > /tmp/9lite.png
-```
-
-Local server for the emulator (server source is not modified): start world 1
-from `2009scape-master/Server` with `testworld.conf` (or the normal local test
-config) so game and JS5 are on port 43595, no auth (`use_auth=false`, any
-username works), then launch the app. The client connects to `10.0.2.2:43595`
-and downloads the cache over JS5.
-
-Input in Android Phase 2 (emulator):
-
-```
-adb shell input tap 639 260             # left click at screen pixel
-adb shell input swipe 700 300 800 300 400   # drag over 3D view = rotate camera
-adb shell input text mobiletest         # typed keys reach the client
-
-# Controlled tap/long-press (use motionevent when input tap is too slow on the emulator):
-adb shell 'input motionevent DOWN 640 393; sleep 0.12; input motionevent UP 640 393'
-# Long press with slide-to-select on the right-click menu:
-adb shell 'input motionevent DOWN 523 185; sleep 0.8; input motionevent MOVE 523 215; sleep 0.3; input motionevent UP 523 215'
-```
-
-On-screen touches: tap = left click; long press (400 ms default, `touchLongPressMs`) opens the
-right-click menu under the finger with a short haptic; slide to move the menu highlight and lift
-on a row to run it; lift outside the menu to cancel. Drag starting over the 3D view rotates the
-camera; drag starting over the side panel is ignored; a drag never clicks. The soft keyboard
-opens on a tap in the login username/password boxes, the in-game chatbox line, or a text input
-dialog; Back hides it first. The root view pads by the IME inset so the canvas stays visible
-above the keyboard. Tap-to-drop (`touchTapToDrop`, default `false`) runs the inventory `Drop` row
-on a single tap when enabled; edit `files/config.json` in the app's data directory (e.g. with
-`run-as` in a debug build) and restart the app.
-
-Phase 1 checklist that passed: login screen, Log In form, character creation, login to the local
-server, tutorial world, tap-to-walk, drag camera and ~60 fps. Phase 2 checks that passed:
-software keyboard for login and chat (login form and full canvas visible above the keyboard),
-long-press menu with slide-select and release-outside cancel, camera drag, interface drag
-ignored, opt-in tap-to-drop.
-
-Screenshots: `android_phase1_login.png`, `android_phase1_creation.png`,
-`android_phase1_tutorial.png`, `android_phase2_login_keyboard.png`,
-`android_phase2_chat_keyboard.png`, `android_phase2_longpress_menu.png`,
-`android_phase2_tap_to_drop_before.png`, `android_phase2_tap_to_drop_after.png`,
-`android_first_launch_server.png`, `android_first_launch_server_keyboard.png`,
-`android_phase2_hud_hotkeys.png`, `android_phase2_mobile_settings.png`,
-`android_phase2_drop_highlight.png`, `android_phase2_single_tap_menu.png`,
-`android_lite_sidebar.png`, `android_lite_sidebar_minimized.png`,
-`android_resizable_sd_full.png`. Phase 3 first slice: `android_launcher_icon.png`,
-`android_phase3_status_icons.png`, `android_battery_toast.png`. GLES 3 spike (debug only, not
-the game): `adb shell am start -n com.lite2009.android/.GlesProbeActivity` draws a lit textured
-cube and logs `GlesProbe` lines to logcat (`android_gles_spike.png`). GLES mesh spike (debug
-only, log in first): `adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity`
-draws one real texture-preferring scenery mesh from the loaded scene with the game's own
-cache texture and logs `GlesMeshProbe` lines (`android_gles_mesh_spike.png`,
-`android_gles_textured_spike.png`).
-
-9Lite sidebar (Android Phase 2b): there is no left-side HUD button. While in game, a
-desktop-style dark sidebar is docked on the right edge, open by default, with a narrow
-rail and a gear icon. Tap the rail gear (or the `›` chevron in the panel header) to
-minimize the panel; tap the gear again to reopen it. The game view shrinks to sit beside
-the dock. DISPLAY has Resizable SD and FPS limit (Monitor/30/60/Uncapped); CAMERA has
-camera sensitivity, invert yaw/pitch, pinch to zoom and drag to turn camera; MOBILE
-CONTROLS has tap to drop, single-tap mode and long tap delay. Changes apply at once and
-are saved to `files/config.json`. Resizable SD is on by default (`resizableSd: true` in
-the bundled `config.json`): after login the software renderer fills the game area at
-device resolution. A small status pill in the top-left of the game view shows the time,
-network type (Wi-Fi/Mobile/Ethernet/Offline) and battery percent; tap the battery for the
-exact percent in a Toast.
-
-Branding (Android Phase 3): the launcher icon is an original 9Lite icon (orange `9` on
-dark gray), the splash window background is dark with the same icon, and the app name is
-`9Lite`. The APK requests the normal `ACCESS_NETWORK_STATE` permission for the status pill.
-HD/GPU is not available on Android (SD only); see `docs/ANDROID_HD_PLAN.md`. With
-tap-to-drop on, backpack item slots have a red tint. With single-tap mode on, a tap over
-the 3D view opens the right-click menu and the next tap chooses a row or closes it;
-interface taps stay normal.
-
-First-launch server address form: start the app with no saved address (fresh
-install or `adb shell pm clear com.lite2009.android`). Type the host and port and
-tap **Save and start**. The app writes the values to `files/config.json` and
-starts the client. Start the app again and the form does not show.
-
-Known limits: pinch zoom, hotkeys, red drop highlight and mobile single-tap mode are not done
-or not verified yet; audio is muted, plugins are inert, HD is disabled. Stop the emulator when
-done: `adb emu kill`; there may be no boot window with `-no-window`, so poll
-`getprop sys.boot_completed` instead.
-
-Emulator notes (measured 2026-12-21):
-
-* `-gpu swiftshader_indirect` (the old default here) **crashes** with a signal 11
-  right after "Emulator is performing a full startup" (crash db under
-  `/tmp/android-nicholas/emu-crash-37.3.10.db`). `-gpu guest -feature -Vulkan`
-  boots in about 17 seconds with KVM (`emulator -accel-check` reports KVM usable).
-* The first AVD creation gave a 320x640, 96 MB RAM profile that cannot boot API 34.
-  The settings above fix that.
-* Start the emulator detached (`setsid nohup ... &`) when another command must poll
-  `adb` in the meantime. Stop it with `adb emu kill`, not `pkill -f` patterns that
-  can match the shell running the command.
-
-HD spike probes (debug activities, no launcher icon; they need a logged-in live scene):
-launch `adb shell am start -n com.lite2009.android/.GlesProbeActivity` for the GLES cube,
-`adb shell am start -n com.lite2009.android/.GlesMeshProbeActivity` for the terrain patch
-(add `--ez model true` for the scenery-model probe). The probe copies the loaded scene
-into its own GLES surface; the game itself still runs SD and HD stays off. Details and
-limits are in `docs/PROGRESS.md` and `docs/ANDROID_HD_PLAN.md`.
-
-The terrain probe (`GlesMeshProbeActivity`, default mode) now draws the HD ground
-layers: underlay colour/texture, flat path overlays and a translucent scrolling water
-layer. It needs the HD ground arrays kept after the scene build; the Android
-`MainActivity` sets `SceneGraph.retainGroundLayers = true` for this (about 170 KB, off by
-default on desktop). `--ez model true` switches back to the single scenery-model probe,
-`--ez underlayOnly true` draws only the underlay layer and `--ez modelsOnly true` draws
-only the live scenery/walls/ground-decor models (debug). By default the probe now also
-draws the live models over the layered terrain with cutout textures, texture scroll and
-distance fog.
+The previous native Android app (`android/`), its APK, docs and screenshots were removed on
+2026-12-23. There is no Android build in this tree now. The new route runs the real desktop
+9Lite client on Android with an embedded OpenJDK JVM and Caciocavallo; see
+`docs/ANDROID_PLAN.md`. The desktop build and run steps above are unchanged.

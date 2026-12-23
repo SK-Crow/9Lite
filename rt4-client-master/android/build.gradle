@@ -1,4 +1,0 @@
-// Root build for the Android app. The desktop build (../build.gradle) is untouched.
-plugins {
-    id 'com.android.application' version '8.7.3' apply false
-}

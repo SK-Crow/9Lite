@@ -136,6 +136,8 @@ public class ClientUI
 	private static final String CONFIG_CLIENT_SIDEBAR_CLOSED = "clientSidebarClosed";
 	public static final BufferedImage ICON_128 = LiteIcons.ICON_128;
 	public static final BufferedImage ICON_16 = LiteIcons.ICON_16;
+	/** 9Lite: the running UI, so the client's Quit button can ask for the normal shutdown. */
+	private static volatile ClientUI instance;
 
 	@Getter
 	private TrayIcon trayIcon;
@@ -216,6 +218,19 @@ public class ClientUI
 
 		normalBoundsTimer = new Timer(250, _ev -> setLastNormalBounds());
 		normalBoundsTimer.setRepeats(false);
+		instance = this;
+	}
+
+	/** Closes the client through the same path as the window close button (9Lite: main menu Quit). */
+	public static void requestShutdown()
+	{
+		final ClientUI ui = instance;
+		if (ui == null)
+		{
+			System.exit(0);
+			return;
+		}
+		javax.swing.SwingUtilities.invokeLater(ui::shutdownClient);
 	}
 
 	@Subscribe

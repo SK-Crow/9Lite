@@ -22,6 +22,10 @@ public final class LiteHooks {
 		default void gameStateChanged(int state) {
 		}
 
+		/** Called when the player chooses Quit; the shell closes the client like its window close button. */
+		default void exitRequested() {
+		}
+
 		/**
 		 * Called when the client gives up: {@code js5connect}, {@code js5io},
 		 * {@code crash} and the other names {@code GameShell.error} takes. A browser
@@ -381,6 +385,16 @@ public final class LiteHooks {
 		if (current != null) {
 			current.gameStateChanged(state);
 		}
+	}
+
+	/** Asks the shell to close the client. Returns false when no listener handled it. */
+	public static boolean exitRequested() {
+		Listener current = listener;
+		if (current == null) {
+			return false;
+		}
+		current.exitRequested();
+		return true;
 	}
 
 	public static void fatalError(String error) {

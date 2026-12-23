@@ -60,7 +60,8 @@ public final class BarrowsPanel extends PluginPanel {
 		list.add(header("Brothers"));
 		for (int i = 0; i < BarrowsData.BROTHER_NAMES.length; i++) {
 			brotherStatus[i] = createValueLabel();
-			list.add(box(BarrowsData.BROTHER_NAMES[i], brotherStatus[i]));
+			list.add(box(BarrowsData.BROTHER_NAMES[i] + " (" + BarrowsData.MOUND_X[i] + ", "
+				+ BarrowsData.MOUND_Y[i] + ")", brotherStatus[i]));
 		}
 		list.add(header("Chest"));
 		list.add(box("Chest", chestStatus));
@@ -90,7 +91,7 @@ public final class BarrowsPanel extends PluginPanel {
 
 		for (int i = 0; i < brotherStatus.length; i++) {
 			final boolean done = BarrowsData.isBrotherKilled(varp, i);
-			brotherStatus[i].setText(done ? "Killed" : "Alive");
+			brotherStatus[i].setText((done ? "Killed" : "Alive") + " - " + BarrowsData.protectionPrayer(i));
 			brotherStatus[i].setForeground(done ? DONE_COLOR : TEXT_COLOR);
 		}
 		final boolean opened = BarrowsData.isChestOpened(varp);

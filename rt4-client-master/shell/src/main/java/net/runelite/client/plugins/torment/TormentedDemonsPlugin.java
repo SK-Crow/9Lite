@@ -342,7 +342,7 @@ public final class TormentedDemonsPlugin extends Plugin implements OverlayPainte
 		if (bank != null) {
 			TormentedDemonData.addContainer(counts, bank.objectIds, bank.objectStackSizes);
 		}
-		final Component equipment = InterfaceList.components == null
+		final Component equipment = PlayerList.self == null || InterfaceList.components == null
 			? null : InterfaceList.getComponent(TormentedDemonData.EQUIPMENT_COMPONENT);
 		if (equipment != null && equipment.objTypes != null) {
 			for (int raw : equipment.objTypes) {

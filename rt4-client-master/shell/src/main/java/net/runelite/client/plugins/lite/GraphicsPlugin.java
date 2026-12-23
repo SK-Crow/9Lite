@@ -54,6 +54,7 @@ import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
 import rt4.FogManager;
 import rt4.GameShell;
+import rt4.GlCleaner;
 import rt4.GlRenderer;
 import rt4.GlobalConfig;
 import rt4.MiniMap;
@@ -366,9 +367,20 @@ public final class GraphicsPlugin extends Plugin implements OverlayPainter {
 				? SceneGraph.CHUNKS + " of " + GlobalConfig.SCENE_CHUNKS + " chunks"
 				: SceneGraph.CHUNKS + " chunks")
 			+ ")  draw " + GlobalConfig.TILE_DISTANCE + " of " + GlobalConfig.maxDrawDistance();
+		// The client's own on-card buffers, not the driver's free VRAM: how much of
+		// the GPU memory the renderer holds right now (the same numbers GlCleaner
+		// frees against), so a scene that keeps growing or fails to build can be
+		// read from the box next to the FPS.
+		final String memory;
+		if (GlRenderer.enabled) {
+			memory = "GPU mem " + (GlCleaner.onCardGeometry >> 20) + " MB geometry, "
+				+ ((GlCleaner.onCard2d + GlCleaner.onCardTexture) >> 20) + " MB textures";
+		} else {
+			memory = "GPU mem -  (SD)";
+		}
 		final String switches = "Fog " + (GlobalConfig.FOG_DISABLED ? "off" : "on")
 			+ "  vsync " + (GlobalConfig.VSYNC ? "on" : "off")
 			+ "  cap " + (GlobalConfig.FPS_LIMIT < 0 ? "none" : GlobalConfig.FPS_LIMIT == 0 ? "monitor" : Integer.toString(GlobalConfig.FPS_LIMIT));
-		return new String[]{frames, mode, scene, switches};
+		return new String[]{frames, mode, scene, memory, switches};
 	}
 }

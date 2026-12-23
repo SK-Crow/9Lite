@@ -107,6 +107,12 @@ public class GlobalConfig {
 	/** The value waiting for the next login, 0 for none. */
 	private static int pendingSceneChunks = 0;
 	/**
+	 * 9Lite: the scene size that was in force before the HD out-of-memory fallback
+	 * cut it, 0 for none. The player's setting was not changed, so the next login
+	 * builds that size again (see {@link #releaseSceneChunks}).
+	 */
+	private static int glOomPreviousChunks = 0;
+	/**
 	 * 9Lite: the chunk count of the scene that is actually built, which can be
 	 * smaller than {@link #SCENE_CHUNKS} when the cache has no map data that far
 	 * out (see {@link SceneGraph#availableChunks}). 0 before the first scene.
@@ -208,6 +214,28 @@ public class GlobalConfig {
 		pendingSceneChunks = 0;
 	}
 
+	/**
+	 * 9Lite: applies a smaller scene at once, even while a scene is live. Only the
+	 * HD out-of-memory fallback in LoginManager calls this: the scene is rebuilt
+	 * from scratch right after, so the size can change, and the size that was in
+	 * force is kept to come back at the next login.
+	 */
+	public static void forceSceneChunks(int chunks) {
+		chunks = Math.max(13, Math.min(MAX_SCENE_CHUNKS, chunks));
+		if ((chunks & 0x1) == 0) {
+			chunks = Math.min(MAX_SCENE_CHUNKS, chunks + 1);
+		}
+		if (chunks >= SCENE_CHUNKS) {
+			return;
+		}
+		if (glOomPreviousChunks == 0) {
+			glOomPreviousChunks = SCENE_CHUNKS;
+		}
+		System.out.println("GPU: scene " + SCENE_CHUNKS + " -> " + chunks + " chunks now (GPU memory fallback)");
+		SCENE_CHUNKS = chunks;
+		pendingSceneChunks = 0;
+	}
+
 	/** Called when the client builds a scene, so the size above is in force. */
 	public static void useSceneChunks() {
 		sceneChunksInUse = true;
@@ -219,7 +247,11 @@ public class GlobalConfig {
 		if (pendingSceneChunks != 0) {
 			SCENE_CHUNKS = pendingSceneChunks;
 			pendingSceneChunks = 0;
+		} else if (glOomPreviousChunks != 0) {
+			// The GPU memory fallback is over with the session it was needed in.
+			SCENE_CHUNKS = glOomPreviousChunks;
 		}
+		glOomPreviousChunks = 0;
 	}
 
 	/** The nearest draw distance the GPU plugin offers, in tiles. */

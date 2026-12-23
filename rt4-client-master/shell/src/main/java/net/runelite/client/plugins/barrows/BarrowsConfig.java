@@ -47,4 +47,26 @@ public interface BarrowsConfig extends Config
 	{
 		return new Color(255, 170, 0);
 	}
+
+	@ConfigItem(
+		position = 4,
+		keyName = "showMounds",
+		name = "Show mounds",
+		description = "Mark the six Barrows brother mounds on the surface with a coloured tile."
+	)
+	default boolean showMounds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		position = 5,
+		keyName = "showProtectionPrayers",
+		name = "Show protection prayers",
+		description = "Label each mound with the brother's name and protection prayer."
+	)
+	default boolean showProtectionPrayers()
+	{
+		return true;
+	}
 }

@@ -135,22 +135,96 @@ public class Protocol {
 	@OriginalMember(owner = "client!kd", name = "ob", descriptor = "I")
 	public static int ticksSinceWrite = 0;
 
+	/** 9Lite: a zone packet that arrived while the new scene's arrays were not allocated yet. */
+	private static final class QueuedZonePacket {
+		int opcode;
+		int chunkX;
+		int chunkY;
+		boolean embedded;
+		byte[] data;
+	}
+
+	private static final java.util.ArrayList<QueuedZonePacket> queuedZonePackets = new java.util.ArrayList<>();
+
+	/** Drops zone packets still waiting for a scene that a newer map region replaced. */
+	public static void clearQueuedZonePackets() {
+		queuedZonePackets.clear();
+	}
+
+	/** 9Lite: applies zone packets queued while the scene arrays were stale, in order. */
+	public static void replayQueuedZonePackets() {
+		if (queuedZonePackets.isEmpty()) {
+			return;
+		}
+		final java.util.List<QueuedZonePacket> queued = new java.util.ArrayList<>(queuedZonePackets);
+		queuedZonePackets.clear();
+		final byte[] savedData = inboundBuffer.data;
+		final int savedOffset = inboundBuffer.offset;
+		final int savedLength = length;
+		final int savedOpcode = opcode;
+		final int savedChunkX = SceneGraph.currentChunkX;
+		final int savedChunkY = SceneGraph.currentChunkY;
+		int replayed = 0;
+		for (QueuedZonePacket packet : queued) {
+			inboundBuffer.data = new byte[Math.max(1, packet.data.length)];
+			System.arraycopy(packet.data, 0, inboundBuffer.data, 0, packet.data.length);
+			inboundBuffer.offset = 0;
+			length = packet.data.length;
+			SceneGraph.currentChunkX = packet.chunkX;
+			SceneGraph.currentChunkY = packet.chunkY;
+			opcode = packet.opcode;
+			applyZonePacket();
+			if (packet.embedded) {
+				while (inboundBuffer.offset < length) {
+					opcode = inboundBuffer.g1();
+					applyZonePacket();
+				}
+			}
+			replayed++;
+		}
+		inboundBuffer.data = savedData;
+		inboundBuffer.offset = savedOffset;
+		length = savedLength;
+		opcode = savedOpcode;
+		SceneGraph.currentChunkX = savedChunkX;
+		SceneGraph.currentChunkY = savedChunkY;
+		LoginManager.houseLog("Protocol: replayed " + replayed + " queued zone packets");
+	}
+
 	@OriginalMember(owner = "client!g", name = "b", descriptor = "(B)V")
 	public static void readZonePacket() {
+		readZonePacket(false);
+	}
+
+	private static void readZonePacket(boolean embedded) {
 		// 9Lite: the scene's SIZE changes when the new map region is announced, but its
 		// arrays are only allocated later, in SceneGraph.init(). A zone packet that
 		// arrives in that window was applied against the previous scene's arrays and
 		// threw ArrayIndexOutOfBoundsException out of the packet loop, which drops the
 		// client to the login screen - the "climb the stairs and get logged out"
 		// report, where the 104-tile underground scene is followed by the extended
-		// 136-tile surface one. The new scene is built from the zone data the server
-		// streams for it, so a packet for the stale scene is dropped.
+		// 136-tile surface one. Those packets also carry the house decorations, doors,
+		// portal and build hotspots, so they are queued and replayed after the arrays
+		// are allocated, instead of being dropped.
 		if (SceneGraph.arraysAreStale()) {
-			if (Boolean.getBoolean("9lite.debugLoc")) {
-				System.out.println("Scene: dropped zone packet " + opcode + " - arrays are still the previous scene's");
-			}
+			final int remaining = Math.max(0, length - inboundBuffer.offset);
+			final QueuedZonePacket packet = new QueuedZonePacket();
+			packet.opcode = opcode;
+			packet.chunkX = SceneGraph.currentChunkX;
+			packet.chunkY = SceneGraph.currentChunkY;
+			packet.embedded = embedded;
+			packet.data = new byte[remaining];
+			System.arraycopy(inboundBuffer.data, inboundBuffer.offset, packet.data, 0, remaining);
+			queuedZonePackets.add(packet);
+			inboundBuffer.offset = length;
+			LoginManager.houseLog("Protocol: queued zone packet " + opcode + " chunk " + packet.chunkX + ","
+				+ packet.chunkY + " bytes " + remaining + " (" + queuedZonePackets.size() + " queued)");
 			return;
 		}
+		applyZonePacket();
+	}
+
+	private static void applyZonePacket() {
 		if (opcode == ServerProt.LOC_DEL) {
 			int packed = inboundBuffer.g1neg();
 			int rotation = packed & 0x3;
@@ -452,6 +526,8 @@ public class Protocol {
 	@OriginalMember(owner = "client!g", name = "a", descriptor = "(IZ)V")
 	public static void readRebuildPacket(@OriginalArg(1) boolean dynamic) {
 		SceneGraph.dynamicMapRegion = dynamic;
+		// 9Lite: zone packets queued for the previous region do not belong to this one.
+		clearQueuedZonePackets();
 		// localTileX
 		@Pc(13) int var1;
 		// 430:451 regionCount; 452:473 regionIndex; 480:547 zoneX
@@ -1246,7 +1322,7 @@ public class Protocol {
 			SceneGraph.currentChunkX = inboundBuffer.g1sub() + SceneGraph.CHUNK_OFFSET * 8;
 			while (length > inboundBuffer.offset) {
 				opcode = inboundBuffer.g1();
-				readZonePacket();
+				readZonePacket(true);
 			}
 			opcode = -1;
 			return true;
@@ -1665,17 +1741,19 @@ public class Protocol {
 		} else if (opcode == ServerProt.UPDATE_ZONE_FULL_FOLLOWS) {
 			SceneGraph.currentChunkX = inboundBuffer.g1() + SceneGraph.CHUNK_OFFSET * 8;
 			SceneGraph.currentChunkY = inboundBuffer.g1neg() + SceneGraph.CHUNK_OFFSET * 8;
-			for (int x = SceneGraph.currentChunkX; x < SceneGraph.currentChunkX + 8; x++) {
-				for (int y = SceneGraph.currentChunkY; y < SceneGraph.currentChunkY + 8; y++) {
-					if (SceneGraph.objStacks[Player.plane][x][y] != null) {
-						SceneGraph.objStacks[Player.plane][x][y] = null;
-						spawnGroundObject(y, x);
+			if (!SceneGraph.arraysAreStale()) {
+				for (int x = SceneGraph.currentChunkX; x < SceneGraph.currentChunkX + 8; x++) {
+					for (int y = SceneGraph.currentChunkY; y < SceneGraph.currentChunkY + 8; y++) {
+						if (SceneGraph.objStacks[Player.plane][x][y] != null) {
+							SceneGraph.objStacks[Player.plane][x][y] = null;
+							spawnGroundObject(y, x);
+						}
 					}
 				}
-			}
-			for (@Pc(2604) ChangeLocRequest loc = (ChangeLocRequest) ChangeLocRequest.queue.head(); loc != null; loc = (ChangeLocRequest) ChangeLocRequest.queue.next()) {
-				if (loc.x >= SceneGraph.currentChunkX && SceneGraph.currentChunkX + 8 > loc.x && loc.y >= SceneGraph.currentChunkY && loc.y < SceneGraph.currentChunkY + 8 && loc.level == Player.plane) {
-					loc.resetLoops = 0;
+				for (@Pc(2604) ChangeLocRequest loc = (ChangeLocRequest) ChangeLocRequest.queue.head(); loc != null; loc = (ChangeLocRequest) ChangeLocRequest.queue.next()) {
+					if (loc.x >= SceneGraph.currentChunkX && SceneGraph.currentChunkX + 8 > loc.x && loc.y >= SceneGraph.currentChunkY && loc.y < SceneGraph.currentChunkY + 8 && loc.level == Player.plane) {
+						loc.resetLoops = 0;
+					}
 				}
 			}
 			opcode = -1;
@@ -3033,9 +3111,14 @@ public class Protocol {
 													+ (Camera.originX + MiniMenu.clickTileX) + "," + (Camera.originY + MiniMenu.clickTileY)
 													+ " scene " + MiniMenu.clickTileX + "," + MiniMenu.clickTileY);
 												@Pc(1871) boolean pathFound;
+												MiniMenu.clearPendingLoc();
 												if (FarWalk.onWalkClick(MiniMenu.clickTileX, MiniMenu.clickTileY)) {
 													// 9Lite: the click is farther than the server walks in one
 													// go; FarWalk has sent the first leg already.
+													pathFound = true;
+												} else if (MiniMenu.startLegWalk(MiniMenu.clickTileX, MiniMenu.clickTileY)) {
+													// 9Lite (step 850): the click crosses a chunk edge and is walked
+													// in legs; the first leg is already on the wire.
 													pathFound = true;
 												} else {
 													pathFound = PathFinder.findPath(PlayerList.self.movementQueueY[0], 0, 0, true, 0, MiniMenu.clickTileX, 0, 0, 0, MiniMenu.clickTileY, PlayerList.self.movementQueueX[0]);

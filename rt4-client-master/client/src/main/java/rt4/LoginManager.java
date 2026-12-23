@@ -1,5 +1,6 @@
 package rt4;
 
+import com.jogamp.opengl.GLException;
 import org.openrs2.deob.annotation.OriginalArg;
 import org.openrs2.deob.annotation.OriginalMember;
 import org.openrs2.deob.annotation.Pc;
@@ -708,6 +709,7 @@ public class LoginManager {
 		SceneGraph.clearGroundAmounts();
 		Camera.resetCameraEffects();
 		Protocol.verifyId = 0;
+		Protocol.clearQueuedZonePackets();
 		VarpDomain.reset();
 		InterfaceList.resetToLoginScreen(true);
 		PluginRepository.OnLogout();
@@ -740,6 +742,10 @@ public class LoginManager {
 		// the geometry has to be up to date before either is computed - on the
 		// first region of a session SceneGraph.init has not run yet.
 		SceneGraph.computeGeometry();
+		if (SceneGraph.dynamicMapRegion) {
+			houseLog("loadRegion: house region plane=" + plane + " zone=" + zoneX + "," + zoneY + " scene="
+				+ SceneGraph.SIZE + " fromLogin=" + fromLogin);
+		}
 		// The scene is centred on the base chunk: half of its chunks lie behind
 		// the player, so an extended scene starts further out.
 		Camera.originY = (zoneY - 6 - SceneGraph.CHUNK_OFFSET) * 8;
@@ -1021,6 +1027,14 @@ public class LoginManager {
 		return chunks;
 	}
 
+	/** 9Lite: appends one line to the temporary house scene log (9lite-house.log). */
+	public static void houseLog(String message) {
+		try (java.io.FileWriter writer = new java.io.FileWriter("9lite-house.log", true)) {
+			writer.write(System.currentTimeMillis() + " " + message + System.lineSeparator());
+		} catch (java.io.IOException ignored) {
+		}
+	}
+
 	/**
 	 * 9Lite: one line per rebuild stage with {@code -D9lite.debugRebuild}, because
 	 * "entering a new chunk is laggy" needs numbers before anything is changed.
@@ -1045,8 +1059,127 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!gd", name = "c", descriptor = "(I)V")
 	public static void rebuildMap() {
+		try {
+			rebuildMapScene();
+		} catch (GLException ex) {
+			if (!recoverFromGlOutOfMemory(ex)) {
+				throw ex;
+			}
+		}
+	}
+
+	/**
+	 * 9Lite: what to do when an HD scene build asks for more GPU memory than the
+	 * driver has free - mining, another 3D program or simply a big scene. The
+	 * exception used to leave rebuildMap, reach GameShell's crash handler and end
+	 * the client with error_game_crash. Instead the failed build's buffers are
+	 * freed and the scene is tried again at the vanilla 13 chunks; when that is
+	 * already the size, the client switches to SD the same way the display options
+	 * do. True means the caller returns and rebuildMap runs again next tick.
+	 */
+	private static boolean recoverFromGlOutOfMemory(GLException ex) {
+		if (!GlRenderer.enabled || !isGlOutOfMemory(ex)) {
+			return false;
+		}
+		// The scene that failed, as built: the cache can clamp it below the configured
+		// size (the login backdrop has no map data past 13 chunks), and the message has
+		// to name the size that actually ran out.
+		final int chunks = SceneGraph.CHUNKS > 0 ? SceneGraph.CHUNKS : GlobalConfig.SCENE_CHUNKS;
+		final String message = glErrorMessage(ex);
+		releaseGlMemory();
+		if (!SceneGraph.dynamicMapRegion && chunks > 13 && GlobalConfig.SCENE_CHUNKS > 13) {
+			System.out.println("GPU: out of GPU memory building the " + chunks + "-chunk scene (" + message
+				+ "); freed old buffers and retrying with 13 chunks");
+			GlobalConfig.forceSceneChunks(13);
+			return true;
+		}
+		System.out.println("GPU: out of GPU memory building the " + chunks + "-chunk scene (" + message
+			+ "); switching to SD for the rest of this session - the saved display mode is now SD,"
+			+ " turn HD back on in the graphics options when the GPU has memory free");
+		DisplayMode.setWindowMode(false, 0, true, DisplayMode.getWindowMode(), -1, -1);
+		return !GlRenderer.enabled;
+	}
+
+	/**
+	 * 9Lite: out of GPU memory outside a scene build - a frame drawn in HD, a
+	 * texture or model upload while drawing. The render loop used to pass the
+	 * exception to GameShell's crash handler and end the client with
+	 * error_game_crash. Free the buffers queued for deletion and switch to SD the
+	 * same way a failed 13-chunk scene build does (reloadResourcesOnDisplayModeChange
+	 * clears the HD scene and asks for a rebuild in SD). True means the caller
+	 * skips the failed frame and the next one is drawn in SD.
+	 */
+	public static boolean recoverFromRenderGlOutOfMemory(GLException ex) {
+		if (!GlRenderer.enabled || !isGlOutOfMemory(ex)) {
+			return false;
+		}
+		final int chunks = SceneGraph.CHUNKS > 0 ? SceneGraph.CHUNKS : GlobalConfig.SCENE_CHUNKS;
+		final String message = glErrorMessage(ex);
+		releaseGlMemory();
+		System.out.println("GPU: out of GPU memory drawing a frame in the " + chunks + "-chunk scene (" + message
+			+ "); switching to SD for the rest of this session - the saved display mode is now SD,"
+			+ " turn HD back on in the graphics options when the GPU has memory free");
+		DisplayMode.setWindowMode(false, 0, true, DisplayMode.getWindowMode(), -1, -1);
+		return !GlRenderer.enabled;
+	}
+
+	/** True when a JOGL exception is the driver reporting GL_OUT_OF_MEMORY (0x505). */
+	private static boolean isGlOutOfMemory(Throwable error) {
+		Throwable cause = error;
+		for (int depth = 0; cause != null && depth < 8; depth++, cause = cause.getCause()) {
+			final String message = cause.getMessage();
+			if (message == null) {
+				continue;
+			}
+			final String lower = message.toLowerCase(java.util.Locale.ROOT);
+			if (message.contains("0x505") || lower.contains("gl_out_of_memory") || lower.contains("out of memory")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The GL error text on one line, short enough to read in the log. */
+	private static String glErrorMessage(GLException ex) {
+		String message = String.valueOf(ex.getMessage()).replace('\n', ' ').replace('\r', ' ').trim();
+		final int limit = 160;
+		if (message.length() > limit) {
+			message = message.substring(0, limit) + "...";
+		}
+		return message;
+	}
+
+	/**
+	 * 9Lite: the tile and model buffers of the failed build (and of the scene it
+	 * was replacing) are only queued for deletion when their Java objects are
+	 * collected. Collect them now and run the cleaner so the driver gets those
+	 * buffers back before the retry asks for new ones.
+	 */
+	private static void releaseGlMemory() {
+		System.gc();
+		if (GlRenderer.enabled) {
+			GlCleaner.process();
+		}
+	}
+
+	/**
+	 * 9Lite: test hooks for the fallback above, so it can be checked on a GPU that
+	 * has memory to spare (docs/PROGRESS.md step 856). -D9lite.simulateGlOom=&lt;n&gt;
+	 * fails the next n HD scene builds larger than 13 chunks, and every build after
+	 * the first failure, so n=1 checks the shrink retry and n=2 checks the shrink
+	 * followed by the SD switch. -D9lite.simulateGlOomSmall=true also fails the
+	 * 13-chunk login backdrop.
+	 */
+	private static int simulatedGlOomLeft = Integer.getInteger("9lite.simulateGlOom", 0);
+	private static final boolean simulatedGlOomSmall = Boolean.getBoolean("9lite.simulateGlOomSmall");
+	private static boolean simulatedGlOomFired = false;
+
+	private static void rebuildMapScene() {
 		ClientProt.ping(false);
 		final long rebuildStart = System.currentTimeMillis();
+		if (SceneGraph.dynamicMapRegion) {
+			houseLog("rebuildMap: house rebuild start");
+		}
 		mapFilesMissingCount = 0;
 		@Pc(12) boolean fileExists = true;
 		@Pc(14) int id;
@@ -1229,6 +1362,9 @@ public class LoginManager {
 		}
 		long mark = System.currentTimeMillis();
 		SceneGraph.init(GlobalConfig.sceneRadius(), hasUnderWaterMap);
+		if (SceneGraph.dynamicMapRegion) {
+			houseLog("rebuildMap: house arrays allocated, scene " + SceneGraph.SIZE + " x " + SceneGraph.SIZE);
+		}
 		mark = rebuildStep("arrays allocated", mark);
 		for (i = 0; i < 4; i++) {
 			PathFinder.collisionMaps[i].clear();
@@ -1311,6 +1447,12 @@ public class LoginManager {
 		}
 		client.unloadForRebuild();
 		ClientProt.ping(true);
+		if (GlRenderer.enabled && simulatedGlOomLeft > 0
+				&& (SceneGraph.SIZE > 104 || simulatedGlOomSmall || simulatedGlOomFired)) {
+			simulatedGlOomLeft--;
+			simulatedGlOomFired = true;
+			throw new GLException("GL-Error 0x505 while creating mutable storage for target 0x8892 -> buffer 2 of size 44316");
+		}
 		SceneGraph.buildScene(PathFinder.collisionMaps, false);
 		// 9Lite: the occluder arrays are grown on demand now, so this count says
 		// whether an extended scene ever exceeded the 500 the vanilla scene sized.
@@ -1391,6 +1533,10 @@ public class LoginManager {
 					}
 				}
 			}
+		}
+		Protocol.replayQueuedZonePackets();
+		if (SceneGraph.dynamicMapRegion) {
+			houseLog("rebuildMap: house scene ready, locs placed " + SceneGraph.locsPlaced);
 		}
 		if (client.gameState == 28) {
 			client.setGameState(10);

@@ -293,6 +293,23 @@ waiting for an answer rather than being changed.
 > now ships `play.2009scape.org`; a fresh install therefore reaches the login screen instead of a dead
 > localhost. Option (a) remains the documented path for local play, and (c) is still open if a
 > first-run prompt is wanted.
+>
+> **Done (step 853): option (c), a first-run server dialog.** The AppImage launcher
+> (`tools/appimage/9lite`) and the Windows launcher (`tools/windows/9Lite.bat`) now leave a
+> `9lite-first-run` flag beside a freshly copied `config.json`. On the next start the shell
+> (`net.runelite.client.ui.LiteHostDialog`, called from `LiteUI.main` before the game starts)
+> shows a modal dialog, `Which server do you want to play on?`, with the current host filled in
+> and `Skip` / `Save` buttons. `Save` checks the host name, writes `ip_management` and
+> `ip_address` in `config.json` and keeps every other key (a missing file is created with the
+> default ports); `Skip` keeps the current config; both remove the flag, so the dialog appears
+> once per fresh data folder. To see it again, create an empty `9lite-first-run` file in the data
+> folder. Verified offline with `--host-dialog-test` and live through the launcher script from an
+> empty data folder: the dialog appeared prefilled with `play.2009scape.org`, typing `127.0.0.1`
+> and pressing `Save` wrote both address keys, kept `world` 1, `server_port` 43594 and
+> `msaaSamples` 4, removed the flag, and the client then logged
+> `openSocket(127.0.0.1:43595)` and `Cannot reach the update server at 127.0.0.1`; a second start
+> on the same folder showed no dialog, the plain `9Lite` title, and connected to `127.0.0.1`.
+> The Windows launcher change was not run.
 
 ## 13. Is a nine-gigabyte scene acceptable? (scene size has a floor, no ceiling)
 
@@ -944,3 +961,15 @@ Fix: `Cs1ScriptRunner.renderInterface` sets 746/74 hidden false right before dra
 context is destroyed, alpha sprites register their texture ids, sprite uploads use texture unit
 0, and `GlRenderer.setTextureId` always binds. Measured on the GPU rig: the border is present
 after HD -> SD -> HD and matches a fresh HD start. The owner's own client was not run.
+
+## Display mode switch on the welcome screen leaves the player in the world without stats - OPEN (step 857 first run)
+
+When an HD -> SD switch happens while the 2009Scape welcome screen (`Click Here To Play`,
+interface 623 over 549) is open, `reloadResourcesOnDisplayModeChange` rebuilds the scene
+and the game frame 548 opens without the `Click Here To Play` click ever being sent: the
+world shows with Hitpoints 0/0, Run energy 0%, no player model and an empty inventory.
+Seen in the first step 857 run (the out-of-memory test hook fired on the welcome frame);
+a relog fixes it. Not fixed: the display switch did this before the GPU fallback, and
+the fallback's hook now waits for frame 548/746. Cheapest fix direction: do not tear
+down and re-enter the scene from `reloadResourcesOnDisplayModeChange` while the welcome
+screen is open (or reopen it after the rebuild).

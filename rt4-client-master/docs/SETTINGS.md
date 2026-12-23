@@ -71,6 +71,8 @@ defaults printed here.
 | Show overlay | `showOverlay` | true |
 | Highlight remaining brothers | `highlightBrothers` | true |
 | Highlight color | `highlightColor` | rgba(255, 170, 0 |
+| Show mounds | `showMounds` | true |
+| Show protection prayers | `showProtectionPrayers` | true |
 
 ## Boosts (`boosts`)
 
@@ -837,7 +839,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_449 settings in 73 groups._
+_451 settings in 73 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

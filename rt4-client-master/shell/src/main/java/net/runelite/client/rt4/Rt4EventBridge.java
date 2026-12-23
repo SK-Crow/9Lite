@@ -522,6 +522,11 @@ public final class Rt4EventBridge implements LiteHooks.Listener {
 	 * hands them back while the login screen is up (see {@link rt4.AutoLogin}).
 	 */
 	@Override
+	public void exitRequested() {
+		net.runelite.client.ui.ClientUI.requestShutdown();
+	}
+
+	@Override
 	public void loginAttempted(String username, String password) {
 		net.runelite.client.plugins.account.AccountPlugin.loginAttempted(username, password);
 	}

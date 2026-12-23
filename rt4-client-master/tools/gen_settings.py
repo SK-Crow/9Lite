@@ -331,6 +331,9 @@ def bot_switches():
     """(switch, default, note, file) for every -D9lite.* the bot reads."""
     found = {}
     for folder in BOT_SOURCES:
+        if not os.path.isdir(folder):
+            # A bot source folder that is not in this tree is skipped.
+            continue
         for name in sorted(os.listdir(folder)):
             if not name.endswith(".java"):
                 continue

@@ -48,7 +48,10 @@ full `:shell:build` also runs the shell's self tests.
 
 The bundled config (`client/config.json`, copied into the data directory on first
 run) points at the **live 2009scape server**: `play.2009scape.org`, world 1, ports
-43594 (game) and 43595 (update/world list). That is the address 2009scape's own
+43594 (game) and 43595 (update/world list). On that first run from a launcher
+(AppImage or `tools/windows/9Lite.bat`) the shell asks `Which server do you want
+to play on?`; type `127.0.0.1` there to play on a local server, or keep the live
+address (step 853, `docs/QUESTIONS.md` #12). That is the address 2009scape's own
 launcher ships as its "Live server" profile. Nothing else has to be started here;
 an account is created from the client's login screen.
 
@@ -123,7 +126,12 @@ copies the bundled `config.json` and `xteas.json` into it, and the client keeps
 the process runs the bundled JRE (`.../usr/lib/9lite/jre/bin/java`, no system Java
 needed) and reaches the world with keys taken from the seeded `xteas.json`
 (`docs/PROGRESS.md` step 260). Set `NINE_LITE_DATA_DIR` to use another directory, as
-the headless runs do.
+the headless runs do. On the first start from a fresh folder the copied
+`config.json` comes with a `9lite-first-run` flag, and the shell opens a dialog
+asking which server to play on before the game starts; Save writes the answer
+into `ip_management` and `ip_address` and removes the flag, Skip keeps the
+bundled live address (step 853). Create an empty `9lite-first-run` file in the
+data folder to see the dialog again.
 
 **The bundled config points at `play.2009scape.org`** (game 43594, JS5/WorldList
 43595) - the live 2009scape server, changed in step 279; before that it pointed at
@@ -174,6 +182,7 @@ and exit 0 when they pass:
 | `--overlay-mouse-test` | the press plumbing behind click-to-dismiss: registration order, first claim wins, an unclaimed press falls through, and an empty layer never claims (step 293) |
 | `--infobox-click-test` | the column geometry behind click-to-dismiss: which box a canvas point falls in, both layouts, a larger size, the 1 px gap and an empty column (step 294) |
 | `--error-popup-test` | the dead-server popup: it builds with the headline it was given, names the host in its detail, and packs to a usable size (step 302) |
+| `--host-dialog-test` | the first-run server dialog: it builds and packs, Save refuses a blank or bad host, a good host is written to `ip_management` and `ip_address` with the other keys kept, Skip keeps the config, and the `9lite-first-run` flag is removed by both (step 853) |
 | `--infobox-preview [n]` | not a test: puts `n` (default 3) synthetic boxes in the infobox column and keeps running, so the column's geometry and colours can be measured on a screenshot (step 288) |
 | `--icons-test` | each plugin's sidebar icon and its pixel size and colour count |
 | `--tile-test` | the tile indicators' resolved settings, and that a fight drops the destination flag |

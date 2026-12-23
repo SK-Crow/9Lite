@@ -317,7 +317,7 @@ public final class KalphiteQueenPlugin extends Plugin implements OverlayPainter 
 		if (bank != null) {
 			KalphiteQueenData.addContainer(counts, bank.objectIds, bank.objectStackSizes);
 		}
-		final Component equipment = InterfaceList.components == null
+		final Component equipment = PlayerList.self == null || InterfaceList.components == null
 			? null : InterfaceList.getComponent(KalphiteQueenData.EQUIPMENT_COMPONENT);
 		if (equipment != null && equipment.objTypes != null) {
 			for (int raw : equipment.objTypes) {
