@@ -53,7 +53,7 @@ public final class AutoLogin {
 	public static void check() {
 		// Step 521: the bot signs in from its own account file, never from the
 		// account the owner's client remembers.
-		if (BotMode.isBot()) {
+		if (LiteBotHooks.isBot()) {
 			return;
 		}
 		if (inWorld) {

@@ -1,7 +1,10 @@
 package rt4;
 
 /**
- * Android touch feedback matching OSRS Mobile: a short highlight around the
+ * Android-only touch feedback matching OSRS Mobile. This class ships in the
+ * APK-only shim jar, not in client-1.2.0.jar, so the desktop build draws no
+ * highlights or tap circles.
+ * a short highlight around the
  * entity or object the player taps, and a tap indicator circle (red for an
  * interaction, yellow for a plain walk). Drawn on the game view right after
  * the 3D scene and before the interfaces.

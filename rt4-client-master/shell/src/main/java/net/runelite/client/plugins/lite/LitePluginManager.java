@@ -9,6 +9,8 @@
 package net.runelite.client.plugins.lite;
 
 import java.awt.image.BufferedImage;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -353,10 +355,7 @@ import net.runelite.client.ui.PluginPanel;
 
 		// BigBeefDick's own panel: the bot's position, login state, last trained
 		// skill and its character with the gear it wears (step 426).
-		net.runelite.client.plugins.bigbeefdick.BigBeefDickPlugin bigBeefDickPlugin =
-			new net.runelite.client.plugins.bigbeefdick.BigBeefDickPlugin();
-		add(bigBeefDickPlugin, bigBeefDickPlugin::startUp, bigBeefDickPlugin::shutDown,
-			null, bigBeefDickPlugin.getPanel());
+		registerBigBeefDick();
 
 		net.runelite.client.plugins.questlist.QuestListPlugin questListPlugin =
 			new net.runelite.client.plugins.questlist.QuestListPlugin(configManager, overlayLayer);
@@ -520,6 +519,51 @@ import net.runelite.client.ui.PluginPanel;
 		eventBus.register(this);
 	}
 
+	/**
+	 * Adds the BigBeefDick panel when the bot sources are in this checkout. The
+	 * bot's sources are kept out of the repository (see .gitignore), so a checkout
+	 * without them has no bot panel and still builds and runs.
+	 */
+	private void registerBigBeefDick() {
+		final Class<?> cls;
+		try {
+			cls = Class.forName("net.runelite.client.plugins.bigbeefdick.BigBeefDickPlugin");
+		} catch (ClassNotFoundException ex) {
+			// No bot sources here: the panel is not part of this checkout.
+			return;
+		} catch (LinkageError ex) {
+			System.out.println("BigBeefDick panel is off: " + ex);
+			return;
+		}
+		try {
+			final Plugin plugin = (Plugin) cls.getDeclaredConstructor().newInstance();
+			final Method startUp = cls.getMethod("startUp");
+			final Method shutDown = cls.getMethod("shutDown");
+			final PluginPanel panel = (PluginPanel) cls.getMethod("getPanel").invoke(plugin);
+			add(plugin, () -> invokeBot(startUp, plugin), () -> invokeBot(shutDown, plugin),
+				null, panel);
+		} catch (ReflectiveOperationException ex) {
+			throw new IllegalStateException("Could not create the BigBeefDick plugin", ex);
+		}
+	}
+
+	private static void invokeBot(Method method, Object plugin) {
+		try {
+			method.invoke(plugin);
+		} catch (IllegalAccessException ex) {
+			throw new IllegalStateException("Could not run " + method.getName(), ex);
+		} catch (InvocationTargetException ex) {
+			Throwable cause = ex.getCause();
+			if (cause instanceof RuntimeException) {
+				throw (RuntimeException) cause;
+			}
+			if (cause instanceof Error) {
+				throw (Error) cause;
+			}
+			throw new IllegalStateException("Could not run " + method.getName(), cause);
+		}
+	}
+
 	private void add(Plugin plugin, Runnable apply, Runnable stop,
 		Class<? extends Config> configClass, PluginPanel panel) {
 		entries.add(new PluginEntry(plugin, apply, stop, apply,
@@ -593,7 +637,7 @@ import net.runelite.client.ui.PluginPanel;
 		// Steps 521 and 523: the bot's client runs one plugin and no other - its own
 		// panel, which writes the status file the owner's window reads. Every other
 		// plugin is made for a player to look at or click, and the bot has none.
-		if (rt4.BotMode.isBot()) {
+		if (rt4.LiteBotHooks.isBot()) {
 			int started = 0;
 			for (PluginEntry entry : entries) {
 				if (BOT_PLUGIN_ID.equals(entry.id)) {

@@ -14,6 +14,14 @@ tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 }
 
+// The BigBeefDick bot sources are kept out of the repository (see .gitignore),
+// so a checkout without them must still build. Its self-tests compile only when
+// every bot class they use is on disk.
+def botTestClasses = ['BotReach', 'BotRandomEvent', 'BotGear', 'BotChat', 'BotBrain']
+if (!botTestClasses.every { rootProject.file("client/src/main/java/rt4/${it}.java").exists() }) {
+	sourceSets.main.java.exclude 'net/runelite/client/LiteBotSelfTests.java'
+}
+
 dependencies {
 	implementation project(':client')
 

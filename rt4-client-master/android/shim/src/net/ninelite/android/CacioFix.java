@@ -198,6 +198,9 @@ final class CacioFix {
             if (!window.isShowing()) continue;
             JComponent sidebar = findSidebar(window);
             if (sidebar == null) continue;
+            if (sidebar instanceof JTabbedPane) {
+                AndroidMenuEntry.ensure((JTabbedPane) sidebar);
+            }
             SidebarScroll.updateBounds(sidebar);
 
             Rectangle r = sidebar.getBounds();
@@ -289,7 +292,7 @@ final class CacioFix {
         }
     }
 
-    private static JComponent findSidebar(Component c) {
+    static JComponent findSidebar(Component c) {
         if (c instanceof JTabbedPane) {
             JTabbedPane tp = (JTabbedPane) c;
             if (tp.getTabCount() > 0 && tp.getTabPlacement() == JTabbedPane.RIGHT) {

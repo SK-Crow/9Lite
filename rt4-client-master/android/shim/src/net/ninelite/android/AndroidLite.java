@@ -27,6 +27,7 @@ public final class AndroidLite {
             + " frames=" + framesPath + " port=" + port);
 
         CacioFix.install();
+        rt4.AndroidTouchFeedbackHook.install();
 
         FrameServer frames = new FrameServer(new File(framesPath), width, height);
         frames.setDaemon(true);

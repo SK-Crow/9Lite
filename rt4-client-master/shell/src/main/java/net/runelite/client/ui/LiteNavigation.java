@@ -15,7 +15,6 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.plugins.lite.LitePluginManager;
 import net.runelite.client.util.LinkBrowser;
 import plugin.api.API;
-import rt4.BotStatus;
 
 public final class LiteNavigation {
 	private LiteNavigation() {
@@ -98,11 +97,34 @@ public final class LiteNavigation {
 	}
 
 	private static void openScreenshotFolder() {
-		File dir = new File(BotStatus.clientHome(), "screenshots");
+		File dir = new File(clientHome(), "screenshots");
 		if (!dir.isDirectory()) {
 			dir.mkdirs();
 		}
 		LinkBrowser.open(dir.getAbsolutePath());
+	}
+
+	/** The client home, the same folder the cache and preferences live in. */
+	private static File clientHome() {
+		String override = System.getProperty("clientHomeOverride");
+		if (override != null && !override.isEmpty()) {
+			return new File(override);
+		}
+		String os = String.valueOf(System.getProperty("os.name")).toLowerCase();
+		if (os.startsWith("linux")) {
+			String xdg = System.getenv("XDG_DATA_HOME");
+			if (xdg != null && !xdg.isEmpty()) {
+				return new File(xdg, "2009scape");
+			}
+			return new File(System.getProperty("user.home"), ".local/share/2009scape");
+		}
+		if (os.startsWith("mac")) {
+			return new File(System.getProperty("user.home"), "Library/Application Support/2009scape");
+		}
+		if (os.startsWith("windows")) {
+			return new File(System.getProperty("user.home"), "2009scape");
+		}
+		return new File(System.getProperty("user.home"));
 	}
 
 	private static NavigationButton buttonFor(LitePluginManager pluginManager, LitePluginManager.PluginEntry entry) {

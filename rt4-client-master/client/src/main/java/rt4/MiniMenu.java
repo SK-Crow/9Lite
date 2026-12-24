@@ -920,7 +920,6 @@ public class MiniMenu {
 		}
 		// 9Lite: a new click gives up a loc action that was waiting for a walk.
 		clearPendingLoc();
-		MobileTouchFeedback.onAction(actionCode, (int) keys[actionIndex], menuArg1, menuArg2, fromMenu);
 		@Pc(31) long key = keys[actionIndex];
 		@Pc(36) int keyInt = (int) keys[actionIndex];
 		@Pc(43) Player player;

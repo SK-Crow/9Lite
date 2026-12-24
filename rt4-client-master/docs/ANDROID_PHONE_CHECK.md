@@ -6,11 +6,14 @@ on the real phone and reports pass or fail for each line.
 ## Install
 
 * APK for the phone: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`
-  (arm64, 73.6 MB, md5 `a06e305c8065c9154ebff2abd5a06a2d`, Android 9 or newer).
+  (arm64, 73.8 MB, md5 `be53be3fdc0f3c33c4a5fbb2652301c8`, Android 9 or newer).
   This APK is signed with the new release key. Remove the old debug-signed
   app first (uninstall), then install this file; uninstalling erases the saved
   account and server address. Later release APKs install over this one.
-* The x86_64 file (`9Lite-1.2.0-x86_64.apk`) is for the emulator only.
+* The x86_64 file (`9Lite-1.2.0-x86_64.apk`, md5
+  `69f54dcb8748018ef0416d7fab9afb60`) is for the emulator only.
+* This build keeps all Android panel bridge code in the APK-only shim jar;
+  the desktop build and `shell/` sources are unchanged.
 
 ## 1. First start and manual login (fresh install, no saved account)
 
@@ -31,10 +34,11 @@ Pass: the keyboard never covers the Log In button after Back.
 
 ## 2. Soft keyboard in game
 
-* Tap the "☰" button at top centre -> Chat / keyboard -> type a line -> send.
+* Open the Configuration tab -> tap "☰ Menu" -> Chat / keyboard -> type a
+  line -> send.
 * Send one line with the keyboard's Enter key and one by tapping.
 * Open a game text box (for example a bank amount or GE search) and type.
-* Tap "☰" -> Paste from clipboard with text on the clipboard.
+* Tap "☰ Menu" -> Paste from clipboard with text on the clipboard.
 * Open Configuration panel -> tap "Game size". The keyboard opens and the
   view shrinks. Press Back.
 
@@ -67,13 +71,13 @@ Pass: no freeze, no crash, HD stays on after Yes, SD still works.
 
 * Check the display cutout / rounded corners and the real aspect ratio (the
   emulator cutout and 1600x720 size override are already checked; the window
-  covers the whole screen and "☰" sits below a top cutout).
-* Sidebar open and closed; the "☰" button does not cover the Configuration
-  panel.
+  covers the whole screen with no floating menu button over the game).
+* Sidebar open and closed; the "☰ Menu" button sits at the top of the
+  Configuration tab and does not cover the "Game size" row.
 * Press Home, return to the app: the game is still running and the
   notification "9Lite - The game is running" is there.
 * Lock the screen, wait 10 seconds, unlock and return.
-* "☰" -> Change server address: tap the field, the keyboard opens and the
+* Configuration tab -> "☰ Menu" -> Change server address: tap the field, the keyboard opens and the
   dialog stays visible; press Done on the keyboard to save (or press Back and
   tap Save). "Restart now" restarts the app.
 
@@ -81,12 +85,44 @@ Pass: no freeze, no crash, HD stays on after Yes, SD still works.
 
 * Rough frame rate in SD and HD in the open world, bank, and a busy area.
 * Phone temperature after 5 minutes in HD.
-* If the game lags or crashes, "☰" -> Share log and keep the file.
+* If the game lags or crashes, Configuration tab -> "☰ Menu" -> Share log and keep the file.
 
 ## 7. Audio
 
 * Sound effects and music play through the phone speaker/headset without
   crackle. Keys click and interface sounds play.
+
+## 8. Plugins & settings screen (real Swing panel)
+
+* Open the Configuration tab -> tap "☰ Menu" -> "Plugins & settings" (last row
+  of the menu). The real Swing Plugins panel opens in the right sidebar, with
+  its search box, plugin rows and on/off switches. No native Android plugin
+  list or settings screen opens. (The search box takes focus and the soft
+  keyboard can open; press Back to hide it.)
+* Type `camera` in the search box to filter. Tap the Camera row: the real
+  Camera settings card opens in the sidebar. Change Camera speed (for example
+  1.5), then turn Mouse wheel zoom off and on. Tap `< Back` to return.
+* Search `gpu` and open the real GPU settings card. Tap Reset to defaults if
+  shown: every option shows its default again. Scroll the card with two
+  fingers: rows and headings must stay readable.
+* Close and reopen the app: the changed values and plugin state must still be
+  there. Turn a plugin off and on with its row switch; the sidebar tab for
+  that plugin must disappear and reappear.
+* Real plugin panels: every enabled plugin with a panel has its own real tab in
+  the sidebar (and the Plugins list opens its real settings card). Tap Notes
+  in the Plugins list, tap `< Back`, then tap the Notes sidebar icon (or open
+  Plugins and tap Notes): the real Notes panel opens in the sidebar. Type a
+  few lines, wait for it to save, restart the app: the text must still be
+  there.
+* Check the other plugin panels the same way: Commands, Drops, Slayer,
+  XP Tracker, Shop Stock, Hunter, Bossing, Minigames, Farming, Loot Tracker
+  and Quest Helper. Each must draw and work like its desktop panel (same Swing
+  UI), scroll with two fingers, accept taps and text, and leave the game
+  running behind it.
+
+Pass: values save and survive a restart; every Open button shows the real
+plugin panel in the sidebar; panels accept taps, scrolling and text; no crash
+while the game runs behind.
 
 ## Report
 

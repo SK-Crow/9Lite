@@ -1,7 +1,6 @@
 package net.ninelite.android;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -13,18 +12,11 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import net.runelite.client.ui.LiteMobileBridge;
 
 /**
- * Loopback control port for the native Android plugin list and settings screens.
- *
- * One JSON request per line, one JSON response per line. It only reads and
- * writes the real plugin manager and config store through LiteMobileBridge:
- *   {"cmd":"plugins"}
- *   {"cmd":"detail","id":"camera"}
- *   {"cmd":"set","group":"camera","key":"cameraSpeed","value":"2.5"}
- *   {"cmd":"reset","id":"graphics"}
- *   {"cmd":"enable","id":"camera","enabled":false}
+ * Loopback control port from the Android UI to the embedded Swing client.
+ * One JSON request per line, one JSON response per line:
+ *   {"cmd":"openSidebar","title":"Plugins"}
  */
 final class ControlServer extends Thread {
     private static final Gson GSON = new Gson();
@@ -76,38 +68,8 @@ final class ControlServer extends Thread {
             }
             JsonObject request = parsed.getAsJsonObject();
             String cmd = string(request, "cmd");
-            if (!LiteMobileBridge.isReady()) {
-                return error(response, "client is not ready yet");
-            }
-            if ("plugins".equals(cmd)) {
-                response.addProperty("ok", true);
-                response.add("plugins", GSON.toJsonTree(LiteMobileBridge.listPlugins()));
-            } else if ("detail".equals(cmd)) {
-                LiteMobileBridge.PluginDetail detail =
-                    LiteMobileBridge.getPlugin(string(request, "id"));
-                if (detail == null) {
-                    return error(response, "unknown plugin");
-                }
-                response.addProperty("ok", true);
-                response.add("detail", GSON.toJsonTree(detail));
-            } else if ("set".equals(cmd)) {
-                String problem = LiteMobileBridge.setValue(
-                    string(request, "group"), string(request, "key"), string(request, "value"));
-                if (problem != null) {
-                    return error(response, problem);
-                }
-                response.addProperty("ok", true);
-                response.addProperty("value", LiteMobileBridge.readValue(
-                    string(request, "group"), string(request, "key")));
-            } else if ("reset".equals(cmd)) {
-                String problem = LiteMobileBridge.resetPlugin(string(request, "id"));
-                if (problem != null) {
-                    return error(response, problem);
-                }
-                response.addProperty("ok", true);
-            } else if ("enable".equals(cmd)) {
-                boolean enabled = request.has("enabled") && request.get("enabled").getAsBoolean();
-                String problem = LiteMobileBridge.setEnabled(string(request, "id"), enabled);
+            if ("openSidebar".equals(cmd)) {
+                String problem = SidebarTabOpener.open(string(request, "title"));
                 if (problem != null) {
                     return error(response, problem);
                 }

@@ -1792,42 +1792,42 @@ public final class client extends GameShell {
 		TakenPile.loop();
 		// 9Lite: the headless bot client has no keyboard, so it drives the login
 		// screens itself: title screen -> login screen -> login.
-		BotLogin.loop();
+		LiteBotHooks.loop("BotLogin");
 		// 9Lite: a run with no working mouse presses a screen's own buttons by their
 		// words (-D9lite.pressText="Quest List|Imp Catcher"), step 595.
 		PressText.loop();
 		// 9Lite: the bot's first actions - a one-off command and "attack the
 		// nearest NPC" - both off unless asked for on the command line.
-		BotAttack.loop();
+		LiteBotHooks.loop("BotAttack");
 		// 9Lite: the bot's item actions - equip, eat, pick up - the same way.
-		BotActions.loop();
+		LiteBotHooks.loop("BotActions");
 		// 9Lite: and putting on what it carries, every few seconds (step 530).
-		BotGear.loop();
+		LiteBotHooks.loop("BotGear");
 		// 9Lite: cooking, so the bot can turn what it kills into food.
-		BotCook.loop();
+		LiteBotHooks.loop("BotCook");
 		// 9Lite: the quests it needs for the things the game locks behind them.
-		BotQuest.loop();
+		LiteBotHooks.loop("BotQuest");
 		// 9Lite: fishing, which is where its own food comes from.
-		BotFish.loop();
+		LiteBotHooks.loop("BotFish");
 		// 9Lite: and the shop, which is the other way to food.
-		BotShop.loop();
+		LiteBotHooks.loop("BotShop");
 		// 9Lite: the bank, which keeps the bag from filling with spare things.
-		BotBank.loop();
+		LiteBotHooks.loop("BotBank");
 		// 9Lite: the bot's other work - burying bones, chopping a tree - when asked to.
-		BotPlay.loop();
+		LiteBotHooks.loop("BotPlay");
 		// 9Lite: and the model choosing the bot's next move, when asked to.
-		BotPlan.loop();
+		LiteBotHooks.loop("BotPlan");
 		// 9Lite: a stop asked for from the panel ends a headless bot here.
-		BotStatus.loop();
+		LiteBotHooks.loop("BotStatus");
 		// 9Lite: the bot's chat, reading the chat box and sending its own lines.
-		BotChat.loop();
+		LiteBotHooks.loop("BotChat");
 		// 9Lite: and what the game itself answers, so a refused action is not repeated.
-		BotFeedback.loop();
+		LiteBotHooks.loop("BotFeedback");
 		// 9Lite: and the character design screen, which blocks a new account.
-		BotDesign.loop();
+		LiteBotHooks.loop("BotDesign");
 		// 9Lite: and doing what the game's own words ask, which is how a new player
 		// gets through the tutorial on its own.
-		BotFollow.loop();
+		LiteBotHooks.loop("BotFollow");
 		if (gameState == 0) {
 			this.mainLoad();
 			GameShell.resetTimer();

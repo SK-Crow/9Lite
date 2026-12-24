@@ -5,6 +5,26 @@ This file is the Android-only work list. Last updated 2026-12-24.
 The Android app is the real desktop 9Lite client (real shell and plugins) on an
 embedded bionic OpenJDK JVM with Caciocavallo. It lives in `android/`.
 
+All Android-only panel bridge code lives in `android/shim/src/` and is
+compiled only into `9lite-android-shim.jar`, which is packaged only in the
+APK. The shared `shell/` sources are at HEAD and the desktop `shell.jar` has
+no Android panel classes.
+
+Native plugin panel screens (NotesActivity, CommandsActivity, DropsActivity,
+SlayerActivity, XpTrackerActivity, ShopActivity, HunterActivity, TrackerActivity,
+LootActivity, QuestActivity and the MobilePanels/MobileLoot/MobileQuest/
+XpTrackerMobile shim helpers) were removed at the owner's request. They were
+fabricated screens that copied plugin panels. The native plugin list/settings
+screen (`PluginsActivity`), its `ControlClient` settings requests and the
+`LiteMobileBridge` control commands were also removed. The "Plugins & settings"
+menu item now calls `SidebarTabOpener` in the shim and opens the real Swing
+Plugins panel in the client sidebar. No native replacement screens exist. The
+Route B sections below are kept as history only.
+
+Other plugin screenshots: `docs/screenshots/android-real-plugins-panel.png`
+(real Swing Plugins list) and `android-real-camera-settings.png` (real Camera
+settings card).
+
 Item 1 (real-phone testing) was removed at the owner's request: the owner tests
 on their own phone. Everything below was checked on the x86_64 API 34 emulator
 (`lite_api34`, 1280x720, density 420) unless it says otherwise.
@@ -20,7 +40,7 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
 * Game audio through `AudioTrack` (streams opened, no underruns).
 * Login, character design, tutorial world, tap-to-walk, camera drag,
   long-press right-click menu, pinch zoom.
-* Interaction highlights and filled red/yellow tap circles (OSRS Mobile style).
+* Interaction highlights and filled red/yellow tap circles (OSRS Mobile style), now drawn only by the APK shim (`MobileTouchFeedback`); the desktop client no longer has them.
 * Soft keyboard on the login form and on Swing text fields; game view shrinks.
 * Plugin list search and plugin settings on Android.
 * APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (versionCode 3,
@@ -72,8 +92,9 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
 
 ### 3. Open the soft keyboard in game (chat and text fields)
 
-* [x] New on-screen menu button ("☰", moved to top centre so it no longer covers
-  the 9Lite Configuration panel's "Game size" row) with "Chat / keyboard". It
+* [x] On-screen menu button ("☰ Menu", now placed inside the Configuration tab
+  by the Android-only shim and absent from the desktop build) with
+  "Chat / keyboard". It
   sends Enter (the Key Remapping unlock) and opens the soft keyboard; typed
   text appears in the chat line and Enter sends it. Verified with `tutbot1`:
   typed `hello` appeared as `Tutbot1: hello` in the chat history, and the
@@ -227,9 +248,10 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
   (tutbot1, world 3086,3226). If the countdown runs out the change is
   cancelled and a "Continue" button (640,544) returns to the title.
 * Still not run on a real phone (owner tests there).
-* The native menu button now sits at top centre (no longer over the sidebar);
-  tapping the Configuration panel's "Game size" field focuses it and opens the
-  soft keyboard, which shrinks the Android view as designed.
+* The native menu button is now the Android-only "☰ Menu" row at the top of
+  the Configuration tab (no floating button over the game); tapping the
+  Configuration panel's "Game size" field focuses it and opens the soft
+  keyboard, which shrinks the Android view as designed.
 * The canvas-replacement deadlock fix also covers display-mode switches (the
   sidebar resize triggered the same canvas replace path).
 
@@ -251,9 +273,9 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
   own native libraries and its own JRE zip (the JRE zips moved to
   `app/src/arm64/assets/jvm/` and `app/src/x86/assets/jvm/`).
   * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`
-    (arm64), 73.6 MB, md5 `a06e305c8065c9154ebff2abd5a06a2d`.
+    (arm64), 73.7 MB, md5 `27f34e7f98aeaed76c111b2f0ec1b1a9`.
   * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
-    74.2 MB, md5 `7cfdff632743f1ae031a9260ce266111`.
+    74.3 MB, md5 `e3683b263cc139bb865d7bcbf55559f8`.
   * Size went from 121.2 MB (both ABIs) to about 74 MB per APK.
   * Build commands: `:app:assembleArm64Release` and `:app:assembleX86Release`
     (debug builds: `:app:assembleArm64Debug` / `:app:assembleX86Debug`).
@@ -338,6 +360,217 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
 
 ### 12. Later (optional)
 
-- [ ] Route B native mobile UI over the real JVM (see `docs/ANDROID_PLAN.md`):
-  native settings screens and plugin panels if the desktop shell is too small
-  on a phone.
+- [x] Route B first step: native plugin list and settings screens over the real
+  JVM (see `docs/ANDROID_PLAN.md`). The Configuration tab's "☰ Menu" now ends
+  with "Plugins & settings" and opens `PluginsActivity`: a searchable native list of all real
+  plugins with ON/OFF toggles, and a settings page per plugin generated from
+  the real `@ConfigItem` / `@ConfigSection` metadata (bool, int, double,
+  string, enum, colour, dimension; keybinds shown read-only; "Reset to
+  defaults" for `ResettableConfig` plugins). The shell exposes the live
+  `LitePluginManager` and `ConfigManager` through
+  `net.runelite.client.ui.LiteMobileBridge`, and the shim's `ControlServer`
+  serves it on loopback port 39313 (`-D9lite.android.control=`, next to input
+  39311 and audio 39312). Verified on the 1280x720 emulator (debug and release
+  x86_64 APKs): 70 plugins listed, Camera speed saved as `2.5` / `1.5`,
+  Mouse wheel zoom off, GPU Anti-aliasing `MSAA_8`, Reset to defaults cleared
+  the graphics values, Camera plugin disabled and re-enabled, Anti Drag
+  enabled (`liteplugins.antiDrag`). Menu rows moved up with the extra item:
+  Chat 640,258 / Paste 640,322 / Change server 640,386 / View log 640,450 /
+  Share log 640,514 / Plugins & settings 640,578. Screenshots:
+  the old native plugin screens (removed; now use the real Swing panel). Not checked: colour/dimension/string edits
+  by hand, and a real phone.
+- [x] Route B panels step 1: native Notes panel. The Notes plugin's detail
+  page now has an "Open Notes" button (shown when the real NotesPanel exists)
+  that opens `NotesActivity`: a full-screen native editor with Back and Save.
+  The bridge gained `getNativePanel("notes")` (`panel` control command) and
+  `saveNotes` (`saveNotes` control command). Saving writes through the real
+  `NotesPlugin.getPanel()` editor and calls `panel.save()`, so the Swing panel
+  and the `notes.notesData` config value stay equal and disabling the Notes
+  plugin cannot write an old copy back over the phone's text. Verified on the
+  release x86_64 APK on the 1280x720 emulator: typed `Buy runes today`, Save ->
+  bridge returned the text; disabled and re-enabled Notes through the bridge
+  -> text stayed; added ` + second line` and tapped Back -> saved; reinstalled
+  the final clean APK and restarted -> bridge returned
+  `Buy runes today + second line`. Screenshots:
+  `docs/screenshots/android-notes-detail.png`, `android-notes-panel.png`.
+  Not checked: real phone; newline keys and very long notes.
+- [x] Route B panels step 2: native Commands panel. The Commands plugin detail
+  page has an "Open Commands" button when the plugin is on; it opens
+  `CommandsActivity` with a command field and Send button plus the 58 `::to`
+  teleport buttons from the real `TeleportData` list (two columns). The bridge
+  gained `getNativePanel("commands")` (options list) and `sendCommand`, which
+  calls the real `CommandPlugin.send` on the client's next game tick and
+  refuses while the Commands plugin is off. Verified on the release x86_64 APK
+  on the 1280x720 emulator, logged in as `tutbot1`: bridge returned
+  `panelType commands` with 58 options and `sendCommand` was refused while the
+  plugin was off; turned Commands on in the Plugins list, opened Commands,
+  typed `to lumbridge` and pressed Send -> status `Queued ::to lumbridge` ->
+  closed the screen and the world moved from the tutorial shore to the
+  Lumbridge courtyard; tapped the Al Kharid teleport button -> status
+  `Queued ::to al kharid` -> world showed the Al Kharid desert palace.
+  Screenshot: `docs/screenshots/android-commands-panel.png`. Not checked: real
+  phone.
+- [x] Route B panels step 3: native Drops panel. The Drops plugin detail page
+  has an "Open Drops" button; it opens `DropsActivity` with a search box, the
+  NPC match list (up to 12 names with drop counts, tap one to open its table)
+  and the drop rows (amount x item, Always / 1/N rate, green always drops, gold
+  rare drops, charm prefix). The bridge gained `getNativePanel("drops")` and
+  `searchDrops(query)` (`drops` control command), which uses the real
+  `DropsData.search` / `forName` tables, `ObjTypeList` item names and the real
+  `DropsConfig.showAlwaysDrops` setting. Verified on the release x86_64 APK on
+  the 1280x720 emulator: bridge returned `panelType drops`; `Goblin` gave
+  `Goblin - 42 drops` starting `1 x Bones` / `Always`; `drag` gave
+  `15 NPCs match.` with `Baby black dragon` etc.; tapping `Baby blue dragon`
+  showed `Baby blue dragon - 1 drop` (`1 x Babydragon bones`); `zzzz` gave
+  `No NPC with that name.`; setting `showAlwaysDrops` false through the bridge
+  changed Goblin to `41 drops` starting `5 x Coins`, and true restored 42 with
+  Bones first. Screenshot: `docs/screenshots/android-drops-panel.png`. Not
+  checked: real phone.
+- [x] Route B panels step 4: native Slayer panel. The Slayer plugin detail
+  page has an "Open Slayer" button; it opens `SlayerActivity` with the task
+  name and remaining count, the account-points note, and the Points, Task
+  streak and Tasks completed boxes. The screen refreshes every 2 seconds while
+  open. The bridge gained `getNativePanel("slayer")` and `getSlayer()`
+  (`slayer` control command), which reads the real `SlayerData` varp 2502 and
+  the real `SlayerPlugin` counters. Verified on the release x86_64 APK on the
+  emulator with `tutbot1` logged in and a task set through the server command
+  `::setslayertask 100 7`: bridge returned `hasTask true`, `task Goblins`,
+  `remaining 7`; the screen showed `Slayer task`, `Goblins`,
+  `Remaining: 7`, `Points are not yet enabled for this account.`, `Progress`,
+  `Points`, `Task streak`; after `::setslayertask 100 3` the open screen
+  changed to `Remaining: 3` by itself. With no task the screen showed
+  `No Slayer task.` Screenshot: `docs/screenshots/android-slayer-panel.png`.
+  Not checked: real phone, completion chat lines filling the counters.
+- [x] Route B panels step 5: native XP Tracker panel. The XP Tracker plugin
+  detail page has an "Open XP Tracker" button; it opens `XpTrackerActivity`
+  with the overall `Gained` / `Per hour` box (shown once XP is seen), one card
+  per trained skill with the skill name, paused marker, progress bar (level
+  labels and the configured bar label, 200M at the cap), and the four
+  configured stat labels and values in a 2x2 grid. The screen refreshes every
+  2 seconds while open. The bridge gained `getNativePanel("xptracker")` and
+  `getXpTracker()` (`xptracker` control command). A new
+  `XpTrackerMobile.export` method formats the real `XpTrackerPlugin`
+  snapshots with the real `XpPanelLabel`, `XpProgressBarLabel` and
+  `XpTrackerConfig` settings. Verified on the release x86_64 APK on the
+  emulator with `tutbot1` logged in: at the title the bridge returned
+  `any false` and no rows; after `::addxp attack 5000` the bridge returned
+  `gained 5000`, `perHour 300K`, and an Attack row (`Lvl. 23` to `Lvl. 24`,
+  `89.68%`, `XP Gained 5000`, `XP Left 76`, `XP/hr 300K`, `Kills N/A`), and
+  the screen showed those values; after `::addxp strength 1200` and
+  `::addxp attack 200` the open screen showed `Gained: 6400` and both the
+  Attack and Strength cards by itself. Setting `xpPanelLabel1` to
+  `TIME_TO_LEVEL` through the bridge changed the screen label to `TTL` with
+  times (`00:08`, `00:07`); setting it back restored `XP Gained`.
+  Screenshot: `docs/screenshots/android-xptracker-panel.png`. Not checked:
+  real phone, the empty-screen text on the emulator, goals and pause/reset
+  actions (the desktop panel has them; the native screen does not).
+- [x] Route B panels step 6: native Shop Stock panel. The Shop Stock plugin
+  detail page has an "Open Shop Stock" button; it opens `ShopActivity` with a
+  shop name search box, an item name filter box, the hint line, shop match
+  rows (tap one to open its stock), and stock rows (item name and
+  `N in stock - price`; `Currency` in gold for non-coin shops). The bridge
+  gained `getNativePanel("shop")` and `searchShop(query, filter)` (`shop`
+  control command), which uses the real `ShopData`, `ItemPrices`, client cache
+  item names and `ShopConfig.showPrices`, with the same matching, caps (12
+  shops, 60 stock rows) and coin formatting as `ShopPanel`. Verified on the
+  release x86_64 APK on the emulator: bridge returned `panelType shop`;
+  `Sword` gave `2 shops match.` with `Varrock Sword Shop` (18 items) and
+  `Jukat's Dragon Sword Shop` (2 items); tapping `Varrock Sword Shop` opened
+  its stock (`Bronze sword` / `10 in stock - 16`, `Iron sword` / `55`,
+  `Steel sword` / `195`); filtering by `steel` left three rows (`Steel sword`,
+  `Steel longsword`, `Steel dagger`); filtering by `rune` showed
+  `Varrock Sword Shop - no item name matches "rune"`; clearing the filter
+  restored the full stock; turning `showPrices` off through the bridge removed
+  the prices (`30 in stock`), and on restored them; `Tzhaar-mej-roh's Rune
+  Store` ended with `Currency` / `Tokkul` in gold; `zzzz` gave
+  `No shop with that name.` Screenshot: `docs/screenshots/android-shop-panel.png`.
+  Not checked: real phone; the native item filter is separate from the desktop
+  panel's saved filter.
+- [x] Route B panels step 7: native Hunter panel. The Hunter plugin detail
+  page has an "Open Hunter" button; it opens `HunterActivity` with the
+  "Hunter traps" header and one card per nearby trap (trap name, then
+  `State  time` in the same colours as the desktop panel: green for Set,
+  orange for Catching, dark green for Caught, red for Failed), or
+  "No traps nearby." when none are tracked. The screen refreshes every second
+  while open. The bridge gained `getNativePanel("hunter")` and `getHunter()`
+  (`hunter` control command), which reads the real `HunterPlugin.snapshot`.
+  Verified on the release x86_64 APK on the emulator: at the title the bridge
+  returned no rows and the screen showed `No traps nearby.`; logged in as
+  `tutbot1`, `::object 19187` made the bridge return `Box trap` / `Set  0:58`
+  (green) and the open screen showed `Hunter traps` / `Box trap` / `Set
+  0:39`; spawning objects `19175`, `19192`, `19188`, `19189` in turn gave
+  `Bird snare` / `Set` (green), `Box trap` / `Failed` (red), `Box trap` /
+  `Catching` (gold) and `Box trap` / `Caught` (dark green, timer reset to
+  `0:58`), and the open screen changed to `Caught  0:59` by itself.
+  Screenshot: `docs/screenshots/android-hunter-panel.png`. Not checked: real
+  phone; F2P/P2P trap types other than Box trap and Bird snare were not
+  spawned.
+- [x] Route B panels step 8: native Bossing and Minigames panels. Both plugin
+  detail pages have an "Open Bossing" or "Open Minigames" button; each
+  opens `TrackerActivity` with a row of tracker chips (gold for the selected
+  tracker) and the selected tracker's rows: orange section headers, cards with
+  a muted title and a value in the desktop colour, and muted notes. The screen
+  reads the real selected Swing panel and refreshes every 2 seconds. The
+  bridge gained `getTracker(id)`, `selectTracker(id, optionId)` (`tracker` and
+  `trackerSelect` control commands), `TrackerResult`/`TrackerChoice`/
+  `TrackerItem` DTOs, and `TrackerGroupPanel.getChoiceIds()`. Verified on the
+  release x86_64 APK on the emulator: both plugins reported `panelType
+  bossing` / `minigames`; Bossing had 8 choices (default Barrows, 13 rows:
+  6 brothers `Alive - Protect from ...`, `Chest` / `Closed`, `Kill count` /
+  `0`, `Barrows item` / `0.0%`, `Kill a brother to roll for a Barrows item.`);
+  tapping the `Corporeal Beast` chip switched to it and back to Barrows;
+  Minigames had 3 choices (Mage Training Arena, Pest Control, Warriors' Guild)
+  and the Mage Training Arena screen showed `Activity` / `Away`, `Room` /
+  `Not in a room` and the Pizazz points cards. Every tracker in both groups
+  was selected through the bridge and returned rows (Bossing 8 choices, 1 to
+  15 rows each; Minigames 3 choices, 19 to 32 rows each). Logged in as
+  `tutbot1`, `::setvarp 453 0 589887` changed Barrows to all 6 brothers
+  `Killed - Protect ...` (green), `Chest` / `Opened` (green), `Kill count` /
+  `4`, `Barrows item` / `6.7%` (green) and `7 rolls at 1/102 for at least one
+  item.`; `::setvarp 453 0 720959` while the screen was open changed `Kill
+  count` to `5` by itself. Screenshot:
+  `docs/screenshots/android-bossing-panel.png`. Not checked: real phone;
+  native only shows non-empty areas and does not test in-arena transitions;
+  selected tracker is shared with the desktop config.
+- [x] Route B panels step 9: native Farming, Loot Tracker and Quest List
+  panels. The remaining BigBeefDick panel was skipped at the owner's request.
+  * Farming: the plugin detail page has an "Open Farming" button; it opens
+    `TrackerActivity` with the 9 desktop tab chips (All, Herb, Tree, Fruit,
+    Special, Flower, Allotment, Bush, Hops) and the patch rows grouped by
+    region, read from the real `FarmingPanel` through `getTracker("farming")`;
+    a chip click runs `selectTracker("farming", tab)` and clicks the real
+    Swing toggle. Verified: with defaults the screen showed `Nothing planted.`;
+    with `showWeedyPatches` true the bridge returned 70 rows (region headers
+    and `Weeds` cards); tapping `Herb` on the phone selected that chip and
+    changed the rows to the 10 herb patches (`Ardougne Herb CE`, `Catherby
+    Herb CE`, ...).
+  * Loot Tracker: the detail page has an "Open Loot Tracker" button; it opens
+    `LootActivity` with Grouped / Single kill / Refresh chips, total count and
+    total value, and one card per source with its items, backed by the Android-only `MobileLoot` helper (`loottracker` and
+    `lootGrouped` commands), which reads the real `LootTrackerPlugin`
+    history, `LootGroup` and price type without changing desktop classes. Verified: the empty state showed `You have not
+    received any loot yet.`; with three history records seeded in the
+    emulator's config (2 Goblin kills, 1 Cow kill) the bridge and screen showed
+    `Total count: 3`, `Total value: 33 gp`, `Goblin` / `(lvl-2)` / `x 2` /
+    `23 gp` with `22 x Coins` and `1 x Bones`, and `Cow` / `10 gp` with
+    `1 x Raw beef` and `1 x Raw chicken`; tapping `Single kill` set grouped
+    false and showed three separate boxes.
+  * Quest List: the detail page has an "Open Quest List" button; it opens
+    `QuestActivity` with a search field, header text, one card per quest
+    (coloured name, state, progress/map lines) and a guide card with
+    Back step / Done / Mark map / Hide buttons, backed by the Android-only `MobileQuest` helper (`quests`,
+    `questFilter`, `questGuide`, `questGuideAction`), which reads the real
+    `QuestListPanel` by reflection without changing desktop classes. Verified: 65 rows (`Dragon Slayer`, `A Soul's Bane`, ...);
+    typing `dragon` filtered to 1 row and the header said `1 of 65 match
+    "dragon"`; tapping the row opened `Guide: Dragon Slayer`, `Needs: 32 Quest
+    Points`, `Step 1 of 8`; tapping `Done` moved it to `Step 2 of 8`
+    (`Talk to Oziach ...`); Hide closed the guide; bridge filter reset restored
+    65 rows.
+  Screenshots added: `docs/screenshots/android-farming-panel.png`,
+  `docs/screenshots/android-loottracker-panel.png`,
+  `docs/screenshots/android-questlist-panel.png`. Not checked: real phone;
+  live NPC kills in the Loot Tracker (history was seeded through the emulator
+  config, not earned in game); grown/diseased crops in Farming (only weedy
+  empty patches were shown); BigBeefDick has no native panel (skipped).
+- [ ] BigBeefDick native panel: skipped at the owner's request. It still opens
+  only in the desktop sidebar.

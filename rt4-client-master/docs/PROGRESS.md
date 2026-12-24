@@ -47334,9 +47334,18 @@ open desert, nowhere near the furnace.
   BUILD SUCCESSFUL (`shell/build/appimage/lib/client-1.2.0.jar` 23:54, after the test hook was
   removed). The tested jar (23:51) carried the fix plus the single-click hook, which only
   invoked the same `doAction(row, true)` a mouse click uses.
-* Not checked: a separate test of `LOC_ACTION_3` (packet 84) or options 2-4 on another far
+*   Not checked: a separate test of `LOC_ACTION_3` (packet 84) or options 2-4 on another far
   object; they use the same `locAction`/`writeLocAction` route; the final no-hook jar was not
   clicked in the world again (compile only); Android/Windows.
+* Follow-up (2026-12-24): the owner still got the early smelt from about 30 tiles. Cause: the
+  release AppImage `9Lite-1.2.0-x86_64.AppImage` was from Dec 23 08:36, before this fix -
+  `stageAppImageRuntime` only stages `shell/build/appimage/lib`, and `tools/build-appimage.sh`
+  had not been run. Rebuilt it with
+  `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh`; the client jar extracted from the
+  new AppImage has the same sha256 as the staged fixed jar and carries `LocLeg:`/`FarLoc:`/
+  `LocAct:` (the AppImage was not clicked again in the world; the client already running must be
+  closed and reopened).
+
 * Cleaned: `tools/killtest` stopped the tagged server (`furnacesrv`) and client; `/tmp/furnace`,
   `/tmp/furnacedata`, `/tmp/furnacehome` and the throwaway `furnfurn.json` save removed; the
   owner's untagged client untouched. Nothing committed.
@@ -48178,3 +48187,619 @@ keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridg
   nothing); copying from the game chat is still not offered.
 * Not checked: a real phone (no device connected); game text boxes such as a
   bank amount or GE search; two-finger drag over an open interface list.
+
+## Android: native plugin list and settings (Route B step 1, 2026-12-24) — emulator-verified
+
+* Added `shell/.../ui/LiteMobileBridge.java`: publishes the live
+  `LitePluginManager` and `ConfigManager` (set in `LiteUI.main` after
+  `LiteNavigation.install`). Lists plugins, reads settings metadata from the
+  real `@ConfigItem` / `@ConfigSection` annotations and default methods
+  (bool, int, double, string, enum, colour, dimension, keybind; `@Range` and
+  `DynamicRange` bounds, `@Alpha` colours as AARRGGBB hex, `secret` flag),
+  validates and stores values with `ConfigManager.setConfiguration`, resets
+  `ResettableConfig` groups with `unsetConfiguration`, and enables/disables
+  plugins with `LitePluginManager.setEnabled`; changes run on the Swing EDT.
+* Added shim `ControlServer.java` on loopback port 39313
+  (`-D9lite.android.control=`, passed by `MainActivity.buildJvmArgs`; input is
+  39311 and audio 39312, so 39313 avoids the audio port). One JSON request per
+  line: `plugins`, `detail`, `set`, `reset`, `enable`. `AndroidLite` starts it.
+* Added Android `PluginsActivity.java` and `ControlClient.java` (org.json over
+  the loopback socket, background executor + main-thread updates). The ☰ menu
+  now ends with "Plugins & settings" (new row at screen 640,578 on the
+  1280x720 layout; earlier rows moved up: Chat 258, Paste 322, Change server
+  386, View log 450, Share log 514). The native screen has a dark list with a
+  search box, plugin ON/OFF toggle boxes, and per-plugin settings rows with
+  compact controls (ON/OFF for bool, text fields for numbers/strings/colours
+  with a colour swatch, single-choice dialog for enums, read-only keybinds,
+  Reset to defaults for resettable plugins).
+* Verified on the x86_64 emulator, debug APK first (rundown with `run-as`):
+  list showed 70 real plugins; Camera settings page matched
+  `LiteConfigPanel` (Camera speed 1.0, Mouse wheel zoom ON, section headings);
+  editing Camera speed wrote `"cameraSpeed": "2.5"` to
+  `run/9lite-config.json`; Mouse wheel zoom ON -> OFF wrote
+  `"mouseWheelZoom": "false"`; GPU Anti-aliasing picked MSAA x8 wrote
+  `"msaaSamples": "MSAA_8"`; Reset to defaults removed the whole `graphics`
+  group; enabling Anti Drag from the list wrote
+  `"liteplugins": {"antiDrag": "true"}` and called the real manager.
+* Release x86_64 APK, fresh install (`pm uninstall` + install): control bridge
+  over `adb forward tcp:39313 tcp:39313` returned 70 plugins and Camera's 15
+  settings; first-run `127.0.0.1` -> title; menu -> Plugins & settings ->
+  search Camera -> Camera page -> Camera speed edited to `1.5` via the native
+  field -> bridge detail read `cameraSpeed = 1.5`; list Camera toggle -> OFF
+  then ON, bridge reported `enabled false` then `true`. `dumpsys package`
+  shows no DEBUGGABLE flag; `apksigner verify` passes for both APKs with
+  certificate SHA-256 `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`.
+  Screenshots added: `docs/screenshots/android-plugins-list.png` and
+  `android-plugins-settings.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run17`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `4a12157af8e2190e02bee60c98b7ce44`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `4b498cdd196e4ce63dc88a11e4847037`.
+* Not checked: a real phone (no device connected); colour, dimension and
+  string fields edited by hand; plugin-specific Swing panels (still desktop
+  only, see `docs/ANDROID_TODO.md` item 12).
+
+## Android: native Notes panel (Route B panels step 1, 2026-12-24) — emulator-verified
+
+* Shell `LiteMobileBridge`: `PluginInfo.panelType` is `"notes"` when a plugin
+  has the real Swing panel; added `getNativePanel(id)` (returns `PanelInfo`
+  with the `notes.notesData` text) and `saveNotes(text)`, which sets the text
+  in the real `NotesPlugin.getPanel().getEditor()` and calls `panel.save()`
+  (fallback: `ConfigManager.setConfiguration("notes", "notesData", text)`).
+  Syncing the Swing editor matters because `NotesPlugin.shutDown()` calls
+  `panel.save()`: without it, disabling Notes would overwrite the phone's text
+  with the old Swing copy.
+* Shim `ControlServer`: added `panel` (returns `{"panel":{"type","title","text"}}`)
+  and `saveNotes` (`{"text": "..."}`) commands.
+* Android: `NotesActivity` (full-screen dark editor with Back, Save, multiline
+  EditText, autosave on pause, Save button, queued save finishes on destroy),
+  manifest entry. `PluginsActivity` shows an "Open Notes" button on the Notes
+  settings page when `panelType` is set.
+* Verified on the x86_64 emulator with the release APK (incremental test build,
+  then the final clean APK): bridge `panel notes` returned `type notes`, empty
+  text; menu -> Plugins & settings -> search Notes -> Notes -> Open Notes ->
+  typed `Buy runes today` -> Save -> bridge returned `Buy runes today`;
+  disabled Notes (`enable false`) and re-enabled it through the bridge -> text
+  stayed `Buy runes today` (Swing panel copy synced); reopened, added
+  ` + second line`, tapped Back -> bridge returned `Buy runes today + second
+  line`; installed the final clean APK and restarted the app -> bridge still
+  returned `Buy runes today + second line`. `apksigner verify` passes for both
+  APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshots added: `docs/screenshots/android-notes-detail.png`,
+  `android-notes-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run18`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `8b6f714d93ef762e9323a7fa284bfda0`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `6df528f7b0ae301e11f51b7173c14b50`.
+* Not checked: a real phone (no device connected); newline typing and very
+  long notes. The other plugin-specific Swing panels (Loot Tracker, XP Tracker,
+  Drops, Quest List, Shop, Hunter, Slayer, Farming, Bossing, Minigames,
+  Commands, BigBeefDick) still open only in the desktop sidebar; they are the
+  remaining optional part of `docs/ANDROID_TODO.md` item 12.
+
+## Android: native Commands panel (Route B panels step 2, 2026-12-24) — emulator-verified
+
+* Shell `LiteMobileBridge`: `PluginInfo.panelType` now also reports
+  `"commands"` for the Commands plugin; `PanelInfo` gained an `options` list;
+  `getNativePanel("commands")` returns the real `TeleportData.all()` list as
+  command/label pairs (`to <name>` / place label); `sendCommand(command)`
+  strips leading `::`, refuses while the Commands plugin is off, and calls the
+  real `CommandPlugin.send`, which queues the command for the next game tick.
+* Shim `ControlServer`: added `sendCommand` (`{"command": "..."}`); `panel`
+  already returns any native panel.
+* Android: `CommandsActivity` (dark full-screen screen with Back, command field
+  and Send, status line, and two-column teleport buttons; soft keyboard uses
+  IME_ACTION_SEND with no extract view), manifest entry. `PluginsActivity`
+  shows the Open button only when the plugin is enabled and moved that button
+  above the "no settings" early return (Commands has no config group). Button
+  labels are Open Notes / Open Commands.
+* Verified on the x86_64 emulator with the release APK, logged in as
+  `tutbot1`: bridge returned `panelType commands`, `enabled false` at first,
+  58 teleport options, and `sendCommand` failed with `Turn the Commands plugin
+  on first`; enabled Commands in the Plugins list, opened its detail page (Open
+  Commands button present), opened Commands; typed `to lumbridge` and pressed
+  the keyboard Send action -> status `Queued ::to lumbridge`; returned to the
+  game and the view moved from the tutorial shore to the Lumbridge castle
+  courtyard; reopened Commands, tapped the Al Kharid teleport button -> status
+  `Queued ::to al kharid`; returned to the game and saw the Al Kharid desert
+  palace. Final clean x86_64 APK installed over it and restarted: bridge
+  reported Commands `enabled true`, `panelType commands`, panel with 58
+  options. `apksigner verify` passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-commands-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run19`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `ab82acfb161e63e3cb094a8eac5576fc`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `f1920ef81b9dde009bba338345db0784`.
+* Not checked: a real phone (no device connected). The remaining plugin
+  Swing panels (Loot Tracker, XP Tracker, Drops, Quest List, Shop, Hunter,
+  Slayer, Farming, Bossing, Minigames, BigBeefDick) still open only in the
+  desktop sidebar.
+
+## Android: native Drops panel (Route B panels step 3, 2026-12-24) — emulator-verified
+
+* Shell `LiteMobileBridge`: `PluginInfo.panelType` now also reports `"drops"`;
+  `getNativePanel("drops")` returns the panel marker; added `DropRow` /
+  `DropsResult` and `searchDrops(query)`, which runs on the Swing EDT and uses
+  the real `DropsData.search` / `DropsData.forName` tables, `ObjTypeList` item
+  names, and `DropsConfig.showAlwaysDrops` (skips ALWAYS drops when off). Same
+  matching rules as `DropsPanel`: exact name or single match opens the table,
+  otherwise up to 12 suggestions with drop counts, then `... keep typing`; the
+  table caps at 80 rows with `... and N more`. Row colours: green always, gold
+  when 1/N >= 1000, white otherwise, muted for notes; charm drops keep the
+  `charm ` prefix.
+* Shim `ControlServer`: added `drops` (`{"query": "..."}`) returning the
+  `DropsResult` JSON.
+* Android: `DropsActivity` (dark full-screen screen with Back, search field,
+  hint line, clickable suggestion rows that fill the search box, and drop
+  rows), manifest entry. `PluginsActivity` shows "Open Drops" when the plugin
+  is enabled.
+* Verified on the x86_64 emulator with the release APK (no login needed; item
+  names resolved from the loaded cache): bridge returned Drops `enabled true`,
+  `panelType drops`; `""` -> `Type an NPC's name.`; `Goblin` -> `Goblin - 42
+  drops` with `1 x Bones` / `Always` first; `drag` -> `15 NPCs match.` with
+  `Baby black dragon` (8 drops), `Baby blue dragon` (1 drop), `Baby red
+  dragon` (1 drop); tapping `Baby blue dragon` filled the box and showed
+  `Baby blue dragon - 1 drop` / `1 x Babydragon bones` / `Always`; `zzzz` ->
+  `No NPC with that name.`; setting `drops.showAlwaysDrops` false through the
+  bridge changed Goblin to `41 drops` starting `5 x Coins`, and true restored
+  `42 drops` starting `1 x Bones`. Final clean x86_64 APK installed and
+  restarted: bridge reported Drops `panelType drops` and `Goblin - 42 drops`.
+  `apksigner verify` passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-drops-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run20`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `fec231a73cff0554e68ae13272bfe180`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `7b954e1fd92726db76e4ae7f03f07afe`.
+* Not checked: a real phone (no device connected). The remaining plugin
+  Swing panels (Loot Tracker, XP Tracker, Quest List, Shop, Hunter, Slayer,
+  Farming, Bossing, Minigames, BigBeefDick) still open only in the desktop
+  sidebar.
+
+## Android: native Slayer panel (Route B panels step 4, 2026-12-24) — emulator-verified
+
+* Shell `LiteMobileBridge`: `PluginInfo.panelType` now also reports `"slayer"`;
+  `getNativePanel("slayer")` returns the panel marker; added `SlayerResult`
+  and `getSlayer()`. It runs on the Swing EDT and reads the real
+  `SlayerData.activeVarp()` / `decodeOrdinal` / `decodeRemaining` /
+  `canEarnPoints` / `forOrdinal` and the real `SlayerPlugin` points, streak and
+  completed text. It reports `problem` when the plugin is missing or off.
+* Shim `ControlServer`: added `slayer` returning `SlayerResult` JSON.
+* Android: `SlayerActivity` (Back, title, scrollable sections with gold
+  headers and dark cards matching the desktop panel; polls the bridge every
+  2 seconds while open), manifest entry. `PluginsActivity` shows "Open Slayer"
+  when the plugin is enabled.
+* Verified on the x86_64 emulator with the release APK and `tutbot1` logged in:
+  bridge returned Slayer `enabled true`, `panelType slayer`; at the title and
+  with no task `slayer` returned `hasTask false`, `points/streak/completed —`,
+  `countersMissing true`; after the Commands plugin was enabled and
+  `::setslayertask 100 7` was sent, bridge returned `hasTask true`, `task
+  Goblins`, `remaining 7`, `canEarnPoints false`, `countersMissing true`; the
+  screen showed `Slayer task`, `Goblins`, `Remaining: 7`,
+  `Points are not yet enabled for this account.`, `Progress`, `Points`,
+  `Task streak`, `—`. With the screen open, `::setslayertask 100 3` changed
+  the screen to `Remaining: 3` by itself. Earlier, opening the screen with no
+  task showed `No Slayer task.` Final clean x86_64 APK installed and restarted:
+  bridge reported Slayer `panelType slayer` and, at the title, `hasTask false`.
+  `apksigner verify` passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-slayer-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run21`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `d4fcec9ef9b07c61c640033f5155f7dc`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `185a0e4f1655775a8f2cc24919e2c89e`.
+* Not checked: a real phone (no device connected) and completion chat lines
+  filling Points, Task streak and Tasks completed. The remaining plugin
+  Swing panels (Loot Tracker, XP Tracker, Quest List, Shop, Hunter, Farming,
+  Bossing, Minigames, BigBeefDick) still open only in the desktop sidebar.
+
+## Android: native XP Tracker panel (Route B panels step 5, 2026-12-24) — emulator-verified
+
+* Shell: new `XpTrackerMobile` helper in the xptracker package formats the
+  live `XpTrackerPlugin` state with the same labels, numbers and goal bars as
+  the Swing panel: `QuantityFormatter` gain and rate, `Lvl. X` labels, `200M`
+  cap, configured progress bar label, four configured stat labels with
+  `Action` changed to `Kill` for combat skills, and the paused flag.
+* `LiteMobileBridge`: `PluginInfo.panelType` now also reports `"xptracker"`;
+  `getNativePanel("xptracker")` returns the panel marker; added `XpResult`,
+  `XpSkillRow` and `getXpTracker()` running `XpTrackerMobile.export` on the
+  Swing EDT, with `problem` when the plugin is missing or off.
+* Shim `ControlServer`: added `xptracker` returning `XpResult` JSON.
+* Android: `XpTrackerActivity` (Back, title, scrollable screen with the
+  overall Gained / Per hour box, skill cards with progress bar and 2x2 stats;
+  polls every 2 seconds while open), manifest entry. `PluginsActivity` shows
+  "Open XP Tracker" when the plugin is enabled.
+* Verified on the x86_64 emulator with the release APK and `tutbot1` logged in:
+  bridge returned XP Tracker `enabled true`, `panelType xptracker`; at the
+  title `xptracker` returned `any false`, `rows []`; after enabling the
+  Commands plugin and sending `::addxp attack 5000`, bridge returned `gained
+  5000`, `perHour 300K`, and one Attack row (`Lvl. 23` to `Lvl. 24`, progress
+  89, `89.68%`, `XP Gained 5000`, `XP Left 76`, `XP/hr 300K`, `Kills N/A`);
+  the screen showed `Gained: 5000`, `Per hour: 300K`, `Attack`, `89.68%`,
+  `Lvl. 23`, `Lvl. 24` and those four stats. After `::addxp strength 1200`
+  and `::addxp attack 200` the open screen showed `Gained: 6400` (`Attack
+  5200`, `Strength 1200`) with both cards by itself. Setting
+  `xptracker.xpPanelLabel1` to `TIME_TO_LEVEL` through the bridge changed the
+  open screen to label `TTL` with `00:08` / `00:07`; setting `XP_GAINED` back
+  restored `XP Gained`. Final clean x86_64 APK installed and restarted: bridge
+  reported XP Tracker `panelType xptracker` and `any false` with no rows.
+  `apksigner verify` passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-xptracker-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run22`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `8a01e8300fc0f8518754b96fce015b9a`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `82897ba583e08cd892356299e8de1690`.
+* Not checked: a real phone (no device connected) and the native empty-screen
+  text on the emulator (the bridge empty state was checked, not the screen).
+  Goals, reset and pause are still desktop-only. The remaining plugin Swing
+  panels (Loot Tracker, Quest List, Shop, Hunter, Farming, Bossing, Minigames,
+  BigBeefDick) still open only in the desktop sidebar.
+
+## Android: native Shop Stock panel (Route B panels step 6, 2026-12-24) — emulator-verified
+
+* `LiteMobileBridge`: `PluginInfo.panelType` now also reports `"shop"`;
+  `getNativePanel("shop")` returns the panel marker; added `ShopResult` and
+  `searchShop(query, filter)`. It runs on the Swing EDT and uses the real
+  `ShopData.search` / stock lists, `ItemPrices.price`, `ObjTypeList` item names,
+  `ShopConfig.showPrices` and the same matching, caps (12 name rows, 60 stock
+  rows), hint wording and coin formatting as `ShopPanel`; non-coin shops end
+  with a gold `Currency` row.
+* Shim `ControlServer`: added `shop` (`query`, `filter`) returning `ShopResult`
+  JSON.
+* Android: `ShopActivity` (Back, title, shop search box, `Item name` filter
+  box, hint, clickable shop match rows that fill the search box, stock rows),
+  manifest entry. `PluginsActivity` shows "Open Shop Stock" when the plugin is
+  enabled.
+* Verified on the x86_64 emulator with the release APK: bridge returned Shop
+  Stock `enabled true`, `panelType shop`; `""` -> `Type a shop's name.`;
+  `zzzz` -> `No shop with that name.`; `Sword` -> `2 shops match.` with
+  `Varrock Sword Shop` (18 items) and `Jukat's Dragon Sword Shop` (2 items);
+  tapping `Varrock Sword Shop` showed `Varrock Sword Shop`, `Bronze sword` /
+  `10 in stock - 16`, `Iron sword` / `10 in stock - 55`, `Steel sword` /
+  `10 in stock - 195`; typing `steel` in the item filter left `Steel sword`,
+  `Steel longsword` and `Steel dagger`; typing `rune` showed
+  `Varrock Sword Shop - no item name matches "rune"`; clearing the filter
+  restored the full list. `Edgeville General Store` -> `Edgeville General
+  Store - general store`, 11 items starting `Empty pot` / `30 in stock - 1`;
+  filter `pot` -> `1 item matching "pot"`; setting `shop.showPrices` false
+  removed ` - 1` and true restored it. `Tzhaar-mej-roh's Rune Store` had 9
+  rows ending with a gold `Currency` / `Tokkul` row. Final clean x86_64 APK
+  installed and restarted: bridge reported Shop Stock `panelType shop` and
+  `Edgeville General Store - general store` with 11 rows. `apksigner verify`
+  passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-shop-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run23`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `d15aedd7d652aac7c2a4f013bde5bcd3`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `f45e7ff9bc169acc075ce23eaf21a002`.
+* Not checked: a real phone (no device connected) and the `... and N more` cap
+  (no shop with more than 60 matching items was opened). The native item
+  filter is not shared with the desktop panel's saved filter. The remaining
+  plugin Swing panels (Loot Tracker, Quest List, Hunter, Farming, Bossing,
+  Minigames, BigBeefDick) still open only in the desktop sidebar.
+
+## Android: native Hunter panel (Route B panels step 7, 2026-12-24) — emulator-verified
+
+* `LiteMobileBridge`: `PluginInfo.panelType` now also reports `"hunter"`;
+  `getNativePanel("hunter")` returns the panel marker; added `HunterResult`
+  and `getHunter()`. It runs on the Swing EDT and maps the real
+  `HunterPlugin.snapshot()` to rows: trap name and `state.label + "  " + time`,
+  with colour names matching the desktop panel (green for Set, gold for
+  Catching, caught for Caught, red for Failed). It reports `problem` when the
+  plugin is missing or off.
+* Shim `ControlServer`: added `hunter` returning `HunterResult` JSON.
+* Android: `HunterActivity` (Back, title, gold `Hunter traps` header, trap
+  cards with muted name and coloured value, `No traps nearby.` empty state;
+  polls every second while open), manifest entry. `PluginsActivity` shows
+  "Open Hunter" when the plugin is enabled.
+* Verified on the x86_64 emulator with the release APK: bridge returned Hunter
+  `enabled true`, `panelType hunter`; at the title `hunter` returned no rows
+  and the screen showed `No traps nearby.` `tutbot1` logged in with the
+  Commands plugin enabled: `::object 19187` gave `Box trap` / `Set  0:58`
+  (green) in the bridge, and the open screen showed `Hunter traps` / `Box
+  trap` / `Set  0:39`. In turn `::object 19175` -> `Bird snare` / `Set`
+  (green); `19192` -> `Box trap` / `Failed` (red); `19188` -> `Box trap` /
+  `Catching` (gold); `19189` -> `Box trap` / `Caught` (dark green, timer
+  `0:58`), and the open screen changed to `Caught  0:59` by itself. Final
+  clean x86_64 APK installed and restarted: bridge reported Hunter `panelType
+  hunter` and no rows. `apksigner verify` passes for both APKs, certificate
+  SHA-256 `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-hunter-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run24`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `27f34e7f98aeaed76c111b2f0ec1b1a9`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `e3683b263cc139bb865d7bcbf55559f8`.
+* Not checked: a real phone (no device connected) and trap types other than Box
+  trap and Bird snare (Imp box, deadfall, rabbit snare, net traps were not
+  spawned). The remaining plugin Swing panels (Loot Tracker, Quest List,
+  Farming, Bossing, Minigames, BigBeefDick) still open only in the desktop
+  sidebar.
+
+* Verified on the x86_64 emulator with the release APK: Bossing and Minigames
+  reported `panelType bossing` / `minigames`, both enabled. Bossing `tracker`
+  returned 8 choices (barrows selected, 13 rows: 6 brothers Alive, Chest
+  Closed, Kill count 0, Barrows item 0.0%, note `Kill a brother to roll for a
+  Barrows item.`); tapping the Corporeal Beast chip switched `selectedId` to
+  `corp` and the screen showed `Not in the Corporeal Beast lair.` and Spirit
+  shields cards; tapping Barrows restored it. Minigames returned 3 choices
+  (Mage Training Arena, Pest Control, Warriors' Guild) and the screen showed
+  Mage Training Arena with Activity Away, Room Not in a room and Pizazz
+  points cards. All 8 Bossing and 3 Minigames trackers were selected through
+  `trackerSelect`; each returned rows (1 to 15 rows for Bossing, 19 to 32 rows
+  for Minigames). Logged in as `tutbot1` with Commands enabled:
+  `::setvarp 453 0 589887` made Barrows show all 6 brothers Killed in green,
+  Chest Opened in green, Kill count 4, Barrows item 6.7% in green and the
+  note `7 rolls at 1/102 for at least one item.`; `::setvarp 453 0 720959`
+  while the screen was open changed the visible Kill count to 5 by itself.
+  Final clean x86_64 APK installed and restarted: bridge returned both
+  `panelType` values and Bossing/Minigames trackers (13 / 26 rows).
+  `apksigner verify` passes for both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshot added: `docs/screenshots/android-bossing-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run25`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `8786a1e180c9c639e1ecd948213cd99c`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `2422224fa028c2684e08d6c6e4ff6116`.
+* Not checked: a real phone (no device connected) and in-arena tracker state
+  changes (only the Barrows varp was changed). The remaining plugin Swing
+  panels (Loot Tracker, Quest List, Farming, BigBeefDick) still open only in
+  the desktop sidebar.
+
+* Verified on the x86_64 emulator with the release APK: three more native
+  panels, all over the real Swing panels and plugin data.
+  * Farming: `tracker farming` returned 9 tabs and `Nothing planted.`; after
+    `set farming/showWeedyPatches true` it returned 70 rows (region headers
+    and `Weeds` cards); tapping the `Herb` chip in `TrackerActivity` selected
+    it and returned 10 rows (all 4 editor-visible herb regions). The plugin
+    detail page showed `Open Farming` and opened `TrackerActivity` with title
+    `Farming`.
+  * Loot Tracker: `loottracker` returned 0 boxes and the screen showed `You
+    have not received any loot yet.`; with three records seeded in the
+    emulator config (`Goblin` x2, `Cow` x1) it returned `Total count: 3`,
+    `Total value: 33 gp`, two boxes (`Goblin` `(lvl-2)` `x 2` `23 gp` with
+    `22 x Coins`, `1 x Bones`; `Cow` `10 gp` with `1 x Raw beef`, `1 x Raw
+    chicken`); tapping `Single kill` set grouped false and showed three boxes.
+  * Quest List: `quests` returned 65 rows and full header; `questFilter`
+    `dragon` left `Dragon Slayer` only with `1 of 65 match "dragon"`; tapping
+    the row on the phone opened `Guide: Dragon Slayer` / `Needs: 32 Quest
+    Points` / `Step 1 of 8`; tapping `Done` moved it to `Step 2 of 8`
+    (`Talk to Oziach at his house west of Edgeville.`); `Hide` closed the
+    guide and clearing the filter restored 65 rows.
+  Final clean x86_64 APK installed and restarted: bridge returned `panelType
+  farming` / `loottracker` / `questlist` (`bigbeefdick` stayed `null` as
+  requested), Farming had 9 tabs and 70 rows, Loot had 2 boxes / 3 kills, and
+  Quests returned the saved `dragon` filter. `apksigner verify` passes for
+  both APKs, certificate SHA-256
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`;
+  `dumpsys package` shows no DEBUGGABLE flag (`grep -c` returned 0).
+  Screenshots added: `docs/screenshots/android-farming-panel.png`,
+  `docs/screenshots/android-loottracker-panel.png`,
+  `docs/screenshots/android-questlist-panel.png`.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run28`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `5995c87b0a9ee860dc4a8ef492e6f1fe`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `bc3bd3966998531281e5ad19b39a0fbc`.
+* Not checked: a real phone (no device connected); live NPC kills in the Loot
+  Tracker (history was seeded through the emulator config, not earned in
+  game); grown or diseased Farming crops (only weedy empty patches were
+  shown). BigBeefDick was skipped at the owner's request and still has no
+  native panel.
+
+
+## Android: panel bridge moved into the APK-only shim (2026-12-24) — emulator-verified
+
+* Problem: the Route B native-panel bridge code was added directly to shared
+  `shell/` files (`LiteMobileBridge`, `TrackerGroupPanel`, Loot Tracker and
+  Quest List classes) and the modified `shell.jar` was staged for the desktop
+  build too, so Android changes reached the desktop build.
+* Isolation:
+  * Reverted all `shell/` sources to HEAD (`git diff -- shell` is empty; no
+    `shell/` files in `git status`). Rebuilt clean desktop `shell.jar` with
+    `:shell:jar --rerun-tasks`; staged the clean jar in
+    `build/appimage/9Lite.AppDir/usr/lib/9lite/lib/` and
+    `android/app/src/main/assets/jvm/lib/`. The clean desktop jar contains no
+    `MobilePanels`, `MobileLoot`, `MobileQuest` or `XpTrackerMobile` classes.
+  * Moved all Route B bridge logic into Android-only sources compiled only
+    into `android/shim/build/9lite-android-shim.jar` (packaged only in the
+    APK): `android/shim/src/net/runelite/client/ui/MobilePanels.java`,
+    `.../plugins/loottracker/MobileLoot.java`,
+    `.../plugins/questlist/MobileQuest.java`, and
+    `.../plugins/xptracker/XpTrackerMobile.java`. Package-private Loot Tracker
+    and Quest List data is reached from helper classes in the same package or
+    by reflection; the plugin manager and config manager are read from the
+    baseline `LiteMobileBridge` by reflection.
+  * `ControlServer` adds `panelType` to the `plugins` list and `detail.plugin`
+    using the Android-only `MobilePanels.panelTypeFor(id)`.
+* Verified on the x86_64 API 34 emulator with the release APK (`tutbot1`
+  logged in, seeded Loot Tracker history and Farming weedy patches):
+  `plugins` reported `panelType` for bossing, commands, drops, farming, hunter,
+  loottracker, minigames, notes, questlist, shop, slayer and xptracker;
+  `bigbeefdick` stayed null. `notes`/`saveNotes`, `drops`, `slayer`, `xptracker`,
+  `shop`, `hunter`, `tracker farming` (70 rows, `Herb` tab select), `tracker
+  bossing` (13 rows), `loottracker` (2 boxes, 3 kills, Coins/Bones and Raw
+  beef/Raw chicken) with `lootGrouped` false/true, and `quests` (65 rows,
+  filter `dragon` -> 1 row, clear -> 65, guide open/Done/Hide) all worked.
+  Opened Plugins -> Quest Helper -> Open Quest List and saw the native Quest
+  List screen with 65 rows; no fatal exception or missing class in logcat.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run29`; clean
+  rebuild of both APKs (`:app:assembleArm64Release :app:assembleX86Release`):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `be53be3fdc0f3c33c4a5fbb2652301c8`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `69f54dcb8748018ef0416d7fab9afb60`.
+* `apksigner verify` passes for both APKs; `dumpsys package` shows no
+  DEBUGGABLE flag (`grep -c` returned 0). Not checked: a real phone (no device
+  connected); arm64 APK was built and signature-verified only.
+
+
+## Android: hamburger menu moved into the Configuration tab (2026-12-24) — emulator-verified
+
+* Removed the floating top-centre "☰" button from `MainActivity` (and its
+  cutout inset helper `updateMenuInset`).
+* Added `android/shim/src/net/ninelite/android/AndroidMenuEntry.java`: the
+  Android-only shim adds a "☰ Menu" button at the top of the Swing
+  Configuration tab (`LiteConfigPanel`) when the sidebar is created. The shim
+  jar is packaged only in the APK, so the desktop build and shared `shell/`
+  sources stay unchanged. Tapping the button writes `menu.request`; MainActivity
+  polls that file and opens the existing native 9Lite menu dialog (Chat /
+  keyboard, Paste from clipboard, Change server address, View log, Share log,
+  Plugins & settings).
+* Verified on the x86_64 API 34 emulator with the release APK: the title
+  screen has no button at top centre; opening the Configuration tab (top
+  sidebar icon) shows "☰ Menu" above the Configuration heading; tapping it
+  opens the native "9Lite" menu with all six items. Other tabs show no menu
+  button. No fatal exception in logcat.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run30`; clean
+  rebuild of both release APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `387feec900ccce8d126f40b59d872627`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `078000411e70dc20224dde37a0e7431c`.
+* Screenshots added: `docs/screenshots/android-configuration-menu.png`,
+  `docs/screenshots/android-configuration-menu-open.png`.
+* Not checked: a real phone (no device connected); arm64 APK was built and
+  signature-verified only.
+
+
+## Android: touch highlights and tap circles moved to the APK shim (2026-12-24) — emulator-verified
+
+* Problem: the AppImage desktop build still showed the click target highlight and
+  the yellow/red tap circles because `MobileTouchFeedback` and its calls were
+  compiled into the shared `client-1.2.0.jar` by the earlier Android commit.
+* Isolation:
+  * Removed `client/src/main/java/rt4/MobileTouchFeedback.java` and the two
+    calls in `MiniMenu.doAction` and `Cs1ScriptRunner`. Rebuilt clean
+    `client-1.2.0.jar`; the desktop jar contains no `MobileTouchFeedback` class
+    or references in `MiniMenu.class`.
+  * Moved `MobileTouchFeedback` into `android/shim/src/rt4/` and added
+    `AndroidTouchFeedbackHook`: the Android-only shim wraps the shell's
+    `LiteHooks.Listener` (through a dynamic proxy) to read the chosen MiniMenu
+    row on `menuOptionClicked` and draw the feedback after the shell overlays
+    on `drawOverlays`. `AndroidLite.main` starts the hook. Desktop builds have
+    no shim jar, so nothing is wrapped and no feedback is drawn.
+  * Staged the clean client jar in `shell/build/appimage/lib/`,
+    `build/appimage/9Lite.AppDir/usr/lib/9lite/lib/` and the APK assets; ran
+    `:shell:stageAppImageRuntime` and confirmed all copies match and contain no
+    touch-feedback code.
+* Verified on the x86_64 API 34 emulator with the release APK (`tutbot1` at the
+  Grand Exchange): `jvm.log` printed `touch feedback hook installed`; a
+  screenrecord of a floor tap shows the filled yellow circle (1195 yellow
+  pixels, about 76x76 screen px) fading out; no fatal exception in logcat.
+  Final APK was checked: client jar has no feedback classes, shim jar has
+  `MobileTouchFeedback` and `AndroidTouchFeedbackHook`, hook installs on start.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run31`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `996159f5c620f9357f048b3263e5ae3f`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `2fc76d4b59636470328644e2843e2fbe`.
+* `apksigner verify` passes for both APKs; `dumpsys package` shows no
+  DEBUGGABLE flag. Not checked: desktop AppImage UI was not launched here; the
+  desktop client jar and staged runtime jars were verified to have no feedback
+  code. No real phone is connected.
+
+
+## Android: real plugin panels instead of fabricated native screens (2026-12-24) — emulator-verified
+
+* Removed the fabricated native plugin screens and their bridge:
+  * Deleted `NotesActivity`, `CommandsActivity`, `DropsActivity`,
+    `SlayerActivity`, `XpTrackerActivity`, `ShopActivity`, `HunterActivity`,
+    `TrackerActivity`, `LootActivity`, `QuestActivity` and their manifest entries.
+  * Deleted the shim helpers `MobilePanels`, `MobileLoot`, `MobileQuest` and
+    `XpTrackerMobile`, and removed all native-panel control commands and
+    `panelType` fields from `ControlServer`. `ControlServer` is back to the
+    plugin list/settings commands plus one new command: `openPlugin`.
+  * Removed the fabricated panel screenshots.
+* Real panels:
+  * `PluginsActivity` now uses the real `PluginInfo.hasPanel` and `enabled`
+    fields from `LiteMobileBridge`. The detail page has an
+    "Open <plugin name>" button for enabled plugins with a panel.
+  * New Android-only `PluginPanelOpener` runs on the Swing EDT, finds the real
+    sidebar `JTabbedPane` and selects the tab whose tooltip equals the real
+    plugin name. The game resumes with the plugin's own panel open.
+* Verified on the x86_64 API 34 emulator with the release APK (`tutbot1`):
+  opened the Plugins list, searched `notes`, tapped Notes, saw "Open Notes",
+  tapped it, and the game returned with the real Notes panel open (sidebar
+  tab selected; `jvm.log`: `[9lite-android] opened real plugin panel 'Notes'
+  tab 9`). Plugins list shows 70 real plugins. No fatal exception.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run32`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `1429a088e40c99eb624a4cf354db07a5`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `df45ecacc984533cd962ad65351dad61`.
+* `apksigner verify` passes for both APKs; `dumpsys package` shows no
+  DEBUGGABLE flag. APK client jar still has no `MobileTouchFeedback`; shim jar
+  has `PluginPanelOpener` and no `MobilePanels`/`MobileLoot`/`MobileQuest`/
+  `XpTrackerMobile`. Not checked: every plugin panel by hand (only Notes was
+  opened through the new button), desktop AppImage UI, and a real phone (no
+  device connected).
+
+
+## Android: native plugin list/settings removed; real Swing Plugins panel (2026-12-24) — emulator-verified
+
+* The previous round removed the fabricated plugin panels but left the native
+  `PluginsActivity` list/settings screen (for example the Camera settings
+  screenshot `android-plugins-settings.png`). Removed it completely:
+  * Deleted `PluginsActivity.java` and its manifest entry; `classes.dex` in the
+    final APK has 0 `PluginsActivity` references.
+  * Replaced `PluginPanelOpener` with `SidebarTabOpener` (opens any real Swing
+    sidebar tab by its tooltip). `ControlServer` now has one command,
+    `openSidebar`, and no plugin list/settings/config commands.
+  * `MainActivity` "Plugins & settings" now calls `openSidebar` with title
+    `Plugins`; it returns to the running game with the real
+    `LitePluginListPanel` (Swing) open in the sidebar.
+  * Deleted the stale native screenshots `android-plugins-list.png` and
+    `android-plugins-settings.png`; added real screenshots
+    `docs/screenshots/android-real-plugins-panel.png` and
+    `docs/screenshots/android-real-camera-settings.png`.
+* Verified on the x86_64 API 34 emulator with the release APK (`tutbot1` at
+  Doric's Hut): Configuration -> ☰ Menu -> Plugins & settings opened the real
+  Swing Plugins panel (70 real plugins, search box, rows, green switches);
+  `jvm.log`: `opened real sidebar tab 'Plugins' index 1`. Tapped the Camera row:
+  the real Swing Camera settings card opened with Camera speed, Mouse wheel
+  zoom, zoom limits and pitch controls. Pressed Back to hide the search
+  keyboard. No fatal exception.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run33`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.7 MB,
+    md5 `3f9b5e4ef6a3cb604eb0e6768b8dec39`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.3 MB, md5 `505fff6c07a6a80087b15f3e52083f22`.
+* `apksigner verify` passes for both APKs. Shim jar has `SidebarTabOpener` and
+  `ControlServer`, and no `PluginPanelOpener` or fabricated panel helpers. Not
+  checked: every plugin settings card by hand (only Camera was opened), all
+  other plugin panels, desktop AppImage UI, and a real phone (no device
+  connected).

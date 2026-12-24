@@ -49,6 +49,7 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import org.json.JSONObject;
 
 /**
  * 9Lite Android client (Phase 0 spike): starts the embedded OpenJDK 17 JVM running the real
@@ -73,9 +74,7 @@ public final class MainActivity extends Activity {
     private File keyboardStateFile;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private int lastImeHeight = -1;
-    private TextView menuButton;
-    private int menuBaseMargin;
-    private int lastMenuInset = -1;
+    private File menuRequestFile;
     private volatile boolean running = true;
     /** True while the activity is in the background; the frame reader skips drawing. */
     private volatile boolean paused;
@@ -165,22 +164,6 @@ public final class MainActivity extends Activity {
         });
         gameArea.addView(editText, new FrameLayout.LayoutParams(1, 1, Gravity.BOTTOM | Gravity.START));
 
-        menuButton = new TextView(this);
-        menuButton.setText("\u2630");
-        menuButton.setTextColor(Color.WHITE);
-        menuButton.setTextSize(18f);
-        menuButton.setGravity(Gravity.CENTER);
-        menuButton.setBackgroundColor(0x88000000);
-        int menuSize = Math.round(40 * getResources().getDisplayMetrics().density);
-        // Top centre, not top right: the right edge is the 9Lite sidebar, and the menu button
-        // there covered the Configuration panel's top row ("Game size").
-        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(
-            menuSize, menuSize, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        menuBaseMargin = menuSize / 4;
-        menuLp.topMargin = menuBaseMargin;
-        menuButton.setOnClickListener(v -> showMenu());
-        root.addView(menuButton, menuLp);
-
         setContentView(root);
         applyFullscreen();
         frameView.requestFocus();
@@ -240,13 +223,25 @@ public final class MainActivity extends Activity {
                     case 2: showChangeServerDialog(); break;
                     case 3: showLogDialog(); break;
                     case 4: shareLog(); break;
-                    case 5: startActivity(new Intent(this, PluginsActivity.class)); break;
+                    case 5: openPluginsPanel(); break;
                     default: break;
                 }
             });
             list.addView(row);
         }
         dialog.show();
+    }
+
+    /** Opens the real Swing Plugins panel in the client sidebar. */
+    private void openPluginsPanel() {
+        new Thread(() -> {
+            try {
+                ControlClient.call(new JSONObject().put("cmd", "openSidebar").put("title", "Plugins"));
+            } catch (Exception ex) {
+                uiHandler.post(() -> Toast.makeText(this,
+                    "Could not open Plugins: " + ex.getMessage(), Toast.LENGTH_SHORT).show());
+            }
+        }, "open-plugins").start();
     }
 
     /** Opens the in-game chat line (sends Enter, which unlocks it) and the soft keyboard. */
@@ -551,7 +546,7 @@ public final class MainActivity extends Activity {
             }
         }
         applyImeHeight(ime);
-        updateMenuInset();
+        pollMenuRequest();
         uiHandler.postDelayed(this::pollImeHeight, 100);
     }
 
@@ -568,6 +563,14 @@ public final class MainActivity extends Activity {
         if (lp.height != target) {
             lp.height = target;
             gameArea.setLayoutParams(lp);
+        }
+    }
+
+    /** Opens the native 9Lite menu when the Configuration tab's menu button was tapped. */
+    private void pollMenuRequest() {
+        File request = menuRequestFile;
+        if (request != null && request.exists() && request.delete()) {
+            showMenu();
         }
     }
 
@@ -619,11 +622,15 @@ public final class MainActivity extends Activity {
             File framesFile = new File(root, "frames.bin");
             File logFile = new File(root, "jvm.log");
             keyboardStateFile = new File(root, "keyboard.txt");
+            menuRequestFile = new File(root, "menu.request");
             if (framesFile.exists()) {
                 framesFile.delete();
             }
             if (keyboardStateFile.exists()) {
                 keyboardStateFile.delete();
+            }
+            if (menuRequestFile.exists()) {
+                menuRequestFile.delete();
             }
             run.mkdirs();
             home.mkdirs();
@@ -744,6 +751,7 @@ public final class MainActivity extends Activity {
         a.add("-D9lite.android.height=" + vh);
         a.add("-D9lite.android.frames=" + framesFile.getAbsolutePath());
         a.add("-D9lite.android.keyboard=" + new File(framesFile.getParentFile(), "keyboard.txt").getAbsolutePath());
+        a.add("-D9lite.android.menu=" + menuRequestFile.getAbsolutePath());
         a.add("-D9lite.android.port=" + InputClient.PORT);
         a.add("-D9lite.android.control=" + InputClient.CONTROL_PORT);
         a.add("-D9lite.android.audio.port=" + AudioServer.PORT);
@@ -969,7 +977,7 @@ public final class MainActivity extends Activity {
      * systemUiVisibility flags left the window below the status bar / cutout area even
      * with the shortEdges theme item (seen with an emulated cutout: window frame started
      * 96 px down and the top strip stayed black), so use the modern insets controller and
-     * turn decor fitting off. The 9Lite menu button is then moved below the cutout.
+     * turn decor fitting off.
      */
     private void applyFullscreen() {
         Window window = getWindow();
@@ -996,31 +1004,6 @@ public final class MainActivity extends Activity {
                     | View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
-        updateMenuInset();
-    }
-
-    /** Keeps the menu button below the cutout when the cutout is at the top edge. */
-    private void updateMenuInset() {
-        if (menuButton == null) {
-            return;
-        }
-        int cutTop = 0;
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            try {
-                cutTop = getWindowManager().getCurrentWindowMetrics().getWindowInsets()
-                    .getInsets(WindowInsets.Type.displayCutout()).top;
-            } catch (Throwable ignored) {
-            }
-        }
-        if (cutTop == lastMenuInset) {
-            return;
-        }
-        lastMenuInset = cutTop;
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) menuButton.getLayoutParams();
-        // Start right below a top cutout (not base + cutout): with the 96 px emulated cutout
-        // base + cutout put the button edge over the title's Log In line.
-        lp.topMargin = cutTop > 0 ? cutTop : menuBaseMargin;
-        menuButton.setLayoutParams(lp);
     }
 
     @Override

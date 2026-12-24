@@ -579,7 +579,7 @@ public class LoginManager {
 		// launch can send it again without the player typing it. Step 521: never for
 		// the bot - its password lives in its own account file, and the account the
 		// owner's client remembers must not hold the bot's name and password.
-		if (!BotMode.isBot()) {
+		if (!LiteBotHooks.isBot()) {
 			LiteHooks.loginAttempted(username.toString(), password.toString());
 		}
 		Player.password = password;
