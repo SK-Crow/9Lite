@@ -48803,3 +48803,23 @@ keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridg
   checked: every plugin settings card by hand (only Camera was opened), all
   other plugin panels, desktop AppImage UI, and a real phone (no device
   connected).
+
+
+## Android: version 1.3.0 APK rebuild (2026-12-24)
+
+* The desktop version bump to 1.3.0 was already in the working tree. Bumped
+  `android/app/build.gradle`: `versionCode` 3 -> 4, `versionName` 1.2.0 -> 1.3.0.
+* Replaced the Android asset runtime jars: removed `client-1.2.0.jar` and
+  `signlink-1.2.0.jar`; copied `client-1.3.0.jar`, `signlink-1.3.0.jar` and the
+  fresh `shell.jar` from the staged 1.3.0 runtime. Rebuilt the shim against the
+  1.3.0 runtime and copied both shim jars. Asset version bumped to
+  `spike-1798068760-hdgl1-plugins1-run34`.
+* Clean rebuild of both release APKs (desktop 1.3.0 AppImage/Windows zip were
+  already built separately):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0.apk`, 73.7 MB,
+    md5 `343bd8e97a658cf731ab97db96a4213a`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0-x86_64.apk`,
+    74.3 MB, md5 `44ca4bab804be6e0298325e8f13b3121`.
+* `aapt dump badging` shows `versionCode='4' versionName='1.3.0'` for both
+  APKs; `apksigner verify` passes for both. The APK assets contain
+  `client-1.3.0.jar` and `signlink-1.3.0.jar` and no 1.2.0 jars.

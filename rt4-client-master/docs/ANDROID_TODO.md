@@ -43,8 +43,8 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
 * Interaction highlights and filled red/yellow tap circles (OSRS Mobile style), now drawn only by the APK shim (`MobileTouchFeedback`); the desktop client no longer has them.
 * Soft keyboard on the login form and on Swing text fields; game view shrinks.
 * Plugin list search and plugin settings on Android.
-* APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (versionCode 3,
-  versionName 1.2.0; signed with the local release key, not the debug key).
+* APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0.apk` (versionCode 4,
+  versionName 1.3.0; signed with the local release key, not the debug key).
 
 ## Done in this round (2-11)
 

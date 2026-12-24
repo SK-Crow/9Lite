@@ -50,7 +50,7 @@ report "tools/killtest works and kills nothing with --list" $? "$(echo "$out" | 
 appimage="${1:-}"
 if [ -z "$appimage" ]; then
 	# The release build lands beside this folder, not inside it.
-	for candidate in ./9Lite-1.2.0-x86_64.AppImage ../9Lite-1.2.0-x86_64.AppImage; do
+	for candidate in ./9Lite-1.3.0-x86_64.AppImage ../9Lite-1.3.0-x86_64.AppImage; do
 		if [ -x "$candidate" ]; then
 			appimage="$candidate"
 			break
