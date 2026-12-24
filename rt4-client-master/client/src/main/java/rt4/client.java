@@ -1204,6 +1204,7 @@ public final class client extends GameShell {
 			InterfaceList.keyQueueSize++;
 		}
 		Protocol.sceneDelta++;
+		InterfaceList.liteClickableUnderPointer = null;
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.processSubInterface(0, 0, 0, GameShell.canvasWidth, InterfaceList.topLevelInterface, 0, GameShell.canvasHeight);
 		}

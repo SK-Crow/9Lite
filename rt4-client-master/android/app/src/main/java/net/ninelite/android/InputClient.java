@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 final class InputClient implements FrameView.InputSink {
     private static final String TAG = "9LiteInput";
     static final int PORT = 39311;
+    static final int CONTROL_PORT = 39313;
     static final int LEFT = 1024;
     static final int MIDDLE = 2048;
     static final int RIGHT = 4096;

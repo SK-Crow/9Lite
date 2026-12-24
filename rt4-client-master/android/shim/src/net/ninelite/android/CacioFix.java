@@ -91,6 +91,7 @@ final class CacioFix {
             timer.start();
             System.out.println("[9lite-android] CacioFix installed (pump " + PERIOD_MS + " ms)");
         });
+        startWatchdog();
     }
 
     static void repaintAll() {
@@ -107,13 +108,54 @@ final class CacioFix {
         }
     }
 
+    private static int sLastWatchTick = -1;
+    private static volatile int sWatchTick;
+    private static volatile int sStallDumps;
+
+    private static void startWatchdog() {
+        Thread t = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                int tick = sWatchTick;
+                if (tick == sLastWatchTick) {
+                    if (sStallDumps < 2) {
+                        sStallDumps++;
+                        System.out.println("[9lite-android] pump stalled at tick " + tick + ", thread dump:");
+                        for (java.util.Map.Entry<Thread, StackTraceElement[]> e
+                                : Thread.getAllStackTraces().entrySet()) {
+                            Thread th = e.getKey();
+                            if (!th.isAlive()) continue;
+                            System.out.println("\"" + th.getName() + "\" " + th.getState()
+                                + " daemon=" + th.isDaemon());
+                            for (StackTraceElement el : e.getValue()) {
+                                System.out.println("    at " + el);
+                            }
+                        }
+                    }
+                } else {
+                    sLastWatchTick = tick;
+                    sStallDumps = 0;
+                }
+            }
+        }, "pump-watchdog");
+        t.setDaemon(true);
+        t.start();
+    }
+
     private static void pump() {
+        sWatchTick++;
         try {
             sTick++;
             InputFocus.ensureFocusOwner();
             WindowFitter.enforce();
-            if ((sTick % 30) == 0) {
+            if ((sTick % 6) == 0) {
                 KeyboardBridge.poll();
+            }
+            if ((sTick % 30) == 0) {
                 for (Window window : Window.getWindows()) {
                     if (window.isShowing()) {
                         simpleScroll(window);
@@ -156,6 +198,7 @@ final class CacioFix {
             if (!window.isShowing()) continue;
             JComponent sidebar = findSidebar(window);
             if (sidebar == null) continue;
+            SidebarScroll.updateBounds(sidebar);
 
             Rectangle r = sidebar.getBounds();
             int selected = sidebar instanceof JTabbedPane ? ((JTabbedPane) sidebar).getSelectedIndex() : 0;

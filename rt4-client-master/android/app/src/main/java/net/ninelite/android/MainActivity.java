@@ -1,9 +1,15 @@
 package net.ninelite.android;
 
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -16,8 +22,14 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Toast;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -61,7 +73,13 @@ public final class MainActivity extends Activity {
     private File keyboardStateFile;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private int lastImeHeight = -1;
+    private TextView menuButton;
+    private int menuBaseMargin;
+    private int lastMenuInset = -1;
     private volatile boolean running = true;
+    /** True while the activity is in the background; the frame reader skips drawing. */
+    private volatile boolean paused;
+    private File dataRoot;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -147,7 +165,24 @@ public final class MainActivity extends Activity {
         });
         gameArea.addView(editText, new FrameLayout.LayoutParams(1, 1, Gravity.BOTTOM | Gravity.START));
 
+        menuButton = new TextView(this);
+        menuButton.setText("\u2630");
+        menuButton.setTextColor(Color.WHITE);
+        menuButton.setTextSize(18f);
+        menuButton.setGravity(Gravity.CENTER);
+        menuButton.setBackgroundColor(0x88000000);
+        int menuSize = Math.round(40 * getResources().getDisplayMetrics().density);
+        // Top centre, not top right: the right edge is the 9Lite sidebar, and the menu button
+        // there covered the Configuration panel's top row ("Game size").
+        FrameLayout.LayoutParams menuLp = new FrameLayout.LayoutParams(
+            menuSize, menuSize, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        menuBaseMargin = menuSize / 4;
+        menuLp.topMargin = menuBaseMargin;
+        menuButton.setOnClickListener(v -> showMenu());
+        root.addView(menuButton, menuLp);
+
         setContentView(root);
+        applyFullscreen();
         frameView.requestFocus();
         uiHandler.post(this::pollImeHeight);
 
@@ -162,8 +197,242 @@ public final class MainActivity extends Activity {
     }
 
     private void startBoot() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(new Intent(this, GameService.class));
+            } else {
+                startService(new Intent(this, GameService.class));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "could not start foreground service", t);
+        }
         Thread boot = new Thread(this::boot, "boot");
         boot.start();
+    }
+
+    /** Small on-screen menu: chat/keyboard, paste, server address, log. */
+    private void showMenu() {
+        final String[] items = {
+            "Chat / keyboard",
+            "Paste from clipboard",
+            "Change server address",
+            "View log",
+            "Share log",
+            "Plugins & settings"
+        };
+        int pad = Math.round(8 * getResources().getDisplayMetrics().density);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, pad, 0, pad);
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("9Lite").setView(list).create();
+        for (int i = 0; i < items.length; i++) {
+            final int which = i;
+            TextView row = new TextView(this);
+            row.setText(items[i]);
+            row.setTextSize(14f);
+            row.setPadding(pad * 2, pad / 2, pad * 2, pad / 2);
+            row.setClickable(true);
+            row.setOnClickListener(v -> {
+                dialog.dismiss();
+                switch (which) {
+                    case 0: openChat(); break;
+                    case 1: pasteClipboard(); break;
+                    case 2: showChangeServerDialog(); break;
+                    case 3: showLogDialog(); break;
+                    case 4: shareLog(); break;
+                    case 5: startActivity(new Intent(this, PluginsActivity.class)); break;
+                    default: break;
+                }
+            });
+            list.addView(row);
+        }
+        dialog.show();
+    }
+
+    /** Opens the in-game chat line (sends Enter, which unlocks it) and the soft keyboard. */
+    private void openChat() {
+        boolean kbOpen = lastImeHeight > 0;
+        if (!kbOpen) {
+            input.key('\n', 10, true);
+            input.key('\n', 10, false);
+        }
+        showKeyboard();
+        if (!kbOpen) {
+            // The keyboard state file also opens it once the shim sees the chat line;
+            // this covers the case where that publish was skipped.
+            uiHandler.postDelayed(this::showKeyboard, 500);
+        }
+    }
+
+    private void pasteClipboard() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = cm == null ? null : cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        CharSequence cs = clip.getItemAt(0).coerceToText(this);
+        final String text = cs == null ? "" : cs.toString().replace('\n', ' ').replace('\r', ' ');
+        if (text.isEmpty()) {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean chatOpen = lastImeHeight > 0;
+        if (!chatOpen) {
+            input.key('\n', 10, true);
+            input.key('\n', 10, false);
+        }
+        uiHandler.postDelayed(() -> {
+            if (!running) {
+                return;
+            }
+            for (int i = 0; i < text.length(); i++) {
+                input.charTyped(text.charAt(i));
+            }
+        }, chatOpen ? 0 : 700);
+    }
+
+    private void showChangeServerDialog() {
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, pad / 4, pad, 0);
+
+        TextView label = new TextView(this);
+        // Short label: on a small screen a long one pushed the address field out of the dialog.
+        label.setText("Server address (host name or IP):");
+        label.setTextSize(14f);
+        box.addView(label);
+
+        final EditText addr = new EditText(this);
+        addr.setSingleLine(true);
+        addr.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI
+            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        addr.setText(serverAddress != null ? serverAddress : DEFAULT_SERVER_ADDRESS);
+        addr.setSelectAllOnFocus(true);
+        // Landscape keyboards otherwise open in fullscreen extract mode and hide the dialog
+        // (including Save/Cancel). Done on the keyboard triggers Save because the button row
+        // is still behind the keyboard.
+        addr.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        box.addView(addr);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle("Change server address")
+            .setView(box)
+            .setPositiveButton("Save", null)
+            .setNegativeButton("Cancel", null)
+            .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener(v -> {
+                String address = normalizeServerAddress(addr.getText().toString());
+                if (address.isEmpty()) {
+                    addr.setError("Enter a server address");
+                    return;
+                }
+                serverAddress = address;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(KEY_SERVER_ADDRESS, address).apply();
+                if (dataRoot != null) {
+                    applyServerAddress(new File(dataRoot, "run"));
+                }
+                dialog.dismiss();
+                askRestart();
+            }));
+        addr.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE
+                || event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                return true;
+            }
+            return false;
+        });
+        dialog.show();
+    }
+
+    private void askRestart() {
+        new AlertDialog.Builder(this)
+            .setTitle("Server address saved")
+            .setMessage("9Lite must restart to connect to the new server.")
+            .setPositiveButton("Restart now", (d, w) -> restartApp())
+            .setNegativeButton("Later", null)
+            .show();
+    }
+
+    /**
+     * Restarts the game: a helper activity in its own process relaunches MainActivity once
+     * this process is gone. An alarm PendingIntent is blocked by Android 14 background
+     * activity start rules (BAL_BLOCK), but a visible activity in another process may start
+     * the game again.
+     */
+    private void restartApp() {
+        startActivity(new Intent(this, RestartActivity.class));
+        finish();
+        uiHandler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 1200);
+    }
+
+    private String readLogTail() {
+        if (dataRoot == null) {
+            return "Log is not ready yet.";
+        }
+        File log = new File(dataRoot, "jvm.log");
+        if (!log.isFile()) {
+            return "No log file yet (" + log.getAbsolutePath() + ")";
+        }
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(log, "r")) {
+            long len = raf.length();
+            int want = (int) Math.min(len, 96 * 1024);
+            byte[] buf = new byte[want];
+            raf.seek(len - want);
+            raf.readFully(buf);
+            String text = new String(buf, "UTF-8");
+            String[] lines = text.split("\n");
+            int start = Math.max(0, lines.length - 250);
+            StringBuilder sb = new StringBuilder();
+            for (int i = start; i < lines.length; i++) {
+                if (sb.length() > 0) {
+                    sb.append('\n');
+                }
+                sb.append(lines[i]);
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "Could not read log: " + t;
+        }
+    }
+
+    private void showLogDialog() {
+        TextView tv = new TextView(this);
+        tv.setText(readLogTail());
+        tv.setTextSize(11f);
+        tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+        tv.setTextIsSelectable(true);
+        int pad = Math.round(12 * getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad / 2, pad, pad / 2);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(tv);
+        new AlertDialog.Builder(this)
+            .setTitle("jvm.log")
+            .setView(scroll)
+            .setPositiveButton("Close", null)
+            .setNeutralButton("Share", (d, w) -> shareLog())
+            .show();
+    }
+
+    private void shareLog() {
+        String log = readLogTail();
+        if (log.length() > 18000) {
+            log = log.substring(log.length() - 18000);
+        }
+        Intent send = new Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "9Lite Android log")
+            .putExtra(Intent.EXTRA_TEXT, log);
+        try {
+            startActivity(Intent.createChooser(send, "Share log"));
+        } catch (Throwable t) {
+            Toast.makeText(this, "No app to share with", Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** First launch: ask for the game server host before the embedded JVM starts. */
@@ -171,11 +440,12 @@ public final class MainActivity extends Activity {
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(pad, pad / 2, pad, 0);
+        box.setPadding(pad, pad / 4, pad, 0);
 
         TextView label = new TextView(this);
-        label.setText("Enter the server address (host name or IP). The client uses the standard ports 43594 and 43595.");
-        label.setTextSize(15f);
+        // Short label: on a small screen a long one pushed the address field out of the dialog.
+        label.setText("Server address (host name or IP):");
+        label.setTextSize(14f);
         box.addView(label);
 
         final EditText input = new EditText(this);
@@ -185,6 +455,8 @@ public final class MainActivity extends Activity {
         input.setHint(DEFAULT_SERVER_ADDRESS);
         input.setText(DEFAULT_SERVER_ADDRESS);
         input.setSelectAllOnFocus(true);
+        // No extract UI: in landscape the keyboard would otherwise replace the dialog.
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         box.addView(input);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -205,6 +477,15 @@ public final class MainActivity extends Activity {
                 dialog.dismiss();
                 startBoot();
             });
+        });
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE
+                || event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                return true;
+            }
+            return false;
         });
         dialog.show();
         input.requestFocus();
@@ -270,6 +551,7 @@ public final class MainActivity extends Activity {
             }
         }
         applyImeHeight(ime);
+        updateMenuInset();
         uiHandler.postDelayed(this::pollImeHeight, 100);
     }
 
@@ -307,6 +589,7 @@ public final class MainActivity extends Activity {
     private void hideKeyboard() {
         if (editText != null) {
             imm.hideSoftInputFromWindow(editText.getWindowToken(), 0);
+            editText.clearFocus();
         }
         if (frameView != null) {
             frameView.requestFocus();
@@ -327,6 +610,7 @@ public final class MainActivity extends Activity {
             int vh = size[1];
 
             File root = AssetInstaller.ensureInstalled(this, this::setStatus);
+            dataRoot = root;
             File jre = new File(root, "jre");
             File lib = new File(root, "lib");
             File run = new File(root, "run");
@@ -381,9 +665,22 @@ public final class MainActivity extends Activity {
     }
 
     private int[] virtualScreenSize() {
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int longSide = Math.max(dm.widthPixels, dm.heightPixels);
-        int shortSide = Math.min(dm.widthPixels, dm.heightPixels);
+        // The full display size, not the app's current metrics: with a cutout the metrics can
+        // still report the height without the cutout strip (1280x624 gave a 1231x600 virtual
+        // screen that was then stretched over the full 1280x720 view).
+        int width;
+        int height;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Rect bounds = getWindowManager().getMaximumWindowMetrics().getBounds();
+            width = bounds.width();
+            height = bounds.height();
+        } else {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            width = dm.widthPixels;
+            height = dm.heightPixels;
+        }
+        int longSide = Math.max(width, height);
+        int shortSide = Math.min(width, height);
         int h = VIRTUAL_HEIGHT;
         int w = Math.max(1024, Math.round(h * (longSide / (float) shortSide)));
         return new int[] {w, h};
@@ -448,11 +745,13 @@ public final class MainActivity extends Activity {
         a.add("-D9lite.android.frames=" + framesFile.getAbsolutePath());
         a.add("-D9lite.android.keyboard=" + new File(framesFile.getParentFile(), "keyboard.txt").getAbsolutePath());
         a.add("-D9lite.android.port=" + InputClient.PORT);
+        a.add("-D9lite.android.control=" + InputClient.CONTROL_PORT);
         a.add("-D9lite.android.audio.port=" + AudioServer.PORT);
         // HD goes through the Android GL bridge (GL4ES + EGL pbuffer, see AndroidGL);
         // SD stays the default until the player picks HD.
         a.add("-D9lite.android.gl=true");
         a.add("-D9lite.debugKeys=true");
+        a.add("-D9lite.debugWheel=true");
         a.add("-cp");
         a.add(String.join(File.pathSeparator, cp));
         a.add("net.ninelite.android.AndroidLite");
@@ -527,6 +826,10 @@ public final class MainActivity extends Activity {
                     boolean firstFrame = true;
                     boolean warned = false;
                     while (running) {
+                        if (paused) {
+                            Thread.sleep(80);
+                            continue;
+                        }
                         if (channel.size() < 16) {
                             Thread.sleep(50);
                             continue;
@@ -644,6 +947,11 @@ public final class MainActivity extends Activity {
                     input.key((char) 27, 27, false);
                     return true;
                 }
+                if (kc == KeyEvent.KEYCODE_SPACE) {
+                    input.key(' ', 32, true);
+                    input.key(' ', 32, false);
+                    return true;
+                }
                 int uc = event.getUnicodeChar(event.getMetaState());
                 if (uc != 0 && !Character.isISOControl(uc)) {
                     input.charTyped((char) uc);
@@ -656,11 +964,31 @@ public final class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            getWindow().getDecorView().setSystemUiVisibility(
+    /**
+     * Fullscreen edge to edge, also into the display cutout. On API 30+ the legacy
+     * systemUiVisibility flags left the window below the status bar / cutout area even
+     * with the shortEdges theme item (seen with an emulated cutout: window frame started
+     * 96 px down and the top strip stayed black), so use the modern insets controller and
+     * turn decor fitting off. The 9Lite menu button is then moved below the cutout.
+     */
+    private void applyFullscreen() {
+        Window window = getWindow();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            WindowManager.LayoutParams lp = window.getAttributes();
+            // ALWAYS, not SHORT_EDGES: in landscape a cutout on the top/bottom edge is on a
+            // long edge, and shortEdges still insets the whole window below it (seen with the
+            // emulated top cutout: 96 px black strip, 1280x624 window).
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            window.setAttributes(lp);
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -668,11 +996,60 @@ public final class MainActivity extends Activity {
                     | View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
+        updateMenuInset();
+    }
+
+    /** Keeps the menu button below the cutout when the cutout is at the top edge. */
+    private void updateMenuInset() {
+        if (menuButton == null) {
+            return;
+        }
+        int cutTop = 0;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            try {
+                cutTop = getWindowManager().getCurrentWindowMetrics().getWindowInsets()
+                    .getInsets(WindowInsets.Type.displayCutout()).top;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (cutTop == lastMenuInset) {
+            return;
+        }
+        lastMenuInset = cutTop;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) menuButton.getLayoutParams();
+        // Start right below a top cutout (not base + cutout): with the 96 px emulated cutout
+        // base + cutout put the button edge over the title's Log In line.
+        lp.topMargin = cutTop > 0 ? cutTop : menuBaseMargin;
+        menuButton.setLayoutParams(lp);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyFullscreen();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        paused = true;
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        paused = false;
     }
 
     @Override
     protected void onDestroy() {
         running = false;
+        try {
+            stopService(new Intent(this, GameService.class));
+        } catch (Throwable ignored) {
+        }
         uiHandler.removeCallbacksAndMessages(null);
         if (input != null) {
             input.stop();

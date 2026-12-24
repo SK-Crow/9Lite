@@ -36,6 +36,14 @@ public final class AndroidLite {
         input.setDaemon(true);
         input.start();
 
+        int controlPort = Integer.getInteger("9lite.android.control", 39313);
+        if (controlPort > 0) {
+            ControlServer control = new ControlServer(controlPort);
+            control.setDaemon(true);
+            control.start();
+            System.out.println("[9lite-android] control port=" + controlPort);
+        }
+
         Thread ui = new Thread(() -> {
             try {
                 net.runelite.client.LiteUI.main(new String[0]);

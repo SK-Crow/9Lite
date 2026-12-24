@@ -425,6 +425,8 @@ public final class LiteUI {
 		eventBus.register(clientUI);
 		clientUI.init();
 		LiteNavigation.install(clientUI, configManager, pluginManager);
+		// Native Android plugin list and settings screens call the live managers through this.
+		net.runelite.client.ui.LiteMobileBridge.install(configManager, pluginManager);
 		clientUI.show();
 
 		if (smokeTestMillis > 0) {

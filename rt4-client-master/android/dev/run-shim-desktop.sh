@@ -7,6 +7,7 @@ set -euo pipefail
 
 DEV="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$DEV/../.." && pwd)"
+ANDROID="$ROOT/android"
 JAVA="$ROOT/.tools/jdk-17/bin/java"
 STAGED="$ROOT/build/appimage/9Lite.AppDir/usr/lib/9lite/lib"
 CACIO="$ROOT/android/cacio"

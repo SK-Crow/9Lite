@@ -45,6 +45,16 @@ final class AssetInstaller {
             return root;
         }
 
+        // Keep the desktop client config (player graphics and plugin settings) across
+        // runtime updates: the run folder is re-unpacked, but 9lite-config.json survives.
+        byte[] savedConfig = null;
+        File configFile = new File(run, "9lite-config.json");
+        if (configFile.isFile()) {
+            try {
+                savedConfig = java.nio.file.Files.readAllBytes(configFile.toPath());
+            } catch (IOException ignored) {
+            }
+        }
         deleteTree(jre);
         deleteTree(lib);
         deleteTree(run);
@@ -60,6 +70,15 @@ final class AssetInstaller {
         progress.onProgress("Unpacking client files...");
         copyTree(am, "jvm/lib", lib);
         copyTree(am, "jvm/run", run);
+        if (savedConfig != null) {
+            try {
+                run.mkdirs();
+                try (OutputStream out = new FileOutputStream(configFile)) {
+                    out.write(savedConfig);
+                }
+            } catch (IOException ignored) {
+            }
+        }
 
         try (OutputStream out = new FileOutputStream(marker)) {
             out.write(key.getBytes("UTF-8"));
@@ -132,81 +151,9 @@ final class AssetInstaller {
             return root;
         }
         if (n.startsWith("/") || n.contains("..")) {
-            throw new IOException("unsafe tar path: " + name);
+            throw new IOException("unsafe asset path: " + name);
         }
         return new File(root, n);
-    }
-
-    private static boolean readBlock(InputStream in, byte[] block) throws IOException {
-        int off = 0;
-        while (off < block.length) {
-            int n = in.read(block, off, block.length - off);
-            if (n < 0) {
-                if (off == 0) {
-                    return false;
-                }
-                throw new IOException("truncated tar header");
-            }
-            off += n;
-        }
-        return true;
-    }
-
-    private static void readFully(InputStream in, byte[] data, int off, int len) throws IOException {
-        int got = 0;
-        while (got < len) {
-            int n = in.read(data, off + got, len - got);
-            if (n < 0) {
-                throw new IOException("unexpected end of archive");
-            }
-            got += n;
-        }
-    }
-
-    private static void skipFully(InputStream in, long count) throws IOException {
-        long left = count;
-        byte[] scratch = null;
-        while (left > 0) {
-            long skipped = in.skip(left);
-            if (skipped <= 0) {
-                if (scratch == null) {
-                    scratch = new byte[8192];
-                }
-                int n = in.read(scratch, 0, (int) Math.min(scratch.length, left));
-                if (n < 0) {
-                    throw new IOException("unexpected end of archive");
-                }
-                skipped = n;
-            }
-            left -= skipped;
-        }
-    }
-
-    private static long parseOctal(byte[] hdr, int off, int len) {
-        if ((hdr[off] & 0x80) != 0) {
-            long v = 0;
-            for (int i = off + 1; i < off + len; i++) {
-                v = (v << 8) | (hdr[i] & 0xFF);
-            }
-            return v;
-        }
-        long v = 0;
-        for (int i = off; i < off + len; i++) {
-            int c = hdr[i] & 0xFF;
-            if (c < '0' || c > '7') {
-                continue;
-            }
-            v = (v << 3) | (c - '0');
-        }
-        return v;
-    }
-
-    private static String cString(byte[] hdr, int off, int len) throws IOException {
-        int end = off;
-        while (end < off + len && hdr[end] != 0) {
-            end++;
-        }
-        return new String(hdr, off, end - off, "UTF-8");
     }
 
     private static void copyTree(AssetManager am, String src, File dst) throws IOException {

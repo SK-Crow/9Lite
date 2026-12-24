@@ -448,8 +448,17 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		}
 		if (canvas != null) {
 			canvas.removeFocusListener(this);
-			if (canvas.getParent() != null) {
-				canvas.getParent().remove(canvas);
+			final Container oldParent = canvas.getParent();
+			if (oldParent != null) {
+				final Canvas oldCanvas = canvas;
+				// 9Lite Android: removing a canvas disposes its peer, which waits on the
+				// AWT event thread. Doing that from the game thread deadlocks with an event
+				// being dispatched there, so hand the removal to the event thread.
+				if (javax.swing.SwingUtilities.isEventDispatchThread()) {
+					oldParent.remove(oldCanvas);
+				} else {
+					javax.swing.SwingUtilities.invokeLater(() -> oldParent.remove(oldCanvas));
+				}
 			}
 		}
 		@Pc(19) Container container;

@@ -8,3 +8,7 @@ dev/shimrun/
 dev/home/
 dev/tmp/
 shim/build/
+
+# Release signing key and its passwords: never commit these.
+keystore/
+keystore.properties

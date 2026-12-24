@@ -2,6 +2,16 @@ plugins {
     id 'com.android.application'
 }
 
+// Release signing key: kept out of git (see android/.gitignore). Put the
+// keystore and android/keystore.properties on a safe backup; without them the
+// release build has no signing config and produces an unsigned APK.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace 'net.ninelite.android'
     compileSdk 34
@@ -13,8 +23,24 @@ android {
         targetSdk 34
         versionCode 3
         versionName '1.2.0'
-        ndk {
-            abiFilters 'x86_64', 'arm64-v8a'
+    }
+
+    // One APK per ABI: each carries only its own native libraries and its own
+    // JRE zip (44 MB each), so a phone APK is about 72 MB instead of 121 MB.
+    // Flavor assets live in src/arm64/assets and src/x86/assets.
+    flavorDimensions 'abi'
+    productFlavors {
+        arm64 {
+            dimension 'abi'
+            ndk {
+                abiFilters 'arm64-v8a'
+            }
+        }
+        x86 {
+            dimension 'abi'
+            ndk {
+                abiFilters 'x86_64'
+            }
         }
     }
 
@@ -39,9 +65,26 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

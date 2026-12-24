@@ -5,12 +5,16 @@ package rt4;
  * entity or object the player taps, and a tap indicator circle (red for an
  * interaction, yellow for a plain walk). Drawn on the game view right after
  * the 3D scene and before the interfaces.
+ *
+ * <p>The tap circle matches the OSRS Mobile gif on the wiki: a solid filled
+ * circle at the tap point that starts at about 5% of the view height, grows to
+ * twice that radius and fades out over 400 ms.</p>
  */
 public final class MobileTouchFeedback {
 	private static final long HIGHLIGHT_MS = 1600L;
-	private static final long RING_MS = 450L;
-	private static final int RING_RADIUS = 10;
-	private static final int RING_SEGMENTS = 20;
+	private static final long TAP_MS = 400L;
+	private static final float TAP_RADIUS_FRACTION = 0.05f;
+	private static final float TAP_GROWTH = 2.0f;
 
 	private static final int NONE = 0;
 	private static final int LOC = 1;
@@ -22,7 +26,7 @@ public final class MobileTouchFeedback {
 	private static final int COLOR_LOC = 0x00A0FF;
 	private static final int COLOR_OBJ = 0xFF7F00;
 	private static final int COLOR_PLAYER = 0xFFFFFF;
-	private static final int COLOR_TAP_INTERACT = 0xFF2020;
+	private static final int COLOR_TAP_INTERACT = 0xFF0000;
 	private static final int COLOR_TAP_WALK = 0xFFFF00;
 
 	private static int targetType = NONE;
@@ -127,7 +131,7 @@ public final class MobileTouchFeedback {
 		}
 		final long now = System.currentTimeMillis();
 		drawTarget(now);
-		drawRing(now);
+		drawTap(now);
 	}
 
 	private static void drawTarget(long now) {
@@ -214,25 +218,29 @@ public final class MobileTouchFeedback {
 		return point;
 	}
 
-	private static void drawRing(long now) {
-		if (ringColor == 0 || now - ringStart > RING_MS) {
+	private static void drawTap(long now) {
+		if (ringColor == 0) {
+			return;
+		}
+		final long elapsed = now - ringStart;
+		if (elapsed > TAP_MS) {
 			return;
 		}
 		if (ringX < Camera.viewportX || ringX >= Camera.viewportX + Camera.viewportWidth
 			|| ringY < Camera.viewportY || ringY >= Camera.viewportY + Camera.viewportHeight) {
 			return;
 		}
-		int px = 0;
-		int py = 0;
-		for (int i = 0; i <= RING_SEGMENTS; i++) {
-			final double angle = Math.PI * 2.0d * i / RING_SEGMENTS;
-			final int x = ringX + (int) Math.round(Math.cos(angle) * RING_RADIUS);
-			final int y = ringY + (int) Math.round(Math.sin(angle) * RING_RADIUS);
-			if (i > 0) {
-				LiteOverlay.drawLine(px, py, x, y, ringColor, 2);
-			}
-			px = x;
-			py = y;
+		final float t = elapsed / (float) TAP_MS;
+		final int height = Camera.viewportHeight > 0 ? Camera.viewportHeight : GameShell.canvasHeight;
+		final int base = Math.max(16, Math.round(height * TAP_RADIUS_FRACTION));
+		final int radius = Math.round(base * (1.0f + (TAP_GROWTH - 1.0f) * t));
+		final int alpha = Math.round((1.0f - t) * 255.0f);
+		if (radius <= 0 || alpha <= 0) {
+			return;
+		}
+		for (int dy = -radius; dy <= radius; dy++) {
+			final int half = (int) Math.sqrt((double) (radius * radius - dy * dy));
+			LiteOverlay.fillRect(ringX - half, ringY + dy, half * 2 + 1, 1, ringColor, alpha);
 		}
 	}
 }

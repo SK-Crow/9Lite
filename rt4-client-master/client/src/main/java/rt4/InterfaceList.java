@@ -125,6 +125,12 @@ public class InterfaceList {
 	public static int clickedInventoryComponentX = 0;
 	@OriginalMember(owner = "client!og", name = "e", descriptor = "Lclient!be;")
 	public static Component hoveredComponent;
+	/**
+	 * 9Lite Android: the clickable interface part under the pointer in the last
+	 * interface pass, or null. {@link DoubleTapRun} uses it so a double tap on an
+	 * open interface (inventory, settings, bank) does not toggle run.
+	 */
+	public static volatile Component liteClickableUnderPointer;
 	@OriginalMember(owner = "client!ok", name = "b", descriptor = "I")
 	public static int menuX;
 	@OriginalMember(owner = "client!lg", name = "b", descriptor = "Z")
@@ -619,6 +625,162 @@ public class InterfaceList {
 			ScriptRunner.forceRedrawAllRectangles();
 		}
 		return chatBoxCollapsed;
+	}
+
+	/**
+	 * 9Lite Android: scrolls the chatbox history with a wheel notch (two-finger drag over
+	 * the chatbox). The chatbox history is a scrollable interface component; its own
+	 * onScroll script swallows the wheel without moving it, so the Android input bridge
+	 * calls this instead. Returns true when a scrollable chatbox component was found.
+	 */
+	public static boolean scrollChatBox(@OriginalArg(0) int rotation) {
+		Component target = findChatScroll(components[752], 0) ;
+		if (target == null) {
+			target = findChatScroll(components[137], 0);
+		}
+		if (target == null) {
+			return false;
+		}
+		int max = target.scrollMaxV - target.height;
+		if (max > 0 && rotation != 0) {
+			// Drag up (negative notch) moves toward newer lines, drag down toward older ones, the
+			// same direction as dragging a list with the finger.
+			int next = MathUtils.clamp(0, max, target.scrollY - rotation * 45);
+			if (Boolean.getBoolean("9lite.debugWheel")) {
+				System.out.println("Chat scroll: id=" + Integer.toHexString(target.id) + " h=" + target.height
+					+ " max=" + target.scrollMaxV + " y=" + target.scrollY + " -> " + next);
+			}
+			if (next != target.scrollY) {
+				target.scrollY = next;
+				redraw(target);
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * 9Lite Android: the chat scrollbar is drawn by script components (interface 137 child 57),
+	 * not by handleScrollbar, so touch on it is routed here. The bar is 16 px wide, 7 px in
+	 * from the chatbox's right edge, 7 px down, with the two 16 px arrow buttons at its ends.
+	 * Returns {x, y, width, height} in canvas pixels, or null when there is no chatbox.
+	 */
+	public static int[] chatScrollbarBounds() {
+		final int owner = chatFrameOwner();
+		if (owner < 0 || chatBoxCollapsed) {
+			return null;
+		}
+		final Component[] frame = components[owner];
+		final int chatSlot = chatContainerSlot(owner);
+		if (chatSlot >= frame.length || frame[chatSlot] == null) {
+			return null;
+		}
+		final Component chat = frame[chatSlot];
+		if (chat.hidden || chat.width < 32 || chat.height < 64) {
+			return null;
+		}
+		return new int[] {chat.x + chat.width - 23, chat.y + 7, 16, chat.height - 29};
+	}
+
+	/** Finds the scrollable chat history component for touch scrolling. */
+	private static Component chatScrollTarget() {
+		Component target = components[752] == null ? null : findChatScroll(components[752], 0);
+		if (target == null && components[137] != null) {
+			target = findChatScroll(components[137], 0);
+		}
+		return target == null || target.scrollMaxV <= target.height ? null : target;
+	}
+
+	/**
+	 * 9Lite Android: a tap on the chat scrollbar. The top and bottom 16 px arrows scroll one
+	 * wheel step (45 px, same as the two-finger scroll); a tap on the track jumps the thumb
+	 * there (same mapping as handleScrollbar).
+	 * x and y are canvas pixels. Returns true when the tap was on the scrollbar.
+	 */
+	public static boolean chatScrollbarTap(int x, int y) {
+		final int[] b = chatScrollbarBounds();
+		if (b == null || x < b[0] || x >= b[0] + b[2] || y < b[1] || y >= b[1] + b[3]) {
+			return false;
+		}
+		final Component target = chatScrollTarget();
+		if (target == null) {
+			return true;
+		}
+		final int max = target.scrollMaxV - target.height;
+		final int rel = y - b[1];
+		int next;
+		if (rel < 16) {
+			next = target.scrollY - 45;
+		} else if (rel >= b[3] - 16) {
+			next = target.scrollY + 45;
+		} else {
+			next = chatScrollbarTrack(target, max, b[3], rel);
+		}
+		next = MathUtils.clamp(0, max, next);
+		if (Boolean.getBoolean("9lite.debugWheel")) {
+			System.out.println("Chat scrollbar tap: y=" + y + " rel=" + rel + " " + target.scrollY + " -> " + next);
+		}
+		if (next != target.scrollY) {
+			target.scrollY = next;
+			redraw(target);
+		}
+		return true;
+	}
+
+	/** 9Lite Android: a drag on the chat scrollbar track moves the thumb to the finger. */
+	public static boolean chatScrollbarDrag(int y) {
+		final int[] b = chatScrollbarBounds();
+		if (b == null || y < b[1] || y >= b[1] + b[3]) {
+			return false;
+		}
+		final Component target = chatScrollTarget();
+		if (target == null) {
+			return true;
+		}
+		final int max = target.scrollMaxV - target.height;
+		final int rel = MathUtils.clamp(16, b[3] - 17, y - b[1]);
+		final int next = chatScrollbarTrack(target, max, b[3], rel);
+		if (Boolean.getBoolean("9lite.debugWheel")) {
+			System.out.println("Chat scrollbar drag: y=" + y + " rel=" + rel + " " + target.scrollY + " -> " + next);
+		}
+		if (next != target.scrollY) {
+			target.scrollY = next;
+			redraw(target);
+		}
+		return true;
+	}
+
+	private static int chatScrollbarTrack(@OriginalArg(0) Component target, @OriginalArg(1) int max, @OriginalArg(2) int barH, @OriginalArg(3) int rel) {
+		int thumbSize = barH * (barH - 32) / target.scrollMaxV;
+		if (thumbSize < 8) {
+			thumbSize = 8;
+		}
+		final int trackRange = barH - thumbSize - 32;
+		if (trackRange <= 0) {
+			return 0;
+		}
+		final int thumbPos = MathUtils.clamp(0, trackRange, rel - 16 - thumbSize / 2);
+		return (int) ((long) max * thumbPos / trackRange);
+	}
+
+	/** Finds the scrollable chat history component depth-first. */
+	private static Component findChatScroll(@Pc(0) Component[] list, int depth) {
+		if (list == null || depth > 4) {
+			return null;
+		}
+		for (int i = 0; i < list.length; i++) {
+			Component c = list[i];
+			if (c == null) {
+				continue;
+			}
+			if (c.type == 0 && c.height > 0 && c.scrollMaxV > c.height) {
+				return c;
+			}
+			Component child = findChatScroll(c.createdComponents, depth + 1);
+			if (child != null) {
+				return child;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -1834,6 +1996,11 @@ public class InterfaceList {
 						lastHoverDebug = hover;
 						System.out.println(hover);
 					}
+				}
+				if (Mouse.lastMouseX >= absX && Mouse.lastMouseY >= absY
+					&& Mouse.lastMouseX < absX + component.width && Mouse.lastMouseY < absY + component.height
+					&& (component.buttonType != 0 || component.type == 2 || getOp(component, 0) != null)) {
+					liteClickableUnderPointer = component;
 				}
 				if (component == Cs1ScriptRunner.draggedComponent) {
 					dragSourceFound = true;

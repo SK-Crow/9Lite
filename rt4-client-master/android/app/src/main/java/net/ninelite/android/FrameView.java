@@ -43,7 +43,12 @@ final class FrameView extends View {
     private boolean longPressed;
     private boolean dragging;
     private boolean pinching;
+    private boolean twoFinger;
+    private int twoFingerMode; // 0 undecided, 1 zoom, 2 scroll
     private float pinchLastDist;
+    private float twoFingerLastY;
+    private float scrollAccum;
+    private float scrollStep;
     private int downVx;
     private int downVy;
     private float downRawX;
@@ -76,6 +81,8 @@ final class FrameView extends View {
         super(context);
         setBackgroundColor(0xFF000000);
         setFocusable(true);
+        setFocusableInTouchMode(true);
+        scrollStep = 24f * getResources().getDisplayMetrics().density;
     }
 
     void setInputSink(InputSink sink) {
@@ -145,6 +152,9 @@ final class FrameView extends View {
                 handler.removeCallbacks(longPress);
                 pinching = false;
                 pinchLastDist = 0f;
+                twoFinger = false;
+                twoFingerMode = 0;
+                scrollAccum = 0f;
                 mapTouch(event);
                 downVx = tmpPoint[0];
                 downVy = tmpPoint[1];
@@ -167,12 +177,35 @@ final class FrameView extends View {
                 longPressed = false;
                 dragging = false;
                 pinching = true;
+                twoFinger = true;
+                twoFingerMode = 0;
+                scrollAccum = 0f;
                 pinchLastDist = touchDistance(event);
+                twoFingerLastY = (event.getY(0) + event.getY(1)) / 2f;
+                return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (pinching) {
+                    pinchLastDist = 0f;
+                    twoFingerMode = 0;
+                }
                 return true;
             case MotionEvent.ACTION_MOVE:
-                if (pinching) {
-                    if (event.getPointerCount() >= 2) {
-                        float dist = touchDistance(event);
+                if (pinching && event.getPointerCount() >= 2) {
+                    float dist = touchDistance(event);
+                    float midY = (event.getY(0) + event.getY(1)) / 2f;
+                    if (twoFingerMode == 0) {
+                        // First movement decides: a change in finger distance is a pinch
+                        // zoom, a change in midpoint height is a two-finger drag scroll.
+                        if (pinchLastDist > 1f && Math.abs(dist - pinchLastDist) > pinchLastDist * 0.05f) {
+                            twoFingerMode = 1;
+                        } else if (Math.abs(midY - twoFingerLastY) > scrollStep * 0.4f) {
+                            twoFingerMode = 2;
+                            twoFingerLastY = midY;
+                            scrollAccum = 0f;
+                        }
+                        return true;
+                    }
+                    if (twoFingerMode == 1) {
                         if (pinchLastDist > 1f && dist > 1f) {
                             double factor = pinchLastDist / (double) dist;
                             if (factor < 0.5d) {
@@ -185,7 +218,22 @@ final class FrameView extends View {
                             }
                         }
                         pinchLastDist = dist;
+                    } else {
+                        // Drag up scrolls the list down (content follows the fingers).
+                        scrollAccum += twoFingerLastY - midY;
+                        twoFingerLastY = midY;
+                        while (scrollAccum >= scrollStep) {
+                            sink.scroll(-1);
+                            scrollAccum -= scrollStep;
+                        }
+                        while (scrollAccum <= -scrollStep) {
+                            sink.scroll(1);
+                            scrollAccum += scrollStep;
+                        }
                     }
+                    return true;
+                }
+                if (pinching) {
                     return true;
                 }
                 if (down && !longPressed) {
@@ -203,11 +251,6 @@ final class FrameView extends View {
                     }
                 }
                 return true;
-            case MotionEvent.ACTION_POINTER_UP:
-                if (pinching) {
-                    pinchLastDist = 0f;
-                }
-                return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 handler.removeCallbacks(longPress);
@@ -215,9 +258,11 @@ final class FrameView extends View {
                     handler.removeCallbacks(tapClick);
                 }
                 if (pinching) {
-                    // The last finger of a pinch never counts as a tap or drag.
+                    // The last finger of a pinch or two-finger scroll never counts as a tap or drag.
                     handler.removeCallbacks(tapClick);
                     pinching = false;
+                    twoFinger = false;
+                    twoFingerMode = 0;
                     pinchLastDist = 0f;
                     down = false;
                     longPressed = false;

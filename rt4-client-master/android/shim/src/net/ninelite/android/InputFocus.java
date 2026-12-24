@@ -104,7 +104,7 @@ final class InputFocus {
                         KeyboardFocusManager kfm =
                             KeyboardFocusManager.getCurrentKeyboardFocusManager();
                         Component owner = kfm.getFocusOwner();
-                        KeyboardBridge.clicked(owner != null ? owner : t);
+                        KeyboardBridge.clicked(owner != null ? owner : t, me.getX(), me.getY());
                     });
                 });
             } else {
@@ -119,7 +119,7 @@ final class InputFocus {
                             owner = canvas;
                         }
                     }
-                    KeyboardBridge.clicked(owner);
+                    KeyboardBridge.clicked(owner, me.getX(), me.getY());
                 });
             }
         }

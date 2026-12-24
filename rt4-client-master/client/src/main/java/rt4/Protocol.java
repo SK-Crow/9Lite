@@ -3040,6 +3040,7 @@ public class Protocol {
 			InterfaceList.keyQueueSize++;
 		}
 		WorldMap.component = null;
+		InterfaceList.liteClickableUnderPointer = null;
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.processSubInterface(0, 0, 0, GameShell.canvasWidth, InterfaceList.topLevelInterface, 0, GameShell.canvasHeight);
 		}

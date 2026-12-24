@@ -47719,3 +47719,462 @@ keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridg
   Plugins, searched `respawn timers`, and saw Boss Timers, Mining, NPC Indicators
   and Woodcutting; opened Woodcutting's settings and saw the **Show respawn
   timers** checkbox.
+
+## Android: larger OSRS-style filled tap circles (2026-12-24)
+
+* The tap indicator in `MobileTouchFeedback` now matches the OSRS Mobile wiki gif
+  (`Old_School_RuneScape_Mobile_-_tapping_to_move.gif`): a solid filled circle at
+  the tap point instead of a 10 px outline ring. It starts at 5% of the game view
+  height as a radius (about 30 px on the 600-high Android virtual screen), grows
+  to twice that radius, and fades from full alpha to zero over 400 ms.
+  Red (`0xFF0000`) for an interaction, yellow (`0xFFFF00`) for a plain walk.
+* Bumped `android/app/src/main/assets/jvm/version` to
+  `spike-1798068760-hdgl1-plugins1-tap1`, copied the rebuilt
+  `client-1.2.0.jar` into the Android assets and the AppImage runtime, and
+  clean-built `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`
+  (md5 `34be6f9921fceb7c9a48dd49a4722939`).
+* Tested on the x86_64 API 34 emulator in resizable SD against the local server
+  (`litetest01te`, tutorial room): screenrecord frames show a filled yellow circle
+  at the floor tap point growing from about 86 to 130 screen px and fading in
+  about 400 ms, and a filled red circle at the guide tap point (center pixel
+  `250,0,0` fading to background) with the interaction highlight. Profile:
+  player stayed at 3094,3107 and no walk was possible on the blocked table tile.
+
+## Android: todo list items 2-11 (2026-12-24)
+
+* On-screen menu (menu button top right): Chat / keyboard, Paste from clipboard,
+  Change server address, View log, Share log; `GameService` foreground service
+  with notification; `onPause`/`onResume` pause the frame reader; cutout mode.
+* `KeyboardBridge` follows the canvas chat/dialog state ~5x a second; hidden
+  EditText clears focus when the keyboard hides, so Enter goes to the game.
+* `FrameView` two-finger drag scroll: wheel notches via 1007; pinch zoom kept.
+  `SidebarScroll` scrolls the 9Lite sidebar panel under the touch and the input
+  server swallows that notch (Cacio sent all wheel events to the canvas).
+* Fixed a deadlock when the Configuration panel opened: `GameShell.addCanvas`
+  removed the old canvas off the EDT; Cacio's peer dispose waited on the EDT
+  while it was blocked in `Container.dispatchEventImpl`. Old canvas removal is
+  now queued on the EDT. Temporary stall watchdog in `CacioFix` prints a thread
+  dump if the pump stalls (it found the deadlock).
+* `AssetInstaller` keeps `run/9lite-config.json` across runtime updates and the
+  unused tar.xz helpers are gone. `run-shim-desktop.sh` defines `ANDROID`.
+* Verified on the x86_64 API 34 emulator: menu and dialogs (server address
+  prefilled 127.0.0.1, log tail), chat typing/send (`Tutbot1: hello`), keyboard
+  hide after send, background via Back with foreground service, sidebar panel
+  scroll before/after, wheel over world zooms (1.32->1.52). Not verified:
+  clipboard paste, server-address restart, in-game dialog text field, game
+  interface lists other than the sidebar, screen lock/process death, HD/mode
+  switches this round. Chat backlog did not move on the wheel gesture (chatbox
+  has arrows/scrollbar taps only).
+* Screenshots added: `docs/screenshots/android-*.png`; clean APK rebuilt at
+  `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk` (md5
+  `12e77307dc600f6c4916087dc6e6da7f`, assets
+  `spike-1798068760-hdgl1-plugins1-scroll7`); client jar rebuilt and copied to
+  assets and AppDir libs.
+
+## Android: gap checks and restart fix (2026-12-24)
+
+* `Restart now` did not relaunch the app on Android 14: logcat showed
+  `Background activity launch blocked ... BAL_BLOCK` for the alarm PendingIntent
+  after the process died. Added `RestartActivity` in its own `:restart` process
+  (manifest entry, `android:exported="false"`, `noHistory`); `MainActivity`
+  starts it, finishes and kills its process after 1.2 s; the helper waits
+  2.5 s, starts `MainActivity` with `NEW_TASK|CLEAR_TASK`, then exits. Verified
+  on the emulator: old PID 2851 ended, new PID 3020 started and the fresh title
+  connected to `127.0.0.1:43595` with the saved `127.0.0.1` config.
+* Re-tested the Configuration sidebar open/close after the canvas-replace
+  fix: frames continue (`frame 9300` etc.), no pump stall, panel still scrolls.
+  Opening a display-mode dropdown was not completed, so a HD/SD switch is still
+  unverified this round.
+* Chat scrollback: with a fresh session and then with eight player messages,
+  wheel events over the chatbox reached the client (`Wheel: read 1`) and were
+  consumed by a chatbox `onScroll` handler, but the visible history did not
+  scroll; arrow taps at (607,558) and scrollbar drags also showed no visible
+  change. Left open in `docs/ANDROID_TODO.md`. Long-press and menu click work:
+  selecting "Walk here" on an unreachable tile printed "I can't reach that!".
+* Scene controls: chat filter tab clicks switch the filter, long-press opens
+  Choose Option, single taps on unreachable ground give "I can't reach that!"
+  (a reachable-tile walk was not retried this round).
+* APK rebuilt clean after the restart fix: md5
+  `042bd280d93d0b850e2c8b9c619c45d1`, asset version unchanged
+  (`spike-1798068760-hdgl1-plugins1-scroll7`).
+
+## Android: chat history scroll gesture (2026-12-24)
+
+* Added `InterfaceList.scrollChatBox(rotation)` (client core) and a hook in the
+  shim `InputServer`: a wheel notch over the chatbox (`isOverChatBox`) moves
+  the chatbox history component (137:56, `height=113`, `scrollMaxV=198`) instead
+  of going to Cacio, where the chatbox script swallowed it. Step is 45 virtual
+  px per notch, clamped to [0, scrollMaxV - height]; drag down goes to older
+  lines, drag up back toward the newest (same direction as dragging a list).
+* Verified on the x86_64 API 34 emulator with ten messages (`msgone` ..
+  `msgten`): before scrolling the box showed `msgthree`..`msgten`; drag down
+  moved `y=85 -> 40 -> 0` and showed News/Welcome/`msgone`..`msgfour`; drag up
+  moved `y=0 -> 45 -> 85` and returned to `msgthree`..`msgten`. Screenshots:
+  `docs/screenshots/android-chat-scroll-older.png` and
+  `android-chat-scroll-latest.png`.
+* Client jar rebuilt (`client-1.2.0.jar`), shim jar rebuilt, both copied to
+  assets and AppDir libs; asset version `spike-1798068760-hdgl1-plugins1-scroll9`.
+  Clean APK at `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`.
+  md5 `5f40bcda4096237113814ddee6e6aa69`.
+
+## Android: display-mode switch check (2026-12-24)
+
+* On the x86_64 API 34 emulator, switched from SD title to HD with the HD
+  button: log shows `GPU: Android GL ready, 1036x600`, GL4ES over ANGLE
+  SwiftShader (`driver max MSAA 4x`, anisotropy extension unavailable),
+  `Canvas: mode 2 -> 2, canvas 1036x600, raster 765x503, HD`. The HD title
+  renders and animates (snow scene panning), frames keep advancing (`frame
+  8400`), no pump stall, Graphics Options opens in HD and the world list opens
+  and closes with a tap. Screenshot `docs/screenshots/android-hd-title.png`.
+* HD login/world was not re-entered this run: title clicks in HD were flaky
+  with synthetic taps (the world list X at (986,84) worked; the Log In click
+  at (642,254) did not), so HD world stays "verified in an earlier session,
+  not re-run today".
+* Noted: the native menu button overlaps the Configuration panel's "Game size"
+  control (top right), so that control is hard to press.
+
+## Android: menu button move and HD title check (2026-12-24)
+
+* Moved the native menu button from top right to top centre
+  (`Gravity.TOP | Gravity.CENTER_HORIZONTAL`) so it no longer covers the 9Lite
+  sidebar's Configuration panel. Verified on the emulator: tap at (640,78)
+  opens the 9Lite menu, and tapping the Configuration panel's "Game size" field
+  at (1165,76) now focuses it (it is a text field; the soft keyboard opens and
+  the Android view shrinks as designed). Updated screenshot
+  `docs/screenshots/android-menu.png`.
+* HD title check: choosing HD on the SD title shows the game's "Your display
+  has been changed. Do you want to keep this setting? Yes / No" prompt with a
+  10-second countdown (`docs/screenshots/android-hd-confirm.png`). Synthetic
+  taps on Yes at the visual position and at several scaled/offset candidates
+  did not confirm it; the prompt timed out and showed "The change of detail
+  mode has been cancelled." The earlier HD title observations were from this
+  10-second window before it reverted. It is not known if this is a synthetic
+  tap artifact or an HD title coordinate mismatch: needs a real-phone check.
+  HD world via the Android title is therefore still unverified; the
+  `-D9lite.useHD=true` test start is not passed by MainActivity.
+* Clean APK rebuilt after the menu move: md5
+  `a4160d779b099b871f207451d4f87762`; assets unchanged
+  (`spike-1798068760-hdgl1-plugins1-scroll9`).
+
+## Android: HD title confirmation and HD world login verified (2026-12-24)
+
+* Set the test device's `run/9lite-config.json` back to `resizableSd: false`
+  (the default) to test the normal fixed SD title path, where choosing HD asks
+  for confirmation. Found the exact Yes position from the saved confirmation
+  screenshot: screen (565,476) (the clickable text is only about 30x20 px).
+* Full path verified on the emulator: SD title (fixed 765x503 canvas) -> tap
+  HD (684,360) -> confirmation dialog with 10-second countdown -> tap Yes
+  (565,476) -> dialog closes, HD stays on (`GPU: Android GL ready,
+  1036x600`, GL4ES, MSAA 4x) and does not revert -> Log In (630,275) -> Click
+  Here To Play (620,474) -> logged in at world 3086,3226 in HD. Frames kept
+  updating (frames.bin md5 changes), no pump stall, no exception, native menu
+  opens at (640,78), and walking works. Screenshot saved as
+  `docs/screenshots/android-hd-world.png`.
+* The earlier "Yes cannot be tapped" finding was only a coordinate miss
+  (taps 9-12 px away from the text). With the 9Lite `resizableSd` setting on,
+  the SD title uses the resizable layout (HD at 680,408) and HD starts without
+  the confirmation prompt - that was the earlier direct HD run.
+* No code change and no APK rebuild this step; APK md5 stays
+  `a4160d779b099b871f207451d4f87762`.
+
+## Android: item 9 measurements and split APKs (2026-12-24)
+
+* Measured on the x86_64 API 34 emulator (software GL, guest GPU):
+  * SD world: 62 fps, 90% of one core, 369 MB PSS / 488 MB RSS, 70 threads.
+  * HD world: 11 fps, 1.2 cores, 446 MB PSS / 566 MB RSS, 69 threads.
+  * Heat: not measurable on the emulator; needs a real-phone check.
+* APK size: split the single 121.2 MB APK into per-ABI APKs using Gradle
+  product flavors (`arm64` with arm64-v8a + jre-arm64-v8a.zip, `x86` with
+  x86_64 + jre-x86_64.zip). Moved the JRE zips out of `src/main/assets/jvm`
+  into `src/arm64/assets/jvm` and `src/x86/assets/jvm`; removed the unused
+  linux-i586 / macosx / windows JOGL and GlueGen native jars.
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `80e2a30f052b99056e2076b77d9655fd`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `c4cef15b7bb851b0687498df49b99b04`.
+  * Build: `JAVA_HOME=$PWD/../.tools/jdk-17 ANDROID_HOME=$HOME/Android/Sdk
+    ./gradlew clean :app:assembleArm64Debug :app:assembleX86Debug`.
+  * Verified the x86 APK on the emulator from a clean uninstall: server address
+    prompt shown, typed 127.0.0.1, JRE zip extracted from the APK, title loaded,
+    and login to world 3086,3226 worked with a saved account config. The arm64
+    APK was built and inspected (one ABI, one JRE zip) but not run on a phone.
+* Found a usability issue on the fresh-install "Please Log In" form: after
+  typing username and password the soft keyboard kept coming back (canvas
+  taps on the login form open it by design), and Back did not leave it closed,
+  so the Log In button was covered. Saved account config avoids the form.
+  Logged in `docs/ANDROID_TODO.md` item 3.
+
+## Android: login-form soft keyboard fix (2026-12-24)
+
+* `KeyboardBridge.clicked(owner, x, y)` (called from `InputFocus` with the
+  press position) now opens the soft keyboard on a login-form canvas tap only
+  when the tap is inside the username or password row. The rows are computed
+  from the visible "Username:", "Password:" and "Log In" components of the
+  login interface, summing x/y up the parent chain (`InterfaceList.getParent`)
+  to canvas pixels. The band under the Username label and the band under the
+  Password label up to just above the Log In button open the keyboard; the
+  Log In and Main Menu buttons do not.
+* Verified on the x86_64 emulator from cleared app data (no saved account):
+  tap Log In on the title -> form appears and the keyboard opens by itself
+  (`keyboard show #11`) -> Back hides it (`mInputShown=false`) -> tap Log In
+  at screen (610,461) reaches canvas (373,384), the keyboard stays closed and
+  no new show is written -> tap the username box (610,326) -> keyboard opens
+  (`show #16`) -> tap the password box (610,410) -> keyboard opens
+  (`show #17`) -> typed `tutbot1` and `pass123` -> Back -> tap Log In
+  (610,461) -> no keyboard reopen, login accepted, "Click Here To Play" ->
+  world 3086,3226. No exception or stall.
+* Assets version bumped to `spike-1798068760-hdgl1-plugins1-scroll13`; both
+  APKs rebuilt clean (shim jar copied to `android/app/src/main/assets/jvm/lib/`).
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `3fd784962f175f33ce66d959a0773948`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `e7117b1554d537b1e9ed0891c473302a`.
+  * Reminder for future builds: `android/tools/build-shim.sh` writes the shim
+    jar to `android/shim/build/`; copy it into `android/app/src/main/assets/jvm/lib/`
+    and bump `android/app/src/main/assets/jvm/version` before building the APK.
+* Not tested on a real phone (owner tests there).
+
+## Android: real-phone check list (2026-12-24)
+
+* Added `docs/ANDROID_PHONE_CHECK.md`: install steps for the arm64 APK and the
+  checks only the real phone can do (manual login keyboard, in-game keyboard,
+  HD switch and confirmation, touch/gestures, cutout and aspect ratio,
+  background and screen lock, server change/restart, frame rate and heat,
+  audio, and how to report).
+* No phone was connected to adb, so none of these were run here. They stay
+  open until the owner reports back.
+* No code change and no rebuild: APKs stay md5
+  `3fd784962f175f33ce66d959a0773948` (arm64) and
+  `e7117b1554d537b1e9ed0891c473302a` (x86_64).
+
+## Android: lifecycle checks on the emulator (2026-12-24)
+
+* Home/background return: Home key shows the launcher; `GameService` stays
+  `isForeground=true`; `am start` brings the same task back with the character
+  still in world 3086,3226, chat lines kept, and frames.bin still updating.
+* Screen lock: `input keyevent 26` -> `mWakefulness=Asleep`; wake + swipe
+  unlock -> `MainActivity` top resumed, frames updating, still in the world, no
+  exception or stall.
+* Process death: `am kill` left the process alive because the foreground
+  service raises its importance; a root kill of the PID killed process and
+  service. Starting again gave a new PID, booted to the title screen with no
+  stale-state error, restarted `GameService` as foreground, and the usual Log
+  In -> Click Here To Play reached world 3086,3226 again. The world session is
+  not restored after process death.
+* No code change and no rebuild: APKs stay md5
+  `3fd784962f175f33ce66d959a0773948` (arm64) and
+  `e7117b1554d537b1e9ed0891c473302a` (x86_64).
+
+## Android: fullscreen cutout fix and aspect-ratio check (2026-12-24)
+
+* Tested with the emulator `tall` display-cutout overlay and later
+  `wm size 1600x720`.
+* Found: the window frame was `[0,96][1280,720]` (top 96 px black strip) even
+  with the fullscreen theme; the legacy `systemUiVisibility` flags and
+  `shortEdges` do not cover a top cutout in landscape (top is a long edge).
+  `virtualScreenSize()` also read the app metrics (1280x624) and produced a
+  stretched `1231x600` virtual frame.
+* Fixed in `MainActivity`:
+  * `applyFullscreen()` (called in `onCreate` and on window focus) uses
+    `setDecorFitsSystemWindows(false)`, cutout mode `ALWAYS` on API 30+, and
+    `WindowInsetsController.hide(systemBars())` with transient-by-swipe bars;
+    the legacy flags stay for older Android.
+  * `virtualScreenSize()` uses `getMaximumWindowMetrics()` on API 30+ (fallback
+    to display metrics) so the virtual frame matches the full display.
+  * `updateMenuInset()` runs in the 100 ms UI loop and moves the "☰" button
+    below a top cutout (margin = cutout top; otherwise the old base margin).
+* Verified with the cutout at 1280x720: window `[0,0][1280,720]`, virtual
+  `1067x600`, title, Log In (620,224), welcome, world 3086,3226, sidebar and
+  menu at (640,150) all work, no exception.
+* Verified `wm size 1600x720` + cutout: window `[0,0][1600,720]`, virtual
+  `1333x600`; title, Log In (800,224), welcome, Click Here To Play (800,452),
+  world 3086,3226 render and accept input.
+* Reset (`wm size reset`, cutout overlay off) and re-checked 1280x720: works.
+* Clean rebuild of both APKs (asset version stays `scroll13`):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `fef19cbd58c22090ba73d78de552e3e5`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `8d4cbf8d9af0e2cbf7e6839e28db04c0`.
+* Still needs a real phone: actual notch size/position, rounded corners,
+  multi-window, small portrait-width sidebar share.
+
+## Android: server-address dialogs with the landscape keyboard (2026-12-24)
+
+* Tested from cleared app data on the 1280x720 emulator.
+* Found: tapping the field in the first-run or Change server dialog opened the
+  keyboard in fullscreen extract mode in landscape; the extract view replaced
+  the dialog and hid Connect/Save/Cancel. After turning extract off, the
+  keyboard still covered the button row.
+* Fixed in `MainActivity`:
+  * Both dialog EditTexts set `IME_ACTION_DONE | IME_FLAG_NO_EXTRACT_UI`; the
+    labels now say "press Done on the keyboard".
+  * Done/Enter in both fields runs the dialog's Save/Connect button
+    (`performClick`), so the button row is not needed while the keyboard is up.
+* Verified: first-run dialog (cleared data) -> tap field (keyboard up, dialog
+  stays, field visible) -> type 127.0.0.1 -> Done -> dialog closed, config
+  saved `127.0.0.1`, fresh title loaded, no exception. Change server dialog ->
+  tap field (keyboard up, dialog stays) -> Enter -> saved, "Server address
+  saved" (Restart now / Later) shown.
+* Clean rebuild of both APKs (asset version stays `scroll13`):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `e872ad437023e6e6ba001fdf5f9368b0`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `3831295dffc30a6ee42bf460380456c7`.
+* Not checked: a small screen size, no-network behaviour, clipboard paste
+  (adb has no clipboard command on this image), chat scrollbar arrows/drag
+  (the two-finger chat scroll works).
+
+## Android: chat scrollbar tap and drag on touch (2026-12-24)
+
+* Tested on the 1280x720 x86_64 emulator in fixed SD, after the server-address
+  dialog fix.
+* Found: the chat scrollbar is drawn by script components (interface 137
+  child 57: a 16x113 bar at canvas 496,345 with 16x16 arrow sprites), not by
+  the native scroll box. `InterfaceList.handleScrollbar` never runs for the
+  chat scroll area (component 137/56 is `if3`), and a touch tap sends press and
+  release before a game loop, so taps on the arrows/track did nothing. A
+  one-finger drag is sent as a middle-button drag (camera), so the thumb could
+  not be dragged either.
+* Changed:
+  * `client/src/main/java/rt4/InterfaceList.java`: added
+    `chatScrollbarBounds()`, `chatScrollbarTap(x, y)` (top/bottom 16 px arrows
+    scroll one 45 px wheel step; tapping the track jumps the thumb there with
+    the same mapping as `handleScrollbar`) and `chatScrollbarDrag(y)`; all set
+    the chat history `scrollY` and redraw component 137/56, the same way the
+    two-finger `scrollChatBox` does.
+  * `android/shim/src/net/ninelite/android/InputServer.java`: converts the
+    virtual-screen point to canvas pixels (via the game canvas's on-screen
+    position) and routes single-finger left taps and middle-button drags that
+    start on the chat scrollbar to those helpers; Cacio does not get those
+    presses.
+* Verified with 12 chat messages (`z1..z12`), scrollY max 113:
+  * Up arrow tap at screen (767,423) -> scrollY 113 -> 68, history changed
+    from `z5..z12` to `z2..z9`.
+  * Down arrow tap at (767,535) -> 68 -> 113, history back to `z5..z12`.
+  * Track tap at (767,465) -> scrollY 99 -> 15, older lines shown.
+  * Drag on the bar from (767,510) to (767,440) -> scrollY swept
+    99 -> 80 -> 78 -> ... -> 0, oldest lines shown.
+  * No exception in `jvm.log`.
+* Not checked: resizable SD, other interface scrollbars, and a real phone.
+* Clean rebuild of both APKs (asset version `scroll15`, client jar
+  `d57551b5...` and shim jar `c9fdfded...` updated in assets):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `d705cbfcb1504f6d4196a9be3529f86c`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `2227d1e0a7c371f9d8183d3c9e8d2e49`.
+
+## Android: chat bar in resizable SD, small screen and no network (2026-12-24)
+
+* Resizable SD (`resizableSd: true`) with cleared chat and 12 lines
+  (`r1..r12`): chat scrollbar taps at screen (604,540) and (604,655) moved
+  scrollY 113 -> 68 -> 113; history went `r5..r12` -> `r2..r9` -> `r5..r12`.
+  The bar is at the right edge of the wider resizable chatbox; the shim's
+  canvas-point conversion found it.
+* Small screen: `wm size 960x540` (420 dpi), cleared app data. Found: the old
+  long dialog label (2.5 lines) pushed the address field out of the first-run
+  dialog; only title, part of the label and Connect were visible. Changed both
+  server dialogs in `MainActivity` to a one-line label ("Server address (host
+  name or IP):", 14sp) and a smaller top padding. After the change at 960x540
+  the title, label, address field and Connect are all visible; tapping the
+  field opens the keyboard, the dialog stays (no extract view), the field
+  stays visible and the Done key is shown.
+* No network: airplane mode on, cleared app data, default `play.2009scape.org`,
+  Done on the first-run dialog. Boot started; on the title the client showed
+  the "Cannot reach the update server at play.2009scape.org - is it running?"
+  dialog with Close and the "keeps retrying" note; `jvm.log` printed the same
+  message plus `error_game_js5connect`. While still offline: menu -> Change
+  server address -> tap field (keyboard up, dialog and field visible) -> delete
+  the old address -> type `127.0.0.1` -> Done -> `run/config.json` saved
+  `127.0.0.1` -> "Server address saved" -> Restart now -> new process loaded
+  the local title (`Pos: player world 23,23`) with no error.
+* Restored: `wm size reset` (1280x720), airplane mode off.
+* Clean rebuild of both APKs (asset version stays `scroll15`):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `28f8c870c9668891a7f9b328700b4da7`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `81695a567698d48000140f52d8146d17`.
+* Not checked: a real phone (no device connected).
+
+## Android: double-tap to toggle Run (2026-12-24) — verified on emulator
+
+* Found the server path: 2009scape's `MainGameInterface.kt` listens on
+  `TOPSTAT_RUN_750` (interface 750) and calls `player.settings.toggleRun()`;
+  the run orb is child 1 of interface 750 (sent into the top bar slot of both
+  frames 548 and 746), whose op 1 is "Turn run mode on/off" (`script1741`).
+* Added `client/.../rt4/DoubleTapRun.java`: checks the point is on the game
+  view, not on the minimap/chatbox, and not over a clickable interface part
+  (`InterfaceList.liteClickableUnderPointer`, tracked in the interface hit
+  pass of `processComponents`), then sends the run orb button click. No run
+  state is stored in the client.
+* `InputServer.java` (`shim`) detects a second left tap within 350 ms and 48
+  virtual px; when `DoubleTapRun.toggleAt` accepts it, the second press and
+  release are swallowed so the double tap does not also click the game.
+* Verified with the packaged x86_64 APK on the 1280x720 emulator, fixed SD
+  (screen 500,320) and resizable SD (screen 350,250): the first tap walks,
+  the second toggles; `jvm.log` showed `Double-tap run: orb 750/1 op Turn run
+  mode off`, then `Turn run mode on` on the next double tap, so the server
+  varp changed both ways. Double taps on the resizable inventory (1050,450)
+  and fixed inventory (900,300) did not toggle.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run16`; clean
+  rebuild of both APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.8 MB,
+    md5 `d03340837549ae900d89e60d1f5f9db3`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.4 MB, md5 `66b13b1c7d53742d88317250b2298165`.
+* Not checked: a real phone (no device connected).
+
+## Android: release signing (2026-12-24) — built and emulator-verified
+
+* Generated a local release key with JDK 17 `keytool`: RSA 3072, alias
+  `9lite`, `CN=9Lite`, valid 10000 days, PKCS12. Files:
+  `android/keystore/9lite-release.jks` and `android/keystore.properties`
+  (random 32-character password). Both are ignored by `android/.gitignore`
+  and were never added to git; keep a backup. Certificate SHA-256:
+  `76d53c4eacd45f722d79342e2c911ad8bf0b1312df918c214f58c8e8cf45497a`.
+* `android/app/build.gradle`: load `android/keystore.properties` when it
+  exists, add `signingConfigs.release`, and set `release` build type to that
+  config (`minifyEnabled false`). If the properties file is missing, the
+  release build has no signing config.
+* Built `:app:assembleArm64Release` and `:app:assembleX86Release` clean.
+  `apksigner verify` passes for both (APK Signature Scheme v2, certificate
+  `CN=9Lite`), and `dumpsys package` shows no DEBUGGABLE flag.
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`, 73.6 MB,
+    md5 `a06e305c8065c9154ebff2abd5a06a2d`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0-x86_64.apk`,
+    74.2 MB, md5 `7cfdff632743f1ae031a9260ce266111`.
+* Emulator check with the release x86_64 APK: uninstalled the old debug build,
+  installed fresh, first-run dialog -> typed `127.0.0.1` -> Done; the typed
+  text had been appended to the default address, so Change server -> cleared
+  the field -> typed `127.0.0.1` -> Enter (Save) -> Restart now -> title
+  loaded; Log In -> typed new account `reltest1` / `pass123` -> server log
+  showed the login -> tutorial world rendered in resizable SD. Asset version
+  unchanged (`run16`).
+* Note for the phone: the release key differs from the old debug key, so the
+  old app must be uninstalled first (its saved account and config are erased).
+* Not checked: the arm64 APK on a real phone (built and signature-verified
+  only); no phone is connected.
+
+## Android: HD -> SD switch and clipboard paste (2026-12-24) — emulator-verified
+
+* Release x86_64 APK on the 1280x720 emulator, fresh app data (`pm clear`):
+  first-run dialog `127.0.0.1` -> Done -> title -> Log In -> login form
+  `tutbot1` / `pass123` -> Click Here To Play -> resizable SD world; server log
+  showed `Tutbot1 initialising...`.
+* HD -> SD: fixed SD title -> tap HD (684,358) -> "Your display has been
+  changed..." dialog. The first attempt tapped Yes too late; the timer ran out
+  ("Reverting in 9 seconds...") and showed "Continue" (640,544), which returned
+  to the SD title. Second attempt tapped Yes (569,476) within the countdown:
+  HD stayed on and the HD title button had the tick. On the HD title, tapping
+  SD (555,421) switched directly back to SD (no prompt, SD ticked); tapping
+  Log In then auto-logged the saved account and loaded the resizable SD world.
+* Clipboard paste: `adb shell cmd clipboard` has no shell implementation, so
+  the clipboard was filled from the app itself. Opened Change server address,
+  replaced the field text with `tempclip` via Ctrl+A / Ctrl+C, cancelled the
+  dialog. With the chat closed, menu -> "Paste from clipboard": the menu sent
+  Enter (chat line unlocked, keyboard opened), typed `tempclip` into the chat
+  line (seen as `Tutbot1: tempclip` after Back), and Enter sent it (chat
+  history showed `Tutbot1: Tempclip`). Earlier copy attempt from the hidden
+  chat EditText (`copytest`) did not put text on the clipboard (Paste inserted
+  nothing); copying from the game chat is still not offered.
+* Not checked: a real phone (no device connected); game text boxes such as a
+  bank amount or GE search; two-finger drag over an open interface list.
