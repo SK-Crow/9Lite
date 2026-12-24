@@ -26,6 +26,8 @@ import rt4.SpriteLoader;
 public final class SkillSprites {
 	private static final Map<Skill, SoftwareSprite> SOFTWARE = new EnumMap<>(Skill.class);
 	private static final Map<Skill, Sprite> OVERLAY = new EnumMap<>(Skill.class);
+	/** 9Lite: step 864. The renderer epoch the wrapped overlay sprites were built for. */
+	private static int overlayEpoch = -1;
 
 	private SkillSprites() {
 	}
@@ -60,6 +62,10 @@ public final class SkillSprites {
 	public static Sprite overlay(Skill skill) {
 		if (skill == null) {
 			return null;
+		}
+		if (overlayEpoch != GlRenderer.spriteEpoch) {
+			OVERLAY.clear();
+			overlayEpoch = GlRenderer.spriteEpoch;
 		}
 		if (OVERLAY.containsKey(skill)) {
 			return OVERLAY.get(skill);

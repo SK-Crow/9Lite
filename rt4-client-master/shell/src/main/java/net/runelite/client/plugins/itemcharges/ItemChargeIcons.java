@@ -19,12 +19,18 @@ import rt4.Sprite;
 
 final class ItemChargeIcons {
 	private static final Map<Integer, Sprite> CACHE = new HashMap<>();
+	/** 9Lite: step 864. The renderer epoch the cached sprites were built for. */
+	private static int epoch = -1;
 
 	private ItemChargeIcons() {
 	}
 
 	static Sprite get(int itemId) {
 		synchronized (CACHE) {
+			if (epoch != GlRenderer.spriteEpoch) {
+				CACHE.clear();
+				epoch = GlRenderer.spriteEpoch;
+			}
 			if (CACHE.containsKey(itemId)) {
 				return CACHE.get(itemId);
 			}

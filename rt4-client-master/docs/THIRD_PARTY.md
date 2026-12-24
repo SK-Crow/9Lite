@@ -905,3 +905,18 @@ JVM with Caciocavallo. Each reused component keeps its own license:
 
 The patched `sun.awt.PlatformGraphicsInfo` in `android/shim/src-jdkpatch/` is original
 code written for 9Lite (replaces the stock Linux class to point at Cacio).
+
+## GL4ES (Android HD renderer)
+
+- **GL4ES** (`android/native/gl4es/`), version 1.1.7, commit
+  `afa2a3466a91b6e84c284e95e7586107c4cbd869` of `https://github.com/ptitSeb/gl4es`,
+  MIT License, Copyright (c) 2014-2021 ptitSeb. Built as `libgl4es.so` for arm64-v8a and
+  x86_64 and loaded by `libninegl.so` on Android for HD mode. The license file is kept in
+  `android/native/gl4es/LICENSE`.
+- Local patches (all in the vendored copy, allowed by the MIT license):
+  `src/gl/logs.c` (copy `va_list` before Android logging), `src/gl/arbparser.c` (accept
+  bracketed output names and `fNoise[...]` subscripts), `src/gl/oldprogram.c` (defer
+  display-list shader creation, null checks and error logs), `src/gl/fpe.c` (fall back to
+  normal FPE when an old ARB program is unusable), `src/gl/fpe_shader.c` (avoid duplicate
+  `_gl4es_Color` attribute and remove a debug dump). The Android EGL bridge is
+  `android/native/ninegl.c` (original 9Lite code).

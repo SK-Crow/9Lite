@@ -123,6 +123,16 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "w", descriptor = "Z")
 	public static boolean enabled = false;
 
+	/**
+	 * 9Lite: step 864. Bumped every time the GL renderer is torn down, which
+	 * includes each SD -> HD and HD -> SD display-mode switch. A sprite is
+	 * bound to the renderer that built it: a software sprite blits into
+	 * SoftwareRaster.pixels (null while HD draws) and a GL sprite's texture
+	 * belongs to the context quit() destroyed. The shell's sprite caches keep
+	 * the epoch they were filled at and rebuild when this changes.
+	 */
+	public static int spriteEpoch = 0;
+
 	@OriginalMember(owner = "client!tf", name = "x", descriptor = "[F")
 	private static final float[] matrix = new float[16];
 
@@ -235,7 +245,11 @@ public final class GlRenderer {
 	public static void swapBuffers() {
 		try {
 			applyPendingSwapInterval();
-			drawable.swapBuffers();
+			if (AndroidGL.isEnabled()) {
+				AndroidGL.present();
+			} else {
+				drawable.swapBuffers();
+			}
 			// 9Lite step 626: the read-back is done only for a caller that asked for it.
 			if (captureFrame || CAPTURE_EVERY_FRAME) {
 				captureFrame = false;
@@ -560,6 +574,61 @@ public final class GlRenderer {
 		return 0;
 	}
 
+	/**
+	 * 9Lite Android HD start: no JOGL, the GL2 proxy talks to GL4ES on an EGL pbuffer.
+	 * The rest of the setup is the same as the desktop context path.
+	 */
+	private static int initAndroid(Canvas canvas, int numSamples) {
+		requestedSamples = clampSamples(numSamples);
+		effectiveSamples = 0;
+		try {
+			if (!canvas.isDisplayable()) {
+				return -1;
+			}
+			int width = canvas.getSize().width;
+			int height = canvas.getSize().height;
+			if (width <= 0) {
+				width = GameShell.canvasWidth;
+			}
+			if (height <= 0) {
+				height = GameShell.canvasHeight;
+			}
+			if (width <= 0) {
+				width = 765;
+			}
+			if (height <= 0) {
+				height = 503;
+			}
+			canvasWidth = width;
+			canvasHeight = height;
+			int result = AndroidGL.init(canvas, canvasWidth, canvasHeight, requestedSamples);
+			if (result != 0) {
+				return result;
+			}
+			gl = AndroidGL.gl();
+			gl.glLineWidth((float) GameShell.canvasScale);
+			enabled = true;
+			readDriverInfo();
+			result = checkContext();
+			if (result != 0) {
+				System.out.println("GPU: Android GL context check failed (0x" + Integer.toHexString(result) + ")");
+				quit();
+				return result;
+			}
+			initDefaultTexture();
+			initGlState();
+			gl.glViewport(0, 0, canvasWidth, canvasHeight);
+			gl.glClear(GL2.GL_COLOR_BUFFER_BIT);
+			AndroidGL.present();
+			gl.glClear(GL2.GL_COLOR_BUFFER_BIT);
+			return 0;
+		} catch (@Pc(103) Throwable ex) {
+			ex.printStackTrace();
+			quit();
+			return -5;
+		}
+	}
+
 	@OriginalMember(owner = "client!tf", name = "n", descriptor = "()V")
 	public static void clearDepthBuffer() {
 		gl.glClear(GL2.GL_DEPTH_BUFFER_BIT);
@@ -572,6 +641,9 @@ public final class GlRenderer {
 				MaterialManager.quit(); // MaterialManager
 			} catch (@Pc(5) Throwable ex) {
 			}
+		}
+		if (AndroidGL.isEnabled()) {
+			AndroidGL.quit();
 		}
 
 		if (window != null) {
@@ -615,6 +687,9 @@ public final class GlRenderer {
 		Component.clear();
 		ObjTypeList.objectSpriteCache.clear();
 		GlSprite.clearLiveTextures();
+		// 9Lite: step 864. The shell's overlay icon caches are keyed on no context
+		// at all, so this moving epoch is how they learn their sprites are stale.
+		spriteEpoch++;
 	}
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(FFF)V")
@@ -913,6 +988,9 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;I)I")
 	public static int init(@OriginalArg(0) Canvas canvas, @OriginalArg(1) int numSamples) {
+		if (AndroidGL.isEnabled()) {
+			return initAndroid(canvas, numSamples);
+		}
 		@Pc(2) int samples = clampSamples(numSamples);
 		if (samples > 0) {
 			@Pc(3) int available = clampToAvailableSamples(GLDrawableFactory.getFactory(GLProfile.get(GLProfile.GL3bc)), samples);
@@ -1049,6 +1127,9 @@ public final class GlRenderer {
 		canvasWidth = width;
 		canvasHeight = height;
 		orthographicActive = false;
+		if (AndroidGL.isEnabled()) {
+			AndroidGL.setCanvasSize(width, height);
+		}
 	}
 
 	public static int leftMargin;

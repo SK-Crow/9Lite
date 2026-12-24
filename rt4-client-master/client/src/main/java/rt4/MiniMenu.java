@@ -1155,11 +1155,9 @@ public class MiniMenu {
 			InterfaceList.redraw(Cs1ScriptRunner.pleaseWaitComponent);
 		}
 		if (actionCode == LOC_ACTION_3) {
-			PathFinder.findPathToLoc(key, menuArg2, menuArg1);
-			Protocol.outboundBuffer.p1isaac(84);
-			Protocol.outboundBuffer.ip2add(Integer.MAX_VALUE & (int) (key >>> 32));
-			Protocol.outboundBuffer.ip2add(Camera.originY + menuArg2);
-			Protocol.outboundBuffer.ip2(menuArg1 + Camera.originX);
+			// Step 865: walk to the object first; an action sent from out of range made
+			// the server clamp the walk to 25 tiles and run the option there.
+			locAction(84, key, menuArg1, menuArg2);
 		}
 		if (actionCode == OBJ_OPERATE_ACTION) {
 			Protocol.outboundBuffer.p1isaac(206);
@@ -1540,11 +1538,9 @@ public class MiniMenu {
 			return;
 		}
 		if (actionCode == LOC_ACTION_2) {
-			PathFinder.findPathToLoc(key, menuArg2, menuArg1);
-			Protocol.outboundBuffer.p1isaac(194);
-			Protocol.outboundBuffer.ip2add(menuArg2 + Camera.originY);
-			Protocol.outboundBuffer.ip2(Camera.originX + menuArg1);
-			Protocol.outboundBuffer.p2((int) (key >>> 32) & Integer.MAX_VALUE);
+			// Step 865: walk to the object first; an action sent from out of range made
+			// the server clamp the walk to 25 tiles and run the option there.
+			locAction(194, key, menuArg1, menuArg2);
 		}
 		if (actionCode == UNKNOWN_48) {
 			Protocol.outboundBuffer.p1isaac(154);
@@ -2224,7 +2220,7 @@ public class MiniMenu {
 					+ " dest " + (Camera.originX + tileX) + "," + (Camera.originY + tileY));
 			}
 			PathFinder.findPath(self.movementQueueY[0], 0, 0, false, 0, legX, 0, 0, 0, legY, fromX);
-			if (PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
+			if (PathFinder.lastPathSent && PathFinder.lastPathEntries > 0) {
 				pendingLocOpcode = opcode;
 				pendingGround = false;
 				pendingLocKey = key;
@@ -2254,9 +2250,16 @@ public class MiniMenu {
 		PathFinder.findPathToLoc(key, argY, argX, 0);
 		final int destX = PathFinder.queueX[0];
 		final int destY = PathFinder.queueY[0];
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println("FarLoc: sent " + PathFinder.lastPathSent + " entries " + PathFinder.lastPathEntries
+				+ " dest " + (Camera.originX + destX) + "," + (Camera.originY + destY));
+		}
 		// The path end is the player's own tile when the object is already in reach.
 		final boolean atDest = self != null && destX == (self.xFine >> 7) && destY == (self.yFine >> 7);
-		if (!atDest && PathFinder.lastPathSent && PathFinder.lastPathEntries > 0 && PathFinder.lastPathEntries <= 25) {
+		// Step 865: arm the pending walk for any path the client could send. A path
+		// over 25 corners is clamped by sendMovePacket; the stop-short recovery in
+		// tickPendingLoc plans the next leg from where the server stops.
+		if (!atDest && PathFinder.lastPathSent && PathFinder.lastPathEntries > 0) {
 			pendingLocOpcode = opcode;
 			pendingGround = false;
 			pendingLocKey = key;
@@ -2281,6 +2284,11 @@ public class MiniMenu {
 	/** Puts a scenery action on the wire, with the same fields the click uses. */
 	private static void writeLocAction(int opcode, long key, int argX, int argY) {
 		int id = Integer.MAX_VALUE & (int) (key >>> 32);
+		if (Boolean.getBoolean("9lite.debugWalk")) {
+			System.out.println("LocAct: op " + opcode + " loc " + (Camera.originX + argX) + "," + (Camera.originY + argY)
+				+ " scene " + argX + "," + argY + " player " + (Camera.originX + (PlayerList.self == null ? -1 : PlayerList.self.movementQueueX[0]))
+				+ "," + (Camera.originY + (PlayerList.self == null ? -1 : PlayerList.self.movementQueueY[0])));
+		}
 		if (opcode == 254) {
 			Protocol.outboundBuffer.p1isaac(254);
 			Protocol.outboundBuffer.ip2(argX + Camera.originX);
@@ -2291,6 +2299,16 @@ public class MiniMenu {
 			Protocol.outboundBuffer.ip2(Camera.originY + argY);
 			Protocol.outboundBuffer.ip2add(argX + Camera.originX);
 			Protocol.outboundBuffer.p2(id);
+		} else if (opcode == 194) {
+			Protocol.outboundBuffer.p1isaac(194);
+			Protocol.outboundBuffer.ip2add(argY + Camera.originY);
+			Protocol.outboundBuffer.ip2(argX + Camera.originX);
+			Protocol.outboundBuffer.p2(id);
+		} else if (opcode == 84) {
+			Protocol.outboundBuffer.p1isaac(84);
+			Protocol.outboundBuffer.ip2add(id);
+			Protocol.outboundBuffer.ip2add(argY + Camera.originY);
+			Protocol.outboundBuffer.ip2(argX + Camera.originX);
 		} else if (opcode == 170) {
 			Protocol.outboundBuffer.p1isaac(170);
 			Protocol.outboundBuffer.ip2add(id);

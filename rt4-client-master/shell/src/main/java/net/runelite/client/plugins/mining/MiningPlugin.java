@@ -53,6 +53,7 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "Mining",
 	description = "Show mining session statistics",
+	tags = {"mining", "skilling", "respawn", "timers"},
 	configName = "mining",
 	// Match RuneLite: off by default (DEFAULTS_DECISION.md).
 	enabledByDefault = false

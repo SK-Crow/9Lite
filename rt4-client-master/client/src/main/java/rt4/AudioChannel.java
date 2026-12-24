@@ -80,7 +80,9 @@ public class AudioChannel {
 			throw new IllegalStateException();
 		}
 		try {
-			@Pc(33) AudioChannel audioChannel = new JavaAudioChannel();
+			@Pc(33) AudioChannel audioChannel = System.getProperty("9lite.android.audio.port") != null
+				? new AndroidAudioChannel()
+				: new JavaAudioChannel();
 			audioChannel.sampleRate2 = bufferSize;
 			audioChannel.samples = new int[(stereo ? 2 : 1) * 256];
 			audioChannel.init(component);

@@ -52,6 +52,7 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "Woodcutting",
 	description = "Show woodcutting session statistics",
+	tags = {"woodcutting", "skilling", "respawn", "timers"},
 	configName = "woodcutting",
 	// Match RuneLite: off by default (DEFAULTS_DECISION.md).
 	enabledByDefault = false

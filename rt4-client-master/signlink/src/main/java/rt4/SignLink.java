@@ -412,7 +412,9 @@ public final class SignLink implements Runnable {
 				} else if (type == 10) {
 					//GLProfile.initSingleton(); //this is no longer necessary with jogl versions 2.0+.
 				} else if (type == 11) {
-					GLProfile.shutdown();
+					if (!Boolean.getBoolean("9lite.android.gl")) {
+						GLProfile.shutdown();
+					}
 				} else if (type == 12) {
 					String cacheSubDir = (String) request.objectArg;
 					@Pc(558) FileOnDisk preferences = openPreferencesInternal(cacheSubDir);

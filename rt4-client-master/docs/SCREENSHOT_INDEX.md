@@ -9,8 +9,8 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 
 | | |
 |---|---|
-| screenshots on disk | 705 |
-| mentioned by a step | 423 |
+| screenshots on disk | 714 |
+| mentioned by a step | 432 |
 | not mentioned anywhere | 282 |
 
 ## Screenshots for step 11
@@ -1201,6 +1201,21 @@ points at, which is either an orphan from an earlier phase or a missing referenc
 ## Screenshots for step 831
 
 * `respawn_timer_walk_rebuild_step831.png`
+
+## Screenshots for step 864
+
+* `ingame_graphics_options_hd_small_step864.png`
+* `ingame_graphics_options_sd_step864.png`
+* `ingame_world_hd_fullscreen_step864.png`
+* `ingame_world_sd_after_hd_step864.png`
+* `ingame_world_sd_step864.png`
+
+## Screenshots for step 865
+
+* `furnace_smelt_at_furnace_step865.png`
+* `furnace_smelt_far_before_step865.png`
+* `furnace_walk_at_gate_step865.png`
+* `furnace_walk_to_furnace_step865.png`
 
 ## Referenced outside a numbered step
 

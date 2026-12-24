@@ -39,6 +39,7 @@ import rt4.PlayerList;
 @PluginDescriptor(
 	name = "NPC Indicators",
 	description = "Highlight NPCs by name",
+	tags = {"npc", "highlight", "respawn", "timers"},
 	configName = "npcindicators"
 )
 public final class NpcIndicatorsPlugin extends Plugin implements OverlayPainter, MinimapPainter

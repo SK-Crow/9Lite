@@ -22,6 +22,7 @@ import net.runelite.api.Skill;
 import net.runelite.client.ui.SkillSprites;
 import net.runelite.client.util.ImageUtil;
 import plugin.api.API;
+import rt4.GlRenderer;
 import rt4.SoftwareSprite;
 import rt4.Sprite;
 
@@ -33,12 +34,27 @@ final class BoostImages {
 	private static Sprite buffedSmall;
 	private static Sprite debuffedSmall;
 	private static final Map<Skill, Sprite> SKILLS = new EnumMap<>(Skill.class);
+	/** 9Lite: step 864. The renderer epoch the cached sprites were built for. */
+	private static int epoch = -1;
 
 	private BoostImages() {
 	}
 
+	/** Drops every cached image when the renderer was rebuilt (a display-mode switch). */
+	private static void checkEpoch() {
+		if (epoch != GlRenderer.spriteEpoch) {
+			epoch = GlRenderer.spriteEpoch;
+			buffed = null;
+			debuffed = null;
+			buffedSmall = null;
+			debuffedSmall = null;
+			SKILLS.clear();
+		}
+	}
+
 	/** RuneLite's buffed.png, 23 x 22, for the next buff change infobox. */
 	static Sprite buffed() {
+		checkEpoch();
 		if (buffed == null) {
 			buffed = load("buffed.png");
 		}
@@ -47,6 +63,7 @@ final class BoostImages {
 
 	/** RuneLite's debuffed.png, 23 x 22, for the next debuff change infobox. */
 	static Sprite debuffed() {
+		checkEpoch();
 		if (debuffed == null) {
 			debuffed = load("debuffed.png");
 		}
@@ -55,6 +72,7 @@ final class BoostImages {
 
 	/** RuneLite's buffedsmall.png, 16 x 16, for a row in the compact panel. */
 	static Sprite buffedSmall() {
+		checkEpoch();
 		if (buffedSmall == null) {
 			buffedSmall = load("buffedsmall.png");
 		}
@@ -63,6 +81,7 @@ final class BoostImages {
 
 	/** RuneLite's debuffedsmall.png, 16 x 16, for a row in the compact panel. */
 	static Sprite debuffedSmall() {
+		checkEpoch();
 		if (debuffedSmall == null) {
 			debuffedSmall = load("debuffedsmall.png");
 		}
@@ -71,6 +90,7 @@ final class BoostImages {
 
 	/** The skill's small 16 x 16 icon for the compact panel, from the game cache. */
 	static Sprite skill(Skill skill) {
+		checkEpoch();
 		final Sprite cached = SKILLS.get(skill);
 		if (cached != null) {
 			return cached;

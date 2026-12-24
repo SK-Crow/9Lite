@@ -160,22 +160,31 @@ public final class LitePluginListPanel extends PluginPanel {
 		return entries;
 	}
 
-	/** Whether a plugin matches, by the same keys RuneLite searches on. */
+	/**
+	 * Whether a plugin matches the search text, by the same keys RuneLite
+	 * searches on. Every whitespace-separated word has to occur somewhere in
+	 * the name, description, id or tags, so a query like "respawn timers"
+	 * finds Boss Timers, Woodcutting and Mining without needing the words to
+	 * be adjacent in one field.
+	 */
 	private static boolean matches(LitePluginManager.PluginEntry entry, String query) {
 		if (query.isEmpty()) {
 			return true;
 		}
-		if (entry.getName().toLowerCase(Locale.ROOT).contains(query)
-			|| entry.getDescription().toLowerCase(Locale.ROOT).contains(query)
-			|| entry.getId().toLowerCase(Locale.ROOT).contains(query)) {
-			return true;
-		}
+		final StringBuilder haystack = new StringBuilder();
+		haystack.append(entry.getName() == null ? "" : entry.getName()).append(' ')
+			.append(entry.getDescription() == null ? "" : entry.getDescription()).append(' ')
+			.append(entry.getId() == null ? "" : entry.getId());
 		for (String tag : entry.getTags()) {
-			if (tag.toLowerCase(Locale.ROOT).contains(query)) {
-				return true;
+			haystack.append(' ').append(tag == null ? "" : tag);
+		}
+		final String text = haystack.toString().toLowerCase(Locale.ROOT);
+		for (String word : query.split("\\s+")) {
+			if (!word.isEmpty() && !text.contains(word)) {
+				return false;
 			}
 		}
-		return false;
+		return true;
 	}
 
 	private JPanel buildRow(LitePluginManager.PluginEntry entry) {

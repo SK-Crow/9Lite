@@ -993,3 +993,10 @@ inventory (step 862). With `resizableSd: true` and the HD -> SD fallback in a lo
 world (`-D9lite.simulateGlOomDraw=1`, frame 548 in fixed HD): resizable SD turned on in
 the world (`Canvas: mode 0 -> 0 (resizable SD), canvas 773x506, raster 773x506`), the
 server opened the 746 layout, and the world, stats and inventory stayed intact (step 863).
+The in-world switch was also measured by clicking the Graphics Options itself in a loaded
+world: SD -> HD (small) -> SD in fixed frame 548 (and HD (small) -> HD fullscreen in the
+746 layout) rebuilt the scene and redrew the overlays with the stats and inventory intact;
+the first run found the shell's cached overlay sprites were handed to the other renderer
+after a switch and threw `Overlay FishingPlugin stopped drawing: java.lang.NullPointerException`,
+which `GlRenderer.spriteEpoch` (bumped in `GlRenderer.quit()`) and epoch checks in the shell
+sprite caches fixed (step 864).

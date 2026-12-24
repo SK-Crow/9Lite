@@ -56,6 +56,7 @@ public final class MainActivity extends Activity {
     private TextView status;
     private EditText editText;
     private InputClient input;
+    private final AudioServer audioServer = new AudioServer();
     private InputMethodManager imm;
     private File keyboardStateFile;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
@@ -364,6 +365,7 @@ public final class MainActivity extends Activity {
             NativeBridge.preload(new File(jre, "lib").getAbsolutePath());
 
             String[] argv = buildJvmArgs(vw, vh, jre, lib, home, tmp, framesFile);
+            audioServer.start();
             setStatus("Starting embedded Java VM...");
             int rc = NativeBridge.launch(new File(jre, "lib/libjli.so").getAbsolutePath(), argv);
             if (rc != 0) {
@@ -446,9 +448,10 @@ public final class MainActivity extends Activity {
         a.add("-D9lite.android.frames=" + framesFile.getAbsolutePath());
         a.add("-D9lite.android.keyboard=" + new File(framesFile.getParentFile(), "keyboard.txt").getAbsolutePath());
         a.add("-D9lite.android.port=" + InputClient.PORT);
-        // HD needs JOGL OpenGL, which has no drawable on Caciocavallo; selecting HD on the
-        // title screen would hang at "Loading - please wait". Pin the client to SD.
-        a.add("-D9lite.forceSD=true");
+        a.add("-D9lite.android.audio.port=" + AudioServer.PORT);
+        // HD goes through the Android GL bridge (GL4ES + EGL pbuffer, see AndroidGL);
+        // SD stays the default until the player picks HD.
+        a.add("-D9lite.android.gl=true");
         a.add("-D9lite.debugKeys=true");
         a.add("-cp");
         a.add(String.join(File.pathSeparator, cp));
@@ -674,6 +677,7 @@ public final class MainActivity extends Activity {
         if (input != null) {
             input.stop();
         }
+        audioServer.stop();
         super.onDestroy();
         android.os.Process.killProcess(android.os.Process.myPid());
     }

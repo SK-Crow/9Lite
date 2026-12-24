@@ -47220,6 +47220,127 @@ fallback while the world is loaded. No source change; GPU-rig check.
   weston stopped in `9lite-hd`; port 43595 left to the untagged server; the owner's client
   (pid 60943) untouched. Nothing committed.
 
+## Step 864 - Display-mode switch from the in-game Graphics Options in a loaded world (2026-12-23)
+
+Closed the point Steps 862/863 left unchecked: switching the display mode by clicking the
+in-game Graphics Options in a loaded world. Found and fixed a bug in the overlay icon caches.
+
+* Bug (before the fix): in the SD world, opening the Graphics Options (monitor icon) and
+  clicking HD (High detail (small)) logged `Canvas: mode 0 -> 1, canvas 765x503, raster
+  1024x768, SD`, the GPU init and the HD scene rebuild, then
+  `Overlay FishingPlugin stopped drawing: java.lang.NullPointerException` at
+  `SoftwareSprite.blitAllPixels:130 <- SoftwareSprite.drawPixels:320 <- LiteOverlay.drawSprite:111
+  <- OverlayGraphics.drawSprite:346 <- FishingPlugin.paintSpots:162`. `OverlayLayer.failed`
+  dropped the painter for the rest of the session, so the fishing spot icon (and any other
+  plugin using a cached shell sprite) stopped drawing after the switch.
+* Cause: the shell sprite caches were built for one renderer and kept across a renderer
+  change. A software `Sprite` blits into `SoftwareRaster.pixels` (null while HD draws);
+  a GL sprite's texture belongs to the context `GlRenderer.quit()` destroyed. After an
+  in-world SD <-> HD switch the other renderer was handed the old sprites.
+* Fix: `GlRenderer.spriteEpoch` (public static int, bumped at the end of `GlRenderer.quit()`,
+  which runs for every renderer teardown) and an epoch check in each shell sprite cache:
+  the 6 icon caches (`FishingIcons`, `AmmoIcons`, `BossIcons`, `CookingIcons`,
+  `ItemChargeIcons`, `TimerIcons`), `SkillSprites.OVERLAY` and `BoostImages` (statics and
+  `SKILLS`). A cache whose epoch differs from `GlRenderer.spriteEpoch` clears and rebuilds.
+  `SkillSprites.SOFTWARE` is unchanged (renderer-independent software sprites).
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  BUILD SUCCESSFUL (`shell/build/appimage/lib/client-1.2.0.jar` 18:32). Test rig: RTX 4090,
+  `9lite-hd` on `:98` (1280x800), local world-2 server on 43596 (throwaway `step864` save
+  copied from `hdtab1.json`), `-D9lite.debugGraphics -D9lite.debugRebuild -D9lite.debugLogin
+  -D9lite.debugClick`, `--smoke-test 420000`. Searched SD world: `Open: interface 742 into
+  548/11`; panel shows SD, HD small, HD, HD fullscreen.
+* Run 1 (log `/tmp/step864/client1.log`), SD world -> HD (small) (screen 436,242):
+  `Canvas: mode 0 -> 1, canvas 765x503, raster 1024x768, SD`, `MSAA: driver offers 2,4,8
+  samples`, `GPU: NVIDIA GeForce RTX 4090/PCIe/SSE2 ... driver max MSAA 32x`, `Anisotropy:
+  requested 0x, using 0x (driver max 16x)`, `MSAA: requested 4x, using 4x`, HD rebuild
+  `Scene: 136 x 136 tiles (17 chunks) ... culling radius 75`, no NPE. A click at (735,240)
+  landed on the HD fullscreen button (`Hover: 742/31 type 0 at 380,67 120x63`): `Canvas: mode
+  1 -> 3, canvas 800x600, raster 512x512, SD`, GPU init again, `Open: interface 89 into
+  746/93`, `320 into 746/94`, HD fullscreen 800x600. `docs/screenshots/ingame_world_hd_fullscreen_step864.png`
+  shows the fishing spot icon drawn (raw-fish sprite) over the HD world. Client exited 0 on
+  the smoke timer; display geometry returned to 1280x800.
+* Run 2 (log `/tmp/step864/client.log`), fresh SD start: `Log In` (617,337) -> lobby;
+  `Click Here To Play` (627,505) -> SD world in fixed frame 548
+  (`docs/screenshots/ingame_world_sd_step864.png`); monitor icon (852,422) -> 742
+  (`docs/screenshots/ingame_graphics_options_sd_step864.png`); HD small (436,242) ->
+  `Canvas: mode 0 -> 1, canvas 765x503, raster 1024x768, SD` (log line 26097) and
+  `docs/screenshots/ingame_graphics_options_hd_small_step864.png` shows the panel on HD
+  small with the HD world behind; SD button (316,241) -> `Canvas: HD revert to SD requested`,
+  `java.lang.Exception: HD revert` trace, `Canvas: mode 1 -> 0, canvas 765x503, raster
+  512x512, SD`, SD rebuild `culling radius 25`, `Open: interface 89 into 548/83`; the panel
+  stayed open with SD ticked and `High Detail only` labels. Panel closed with its X
+  (hover `742/25` at screen 735,191 -> `Button: 742/25`);
+  `docs/screenshots/ingame_world_sd_after_hd_step864.png` shows the SD world, Hitpoints
+  31/31, Prayer 5/19, Run energy 100%, stats box, two raw fish in inventory, chat and the
+  fishing icon. No `stopped drawing` in either log; the only Exception is the `HD revert`
+  debug trace.
+* 742 hitbox note: the fullscreen button `742/31` (`380,67 120x63` in the 548 frame) covers
+  the point where the panel's X is drawn on screen (735,240); the close button is `742/25` at
+  screen (735,191).
+* Not checked: `BoostImages` and the other icon caches were not on screen (only the fishing
+  icon was observed being redrawn after a switch); resizable HD (2) as the target or source
+  of the in-world switch; Windows build.
+* Cleaned: `tools/killtest` stopped the tagged server (`step864srv`) and client, `/tmp/step864`
+  and the throwaway `step864.json` save removed, openbox/weston/Xwayland stopped in
+  `9lite-hd`, the untagged server on 43595 and the owner's client (pid 60943) untouched.
+  Nothing committed.
+
+## Step 865 - Far furnace: smelt menu no longer opens before the player reaches the furnace (2026-12-23)
+
+Fixed the reported bug: click a furnace from out of range while it is visible at the far edge of
+the GPU plugin's extended scene, wait, and the smelt menu opened after about 25 tiles, in the
+open desert, nowhere near the furnace.
+
+* Cause: the furnace's Smelt option is option index 1, so the click sent `LOC_ACTION_2`
+  (`MiniMenu.doAction`: `PathFinder.findPathToLoc`, then packet 194 at once). `LOC_ACTION_3`
+  (packet 84) did the same with packet 84. The walk-first work of Steps 843-851 only covered
+  `LOC_ACTION_1` (254, plus 4 and 5 through `locAction`). On the server the scenery action
+  started `InteractPlugin.handleWalkOption` -> `MovementPulse`; `truncateLoc` clamps the walk
+  to 25 tiles and `interactLocation` becomes the end of that truncated path, so
+  `FurnaceOptionPlugin.handle` ran `openChatbox(311)` ("What would you like to smelt?") when the
+  player stopped 25 tiles from the click tile, still far from the furnace.
+* Fix (client only, `client/src/main/java/rt4/MiniMenu.java`): `doAction` sends `LOC_ACTION_2`
+  and `LOC_ACTION_3` through `locAction(194/84, key, menuArg1, menuArg2)`; `writeLocAction`
+  encodes packets 194 and 84 with the same fields the old branches sent; `locAction` arms the
+  pending walk whenever the client sent a walk, dropping the `lastPathEntries <= 25` checks
+  (a clamped path over 25 corners now arms too, and `tickPendingLoc`'s stop-short recovery
+  plans the next leg). Two `-D9lite.debugWalk` trace lines were added (`FarLoc:`, `LocAct:`).
+* Repro rig: local world-1 server on 43595 (tagged, throwaway `furnfurn` save with iron ore
+  and 3 x iron bar ingredients, restored to `3299,3255,0` before each run), tagged client on
+  `tools/vx` with graphics `sceneChunks 17`, `extendedScene`, `walkToFarTiles` (the GPU
+  plugin's extra view/walk), `-D9lite.debugWalk -D9lite.debugLogin`, single-click test hook
+  on the first scenery option whose text is "smelt" (removed after the run). Player at
+  3299,3255 (south of the Al Kharid mine): furnace 11666 at world 3272,3185 is in the scene
+  at 40,1 (`player scene 67,71 size 136 chunks 17`) but outside the 104-tile smart grid
+  (`LocDest: loc 40,1 from 67,71 -> none`).
+* Run 1, before the fix: at 3299,3252 (`/tmp/furnace/client4.log`) the hook clicked option 1
+  -> `LOC_ACTION_2` (`TestSmelt: ... op 1 action 50`), `LocDest none`, packet 194 went out at
+  once, the player ran to 3288,3230 and the server sent "I can't reach that." (its truncated
+  target was not walkable). At 3299,3255 (`/tmp/furnace/client5.log`) the same click ran the
+  player to 3290,3231 (25 tiles) and the smelt chatbox opened there, with the player among
+  cacti in the desert and the furnace out of view:
+  `docs/screenshots/furnace_smelt_far_before_step865.png`.
+* Run 2, with the fix (`/tmp/furnace/client6.log`): `TestSmelt ... op 1 action 50`,
+  `LocDest none`, `FarLoc: sent true entries 17 dest 3274,3186`, then
+  `LocLeg: from 3290,3232 -> leg 3291,3212 dest 3274,3186`,
+  `LocLeg: from 3291,3212 -> leg 3283,3190 dest 3274,3186`,
+  `LocLeg: from 3283,3190 -> leg 3274,3186 dest 3274,3186`, and only there
+  `LocAct: op 194 loc 3272,3185 scene 56,65 player 3274,3186` (the tile next to the furnace).
+  Screenshots at 10 s (running through the desert, no prompt),
+  `docs/screenshots/furnace_walk_to_furnace_step865.png`; at 24 s (at the furnace steps, no
+  prompt), `docs/screenshots/furnace_walk_at_gate_step865.png`; at 38 s (prompt open at the
+  furnace), `docs/screenshots/furnace_smelt_at_furnace_step865.png`.
+* Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --offline :shell:stageAppImageRuntime`
+  BUILD SUCCESSFUL (`shell/build/appimage/lib/client-1.2.0.jar` 23:54, after the test hook was
+  removed). The tested jar (23:51) carried the fix plus the single-click hook, which only
+  invoked the same `doAction(row, true)` a mouse click uses.
+* Not checked: a separate test of `LOC_ACTION_3` (packet 84) or options 2-4 on another far
+  object; they use the same `locAction`/`writeLocAction` route; the final no-hook jar was not
+  clicked in the world again (compile only); Android/Windows.
+* Cleaned: `tools/killtest` stopped the tagged server (`furnacesrv`) and client; `/tmp/furnace`,
+  `/tmp/furnacedata`, `/tmp/furnacehome` and the throwaway `furnfurn.json` save removed; the
+  owner's untagged client untouched. Nothing committed.
+
 ## Android reset for a fresh start (2026-12-23) - docs only
 
 * Removed the old native Android app (`rt4-client-master/android/`), the Android APK
@@ -47507,3 +47628,94 @@ keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridg
   * login with `litetest01` reached the tutorial world (`Pos: player world 3097,3108`);
   * force-stop and relaunch went straight to the title screen with no dialog, and the
     address stayed `127.0.0.1`.
+
+## Android: pinch zoom and interaction highlights (2026-12-23)
+
+* Pinch zoom: `FrameView` tracks two pointers; a second finger cancels the tap,
+  long press and camera drag, and finger distance changes send `InputClient.zoom`
+  (event 1100, fixed-point factor) to `InputServer`, which calls
+  `Camera.addPinchZoom`. Spreading fingers zooms in, pinching zooms out, limited by
+  `cameraZoomMin`/`cameraZoomMax` (0.5..1.75). No click or walk is sent when the
+  fingers lift.
+* Interaction highlights: new `MobileTouchFeedback` draws on the game view after the
+  scene, with OSRS Mobile colors: NPC yellow, scenery blue, ground item orange, other
+  player white (1600 ms), plus a 450 ms tap circle (red for an interaction, yellow for
+  walking). Hooked from `MiniMenu.doAction` for left clicks and menu choices.
+* Tested on the x86_64 API 34 emulator (`litetest01`, resizable SD, local server):
+  * two-finger spread (240 -> 480 px) zoomed the camera to close view; two-finger
+    pinch (480 -> 128 px) zoomed out to max; no click/walk fired (TouchAction count
+    unchanged);
+  * tapping the RuneScape guide showed yellow tile highlight at its feet and a red
+    tap circle with the Talk-to menu entry; tapping a scenery object showed blue
+    highlight; one-finger drag still rotated the camera and a tap after zoom still
+    talked to the NPC;
+  * clean-built `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.2.0.apk`.
+
+## Android: game audio through AudioTrack (2026-12-24)
+
+* Cause: the bionic OpenJDK JRE has no `libjsound` or mixer provider, so
+  `JavaAudioChannel.open` could not get a `SourceDataLine` and the client fell
+  back to the silent base `AudioChannel` (the previous dev logs show the
+  `SourceDataLine` errors).
+* New `rt4.AndroidAudioChannel`: selected by `AudioChannel.create` when
+  `-D9lite.android.audio.port` is set. It streams the same 16-bit PCM chunks
+  over a loopback TCP socket (header: magic, sample rate, channels) instead of
+  a Java Sound line.
+* New Android app `AudioServer` (port 39312) accepts each game channel on its
+  own thread and plays it with `android.media.AudioTrack` (stream mode,
+  USAGE_MEDIA, 16-bit PCM). `MainActivity` starts it before the JVM and passes
+  `-D9lite.android.audio.port=39312`.
+* Tested on the x86_64 API 34 emulator (clean install, `127.0.0.1`, `litetest01`,
+  server `-no-audio`): `jvm.log` shows both game channels connected
+  (`Audio: android bridge connected on port 39312 (22050 Hz, stereo)`), logcat
+  shows two `AudioTrack` streams opened (22050 Hz, 2 ch), and
+  `dumpsys media.audio_flinger` shows both tracks active with zero underruns
+  before and after login into the world. Audible output on a Pixel 9 was not
+  tested here (the emulator has no audio output).
+
+## Android: HD mode with GL4ES (2026-12-24) - verified on emulator
+
+* HD mode now uses **GL4ES** (`android/native/gl4es/`, MIT, see `docs/THIRD_PARTY.md`)
+  built as `libgl4es.so` for arm64-v8a and x86_64, with an EGL pbuffer context in
+  `libninegl.so`. The client's `AndroidGL`/`AndroidGL2` bridge dispatches the GL2 calls
+  through JNI; `GlRenderer` presents frames by reading pixels and drawing them into the
+  Caciocavallo canvas. `-D9lite.android.gl=true` replaces the old `-D9lite.forceSD=true`.
+* Fixed GL4ES problems found while loading HD: the EGL context is re-made current after
+  `initialize_gl4es`; varargs logging no longer reuses a `va_list`; the ARB parser accepts
+  bracketed output names and `fNoise[...]` expressions; display-list program compilation is
+  deferred until the list is run; failed ARB conversion falls back to normal FPE instead
+  of crashing; the FPE custom vertex shader does not declare `_gl4es_Color` twice.
+  Local patches are listed in `docs/THIRD_PARTY.md`.
+* Tested on the x86_64 API 34 emulator (`litetest01`, local server, no audio): selecting HD
+  shows the confirmation scroll; keeping it shows the HD login screen. After login the
+  world renders in HD (ground, walls and roofs, characters, chat box and minimap), camera
+  rotation works, and the process stays alive with no `LIBGL` errors or native crash.
+* AutoLogin is inert on Android (no account plugin), so the login test typed the username
+  and password into the form and tapped Log In. The login form's Password field is at
+  screen y about 466 (not 434); its geometry shifts with the form layout.
+* `android/app/src/main/assets/jvm/version` is bumped to `spike-1798068760-hdgl1` so an
+  existing install whose app data already has the old `.installed` marker unpacks the new
+  `client-1.2.0.jar` and `signlink-1.2.0.jar` on the first launch instead of keeping the
+  old extracted jars.
+* Clean-built `9Lite-1.2.0.apk` with both ABIs; installed over an existing install on the
+  x86_64 emulator, logged in with `litetest01` and confirmed the HD world renders.
+
+## Android: plugin list search and respawn timers (2026-12-24)
+
+* The plugin list search now matches every whitespace-separated word across the
+  plugin's name, description, id and tags. Before this, a query with a space
+  such as `respawn timers` matched nothing because no single field contained
+  the whole string.
+* Added `respawn` and `timers` tags to Woodcutting, Mining and NPC Indicators
+  (Boss Timers already had `respawn` and `timer`). Searching `respawn timers`
+  now shows Boss Timers, Mining, NPC Indicators and Woodcutting; opening
+  Woodcutting shows its **Show respawn timers** switch.
+* Rebuilt `shell.jar` into `android/app/src/main/assets/jvm/lib/` and the
+  AppImage directory, and bumped `android/app/src/main/assets/jvm/version` to
+  `spike-1798068760-hdgl1-plugins1` so existing installs re-extract the updated
+  jar. Clean-built and copied `9Lite-1.2.0.apk` (md5 `b2a9310a0c90176f0f1c245d9071c46b`).
+* Tested on the x86_64 API 34 emulator in HD mode with `litetest01`: installed
+  over the existing app (marker refreshed to `hdgl1-plugins1`), logged in, opened
+  Plugins, searched `respawn timers`, and saw Boss Timers, Mining, NPC Indicators
+  and Woodcutting; opened Woodcutting's settings and saw the **Show respawn
+  timers** checkbox.

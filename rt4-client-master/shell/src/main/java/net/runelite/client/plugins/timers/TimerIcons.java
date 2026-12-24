@@ -18,6 +18,8 @@ import rt4.Sprite;
 final class TimerIcons
 {
 	private static final Map<Integer, Sprite> CACHE = new HashMap<>();
+	/** 9Lite: step 864. The renderer epoch the cached sprites were built for. */
+	private static int epoch = -1;
 
 	private TimerIcons()
 	{
@@ -27,6 +29,11 @@ final class TimerIcons
 	{
 		synchronized (CACHE)
 		{
+			if (epoch != GlRenderer.spriteEpoch)
+			{
+				CACHE.clear();
+				epoch = GlRenderer.spriteEpoch;
+			}
 			if (CACHE.containsKey(itemId))
 			{
 				return CACHE.get(itemId);
