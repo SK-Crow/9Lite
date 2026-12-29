@@ -48823,3 +48823,1180 @@ keyboard text fields), arm64-v8a JRE staging and a real-phone check, audio bridg
 * `aapt dump badging` shows `versionCode='4' versionName='1.3.0'` for both
   APKs; `apksigner verify` passes for both. The APK assets contain
   `client-1.3.0.jar` and `signlink-1.3.0.jar` and no 1.2.0 jars.
+
+
+## Android: real plugin panels and settings cards tested; BigBeefDick removed; Plugins focus fixed (2026-12-24) — emulator-verified
+
+* BigBeefDick is desktop-only now. New `android/tools/sync-android-runtime.sh`
+  stages the desktop runtime jars into `android/app/src/main/assets/jvm/lib/`,
+  copies the current versioned client/signlink jars, strips
+  `net/runelite/client/plugins/bigbeefdick/**`, its `personality.txt` resource
+  and `net/runelite/client/LiteBotSelfTests*` from the Android copy of
+  `shell.jar`, rebuilds the shim and copies the shim jars. The desktop staged
+  `shell/build/appimage/lib/shell.jar` still has its four BigBeefDick entries.
+  Android Plugins list shows 69 plugins; search `bigbeef` says `No plugins
+  match.`; `openSidebar BigBeefDick` returns `No sidebar tab named
+  BigBeefDick`.
+* Plugins focus: `SidebarTabOpener` clears focus after selecting a sidebar tab,
+  `CacioFix` clears an automatic text-field focus on the Plugins tab, and
+  `KeyboardBridge` no longer publishes the soft keyboard on a
+  `focusOwner` change to a text field; only a tap (`clicked`) opens it.
+  Verified: Configuration -> ☰ Menu -> Plugins & settings opens the real
+  Swing Plugins panel with no keyboard; tapping the search box opens the
+  keyboard; typing works; Back hides it.
+* Real Swing plugin settings cards opened through the Plugins list search:
+  Drops, Commands (no settings rows), Slayer, XP Tracker, Shop Stock, Hunter,
+  Bossing, Minigames, Farming, Loot Tracker and Quest Helper. Camera and Notes
+  were checked earlier. Each opened the real Swing card, not a native screen.
+* Real Swing sidebar plugin panels selected via the control port:
+  Notes, Drops, Slayer, XP Tracker, Shop Stock, Hunter, Bossing, Minigames,
+  Farming, Loot Tracker, Quest Helper, and Commands after turning Commands on
+  in its real Plugins row. Commands panel: tapped its field, typed
+  `to lumbridge`, pressed Send -> the panel showed `Queued ::to lumbridge`
+  and the character moved to Lumbridge. Notes panel: tapped the editor, typed
+  `emunote`; the text showed in the real Notes text area. Two-finger scrolling
+  on every plugin panel was not repeated here.
+* Asset version bumped to `spike-1798068760-hdgl1-plugins1-run36`; clean rebuild
+  of both 1.3.0 APKs:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0.apk`, 75.2 MB,
+    md5 `35b9a28450ff43b5ab936c53a6cb9682`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0-x86_64.apk`,
+    75.8 MB, md5 `a8d9362ba2550d50933fffbe3cb63c6e`.
+* Both APKs report `versionCode=4 versionName='1.3.0'` and pass
+  `apksigner verify`. APK `shell.jar` has no BigBeefDick or bot self-test
+  entries; assets use `client-1.3.0.jar`/`signlink-1.3.0.jar`. Not checked:
+  real phone, two-finger scrolling on each plugin panel, Notes save across a
+  restart, desktop AppImage UI.
+
+## Step 866 - Bot director: session plan, character file and rule fallback (2026-12-24)
+
+Started Phase D of `docs/BOT_PLAN.md`. The plan no longer asks the small model one question at a
+time with no memory of the day: a director writes the day's plan at login, keeps a character file,
+and falls back to rules whenever the model is late or absent. Pass criterion: plan written at
+login; model timeout never stops the bot.
+
+* `client/src/main/java/rt4/BotDirector.java` (new, local ignored bot file): the director.
+  `character.json` (name, temperament curiosity/caution/patience/chattiness 0-10, tastes,
+  ambition; default written when missing), `session.json` (plan, `writtenAt`, steps id+minutes;
+  resumed while under 4 h old, replanned after 10 min or 3 failed goals in a row), weights from
+  temperament and tastes ("likes fishing over fighting" doubles fish and halves fight), rule
+  fallback (planned next goal if feasible, else the highest weighted feasible goal, never the
+  goal just finished while there is another choice, ties in table order), model reply parsing
+  (numbers first, then goal words, 3-6 goals, 20-90 min total).
+* `BotBrain.java`: model selectable with `-D9lite.llmModel`, `-D9lite.llmGpuLayers` (passed as
+  `-ngl`), `-D9lite.llmContext`; `modelName()` for the panel; `choose(situation, options, deadline,
+  context)` and `planRequest(...)` with hard read timeouts; chat calls have a 5 s deadline
+  (`-D9lite.chatDeadlineMs`) and return null on timeout so the honest fallback line is used.
+* `BotPlan.java`: the early "no model, no planning" return is gone. A plan request or goal choice
+  runs on a worker with the director deadline (`-D9lite.directorDeadlineMs`, default 1500 ms); the
+  client thread never waits, a late answer is ignored and the rule writes the plan or picks the
+  goal. Planned goals run for the plan's minutes; `stuck()` drops the plan; goal end reports to
+  `afterGoal`; an infeasible planned goal is skipped with a log line.
+* `BigBeefDickPlugin.java` / `BigBeefDickPanel.java`: the bot starts the model at client boot
+  (`BotBrain.start()` when `BotMode.plays()`), writes `plan=` into `botpanel.txt`, and the panel
+  has a **Today** row.
+* `LiteBotSelfTests.java` (`--bot-director-test`, also in `tools/selfcheck.sh` and routed in
+  `LiteUI.java`): weights against temperament and tastes, clamp and bad JSON fallback, fallback
+  ladder (plan first, highest weight, last-goal exclusion, deterministic tie), plan reply parsing
+  (numbers, words, garbage), plan shape 3-6 goals and 20-90 min.
+* Checked: `:client:jar :shell:jar` and `:shell:stageAppImageRuntime` build; `LiteUI
+  --bot-director-test` exit 0: `bot-director-test weight=fish>fight climb=true
+  fallback=fish,chop,chop plan=fish 8, chop 10, fight 2 (20 min) rule=fight 2, chop 11, mine 7
+  (20 min)`. Live headless SD runs on a private world-2 server (`/tmp/9dl`, throwaway `dirtest`
+  save, tagged `dirsrv`/`dircli`):
+  * Model plan, 0.5B CPU model, deadline 5000 ms: model server ready before login; `Bot: plan
+    request -> "1, 7, 9, 11, 12, 14, 15" (3958 ms)`, `Bot: today: fight 7, ask 4, explore 6,
+    wander 3 (20 min) (written by the model from "1, 7, 9, 11, 12, 14, 15")`; goal picks from the
+    model ran for the planned minutes (`explore` 360 s, `fight` 420 s), and goal picks took
+    2.5-3.0 s.
+  * Deadline 1 ms: `Bot: the model took more than 1 ms, so the rule decides`, rule plan `explore 4,
+    chop 14, open 2 (20 min) (written by the rule)`, rule picks kept running through the run,
+    infeasible plan step skipped (`the plan's chop cannot be done here, so I skip it`), replan
+    after failures (`today: explore 6, chop 8, ask 6`), panel `plan=chop 9, ask 4 (13 min)`,
+    `actions=6` in 58 s.
+  * No model (`-D9lite.llmDir=/nonexistent`): `Bot: no model (no model server), so the bot plans
+    by its own rules`, rule plan at login, `explore` ran 540 s, panel `plan=chop 9, open 2
+    (11 min)`.
+  * Resume: fresh `session.json` gave `Bot: today: open 2, wander 4, ask 5 (11 min) (picked up
+    from the last run)`; the rule took `open` for 120 s and `wander` for 240 s from the plan.
+* Not checked: a 3B or 8B model on a GPU (`-D9lite.llmGpuLayers`, the shipped llama-server is
+  CPU-only and no CUDA build is present); `diary.md` (not implemented); the Today row on a real
+  display (the panel value was read from `botpanel.txt`); the AppImage was not rebuilt (jars and
+  staged runtime only; owner client and Android session left alone).
+* Cleaned: `tools/killtest` stopped `dirsrv`; `/tmp/9dl` removed; ports 43596 and 8099 free; owner
+  client and server untouched. Nothing committed. New ignored files (`BotDirector.java`,
+  `BigBeefDick*`) live on disk only.
+
+## Step 867 - Director checks: 3B model on CPU and GPU, Today row, plan at login before reflexes (2026-12-24)
+
+Closed the open checks of Step 866 and fixed two gaps they exposed.
+
+* **Today row in the bot's own client (fixed).** The owner's view read `plan` from `botpanel.txt`,
+  but in the bot's own client `BigBeefDickPlugin.onGameTick` set the panel from live state and
+  never called `panel.setPlan`, so `-D9lite.botPanelShot` showed `Today: no plan yet`. Fixed by
+  reading `BotDirector.planText()` in `onGameTick` and calling `panel.setPlan(plan)`.
+* **Plan written at login before reflexes (fixed).** In a 3B GPU run the login reflex `raw fish in
+  the bag and nothing to eat, cooking now` held the character before the goal block, so the plan
+  came only after cooking. `BotPlan.ensurePlan(now)` now runs near the top of the loop, before the
+  reflexes: the rule plan is logged at login at once, and a ready model is asked in parallel and
+  replaces the rule plan when it answers inside the deadline. Measured (0.5B CPU, 5000 ms):
+  `Bot: today: explore 10, chop 7, cook 3 (20 min) (written by the rule)` at login, then
+  `raw fish in the bag and nothing to eat, cooking now`, then `Bot: today: fish 6, chop 7, ask 2,
+  mine 3, fight 3 (21 min) (written by the model from "4, 2, 7, 3, 3, 3, 7, 1,")`; the panel shot
+  at 11 s shows the Today row while the cook reflex runs.
+* **3B model on CPU** (`-D9lite.llmModel=qwen2.5-3b-instruct-q4_k_m.gguf`, shipped CPU
+  llama-server, `-D9lite.directorDeadlineMs=60000`): the server took longer to load than the
+  client boot, so the rule wrote the plan at login; goal picks by the model took 14523 ms (`"2"`
+  -> explore, ran its planned 240 s) and 12296 ms (`"3"` -> quest). It cannot meet the 1.5 s
+  default deadline on CPU; it is the model for the longer deadline or the GPU.
+* **3B and 0.5B models on GPU** (checked): used the matching CUDA 12.8 release of the same
+  llama.cpp build (`llama-b13132-bin-ubuntu-cuda-12.8-x64.tar.gz` plus its cudart archive,
+  unpacked under `/tmp` only) with `tools/vx-gpu` (9lite-hd container, real RTX 4090) and
+  `-D9lite.llmGpuLayers=99 -D9lite.forceSD=true` (`forceSD` because under `vx-gpu` the client came
+  up in resizable SD frame 746, which `BotPlan` skips; fixed frame 548 is used instead).
+  - 0.5B, `-D9lite.directorDeadlineMs=10000`: `Bot: starting model server ... (99 GPU layers)`,
+    `Bot: model server ready on 8099`; llama-server pid used 870 MiB VRAM (`nvidia-smi`); model
+    plan at login `plan request -> "0, 1, 7, 4, 11, 10, 15," (345 ms)` -> `today: fight 1, ask
+    2, fish 6, wander 1, quest 14 (24 min) (written by the model)`; goal pick `"1"` -> quest in
+    82 ms. CPU 0.5B took 3958 ms for the plan and 3010 ms for a goal pick.
+  - 3B, `-D9lite.directorDeadlineMs=15000`: server pid used 2,452 MiB VRAM (`-ngl 99`), `today:
+    fish 9, quest 9, ask 2 (20 min) (written by the model from "4, 10, 7")` in 299 ms, goal pick
+    `"1"` -> wander in 148 ms.
+* **Panel shot**: `docs/screenshots/botpanel_today_step867.png` (225x883, written by the client
+  under Xvfb) shows Status (Logged in), Position, Last trained skill, Character, Gear, Brain
+  (`ready qwen2.5 0.5b`), Doing (`cooking a fish`), **Today** (`explore 10, chop 7, cook 3 (20
+  min)`), Thinking, Last chat, Kills, Actions, Logged in (`11s`). The 3B panel shot showed Brain
+  `ready qwen2.5 3b` and the Today row with the 3B rule plan.
+* **Checks**: `:client:jar :shell:jar :shell:stageAppImageRuntime` build ok; `LiteUI
+  --bot-director-test` exit 0 with the same output as Step 866.
+* **Not done / not checked**: 8B model (no 8B weights on disk; the prebuilt CUDA release was
+  removed from `/tmp` after the run); the AppImage was not rebuilt because the owner client (pid
+  822560), the shared server (887422) and the Android emulator (887484) were live; the Today row
+  was not viewed on the user's real display (the panel image above is from the headless client);
+  `diary.md` is not implemented.
+* **Cleaned**: `tools/killtest` stopped `dirsrv`; `/tmp/9dl` (data copy, model download, logs,
+  panel shots) removed; ports 43596 and 8099 free; no llama-server left; GPU memory back to its
+  earlier level; owner client, server and emulator untouched. Nothing committed.
+
+## Android: emulator scroll, Notes restart, chat and sidebar click fixes; version 1.4.0 APK (2026-12-24)
+
+* Two-finger scrolling checked in the real Swing sidebar panels on the emulator
+  (x86_64 API 34, 1280x720, 420 dpi): Plugins list (viewH 1594), Commands (859),
+  Minigames (960), Quest Helper (3070), Loot Tracker after Single kill (706),
+  Drops with `goblin` search (1668), Shop Stock with `Varrock Sword Shop` (780),
+  Farming with `showWeedyPatches` on (2525), Bossing KBD/Mithril (568), Notes
+  long text (1171), XP Tracker after 1 XP in 10 skills (807), Hunter after
+  `::objectgrid 19174 19192 10 0` (649). Slayer has no scroll pane (content
+  fits); the gesture caused no error and changed no pixels. GPU and XP Tracker
+  settings cards fit fully; the Ground Items settings card (viewH 1320) scrolled
+  (pos 0 -> 96 -> 144).
+* Notes save across restart: typed `phoneokphoneok` and several lines, switched
+  panel (focus loss saved `notes.notesData`), force-stopped, relaunched, logged
+  in, opened Notes; text was still there and stayed after APK reinstall.
+* Fixed ☰ Menu -> Chat / keyboard with the ☰ Menu button focused: new
+  `ControlServer` `focusGame` command clears Swing focus and focuses the game
+  canvas; `MainActivity.openChat`/`pasteClipboard` call it before Enter.
+  Verified `KEY code=10 ... source=GameCanvas`, keyboard opened, typed `hi` and
+  `ok2` sent, keyboard closed.
+* Fixed game-view clicks with the sidebar open: Cacio sends those mouse events
+  to the `java.applet.Applet` game host instead of `rt4.GameCanvas`; `InputFocus`
+  now forwards press/release/click/move/drag to the canvas. Verified log showed
+  Applet then forwarded GameCanvas, and the player walked 3218,3219 ->
+  3218,3221 -> 3217,3221 with Configuration open.
+* Desktop 1.3.0 AppImage title screen checked headless through `tools/vx`: title
+  rendered, `openSocket(127.0.0.1:43595)`, `Pos: player world 23,23`, no
+  exception. Only the title screen was viewed. No desktop/AppImage code changed.
+* Version 1.4.0: desktop was already at 1.4.0; bumped Android
+  `versionCode` 4 -> 5 and `versionName` 1.3.0 -> 1.4.0. Ran
+  `android/tools/sync-android-runtime.sh` so assets use `client-1.4.0.jar` and
+  `signlink-1.4.0.jar`, stripped Android `shell.jar`, rebuilt shim; asset
+  version `spike-1798068760-hdgl1-plugins1-run39`. Clean rebuild:
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0.apk`, 75.2 MB,
+    md5 `b15eb6a04cc9860d615dac5e2d739869`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0-x86_64.apk`,
+    75.8 MB, md5 `7f3c79d39427dfe18ee2eb5d2f164d70`.
+  Both report `versionCode='5' versionName='1.4.0'`, pass `apksigner verify`,
+  and contain the 1.4.0 runtime jars with no BigBeefDick. The x86 APK was
+  installed on the emulator; title screen rendered with the 1.4.0 runtime. The
+  arm64 APK was not installed on a phone.
+* Other emulator findings not fixed: Commands panel field keeps old text after
+  Send; Drops hovered NPC overrides search; Shop Stock rows are not clickable;
+  Screenshot plugin on level-up with keyboard open throws
+  `ArrayIndexOutOfBoundsException` in `CTCScreen.getRGBPixels`; background
+  `am start` starts a second activity (use `monkey`); `adb root` drops adb
+  reverses; Back backgrounds the app when the keyboard is closed.
+* Not checked: a real phone with 1.4.0; desktop AppImage beyond the title
+  screen. Nothing committed.
+
+## Step 868 - Cannonball prompt names the cannonball instead of the steel bar (2026-12-24)
+
+The "How many would you like to make?" prompt for cannonball smithing (steel bar on a furnace
+with an ammo mould) named its option "Steel bar" and showed a steel bar.
+
+* **Cause (server, read-only).** `2009scape-master/Server/src/main/content/global/handlers/item/withobject/AmmoMouldOnFurnace.kt`
+  opens the one-option skill dialogue with the consumed steel bar item (`SkillDialogue.ONE_OPTION,
+  itemUsed`), not the cannonball it makes. `SkillDialogueHandler.SkillDialogue.ONE_OPTION` sends
+  `item.name` to interface 309 child 6 (`SkillDialogueHandler.kt` line 66) and the item zoom for
+  that item to interface 309 child 2. The dialogue works and makes 4 cannonballs per bar; only
+  the displayed name and picture are the steel bar. `2009scape-master/` is read-only here, so the
+  server source was not changed.
+* **Client fix (`rt4/Protocol.java`).** When the server sets the skill prompt name on interface
+  309 child 6 (`IF_SETTEXT1`, opcode 171, the server's `StringPacket`) and the text ends in
+  "Steel bar", the client replaces that name with "Cannonball" (keeping the `<br>` prefix). When
+  the server sets the prompt item on interface 309 child 2 (`IF_SETOBJECT`, opcode 50, the
+  server's `DisplayModel` ITEM packet) with item 2353, the client maps it to item 2 (Cannonball).
+  Every other 2009scape `SkillDialogue.ONE_OPTION` call passes the product item, so interface 309
+  with item 2353 is the cannonball prompt only. If the server is later patched to pass
+  `Item(Items.CANNONBALL_2)` to the dialogue (and keeps `getAll` on steel bars), both checks
+  become no-ops.
+* **Checks**: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew --no-daemon --console=plain --offline :client:jar :shell:jar`
+  ok. Not viewed in game: no headless client run (the prompt needs Dwarf Cannon complete, an ammo
+  mould and steel bars at a furnace), and the AppImage was not rebuilt while the owner client
+  (pid 822560), the shared server (887422) and the Android emulator (887484) are live. User to
+  check: use a steel bar on a furnace with an ammo mould after rebuilding/restarting the client;
+  the prompt must read "Cannonball" and show a cannonball. Nothing committed.
+
+## Android: five small bug fixes after 1.4.0 (2026-12-24)
+
+All Android-only (APK shim `PanelFixes`, APK-only `rt4/Platform` shadow,
+`InputFocus` and `MainActivity`); shared `shell/` and desktop artifacts were not
+changed. Asset version `spike-1798068760-hdgl1-plugins1-run41`. Clean rebuild
+of both release APKs:
+
+* Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0.apk`, 75,437,530
+  bytes, md5 `2b2688c691020edd4f34682028450d60`.
+* Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0-x86_64.apk`,
+  76,052,258 bytes, md5 `a6aba280deb55ea1384968ac06b15f08`.
+
+* Commands field clears after Send: `PanelFixes` (called every 6 ticks from
+  `CacioFix.pump()`) adds listeners after the panel's own to the command field
+  and Send button and clears the field with `SwingUtilities.invokeLater`.
+  Verified on the emulator: after `addxp strength 100000` + Enter the field was
+  empty and status showed `Queued ::addxp strength 100000`.
+* Drops search wins over hovered NPC: `PanelFixes` clears the reflected
+  `hovered` NPC while the search field has text (DocumentListener + poll guard)
+  and refreshes. Verified: long-pressed `Hans` (panel showed `Hans - 0 drops`),
+  typed `goblin` -> `Goblin - 42 drops`.
+* Shop Stock rows clickable: when the hint says `shops match.`, row and label
+  listeners put the clicked shop name into the search field. `InputFocus` now
+  uses the clicked non-text component for the keyboard check so a stale text
+  focus does not reopen the keyboard. Verified: typed `varrock`, tapped
+  `Varrock Sword Shop` -> search became the full name, its stock showed, and
+  `mInputShown=false` stayed closed.
+* Level-up screenshot with keyboard open: new APK-only `rt4/Platform.java`
+  shadows the client class and captures through Cacio
+  `CTCScreen.getCurrentScreenRGB()` + `FullScreenWindowFactory` screen size
+  under the capture lock. Verified: `addxp strength 100000` reached level 49
+  with the keyboard open; no exception in `jvm.log`; saved
+  `screenshots/Level ups/Tutbot1_2026_12_24-19_44_25.png` (valid 1067x600 PNG).
+* Back key: `MainActivity.dispatchKeyEvent` hides the keyboard if open, and
+  otherwise does nothing (no `moveTaskToBack`). Verified: keyboard open -> Back
+  gives `mInputShown=false`; second Back leaves
+  `topResumedActivity=net.ninelite.android/.MainActivity`.
+* Still open: `am start -n .MainActivity` while backgrounded starts a second
+  activity (use `monkey -p net.ninelite.android 1`); `adb root` drops adb
+  reverses. Not checked: real phone with run41; arm64 APK built but not
+  installed. Nothing committed.
+
+## Step 869 - BigBeefDick: honest chat, a plan that is followed, and a quest that finishes (2026-12-24)
+
+The owner's screenshots showed the bot saying "On a quest" while its panel said `wander 2 (2 min)`
+and answering "Maybe i should get back to work or rest on my own what about you" to
+"You're wandering, you're not on a quest".
+
+* **Chat (`BotBrain`, `LiteBotSelfTests`).** Small talk, follow-ups and quest questions are
+  handled in code before the model; the quest answer comes from the plan and the real doing text.
+  Model lines longer than 12 words are dropped (`babbles`). Checked: "Good, you?" gives
+  "im good what are you up to"; the owner's accusation gives "fair enough just taking it easy";
+  the screenshot's rambling line is dropped; `--bot-chat-test` passes.
+* **Plan (`BotPlan`, `BotGoals`, `BotDirector`, `botgoals.json`).** `wander` is removed and
+  `explore` is the last resort. The session plan is authoritative: the next feasible planned step
+  runs without a per-goal model call; the active step is shown `(now)` in Today and removed when
+  done; `questReady/questTitle` respect a failure cooldown; the doing text is accurate.
+* **Walks (`BotWalk`, `BotReach`, `BotEvents`).** A target in the loaded scene uses the client
+  route finder to the nearest reachable tile. A target outside the scene is walked in hops to a
+  point clamped inside the scene on the way to it, so the route finder plans over the loaded map
+  (including the long Wizards' Tower bridge) and the scene recentres as the bot goes; the old
+  bearing legs walked into the River Lum bank. `openDoorToward` walks to and opens doors on the
+  way, and in a small reachable area (a room) doors come before far waypoints. A floor drop no
+  longer interrupts a guided quest (at the tower one pulled the bot from the door repeatedly).
+  A 90 s no-progress stop ends a walk that cannot get closer. When the route finder cannot pass
+  a shut door in the loaded scene, or the nearest open tile is beside one, `openDoorToward` is
+  tried first; its "on the way" slack is 16 tiles instead of 4 (inside the tower the bot was 36
+  tiles from the aim and the shut outer door 42 tiles from it, so the door was skipped).
+* **Quest (`BotQuest`, `BotShop`, `The Restless Ghost.txt`).** 90 s progress watchdog; talks
+  require a cardinal-adjacent tile and a clicked click; object steps use their own option and
+  item-on-object use (Skull on the coffin); a climb-down step ends when the bot is underground,
+  not by climbing straight back up; the altar Search ends when the Skull arrives; the basement
+  ladder up is used before a surface step; a resumed save jumps to the last step when its item is
+  in the bag; the last step waits for the finish stage (varp 107 = 5) instead of ending when the
+  coffin opens, so the skull is put in on the same run; shop food restocking is paused during a
+  guided quest.
+* **Checks.** `:client:jar :shell:jar :shell:stageAppImageRuntime` build ok;
+  `--bot-director-test` and `--bot-chat-test` pass (rerun after the last walk edits). Live on a
+  private world-2 server (from `/tmp/9dl`, new jar):
+  - from a copy of the owner's save (quest 25 stage 30, amulet worn, HP 99): steps 2-6 ran
+    end to end (walk to Urhney, amulet, coffin, ghost, walk to the Wizards' Tower over the long
+    bridge, both tower doors, Climb-down, basement large door, altar Search gave the Skull, the
+    skeleton fight was paused through, ladder up). That run then got stuck on the shut outer
+    tower door and the 90 s stop ended the quest; the door fixes above came from it.
+  - from the saved step-7 state of that run (stage 40, Skull in the bag, inside the tower) with
+    the final jar: both tower doors opened, the bot walked over the tower bridge to the graveyard,
+    opened the coffin ("is open, but the quest is not finished yet (game stage 4), so the step
+    goes on"), used the Skull on the coffin ("using the Skull on the Coffin"), Prayer 9, varp 107
+    4 -> 5, "game stage moved to 5", guide at its end, and the server save has quest 25 stage
+    100. This confirms the last-step fix; the bot then stopped offering the completed quest
+    ("The Restless Ghost is at 5, which is not a step this bot can pick up").
+* **Not checked.** The owner's AppImage/client was not rebuilt or restarted (owner must rebuild);
+  no live chat with a second player (unit tests use the owner's exact lines); no live model run
+  (the test cwd has no llama-server, rule mode was used); other quest guides were not run end to
+  end. Nothing committed.
+
+* Step 870: **The bot knows what it is doing in chat.** The owner asked that the chat AI
+  understand its current activity. `BotPlan.doing()` already names it ("chopping a tree",
+  "mining a rock", "doing the restless ghost quest", "walking about") and `BotBrain.facts()`
+  puts it in the model prompt, but "Whatcha doing" and similar spelled-out phrasings missed the
+  `SMALL_TALK` table and fell to the model; `followsBotQuestion`/`asksQuestion` also did not
+  know "whatcha ..." is a question. Changes: the doing row in `BotBrain.SMALL_TALK` now
+  includes `whatcha doing`, `whatcha doin`, `whatcha up to`, `what ya doing`, `what u doing`,
+  `what r u up to`, `doing anything`, `wassup` and the like; `asksQuestion` and
+  `followsBotQuestion` treat "whatcha/what u/what ya ..." as questions; `BotPlan.setDoingForTest`
+  is a test hook. `--bot-chat-test` now sets doing to "chopping a tree" and "doing the restless
+  ghost quest" and checks that `Whatcha doing` / `what u doing` answer "chopping a tree what
+  about you" / "doing the restless ghost quest what about you" and that the model prompt facts
+  carry both. Build ok; `--bot-chat-test` and `--bot-director-test` pass. Not checked live:
+  the model server was not running, so the model path was checked only through the prompt
+  text; nothing committed.
+
+* Step 871: **Bob quest loop.** The owner reported the bot asking Bob for a quest again and
+  again; Bob answers "Get yer own!". The bot log confirmed a loop of "ask talked to Bob at
+  44,68" with "dialogue answered 1" and no model pick. Causes: (1) without a model
+  `BotThink.ask()` fell back to option 1 always, which is Bob's "Give me a quest!"; (2) the
+  repeat guard only replaced a repeated answer with a goodbye option, and Bob's menu has no
+  goodbye; (3) `BotPlay.askNearest` kept choosing Bob on every "ask" goal because the day's
+  plan kept saying ask. Changes: `BotPlay.nearestNpc` skips a person the bot talked to in
+  the last 3 minutes, and a successful ask click records the time and tells `BotThink` who
+  was clicked (`talkingTo`); `BotThink` recognises quest choices (`asksForQuest`) and
+  refusals (`refusesQuest`, including "get yer own", "no quests"); after a refusal that NPC
+  is added to `noQuests`, the quest option is filtered out of `ask()` for them
+  (`allowedNumbers`), and a repeated answer with no goodbye picks a different option
+  (`differentOption`); `goodbyeOption` also knows "see you". `--bot-chat-test` now checks
+  the quest option and refusal helpers; build ok, `--bot-chat-test` and `--bot-director-test`
+  pass. Not checked live: no Bob conversation was run in a headless world; no model was
+  running, so the model path is covered only by the option filter. Nothing committed.
+
+* Step 872: **BigBeefDick works a milestone list from starter gear to about 75.** The owner
+  asked for a bot that always works on milestones, from low to medium to around 75 in every
+  stat it can train, with a quest it can finish, always geared up (own gear when possible)
+  before combat or dangerous places, and always stocked with its own food, never idle,
+  wandering or asking for random quests. Changes: new `rt4/botmilestones.json` (67 rows:
+  `gear_up`, `food_stock` x5 cooked food, The Restless Ghost, woodcutting/mining/fishing/
+  cooking/prayer at 15/30/45/60/75, attack/strength/defence/hitpoints at 20/40/60/75, one
+  row per future skill at 75 marked `supported:false`, and 8 future quests marked
+  `supported:false`; every row has a `how` text printed when it becomes active); new
+  `BotMilestones` engine picks the first pending supported row, marks done rows and saves
+  them in `botmilestones.json`, logs unsupported rows once and skips them, sets the combat
+  style (Combat Styles tab, Accurate/Aggressive/Defensive) before fights, and works out
+  the preparation each row needs; `BotPlan` lets the milestone table own the plan (goal,
+  prep, productive fallback only, never ask/explore), adds supply, food-shop and training
+  walks, and forgets the active milestone on a stuck reset; `BotShop` now buys a named
+  item for a milestone (keeps the shelf slot for the item, handles a shop with no such item
+  or no keeper, buys food as before), and `BotPlan.finishTrip` hands a supply shop trip to
+  it; `BotGoals`/`botgoals.json` fight row now needs `armed`, `armour` and `food`;
+  `BotGear`/`BotPlay` count a worn axe for chopping and carried gear for `gear_up`;
+  `BotFish` food plan is on by default (`-D9lite.botFishFood=false` turns it off);
+  `BotDirector.milestonePlan` writes the Today row for the active row. If a gear item
+  cannot be bought or walked to, it is left alone for five minutes so the next gear
+  candidate is tried. Checks: `:client:compileJava :client:processResources :shell:compileJava`
+  build ok; `--bot-milestones-test` (new; count 67, first `gear_up`, every row has
+  instructions, 9 trainable skills reach 75, future smithing/magic/ranged/agility wait,
+  shop stock matching), `--bot-director-test`, `--bot-gear-test` and `--bot-chat-test`
+  pass offline. Not checked live: no headless world run was made (no private test server
+  was up), so the gear/food/supply trips, the combat style clicks, the cow-field/swamp-mine
+  anchors and the fish-and-cook food loop are untested in the world; the owner's AppImage
+  was not rebuilt. Nothing committed.
+
+* Step 873: **One-hour live milestone test on a new account.** A fresh local server
+  (`tools/testworld.conf`) and a headless SD bot client with `-D9lite.botHeadless=true
+  -D9lite.botAuto=true -D9lite.botUser=NewBeef1hr` ran for exactly 1 h (session
+  `1h 0m`, local server, fresh data and cache copy). Milestone mode loaded all 67 rows
+  and started with `Gear up: weapon and armour`, then `Stock up 5 cooked food`. The
+  bot skipped the tutorial by itself, took bread and the starter items, got and wore
+  the Ghostspeak amulet, and started The Restless Ghost (quest stage 20, stopped at
+  step 2-3 with "I can't reach that"). Result after 1 h: **no levels gained** (Hitpoints
+  10 from the tutorial start is the only level above 1; Fishing has 60 xp, level 1;
+  total XP 60), **no quest completed** (The Restless Ghost at stage 20), and gear worn
+  was Ghostspeak amulet + Bronze sword + 25 bronze arrows, with wooden shield, bronze
+  axe, pickaxe and dagger in the bag and 25 coins in the bank. The whole hour after the
+  first 10 minutes was a fish/cook loop at 3239,3146: `fish done, enough raw fish, 6`
+  then `cook no range within 12 and no fire to light`, 199 times; the bot never
+  walked to a range or lit a fire, never fought (kills 0), and `Gear up` stayed in
+  "waits: no coins to buy bronze axe" / "could not put the carried gear on" because
+  the wooden shield stayed in the bag and the 25 coins were banked. Test server and
+  client stopped with `tools/killtest`; temporary data and the test save were removed;
+  no code changed and nothing committed.
+
+* Step 874: **The bot picks a known range and only walks to cook with a full bag;
+  the Lumbridge Castle range waits for Cook's Assistant.** Changes: `BotCook` now has
+  a list of 18 known range places (from the live scans), walks to the nearest one
+  with `BotWalk.step` when no range is in sight, skips a range that failed for 10
+  minutes, and refuses object 114 (Lumbridge Castle kitchen range) unless the guide
+  says Cook's Assistant is done (`BotGuide.isDone`, the guide now watches varp 29
+  and its last step is stage 2); `cookRawFish` returns `COOK_NOT_FULL` when the bag
+  has a free slot; `BotFish` fishes until the bag is full under the food plan;
+  `BotPlan`, `BotMilestones`, `BotGoals` and `botgoals.json` add the `fullbag` need
+  to the cook row and only start cooking on a full bag; `BotActions.dropJunk` keeps
+  raw fish while a range or fire is within reach (it dropped shrimps just before the
+  walk and emptied the bag). Checks: `:client:compileJava :client:processResources
+  :shell:compileJava :shell:processResources` build ok; `--bot-milestones-test` (now
+  checks the guide varp 29 and stage 2, the locked range and the range picker),
+  `--bot-director-test`, `--bot-gear-test`, `--bot-chat-test`, `--quest-helper-test`
+  and `check_guide_lines.py` pass. Live on the local test server with a copied save
+  at 3239,3146: the bot fished to a full bag (`fish done, the bag is full, raw fish
+  27`), logged `cook waits, the bag is not full yet (1 free slots)` when a slot
+  opened, never targeted the Lumbridge Castle range, walked to the free Lumbridge
+  range (object 36973) which the server refused with "I can't reach that", left it
+  alone, and at Varrock cooked on range object 24284 at 3229,3402: `cook worked,
+  Raw shrimps 27 -> 26 raw left` and `plan cooked a fish`. The Al Kharid range at
+  3271,3180 could not be reached from 2 tiles in the test, so it was marked bad and
+  another range was chosen. Not checked live: a character with Cook's Assistant
+  complete using object 114, and the whole milestone fish-cook loop over an hour.
+  Test server and client stopped, test saves and temp folders removed. Nothing
+  committed.
+
+* Step 875: **Cooking has a fire way (the new default) and the range way.** The
+  owner gave two recipes. Way 1, now the default (`-D9lite.botCookMethod=fire` or
+  `auto`): carry a tinderbox and an axe, chop one log before fishing, fish until
+  the bag is full, light the fire beside the spot, cook all the raw fish on it,
+  and bank the cooked food when the bag holds 20 or more cooked foods. Way 2,
+  `-D9lite.botCookMethod=range`: fish to a full bag and walk to the nearest known
+  range (range list, bad-range skipping and the Cook's Assistant lock from step
+  874). Changes: `BotCook` adds `usesFire`, `canFireCook`, `needsLogForFire`, keeps
+  the full-bag state after the log is used (the log frees a slot) and tries the
+  fire first; `BotPlan` chops one log before the fish job when the fire needs it,
+  cooks all raw fish before ending the cook job, and starts a cooked-food bank
+  trip at 20 cooked foods; `BotBank` adds `startCookedDeposit` (one Deposit-All
+  banks all cooked food of that kind, as the server does); `BotMilestones` asks
+  for the tinderbox and axe and returns `chop` before `fish` when the log is
+  missing; `BotPlay` searches trees up to 24 tiles and uses `BotWalk.step` for
+  far trees. Checks: `:client:compileJava` build ok; `--bot-milestones-test` and
+  `--bot-director-test` pass. Live on the local server: full bag of 25 raw
+  shrimps lit a fire with Tinderbox on Logs, cooked and burnt shrimps on the fire
+  (Cooking 300 -> 510 xp, 11 fish cooked or burnt one after one), and a bag of 25
+  cooked shrimps at Draynor bank was deposited in one Deposit-All (25 shrimps in
+  the bank). A character at the Lumbridge fishing spot with an axe and no log
+  walked to a far tree and clicked Chop. Not done or not checked: way 2 does not
+  bank raw fish to a threshold before cooking yet; the full way 1 loop (chop,
+  fish, cook all, bank) was not run in one session; no hour-long test. Test
+  server and client stopped, test save and temp folders removed. Nothing
+  committed.
+
+* Step 876: **Way 1 and way 2 live proof, and way 2 range fixes.** Changes:
+  `BotCook` now finds a range's footprint from `SceneGraph`, tries its four sides
+  (`sideTry`/`sideTries`, `dropRange`), remembers the side that worked
+  (`goodRangeKey`/`goodSide`) and does not count a missed click (`useOn` now returns
+  whether the click was sent) as a failed side; a range that no side accepts is
+  marked bad and left alone. `BotPlan` calls `BotCook.releaseJob()` before each way-2
+  bank step (raw deposit, cooked deposit, raw withdraw), so the cook job does not
+  keep an old target or click offset into the next batch, and a fish goal now cooks
+  raw fish taken from the bank before any new fishing, even when the net leaves one
+  free bag slot. Temporary footprint debug printing was removed. Way 1 proof (fire
+  method): the bot chopped a tree at 53,61, fished a full bag of raw trout and
+  salmon, lit a fire with its tinderbox and log, cooked all raw fish (`cook worked,
+  Raw trout 1 -> 0 raw left`, `plan cooked a fish, no raw fish left`) and banked all
+  cooked food at Draynor bank (`bank deposit all of Trout in slot 3`, `bank deposit
+  all of Salmon in slot 6`, `bank done, 2 deposits this time`). Way 2 proof (range
+  method, fresh save at 3231,3402 with 27 raw shrimps in the bag and 26 raw shrimps
+  in the bank): deposited the raw bag (`bank holds 53 raw fish now`), met threshold
+  30 (`the bank holds 53 raw fish (threshold 30), so they will all be cooked at a
+  range`), withdrew all raw unnoted, rejected Varrock range 3237,3409 after its
+  sides failed (`cook no side of the Range at 3237,3409 took the fish, leaving it
+  alone for a while`), walked to Varrock range 3237,3403, cooked from its north tile
+  3237,3404 (27 raw -> 0), banked 27 cooked shrimps while 26 raw remained, withdrew
+  26 raw shrimps, cooked them at the same range (26 raw -> 0), and logged `every raw
+  fish from the bank is cooked`. Logout save: location 3237,3404, bag net + 26 cooked
+  shrimps, bank 27 cooked shrimps. Checks: `:client:compileJava :client:processResources
+  :shell:compileJava :shell:processResources` build ok; `--bot-milestones-test` exit
+  0 (`bot-milestones-test count=67 first=gear_up trainable=9 checked_future=4
+  quest=restless_ghost ranges=18`); `--bot-director-test` exit 0 (`bot-director-test
+  weight=fish>fight climb=true ...`). Not checked: HD/GPU rendering (runs were SD
+  headless), an hour-long loop, and banking the last cooked bag when no raw fish
+  remain in the bank. Test client, local server, Xvfb, test saves, temp homes and
+  test log removed. Nothing committed.
+
+* Step 877: **The bot keeps a `diary.md` memory.** Changes: `BotDirector.recordDiary`
+  writes one line per finished goal with the time, goal, world tile, what the bot was
+  doing, why the goal ended and its minutes (`- 2026-12-25 01:23 fish at 3237,3404
+  (fishing) ended: the row is done after 4 min`); the file keeps the newest 100 lines
+  and uses `BotStatus.file("diary.md")` (test override `-D9lite.botDiary`).
+  `BotDirector.brief` adds `what you did lately:` with the last three diary lines, so
+  the model's plan prompt carries recent history across restarts. `BotPlan.endGoal`
+  records the line before it clears the goal. `LiteBotSelfTests --bot-director-test`
+  now writes a temporary diary, checks one line per goal, the brief text and the
+  100-line cap, then deletes it. `docs/BOT_PLAN.md` marks the diary part of phase D
+  and the first cut of phase E as done. Checks: `:client:compileJava
+  :client:processResources :shell:compileJava :shell:processResources` build ok;
+  `--bot-director-test` exit 0; `--bot-milestones-test` exit 0 (count=67 first=gear_up
+  trainable=9 checked_future=4 quest=restless_ghost ranges=18). Not checked live: a
+  real login writing `diary.md` on goal end and a model reading the brief with a
+  diary on disk. No commit.
+
+* Step 878: **Learned failures survive a restart (`knowledge.txt`).** Changes:
+  `BotKnowledge` now persists shops found with no food (`nofood|name|x|y`) and
+  ranges that refused the fish (`badrange|x|y|epochMillis`) in `knowledge.txt`
+  under the bot home (`-D9lite.botKnowledge` overrides the path for tests). The
+  file is read once on first use, skips expired ranges, and is written atomically
+  after a change; marking the same shop twice does not add a second line.
+  `BotCook.markRangeBad` also stores the range in that file, and every bad-range
+  check (`findRange`, `nearestRange`, `nearestKnownRange`) consults the persisted
+  copy with wall-clock time, so a 10-minute range rest crosses a logout.
+  `--bot-memory-test` was added to `LiteBotSelfTests`, `LiteUI` and
+  `tools/selfcheck.sh`: it writes a temporary knowledge file, clears the in-memory
+  memory to simulate a restart, reads the shop and bad range back, checks that an
+  expired range is not saved, and deletes the file. `docs/BOT_PLAN.md` updates the
+  phase E row. Checks: `:client:compileJava :client:processResources
+  :shell:compileJava :shell:processResources` build ok; `--bot-memory-test` exit 0
+  (`bot-memory-test nofood=true badrange=true reload=true`); `--bot-director-test`
+  exit 0; `--bot-milestones-test` exit 0 (count=67 first=gear_up trainable=9
+  checked_future=4 quest=restless_ghost ranges=18). Not checked live: a real login
+  reading a saved `knowledge.txt` and avoiding a failed shop or range after a
+  restart. No commit.
+
+* Step 879: **Places learned by walking are kept in `knowledge.txt`.** Changes:
+  `BotKnowledge` adds `learnPlace` (kind, name, tile, plane, info): a place of
+  the same kind within 12 tiles counts as known and is not added twice; a new
+  one is added to the known list, written as `place|kind|name|x|y|plane|info`,
+  and announced (`Bot: learned a new bank at 1111,2222 (bank at 1111,2222)`).
+  Learned places are read back on the next run and merged into `places()`.
+  `BotBank` learns a bank at the player's tile when the bank window opens;
+  `BotFish` learns a fishing place at the player's shore tile when it clicks a
+  spot. `--bot-memory-test` now also learns a bank, checks the duplicate rule,
+  clears memory to simulate a restart, reads the learned place back and checks
+  its line in the file. `docs/BOT_PLAN.md` updates the phase E row. Checks:
+  `:client:compileJava :client:processResources :shell:compileJava
+  :shell:processResources` build ok; `--bot-memory-test` exit 0 (`bot-memory-test
+  nofood=true badrange=true reload=true`); `--bot-milestones-test` exit 0
+  (count=67 first=gear_up trainable=9 checked_future=4 quest=restless_ghost
+  ranges=18); `--bot-director-test` exit 0. Not checked live: a real login
+  learning a new bank or fishing place and walking back to it after a restart.
+  No commit.
+
+* Step 880: **Shop prices are learned and kept in `knowledge.txt`.** Changes:
+  `BotKnowledge` adds `rememberPrice(item, coins)` and `knownPrice(item)`
+  (case-insensitive item name). A different price replaces the old one; the
+  same price is not written again. Prices load and save as `price|item|coins`.
+  `BotShop` now looks up the item name in the bought shelf slot and, each time
+  the coin count drops, records the coins that just left the bag as that
+  item's price. `--bot-memory-test` now remembers Bread at 12 coins, checks a
+  repeat is ignored, simulates a restart, reads the price back and checks its
+  file line (`price|bread|12`). `docs/BOT_PLAN.md` updates the phase E row.
+  Checks: build ok (`:client:compileJava :client:processResources
+  :shell:compileJava :shell:processResources`); `--bot-memory-test` exit 0
+  (`bot-memory-test nofood=true badrange=true reload=true`, log shows
+  `Bot: learned the price of Bread: 12 coins`); `--bot-milestones-test` exit
+  0; `--bot-director-test` exit 0. Not checked live: a real purchase reading
+  the shelf slot name and writing its price. Prices are stored and readable
+  but do not change buying decisions yet. No commit.
+
+* Step 881: **Live resume-after-restart check, and a memory load log.** Change:
+  `BotKnowledge.loadMemory` now prints one line when it reads learned memory:
+  `Bot: memory loaded: <n> learned places, <n> prices, <n> shops without food,
+  <n> bad ranges`. Live check on the local test server (`tools/testworld.conf`,
+  warmed server started in 5 s, throwaway save copied from `bigbeefdick.json` to
+  `memresume1.json`, headless SD client with `-D9lite.botUser=memresume1
+  -D9lite.botAuto=true`, temp client and bot homes, 10 fps):
+  Run 1 (70 s, milestone mode on) logged in, wrote `character.json` and
+  `session.json` (`fish 5, cook 5, fish 5, cook 5`), walked to the Al Kharid
+  fishing area, and the server saved the character at 3258,3205 on disconnect.
+  Run 2 (45 s, same homes and files, `-D9lite.botMilestones=off`) logged in
+  again, logged `Bot: today: fish 5, cook 5, fish 5, cook 5 (20 min) (picked up
+  from the last run)`, `Bot: memory loaded: 1 learned places, 0 prices, 0 shops
+  without food, 0 bad ranges` (one `place|fish|...` line seeded in
+  `knowledge.txt`), and `Bot: today's plan says fish next`. This proves a real
+  restart resumes the saved plan and loads saved memory. Checks: build ok; the
+  memory log line was also seen in `--bot-memory-test` with exit 0
+  (`Bot: memory loaded: 1 learned places, 1 prices, 1 shops without food, 1 bad
+  ranges`). Not checked live: learning a place in the first session and using it
+  in the second (no bank or fishing click happened in the 70 s run 1), and
+  buying a shop item to learn a price live. Server, client, Xvfb, test save and
+  temp folders removed. No commit.
+
+* Step 882: **The release AppImage opened and closed at once: its bundled
+  `shell.jar` was corrupt.** Report: two desktop launches on 25 December 2026
+  (`11:02:54` and `11:03:05`) logged `Exception in thread "main"
+  java.lang.NoClassDefFoundError: net/runelite/api/events/FocusChanged` from
+  `LiteUI.main` -> `LitePluginManager.<init>` -> `KeyManager` ->
+  `EventBus.register`, which kills the main thread and the window. Cause: the
+  packaged `shell.jar` and `rt4-client-master/build/appimage/9Lite.AppDir/usr/
+  lib/9lite/lib/shell.jar` had zero-filled holes (3,683,401 zero bytes at offset
+  1,423,007 and 107,792 at 5,106,419). `unzip -t` failed on it (`bad zipfile
+  offset (local header sig): 1479494`), while the staged
+  `shell/build/appimage/lib/shell.jar` and `shell/build/libs/shell.jar` were
+  intact (`sha256 904dd469...`). Only that one jar differed between the AppDir
+  and the staged directory. Fix: `tools/build-appimage.sh` now compares each jar
+  copied into the AppDir against its staged source with `cmp -s`; if a copy
+  differs it copies that jar again once and fails before packaging if it still
+  differs. Rebuilt with `JAVA_HOME=$PWD/.tools/jdk-11 ./tools/build-appimage.sh`
+  (exit 0; `9Lite-1.4.0-x86_64.AppImage` grew from 78,178,808 to 81,054,200
+  bytes, `sha256 7c820a79...`). Checks: `--appimage-extract` then `unzip -t` on
+  the extracted `shell.jar` passed and matched the staged jar (same sha256);
+  headless smoke run through `tools/vx` with a temp HOME/data folder, a
+  `127.0.0.1` `config.json`, `APPIMAGE_EXTRACT_AND_RUN=1`, `-D9lite.testRun=
+  appfix` and `--smoke-test 8000` exited 0 with 0 `Exception`/`NoClassDefFound`
+  lines, created the canvas and loaded the shell (`Bot: follower build 5
+  loaded`). A fresh-data-folder smoke run stopped on the first-run server dialog
+  and hit the 45 s timeout; it had 0 exceptions. Not checked: the new AppImage
+  on the real desktop (not run there by rule). Two old copies from the failed
+  launches (PIDs 1451288 and 1451543) were still running from the old image with
+  no window. Temp folders, test client and Xvfb removed. No commit.
+
+* Step 883: **The bot stood at Al Kharid "waiting for one" because the place
+  table called a crayfish spot a net spot.** Report: `botlog.txt` showed the bot
+  walk to `Al Kharid fishing at 3259,3206`, stand at `3257,3207`, repeat `Bot:
+  fish no spot in sight at Al Kharid fishing, waiting for one` every 10 s while
+  `BotLook` turned the camera. Cause: the server's `FishingSpot.kt` puts NPCs
+  6267, 6996 and 7862-7864 in CAGE with the `CRAYFISH_CAGE` option `cage`;
+  `tools/gen_botplaces.py` put them in the `net,bait` group, so `botplaces.txt`
+  said `fish|Al Kharid fishing|3259|3206|0|net,bait`. The real net spot is NPC
+  323 at `3248,3161`. The bot carries a small net, so `BotFish.findSpot` passed
+  over the cage spot's options, `travel` still picked the nearest `fish` place
+  and at distance <= 2 it waited for ever. Fix: `gen_botplaces.py` now uses the
+  server's option words (`net,bait` for NET_BAIT and Lumbridge swamp, `cage` for
+  the crayfish ids, `bait` for Morte Myre and the lava eels, `net` for
+  Karambwanji, `fish` for Karambwan) and `botplaces.txt` was regenerated (328
+  places, `3259,3206` now `cage`). `BotFish` adds `nearestUsableFishing` and
+  `placeUsable`: it walks only to a place whose own option list has one the bag
+  and level can use; it waits 15 s at an area for a spot to show, then skips
+  that place for the trip and tries the next one, and ends the trip when none
+  is left. `--bot-memory-test` checks the two Al Kharid place rows. Checks:
+  `:client:compileJava :client:processResources :shell:compileJava
+  :shell:processResources` exit 0; AppImage rebuilt; `--bot-memory-test` exit 0;
+  live local-server test headless with the new AppImage and a throwaway save
+  at `3257,3207`: `Bot: fish walking to Al Kharid fishing at 3248,3161 (46
+  tiles away)`, then `Bot: fish Net on Fishing spot #3182 dist=1` and `Bot: fish
+  Net caught something, fishing 2020 xp (+10), raw 1` / `raw 2`. Not checked:
+  the owner's LAN server after an app restart. Temp server, save, client, Xvfb
+  and temp folder removed. No commit.
+
+* Step 884: **The bot logged itself out every 5 minutes and logged back in,
+  then the quest stage reset skipped two steps.** Report: `botlog.txt` showed
+  `Bot: login attempt 1 as BigBeefDick` at lines 13535 and 13691 with no stop
+  or quit message between 10 minutes of work; each logout came 5 minutes after
+  the previous login. After the second login the log said `the The Restless
+  Ghost game stage moved to 0, so step 5 is done` and then `moved to 4, so step
+  6 is done`, skipping the ladder and altar steps and walking back the other
+  way. Cause 1: the client's own AFK timeout in `Protocol` (`Mouse` and
+  `Keyboard` idle loops over 15000) sets `logoutOnDisconnectTimer = 250` and
+  sends opcode 245. The bot's clicks (`MiniMenu.doAction`) and camera turns
+  (`Camera.yawTarget`) never touch those counters, so after 5 minutes of real
+  work the client told the non-admin server it was AFK, the server sent logout
+  and `BotLogin` logged back in after 15 s. Cause 2: a fresh login clears the
+  client's varps to 0 until the server restores them; varp 107 read 4 -> 0 -> 4
+  and `BotQuest.guideLoop` treated any watched change as progress. Fix:
+  `Protocol` skips the AFK packet when `BotMode.isBot()` and reads the idle
+  limit from `-D9lite.idleLogoutLoops` (default 15000, lowered for a test);
+  `BotQuest` adds `stageMovedOn`, which ignores a watched value of 0 when it
+  was non-zero and any value that `BotGuide.stageStep` maps to an earlier step
+  than the current one, and both watched checks in `guideLoop` use it.
+  `--bot-memory-test` checks `ignoreStageResetForTest()` (4 -> 0 ignored, 4
+  unchanged, 5 is progress) and still passes. Checks: compile exit 0; AppImage
+  rebuilt (`sha256 3a23f047...`); `--bot-memory-test` exit 0; live local-server
+  headless run of the new AppImage for 65 s with `-D9lite.idleLogoutLoops=100`
+  (about 2 s instead of 5 min): one login attempt only after the title screen,
+  no logout and no re-login, and the same run fished 2 raw shrimp at the
+  `3248,3161` net spot. Test server, save, temp folders and Xvfb removed. Not
+  checked live: the owner's LAN server, which needs the AppImage closed and
+  reopened to leave the old mount. No commit.
+
+* Step 885: **The bot tried to walk over the River Lum to Al Kharid.** Report:
+  stuck on `walking to Al Kharid fishing` at the river edge behind the
+  Lumbridge church. Cause: the only crossing there is the toll gate at
+  `3268,3227/3228`; 2009scape's `TollGateOptionPlugin` takes 10 gp through the
+  gate's `Pay-toll(10gp)` option and walks the player through, while walking at
+  the water never works. Fix: new `BotToll` floods the collision map from the
+  west and east gate tiles (`BotReach.flood`), so it knows which side of the
+  closed gate the bot and a goal are on without guessing map coordinates.
+  `BotWalk`, `BotPlan.stepTrip` and `BotFish.travel` call `BotToll.route`
+  before a walk: a goal across the gate walks to the gate stand tile, clicks
+  the gate's own `Pay-toll(10gp)` option (read from `LocType.ops`), waits up to
+  6 s for the server's walk through the gate, then carries on. With fewer than
+  10 gp it does not cross and says the way past the Al Kharid toll gate needs
+  10 gp. `BotFish` picks only places on the bot's side when it cannot pay and
+  skips a far place after the gate refuses it. `BotPlan.earnTollCoins` fights
+  nearby coin droppers (men, women, farmers, thieves, Al-Kharid warriors),
+  picks up their 995 coin drops and leaves bones and junk on the floor;
+  `BotAttack.loop` also targets only coin droppers while the toll is needed.
+  `botguide.txt` now says the Al Kharid gate costs 10 gp and the river cannot
+  be walked across. `-D9lite.botTripTo=x,y` is a test-only trip switch. A live
+  check also showed the `3259,3206` crayfish spot is fishable from the west
+  bank at `3258,3205`, so the old fishing walk never needed the gate; the gate
+  logic handles destinations that do. Checks: compile exit 0; AppImage rebuilt
+  (`sha256 07fa0eac...`); `--bot-memory-test` exit 0; live local-server
+  headless runs with throwaway saves: (1) 10 gp at `3258,3205` with a crayfish
+  cage caught 7 fish from the west bank; (2) 10 gp at `3258,3205`, trip to
+  `3276,3222`: log `paying the 10 gp Al Kharid toll at the gate 3268,3227
+  [Open,Pay-toll(10gp)], coins 10`, then `self side east`, and the trip
+  arrived at `3275,3222`; (3) 0 gp at `3222,3220`, trip to `3276,3222`: the
+  first trip ended for the missing 10 gp, the coin task killed men and picked
+  up their coins (`pickup 995 ... have 0`, later `have 5`), then the retried
+  trip paid, crossed and arrived at `3275,3222`; the save ended at `3296,3208`
+  with 1 coin left, and the bot correctly said the return west for the quest
+  also needs 10 gp. Not checked: the owner's LAN server, which needs the
+  AppImage closed and reopened to leave the old mount. Test server, throwaway
+  saves, temp folders and Xvfb removed. No commit.
+
+* Step 886: **The bot waited at the river or walked to a far spot instead of
+  earning the 10 gp toll when its fishing place was across the Al Kharid gate.**
+  Report: with a net and fewer than 10 gp the bot should get the coins, pay the
+  gate and fish across it, not wait at the river. Cause: `BotFish.nearestUsableFishing`
+  skipped across-gate places without 10 gp and picked a far place on the same
+  side; a blocked trip added the area to `SKIP_AREAS`; `BotToll.NEED_MS` (180 s)
+  expired during a long coin hunt; after the coins came in `BotShop.busy()`
+  still held the plan for "buying food" from a nearby keeper and 5 coins even when
+  the bot could fish, and `BotShop` could start a shop trip right after the coin
+  task. Fix: `BotFish` picks the nearest usable place regardless of toll, and a
+  `BotToll.BLOCKED` trip ends at once so the planner earns the coins;
+  `BotToll.NEED_MS` is 600 s; `BotShop.loop`, `busy` and `planWantsFood` stand
+  aside while `BotToll.needsCoins()` is true, and `busy()` now also requires
+  `planWantsFood()` when there is no supply, so a keeper in sight no longer holds
+  the bot. `BotFish.finish` does not set the 2-minute fishing cooldown when the
+  trip ended for the toll. `-D9lite.botFishPlace=x,y` is a test-only switch that
+  makes a trip want one fishing place. Checks: `:client:compileJava :client:jar`
+  exit 0; AppImage rebuilt (`sha256 5a998daa...`); `--bot-memory-test` exit 0;
+  live local-server headless run with a throwaway 0 gp save at `3222,3220`,
+  a small net only, `-D9lite.botFishPlace=3276,3140` and `-D9lite.debugBot=true`:
+  `toll crossing to east ... coins 0`, `the way to 3276,3140 is past the Al
+  Kharid toll gate and needs 10 gp, and the bag has 0`, `fish finish raw 0 coins
+  0 need true`, the coin task killed 11 men and picked up 995 drops until `now
+  have the 10 gp for the Al Kharid toll gate` (12 coins), the fish goal started
+  again, `the way to 3276,3140 is past the Al Kharid toll gate, walking to
+  3267,3227 (coins 12)`, `paying the 10 gp Al Kharid toll at the gate 3268,3227
+  [Open,Pay-toll(10gp)], coins 12`, the game said `You quickly pay the 10 gold
+  toll and go through the gates.`, then `fish walking to Al Kharid fishing at
+  3276,3140`, `fish Net on Fishing spot #3203`, `You catch some shrimps.` and
+  `fish Net caught something, fishing 40 xp (+10), raw 1`; the save ended at
+  `3276,3169` with the net and 2 coins. Not checked: the owner's LAN server and
+  the AppImage after an app restart. Test server, throwaway save, temp folders,
+  client and Xvfb removed. No commit.
+
+* Step 887: **The bot killed men for the 10 gp Al Kharid toll instead of
+  pickpocketing them.** The owner asked for pickpocketing, which is much faster
+  (3 gp a success at level 1, no kills or loot walk). Fix: `BotPlan.earnTollCoins`
+  now finds the nearest reachable Man NPC whose option list has a Pickpocket row,
+  walks beside it with `BotPlay.walkBeside`, and clicks that option through the
+  client's own NPC menu row (`MiniMenu.addBotRow`, action from the option index).
+  It stops at one click per 1.2 s, waits out a failed pickpocket stun (the server
+  sends "You have been stunned!" and locks movement for five ticks), and gives
+  up only after ten seconds with no man in sight. `BotFeedback` records the stun
+  in `stunned()`. `BotAttack.loop` no longer attacks coin droppers while the toll
+  coins are needed, the coin-dropper attack/walk helpers are removed, and the
+  toll-earn gate in `BotPlan` no longer checks `inFight()` because facing the man
+  while clicking Pickpocket can look like a fight. `BotToll` comments now say
+  pickpocket. Checks: `:client:compileJava :client:jar` exit 0; AppImage rebuilt
+  (`sha256 addcc722...`); `--bot-memory-test` exit 0; live local-server headless
+  run with a throwaway 0 gp save at `3222,3220`, a small net only,
+  `-D9lite.botFishPlace=3276,3140` and `-D9lite.debugBot=true`: `fish finish raw 0
+  coins 0 need true`, `pickpocket Man #36 at 54,51 dist=1, coins 0`, one
+  `You have been stunned!`, then pickpocket logs with coins 3, 6, 9 and the walk
+  to a moving man, raising Thieving xp 25 -> 33 (4 successes, 8 xp each), then
+  `now have the 10 gp for the Al Kharid toll gate` (12 coins), `paying the 10 gp
+  Al Kharid toll at the gate 3268,3227 [Open,Pay-toll(10gp)], coins 12`, the game
+  said `You quickly pay the 10 gold toll and go through the gates.`, then
+  `fish walking to Al Kharid fishing at 3276,3140`, `fish Net on Fishing spot
+  #3203`, `You catch some shrimps.` and `fish Net caught something, fishing 40
+  xp (+10), raw 1`; the save ended at `3276,3153` with the net and 2 coins. The
+  whole run (login, coins, toll, walk across, first catch) took 1 min 48 s; the
+  kill way took 4 min 26 s in the step before. Not checked: the owner's LAN
+  server and the AppImage after an app restart. Test server, throwaway save,
+  temp folders, client and Xvfb removed. No commit.
+
+* Step 888: **The bot called the Lumbridge swamp "Al Kharid fishing", spammed
+  the fishing spot, and kept a second small fishing net while leaving raw
+  shrimps scattered round the bag.** Report: logging in south of Lumbridge made
+  the bot walk into the swamp under the Al Kharid name, then click the spot
+  again and again while the animation was still running, which restarted the
+  action and caught fish very slowly. The bag also held two small nets with raw
+  shrimps and a shortbow between them, and it never tidied them. Cause: the
+  place table labelled every fishing area within 50 tiles of Al Kharid as "Al
+  Kharid fishing" (both swamp spots `3248,3161` and `3259,3206` are west of the
+  toll gate at x=3268), and `gen_botplaces.py` would write the same wrong labels
+  again; `BotFish` clicked every 1.2 s regardless of whether the last click was
+  still fishing; `BotPlan` had no inventory sort and `BotActions.worthTaking`
+  picked up another fishing tool even when one was already in the bag. Fix:
+  `botplaces.txt` names the swamp spots "Lumbridge swamp fishing" (Al Kharid
+  stays at `3276,3140`), and `gen_botplaces.py` keeps west-of-gate fishing areas
+  as Lumbridge swamp; `BotFish` now waits after one click until the clicked spot
+  moves or leaves, the fishing animation has been off for 4.5 s (the server
+  re-animates every 5 ticks), or no animation starts in 5 s, and it waits for
+  the last walking step to finish before clicking; catches log from raw fish
+  count only, so an xp update cannot log the same catch twice; `BotActions`
+  drops later copies of a fishing tool and sorts the bag in groups (tools and
+  weapons, other, cooked food, raw food, coins) with one item swap per step,
+  using the real client swap packet order (source slot, item, target slot);
+  `BotPlan` runs one sort step or duplicate drop every 2.5 s while standing
+  still and not busy with a bank, shop, cook, quest or hands action; and
+  `worthTaking` refuses a second fishing tool. Checks: `:client:compileJava
+  :client:jar` exit 0; AppImage rebuilt (`sha256 5713b30a...`);
+  `--bot-memory-test` exit 0 with `bot-memory-test nofood=true badrange=true
+  reload=true`; live local-server headless runs with throwaway saves at
+  `3222,3220` and `3247,3161` with two nets, raw shrimps and a shortbow: log
+  shows `walking to Lumbridge swamp fishing at 3248,3161`, `drop duplicate
+  Small fishing net (303) from slot 5`, sort swaps moved the raw shrimps into
+  slots 2..9 and stopped, and one Net click at `3247,3161` caught 7 shrimps
+  (Fishing 30 -> 100 xp, raw 8 -> 15) with no repeated clicking. The first
+  duplicate drop was preceded by the bot's simulated hand slip, so the real
+  drop happened after fishing started; that item action reset the fishing
+  script once, and the bot clicked again after the animation grace. A second
+  single click came after reaching Fishing level 2. Nothing spammed. Not
+  checked: the owner's LAN server and the AppImage after an app restart. Test
+  server, throwaway saves, temp folders, client and Xvfb removed. No commit.
+
+* Step 889: **The bot stood at the Restless Ghost altar with a full bag of raw
+  shrimps and could not take the skull.** The owner saw `You find another skull.`
+  repeat forever. The server altar adds the skull only when the bag has room
+  and still sends the same message when it is full, so the bot kept searching.
+  Fix: `BotActions` now has `dropForSpace(why)`, which chooses one safe item to
+  drop when the bag is full and the next thing is needed: never coins, quest
+  items named by a guide, fishing tools, weapons, wearable items or stacks. It
+  prefers junk (bones, ashes, burnt food), then raw food up to 500 gp, then
+  cheap other items (100 gp or less), then cheap cooked food (30 gp or less);
+  the lowest cost wins within a rank. Drops are spaced by 1.2 s
+  (`spaceDropPending()`), and `pickUp`/`takeNearest` wait instead of skipping or
+  clicking blindly. `BotQuest` calls it before an object click whose next step
+  item is missing (for example the altar and its skull) and before talking to an
+  NPC whose gift item is missing, using `questItemNeeded()` to protect guide
+  items. Checks: `:client:compileJava :client:jar` exit 0; AppImage rebuilt
+  (`sha256 d3b11672...`); `--bot-memory-test` exit 0 with `bot-memory-test
+  nofood=true badrange=true reload=true`; live local-server headless run with a
+  throwaway save at `3148,3171` with 28 raw shrimps, the ghostspeak amulet worn
+  and quest stage 20: log shows `bag full for the Skull from the Altar, dropping
+  Raw shrimps (317) from slot 0`, `drop item 317 from slot 0`, `the Altar at
+  3120,9566 is clicked ... [Search]`, `the Altar at 3120,9566 gave Skull, so
+  step 6 is done`, `using the Skull on the Coffin at 3249,3192`, `milestone
+  done: Finish The Restless Ghost (67 of 67)` and `game stage moved to 5, so
+  step 7 is done`. It did not repeat the altar click. Not separately checked:
+  the drop before an NPC gift or a ground-item pickup; the owner's LAN server
+  and the AppImage after an app restart. Test server, throwaway save, temp
+  folders, client and Xvfb removed. No commit.
+
+* Step 890: **Phase F first cut: the four headless scenarios and the scorecard.**
+  New tools: `tools/bot_seed.py` (throwaway save from the template with location,
+  skills, bag, worn items and bank), `tools/bot_scenarios.sh`
+  (`social|interrupt|repair|long|stop`; one local server on 43595, headless
+  clients through `tools/vx`, model off, logs stamped under `~/9lite-f-logs/`),
+  `tools/bot_scorecard.py` (social, interrupt, repair and long reports written to
+  `docs/screenshots/bot_scorecard_<scenario>_step890.txt`), `-D9lite.botScript`
+  for a scripted second client and a click line in `BotHands` for the pacing
+  count; the director self-test checks the temperament weights for four
+  characters. Results: social PASS (greeting at 0:17; 3 heard, 3 answered, 3
+  replies, 1 private; first reply 0.0 s; work resumed after 3 of 3); interruption
+  PASS (cow spawned with `::npc 81 1`, test switch `-D9lite.botAttackNearest=2`,
+  5-minute run not the plan's 10: fight 1:20, cowhide taken 1:56, fishing again
+  1:59, kill 1); repair PASS (toll paid 0:03, gate crossed 0:05, 2.2 s after the
+  ask, arrived 0:51 after 47.9 s, 0 failed goals, 0 stuck); long run FAIL, 7 of
+  12 (60 min, restarted at 30 min, model off): pass reaction, pacing (214 clicks,
+  median gap 7.90 s, spread 505%, 18 hesitations, 7 misses), repair (0 stuck),
+  curiosity (14 new things: ladder, coffin, altar, 11 doors and gates), social
+  (15 greetings), danger (0 deaths, 2 kills), continuity (2 clean stops;
+  milestone 3 of 67 before the restart, 4 of 67 after). Fail: intent (longest
+  run 19.5 min chop; 12 goals in a row; prayer 12 -> 15 is +3 levels but the
+  streak fails), place (2 named places: Lumbridge cow field, East Lumbridge
+  Swamp mine), idle (1.7%, no break), breaks (0 breaks; the first break timer
+  was 35.5 min after the restart, past the 60-minute end), progress (0 bank
+  trips; milestones done 3: gear up, stock up 5 food, The Restless Ghost at
+  19:32). Saves before -> after: prayer 12 -> 15 (+1125 xp, the quest reward),
+  fishing +180, attack +92, woodcutting +75, hitpoints +30; woodcutting 15 got
+  about 3 logs and said `cannot get to Lumbridge cow field`. Scorecard fixes
+  made while measuring: the repair trait follows §11 (gate crossed < 30 s,
+  arrival any time, at most 1 failed goal); continuity also accepts a later
+  milestone number after the restart; milestone-done and curiosity parsing read
+  the real log lines (`(3 of 67, name)`, `opened door at X,Y`, clicked-object
+  options open/search/climb for objects other than routine resources). Loot
+  fixes from the interrupt runs: `BotActions.takeableAt`/`takeableNear` walk the
+  whole pile for a wanted drop (`findNearestAny` uses it) and `BotPlan` waits
+  4 s after a kill for one. Checks: build exit 0; on the AppImage all 8 bot
+  self-tests exit 0 (`--bot-director-test` weight=fish>fight climb=true ...,
+  the one logged JsonSyntaxException is its bad-file fallback; `--bot-memory-test`
+  nofood=true badrange=true reload=true; milestones count=67; chat; reach; guard;
+  gear; random-event). Repair and interrupt scenarios re-run after the step 891
+  walker change: both PASS (repair gate crossed 2.2 s, arrived 47.9 s; interrupt
+  fight 1:20, take 1:56, fish 1:59). AppImage rebuilt (`sha256 1c3fcbaa...`).
+  Docs: `docs/RUNNING.md` Phase F section, `docs/BOT_PLAN.md` header, phase table
+  and §12. Not checked: the 3B/8B model on a GPU; the social scenario was not
+  re-run after step 891; owner review; the 5 failed long-run traits. No commit.
+
+* Step 891: **Logging in underground, the bot walked at the basement wall for
+  ever.** Owner report: the bot got confused logging in while underground (below
+  the Wizards' Tower) and tried to walk to a fishing spot by walking into a wall
+  indefinitely. Cause: `BotFish.travel()` picks the nearest fishing place
+  (Draynor fishing, 3086,3227, 65 tiles away on the surface) and aims a straight
+  scene leg at it; from the basement (world y 9571) the leg lands in the basement
+  wall, `BotActions.walkTo` answers `path=false`, and the same refused leg was
+  asked again every 1.2 s. Fix: `BotWalk.underground()` (world y 6400 and more),
+  `BotQuest.climbUp()` (walks beside the nearest Climb-up ladder or stair within
+  20 tiles, clicks Climb-up, 3 s rate limit: `Bot: underground, so the ladder or
+  stair up at 3103,9576 is climbed first`); `BotFish.travel()` and `BotPlan.loop()`
+  climb first when underground (and not fighting or in a quest), and with no
+  ladder or stair in view they wait and say so (`Bot: fish is underground at X,Y
+  and no ladder or stair up is in view` every 10 s; `BotPlan` every 60 s)
+  instead of walking; `BotPlan.stepTrip()` climbs first for a surface trip and
+  ends the trip with `no way up from underground` when none is in view. The live
+  test then showed a second stall: out of the tower (the doors opened by
+  `BotWalk.step`), the bot stood at the river bank at 3105,3176 for ever.
+  `FarWalk` sent the whole corner list as one leg: the route had 15 corner
+  points but the nearest open tile was 37 tiles away (the straight run over the
+  bridge is 39 tiles); 2009scape clamps a walk whose destination is farther than
+  `MAX_PATHFIND_DISTANCE` (25) to 24 tiles along the straight line
+  (`PacketProcessor.processWalkPacket`), the clamped tile landed in the River
+  Lum, the server walked nothing, and FarWalk re-sent the same leg every 2 ticks,
+  so `BotActions.walking()` stayed true. Fix: `FarWalk.step()` ends a leg at the
+  farthest route corner within one server reach of the player (straight line
+  23.5 tiles), cutting a long straight run part way along it (`FarWalk: leg of 7
+  points along a 15-point route -> 36,101 leg end 57,86`); `BotFish.travel()`
+  now falls back to `BotWalk.step(area.x, area.y)` when the straight leg is
+  refused (opens doors, routes round walls and rivers) and ends the trip when
+  the walker gives the place back. A `FarWalk: route` line is printed with
+  `-D9lite.debugWalk=true`. Checks: build exit 0; AppImage rebuilt (`sha256
+  1c3fcbaa...`); bot self-tests on the AppImage exit 0; live local-server
+  headless run (throwaway save `fup1bot` at 3108,9571,0, fishing 12, net,
+  tinderbox, axe, logs, shrimps, coins; model off, `-D9lite.botMilestones=off
+  -D9lite.botGoalOnly=fish -D9lite.botGoalNow=fish`; logs kept at
+  `~/9lite-f-logs/underground-before-bot.log` and `underground-after-bot.log`):
+  before (old jar): `Pos: player world 3108,9571 scene 52,51`, then `Bot: walk
+  to 67,42 path=false` and `Bot: fish no path toward fishing spot at 67,42`
+  every 1.2 s for 85 s at the same tile. After: 20:47:08 `Bot: underground, so
+  the ladder or stair up at 3103,9576 is climbed first`, `click row 1`, `opened
+  door`, `no walk gets within 3 tiles of 3086,3227; walking to the nearest open
+  tile at 3092,3213`, `FarWalk: arrived at 3092,3213` at 20:47:47, `fish walking
+  to the spot at 46,51 dist=3`, `fish Net on Fishing spot #3166 dist=1` at
+  20:47:57, `fish Net caught something, fishing 1594 xp (+10), raw 1`, then
+  1604 xp (+20), raw 2. Repair (5 min) and interrupt (5 min) scenarios re-run
+  on the new build: both PASS. Not checked: the underground guard for a quest
+  or trip goal (coded, not run live), an underground place with no ladder in
+  view, the owner's client, the social scenario not re-run after the FarWalk
+  change. Test work folders and temp saves removed; `tools/killtest --list`
+  clean; no `config.json` left. No commit.
+
+* Step 893: **No breaks: the bot keeps playing (owner request).** The owner asked to
+  get rid of breaks altogether; the bot should not take breaks, it should keep
+  playing. `BotHands` no longer has a break clock, a stand-about pause, the saved
+  `hands.txt` break time or the `-D9lite.handsBreak` test switch; it only times
+  clicks (1-in-12 hesitation, 1-in-40 miss, 200 ms floor) and prints the 5-minute
+  click report. It says `Bot: hands ready` at login and keeps playing. `BotPlan`
+  no longer stands the plan aside for `BotHands.busy()` and drops the break block.
+  Scorecard rules follow the new behaviour: trait 6 (idle) is now a ceiling (at
+  most 12% idle, only pick-up pauses; no breaks or stand-about pauses), and trait
+  9 is `no-breaks` (0 break lines in the hour and a clean stop from the panel).
+  `docs/BOT_PLAN.md` §2 (traits 6 and 9), §8 (hands), phase table, `docs/RUNNING.md`
+  phase F note and `docs/SETTINGS.md` (regenerated; `-D9lite.handsBreak` removed)
+  were updated. Checked: build exit 0; full 60-min headless long run (10:55-11:56,
+  restarted at 30 min, model off, `tools/bot_scenarios.sh long`): 10 of 12 traits
+  PASS (needs 8), with **0 break lines and 0 stand-about lines** (`hands ready`
+  once per half; 196 goals, 272 clicks, 3 bank trips: Varrock bank twice and
+  Draynor bank once, 3 deposits; milestones done 4: Gear up, Stock up 5 food,
+  Finish The Restless Ghost at 11:04:46 and Woodcutting 15 at 11:20:46; skills
+  prayer 12 -> 15 (+1125 xp), woodcutting 12 -> 15 (+900 xp), fishing +230,
+  attack +36, hitpoints +11; 2 clean stops; continuity PASS, milestone 3 -> 5 of
+  67). Traits passed: place, reaction, pacing (272 clicks, median gap 12.34 s,
+  spread 127%, 12 hesitations, 5 misses), repair (0 stuck), idle (1.3%: 4 pick-up
+  pauses), curiosity (10 new things), social (11 greetings), no-breaks (0 breaks,
+  clean stop), progress (3 bank trips, 4 milestones), continuity. Fail: intent (at
+  most 4 goals in a row: three chop rows, then fight, fish, mine) and danger (one
+  death at 11:23:47, hitpoints 1 of 12 with 0 food, fleeing Dark wizard #9738 near
+  the swamp). The fight came from `BotMilestones.fallbackGoal()` right after the
+  walk to the East Lumbridge Swamp mine failed: the fallback tried `fight` first
+  and `BotAttack.canFight` allowed a level-20 Dark wizard against a level-15
+  character (margin 5). The saved scorecard shows `deaths 2` because the server
+  death line appears in chat and again as the game line. Fixes made after that
+  run: `BotMilestones.fallbackGoal()` never picks `fight` (productive goals only:
+  fish, cook, bury, chop, mine, quest; combat stays a milestone's own goal or the
+  director's plan); `BotAttack` margin default 5 -> 2; the scorecard counts death
+  lines 60 s apart as one death (the run-6 log then shows deaths 1). Checked after
+  the fixes: build exit 0; AppImage rebuilt (`sha256 0e25670b...`); all 8 bot
+  self-tests exit 0 on the AppImage (director, memory, milestones, chat, reach,
+  guard, gear, random-event); scorecard on the run-6 log shows deaths 1; interrupt
+  scenario re-run: PASS (fight at 1:20, drop taken at 3:03, fishing again at 3:06,
+  kill 1). Not checked: the next 60-min hour run under the new rules (to confirm
+  12 of 12; run 6 already passed at 10 of 12 with no breaks), the social and
+  repair scenarios after step 893, the owner's client and review. No commit.
+
+* Step 894: **Shorter benchmark: 20 minutes (restart at 10).** Owner request: an hour
+  is 1/16th of the day and tuning at that length takes weeks; asked for about
+  20 min. Decision: the long scenario is now 20 min, stopped cleanly at 10 min and
+  restarted from the same bot home, then stopped at 20 min; `BENCH_MINUTES=<n>
+  tools/bot_scenarios.sh long` runs another length. `tools/bot_scorecard.py` scales
+  the place count with the window (`max(2, minutes // 15)`: 2 named places in 20
+  min, 4 per hour, the same rate); the other rules are unchanged and the header
+  says "in the run" instead of "in the hour". The length was chosen from the two
+  saved 60-min logs (runs 5 and 6) sliced at 10, 20, 30 and 60 min: at 20 min both
+  runs had 2 named places, 1-2 bank walks, 3 milestones, goal streak 1-2 and 3
+  kinds of new things; at 30 min they had 4 named places. The +20% skill trait is
+  still reachable in 20 min because the Restless Ghost quest pays 1125 prayer xp
+  (12 -> 15) at about 9 min, and the first bank errand (15-18 min) gives the bank
+  trip. Docs: `docs/BOT_PLAN.md` header, §2 traits, §11 benchmark, §12 phase table;
+  `docs/RUNNING.md` phase F commands and run description. Checked: `bash -n
+  tools/bot_scenarios.sh` and scorecard syntax ok; full 20-min headless benchmark
+  run (12:18:45-12:38:41, restarted 12:28:41, resumed 12:28:50, model off):
+  **12 of 12 traits PASS** (log 20:05, 1706 lines; 5 goals; 108 clicks, median gap
+  7.26 s, spread 161%, 13 hesitations, 2 misses; prayer 12 -> 15 (+1125 xp),
+  woodcutting 12 -> 13 (+425 xp); milestones done 3: Gear up, Stock up 5 food,
+  Finish The Restless Ghost at 12:27:33; places 2: Lumbridge cow field, Al Kharid
+  bank; 1 bank trip and 1 deposit; 0 breaks, idle 3.2% (4 pick-up pauses);
+  0 deaths, 0 fights left; continuity 2 clean stops, milestone 3 of 67 before the
+  restart and 4 of 67 after; reaction and repair from the earlier social and repair
+  logs). This run also verifies the step 893 follow-up fixes (no fight fallback,
+  combat margin 2): 0 deaths and 0 fights left in the run. AppImage was not
+  rebuilt (no client code changed in this step; step 893 AppImage
+  `sha256 0e25670b...` has the break removal and both fixes). Not checked: several
+  20-min runs to see the spread of results, the social and repair scenarios after
+  step 893/894, the owner's client and review. Log kept at
+  `~/9lite-f-logs/long-bench20-step894-bot.log`; work dirs, throwaway saves and
+  config.json removed; no test process left. No commit.
+
+* Step 895: **Quest Helper: hide the "*" spacer lines of achievement diaries.**
+  Owner report: in the Quest Helper (the questlist plugin), achievement diaries
+  show "*" lines; they are only spacers, not tasks to complete. Cause: 2009scape
+  draws an achievement diary into the same journal sheet (interface 275) as a
+  quest (`AchievementDiary.DIARY_COMPONENT = 275`, `open()` sends a bare `"*"`
+  after each task line), and `QuestSheet.isProse` treated that line as journal
+  prose, so it was cached, shown in the journal block and counted in "N of M
+  lines crossed out" (and could be read as a to-do step). Fix: `QuestSheet.isProse`
+  now returns false for a line that trims to `"*"` (only achievement diaries
+  write such a line on the server; checked all server `"*"` literals). This hides
+  the spacer from the sheet block, the cached lines, the done lines and the
+  counts, while normal quest lines and `<str><str>` completed diary tasks are
+  unchanged. Test: `--quest-sheet-test` now also checks `isProse("*")` and
+  `isProse(" * ")` are false, a diary sheet with spacers counts 1 of 2 lines
+  (`counts` and the double-strike done line), and `pieces` drops the spacer.
+  Checked: `:shell:jar` build exit 0; `--quest-sheet-test` and
+  `--quest-helper-test` exit 0 on the built shell (`guides=65 tracked=65 steps=437
+  marked=223 staged=64 lined=64 auto=varp907`); AppImage rebuilt (`sha256
+  876fc96f...`); both tests exit 0 on the AppImage too. Not checked: a live
+  achievement diary opened in the owner's client (the sheet-reading path is the
+  same one proven for quest sheets; the diary title and lines come from the
+  server's own `AchievementDiary.open`). No commit.
+
+* Step 896: **XP Tracker: keep the level goal's start level across level-ups.**
+  Owner report: set a level goal, level up once, and the bar's start moves up
+  to the new level, so the gap shrinks and the percentage drops (goal 2 to 10
+  instead of 1 to 10). Cause: `XpTrackerPlugin.setGoals` rebuilt the bar on
+  every stat change with `startLevelExp = xp of the current level`. Fix: a goal
+  now saves the level it was set at in config `xptracker.levelGoalStart_<SKILL>`
+  (step 896); while the goal is above the current level the bar starts at that
+  saved level's XP, so the percentage only goes up across level-ups. The saved
+  start is cleared by "Clear level goal" and replaced when a different goal is
+  set; setting the same goal again keeps the start. A goal saved before this
+  step (no start key) adopts the current level once and saves it. Without a
+  goal, or when the goal is reached/below the current level, the bar still runs
+  from the current level to the next (or 200M at 99). Added
+  `getProgress(Skill)` and `getGoalStartLevel(Skill)` for the test. Test:
+  `--xp-tracker-test` sets goal 25 at level 21 (bar 21->25, start saved 21),
+  levels up to 22 (bar stays 21->25, progress 2.90% -> 21.46%, start still 21),
+  then reaches 25 (bar 25->26) and checks the start key is removed on clear.
+  Checked: `:shell:jar` exit 0; `--xp-tracker-test` exit 0 on the shell and on
+  the rebuilt AppImage (`sha256 aa41131e...`); output: `goals
+  before=21->22 below=21->22 set=21->25 saved=25 start=21 cleared=21->22
+  startCleared=null afterLevelUp=21->25 progress=2.903682719546742->21.458923512747877
+  startKept=21 reached=25->26`. Not checked: a live client session; the test
+  drives the plugin through its real handlers and config. No commit.
+
+* Step 897: **Doors and ladders: no cabinet as a door, climb out of the basement, finish the ghost.** Owner report: the bot stayed in the Wizards' Tower basement while "putting things in the bank", clicked a cabinet as a door for minutes, opened doors out of reach, and spammed the Restless Ghost altar with a full bag. Fixes: `BotReach.isPassage` only lets a door, gate, portcullis, stile, portal or archway be a passage (a cabinet, chest, coffin or altar is not); a door that does not open, or cannot be walked to, is left alone for 15 s (`FAILED_DOOR`), the click wait is 3 s, the scan radius is 16 tiles, and a missed or hesitating click is not counted as a click (`BotHands.click` result checked; `walkDoorKey` reset on fail, click and retry); `BotWalk.step` climbs the ladder or stair up first whenever the target is on the surface and the bot is underground; `BotBank` picks the known bank and measures distance on the surface (`y - 6400`); `BotQuest` resumes at the step the stage and the worn amulet give, scans the whole scene for the ladder up, drops a safe item when the next step's item needs a free slot (full bag at the altar), and uses the step's item on the open object without locking the quest when the hand hesitates; the Skull on the open coffin ends the step on the finish stage; a new `-D9lite.botQuestStep=<n>` test switch starts the guide at one step. Checked: `:client:jar :shell:jar` exit 0; `--bot-reach-test` exit 0 (`passage=true`). Headless live runs on the local server (`testworld.conf`, 43595): (1) bank run from the basement with a full bag: "bank walking to the Draynor bank at 3090,3242 (76 tiles away)", "underground, so the ladder or stair up at 3103,9576 is climbed first", doors 47,47, 51,50, 53,55, 55,50 opened, walked out to Draynor and the Bank option opened the window; no cabinet clicks and no "did not open"; (2) quest run seeded at the tower floor, guide step 5 (`botQuestStep=5`), 28 raw shrimps, amulet worn, save quest 25 at stage 30 and varp 107 = 4: ladder down (3104,3162), "bag full for the Skull from the Altar, dropping Raw shrimps", "the Altar at 3120,9566 gave Skull", "the next quest step is above ground, so the ladder up at 3103,9576 is climbed first", tower doors opened, "the Coffin at 3249,3192 is open, but the quest is not finished yet" then "using the Skull on the Coffin at 3249,3192", "You put the skull in the coffin.", "game stage moved to 5, so step 7 is done", "guide is at its end, game stage 5". Not checked: the owner's exact save (stage 30 resume at login; the login varp race was seen once in a test: startGuide read stage 0 before the server varp 107 = 4 arrived) and the bank deposit itself (the test bank window opened but the job closed after 0 deposits with the bow still in the bag). No commit.
+
+* Step 898: **Resource respawn timers: put the pie on the object, not its south-west corner tile.** Owner report: respawn timers are off by one tile to the south and west. Confirmed from the source: the server replaces a resource with its stump or empty rock at the full object's own location (`MiningListener` uses `node.getLocation()`, `WoodcuttingListener` uses `node.transform(emptyId)`), which is the south-west tile of its footprint; RT4 draws a loc with its centre at `x * 128 + width * 64, y * 128 + length * 64` (`SceneGraph.addEntity`), but `RespawnTimers.paint` projected the anchor tile's centre (`+64`). Oak and yew trees are 3x3 (one tile east and north of the timer), the plain trees are 2x2 (half a tile), and rocks are 1x1 (correct). Fix: `RespawnTimers` asks `LocTypeList` for the full resource id's `width` and `length` when the timer starts (1x1 fallback when the cache does not know the id) and draws the pie and the seconds at the footprint centre (`sceneX * 128 + width * 64`). Checked: `:shell:jar` exit 0; tree sizes read from the server cache (`1276 Tree 2x2`, `1281 Oak 3x3`, `1309 Yew 3x3`, `2090 Rocks 1x1`; stumps are 1x1 or 2x2, so the depleted id's own size would still be wrong for the full tree). Not checked: a live client view of a tree timer (headless run not done); the number for a 3x3 oak moves from `x*128+64` to `x*128+192` (the middle tile) and for a 2x2 tree to the shared corner of its four tiles. No commit.
+
+* Step 899: **Bot: keep gear out of the bank, no shop loop during another goal, and wait for the login values before a quest check.** Closed the two items step 897 left open and one new loop found in a headless run. (1) Bank: `BotBank.keep` now keeps any weapon or armour (`BotGear.keepsAsGear`), so the shortbow the bot is about to wear no longer counts as a spare thing; the shortbow is worn and no bank trip starts. (2) Shop: `BotShop` now shops for a milestone's supply item only when no goal is running (`BotPlan.goalText()` is "nothing"), because while the fish goal ran for 300 s with 0 coins the shop loop tried a shop every 2 s for a tinderbox and logged "shop start supply=tinderbox" ten times a second (4830 lines in 110 s). (3) Login values: `BotLogin` records when the world is entered and when the welcome screen goes away, and `varpsReady()` is true 4 s later; `BotQuest.questReady`/`startGuide` wait until then (log: "waiting a few seconds for the login values (quest stage) before I read them") so the transient 0 varp after login is not read as an unstarted quest. `BotGear`'s name fallback no longer throws without a cache. Checks: `:client:jar :shell:jar` exit 0; `--bot-memory-test` exit 0 with new expects for `BotLogin.varpSettleForTest()` and `BotGear.keepsGearForTest()`. Headless live runs on the local server (`tools/testworld.conf`, 43595, clean home; save with 25 raw shrimps, 2 nets, shortbow; quest 25 at stage 30 with varp 107 = 4): run 1 (default goals, 75 s): "wield Shortbow from slot 2", no "putting things in the bank", 0 "shop start supply=tinderbox" lines, "fish walking to Lumbridge swamp fishing at 3248,3161", 3 catches (raw 25 -> 28); run 2 (`-D9lite.botGoalOnly=quest -D9lite.botGoalNow=quest`, 45 s): "the test asks for the quest goal", "waiting a few seconds for the login values", then "The Restless Ghost is in progress at 4, so step 2 is where the bot picks it up" and "the quest is The Restless Ghost with 7 steps, start 3244,3205, game stage 4, 0 quest points". Not checked: the owner's real client; the bank window itself is not reopened in these runs because there is nothing left to deposit. No commit.
+
+* Step 900: **Bot: turn run mode on at 100 energy, never turn it off (owner request).** `BotActions.runLoop` clicks the run orb (interface 750 child 1) only when all of these hold: the client is the bot, `BotLogin.varpsReady()` is true (so the login values have arrived), `Player.runEnergy` is 100, server varp 173 is 0, and the orb's own option says "Turn run mode on". If varp 173 is 1, nothing is sent, so the bot never toggles run off; after a click it waits 10 s before any retry (varp 173 = 1 stops it first). `BotPlan.loop` calls it once per frame after the game screen check. It logs "run energy is 100 and run mode is off, turning it on" and, when varp 173 comes back 1, "run mode is on at <n> energy". Checked: `:client:jar :shell:jar` exit 0; `--bot-memory-test` exit 0 with new `BotActions.shouldTurnRunOnForTest` expects (energy 100 and off = true; varp 1, energy 99, not settled, or orb text "off" = false). Headless live runs on the local server (`testworld.conf`, 43595, save at 3222,3218,0 with 5 raw shrimps): (1) `runToggled=false`, `runEnergy=100` for 35 s: 1 "turning it on" line, 1 "run mode is on at 100 energy" line, no second click while the bot quested and walked; (2) `runToggled=true`, `runEnergy=100` for 22 s: 0 "turning it on" lines, so run was not toggled off. Not checked: the owner's real client; a live energy drain and recharge cycle (the rule is covered by the self-test). Test saves and temp folders removed; `tools/killtest --list` clean; no root `config.json` left. No commit.
+
+* Step 901: **Bot: run when a much stronger monster attacks without the bot choosing the fight (owner request).** Owner report: the bot died by auto-retaliate from a Dark wizard; at its low level it cannot win, so make it RUN when something very high level attacks it without it consciously wanting to fight. `BotAttack` now records the NPC index and type the bot itself clicked Attack on (`intendedTarget`/`intendedType`, recorded only when the click is sent and cleared when that NPC is gone or replaced), and adds `veryStrong(npcLevel, selfLevel)`: a monster more than 4 combat levels above the bot (`-D9lite.botDangerMargin` overrides; a level-20 Dark wizard against a level-15 bot is 5 above). `BotAttack.unwantedThreat()` is true when the bot is facing a very strong monster within 10 tiles that is not the chosen target; `unwantedThreatText()` names it and both levels for the log. `BotPlan.loop` checks this early, right after `BotActions.runLoop` and before random events, goals, bank, fishing or quest work: it logs "<monster> level N (I am level M) attacked me and I did not pick that fight, so I run away", turns run on through `BotActions.runForFlee` even below 100 energy while energy is above 0 (`run mode is off and run energy is N, turning it on to run away`, still never clicking when run is already on), and calls `BotAttack.flee()` (the threat's type is left alone for 60 s). The existing low-hitpoints flee paths also turn run on for the flee. Checks: `:client:jar :shell:jar` exit 0; `--bot-memory-test` exit 0 with new expects for `BotAttack.unwantedThreatForTest` (level margin and chosen-target rules) and `BotActions.shouldTurnRunOnForFleeTest` (energy above 0 and run off, energy 0 = false, run already on = false, varps not settled = false). Headless live run on the local server (`testworld.conf`, 43595, clean home; save at 3228,3370,0 with attack 12/strength 12/defence 12/hitpoints 18 = combat 15, run off, retaliation on; `::allowaggro true;::npc 4660 3` spawned three level-20 Dark wizards beside the bot): the wizard attacked, the bot logged "Dark wizard level 20 (I am level 15) attacked me and I did not pick that fight, so I run away", "run mode is off and run energy is 4, turning it on to run away", "run mode is on at 3 energy", "Bot: flee from npc #9739 to 57,65 walking" and "leaving Dark wizard id 4660 alone for 60 s"; 0 bot Attack clicks on it and 0 death lines. Not checked: the owner's real client; a high-level monster whose attack does not start auto-retaliate (the rule follows the fight the player is facing, so a hit taken while walking away is not one of its triggers). Test save and temp folders removed; `tools/killtest --list` clean; no root `config.json` left. No commit.
+
+* Step 902: **Bot: never use ranged without 50+ arrows; switch to melee or buy a melee weapon (owner request).** Owner report: after a death the bot respawned and immediately equipped its shortbow with no arrows, so it could not fight back. `BotGear` now counts carried arrows (bag stacks and worn ammo, by name at run time and by server item ids offline) and treats a bow or crossbow as a usable weapon only with at least 50 arrows (`-D9lite.botMinArrows` overrides). `chooseCandidate` refuses to equip a ranged weapon below the minimum, swaps a worn bow for any melee weapon in the bag even when the bow scores higher (also a melee weapon worn before, past `WORN_ONCE`), and logs the switch; `hasWeapon()` only counts a melee weapon or a bow with enough arrows, `needsMeleeFallback()` is true when a bow is carried with fewer than 50 arrows and no melee weapon is carried, and `BotAttack` sends no Attack click while a bow is worn below the minimum (logs once a minute). `BotMilestones.supplyItem` asks for a melee weapon while `needsMeleeFallback()` is true, and `prep` uses a shop-price estimate (`BotKnowledge.knownPrice`, with bronze axe 20, sword 33, scimitar 40 fallbacks) and asks `BotToll.needGpFor` to earn the coins when the bag is short; `BotToll` now carries a general coin target and label, and `BotPlan` runs the pickpocket coin task inside the active milestone before preparation. Arrows are kept by the bank (`BotGear.keepsAsAmmo`) instead of deposited as junk. No arrow purchase or fletching trainer is added: the bot fights in melee until it has 50+ arrows. Checks: `:client:jar :shell:jar` exit 0; `--bot-gear-test`, `--bot-milestones-test` and `--bot-memory-test` exit 0 (gear test now expects minArrows 50, no bow at 49, bow at 50, worn magic shortbow + 0 arrows -> bronze axe 1351, worn magic shortbow + 50 arrows -> keep bow, bank keeps a bronze arrow and not a headless arrow). Headless live runs on the local server (`testworld.conf`, 43595): (1) seed at 3253,3270 with a worn shortbow, 0 arrows and a bronze axe in the bag, milestones off, fight goal: logged "the bow has only 0 arrows (need 50), so I switch to Bronze axe and fight in melee", final save wore bronze axe 1351 (slot 3) and the shortbow was back in the bag; (2) seed at 3222,3219 with a worn shortbow, 0 arrows, no melee weapon and 0 coins, milestones on: logged "I need 20 gp for bronze axe, and the bag has 0, so I must get 20 gp first", pickpocketed men to 21 gp, walked to Bob's Brilliant Axes, logged "shop buy bronze axe slot 1", logged the switch to Bronze axe, and finished with bronze axe 1351 worn and the shortbow in the bag; milestone Gear up done (weapon on, armour on). Not checked: the owner's real client; a live fight while a bow with 0 arrows stays worn and no melee weapon is in reach (the Attack guard is covered by the `BotGear` arrow rule and the fight goal's `hasWeapon()` need); arrow purchase or fletching (not added). Test saves, work dir, root `config.json` and temp logs removed; `tools/killtest --list` clean. No commit.
+
+* Step 903: **Item Stats: hide fabricated equipment bonuses on items that cannot be equipped (owner report).** Owner report: hovering a Saw shows melee attack, defence bonus and the other equipment stats, but a Saw cannot be equipped. Cause: `tools/gen_equipment.py` wrote every item with an `equipment_slot` from 2009scape's `item_configs.json` (3,192 items); the server config leaves slot 3 on tools and junk such as Saw 8794, Crystal saw 9625, Chisel 7004, Beer 1917, Banana 1963 and Secateurs 5329, while the client item definition has no Wield/Wear/Equip option, so the game never offers to equip them. Fix: `tools/gen_equipment.py` now reads the item options in `2009scape-master/dumps/530/config/dump.obj` and writes only items whose ops start with Wield, Wear or Equip (items newer than the dump are kept for the runtime check); `equipment.txt` in both the shell and client resources was regenerated from 3,192 to 2,980 items, so Saw, Crystal saw, Chisel, Beer, Banana and Secateurs are gone. `ItemStatsPlugin.equipmentRows` also checks the live cache `ObjType` iops/ops for Wield/Wear/Equip before adding any equipment rows, so an item without an equip option never shows equipment stats even if the bundled table is stale. Checks: `python3 tools/gen_equipment.py --check` exit 0 (`2980 items, 2 copies`); `:client:jar :shell:jar` exit 0; `--itemstats-test` exit 0 with new expects that `EquipmentStats.get` is null for Saw 8794, Crystal saw 9625, Chisel 7004, Beer 1917, Banana 1963 and Secateurs 5329 and still present for Bronze axe 1351; `--bot-gear-test` exit 0 after lowering its table-loaded threshold from 3,000 to 2,500 items. Not checked: a live hover of a Saw in the owner's client (the table no longer contains it and the live cache option check is the same Wield/Wear/Equip test); the bank organizer's sorting of those junk items may change because they no longer have a weapon/armour slot in the table. No commit.
+
+* Step 904: **No idle between tasks, and Lumbridge Castle bank by its stairs (owner report).** Owner report: after The Restless Ghost the bot sat at "waiting for a milestone" / "between milestones: quest" for 10+ minutes, chose Draynor bank (hundreds of tiles away through danger) instead of Lumbridge Castle bank upstairs, banked, did an achievement diary part, then idled for minutes again. Cause: `BotMilestones.refresh` sets `activeM = null` while every pending milestone is on `WAIT_UNTIL` (120 s, failed items 300 s, supply retry 60 s, travel retry 45 s); `BotMilestones.fallbackGoal()` only tried fish/cook/bury/chop/mine/quest and returned null when none was feasible, so `BotPlan` stood with `doing = "waiting for a milestone"` until a wait expired or the 15-18 minute bank errand clock fired. Bank: `gen_botplaces.py` omitted Lumbridge's `Bank Tutor` 4907 from `BANKERS`, so `botplaces.txt` had no Lumbridge bank; `BotBank.nearestBankWithoutToll` also skipped every `place.plane != 0`, and `BotWalk` only changed plane for the underground ladder, not castle stairs. Fix: (1) `BotMilestones` waits cut to 15 s (supply retry 30 s, travel retry 15 s, failed item 60 s), `doing()` says "between milestones", fallback order now ends `open, ask, explore` so it always returns an immediate feasible action, and any milestone supply item can request coin earning (`BotToll.needGpFor`, retried once a minute); (2) `tools/gen_botplaces.py` adds Banker NPC 4907 and regenerates `botplaces.txt` with `bank|Lumbridge bank|3208|3222|2|banker`; (3) `BotBank.nearestBankWithoutToll` allows plane 0 plus the Lumbridge Castle bank on plane 2, uses `BotWalk.stepTo(bank.plane, ...)`, and after closing an upstairs bank climbs back to plane 0 before the job ends; (4) `BotWalk.stepTo` / `climbToward` find the nearest reachable staircase or ladder on the current plane with `Climb-up` or `Climb-down`, walk to it and click it until the wanted plane is reached (two climbs for Lumbridge ground to plane 2), using `BotQuest.objectAction` (now package-private). Checks: `python3 tools/gen_botplaces.py` wrote 329 places with Lumbridge bank; `:client:jar :shell:jar`; `--bot-milestones-test` with new expects that fallback returns `explore`/`fish`/`open`, all waits are at most 30 s, Lumbridge bank is known on plane 2 and only Lumbridge plane 2 is allowed upstairs; live headless bank run (seed at 3222,3219 with a nearly full bag): logged `bank walking to the Lumbridge bank at 3208,3222 (14 tiles away)`, `stair at 3204,3229` climb-up 0 -> 1 -> 2, `Bank on Bank Tutor`, deposit of the cowhide, close, climb-down 2 -> 1 -> 0 and `bank done`; live headless idle run (milestones gear/food/quest marked done, no tools/coins at Lumbridge bank): logged Woodcutting 15 coin request, no pickpocket target, `milestone Woodcutting 15 waits`, then immediately `I feel like something to do for the priest` and later `seeing what is behind that door`, with no `waiting for a milestone` line. Not checked: the owner's real client and save; a full quest-to-bank replay of the reported 10-minute gap (the fallback, wait and plane-walk paths are covered by the self-test and live runs). No commit.
+
+
+* Step 905: **Menu Entry Swapper remembers the last Attack or Pickpocket per NPC (owner report).** Owner report: if a man is pickpocketed, a left click should pickpocket him; after choosing Attack from the right-click menu, the left click should attack; the left click must always match the top row of the right-click menu. Cause: `MenuEntrySwapperPlugin` only promoted fixed options and its click hook (`leftClickMenuEntry`) claimed interface rows but not NPC rows, so in one-button mouse mode a moved NPC row still opened the menu instead of running. Fix: `MenuEntrySwapperPlugin` keeps a per-target-name map of the last `Attack` or `Pickpocket` chosen from `MenuOptionClicked` (Examine ignored); `onPostMenuSort` swaps that row to the top when the topmost NPC row's target has a memory, before the fixed swaps; `leftClickMenuEntry` returns the remembered NPC row, so `leftClickIndex` picks it and `leftClickOpensMenu` no longer opens the menu for it. Only Attack and Pickpocket are remembered; other NPC options and other NPC targets are untouched. Checks: `:client:jar :shell:jar` exit 0; `--swapper-test` exit 0 with new lines `npcPickpocket top=Pickpocket left=3 opensMenu=false`, `npcAttack top=Attack left=3 opensMenu=false`, `npcExamineKeepsLast leftClick=Attack`, `npcOtherTarget top=Attack left=-1`. Live check (2026-12-26, local server on 43595 via `tools/testworld.conf`, throwaway save `mlive1bot` seeded at 3222,3220,0 with `singleMouse=true` so `VarpDomain.mouseButtons=1`, bronze sword; headless client with `-D9lite.botMenuTest=true` and a new test-only `-D9lite.botPlugins=menuentryswapper` hook in `LitePluginManager` that starts named player plugins in the bot client as well, unset by default): the new gitignored driver `rt4.BotMenuTest` injected real AWT mouse events through `Mouse.instance` on live Men; log: `world ready: mouseButtons=1 ...`; right-click Pickpocket row `right-click Pickpocket worked: thieving xp 0 -> 8`; re-hover menu `top=pickpocket/man (level: 2) hook=7(pickpocket) leftIndex=7(pickpocket) opensMenu=false`; plain left click `plain left click Pickpocket worked: thieving xp 8 -> 16 menuOpen=false`; right-click Attack `right-click Attack worked: faceEntity=59 man #59 menuOpen=false`; re-hover `verify attack menu: mouseButtons=1 size=8 top=attack/man (level: 2) hook=7(attack) leftIndex=7(attack) opensMenu=false`; plain left click `plain left click Attack worked: faceEntity=59 man #59 menuOpen=false`; `MTest: PASS rightPick=true leftPick=true rightAttack=true leftAttack=true`; log kept at `~/9lite-live-logs/menu-live-step905.log`. The first live attempt failed because the bot client starts its own panel plugin and no other, so the swapper plugin was off until the test hook was added; the driver also waits for the camera to settle and retries when a wandering man leaves the hover point. Step 904 live recheck on the current jars (throwaway save `blive2bot` at 3222,3219,0 with 26 cowhides, `-D9lite.botAuto=true -D9lite.botMilestones=off`): `the bag is nearly full, banking the spare things`, `bank walking to the Lumbridge bank at 3208,3222 (14 tiles away)`, climb-up 0 -> 1 -> 2 at 3204,3229, `Bank on Bank Tutor dist=1`, `bank window open`, deposit Cowhide, closed after 1 deposit, climb-down 2 -> 1 -> 0, `bank done, 1 deposits this time`; log kept at `~/9lite-live-logs/bank-live-step904.log`. Not checked: the owner's own client and save; a live run with a two-button mouse (covered by `--swapper-test` only). No commit.
+
+* Step 906: **Fishing spot fish icon at ankle height, just above the water (owner request).** Owner request: the fishing spot icon floated at the player's shoulder height; move it closer to the water on the z axis, about ankle height and barely above water. `FishingPlugin.ICON_HEIGHT` changed from 140 (shoulder height used by the overhead-name overlays) to 16 world units (about 1/8 tile) above the spot tile. `NAME_HEIGHT` stays 40 units above the icon (`ICON_HEIGHT + 40`, now 56). Build: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :shell:jar --offline` BUILD SUCCESSFUL. Not checked: visual look in a live client (constant change only; the icon's position on screen was not viewed). No commit.
+
+* Step 907: **Bot: stop fast idle churn and unreachable "open" tasks; walk for pickpocket coins and use only the right shop keeper (owner report).** Owner report: BigBeefDick spent the 21:37-21:42 session on "Standing about" and "opening the way on", changed tasks every few seconds and did nothing; "buying small fishing net" stuck because it was not near a fishing seller. Causes found in `~/.9lite/botlog.txt` and the code: (1) `BotMilestones.prep` asked for coins, `BotPlan.earnTollCoins` only looked for a "man" within 22 tiles, cleared the coin need after 10 s and `prep` put each purchase milestone on a 15 s wait, so milestones rotated every few seconds; (2) `BotShop.chooseKeeper` took the nearest trader (Fortunato the wine seller, Diango the toy seller in the Draynor house) with no check that his shop sells the wanted supply; (3) `BotPlay.nearestUsable` took any scenery with an Open option (the Draynor Wardrobe) without a passage or reach check, so `open` clicked it, got "I can't reach that." and ended after 3 s; (4) `BotShop.openShop` ignored `BotHands.click` returning false on a hesitation, marked the trade as sent anyway and waited 10 s for a shelf that never opened; (5) `BotPlay.hasAxe` printed the "no axe" bag line every frame. Fix: `BotPlan.earnTollCoins` now walks with `BotWalk.step` to the Lumbridge courtyard man spawn 3222,3221 when no man is in sight, logs the walk, waits up to 15 s there and only clears the coin need when the town is blocked or empty (state reset on a new need, stuck or login); `BotMilestones` uses 120 s `COIN_WAIT_MS` for "no coins" and 30 s `SUPPLY_RETRY_MS` for a failed supply trip; `BotMilestones.shopSellsNear` checks the keeper stands within 12 tiles of a known shop selling the item and `BotShop.chooseKeeper` skips keepers that fail it; `BotPlay.passageLike` limits `nearestUsable` to doors, gates, portcullises, stiles, portals, archways, stairs, ladders, trapdoors, gangplanks, stepping stones, log balances, tunnels and caves and skips `BotReach.lost` tiles; `openShop` returns false and retries when the click did not go out; `hasAxe` logs at most once per 10 s. Offline expects added to `--bot-milestones-test` for the keeper filter (Gerrant true; Fortunato and Diango false), passage names (Wardrobe false; Door/Staircase/Ladder true), coin town choice, and the wait cap raised to 120 s. Checks: `:client:jar :shell:jar` BUILD SUCCESSFUL; `--bot-milestones-test` exit 0. Live headless runs on the local server (`testworld.conf`, 43595), both starting inside the Draynor house at 3084,3255 with no tools: (1) 0 coins, milestones on (Gear up), 240 s limit stopped when the coin goal was met: logged `no man to pickpocket is in sight here, so I walk to Lumbridge courtyard at 3222,3221 for the 5 gp for bronze platelegs`, arrived and pickpocketed a man (`coins 0` -> `coins 3` -> `now have the 5 gp for bronze platelegs`), then started a supply trip to Louie's in Al Kharid and stopped at the toll gate asking for 10 gp; counts milestone_starts=2, waits=0, open=0, Wardrobe=0, ask=0, standing about=0, and no Fortunato, Diango or "no shelf" lines. (2) Earlier milestones marked done, 10 coins, small fishing net wanted, 180 s limit (stopped while fishing): logged `a supply trip to Gerrant's Fishy Business (Port Sarim) for small fishing net at 3013,3225, 71 tiles away`, only `shop walking to Gerrant` (no Fortunato/Diango/Wardrobe/failed open), opened the shelf, `shop buy small fishing net slot 0, coins 10`, coins 5, left the window and fished at Port Sarim (caught shrimp, Fishing level 2); counts milestone_starts=2, waits=0, open=0, Wardrobe=0, ask=0, standing about=0. Not checked: the owner's real client and save; a full single run from 0 coins through the net purchase (test 1 stopped at "now have the 5 gp"; test 2 started with 10 coins); the Al Kharid toll follow-on after test 1; live confirmation of the open fallback on a real door (only the name filter is checked offline); longer sessions beyond about 4 minutes. Test saves, root `config.json` and temp work dirs removed; `tools/killtest --list` clean; no commit.
+
+* Step 908: **Bot: real item prices from the server item values; include the Al Kharid toll in the coin goal (owner report).** Owner report: bronze platelegs cost 5 gp? Cause: `BotMilestones.coinCost` only had guessed prices for bronze axes (20), swords (33) and scimitars (40) and returned 5 for every other item until a successful purchase taught `BotKnowledge.rememberPrice`; buying with too little coins never teaches a price (coins do not change), and a failed shop attempt only made the bot skip the item for 60 s and try the next armour with the same 5 gp guess. The real shop price is the item's cache value with a 100-130% stock multiplier (`Shop.getGPCost` in 2009scape); at full stock that is the cache `cost` field (bronze platelegs 80, small fishing net 5, bronze axe 16, bronze sword 26). `tools/gen_botprices.py` now reads `2009scape-master/dumps/530/config/dump.obj` and writes `client/src/main/resources/rt4/botprices.txt` (6,277 item names, one `name|coins` line each, lowest item id wins). `BotKnowledge.knownPrice` keeps learned prices first and falls back to this bundled table; `bundledPriceForTest` added. `BotMilestones.coinCost` uses the table (5 gp only for an unknown item name), and `prep` now adds the 10 gp Al Kharid toll from `BotToll.tollNeeded` when the walk to the chosen shop crosses the gate, so the coin goal is the full amount the bot needs on arrival. Offline `--bot-milestones-test` now expects bronze platelegs 80, small fishing net 5, bronze axe 16 and the supply cost lookup. Checks: `python3 tools/gen_botprices.py` wrote 6,277 prices; `:client:jar :shell:jar` BUILD SUCCESSFUL; `--bot-milestones-test` and `--bot-memory-test` exit 0. Live headless on the local server (`testworld.conf`, 43595): (1) seed inside the Draynor house at 3084,3255 with 0 coins, milestones on (Gear up), stopped when the coin goal appeared: logged `Bot: item prices 6277 from the server item values` and `I need 90 gp for bronze platelegs, and the bag has 0, so I must get 90 gp first` (80 + 10 toll); no `I need 5 gp` line. (2) seed at 3316,3176 with 80 coins and a worn shortbow plus bronze sword, stopped when the price was learned: logged the supply trip to Louie's Armoured Legs Bazaar at 3316,3175, shelf `0:Bronze platelegsx10`, `shop buy bronze platelegs slot 0, coins 80`, `learned the price of Bronze platelegs: 80 coins`, coins 80 -> 0, then `milestone done: Gear up ... weapon on, armour on`. A first run of test (2) from 3253,3228 was not usable: the bot picked up the ground-spawn leather boots at 3302,3190 on the way and finished Gear up before Louie's; it still finished Gear up but did not test the purchase. Follow-up: `BotEvents.noticeDrop` now also stays out of ground drops while `BotPlan.tripActive()`, so a supply walk cannot pull the bot off to the leather boots; build and `--bot-milestones-test` passed again. Full live headless run on the local server (`testworld.conf`, 43595): seed at the Lumbridge courtyard 3222,3222 with 0 coins, worn shortbow and carried bronze sword (thieving 10, hitpoints 20 so pickpocket failure damage would not kill the bot; an earlier level-1/10-hp try dropped to 2-3 hp and started a food trip instead of finishing), 540 s limit stopped at `milestone done: Gear up` after 200 s: logged `item prices 6277 from the server item values`, `I need 90 gp for bronze platelegs`, pickpocketed men from coins 0 to 90 gp (`now have the 90 gp for bronze platelegs`), `a supply trip to Louie's Armoured Legs Bazaar (Al Kharid) for bronze platelegs at 3316,3175, 95 tiles away`, `paying the 10 gp Al Kharid toll at the gate 3268,3227 ..., coins 90`, arrived with 80 coins, shelf `0:Bronze platelegsx10`, `shop buy bronze platelegs slot 0, coins 80`, `learned the price of Bronze platelegs: 80 coins`, coins 0, `wear Bronze platelegs from slot 1 (best 24 over -1), worn before: Bronze sword`, then `milestone done: Gear up ... weapon on, armour on`; no `I need 5 gp`, no `take 1061` and no ground-pickup line. Not checked: shops whose stock is below full (price up to 130% of the table value, learned only after paying); a level-1/10-hp full run through all three steps (the earlier level-1 try showed low-hp pickpocket failures can send the bot on a food trip before it has 90 gp; not fixed); the owner's real client and save. Test saves, root `config.json` and temp dirs removed; `tools/killtest --list` clean; no commit.
+* Step 909: **Bank withdrawal takes the clicked item when Bank Organizer reorders the bank (owner report).** Owner report: sometimes withdrawing from the bank takes an item that was not clicked. Live headless tests on the local server (throwaway save near Al Kharid bank, 11 bank items, Bank Organizer layout `1205:1,1203:1,1333:1,556:3,558:3,560:3,436:4,440:4,444:4,446:4,995:0`): with Bank Organizer on and Bank Placeholders plugin off, every click sent the visual slot instead of the real container slot: clicking Bronze dagger (visual 0, raw 3) withdrew Coins, Iron dagger (visual 1, raw 6) withdrew Copper ore, and Coins (visual 10, raw 0) withdrew `'perfect' gold ore` (0 passed, 3 wrong). Cause: the bank menu slot remap (visual slot -> raw container slot, including dropping clicks on empty placeholders) lived only in `BankPlaceholdersPlugin.onMenuOptionClicked`; when that plugin was off while Bank Organizer was active, the organized view was shown but clicks still sent the visual component slot to the server. Fix: moved the remap into `MiniMenu.doAction` (`mapBankMenuSlot`) right after the plugin click hook, so it runs for any plugin combination whenever Bank Organizer is active or Bank Placeholders is enabled, and removed the duplicate remap from `BankPlaceholdersPlugin` (which keeps the Placeholder/Remove placeholder menu actions). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; live headless after fix (real menu rows, real button packet and server): organizer alone 3/3 PASS (Bronze dagger, Iron dagger, Coins), organizer + placeholders with marks 4/4 PASS, organizer + placeholders + Menu Entry Swapper left-click Withdraw-All 4/4 PASS, organizer numbered tab 3 3/3 PASS, server raw tab collapse sequence 7/7 PASS, placeholders alone 4/4 PASS. A first 4-click run appeared to withdraw Iron dagger instead of Coins; the extra `Inv`/equipment logs showed the bot's `BotGear` loop had auto-equipped the dagger between clicks, so it was a test artifact (disabled in the test client; no production change to BotGear). Temporary live driver `rt4.BankWithdrawTest`, its `client.java` hook and the test-only BotGear switch were removed; test saves/work dirs/config and temporary logs removed; `tools/killtest --list` reports no test process. Not checked: the owner's real client and bank layout (the visual click path is the same headless click path). No commit.
+* Step 910: **Bot no longer loops to the kebab shop and declines the kebab (owner report).** Owner report: the bot ran to Lumbridge, collected about 20 coins, ran to Al Kharid, entered the kebab shop, declined the kebab, pickpocketed a man a few times, returned to Lumbridge and looped. Causes found by reading the code and live headless repro: `tools/gen_botplaces.py` used food-name matching, so the Lumbridge General Store (Cake tin) was marked `food` and Karim (stock `kebab`) was not; `BotPlan.foodShop` took any shop regardless of wares; the low-HP food trip was blocked by `BotToll.needsCoins()` in `BotShop.loop`, `busy` and `planWantsFood`; `BotShop.chooseKeeper` rejected Karim (Talk-to only) and, with a 12-tile food radius, took Ellis the tanner near him; `buyTillFood` recomputed the supply errand every frame and treated the bought supply slot as food; `BotShop` did not notice a dialogue-only sale when the kebab was eaten at once and marked Karim `NO_SHOP`; the active coin need could keep the shop `sent` flag stuck; a coin need for an old supply item could remain after the milestone changed. Fixes: `gen_botplaces.py` reads the server's `dump.obj` Eat options and regenerated `botplaces.txt` marks only real edible wares (`food`), so Lumbridge General Store is no longer a food shop and Karim is; `BotKnowledge.sellsFood` filters `BotPlan.foodShop`; `BotPlan` tracks a food shop run (`foodRunOpen`) so the walk and purchase finish even when HP regenerates above the low-HP line, and clears it once food is in the bag; `BotShop` lets a food run through the coin-task guards, keeps the supply errand fixed per visit, accepts a talk-only keeper within 2 tiles of the chosen food shop (Karim) and no longer takes nearby traders (Ellis), detects a dialogue sale from the lower coin count or more food, does not mark the food keeper `NO_SHOP` on a failed dialogue, resets a successful visit cleanly (`retryAt = 0`), and throttles the `shop start` debug line; `BotToll.clearSupplyNeed` with `BotMilestones.prep` clears a stale coin need for a supply item that is bought or no longer wanted. Added a `sellsFoodForTest` check to `--bot-milestones-test`. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--bot-milestones-test` exit 0 (`count=67 first=gear_up trainable=9 checked_future=4 quest=restless_ghost ranges=18`); `--bot-memory-test` exit 0 (`nofood=true badrange=true reload=true`). Headless live runs on the local server (`testworld.conf`, 43595): (1) throwaway Lumbridge save (3222,3221, 10 hp, thieving 1, 20 gp, bronze sword): low-HP food trip went to Karim instead of Bob's/general store, paid the 10 gp toll, opened Karim's dialogue, chose option 2, bought 2 kebabs, then bought bronze platelegs at Louie's and went on; no declined kebab loop. (2) Final low-HP save (2 of 10 hp, 20 gp, thieving 1, Gear up needing 90 gp for bronze platelegs): at 2 hp with the 90 gp coin task active the bot went to Karim, paid the toll, chose a Talk-to keeper on the food tile (not Ellis), chose option 2 and bought/eat kebabs; 5 successful dialogue purchases and 0 `dialogue ended`/`no sale`, earned 80 gp (no toll in Al Kharid), bought bronze platelegs at Louie's, finished Gear up, bought 5 kebabs at Karim for Stock up 5 cooked food, finished that milestone and moved to The Restless Ghost; no Lumbridge-Al Kharid decline loop and no stale bronze-platelegs coin need after Gear up. Test saves, temp dirs and root `config.json` removed; `tools/killtest --list` reports no test process; owner's AppImage clients left running. Not checked: the owner's real client and save, and a multi-hour run of random kebab healing at 10 hp. No commit.
+* Step 911: **Bot uses XP lamps and books, picking the hardest skill (owner report).** Owner report: the bot finished a random event, got a skill book (an XP book) and would not use it; lamps and books must give their XP to whichever skill is hardest for the bot, such as Slayer. Read the server: `LampPlugin` handles lamps on `option:rub` and `Book of Knowledge` (11640) on `read`; both open interface 134 (`ExperienceInterface`), where a skill child (29 to 52) stores the skill and child 2 confirms it and gives XP. `Lamps.java` has the item ids and level requirements (30, 35, 40, 50, and 1 for the first Lumbridge lamp). New `BotXp` finds XP lamps (a `Rub` option on a lamp name) and XP books (`Book of knowledge`, `Combat book`, `Tome of xp`, and the seven skill tomes), clicks the item's own `Rub`/`Read` option through `BotHands`, presses the hardest eligible skill child and then child 2 through `DialogueKeys.pressChild`, and closes a leftover screen only after a successful use. The skill order is hardest for the bot first: Slayer, Runecrafting, Herblore, Agility, Farming, Construction, Summoning, Hunter, Smithing, Crafting, Fletching, Thieving, Ranged, Magic, then the trainable skills, with Hitpoints last; a skill at 99, below the lamp's level requirement, blocked, or a quest-gated skill (Herblore, Runecrafting, Summoning) still at level 1 is skipped. A refused skill is blocked for that item and the next hardest skill is tried; an item the server does not answer is left for five minutes. `BotXp.handleInterface` runs before the plan's modal guard so the skill screen owns the character; `BotXp.loop` runs after the random event handler; `BotLogin` resets it on login. Experience items are kept out of `BotActions.spaceDropRank`/`dropJunk` and `BotBank.keep`. First live run found a blocker: choosing a skill sets the client's please-wait marker, the server sends no redraw for that click, and the confirm press was dropped; `BotXp.clearPleaseWait` now clears the marker before the skill and confirm presses, as `BotRandomEvent` does for Candlelight. Added `--bot-xp-test` (`LiteUI`, `LiteBotSelfTests`) for Slayer-first choice, lamp level fallback, blocked skill, level requirements, item-name recognition and interface buttons. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--bot-xp-test` exit 0 (`slayer=true req=true blocked=true names=true`). Headless live run on the local server (`testworld.conf`, 43595, root `config.json` pointing at 127.0.0.1): throwaway save at 3222,3221 with Slayer 1, Agility 41, Herblore/Runecrafting/Summoning 1 and items Book of Knowledge 11640, Lamp 2528, Antique lamp 11139: `Lamp` picked Slayer (level 1, requirement 0) and logged `used Lamp on Slayer (xp 0 -> 10)`; `Antique lamp` (requirement 40) picked Agility (level 41) and logged `used Antique lamp on Agility (xp 41171 -> 46171)`; `Book of knowledge` picked Slayer and logged `used Book of knowledge on Slayer (xp 10 -> 25)`; all three items were used up and the bot then went on with its normal pickpocketing work, with no stuck screen. Test processes stopped (`tools/killtest --list` reports none), `/tmp/xp911`, `/tmp/xtest911`, test save `xp911bot.json` and root `config.json` removed; owner's AppImage clients left running. Not checked: the owner's real client and save; a fresh Surprise Exam completion (the seeded Book of Knowledge was used, and the event's door handler was checked in an earlier step); XP items this server has no handler for (such as the skill tomes) are recognised but will be left in the bag after the five-minute retry. No commit.
+* Step 912: **Bot chains logs into Firemaking or Fletching, banks the rest, and never sells or drops raw materials (owner request).** New `BotChain` looks at each log in the bag and decides: burn it with a tinderbox, fletch it with a knife (best option for the Fletching level, Make 10), or bank it when the bank is reachable and no tool or level is there; with both tools it trains the lower of Fletching and Firemaking (a tie burns), and with neither tool and no bank it keeps the log. Log Firemaking levels come from the server log table (normal 1, oak 15, willow 30, maple 45, yew 60, magic 75); fletching option lists per log match `LogCraftInfo`. Burn waits 12 s per try (2 tries) and counts success only on a Firemaking XP rise; fletch presses the Make 10 child one above the plugin button id (`DialogueInterpreter.handle` passes buttonId - 1: interface 305 child 7+4*i, 304 6+4*i, 303 5+4*i), ends on XP/log progress after 3.5 s idle, and treats 6 s with no progress as refused. `BotPlan` runs the chain before the bank rules when the character is free (not in a fight, trip, trade, fishing, cooking, quest, random event or dialogue; fish and cook goals excluded; a log kept for a cooking fire is not touched), starts a bank trip for leftover logs when the goal is not chop, and resets the chain on login and stuck. `BotBank` no longer keeps logs (`log` removed from `KEEP`, and the two-log exception removed) so every log is deposited. `BotActions.dropForSpace` and `dropJunk` now never drop raw materials (logs, ores, bars, hides, bones, gems, herbs, seeds, flax, wool, bowstring, feathers, arrow shafts/tips); raw food keeps its existing survival drop rules. The bot has no shop-selling code today; `BotChain.maySell` is the policy for future selling and allows only dead items with no XP left (burnt food, ashes). `botmilestones.json` woodcutting supplies now include a tinderbox (sold at Lumbridge General Store) and the woodcutting, fletching_75 and firemaking_75 `how` texts describe the chain. Added `--bot-chain-test` (LiteUI, LiteBotSelfTests) for the decisions, lower-skill rule, level requirements, best fletch option/name, dialogue child ids, raw-material names and the sell policy. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--bot-chain-test` exit 0 (`burn=fletch=bank=sell=true`); `--bot-milestones-test` exit 0. Live headless runs on the local server (`testworld.conf`, 43595, root `config.json` pointing at 127.0.0.1): (1) chop and burn at the cow field (bronze axe, tinderbox, woodcutting 1, firemaking 1, `botGoalNow=chop`): 4 logs chopped and each burned, `stat Firemaking` 0 -> 40 -> 80 -> 120 -> 160 and `stat Woodcutting` 0 -> 100, bag held only the tinderbox at the end (axe wielded), no logs left; (2) fletch 5 logs at Lumbridge with a knife (fletching 1, firemaking 20): interface 305 child 7 (Make 10 arrow shafts), Fletching 0 -> 25 xp, 5 logs -> 75 arrow shafts; (3) 3 logs at Draynor bank with no tools: "the logs cannot be used here, so they go in the bank", "bank deposit all of Logs in slot 0", bag empty and bank holds 3 logs. Test note: logs do not stack in the inventory on this server, so a seeded save must place each log in its own slot. Test processes stopped (`tools/killtest --list` reports none), test saves `c912*.json`/`chain912*.json`, root `config.json`, `/tmp/chain912live` and `/tmp/chain912` removed; owner's AppImage clients left running. Not checked: the owner's real client and save; live shop selling (the bot has no sell code yet); a bag full of logs under a chop goal (that path still uses the nearly-full bank rule). No commit.
+* Step 913: **Bot stops chopping/mining when the bag is full and banks spare gear and extra food (owner report).** Owner report: with a full bag the bot kept clicking a tree while the game said "Your inventory is too full to hold any more logs", and it kept a sword, shortbow and 5 kebabs in the bag through chopping and mining. Causes found by reading the code: `BotGoals` rows chop/mine/fish had no free-slot need, `BotPlay.chopTree`/`mineNearest` and the `BotPlan` chop/mine blocks only checked feedback blocked actions, `BotFeedback` ignored the full-bag line, `BotBank.keep` kept every food/raw/gear/ammo item, and the only bank rule ran at fewer than 3 free slots. Fixes: new `room` need (`BotActions.hasFreeSlot()`) on the chop, mine and fish rows in `botgoals.json`, `BotGoals` FALLBACK and `has` switch, so a full bag cannot start those rows; `BotFeedback` recognises "inventory is too full", "too full to hold" and "can't/cannot hold any more", exposes `bagFull()` for 5 s; `BotPlay.chopTree`, `mineNearest` and the `BotPlan` chop/mine blocks and `openJob` stop clicking/log once when there is no free slot or `bagFull()`; `BotGear` extracts `candidateFor` and adds `wantedGearIds` (one best upgrade per slot, arrows, unknown gear) with `wantedGearForTest`; `BotBank.nextJunkSlot` now keeps raw food, tools first (axe/pickaxe even if gear), only wanted gear, arrows, and cooked food up to `BotShop.carryFoodTarget()` (2 portions unless hurt, a food run, or a milestone asks for food; new `BotShop.carryFoodTarget` and `BotMilestones.wantedFoodSlots`, shop `planWantsFood` uses it); extra cooked food is deposited one at a time through new `BotBank.depositOne` (opcode 155, server `OP_AMOUNT_ONE`; `Deposit-All` would take the whole kind); `BotBank.hasUnneededGearOrFood` and a new `BotPlan` rule send spare gear or extra food to a reachable bank at once (not during a fight, trip, quest, cook, fish, shop or bank, throttled 120 s). Also fixed tool priority: a tool named in `KEEP` (axe, pickaxe) stays even when it is also a weapon. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--bot-gear-test` exit 0 (`table=2980 ... spare=1 wornSpare=0 bow=2`); `--bot-milestones-test` exit 0 (`count=67 ...`); `--bot-chain-test` exit 0 (`burn=fletch=bank=sell=true`). Headless live runs on the local server (`testworld.conf`, 43595): (1) Draynor (3090,3242), bronze axe + bronze sword + shortbow + 5 separate kebabs + 2 logs + 20 gp: the bot opened the bank at once and deposited Shortbow, 3 kebabs one at a time, and 2 logs; bag kept 2 kebabs + axe + 20 gp, sword was worn; save bank held shortbow, 3 kebabs and 2 logs; no "too full" line. (2) Cow field (3253,3270), 26 separate raw shrimps + axe + kebab (28 slots full), `--botGoalNow=chop`: log said "the bag is full, so there is no room for logs", zero chop clicks, goal ended. (3) Cow field with 25 logs + axe + kebab (one free slot) did not chop while full: the nearly-full rule started a bank walk first. Test saves `junk913*.json`, root `config.json`, `/tmp/step913` and `/tmp/x913` removed; owner's AppImage clients left running. Not checked: the owner's real client and save; a live mining full-bag run; a multi-hour run. Seen during cow-field runs, not caused by this step: the Lumbridge castle bank path climbs the stairs twice and the bank window did not open (Draynor bank opened fine). No commit.
+
+
+* Step 914: **A missed click on the bank or a stair no longer counts as done (found while rechecking step 913).** Cause: `BotHands.click` can hesitate or slip (random, and the log says "let me look at that again before I click" or "my hand slipped, so that click missed") and then sends nothing, but four paths ignored its false result. `BotBank.walk` still logged "bank Bank on Bank Tutor ... waiting for the window", waited the 10 s window time, and ended the whole bank job with "the bank window did not open"; seen live at the Lumbridge Castle bank from the cow field. `BotWalk.climbToward` logged "stair ... is used to climb-up" and counted the try for a click never sent (so the log showed two climbs from plane 0 for one climb and the retry waited 3.5 s); `BotQuest.returnFromUnderground` and `BotQuest.climbUp` did the same for ladders. Fix: all four check the click result before they log the step or set their wait state, so the action is retried on the next tick and a miss does not use an attempt. Also `BotShop.openShop`: when no keeper is within 20 tiles, the next try and the debug start line wait 15 s instead of 2 s, so "found no trader" is not repeated every 2 s until food is restored. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0. Headless live runs on the local server (`testworld.conf`, 43595): (1) cow field (3253,3270) with bronze axe, bronze sword, shortbow, 5 separate kebabs, 2 logs and 20 gp, milestones off: the bag rule walked to the Lumbridge bank, climbed 0 -> 1 -> 2, "bank window open", deposited Shortbow, 3 kebabs one at a time and 2 logs, closed, climbed down and "bank done, 5 deposits"; a hesitation line before the stair and a slip before the bank click no longer produced a false stair line or a failed job. Before the fix the same setup ended with "the bank window did not open, 0 deposits". (2) cow field with 20 gp and no food: "shop found no trader within 20" about every 15 s instead of every 2 s. Test save `lumb914.json`, root `config.json` and `/tmp/step914` removed; owner's AppImage clients left running. Not checked: the owner's real client and save; a live quest ladder-up run (the BotQuest changes only add the click check). No commit.
+
+
+* Step 915: **Every bot action now checks that its click was sent (step 914 follow-up).** Cause: `BotHands.click` randomly hesitates or slips and then sends nothing, and the remaining action paths still logged the action or set their wait state as if it had been sent. Fix: the click result is checked in `BotPlay.buryBones`, `openNearest` and `mineNearest` (a miss no longer starts the 12 s swing wait or ends the mine goal; it returns `MINE_WALKING`), `BotFish` (a miss no longer starts the fish timer, spot or XP baseline), `BotCook` fire lighting (a miss no longer counts a try or waits for a fire), `BotActions.equipOrEat`, `dropItem`, `pickUp`, `eatFood` (a miss no longer prints a bite or spends the test hurt) and the ground-pile take (a miss no longer counts toward the 3 tries that skip a pile), and `BotQuest` Cook talk (a miss no longer starts the talk state). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; headless live run at the cow field (3253,3270) with a bronze axe and `-D9lite.botGoalNow=chop`: the bot chopped two trees, Woodcutting 0 -> 25 -> 50 xp, "You get some logs" twice, no exception. Not checked live: a forced hesitation or slip at each guarded action (the miss is random); the `BotFollow` tutorial clicks were left as they were. Test save `chop915.json`, root `config.json` and `/tmp/step915` removed. No commit.
+
+
+* Step 916: **Tutorial clicks check that the click was sent (step 915 follow-up).** The last unguarded `BotHands.click` calls were in `BotFollow` (tutorial island work from the guide's words). All 12 now check the click result before they set state: use-on waits no longer start on a missed click, the arrow-points talk/use and click-on-scenery steps no longer print a click or count it (`locClicks`, `sameClickKey`), talk and fight steps no longer start their wait or set the fight target, unequip and gate opening no longer set the quiet time, and `guessedItemRow` returns whether the click was really sent. No unguarded `BotHands.click` call is left in `client/src/main/java/rt4/Bot*.java`. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; offline self-tests `--bot-reach-test`, `--bot-chain-test`, `--bot-director-test`, `--bot-milestones-test`, `--bot-gear-test`, `--bot-guard-test` all exit 0 (`bot-reach-test wide=true water=false step=true solid=true passage=true`, `bot-chain-test burn=fletch=bank=sell=true`, `bot-director-test weight=fish>fight climb=true ...`, `bot-guard-test rude=true private=false gap=900000 copy=true`). Not checked live: a tutorial island run (the tutorial needs a fresh account; the change is the same click-result check as steps 914 and 915). `/tmp/x916` removed. No commit.
+
+
+* Step 917: **Low-hitpoint eating retries soon after a missed click (step 915 follow-up).** The low-hitpoint reflex in `BotPlan` (`hpShare() < 0.35`) moved `nextEat` forward by 4 s and returned before checking whether `BotActions.eatFood()` had really sent a bite. With a hesitation or a slip (1-in-12 or 1-in-40 outside a fight; in a fight clicks never miss), the bot waited the full 4 s before trying again. Fix: `BotActions.eatFood` resets a new `eatClickMissed` flag at the start and sets it when it found food but the click was not sent; `BotPlan` now sets `nextEat = now + 4000L` and logs the eating line only when a bite was sent, and waits 400 ms when the click missed (the same 4 s wait is kept for the other reasons, such as keeping the last food). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; offline self-tests `--bot-reach-test`, `--bot-chain-test`, `--bot-director-test`, `--bot-milestones-test`, `--bot-gear-test`, `--bot-guard-test` all exit 0 (`bot-gear-test table=2980 ...`, `bot-milestones-test count=67 ...`). Not checked live: a low-hitpoint run with a missed eat click (the miss is random and the low-hitpoint moment is hard to time). `/tmp/x917` removed. No commit.
+
+
+* Step 918: **Bot no longer freezes at the Al Kharid toll gate when the walking flood cannot reach the gate; bury retries 300 ms after a missed click (found during a live run).** Live run at the cow field with 20 gp and an explore trip to Ali's Discount Wares (Al Kharid): `BotToll.stepToGate` (gate in view) used `BotReach.nearestReachable` on the gate's stand tile. When the bot stood where the walking flood could not get out (the Lumbridge sheep pen at 3253,3255, blocked by a closed gate), `nearestReachable` returned the bot's own tile, `BotActions.walkTo` clicked that same tile with the minimap, and the log repeated `toll crossing ... at 3253,3255` / `is past the Al Kharid toll gate, walking to 3267,3227` / `walk to 53,39 path=true` / `click row 1` for the whole trip, never reaching the gate. Fix: the flood walk is used only when `BotReach.reachableNear(stand, 3)` is true; otherwise `BotWalk.step(standWorldX, gateWorldY)` walks the legs and opens gates, as the not-yet-loaded branch already did. Also in `BotPlan`, the full-bag bone bury branch now sets `nextDrop = now + 1200L` only when `BotPlay.buryBones()` sent the click, and `now + 300L` otherwise (same pattern as step 917). Checked live: cow field 3253,3270, 20 gp, explore goal — bot walked to the gate, `opened gate at 53,50 to get to 67,11`, `paying the 10 gp Al Kharid toll at the gate 3268,3227 [Open,Pay-toll(10gp)], coins 20`, chat `You quickly pay the 10 gold toll and go through the gates.`, then `the trip to Ali's Discount Wares (Al Kharid) is over (arrived) at 3301,3210` and two more Al Kharid shops (Louie's Armoured Legs Bazaar at 3316,3176, then Shantay Pass Shop); the stuck loop did not happen. Build exit 0; offline self-tests `--bot-reach-test` and `--bot-guard-test` exit 0 (`bot-reach-test wide=true water=false step=true solid=true passage=true`, `bot-guard-test rude=true private=false gap=900000 copy=true`). Not checked live: the 300 ms bury retry after a missed click (the slip is random). Also noted: a seed with hitpoints 3/10 did not trigger the low-hitpoint eat line in a 55 s run (the trip chose the toll gate instead of a fight), so step 917 is still build- and self-test-checked only. Test save `lumb918.json`, root `config.json`, `/tmp/step918` removed; test server killed; no commit.
+
+
+* Step 919: **Walk and door retries wait only for a click that was sent (step 915 follow-up; found in the step 918 run).** Cause: `BotActions.walkTo` and `walkDirect` returned true even when `BotHands.click` had hesitated or slipped and sent nothing, so callers set their full waits; `BotPlay.askNearest` returned true and logged "ask talked to" after a missed click; `BotQuest` set its door and walk timers (1.5 s, 1.2 s, 600 ms, 500 ms) before the walk or door call; `BotPlan.openJob` gave the bury, ask and open goals their full waits (1.5 s, 15 s, 3 s) without checking the result; a live log repeated `trip step ... distance 17` for seconds when a trip walk click missed. Fix: new `BotActions.walkClickMissed` flag (same pattern as `eatClickMissed`, step 917); `walkTo` and `walkDirect` set it and return false when the click was not sent (`walkDirect` logs "clicked the ground" only on a sent click); `BotPlay.walkBeside` stops trying other neighbours that tick when the click missed; `BotPlay.askNearest` returns false with no "talked to" line and retries in 300 ms, and `openNearest` retries in 300 ms; `BotPlan.stepTrip` retries a missed step in 300 ms; `BotQuest` (NPC beside and `nextToScene`) uses 400 ms on a failed or missed walk or door and the old wait only when one was sent; `BotPlan` bury, ask and open goal waits use 400 ms unless the action was sent; guards for callers that read false as "no way": `BotAttack.walkTowardNearest`, `BotFish.tryAnotherStand` (no longer skips a working spot on a miss), `BotCook.moveToRangeSide` and `BotWalk.farStep` (300 ms retry). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; offline self-tests `--bot-reach-test`, `--bot-chain-test`, `--bot-director-test`, `--bot-milestones-test`, `--bot-gear-test`, `--bot-guard-test` all exit 0 (`bot-reach-test wide=true water=false step=true solid=true passage=true`, `bot-chain-test burn=fletch=bank=sell=true`, `bot-milestones-test count=67 ...`, `bot-gear-test table=2980 ...`, `bot-guard-test rude=true private=false gap=900000 copy=true`). Headless live run (cow field 3253,3270, kebab + 20 gp, explore goal, milestones off, 80 s): the bot opened the pasture gate at 53,50, walked to Bob's Brilliant Axes in Lumbridge (arrived 3228,3208) and started a trip to Karim in Al Kharid; a hesitation on the toll walk (`let me look at that again before I click`) was followed by a new walk click and the FarWalk started; no exception. Not checked live: a forced slip at each guarded path (misses are random). Test save `lumb919.json`, root `config.json`, `/tmp/step919`, `/tmp/x919` and `/tmp/build919.log` removed; test server killed; no commit.
+
+
+* Step 920: **Quest Helper: a marker that points at an NPC follows that NPC as it walks (owner request).** Cause: a guide step's place was a fixed tile (`at:`), even when the step named its person (`npc:`), so the world arrow, the red tile box, the ground line, the minimap dot and the panel's distance stayed on the spawn tile while the NPC moved. The start places were fixed spawn tiles too. Fix: `QuestGuides.Step` now keeps the `npc:` name (it was parsed and checked only); `QuestPlaces.Place` carries an optional `npc` name (guide steps pass `at.npc`, the fallback to the quest's start passes the start place's name, and each start place takes the person from its own label, e.g. "the Cook, Lumbridge Castle kitchen" -> "Cook"); `QuestPlaces.selected()` now resolves the place to the nearest loaded NPC with that name (within 64 tiles of the place's own tile, on the player's plane, since the scene holds the current plane's NPCs) and keeps the fixed tile when no such NPC is in the loaded scene. Every reader goes through `selected()` each frame (world overlay, minimap dot) or each 2 s refresh (panel distance line), so the arrow, the box, the line, the dot and the distance all follow the NPC. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--quest-place-test` exit 0 (`npc follow=true moved=3251,3201 start=cook fallback=3244,3205`, plus the old place checks); `--quest-helper-test` exit 0 (`guides=65 tracked=65 steps=437 marked=223 staged=64 lined=64 auto=varp907`); `--quest-arrow-test` exit 0 (`north=0 east=90 turned=180 edge=382,18 arrow=3 label=12 tiles`); AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 f967eb5a...`). Not checked: a live client session watching a wandering NPC (the self-test moves a fake NPC in `NpcList` and checks `selected()` twice). Test temp dirs and logs removed; no test process left; no commit.
+
+* Step 921: **Door Kicker: a kicked door is no longer left drawn both closed and open (owner report).** Owner report: Door Kicker regularly opens the door "by cloning it open and closed", needing a relogin; last at the Edgeville furnace door. Cause: `rt4.LocChangeDelay.release()` dropped every pending change, and `DoorKickerPlugin.onMenuOptionClicked` calls it at the start of every menu click (walk clicks too). When the kick had put the closed door back (`shutDoor` restored the clicked tile from the click snapshot and queued the current open/removed state with `applyLater`), any click during the kick - the usual click to walk through the doorway - cleared that queued change. The server's open door stayed on its swing tile and the restored closed door stayed on the original tile with nothing left to remove it, until the next login. The same drop happened on a plane change or shutdown. Fix: `LocChangeDelay.release()` now replays the waiting changes into `ChangeLocRequest` instead of clearing them (`dropHold`/`applyPending`, shared with the normal release in `loop`); `hold` flushes any waiting change before arming instead of clearing it; the `MAX_PENDING` eviction (which could drop a restored door the same way) is removed. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--doorkicker-test` exit 0 with a new case (`doorkicker-test click mid-kick pending=0 replayed=36918@50,51`, plus all old lines); AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 2f2e162b...`). Not checked: a live client session kicking a real door and clicking again mid-kick (the self-test replays the release with a fake scene tile and checks the queue); the UI was not viewed. Temp dirs/logs removed; no test process left; no commit.
+
+* Step 922: **Bot quests: Sheep Shearer is in the safe list and the bot can finish it (bot plan §17).** `BotGuide.SAFE` now offers Sheep Shearer first, then The Restless Ghost, and the `quest_sheep_shearer` milestone in `botmilestones.json` is `supported` with a new `how` text. The guide `Shell.../guides/Sheep Shearer.txt` was rewritten with 5 steps (`watch: varp 179`): talk to Fred (`stage: 0`), `take: Shears` at 3192,3272,0 (stage 20), shear a Sheep with option Shear until `count: 20 Wool` (items Shears), spin at 3209,3212,1 with `stand: 3209,3213,1`, object Spinning wheel, option Spin, items Wool, `count: 20 Ball of wool`, then deliver the balls to Fred (`stage: 21`). New guide keys, parsed by `BotGuide` and format-checked by `QuestGuides` in the strict panel parser: `take:` (ground item name), `count: "<n> <Item>"`, `stand:` (exact stand tile). `BotQuest` gained: a take loop for ground items; an npc option loop for Shear (Shear is NPC option 1) that only clicks a stationary sheep (`movementQueueSize == 0`), needs a walkable tile beside it, and bans a sheep for 15 s after "I can't reach that." (measured: sheep clicked across the pen fence); a count step that checks the bag count; the spinning wheel interface 459, child 19, Make All (option 3 from the component ops), Make All spins all wool; stand-tile handling in `objectLoop` (walk to the north tile 3209,3213,1 before the click - clicks from the south side answer "I can't reach that."), with plane change by `BotWalk.stepTo`, door-open fallback and a 20 s retry with progress tracking; a plane check on talk steps (stair down before Fred); resume from the bag in `resumeStepFromState` (20 balls -> deliver, wool + balls >= 20 -> spin, any wool/balls/shears -> shear, else talk); `BotPlan.reachFailed()` now retries instead of ending the quest goal when the step is an npc-option step (`BotQuest.retryAfterReachRefusal()`). `LiteBotSelfTests` got a Sheep Shearer guide expect. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--quest-helper-test` exit 0 (`guides=65 tracked=65 steps=438 ...`); `--bot-milestones-test` exit 0 (`count=67 ...`); live headless runs against the local test server (`-D9lite.botGoalOnly=quest -D9lite.botMilestones=off`): fresh seed at 3189,3274,0 (next to Fred) talked to Fred (stage 0 -> 20), took the Shears, sheared 20 Wool (`the Sheep Shearer step 3 is done, the bag has 20 Wool`); a run resumed on plane 1 beside the wheel opened the spinning interface and pressed Make All (`the Spinning wheel at 3209,3212 gave 20 Ball of wool, so step 4 is done`); a run resumed at Fred's door with 20 balls delivered them and logged `the Sheep Shearer guide is at its end, game stage 21`, the save showed quest 28 stage 100 and 1 quest point, and the bot went on to the next safe quest (The Restless Ghost). Not checked / known limits: one uninterrupted fresh run from Fred did not finish in one guide run: the fresh run reached step 4 with 20 Wool, walked to Lumbridge Castle, then looped on the stairs (climb-up 3204,3207 from plane 0 to plane 1 repeated, then `the way to 3209,3213 is blocked`) and the quest goal time ran out; the resume then completed the spin and delivery, so the castle-stair walk from the ground floor is still unreliable in the bot's far walk; the bot's explore trip when starting on plane 1 also cannot route down the stairs (`no walk from ... gets within 3 tiles`). The quest panel UI was not viewed live. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 619ba0fbcadfd615...`). Temp dirs, test save, test config and test server removed; owner's AppImage client left running; no commit.
+
+* Step 923: **Menu Entry Swapper: "Teleport" is a default left-click swap (owner request).** The runecrafting teleport NPCs (Aubury, Wizard Distentor, the Mage of Zamorak and the other essence-mine wizards) offer "Teleport" beside "Talk-to", so a plain left click started a talk. `MenuEntrySwapperConfig.leftClickOptions` now defaults to `Bank,Trade with,Use-quickly,Teleport` (exact option text, like Bank and Trade with). `MenuEntrySwapperPlugin.leftClickMenuEntry` also claims a world row that the sort put on top for a wanted option: before this the hook only claimed interface rows, so in one-button mouse mode a swapped NPC row opened the right-click menu instead of teleporting. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` BUILD SUCCESSFUL; `--swapper-test` exit 0 with new expects (`swapper-test npcTeleport target=<col=ffff00>Aubury top=Teleport left=3 opensMenu=false`, the same for Wizard Distentor and Mage of Zamorak; all old expects pass); `docs/SETTINGS.md` and `docs/DEFAULTS_DECISION.md` show the new default. Not checked: a live click on a real runecrafting NPC (the self-test builds the NPC menu rows and checks the swap and the left-click hook); the UI was not viewed. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 fed893828067373e...`). No commit.
+
+* Step 924: **Menu Entry Swapper: Teleport wins over Trade on Aubury and the runecrafting teleport NPCs (owner report).** Owner report: "Not seeing it. Please test on Aubury." Cause found in a live headless check: the owner's saved `leftClickOptions` still says `Trade` (the old text) beside `Teleport`, and Aubury's menu offers `Talk-to`, `Trade` (op3) and `Teleport` (op4). The swap loop took the first wanted row from the top, which was Aubury's shop `Trade`, so the top row became `Trade` and the left click opened the shop instead of teleporting. Fix: `MenuEntrySwapperPlugin.wantedNpcTeleportRow` finds a wanted `Teleport` row on an NPC option and promotes it before the top-down scan, so on a teleport NPC Teleport wins over any other wanted option (including a saved list's `Trade`). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; `--swapper-test` exit 0 with new case `swapper-test npcTeleportBeatsTrade top=Teleport left=4 opensMenu=false` and all old expects pass; live headless runs on the local server (43595, `tools/testworld.conf`, throwaway save `auburybot` seeded at 3253,3402,0 beside Aubury, owner's own `9lite-config.json` copied with `Bank,Trade,Use-quickly,Teleport,`, plugin started with `-D9lite.botPlugins=menuentryswapper`): menu rows before the click `rows=[0:cancel, 1:examine/aubury, 2:walk here, 3:talk-to/aubury, 4:trade/aubury, 5:teleport/aubury] top=teleport/aubury hook=5(teleport) leftIndex=5(teleport) opensMenu=false`; plain left click sent `Click: action 19 id 0 key 3640 ... left` and the player teleported to the rune essence mine, two-button mode (`mouseButtons=0`) tile 3253,3402 -> 2894,4811 and one-button mode (`mouseButtons=1`) tile 3253,3402 -> 2913,4837. `docs/PLUGINS.md` notes this. Test driver restored, temp files and save removed, test server killed. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 c8fb06718c7716d6...`). Not checked: the owner's running client (it must be restarted to load the rebuilt AppImage); the UI was not viewed. No commit.
+
+* Step 925: **Lumbridge Castle stairs: Sheep Shearer finishes in one run and explore trips leave the first floor (owner report: "Start 1.").** Cause found live: (1) the bot clicked the staircase at 3204,3207 from the wrong side of the wall; each click queued a server walk to the interaction tile 3206,3208, and the bot clicked again after 3.5 s and cancelled that pending action, so it looped on the stairs; (2) after an auto-walk door click the bot sent a walk on the next tick and cancelled the door's own walk-through, so upstairs at Lumbridge Castle it opened the door and stayed on the same side; (3) explore trips had no plane handling, so a trip from plane 1 could not descend; (4) on step 5 the goal-nearest `climb-down` stair was 62 tiles away in another building (3200,3243 / 3215,3239 etc. are stairs on the plane 1 map) and the bot left the castle to walk to it instead of using the castle staircase 3204,3229; (5) the count step's 20 s no-progress timer started when the step began, so after the walk to the wheel the first Make All click was cancelled at once by a "no balls yet" retry. Fixes: `BotWalk.climbToward` walks to and clicks the stair only from the server interaction tile `SmartDestination.find` gives (throttled 600 ms); `BotWalk.findStair` on an upper floor (`Player.plane > 0`) prefers the goal-nearest stair within 20 tiles of the player and keeps the stair picked for 12 s so it does not switch to another building's stairs mid-walk; `BotReach.doorInMotion()` holds all bot walks for 1.5 s after a door click (`BotWalk.step`, `BotActions.walkTo`/`walkDirect`, `BotPlay.walkBeside`); `BotPlan.tripPlane` climbs to the trip's plane before the toll step; `BotQuest` starts `countProgressAt` at the wheel click and resets it after a 20 s retry, and the step 5 plane check uses `BotWalk.stepTo` (door hold keeps auto-walk doors from being cancelled). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0. Live headless runs on the local server (`tools/testworld.conf`, 43595, clean homes): (a) seeded on plane 1 beside the wheel, explore trip climbed down at 3204,3207 (`stair at 3204,3207 is used to climb-down from plane 1 to plane 0`) and arrived at the fishing spot, then the quest climbed back up and reached the wheel; (b) full quest run seeded at Fred's farm 3189,3274,0 with Shears and 20 Wool (20 separate slots, raw save quest 28 stage `10` — note the server's raw in-progress stage is 10 and 20 is only the client varp 179 value; 20 Wool must be 20 slots because wool is not stackable): `stair at 3204,3207 is used to climb-up from plane 0 to plane 1`, wheel opened, first Make All spun 20 balls (Crafting xp 50.0, one ball each ~2.4 s), `Spinning wheel at 3209,3212 gave 20 Ball of wool, so step 4 is done`, `stair at 3204,3229 is used to climb-down from plane 1 to plane 0` (second click from 3206,3229), walked to Fred, delivered, `Sheep Shearer guide is at its end, game stage 21`; final save quest 28 stage `100`, Crafting xp 200.0 (50 spinning + 150 quest reward), 20 balls gone from the bag and Fred's reward in it. Test server, throwaway save, temp files and test client stopped/removed. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 5a31ba514262e385...`). Not checked: the owner's UI was not viewed; the owner's running AppImage client (PID 534618/534779) must be restarted to load the rebuilt AppImage. No commit.
+
+* Step 926: **Bot: no pickpocketing with a full bag, and facing a man is not a fight (owner report: "Bot is stuck with a full inventory trying to pickpocket... been extra correct, because this has happened multiple times").** Cause found from the server and client source: a man pickpocket is guaranteed 3 gp, and the server's `WeightBasedTable.canRoll` refuses when the bag is full unless a coin stack already exists (`hasSpaceFor(coins)` is true for an existing stack, otherwise it needs one free slot); `ThievingListeners` then sends "You don't have enough inventory space to do that." Separately, `BotAttack.inFight()` treated *facing* any NPC with a combat level as a fight. Men have combat level 2 and the server's `MovementPulse` faces the player to the man on Pickpocket, so as soon as the bot clicked a man with a full bag of logs and herbs it was "in a fight" for as long as it stood there: every bank rule is gated on `!BotAttack.inFight()`, and `earnTollCoins` had no free-slot check, so the bot clicked Pickpocket every 1.2 s for ever and never banked. Fixes: `BotAttack.inFight()` now needs evidence of a fight: the faced NPC faces the player back (`npc.faceEntity == 32768 + selfId`, or 2047 for self) or is the target the bot sent Attack to (`intendedTarget`/`intendedType`); `BotPlan.roomForPickpocketCoins(freeSlots, coins)` allows a pickpocket only with a free slot or an existing coin stack, and `earnTollCoins` checks it before walking or clicking: it tries `BotActions.dropForSpace` (junk/raw food only; logs and herbs are protected), else leaves a full bag of bankable spare things for the bank ("the bag is full for pickpocketing ..., so I bank the spare things first", logged once per 10 s), else logs "nothing can be dropped or banked, so I stop earning coins" and clears the coin need so it cannot click for ever. `LiteBotSelfTests` (`--bot-memory-test`) has new expects `BotAttack.facedNpcIsFightForTest` (man facing alone is not a fight, NPC facing self, chosen Attack target, no combat level, another player's face index) and `BotPlan.roomForPickpocketCoinsForTest`. Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; `--bot-memory-test` exit 0 with the new expects. Live headless runs on the local server (`tools/testworld.conf`, clean homes): (1) seeded at Lumbridge courtyard 3222,3222,0 with a full bag of 24 Logs + 4 Grimy guam and no coins, `-D9lite.botTripTo=3293,3184` (toll need): banked both stacks at the Lumbridge bank (`bank deposit all of Logs ... free slots 0`, `Grimy guam ... free slots 24`), then picked men (`coins 0 -> 3 -> 6 -> 9`, `now have the 10 gp for Al Kharid toll gate`), paid the 10 gp toll and reached Al Kharid; no inventory-space message; (2) seeded with a full bag of 28 Tinderboxes (all protected tools, nothing bankable) and the same trip: logged `the bag is full for pickpocketing 10 gp for Al Kharid toll gate and nothing can be dropped or banked, so I stop earning coins`, cleared the need, sent no Pickpocket click and went on to explore/fish; (3) fight regression run at 3221,3220,0 with a Bronze sword worn (`-D9lite.botGoalNow=fight`): `attack npc #3827` once, Attack xp 0 -> 4.0 and Hitpoints xp 1154 -> 1155.33, no repeated Attack clicks; (4) with a temporary test switch that held the bank rule for 25 s (removed before the final build), a full bag of 24 Logs + 4 Grimy guam set the toll need first: new guard logged `the bag is full for pickpocketing ..., so I bank the spare things first` and sent no Pickpocket click, then the bank deposited both stacks and the bot returned to pickpocket successfully. Test server, throwaway saves, temp files and test client stopped/removed. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 78M, `sha256 9fa87f7c4ba21d3f...`). Not checked: the owner's UI was not viewed; the owner's running AppImage client (PID 534618/534779) must be restarted to load the rebuilt AppImage. No commit.
+
+* Step 927: **Bot: stop false bank trips, ignore unwanted ground arrows, and pick reachable trees by walk cost (owner log report).** Owner report: in the log to 1:40 PM the bot banked between tree chops, picked the Lumbridge Castle bronze arrow spawn again and again, and ran around castle walls between trees. Causes: `BotPlan` started a bank trip on a 10-minute timer and whenever `BotBank.hasUnneededGearOrFood()` was true, and that check counted a tool weapon (Bronze axe) as spare gear while `nextJunkSlot`'s `keep()` kept it, so every trip deposited 0; `BotActions.worthTaking` accepted every ground item except bones/ashes/raw food, so `BotEvents.noticeDrop` interrupted the chop goal for the arrow spawn every 45 s; `BotPlay.chopTree` compared straight-line distance and rescanned every tick, choosing trees behind walls and changing target while walking; `BotGear.chooseCandidate` also treated an arrow (equipment slot 13) as wearable gear and once wielded a Bronze arrow in place of the axe. Fixes: removed the timed bank errand and the spare gear/food bank trigger from `BotPlan` (bank trips now start only from the near-full bag rule or a task/toll need; near-full keeps `freeSlots < 3`); `BotBank.hasUnneededGearOrFood` now also checks `keep(id, wantedGear)` like `nextJunkSlot`; `BotGear.wantsAmmoOnGround` allows an arrow pickup only when a ranged weapon is worn and carried arrows are below 50, and `BotActions.worthTaking` logs once `leaving bronze arrow on the ground, no bow needs it` and skips it; `BotGear.chooseCandidate` skips ammunition (`keepsAsAmmo`) so arrows are never equipped, with a new `--bot-gear-test` expect (`882` is not chosen over nothing); `BotReach` keeps a BFS distance map (`reachDist`) and adds `walkDistanceBeside`, and `BotPlay.chopTree` skips trees with no reachable tile beside them (or walk distance `MAX_VALUE`), chooses the lowest walk cost, and holds one tree for up to 45 s (`CHOP_TARGET_HOLD_MS`) while walking, clearing it when the tree is gone, silent, out of radius, or has no path; `nearestTree` also skips trees without a reachable side. Also raised the `--quest-helper-test` guide step limit from 12 to 16 because the rewritten Cook's Assistant guide has 14 steps (the parser accepted it; the test limit failed). Checked: `JAVA_HOME=$PWD/.tools/jdk-11 ./gradlew :client:jar :shell:jar --offline` exit 0; `--bot-gear-test` exit 0 (`bow0=-1 bow49=-1 bow50=861 switch=1351 spare=1 wornSpare=0 bow=2`; new arrow expect passes), `--bot-milestones-test` exit 0, `--bot-memory-test` exit 0, `--quest-helper-test` exit 0 (`guides=65 tracked=65 steps=451 marked=240 staged=64 lined=64 auto=varp907`), `tools/check_guide_lines.py` exit 0 (`331 phrases in 64 guides`). Live headless runs on the local test server (`tools/testworld.conf`, clean homes, throwaway `livechop` save from the Lumbridge save template, goal only chop): (1) seeded at 3214,3228,0 with Bronze axe, Tinderbox, 3 Bronze arrows, 3 Kebabs, Shortbow, 3 Coins: `bank walking=0`, `take 882=0`, target stayed on one tree per walk, 5 `chop worked` events (Woodcutting 0 -> 100 xp, Firemaking 0 -> 160 xp), no walls detour loop; (2) seeded at 3205,3228,0 beside the 3205,3227 bronze arrow spawn: `leaving bronze arrow on the ground, no bow needs it`, `take nothing on the ground within 12`, `take 882=0`, `bank walking=0`, no Bronze arrow wield, 3 chops (Woodcutting 25 -> 50 xp while the arrow stayed). Bundled-Xvfb AppImage smoke test: `DISPLAY` unset, `APPIMAGE_EXTRACT_AND_RUN=1`, `--smoke-test 30000` exited 0 (it reached the client and reported no local update server, as expected with the test server stopped). AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 4e66bb45bc077e40...`). Not checked: the owner's live AppImage session and UI were not viewed; the owner's running client (PID 961247) must be restarted to load the rebuilt AppImage; the prior Cook's Assistant/Rune Mysteries/Romeo & Juliet live quest runs remain for a later step (only the Cook guide count test was fixed here). Test server, throwaway save, test config and temp workspaces removed; no commit.
+
+* Step 928: **Bot: finish Rune Mysteries and Cook's Assistant live, and fix the walk and resume faults the runs found.** `BotWalk`: a door click that is sent but arrives late gets 4 s (`BLOCKED_RETRY_MS`, `blockedAt`) before the walk reports it blocked; `FAR_ANGLES` widens to ±160° and `farVisited` skips far waypoints already reached; when the goal is not in the scene (`!goalInScene`) the walk goes straight to the far waypoint instead of pulling back to a clamped corner, and far-step door checks use the clamped `doorSceneX/Y`. `BotQuest`: Cook's Assistant resume with `Pot of flour` in the bag goes to step 12 (the egg) when `Bucket of milk` is also carried (step 5 otherwise), and the Rune Mysteries/Cook's underground and guide resume helpers are used by `guideLoop`. Live headless runs on the local test server (`testworld.conf`, throwaway `livequest` save): Rune Mysteries passed all 5 steps (travel to Sedridor, Aubury picks 3,1,1 + Research package, return, Aubury Notes, Sedridor finish): log `Congratulations! Quest complete!` and `guide is at its end, game stage 6`, saved quest 27 at 100. Cook's Assistant passed all 14 steps on a fresh save (dialogue 1/1/4, gate, farmhouse door, bucket, cow milk, wheat gate/grain, mill door, hopper, controls, flour bin, egg, final Cook talk): saved quest 15 at 100; after a restart with pot of flour, bucket of milk and egg in the bag the bot resumed at the egg step and finished. Not checked: the owner's live client and the UI were not viewed; the outside approach to the Romeo & Juliet stair still failed and was resumed from inside the house in Step 929. No commit.
+
+* Step 929: **Bot: click through quest cutscene dialogue, and finish Romeo & Juliet live.** `BotQuest.guideLoop` now clicks plain continue buttons when a dialogue is open that no guide step owns and no option screen is up (Romeo & Juliet's potion and Romeo cutscenes lock the player in a dynamic region where walking cannot work). Live headless run on the local test server (`testworld.conf`, throwaway `livequest` save): steps 1-7 passed in the first run (Romeo picks 2,1, Juliet's Message, Romeo pick 4, Father Lawrence, Apothecary pick 4, Cadava berries from the bush at 3268,3370, Cadava potion from the Apothecary); step 8 passed after resuming inside Juliet's house (stair 3156,3435 climbed, potion given, cutscene dialogue clicked through): saved quest 26 at stage 70; step 9 passed with `-D9lite.botQuestStep=9` (Romeo cutscene clicked through, log `Congratulations! Quest complete!` and `guide is at its end, game stage 100`), saved quest 26 at 100 with 6 quest points. Known gap: with quest 26 saved at stage 70 and no potion, Message or berries in the bag, `resumeStepFromState` sends the bot back to step 2 because varp 144 stays 1 until the quest ends; the test used the step override for step 9. Checked: `:client:jar :shell:jar` exit 0; bundled-Xvfb AppImage smoke test (`DISPLAY` unset, `APPIMAGE_EXTRACT_AND_RUN=1`, fresh temp HOME/data with `127.0.0.1` config, `--smoke-test 30000`) exit 0 (reached the client and reported no local update server, as expected with the test server stopped). AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 880ea1e7757f338f...`). Not checked: the owner's live client and the UI were not viewed; the owner's running client (PID 1160339) was left untouched. Test server, throwaway save, test config and temp workspaces removed; `tools/killtest --list` clean; no commit.
+
+* Step 930: **Bot: answer factual chat from real state, and stop sorting the bag after every gathered item (owner report).** Owner log to 5:53 PM: asked "What quests have you completed" and "How many copper do you have right now", the bot said "i'm just hanging about nothing to do at the moment/right now"; while mining at 3231,3145 it logged 204 `tidy inventory` lines, with 2-3 swaps after almost every ore. Causes: the bundled 0.5B model prompt carried only the current activity and newest game line, plus the instruction to say "just hanging about" when facts name no job; `BotPlan` ran one tidy step every 2.5 s whenever the bot stood still, and mining is done standing still. Fixes: `BotGuide.completedNames()` lists guided quests the journal says are done; `BotMilestones.completedTitles()`/`completedCount()` expose completed milestones; `BotActions.bagSummary()`, `countBackpackByWord()` and `inventorySignature()` read the live bag; `BotBrain.reply()` now answers quest-completion, milestone-completion, quest-point, bag-content, item-count ("how many copper do you have right now") and skill-level ("what is your mining level") questions in code before the model, using the real client state. `BotBrain.facts()` now adds completed milestones, completed quests, quest points, bag summary and non-zero skill levels to the prompt, and the prompt tells the model to answer those questions from the facts, not with "hanging about". `BotPlan` tidy now needs the bag fingerprint unchanged for 15 s (`TIDY_STILL_MS`) and 60 s between tidy steps (`TIDY_MS`), and resets its bag state with the plan, so gathering does not trigger swaps after each item. Checked: `:client:jar :shell:jar` exit 0; `--bot-chat-test` exit 0 with new expects for quest/milestone/item/skill question detection, `itemQuery`, `skillQuery` and the new prompt facts. A short headless live chat run on the local server did not get past the seeded character's design screen, so the live chat replies and a fresh mining tidy count were not observed in this session; the pure checks and prompt checks passed. Also confirms why the bot did not sound like an LLM: it is the local `qwen2.5-0.5b-instruct` model (very small), and it was not given quests, milestones, inventory or levels in the prompt. Cleaned up test server/saves/temp files; no commit.
+
+* Step 931: **Bot: benchmark the bundled 0.5B chat model and the downloaded Qwen2.5-14B-Instruct Q4_K_M on this machine.** No app setting changed; this is for the owner's go/no-go decision. Downloaded the Hugging Face split `qwen2.5-14b-instruct-q4_k_m-00001..3-of-00003.gguf` (8.99 GB total) into `~/.local/share/9lite/llm/`. Benchmarks used the shipped CPU `llama-server` (build 13132), same app defaults `-c 2048 -t 4 --no-webui`, same three `/v1/chat/completions` cases: `short` (42 prompt tokens, max 24), `facts` (170 prompt tokens, max 24, real quest/milestone/bag/level facts), `long` (731 prompt tokens, max 16). 0.5B: load 0.6 s, 595 MiB RSS after load, 635 MiB peak; short 0.13 s / 7 tokens, facts 0.65 s / 16 tokens, long 1.89 s / 3 tokens. 14B at 4 threads: load 8.4 s, 15,009 MiB RSS after load, 15,125 MiB peak (fits 16 GiB with about 1.2 GiB headroom); short 4.52 s / 14 tokens, facts 13.12 s / 17 tokens, long 37.80 s / 7 tokens (about 0.19 tok/s on the long prompt). 14B at 8 threads: load 7.8 s, peak 15,152 MiB; short 3.79 s, facts 10.23 s, long 24.58 s. Quality: 14B gave the right quest list and right mining level 3; 0.5B answered mining level 12 from the long prompt. The current app chat deadline is 5 s, so 14B at 4 or 8 CPU threads would miss it on normal and long prompts; a 7B model or a GPU/updated build would be needed for usable latency. Model shards stay in `~/.local/share/9lite/llm/` pending the owner's decision; no commit.
+
+* Step 932: **Bot: benchmark smaller local models against the 0.5B and 14B results.** No app setting changed; still the owner's decision. Downloaded Qwen2.5-7B-Instruct Q4_K_M (two shards), Llama-3.2-3B-Instruct Q4_K_M, Llama-3.1-8B-Instruct Q4_K_M and Gemma-2-9B-it Q4_K_M to `~/.local/share/9lite/llm/` (about 26 GB total with the earlier models). Same shipped CPU `llama-server` build 13132, context 2048, three prompts (`short` 42 tokens, `facts` 170 tokens, `long` 731 tokens), 4 threads unless noted; peak RSS is the server process. Results (short / facts / long seconds, peak MiB, load s): Qwen2.5-0.5B 0.13 / 0.65 / 1.89, 635 MiB, 0.6 s (long prompt answered mining level 12, wrong). Qwen2.5-3B 0.62 / 2.75 / 7.97, 3,510 MiB, 1.9 s. Qwen2.5-3B at 8 threads 0.46 / 1.82 / 4.96, 3,513 MiB, 1.9 s. Llama-3.2-3B 0.55 / 2.63 / 7.55, 3,612 MiB, 2.4 s. Llama-3.2-3B at 8 threads 0.48 / 1.61 / 5.16, 3,616 MiB. Qwen2.5-7B 1.41 / 6.25 / 16.64, 7,603 MiB, 5.4 s. Qwen2.5-7B at 8 threads 1.27 / 4.94 / 11.06, 7,711 MiB. Llama-3.1-8B 1.81 / 6.19 / 17.83, 8,260 MiB, 5.4 s. Gemma-2-9B 1.48 / 8.56 / 25.41, 10,025 MiB, 7.5 s. Qwen2.5-14B at 4 threads 4.52 / 13.12 / 37.80, 15,125 MiB (8 threads 3.79 / 10.23 / 24.58). All 3B-9B models gave the right quest list and mining level at 4 threads; Llama-3.2-3B at 8 threads dropped Cook's Assistant from the quest list. Practical pick: Qwen2.5-3B at 8 threads (already on disk; 3.5 GB RAM, under 2 s for normal/facts, about 5 s for the long prompt; still meets the 5 s chat deadline). If a longer chat deadline (about 12-15 s) is acceptable, Qwen2.5-7B at 8 threads (7.7 GB RAM) is the next quality step. Keeping the models; no app change or commit.
+
+* Step 933: **Bot: switch the local chat model to Qwen2.5-7B with 8 CPU threads and a 15 s chat deadline (owner choice).** `BotBrain` default model is now `qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf` (llama-server loads both shards from the first file); model server threads default to 8 (`-D9lite.llmThreads` overrides, was fixed at 4); chat deadline default is 15 s (`-D9lite.chatDeadlineMs` overrides, was 5 s) because the 7B model takes about 5 s on the facts prompt and up to about 11 s cold or on a long prompt. `modelName()` now hides the split-file suffix, so the panel shows `qwen2.5 7b`. `tools/fetch-llm-model.sh` downloads both 7B shards (about 4.5 GB) into `~/.local/share/9lite/llm`; existing shards were already there. `docs/THIRD_PARTY.md` lists Qwen2.5-7B (the 0.5B file stays selectable with `-D9lite.llmModel`). `LiteBotSelfTests` checks the name, thread count and deadline. Checked: `:client:jar :shell:jar` exit 0; `--bot-chat-test` exit 0 on the staged jars and on the rebuilt AppImage; direct `BotBrain` smoke run (no cache, doing set to mining copper): model server started with `qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf`, ready in 4.3 s with 8 threads, three free-chat replies in 11.3 s / 2.6 s / 2.6 s (under the 15 s deadline), server stopped cleanly; AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 ce33cce3f08883ad...`); bundled-Xvfb `--smoke-test 30000` exit 0 (no local update server, as expected). Not checked: a live game chat with the 7B model, the owner's running client and the UI were not viewed; test temp folder removed, no test process left, no commit.
+
+* Step 934: **Bot: revert the local chat model to Qwen2.5-0.5B (owner choice after trying 7B).** `BotBrain` default model is `qwen2.5-0.5b-instruct-q4_k_m.gguf`, server threads are fixed at 4 again, chat deadline is 5 s again, the split-file name change is removed, and the Step 933 self-test expects are removed. `tools/fetch-llm-model.sh` downloads the 0.5B file again, and `docs/THIRD_PARTY.md` lists the 0.5B model. Checked: `:client:jar :shell:jar` exit 0; `--bot-chat-test` exit 0 on the staged jars; direct `BotBrain` smoke run on port 8098: server started with `qwen2.5-0.5b-instruct-q4_k_m.gguf`, ready, chat reply answered within the 5 s deadline, server stopped; AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 e674747bab0dc00e...`); `--bot-chat-test` and bundled-Xvfb `--smoke-test 30000` on the rebuilt AppImage exit 0. Not checked: a live game chat; the downloaded benchmark models are still in `~/.local/share/9lite/llm/`. No commit.
+
+* Step 935: **Bot: Romeo & Juliet resume after the potion, and the walk out of Juliet's house.** `BotQuest` now picks the step for a half-done Romeo & Juliet from the bag, and with no Cadava potion, berries or Message left, looks at the bot's tile and the scene: beside Juliet's upstairs house (3158,3425, plane 1) while no Juliet npc is drawn (the server hides her at stages over 60 and under 100) means stage 70, so it resumes at step 9 (tell Romeo) instead of step 2. A new log line says `the <quest> guide resumes at step N` when a guide picks up after step 1. Two walk fixes found by the live run: `BotWalk.findStair` on an upper floor now picks the stair nearest the bot instead of the one nearest the goal (it ignored the stair beside the bot at 3156,3435 for another building's stair at 3175,3420), and `BotReach.openDoorToward` clicks a door from where it stands when walking beside it does not get there (door at 3157,3430, 3 tiles away), so the server walks and opens it instead of giving the door up. `LiteBotSelfTests` checks the new resume choices. Checked: `:client:jar :shell:jar` exit 0; `--bot-milestones-test` and `--bot-chat-test` exit 0; live headless run on the local server (`testworld.conf`, throwaway `rj935bot` save with tutorial complete, quest 26 at stage 70, no items, at 3158,3425,1, model off, `-D9lite.botQuestForce="Romeo & Juliet"`): log shows `the Romeo & Juliet guide resumes at step 9`, `door at 53,54 is clicked from 3 tiles away`, `stair at 3156,3435 is used to climb-down from plane 1 to plane 0`, `Romeo & Juliet talks to Romeo at 75,52`, cutscene dialogue clicked through, `Congratulations! Quest complete!`, `the Romeo & Juliet guide is at its end, game stage 100`; save ended quest 26 at 100 with 5 quest points. AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 41184eda49384c8b...`); `--bot-milestones-test` and bundled-Xvfb `--smoke-test 30000` on the rebuilt AppImage exit 0. Not checked: the owner's live client and the UI were not viewed; test save, temp work folder and root `config.json` removed, test server stopped, no test process left. No commit.
+
+* Step 936: **Ground items: multiple coin drops of different sizes count right (owner report).** Owner report: a label changed from Coins (20) to Coins (0), and a remaining drop read Coins 5 where it should read Coins (15). Cause: 2009scape sends OBJ_DEL with only the item id, and the server takes a pile of that id by its own order: an own private pile first, else the oldest pile in the chunk list (`GroundItemManager.get`). The client unlinked the first node of that type in `SceneGraph.objStacks`, but `Protocol.spawnGroundObject` moves the best-valued pile to the list head for the menu, so with coins 5 and 15 on one tile it removed the wrong pile and the overlay showed the wrong remaining amount. `TakenPile.clearOne` also removed one unit instead of the whole pile the server takes. A first fix used `ownPrivate` for every OBJ_REVEAL; the live run showed public piles from the login rebuild also arrive as OBJ_REVEAL embedded in a zone update, so that fix still left 5 instead of 15. Final fix: `ObjStack` records arrival order (`groundOrder`), arrival time (`groundCreatedAt`, because a private drop becomes public after 100 server ticks = 60 s), and whether it came from a standalone OBJ_REVEAL (`ownPrivate = !zonePacketEmbedded`, set in Protocol); `SceneGraph.selectedGroundItem`/`removeGroundItemForId` pick the same pile the server would (own private within 60 s first, else oldest); `Protocol.OBJ_DEL` uses it; `TakenPile` uses it and removes the whole pile; `GroundItemsPlugin.cullMissingGroundItems` now also sets each label's quantity to the sum of the tile's matching `ObjStack` nodes, so the label cannot hold a stale or zero count. `LiteUI --ground-items-test` has new expects (5 then 15 on one tile with 15 moved to the list head: removal takes 5 and leaves 15; own private before older public). Checked: `:client:jar :shell:jar` exit 0; `--ground-items-test` exit 0 (all old expects plus `oldest coin pile removed: 5 [despawn 995 x5]`); live headless runs through `tools/vx` with dummy audio on the local server (`tools/testworld.conf`, throwaway `rj936bot` save at 3222,3222,0, bot marked `-D9lite.testRun=rj936a/rj936b`, no bot playing): run A dropped 15 coins (`ObjReveal id 995 amount 15`), waited 55 s for that pile to become public, run B logged in (client saw `995x15`), dropped 5 coins (`ObjReveal id 995 amount 5`), then took with `botTakeNow`; the first take logged `ObjDel id 995 cleared true` and the client tile list then held `995x15` (before this fix it held `995x5`), and the second take removed the 15. With `-D9lite.botPlugins=grounditems` and `-D9lite.debugGround=true` the overlay label logs read `Coins (15)` on login, `Coins (20)` after the 5 drop, and `Coins (15)` after the first take (`~/9lite-f-logs/rj936-live4-B.log`). AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, `sha256 a361579e23421f1e...`); its `--ground-items-test` and `--smoke-test 30000` both run through `tools/vx` exit 0 (smoke run twice: first aborted in native code, retry passed; dummy audio reports no SourceDataLine, so no sound). Not checked: the owner's live AppImage client UI was not viewed; restart it to load the fix. Test save, temp work dirs, root `config.json` and test server removed; `tools/killtest --list` clean; no commit.
+
+
+* Step 937: **Witch's Potion added to the bot's safe quests (phase G, `docs/BOT_PLAN.md` §17) and finished live through the headless harness.** Rewrote `guides/Witch's Potion.txt` with `watch: varp 67`, `pick: 1,1` on Hetty, stages 0/1/—/3, a gather step naming all four ingredients, a give step at Hetty and a cauldron step at 2967,3205 with `until: varp 67=3`; `BotGuide.SAFE` includes the quest and `botmilestones.json` marks `quest_witchs_potion` supported. `BotQuest` resumes varp 1 to the gather step when all four items are in the bag (else the give step); its Witch gather loop picks the Onion at 2950,3251, buys Eye of newt from Betty and Raw beef from Wydin through the `BotShop` quest errand, cooks the beef with `BotCook`, and takes Rat's tail from a nearby Rat. `guideStop` and guide end clear the shop and cook quest state. `BotCook` adds quest-item cooking, range handling (the Port Sarim range needs the north tile 2970,3211; raw beef opens the Dry/Cook menu and the bot chooses Cook), footprint distance and stale target reset. `BotShop` adds quest errand buying for a named keeper, opens the shop door first, requires the keeper's tile to be reachable, rejects side tiles with a wall step using `BotReach.stepAllowed`, and waits for the quest item in the bag before marking the errand done. Added Witch guide/resume expectations to `botMilestonesTest`. Checked: `JAVA_HOME=$PWD/.tools/jdk-17 ./gradlew :client:jar :shell:jar --offline` exit 0; `tools/vx` `--bot-milestones-test` exit 0 (`count=67 first=gear_up trainable=9 checked_future=4 quest=restless_ghost ranges=18`). Live headless runs through `tools/vx` with dummy audio and a muted client on the local server (`tools/testworld.conf`): Hetty start dialogue and both menus reached varp 1; Onion picked at 2950,3251; Betty shop opened and Eye of newt bought; Wydin shop opened and Raw beef bought; cooked beef burned (`You accidentally burn some beef.`); Rat at 2974,3211 killed and Rat's tail 300 taken; Hetty hand-in finished step 3; Cauldron 2967,3205 clicked Drink From, Magic xp went 0 -> 325 (level 4), game stage moved to 3 and the guide ended. Saved test player showed questId 31 at questStage 100 and an empty inventory (all four ingredients consumed). AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, 00:33); its `--smoke-test 15000` through `tools/vx` exit 0 (dummy audio reports no sound). Not checked: the owner's live AppImage client UI was not viewed; restart it to load the change. Test save `witch937` and throwaway scans, temp dirs `/tmp/w937*`, root `config.json` and test server removed; `tools/killtest --list` clean; no commit.
+
+
+* Step 938: **Doric's Quest added to the bot's safe quests (phase G, `docs/BOT_PLAN.md` §17) and finished live through the headless harness.** Rewrote `guides/Doric's Quest.txt` with `watch: varp 31`, `requirements: 15 Mining`, and three steps: talk to Doric at 2953,3450 with `pick: 1,1` at stage 0, mine 6 Clay, 4 Copper ore and 2 Iron ore underground at stage 1, and hand them in to Doric at stage 100. `BotPlay` adds `MINE_RADIUS_ORE = 30`, ore-id filters in `nearestRock` and `mineNearestOre`; `BotQuest` adds the Doric rock id sets (clay 31062-31064, copper 31080-31082, iron 31071-31073), the mine hub 3029,9812, gather/resume helpers, and the return approach (`doricHouseApproach`) with waypoints 2970,3459 and 2954,3455, opening the hut doors and standing inside west or south of Doric. `BotGuide.SAFE` includes the quest, `doricsQuestGuideForTest()` checks the guide, `botmilestones.json` marks `quest_dorics_quest` supported, and `LiteBotSelfTests` checks the Doric guide and resume steps. Checked: `JAVA_HOME=$PWD/.tools/jdk-17 ./gradlew :client:jar :shell:jar --offline -q` exit 0; rebuilt AppImage (`9Lite-1.4.0-x86_64.AppImage`, 85M, 01:54, `sha256 cf40c569d33bf5e3...`); `--bot-milestones-test` exit 0 (`count=67 ...`); `--smoke-test 15000` exit 0 with a copied `config.json` (dummy audio reports no sound). Live headless run through `tools/vx` with dummy audio and a muted client on the local server (`tools/testworld.conf`), fresh seed at 2952,3450 with Mining 25 and a rune pickaxe: Doric start menus (1,1) reached game stage 1; the bot climbed the ladder at 3019,3450, mined 6 clay, 4 copper ore and 2 iron ore, climbed up at 3019,9850, walked the return waypoints, opened the hut doors, talked to Doric and handed in; Mining xp went 8012 -> 9312 (+1300, level 26), the guide ended at game stage 100, and the saved test player showed questId 17 at questStage 100 and 2 quest points. Not checked: the owner's live AppImage client UI was not viewed; restart it to load the change. Test save `doric938`, root `config.json`, `/tmp/doric938` and test processes removed; no commit.
+
+
+* Step 939: **Imp Catcher added to the bot's safe quests (phase G, `docs/BOT_PLAN.md` §17), with the imp/bead loop and hand-in verified live through the headless harness.** Rewrote `guides/Imp Catcher.txt` as three steps with `watch: varp 160`: talk to Wizard Mizgog at 3103,3163,2 (`pick: 1,1`), gather the four beads from imps around the hub 3000,3272,0 (stage 1), and hand them in at the tower (stage 2). `BotQuest` adds the bead ids (Black 1474, Red 1470, White 1476, Yellow 1472), `IMP_HUB_X/Y`, `impNextAttack`/log throttle, `hasAllImpBeads()`, `impResumeStep()` (stage 1 + all beads resumes at step 3; else bead count resumes the gather step), `isImpGather()`/`impGatherLoop` (kills imps with `BotAttack.attackTarget`, takes bead drops with `BotActions.hasDropNear`/`takeItem`, respects the goal clock), and the return route `impTowerApproach` (Draynor 3092,3245 → tower bridge 3115,3172 → tower ground 3105,3162). `BotGuide.SAFE` includes `Imp Catcher`; `impCatcherGuideForTest()` checks varp 160 and the three steps; `botmilestones.json` marks `quest_imp_catcher` supported; `LiteBotSelfTests` checks the Imp guide and resume steps. Checked: `JAVA_HOME=$PWD/.tools/jdk-17 ./gradlew :client:jar :shell:jar --offline -q` exit 0; `python3 tools/check_guide_lines.py` passes (331 phrases in 64 guides); AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, 03:17). Live headless runs: (1) fresh seed at 3104,3163,2 with combat 40/40/40 and rune scimitar: started Imp Catcher at Mizgog, descended the tower stairs, killed imps and picked up all four beads (1474, 1470, 1476, 1472) until the guide advanced to step 3, then the quest goal timer expired on the long walk back; (2) resume from that save at the tower top with stage 1 and the four beads: “the Imp Catcher guide resumes at step 3”, dialogue with Wizard Mizgog, `stat Magic xp=875 previous=0`, “the Imp Catcher guide is at its end, game stage 2”, Amulet of Accuracy 1478 worn, saved player quest 21 stage 100 and quest points 1 → 2. Test save `imp939.json`, root `config.json`, `/tmp/imp939`, `/tmp/s939` removed; no commit. Not checked: the full cold start and hand-in in one run — after the waypoint fix the bot reaches Draynor and the tower bridge, but from the ground floor at 3102,3159 the stair click still answers “I can't reach that.”, so the return climb needs more work; it was verified by resuming at the tower top. The owner's AppImage client was not touched.
+
+
+* Step 940: **Imp Catcher return climb fixed: the bot now opens the Wizards' Tower doors and climbs back to Wizard Mizgog.** Cause: `BotQuest.impTowerApproach` aimed at a ground-floor tile within 3 tiles of the outside corners 3102,3159/3102,3160, so `BotWalk.step` returned ARRIVED before its door search ran and the bot clicked the stair inside through the wall ("I can't reach that."). The helper now heads for the server's ground-floor spawn 3105,3162, calls `BotReach.openDoorToward` toward it while the floor is not reachable, and hands over to `BotWalk.stepTo` climb logic once inside. Checked: `:client:jar :shell:jar` exit 0; `python3 tools/check_guide_lines.py` passes; AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, 03:42); `--bot-milestones-test` exit 0 (`count=67`); `--smoke-test 15000` exit 0 with copied `config.json`. Live headless runs on the local server (`tools/testworld.conf`): (1) cold run from a fresh seed at 3104,3163,2 with combat 40/40/40 and rune scimitar: started Imp Catcher at Mizgog, descended the stairs, killed imps and collected Black, Red, White and Yellow beads until the guide advanced to step 3, then the 500 s quest goal timer expired at 3107,3212; (2) resume from that save at stage 1 with the four beads: opened the tower doors at 3109,3167 (scene 61,55) and 3107,3162 (scene 59,50), walked to 3105,3162, climbed the stair at 3103,3159 twice (plane 0 to 1, then plane 1 to 2), talked to Wizard Mizgog, `stat Magic xp=875 previous=0`, guide ended at game stage 2, and the saved player showed 3104,3161,2, quest 21 stage 100, 2 quest points and Amulet of Accuracy 1478 worn. Test save `imp940.json`, root `config.json`, `/tmp/imp940` and `/tmp/s940` removed; no commit. Not checked: a cold start and hand-in in one run without a timer stop; the 500 s goal still runs out during the bead hunt and return, but the resume path now finishes the quest. The owner's AppImage client was not touched.
+
+
+* Step 941: **Quest steps keep the quest goal alive for 4 more minutes, and Imp Catcher now finishes in one cold run.** `BotPlan` adds `QUEST_STEP_MS = 240000L` and `questStepDone()`; when a guide step finishes and the quest goal has less than 4 minutes left, its deadline moves to `now + 240 s` (and logs `the quest step moved, so the quest has 240 s more`). `BotQuest.advance` calls it after each non-final step. Checked: `:client:jar :shell:jar` exit 0; `python3 tools/check_guide_lines.py` passes; AppImage rebuilt (`9Lite-1.4.0-x86_64.AppImage`, 85M, 03:57); `--bot-milestones-test` exit 0 (`count=67`); `--smoke-test 15000` exit 0 with copied `config.json`. One live cold headless run on the local server (`tools/testworld.conf`), fresh seed at 3104,3163,2 with combat 40/40/40 and rune scimitar, no beads: started Imp Catcher at Wizard Mizgog, descended the stairs, killed imps and collected Black, Red, White and Yellow beads, returned through the tower doors, climbed the stair at 3103,3159 twice, handed the beads to Mizgog, `stat Magic xp=875 previous=0`, guide ended at game stage 2; saved player showed 3103,3162,2, quest 21 stage 100, 2 quest points and Amulet of Accuracy 1478 in the bag. Not checked: the new 4-minute floor did not need to fire in this run (the goal window drew 757 s and still had 526 s left when step 3 began). Test save `imp941.json`, root `config.json`, `/tmp/imp941` and `/tmp/s941` removed; no commit. The owner's AppImage client was not touched.
+
+
+* Step 943: **XP tracker level markers now match RuneLite.** `ProgressBar.paint` draws each intermediate level marker as one 1 px line in the bar's foreground colour, and only in the empty part ahead of the filled bar (the old 3 px light-plus-dark divider drew over the whole bar). Checked: `JAVA_HOME=$PWD/.tools/jdk-17 ./gradlew :shell:jar --offline -q` exit 0. Not checked: the new marker look in a running window (no screenshot taken). No commit.

@@ -8,7 +8,7 @@ ANDROID="$(cd "$HERE/.." && pwd)"
 ROOT="$(cd "$ANDROID/.." && pwd)"
 JAVAC="$ROOT/.tools/jdk-17/bin/javac"
 JAR="$ROOT/.tools/jdk-17/bin/jar"
-STAGED="$ROOT/build/appimage/9Lite.AppDir/usr/lib/9lite/lib"
+STAGED="$ROOT/shell/build/appimage/lib"
 CACIO="$ANDROID/cacio"
 OUT="$ANDROID/shim/build"
 
@@ -17,8 +17,12 @@ OUT="$ANDROID/shim/build"
 
 rm -rf "$OUT/classes"
 mkdir -p "$OUT/classes"
+# Put the client jar first so its bundled Gson 2.9.0 wins over the older
+# gson-2.8.5.jar in the staged folder, matching the Android runtime order.
+CLIENT_JAR="$(ls "$STAGED"/client-*.jar 2>/dev/null | head -n 1)"
+[ -n "$CLIENT_JAR" ] || { echo "missing client jar in $STAGED" >&2; exit 1; }
 "$JAVAC" -source 17 -target 17 -nowarn \
-  -cp "$STAGED/*:$CACIO/cacio-tta-9lite.jar:$CACIO/cacio-shared-SNAPSHOT.jar" \
+  -cp "$CLIENT_JAR:$STAGED/*:$CACIO/cacio-tta-9lite.jar:$CACIO/cacio-shared-SNAPSHOT.jar" \
   -d "$OUT/classes" $(find "$ANDROID/shim/src" -name '*.java')
 
 printf 'Premain-Class: net.ninelite.android.CacioAgent\n' > "$OUT/MANIFEST.MF"

@@ -489,9 +489,14 @@ cd rt4-client-master
 ./tools/build-appimage.sh
 ```
 
-Writes `../9Lite-1.0.0-x86_64.AppImage` (about 60 MB) with a bundled Java 11
-runtime and every runtime jar. It uses `.tools/jdk-11` (or `NINE_LITE_JDK`) and
-downloads appimagetool into `.tools/appimagetool` once.
+Writes `../9Lite-1.0.0-x86_64.AppImage` (about 80 MB) with a bundled Java 11
+runtime, every runtime jar and a bundled Xvfb. It uses `.tools/jdk-11` (or
+`NINE_LITE_JDK`) and downloads appimagetool into `.tools/appimagetool` once.
+If `DISPLAY` is unset the launcher starts the bundled Xvfb on a free display
+(`:99` and up) and stops it when the client exits; with `DISPLAY` set it uses
+your own display. Builds take Xvfb and its non-glibc libraries from
+`NINE_LITE_XVFB`, `tools/xvfb/Xvfb`, the host, or the `xvfb` podman container,
+in that order.
 
 On first start it copies the bundled `client/config.json` to
 `~/.9lite/config.json` and runs from there, so settings and plugin data persist
@@ -872,6 +877,22 @@ reads), `botpanel.png` (the bot's picture), `botstop.txt` (the stop request),
 is that directory instead, and `-D9lite.botHome=<dir>` overrides both. The bot's
 cache stays in the client home; only these five files are shared here.
 
+The director (step 866) keeps two more files in that folder: `character.json` (name,
+temperament 0-10 for curiosity, caution, patience and chattiness, tastes and one
+ambition; the default is written at first login) and `session.json` (today's plan,
+three to six goals of 20 to 90 minutes, picked up again while it is under four hours
+old). The panel shows the plan under **Today**, and the bot logs it as `Bot: today:`
+at login. If the model is slow or missing, the rule writes the plan and picks the
+highest weighted goal that can be done here. Flags: `-D9lite.directorDeadlineMs`
+(1500), `-D9lite.chatDeadlineMs` (5000), `-D9lite.llmModel` (gguf file name),
+`-D9lite.llmGpuLayers` (0, passed as `-ngl`), `-D9lite.llmContext` (2048),
+`-D9lite.botCharacter=<path>`, `-D9lite.botSession=<path>`. The shipped
+`llama-server` is CPU-only. To test GPU layers, put the CUDA 12.8 build of the
+same llama.cpp release (`llama-b13132-bin-ubuntu-cuda-12.8-x64.tar.gz` plus its
+`cudart-...` archive) on disk, set `LD_LIBRARY_PATH` to the cudart folder, run
+under `tools/vx-gpu` with `-D9lite.llmDir=<that folder> -D9lite.llmGpuLayers=99`,
+and add `-D9lite.forceSD=true` if the client starts in resizable SD.
+
 **Flags go to the JVM since step 596.** The launcher used to hand every argument to the client, so
 `-D9lite.journalDump=true` did nothing on an AppImage run. Any argument that starts with `-D` now goes to the
 JVM (through `JAVA_TOOL_OPTIONS`), so the documented commands work as written:
@@ -890,6 +911,104 @@ becomes a pipe.
 The tool matches a part by its text or first option. On the title screen it pressed `744/254`, a label with
 no option, so nothing happened; a part that really does something has an option and is pressed as a click.
 `-D9lite.debugPress=true` prints what was looked at and what was pressed.
+
+## Phase F scenario runs (step 890)
+
+`tools/bot_scenarios.sh` runs the four scripted scenes from `docs/BOT_PLAN.md`
+section 11 against one local test server and writes a scorecard to
+`docs/screenshots/`:
+
+```sh
+tools/bot_scenarios.sh social      # 5 min: a second player speaks, asks, PMs, leaves
+tools/bot_scenarios.sh interrupt   # 5 min: a cow appears mid-fishing (plan says 10 min)
+tools/bot_scenarios.sh repair      # 5 min: walk across the Al Kharid toll gate
+tools/bot_scenarios.sh long        # 20 min: the 12-trait scorecard, restarted at 10 min
+tools/bot_scenarios.sh stop        # stop anything tagged fsc and clean leftovers
+```
+
+`BENCH_MINUTES=10 tools/bot_scenarios.sh long` runs the benchmark for another
+length (default 20 min, restart at halfway). Step 894 shortened it from 60 min
+so tuning does not cost an hour each time.
+
+A run keeps out of the owner's client and saves:
+
+* it copies `shell.jar`, `client-1.4.0.jar` and the AppImage runtime jars into a
+  temporary work folder (`~/9lite-f-<scenario>`), so a rebuild does not touch a
+  running client;
+* it starts the local server from `2009scape-master/Server` with
+  `tools/testworld.conf` and `-D9lite.testRun=fscsrv` (the server reads the
+  config path relative to `Server/`);
+* it writes throwaway saves with `tools/bot_seed.py` (a copy of the template save
+  `aatest.json` with the location, skills, bag, worn items and bank the scene
+  needs, e.g. `fsoc1bot.json`); the saves are deleted when the run ends;
+* it swaps `rt4-client-master/config.json` for a local one (`127.0.0.1`) while it
+  runs and puts the old file back;
+* it starts headless clients through `tools/vx` with their own bot and client
+  homes and `-D9lite.testRun=fscbot`/`fsctalk`, 10 fps, SD, muted, and the model
+  off (`-D9lite.llmModel=/nonexistent.gguf`, port 8199) so replies and planning
+  are the bot's own rules;
+* it prefixes every log line with `HH:MM:SS.mmm` and keeps the logs under
+  `~/9lite-f-logs/<scenario>-*.log`.
+
+`tools/bot_seed.py` arguments: `--location x,y,z`, `--skill name=level`,
+`--item id:amount`, `--worn slot:id`, `--bank id:amount`.
+
+`tools/bot_scorecard.py` reads the logs (and, for the long run, the save before and
+after) and writes the report: `--scenario social|interrupt|repair|long`,
+`--bot <log>`, plus `--talker`, `--social`, `--interrupt`, `--repair`,
+`--save-before`, `--save-after`, `--out`. The pass rule is printed with each
+result so the counts can be checked by hand.
+
+A second client can be scripted with
+`-D9lite.botScript="ms:say text;ms:tell Name|text;ms:cmd ::tele x y"` (time in
+ms from entering the world; the kind and the text are separated by a space, so
+commands keep their leading `::`). The talker client uses it in the social and
+interrupt scenes. The repair scene uses `-D9lite.botTripTo=x,y`; the fishing
+scenes use `-D9lite.botMilestones=off -D9lite.botGoalOnly=fish -D9lite.botGoalNow=fish`.
+
+A fishing bot carries a log in its bag in these scenes: without one the fish
+row chops a fire log first, and at the Lumbridge swamp the nearby "Tree"
+answers every chop with "Nothing interesting happens" (seen on 25 December
+2026; the bot then stays on that tree until the row ends).
+
+In the interrupt scene the admin client teleports next to the bot, spawns a cow
+(id 81) with `::npc 81 1` and teleports away. The three commands are 1.5 s
+apart: three cheat commands sent in the same frame were not all run (only the
+last teleport took effect, seen on 25 December 2026). The cow is spawned, not
+waited for: the server keeps a player from being attacked by monsters for the
+first 10 minutes in a region (`Region.isTolerated`) and the bot is an admin
+too (`::allowaggro true` only lifts the admin part), so a level-12 fishing bot
+was never attacked on its own in a 10-minute run. `-D9lite.botAttackNearest=2`
+is the test switch that makes the bot attack the monster beside it; the fish row
+then stops for the fight, the bot takes the cowhide and goes back to the river.
+The run is 5 minutes rather than the plan's 10: the fight, the drop and the
+return all happen in the first 2 minutes.
+
+The loot rule leaves bones and raw food on the ground on purpose, and looks
+through the whole pile for a drop it wants (the cowhide sits under the cow's
+bones); after a kill the bot watches the floor for up to 4 s for a drop it
+wants, because the drop lands a tick or two after the monster starts dying and
+the spare small fishing net that lies by the swamp spot made "something is
+near" true all the time.
+
+The long run (20 min by default; `BENCH_MINUTES` changes it) stops the bot
+cleanly at halfway (`botstop.txt`, 10 min), starts it again from the same bot
+homes, and stops it again at the end. In milestone mode continuity shows as the
+milestone number going on (for example `(4 of 67)` after the restart, not `(1 of
+67)`); with milestones off the director's
+plan line `Bot: today: ... (picked up from the last run)` is the sign. Runs are
+sequential: the local server only listens on 43595 for world 1.
+
+Step 893: the bot takes no breaks. It keeps playing through the run; there is no
+break clock, no stand-about pause and no saved break time.
+
+Logging in underground (below the Wizards' Tower, world y 9500 and more): the
+bot climbs the nearest Climb-up ladder or stair first (`Bot: underground, so the
+ladder or stair up at 3103,9576 is climbed first`), then walks and opens doors
+from the surface. With no ladder or stair in view it waits and says so instead
+of walking at a wall (step 891). Far walks now end a leg at the farthest route
+corner within one server reach of the player (24 tiles or less), so a long
+straight run is walked in parts the server accepts.
 
 ## Android
 

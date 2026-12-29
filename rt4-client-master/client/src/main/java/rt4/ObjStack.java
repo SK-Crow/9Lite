@@ -14,6 +14,15 @@ public final class ObjStack extends Entity {
 	@OriginalMember(owner = "client!uj", name = "D", descriptor = "I")
 	public int type;
 
+	/** 9Lite: true for a private drop sent to its own dropper as a standalone packet. */
+	public boolean ownPrivate;
+
+	/** 9Lite: when this pile arrived, so a removal takes the oldest one as the server does. */
+	public long groundOrder;
+
+	/** 9Lite: arrival time, because a private drop becomes public after 60 s. */
+	public long groundCreatedAt;
+
 	@OriginalMember(owner = "client!uj", name = "z", descriptor = "I")
 	private int minY = -32768;
 

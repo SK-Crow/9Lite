@@ -59,6 +59,8 @@ public final class XpTrackerPlugin extends Plugin {
 	/** Config group and key prefix of the level goals set in the panel (step 845). */
 	private static final String GOAL_GROUP = "xptracker";
 	private static final String GOAL_KEY = "levelGoal_";
+	/** Level the goal was set at, kept until the goal is cleared or changed (step 896). */
+	private static final String GOAL_START_KEY = "levelGoalStart_";
 	/** How long after a combat gain its target can despawn and still count as killed. */
 	private static final int KILL_XP_TICKS = 35;
 
@@ -475,21 +477,33 @@ public final class XpTrackerPlugin extends Plugin {
 	 * The goal is the target level set in the panel while it is above the current
 	 * level; otherwise it is the next level, or the 200M cap once the skill is 99:
 	 * 2009scape has no levels past 99, and RuneLite labels that cap as "200M".
-	 * The bar runs from the start of the current level to the goal's level, so a
-	 * goal that spans several levels shows one divider per level in between.
+	 * Step 896: while a goal is active the bar starts at the level the goal was
+	 * set at, not the current level, so a level-up does not shrink the gap and
+	 * drop the percentage. Without a goal the bar runs from the current level to
+	 * the next. A goal that spans several levels shows one divider per level.
 	 */
 	private void setGoals(Skill skill, XpStateSingle state, int xp) {
 		final int level = Math.min(Experience.MAX_REAL_LEVEL, Experience.getLevelForXp(xp));
 		final int goal = getGoalLevel(skill);
+		final int goalStartXp;
 		final int goalEndXp;
 		if (goal > level && goal <= Experience.MAX_REAL_LEVEL) {
+			int start = getGoalStartLevel(skill);
+			if (start <= 0 || start > level) {
+				// A goal saved before this step, or edited by hand: start where
+				// the skill is now and keep that for the later levels too.
+				start = level;
+				configManager.setConfiguration(GOAL_GROUP, GOAL_START_KEY + skill.name(), start);
+			}
+			goalStartXp = Experience.getXpForLevel(start);
 			goalEndXp = Experience.getXpForLevel(goal);
 		} else {
+			goalStartXp = Experience.getXpForLevel(level);
 			goalEndXp = level >= Experience.MAX_REAL_LEVEL
 				? Experience.MAX_SKILL_XP
 				: Experience.getXpForLevel(level + 1);
 		}
-		state.updateGoals(xp, Experience.getXpForLevel(level), goalEndXp);
+		state.updateGoals(xp, goalStartXp, goalEndXp);
 	}
 
 	/** The level goal set for a skill in the panel, or 0 when it has none. */
@@ -508,18 +522,44 @@ public final class XpTrackerPlugin extends Plugin {
 		if (level < 1 || level > Experience.MAX_REAL_LEVEL) {
 			return;
 		}
+		final int oldGoal = getGoalLevel(skill);
 		configManager.setConfiguration(GOAL_GROUP, GOAL_KEY + skill.name(), level);
 		final XpStateSingle state = states.get(skill);
+		final long xp = state != null ? state.getCurrentXp() : xpSource.experience(skill);
+		final int current = Math.min(Experience.MAX_REAL_LEVEL, Experience.getLevelForXp((int) xp));
+		// Step 896: a new goal (or one with no saved start) starts where the skill
+		// is now; the same goal set again keeps its original start. A goal at or
+		// below the current level is already reached, so it keeps no start.
+		if (level > current && (oldGoal != level || getGoalStartLevel(skill) == 0)) {
+			configManager.setConfiguration(GOAL_GROUP, GOAL_START_KEY + skill.name(), current);
+		} else if (level <= current) {
+			configManager.unsetConfiguration(GOAL_GROUP, GOAL_START_KEY + skill.name());
+		}
 		if (state != null) {
 			setGoals(skill, state, (int) state.getCurrentXp());
 		}
 		panel.refresh();
 	}
 
-	/** The level the skill's bar starts at: the level the skill is in now. */
+	/** The level the skill's goal was set at, or 0 when none is saved. */
+	public int getGoalStartLevel(Skill skill) {
+		try {
+			final Integer level = configManager.getConfiguration(GOAL_GROUP, GOAL_START_KEY + skill.name(), Integer.class);
+			return level == null ? 0 : level;
+		} catch (RuntimeException ex) {
+			return 0;
+		}
+	}
+
+	/** The level the skill's bar starts at: the goal's start level, else the current level. */
 	public int getBarStartLevel(Skill skill) {
 		final XpStateSingle state = states.get(skill);
 		return state == null ? 0 : state.snapshot().getStartLevel();
+	}
+
+	/** The skill's progress from the bar's start to its end, as a percentage. */
+	public double getProgress(Skill skill) {
+		return getSnapshot(skill).getSkillProgressToGoal();
 	}
 
 	/**
@@ -531,9 +571,10 @@ public final class XpTrackerPlugin extends Plugin {
 		return state == null ? 0 : state.snapshot().getEndLevel();
 	}
 
-	/** Removes a skill's level goal from the panel. */
+	/** Removes a skill's level goal from the panel, with its saved start level. */
 	public void clearGoal(Skill skill) {
 		configManager.unsetConfiguration(GOAL_GROUP, GOAL_KEY + skill.name());
+		configManager.unsetConfiguration(GOAL_GROUP, GOAL_START_KEY + skill.name());
 		final XpStateSingle state = states.get(skill);
 		if (state != null) {
 			setGoals(skill, state, (int) state.getCurrentXp());

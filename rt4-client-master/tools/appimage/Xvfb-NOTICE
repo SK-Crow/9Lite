@@ -1,0 +1,40 @@
+Xvfb bundled with the 9Lite AppImage
+====================================
+
+File in the AppImage: usr/lib/9lite/xvfb/bin/Xvfb (with its libraries in
+usr/lib/9lite/xvfb/lib).
+
+Source package: xorg-x11-server-Xvfb 21.1.26-1.fc44.x86_64 (Fedora 44),
+part of the X.Org X Window System.
+
+License: MIT and GPL-2.0-only.
+
+The X.Org server is distributed under the MIT License. The full GPL-2.0-only
+text for the parts of the package under that license is in
+Xvfb-GPL-2.0-only.txt beside this file.
+
+MIT License
+
+Copyright (c) 1990-2026, X.Org Foundation and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Source and copyright notices:
+  https://gitlab.freedesktop.org/xorg/xserver
+  https://src.fedoraproject.org/rpms/xorg-x11-server

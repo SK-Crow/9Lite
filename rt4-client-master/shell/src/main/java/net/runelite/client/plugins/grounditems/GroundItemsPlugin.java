@@ -394,10 +394,19 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 			final Map<Integer, GroundItem> tile = tiles.next().getValue();
 			for (Iterator<GroundItem> items = tile.values().iterator(); items.hasNext(); )
 			{
-				if (!isOnGround(items.next()))
+				final GroundItem item = items.next();
+				final int onGround = groundQuantity(item);
+				if (onGround <= 0)
 				{
 					items.remove();
 					changed = true;
+				}
+				else if (onGround != item.getQuantity())
+				{
+					// Step 936: keep the label on the count the ground really holds.
+					// Event deltas can land on a later pile; the node list is the truth.
+					item.setQuantity(onGround);
+					item.reset();
 				}
 			}
 
@@ -414,8 +423,8 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		}
 	}
 
-	/** Whether the client still holds this item on its tile in the loaded scene. */
-	private static boolean isOnGround(GroundItem item)
+	/** How many of this item the client holds on its tile, from the tile's node list. */
+	private static int groundQuantity(GroundItem item)
 	{
 		final int plane = item.getPlane();
 		final int sceneX = item.getSceneX();
@@ -423,15 +432,16 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 		if (plane < 0 || plane >= SceneGraph.objStacks.length
 			|| sceneX < 0 || sceneX >= SCENE_SIZE || sceneY < 0 || sceneY >= SCENE_SIZE)
 		{
-			return false;
+			return 0;
 		}
 
 		final LinkedList stack = SceneGraph.objStacks[plane][sceneX][sceneY];
 		if (stack == null)
 		{
-			return false;
+			return 0;
 		}
 
+		int total = 0;
 		for (Node node = stack.head(); node != null; node = stack.next())
 		{
 			if (node instanceof ObjStackNode)
@@ -439,11 +449,11 @@ public final class GroundItemsPlugin extends Plugin implements OverlayPainter, S
 				final ObjStack obj = ((ObjStackNode) node).value;
 				if ((obj.type & 0x7FFF) == (item.getId() & 0x7FFF))
 				{
-					return true;
+					total += obj.amount;
 				}
 			}
 		}
-		return false;
+		return total;
 	}
 
 	/* ------------------------------------------------------------------ *

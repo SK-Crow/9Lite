@@ -1,0 +1,24 @@
+phase F scenario: social (5 min)
+bot log: bot.log (587 lines, 5:15)
+talker log: talker.log (78 lines, 4 said/command lines)
+  0:10  talker  Bot: say hi BigBeefDick offset=16
+  0:22  talker  Bot: say what are you doing BigBeefDick offset=24
+  0:36  talker  Bot: tell fsoc1bot: hello there
+  0:54  talker  Bot: command ::tele 3218 3225
+
+greetings heard by the bot: 1 (Fsoc2man at 0:17)
+
+heard -> answered -> said:
+  0:25  Fsoc2man heard "Hi Bigbeefdick" (goal: fish)
+      answered in 0.0 s at 0:25, reply say: hey nice to see you
+      work resumed after reply: yes
+  0:37  Fsoc2man heard "What are you doing Bigbeefdick" (goal: fish)
+      answered in 0.0 s at 0:37, reply say: fishing what about you
+      work resumed after reply: yes
+  0:51  Fsoc2man (private) heard "Hello there" (goal: fish)
+      answered in 0.0 s at 0:52, reply tell: yo what are you up to
+      work resumed after reply: yes
+
+counts: 3 heard, 3 answered, 3 replies, 1 private replies; first reply 0.0 s
+pass rule: 3 replies, first reply < 4 s, work resumes after each reply
+result: PASS

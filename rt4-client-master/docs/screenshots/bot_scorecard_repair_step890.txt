@@ -1,0 +1,12 @@
+phase F scenario: repair (5 min, walk across the Al Kharid toll gate)
+bot log: bot.log (293 lines, 4:59)
+
+trip asked for at 0:03
+  toll paid at 0:03: Bot: paying the 10 gp Al Kharid toll at the gate 3268,3227 [Open,Pay-toll(10gp)], coins 10
+gate crossed at 0:05, 2.2 s after the ask
+arrived at 0:51 after 47.9 s
+failed goal lines in the first 120 s: 0
+stuck lines: 0
+
+pass rule: finds the gate and crosses it in < 30 s, arrives, no more than one failed goal
+result: PASS

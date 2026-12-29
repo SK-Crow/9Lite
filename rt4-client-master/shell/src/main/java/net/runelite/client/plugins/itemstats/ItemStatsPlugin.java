@@ -344,7 +344,39 @@ public final class ItemStatsPlugin extends Plugin implements OverlayPainter {
 	 * item in the same slot, plus the shield a two-handed weapon displaces (or
 	 * the two-handed weapon a shield displaces).
 	 */
+	/**
+	 * True when the item's own definition offers Wield, Wear or Equip. An item with
+	 * no such option cannot be equipped, so its equipment bonuses must not be shown
+	 * (the server config gives tools and junk like a Saw an equipment slot anyway).
+	 */
+	private static boolean hasEquipOption(int itemId) {
+		final ObjType type = itemType(ItemPrices.canonicalItemId(itemId));
+		if (type == null) {
+			return false;
+		}
+		return hasEquipOption(type.iops) || hasEquipOption(type.ops);
+	}
+
+	private static boolean hasEquipOption(JagString[] options) {
+		if (options == null) {
+			return false;
+		}
+		for (JagString option : options) {
+			if (option == null) {
+				continue;
+			}
+			final String text = option.toString().trim().toLowerCase(java.util.Locale.ROOT);
+			if (text.startsWith("wield") || text.startsWith("wear") || text.startsWith("equip")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static java.util.List<EquipmentStats.Row> equipmentRows(int itemId, ItemStatsConfig config) {
+		if (!hasEquipOption(itemId)) {
+			return java.util.Collections.emptyList();
+		}
 		final EquipmentStats.Stats hovered = EquipmentStats.get(itemId);
 		if (hovered == null || hovered.slot < 0) {
 			return java.util.Collections.emptyList();

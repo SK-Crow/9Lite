@@ -25,7 +25,7 @@ final class InputFocus {
 
     static void install() {
         Toolkit.getDefaultToolkit().addAWTEventListener(InputFocus::onEvent,
-            AWTEvent.MOUSE_EVENT_MASK);
+            AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
     }
 
     static void ensureFocusOwner() {
@@ -70,12 +70,39 @@ final class InputFocus {
     }
 
     private static void onEvent(AWTEvent event) {
-        if (event instanceof MouseEvent && event.getID() == MouseEvent.MOUSE_PRESSED) {
-            MouseEvent me = (MouseEvent) event;
-            Component c = me.getComponent();
-            if (c == null) {
-                return;
+        if (!(event instanceof MouseEvent)) {
+            return;
+        }
+        MouseEvent me = (MouseEvent) event;
+        Component c = me.getComponent();
+        if (c == null) {
+            return;
+        }
+        // When the sidebar is open Cacio delivers the game-view mouse events to
+        // the game host Applet instead of the GameCanvas inside it. Forward them
+        // to the canvas so clicks, drags and long-presses still reach the game.
+        if (c.getClass() == java.applet.Applet.class) {
+            Component canvas = findCanvas(c);
+            if (canvas != null) {
+                java.awt.Point p = SwingUtilities.convertPoint(c, me.getX(), me.getY(), canvas);
+                int id = me.getID();
+                if (canvas.contains(p) && (id == MouseEvent.MOUSE_PRESSED
+                        || id == MouseEvent.MOUSE_RELEASED || id == MouseEvent.MOUSE_CLICKED
+                        || id == MouseEvent.MOUSE_MOVED || id == MouseEvent.MOUSE_DRAGGED)) {
+                    MouseEvent forward = new MouseEvent(canvas, id, me.getWhen(),
+                        me.getModifiersEx(), p.x, p.y, me.getClickCount(),
+                        me.isPopupTrigger(), me.getButton());
+                    SwingUtilities.invokeLater(() -> {
+                        try {
+                            Toolkit.getDefaultToolkit().getSystemEventQueue().postEvent(forward);
+                        } catch (Throwable t) {
+                            System.err.println("[9lite-android] mouse forward failed: " + t);
+                        }
+                    });
+                }
             }
+        }
+        if (me.getID() == MouseEvent.MOUSE_PRESSED) {
             if (sClicks++ < 40) {
                 System.out.println("[9lite-android] MOUSE_PRESSED src=" + c.getClass().getName()
                     + " x=" + me.getX() + " y=" + me.getY());
@@ -87,6 +114,7 @@ final class InputFocus {
                     hit = deep;
                 }
             }
+            final Component clickedHit = hit;
             Component target = hit;
             while (target != null && !(target.isFocusable() && target.isShowing() && target.isEnabled())) {
                 if (target instanceof Window) {
@@ -104,6 +132,12 @@ final class InputFocus {
                         KeyboardFocusManager kfm =
                             KeyboardFocusManager.getCurrentKeyboardFocusManager();
                         Component owner = kfm.getFocusOwner();
+                        // A tap on a non-text control must not keep the soft keyboard
+                        // open just because an older text field still owns focus.
+                        if (owner != null && KeyboardBridge.isTextInput(owner)
+                                && !KeyboardBridge.isTextInput(clickedHit)) {
+                            owner = clickedHit;
+                        }
                         KeyboardBridge.clicked(owner != null ? owner : t, me.getX(), me.getY());
                     });
                 });

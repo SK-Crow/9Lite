@@ -1,6 +1,9 @@
 # Sheep Shearer
 start: 3189,3273,0
 requirements: none
+# Varp 179 is the quest's own config (SheepShearer.kt: super(..., 179, 0, 20, 21)):
+# 0 not started, 20 in progress, 21 done. The server keeps the finer stage 10/90 to itself.
+watch: varp 179
 
 step: Talk to Fred the Farmer at his farm north-west of Lumbridge.
 at: 3189,3273,0
@@ -8,16 +11,32 @@ npc: Fred the Farmer
 line: I can start this quest by speaking to Farmer Fred at his
 stage: 0
 ---
-step: Take the shears from the table in Fred's house and shear 20 sheep for wool.
+step: Take the shears from the table in Fred's house.
+at: 3192,3272,0
+take: Shears
 items: Shears
-line: more balls of wool
 stage: 20
 ---
-step: Spin the wool into 20 balls of wool at a spinning wheel.
-items: Ball of wool
+step: Shear 20 sheep in Fred's field east of his house for wool. Some sheep run away, so keep trying.
+at: 3200,3268,0
+npc: Sheep
+option: Shear
+items: Shears
+count: 20 Wool
+line: more balls of wool
 ---
-step: Give the 20 balls of wool to Fred for the reward.
+step: Spin the wool into 20 balls of wool at the spinning wheel on the first floor of Lumbridge Castle.
+at: 3209,3212,1
+# Only the tile north of the wheel can use it; a click from the south answers "I can't reach that."
+stand: 3209,3213,1
+object: Spinning wheel
+option: Spin
+items: Wool
+count: 20 Ball of wool
+---
+step: Give the 20 balls of wool to Fred the Farmer for the reward.
 at: 3189,3273,0
 npc: Fred the Farmer
 items: Ball of wool
 line: I have enough balls of wool to give Fred and get my reward
+stage: 21

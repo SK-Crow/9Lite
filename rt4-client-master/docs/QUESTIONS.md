@@ -531,9 +531,12 @@ window on the display that is running. So on Linux the bot process needs an X
 server but shows nothing on it - a private `Xvfb` screen is enough, and the
 plugin can start one.
 
-Open: whether to bundle `Xvfb` in the AppImage (about 300 KB plus its
-libraries), require it, or fall back to the user's own display when it is
-missing. This is a packaging decision for Phase 6, not a blocker now.
+**Answered in step 928.** The AppImage now bundles `Xvfb` (about 1.9 MB for
+the binary and its non-glibc libraries, under `usr/lib/9lite/xvfb`). When
+`DISPLAY` is unset the launcher starts a private Xvfb on the first free display
+starting at `:99`, sets `DISPLAY` for the client, and stops Xvfb when the client
+exits; with `DISPLAY` set it uses the existing display. The bundle and its
+licenses are noted in `docs/THIRD_PARTY.md`.
 
 ## What is the separate "Loot" part the owner sees?
 

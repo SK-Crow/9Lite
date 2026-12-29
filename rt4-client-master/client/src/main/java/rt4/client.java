@@ -1828,6 +1828,8 @@ public final class client extends GameShell {
 		// 9Lite: and doing what the game's own words ask, which is how a new player
 		// gets through the tutorial on its own.
 		LiteBotHooks.loop("BotFollow");
+		// 9Lite: live menu swapper test driver (-D9lite.botMenuTest=true).
+		LiteBotHooks.loop("BotMenuTest");
 		if (gameState == 0) {
 			this.mainLoad();
 			GameShell.resetTimer();

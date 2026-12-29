@@ -25,6 +25,17 @@ Other plugin screenshots: `docs/screenshots/android-real-plugins-panel.png`
 (real Swing Plugins list) and `android-real-camera-settings.png` (real Camera
 settings card).
 
+`android/tools/sync-android-runtime.sh` builds the desktop runtime
+(`:shell:stageAppImageRuntime`), stages the desktop runtime jars into the APK
+assets, strips the desktop-only BigBeefDick plugin classes/resources and bot
+self-tests from the Android copy of `shell.jar` (the desktop staged shell jar is
+unchanged), rebuilds the shim, copies the shim jars, and refreshes the asset
+version marker from the staged content. The Android Gradle build runs this
+script automatically before every APK build (`syncDesktopRuntime`, a dependency
+of `preBuild`), so an Android build now picks up the current desktop code with
+no separate sync step. The Android Plugins list shows 69 plugins and no
+BigBeefDick.
+
 Item 1 (real-phone testing) was removed at the owner's request: the owner tests
 on their own phone. Everything below was checked on the x86_64 API 34 emulator
 (`lite_api34`, 1280x720, density 420) unless it says otherwise.
@@ -43,8 +54,11 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
 * Interaction highlights and filled red/yellow tap circles (OSRS Mobile style), now drawn only by the APK shim (`MobileTouchFeedback`); the desktop client no longer has them.
 * Soft keyboard on the login form and on Swing text fields; game view shrinks.
 * Plugin list search and plugin settings on Android.
-* APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.3.0.apk` (versionCode 4,
-  versionName 1.3.0; signed with the local release key, not the debug key).
+* APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0.apk` (versionCode 5,
+  versionName 1.4.0; signed with the local release key, not the debug key;
+  75,437,530 bytes, md5 `2b2688c691020edd4f34682028450d60`). Emulator APK:
+  `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0-x86_64.apk`
+  (76,052,258 bytes, md5 `a6aba280deb55ea1384968ac06b15f08`).
 
 ## Done in this round (2-11)
 
@@ -130,9 +144,9 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
   `isForeground=true`.
 * [x] `MainActivity.onPause`/`onResume` pause and resume the frame reader, so
   the view is not redrawn in the background while the JVM keeps running.
-* [x] Background test: Back from the game moved the task to the background
-  (home screen shown), the service stayed in the foreground, then
-  `am start` brought the game back with the chat message still there.
+* [x] Back key: hides the soft keyboard when it is open; when the keyboard is
+  closed it does nothing, so the game stays in front (the old
+  `moveTaskToBack` was removed). Home still backgrounds the task.
 * [x] Home/background return: Home key put the launcher in front while
   `GameService` stayed `isForeground=true`; starting `MainActivity` brought the
   same task back with the character still in the world, chat history kept and
@@ -572,5 +586,124 @@ The remaining phone checks are listed in `docs/ANDROID_PHONE_CHECK.md`.
   live NPC kills in the Loot Tracker (history was seeded through the emulator
   config, not earned in game); grown/diseased crops in Farming (only weedy
   empty patches were shown); BigBeefDick has no native panel (skipped).
-- [ ] BigBeefDick native panel: skipped at the owner's request. It still opens
-  only in the desktop sidebar.
+- [x] BigBeefDick removed from the Android build at the owner's request: it is
+  desktop only. Its plugin classes, panel resources and bot self-tests are
+  stripped from the Android `shell.jar` by
+  `android/tools/sync-android-runtime.sh`; the desktop staged runtime keeps
+  them. Verified on the emulator: Plugins search `bigbeef` shows `No plugins
+  match.` and the sidebar has no BigBeefDick tab.
+
+## Emulator round before 1.4.0: panel scroll, Notes restart, menu chat and sidebar click fixes
+
+* Two-finger scrolling checked in the real sidebar panels on the emulator
+  (1280x720 API 34, fixed/resizable SD, `SidebarScroll` debug logs and
+  before/after crops): Plugins list (viewH 1594), Commands (859), Minigames
+  (960), Quest Helper (3070), Loot Tracker after Single kill (706), Drops with
+  `goblin` search (1668), Shop Stock with `Varrock Sword Shop` (780), Farming
+  with `showWeedyPatches` on (2525), Bossing KBD/Mithril (568, 25 px range),
+  Notes long text (1171), XP Tracker after 1 XP in 10 skills (807), Hunter
+  after `::objectgrid 19174 19192 10 0` (649). Slayer has no scroll pane (its
+  content always fits); a two-finger drag triggered no error and changed no
+  pixels. GPU and XP Tracker settings cards also fit fully in 600 px; Ground
+  Items settings card (37 config items, viewH 1320) scrolled: pos moved
+  0 -> 96 -> 144, AE 11234.
+* Notes save across restart: typed `phoneokphoneok` and several lines into the
+  real Notes editor, switched panel (focus loss saved `notes.notesData` in
+  `run/9lite-config.json`), force-stopped and relaunched, logged in, opened
+  Notes; the text was still there. It also stayed after the APK reinstall.
+* Fixed ☰ Menu -> Chat / keyboard while the ☰ Menu Swing button has focus:
+  `ControlServer` has a new `focusGame` command that clears Swing focus and
+  focuses the game canvas; `MainActivity.openChat`/`pasteClipboard` call it
+  before sending Enter. Verified: `KEY code=10 ... source=GameCanvas` (not
+  `JButton`), keyboard opened, typed `hi`/`ok2`, Enter sent, keyboard closed.
+* Fixed game-view clicks while the sidebar is open: when a panel (for example
+  Configuration) is open, Cacio delivers mouse events to the
+  `java.applet.Applet` game host instead of `rt4.GameCanvas`. `InputFocus` now
+  forwards press/release/click/move/drag events from that Applet to the canvas.
+  Verified: tapping the world with Configuration open logged
+  `MOUSE_PRESSED src=java.applet.Applet` then forwarded
+  `MOUSE_PRESSED src=rt4.GameCanvas`; the player walked 3218,3219 ->
+  3218,3221 -> 3217,3221.
+* Desktop 1.3.0 AppImage title screen viewed under headless `tools/vx` (not the
+  real display): title screen rendered (Log In, Create Account, SD/HD, sidebar
+  icons), log had `openSocket(127.0.0.1:43595)` and `Pos: player world 23,23`,
+  no exception. Only the title screen was viewed; no desktop/AppImage code was
+  changed for Android.
+* Other emulator findings from that round: Commands kept its old text after
+  Send; Drops search lost to a hovered NPC; Shop Stock rows were not clickable;
+  level-up screenshots with the keyboard open failed; Back with the keyboard
+  closed backgrounded the app. All five were fixed in the next round below.
+  Still open: `am start -n .MainActivity` while backgrounded starts a second
+  activity and fails boot (use `monkey -p net.ninelite.android 1`); `adb root`
+  drops `adb reverse` forwards.
+
+## Version 1.4.0 APK rebuild (2026-12-24)
+
+* Desktop was already at 1.4.0 (`client/signlink/playground` 1.4.0, AppImage and
+  Windows zip built at 14:16). Bumped `android/app/build.gradle`: `versionCode`
+  4 -> 5, `versionName` 1.3.0 -> 1.4.0.
+* Ran `android/tools/sync-android-runtime.sh`: Android assets now contain
+  `client-1.4.0.jar` and `signlink-1.4.0.jar` (old 1.3.0 jars removed), the
+  stripped Android `shell.jar` (no BigBeefDick/bot self-tests), and the shim
+  jars rebuilt from the current shim. Asset version bumped to
+  `spike-1798068760-hdgl1-plugins1-run39`.
+* Clean rebuild of both release APKs (desktop artifacts were not rebuilt):
+  * Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0.apk`,
+    75,248,390 bytes (75.2 MB), md5 `b15eb6a04cc9860d615dac5e2d739869`.
+  * Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0-x86_64.apk`,
+    75,863,122 bytes (75.8 MB), md5 `7f3c79d39427dfe18ee2eb5d2f164d70`.
+* `aapt dump badging` shows `versionCode='5' versionName='1.4.0'` for both;
+  `apksigner verify` passes with the same release certificate (SHA-256
+  `76d53c4e...`); APK assets contain `client-1.4.0.jar`, `signlink-1.4.0.jar`
+  and version `run39`, and no BigBeefDick entries. The x86 APK was installed on
+  the emulator: `dumpsys package` shows versionCode 5 / versionName 1.4.0,
+  asset runtime lib has `client-1.4.0.jar` and `signlink-1.4.0.jar`, and the
+  title screen rendered after relaunch. The arm64 APK was not installed on a
+  phone.
+
+## Emulator round after 1.4.0: five small bug fixes (2026-12-24)
+
+All five follow-ups are Android-only (shim jar, shadow `rt4.Platform`, or
+`MainActivity`); shared `shell/` and desktop artifacts are unchanged. Asset
+version is `spike-1798068760-hdgl1-plugins1-run41`. Clean rebuild of both
+release APKs:
+
+* Phone APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0.apk`,
+  75,437,530 bytes, md5 `2b2688c691020edd4f34682028450d60`.
+* Emulator APK: `/home/nicholas/Documents/GitHub/9Lite/9Lite-1.4.0-x86_64.apk`,
+  76,052,258 bytes, md5 `a6aba280deb55ea1384968ac06b15f08`.
+
+* Commands field clears after Send/Enter: new
+  `net.ninelite.android.PanelFixes` (called from `CacioFix.pump()` every 6
+  ticks) adds listeners after the panel's own to the command `JTextField` and
+  Send button, then clears the field with `SwingUtilities.invokeLater`.
+  Verified: typed `addxp strength 100000`, pressed Enter; field was empty and
+  status read `Queued ::addxp strength 100000`.
+* Drops search wins over a hovered NPC: `PanelFixes` clears the panel's
+  reflected `hovered` NPC while search text is non-empty (DocumentListener plus
+  poll guard) and refreshes the list. Verified: hovered `Hans` showed
+  `Hans - 0 drops`; typing `goblin` changed it to `Goblin - 42 drops`.
+* Shop Stock rows clickable: when the hint says `shops match.`, `PanelFixes`
+  attaches a mouse listener to each matching-shop row and its labels; a left
+  click puts that shop name in the search field, which opens its stock. Also
+  fixed `InputFocus` so a tap on a non-text Swing control does not reopen the
+  soft keyboard when an old text field still owns Swing focus. Verified:
+  typed `varrock`, tapped `Varrock Sword Shop`; search became the full shop
+  name, stock (`Bronze sword`, `Iron sword`, ...) showed and the keyboard
+  stayed closed.
+* Screenshot on level-up with the keyboard open: new APK-only
+  `rt4/Platform.java` shadows the client class and captures with Cacio
+  `CTCScreen.getCurrentScreenRGB()` + `FullScreenWindowFactory` screen size
+  under the capture lock instead of Robot/createScreenCapture. Verified: with
+  the soft keyboard open, `addxp strength 100000` reached level 49; no
+  exception in `jvm.log` and `screenshots/Level ups/Tutbot1_2026_12_24-19_44_25.png`
+  was saved (valid 1067x600 PNG, viewed).
+* Back key: `MainActivity.dispatchKeyEvent` hides the keyboard when it is open
+  and otherwise does nothing (no `moveTaskToBack`). Verified: Back hid the
+  keyboard (`mInputShown=false`) and a second Back left
+  `topResumedActivity=net.ninelite.android/.MainActivity`.
+
+Still not fixed / known emulator notes: `am start -n .MainActivity` while
+backgrounded starts a second activity and fails boot (use `monkey -p
+net.ninelite.android 1`); `adb root` drops `adb reverse` forwards. Not checked:
+real phone with run41; arm64 APK was built but not installed.

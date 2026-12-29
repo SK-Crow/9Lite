@@ -179,7 +179,9 @@ public final class DoorKickerPlugin extends Plugin
 	public void onMenuOptionClicked(MenuOptionClicked event)
 	{
 		// A new click ends an earlier kick's hold: its release either ran already
-		// or the player has moved on to another door.
+		// or the player has moved on to another door. release() replays any door
+		// the kick put back, so a click during the kick cannot leave the closed
+		// door drawn beside the server's open one.
 		LocChangeDelay.release();
 		SeqHold.clear();
 		forget();

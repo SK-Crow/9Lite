@@ -58,8 +58,11 @@ public final class FishingPlugin extends Plugin implements OverlayPainter {
 	/** Prints every fishing NPC's id once, to check the table against a live world. */
 	private static final boolean DEBUG = Boolean.getBoolean("9lite.debugFishing");
 
-	/** How far above the spot the icon is drawn; the other overlays use the same. */
-	private static final int ICON_HEIGHT = 140;
+	/**
+	 * How far above the spot the icon is drawn: ankle height, just above the
+	 * water, instead of the 140 (shoulder height) the other overlays use.
+	 */
+	private static final int ICON_HEIGHT = 16;
 
 	/** RuneLite draws the name 40 units above the icon. */
 	private static final int NAME_HEIGHT = ICON_HEIGHT + 40;

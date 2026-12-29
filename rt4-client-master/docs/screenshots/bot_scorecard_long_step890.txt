@@ -1,0 +1,39 @@
+phase F scorecard: long run (20 min, restarted at halfway)
+bot log: bot.log (1706 lines, 20:05)
+model: off for the test (rule-only replies and planning)
+
+goals: 5 started, 4 ended; activities: quest 8.7 min, chop 8.4 min
+hand reports: 21 clicks, 1 hesitations, 1 misses at 5 min, 31 clicks, 2 hesitations, 1 misses at 5 min
+skills (save before -> after):
+  prayer       12 -> 15 (+3, +1125 xp)
+  woodcutting  12 -> 13 (+1, +425 xp)
+milestones done: Gear up: weapon and armour, Stock up 5 cooked food, Finish The Restless Ghost
+interrupt scenario: fight=yes, drop=yes, fishing again=yes
+
+traits (pass needs 8 of 12):
+  PASS  intent     longest run 8.7 min (quest); at most 2 goals in a row; best skill prayer 12 -> 15 (+3, +1125 xp)
+        rule: streak < 3 and one skill +20% (at least +2 levels)
+  PASS  place      2 places: Al Kharid bank, Lumbridge cow field
+        rule: >= 2 named places in a 20-min run
+  PASS  reaction   3 replies, first 0.0 s, work resumed after 3 of 3
+        rule: 3 replies, first < 4 s, work resumes (from social log)
+  PASS  pacing     108 clicks, median gap 7.26 s, p90 23.41 s, spread 161%, 13 hesitations, 2 misses
+        rule: >= 20 clicks, gaps not constant (spread >= 5%), a pause and a lost click
+  PASS  repair     stuck 0 times, 0 over 20 s so far; toll-gate walk: gate crossed in 2.2 s, arrived in 47.9 s
+        rule: no repair over 20 s; gate found in < 30 s
+  PASS  idle       3.2% of 20:05: 0 breaks (-), 4 pick-ups (6 s, 20 s, 6 s, 6 s)
+        rule: at most 12% of the run idle; no breaks or stand-about pauses
+  PASS  curiosity  10 new things: climb-down:Ladder, open:Coffin, open:door@51,42, open:door@51,50, open:door@51,52, open:door@53,47, open:door@53,55, open:door@55,50
+        rule: >= 3 new things tried
+  PASS  social     6 greetings (5 in the long run, 1 in the social run), 3 replies in the social run
+        rule: greets once near someone, answers 3 lines
+  PASS  no-breaks  0 breaks in the run (none); clean stop from the panel
+        rule: no break pauses in the run; clean stop from the panel
+  PASS  progress   bank trips 1 (1 deposits), food/supply trips 0, bought -, milestones done 3, kills 0
+        rule: at least one bank trip in the run, with a gain or milestone
+  PASS  danger     deaths 0, left fights 0 (0 low food, 0 flee), food trips 0, kills 0
+        rule: no death in the run (the plan allows 1 per 4 h)
+  PASS  continuity 2 clean stops; plan resumed: 0 time(s); milestone before restart 3 of 67, after restart 4 of 67
+        rule: 2 clean stops and progress picked up after restart (plan line or later milestone number)
+
+Score: 12 of 12 traits pass -> PASS

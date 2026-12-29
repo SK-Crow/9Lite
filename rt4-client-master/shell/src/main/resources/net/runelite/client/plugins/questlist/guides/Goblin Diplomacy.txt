@@ -1,0 +1,35 @@
+# Goblin Diplomacy
+start: 2957,3512,0
+requirements: none
+# Varp 62 is the quest's own config (GoblinDiplomacy.java: super(..., 62, 0, 6, 5)):
+# 0 not started, 1 orange wanted, 4 blue wanted, 5 brown wanted, 6 done.
+watch: varp 62
+
+step: Talk to General Wartface in Goblin Village and offer to pick a new armour colour.
+at: 2957,3512,0
+npc: General Wartface
+pick: 3
+stage: 0
+---
+step: Bring orange goblin mail to the generals.
+at: 2957,3512,0
+npc: General Wartface
+items: Orange goblin mail
+stage: 1
+---
+step: Bring blue goblin mail to the generals.
+at: 2957,3512,0
+npc: General Wartface
+items: Blue goblin mail
+stage: 4
+---
+step: Bring plain goblin mail to the generals.
+at: 2957,3512,0
+npc: General Wartface
+items: Goblin mail
+stage: 5
+---
+step: The generals agreed on brown armour, so Goblin Diplomacy is done.
+at: 2957,3512,0
+npc: General Wartface
+stage: 6

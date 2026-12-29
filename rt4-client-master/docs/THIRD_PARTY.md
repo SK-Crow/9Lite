@@ -906,6 +906,19 @@ JVM with Caciocavallo. Each reused component keeps its own license:
 The patched `sun.awt.PlatformGraphicsInfo` in `android/shim/src-jdkpatch/` is original
 code written for 9Lite (replaces the stock Linux class to point at Cacio).
 
+## Xvfb (bundled X server for the bot)
+
+- **Xvfb** (`xorg-x11-server-Xvfb` 21.1.26-1.fc44.x86_64 from Fedora 44),
+  packaged in the AppImage under `usr/lib/9lite/xvfb/bin/Xvfb` with its
+  non-glibc shared libraries in `usr/lib/9lite/xvfb/lib`, about 1.9 MB in all.
+  X.Org server license: MIT and GPL-2.0-only; Copyright the X.Org Foundation and
+  contributors, source at `https://gitlab.freedesktop.org/xorg/xserver`.
+  The notice and the GPL-2.0-only text are shipped as
+  `usr/share/doc/9lite/Xvfb-NOTICE` and `Xvfb-GPL-2.0-only.txt` (copies in
+  `tools/appimage/`). The launcher starts Xvfb on a free display when `DISPLAY`
+  is unset, because the headless client still needs an X server for AWT
+  (step 928; `docs/QUESTIONS.md`, step 421).
+
 ## GL4ES (Android HD renderer)
 
 - **GL4ES** (`android/native/gl4es/`), version 1.1.7, commit

@@ -35,6 +35,7 @@ MONEY AND TRADING
 
 TRAVEL AND SAFETY
 - Walking is free. Boats and teleports cost money, runes or quests, so most travel is on foot.
+- The Lumbridge to Al Kharid road crosses the River Lum at the toll gate by the border guards. The gate costs 10 gp to pass (click Pay-toll(10gp)); never walk into the river. With less than 10 gp, earn 10 gp first (men, women and thieves drop coins) or stay and work on the Lumbridge side.
 - The wilderness is dangerous: other players can attack you there. Stay out of it unless you mean it.
 - Do not attack a monster that is stronger than you. Fight the ones you can win, eat when hurt, rest when out of food.
 

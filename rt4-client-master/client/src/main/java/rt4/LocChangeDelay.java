@@ -29,9 +29,6 @@ import java.util.List;
  */
 public final class LocChangeDelay {
 
-	/** How many scenery changes one kick may put back; a gate uses two. */
-	private static final int MAX_PENDING = 8;
-
 	/** The held tile's level, or -1 when nothing is held. */
 	private static int level = -1;
 	private static int x;
@@ -46,7 +43,7 @@ public final class LocChangeDelay {
 	private static int radius = 1;
 
 	/** Changes the client has already drawn, to apply once the hold runs out. */
-	private static final List<Pending> pending = new ArrayList<>(MAX_PENDING);
+	private static final List<Pending> pending = new ArrayList<>();
 
 	private LocChangeDelay() {
 	}
@@ -62,7 +59,9 @@ public final class LocChangeDelay {
 	 * leaves lie up to two tiles from the clicked half.
 	 */
 	public static void hold(int tileLevel, int tileX, int tileY, int holdCycles, int holdRadius) {
-		pending.clear();
+		// No waiting change may be dropped by a new hold: a door put back for a
+		// kick that was cut short still has to return to the server's state.
+		flushPending();
 		arm(tileLevel, tileX, tileY, holdCycles, holdRadius);
 	}
 
@@ -94,9 +93,8 @@ public final class LocChangeDelay {
 		} else {
 			cycles = holdCycles;
 		}
-		if (pending.size() >= MAX_PENDING) {
-			pending.remove(0);
-		}
+		// No cap: at most one entry per layer of the snapshot block, added once per
+		// kick, and evicting one would leave that door put back for good.
 		pending.add(new Pending(tileLevel, tileX, tileY, layer, id, shape, angle));
 	}
 
@@ -117,15 +115,16 @@ public final class LocChangeDelay {
 		}
 	}
 
-	/** Drops the hold, so a change already waiting is applied on the next cycle. */
+	/**
+	 * Drops the hold and replays every change it was keeping. A door the kick put
+	 * back is handed to the loc queue here, so it returns to the server's state
+	 * even when the hold is cut short before its release point: a new click
+	 * during the kick, a plane change or a shutdown. Clearing the changes here
+	 * left the put-back closed door drawn next to the server's open one until
+	 * the next login.
+	 */
 	public static void release() {
-		if (level >= 0 && Boolean.getBoolean("9lite.debugLoc")) {
-			System.out.println("Loc: hold dropped for " + x + "," + y + " with " + cycles + " cycles left");
-		}
-		level = -1;
-		cycles = 0;
-		radius = 1;
-		pending.clear();
+		applyPending(dropHold());
 	}
 
 	/**
@@ -156,11 +155,31 @@ public final class LocChangeDelay {
 		if (level < 0 || --cycles > 0) {
 			return;
 		}
+		applyPending(dropHold());
+	}
+
+	/** Empties the hold and hands back the changes that were waiting on it. */
+	private static List<Pending> dropHold() {
+		if (level >= 0 && Boolean.getBoolean("9lite.debugLoc")) {
+			System.out.println("Loc: hold dropped for " + x + "," + y + " with " + cycles + " cycles left");
+		}
 		final List<Pending> changes = new ArrayList<>(pending);
-		release();
+		level = -1;
+		cycles = 0;
+		radius = 1;
+		pending.clear();
+		return changes;
+	}
+
+	/**
+	 * Pushes waiting changes back into the loc queue, so they are drawn again as
+	 * soon as the queue runs (the caller for a release point, the next cycle for
+	 * an early drop).
+	 */
+	private static void applyPending(List<Pending> changes) {
 		// Before login, or in a check with no scene, there is nothing to re-apply
 		// and the queue would have no tile to read the change from.
-		if (SceneGraph.tiles == null) {
+		if (changes.isEmpty() || SceneGraph.tiles == null) {
 			return;
 		}
 		for (Pending change : changes) {
@@ -175,6 +194,16 @@ public final class LocChangeDelay {
 					+ " id " + change.id + " at " + change.x + "," + change.y + " layer " + change.layer);
 			}
 		}
+	}
+
+	/** Hands waiting changes to the queue without ending the hold. */
+	private static void flushPending() {
+		if (pending.isEmpty()) {
+			return;
+		}
+		final List<Pending> changes = new ArrayList<>(pending);
+		pending.clear();
+		applyPending(changes);
 	}
 
 	/**

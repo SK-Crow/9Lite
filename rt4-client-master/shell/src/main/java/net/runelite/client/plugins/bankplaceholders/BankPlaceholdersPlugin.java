@@ -8,10 +8,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.rt4.Rt4MenuEntry;
-import rt4.BankOrganizer;
 import rt4.BankPlaceholders;
-import rt4.MiniMenu;
 
 /**
  * 9Lite bank placeholders plugin (step 704).
@@ -107,29 +104,6 @@ public final class BankPlaceholdersPlugin extends Plugin {
 				BankPlaceholders.unmark(entry.getParam0());
 				persist();
 			}
-			return;
-		}
-		if (entry.getParam1() != BankPlaceholders.BANK_MENU_COMPONENT_ID) {
-			return;
-		}
-		final int visualSlot = entry.getParam0();
-		if (visualSlot < 0) {
-			return;
-		}
-		final int index = entry instanceof Rt4MenuEntry ? ((Rt4MenuEntry) entry).getIndex() : -1;
-		if (index < 0 || index >= MiniMenu.size) {
-			return;
-		}
-		final int serverSlot = BankOrganizer.serverSlotForVisual(visualSlot);
-		if (serverSlot < 0) {
-			// An empty placeholder has no server item: a withdraw or examine row
-			// does nothing instead of taking a different real slot.
-			MiniMenu.actions[index] = 1005;
-			MiniMenu.keys[index] = 0L;
-			return;
-		}
-		if (serverSlot != visualSlot) {
-			MiniMenu.intArgs1[index] = serverSlot;
 		}
 	}
 }

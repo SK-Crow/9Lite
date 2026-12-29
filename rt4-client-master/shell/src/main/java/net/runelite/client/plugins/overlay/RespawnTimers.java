@@ -41,6 +41,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.function.IntPredicate;
 import rt4.Camera;
+import rt4.LocType;
+import rt4.LocTypeList;
 import rt4.World;
 import rt4.WorldList;
 
@@ -96,11 +98,16 @@ public final class RespawnTimers {
 				: RespawnRates.durationMillis(skillName, fullId, onlinePlayers());
 			final Long measured = durations.get(key);
 			final long known = calculated > 0 ? calculated : (measured == null ? 0L : measured);
+			// The server places the stump or empty rock on the full resource's own tile,
+			// which is the south-west tile of its footprint. A 3x3 tree (an oak, a yew)
+			// then looked one tile east and north of the timer, so the pie goes on the
+			// middle of the full resource's footprint instead of the anchor tile.
+			final int[] footprint = footprint(fullId == null ? id : fullId);
 			if (DEBUG) {
 				System.out.println("respawn: timer " + id + " at " + x + "," + y + " full " + fullId
-					+ " duration " + known);
+					+ " size " + footprint[0] + "x" + footprint[1] + " duration " + known);
 			}
-			active.put(key, new Entry(x, y, System.currentTimeMillis(), known));
+			active.put(key, new Entry(x, y, footprint[0], footprint[1], System.currentTimeMillis(), known));
 			startPlayerRefresh();
 		} else if (resourceId.test(id)) {
 			final long now = System.currentTimeMillis();
@@ -160,7 +167,11 @@ public final class RespawnTimers {
 			if (Math.abs(sceneX - playerX) > RANGE || Math.abs(sceneY - playerY) > RANGE) {
 				continue;
 			}
-			final int[] point = graphics.projectTile(sceneX, sceneY, 0);
+			// A tile's centre is sceneX * 128 + 64; a resource with a width by length
+			// footprint has its centre at sceneX * 128 + width * 64 (the client's own
+			// addEntity). A 1x1 rock keeps its tile centre.
+			final int[] point = graphics.project(sceneX * 128 + entry.width * 64,
+				sceneY * 128 + entry.length * 64, 0);
 			if (point == null) {
 				continue;
 			}
@@ -247,17 +258,35 @@ public final class RespawnTimers {
 		return (long) plane << 40 | (long) x << 20 | y;
 	}
 
+	/** The footprint of a resource in tiles (width, length); 1x1 when the cache does not know it. */
+	private static int[] footprint(int id) {
+		try {
+			final LocType type = LocTypeList.get(id);
+			if (type != null) {
+				return new int[]{Math.max(1, type.width), Math.max(1, type.length)};
+			}
+		} catch (RuntimeException | LinkageError ex) {
+			// No cache yet: the tile centre is the old fallback.
+		}
+		return new int[]{1, 1};
+	}
+
 	/** A resource that is depleted right now. */
 	private static final class Entry {
 		private final int x;
 		private final int y;
+		/** The full resource's footprint in tiles, for its centre. */
+		private final int width;
+		private final int length;
 		private final long start;
 		/** Milliseconds the resource takes to come back, or 0 if unknown. */
 		private final long duration;
 
-		private Entry(int x, int y, long start, long duration) {
+		private Entry(int x, int y, int width, int length, long start, long duration) {
 			this.x = x;
 			this.y = y;
+			this.width = width;
+			this.length = length;
 			this.start = start;
 			this.duration = duration;
 		}

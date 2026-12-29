@@ -16,7 +16,12 @@
 package net.runelite.client.plugins.questlist;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import rt4.Camera;
+import rt4.Npc;
+import rt4.NpcList;
+import rt4.Player;
 
 public final class QuestPlaces
 {
@@ -30,25 +35,53 @@ public final class QuestPlaces
 		public final int plane;
 		/** Who and where, for the panel's line. */
 		public final String label;
+		/**
+		 * Step 920: the npc the mark follows, or null when the mark stays on its tile.
+		 * A person walks about, so the arrow and the tile box move with him.
+		 */
+		public final String npc;
 
 		Place(String quest, int x, int y, int plane, String label)
+		{
+			this(quest, x, y, plane, label, null);
+		}
+
+		Place(String quest, int x, int y, int plane, String label, String npc)
 		{
 			this.quest = quest;
 			this.x = x;
 			this.y = y;
 			this.plane = plane;
 			this.label = label;
+			this.npc = npc == null || npc.trim().isEmpty() ? null : npc.trim();
+		}
+
+		/** A copy of this place moved to another map tile. */
+		Place at(int x, int y, int plane)
+		{
+			return new Place(quest, x, y, plane, label, npc);
 		}
 	}
 
 	private static final Map<String, Place> PLACES = new LinkedHashMap<>();
+	/** How far from its own tile an npc may be and still be the one the mark names. */
+	private static final int NPC_TRACK_RADIUS = 64;
 
 	/** The quest currently marked on the minimap, if any. */
 	private static Place selected;
 
 	private static void add(String quest, int x, int y, int plane, String label)
 	{
-		PLACES.put(quest, new Place(quest, x, y, plane, label));
+		// Step 920: the person a start place names is the first part of its label
+		// ("the Cook, Lumbridge Castle kitchen" -> "Cook"), so the start mark follows
+		// that npc too when he walks away from his spawn tile.
+		final int comma = label.indexOf(',');
+		String who = comma < 0 ? label : label.substring(0, comma);
+		if (who.startsWith("the "))
+		{
+			who = who.substring(4);
+		}
+		PLACES.put(quest, new Place(quest, x, y, plane, label, who));
 	}
 
 	static
@@ -105,7 +138,54 @@ public final class QuestPlaces
 
 	public static Place selected()
 	{
-		return selected;
+		return live(selected);
+	}
+
+	/**
+	 * Step 920: the marked place, moved to the npc it names while that npc is in the
+	 * loaded scene. Every reader asks selected(), so the world arrow, the tile box,
+	 * the ground line, the minimap dot and the panel's distance all follow the npc.
+	 */
+	private static Place live(Place place)
+	{
+		if (place == null || place.npc == null)
+		{
+			return place;
+		}
+		final int[] tile = npcTile(place);
+		return tile == null ? place : place.at(tile[0], tile[1], tile[2]);
+	}
+
+	/** The world tile and plane of the nearest npc with the place's name, or null. */
+	static int[] npcTile(Place place)
+	{
+		final String wanted = place.npc.trim().toLowerCase(Locale.ROOT);
+		int bestX = 0;
+		int bestY = 0;
+		int bestDistance = Integer.MAX_VALUE;
+		for (int i = 0; i < NpcList.npcs.length; i++)
+		{
+			final Npc npc = NpcList.npcs[i];
+			if (npc == null || npc.type == null || npc.type.name == null)
+			{
+				continue;
+			}
+			if (!npc.type.name.toString().trim().toLowerCase(Locale.ROOT).equals(wanted))
+			{
+				continue;
+			}
+			final int worldX = Camera.originX + (npc.xFine >> 7);
+			final int worldY = Camera.originY + (npc.yFine >> 7);
+			final int distance = Math.max(Math.abs(worldX - place.x), Math.abs(worldY - place.y));
+			if (distance <= NPC_TRACK_RADIUS && distance < bestDistance)
+			{
+				bestDistance = distance;
+				bestX = worldX;
+				bestY = worldY;
+			}
+		}
+		// The loaded scene holds the player's plane, so the npc stands on Player.plane.
+		return bestDistance == Integer.MAX_VALUE ? null : new int[] {bestX, bestY, Player.plane};
 	}
 
 	public static boolean isSelected(String questName)

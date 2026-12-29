@@ -57,8 +57,14 @@ public final class QuestGuides
 		 * sheet is open, which is why it is a second signal and not the first.
 		 */
 		public final String line;
+		/**
+		 * Step 920: the person this step talks to, or "". A person walks about, so the
+		 * quest marker follows the npc with this name in the loaded scene instead of
+		 * standing on the step's own tile.
+		 */
+		public final String npc;
 
-		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage, String line)
+		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage, String line, String npc)
 		{
 			this.text = text;
 			this.items = Collections.unmodifiableList(new ArrayList<>(items));
@@ -68,6 +74,7 @@ public final class QuestGuides
 			this.hasPlace = hasPlace;
 			this.stage = stage;
 			this.line = line == null ? "" : line;
+			this.npc = npc == null ? "" : npc;
 		}
 	}
 
@@ -335,6 +342,7 @@ public final class QuestGuides
 		boolean hasPlace = false;
 		int stage = -1;
 		String stepLine = "";
+		String npc = "";
 
 		int number = 1;
 		while ((line = in.readLine()) != null)
@@ -353,12 +361,13 @@ public final class QuestGuides
 			{
 				if (text != null)
 				{
-					steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
+					steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
 					text = null;
 					items = new ArrayList<>();
 					hasPlace = false;
 					stage = -1;
 					stepLine = "";
+					npc = "";
 				}
 				continue;
 			}
@@ -386,11 +395,12 @@ public final class QuestGuides
 				case "step":
 					if (text != null)
 					{
-						steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
+						steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
 						items = new ArrayList<>();
 						hasPlace = false;
 						stage = -1;
 						stepLine = "";
+						npc = "";
 					}
 					if (value.isEmpty())
 					{
@@ -406,6 +416,37 @@ public final class QuestGuides
 						throw new IllegalArgumentException("line " + number + " has an empty option");
 					}
 					break;
+				case "use":
+					// Step 927: the item the bot uses on the step's scenery object (Grain on
+					// the Hopper, Empty pot on the Flour bin).
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty use");
+					}
+					break;
+				case "pick":
+					// Step 927: the dialogue option numbers, one per menu in the talk.
+					if (!value.matches("\\d+(\\s*,\\s*\\d+)*"))
+					{
+						throw new IllegalArgumentException("line " + number + ": pick is a number or a comma list");
+					}
+					for (String part : value.split(","))
+					{
+						final int pick = Integer.parseInt(part.trim());
+						if (pick < 1 || pick > 5)
+						{
+							throw new IllegalArgumentException("line " + number + ": pick must be 1 to 5");
+						}
+					}
+					break;
+				case "until":
+					// Step 927: the varp or varbit value that ends an object step (the hopper
+					// controls set varp 695 to 1; the scenery itself does not change).
+					if (!value.matches("(?i)(varp|varbit)\\s+\\d+\\s*=\\s*\\d+"))
+					{
+						throw new IllegalArgumentException("line " + number + ": until is \"varp N=V\" or \"varbit N=V\"");
+					}
+					break;
 				case "gives":
 					// Step 563: the items a step hands over. The bot reads it, so a talk that
 					// gives an amulet is done when the amulet is in hand; the panel shows the
@@ -413,6 +454,22 @@ public final class QuestGuides
 					if (value.isEmpty())
 					{
 						throw new IllegalArgumentException("line " + number + " has an empty gives");
+					}
+					break;
+				case "take":
+					// Step 922: a ground item the bot picks up at the step's tile (the shears
+					// on Fred's table). The bot reads it; the panel shows the step's words.
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty take");
+					}
+					break;
+				case "count":
+					// Step 922: how many of an item the bag must hold for the step to end,
+					// written "20 Wool". The bot reads it.
+					if (!value.matches("\\d+\\s+.+"))
+					{
+						throw new IllegalArgumentException("line " + number + ": count is \"N Item\"");
 					}
 					break;
 				case "object":
@@ -426,12 +483,13 @@ public final class QuestGuides
 					break;
 				case "npc":
 					// Step 562: the person a step talks to. The bot reads it, so a step that names
-					// someone is walked to that person where he stands; the panel shows the step's
-					// own words, so it needs no more than a check that the name is there.
+					// someone is walked to that person where he stands; step 920 keeps the name so
+					// the quest marker follows that npc in the world too.
 					if (value.isEmpty())
 					{
 						throw new IllegalArgumentException("line " + number + " has an empty npc");
 					}
+					npc = value;
 					break;
 				case "items":
 					items = new ArrayList<>();
@@ -454,6 +512,14 @@ public final class QuestGuides
 					y = tile[1];
 					plane = tile[2];
 					hasPlace = true;
+					break;
+				}
+				case "stand":
+				{
+					// Step 922: the exact tile the bot stands on before clicking the object
+					// (the north side of the Lumbridge spinning wheel). The bot reads it; the
+					// panel shows the step's own words, so only the tile is checked.
+					tile(value, number);
 					break;
 				}
 				case "watch":
@@ -528,7 +594,7 @@ public final class QuestGuides
 		}
 		if (text != null)
 		{
-			steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine));
+			steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
 		}
 		if (steps.size() < 3)
 		{

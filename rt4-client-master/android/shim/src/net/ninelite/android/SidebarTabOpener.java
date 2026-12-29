@@ -1,6 +1,7 @@
 package net.ninelite.android;
 
 import java.awt.Component;
+import java.awt.KeyboardFocusManager;
 import java.awt.Window;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JComponent;
@@ -46,6 +47,10 @@ final class SidebarTabOpener {
                                 selected.revalidate();
                                 selected.repaint();
                             }
+                            // Do not let the newly shown panel's first text field
+                            // open the soft keyboard on its own. A tap on the field
+                            // opens it again through KeyboardBridge.
+                            KeyboardFocusManager.getCurrentKeyboardFocusManager().clearGlobalFocusOwner();
                             System.out.println("[9lite-android] opened real sidebar tab '"
                                 + title + "' index " + i);
                             return;

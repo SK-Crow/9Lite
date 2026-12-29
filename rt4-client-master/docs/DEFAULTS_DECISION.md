@@ -52,7 +52,7 @@ Two consequences worth knowing before choosing:
 | `tileindicators` | A grey 2 px outline and translucent fill on the tile you are walking to (`highlightDestinationTile = true`) | Yes, on every click-to-walk | No walk-target marker at all (see below — the core draws none) | **Keep on** |
 | `statusbars` | Hitpoints / Prayer / Run energy numbers at the top left (`showHitpoints/Prayer/RunEnergy = true`) | Yes, always | The only numeric HP readout this client has | **Keep on** |
 | `keyremapping` | WASD camera **and** "Press Enter to Chat" (`cameraRemap = true`, and `startUp` calls `ChatInput.setEnabled(true)`) | Yes, constantly | Vanilla 2009 chat (type directly), arrow-key camera only | **Keep on** — see below |
-| `menuentryswapper` | Left-click swaps: `leftClickOptions = "Bank,Trade with,Use-quickly"` | Yes, the first time you click a banker or another player | The game's own left-click actions | Your call |
+| `menuentryswapper` | Left-click swaps: `leftClickOptions = "Bank,Trade with,Use-quickly,Teleport"` | Yes, the first time you click a banker or another player | The game's own left-click actions | Your call |
 | `chatnotifications` | Notification when your name is mentioned or a private message arrives (`nameMention`, `privateMessage = true`) | Occasionally | No chat alerts | Your call |
 | `idlenotifier` | A tray notification "You are now idle!" after 5 s of no animation (`animationIdle = true`, `idleNotificationDelay = 5000`) | Yes, whenever you stand still | No idle nag | Your call |
 | `logouttimer` | A countdown panel in the last minute of the client's own idle logout (`timeoutSeconds = 300`) | Rarely | No countdown; the logout itself still happens | Your call |

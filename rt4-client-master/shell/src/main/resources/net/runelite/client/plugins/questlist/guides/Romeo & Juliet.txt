@@ -1,36 +1,61 @@
 # Romeo & Juliet
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 3212,3424,0
 requirements: none
+# Varp 144 is the quest's own config (RomeoJuliet.java: super(..., 144, 0, 1, 100)):
+# 0 not started, 1 in progress, 100 done. The server keeps the finer stages to itself.
+watch: varp 144
 
-step: Talk to Romeo by the fountain in Varrock square. He asks you to tell Juliet how he feels.
+step: Talk to Romeo by the fountain in Varrock square. Offer to help him find Juliet, then agree to tell her how he feels.
 at: 3211,3425,0
+npc: Romeo
+pick: 2,1
 line: I can start this quest by speaking to
 stage: 0
 ---
-step: Find Juliet in the house on the west edge of Varrock and tell her about Romeo.
+step: Find Juliet in the house on the west edge of Varrock, go upstairs, and tell her about Romeo. She gives you a message.
 at: 3158,3425,1
+npc: Juliet
+gives: Message
 line: I should go and speak to
 stage: 1
 ---
-step: Return to Romeo with Juliet's message.
+step: Return to Romeo in Varrock square with Juliet's message.
 at: 3211,3425,0
+npc: Romeo
+items: Message
+pick: 4
 line: I should take the
 ---
 step: Talk to Father Lawrence in the church north-east of Varrock square. He suggests a cadava potion.
 at: 3253,3487,0
+npc: Father Lawrence
 line: and see how we can help.
 ---
-step: Bring cadava berries to the Apothecary in south-west Varrock and ask for the cadava potion.
+step: Talk to the Apothecary in south-west Varrock and ask for a Cadava potion. He needs Cadava berries.
 at: 3195,3404,0
-items: Cadava berries
-line: I need to find the
+npc: Apothecary
+pick: 4
 ---
-step: Take the cadava potion to Juliet.
+step: Pick a bunch of Cadava berries from a cadava bush near the south-east Varrock mine.
+at: 3270,3370,0
+object: Cadava bush
+option: Pick-from
+count: 1 Cadava berries
+---
+step: Give the Cadava berries to the Apothecary for the Cadava potion.
+at: 3195,3404,0
+npc: Apothecary
+items: Cadava berries
+gives: Cadava potion
+---
+step: Take the Cadava potion to Juliet in the house on the west edge of Varrock.
 at: 3158,3425,1
+npc: Juliet
 items: Cadava potion
 line: I should take this
 ---
-step: Tell Romeo what Juliet plans to do. The quest ends when you speak to him.
+step: Tell Romeo what Juliet plans to do. The quest ends when the cutscene with Romeo is over.
 at: 3211,3425,0
+npc: Romeo
 line: and tell him what
+stage: 100

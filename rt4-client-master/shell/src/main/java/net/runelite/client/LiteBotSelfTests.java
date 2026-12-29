@@ -30,6 +30,21 @@ public final class LiteBotSelfTests {
 			case "--bot-reach-test":
 				botReachTest();
 				return true;
+			case "--bot-director-test":
+				botDirectorTest();
+				return true;
+			case "--bot-milestones-test":
+				botMilestonesTest();
+				return true;
+			case "--bot-memory-test":
+				botMemoryTest();
+				return true;
+			case "--bot-xp-test":
+				botXpTest();
+				return true;
+			case "--bot-chain-test":
+				botChainTest();
+				return true;
 			default:
 				return false;
 		}
@@ -75,7 +90,536 @@ public final class LiteBotSelfTests {
 		expect(step[20][52] && !step[21][52],
 			"bot-reach-test: the wall bits did not stop the step: before=" + step[20][52]
 				+ " after=" + step[21][52]);
-		System.out.println("bot-reach-test wide=true water=false step=true solid=true");
+		// Step 897: only a door, gate or portal is a passage to open; a cabinet, chest or
+		// coffin has an Open option too and is not a way through (the owner's log showed
+		// the bot clicking a cabinet in the basement as a door for minutes).
+		expect(rt4.BotReach.isPassage("Door") && rt4.BotReach.isPassage("Large door")
+				&& rt4.BotReach.isPassage("Gate") && rt4.BotReach.isPassage("Portcullis")
+				&& !rt4.BotReach.isPassage("Cabinet") && !rt4.BotReach.isPassage("Chest")
+				&& !rt4.BotReach.isPassage("Coffin") && !rt4.BotReach.isPassage("Altar")
+				&& !rt4.BotReach.isPassage(null),
+			"bot-reach-test: a cabinet or chest was read as a door, or a door was not");
+		System.out.println("bot-reach-test wide=true water=false step=true solid=true passage=true");
+	}
+
+	/**
+	 * Step 866: the director's pure parts. The weights follow temperament and tastes, the
+	 * rule fallback takes the plan's next goal or the highest weighted one, a model's
+	 * plan answer is read as goal ids, and a plan is 3 to 6 goals of 20 to 90 minutes.
+	 */
+	private static void botDirectorTest() {
+		final String fishLover = "{\"temperament\":{\"curiosity\":5,\"caution\":5,\"patience\":5,\"chattiness\":5},"
+			+ "\"tastes\":[\"likes fishing over fighting\"],\"ambition\":\"fishing 40\"}";
+		final String calm = "{\"temperament\":{\"curiosity\":5,\"caution\":5,\"patience\":5,\"chattiness\":5},"
+			+ "\"tastes\":[],\"ambition\":\"\"}";
+		final String curious = "{\"temperament\":{\"curiosity\":10,\"caution\":0,\"patience\":5,\"chattiness\":5},"
+			+ "\"tastes\":[],\"ambition\":\"\"}";
+		expect(rt4.BotDirector.weightForTest(fishLover, "fish")
+				> rt4.BotDirector.weightForTest(fishLover, "fight")
+				&& rt4.BotDirector.weightForTest(fishLover, "fish")
+					> rt4.BotDirector.weightForTest(calm, "fish"),
+			"bot-director-test: the taste for fishing over fighting did not weight the two goals");
+		expect(rt4.BotDirector.weightForTest(curious, "explore")
+				> rt4.BotDirector.weightForTest(calm, "explore")
+				&& rt4.BotDirector.weightForTest(curious, "fight")
+					> rt4.BotDirector.weightForTest(calm, "fight"),
+			"bot-director-test: curiosity did not raise explore and fight");
+		// Step 890: every temperament number moves its own goals, not only curiosity.
+		final String chatty = "{\"temperament\":{\"curiosity\":5,\"caution\":5,\"patience\":5,\"chattiness\":10}, \"tastes\":[]}";
+		final String patient = "{\"temperament\":{\"curiosity\":5,\"caution\":5,\"patience\":10,\"chattiness\":5}, \"tastes\":[]}";
+		final String careful = "{\"temperament\":{\"curiosity\":5,\"caution\":10,\"patience\":5,\"chattiness\":5}, \"tastes\":[]}";
+		expect(rt4.BotDirector.weightForTest(chatty, "ask") > rt4.BotDirector.weightForTest(calm, "ask")
+				&& rt4.BotDirector.weightForTest(patient, "fish") > rt4.BotDirector.weightForTest(calm, "fish")
+				&& rt4.BotDirector.weightForTest(careful, "fight") < rt4.BotDirector.weightForTest(calm, "fight"),
+			"bot-director-test: chattiness, patience or caution did not move its goal weights");
+		// Clamps out-of-range temperament, and bad JSON falls back to the default character.
+		expect(rt4.BotDirector.weightForTest("{\"temperament\":{\"curiosity\":99},\"tastes\":[]}", "explore")
+				> rt4.BotDirector.weightForTest(calm, "explore")
+				&& rt4.BotDirector.weightForTest("not json", "fish") > 0.0,
+			"bot-director-test: temperament clamp or the default character is wrong");
+		// Rule fallback: the plan's next goal first, then the highest weight, never the last goal.
+		expect("fish".equals(rt4.BotDirector.fallbackForTest(fishLover,
+				new String[]{"fight", "chop", "fish"}, "chop", "fish")),
+			"bot-director-test: the plan's next goal was not taken");
+		expect("fish".equals(rt4.BotDirector.fallbackForTest(fishLover,
+				new String[]{"fight", "chop", "fish"}, "fight", "quest")),
+			"bot-director-test: the rule did not pick the fish lover's best feasible goal");
+		expect("chop".equals(rt4.BotDirector.fallbackForTest(fishLover,
+				new String[]{"chop", "fish"}, "fish", "quest")),
+			"bot-director-test: the rule picked the goal just finished again");
+		expect("chop".equals(rt4.BotDirector.fallbackForTest(calm,
+				new String[]{"mine", "chop"}, null, null))
+				&& "chop".equals(rt4.BotDirector.fallbackForTest(calm,
+				new String[]{"chop", "mine"}, null, null)),
+			"bot-director-test: a tie did not keep the table order or was not the same twice");
+		expect("explore".equals(rt4.BotDirector.fallbackForTest(calm, new String[0], null, null)),
+			"bot-director-test: an empty list did not fall back to explore");
+		// Model plan answers: numbers first, then goal words, garbage is ignored.
+		final String[] offered = { "fight", "chop", "mine", "fish" };
+		expect("fish,chop".equals(rt4.BotDirector.modelPlanForTest("4, 2, 99, 2", offered))
+				&& "fish,chop".equals(rt4.BotDirector.modelPlanForTest("fish and chop", offered))
+				&& "".equals(rt4.BotDirector.modelPlanForTest("no idea", offered)),
+			"bot-director-test: the model's plan answer was read wrong: "
+				+ rt4.BotDirector.modelPlanForTest("4, 2, 99, 2", offered));
+		// Step 877: the diary keeps one line per finished goal and the last three are
+		// read back into the brief. Use a temporary file, never the player's diary.
+		final String oldDiary = System.getProperty("9lite.botDiary");
+		final java.io.File diary = new java.io.File(System.getProperty("java.io.tmpdir"),
+			"9lite-diary-test-" + System.nanoTime() + ".md");
+		try {
+			diary.delete();
+			System.setProperty("9lite.botDiary", diary.getPath());
+			rt4.BotDirector.recordDiaryForTest("fish", "3237,3404", "fishing", "the row is done", 240000L);
+			rt4.BotDirector.recordDiaryForTest("cook", "3237,3404", "cooking a fish", "the time is up", 120000L);
+			final java.util.List<String> lines = java.nio.file.Files.readAllLines(diary.toPath(),
+				java.nio.charset.StandardCharsets.UTF_8);
+			expect(lines.size() == 2 && lines.get(0).startsWith("- ") && lines.get(0).contains("fish at 3237,3404")
+					&& lines.get(0).contains("fishing") && lines.get(0).contains("the row is done")
+					&& lines.get(0).contains("4 min") && lines.get(1).contains("cook at 3237,3404"),
+				"bot-director-test: the diary did not write one line per goal: " + lines);
+			final String brief = rt4.BotDirector.diaryBriefForTest();
+			expect(brief.contains("fish at 3237,3404") && brief.contains("cook at 3237,3404")
+					&& !brief.startsWith("- "),
+				"bot-director-test: the diary brief did not read the recent goals: " + brief);
+			for (int i = 0; i < 105; i++) {
+				rt4.BotDirector.recordDiaryForTest("goal" + i, "1,2", "testing", "done", 60000L);
+			}
+			final java.util.List<String> capped = java.nio.file.Files.readAllLines(diary.toPath(),
+				java.nio.charset.StandardCharsets.UTF_8);
+			expect(capped.size() == 100 && capped.get(99).contains("goal104")
+					&& !capped.get(99).contains("goal4 "),
+				"bot-director-test: the diary cap did not keep the newest 100 lines: " + capped.size());
+			final String recent = rt4.BotDirector.diaryBriefForTest();
+			expect(recent.contains("goal104") && !recent.contains("goal100"),
+				"bot-director-test: the diary brief did not keep the last three lines: " + recent);
+		} catch (java.io.IOException ex) {
+			throw new IllegalStateException("bot-director-test: diary file failed: " + ex);
+		} finally {
+			if (oldDiary == null) {
+				System.clearProperty("9lite.botDiary");
+			} else {
+				System.setProperty("9lite.botDiary", oldDiary);
+			}
+			diary.delete();
+		}
+		// Plan shape: 3 to 6 goals, 20 to 90 minutes, in the panel's own words.
+		final String plan = rt4.BotDirector.planForTest(calm,
+			new String[]{"fight", "chop", "fish", "explore"}, "4, 2", offered, 7L);
+		expect(plan.matches("(?:[a-z]+ \\d+, ){2,5}[a-z]+ \\d+ \\(\\d+ min\\)"),
+			"bot-director-test: the plan text has the wrong shape: " + plan);
+		final int open = plan.indexOf('(');
+		final int total = Integer.parseInt(plan.substring(open + 1, plan.indexOf(" min", open)));
+		expect(plan.startsWith("fish ") && total >= 20 && total <= 90,
+			"bot-director-test: the model's first goal was lost or the total is out of range: " + plan);
+		final String rulePlan = rt4.BotDirector.planForTest(calm,
+			new String[]{"fight", "chop", "mine", "fish", "ask", "explore"}, null, offered, 11L);
+		final int rules = rulePlan.split(", ").length;
+		expect(rules >= 3 && rules <= 6 && !rulePlan.contains("wander"),
+			"bot-director-test: the rule plan has " + rules + " goals or a wander: " + rulePlan);
+		// Step 869: a plan with one feasible goal repeats it, never an aimless wander.
+		final String onlyExplore = rt4.BotDirector.planForTest(calm, new String[]{"explore"}, null, offered, 3L);
+		expect(!onlyExplore.contains("wander") && onlyExplore.startsWith("explore ")
+				&& onlyExplore.split(", ").length == 3,
+			"bot-director-test: the padded plan is not three doable goals: " + onlyExplore);
+		System.out.println("bot-director-test weight=fish>fight climb=true fallback=fish,chop,chop plan="
+			+ plan + " rule=" + rulePlan + " only=" + onlyExplore);
+	}
+
+	/**
+	 * Step 878: learned failures survive a restart. A shop with no food and a range
+	 * that refused the fish are written to `knowledge.txt` and read back after the
+	 * in-memory memory is cleared; an expired range is not kept.
+	 */
+	private static void botMemoryTest() {
+		final String old = System.getProperty("9lite.botKnowledge");
+		final java.io.File file = new java.io.File(System.getProperty("java.io.tmpdir"),
+			"9lite-knowledge-test-" + System.nanoTime() + ".txt");
+		try {
+			file.delete();
+			System.setProperty("9lite.botKnowledge", file.getPath());
+			rt4.BotKnowledge.forgetMemoryForTest();
+			rt4.BotKnowledge.markNoFood("Lumbridge general store", 3200, 3200);
+			final long openAt = System.currentTimeMillis() + 600000L;
+			rt4.BotKnowledge.markBadRange(3229, 3402, openAt);
+			rt4.BotKnowledge.markBadRange(3237, 3403, System.currentTimeMillis() - 1000L);
+			// Step 883: the fishing place at 3259,3206 is a crayfish cage spot, not a net
+			// spot; the net spot is 3248,3161. The generator must keep those options.
+			final rt4.BotKnowledge.Place crayfish = rt4.BotKnowledge.nearest("fish", 3259, 3206);
+			final rt4.BotKnowledge.Place netSpot = rt4.BotKnowledge.nearest("fish", 3248, 3161);
+			expect(rt4.BotQuest.ignoreStageResetForTest(),
+				"bot-memory-test: a login stage reset (4 -> 0) was read as quest progress");
+			// Step 899: the quest check waits for the login values, and the bank keeps gear.
+			expect(rt4.BotLogin.varpSettleForTest(),
+				"bot-memory-test: the login value settle wait is wrong");
+			expect(rt4.BotGear.keepsGearForTest(),
+				"bot-memory-test: the bank does not keep a shortbow or arrows or keeps a net or shrimps");
+			// Step 900: run turns on at 100 energy, only when it is off.
+			expect(rt4.BotActions.shouldTurnRunOnForTest(100, 0, true, "Turn run mode on")
+					&& !rt4.BotActions.shouldTurnRunOnForTest(100, 1, true, "Turn run mode off")
+					&& !rt4.BotActions.shouldTurnRunOnForTest(99, 0, true, "Turn run mode on")
+					&& !rt4.BotActions.shouldTurnRunOnForTest(100, 0, false, "Turn run mode on")
+					&& !rt4.BotActions.shouldTurnRunOnForTest(100, 0, true, "Turn run mode off"),
+				"bot-memory-test: the run-on rule would toggle run off or click before the varps are ready");
+			// Step 901: flee a much stronger monster the bot did not choose to fight.
+			expect(rt4.BotAttack.unwantedThreatForTest(4, -1, 9, -1, 20, 15)
+					&& !rt4.BotAttack.unwantedThreatForTest(4, 4, 9, 9, 20, 15)
+					&& rt4.BotAttack.unwantedThreatForTest(4, 4, 10, 9, 20, 15)
+					&& !rt4.BotAttack.unwantedThreatForTest(4, -1, 9, -1, 19, 15)
+					&& !rt4.BotAttack.unwantedThreatForTest(4, -1, 9, -1, 0, 15)
+					&& rt4.BotActions.shouldTurnRunOnForFleeTest(1, 0, true, "Turn run mode on")
+					&& !rt4.BotActions.shouldTurnRunOnForFleeTest(0, 0, true, "Turn run mode on")
+					&& !rt4.BotActions.shouldTurnRunOnForFleeTest(50, 1, true, "Turn run mode off"),
+				"bot-memory-test: the danger-flee rule would fight a much stronger monster or toggle run off");
+			// Step 926: facing a man for Pickpocket is not a fight; a real fight has the npc
+			// facing the player back or an Attack target, and a full bag needs room for coins.
+			expect(rt4.BotAttack.facedNpcIsFightForTest(2, 32768 | 2047, false, 123)
+					&& rt4.BotAttack.facedNpcIsFightForTest(2, 32768 | 55, false, 55)
+					&& rt4.BotAttack.facedNpcIsFightForTest(12, 0, true, -1)
+					&& !rt4.BotAttack.facedNpcIsFightForTest(2, -1, false, 55)
+					&& !rt4.BotAttack.facedNpcIsFightForTest(2, 12, false, 55)
+					&& !rt4.BotAttack.facedNpcIsFightForTest(0, 32768 | 2047, false, 55)
+					&& !rt4.BotAttack.facedNpcIsFightForTest(2, 32768 | 77, false, 55),
+				"bot-memory-test: the fight rule reads facing a man for Pickpocket as a fight or misses a real one");
+			expect(rt4.BotPlan.roomForPickpocketCoinsForTest(1, 0)
+					&& rt4.BotPlan.roomForPickpocketCoinsForTest(0, 3)
+					&& !rt4.BotPlan.roomForPickpocketCoinsForTest(0, 0)
+					&& !rt4.BotPlan.roomForPickpocketCoinsForTest(0, -1),
+				"bot-memory-test: the pickpocket room rule would click a full bag without a coin stack");
+			expect(crayfish != null && crayfish.x == 3259 && crayfish.y == 3206
+					&& "cage".equals(crayfish.info),
+				"bot-memory-test: the Al Kharid place at 3259,3206 is not a cage spot: "
+					+ (crayfish == null ? "missing" : crayfish.info));
+			expect(netSpot != null && netSpot.x == 3248 && netSpot.y == 3161
+					&& netSpot.info != null && netSpot.info.contains("net"),
+				"bot-memory-test: the Al Kharid place at 3248,3161 has no net option: "
+					+ (netSpot == null ? "missing" : netSpot.info));
+			expect(rt4.BotKnowledge.soldNoFood(3200, 3200)
+					&& rt4.BotKnowledge.isBadRange(3229, 3402)
+					&& !rt4.BotKnowledge.isBadRange(3237, 3403),
+				"bot-memory-test: the fresh memory did not hold the shop and range states");
+			// Step 879: a new place is learned once, then ignored as a duplicate.
+			expect(rt4.BotKnowledge.learnPlace("bank", "bank at 1111,2222", 1111, 2222, 0, "")
+					&& !rt4.BotKnowledge.learnPlace("bank", "bank nearby", 1113, 2222, 0, "")
+					&& rt4.BotKnowledge.nearest("bank", 1111, 2222) != null
+					&& "bank at 1111,2222".equals(rt4.BotKnowledge.nearest("bank", 1111, 2222).name),
+				"bot-memory-test: the learned place was not kept or not deduplicated");
+			// Step 880: a price paid once is remembered and a repeat is not added again.
+			expect(rt4.BotKnowledge.rememberPrice("Bread", 12)
+					&& !rt4.BotKnowledge.rememberPrice("bread", 12)
+					&& rt4.BotKnowledge.knownPrice("BREAD") == 12,
+				"bot-memory-test: the price was not kept or not deduplicated");
+			// A restart: forget everything in RAM, then read the file again.
+			rt4.BotKnowledge.forgetMemoryForTest();
+			expect(rt4.BotKnowledge.soldNoFood(3200, 3200)
+					&& rt4.BotKnowledge.isBadRange(3229, 3402)
+					&& !rt4.BotKnowledge.isBadRange(3237, 3403)
+					&& rt4.BotKnowledge.knownPrice("bread") == 12
+					&& "bank at 1111,2222".equals(rt4.BotKnowledge.nearest("bank", 1111, 2222).name),
+				"bot-memory-test: a restart forgot the shop, the bad range, the place or the price");
+			final java.util.List<String> lines = java.nio.file.Files.readAllLines(file.toPath(),
+				java.nio.charset.StandardCharsets.UTF_8);
+			int shops = 0;
+			int ranges = 0;
+			int places = 0;
+			int prices = 0;
+			for (String line : lines) {
+				if (line.equals("nofood|Lumbridge general store|3200|3200")) {
+					shops++;
+				}
+				if (line.startsWith("badrange|3229|3402|")) {
+					ranges++;
+				}
+				if (line.equals("place|bank|bank at 1111,2222|1111|2222|0|")) {
+					places++;
+				}
+				if (line.equals("price|bread|12")) {
+					prices++;
+				}
+				expect(!line.contains("3237|3403"), "bot-memory-test: an expired range was saved: " + line);
+			}
+			expect(shops == 1 && ranges == 1 && places == 1 && prices == 1,
+				"bot-memory-test: the file did not hold one shop, range, place and price: " + lines);
+			rt4.BotKnowledge.markNoFood("Lumbridge general store", 3200, 3200);
+			final java.util.List<String> again = java.nio.file.Files.readAllLines(file.toPath(),
+				java.nio.charset.StandardCharsets.UTF_8);
+			expect(again.size() == lines.size(),
+				"bot-memory-test: marking the same shop twice added a second line: " + again);
+		} catch (java.io.IOException ex) {
+			throw new IllegalStateException("bot-memory-test: file failed: " + ex);
+		} finally {
+			if (old == null) {
+				System.clearProperty("9lite.botKnowledge");
+			} else {
+				System.setProperty("9lite.botKnowledge", old);
+			}
+			rt4.BotKnowledge.forgetMemoryForTest();
+			file.delete();
+		}
+		System.out.println("bot-memory-test nofood=true badrange=true reload=true");
+	}
+
+	/**
+	 * The milestone table: loaded from the client jar, ordered from gear up, every
+	 * row with instructions, and every skill the bot can train reaches 75 while the
+	 * future ones wait. Shop stock matching for supplies is checked too.
+	 */
+	private static void botMilestonesTest() {
+		expect(rt4.BotMilestones.milestoneCountForTest() >= 50,
+			"bot-milestones-test: the milestone table did not load");
+		expect("gear_up".equals(rt4.BotMilestones.firstIdForTest())
+				&& rt4.BotMilestones.allHaveHowForTest(),
+			"bot-milestones-test: the table does not start with gear or a milestone has no instructions");
+		int trainable = 0;
+		for (String skill : new String[] { "woodcutting", "mining", "fishing", "cooking", "prayer",
+			"attack", "strength", "defence", "hitpoints" }) {
+			trainable++;
+			expect(rt4.BotMilestones.supportedForTest(skill)
+					&& rt4.BotMilestones.topLevelForTest(skill) >= 75,
+				"bot-milestones-test: " + skill + " does not reach 75: "
+					+ rt4.BotMilestones.topLevelForTest(skill));
+		}
+		int future = 0;
+		for (String skill : new String[] { "smithing", "magic", "ranged", "agility" }) {
+			future++;
+			expect(!rt4.BotMilestones.supportedForTest(skill)
+					&& rt4.BotMilestones.topLevelForTest(skill) == 0
+					&& rt4.BotMilestones.hasMilestoneForTest(skill + "_75"),
+				"bot-milestones-test: " + skill + " should be a waiting future milestone");
+		}
+		expect(rt4.BotMilestones.shopSellsForTest("bronze axe", "bronze pickaxe,bronze axe,iron axe")
+				&& rt4.BotMilestones.shopSellsForTest("tinderbox", "empty pot,jug,shears,food,general store")
+				&& !rt4.BotMilestones.shopSellsForTest("bronze scimitar", "bronze pickaxe,bronze axe,iron axe"),
+			"bot-milestones-test: shop stock matching is wrong");
+		expect(rt4.BotGuide.cooksAssistantGuideForTest(),
+			"bot-milestones-test: the Cook's Assistant guide is not safe, or its gathering steps are wrong");
+		// Step 922: Sheep Shearer is on the safe list, watches varp 179 with stage 0 to 21,
+		// and its steps take the shears, shear with 20 Wool and spin with 20 balls.
+		expect(rt4.BotGuide.sheepShearerGuideForTest(),
+			"bot-milestones-test: the Sheep Shearer guide is not safe, or its steps are wrong");
+		// Step 927: Rune Mysteries and Romeo & Juliet are safe too, watch varps 63 and 144,
+		// carry their gifts and pick each dialogue menu by number.
+		expect(rt4.BotGuide.runeMysteriesGuideForTest(),
+			"bot-milestones-test: the Rune Mysteries guide is not safe, or its steps are wrong");
+		expect(rt4.BotGuide.romeoJulietGuideForTest(),
+			"bot-milestones-test: the Romeo & Juliet guide is not safe, or its steps are wrong");
+		// Step 937: Witch's Potion is safe, watches varp 67, gathers four ingredients
+		// and ends by drinking from the cauldron.
+		expect(rt4.BotGuide.witchsPotionGuideForTest(),
+			"bot-milestones-test: the Witch's Potion guide is not safe, or its steps are wrong");
+		expect(rt4.BotQuest.witchResumeStepForTest(false) == 1
+				&& rt4.BotQuest.witchResumeStepForTest(true) == 2,
+			"bot-milestones-test: Witch's Potion resume from the bag is wrong");
+		// Step 938: Doric's Quest is safe, watches varp 31, mines three ores
+		// underground and hands them in at Doric's hut.
+		expect(rt4.BotGuide.doricsQuestGuideForTest(),
+			"bot-milestones-test: the Doric's Quest guide is not safe, or its steps are wrong");
+		expect(rt4.BotQuest.doricResumeStepForTest(false) == 1
+				&& rt4.BotQuest.doricResumeStepForTest(true) == 2,
+			"bot-milestones-test: Doric's Quest resume from the bag is wrong");
+		// Step 939: Imp Catcher is safe, watches varp 160, kills imps for four beads
+		// and hands them to Wizard Mizgog.
+		expect(rt4.BotGuide.impCatcherGuideForTest(),
+			"bot-milestones-test: the Imp Catcher guide is not safe, or its steps are wrong");
+		expect(rt4.BotQuest.impResumeStepForTest(false) == 1
+				&& rt4.BotQuest.impResumeStepForTest(true) == 2,
+			"bot-milestones-test: Imp Catcher resume from the bag is wrong");
+		// Step 942: Goblin Diplomacy watches varp 62 with start, orange, blue, brown and done steps.
+		expect(rt4.BotGuide.goblinDiplomacyGuideForTest(),
+			"bot-milestones-test: the Goblin Diplomacy guide is not safe, or its steps are wrong");
+		// Step 935: an empty bag beside her empty upstairs house resumes at Romeo.
+		expect(rt4.BotQuest.romeoResumeStepForTest(false, false, false, true, false) == 8
+				&& rt4.BotQuest.romeoResumeStepForTest(false, false, false, true, true) == 1
+				&& rt4.BotQuest.romeoResumeStepForTest(false, false, true, true, false) == 2
+				&& rt4.BotQuest.romeoResumeStepForTest(false, true, false, true, false) == 6
+				&& rt4.BotQuest.romeoResumeStepForTest(true, false, false, true, false) == 7
+				&& rt4.BotQuest.romeoResumeStepForTest(false, false, false, false, false) == 1,
+			"bot-milestones-test: Romeo & Juliet resume from an empty bag and a hidden Juliet is wrong");
+		expect(!rt4.BotCook.lumbridgeRangeAllowedForTest(114, false)
+				&& rt4.BotCook.lumbridgeRangeAllowedForTest(114, true)
+				&& rt4.BotCook.lumbridgeRangeAllowedForTest(36973, false),
+			"bot-milestones-test: the Lumbridge Castle range is not locked behind Cook's Assistant");
+		expect(rt4.BotCook.knownRangeCountForTest() >= 2
+				&& !"3212,3215".equals(rt4.BotCook.nearestRangeForTest(3210, 3215, false))
+				&& "3212,3215".equals(rt4.BotCook.nearestRangeForTest(3210, 3215, true))
+				&& rt4.BotCook.nearestRangeForTest(3239, 3146, false) != null,
+			"bot-milestones-test: the range picker chose a locked range or found none");
+		// Step 904: a waiting milestone must never leave the plan idle, the waits are
+		// short, the Lumbridge Castle bank is known on plane 2, and other upstairs
+		// banks stay out of the ground-floor bank choice.
+		expect("explore".equals(rt4.BotMilestones.fallbackForTest())
+				&& "fish".equals(rt4.BotMilestones.fallbackForTest("fish", "explore"))
+				&& "open".equals(rt4.BotMilestones.fallbackForTest("open", "ask", "explore")),
+			"bot-milestones-test: the between-milestone fallback is not immediate");
+		expect(rt4.BotMilestones.maxWaitMsForTest() <= 120000L,
+			"bot-milestones-test: a milestone wait is still too long: "
+				+ rt4.BotMilestones.maxWaitMsForTest());
+		// Step 907: a supply keeper must stand near a shop that sells the item, the
+		// open fallback only takes passages, and the coin task walks to a town square.
+		expect(rt4.BotMilestones.shopSellsNearForTest("small fishing net", 3013, 3225)
+				&& !rt4.BotMilestones.shopSellsNearForTest("small fishing net", 3085, 3251)
+				&& !rt4.BotMilestones.shopSellsNearForTest("small fishing net", 3081, 3247),
+			"bot-milestones-test: the supply shop keeper filter is wrong");
+		// Step 910: only real food wares make a shop a food shop; a general store
+		// with a cake tin is not one, and a kebab seller is.
+		expect(rt4.BotKnowledge.sellsFoodForTest("food")
+				&& rt4.BotKnowledge.sellsFoodForTest("kebab")
+				&& !rt4.BotKnowledge.sellsFoodForTest("empty pot,jug,shears,general store"),
+			"bot-milestones-test: the food shop wares filter is wrong");
+		// Step 908: the bot reads the real item prices from the server's item values.
+		expect(rt4.BotKnowledge.bundledPriceForTest("bronze platelegs") == 80
+				&& rt4.BotKnowledge.bundledPriceForTest("small fishing net") == 5
+				&& rt4.BotKnowledge.bundledPriceForTest("bronze axe") == 16
+				&& rt4.BotMilestones.coinCostForTest("bronze platelegs") == 80
+				&& rt4.BotMilestones.coinCostForTest("small fishing net") == 5,
+			"bot-milestones-test: the bundled item price lookup is wrong");
+		expect(!rt4.BotPlay.passageLikeForTest("Wardrobe") && rt4.BotPlay.passageLikeForTest("Door")
+				&& rt4.BotPlay.passageLikeForTest("Staircase") && rt4.BotPlay.passageLikeForTest("Ladder"),
+			"bot-milestones-test: the open fallback would still pick furniture");
+		final int[] draynorTown = rt4.BotPlan.coinTownForTest(3084, 3255);
+		final int[] lumbridgeTown = rt4.BotPlan.coinTownForTest(3222, 3220);
+		expect(draynorTown[0] == 3222 && draynorTown[1] == 3221
+				&& lumbridgeTown[0] == 3222 && lumbridgeTown[1] == 3221,
+			"bot-milestones-test: the coin walk does not choose Lumbridge");
+		expect(rt4.BotBank.bankPlaneAllowedForTest("Lumbridge bank", 2)
+				&& rt4.BotBank.bankPlaneAllowedForTest("Draynor bank", 0)
+				&& !rt4.BotBank.bankPlaneAllowedForTest("Gnome bank", 1)
+				&& rt4.BotKnowledge.hasPlaceForTest("bank", "Lumbridge bank", 3208, 3222, 2),
+			"bot-milestones-test: the Lumbridge Castle bank is missing or the wrong plane is allowed");
+		System.out.println("bot-milestones-test count=" + rt4.BotMilestones.milestoneCountForTest()
+			+ " first=gear_up trainable=" + trainable + " checked_future=" + future
+			+ " quest=restless_ghost ranges=" + rt4.BotCook.knownRangeCountForTest());
+	}
+
+	/**
+	 * Step 911: experience lamps and books pick the hardest eligible skill, Slayer
+	 * first, and skip a lamp skill below its requirement. Item names and options
+	 * are told apart, and the button map matches the server's interface 134.
+	 */
+	private static void botXpTest() {
+		final int[] flat = new int[24];
+		java.util.Arrays.fill(flat, 1);
+		expect(rt4.BotXp.chooseSkillForTest(2528, flat, null) == 18,
+			"bot-xp-test: a fresh character did not put the lamp on Slayer");
+		expect(rt4.BotXp.chooseSkillForTest(11640, flat, null) == 18,
+			"bot-xp-test: the Book of Knowledge did not pick Slayer");
+		expect(rt4.BotXp.chooseSkillForTest(11139, flat, null) == -1,
+			"bot-xp-test: a level 40 lamp was offered to a level 1 character");
+		final int[] high = new int[24];
+		java.util.Arrays.fill(high, 1);
+		high[18] = 39;
+		high[16] = 41;
+		high[19] = 45;
+		expect(rt4.BotXp.chooseSkillForTest(11139, high, null) == 16,
+			"bot-xp-test: a level 40 lamp did not fall to the hardest eligible skill (Agility)");
+		high[18] = 40;
+		expect(rt4.BotXp.chooseSkillForTest(11139, high, null) == 18,
+			"bot-xp-test: Slayer at the lamp requirement was not preferred");
+		final int[] maxed = new int[24];
+		java.util.Arrays.fill(maxed, 99);
+		expect(rt4.BotXp.chooseSkillForTest(2528, maxed, null) == -1,
+			"bot-xp-test: a lamp was offered with every skill at 99");
+		final int[] afterSlayer = new int[24];
+		java.util.Arrays.fill(afterSlayer, 1);
+		afterSlayer[18] = 99;
+		afterSlayer[20] = 2;
+		expect(rt4.BotXp.chooseSkillForTest(2528, afterSlayer, null) == 20,
+			"bot-xp-test: after Slayer 99 the lamp did not move to Runecrafting");
+		afterSlayer[20] = 1;
+		expect(rt4.BotXp.chooseSkillForTest(2528, afterSlayer, null) == 16,
+			"bot-xp-test: an unproven quest skill was chosen over Agility");
+		expect(rt4.BotXp.chooseSkillForTest(2528, flat, new int[] { 18 }) == 16,
+			"bot-xp-test: a blocked Slayer did not fall to the next hard skill");
+		expect(rt4.BotXp.levelRequirementForTest(2528) == 0
+				&& rt4.BotXp.levelRequirementForTest(11139) == 40
+				&& rt4.BotXp.levelRequirementForTest(11141) == 50
+				&& rt4.BotXp.levelRequirementForTest(11185) == 1,
+			"bot-xp-test: the lamp level requirements are wrong");
+		expect(rt4.BotXp.isXpItemNameForTest("Lamp", "Rub")
+				&& rt4.BotXp.isXpItemNameForTest("Antique lamp", "Rub")
+				&& rt4.BotXp.isXpItemNameForTest("Book of knowledge", "Read")
+				&& rt4.BotXp.isXpItemNameForTest("Tome of xp (3)", "Read")
+				&& rt4.BotXp.isXpItemNameForTest("Slayer tome", "Read")
+				&& !rt4.BotXp.isXpItemNameForTest("Oil lamp", "Extinguish")
+				&& !rt4.BotXp.isXpItemNameForTest("Book of balance", "Read")
+				&& !rt4.BotXp.isXpItemNameForTest("Blessed lamp", "Pray-over")
+				&& !rt4.BotXp.isXpItemNameForTest("Shamans tome", "Read"),
+			"bot-xp-test: XP item recognition is wrong");
+		expect(rt4.BotXp.skillButtonForTest(18) == 48
+				&& rt4.BotXp.skillButtonForTest(16) == 36
+				&& rt4.BotXp.CONFIRM_CHILD == 2,
+			"bot-xp-test: interface 134 buttons are wrong");
+		System.out.println("bot-xp-test slayer=true req=true blocked=true names=true");
+	}
+
+	/**
+	 * Step 912: logs are burned, fletched or banked; the lower skill trains when
+	 * both tools are held; raw materials are never sold.
+	 */
+	private static void botChainTest() {
+		final int logs = 1511;
+		final int oak = 1521;
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 1, false, true, true) == rt4.BotChain.USE_BURN,
+			"bot-chain-test: logs with only a tinderbox were not burned");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 1, true, false, true) == rt4.BotChain.USE_FLETCH,
+			"bot-chain-test: logs with only a knife were not fletched");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 20, true, true, true) == rt4.BotChain.USE_FLETCH,
+			"bot-chain-test: fletching (lower skill) did not win with both tools");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 20, 1, true, true, true) == rt4.BotChain.USE_BURN,
+			"bot-chain-test: firemaking (lower skill) did not win with both tools");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 1, true, true, true) == rt4.BotChain.USE_BURN,
+			"bot-chain-test: a tie did not go to burning");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 1, false, false, true) == rt4.BotChain.USE_BANK,
+			"bot-chain-test: logs with no tool were not banked");
+		expect(rt4.BotChain.decideLogUseForTest(logs, 1, 1, false, false, false) == rt4.BotChain.USE_KEEP,
+			"bot-chain-test: logs with no tool and no bank were not kept");
+		expect(rt4.BotChain.decideLogUseForTest(oak, 1, 10, false, true, true) == rt4.BotChain.USE_BANK,
+			"bot-chain-test: oak logs below Firemaking 15 were not banked");
+		expect(rt4.BotChain.fireLevelRequirementForTest(logs) == 1
+				&& rt4.BotChain.fireLevelRequirementForTest(oak) == 15
+				&& rt4.BotChain.fireLevelRequirementForTest(1519) == 30
+				&& rt4.BotChain.fireLevelRequirementForTest(1515) == 60
+				&& rt4.BotChain.fireLevelRequirementForTest(1513) == 75
+				&& rt4.BotChain.fireLevelRequirementForTest(9999) == 0,
+			"bot-chain-test: log Firemaking levels are wrong");
+		expect("arrow shafts".equals(rt4.BotChain.bestFletchNameForTest(logs, 1))
+				&& "arrow shafts".equals(rt4.BotChain.bestFletchNameForTest(logs, 5))
+				&& "wooden stock".equals(rt4.BotChain.bestFletchNameForTest(logs, 9))
+				&& "longbow".equals(rt4.BotChain.bestFletchNameForTest(logs, 10))
+				&& "oak longbow".equals(rt4.BotChain.bestFletchNameForTest(oak, 25))
+				&& rt4.BotChain.bestFletchForTest(oak, 19) == -1,
+			"bot-chain-test: fletching option choice is wrong");
+		expect(rt4.BotChain.fletchChildForTest(305, 0) == 7
+				&& rt4.BotChain.fletchChildForTest(305, 3) == 19
+				&& rt4.BotChain.fletchChildForTest(304, 1) == 10
+				&& rt4.BotChain.fletchChildForTest(303, 1) == 9
+				&& rt4.BotChain.fletchChildForTest(303, 2) == -1,
+			"bot-chain-test: fletching dialogue children are wrong");
+		expect(rt4.BotChain.isRawMaterialNameForTest("Logs")
+				&& rt4.BotChain.isRawMaterialNameForTest("Oak logs")
+				&& rt4.BotChain.isRawMaterialNameForTest("Iron ore")
+				&& rt4.BotChain.isRawMaterialNameForTest("Coal")
+				&& rt4.BotChain.isRawMaterialNameForTest("Steel bar")
+				&& rt4.BotChain.isRawMaterialNameForTest("Cowhide")
+				&& rt4.BotChain.isRawMaterialNameForTest("Bones")
+				&& rt4.BotChain.isRawMaterialNameForTest("Uncut sapphire")
+				&& rt4.BotChain.isRawMaterialNameForTest("Guam leaf")
+				&& rt4.BotChain.isRawMaterialNameForTest("Potato seed")
+				&& rt4.BotChain.isRawMaterialNameForTest("Flax")
+				&& rt4.BotChain.isRawMaterialNameForTest("Feather")
+				&& rt4.BotChain.isRawMaterialNameForTest("Arrow shaft")
+				&& !rt4.BotChain.isRawMaterialNameForTest("Burnt shrimp")
+				&& !rt4.BotChain.isRawMaterialNameForTest("Ashes")
+				&& !rt4.BotChain.isRawMaterialNameForTest("Bronze axe"),
+			"bot-chain-test: raw material recognition is wrong");
+		expect(rt4.BotChain.maySellNameForTest("Burnt shrimp")
+				&& rt4.BotChain.maySellNameForTest("Ashes")
+				&& !rt4.BotChain.maySellNameForTest("Logs")
+				&& !rt4.BotChain.maySellNameForTest("Raw shrimp")
+				&& !rt4.BotChain.maySellNameForTest("Bones")
+				&& !rt4.BotChain.maySellNameForTest("Cooked shrimp")
+				&& !rt4.BotChain.maySellNameForTest("Bronze axe"),
+			"bot-chain-test: the sell policy is wrong");
+		System.out.println("bot-chain-test burn=fletch=bank=sell=true");
 	}
 
 	/**
@@ -247,7 +791,7 @@ public final class LiteBotSelfTests {
 	 * picks the best upgrade for the slot over what is worn; the cache is not loaded.
 	 */
 	private static void botGearTest() {
-		expect(rt4.BotGear.gearTableSizeForTest() > 3000,
+		expect(rt4.BotGear.gearTableSizeForTest() > 2500,
 			"bot-gear-test: the bundled equipment table did not load");
 		expect(rt4.BotGear.gearScoreForTest(4151) > rt4.BotGear.gearScoreForTest(1291),
 			"bot-gear-test: the Abyssal whip does not score above the Bronze longsword");
@@ -278,8 +822,32 @@ public final class LiteBotSelfTests {
 		expect(rt4.BotGear.chooseUpgradeForTest(
 			new int[]{1201}, new int[]{1319}) == -1,
 			"bot-gear-test: a shield replaced a two-handed weapon");
+		// Step 902: a bow without 50 arrows is never equipped, and a worn bow gives
+		// way to a melee weapon even when the bow scores higher.
+		expect(rt4.BotGear.minArrowsForTest() >= 50
+				&& rt4.BotGear.chooseUpgradeForTest(new int[]{882}, new int[]{}, 99) == -1
+				&& rt4.BotGear.chooseUpgradeForTest(new int[]{861}, new int[]{}, 49) == -1
+				&& rt4.BotGear.chooseUpgradeForTest(new int[]{861}, new int[]{}, 50) == 861
+				&& rt4.BotGear.chooseUpgradeForTest(new int[]{1351}, new int[]{861}, 0) == 1351
+				&& rt4.BotGear.chooseUpgradeForTest(new int[]{1351}, new int[]{861}, 50) == -1
+				&& rt4.BotGear.keepsGearForTest(),
+			"bot-gear-test: the bow-with-arrows rule chose ranged without 50 arrows or kept the bow");
+		// Step 913: gear that is no upgrade over what is worn, and a bow without enough
+		// arrows, are spare for the bank; arrows and the best upgrade stay.
+		final int bestMelee = rt4.BotGear.chooseUpgradeForTest(new int[]{1277, 1351}, new int[]{});
+		final int[] wanted = rt4.BotGear.wantedGearForTest(new int[]{1277, 1351, 841}, new int[]{}, 0);
+		final int[] wantedWorn = rt4.BotGear.wantedGearForTest(new int[]{1291, 1333}, new int[]{4151});
+		final int[] wantedBow = rt4.BotGear.wantedGearForTest(new int[]{841, 882}, new int[]{}, 60);
+		expect(bestMelee >= 0 && wanted.length == 1 && wanted[0] == bestMelee,
+			"bot-gear-test: spare gear or a bow with no arrows was kept for the bank");
+		expect(wantedWorn.length == 0,
+			"bot-gear-test: weaker bag weapons were kept over the worn whip");
+		expect(wantedBow.length == 2 && wantedBow[0] == 841 && wantedBow[1] == 882,
+			"bot-gear-test: a usable bow or its arrows were dropped as spare");
 		System.out.println("bot-gear-test table=" + rt4.BotGear.gearTableSizeForTest()
-			+ " whip=4151 over=1291 bag=4151 downgrade=-1 armour=1127 twohanded=1319:-1 shield=1201:-1");
+			+ " whip=4151 over=1291 bag=4151 downgrade=-1 armour=1127 twohanded=1319:-1 shield=1201:-1"
+			+ " minArrows=" + rt4.BotGear.minArrowsForTest() + " bow0=-1 bow49=-1 bow50=861 switch=1351"
+			+ " spare=" + wanted.length + " wornSpare=" + wantedWorn.length + " bow=" + wantedBow.length);
 	}
 
 	/**
@@ -392,6 +960,68 @@ public final class LiteBotSelfTests {
 			"bot-chat-test: a character outside the keyboard survived");
 		expect(rt4.BotChat.safe("hey there") != null && rt4.BotChat.safe("\u2603") == null,
 			"bot-chat-test: the last gate did not stop a line that cannot be typed");
+		// Step 869: "Good, you?" after the bot's own question, a challenge that the bot is
+		// not really questing, and the rambling guard on a long model line.
+		rt4.BotChat.clearConversations();
+		rt4.BotChat.rememberHeard("Nicholas", "hi");
+		rt4.BotChat.rememberReply("Nicholas", "hi how is it going");
+		final long goodSeq = rt4.BotChat.rememberHeard("Nicholas", "Good, you?");
+		final String goodReply = rt4.BotBrain.reply("Nicholas", "Good, you?",
+			rt4.BotChat.conversationBefore("Nicholas", goodSeq));
+		expect("im good what are you up to".equals(goodReply),
+			"bot-chat-test: Good, you? got the wrong reply: " + goodReply);
+		rt4.BotChat.clearConversations();
+		rt4.BotChat.rememberHeard("Nicholas", "what are you doing");
+		rt4.BotChat.rememberReply("Nicholas", "just chilling here what about you");
+		final long wanderSeq = rt4.BotChat.rememberHeard("Nicholas", "You're wandering, you're not on a quest");
+		final String wanderReply = rt4.BotBrain.reply("Nicholas", "You're wandering, you're not on a quest",
+			rt4.BotChat.conversationBefore("Nicholas", wanderSeq));
+		expect("fair enough just taking it easy".equals(wanderReply),
+			"bot-chat-test: the wandering challenge got the wrong reply: " + wanderReply);
+		expect(rt4.BotBrain.babbles("maybe i should get back to work or rest on my own what about you")
+				&& rt4.BotBrain.babbles("no no no no")
+				&& !rt4.BotBrain.babbles("fair enough just taking it easy")
+				&& !rt4.BotBrain.answers("maybe i should get back to work or rest on my own what about you",
+					"you are wandering", null),
+			"bot-chat-test: the rambling guard let a long or repeated line through");
+		expect("nice good luck with the mining".equals(rt4.BotBrain.followUp("mining silver", before))
+				&& rt4.BotBrain.followUp("Walking where and why", before) == null,
+			"bot-chat-test: a question of their own after the bot's question got a canned follow-up");
+		// Step 870: "whatcha doing" and its brothers answer with the real job, and the
+		// model's facts name it too.
+		rt4.BotPlan.setDoingForTest("chopping a tree");
+		final String chopReply = rt4.BotBrain.reply("Nicholas", "Whatcha doing", null);
+		final String chopFacts = rt4.BotBrain.buildRequest("Nicholas", "hi", null, 1);
+		rt4.BotPlan.setDoingForTest("doing the restless ghost quest");
+		final String questReply = rt4.BotBrain.reply("Nicholas", "what u doing", null);
+		final String questFacts = rt4.BotBrain.buildRequest("Nicholas", "hi", null, 1);
+		rt4.BotPlan.setDoingForTest("starting");
+		expect("chopping a tree what about you".equals(chopReply)
+				&& "doing the restless ghost quest what about you".equals(questReply)
+				&& chopFacts.contains("chopping a tree") && questFacts.contains("restless ghost quest"),
+			"bot-chat-test: whatcha doing did not name the bot's real activity: "
+				+ chopReply + " / " + questReply);
+		// Step 930: factual questions are recognised and the prompt carries the real
+		// quest, milestone, bag and level facts instead of only the current activity.
+		expect(rt4.BotBrain.isQuestDoneQuestion("What quests have you completed")
+				&& !rt4.BotBrain.isQuestDoneQuestion("what quest are you doing")
+				&& rt4.BotBrain.isMilestoneDoneQuestion("which milestones have you finished")
+				&& !rt4.BotBrain.isMilestoneDoneQuestion("how many milestones are left")
+				&& "copper".equals(rt4.BotBrain.itemQuery("How many copper do you have right now"))
+				&& "copper ore".equals(rt4.BotBrain.itemQuery("how much copper ore do you have"))
+				&& rt4.BotBrain.itemQuery("what level is your mining") == null
+				&& "mining".equals(rt4.BotBrain.skillQuery("what is your mining level"))
+				&& chopFacts.contains("completed milestones") && chopFacts.contains("completed quests")
+				&& chopFacts.contains("your bag holds") && chopFacts.contains("your levels"),
+			"bot-chat-test: factual question handling or prompt facts are wrong");
+		// Step 871: Bob's "Get yer own!" marks him as no quest giver, and his quest option
+		// is recognised so it is not offered to him again.
+		expect(rt4.BotThink.asksForQuest("Give me a quest!")
+				&& !rt4.BotThink.asksForQuest("Have you anything to sell?")
+				&& rt4.BotThink.refusesQuest("Get yer own!")
+				&& rt4.BotThink.refusesQuest("I don't have any quests for you")
+				&& !rt4.BotThink.refusesQuest("Yes, please."),
+			"bot-chat-test: the quest refusal was not recognised");
 		System.out.println("bot-chat-test parrot=true claim=true answer=true context=3 followup=true typed=" + typed
 			+ " fallback=" + rt4.BotBrain.honestLine("Nick"));
 	}

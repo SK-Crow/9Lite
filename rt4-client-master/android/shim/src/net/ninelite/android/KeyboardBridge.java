@@ -36,7 +36,15 @@ final class KeyboardBridge {
 
     static void install() {
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addPropertyChangeListener("focusOwner",
-            e -> publish(isTextInput((Component) e.getNewValue()), false));
+            e -> {
+                // Do not open the soft keyboard just because a panel showed a text
+                // field and Swing gave it automatic focus. A tap on the field
+                // publishes the show state from clicked(). Losing text focus still
+                // hides an open keyboard.
+                if (!isTextInput((Component) e.getNewValue())) {
+                    publish(false, false);
+                }
+            });
     }
 
     /** Game state for the login form (username/password interface), see rt4.client. */

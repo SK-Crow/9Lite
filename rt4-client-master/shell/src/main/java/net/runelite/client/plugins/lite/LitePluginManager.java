@@ -638,9 +638,19 @@ import net.runelite.client.ui.PluginPanel;
 		// panel, which writes the status file the owner's window reads. Every other
 		// plugin is made for a player to look at or click, and the bot has none.
 		if (rt4.LiteBotHooks.isBot()) {
+			// Test hook: -D9lite.botPlugins=<id>,<id> starts those plugins in the
+			// bot client too, so a live run can check a player plugin there. Unset
+			// by default: the bot still runs its own panel plugin and no other.
+			final java.util.Set<String> extras = new java.util.HashSet<>();
+			for (String id : System.getProperty("9lite.botPlugins", "").split(",")) {
+				final String trimmed = id.trim();
+				if (!trimmed.isEmpty()) {
+					extras.add(trimmed);
+				}
+			}
 			int started = 0;
 			for (PluginEntry entry : entries) {
-				if (BOT_PLUGIN_ID.equals(entry.id)) {
+				if (BOT_PLUGIN_ID.equals(entry.id) || extras.contains(entry.id)) {
 					eventBus.register(entry.plugin);
 					entry.apply.run();
 					started++;

@@ -244,19 +244,33 @@ public final class MainActivity extends Activity {
         }, "open-plugins").start();
     }
 
+    /** Gives Swing focus back to the game canvas so Enter opens chat, not a focused button. */
+    private void focusGameThen(Runnable action) {
+        new Thread(() -> {
+            try {
+                ControlClient.call(new JSONObject().put("cmd", "focusGame"));
+            } catch (Exception ignored) {
+            }
+            // Let the focus request reach Cacio before the key is sent.
+            uiHandler.postDelayed(action, 150);
+        }, "focus-game").start();
+    }
+
     /** Opens the in-game chat line (sends Enter, which unlocks it) and the soft keyboard. */
     private void openChat() {
-        boolean kbOpen = lastImeHeight > 0;
-        if (!kbOpen) {
-            input.key('\n', 10, true);
-            input.key('\n', 10, false);
-        }
-        showKeyboard();
-        if (!kbOpen) {
-            // The keyboard state file also opens it once the shim sees the chat line;
-            // this covers the case where that publish was skipped.
-            uiHandler.postDelayed(this::showKeyboard, 500);
-        }
+        focusGameThen(() -> {
+            boolean kbOpen = lastImeHeight > 0;
+            if (!kbOpen) {
+                input.key('\n', 10, true);
+                input.key('\n', 10, false);
+            }
+            showKeyboard();
+            if (!kbOpen) {
+                // The keyboard state file also opens it once the shim sees the chat line;
+                // this covers the case where that publish was skipped.
+                uiHandler.postDelayed(this::showKeyboard, 500);
+            }
+        });
     }
 
     private void pasteClipboard() {
@@ -272,19 +286,21 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show();
             return;
         }
-        boolean chatOpen = lastImeHeight > 0;
-        if (!chatOpen) {
-            input.key('\n', 10, true);
-            input.key('\n', 10, false);
-        }
-        uiHandler.postDelayed(() -> {
-            if (!running) {
-                return;
+        focusGameThen(() -> {
+            boolean chatOpen = lastImeHeight > 0;
+            if (!chatOpen) {
+                input.key('\n', 10, true);
+                input.key('\n', 10, false);
             }
-            for (int i = 0; i < text.length(); i++) {
-                input.charTyped(text.charAt(i));
-            }
-        }, chatOpen ? 0 : 700);
+            uiHandler.postDelayed(() -> {
+                if (!running) {
+                    return;
+                }
+                for (int i = 0; i < text.length(); i++) {
+                    input.charTyped(text.charAt(i));
+                }
+            }, chatOpen ? 0 : 700);
+        });
     }
 
     private void showChangeServerDialog() {
@@ -926,10 +942,11 @@ public final class MainActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (event.getAction() == KeyEvent.ACTION_UP) {
-                if (editText != null && editText.hasFocus()) {
+                // Back hides the soft keyboard. With no keyboard open it must
+                // not throw the player out of the game to the home screen;
+                // Home/Recents still background the app when wanted.
+                if ((editText != null && editText.hasFocus()) || lastImeHeight > 0) {
                     hideKeyboard();
-                } else {
-                    moveTaskToBack(true);
                 }
             }
             return true;

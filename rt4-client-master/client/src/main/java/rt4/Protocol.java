@@ -146,6 +146,13 @@ public class Protocol {
 
 	private static final java.util.ArrayList<QueuedZonePacket> queuedZonePackets = new java.util.ArrayList<>();
 
+	/**
+	 * 9Lite step 936: true while applying a packet embedded in a zone update.
+	 * Public ground items come that way; a standalone OBJ_REVEAL is the player's
+	 * own private drop, which the server takes first.
+	 */
+	private static boolean zonePacketEmbedded;
+
 	/** Drops zone packets still waiting for a scene that a newer map region replaced. */
 	public static void clearQueuedZonePackets() {
 		queuedZonePackets.clear();
@@ -173,10 +180,12 @@ public class Protocol {
 			SceneGraph.currentChunkX = packet.chunkX;
 			SceneGraph.currentChunkY = packet.chunkY;
 			opcode = packet.opcode;
+			zonePacketEmbedded = packet.embedded;
 			applyZonePacket();
 			if (packet.embedded) {
 				while (inboundBuffer.offset < length) {
 					opcode = inboundBuffer.g1();
+					zonePacketEmbedded = true;
 					applyZonePacket();
 				}
 			}
@@ -221,6 +230,7 @@ public class Protocol {
 				+ packet.chunkY + " bytes " + remaining + " (" + queuedZonePackets.size() + " queued)");
 			return;
 		}
+		zonePacketEmbedded = embedded;
 		applyZonePacket();
 	}
 
@@ -253,6 +263,13 @@ public class Protocol {
 				@Pc(122) ObjStack obj = new ObjStack();
 				obj.amount = amount;
 				obj.type = objId;
+				// 9Lite: private own drops arrive as a standalone packet; public piles
+				// (including the login rebuild) arrive inside a zone update. Private own
+				// piles are taken first, and among piles of one item the oldest is
+				// taken (see GroundItemManager.get).
+				obj.ownPrivate = !zonePacketEmbedded;
+				obj.groundOrder = SceneGraph.nextGroundOrder();
+				obj.groundCreatedAt = MonotonicClock.currentTimeMillis();
 				if (SceneGraph.objStacks[Player.plane][tileX][tileY] == null) {
 					SceneGraph.objStacks[Player.plane][tileX][tileY] = new LinkedList();
 				}
@@ -372,6 +389,8 @@ public class Protocol {
 				@Pc(812) ObjStack obj = new ObjStack();
 				obj.amount = amount;
 				obj.type = objId;
+				obj.groundOrder = SceneGraph.nextGroundOrder();
+				obj.groundCreatedAt = MonotonicClock.currentTimeMillis();
 				if (SceneGraph.objStacks[Player.plane][tileX][tileY] == null) {
 					SceneGraph.objStacks[Player.plane][tileX][tileY] = new LinkedList();
 				}
@@ -496,18 +515,12 @@ public class Protocol {
 			int objId = inboundBuffer.g2();
 			boolean cleared = false;
 			if (tileX >= 0 && tileY >= 0 && tileX < SceneGraph.SIZE && tileY < SceneGraph.SIZE) {
-				@Pc(1565) LinkedList stack = SceneGraph.objStacks[Player.plane][tileX][tileY];
-				if (stack != null) {
-					for (@Pc(1572) ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
-						if (node.value.type == (objId & 0x7FFF)) {
-							node.unlink();
-							cleared = true;
-							break;
-						}
-					}
-					if (stack.head() == null) {
-						SceneGraph.objStacks[Player.plane][tileX][tileY] = null;
-					}
+				// Step 936: the removal packet carries only the item id. Take the pile
+				// the server takes: its own private drop first, else the oldest one.
+				// Taking the node at the list head removed the best-valued pile instead
+				// (coins 15 before coins 5), so a label read 5 where 15 was left.
+				cleared = SceneGraph.removeGroundItemForId(Player.plane, tileX, tileY, objId & 0x7FFF) > 0;
+				if (cleared) {
 					spawnGroundObject(tileY, tileX);
 				}
 			}
@@ -2313,6 +2326,14 @@ public class Protocol {
 			JagString text = inboundBuffer.gjstr();
 			int tracknum = inboundBuffer.g2add();
 			setVerifyId(tracknum);
+			// 9Lite: 2009scape's cannonball mould opens the one-option skill
+			// prompt (interface 309, "How many would you like to make?") with
+			// the steel bar it consumes (AmmoMouldOnFurnace.kt), so the prompt
+			// reads "Steel bar". Name the cannonball the bar makes instead.
+			if (id == (309 << 16 | 6) && text != null && text.toString().endsWith("Steel bar")) {
+				String name = text.toString();
+				text = JagString.of(name.substring(0, name.length() - "Steel bar".length()) + "Cannonball");
+			}
 			DelayedStateChange.setComponentTextServer(text, id);
 			opcode = -1;
 			return true;
@@ -2510,6 +2531,11 @@ public class Protocol {
 			}
 			int tracknum = inboundBuffer.ig2();
 			setVerifyId(tracknum);
+			// 9Lite: the same cannonball-mould prompt shows the steel bar the
+			// server passed as its dialogue item; show the cannonball instead.
+			if (id == (309 << 16 | 2) && itemId == 2353) {
+				itemId = 2;
+			}
 			@Pc(5603) Component component = InterfaceList.getComponent(id);
 			@Pc(5615) ObjType objType;
 			if (component.if3) {
@@ -3171,7 +3197,14 @@ public class Protocol {
 											}
 											y = Mouse.getIdleLoops();
 											x = Keyboard.getIdleLoops();
-											if (y > 15000 && x > 15000) {
+											// Step 884: the bot's clicks and walks are sent directly, not by the
+											// mouse or keyboard, so both counters climb past 15000 after five
+											// minutes of work. The client then sent AFK_TIMEOUT (245), the server
+											// logged the bot out and BotLogin logged it back in 15 s later. A bot
+											// is never away from its keyboard, so it never sends that packet.
+											// -D9lite.idleLogoutLoops lowers the limit for a test.
+											final int idleLimit = Integer.getInteger("9lite.idleLogoutLoops", 15000);
+											if (y > idleLimit && x > idleLimit && !BotMode.isBot()) {
 												logoutOnDisconnectTimer = 250;
 												Mouse.setIdleLoops(14500);
 												outboundBuffer.p1isaac(245);

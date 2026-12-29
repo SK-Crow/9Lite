@@ -1,20 +1,94 @@
 # Cook's Assistant
 start: 3209,3215,0
 requirements: none
+# Varp 29 is the quest's own config (CooksAssistant.kt: super(..., 29, 0, 1, 2)):
+# 0 not started, 1 in progress, 2 done. Done unlocks the Lumbridge Castle range.
+watch: varp 29
 
-step: Talk to the Cook in the kitchen on the ground floor of Lumbridge Castle.
+step: Talk to the Cook in the kitchen on the ground floor of Lumbridge Castle. Ask what is wrong, agree to help, and say you know where to find the ingredients.
 at: 3209,3215,0
 npc: Cook
+pick: 1,1,4
 line: I can start this quest by speaking to the Cook in the
 stage: 0
 ---
-step: Collect a bucket of milk from a dairy cow in the cattle field east of Lumbridge, a pot of flour from the mill north-west of Lumbridge, and an egg from Groats' farm west of the cattle field.
-items: Bucket, Empty pot, Bucket of milk, Pot of flour, Egg
+step: Take the empty pot from the table beside the Cook in the kitchen.
+at: 3209,3214,0
+take: Empty pot
+items: Empty pot
 line: bring him the following ingredients
 stage: 1
+---
+step: Open the gate of the cattle field on its east side.
+at: 3237,3295,0
+object: Gate
+option: Open
+---
+step: Open the east door of the farmhouse beside the bucket.
+at: 3231,3291,0
+object: Door
+option: Open
+---
+step: Take the empty bucket in the cattle field east of Lumbridge.
+at: 3225,3294,0
+take: Bucket
+items: Empty pot, Bucket
+---
+step: Milk a dairy cow in the cattle field with the empty bucket.
+at: 3252,3275,0
+object: Dairy cow
+option: Milk
+items: Empty pot, Bucket
+count: 1 Bucket of milk
+line: cattle field east
+---
+step: Open the gate of the wheat field west of Mill Lane Mill.
+at: 3107,3273,0
+object: Gate
+option: Open
+---
+step: Pick some grain from the wheat field south-west of Mill Lane Mill.
+at: 3121,3276,0
+object: Wheat
+option: Pick
+items: Empty pot, Bucket of milk
+count: 1 Grain
+---
+step: Open the front door of Mill Lane Mill.
+at: 3166,3302,0
+object: Door
+option: Open
+---
+step: Use the grain on the hopper on the top floor of Mill Lane Mill.
+at: 3166,3306,2
+object: Hopper
+use: Grain
+items: Grain
+---
+step: Operate the hopper controls beside the hopper.
+at: 3166,3306,2
+object: Hopper controls
+option: Operate
+until: varp 695=1
+---
+step: Fill the empty pot with flour from the flour bin in Mill Lane Mill.
+at: 3166,3306,0
+object: Flour bin
+use: Empty pot
+items: Empty pot, Pot of flour
+count: 1 Pot of flour
+line: i need to find a pot of flour
+---
+step: Take an egg from Groats' farm west of the cattle field.
+at: 3229,3299,0
+take: Egg
+items: Bucket of milk, Pot of flour
+line: i need to find an egg
 ---
 step: Give the bucket of milk, pot of flour and egg to the Cook, then talk to him again.
 at: 3209,3215,0
 npc: Cook
 items: Bucket of milk, Pot of flour, Egg
-line: I should return to the Cook
+pick: 1
+line: i should return to the cook
+stage: 2

@@ -1,0 +1,12 @@
+1798538611172 loadRegion: house region plane=0 zone=17,7 scene=104 fromLogin=false
+1798538611191 rebuildMap: house rebuild start
+1798538611193 rebuildMap: house arrays allocated, scene 104 x 104
+1798538611240 rebuildMap: house scene ready, locs placed 1757
+1798544044734 loadRegion: house region plane=0 zone=17,7 scene=104 fromLogin=false
+1798544044753 rebuildMap: house rebuild start
+1798544044755 rebuildMap: house arrays allocated, scene 104 x 104
+1798544044829 rebuildMap: house scene ready, locs placed 1757
+1798544091541 loadRegion: house region plane=0 zone=33,7 scene=104 fromLogin=false
+1798544091561 rebuildMap: house rebuild start
+1798544091563 rebuildMap: house arrays allocated, scene 104 x 104
+1798544091606 rebuildMap: house scene ready, locs placed 1757

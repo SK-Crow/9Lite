@@ -265,6 +265,36 @@ public final class LiteUI {
 			}
 			return;
 		}
+		if (hasArg(args, "--bot-director-test")) {
+			if (!botSelfTest("--bot-director-test")) {
+				System.out.println("bot-director-test skipped: the bot sources are not in this checkout");
+			}
+			return;
+		}
+		if (hasArg(args, "--bot-milestones-test")) {
+			if (!botSelfTest("--bot-milestones-test")) {
+				System.out.println("bot-milestones-test skipped: the bot sources are not in this checkout");
+			}
+			return;
+		}
+		if (hasArg(args, "--bot-memory-test")) {
+			if (!botSelfTest("--bot-memory-test")) {
+				System.out.println("bot-memory-test skipped: the bot sources are not in this checkout");
+			}
+			return;
+		}
+		if (hasArg(args, "--bot-xp-test")) {
+			if (!botSelfTest("--bot-xp-test")) {
+				System.out.println("bot-xp-test skipped: the bot sources are not in this checkout");
+			}
+			return;
+		}
+		if (hasArg(args, "--bot-chain-test")) {
+			if (!botSelfTest("--bot-chain-test")) {
+				System.out.println("bot-chain-test skipped: the bot sources are not in this checkout");
+			}
+			return;
+		}
 		if (hasArg(args, "--xp-tracker-test")) {
 			xpTrackerTest();
 			return;
@@ -771,6 +801,28 @@ public final class LiteUI {
 		System.out.println("doorkicker-test dropped held=" + rt4.LocChangeDelay.holds(0, 50, 51));
 		expect(!rt4.LocChangeDelay.holds(0, 50, 51), "a dropped click left the door held shut");
 
+		// A door the kick put back is replayed, not forgotten, when the hold is cut
+		// short - here by a new click (a walk click) during the kick. Dropping the
+		// waiting change left the closed door drawn beside the server's open one
+		// until the next login (the reported Edgeville furnace clone).
+		rt4.LocChangeDelay.release();
+		rt4.ChangeLocRequest.queue.clear();
+		final rt4.Tile[][][] savedTiles = rt4.SceneGraph.tiles;
+		rt4.SceneGraph.tiles = new rt4.Tile[1][64][64];
+		rt4.SceneGraph.tiles[0][50][51] = new rt4.Tile(0, 50, 51);
+		rt4.LocChangeDelay.hold(0, 50, 51, 120, 1);
+		rt4.LocChangeDelay.applyLater(0, 50, 51, 0, 36918, 0, 1, 12);
+		doorKickerClick(plugin, "Walk here", "Floor", 50, 52);
+		final rt4.ChangeLocRequest replayed = (rt4.ChangeLocRequest) rt4.ChangeLocRequest.queue.head();
+		System.out.println("doorkicker-test click mid-kick pending=" + rt4.LocChangeDelay.pendingCount()
+			+ " replayed=" + (replayed == null ? "none" : replayed.newId + "@" + replayed.x + "," + replayed.y));
+		expect(rt4.LocChangeDelay.pendingCount() == 0, "a click during the kick left the door put back");
+		expect(replayed != null && replayed.newId == 36918 && replayed.x == 50 && replayed.y == 51,
+			"a click during the kick dropped the put-back door instead of replaying the open one");
+		rt4.ChangeLocRequest.queue.clear();
+		rt4.SceneGraph.tiles = savedTiles;
+		rt4.LocChangeDelay.release();
+
 		plugin.shutDown();
 		rt4.PlayerList.self = null;
 	}
@@ -942,6 +994,10 @@ public final class LiteUI {
 		final java.lang.reflect.Method handler = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.class
 			.getDeclaredMethod("onPostMenuSort", net.runelite.api.events.PostMenuSort.class);
 		handler.setAccessible(true);
+		final java.lang.reflect.Method clickHandler =
+			net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.class
+				.getDeclaredMethod("onMenuOptionClicked", net.runelite.api.events.MenuOptionClicked.class);
+		clickHandler.setAccessible(true);
 
 		final boolean defaultOn = configManager
 			.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
@@ -1256,6 +1312,112 @@ public final class LiteUI {
 		if (plainIndex != rt4.MiniMenu.size - 1) {
 			throw new IllegalStateException("swapper-test: an unclaimed click ran row " + plainIndex);
 		}
+
+		// NPCs: the last Attack or Pickpocket chosen becomes the top row and the
+		// left click, even in one-button mouse mode. Another NPC keeps its own order.
+		final int mouseButtonsWas = rt4.VarpDomain.mouseButtons;
+		rt4.VarpDomain.mouseButtons = 1;
+		try {
+			final String man = "<col=ffff00>Man";
+			final String[] manOptions = {"Cancel", "Examine", "Pickpocket", "Attack"};
+			final short[] manActions = {1005, 1007, (short) rt4.MiniMenu.NPC_ACTION_2,
+				(short) rt4.MiniMenu.NPC_ACTION_1};
+			swapperNpcMenu(man, manOptions, manActions);
+			clickHandler.invoke(plugin, new net.runelite.api.events.MenuOptionClicked(
+				new net.runelite.client.rt4.Rt4MenuEntry("Pickpocket", man, 1,
+					net.runelite.api.MenuAction.NPC_SECOND_OPTION, 0, 0)));
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			final int pickClick = rt4.MiniMenu.leftClickIndex();
+			final String pickTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+			final boolean pickOpens = rt4.MiniMenu.leftClickOpensMenu();
+			System.out.println("swapper-test npcPickpocket top=" + pickTop + " left=" + pickClick
+				+ " opensMenu=" + pickOpens);
+			if (!"Pickpocket".equals(pickTop) || pickClick != rt4.MiniMenu.size - 1 || pickOpens) {
+				throw new IllegalStateException("swapper-test: a man's pickpocket is not the left click");
+			}
+
+			swapperNpcMenu(man, manOptions, manActions);
+			clickHandler.invoke(plugin, new net.runelite.api.events.MenuOptionClicked(
+				new net.runelite.client.rt4.Rt4MenuEntry("Attack", man, 1,
+					net.runelite.api.MenuAction.NPC_FIRST_OPTION, 0, 0)));
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			final int attackClick = rt4.MiniMenu.leftClickIndex();
+			final String attackTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+			final boolean attackOpens = rt4.MiniMenu.leftClickOpensMenu();
+			System.out.println("swapper-test npcAttack top=" + attackTop + " left=" + attackClick
+				+ " opensMenu=" + attackOpens);
+			if (!"Attack".equals(attackTop) || attackClick != rt4.MiniMenu.size - 1 || attackOpens) {
+				throw new IllegalStateException("swapper-test: a man's attack is not the left click");
+			}
+
+			swapperNpcMenu(man, manOptions, manActions);
+			clickHandler.invoke(plugin, new net.runelite.api.events.MenuOptionClicked(
+				new net.runelite.client.rt4.Rt4MenuEntry("Examine", man, 1,
+					net.runelite.api.MenuAction.EXAMINE_NPC, 0, 0)));
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			swapperCheck("npcExamineKeepsLast", "Attack");
+
+			final String cow = "<col=ffff00>Cow";
+			final String[] cowOptions = {"Cancel", "Examine", "Attack"};
+			final short[] cowActions = {1005, 1007, (short) rt4.MiniMenu.NPC_ACTION_1};
+			swapperNpcMenu(cow, cowOptions, cowActions);
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			final int cowClick = net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin
+				.leftClickMenuEntry();
+			System.out.println("swapper-test npcOtherTarget top=" + rt4.MiniMenu.ops[rt4.MiniMenu.size - 1]
+				+ " left="
+				+ net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperPlugin.leftClickMenuEntry());
+			if (cowClick != -1 || !"Attack".equals(rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString())) {
+				throw new IllegalStateException("swapper-test: another NPC took the man's remembered option");
+			}
+
+			// Teleport is a default left-click swap: the runecrafting teleport NPCs
+			// offer Teleport beside Talk-to, so a plain left click on Aubury, Wizard
+			// Distentor or the Mage of Zamorak teleports instead of starting a talk.
+			final String[] teleporters = {"<col=ffff00>Aubury", "<col=ffff00>Wizard Distentor",
+				"<col=ffff00>Mage of Zamorak"};
+			final String[] teleOptions = {"Cancel", "Examine", "Teleport", "Talk-to"};
+			final short[] teleActions = {1005, 1007, (short) rt4.MiniMenu.NPC_ACTION_2,
+				(short) rt4.MiniMenu.NPC_ACTION_1};
+			for (String name : teleporters) {
+				swapperNpcMenu(name, teleOptions, teleActions);
+				handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+				final int teleClick = rt4.MiniMenu.leftClickIndex();
+				final String teleTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+				final boolean teleOpens = rt4.MiniMenu.leftClickOpensMenu();
+				System.out.println("swapper-test npcTeleport target=" + name + " top=" + teleTop
+					+ " left=" + teleClick + " opensMenu=" + teleOpens);
+				if (!"Teleport".equals(teleTop) || teleClick != rt4.MiniMenu.size - 1 || teleOpens) {
+					throw new IllegalStateException("swapper-test: " + name
+						+ " left click is not Teleport (top=" + teleTop + " left=" + teleClick + ")");
+				}
+			}
+			// Step 924: Aubury's real menu has Teleport under Trade and Talk-to, and a
+			// saved list that still names "Trade" promoted the shop's Trade row. On a
+			// teleport NPC, Teleport must win over the other wanted options.
+			final String savedOptions = configManager
+				.getConfig(net.runelite.client.plugins.menuentryswapper.MenuEntrySwapperConfig.class)
+				.leftClickOptions();
+			configManager.setConfiguration("menuentryswapper", "leftClickOptions",
+				"Bank,Trade,Use-quickly,Teleport");
+			swapperNpcMenu("<col=ffff00>Aubury",
+				new String[]{"Cancel", "Examine", "Teleport", "Trade", "Talk-to"},
+				new short[]{1005, 1007, (short) rt4.MiniMenu.NPC_ACTION_4,
+					(short) rt4.MiniMenu.NPC_ACTION_3, (short) rt4.MiniMenu.NPC_ACTION_1});
+			handler.invoke(plugin, new net.runelite.api.events.PostMenuSort());
+			final int mixedClick = rt4.MiniMenu.leftClickIndex();
+			final String mixedTop = rt4.MiniMenu.ops[rt4.MiniMenu.size - 1].toString();
+			final boolean mixedOpens = rt4.MiniMenu.leftClickOpensMenu();
+			System.out.println("swapper-test npcTeleportBeatsTrade top=" + mixedTop
+				+ " left=" + mixedClick + " opensMenu=" + mixedOpens);
+			if (!"Teleport".equals(mixedTop) || mixedClick != rt4.MiniMenu.size - 1 || mixedOpens) {
+				throw new IllegalStateException("swapper-test: Trade beat Teleport on Aubury (top="
+					+ mixedTop + " left=" + mixedClick + ")");
+			}
+			configManager.setConfiguration("menuentryswapper", "leftClickOptions", savedOptions);
+		} finally {
+			rt4.VarpDomain.mouseButtons = mouseButtonsWas;
+		}
 		rt4.LiteHooks.setListener(null);
 
 		plugin.shutDown();
@@ -1551,7 +1713,9 @@ public final class LiteUI {
 				continue;
 			}
 			guided++;
-			if (guide.steps.size() < 3 || guide.steps.size() > 12) {
+			// Cook's Assistant needs 14 steps because each hunt and door is its own
+			// step; 16 leaves room for the other rewritten guides.
+			if (guide.steps.size() < 3 || guide.steps.size() > 16) {
 				throw new IllegalStateException("quest-helper-test: " + quest.name + " has "
 					+ guide.steps.size() + " steps");
 			}
@@ -2639,6 +2803,23 @@ public final class LiteUI {
 		if (net.runelite.client.plugins.questlist.QuestSheet.isProse("qj7") || !net.runelite.client.plugins.questlist.QuestSheet.isProse(line) || net.runelite.client.plugins.questlist.QuestSheet.isProse("   ")) {
 			throw new IllegalStateException("quest-sheet-test: the placeholder filter is wrong");
 		}
+		// Step 895: achievement diaries write a bare "*" spacer after each task; it
+		// is hidden and not counted as a step.
+		if (net.runelite.client.plugins.questlist.QuestSheet.isProse("*") || net.runelite.client.plugins.questlist.QuestSheet.isProse(" * ")) {
+			throw new IllegalStateException("quest-sheet-test: a diary spacer is prose");
+		}
+		final java.util.List<String> diary = java.util.Arrays.asList(
+			"<str><str>Do a task that is done.", "*",
+			"<col=08088A>Do a task that is not done.", "*");
+		final int[] diaryCounts = net.runelite.client.plugins.questlist.QuestSheet.counts(diary);
+		if (diaryCounts[0] != 1 || diaryCounts[1] != 2) {
+			throw new IllegalStateException("quest-sheet-test: diary counts read " + diaryCounts[0] + " of " + diaryCounts[1]);
+		}
+		final java.util.List<String> diaryLines = net.runelite.client.plugins.questlist.QuestSheet.pieces(
+			"<str><str>Done task<br><br>*<br><br>Open task");
+		if (diaryLines.size() != 2 || !net.runelite.client.plugins.questlist.QuestSheet.struck(diaryLines.get(0))) {
+			throw new IllegalStateException("quest-sheet-test: diary pieces read " + diaryLines);
+		}
 		final java.util.List<String> lines = java.util.Arrays.asList(
 			"It's the Duke of Lumbridge's birthday.", "I need to find a bucket of milk.");
 		net.runelite.client.plugins.questlist.QuestSheet.remember("Cook's Assistant", lines);
@@ -2737,6 +2918,84 @@ public final class LiteUI {
 		if (net.runelite.client.plugins.questlist.QuestPlaces.selected() != null) {
 			throw new IllegalStateException("quest-place-test: clicking the mark again did not clear it");
 		}
+		// Step 920: a place that names an npc follows that npc in the loaded scene, so
+		// the arrow, the tile box and the minimap dot move with him, and falls back to
+		// its own tile when he is not in the scene.
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide ghostGuide =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost");
+		final net.runelite.client.plugins.questlist.QuestPlaces.Place step0 =
+			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(ghostGuide, 0);
+		if (step0 == null || !"Father Aereck".equals(step0.npc)) {
+			throw new IllegalStateException("quest-place-test: step 1 does not name its npc: "
+				+ (step0 == null ? "none" : step0.npc));
+		}
+		final int oldOriginX = rt4.Camera.originX;
+		final int oldOriginY = rt4.Camera.originY;
+		final int oldPlane = rt4.Player.plane;
+		int npcSlot = -1;
+		for (int i = 0; i < rt4.NpcList.npcs.length; i++) {
+			if (rt4.NpcList.npcs[i] == null) {
+				npcSlot = i;
+				break;
+			}
+		}
+		if (npcSlot < 0) {
+			throw new IllegalStateException("quest-place-test: no free npc slot");
+		}
+		try {
+			rt4.Camera.originX = 0;
+			rt4.Camera.originY = 0;
+			rt4.Player.plane = 0;
+			final rt4.Npc aereck = new rt4.Npc();
+			aereck.type = new rt4.NpcType();
+			aereck.type.name = rt4.JagString.of("Father Aereck");
+			aereck.xFine = (3248 << 7) + 64;
+			aereck.yFine = (3208 << 7) + 64;
+			rt4.NpcList.npcs[npcSlot] = aereck;
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(step0);
+			net.runelite.client.plugins.questlist.QuestPlaces.Place moved =
+				net.runelite.client.plugins.questlist.QuestPlaces.selected();
+			if (moved == null || moved.x != 3248 || moved.y != 3208 || moved.plane != 0
+				|| !"Father Aereck".equals(moved.npc)) {
+				throw new IllegalStateException("quest-place-test: the mark did not follow the npc: "
+					+ (moved == null ? "none" : moved.x + "," + moved.y + "," + moved.plane));
+			}
+			aereck.xFine = (3251 << 7) + 64;
+			aereck.yFine = (3201 << 7) + 64;
+			moved = net.runelite.client.plugins.questlist.QuestPlaces.selected();
+			if (moved == null || moved.x != 3251 || moved.y != 3201) {
+				throw new IllegalStateException("quest-place-test: the mark did not move with the npc: "
+					+ (moved == null ? "none" : moved.x + "," + moved.y));
+			}
+			final rt4.Npc cook = new rt4.Npc();
+			cook.type = new rt4.NpcType();
+			cook.type.name = rt4.JagString.of("Cook");
+			cook.xFine = (3205 << 7) + 64;
+			cook.yFine = (3208 << 7) + 64;
+			rt4.NpcList.npcs[npcSlot] = cook;
+			net.runelite.client.plugins.questlist.QuestPlaces.select("Cook's Assistant");
+			moved = net.runelite.client.plugins.questlist.QuestPlaces.selected();
+			if (moved == null || moved.x != 3205 || moved.y != 3208
+				|| !"Cook's Assistant".equals(moved.quest)) {
+				throw new IllegalStateException("quest-place-test: the start mark did not follow the npc: "
+					+ (moved == null ? "none" : moved.x + "," + moved.y + "," + moved.quest));
+			}
+			rt4.NpcList.npcs[npcSlot] = null;
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(step0);
+			moved = net.runelite.client.plugins.questlist.QuestPlaces.selected();
+			if (moved == null || moved.x != step0.x || moved.y != step0.y) {
+				throw new IllegalStateException("quest-place-test: without the npc the mark left its tile: "
+					+ (moved == null ? "none" : moved.x + "," + moved.y));
+			}
+			System.out.println("quest-place-test npc follow=true moved=3251,3201 start=cook fallback="
+				+ step0.x + "," + step0.y);
+		} finally {
+			rt4.NpcList.npcs[npcSlot] = null;
+			rt4.Camera.originX = oldOriginX;
+			rt4.Camera.originY = oldOriginY;
+			rt4.Player.plane = oldPlane;
+			net.runelite.client.plugins.questlist.QuestPlaces.setSelected(null);
+		}
 		System.out.println("quest-place-test places="
 			+ net.runelite.client.plugins.questlist.QuestPlaces.count()
 			+ " knights=" + place.x + "," + place.y + "," + place.plane + " floors=\"" + floors + "\"");
@@ -2754,6 +3013,20 @@ public final class LiteUI {
 	/** Builds a mini menu from option text, the last one on the top row. */
 	private static void swapperMenu(String... options) {
 		swapperMenu(0, options);
+	}
+
+	/** Builds an NPC mini menu with the target name on every row. */
+	private static void swapperNpcMenu(String target, String[] options, short[] actions) {
+		rt4.MiniMenu.size = options.length;
+		for (int i = 0; i < options.length; i++) {
+			rt4.MiniMenu.ops[i] = swapperOp(options[i]);
+			rt4.MiniMenu.opBases[i] = swapperOp(target);
+			rt4.MiniMenu.actions[i] = actions[i];
+			rt4.MiniMenu.cursors[i] = -1;
+			rt4.MiniMenu.keys[i] = 0L;
+			rt4.MiniMenu.intArgs1[i] = 0;
+			rt4.MiniMenu.intArgs2[i] = 0;
+		}
 	}
 
 	/** Builds a mini menu whose rows all use {@code action} (1003 = inventory option). */
@@ -2887,6 +3160,16 @@ public final class LiteUI {
 		expect(net.runelite.client.plugins.itemstats.EquipmentStats
 			.compare(net.runelite.client.plugins.itemstats.EquipmentStats.get(2), null, null, true, false).isEmpty(),
 			"itemstats-test equipment: a non-equippable item produced rows");
+		// Step 903: the server config gives tools and junk an equipment slot, but the
+		// cache has no Wield/Wear/Equip option for them; they must not be in the table.
+		expect(net.runelite.client.plugins.itemstats.EquipmentStats.get(8794) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(9625) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(7004) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(1917) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(1963) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(5329) == null
+				&& net.runelite.client.plugins.itemstats.EquipmentStats.get(1351) != null,
+			"itemstats-test equipment: a non-equippable item such as a saw has equipment stats");
 
 		final String base = itemStatsRows(net.runelite.client.plugins.itemstats.EquipmentStats
 			.compare(excalibur, dagger, null, false, true));
@@ -3665,6 +3948,50 @@ public final class LiteUI {
 		System.out.println("ground-items-test new session: " + events);
 		expect(events.equals(java.util.List.of("spawn 2138 x1")),
 			"a new session did not report the ground it starts with");
+
+		// Step 936: two coin drops on one tile, 5 then 15. The menu moves the
+		// best pile (15) to the list head, but the server takes the oldest (5),
+		// so the removal must take 5 and leave 15.
+		rt4.ObjStack c5 = objStack(995, 5);
+		c5.groundOrder = rt4.SceneGraph.nextGroundOrder();
+		rt4.ObjStack c15 = objStack(995, 15);
+		c15.groundOrder = rt4.SceneGraph.nextGroundOrder();
+		rt4.ObjStackNode n5 = new rt4.ObjStackNode(c5);
+		rt4.ObjStackNode n15 = new rt4.ObjStackNode(c15);
+		rt4.LinkedList coins = new rt4.LinkedList();
+		coins.addTail(n5);
+		coins.addTail(n15);
+		coins.addHead(n15);
+		rt4.SceneGraph.objStacks[0][102][100] = coins;
+		events.clear();
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 102, 100, null);
+		expect(events.equals(java.util.List.of("spawn 995 x20")),
+			"two coin piles on one tile were not reported as 20: " + events);
+		events.clear();
+		final int takenAmount = rt4.SceneGraph.removeGroundItemForId(0, 102, 100, 995);
+		rt4.SceneGraph.reportGroundAmountsForTest(0, 102, 100, null);
+		System.out.println("ground-items-test oldest coin pile removed: " + takenAmount + " " + events);
+		expect(takenAmount == 5, "the removal took " + takenAmount + " coins instead of the oldest pile of 5");
+		expect(events.equals(java.util.List.of("despawn 995 x5")),
+			"taking the 5 coin pile did not report a despawn of 5: " + events);
+		expect(rt4.SceneGraph.groundItemQuantityForTest(0, 102, 100, 995) == 15,
+			"15 coins should be left after taking the 5 pile");
+
+		// An own private drop is taken before an older public pile.
+		rt4.ObjStack pub = objStack(995, 20);
+		pub.groundOrder = rt4.SceneGraph.nextGroundOrder();
+		rt4.ObjStack own = objStack(995, 10);
+		own.ownPrivate = true;
+		own.groundOrder = rt4.SceneGraph.nextGroundOrder();
+		own.groundCreatedAt = rt4.MonotonicClock.currentTimeMillis();
+		rt4.LinkedList mixedCoins = new rt4.LinkedList();
+		mixedCoins.addTail(new rt4.ObjStackNode(pub));
+		mixedCoins.addTail(new rt4.ObjStackNode(own));
+		rt4.SceneGraph.objStacks[0][102][101] = mixedCoins;
+		expect(rt4.SceneGraph.removeGroundItemForId(0, 102, 101, 995) == 10,
+			"an own private coin pile was not taken before an older public pile");
+		rt4.SceneGraph.objStacks[0][102][100] = null;
+		rt4.SceneGraph.objStacks[0][102][101] = null;
 
 		rt4.SceneGraph.clearGroundAmounts();
 		rt4.LiteHooks.setListener(null);
@@ -5504,18 +5831,35 @@ public final class LiteUI {
 		plugin.setGoal(skill, 25);
 		final String goalSet = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
 		final Integer goalSaved = new ConfigManager(file).getConfiguration("xptracker", "levelGoal_WOODCUTTING", Integer.class);
+		final Integer startSaved = new ConfigManager(file).getConfiguration("xptracker", "levelGoalStart_WOODCUTTING", Integer.class);
 		plugin.clearGoal(skill);
 		final String goalCleared = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		final Integer startCleared = new ConfigManager(file).getConfiguration("xptracker", "levelGoalStart_WOODCUTTING", Integer.class);
+		// Step 896: set a goal at level 21, then level up to 22: the bar must
+		// still start at 21 and the percentage must go up, not down.
 		plugin.setGoal(skill, 25);
+		final double progressAtSet = plugin.getProgress(skill);
+		final int level22Xp = net.runelite.api.Experience.getXpForLevel(22);
+		source.xp[skill.ordinal()] = level22Xp;
+		eventBus.post(new StatChanged(skill, level22Xp, 22, 22));
+		final String goalAfterLevelUp = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
+		final double progressAfterLevelUp = plugin.getProgress(skill);
+		final Integer startKept = new ConfigManager(file).getConfiguration("xptracker", "levelGoalStart_WOODCUTTING", Integer.class);
 		final int goalXp = net.runelite.api.Experience.getXpForLevel(25);
 		source.xp[skill.ordinal()] = goalXp;
 		eventBus.post(new StatChanged(skill, goalXp, 25, 25));
 		final String goalReached = plugin.getBarStartLevel(skill) + "->" + plugin.getBarEndLevel(skill);
 		System.out.println("xp-tracker-test goals before=" + goalBefore + " below=" + goalBelow + " set=" + goalSet
-			+ " saved=" + goalSaved + " cleared=" + goalCleared + " reached=" + goalReached);
+			+ " saved=" + goalSaved + " start=" + startSaved + " cleared=" + goalCleared
+			+ " startCleared=" + startCleared + " afterLevelUp=" + goalAfterLevelUp
+			+ " progress=" + progressAtSet + "->" + progressAfterLevelUp + " startKept=" + startKept
+			+ " reached=" + goalReached);
 		expect("21->22".equals(goalBefore) && "21->22".equals(goalBelow) && "21->25".equals(goalSet)
-			&& Integer.valueOf(25).equals(goalSaved) && "21->22".equals(goalCleared) && "25->26".equals(goalReached),
-			"the level goal does not set the bar's end level");
+			&& Integer.valueOf(25).equals(goalSaved) && Integer.valueOf(21).equals(startSaved)
+			&& "21->22".equals(goalCleared) && startCleared == null
+			&& "21->25".equals(goalAfterLevelUp) && progressAfterLevelUp > progressAtSet
+			&& Integer.valueOf(21).equals(startKept) && "25->26".equals(goalReached),
+			"the level goal does not set the bar's end level or keep its start level");
 		final String dividers = net.runelite.client.plugins.xptracker.XpTrackerPlugin.dividerTestSummary();
 		System.out.println("xp-tracker-test dividers " + dividers);
 		expect(dividers.startsWith("levels=21->25 dividers=[") && dividers.endsWith("]")

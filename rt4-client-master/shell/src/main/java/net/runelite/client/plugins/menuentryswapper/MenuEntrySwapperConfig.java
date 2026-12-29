@@ -6,7 +6,8 @@
  * else and checkboxes for the swaps that are on by default, including
  * **Deposit-All**, **Make All**, **Withdraw All**, **Light logs** and
  * **Tan All**. The text list is lowercase tags, one option per comma, and the
- * everyday defaults are Bank, Trade with and Use-quickly.
+ * everyday defaults are Bank, Trade with, Use-quickly and Teleport (the runecrafting
+ * essence-mine and abyss NPCs offer Teleport beside Talk-to).
  *
  * The defaults cover the three everyday swaps: the bank booth, the trade, the
  * shop's "Use-quickly", and Deposit-All. Option text comes from the cache, so it is matched as the
@@ -30,10 +31,10 @@ public interface MenuEntrySwapperConfig extends Config {
 		position = 0,
 		keyName = "leftClickOptions",
 		name = "Left-click options",
-		description = "Comma separated menu options that should become the left-click action when they are on the menu, for example Bank,Trade with,Use-quickly. Walk here is never swapped."
+		description = "Comma separated menu options that should become the left-click action when they are on the menu, for example Bank,Trade with,Use-quickly,Teleport. Walk here is never swapped."
 		) 
 	default String leftClickOptions() {
-		return "Bank,Trade with,Use-quickly";
+		return "Bank,Trade with,Use-quickly,Teleport";
 	}
 
 	@ConfigItem(

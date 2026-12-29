@@ -3,6 +3,7 @@ package net.ninelite.android;
 import java.awt.AWTEvent;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.KeyboardFocusManager;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -19,6 +20,7 @@ import javax.swing.RootPaneContainer;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.UIManager;
+import javax.swing.text.JTextComponent;
 
 /**
  * Caciocavallo repaint, focus and sidebar fixes for running the unmodified 9Lite Swing UI.
@@ -43,6 +45,7 @@ final class CacioFix {
     private static int sFrameA = -1;
     private static int sFrameB = -1;
     private static int sFrameC = -1;
+    private static int sLastSidebarTab = Integer.MIN_VALUE;
     private static volatile boolean sSidebarInputHit;
 
     private CacioFix() {
@@ -154,6 +157,7 @@ final class CacioFix {
             WindowFitter.enforce();
             if ((sTick % 6) == 0) {
                 KeyboardBridge.poll();
+                PanelFixes.poll();
             }
             if ((sTick % 30) == 0) {
                 for (Window window : Window.getWindows()) {
@@ -199,7 +203,15 @@ final class CacioFix {
             JComponent sidebar = findSidebar(window);
             if (sidebar == null) continue;
             if (sidebar instanceof JTabbedPane) {
-                AndroidMenuEntry.ensure((JTabbedPane) sidebar);
+                JTabbedPane tabs = (JTabbedPane) sidebar;
+                AndroidMenuEntry.ensure(tabs);
+                int selectedTab = tabs.getSelectedIndex();
+                if (selectedTab != sLastSidebarTab) {
+                    sLastSidebarTab = selectedTab;
+                    if (selectedTab >= 0 && "Plugins".equals(tabs.getToolTipTextAt(selectedTab))) {
+                        clearAutomaticTextFocusSoon(tabs, selectedTab);
+                    }
+                }
             }
             SidebarScroll.updateBounds(sidebar);
 
@@ -233,6 +245,33 @@ final class CacioFix {
                 sidebar.repaint();
             }
         }
+    }
+
+    /**
+     * Stops the Plugins panel's search field from opening the soft keyboard on
+     * its own when the tab is first shown. A tap on the field still opens it.
+     */
+    private static void clearAutomaticTextFocusSoon(JTabbedPane tabs, int index) {
+        clearAutomaticTextFocus(tabs);
+        Timer timer = new Timer(120, null);
+        timer.setRepeats(false);
+        timer.addActionListener(e -> {
+            if (tabs.getSelectedIndex() == index) {
+                clearAutomaticTextFocus(tabs);
+            }
+        });
+        timer.start();
+    }
+
+    private static void clearAutomaticTextFocus(JTabbedPane tabs) {
+        Component selected = tabs.getSelectedComponent();
+        Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        if (selected == null || !(owner instanceof JTextComponent)
+                || !SwingUtilities.isDescendingFrom(owner, selected)) {
+            return;
+        }
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().clearGlobalFocusOwner();
+        System.out.println("[9lite-android] cleared automatic text focus on Plugins tab");
     }
 
     private static void dumpTabs(JTabbedPane tp) {

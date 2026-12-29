@@ -117,55 +117,19 @@ public final class TakenPile {
 		}
 	}
 
-	/** Takes one unit of the item out of the tile's own list, the way {@code OBJ_DEL} unlinks one. */
+	/** Takes the pile of the item out of the tile's own list, as {@code OBJ_DEL} does. */
 	private static void clearOne() {
-		if (plane < 0 || plane >= SceneGraph.objStacks.length) {
+		if (SceneGraph.removeGroundItemForId(plane, tileX, tileY, objId) <= 0) {
 			return;
 		}
-		if (tileX < 0 || tileY < 0 || tileX >= SceneGraph.objStacks[plane].length
-			|| tileY >= SceneGraph.objStacks[plane][tileX].length) {
-			return;
-		}
-		final LinkedList stack = SceneGraph.objStacks[plane][tileX][tileY];
-		if (stack == null) {
-			return;
-		}
-		for (ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
-			final ObjStack obj = node.value;
-			if (obj.type != objId || obj.amount != amountBefore) {
-				continue;
-			}
-			if (obj.amount > 1) {
-				obj.amount--;
-			} else {
-				node.unlink();
-				if (stack.head() == null) {
-					SceneGraph.objStacks[plane][tileX][tileY] = null;
-				}
-			}
-			// The same call the OBJ_DEL branch makes: it rebuilds the drawn stack from the list.
-			Protocol.spawnGroundObject(tileY, tileX);
-			return;
-		}
+		// The same call the OBJ_DEL branch makes: it rebuilds the drawn stack from the list.
+		Protocol.spawnGroundObject(tileY, tileX);
 	}
 
 	/** The amount of an item on a scene tile, or -1 when the tile holds none. */
 	private static int amountOnTile(int id, int x, int y) {
-		if (plane < 0 || plane >= SceneGraph.objStacks.length) {
-			return -1;
-		}
-		if (x < 0 || y < 0 || x >= SceneGraph.objStacks[plane].length
-			|| y >= SceneGraph.objStacks[plane][x].length) {
-			return -1;
-		}
-		final LinkedList stack = SceneGraph.objStacks[plane][x][y];
-		for (ObjStackNode node = stack == null ? null : (ObjStackNode) stack.head(); node != null;
-			node = (ObjStackNode) stack.next()) {
-			if (node.value.type == id) {
-				return node.value.amount;
-			}
-		}
-		return -1;
+		final int amount = SceneGraph.selectedGroundItemAmount(plane, x, y, id);
+		return amount > 0 ? amount : -1;
 	}
 
 	/** How many of an item the backpack holds, or -1 when the bag is not built yet. */

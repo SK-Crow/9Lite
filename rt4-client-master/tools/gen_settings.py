@@ -287,6 +287,7 @@ BOT_NOTES = {
     "9lite.botPickUp": "Test: take the item on this scene tile, as `x,y`.",
     "9lite.botQuestNow": "Test: do one quest, e.g. `cooksassistant`.",
     "9lite.botSay": "A line the bot says in public chat, to test talking.",
+    "9lite.botScript": "Test: timed lines and commands for a second client, `ms:say text;ms:tell Name|text;ms:cmd ::...`.",
     "9lite.botShopNow": "Test: walk to a shop keeper and open the shop.",
     "9lite.botTakeNow": "Test: keep taking what is on the ground for this many milliseconds.",
     "9lite.botUser": "Name the headless bot logs in with.",

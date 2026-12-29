@@ -4,6 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.awt.Component;
+import java.awt.Frame;
+import java.awt.KeyboardFocusManager;
+import java.awt.Window;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.InputStreamReader;
@@ -12,6 +16,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import javax.swing.SwingUtilities;
 
 /**
  * Loopback control port from the Android UI to the embedded Swing client.
@@ -73,6 +78,23 @@ final class ControlServer extends Thread {
                 if (problem != null) {
                     return error(response, problem);
                 }
+                response.addProperty("ok", true);
+            } else if ("focusGame".equals(cmd)) {
+                // The native menu's Enter must reach the game canvas, not the Swing
+                // button that opened the menu.
+                SwingUtilities.invokeAndWait(() -> {
+                    KeyboardFocusManager.getCurrentKeyboardFocusManager().clearGlobalFocusOwner();
+                    for (Window window : Window.getWindows()) {
+                        if (!window.isShowing() || !(window instanceof Frame)) {
+                            continue;
+                        }
+                        Component canvas = InputFocus.findCanvas(window);
+                        if (canvas != null) {
+                            canvas.requestFocus();
+                            break;
+                        }
+                    }
+                });
                 response.addProperty("ok", true);
             } else {
                 return error(response, "unknown command");

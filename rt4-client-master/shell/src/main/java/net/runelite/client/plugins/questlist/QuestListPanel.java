@@ -636,8 +636,9 @@ public final class QuestListPanel extends PluginPanel
 		final QuestGuides.Step at = step >= 0 && step < total ? guide.steps.get(step) : null;
 		if (at != null && at.hasPlace)
 		{
+			// Step 920: a step that names an npc hands over its name, so the mark follows him.
 			return new QuestPlaces.Place(guide.quest, at.x, at.y, at.plane,
-				"step " + (step + 1) + " of " + guide.quest);
+				"step " + (step + 1) + " of " + guide.quest, at.npc);
 		}
 		if (guide.hasStart)
 		{
@@ -645,8 +646,10 @@ public final class QuestListPanel extends PluginPanel
 			// in the label, so the panel does not send the player to the start as if that were
 			// the way through this step. The end of a guide keeps the plain label.
 			final boolean noTile = at != null && !at.hasPlace;
+			final QuestPlaces.Place start = QuestPlaces.of(guide.quest);
 			return new QuestPlaces.Place(guide.quest, guide.startX, guide.startY, guide.startPlane,
-				"start of " + guide.quest + (noTile ? NO_TILE : ""));
+				"start of " + guide.quest + (noTile ? NO_TILE : ""),
+				start == null ? null : start.npc);
 		}
 		return null;
 	}

@@ -3613,9 +3613,94 @@ public class SceneGraph {
 		reportGroundAmounts(level, x, y, stack);
 	}
 
+	/**
+	 * 9Lite step 936: arrival order for ground piles. The server takes a private
+	 * own pile before a public one, and otherwise the oldest pile of the item
+	 * ({@code GroundItemManager.get}), so the client must remember that order:
+	 * {@code spawnGroundObject} moves the best-valued pile to the list head for
+	 * the menu, which is not the order removals follow.
+	 */
+	private static long groundOrderSeq;
+
+	public static long nextGroundOrder() {
+		return ++groundOrderSeq;
+	}
+
 	/** Drops every reported amount, for the session clear that empties the ground. */
 	public static void clearGroundAmounts() {
 		reportedGroundAmounts.clear();
+		groundOrderSeq = 0L;
+	}
+
+	/** The pile of {@code itemId} the server would take, or null. */
+	private static ObjStackNode selectedGroundItem(int level, int x, int y, int itemId) {
+		if (level < 0 || level >= objStacks.length || x < 0 || y < 0
+			|| x >= objStacks[level].length || y >= objStacks[level][x].length) {
+			return null;
+		}
+		final LinkedList stack = objStacks[level][x][y];
+		if (stack == null) {
+			return null;
+		}
+		ObjStackNode best = null;
+		boolean bestPrivate = false;
+		long bestOrder = 0L;
+		final long now = MonotonicClock.currentTimeMillis();
+		for (ObjStackNode node = (ObjStackNode) stack.head(); node != null; node = (ObjStackNode) stack.next()) {
+			if (node.value.type != itemId) {
+				continue;
+			}
+			// A private drop turns public after 100 server ticks (60 s).
+			final boolean priv = node.value.ownPrivate
+				&& now - node.value.groundCreatedAt < 60000L;
+			if (best == null || priv && !bestPrivate
+				|| priv == bestPrivate && node.value.groundOrder < bestOrder) {
+				best = node;
+				bestPrivate = priv;
+				bestOrder = node.value.groundOrder;
+			}
+		}
+		return best;
+	}
+
+	/** The amount of the pile of {@code itemId} the server would take, or 0. */
+	public static int selectedGroundItemAmount(int level, int x, int y, int itemId) {
+		final ObjStackNode node = selectedGroundItem(level, x, y, itemId);
+		return node == null ? 0 : node.value.amount;
+	}
+
+	/** The total amount of {@code itemId} on a tile, for a self-test. */
+	public static int groundItemQuantityForTest(int level, int x, int y, int itemId) {
+		if (level < 0 || level >= objStacks.length || x < 0 || y < 0
+			|| x >= objStacks[level].length || y >= objStacks[level][x].length) {
+			return 0;
+		}
+		final LinkedList stack = objStacks[level][x][y];
+		int total = 0;
+		for (ObjStackNode node = stack == null ? null : (ObjStackNode) stack.head(); node != null;
+			node = (ObjStackNode) stack.next()) {
+			if (node.value.type == itemId) {
+				total += node.value.amount;
+			}
+		}
+		return total;
+	}
+
+	/**
+	 * 9Lite step 936: removes the pile of {@code itemId} the server removes, and
+	 * returns its amount, or 0 when the tile held none.
+	 */
+	public static int removeGroundItemForId(int level, int x, int y, int itemId) {
+		final ObjStackNode node = selectedGroundItem(level, x, y, itemId);
+		if (node == null) {
+			return 0;
+		}
+		final int amount = node.value.amount;
+		node.unlink();
+		if (objStacks[level][x][y].head() == null) {
+			objStacks[level][x][y] = null;
+		}
+		return amount;
 	}
 
 	/**

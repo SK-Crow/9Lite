@@ -31,6 +31,44 @@ export NINE_LITE_HOME
 export APPDIR
 cd "$DATA_DIR"
 
+# Step 928: the bot still needs an X display because the game is an AWT Applet
+# (docs/QUESTIONS.md, step 421). With no DISPLAY set, start the bundled private
+# Xvfb on a free display and stop it when this process ends. Only Xvfb gets
+# LD_LIBRARY_PATH for the bundled X libraries; the JVM uses the system ones.
+XVFB_PID=""
+if [ -z "${DISPLAY:-}" ] && [ -x "$APPDIR/usr/lib/9lite/xvfb/bin/Xvfb" ]; then
+	mkdir -p /tmp/.X11-unix 2>/dev/null || true
+	display_num=99
+	while [ "$display_num" -lt 250 ] \
+		&& { [ -e "/tmp/.X11-unix/X$display_num" ] || [ -e "/tmp/.X${display_num}-lock" ]; }; do
+		display_num=$((display_num + 1))
+	done
+	XVFB_LIBS="$APPDIR/usr/lib/9lite/xvfb/lib"
+	LD_LIBRARY_PATH="$XVFB_LIBS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+		"$APPDIR/usr/lib/9lite/xvfb/bin/Xvfb" ":$display_num" -screen 0 1280x800x24 \
+		+extension GLX -ac -nolisten tcp >/dev/null 2>&1 &
+	XVFB_PID=$!
+	tries=0
+	while [ "$tries" -lt 50 ]; do
+		if [ -S "/tmp/.X11-unix/X$display_num" ]; then
+			DISPLAY=":$display_num"
+			export DISPLAY
+			break
+		fi
+		if ! kill -0 "$XVFB_PID" 2>/dev/null; then
+			break
+		fi
+		sleep 0.1
+		tries=$((tries + 1))
+	done
+	if [ -z "${DISPLAY:-}" ]; then
+		echo "9lite: the bundled Xvfb did not start; run with a working X display" >&2
+		kill "$XVFB_PID" 2>/dev/null || true
+		wait "$XVFB_PID" 2>/dev/null || true
+		XVFB_PID=""
+	fi
+fi
+
 # Step 596: -D options are the JVM's, not the app's. They used to be handed to
 # LiteUI as plain arguments, so `-D9lite.journalDump=true` did nothing and every
 # documented flag was silently ignored (measured: PressText read no words until
@@ -47,6 +85,20 @@ if [ -n "$JVM_ARGS" ]; then
 	export JAVA_TOOL_OPTIONS
 fi
 
-exec "$APPDIR/usr/lib/9lite/jre/bin/java" \
+JAVA_BIN="$APPDIR/usr/lib/9lite/jre/bin/java"
+if [ -n "$XVFB_PID" ]; then
+	cleanup_xvfb() {
+		kill "$XVFB_PID" 2>/dev/null || true
+		wait "$XVFB_PID" 2>/dev/null || true
+	}
+	trap cleanup_xvfb EXIT INT TERM HUP
+	status=0
+	"$JAVA_BIN" -cp "$APPDIR/usr/lib/9lite/lib/*" \
+		net.runelite.client.LiteUI "$@" || status=$?
+	cleanup_xvfb
+	trap - EXIT INT TERM HUP
+	exit "$status"
+fi
+exec "$JAVA_BIN" \
 	-cp "$APPDIR/usr/lib/9lite/lib/*" \
 	net.runelite.client.LiteUI "$@"

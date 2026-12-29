@@ -375,6 +375,9 @@ public final class QuestSheet
 	 * Whether a stripped line is journal prose rather than a placeholder. The
 	 * cache's labels are the literal names "qj1".."qj48" until the server fills
 	 * them, and blank children are the server clearing the sheet between quests.
+	 * Step 895: achievement diaries are drawn into this same sheet and write a
+	 * bare "*" after every task as a spacer (server AchievementDiary.open); it
+	 * is layout, not a step, so it is hidden and not counted.
 	 */
 	public static boolean isProse(String line)
 	{
@@ -383,7 +386,7 @@ public final class QuestSheet
 			return false;
 		}
 		final String trimmed = line.trim();
-		if (trimmed.isEmpty() || trimmed.equalsIgnoreCase("ifquestname"))
+		if (trimmed.isEmpty() || trimmed.equalsIgnoreCase("ifquestname") || trimmed.equals("*"))
 		{
 			return false;
 		}

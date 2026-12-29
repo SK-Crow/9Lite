@@ -1,0 +1,12 @@
+phase F scenario: interrupt (fight, drop, back to the river; 5 min run, plan says 10)
+bot log: bot.log (650 lines, 5:15)
+
+fishing interrupted by a fight: yes
+  at 1:20: Bot: fish done, a fight started, so the trip stops
+fight over line: at 2:20
+drop picked up: at 3:03 Bot: take 1739 at 46,49 stepping onto it
+fishing again: at 3:06 Bot: fish Net on Fishing spot #3182 dist=1, fishing 1614 xp, raw 3
+kills: 1, pauses seen: 0, fight-over lines: 3
+
+pass rule: a fight interrupts the fishing goal, the drop is taken, fishing starts again
+result: PASS

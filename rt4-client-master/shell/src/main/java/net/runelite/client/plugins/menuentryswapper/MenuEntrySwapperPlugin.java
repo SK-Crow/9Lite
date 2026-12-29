@@ -16,6 +16,12 @@
  * Only the top row is touched, and only when it is not already the wanted
  * option, so the menu is not rearranged further than the swap needs.
  *
+ * For NPCs the plugin also remembers the last Attack or Pickpocket chosen on that
+ * target name (step 905). The remembered row is moved to the top of the menu and
+ * the click hook names it, so a right-click Pickpocket makes a plain left click
+ * pickpocket the man, and a right-click Attack changes the left click back to
+ * Attack. Examine does not change the memory, and another NPC keeps its own order.
+ *
  * 9Lite also promotes the "all" row of a production menu (steps 350 and 357).
  * The smithing interface stacks four invisible buttons on every item and the
  * client names them "Make 1 Sword", "Make 5 Swords", "Make X Swords" and "Make
@@ -45,6 +51,9 @@
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.runelite.api.MenuAction;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.PostMenuSort;
@@ -90,6 +99,7 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	public void shutDown() {
 		keyManager.unregisterKeyListener(this);
 		wantedOptions = java.util.Collections.emptyList();
+		rememberedNpcOptions.clear();
 		makeAllWanted = false;
 		withdrawAllWanted = false;
 		lightLogsWanted = false;
@@ -181,6 +191,9 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	/** Whether a tanning row's "Tan All" option is a wanted option. */
 	private static volatile boolean tanAllWanted;
 
+	/** Last Attack or Pickpocket chosen per NPC target name. */
+	private static final Map<String, String> rememberedNpcOptions = new ConcurrentHashMap<>();
+
 	/** Smelting interface 311: its bar buttons use action 8 and have no All row. */
 	private static final int SMELTING_INTERFACE = 311;
 
@@ -207,6 +220,10 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	 */
 	public static int leftClickMenuEntry() {
 		final List<String> wanted = wantedOptions;
+		final int remembered = rememberedNpcRow();
+		if (remembered >= 0) {
+			return remembered;
+		}
 		if (lightLogsWanted) {
 			// A ground log's "Light" row is a scene entry (action 21/34/18/20/24), and the
 			// client will not run one of those on a left click while the menu has more than
@@ -225,6 +242,16 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		for (int i = MiniMenu.size - 1; i >= 0; i--) {
 			if (clickableRow(i) && matches(MiniMenu.ops[i], wanted)) {
 				return i;
+			}
+		}
+		// A world row the sort put on top for a wanted option (Bank, Trade with,
+		// Teleport on a runecrafting NPC) is run by the click directly too. Without
+		// this, a one-button mouse opened the menu on the swapped NPC instead of
+		// teleporting, because the hook only claimed interface rows.
+		if (MiniMenu.size > 0) {
+			final int top = MiniMenu.size - 1;
+			if (!MiniMenu.isInterfaceOption(top) && matches(MiniMenu.ops[top], wanted)) {
+				return top;
 			}
 		}
 		return -1;
@@ -300,18 +327,37 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 		lightLogsWanted = config.lightLogs();
 		tanAllWanted = config.tanAll();
 		wantedOptions = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(wanted));
-		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted
-			&& !tanAllWanted) {
-			return;
-		}
 		if (makeAllWanted) {
 			addSmeltAllRow();
 		}
 		final int top = MiniMenu.size - 1;
+		if (top >= 1) {
+			final int remembered = rememberedNpcRow();
+			if (remembered >= 0) {
+				if (remembered != top) {
+					swap(remembered, top);
+				}
+				return;
+			}
+		}
+		if (wanted.isEmpty() && !makeAllWanted && !withdrawAllWanted && !lightLogsWanted
+			&& !tanAllWanted) {
+			return;
+		}
 		if (top < 1) {
 			return;
 		}
 		if (rowWanted(top, wanted)) {
+			return;
+		}
+		// Step 924: a runecrafting teleport NPC (Aubury, the essence-mine wizards)
+		// offers Teleport beside Trade and Talk-to. The scan below takes the first
+		// wanted row from the top, so a saved list that also names "Trade" (the old
+		// default text) promoted the shop's Trade row instead of Teleport. Teleport
+		// is the option the owner asked for on these NPCs, so it wins.
+		final int teleportRow = wantedNpcTeleportRow(wanted);
+		if (teleportRow >= 0) {
+			swap(teleportRow, top);
 			return;
 		}
 		for (int i = top - 1; i >= 0; i--) {
@@ -335,6 +381,33 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 			swap(i, top);
 			return;
 		}
+	}
+
+	/**
+	 * The row of a teleport NPC's "Teleport" option when Teleport is a wanted
+	 * option, or -1. Only an NPC option row (not an interface row or a production
+	 * "Teleport All" row) qualifies, and it must sit below the top row.
+	 */
+	private static int wantedNpcTeleportRow(List<String> wanted) {
+		boolean wantedTeleport = false;
+		for (String want : wanted) {
+			if (normalise(want).equals("teleport")) {
+				wantedTeleport = true;
+				break;
+			}
+		}
+		if (!wantedTeleport) {
+			return -1;
+		}
+		for (int i = MiniMenu.size - 2; i >= 0; i--) {
+			if (!isNpcOptionRow(i) || MiniMenu.ops[i] == null) {
+				continue;
+			}
+			if (normalise(plain(MiniMenu.ops[i])).equals("teleport")) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/**
@@ -372,6 +445,95 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 	/** A menu string with the client's colour tags removed. */
 	private static String plain(JagString text) {
 		return text.toString().replaceAll("<[^>]*>", "");
+	}
+
+	/** A menu string with the client's colour tags removed. */
+	private static String plain(String text) {
+		return text == null ? "" : text.replaceAll("<[^>]*>", "");
+	}
+
+	/**
+	 * Records the last Attack or Pickpocket chosen on an NPC. The option is
+	 * remembered per target name, so pickpocketing one man makes Pickpocket the
+	 * left click of every man, and choosing Attack from the right-click menu
+	 * changes it back to Attack.
+	 */
+	private static void rememberNpcAction(MenuOptionClicked event) {
+		final MenuAction action = event.getMenuAction();
+		if (action == null || !isNpcOptionAction(action)) {
+			return;
+		}
+		final String option = normalise(plain(event.getMenuOption()));
+		if (!isRememberedNpcOption(option)) {
+			return;
+		}
+		final String target = normalise(plain(event.getMenuTarget()));
+		if (!target.isEmpty()) {
+			rememberedNpcOptions.put(target, option);
+		}
+	}
+
+	/** Whether a menu action is one of an NPC's five options. */
+	private static boolean isNpcOptionAction(MenuAction action) {
+		return action == MenuAction.NPC_FIRST_OPTION || action == MenuAction.NPC_SECOND_OPTION
+			|| action == MenuAction.NPC_THIRD_OPTION || action == MenuAction.NPC_FOURTH_OPTION
+			|| action == MenuAction.NPC_FIFTH_OPTION;
+	}
+
+	/** The NPC options this plugin remembers: thieving and combat. */
+	private static boolean isRememberedNpcOption(String normalisedText) {
+		return normalisedText.equals("attack") || normalisedText.equals("pickpocket");
+	}
+
+	/** Whether a menu row is an NPC option (Examine is left out). */
+	private static boolean isNpcOptionRow(int index) {
+		if (index < 0 || index >= MiniMenu.size) {
+			return false;
+		}
+		int action = MiniMenu.actions[index];
+		if (action >= 2000) {
+			action -= 2000;
+		}
+		return action == MiniMenu.NPC_ACTION_1 || action == MiniMenu.NPC_ACTION_2
+			|| action == MiniMenu.NPC_ACTION_3 || action == MiniMenu.NPC_ACTION_4
+			|| action == MiniMenu.NPC_ACTION_5;
+	}
+
+	/**
+	 * The row for the remembered option of the topmost NPC in the menu, or -1.
+	 * The topmost NPC is the one under the pointer; only its remembered row is
+	 * moved so another NPC's row is never promoted from the same menu.
+	 */
+	private static int rememberedNpcRow() {
+		if (MiniMenu.size <= 0) {
+			return -1;
+		}
+		String target = "";
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (isNpcOptionRow(i) && MiniMenu.opBases[i] != null) {
+				target = normalise(plain(MiniMenu.opBases[i]));
+				if (!target.isEmpty()) {
+					break;
+				}
+			}
+		}
+		if (target.isEmpty()) {
+			return -1;
+		}
+		final String want = rememberedNpcOptions.get(target);
+		if (want == null) {
+			return -1;
+		}
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			if (!isNpcOptionRow(i) || MiniMenu.ops[i] == null || MiniMenu.opBases[i] == null) {
+				continue;
+			}
+			if (target.equals(normalise(plain(MiniMenu.opBases[i])))
+				&& want.equals(normalise(plain(MiniMenu.ops[i])))) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/** Whether an entry's option text is one of the wanted options. */
@@ -503,6 +665,7 @@ public final class MenuEntrySwapperPlugin extends Plugin implements KeyListener 
 
 	@Subscribe
 	private void onMenuOptionClicked(MenuOptionClicked event) {
+		rememberNpcAction(event);
 		if (!makeAllWanted || !isSmeltAllOption(event.getMenuOption(), event.getParam1())) {
 			return;
 		}

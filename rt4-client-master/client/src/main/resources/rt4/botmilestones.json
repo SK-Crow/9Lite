@@ -1,0 +1,755 @@
+{
+  "note": [
+    "9Lite: what BigBeefDick works on, in order, from starter to around level 75.",
+    "kind: gear (weapon and armour), food (cooked food in the bag), skill (a level in one skill), quest (a guided quest).",
+    "skills: style is the combat style to set (accurate, aggressive, defensive); supplies are tools to buy when missing.",
+    "supported=false: the bot cannot train or guide this yet, so it logs that it waits and moves to its next milestone.",
+    "how: general instructions for the milestone, written to the log and used to choose the work."
+  ],
+  "milestones": [
+    {
+      "id": "gear_up",
+      "title": "Gear up: weapon and armour",
+      "stage": "starter",
+      "kind": "gear",
+      "weapon": [
+        "bronze axe",
+        "bronze scimitar",
+        "bronze sword"
+      ],
+      "armour": [
+        "bronze platelegs",
+        "bronze sq shield",
+        "bronze med helm",
+        "wooden shield"
+      ],
+      "how": "Hold a weapon and wear at least one piece of armour before any fight or dangerous place. BotGear puts on the best thing you carry every few seconds. If you lack a weapon or armour, buy gear with your coins from the nearest shop that sells it (Bob's Brilliant Axes in Lumbridge for a bronze axe; Zeke's scimitars or Varrock Sword Shop for a weapon; Louie's platelegs, Cassie's or Horvik's shields and Peksa's helms for armour). Smithing and crafting have no trainer yet, so buying is the gear route for now."
+    },
+    {
+      "id": "food_stock",
+      "title": "Stock up 5 cooked food",
+      "stage": "starter",
+      "kind": "food",
+      "count": 5,
+      "how": "Keep at least 5 cooked foods in the bag. With a small fishing net, fish at a net spot and cook the catch on a range or on a fire lit with a tinderbox and logs. Without a net, buy cooked food from a general store with your coins. Never start a fight with an empty bag."
+    },
+    {
+      "id": "quest_restless_ghost",
+      "title": "Finish The Restless Ghost",
+      "stage": "low",
+      "kind": "quest",
+      "quest": "The Restless Ghost",
+      "how": "Start at Father Aereck in the Lumbridge church; get the ghostspeak amulet from Father Urhney in the swamp; open the graveyard coffin and talk to the ghost; then use the skull from the Wizards' Tower basement altar on the coffin. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "woodcutting_15",
+      "title": "Woodcutting 15",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "woodcutting",
+      "level": 15,
+      "supplies": [
+        "bronze axe",
+        "tinderbox"
+      ],
+      "how": "Chop normal trees with an axe: trees stand around Lumbridge and the cow field. Bob's Brilliant Axes in Lumbridge sells a bronze axe when you have none. Lumbridge General Store sells a tinderbox. Oak trees start at 15 west of the castle; willows at 30 north of Draynor. Burn spare logs with the tinderbox for Firemaking, fletch them with a knife for Fletching, or bank the logs."
+    },
+    {
+      "id": "mining_15",
+      "title": "Mining 15",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "mining",
+      "level": 15,
+      "supplies": [
+        "bronze pickaxe"
+      ],
+      "how": "Take a pickaxe (Bob's sells a bronze pickaxe) to the east Lumbridge Swamp mine for copper and tin, and later to the west swamp mine (coal 30, mithril 55, adamantite 70) or the Al Kharid mine. Walk to the mine when no rock is in sight, then mine the nearest rock."
+    },
+    {
+      "id": "fishing_15",
+      "title": "Fishing 15",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "fishing",
+      "level": 15,
+      "supplies": [
+        "small fishing net"
+      ],
+      "how": "Take a small fishing net (Gerrant's in Port Sarim sells one) to a net spot: the swamp shore near 3242,3148, Draynor 3086,3227 or Al Kharid. At 20+ use a fly rod and feathers for trout on the River Lum; at 40+ a lobster pot at Catherby. Cook every catch."
+    },
+    {
+      "id": "cooking_15",
+      "title": "Cooking 15",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "cooking",
+      "level": 15,
+      "supplies": [
+        "small fishing net",
+        "tinderbox",
+        "bronze axe"
+      ],
+      "how": "Fish with a small net, then cook the raw fish on a range or on a fire lit with a tinderbox and a log. Lumbridge General Store sells a tinderbox; chop logs with an axe. Cooked fish fill your food stock, and cooking burns fewer fish as the level rises."
+    },
+    {
+      "id": "prayer_15",
+      "title": "Prayer 15",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "prayer",
+      "level": 15,
+      "supplies": [],
+      "how": "Fight weak monsters with your weapon, armour and food, pick up the bones they drop, and bury them. Each bone gives Prayer experience. Keep prayer points for emergencies; the Lumbridge altar only restores points."
+    },
+    {
+      "id": "attack_20",
+      "title": "Attack 20",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "attack",
+      "level": 20,
+      "supplies": [],
+      "style": "accurate",
+      "how": "Set the Accurate combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "strength_20",
+      "title": "Strength 20",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "strength",
+      "level": 20,
+      "supplies": [],
+      "style": "aggressive",
+      "how": "Set the Aggressive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "defence_20",
+      "title": "Defence 20",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "defence",
+      "level": 20,
+      "supplies": [],
+      "style": "defensive",
+      "how": "Set the Defensive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "hitpoints_20",
+      "title": "Hitpoints 20",
+      "stage": "low",
+      "kind": "skill",
+      "skill": "hitpoints",
+      "level": 20,
+      "supplies": [],
+      "how": "Hitpoints rises with every fight and every level. Fight weak monsters while geared up and carrying cooked food."
+    },
+    {
+      "id": "woodcutting_30",
+      "title": "Woodcutting 30",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "woodcutting",
+      "level": 30,
+      "supplies": [
+        "bronze axe",
+        "tinderbox"
+      ],
+      "how": "Chop normal trees with an axe: trees stand around Lumbridge and the cow field. Bob's Brilliant Axes in Lumbridge sells a bronze axe when you have none. Lumbridge General Store sells a tinderbox. Oak trees start at 15 west of the castle; willows at 30 north of Draynor. Burn spare logs with the tinderbox for Firemaking, fletch them with a knife for Fletching, or bank the logs."
+    },
+    {
+      "id": "mining_30",
+      "title": "Mining 30",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "mining",
+      "level": 30,
+      "supplies": [
+        "bronze pickaxe"
+      ],
+      "how": "Take a pickaxe (Bob's sells a bronze pickaxe) to the east Lumbridge Swamp mine for copper and tin, and later to the west swamp mine (coal 30, mithril 55, adamantite 70) or the Al Kharid mine. Walk to the mine when no rock is in sight, then mine the nearest rock."
+    },
+    {
+      "id": "fishing_30",
+      "title": "Fishing 30",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "fishing",
+      "level": 30,
+      "supplies": [
+        "small fishing net"
+      ],
+      "how": "Take a small fishing net (Gerrant's in Port Sarim sells one) to a net spot: the swamp shore near 3242,3148, Draynor 3086,3227 or Al Kharid. At 20+ use a fly rod and feathers for trout on the River Lum; at 40+ a lobster pot at Catherby. Cook every catch."
+    },
+    {
+      "id": "cooking_30",
+      "title": "Cooking 30",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "cooking",
+      "level": 30,
+      "supplies": [
+        "small fishing net",
+        "tinderbox",
+        "bronze axe"
+      ],
+      "how": "Fish with a small net, then cook the raw fish on a range or on a fire lit with a tinderbox and a log. Lumbridge General Store sells a tinderbox; chop logs with an axe. Cooked fish fill your food stock, and cooking burns fewer fish as the level rises."
+    },
+    {
+      "id": "prayer_30",
+      "title": "Prayer 30",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "prayer",
+      "level": 30,
+      "supplies": [],
+      "how": "Fight weak monsters with your weapon, armour and food, pick up the bones they drop, and bury them. Each bone gives Prayer experience. Keep prayer points for emergencies; the Lumbridge altar only restores points."
+    },
+    {
+      "id": "attack_40",
+      "title": "Attack 40",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "attack",
+      "level": 40,
+      "supplies": [],
+      "style": "accurate",
+      "how": "Set the Accurate combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "strength_40",
+      "title": "Strength 40",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "strength",
+      "level": 40,
+      "supplies": [],
+      "style": "aggressive",
+      "how": "Set the Aggressive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "defence_40",
+      "title": "Defence 40",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "defence",
+      "level": 40,
+      "supplies": [],
+      "style": "defensive",
+      "how": "Set the Defensive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "hitpoints_40",
+      "title": "Hitpoints 40",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "hitpoints",
+      "level": 40,
+      "supplies": [],
+      "how": "Hitpoints rises with every fight and every level. Fight weak monsters while geared up and carrying cooked food."
+    },
+    {
+      "id": "woodcutting_45",
+      "title": "Woodcutting 45",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "woodcutting",
+      "level": 45,
+      "supplies": [
+        "bronze axe",
+        "tinderbox"
+      ],
+      "how": "Chop normal trees with an axe: trees stand around Lumbridge and the cow field. Bob's Brilliant Axes in Lumbridge sells a bronze axe when you have none. Lumbridge General Store sells a tinderbox. Oak trees start at 15 west of the castle; willows at 30 north of Draynor. Burn spare logs with the tinderbox for Firemaking, fletch them with a knife for Fletching, or bank the logs."
+    },
+    {
+      "id": "mining_45",
+      "title": "Mining 45",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "mining",
+      "level": 45,
+      "supplies": [
+        "bronze pickaxe"
+      ],
+      "how": "Take a pickaxe (Bob's sells a bronze pickaxe) to the east Lumbridge Swamp mine for copper and tin, and later to the west swamp mine (coal 30, mithril 55, adamantite 70) or the Al Kharid mine. Walk to the mine when no rock is in sight, then mine the nearest rock."
+    },
+    {
+      "id": "fishing_45",
+      "title": "Fishing 45",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "fishing",
+      "level": 45,
+      "supplies": [
+        "small fishing net"
+      ],
+      "how": "Take a small fishing net (Gerrant's in Port Sarim sells one) to a net spot: the swamp shore near 3242,3148, Draynor 3086,3227 or Al Kharid. At 20+ use a fly rod and feathers for trout on the River Lum; at 40+ a lobster pot at Catherby. Cook every catch."
+    },
+    {
+      "id": "cooking_45",
+      "title": "Cooking 45",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "cooking",
+      "level": 45,
+      "supplies": [
+        "small fishing net",
+        "tinderbox",
+        "bronze axe"
+      ],
+      "how": "Fish with a small net, then cook the raw fish on a range or on a fire lit with a tinderbox and a log. Lumbridge General Store sells a tinderbox; chop logs with an axe. Cooked fish fill your food stock, and cooking burns fewer fish as the level rises."
+    },
+    {
+      "id": "prayer_45",
+      "title": "Prayer 45",
+      "stage": "medium",
+      "kind": "skill",
+      "skill": "prayer",
+      "level": 45,
+      "supplies": [],
+      "how": "Fight weak monsters with your weapon, armour and food, pick up the bones they drop, and bury them. Each bone gives Prayer experience. Keep prayer points for emergencies; the Lumbridge altar only restores points."
+    },
+    {
+      "id": "attack_60",
+      "title": "Attack 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "attack",
+      "level": 60,
+      "supplies": [],
+      "style": "accurate",
+      "how": "Set the Accurate combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "strength_60",
+      "title": "Strength 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "strength",
+      "level": 60,
+      "supplies": [],
+      "style": "aggressive",
+      "how": "Set the Aggressive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "defence_60",
+      "title": "Defence 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "defence",
+      "level": 60,
+      "supplies": [],
+      "style": "defensive",
+      "how": "Set the Defensive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "hitpoints_60",
+      "title": "Hitpoints 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "hitpoints",
+      "level": 60,
+      "supplies": [],
+      "how": "Hitpoints rises with every fight and every level. Fight weak monsters while geared up and carrying cooked food."
+    },
+    {
+      "id": "woodcutting_60",
+      "title": "Woodcutting 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "woodcutting",
+      "level": 60,
+      "supplies": [
+        "bronze axe",
+        "tinderbox"
+      ],
+      "how": "Chop normal trees with an axe: trees stand around Lumbridge and the cow field. Bob's Brilliant Axes in Lumbridge sells a bronze axe when you have none. Lumbridge General Store sells a tinderbox. Oak trees start at 15 west of the castle; willows at 30 north of Draynor. Burn spare logs with the tinderbox for Firemaking, fletch them with a knife for Fletching, or bank the logs."
+    },
+    {
+      "id": "mining_60",
+      "title": "Mining 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "mining",
+      "level": 60,
+      "supplies": [
+        "bronze pickaxe"
+      ],
+      "how": "Take a pickaxe (Bob's sells a bronze pickaxe) to the east Lumbridge Swamp mine for copper and tin, and later to the west swamp mine (coal 30, mithril 55, adamantite 70) or the Al Kharid mine. Walk to the mine when no rock is in sight, then mine the nearest rock."
+    },
+    {
+      "id": "fishing_60",
+      "title": "Fishing 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "fishing",
+      "level": 60,
+      "supplies": [
+        "small fishing net"
+      ],
+      "how": "Take a small fishing net (Gerrant's in Port Sarim sells one) to a net spot: the swamp shore near 3242,3148, Draynor 3086,3227 or Al Kharid. At 20+ use a fly rod and feathers for trout on the River Lum; at 40+ a lobster pot at Catherby. Cook every catch."
+    },
+    {
+      "id": "cooking_60",
+      "title": "Cooking 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "cooking",
+      "level": 60,
+      "supplies": [
+        "small fishing net",
+        "tinderbox",
+        "bronze axe"
+      ],
+      "how": "Fish with a small net, then cook the raw fish on a range or on a fire lit with a tinderbox and a log. Lumbridge General Store sells a tinderbox; chop logs with an axe. Cooked fish fill your food stock, and cooking burns fewer fish as the level rises."
+    },
+    {
+      "id": "prayer_60",
+      "title": "Prayer 60",
+      "stage": "medium-high",
+      "kind": "skill",
+      "skill": "prayer",
+      "level": 60,
+      "supplies": [],
+      "how": "Fight weak monsters with your weapon, armour and food, pick up the bones they drop, and bury them. Each bone gives Prayer experience. Keep prayer points for emergencies; the Lumbridge altar only restores points."
+    },
+    {
+      "id": "attack_75",
+      "title": "Attack 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "attack",
+      "level": 75,
+      "supplies": [],
+      "style": "accurate",
+      "how": "Set the Accurate combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "strength_75",
+      "title": "Strength 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "strength",
+      "level": 75,
+      "supplies": [],
+      "style": "aggressive",
+      "how": "Set the Aggressive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "defence_75",
+      "title": "Defence 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "defence",
+      "level": 75,
+      "supplies": [],
+      "style": "defensive",
+      "how": "Set the Defensive combat style on the combat panel before the fight, wear your best weapon and armour, carry cooked food, and kill cows or other weak monsters."
+    },
+    {
+      "id": "hitpoints_75",
+      "title": "Hitpoints 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "hitpoints",
+      "level": 75,
+      "supplies": [],
+      "how": "Hitpoints rises with every fight and every level. Fight weak monsters while geared up and carrying cooked food."
+    },
+    {
+      "id": "woodcutting_75",
+      "title": "Woodcutting 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "woodcutting",
+      "level": 75,
+      "supplies": [
+        "bronze axe",
+        "tinderbox"
+      ],
+      "how": "Chop normal trees with an axe: trees stand around Lumbridge and the cow field. Bob's Brilliant Axes in Lumbridge sells a bronze axe when you have none. Lumbridge General Store sells a tinderbox. Oak trees start at 15 west of the castle; willows at 30 north of Draynor. Burn spare logs with the tinderbox for Firemaking, fletch them with a knife for Fletching, or bank the logs."
+    },
+    {
+      "id": "mining_75",
+      "title": "Mining 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "mining",
+      "level": 75,
+      "supplies": [
+        "bronze pickaxe"
+      ],
+      "how": "Take a pickaxe (Bob's sells a bronze pickaxe) to the east Lumbridge Swamp mine for copper and tin, and later to the west swamp mine (coal 30, mithril 55, adamantite 70) or the Al Kharid mine. Walk to the mine when no rock is in sight, then mine the nearest rock."
+    },
+    {
+      "id": "fishing_75",
+      "title": "Fishing 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "fishing",
+      "level": 75,
+      "supplies": [
+        "small fishing net"
+      ],
+      "how": "Take a small fishing net (Gerrant's in Port Sarim sells one) to a net spot: the swamp shore near 3242,3148, Draynor 3086,3227 or Al Kharid. At 20+ use a fly rod and feathers for trout on the River Lum; at 40+ a lobster pot at Catherby. Cook every catch."
+    },
+    {
+      "id": "cooking_75",
+      "title": "Cooking 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "cooking",
+      "level": 75,
+      "supplies": [
+        "small fishing net",
+        "tinderbox",
+        "bronze axe"
+      ],
+      "how": "Fish with a small net, then cook the raw fish on a range or on a fire lit with a tinderbox and a log. Lumbridge General Store sells a tinderbox; chop logs with an axe. Cooked fish fill your food stock, and cooking burns fewer fish as the level rises."
+    },
+    {
+      "id": "prayer_75",
+      "title": "Prayer 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "prayer",
+      "level": 75,
+      "supplies": [],
+      "how": "Fight weak monsters with your weapon, armour and food, pick up the bones they drop, and bury them. Each bone gives Prayer experience. Keep prayer points for emergencies; the Lumbridge altar only restores points."
+    },
+    {
+      "id": "quest_cooks_assistant",
+      "title": "Finish Cook's Assistant",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Cook's Assistant",
+      "how": "Talk to the Cook in Lumbridge Castle to start. Take the empty pot from his table and the empty bucket in the cattle field, milk a dairy cow, pick grain at the wheat field, use the grain on the hopper and operate the controls on Mill Lane Mill's top floor, fill the pot from the flour bin, take an egg at Groats' farm, then give all three to the Cook. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "quest_sheep_shearer",
+      "title": "Finish Sheep Shearer",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Sheep Shearer",
+      "how": "Talk to Fred the Farmer north-west of Lumbridge to start, take the shears from his table, shear 20 sheep in his field for wool, spin the wool into balls at the Lumbridge Castle spinning wheel, then bring 20 balls of wool to Fred. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "quest_witchs_potion",
+      "title": "Finish Witch's Potion",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Witch's Potion",
+      "supported": true,
+      "how": "Talk to Hetty in her house at Rimmington to start. Gather an onion from the field west of her house, an eye of newt from Betty's Magic Emporium in Port Sarim, raw beef from Wydin's Food Store and cook it until it burns, and a rat's tail from a rat near Hetty. Give all four to Hetty and drink from her cauldron."
+    },
+    {
+      "id": "quest_dorics_quest",
+      "title": "Finish Doric's Quest",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Doric's Quest",
+      "supported": true,
+      "how": "Bring Doric, north of Falador, 6 clay, 4 copper ore and 2 iron ore from the Dwarven Mine. The bot talks to Doric, mines each ore by its rock id, returns to his hut and hands them in."
+    },
+    {
+      "id": "quest_goblin_diplomacy",
+      "title": "Finish Goblin Diplomacy",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Goblin Diplomacy",
+      "supported": true,
+      "how": "Talk to General Wartface in Goblin Village and offer to pick a colour. Pick 3 redberries and 2 onions, buy 2 woad leaves from Wyson in Falador Park, have Aggie make red, yellow and blue dye, and search the village crates for goblin mail. Bring orange mail first, then blue, then plain brown mail; let the general's cutscene and dialogue finish after each one. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "quest_rune_mysteries",
+      "title": "Finish Rune Mysteries",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Rune Mysteries",
+      "how": "Talk to Duke Horacio upstairs in Lumbridge Castle for the air talisman, take it to Sedridor in the Wizards' Tower basement, carry his research package to Aubury in Varrock, talk to Aubury again for his notes, then return the notes to Sedridor. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "quest_romeo_and_juliet",
+      "title": "Finish Romeo & Juliet",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Romeo & Juliet",
+      "how": "Talk to Romeo in Varrock square, carry Juliet's message back from her house on the west edge of Varrock, ask Father Lawrence for help, talk to the Apothecary, pick Cadava berries near the south-east Varrock mine, bring them to the Apothecary, give the potion to Juliet, then tell Romeo. The guide and the safe quest list can finish this one."
+    },
+    {
+      "id": "quest_imp_catcher",
+      "title": "Finish Imp Catcher",
+      "stage": "medium",
+      "kind": "quest",
+      "quest": "Imp Catcher",
+      "supported": true,
+      "how": "Kill imps for the black, red, white and yellow beads, then bring them to Wizard Mizgog at the top of the Wizards' Tower. The bot talks to Mizgog, hunts imps near Lumbridge, takes each bead as it drops and hands all four in."
+    },
+    {
+      "id": "ranged_75",
+      "title": "Ranged 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "ranged",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Use a bow and arrows or a crossbow, with the Rapid style. The bot never uses ranged with fewer than 50 arrows and fights in melee until it has them. No ranged trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "magic_75",
+      "title": "Magic 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "magic",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Cast combat spells with a staff or wand and runes. No magic trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "fletching_75",
+      "title": "Fletching 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "fletching",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Cut logs into arrow shafts and bows with a knife. The bot already cuts spare logs with a knife while woodcutting; no fletching trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "crafting_75",
+      "title": "Crafting 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "crafting",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Make leather, pottery and jewellery at a furnace or with a needle. No crafting trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "smithing_75",
+      "title": "Smithing 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "smithing",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Mine ore, smelt bars at a furnace and smith them on an anvil. No smithing trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "firemaking_75",
+      "title": "Firemaking 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "firemaking",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Light fires with a tinderbox and logs. The bot already burns spare logs with a tinderbox while woodcutting; no firemaking trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "herblore_75",
+      "title": "Herblore 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "herblore",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Clean herbs and mix potions. No herblore trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "agility_75",
+      "title": "Agility 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "agility",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Run agility courses for tickets and shortcuts. No agility trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "thieving_75",
+      "title": "Thieving 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "thieving",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Pick pockets and open stalls and chests. No thieving trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "slayer_75",
+      "title": "Slayer 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "slayer",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Take a Slayer task from a master and kill the assigned monsters. No slayer trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "farming_75",
+      "title": "Farming 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "farming",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Plant seeds, water them and harvest crops. No farming trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "runecrafting_75",
+      "title": "Runecrafting 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "runecrafting",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Craft runes at an altar with essence. No runecrafting trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "hunter_75",
+      "title": "Hunter 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "hunter",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Set bird snares and box traps. No hunter trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "construction_75",
+      "title": "Construction 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "construction",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Build rooms and furniture in your house. No construction trainer is built yet, so this milestone waits."
+    },
+    {
+      "id": "summoning_75",
+      "title": "Summoning 75",
+      "stage": "high",
+      "kind": "skill",
+      "skill": "summoning",
+      "level": 75,
+      "supplies": [],
+      "supported": false,
+      "how": "Summon familiars with pouches and charms. No summoning trainer is built yet, so this milestone waits."
+    }
+  ]
+}

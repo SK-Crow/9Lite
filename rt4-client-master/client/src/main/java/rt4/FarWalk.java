@@ -61,6 +61,16 @@ public final class FarWalk {
 	private static final int IDLE_TICKS = 2;
 	/** Legs in a row that find no route, before the walk is given up. */
 	private static final int MAX_FAILURES = 3;
+	/**
+	 * Step 891: the farthest a leg end may be from the player, straight line, in tiles.
+	 * 2009scape clamps a walk whose destination is farther than
+	 * {@code MAX_PATHFIND_DISTANCE} (25) from the player to 24 tiles along the straight
+	 * line and pathfinds there, so a leg end past 24 can be clamped into water and the
+	 * player never moves. Measured live after the tower ladder up: the leg end was 37
+	 * tiles away, the clamp landed in the River Lum, and the bot stood at 3105,3176 for
+	 * ever. Half a tile under 24 keeps the rounded tile inside the limit.
+	 */
+	private static final double LEG_REACH = 23.5;
 
 	private static boolean active = false;
 	private static int targetTileX = 0;
@@ -267,27 +277,83 @@ public final class FarWalk {
 		// instead of following the straight line the click described.
 		if (PathFinder.planPath(selfX, selfY, sceneTargetX(), sceneTargetY()) && PathFinder.plannedLength > 1) {
 			int routeLength = PathFinder.plannedLength;
-			int sendLength = Math.min(routeLength, LEG_TILES);
-			// The queue is destination first and the tile next to the player last, so
-			// the leg is the tail of the route, copied in that same order.
-			System.arraycopy(PathFinder.plannedX, routeLength - sendLength, PathFinder.queueX, 0, sendLength);
-			System.arraycopy(PathFinder.plannedY, routeLength - sendLength, PathFinder.queueY, 0, sendLength);
-			// moveType 0 (MOVE_GAMECLICK): a far-walk leg is an ordinary world walk.
-			ClientProt.sendMovePacket(sendLength, 0);
-			// Remember where this leg ends, so the next one is sent before it runs out.
-			legEndX = PathFinder.plannedX[routeLength - sendLength];
-			legEndY = PathFinder.plannedY[routeLength - sendLength];
-			ticksSinceLeg = 0;
-			System.out.println("FarWalk: leg of " + sendLength + " tiles along a " + routeLength
-				+ "-tile route -> " + sceneTargetX() + "," + sceneTargetY()
-				+ " leg end " + legEndX + "," + legEndY
-				+ " after " + waited + " ticks, queue " + queued
-				+ " flag " + LoginManager.mapFlagX + "," + LoginManager.mapFlagY
-				+ " (target scene " + sceneTargetX() + "," + sceneTargetY() + ")");
-			lastTileX = selfX;
-			lastTileY = selfY;
-			idleTicks = 0;
-			return true;
+			int[] px = PathFinder.plannedX;
+			int[] py = PathFinder.plannedY;
+			// Step 891: a planned route is a list of corner points, not single tiles, and one
+			// straight run can be longer than a leg. The leg goes to the farthest corner that
+			// is inside one server reach of the player; a corner past that is cut part way
+			// along the straight run to it, which the route finder has already cleared.
+			if (Boolean.getBoolean("9lite.debugWalk")) {
+				StringBuilder route = new StringBuilder("FarWalk: route");
+				for (int i = routeLength - 1; i >= 0; i--) {
+					route.append(' ').append(px[i]).append(',').append(py[i]);
+				}
+				System.out.println(route);
+			}
+			int from = routeLength;
+			int cx = selfX;
+			int cy = selfY;
+			int endX = Integer.MIN_VALUE;
+			int endY = Integer.MIN_VALUE;
+			for (int idx = routeLength - 1; idx >= 0 && routeLength - idx <= LEG_TILES; idx--) {
+				if (Math.hypot(px[idx] - selfX, py[idx] - selfY) <= LEG_REACH) {
+					cx = px[idx];
+					cy = py[idx];
+					from = idx;
+					continue;
+				}
+				double vx = px[idx] - cx;
+				double vy = py[idx] - cy;
+				double a = vx * vx + vy * vy;
+				if (a >= 1.0) {
+					double bx = cx - selfX;
+					double by = cy - selfY;
+					double b = 2.0 * (bx * vx + by * vy);
+					double c = bx * bx + by * by - LEG_REACH * LEG_REACH;
+					double t = (-b + Math.sqrt(Math.max(0.0, b * b - 4.0 * a * c))) / (2.0 * a);
+					t = Math.max(0.0, Math.min(1.0, t));
+					int tx = cx + (int) Math.round(vx * t);
+					int ty = cy + (int) Math.round(vy * t);
+					if (tx != cx || ty != cy) {
+						endX = tx;
+						endY = ty;
+					}
+				}
+				break;
+			}
+			int sendLength = (from < routeLength ? routeLength - from : 0)
+				+ (endX != Integer.MIN_VALUE ? 1 : 0);
+			if (sendLength > 0) {
+				// The queue is destination first and the point next to the player last.
+				int at = 0;
+				if (endX != Integer.MIN_VALUE) {
+					PathFinder.queueX[at] = endX;
+					PathFinder.queueY[at] = endY;
+					at++;
+				}
+				for (int idx = from; idx < routeLength && at < 25; idx++) {
+					PathFinder.queueX[at] = px[idx];
+					PathFinder.queueY[at] = py[idx];
+					at++;
+				}
+				sendLength = at;
+				// moveType 0 (MOVE_GAMECLICK): a far-walk leg is an ordinary world walk.
+				ClientProt.sendMovePacket(sendLength, 0);
+				// Remember where this leg ends, so the next one is sent before it runs out.
+				legEndX = PathFinder.queueX[0];
+				legEndY = PathFinder.queueY[0];
+				ticksSinceLeg = 0;
+				System.out.println("FarWalk: leg of " + sendLength + " points along a " + routeLength
+					+ "-point route -> " + sceneTargetX() + "," + sceneTargetY()
+					+ " leg end " + legEndX + "," + legEndY
+					+ " after " + waited + " ticks, queue " + queued
+					+ " flag " + LoginManager.mapFlagX + "," + LoginManager.mapFlagY
+					+ " (target scene " + sceneTargetX() + "," + sceneTargetY() + ")");
+				lastTileX = selfX;
+				lastTileY = selfY;
+				idleTicks = 0;
+				return true;
+			}
 		}
 		int leg = Math.min(length, LEG_TILES);
 		// No route could be planned (the destination is walled off, or the collision

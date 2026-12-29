@@ -830,6 +830,35 @@ public class MiniMenu {
 		return found >= 0;
 	}
 
+	/**
+	 * 9Lite: maps a clicked bank slot from the visual view to the real bank
+	 * container slot. The visual view can be reordered by Bank Organizer or
+	 * Bank Placeholders, so the slot the server receives must be the raw slot
+	 * that holds the clicked item. An empty placeholder has no raw slot and the
+	 * click is dropped instead of taking whatever sits there.
+	 */
+	private static void mapBankMenuSlot(int index) {
+		if (intArgs2[index] != BankPlaceholders.BANK_MENU_COMPONENT_ID) {
+			return;
+		}
+		if (!BankOrganizer.isActive() && !BankPlaceholders.isEnabled()) {
+			return;
+		}
+		final int visual = intArgs1[index];
+		if (visual < 0) {
+			return;
+		}
+		final int serverSlot = BankOrganizer.serverSlotForVisual(visual);
+		if (serverSlot < 0) {
+			actions[index] = 1005;
+			keys[index] = 0L;
+			return;
+		}
+		if (serverSlot != visual) {
+			intArgs1[index] = serverSlot;
+		}
+	}
+
 	/** 9Lite: throws away a row {@link #addBotRow} made. */
 	public static void removeBotRow(int index) {
 		if (index >= 0 && index < size) {
@@ -892,6 +921,7 @@ public class MiniMenu {
 			return;
 		}
 		LiteHooks.menuOptionClicked(actionIndex);
+		mapBankMenuSlot(actionIndex);
 		@Pc(15) int menuArg1 = intArgs1[actionIndex];
 		@Pc(19) int menuArg2 = intArgs2[actionIndex];
 		@Pc(23) int actionCode = actions[actionIndex];

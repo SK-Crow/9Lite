@@ -13,7 +13,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${NINE_LITE_VERSION:-1.3.0}"
+VERSION="${NINE_LITE_VERSION:-1.4.0}"
 OUT="${1:-$(dirname "$ROOT")/9Lite-${VERSION}-x86_64.AppImage}"
 # Prefer the project-local JDK 11: Gradle 7.4.2 and Kotlin 1.4.10 cannot run
 # on the system JDK 25 that may be in JAVA_HOME.
@@ -59,12 +59,70 @@ install -d \
 	"$APPDIR/usr/share/doc/9lite"
 
 cp "$ROOT"/shell/build/appimage/lib/*.jar "$APPDIR/usr/lib/9lite/lib/"
+# A copy can land with zero-filled holes (25 December 2026: the AppDir shell.jar
+# lost 3.7 MB of entries and the launched AppImage died immediately with
+# NoClassDefFoundError: net/runelite/api/events/FocusChanged). Check every jar
+# against its staged source before packaging, and copy it again once if needed.
+for jar in "$ROOT"/shell/build/appimage/lib/*.jar; do
+	name="$(basename "$jar")"
+	if ! cmp -s "$jar" "$APPDIR/usr/lib/9lite/lib/$name"; then
+		echo "build-appimage: copied $name differs from the staged jar; copying it again" >&2
+		cp "$jar" "$APPDIR/usr/lib/9lite/lib/$name"
+		if ! cmp -s "$jar" "$APPDIR/usr/lib/9lite/lib/$name"; then
+			echo "build-appimage: $name is still corrupt after a second copy; check the disk" >&2
+			exit 1
+		fi
+	fi
+done
 
 echo "==> bundling the Java 11 runtime"
 "$JDK/bin/jlink" \
 	--add-modules java.se,jdk.unsupported \
 	--strip-debug --no-header-files --no-man-pages --compress=2 \
 	--output "$APPDIR/usr/lib/9lite/jre"
+
+echo "==> bundling Xvfb"
+# The headless bot still needs an X server because AWT's Applet throws without a
+# display (docs/QUESTIONS.md, step 421). The launcher starts this private Xvfb
+# when DISPLAY is unset, so a bot can run on a machine with no desktop at all.
+# The binary and its non-glibc libraries come from a local copy, the host, or the
+# xvfb build container; the target's own glibc and X11 socket directory are used.
+XVFB_OUT="$APPDIR/usr/lib/9lite/xvfb"
+install -d "$XVFB_OUT/bin" "$XVFB_OUT/lib"
+XVFB_FROM_CONTAINER=""
+if [ -n "${NINE_LITE_XVFB:-}" ] && [ -x "${NINE_LITE_XVFB}" ]; then
+	cp "$NINE_LITE_XVFB" "$XVFB_OUT/bin/Xvfb"
+elif [ -x "$ROOT/tools/xvfb/Xvfb" ]; then
+	cp "$ROOT/tools/xvfb/Xvfb" "$XVFB_OUT/bin/Xvfb"
+elif [ -x /usr/bin/Xvfb ]; then
+	cp /usr/bin/Xvfb "$XVFB_OUT/bin/Xvfb"
+elif command -v podman >/dev/null 2>&1 && podman container exists xvfb 2>/dev/null \
+	&& podman exec xvfb test -x /usr/bin/Xvfb 2>/dev/null; then
+	podman exec xvfb cat /usr/bin/Xvfb > "$XVFB_OUT/bin/Xvfb"
+	XVFB_FROM_CONTAINER=1
+else
+	echo "build-appimage: no Xvfb found; install xorg-x11-server-Xvfb or set NINE_LITE_XVFB" >&2
+	exit 1
+fi
+chmod 755 "$XVFB_OUT/bin/Xvfb"
+if [ -n "$XVFB_FROM_CONTAINER" ]; then
+	podman exec xvfb ldd /usr/bin/Xvfb > "$XVFB_OUT/ldd.txt"
+else
+	ldd "$XVFB_OUT/bin/Xvfb" > "$XVFB_OUT/ldd.txt"
+fi
+while read -r lib; do
+	base="$(basename "$lib")"
+	case "$base" in
+		libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|ld-linux*.so.*) continue ;;
+	esac
+	if [ -n "$XVFB_FROM_CONTAINER" ]; then
+		podman exec xvfb cat "$lib" > "$XVFB_OUT/lib/$base"
+	else
+		cp -L "$lib" "$XVFB_OUT/lib/$base"
+	fi
+done < <(awk '/=>/ { for (i = 1; i <= NF; i++) if ($i == "=>") { print $(i + 1); break } }' "$XVFB_OUT/ldd.txt")
+rm -f "$XVFB_OUT/ldd.txt"
+echo "    Xvfb $(du -sh "$XVFB_OUT" | cut -f1)"
 
 echo "==> bundling the bot's model server"
 # llama.cpp's llama-server only (MIT, see docs/THIRD_PARTY.md), about 30 MB. The
@@ -106,6 +164,8 @@ install -m644 "$ROOT/client/config.json" "$APPDIR/usr/share/9lite/config.json"
 install -m644 "$ROOT/client/xteas.json" "$APPDIR/usr/share/9lite/xteas.json"
 install -m644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/9lite/LICENSE"
 install -m644 "$ROOT/docs/THIRD_PARTY.md" "$APPDIR/usr/share/doc/9lite/THIRD_PARTY.md"
+install -m644 "$ROOT/tools/appimage/Xvfb-NOTICE" "$APPDIR/usr/share/doc/9lite/Xvfb-NOTICE"
+install -m644 "$ROOT/tools/appimage/Xvfb-GPL-2.0-only.txt" "$APPDIR/usr/share/doc/9lite/Xvfb-GPL-2.0-only.txt"
 
 TOOL_CACHE="$ROOT/.tools/appimagetool"
 TOOL="$TOOL_CACHE/squashfs-root/AppRun"
